@@ -452,6 +452,8 @@ WEBSITE_EDITIONS_BATCH_87_REVIEW_BASE = '494c2dffbd2b3e51d6cbb8b0f68636536f3b844
 WEBSITE_EDITIONS_BATCH_91_REVIEW_BASE = 'b5e4e0176e155f0ac5fd118a442030000fc8806a'
 # Website editions batch 92 (owner-requested 29 Nov 2026: all 7 Monday 30 Nov lessons updated with Chunking & Visible Success, Neutral Exit, and Board Pen).
 WEBSITE_EDITIONS_BATCH_92_REVIEW_BASE = '31817515dfc323cf4fc99c72645501c4f87324c1'
+# Website editions batch 93A (owner-approved 29 Nov 2026: restore Monday engine pages + add classroom button).
+WEBSITE_EDITIONS_BATCH_93A_REVIEW_BASE = '2a3a18d1a3321af7eecde9e9173a5675b070e7b0'
 # BEGIN DECLARED TRANSACTIONS
 # BEGIN S3 OFFLINE EDITION REPLACEMENTS
 CX2_S3_REPLACEMENTS = {'Science/Teaching_Packs/web-slides.html': {'beforeGitBlob': '6596d65c7a9bd5bb1875c5b46bbc331df8652144', 'afterSha256': 'f31f09d03f5d8c417af1745b38309fa537afb8bb4c6a08f387db3349d9e1cba2', 'bytes': 18607}}
@@ -727,6 +729,9 @@ WEBSITE_EDITIONS_BATCH_91_REPLACEMENTS = {'Science/Build/Autumn_2_2026-27/SCI_BU
 # BEGIN WEBSITE_EDITIONS_BATCH_92 REPLACEMENTS
 WEBSITE_EDITIONS_BATCH_92_REPLACEMENTS = {'Art/Build/CREATIVE_ARTS_A2_W04/Public/ART_BUILD_A2_W04_P2.html': {'beforeGitBlob': '86e1ce4895b5fc6c006348a265b8b89cb6bbafa4', 'afterSha256': 'ceacd7b145ba791dc67005bc8197669534f7a04c8f6ff421c3537de0f228f377', 'bytes': 208105}, 'Art/Grow/CREATIVE_ARTS_A2_W04/Public/ART_GROW_A2_W04_P2.html': {'beforeGitBlob': '5879a23e9a732bc3bf480f7c5eb62485e8f55601', 'afterSha256': 'afd06a54b64813a368d513d56f3cd64ac1e6847dc975794e8f027382dd5fb572', 'bytes': 200532}, 'Science/Grow/Autumn_2_2026-27/GROW_SCI_A2_W04/GROW_SCI_A2_W04_P1.html': {'beforeGitBlob': 'f337af56afeb794d6d5da0e33aed0bfc5010f20e', 'afterSha256': '626a094aebf49b9a1ea546e730336742fddfd8996ee555c8d9c8b71ee1825bd8', 'bytes': 217813}, 'Science/Build/Autumn_2_2026-27/SCI_BUILD_A2_W04/SCI_BUILD_A2_W04_L2.html': {'beforeGitBlob': '8eb322b82555f20485b462cf73e2f247f4eef98e', 'afterSha256': '483b9b948828a974bdacfe08cfa6ce89df86bc337d3135ad59892a7d137147f1', 'bytes': 779258}, 'Science/Grow/Autumn_2_2026-27/GROW_SCI_A2_W04/GROW_SCI_A2_W04_P2.html': {'beforeGitBlob': 'ef7e2dfb2f45bcff53498e7cc26ed7bbe53f5613', 'afterSha256': 'c131d51e13bf039465fb226677ce4f4811b895520c6d2fe5db470d048841da33', 'bytes': 796593}, 'Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W04/SCI_LAUNCH_A2_W04_L1.html': {'beforeGitBlob': '54cbfc136e2e8daea76db59397271e9cc493bef9', 'afterSha256': '01221282a488aecf047f0fb5ae8f09231525c3bfc319477dab7604aeaa831b7a', 'bytes': 924094}}
 # END WEBSITE_EDITIONS_BATCH_92 REPLACEMENTS
+# BEGIN WEBSITE_EDITIONS_BATCH_93A REPLACEMENTS
+WEBSITE_EDITIONS_BATCH_93A_REPLACEMENTS = {'Art/Build/CREATIVE_ARTS_A2_W04/Public/ART_BUILD_A2_W04_P2.html': {'beforeGitBlob': 'c28347b2ec98326748712af88b4d99767be9a1ed', 'afterSha256': '25ce55e4d0e826d7b6bb1f286625685d202b7ad82ac942de20faec9989300591', 'bytes': 649258}, 'Art/Grow/CREATIVE_ARTS_A2_W04/Public/ART_GROW_A2_W04_P2.html': {'beforeGitBlob': 'a99e37970af7a2d496c325c8533dfcaa8f2f7b16', 'afterSha256': 'b297429e09ea466edaf1cbde36f3153dd18060e6d85f6b3c65440c5b133e28cf', 'bytes': 647402}, 'Science/Grow/Autumn_2_2026-27/GROW_SCI_A2_W04/GROW_SCI_A2_W04_P1.html': {'beforeGitBlob': 'f601d945d3b9ad71307a97a573b6fad075b97d0d', 'afterSha256': '03ae40c5784670fd3acf79acd4abd6f835ab5dc6e65eff5fe854219e29287eb5', 'bytes': 658984}}
+# END WEBSITE_EDITIONS_BATCH_93A REPLACEMENTS
 # END DECLARED TRANSACTIONS
 
 # Each transaction is judged on its own: every member present as exactly one
@@ -920,6 +925,7 @@ REPLACEMENT_TRANSACTIONS = {
     'Website editions batch 87': (WEBSITE_EDITIONS_BATCH_87_REVIEW_BASE, WEBSITE_EDITIONS_BATCH_87_REPLACEMENTS),
     'Website editions batch 91': (WEBSITE_EDITIONS_BATCH_91_REVIEW_BASE, WEBSITE_EDITIONS_BATCH_91_REPLACEMENTS),
     'Website editions batch 92': (WEBSITE_EDITIONS_BATCH_92_REVIEW_BASE, WEBSITE_EDITIONS_BATCH_92_REPLACEMENTS),
+    'Website editions batch 93A': (WEBSITE_EDITIONS_BATCH_93A_REVIEW_BASE, WEBSITE_EDITIONS_BATCH_93A_REPLACEMENTS),
 }
 # RULING um add.5 (24 Oct 2026): the retired member type is admitted only inside a transaction listed here against the
 # lettered ruling that retired it. Today that is um only. Any other transaction that carries a retired member fails
