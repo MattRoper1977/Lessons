@@ -454,6 +454,11 @@ WEBSITE_EDITIONS_BATCH_91_REVIEW_BASE = 'b5e4e0176e155f0ac5fd118a442030000fc8806
 WEBSITE_EDITIONS_BATCH_92_REVIEW_BASE = '31817515dfc323cf4fc99c72645501c4f87324c1'
 # Website editions batch 93A (owner-approved 29 Nov 2026: restore Monday engine pages + add classroom button).
 WEBSITE_EDITIONS_BATCH_93A_REVIEW_BASE = '2a3a18d1a3321af7eecde9e9173a5675b070e7b0'
+# Website editions batch 95 (owner-requested 15 Nov 2026: the redesigned lesson boards replace the earlier pages at their
+# landed paths). Each member keeps its way home, its term and week line and every local link the page
+# it replaces carried; no companion file moves. Base is the merge base with main; blobs read there,
+# written with admit_sx3_release.write(). Every member also carries a CATALOGUE_PINS admission.
+WEBSITE_EDITIONS_BATCH_95_REVIEW_BASE = 'd0c1b83c916c0f070ab12b8ec9ced7c409625851'
 # BEGIN DECLARED TRANSACTIONS
 # BEGIN S3 OFFLINE EDITION REPLACEMENTS
 CX2_S3_REPLACEMENTS = {'Science/Teaching_Packs/web-slides.html': {'beforeGitBlob': '6596d65c7a9bd5bb1875c5b46bbc331df8652144', 'afterSha256': 'f31f09d03f5d8c417af1745b38309fa537afb8bb4c6a08f387db3349d9e1cba2', 'bytes': 18607}}
@@ -732,6 +737,9 @@ WEBSITE_EDITIONS_BATCH_92_REPLACEMENTS = {'Art/Build/CREATIVE_ARTS_A2_W04/Public
 # BEGIN WEBSITE_EDITIONS_BATCH_93A REPLACEMENTS
 WEBSITE_EDITIONS_BATCH_93A_REPLACEMENTS = {'Art/Build/CREATIVE_ARTS_A2_W04/Public/ART_BUILD_A2_W04_P2.html': {'beforeGitBlob': 'c28347b2ec98326748712af88b4d99767be9a1ed', 'afterSha256': '25ce55e4d0e826d7b6bb1f286625685d202b7ad82ac942de20faec9989300591', 'bytes': 649258}, 'Art/Grow/CREATIVE_ARTS_A2_W04/Public/ART_GROW_A2_W04_P2.html': {'beforeGitBlob': 'a99e37970af7a2d496c325c8533dfcaa8f2f7b16', 'afterSha256': 'b297429e09ea466edaf1cbde36f3153dd18060e6d85f6b3c65440c5b133e28cf', 'bytes': 647402}, 'Science/Grow/Autumn_2_2026-27/GROW_SCI_A2_W04/GROW_SCI_A2_W04_P1.html': {'beforeGitBlob': 'f601d945d3b9ad71307a97a573b6fad075b97d0d', 'afterSha256': '03ae40c5784670fd3acf79acd4abd6f835ab5dc6e65eff5fe854219e29287eb5', 'bytes': 658984}}
 # END WEBSITE_EDITIONS_BATCH_93A REPLACEMENTS
+# BEGIN WEBSITE_EDITIONS_BATCH_95 REPLACEMENTS
+WEBSITE_EDITIONS_BATCH_95_REPLACEMENTS = {'Art/Build/ART_BUILD_A2_W05_P1/Public/ART_BUILD_A2_W05_P1.html': {'beforeGitBlob': 'c44c50e005e6b506b3a856bb523ac98b3e8e34f4', 'afterSha256': '02c8a3d82b1e868636f3091d8c3f4087f6df0f9d0fa68051f79557b6b47061aa', 'bytes': 654239}, 'Art/Grow/ART_GROW_A2_W05_P1/Public/ART_GROW_A2_W05_P1.html': {'beforeGitBlob': '9a10ad432f592acb2dbe76d3087a52b96d469aae', 'afterSha256': 'ef8f1aae49cd2f4e0f2d83399d2fcb4bcb3c31a837038e61d5bab84af0a623c1', 'bytes': 650143}, 'Humanities/Teaching_Packs/HUM_Autumn_2_BUILD_Reviewed/BUILD/Autumn_2/W04/HUM_BUILD_A2_W04.html': {'beforeGitBlob': '7459ee3fd7a63ac1c5d1bf856654d0fe09e2fc43', 'afterSha256': 'bfebe9eb134e8a40f670756cbf89bda76d29fd2621072025f0391b6e03002332', 'bytes': 774057}, 'Humanities/Teaching_Packs/HUM_Autumn_2_GROW_Reviewed/GROW/Autumn_2/W04/HUM_GROW_A2_W04.html': {'beforeGitBlob': 'd2dddb0cf9a5da6ac67f9065da2c5c2d0d36de5d', 'afterSha256': 'a45aaf1528bba7fe41e2a104542ca5bb2568ca186b4017f7b9c26e5b8cf4616b', 'bytes': 789581}, 'Humanities/Teaching_Packs/HUM_Autumn_2_LAUNCH_Reviewed/LAUNCH/Autumn_2/W05/HUM_LAUNCH_A2_W05.html': {'beforeGitBlob': '7baacb5d0f91144a81de398485bb5046427927eb', 'afterSha256': '207438bfde9f0622dcf5d83aa532ac686cb58cb9f73ab8758bb976bff9d47f22', 'bytes': 838070}, 'Humanities/Teaching_Packs/RE_Autumn_BUILD_Reviewed/BUILD/Autumn_2/W04/BUILD_RE_A2_W04.html': {'beforeGitBlob': 'e85564862bf429a45d0dd72bb92da2152919c643', 'afterSha256': '9152d0524a98c579f29e40facf225978bd75b1235a1916acaa440ece6e8f59bd', 'bytes': 658930}, 'Humanities/Teaching_Packs/RE_Autumn_GROW_Reviewed/GROW/Autumn_2/W03/GROW_RE_A2_W03.html': {'beforeGitBlob': '1391348f30911aa0ef82f7f9508fe081098481e9', 'afterSha256': 'f2f0fa1fc5ab9c26f3fc51705853f0d64220478a5f8b86d42d97cbde1b18e7de', 'bytes': 888627}, 'Science/Build/Autumn_2_2026-27/SCI_BUILD_A2_W05/SCI_BUILD_A2_W05_L1.html': {'beforeGitBlob': '529cb1ed3d060510121efc0235c7341b39265e9c', 'afterSha256': '51b5bbae69f12c53d9eaec7dcdd6fe99df0323db54228f20b031d8ef6d3667ad', 'bytes': 656396}, 'Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W04/SCI_LAUNCH_A2_W04_L1.html': {'beforeGitBlob': '9b12c56e90924f60be25f60f711eb07532154b8c', 'afterSha256': '6a5626424c8eeac9dd70c20c5192667d36eb80cf004eae5c546d7390295eadfd', 'bytes': 916312}, 'Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W04/SCI_LAUNCH_A2_W04_L2.html': {'beforeGitBlob': 'bb31b179f513595f5ee8ec94317b361b2a940671', 'afterSha256': '05d10036d3e9d6db4470d75a5d5836c97c43888e1e2f735a0bfb8eea4c287316', 'bytes': 654672}, 'Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W05/SCI_LAUNCH_A2_W05_L1.html': {'beforeGitBlob': '84c8f32b1dda110c45b43885aad256a2bdde02b4', 'afterSha256': '5044a633aca92a8e1cad73ae921484a3b98851411d6b667ff1f1c13ca2ad2c47', 'bytes': 655549}}
+# END WEBSITE_EDITIONS_BATCH_95 REPLACEMENTS
 # END DECLARED TRANSACTIONS
 
 # Each transaction is judged on its own: every member present as exactly one
@@ -926,6 +934,7 @@ REPLACEMENT_TRANSACTIONS = {
     'Website editions batch 91': (WEBSITE_EDITIONS_BATCH_91_REVIEW_BASE, WEBSITE_EDITIONS_BATCH_91_REPLACEMENTS),
     'Website editions batch 92': (WEBSITE_EDITIONS_BATCH_92_REVIEW_BASE, WEBSITE_EDITIONS_BATCH_92_REPLACEMENTS),
     'Website editions batch 93A': (WEBSITE_EDITIONS_BATCH_93A_REVIEW_BASE, WEBSITE_EDITIONS_BATCH_93A_REPLACEMENTS),
+    'Website editions batch 95': (WEBSITE_EDITIONS_BATCH_95_REVIEW_BASE, WEBSITE_EDITIONS_BATCH_95_REPLACEMENTS),
 }
 # RULING um add.5 (24 Oct 2026): the retired member type is admitted only inside a transaction listed here against the
 # lettered ruling that retired it. Today that is um only. Any other transaction that carries a retired member fails
