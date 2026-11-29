@@ -768,6 +768,8 @@ allergens or the risk assessment</b> &mdash; the school's own policy and the Hea
 
 def build_week_shell():
     idx = criteria_by_week()
+    # Public words fix, 29 Nov 2026: the published shell no longer prints the
+    # timetable slots (real periods and times); SHELL_SLOTS is kept for staff copies.
     # PEQ-YEAR-3 §4: every shell page names the slots it is taught in, so whoever
     # picks the pack up knows which timetabled session each page belongs to. The
     # pattern repeats weekly, so it is the same line on every page - which is the
@@ -806,7 +808,6 @@ you need; the pages break one per sheet.</div>"""]
 <h2 style="margin-top:0">Week {w} &middot; {BLOCK_OF[w]}</h2>
 <p class="sub" style="text-align:left;font-weight:400">
 {('Live PEQ deck this week: <b>' + esc(deck) + '</b>') if deck else 'No PEQ deck this week &mdash; kitchen session and plan hours.'}</p>
-<p style="font-size:.85rem;color:#475569;margin-top:-6px">{SHELL_SLOTS}</p>
 <table><tr><th>Lane</th><th>Units &amp; the exact criteria due this week</th><th>Evidence to collect</th></tr>
 {body}</table>
 <h3>Plan &amp; review-point events due</h3>
