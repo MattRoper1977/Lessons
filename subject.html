@@ -69,7 +69,7 @@ function segments(){const present=H.pathwaysPresent(ROWS);const unknowable=ROWS.
 function currentPathway(){const segs=segments();const want=H.pathwayKey(params().get('pathway')||'');if(segs.includes(want))return want;return segs[0]||'ALL';}
 function pathwayTab(p,cur){
   const pr=ROWS.filter(r=>r._tier===p),id='tab-'+p;
-  return `<button role="tab" class="${esc(p)} pw-card" id="${esc(id)}" aria-selected="${p===cur}" tabindex="${p===cur?0:-1}" data-pathway="${esc(p)}" aria-controls="rows" aria-labelledby="${esc(id)}-name" aria-describedby="${esc(id)}-detail"><span class="pw-art" aria-hidden="true">${H.pathwayArt(CARD.slug,p)}</span><span class="pw-body"><span class="chip tier ${esc(p)}" id="${esc(id)}-name">${esc(H.pathwayLabel(p))}</span><span class="sr-only"> · </span><span class="pw-detail" id="${esc(id)}-detail"><span class="pw-bridge-cue">Formerly ${esc(p)}</span><span class="pw-counts">${H.distinctLessons(pr)} lessons · ${pr.filter(r=>r.kind==='pack').length} ${esc(H.FORMAT_LABEL.packs)}</span><span class="pw-box">${H.pathwayBoxBadges(p,pr)}</span></span></span></button>`;
+  return `<button role="tab" class="${esc(p)} pw-card" id="${esc(id)}" aria-selected="${p===cur}" tabindex="${p===cur?0:-1}" data-pathway="${esc(p)}" aria-controls="rows" aria-labelledby="${esc(id)}-name" aria-describedby="${esc(id)}-detail"><span class="pw-art" aria-hidden="true">${H.pathwayArt(CARD.slug,p)}</span><span class="pw-body"><span class="chip tier ${esc(p)}" id="${esc(id)}-name">${esc(H.pathwayLabel(p))}</span><span class="sr-only"> · </span><span class="pw-detail" id="${esc(id)}-detail"><span class="pw-bridge-cue" data-keep-words>Formerly ${esc(p)}</span><span class="pw-counts">${H.distinctLessons(pr)} lessons · ${pr.filter(r=>r.kind==='pack').length} ${esc(H.FORMAT_LABEL.packs)}</span><span class="pw-box">${H.pathwayBoxBadges(p,pr)}</span></span></span></button>`;
 }
 function renderSeg(){
   const segs=segments(),cur=currentPathway();const el=$('#seg');
@@ -212,5 +212,5 @@ window.addEventListener('popstate',()=>{render();});
 H.wireSaveAndRecent(document);H.wireTop();
 H.loadAll().then(boot).catch(()=>{$('#summary').textContent="Couldn't load resources.json";});
 })();</script>
-<script defer src="assets/mbm-theme.js"></script><script defer src="assets/mbm-platform.js"></script><script defer src="assets/catalogue/lesson-navigation.js"></script>
+<script defer src="assets/mbm-theme.js"></script><script defer src="assets/mbm-platform.js"></script><script defer src="assets/catalogue/public-words.js"></script><script defer src="assets/catalogue/lesson-navigation.js"></script>
 </body></html>
