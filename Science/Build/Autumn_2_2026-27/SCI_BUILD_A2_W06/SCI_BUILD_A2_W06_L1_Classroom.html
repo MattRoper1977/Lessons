@@ -1,0 +1,1362 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Lesson resource">
+<meta name="creator" content="Lesson resource">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>The Walking City — Keep a rock test fair · Made by Matt</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #171411;
+  --panel: #221d18;
+  --card: #2e2720;
+  --ink: #f7f3eb;
+  --soft: #d7cdc0;
+  --line: #57493c;
+  --gold: #f3b562;
+  --accent: #7ed6a7;
+  --warn: #f18f82;
+  --canvasBg: #110e0c;
+  --subPanel: #1c1713;
+  --inputBg: #120f0c;
+  --btnHover: #3d332a;
+  --btnBorder: #6b5a4b;
+  --activeInk: #14110e;
+  --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --body: 1rem;
+  --small: 1rem;
+  --pad: clamp(14px, 1.6vw, 26px);
+  font-family: Arial, "Liberation Sans", sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+html { font-size: 16px; }
+* { box-sizing: border-box; }
+html, body { max-width: 100%; overflow-x: hidden; }
+body {
+  margin: 0;
+  min-width: 0;
+  font-size: var(--body);
+  line-height: 1.32;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: Arial, "Liberation Sans", sans-serif;
+}
+button, textarea, input, select { font: inherit; font-size: 1rem; color: var(--ink); max-width: 100%; }
+button, summary { touch-action: manipulation; }
+button {
+  color: var(--ink);
+  border: 1px solid var(--btnBorder);
+  border-radius: 8px;
+  min-height: 36px;
+  padding: 0.30em 0.70em;
+  background: var(--card);
+  font-weight: 700;
+  line-height: 1.18;
+  cursor: pointer;
+}
+button:hover:not(:disabled) { background: var(--btnHover); border-color: var(--accent); }
+button:disabled { opacity: 0.45; cursor: default; }
+button[aria-pressed="true"] {
+  background: var(--gold);
+  color: var(--activeInk);
+  border-color: var(--ink);
+}
+button.main {
+  background: var(--accent);
+  color: var(--activeInk);
+  border-color: var(--accent);
+  font-weight: 800;
+}
+button.main:hover:not(:disabled) { filter: brightness(1.08); border-color: var(--ink); }
+button.ghost { background: transparent; border-color: var(--btnBorder); color: var(--ink); }
+button.big-choice { min-height: 40px; text-align: left; flex: 1 1 160px; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+#stageMain:focus { outline: none; }
+[hidden] { display: none !important; }
+
+.shell {
+  min-height: 100vh;
+  height: 100vh;
+  max-width: 1920px;
+  margin: 0 auto;
+  padding: 0 var(--pad) 10px;
+  display: flex;
+  flex-direction: column;
+}
+body.staff-mode .shell { height: auto; min-height: 100vh; }
+
+.mast {
+  min-height: 54px;
+  padding: 6px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: nowrap;
+  border-bottom: 1px solid var(--line);
+  flex: 0 0 auto;
+}
+.brand-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-wrap img.brand {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  object-fit: cover;
+  border: 1px solid var(--gold);
+}
+.brand-text { min-width: 0; }
+.brand-text strong { display: block; font-size: 1rem; letter-spacing: -0.015em; color: var(--ink); line-height: 1.15; }
+.brand-text small { display: block; font-size: 1rem; color: var(--soft); font-weight: 600; line-height: 1.15; }
+
+.tools { display: flex; gap: 6px; flex-wrap: nowrap; justify-content: flex-end; align-items: center; flex: 0 0 auto; }
+.tools-lbl { font-size: 1rem; color: var(--soft); font-weight: 700; white-space: nowrap; }
+.tools button { font-size: 1rem; min-height: 34px; padding: 0.25em 0.62em; white-space: nowrap; }
+
+main.stage-main {
+  flex: 1 1 0;
+  min-height: 0;
+  padding: 7px 0 2px;
+  display: flex;
+  flex-direction: column;
+}
+.screen {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.phasebar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: nowrap;
+  font-family: var(--mono);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--soft);
+  margin-bottom: 6px;
+  flex: 0 0 auto;
+}
+.phasebar .phase-name { color: var(--gold); text-transform: uppercase; }
+.phasebar .phase-time { border-left: 1px solid var(--line); padding-left: 10px; }
+.tpv-badge {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-family: Arial, "Liberation Sans", sans-serif;
+  font-size: 1rem;
+  color: var(--accent);
+  background: var(--subPanel);
+}
+
+.workspace {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: clamp(14px, 1.6vw, 26px);
+}
+.stage {
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--panel);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24);
+  display: flex;
+  flex-direction: column;
+}
+.stage-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 1rem;
+  color: var(--soft);
+  flex: 0 0 auto;
+}
+.stage-top span:first-child { color: var(--gold); font-weight: 700; }
+.stage-canvas {
+  position: relative;
+  background: var(--canvasBg);
+  flex: 1 1 auto;
+  min-height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+}
+.stage-canvas svg.lesson-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: 295px;
+}
+.stage-canvas.compact svg.lesson-svg { max-height: 225px; }
+.stage-canvas.arrival-tight svg.lesson-svg { max-height: 175px; }
+.stage-canvas.ind-tight svg.lesson-svg { max-height: 170px; }
+
+.caprow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-top: 1px solid var(--line);
+  background: var(--subPanel);
+  font-size: 1rem;
+  color: var(--soft);
+  flex: 0 0 auto;
+}
+.glyph { min-width: 20px; text-align: center; font-weight: 800; color: var(--gold); }
+.stage-controls {
+  padding: 7px 11px;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.activity {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.hot {
+  font-family: var(--mono);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+h2, h3, p { margin: 0; }
+.activity h2 { font-size: 1.28rem; font-weight: 700; line-height: 1.15; letter-spacing: -0.015em; color: var(--ink); }
+.sub { color: var(--soft); }
+.acts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+.box, .choicebox, .trapbox {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 7px 10px;
+  background: var(--panel);
+  font-size: 1rem;
+}
+.choicebox { border-left: 4px solid var(--accent); }
+.trapbox { border-left: 4px solid var(--warn); background: var(--subPanel); }
+.choicebox strong { color: var(--accent); }
+.trapbox strong { color: var(--warn); }
+
+.chunk-box {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 7px 10px;
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.chunk-box.start-here { border-left: 4px solid var(--accent); }
+.chunk-tag { font-weight: 700; color: var(--gold); font-size: 1rem; }
+.chunk-controls { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+.write-over {
+  border: 2px dashed var(--gold);
+  border-radius: 8px;
+  padding: 9px 12px;
+  background: var(--subPanel);
+  font-size: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-height: 255px;
+}
+.write-over strong { color: var(--gold); }
+.write-over .wo-lines { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; padding-top: 4px; }
+.write-over .wo-rule { display: block; border-bottom: 1.5px dashed var(--line); min-height: 26px; width: 100%; }
+
+.book-frame {
+  border: 1px solid var(--gold);
+  border-left: 4px solid var(--gold);
+  border-radius: 9px;
+  padding: 7px 11px;
+  background: var(--subPanel);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.bf-header {
+  font-family: var(--mono);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--gold);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 3px;
+}
+.book-frame h3 { font-size: 1rem; color: var(--accent); }
+.book-line { border-bottom: 1.5px dashed var(--line); padding-bottom: 2px; color: var(--ink); font-weight: 600; }
+.help-footer { color: var(--accent); font-weight: 700; padding-top: 2px; }
+
+.check-tile {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--gold);
+  border-radius: 9px;
+  padding: 6px 10px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 1rem;
+}
+.check-tile input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--gold); flex: 0 0 auto; cursor: pointer; }
+
+.bv-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  background: var(--subPanel);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 9px;
+  padding: 6px 10px;
+  font-size: 1rem;
+}
+.bv-tile strong { color: var(--gold); }
+.bv-opts { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.bv-btn {
+  min-height: 32px;
+  padding: 0.22em 0.55em;
+  font-size: 1rem;
+  line-height: 1.2;
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  cursor: pointer;
+}
+.bv-btn[aria-pressed="true"] {
+  background: var(--gold);
+  color: #171411;
+  border-color: var(--gold);
+  font-weight: 700;
+}
+.bv-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 1rem; color: var(--accent); }
+
+.reg-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  background: var(--subPanel);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 7px 10px;
+}
+.reg-bar strong { color: var(--gold); }
+.reg-btn { border-left-width: 5px; }
+.reg-btn.reg-blue { border-left-color: #7eb6f3; }
+.reg-btn.reg-green { border-left-color: var(--accent); }
+.reg-btn.reg-amber { border-left-color: var(--gold); }
+.reg-btn.reg-red { border-left-color: var(--warn); }
+
+.vocab-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.vocab-item {
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 5px 8px;
+  background: var(--subPanel);
+  font-size: 1rem;
+}
+.vocab-item strong { color: var(--gold); }
+
+.routes-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.handover-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.helptext { color: var(--soft); font-size: 1rem; }
+.tally-pill {
+  background: var(--subPanel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 5px 9px;
+  font-weight: 700;
+  color: var(--gold);
+}
+input[type="text"], input[type="number"], select, textarea {
+  padding: 5px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--btnBorder);
+  background: var(--inputBg);
+  color: var(--ink);
+}
+.compact-input { width: 100%; }
+
+.footnav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: nowrap;
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top: 1px solid var(--line);
+  flex: 0 0 auto;
+}
+.steps { display: flex; gap: 5px; flex-wrap: nowrap; justify-content: center; }
+.steps button { min-height: 34px; padding: 0.24em 0.52em; font-size: 1rem; white-space: nowrap; }
+.steps button[aria-current="step"] { background: var(--gold); color: var(--activeInk); border-color: var(--ink); }
+.footnav #prevStageBtn, .footnav #nextStageBtn { white-space: nowrap; }
+
+dialog {
+  max-width: min(760px, 94vw);
+  width: 100%;
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+  padding: 0;
+  background: var(--panel);
+  color: var(--ink);
+}
+dialog::backdrop { background: rgba(6, 5, 4, 0.78); }
+.dhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--subPanel);
+}
+.dhead h2 { font-size: 1.18rem; color: var(--gold); }
+.dbody { padding: 14px 16px 18px; display: grid; gap: 10px; }
+.calm-ring {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 12px;
+  border-radius: 9px;
+  background: var(--subPanel);
+  border: 1px solid var(--line);
+}
+.calm-num { font-family: var(--mono); font-size: 2.1rem; font-weight: 800; color: var(--gold); min-width: 3ch; text-align: center; }
+
+/* Staff Card Tab */
+.staff-card-wrap {
+  background: var(--panel);
+  color: var(--ink);
+  border: 2px solid var(--gold);
+  border-radius: 12px;
+  padding: 18px 22px;
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.staff-banner {
+  background: var(--subPanel);
+  border: 1px solid var(--gold);
+  border-left: 5px solid var(--gold);
+  color: var(--gold);
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-weight: 800;
+  font-size: 1.08rem;
+}
+.seq-note {
+  margin-top: 6px;
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 1rem;
+}
+.staff-card-wrap h2 {
+  font-size: 1.1rem;
+  color: var(--gold);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 4px;
+}
+.staff-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.staff-box {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 10px 14px;
+  background: var(--subPanel);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.staff-table { width: 100%; border-collapse: collapse; font-size: 1rem; }
+.staff-table th, .staff-table td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+.staff-table th { background: var(--card); color: var(--gold); }
+.staff-card-wrap ul, .staff-card-wrap ol { margin: 2px 0 2px 20px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+
+@media (min-width: 1680px) and (min-height: 920px) {
+  html { font-size: 20px; }
+  .shell { padding: 0 28px 14px; }
+  .mast { min-height: 64px; padding: 9px 0; }
+  .brand-wrap img.brand { width: 46px; height: 46px; }
+  .phasebar { margin-bottom: 10px; }
+  .workspace { gap: 28px; }
+  .stage-canvas svg.lesson-svg { max-height: 440px; }
+  .stage-canvas.compact svg.lesson-svg { max-height: 350px; }
+  .stage-canvas.arrival-tight svg.lesson-svg { max-height: 300px; }
+  .stage-canvas.ind-tight svg.lesson-svg { max-height: 270px; }
+  .stage-controls { padding: 11px 15px; gap: 10px; }
+  .activity { gap: 12px; justify-content: space-between; }
+  .box, .choicebox, .trapbox, .chunk-box, .book-frame { padding: 11px 15px; }
+  .write-over { min-height: 360px; padding: 14px 18px; }
+  .write-over .wo-rule { min-height: 36px; }
+  .footnav { margin-top: 12px; padding-top: 10px; }
+}
+
+@media (max-width: 1120px) {
+  .shell { height: auto; }
+  .mast, .footnav, .steps { flex-wrap: wrap; }
+  .workspace, .staff-grid2, .routes-grid, .handover-grid, .vocab-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body><div class="mbm-classroom-bar" role="navigation" aria-label="Lesson links" style="position:static;display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:6px 10px;font-family:system-ui,sans-serif;font-size:15px"><a class="mbmhome" href="../../../index.html" aria-label="Back to the Lessons catalogue" style="color:inherit;text-decoration:none;font-weight:700;padding:4px 9px;border:1px solid currentColor;border-radius:6px;white-space:nowrap">← Lessons</a><a class="mbm-packs-link" href="SCI_BUILD_A2_W06_L1.html" style="color:inherit;text-decoration:none;font-weight:700;font-size:.88em;padding:4px 8px;border:1px solid currentColor;border-radius:6px;line-height:1.2;text-align:center;max-width:100%">Lesson packs and adaptations</a></div>
+<div class="shell">
+  <header class="mast">
+    <div class="brand-wrap">
+      <img class="brand" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCABUAFQDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD5h06xN0xZiViHU+vtW/BbRQriONV98c0lpEIbeOMdhz9anFejSpKC8zGUrgBTsVq+GvD2p+JNRWy0e1aebqx6LGv95m6AV2cmmeCPCXyaxcTeJdWT71tZv5dtG3oz9W/D8qtzSdt2Q5W0PN+M4yM0pGOvH1r0M/E25tPk0Hw/oOlxDpstRI/4s3X8qQfFjxK3Fwmk3Cd0ksEwfyxSvP8Al/EV32PPMUhFejL4t8K62fL8T+FILV24N5pDeUy++w8GquueAd2mSax4Qv013SU5kEa7bi3/AN+Pr+I/Kj2ltJKwc3c4FlBGCAR71nXumRyqWhAjk9uhrTNNNOUFJWZadjkHUoxVhhgcEUVtahYefceYnGRz9aK4JUZJ2RqpI1RW14R8PXnifXbfTLAAPJ8zyN92JB9529hWMK9JDnwd8LYjF8ms+JiSzjhorNeMD03H9D7V3Tk0rLdmEnbYi8XeKbXTdPfwv4KYwaRGdt1eLxLfP0JLf3PQd/pXAgU0U8YzjvVQiorQErABS4qe0tprudYLaNpJW4VV6mt3xJ4T1DRILWae3fypIFeRsghHPVfw4qZVqcJqnKVm9jSNKcouSWiOaIrQ8P63qPh7U47/AEi5e3uU7j7rj+6w7j2qgaaa0aurMz3PQvFOmWHi3w/N4s8N26215bkf2tp0fSMn/lsg/unv/wDWNebmum8A+I38MeJba9Yb7N/3N3EeRJC3DAjv6/hSfEXw+vhvxZeWMB3WTYntX/vQvyv5dPwrKPuvl+4S0djmMUUporQoltIWubqG3T70rrGPqTj+td38a7hT45k0+Li30u2hsolHQBUBP6muP8NuqeIdKd/urdwk/TeK6L4vIyfEzxCH6m53D6FQR+lZv416f5Ev4jks4Br650nwB4b1L4e6dp02mwIJrSOQ3CIBMJGUEuH65yfp2r5FJ+U/SvtGPU20b4aQamkYla00uOcRk4DbYwcZrnxjkuXlN6Vtbnyz488H6j4N1lrLUF3wPlre5UfJMvqPQjuO1Y2o6hPqH2XzyWMEK26d/lXOP519aRv4d+Kngzp5trL1HAltZcfow/Ij2rlPhr8HofD2szalrssN/NBKRZIo+QAdJGB/i9B296I4qNr1F7yDke0dmZvwd+FEdtFFrfiu1WS4cbraxlXIjB/jcHq3oO3fnpx/7Rmj2GleL7FtNtYrUXVr5kqRKFUsGIzgcA4xXuWn+ObDVPHsvhrTSLhre3kmubhTlVdWUbF9T8xyfwrxv9qH/ka9H/68j/6MNZ0ZzlWTn1HJJQ0PGDXf+PT/AGn8PfBOsN80yRS6fK3c+W3y5/DNefmu+1v5Pgl4bV/vSapcuv0AIP612VN4+v6HPLdHnxopM0VoUKjlGDIcMpyD716H8Y0F9qWj+JIBm31mwjlLDoJUAV1+vSvOQa9K8DNH4v8ACN34MuZFXUYGa90h3OMvj54s+4yfxPpWc9GpdiZaannRPyn6V9h67/yRW5/7AY/9Eivj+4hkt5pYLiNopo2KOjDBVhwQRXsF/wDGWO6+Gx8PjS5F1F7QWTz7x5W0LtLAdc4HT1rLEQlNx5e5tCSV7nBeBPF+o+DdZS/0590bYWe3Y/JMnoff0PavSviB8bm1bRfsHhm3ubGSdcXFxKRvVe6pg9/735V4hmlzWsqMJSUmtSVJpWR61+zSf+LhXH/YPl/9DSrn7UX/ACNej/8AXkf/AEYa4X4YeLx4K8UpqklsbqBomgljVsNtbByp6ZBAqf4seNk8ceIYb23tXtbW3hEMSOwLtySSccdT0rJwl7fn6WKuuSxxRyeACT2A716D8Vh/ZWl+FPDOf3unWPnXC+ksp3EH3H9ar/DDRLeS6n8S64Nmg6NiaQsP9fKOUiX1Ocfp61yniTWLjX9dvtUvD+/upTIR2UdlHsBgfhWr96foY7y9DNJoptFWWIpyAR0NT2lzNaXMVxayvFPEweORDgqw5BBrJ0q6EsIjY/vEGPqKvg1MZKSugatoeruNN+KUCSJLb6b42RQro52Q6jgdQf4X/wA/TzrWNLv9Fvns9VtJrS6Q8xyrg/Ueo9xWerFWBUkMDkEdq7vSviVqK2Kaf4ksrTxFpy8LHfLmRB/sydR+Oam0ofDqiLOOxxGaM135ufhnqXzy2XiDRpD1WCRZ4x9N3NH2P4Yw/M2reJbkf3Et0Qn8TT9p5MObyPPycdTXa+FPAlxqFp/a/iCb+xvDsfzSXc42tKP7sSnlifX+dXV8ZeFdCO7wr4TSW6X7t3q8nnMp9Qg4zXJeJvE2r+JrsXGtXslwy/cQ8JGPRVHApXlLbQNX5Gz478WxaxFbaRoVubHw3Y8W9v8AxSN3kk9WP6ZrjSaM012CqWYgAckmqSUVZFJW0QySVY2wx560VgXtwbi4Z1yF6D6UVzSxFnoaKBXVijBlJBHQitjTryWY7ZNpx3xzRRUUG+axUjTFLRRXcZBmjNFFABSUUUARzuUjLDGR61gXV3LOSHb5QfujgUUVzYhuxcCtRRRXGaH/2Q==" alt="Circular gold and dark brown Made by Matt emblem">
+      <div class="brand-text">
+        <strong>Made by Matt · The Walking City</strong>
+        <small>Keep a rock test fair · Autumn 2 · Week 6 · Wed 9 Dec</small>
+      </div>
+    </div>
+    <div class="tools">
+      <div id="fadeGroup" class="acts" style="margin:0">
+        <span class="tools-lbl">Prompt:</span>
+        <button type="button" class="js-fade-btn" data-fade="full" aria-pressed="true">Full help</button>
+        <button type="button" class="js-fade-btn" data-fade="hint" aria-pressed="false">Hint</button>
+        <button type="button" class="js-fade-btn" data-fade="try" aria-pressed="false">Try first</button>
+      </div>
+      <button type="button" id="calmBtn">Calm 60s</button>
+      <button type="button" id="staffToggleBtn" aria-pressed="false">Staff card</button>
+    </div>
+  </header>
+
+  <main class="stage-main" id="stageMain" tabindex="-1">
+
+    <section class="screen" id="scr-title" data-stage="title">
+      <div class="phasebar">
+        <span class="phase-name">TITLE</span>
+        <span class="phase-time">Overview</span>
+        <span class="tpv-badge">Think · Pair · Volunteers</span>
+      </div>
+      <div class="workspace">
+        <section class="stage" aria-label="The Walking City title diagram">
+          <div class="stage-top"><span>THE WALKING CITY</span><span>Story World Briefing</span></div>
+          <div class="stage-canvas"><svg class="lesson-svg" viewBox="0 0 760 380" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Rock permeability method diagram on dark brown: left teal box lists four fair-test controls, and right pale blue box lists Beads up, Soaks in, and Unclear outcomes." style="display:block;width:100%;height:auto;background:#110e0c"><rect x="0" y="0" width="760" height="380" rx="8" fill="#110e0c"/><text x="380" y="34" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#f6c462" text-anchor="middle">Walking City Wall Test — Fair Rock Method (30 s Timer)</text><rect x="40" y="68" width="325" height="225" rx="10" fill="#162030" stroke="#5eead4" stroke-width="2.5"/><text x="202" y="102" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#5eead4" text-anchor="middle">Keep the Same Every Run</text><text x="202" y="144" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">1. Fresh dry flat rock face</text><text x="202" y="178" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">2. Exactly 5 water drops</text><text x="202" y="212" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">3. Same dropper height</text><text x="202" y="246" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f6c462" text-anchor="middle">4. Wait 30 s — check face &amp; tray</text><rect x="395" y="68" width="325" height="225" rx="10" fill="#162030" stroke="#93c5fd" stroke-width="2.5"/><text x="557" y="102" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#93c5fd" text-anchor="middle">Three Fair Verdicts</text><text x="557" y="144" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#5eead4" text-anchor="middle">Beads up -&gt; Wall winner</text><text x="557" y="178" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#fca5a5" text-anchor="middle">Soaks in -&gt; Lets rain in</text><text x="557" y="212" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f6c462" text-anchor="middle">Unclear (ran off) -&gt; Retry</text><text x="557" y="246" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f6c462" text-anchor="middle">on a fresh dry flat face!</text><text x="380" y="338" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#f7f4ec" text-anchor="middle">&quot;Repeats make a result more trustworthy. Changing only one thing makes it fair.&quot;</text></svg></div>
+          <div class="caprow"><span class="glyph">◆</span><span>No cold calling: think time, pair talk, then volunteers (point, speak, type or pass)</span></div>
+          <div class="stage-controls"><div class="bv-tile"><div><strong>British values (20 s recall · Think · Pair · Point or tap · Pass allowed):</strong> Which British value is the crew using when every candidate rock is tested under the exact same five-drop and thirty-second conditions?</div><div class="bv-opts"><button type="button" class="bv-btn js-bv-pick" id="bv_t_0" data-bv="Democracy" aria-pressed="false">Democracy</button><button type="button" class="bv-btn js-bv-pick" id="bv_t_1" data-bv="The rule of law" aria-pressed="false">The rule of law</button><button type="button" class="bv-btn js-bv-pick" id="bv_t_2" data-bv="Individual liberty" aria-pressed="false">Individual liberty</button><button type="button" class="bv-btn js-bv-pick" id="bv_t_3" data-bv="Mutual respect and tolerance of those with different faiths and beliefs" aria-pressed="false">Mutual respect and tolerance of those with different faiths and beliefs</button><button type="button" class="bv-btn js-bv-pick" id="bv_t_4" data-bv="Pass" aria-pressed="false">Pass</button></div><div class="bv-foot"><span class="js-bv-out" id="bvOut_t">Point, tap, or pass.</span></div></div></div>
+        </section>
+        <section class="activity" aria-label="Title goals">
+          <div class="hot">THE WALKING CITY · TODAY'S GOAL</div>
+          <h2>The Walking City — Keep a rock test fair</h2>
+          <p class="sub">The Walking City needs a rock for its new outer wall that keeps the rain out. Two engineers got opposite results because one ran an unfair test without realising it.</p>
+          <div class="choicebox"><strong>Prompt (Full help): </strong><span class="helptext">Read today's story world and tick each "I can" goal as you earn it.</span></div>
+          <label class="check-tile"><input type="checkbox" class="js-ican-tick"> <span>I can say what stays the same</span></label>
+<label class="check-tile"><input type="checkbox" class="js-ican-tick"> <span>I can test rocks the same way each time</span></label>
+<label class="check-tile"><input type="checkbox" class="js-ican-tick"> <span>I can choose the best rock for the wall with a reason</span></label>
+        </section>
+      </div>
+    </section>
+
+    <section class="screen" id="scr-arrival" data-stage="arrival" hidden>
+      <div class="phasebar">
+        <span class="phase-name">ARRIVAL</span>
+        <span class="phase-time">0–3 min</span>
+        <span class="tpv-badge">Think · Pair · Volunteers</span>
+      </div>
+      <div class="workspace">
+        <section class="stage" aria-label="The Walking City arrival visual">
+          <div class="stage-top"><span>THE WALKING CITY</span><span>Arrival Puzzle</span></div>
+          <div class="stage-canvas arrival-tight"><svg class="lesson-svg" viewBox="0 0 760 380" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Rock test arrival comparison on dark brown inside matching pale blue boxes showing Engineer A and Engineer B setups." style="display:block;width:100%;height:auto;background:#110e0c"><rect x="0" y="0" width="760" height="380" rx="8" fill="#110e0c"/><text x="380" y="36" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#f6c462" text-anchor="middle">Walking City Arrival — Compare Engineer A vs Engineer B</text><rect x="42" y="74" width="322" height="215" rx="10" fill="#162030" stroke="#93c5fd" stroke-width="2.5"/><text x="203" y="114" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#93c5fd" text-anchor="middle">Engineer A</text><text x="203" y="162" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">Dry rock 1 (medium): 5 drops</text><text x="203" y="200" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">Dry rock 2 (medium): 5 drops</text><text x="203" y="240" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#cbd5e1" text-anchor="middle">Wait: 30 seconds each</text><rect x="396" y="74" width="322" height="215" rx="10" fill="#162030" stroke="#93c5fd" stroke-width="2.5"/><text x="557" y="114" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#93c5fd" text-anchor="middle">Engineer B</text><text x="557" y="162" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">Big dry rock: 10 drops</text><text x="557" y="200" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">Small dry rock: 3 drops</text><text x="557" y="240" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#cbd5e1" text-anchor="middle">Wait: 30 seconds each</text><text x="380" y="336" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">Point silently to which engineer ran an unfair test comparison</text></svg></div>
+          <div class="caprow"><span class="glyph">◆</span><span>Point quietly first — zero pressure to speak</span></div>
+          <div class="stage-controls">
+            <div class="reg-bar">
+              <div><strong>How ready am I?</strong> <span class="helptext">(pointing only · no names)</span></div>
+              <div class="acts"><button type="button" class="reg-btn reg-blue js-reg-btn" data-reg="Blue">Blue</button><button type="button" class="reg-btn reg-green js-reg-btn" data-reg="Green">Green</button><button type="button" class="reg-btn reg-amber js-reg-btn" data-reg="Amber">Amber</button><button type="button" class="reg-btn reg-red js-reg-btn" data-reg="Red">Red</button></div>
+              <span class="helptext js-reg-out">Tap or point to show how ready you feel (Amber/Red: Calm 60s available).</span>
+            </div>
+            <div class="bv-tile"><div><strong>British values (20 s recall · Think · Pair · Point or tap · Pass allowed):</strong> Which British value is the crew using when every candidate rock is tested under the exact same five-drop and thirty-second conditions?</div><div class="bv-opts"><button type="button" class="bv-btn js-bv-pick" id="bv_a_0" data-bv="Democracy" aria-pressed="false">Democracy</button><button type="button" class="bv-btn js-bv-pick" id="bv_a_1" data-bv="The rule of law" aria-pressed="false">The rule of law</button><button type="button" class="bv-btn js-bv-pick" id="bv_a_2" data-bv="Individual liberty" aria-pressed="false">Individual liberty</button><button type="button" class="bv-btn js-bv-pick" id="bv_a_3" data-bv="Mutual respect and tolerance of those with different faiths and beliefs" aria-pressed="false">Mutual respect and tolerance of those with different faiths and beliefs</button><button type="button" class="bv-btn js-bv-pick" id="bv_a_4" data-bv="Pass" aria-pressed="false">Pass</button></div><div class="bv-foot"><span class="js-bv-out" id="bvOut_a">Point, tap, or pass.</span></div></div>
+          </div>
+        </section>
+        <section class="activity" aria-label="Arrival workbench">
+          <div class="hot">THE WALKING CITY · ARRIVAL (3 MIN)</div>
+          <h2>Arrival — 60-Second Story Puzzle</h2>
+          <div class="choicebox" data-fade-box="arrival"><strong>Prompt (<span class="js-fade-name">Full help</span>): </strong><span class="js-fade-text" data-full="Method: compare rock size and drop count across Engineer A and Engineer B — where did more than one thing change?" data-hint="Starter: &#x27;Engineer ___ ran an unfair test because ___.&#x27;" data-try="Point silently to the unfair comparison and log your starter frame.">Method: compare rock size and drop count across Engineer A and Engineer B — where did more than one thing change?</span></div>
+          <div class="chunk-box" data-chunk="arrival" data-idx="0"><div class="chunk-tag">Step 1 of 2 · Spot the unfair test</div><p>Engineer A tested two dry rocks of matching size with 5 drops each; Engineer B put 10 drops on a big rock and 3 drops on a small rock.</p></div>
+<div class="chunk-box" data-chunk="arrival" data-idx="1" hidden><div class="chunk-tag">Step 2 of 2 · Point quietly</div><p>Point to which engineer ran an unfair test, then write your starter frame.</p></div><div class="chunk-controls"><button type="button" class="main js-next-chunk" data-stage="arrival">Show next step (1 of 2)</button><button type="button" class="ghost js-all-chunks" data-stage="arrival">Show all steps</button></div>
+          <div class="box">
+            <strong>Point or tap your answer (you can pass):</strong>
+            <div class="acts" style="margin-top:4px"><button type="button" class="big-choice js-pick-btn" data-group="arrival">Engineer A</button><button type="button" class="big-choice js-pick-btn" data-group="arrival">Engineer B</button><button type="button" class="big-choice js-pick-btn" data-group="arrival">Pass</button></div>
+            <div class="tally-pill" data-pick-out="arrival" style="margin-top:4px">Pick ready — compare after quiet think time.</div>
+          </div>
+          <div class="book-frame"><div class="bf-header">Autumn 2 · Week 6 · Wednesday 9 December · Keep a rock test fair</div><h3>In your book (frame only)</h3><div class="book-line">Engineer ___ ran an unfair test because ___.</div></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="screen" id="scr-starter" data-stage="starter" hidden>
+      <div class="phasebar">
+        <span class="phase-name">STARTER</span>
+        <span class="phase-time">3–6 min</span>
+        <span class="tpv-badge">Think · Pair · Volunteers</span>
+      </div>
+      <div class="workspace">
+        <section class="stage" aria-label="The Walking City starter visual">
+          <div class="stage-top"><span>THE WALKING CITY</span><span>Starter Link &amp; Key Vocabulary</span></div>
+          <div class="stage-canvas compact"><svg class="lesson-svg" viewBox="0 0 760 380" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Rock permeability method diagram on dark brown: left teal box lists four fair-test controls, and right pale blue box lists Beads up, Soaks in, and Unclear outcomes." style="display:block;width:100%;height:auto;background:#110e0c"><rect x="0" y="0" width="760" height="380" rx="8" fill="#110e0c"/><text x="380" y="34" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#f6c462" text-anchor="middle">Walking City Wall Test — Fair Rock Method (30 s Timer)</text><rect x="40" y="68" width="325" height="225" rx="10" fill="#162030" stroke="#5eead4" stroke-width="2.5"/><text x="202" y="102" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#5eead4" text-anchor="middle">Keep the Same Every Run</text><text x="202" y="144" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">1. Fresh dry flat rock face</text><text x="202" y="178" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">2. Exactly 5 water drops</text><text x="202" y="212" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">3. Same dropper height</text><text x="202" y="246" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f6c462" text-anchor="middle">4. Wait 30 s — check face &amp; tray</text><rect x="395" y="68" width="325" height="225" rx="10" fill="#162030" stroke="#93c5fd" stroke-width="2.5"/><text x="557" y="102" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#93c5fd" text-anchor="middle">Three Fair Verdicts</text><text x="557" y="144" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#5eead4" text-anchor="middle">Beads up -&gt; Wall winner</text><text x="557" y="178" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#fca5a5" text-anchor="middle">Soaks in -&gt; Lets rain in</text><text x="557" y="212" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f6c462" text-anchor="middle">Unclear (ran off) -&gt; Retry</text><text x="557" y="246" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f6c462" text-anchor="middle">on a fresh dry flat face!</text><text x="380" y="338" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#f7f4ec" text-anchor="middle">&quot;Repeats make a result more trustworthy. Changing only one thing makes it fair.&quot;</text></svg></div>
+          <div class="caprow"><span class="glyph">◆</span><span>Key words for today's investigation</span></div>
+          <div class="stage-controls">
+            <strong>Key vocabulary</strong>
+            <div class="vocab-grid"><div class="vocab-item"><strong>Fair test:</strong> Change ONLY the rock type; keep dry face, 5 drops, height &amp; 30 s identical.</div><div class="vocab-item"><strong>Beads up:</strong> Water stays in rounded drops on top and tray remains dry at 30 s.</div><div class="vocab-item"><strong>Soaks in:</strong> Darkened wet rock patch (with dry surrounding tray after 30 s).</div><div class="vocab-item"><strong>Unclear:</strong> Water ran off the edge — retry on a fresh dry flat face and check tray.</div></div>
+          </div>
+        </section>
+        <section class="activity" aria-label="Starter workbench">
+          <div class="hot">THE WALKING CITY · STARTER (3 MIN)</div>
+          <h2>Starter — Set Up Today's Idea</h2>
+          <div class="choicebox" data-fade-box="starter"><strong>Prompt (<span class="js-fade-name">Full help</span>): </strong><span class="js-fade-text" data-full="Look closely at the three bench rocks — can you see open grains or tiny gaps?" data-hint="Rocks with visible gaps between grains tend to let water soak in." data-try="Predict which rock lets rain soak in before testing at the bench.">Look closely at the three bench rocks — can you see open grains or tiny gaps?</span></div>
+          <div class="chunk-box" data-chunk="starter" data-idx="0"><div class="chunk-tag">Step 1 of 2 · Inspect 3 rocks</div><p>Look closely at the three rocks on your tray: which ones show grains or gaps you can see?</p></div>
+<div class="chunk-box" data-chunk="starter" data-idx="1" hidden><div class="chunk-tag">Step 2 of 2 · Predict for bench</div><p>Predict which rock is most likely to soak up water — we put your prediction to the test at the bench.</p></div><div class="chunk-controls"><button type="button" class="main js-next-chunk" data-stage="starter">Show next step (1 of 2)</button><button type="button" class="ghost js-all-chunks" data-stage="starter">Show all steps</button></div>
+          <div class="book-frame"><div class="bf-header">Autumn 2 · Week 6 · Wednesday 9 December · Keep a rock test fair</div><h3>In your book (quick setup line)</h3><div class="book-line">Rock with visible grains/gaps: ___ | Prediction (soaks in / beads up): ___.</div></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="screen" id="scr-ido" data-stage="ido" hidden>
+      <div class="phasebar">
+        <span class="phase-name">I DO</span>
+        <span class="phase-time">6–11 min</span>
+        <span class="tpv-badge">Think · Pair · Volunteers</span>
+      </div>
+      <div class="workspace">
+        <section class="stage" aria-label="The Walking City I do worked diagram">
+          <div class="stage-top"><span>THE WALKING CITY</span><span>Worked Example Model</span></div>
+          <div class="stage-canvas"><svg class="lesson-svg" viewBox="0 0 760 380" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Worked rock permeability example on dark brown: teal box detailing a 5-drop 30-second test on Granite and gold box displaying the completed model book line." style="display:block;width:100%;height:auto;background:#110e0c"><rect x="0" y="0" width="760" height="380" rx="8" fill="#110e0c"/><text x="380" y="34" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#f6c462" text-anchor="middle">I do Worked Fair Run — Granite Wall Test</text><rect x="38" y="68" width="326" height="224" rx="10" fill="#162030" stroke="#5eead4" stroke-width="2.5"/><text x="201" y="102" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#5eead4" text-anchor="middle">Complete Fair Run (Granite)</text><text x="201" y="146" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#f7f4ec" text-anchor="middle">Dry flat face, 5 drops from 3 cm</text><text x="201" y="180" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#f7f4ec" text-anchor="middle">Wait 30 s -&gt; check face &amp; tray</text><text x="201" y="214" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#5eead4" text-anchor="middle">All 5 beads rounded, tray dry</text><text x="201" y="248" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#f6c462" text-anchor="middle">Verdict: Beads up (wall passes)</text><rect x="396" y="68" width="326" height="224" rx="10" fill="#162030" stroke="#f6c462" stroke-width="2.5"/><text x="559" y="102" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#f6c462" text-anchor="middle">Model Book Line</text><text x="559" y="146" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#f7f4ec" text-anchor="middle">Same: dry face, 5 drops, 3 cm, 30 s</text><text x="559" y="180" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#f7f4ec" text-anchor="middle">Granite: 5 beads, tray dry -&gt; Beads</text><text x="559" y="214" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#5eead4" text-anchor="middle">Wall verdict: Build the wall from</text><text x="559" y="248" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#5eead4" text-anchor="middle">Granite (water beaded for 30 s).</text><text x="380" y="338" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#f7f4ec" text-anchor="middle">&quot;Repeats make a result more trustworthy. Changing only one thing makes it fair.&quot;</text></svg></div>
+          <div class="caprow"><span class="glyph">◆</span><span>Follow every real value through the model book line</span></div>
+          <div class="stage-controls">
+            <div class="trapbox"><strong>Common trap to avoid: </strong>Any test run on rocks works even if drop count, starting wetness, or slope varies.</div>
+          </div>
+        </section>
+        <section class="activity" aria-label="I do worked explanation">
+          <div class="hot">THE WALKING CITY · I DO (5 MIN)</div>
+          <h2>I do — Worked Model &amp; Common Trap</h2>
+          <div class="choicebox" data-fade-box="ido"><strong>Prompt (<span class="js-fade-name">Full help</span>): </strong><span class="js-fade-text" data-full="Demo Granite: dry flat face, 5 drops from 3 cm height, 30 s wait -&gt; 5 rounded beads, dry tray -&gt; Beads up." data-hint="Notice: kept dry face, 5 drops, 3 cm height, 30 s identical; repeat builds trust." data-try="Rule: Repeats make a result more trustworthy. Changing only one thing makes it fair.">Demo Granite: dry flat face, 5 drops from 3 cm height, 30 s wait -&gt; 5 rounded beads, dry tray -&gt; Beads up.</span></div>
+          <div class="chunk-box" data-chunk="ido" data-idx="0"><div class="chunk-tag">Step 1 of 2 · Worked fair run (Granite)</div><p>Model one fair run on Granite: fresh dry flat face, 5 drops from 3 cm height, wait 30 s -&gt; 5 beads on top, dry tray -&gt; Verdict: Beads up. Repeats make a result more trustworthy. Changing only one thing makes it fair.</p></div>
+<div class="chunk-box" data-chunk="ido" data-idx="1" hidden><div class="chunk-tag">Step 2 of 2 · Model book line &amp; trap</div><p>Model line: &quot;Same: dry face, 5 drops, 3 cm, 30 s | Demo (Granite): 5 beads, tray dry -&gt; Beads up | Build the wall from Granite because water stayed beaded for 30 s.&quot; Trap: varying drops or slope while blaming the rock.</p></div><div class="chunk-controls"><button type="button" class="main js-next-chunk" data-stage="ido">Show next step (1 of 2)</button><button type="button" class="ghost js-all-chunks" data-stage="ido">Show all steps</button></div>
+          <div class="choicebox"><strong>Key idea: </strong>Repeats make a result more trustworthy. Changing only one thing makes it fair.</div>
+        </section>
+      </div>
+    </section>
+
+    <section class="screen" id="scr-wedo" data-stage="wedo" hidden>
+      <div class="phasebar">
+        <span class="phase-name">WE DO</span>
+        <span class="phase-time">11–20 min</span>
+        <span class="tpv-badge">Think · Pair · Volunteers</span>
+      </div>
+      <div class="workspace">
+        <section class="stage" aria-label="The Walking City We do diagram and interactive controls">
+          <div class="stage-top"><span>THE WALKING CITY</span><span>Hands-On Investigation</span></div>
+          <div class="stage-canvas compact"><svg class="lesson-svg" viewBox="0 0 760 380" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Rock permeability method diagram on dark brown: left teal box lists four fair-test controls, and right pale blue box lists Beads up, Soaks in, and Unclear outcomes." style="display:block;width:100%;height:auto;background:#110e0c"><rect x="0" y="0" width="760" height="380" rx="8" fill="#110e0c"/><text x="380" y="34" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#f6c462" text-anchor="middle">Walking City Wall Test — Fair Rock Method (30 s Timer)</text><rect x="40" y="68" width="325" height="225" rx="10" fill="#162030" stroke="#5eead4" stroke-width="2.5"/><text x="202" y="102" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#5eead4" text-anchor="middle">Keep the Same Every Run</text><text x="202" y="144" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">1. Fresh dry flat rock face</text><text x="202" y="178" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">2. Exactly 5 water drops</text><text x="202" y="212" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">3. Same dropper height</text><text x="202" y="246" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f6c462" text-anchor="middle">4. Wait 30 s — check face &amp; tray</text><rect x="395" y="68" width="325" height="225" rx="10" fill="#162030" stroke="#93c5fd" stroke-width="2.5"/><text x="557" y="102" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#93c5fd" text-anchor="middle">Three Fair Verdicts</text><text x="557" y="144" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#5eead4" text-anchor="middle">Beads up -&gt; Wall winner</text><text x="557" y="178" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#fca5a5" text-anchor="middle">Soaks in -&gt; Lets rain in</text><text x="557" y="212" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f6c462" text-anchor="middle">Unclear (ran off) -&gt; Retry</text><text x="557" y="246" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f6c462" text-anchor="middle">on a fresh dry flat face!</text><text x="380" y="338" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#f7f4ec" text-anchor="middle">&quot;Repeats make a result more trustworthy. Changing only one thing makes it fair.&quot;</text></svg></div>
+          <div class="caprow"><span class="glyph">◆</span><span>Result shapes what we do next</span></div>
+          <div class="stage-controls"><div class="box"><strong>30-Second Drip Timer &amp; Unclear Runoff Rule</strong><div class="acts" style="margin-top:4px"><button type="button" class="main" id="rockTimerBtn">Start 30 s</button><button type="button" class="ghost" id="rockResetBtn">Reset 30 s</button><span class="tally-pill" id="rockClock">30 s ready</span></div><p class="helptext" style="margin-top:4px">Runoff = <strong>unclear</strong>; retry on fresh dry flat face and check rock face &amp; tray.</p></div></div>
+        </section>
+        <section class="activity" aria-label="We do workbench and board write-over space">
+          <div class="hot">THE WALKING CITY · WE DO (9 MIN)</div>
+          <h2>We do — Hands-On Check &amp; Board Write-Over Space</h2>
+          <div class="choicebox" data-fade-box="wedo"><strong>Prompt (<span class="js-fade-name">Full help</span>): </strong><span class="js-fade-text" data-full="Three trays, each with 1 error (wet rock / wrong drop count / slanted face). Fix all 3!" data-hint="Round 3: if water runs off, log &#x27;unclear&#x27;, retry on a fresh dry face, check face &amp; tray." data-try="Write your pair&#x27;s &#x27;keep the same&#x27; checklist from the three fixes.">Three trays, each with 1 error (wet rock / wrong drop count / slanted face). Fix all 3!</span></div>
+          <div class="chunk-box" data-chunk="wedo" data-idx="0"><div class="chunk-tag">Step 1 of 2 · Fix 3 broken trays</div><p>Inspect the three practice trays (each has one fault). Spot and fix all three faults, then run one corrected test using the 30-second timer.</p></div>
+<div class="chunk-box" data-chunk="wedo" data-idx="1" hidden><div class="chunk-tag">Step 2 of 2 · Unclear runoff rule (Round 3)</div><p>Use &#x27;unclear&#x27; if water runs off. Retry on a fresh dry flat face and check BOTH the rock face and the tray before accepting &#x27;soaked in&#x27;. Your fixes become your &#x27;keep the same&#x27; list.</p></div><div class="chunk-controls"><button type="button" class="main js-next-chunk" data-stage="wedo">Show next step (1 of 2)</button><button type="button" class="ghost js-all-chunks" data-stage="wedo">Show all steps</button></div>
+          <div class="write-over" aria-label="Empty board write-over panel for dry-wipe pen">
+            <div><strong>Board Write-Over Space:</strong> Our &#x27;Keep the Same&#x27; List &amp; 3 Tray Fixes</div>
+            <div class="helptext">Write the 3 broken-tray fixes and every variable we keep identical:</div>
+            <div class="wo-lines"><span class="wo-rule"></span><span class="wo-rule"></span><span class="wo-rule"></span><span class="wo-rule"></span><span class="wo-rule"></span></div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="screen" id="scr-selfcheck" data-stage="selfcheck" hidden>
+      <div class="phasebar">
+        <span class="phase-name">SELF-CHECK</span>
+        <span class="phase-time">Readiness check</span>
+        <span class="tpv-badge">Think · Pair · Volunteers</span>
+      </div>
+      <div class="workspace">
+        <section class="stage" aria-label="The Walking City method anchor">
+          <div class="stage-top"><span>THE WALKING CITY</span><span>Method Anchor</span></div>
+          <div class="stage-canvas"><svg class="lesson-svg" viewBox="0 0 760 380" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Rock permeability method diagram on dark brown: left teal box lists four fair-test controls, and right pale blue box lists Beads up, Soaks in, and Unclear outcomes." style="display:block;width:100%;height:auto;background:#110e0c"><rect x="0" y="0" width="760" height="380" rx="8" fill="#110e0c"/><text x="380" y="34" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#f6c462" text-anchor="middle">Walking City Wall Test — Fair Rock Method (30 s Timer)</text><rect x="40" y="68" width="325" height="225" rx="10" fill="#162030" stroke="#5eead4" stroke-width="2.5"/><text x="202" y="102" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#5eead4" text-anchor="middle">Keep the Same Every Run</text><text x="202" y="144" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">1. Fresh dry flat rock face</text><text x="202" y="178" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">2. Exactly 5 water drops</text><text x="202" y="212" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">3. Same dropper height</text><text x="202" y="246" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f6c462" text-anchor="middle">4. Wait 30 s — check face &amp; tray</text><rect x="395" y="68" width="325" height="225" rx="10" fill="#162030" stroke="#93c5fd" stroke-width="2.5"/><text x="557" y="102" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#93c5fd" text-anchor="middle">Three Fair Verdicts</text><text x="557" y="144" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#5eead4" text-anchor="middle">Beads up -&gt; Wall winner</text><text x="557" y="178" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#fca5a5" text-anchor="middle">Soaks in -&gt; Lets rain in</text><text x="557" y="212" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f6c462" text-anchor="middle">Unclear (ran off) -&gt; Retry</text><text x="557" y="246" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f6c462" text-anchor="middle">on a fresh dry flat face!</text><text x="380" y="338" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#f7f4ec" text-anchor="middle">&quot;Repeats make a result more trustworthy. Changing only one thing makes it fair.&quot;</text></svg></div>
+          <div class="caprow"><span class="glyph">◆</span><span>Quick readiness check straight after We do</span></div>
+        </section>
+        <section class="activity" aria-label="Self-check readiness">
+          <div class="hot">THE WALKING CITY · SELF-CHECK</div>
+          <h2>Self-Check — Ready for Independent Work?</h2>
+          <div class="choicebox" data-fade-box="selfcheck"><strong>Prompt (<span class="js-fade-name">Hint</span>): </strong><span class="js-fade-text" data-full="Tick &#x27;I can say what stays the same&#x27; before touching the fresh dry bench set." data-hint="Name dry face, 5 drops, same height, 30 s wait." data-try="Rotate Tester, Recorder, and Photographer across all 3 rocks.">Name dry face, 5 drops, same height, 30 s wait.</span></div>
+          <label class="check-tile"><input type="checkbox" id="selfCheckTick"> <span>I can say what stays the same</span></label>
+          <div class="box">
+            <strong>How ready do you feel right now?</strong>
+            <div class="acts" style="margin-top:4px">
+              <button type="button" class="js-pick-btn" data-group="readiness">On my own</button>
+              <button type="button" class="js-pick-btn" data-group="readiness">With a hint</button>
+              <button type="button" class="js-pick-btn" data-group="readiness">Worked with support (WS)</button>
+            </div>
+            <div class="tally-pill" data-pick-out="readiness" style="margin-top:4px">Select quietly — adaptations stay private.</div>
+          </div>
+          <div class="book-frame"><div class="bf-header">Autumn 2 · Week 6 · Wednesday 9 December · Keep a rock test fair</div><h3>Book Frame — Fair Rock Bench &amp; Wall Choice</h3><div class="book-line">Kept the same every time (5 drops / dry flat face / height / 30 s): ___</div><div class="book-line">Rock A: ___ | Rock B: ___ | Rock C (middle): ___ (time: ___)</div><div class="book-line">Build the wall from ___ because ___.</div><div class="book-line">I showed this by ___</div><div class="help-footer">Help I used: on my own / a hint / worked with support (WS)</div></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="screen" id="scr-independent" data-stage="independent" hidden>
+      <div class="phasebar">
+        <span class="phase-name">INDEPENDENT</span>
+        <span class="phase-time">20–30 min</span>
+        <span class="tpv-badge">Think · Pair · Volunteers</span>
+      </div>
+      <div class="workspace">
+        <section class="stage" aria-label="The Walking City independent studio and book frame">
+          <div class="stage-top"><span>THE WALKING CITY</span><span>10 min (bench: 2-min setup core first)</span></div>
+          <div class="stage-canvas compact"><svg class="lesson-svg" viewBox="0 0 760 380" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Rock permeability method diagram on dark brown: left teal box lists four fair-test controls, and right pale blue box lists Beads up, Soaks in, and Unclear outcomes." style="display:block;width:100%;height:auto;background:#110e0c"><rect x="0" y="0" width="760" height="380" rx="8" fill="#110e0c"/><text x="380" y="34" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#f6c462" text-anchor="middle">Walking City Wall Test — Fair Rock Method (30 s Timer)</text><rect x="40" y="68" width="325" height="225" rx="10" fill="#162030" stroke="#5eead4" stroke-width="2.5"/><text x="202" y="102" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#5eead4" text-anchor="middle">Keep the Same Every Run</text><text x="202" y="144" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">1. Fresh dry flat rock face</text><text x="202" y="178" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">2. Exactly 5 water drops</text><text x="202" y="212" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">3. Same dropper height</text><text x="202" y="246" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f6c462" text-anchor="middle">4. Wait 30 s — check face &amp; tray</text><rect x="395" y="68" width="325" height="225" rx="10" fill="#162030" stroke="#93c5fd" stroke-width="2.5"/><text x="557" y="102" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#93c5fd" text-anchor="middle">Three Fair Verdicts</text><text x="557" y="144" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#5eead4" text-anchor="middle">Beads up -&gt; Wall winner</text><text x="557" y="178" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#fca5a5" text-anchor="middle">Soaks in -&gt; Lets rain in</text><text x="557" y="212" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f6c462" text-anchor="middle">Unclear (ran off) -&gt; Retry</text><text x="557" y="246" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f6c462" text-anchor="middle">on a fresh dry flat face!</text><text x="380" y="338" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#f7f4ec" text-anchor="middle">&quot;Repeats make a result more trustworthy. Changing only one thing makes it fair.&quot;</text></svg></div><div class="caprow"><span class="glyph">◆</span><span>Everyone starts with the 2-minute shared core</span></div><div class="stage-controls"><div class="book-frame"><div class="bf-header">Autumn 2 · Week 6 · Wednesday 9 December · Keep a rock test fair</div><h3>Book Frame — Fair Rock Bench &amp; Wall Choice</h3><div class="book-line">Kept the same every time (5 drops / dry flat face / height / 30 s): ___</div><div class="book-line">Rock A: ___ | Rock B: ___ | Rock C (middle): ___ (time: ___)</div><div class="book-line">Build the wall from ___ because ___.</div><div class="book-line">I showed this by ___</div><div class="help-footer">Help I used: on my own / a hint / worked with support (WS)</div></div></div>
+        </section>
+        <section class="activity" aria-label="Independent shared core, routes and stretch">
+          <div class="hot">THE WALKING CITY · INDEPENDENT (10 MIN (BENCH: 2-MIN SETUP CORE FIRST))</div>
+          <h2>Independent — Shared Core First, Then Your Route</h2>
+          <div class="choicebox" data-fade-box="independent"><strong>Prompt (<span class="js-fade-name">Hint</span>): </strong><span class="js-fade-text" data-full="Use the FRESH dry rock set! Rotate Tester -&gt; Recorder -&gt; Photographer with each rock." data-hint="Aspire challenge: time how fast the middle rock changes (use timer cleanly)." data-try="Finish with: &#x27;Build the wall from ___ because ___.&#x27;">Aspire challenge: time how fast the middle rock changes (use timer cleanly).</span></div>
+          <div class="chunk-box start-here" data-chunk="independent" data-idx="0"><div class="chunk-tag">Step 1 of 2 — Start here · 2-minute shared core</div><p>Collect your fresh dry rock set and complete your book grid header listing what stays the same for every rock.</p></div>
+<div class="chunk-box" data-chunk="independent" data-idx="1" hidden><div class="chunk-tag">Step 2 of 2 · Rotating bench &amp; wall verdict</div><p>Test all three pre-tested rocks (clear soaker, clear beader, in-between), rotating Tester, Recorder, and Photographer with each rock. Log results in a picture grid (Aspire: time the middle rock). Finish: &#x27;Build the wall from ___ because ___.&#x27;</p></div><div class="chunk-controls"><button type="button" class="main js-next-chunk" data-stage="independent">Show next step (1 of 2)</button><button type="button" class="ghost js-all-chunks" data-stage="independent">Show all steps</button></div>
+          <div class="routes-grid"><div class="chunk-box"><div class="chunk-tag">Route 1: Tester</div><p>Measure 5 drops from fixed height onto a dry flat face and repeat if runoff gives &#x27;unclear&#x27;.</p></div>
+<div class="chunk-box"><div class="chunk-tag">Route 2: Recorder</div><p>Run the 30 s timer, inspect both rock face and tray, and log the picture grid (Aspire: time middle rock).</p></div>
+<div class="chunk-box"><div class="chunk-tag">Route 3: Photographer</div><p>Photograph each rock face at 30 s showing beading vs soaking cleanly, plus the shared wall verdict.</p></div></div>
+          <div class="choicebox"><strong>NS+ stretch: </strong>Time to the nearest second when the middle rock starts to darken under 5 drops, and explain why wall builders measure soak speed as well as 30 s beading.</div>
+
+        </section>
+      </div>
+    </section>
+
+    <section class="screen" id="scr-check" data-stage="check" hidden>
+      <div class="phasebar">
+        <span class="phase-name">CHECK</span>
+        <span class="phase-time">30–34 min</span>
+        <span class="tpv-badge">Think · Pair · Volunteers</span>
+      </div>
+      <div class="workspace">
+        <section class="stage" aria-label="The Walking City hinge case visual">
+          <div class="stage-top"><span>THE WALKING CITY</span><span>Hinge Check — New Case</span></div>
+          <div class="stage-canvas"><svg class="lesson-svg" viewBox="0 0 760 380" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Rock hinge tray diagram on dark brown with pale blue borders comparing 3 drops on Rock X against 10 drops on the same Rock X." style="display:block;width:100%;height:auto;background:#110e0c"><rect x="0" y="0" width="760" height="380" rx="8" fill="#110e0c"/><text x="380" y="36" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#f6c462" text-anchor="middle">Hinge Case — Same Rock Type, Different Drops</text><rect x="42" y="74" width="322" height="215" rx="10" fill="#162030" stroke="#93c5fd" stroke-width="2.5"/><text x="203" y="116" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#93c5fd" text-anchor="middle">Tray Side 1</text><text x="203" y="166" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">Rock X (dry flat face)</text><text x="203" y="206" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f6c462" text-anchor="middle">3 water drops · 30 s wait</text><rect x="396" y="74" width="322" height="215" rx="10" fill="#162030" stroke="#93c5fd" stroke-width="2.5"/><text x="557" y="116" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#93c5fd" text-anchor="middle">Tray Side 2</text><text x="557" y="166" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">Rock X (exact same type)</text><text x="557" y="206" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f6c462" text-anchor="middle">10 water drops · 30 s wait</text><text x="380" y="336" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">Fair rock test or not — and what was actually being tested?</text></svg></div>
+          <div class="caprow"><span class="glyph">◆</span><span>Point, speak, type or pass — no cold calling</span></div>
+        </section>
+        <section class="activity" aria-label="Hinge vote and self-check">
+          <div class="hot">THE WALKING CITY · CHECK (4 MIN)</div>
+          <h2>Check — Hinge Question in a New Case</h2>
+          <div class="choicebox" data-fade-box="check"><strong>Prompt (<span class="js-fade-name">Try first</span>): </strong><span class="js-fade-text" data-full="Method: list what stayed the same and what changed on this tray, then name what that tests." data-hint="Starter: &#x27;This tray is ___ for testing rocks; it actually tests ___.&#x27;" data-try="Think -&gt; Pair -&gt; Volunteers (point, speak, type or pass).">Think -&gt; Pair -&gt; Volunteers (point, speak, type or pass).</span></div>
+          <div class="chunk-box" data-chunk="check" data-idx="0"><div class="chunk-tag">Step 1 of 1 · New hinge case</div><p>On a new tray, a pupil keeps the exact same rock type on both sides, but changes 3 drops to 10 drops. Fair rock test or not — and in pairs, say what was actually being tested.</p></div>
+          <div class="box">
+            <strong>Class Vote Tally (point, speak, type or pass):</strong>
+            <div class="acts" style="margin-top:4px"><button type="button" class="js-tally-btn" data-tkey="chk_0">A: Fair</button><button type="button" class="js-tally-btn" data-tkey="chk_1">B: Not fair</button><button type="button" class="js-tally-btn" data-tkey="chk_2">C: Cannot tell</button><button type="button" class="js-tally-btn" data-tkey="chk_3">Pass</button><button type="button" class="ghost js-tally-reset" data-group="chk">Reset</button></div>
+            <div class="acts" style="margin-top:4px"><span class="tally-pill">A: Fair: <span data-tval="chk_0">0</span></span><span class="tally-pill">B: Not fair: <span data-tval="chk_1">0</span></span><span class="tally-pill">C: Cannot tell: <span data-tval="chk_2">0</span></span><span class="tally-pill">Pass: <span data-tval="chk_3">0</span></span></div>
+          </div>
+          <label class="check-tile"><input type="checkbox" id="hingeSelfTick"> <span>Self-check: I can say what stays the same</span></label>
+        </section>
+      </div>
+    </section>
+
+    <section class="screen" id="scr-exit" data-stage="exit" hidden>
+      <div class="phasebar">
+        <span class="phase-name">EXIT</span>
+        <span class="phase-time">34–40 min</span>
+        <span class="tpv-badge">Think · Pair · Volunteers</span>
+      </div>
+      <div class="workspace">
+        <section class="stage" aria-label="The Walking City exit visual and Pupil Voice Loop">
+          <div class="stage-top"><span>THE WALKING CITY</span><span>Exit Transfer &amp; Pupil Voice Loop</span></div>
+          <div class="stage-canvas compact"><svg class="lesson-svg" viewBox="0 0 760 380" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Two-shelf ice test diagram on dark brown with pale blue borders comparing a small light blue 15 g cube for 4 minutes against a larger mid-blue 25 g cube for 7 minutes." style="display:block;width:100%;height:auto;background:#110e0c"><rect x="0" y="0" width="760" height="380" rx="8" fill="#110e0c"/><text x="380" y="36" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#f6c462" text-anchor="middle">Ice Store Exit — Repair This Shelf Test</text><rect x="45" y="74" width="320" height="215" rx="10" fill="#162030" stroke="#93c5fd" stroke-width="2.5"/><text x="205" y="114" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#93c5fd" text-anchor="middle">Shelf A</text><rect x="165" y="138" width="80" height="55" fill="#93c5fd" stroke="#f7f4ec" stroke-width="2"/><text x="205" y="172" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#0c1420" text-anchor="middle">15 g cube</text><text x="205" y="230" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#f7f4ec" text-anchor="middle">Measured for 4 minutes</text><rect x="395" y="74" width="320" height="215" rx="10" fill="#162030" stroke="#93c5fd" stroke-width="2.5"/><text x="555" y="114" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#93c5fd" text-anchor="middle">Shelf B</text><rect x="495" y="130" width="120" height="68" fill="#60a5fa" stroke="#f7f4ec" stroke-width="2"/><text x="555" y="172" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#0c1420" text-anchor="middle">25 g cube</text><text x="555" y="230" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#f7f4ec" text-anchor="middle">Measured for 7 minutes</text><text x="380" y="336" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#5eead4" text-anchor="middle">Spot what makes this unfair — repair the test and say what to compare</text></svg></div>
+          <div class="caprow"><span class="glyph">◆</span><span>Pupil Voice Loop shapes how next lesson opens</span></div>
+          <div class="stage-controls">
+            <strong>Pupil Voice Loop — What Shapes Next Lesson?</strong>
+            <div class="acts"><button type="button" class="js-pvl-btn" data-choice="Soaked rock strength" data-next="open by testing whether a soaked rock crumbles faster">Test rock durability after soaking</button><button type="button" class="js-pvl-btn" data-choice="Wind-wall fair test" data-next="open with three broken wind-test trays to fix">Spot 3 hidden errors in a wind test</button><button type="button" class="js-pvl-btn" data-choice="Sealed stone comparison" data-next="test one sealed vs unsealed stone fairly">Compare natural vs sealed stone</button></div>
+            <div class="tally-pill" id="pvlSentence">You chose ___, so next time we will ___.</div>
+          </div>
+        </section>
+        <section class="activity" aria-label="Exit transfer frame">
+          <div class="hot">THE WALKING CITY · EXIT (6 MIN)</div>
+          <h2>Exit &amp; Pupil Voice Loop — New Transfer Case</h2>
+          <div class="choicebox" data-fade-box="exit"><strong>Prompt (<span class="js-fade-name">Try first</span>): </strong><span class="js-fade-text" data-full="Method: compare Shelf A and Shelf B item by item to check what differed besides the shelf." data-hint="Starter: &#x27;To make the shelf test fair, match ___ and ___, then compare ___.&#x27;" data-try="Complete exit frame and vote in the Pupil Voice Loop.">Complete exit frame and vote in the Pupil Voice Loop.</span></div>
+          <div class="chunk-box" data-chunk="exit" data-idx="0"><div class="chunk-tag">Step 1 of 1 · Ice store transfer (Round 3)</div><p>An ice store tests two shelves: Shelf A holds a 15 g ice cube for 4 minutes; Shelf B holds a 25 g ice cube for 7 minutes. Repair the test and state what to compare.</p></div>
+          <div class="book-frame"><div class="bf-header">Autumn 2 · Week 6 · Wednesday 9 December · Keep a rock test fair</div><h3>Exit Book Frame — Repair the Ice Store Test</h3><div class="book-line">Two faults in the ice test: ___</div><div class="book-line">Repaired fair test (same mass &amp; time) + what to compare: ___</div><div class="book-line">I showed this by ___</div><div class="help-footer">Help I used: on my own / a hint / worked with support (WS)</div></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <nav class="footnav" id="footNav" aria-label="Lesson stages">
+    <button type="button" id="prevStageBtn" disabled>← Back</button>
+    <div class="steps" id="stageSteps">
+      <button type="button" data-stage="title" aria-current="step" aria-pressed="true">Title</button>
+      <button type="button" data-stage="arrival" aria-pressed="false">1 Arrival</button>
+      <button type="button" data-stage="starter" aria-pressed="false">2 Starter</button>
+      <button type="button" data-stage="ido" aria-pressed="false">3 I do</button>
+      <button type="button" data-stage="wedo" aria-pressed="false">4 We do</button>
+      <button type="button" data-stage="selfcheck" aria-pressed="false">5 Self-check</button>
+      <button type="button" data-stage="independent" aria-pressed="false">6 Independent</button>
+      <button type="button" data-stage="check" aria-pressed="false">7 Check</button>
+      <button type="button" data-stage="exit" aria-pressed="false">8 Exit</button>
+    </div>
+    <button type="button" class="main" id="nextStageBtn">Next →</button>
+  </nav>
+
+
+    <section id="staffCardView" class="staff-card-wrap" hidden>
+      <div id="staffCardHeader" class="staff-banner">
+        SCI_BUILD_A2_W06_L1 · The Walking City · Keep a rock test fair · Made by Matt — STAFF CARD (STAFF ONLY — DO NOT PROJECT)
+
+      </div>
+      <div class="staff-box">
+        <p><strong>Care notes &amp; non-negotiables:</strong> No cold calling: think time, pair check, volunteers (point, speak, type or pass). Keep trays lined with paper towels for clean mop-up; keep separate dry rock set untouched until Independent bench.</p>
+        <p><strong>Arrival regulation check (4-colour &#x27;How ready am I?&#x27; point, no names): Blue = calm check-in &amp; clear step 1; Green = ready; Amber or Red = offer Calm 60s reset and a quiet start with zero pressure.</strong></p>
+        <p><strong>Feedback codes:</strong> VF · WS · I · NS(+) · E · R · // · ? (VF verbal · WS with support · I independent · NS(+) next step / stretch · E edit in same colour · R recall · // change point · ? check — no scribing)</p>
+      </div>
+
+      <h2>Minute-by-Minute Plan (40 minutes total)</h2>
+      <table class="staff-table">
+        <thead>
+          <tr>
+            <th style="width:9%">Min</th>
+            <th style="width:12%">Stage</th>
+            <th style="width:27%">Pupils are doing</th>
+            <th style="width:26%">Adult move</th>
+            <th style="width:26%">Support adult (no scribing)</th>
+          </tr>
+        </thead>
+        <tbody><tr><td><strong>0–3</strong></td><td><strong>Arrival</strong></td><td>Point silently to unfair drop/size mismatch; write frame; tick BV recall.</td><td>Spot mismatch without revealing control list yet.</td><td>Support adult: check readiness colour; prompt comparing Engineer A vs B setups — no scribing.</td></tr><tr><td><strong>3–6</strong></td><td><strong>Starter</strong></td><td>Inspect 3 rock textures for visible grains/gaps; predict which soaks up water.</td><td>Log predictions without judging — tested at bench.</td><td>Support adult: prompt inspecting open rock grains and logging pair predictions — no scribing.</td></tr><tr><td><strong>6–11</strong></td><td><strong>I do</strong></td><td>Watch fair-test demo (dry flat face, 5 drops, same height, 30 s) + repeat rule.</td><td>Read exact rule: &#x27;Repeats make a result more trustworthy. Changing only one thing makes it fair.&#x27;</td><td>Support adult: model pointing to dry face, 5 drops, height &amp; 30 s on Granite demo — no scribing.</td></tr><tr><td><strong>11–20</strong></td><td><strong>We do</strong></td><td>Spot &amp; fix 3 faulty practice trays; practise &#x27;unclear&#x27; runoff retry + check face &amp; tray.</td><td>Build class &#x27;keep the same&#x27; list on Write-Over Panel; monitor trays.</td><td>Support adult: check flat trays &amp; enforce &#x27;unclear&#x27; runoff retry; record help level — no scribing.</td></tr><tr><td><strong>20–30</strong></td><td><strong>Independent</strong></td><td>Test FRESH dry set (soaker, beader, middle), rotating Tester/Recorder/Photographer.</td><td>Ensure fresh dry rock face is used on every test and Aspire pupils time middle rock.</td><td>Support adult: protect fresh dry rock set; cue role rotation &amp; NS+ timing; record help level — no scribing.</td></tr><tr><td><strong>30–34</strong></td><td><strong>Check</strong></td><td>Vote on &#x27;same rock, different drops&#x27; hinge case; tick self-check.</td><td>Confirm drop count was the IV, so rock type wasn&#x27;t tested at all.</td><td>Support adult: prompt checking what single factor changed between tray sides — no scribing.</td></tr><tr><td><strong>34–40</strong></td><td><strong>Exit</strong></td><td>Repair ice store test (15g/4min vs 25g/7min) + help line; vote in Pupil Voice Loop.</td><td>Verify both cube mass and wait time are matched before comparing meltwater/mass loss.</td><td>Support adult: check BOTH ice mass and wait time are matched in repair; record help level — no scribing.</td></tr></tbody>
+      </table>
+
+      <div class="staff-grid2">
+        <div class="staff-box">
+          <h2>Kit List &amp; Safety</h2>
+          <ul><li>Two rock sets per bench: Set 1 (We do practice trays) + Set 2 kept strictly dry (Independent: clear soaker, clear beader, in-between)</li><li>Droppers &amp; small water beakers</li><li>Shallow trays + paper towels</li><li>30-second timers + offline photo device</li></ul>
+          <p><strong>Safety:</strong> Keep trays on flat desks; wipe spills immediately so desks and floor stay dry; no flicking droppers.</p>
+        </div>
+        <div class="staff-box">
+          <h2>Misconception &amp; Expert Move</h2>
+
+          <p><strong>Trap:</strong> Thinking a test is fair whenever the timer runs, even when starting wetness, face slope, or drop count changed.</p>
+          <p><strong>Counter-move:</strong> Check BOTH rock face and tray when drops vanish — if water rolled off the side, call it &#x27;unclear&#x27; and retest a fresh dry flat face.</p>
+        </div>
+      </div>
+
+      <div class="staff-box">
+        <h2>Hinge, Exit &amp; British Values Recall Answers (STAFF ONLY)</h2>
+        <p><strong>Arrival &amp; Starter check:</strong> Arrival: Engineer B ran an unfair test because both drop count (10 vs 3) and rock size varied. Starter: rocks with visible open pores/grains usually soak in faster.</p>
+        <p><strong>British values 20s recall answer:</strong> The rule of law — Why: identical fair-test rules apply equally to every candidate rock so no rock gets an unfair advantage.</p>
+        <p><strong>We do expected finding:</strong> Three broken trays fixed: dry flat face, exact 5 drops from fixed height, wait 30 s; water running off = &#x27;unclear&#x27; -&gt; retry on fresh dry flat face and check tray.</p>
+        <p><strong>NS+ stretch expected thinking:</strong> Time to the nearest second when the middle rock starts to darken under 5 drops, and explain why wall builders measure soak speed as well as 30 s beading.</p>
+        <p><strong>Hinge answer:</strong> Option B — Not a fair rock-comparison test. Because the rock stayed identical and drops changed, the test actually measured the effect of water volume (3 vs 10 drops).</p>
+        <p><strong>Exit answer:</strong> Unfair because two variables changed: cube mass (15 g vs 25 g) and time (4 min vs 7 min). Repair: put identical-mass cubes (e.g. both 20 g) on both shelves for the exact same time (e.g. 5 minutes), then compare meltwater collected or final remaining cube mass.</p>
+      </div>
+
+      <div class="staff-grid2">
+        <div class="staff-box">
+          <h2>Visible Success Feedback Lines</h2>
+          <p>Use strictly: <strong>"You did ___ independently. Next, ___."</strong></p>
+          <ul><li>You did spotting the wet rock fault on Tray 1 before starting drops independently. Next, run one repeat on a fresh dry face.</li><li>You did logging &#x27;unclear&#x27; when drops slid off the slanted edge independently. Next, check both rock face and tray at 30 seconds.</li><li>You did repairing both cube mass and time in the ice-store exit case independently. Next, name what measurement proves which shelf stayed cooler.</li></ul>
+        </div>
+        <div class="staff-box">
+          <h2>Three Questions Any Pupil Can Answer</h2>
+          <ol><li>What four things stay the same in every rock test?</li><li>What do we write and do next if water runs off the edge of the rock?</li><li>Why does repeating a test on a fresh dry face make our verdict more trustworthy?</li></ol>
+        </div>
+      </div>
+
+      <div class="staff-box">
+        <h2>Adaptations (fill from the staff-only adaptation doc)</h2>
+        <p>Code only — leave pupil names and needs off this sheet.</p>
+        <table class="staff-table">
+          <thead><tr><th>Code</th><th>Adaptation from staff-only doc</th><th>Help recorded</th></tr></thead>
+          <tbody><tr><td style='height:32px;width:18%'></td><td style='width:58%'></td><td style='width:24%'></td></tr><tr><td style='height:32px;width:18%'></td><td style='width:58%'></td><td style='width:24%'></td></tr><tr><td style='height:32px;width:18%'></td><td style='width:58%'></td><td style='width:24%'></td></tr><tr><td style='height:32px;width:18%'></td><td style='width:58%'></td><td style='width:24%'></td></tr><tr><td style='height:32px;width:18%'></td><td style='width:58%'></td><td style='width:24%'></td></tr><tr><td style='height:32px;width:18%'></td><td style='width:58%'></td><td style='width:24%'></td></tr></tbody>
+        </table>
+      </div>
+    </section>
+</div>
+
+<dialog id="calmDialog" aria-labelledby="calmTitle">
+  <div class="dhead">
+    <h2 id="calmTitle">Calm 60s Reset</h2>
+    <button type="button" id="calmXBtn">Close</button>
+  </div>
+  <div class="dbody">
+    <div class="calm-ring">
+      <div class="calm-num" id="calmSec">60</div>
+      <div>
+        <p><strong>Set materials down calmly and take a steady breath.</strong> Zero points lost. Rejoin whenever steady.</p>
+        <p class="helptext">Rest hands flat. Breathe in slowly for 4 counts, out slowly for 6 counts.</p>
+      </div>
+    </div>
+    <div class="acts">
+      <button type="button" id="calmPauseBtn">Pause timer</button>
+      <button type="button" class="ghost" id="calmResetBtn">Reset 60s</button>
+      <button type="button" class="main" id="calmCloseBtn">Back to my step</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+(function(){
+  const DATA = {"reAccounts": [], "ictFixes": {}, "psheReplies": {}, "calmLine": "Set materials down calmly and take a steady pause in The Walking City."};
+  const screens = Array.from(document.querySelectorAll('.screen'));
+  const stepBtns = Array.from(document.querySelectorAll('.steps [data-stage]'));
+  const fadeBtns = Array.from(document.querySelectorAll('.js-fade-btn'));
+  const staffToggle = document.getElementById('staffToggleBtn');
+  const stageMain = document.getElementById('stageMain');
+  const footNav = document.getElementById('footNav');
+  const staffView = document.getElementById('staffCardView');
+  const fadeGroup = document.getElementById('fadeGroup');
+  const prevBtn = document.getElementById('prevStageBtn');
+  const nextBtn = document.getElementById('nextStageBtn');
+  const calmBtn = document.getElementById('calmBtn');
+  const calmDialog = document.getElementById('calmDialog');
+
+  const STAGE_ORDER = ['title','arrival','starter','ido','wedo','selfcheck','independent','check','exit'];
+  // Part B #7: Full help on I do and We do, Hint on Independent (and Self-check), Try first on Check and Exit
+  const DEFAULT_FADE = {
+    title:'full', arrival:'full', starter:'full', ido:'full',
+    wedo:'full', selfcheck:'hint', independent:'hint', check:'try', exit:'try'
+  };
+  let curIdx = 0;
+
+  function applyFade(mode){
+    fadeBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.fade === mode ? 'true' : 'false'));
+    const labelMap = {full: 'Full help', hint: 'Hint', try: 'Try first'};
+    document.querySelectorAll('[data-fade-box]').forEach(box => {
+      const nm = box.querySelector('.js-fade-name');
+      const tx = box.querySelector('.js-fade-text');
+      if (nm) nm.textContent = labelMap[mode] || 'Full help';
+      if (tx) tx.textContent = tx.dataset[mode] || tx.dataset.full || '';
+    });
+  }
+
+  function showStage(stageKey){
+    const i = STAGE_ORDER.indexOf(stageKey);
+    if (i < 0) return;
+    curIdx = i;
+    screens.forEach(s => { s.hidden = (s.dataset.stage !== stageKey); });
+    stepBtns.forEach(b => {
+      const active = (b.dataset.stage === stageKey);
+      if (active) b.setAttribute('aria-current', 'step');
+      else b.removeAttribute('aria-current');
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    prevBtn.disabled = (curIdx === 0);
+    nextBtn.disabled = (curIdx === STAGE_ORDER.length - 1);
+    applyFade(DEFAULT_FADE[stageKey] || 'full');
+  }
+
+  stepBtns.forEach(b => b.addEventListener('click', () => showStage(b.dataset.stage)));
+  prevBtn.addEventListener('click', () => { if (curIdx > 0) showStage(STAGE_ORDER[curIdx - 1]); });
+  nextBtn.addEventListener('click', () => { if (curIdx < STAGE_ORDER.length - 1) showStage(STAGE_ORDER[curIdx + 1]); });
+  fadeBtns.forEach(b => b.addEventListener('click', () => applyFade(b.dataset.fade)));
+
+  if (staffToggle) {
+    staffToggle.addEventListener('click', () => {
+      const isStaff = staffView.hidden;
+      document.body.classList.toggle('staff-mode', isStaff);
+      stageMain.hidden = isStaff;
+      footNav.hidden = isStaff;
+      fadeGroup.hidden = isStaff;
+      staffView.hidden = !isStaff;
+      staffToggle.setAttribute('aria-pressed', isStaff ? 'true' : 'false');
+      staffToggle.textContent = isStaff ? 'Back to lesson' : 'Staff card';
+    });
+  }
+
+  // Calm 60s dialog (house style)
+  let calmSec = 60, calmRunning = false, calmIv = null;
+  function stopCalm(){
+    if (calmIv) { clearInterval(calmIv); calmIv = null; }
+    calmRunning = false;
+  }
+  function updateCalmUi(){
+    const n = document.getElementById('calmSec');
+    const pb = document.getElementById('calmPauseBtn');
+    if (n) n.textContent = String(calmSec);
+    if (pb) pb.textContent = calmRunning ? 'Pause timer' : 'Resume timer';
+  }
+  if (calmBtn && calmDialog) {
+    calmBtn.addEventListener('click', () => {
+      stopCalm();
+      calmSec = 60;
+      calmRunning = true;
+      updateCalmUi();
+      if (!calmDialog.open) calmDialog.showModal();
+      calmIv = setInterval(() => {
+        if (!calmRunning) return;
+        calmSec = Math.max(0, calmSec - 1);
+        updateCalmUi();
+        if (calmSec === 0) { stopCalm(); updateCalmUi(); }
+      }, 1000);
+    });
+    document.getElementById('calmPauseBtn').addEventListener('click', () => { calmRunning = !calmRunning; updateCalmUi(); });
+    document.getElementById('calmResetBtn').addEventListener('click', () => { calmSec = 60; calmRunning = true; updateCalmUi(); });
+    document.getElementById('calmCloseBtn').addEventListener('click', () => { stopCalm(); if (calmDialog.open) calmDialog.close(); });
+    document.getElementById('calmXBtn').addEventListener('click', () => { stopCalm(); if (calmDialog.open) calmDialog.close(); });
+    calmDialog.addEventListener('close', stopCalm);
+  }
+
+  // Progressive chunk reveal
+  document.querySelectorAll('.js-next-chunk').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const st = btn.dataset.stage;
+      const chunks = Array.from(document.querySelectorAll('.chunk-box[data-chunk="' + st + '"]'));
+      const hiddenIdx = chunks.findIndex(c => c.hidden);
+      if (hiddenIdx >= 0) {
+        chunks[hiddenIdx].hidden = false;
+        const shown = chunks.filter(c => !c.hidden).length;
+        if (shown >= chunks.length) {
+          btn.disabled = true;
+          btn.textContent = 'All ' + chunks.length + ' steps shown';
+        } else {
+          btn.textContent = 'Show next step (' + shown + ' of ' + chunks.length + ')';
+        }
+      }
+    });
+  });
+  document.querySelectorAll('.js-all-chunks').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const st = btn.dataset.stage;
+      const chunks = Array.from(document.querySelectorAll('.chunk-box[data-chunk="' + st + '"]'));
+      chunks.forEach(c => { c.hidden = false; });
+      const nxt = document.querySelector('.js-next-chunk[data-stage="' + st + '"]');
+      if (nxt) { nxt.disabled = true; nxt.textContent = 'All ' + chunks.length + ' steps shown'; }
+    });
+  });
+
+  // Sync BV recall choice between Title & Arrival
+  const bvPicks = Array.from(document.querySelectorAll('.js-bv-pick'));
+  const bvOuts = Array.from(document.querySelectorAll('.js-bv-out'));
+  bvPicks.forEach(btn => btn.addEventListener('click', () => {
+    const val = btn.dataset.bv || '';
+    bvPicks.forEach(b => b.setAttribute('aria-pressed', b.dataset.bv === val ? 'true' : 'false'));
+    const msg = val === 'Pass' ? 'Recorded: Pass (no penalty).' : ('Selected: ' + val);
+    bvOuts.forEach(o => { o.textContent = msg; });
+  }));
+
+  // Arrival 4-colour regulation check (point/tap only, no names)
+  document.querySelectorAll('.js-reg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.js-reg-btn').forEach(x => x.setAttribute('aria-pressed', x === btn ? 'true' : 'false'));
+      const out = document.querySelector('.js-reg-out');
+      const v = btn.dataset.reg || '';
+      if (out) {
+        if (v.startsWith('Amber') || v.startsWith('Red')) {
+          out.textContent = v + ' noted privately — Calm 60s and a quiet start are ready.';
+        } else {
+          out.textContent = v + ' noted privately — ready to start.';
+        }
+      }
+    });
+  });
+
+  // Choice pick buttons
+  document.querySelectorAll('.js-pick-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const g = btn.dataset.group;
+      document.querySelectorAll('.js-pick-btn[data-group="' + g + '"]').forEach(x => x.setAttribute('aria-pressed', x === btn ? 'true' : 'false'));
+      const out = document.querySelector('[data-pick-out="' + g + '"]');
+      if (out) out.textContent = 'Selected: ' + btn.textContent + ' (discuss in pair or keep private)';
+    });
+  });
+
+  // Tallies
+  const counts = {};
+  document.querySelectorAll('.js-tally-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const k = btn.dataset.tkey;
+      counts[k] = (counts[k] || 0) + 1;
+      const sp = document.querySelector('[data-tval="' + k + '"]');
+      if (sp) sp.textContent = String(counts[k]);
+    });
+  });
+  document.querySelectorAll('.js-tally-reset').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const grp = btn.dataset.group;
+      document.querySelectorAll('[data-tval^="' + grp + '_"]').forEach(sp => {
+        counts[sp.dataset.tval] = 0;
+        sp.textContent = '0';
+      });
+    });
+  });
+
+  // Pupil Voice Loop
+  document.querySelectorAll('.js-pvl-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.js-pvl-btn').forEach(x => x.setAttribute('aria-pressed', x === btn ? 'true' : 'false'));
+      const el = document.getElementById('pvlSentence');
+      if (el) el.textContent = 'You chose ' + btn.dataset.choice + ', so next time we will ' + btn.dataset.next + '.';
+    });
+  });
+
+  // Lesson-specific widgets (same offline interactions preserved)
+  const humCalc = document.getElementById('humCalcBtn');
+  if (humCalc) {
+    humCalc.addEventListener('click', () => {
+      const aCmV = document.getElementById('humACm').value.trim();
+      const aScV = document.getElementById('humAScale').value.trim();
+      const bCmV = document.getElementById('humBCm').value.trim();
+      const bScV = document.getElementById('humBScale').value.trim();
+      if (!aCmV || !aScV || !bCmV || !bScV) {
+        document.getElementById('humResult').textContent = 'Measure first and enter all four numbers above.';
+        return;
+      }
+      const a = Number(aCmV) * Number(aScV);
+      const b = Number(bCmV) * Number(bScV);
+      document.getElementById('humResult').textContent = 'Map A width = ' + a + ' km | Map B width = ' + b + ' km — write verdict on the board.';
+    });
+  }
+  const humMatch = document.getElementById('humCheckMatchBtn');
+  if (humMatch) {
+    humMatch.addEventListener('click', () => {
+      const sc = document.getElementById('humSameScale').value;
+      const lay = document.getElementById('humLayer').value;
+      const ok = lay.indexOf('Same Date') >= 0;
+      document.getElementById('humMatchStatus').textContent = ok
+        ? 'Both places matched at ' + sc + ' km/cm with same key and date — fair comparison ready.'
+        : 'Mismatch detected: different dates mean buildings cannot be fairly compared yet.';
+    });
+  }
+
+  let relayT0 = 0, relayIv = null, relayRun = 0;
+  const rStart = document.getElementById('relayStartBtn');
+  if (rStart) {
+    const rClk = document.getElementById('relayClock');
+    const rLog = document.getElementById('relayLog');
+    const logs = [];
+    rStart.addEventListener('click', () => {
+      if (relayIv) return;
+      relayT0 = Date.now();
+      relayIv = setInterval(() => { rClk.textContent = ((Date.now() - relayT0) / 1000).toFixed(1) + ' s'; }, 100);
+    });
+    document.getElementById('relayStopBtn').addEventListener('click', () => {
+      if (!relayIv) return;
+      clearInterval(relayIv); relayIv = null;
+      const elapsed = ((Date.now() - relayT0) / 1000).toFixed(1);
+      relayRun = (relayRun % 2) + 1;
+      const acc = document.getElementById(relayRun === 1 ? 'relayR1Acc' : 'relayR2Acc').value;
+      logs[relayRun - 1] = 'Run ' + relayRun + ': ' + acc + ' (' + elapsed + ' s)';
+      rLog.textContent = logs.filter(Boolean).join('  |  ');
+    });
+    document.getElementById('relayResetBtn').addEventListener('click', () => {
+      if (relayIv) { clearInterval(relayIv); relayIv = null; }
+      rClk.textContent = '0.0 s'; logs.length = 0; relayRun = 0;
+      rLog.textContent = 'Run 1: — | Run 2: —';
+    });
+  }
+
+  const sciBtn = document.getElementById('sciCalcBtn');
+  if (sciBtn) {
+    sciBtn.addEventListener('click', () => {
+      const s1V = document.getElementById('sciSq1').value.trim();
+      const s2V = document.getElementById('sciSq2').value.trim();
+      if (!s1V || !s2V) {
+        document.getElementById('sciOut').textContent = 'Count squares on paper first and enter both numbers above.';
+        return;
+      }
+      const s1 = Math.max(1, Number(s1V));
+      const s2 = Math.max(1, Number(s2V));
+      document.getElementById('sciOut').textContent =
+        'Area counted: ' + s1 + ' vs ' + s2 + ' sq | Energy per square in our model: ' + (12 / s1).toFixed(2) + ' vs ' + (12 / s2).toFixed(2) + ' units/sq (no temperature measured).';
+    });
+  }
+
+  document.querySelectorAll('.js-reveal-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const k = btn.dataset.rev;
+      if (k.startsWith('re')) {
+        const idx = Number(k.slice(2)) - 1;
+        document.getElementById('reRevealBox').textContent = DATA.reAccounts[idx] || '';
+      } else if (k.startsWith('ict_')) {
+        document.getElementById('ictFixPriority').textContent = DATA.ictFixes[k] || '';
+      } else if (k.startsWith('pshe_')) {
+        document.getElementById('psheReplyBox').textContent = DATA.psheReplies[k] || '';
+      }
+    });
+  });
+
+  const ictTitleIn = document.getElementById('ictTitleIn');
+  if (ictTitleIn) {
+    const slides = [
+      {t: 'Slide 1', d: '', c: false, o: false},
+      {t: 'Signal chart', d: '', c: true, o: false},
+      {t: 'Depth alarm', d: '', c: false, o: true},
+      {t: 'Power log', d: '', c: true, o: true}
+    ];
+    let saved = null, curS = 0;
+    const dIn = document.getElementById('ictDescIn');
+    const stBox = document.getElementById('ictStatusBox');
+    const editor = document.getElementById('ictEditor');
+    function loadSlide(i){
+      curS = i;
+      document.querySelectorAll('.js-ict-slide').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.s) === i ? 'true' : 'false'));
+      ictTitleIn.value = slides[i].t;
+      dIn.value = slides[i].d;
+      stBox.textContent = 'Slide ' + (i+1) + ' | Contrast: ' + (slides[i].c ? 'Dark-on-light OK' : 'Low contrast fault') + ' | Order: ' + (slides[i].o ? '1.Title -> 2.Chart -> 3.Summary' : 'Broken order');
+    }
+    ictTitleIn.addEventListener('input', () => { slides[curS].t = ictTitleIn.value; });
+    dIn.addEventListener('input', () => { slides[curS].d = dIn.value; });
+    document.querySelectorAll('.js-ict-slide').forEach(b => b.addEventListener('click', () => loadSlide(Number(b.dataset.s))));
+    document.getElementById('ictContrastBtn').addEventListener('click', () => { slides[curS].c = !slides[curS].c; loadSlide(curS); });
+    document.getElementById('ictOrderBtn').addEventListener('click', () => { slides[curS].o = true; loadSlide(curS); });
+    document.getElementById('ictSaveBtn').addEventListener('click', () => {
+      saved = JSON.parse(JSON.stringify(slides));
+      stBox.textContent = 'Saved 4 slides offline. Close then Reopen saved file for an adult.';
+    });
+    document.getElementById('ictCloseBtn').addEventListener('click', () => {
+      editor.hidden = true;
+      stBox.textContent = 'File closed. Press Reopen to verify saved title, order & alt held.';
+    });
+    document.getElementById('ictReopenBtn').addEventListener('click', () => {
+      editor.hidden = false;
+      if (!saved) { stBox.textContent = 'Nothing saved yet — press Save first.'; return; }
+      for (let k=0;k<4;k++) slides[k] = saved[k];
+      loadSlide(curS);
+      const hasDesc = slides.filter(x => x.d.trim().length > 4).length;
+      stBox.textContent = 'Reopened saved offline briefing: ' + hasDesc + '/4 slides have descriptions saved.';
+    });
+    loadSlide(0);
+  }
+
+  const rsheTw = document.getElementById('rsheTwistBtn');
+  if (rsheTw) {
+    let flipped = false;
+    rsheTw.addEventListener('click', () => {
+      flipped = !flipped;
+      document.getElementById('rsheTwistText').textContent = flipped
+        ? 'Card 6 TWIST: "If it suits, you can say no and LOSE your place." — Move any decisions that change!'
+        : 'Card 6 original: "If it suits, you can say no and keep your place."';
+    });
+    document.getElementById('rshePrivBtn').addEventListener('click', () => {
+      const bx = document.getElementById('rshePrivBox');
+      bx.hidden = !bx.hidden;
+    });
+  }
+
+  const moss10 = document.getElementById('mossDraw10');
+  if (moss10) {
+    let poolTotal = 0, poolGlow = 0;
+    function drawN(n){
+      let g = 0;
+      for (let i = 0; i < n; i++) { if (Math.random() < 0.5) g++; }
+      poolTotal += n; poolGlow += g;
+      const pct = Math.round((g / n) * 100);
+      const poolPct = Math.round((poolGlow / poolTotal) * 100);
+      document.getElementById('mossLast').textContent = 'Sample of ' + n + ': ' + g + ' glowing (Aa), ' + (n - g) + ' dark (aa) = ' + pct + '% glowing (counters replaced).';
+      document.getElementById('mossPool').textContent = 'Class pool total: ' + poolTotal + ' seeds | Glowing (Aa): ' + poolGlow + ' (' + poolPct + '%) | Non-glowing (aa): ' + (poolTotal - poolGlow);
+    }
+    moss10.addEventListener('click', () => drawN(10));
+    document.getElementById('mossDraw20').addEventListener('click', () => drawN(20));
+    document.getElementById('mossReset').addEventListener('click', () => {
+      poolTotal = 0; poolGlow = 0;
+      document.getElementById('mossLast').textContent = 'Last draw: tap Draw 10 or Draw 20 (counters replaced).';
+      document.getElementById('mossPool').textContent = 'Class pool total: 0 seeds | Glowing (Aa): 0 | Non-glowing (aa): 0';
+    });
+  }
+
+  const rockBtn = document.getElementById('rockTimerBtn');
+  if (rockBtn) {
+    let rockS = 30, rockIv = null;
+    const rc = document.getElementById('rockClock');
+    rockBtn.addEventListener('click', () => {
+      if (rockIv) return;
+      rockS = 30; rc.textContent = '30 s';
+      rockIv = setInterval(() => {
+        rockS -= 1;
+        rc.textContent = rockS > 0 ? (rockS + ' s waiting...') : '30 s done — check rock face AND tray!';
+        if (rockS <= 0) { clearInterval(rockIv); rockIv = null; }
+      }, 1000);
+    });
+    document.getElementById('rockResetBtn').addEventListener('click', () => {
+      if (rockIv) { clearInterval(rockIv); rockIv = null; }
+      rc.textContent = '30 s ready';
+    });
+  }
+
+  const cueBtn = document.getElementById('artCuePlayBtn');
+  if (cueBtn) {
+    let cueIv = null;
+    cueBtn.addEventListener('click', () => {
+      if (cueIv) return;
+      let sec = 6;
+      const st = document.getElementById('artCueStatus');
+      st.textContent = 'Replaying timing cue: 6 s remaining...';
+      cueIv = setInterval(() => {
+        sec -= 1;
+        if (sec <= 0) {
+          clearInterval(cueIv); cueIv = null;
+          st.textContent = 'Cue finished — collect exact witness phrase below.';
+        } else {
+          st.textContent = 'Replaying timing cue: ' + sec + ' s remaining...';
+        }
+      }, 1000);
+    });
+  }
+
+  const vocTw = document.getElementById('vocTwistBtn');
+  if (vocTw) {
+    vocTw.addEventListener('click', () => {
+      document.getElementById('vocTwistBox').textContent = 'TWIST LABEL: Winter Berry Oat Bite — "Contains OATS. May contain MILK & NUTS." Checked swap forced onto costing: Spiced Apple Loaf (8/pack = £2.00, verified nut-free tray).';
+    });
+    document.getElementById('vocClearBtn').addEventListener('click', () => {
+      document.getElementById('vocTwistBox').textContent = 'Check empty packets/cards first, then reveal Twist Label.';
+    });
+  }
+  const vocCostBtn = document.getElementById('vocCostBtn');
+  if (vocCostBtn) {
+    vocCostBtn.addEventListener('click', () => {
+      const pV = document.getElementById('vocPrice').value.trim();
+      const sV = document.getElementById('vocServ').value.trim();
+      if (!pV || !sV) {
+        document.getElementById('vocCostOut').textContent = 'Check the pack label first and enter price and servings.';
+        return;
+      }
+      const price = Number(pV);
+      const serv = Math.max(1, Number(sV));
+      const packs = Math.ceil(10 / serv);
+      const spend = packs * price;
+      const each = price / serv;
+      const used = each * 10;
+      const left = packs * serv - 10;
+      document.getElementById('vocCostOut').textContent =
+        'Buy ' + packs + ' pack(s): spend £' + spend.toFixed(2) + ' | Per serving: £' + each.toFixed(2) + ' | Used for 10: £' + used.toFixed(2) + ' | Left: ' + left;
+    });
+  }
+
+  showStage('title');
+})();
+</script>
+</body>
+</html>
