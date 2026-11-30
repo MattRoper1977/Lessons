@@ -609,6 +609,12 @@ def clean_pdf(data, path):
                 changed = True
         if _line_fallback(page, kind, notes):
             changed = True
+        for ln in page.get_links():
+            uri = ln.get("uri")
+            if uri and rules.clean_uri(uri) != uri:
+                ln["uri"] = rules.clean_uri(uri)
+                page.update_link(ln)
+                changed = True
         for r in key_spots:
             _write_key(page, rules.key_for(path), (r.x0, r.y0, r.x1, r.y1),
                        {"origin": (r.x0, r.y1 - 3)})
