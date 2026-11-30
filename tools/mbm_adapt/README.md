@@ -81,3 +81,23 @@ untouched.
 - Reading a pupil's six-axis record into a lesson: one pupil's profile on a
   shared board singles them out.
 - Spaced repetition that remembers between lessons: needs storage.
+
+## Adaptive-teaching lint (report only)
+
+`adaptive_teaching_lint.py` (standard library only, read-only) reports on four
+standards: anchored Arrival, diagnostic hinge, re-model + fade, and the
+least-help-first adult ladder. It **never blocks**: exit code is 0 whatever it
+finds. Run it on Week 7+ lessons only, never on observation-week pages.
+
+```sh
+python3 tools/mbm_adapt/adaptive_teaching_lint.py --selftest        # 13 checks
+python3 tools/mbm_adapt/adaptive_teaching_lint.py PATH --counts-only
+```
+
+House tuning over the original: anchored recall (last lesson's rule or diagram
+on screen, applied to a new case) satisfies the Arrival rule, so it agrees with
+the pedagogy audit; it reads the helper's markup (`data-mbm-step`, `-opt`,
+`-trap`, `-remodel`, `-scaffold`, `-spec`) and the school's "(I do)" / "(We do)"
+labels; ladder rungs match the Week 7 staff-card wording; an adult scribing for
+the pupil is flagged, not counted as a rung; a file's own name beats its folder
+when grouping a lesson.
