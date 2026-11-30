@@ -1,0 +1,1361 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Lesson resource">
+<meta name="creator" content="Lesson resource">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>The Quiet Harbour Pavilion — Hope and remembrance · Made by Matt</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #171411;
+  --panel: #221d18;
+  --card: #2e2720;
+  --ink: #f7f3eb;
+  --soft: #d7cdc0;
+  --line: #57493c;
+  --gold: #f3b562;
+  --accent: #7ed6a7;
+  --warn: #f18f82;
+  --canvasBg: #110e0c;
+  --subPanel: #1c1713;
+  --inputBg: #120f0c;
+  --btnHover: #3d332a;
+  --btnBorder: #6b5a4b;
+  --activeInk: #14110e;
+  --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --body: 1rem;
+  --small: 1rem;
+  --pad: clamp(14px, 1.6vw, 26px);
+  font-family: Arial, "Liberation Sans", sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+html { font-size: 16px; }
+* { box-sizing: border-box; }
+html, body { max-width: 100%; overflow-x: hidden; }
+body {
+  margin: 0;
+  min-width: 0;
+  font-size: var(--body);
+  line-height: 1.32;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: Arial, "Liberation Sans", sans-serif;
+}
+button, textarea, input, select { font: inherit; font-size: 1rem; color: var(--ink); max-width: 100%; }
+button, summary { touch-action: manipulation; }
+button {
+  color: var(--ink);
+  border: 1px solid var(--btnBorder);
+  border-radius: 8px;
+  min-height: 36px;
+  padding: 0.30em 0.70em;
+  background: var(--card);
+  font-weight: 700;
+  line-height: 1.18;
+  cursor: pointer;
+}
+button:hover:not(:disabled) { background: var(--btnHover); border-color: var(--accent); }
+button:disabled { opacity: 0.45; cursor: default; }
+button[aria-pressed="true"] {
+  background: var(--gold);
+  color: var(--activeInk);
+  border-color: var(--ink);
+}
+button.main {
+  background: var(--accent);
+  color: var(--activeInk);
+  border-color: var(--accent);
+  font-weight: 800;
+}
+button.main:hover:not(:disabled) { filter: brightness(1.08); border-color: var(--ink); }
+button.ghost { background: transparent; border-color: var(--btnBorder); color: var(--ink); }
+button.big-choice { min-height: 40px; text-align: left; flex: 1 1 160px; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+#stageMain:focus { outline: none; }
+[hidden] { display: none !important; }
+
+.shell {
+  min-height: 100vh;
+  height: 100vh;
+  max-width: 1920px;
+  margin: 0 auto;
+  padding: 0 var(--pad) 10px;
+  display: flex;
+  flex-direction: column;
+}
+body.staff-mode .shell { height: auto; min-height: 100vh; }
+
+.mast {
+  min-height: 54px;
+  padding: 6px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: nowrap;
+  border-bottom: 1px solid var(--line);
+  flex: 0 0 auto;
+}
+.brand-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-wrap img.brand {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  object-fit: cover;
+  border: 1px solid var(--gold);
+}
+.brand-text { min-width: 0; }
+.brand-text strong { display: block; font-size: 1rem; letter-spacing: -0.015em; color: var(--ink); line-height: 1.15; }
+.brand-text small { display: block; font-size: 1rem; color: var(--soft); font-weight: 600; line-height: 1.15; }
+
+.tools { display: flex; gap: 6px; flex-wrap: nowrap; justify-content: flex-end; align-items: center; flex: 0 0 auto; }
+.tools-lbl { font-size: 1rem; color: var(--soft); font-weight: 700; white-space: nowrap; }
+.tools button { font-size: 1rem; min-height: 34px; padding: 0.25em 0.62em; white-space: nowrap; }
+
+main.stage-main {
+  flex: 1 1 0;
+  min-height: 0;
+  padding: 7px 0 2px;
+  display: flex;
+  flex-direction: column;
+}
+.screen {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.phasebar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: nowrap;
+  font-family: var(--mono);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--soft);
+  margin-bottom: 6px;
+  flex: 0 0 auto;
+}
+.phasebar .phase-name { color: var(--gold); text-transform: uppercase; }
+.phasebar .phase-time { border-left: 1px solid var(--line); padding-left: 10px; }
+.tpv-badge {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-family: Arial, "Liberation Sans", sans-serif;
+  font-size: 1rem;
+  color: var(--accent);
+  background: var(--subPanel);
+}
+
+.workspace {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: clamp(14px, 1.6vw, 26px);
+}
+.stage {
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--panel);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24);
+  display: flex;
+  flex-direction: column;
+}
+.stage-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 1rem;
+  color: var(--soft);
+  flex: 0 0 auto;
+}
+.stage-top span:first-child { color: var(--gold); font-weight: 700; }
+.stage-canvas {
+  position: relative;
+  background: var(--canvasBg);
+  flex: 1 1 auto;
+  min-height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+}
+.stage-canvas svg.lesson-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: 295px;
+}
+.stage-canvas.compact svg.lesson-svg { max-height: 225px; }
+.stage-canvas.arrival-tight svg.lesson-svg { max-height: 175px; }
+.stage-canvas.ind-tight svg.lesson-svg { max-height: 170px; }
+
+.caprow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-top: 1px solid var(--line);
+  background: var(--subPanel);
+  font-size: 1rem;
+  color: var(--soft);
+  flex: 0 0 auto;
+}
+.glyph { min-width: 20px; text-align: center; font-weight: 800; color: var(--gold); }
+.stage-controls {
+  padding: 7px 11px;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.activity {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.hot {
+  font-family: var(--mono);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+h2, h3, p { margin: 0; }
+.activity h2 { font-size: 1.28rem; font-weight: 700; line-height: 1.15; letter-spacing: -0.015em; color: var(--ink); }
+.sub { color: var(--soft); }
+.acts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+.box, .choicebox, .trapbox {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 7px 10px;
+  background: var(--panel);
+  font-size: 1rem;
+}
+.choicebox { border-left: 4px solid var(--accent); }
+.trapbox { border-left: 4px solid var(--warn); background: var(--subPanel); }
+.choicebox strong { color: var(--accent); }
+.trapbox strong { color: var(--warn); }
+
+.chunk-box {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 7px 10px;
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.chunk-box.start-here { border-left: 4px solid var(--accent); }
+.chunk-tag { font-weight: 700; color: var(--gold); font-size: 1rem; }
+.chunk-controls { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+.write-over {
+  border: 2px dashed var(--gold);
+  border-radius: 8px;
+  padding: 9px 12px;
+  background: var(--subPanel);
+  font-size: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-height: 255px;
+}
+.write-over strong { color: var(--gold); }
+.write-over .wo-lines { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; padding-top: 4px; }
+.write-over .wo-rule { display: block; border-bottom: 1.5px dashed var(--line); min-height: 26px; width: 100%; }
+
+.book-frame {
+  border: 1px solid var(--gold);
+  border-left: 4px solid var(--gold);
+  border-radius: 9px;
+  padding: 7px 11px;
+  background: var(--subPanel);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.bf-header {
+  font-family: var(--mono);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--gold);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 3px;
+}
+.book-frame h3 { font-size: 1rem; color: var(--accent); }
+.book-line { border-bottom: 1.5px dashed var(--line); padding-bottom: 2px; color: var(--ink); font-weight: 600; }
+.help-footer { color: var(--accent); font-weight: 700; padding-top: 2px; }
+
+.check-tile {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--gold);
+  border-radius: 9px;
+  padding: 6px 10px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 1rem;
+}
+.check-tile input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--gold); flex: 0 0 auto; cursor: pointer; }
+
+.bv-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  background: var(--subPanel);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 9px;
+  padding: 6px 10px;
+  font-size: 1rem;
+}
+.bv-tile strong { color: var(--gold); }
+.bv-opts { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.bv-btn {
+  min-height: 32px;
+  padding: 0.22em 0.55em;
+  font-size: 1rem;
+  line-height: 1.2;
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  cursor: pointer;
+}
+.bv-btn[aria-pressed="true"] {
+  background: var(--gold);
+  color: #171411;
+  border-color: var(--gold);
+  font-weight: 700;
+}
+.bv-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 1rem; color: var(--accent); }
+
+.reg-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  background: var(--subPanel);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 7px 10px;
+}
+.reg-bar strong { color: var(--gold); }
+.reg-btn { border-left-width: 5px; }
+.reg-btn.reg-blue { border-left-color: #7eb6f3; }
+.reg-btn.reg-green { border-left-color: var(--accent); }
+.reg-btn.reg-amber { border-left-color: var(--gold); }
+.reg-btn.reg-red { border-left-color: var(--warn); }
+
+.vocab-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.vocab-item {
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 5px 8px;
+  background: var(--subPanel);
+  font-size: 1rem;
+}
+.vocab-item strong { color: var(--gold); }
+
+.routes-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.handover-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.helptext { color: var(--soft); font-size: 1rem; }
+.tally-pill {
+  background: var(--subPanel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 5px 9px;
+  font-weight: 700;
+  color: var(--gold);
+}
+input[type="text"], input[type="number"], select, textarea {
+  padding: 5px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--btnBorder);
+  background: var(--inputBg);
+  color: var(--ink);
+}
+.compact-input { width: 100%; }
+
+.footnav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: nowrap;
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top: 1px solid var(--line);
+  flex: 0 0 auto;
+}
+.steps { display: flex; gap: 5px; flex-wrap: nowrap; justify-content: center; }
+.steps button { min-height: 34px; padding: 0.24em 0.52em; font-size: 1rem; white-space: nowrap; }
+.steps button[aria-current="step"] { background: var(--gold); color: var(--activeInk); border-color: var(--ink); }
+.footnav #prevStageBtn, .footnav #nextStageBtn { white-space: nowrap; }
+
+dialog {
+  max-width: min(760px, 94vw);
+  width: 100%;
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+  padding: 0;
+  background: var(--panel);
+  color: var(--ink);
+}
+dialog::backdrop { background: rgba(6, 5, 4, 0.78); }
+.dhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--subPanel);
+}
+.dhead h2 { font-size: 1.18rem; color: var(--gold); }
+.dbody { padding: 14px 16px 18px; display: grid; gap: 10px; }
+.calm-ring {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 12px;
+  border-radius: 9px;
+  background: var(--subPanel);
+  border: 1px solid var(--line);
+}
+.calm-num { font-family: var(--mono); font-size: 2.1rem; font-weight: 800; color: var(--gold); min-width: 3ch; text-align: center; }
+
+/* Staff Card Tab */
+.staff-card-wrap {
+  background: var(--panel);
+  color: var(--ink);
+  border: 2px solid var(--gold);
+  border-radius: 12px;
+  padding: 18px 22px;
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.staff-banner {
+  background: var(--subPanel);
+  border: 1px solid var(--gold);
+  border-left: 5px solid var(--gold);
+  color: var(--gold);
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-weight: 800;
+  font-size: 1.08rem;
+}
+.seq-note {
+  margin-top: 6px;
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 1rem;
+}
+.staff-card-wrap h2 {
+  font-size: 1.1rem;
+  color: var(--gold);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 4px;
+}
+.staff-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.staff-box {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 10px 14px;
+  background: var(--subPanel);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.staff-table { width: 100%; border-collapse: collapse; font-size: 1rem; }
+.staff-table th, .staff-table td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+.staff-table th { background: var(--card); color: var(--gold); }
+.staff-card-wrap ul, .staff-card-wrap ol { margin: 2px 0 2px 20px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+
+@media (min-width: 1680px) and (min-height: 920px) {
+  html { font-size: 20px; }
+  .shell { padding: 0 28px 14px; }
+  .mast { min-height: 64px; padding: 9px 0; }
+  .brand-wrap img.brand { width: 46px; height: 46px; }
+  .phasebar { margin-bottom: 10px; }
+  .workspace { gap: 28px; }
+  .stage-canvas svg.lesson-svg { max-height: 440px; }
+  .stage-canvas.compact svg.lesson-svg { max-height: 350px; }
+  .stage-canvas.arrival-tight svg.lesson-svg { max-height: 300px; }
+  .stage-canvas.ind-tight svg.lesson-svg { max-height: 270px; }
+  .stage-controls { padding: 11px 15px; gap: 10px; }
+  .activity { gap: 12px; justify-content: space-between; }
+  .box, .choicebox, .trapbox, .chunk-box, .book-frame { padding: 11px 15px; }
+  .write-over { min-height: 360px; padding: 14px 18px; }
+  .write-over .wo-rule { min-height: 36px; }
+  .footnav { margin-top: 12px; padding-top: 10px; }
+}
+
+@media (max-width: 1120px) {
+  .shell { height: auto; }
+  .mast, .footnav, .steps { flex-wrap: wrap; }
+  .workspace, .staff-grid2, .routes-grid, .handover-grid, .vocab-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body><div class="mbm-classroom-bar" role="navigation" aria-label="Lesson links" style="position:static;display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:6px 10px;font-family:system-ui,sans-serif;font-size:15px"><a class="mbmhome" href="../../../START_HERE.html" aria-label="Back to the Lessons catalogue" style="color:inherit;text-decoration:none;font-weight:700;padding:4px 9px;border:1px solid currentColor;border-radius:6px;white-space:nowrap">← Lessons</a><a class="mbm-packs-link" href="BUILD_RE_A2_W05.html" style="color:inherit;text-decoration:none;font-weight:700;font-size:.88em;padding:4px 8px;border:1px solid currentColor;border-radius:6px;line-height:1.2;text-align:center;max-width:100%">Lesson packs and adaptations</a></div>
+<div class="shell">
+  <header class="mast">
+    <div class="brand-wrap">
+      <img class="brand" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCABUAFQDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD5h06xN0xZiViHU+vtW/BbRQriONV98c0lpEIbeOMdhz9anFejSpKC8zGUrgBTsVq+GvD2p+JNRWy0e1aebqx6LGv95m6AV2cmmeCPCXyaxcTeJdWT71tZv5dtG3oz9W/D8qtzSdt2Q5W0PN+M4yM0pGOvH1r0M/E25tPk0Hw/oOlxDpstRI/4s3X8qQfFjxK3Fwmk3Cd0ksEwfyxSvP8Al/EV32PPMUhFejL4t8K62fL8T+FILV24N5pDeUy++w8GquueAd2mSax4Qv013SU5kEa7bi3/AN+Pr+I/Kj2ltJKwc3c4FlBGCAR71nXumRyqWhAjk9uhrTNNNOUFJWZadjkHUoxVhhgcEUVtahYefceYnGRz9aK4JUZJ2RqpI1RW14R8PXnifXbfTLAAPJ8zyN92JB9529hWMK9JDnwd8LYjF8ms+JiSzjhorNeMD03H9D7V3Tk0rLdmEnbYi8XeKbXTdPfwv4KYwaRGdt1eLxLfP0JLf3PQd/pXAgU0U8YzjvVQiorQErABS4qe0tprudYLaNpJW4VV6mt3xJ4T1DRILWae3fypIFeRsghHPVfw4qZVqcJqnKVm9jSNKcouSWiOaIrQ8P63qPh7U47/AEi5e3uU7j7rj+6w7j2qgaaa0aurMz3PQvFOmWHi3w/N4s8N26215bkf2tp0fSMn/lsg/unv/wDWNebmum8A+I38MeJba9Yb7N/3N3EeRJC3DAjv6/hSfEXw+vhvxZeWMB3WTYntX/vQvyv5dPwrKPuvl+4S0djmMUUporQoltIWubqG3T70rrGPqTj+td38a7hT45k0+Li30u2hsolHQBUBP6muP8NuqeIdKd/urdwk/TeK6L4vIyfEzxCH6m53D6FQR+lZv416f5Ev4jks4Br650nwB4b1L4e6dp02mwIJrSOQ3CIBMJGUEuH65yfp2r5FJ+U/SvtGPU20b4aQamkYla00uOcRk4DbYwcZrnxjkuXlN6Vtbnyz488H6j4N1lrLUF3wPlre5UfJMvqPQjuO1Y2o6hPqH2XzyWMEK26d/lXOP519aRv4d+Kngzp5trL1HAltZcfow/Ij2rlPhr8HofD2szalrssN/NBKRZIo+QAdJGB/i9B296I4qNr1F7yDke0dmZvwd+FEdtFFrfiu1WS4cbraxlXIjB/jcHq3oO3fnpx/7Rmj2GleL7FtNtYrUXVr5kqRKFUsGIzgcA4xXuWn+ObDVPHsvhrTSLhre3kmubhTlVdWUbF9T8xyfwrxv9qH/ka9H/68j/6MNZ0ZzlWTn1HJJQ0PGDXf+PT/AGn8PfBOsN80yRS6fK3c+W3y5/DNefmu+1v5Pgl4bV/vSapcuv0AIP612VN4+v6HPLdHnxopM0VoUKjlGDIcMpyD716H8Y0F9qWj+JIBm31mwjlLDoJUAV1+vSvOQa9K8DNH4v8ACN34MuZFXUYGa90h3OMvj54s+4yfxPpWc9GpdiZaannRPyn6V9h67/yRW5/7AY/9Eivj+4hkt5pYLiNopo2KOjDBVhwQRXsF/wDGWO6+Gx8PjS5F1F7QWTz7x5W0LtLAdc4HT1rLEQlNx5e5tCSV7nBeBPF+o+DdZS/0590bYWe3Y/JMnoff0PavSviB8bm1bRfsHhm3ubGSdcXFxKRvVe6pg9/735V4hmlzWsqMJSUmtSVJpWR61+zSf+LhXH/YPl/9DSrn7UX/ACNej/8AXkf/AEYa4X4YeLx4K8UpqklsbqBomgljVsNtbByp6ZBAqf4seNk8ceIYb23tXtbW3hEMSOwLtySSccdT0rJwl7fn6WKuuSxxRyeACT2A716D8Vh/ZWl+FPDOf3unWPnXC+ksp3EH3H9ar/DDRLeS6n8S64Nmg6NiaQsP9fKOUiX1Ocfp61yniTWLjX9dvtUvD+/upTIR2UdlHsBgfhWr96foY7y9DNJoptFWWIpyAR0NT2lzNaXMVxayvFPEweORDgqw5BBrJ0q6EsIjY/vEGPqKvg1MZKSugatoeruNN+KUCSJLb6b42RQro52Q6jgdQf4X/wA/TzrWNLv9Fvns9VtJrS6Q8xyrg/Ueo9xWerFWBUkMDkEdq7vSviVqK2Kaf4ksrTxFpy8LHfLmRB/sydR+Oam0ofDqiLOOxxGaM135ufhnqXzy2XiDRpD1WCRZ4x9N3NH2P4Yw/M2reJbkf3Et0Qn8TT9p5MObyPPycdTXa+FPAlxqFp/a/iCb+xvDsfzSXc42tKP7sSnlifX+dXV8ZeFdCO7wr4TSW6X7t3q8nnMp9Qg4zXJeJvE2r+JrsXGtXslwy/cQ8JGPRVHApXlLbQNX5Gz478WxaxFbaRoVubHw3Y8W9v8AxSN3kk9WP6ZrjSaM012CqWYgAckmqSUVZFJW0QySVY2wx560VgXtwbi4Z1yF6D6UVzSxFnoaKBXVijBlJBHQitjTryWY7ZNpx3xzRRUUG+axUjTFLRRXcZBmjNFFABSUUUARzuUjLDGR61gXV3LOSHb5QfujgUUVzYhuxcCtRRRXGaH/2Q==" alt="Circular gold and dark brown Made by Matt emblem">
+      <div class="brand-text">
+        <strong>Made by Matt · The Quiet Harbour Pavilion</strong>
+        <small>Hope and remembrance · Autumn 2 · Week 6 · Tue 8 Dec</small>
+      </div>
+    </div>
+    <div class="tools">
+      <div id="fadeGroup" class="acts" style="margin:0">
+        <span class="tools-lbl">Prompt:</span>
+        <button type="button" class="js-fade-btn" data-fade="full" aria-pressed="true">Full help</button>
+        <button type="button" class="js-fade-btn" data-fade="hint" aria-pressed="false">Hint</button>
+        <button type="button" class="js-fade-btn" data-fade="try" aria-pressed="false">Try first</button>
+      </div>
+      <button type="button" id="calmBtn">Calm 60s</button>
+      <button type="button" id="staffToggleBtn" aria-pressed="false">Staff card</button>
+    </div>
+  </header>
+
+  <main class="stage-main" id="stageMain" tabindex="-1">
+
+    <section class="screen" id="scr-title" data-stage="title">
+      <div class="phasebar">
+        <span class="phase-name">TITLE</span>
+        <span class="phase-time">Overview</span>
+        <span class="tpv-badge">Think · Pair · Volunteers</span>
+      </div>
+      <div class="workspace">
+        <section class="stage" aria-label="The Quiet Harbour Pavilion title diagram">
+          <div class="stage-top"><span>THE QUIET HARBOUR PAVILION</span><span>Story World Briefing</span></div>
+          <div class="stage-canvas"><svg class="lesson-svg" viewBox="0 0 760 380" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Four symbol cards on dark brown: cream and orange battery lamp, bright red and black poppy, teal and brown planted tree, and light silver-grey white dove." style="display:block;width:100%;height:auto;background:#110e0c"><rect x="0" y="0" width="760" height="380" rx="8" fill="#110e0c"/><text x="380" y="36" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#f6c462" text-anchor="middle">Quiet Harbour Pavilion — Four Symbols, Many Meanings</text><rect x="32" y="76" width="160" height="212" rx="10" fill="#162030" stroke="#f6c462" stroke-width="2.5"/><rect x="92" y="128" width="40" height="65" rx="6" fill="#fef3c7" stroke="#f6c462" stroke-width="2"/><polygon points="112,96 100,126 124,126" fill="#f59e0b"/><text x="112" y="232" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f6c462" text-anchor="middle">Battery Lamp</text><text x="112" y="260" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#cbd5e1" text-anchor="middle">(Battery only)</text><rect x="208" y="76" width="160" height="212" rx="10" fill="#162030" stroke="#fca5a5" stroke-width="2.5"/><circle cx="288" cy="148" r="36" fill="#ef4444" stroke="#f7f4ec" stroke-width="2"/><circle cx="288" cy="148" r="12" fill="#111827"/><text x="288" y="232" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#fca5a5" text-anchor="middle">Red Poppy</text><text x="288" y="260" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#cbd5e1" text-anchor="middle">Memory &amp; peace</text><rect x="384" y="76" width="160" height="212" rx="10" fill="#162030" stroke="#5eead4" stroke-width="2.5"/><polygon points="464,104 428,166 500,166" fill="#2dd4bf" stroke="#f7f4ec" stroke-width="2"/><rect x="456" y="166" width="16" height="28" fill="#a16207"/><text x="464" y="232" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#5eead4" text-anchor="middle">Planted Tree</text><text x="464" y="260" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#cbd5e1" text-anchor="middle">Future growth</text><rect x="560" y="76" width="168" height="212" rx="10" fill="#162030" stroke="#93c5fd" stroke-width="2.5"/><ellipse cx="644" cy="146" rx="40" ry="24" fill="#e2e8f0" stroke="#93c5fd" stroke-width="2.5"/><polygon points="622,126 594,104 640,136" fill="#cbd5e1"/><text x="644" y="232" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#93c5fd" text-anchor="middle">White Dove</text><text x="644" y="260" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#cbd5e1" text-anchor="middle">Hope for peace</text><text x="380" y="336" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#f7f4ec" text-anchor="middle">Two crews light the same lamp for different reasons — private pointing fine</text></svg></div>
+          <div class="caprow"><span class="glyph">◆</span><span>No cold calling: think time, pair talk, then volunteers (point, speak, type or pass)</span></div>
+          <div class="stage-controls"><div class="bv-tile"><div><strong>British values (20 s recall · Think · Pair · Point or tap · Pass allowed):</strong> Which British value is the crew using when the pavilion keeps both quiet-memory and joyful-welcome accounts side by side on one tag?</div><div class="bv-opts"><button type="button" class="bv-btn js-bv-pick" id="bv_t_0" data-bv="Democracy" aria-pressed="false">Democracy</button><button type="button" class="bv-btn js-bv-pick" id="bv_t_1" data-bv="The rule of law" aria-pressed="false">The rule of law</button><button type="button" class="bv-btn js-bv-pick" id="bv_t_2" data-bv="Individual liberty" aria-pressed="false">Individual liberty</button><button type="button" class="bv-btn js-bv-pick" id="bv_t_3" data-bv="Mutual respect and tolerance of those with different faiths and beliefs" aria-pressed="false">Mutual respect and tolerance of those with different faiths and beliefs</button><button type="button" class="bv-btn js-bv-pick" id="bv_t_4" data-bv="Pass" aria-pressed="false">Pass</button></div><div class="bv-foot"><span class="js-bv-out" id="bvOut_t">Point, tap, or pass.</span></div></div></div>
+        </section>
+        <section class="activity" aria-label="Title goals">
+          <div class="hot">THE QUIET HARBOUR PAVILION · TODAY'S GOAL</div>
+          <h2>The Quiet Harbour Pavilion — Hope and remembrance</h2>
+          <p class="sub">On Harbour Isle, the Quiet Harbour Pavilion is collecting symbols of hope and remembrance. Your chosen object and caption will open Thursday&#x27;s Peace Committee.</p>
+          <div class="choicebox"><strong>Prompt (Full help): </strong><span class="helptext">Read today's story world and tick each "I can" goal as you earn it.</span></div>
+          <label class="check-tile"><input type="checkbox" class="js-ican-tick"> <span>I can explain a symbol of hope or remembrance</span></label>
+<label class="check-tile"><input type="checkbox" class="js-ican-tick"> <span>I can recognise that people remember in different ways</span></label>
+        </section>
+      </div>
+    </section>
+
+    <section class="screen" id="scr-arrival" data-stage="arrival" hidden>
+      <div class="phasebar">
+        <span class="phase-name">ARRIVAL</span>
+        <span class="phase-time">0–3 min</span>
+        <span class="tpv-badge">Think · Pair · Volunteers</span>
+      </div>
+      <div class="workspace">
+        <section class="stage" aria-label="The Quiet Harbour Pavilion arrival visual">
+          <div class="stage-top"><span>THE QUIET HARBOUR PAVILION</span><span>Arrival Puzzle</span></div>
+          <div class="stage-canvas arrival-tight"><svg class="lesson-svg" viewBox="0 0 760 380" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Four symbol cards on dark brown in matching pale blue borders showing cream and orange battery lamp, red poppy, teal planted tree, and silver-grey white dove." style="display:block;width:100%;height:auto;background:#110e0c"><rect x="0" y="0" width="760" height="380" rx="8" fill="#110e0c"/><text x="380" y="36" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#f6c462" text-anchor="middle">Quiet Harbour Pavilion — Four Symbols</text><rect x="32" y="76" width="160" height="212" rx="10" fill="#162030" stroke="#93c5fd" stroke-width="2.5"/><rect x="92" y="128" width="40" height="65" rx="6" fill="#fef3c7" stroke="#f6c462" stroke-width="2"/><polygon points="112,96 100,126 124,126" fill="#f59e0b"/><text x="112" y="240" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">Battery Lamp</text><rect x="208" y="76" width="160" height="212" rx="10" fill="#162030" stroke="#93c5fd" stroke-width="2.5"/><circle cx="288" cy="148" r="36" fill="#ef4444" stroke="#f7f4ec" stroke-width="2"/><circle cx="288" cy="148" r="12" fill="#111827"/><text x="288" y="240" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">Red Poppy</text><rect x="384" y="76" width="160" height="212" rx="10" fill="#162030" stroke="#93c5fd" stroke-width="2.5"/><polygon points="464,104 428,166 500,166" fill="#2dd4bf" stroke="#f7f4ec" stroke-width="2"/><rect x="456" y="166" width="16" height="28" fill="#a16207"/><text x="464" y="240" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">Planted Tree</text><rect x="560" y="76" width="168" height="212" rx="10" fill="#162030" stroke="#93c5fd" stroke-width="2.5"/><ellipse cx="644" cy="146" rx="40" ry="24" fill="#e2e8f0" stroke="#93c5fd" stroke-width="2.5"/><polygon points="622,126 594,104 640,136" fill="#cbd5e1"/><text x="644" y="240" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">White Dove</text><text x="380" y="336" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#f7f4ec" text-anchor="middle">Point quietly to one symbol — private pointing or passing is fine</text></svg></div>
+          <div class="caprow"><span class="glyph">◆</span><span>Point quietly first — zero pressure to speak</span></div>
+          <div class="stage-controls">
+            <div class="reg-bar">
+              <div><strong>How ready am I?</strong> <span class="helptext">(pointing only · no names)</span></div>
+              <div class="acts"><button type="button" class="reg-btn reg-blue js-reg-btn" data-reg="Blue">Blue</button><button type="button" class="reg-btn reg-green js-reg-btn" data-reg="Green">Green</button><button type="button" class="reg-btn reg-amber js-reg-btn" data-reg="Amber">Amber</button><button type="button" class="reg-btn reg-red js-reg-btn" data-reg="Red">Red</button></div>
+              <span class="helptext js-reg-out">Tap or point to show how ready you feel (Amber/Red: Calm 60s available).</span>
+            </div>
+            <div class="bv-tile"><div><strong>British values (20 s recall · Think · Pair · Point or tap · Pass allowed):</strong> Which British value is the crew using when the pavilion keeps both quiet-memory and joyful-welcome accounts side by side on one tag?</div><div class="bv-opts"><button type="button" class="bv-btn js-bv-pick" id="bv_a_0" data-bv="Democracy" aria-pressed="false">Democracy</button><button type="button" class="bv-btn js-bv-pick" id="bv_a_1" data-bv="The rule of law" aria-pressed="false">The rule of law</button><button type="button" class="bv-btn js-bv-pick" id="bv_a_2" data-bv="Individual liberty" aria-pressed="false">Individual liberty</button><button type="button" class="bv-btn js-bv-pick" id="bv_a_3" data-bv="Mutual respect and tolerance of those with different faiths and beliefs" aria-pressed="false">Mutual respect and tolerance of those with different faiths and beliefs</button><button type="button" class="bv-btn js-bv-pick" id="bv_a_4" data-bv="Pass" aria-pressed="false">Pass</button></div><div class="bv-foot"><span class="js-bv-out" id="bvOut_a">Point, tap, or pass.</span></div></div>
+          </div>
+        </section>
+        <section class="activity" aria-label="Arrival workbench">
+          <div class="hot">THE QUIET HARBOUR PAVILION · ARRIVAL (3 MIN)</div>
+          <h2>Arrival — 60-Second Story Puzzle</h2>
+          <div class="choicebox" data-fade-box="arrival"><strong>Prompt (<span class="js-fade-name">Full help</span>): </strong><span class="js-fade-text" data-full="Point silently to one symbol on screen that means hope to you (private pointing always fine)." data-hint="There is no single &#x27;right&#x27; personal pick — look at battery lamp, poppy, tree, or dove." data-try="Point or note privately, then complete your starter frame.">Point silently to one symbol on screen that means hope to you (private pointing always fine).</span></div>
+          <div class="chunk-box" data-chunk="arrival" data-idx="0"><div class="chunk-tag">Step 1 of 2 · Four pavilion symbols</div><p>Look at the four symbols: battery lamp, red poppy, planted tree, and white dove.</p></div>
+<div class="chunk-box" data-chunk="arrival" data-idx="1" hidden><div class="chunk-tag">Step 2 of 2 · Quiet point</div><p>Point privately to one symbol that means hope to you, and complete the book frame.</p></div><div class="chunk-controls"><button type="button" class="main js-next-chunk" data-stage="arrival">Show next step (1 of 2)</button><button type="button" class="ghost js-all-chunks" data-stage="arrival">Show all steps</button></div>
+          <div class="box">
+            <strong>Point or tap your answer (you can pass):</strong>
+            <div class="acts" style="margin-top:4px"><button type="button" class="big-choice js-pick-btn" data-group="arrival">Battery lamp</button><button type="button" class="big-choice js-pick-btn" data-group="arrival">Red poppy</button><button type="button" class="big-choice js-pick-btn" data-group="arrival">Planted tree</button><button type="button" class="big-choice js-pick-btn" data-group="arrival">White dove</button></div>
+            <div class="tally-pill" data-pick-out="arrival" style="margin-top:4px">Pick ready — compare after quiet think time.</div>
+          </div>
+          <div class="book-frame"><div class="bf-header">Autumn 2 · Week 6 · Tuesday 8 December · Hope and remembrance</div><h3>In your book (frame only)</h3><div class="book-line">One symbol that stands out to me is ___ because ___.</div></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="screen" id="scr-starter" data-stage="starter" hidden>
+      <div class="phasebar">
+        <span class="phase-name">STARTER</span>
+        <span class="phase-time">3–6 min</span>
+        <span class="tpv-badge">Think · Pair · Volunteers</span>
+      </div>
+      <div class="workspace">
+        <section class="stage" aria-label="The Quiet Harbour Pavilion starter visual">
+          <div class="stage-top"><span>THE QUIET HARBOUR PAVILION</span><span>Starter Link &amp; Key Vocabulary</span></div>
+          <div class="stage-canvas compact"><svg class="lesson-svg" viewBox="0 0 760 380" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Four symbol cards on dark brown: cream and orange battery lamp, bright red and black poppy, teal and brown planted tree, and light silver-grey white dove." style="display:block;width:100%;height:auto;background:#110e0c"><rect x="0" y="0" width="760" height="380" rx="8" fill="#110e0c"/><text x="380" y="36" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#f6c462" text-anchor="middle">Quiet Harbour Pavilion — Four Symbols, Many Meanings</text><rect x="32" y="76" width="160" height="212" rx="10" fill="#162030" stroke="#f6c462" stroke-width="2.5"/><rect x="92" y="128" width="40" height="65" rx="6" fill="#fef3c7" stroke="#f6c462" stroke-width="2"/><polygon points="112,96 100,126 124,126" fill="#f59e0b"/><text x="112" y="232" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f6c462" text-anchor="middle">Battery Lamp</text><text x="112" y="260" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#cbd5e1" text-anchor="middle">(Battery only)</text><rect x="208" y="76" width="160" height="212" rx="10" fill="#162030" stroke="#fca5a5" stroke-width="2.5"/><circle cx="288" cy="148" r="36" fill="#ef4444" stroke="#f7f4ec" stroke-width="2"/><circle cx="288" cy="148" r="12" fill="#111827"/><text x="288" y="232" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#fca5a5" text-anchor="middle">Red Poppy</text><text x="288" y="260" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#cbd5e1" text-anchor="middle">Memory &amp; peace</text><rect x="384" y="76" width="160" height="212" rx="10" fill="#162030" stroke="#5eead4" stroke-width="2.5"/><polygon points="464,104 428,166 500,166" fill="#2dd4bf" stroke="#f7f4ec" stroke-width="2"/><rect x="456" y="166" width="16" height="28" fill="#a16207"/><text x="464" y="232" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#5eead4" text-anchor="middle">Planted Tree</text><text x="464" y="260" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#cbd5e1" text-anchor="middle">Future growth</text><rect x="560" y="76" width="168" height="212" rx="10" fill="#162030" stroke="#93c5fd" stroke-width="2.5"/><ellipse cx="644" cy="146" rx="40" ry="24" fill="#e2e8f0" stroke="#93c5fd" stroke-width="2.5"/><polygon points="622,126 594,104 640,136" fill="#cbd5e1"/><text x="644" y="232" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#93c5fd" text-anchor="middle">White Dove</text><text x="644" y="260" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#cbd5e1" text-anchor="middle">Hope for peace</text><text x="380" y="336" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#f7f4ec" text-anchor="middle">Two crews light the same lamp for different reasons — private pointing fine</text></svg></div>
+          <div class="caprow"><span class="glyph">◆</span><span>Key words for today's investigation</span></div>
+          <div class="stage-controls">
+            <strong>Key vocabulary</strong>
+            <div class="vocab-grid"><div class="vocab-item"><strong>Symbol:</strong> An object that stands for a shared idea or feeling.</div><div class="vocab-item"><strong>Remembrance:</strong> Taking time to honour people or past voyages with care.</div><div class="vocab-item"><strong>Hope:</strong> Looking forward to safe return, peace, or growth ahead.</div><div class="vocab-item"><strong>Two-voice label:</strong> Caption holding two crews&#x27; different meanings on one object.</div></div>
+          </div>
+        </section>
+        <section class="activity" aria-label="Starter workbench">
+          <div class="hot">THE QUIET HARBOUR PAVILION · STARTER (3 MIN)</div>
+          <h2>Starter — Set Up Today's Idea</h2>
+          <div class="choicebox" data-fade-box="starter"><strong>Prompt (<span class="js-fade-name">Full help</span>): </strong><span class="js-fade-text" data-full="Sort each of the four symbols: mainly remembrance, mainly hope, or both?" data-hint="Notice how a poppy or lamp can carry more than one meaning." data-try="Share with a partner only if comfortable — passing is always okay.">Sort each of the four symbols: mainly remembrance, mainly hope, or both?</span></div>
+          <div class="chunk-box" data-chunk="starter" data-idx="0"><div class="chunk-tag">Step 1 of 2 · Remember or hope?</div><p>Quick sort of the four symbols: remembrance, hope, or both.</p></div>
+<div class="chunk-box" data-chunk="starter" data-idx="1" hidden><div class="chunk-tag">Step 2 of 2 · Link to today</div><p>Why might two island crews pick the same object for different reasons?</p></div><div class="chunk-controls"><button type="button" class="main js-next-chunk" data-stage="starter">Show next step (1 of 2)</button><button type="button" class="ghost js-all-chunks" data-stage="starter">Show all steps</button></div>
+          <div class="book-frame"><div class="bf-header">Autumn 2 · Week 6 · Tuesday 8 December · Hope and remembrance</div><h3>In your book (quick setup line)</h3><div class="book-line">A symbol that can mean both remembrance and hope is ___.</div></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="screen" id="scr-ido" data-stage="ido" hidden>
+      <div class="phasebar">
+        <span class="phase-name">I DO</span>
+        <span class="phase-time">6–11 min</span>
+        <span class="tpv-badge">Think · Pair · Volunteers</span>
+      </div>
+      <div class="workspace">
+        <section class="stage" aria-label="The Quiet Harbour Pavilion I do worked diagram">
+          <div class="stage-top"><span>THE QUIET HARBOUR PAVILION</span><span>Worked Example Model</span></div>
+          <div class="stage-canvas"><svg class="lesson-svg" viewBox="0 0 760 380" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Worked pavilion symbol analysis on dark brown: teal box tracing sea-grass wreath meaning for Elder Watch and trainee crews beside a gold two-voice model book line box." style="display:block;width:100%;height:auto;background:#110e0c"><rect x="0" y="0" width="760" height="380" rx="8" fill="#110e0c"/><text x="380" y="34" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#f6c462" text-anchor="middle">I do Worked Demo — Woven Sea-Grass Wreath</text><rect x="38" y="68" width="326" height="224" rx="10" fill="#162030" stroke="#5eead4" stroke-width="2.5"/><text x="201" y="102" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#5eead4" text-anchor="middle">Symbol -&gt; Meaning -&gt; Who</text><text x="201" y="146" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#f7f4ec" text-anchor="middle">Symbol: Sea-grass wreath</text><text x="201" y="180" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#93c5fd" text-anchor="middle">Elder Watch: winter memory</text><text x="201" y="214" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#5eead4" text-anchor="middle">Trainee crews: safe-return hope</text><text x="201" y="248" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#f6c462" text-anchor="middle">Two honest meanings in 1 object</text><rect x="396" y="68" width="326" height="224" rx="10" fill="#162030" stroke="#f6c462" stroke-width="2.5"/><text x="559" y="102" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#f6c462" text-anchor="middle">Model Book Line (Filled)</text><text x="559" y="146" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#f7f4ec" text-anchor="middle">Symbol: Woven sea-grass wreath</text><text x="559" y="180" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#f7f4ec" text-anchor="middle">Used by: Elder Watch &amp; trainees</text><text x="559" y="214" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#5eead4" text-anchor="middle">Two-voice caption: &quot;Memory of</text><text x="559" y="248" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#5eead4" text-anchor="middle">voyages &amp; hope of safe return&quot;</text><text x="380" y="338" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#fca5a5" text-anchor="middle">Trap: assuming a symbol holds only one fixed meaning for everyone</text></svg></div>
+          <div class="caprow"><span class="glyph">◆</span><span>Follow every real value through the model book line</span></div>
+          <div class="stage-controls">
+            <div class="trapbox"><strong>Common trap to avoid: </strong>A symbol has only one meaning for everyone.</div>
+          </div>
+        </section>
+        <section class="activity" aria-label="I do worked explanation">
+          <div class="hot">THE QUIET HARBOUR PAVILION · I DO (5 MIN)</div>
+          <h2>I do — Worked Model &amp; Common Trap</h2>
+          <div class="choicebox" data-fade-box="ido"><strong>Prompt (<span class="js-fade-name">Full help</span>): </strong><span class="js-fade-text" data-full="Demo (Woven Sea-Grass Wreath): Symbol -&gt; Remembrance &amp; hope -&gt; Elder Watch families (memory) &amp; trainee crews (safe return)." data-hint="Watch how one harbour symbol holds two meanings depending on who uses it and why." data-try="Keep all accounts third-person; trap = assuming one fixed meaning for everyone.">Demo (Woven Sea-Grass Wreath): Symbol -&gt; Remembrance &amp; hope -&gt; Elder Watch families (memory) &amp; trainee crews (safe return).</span></div>
+          <div class="chunk-box" data-chunk="ido" data-idx="0"><div class="chunk-tag">Step 1 of 2 · Worked demo (Woven Sea-Grass Wreath)</div><p>Symbol: woven sea-grass wreath on the harbour wall. Meaning: holds both remembrance and hope. Who uses it &amp; why: Elder Watch families lay it in quiet memory of crews lost in winter storms; trainee boat crews touch it before sailing in hope of a safe return.</p></div>
+<div class="chunk-box" data-chunk="ido" data-idx="1" hidden><div class="chunk-tag">Step 2 of 2 · Model book line (filled in)</div><p>Symbol chosen: Woven sea-grass wreath | Meaning(s) &amp; who uses it: Remembrance for Elder Watch families honouring past crews; hope for trainee crews setting out | Two-voice label: &#x27;Laid in quiet memory of past voyages, and in hope of safe return.&#x27;</p></div><div class="chunk-controls"><button type="button" class="main js-next-chunk" data-stage="ido">Show next step (1 of 2)</button><button type="button" class="ghost js-all-chunks" data-stage="ido">Show all steps</button></div>
+          <div class="choicebox"><strong>Key idea: </strong>One symbol can hold both remembrance and hope depending on who uses it and why.</div>
+        </section>
+      </div>
+    </section>
+
+    <section class="screen" id="scr-wedo" data-stage="wedo" hidden>
+      <div class="phasebar">
+        <span class="phase-name">WE DO</span>
+        <span class="phase-time">11–20 min</span>
+        <span class="tpv-badge">Think · Pair · Volunteers</span>
+      </div>
+      <div class="workspace">
+        <section class="stage" aria-label="The Quiet Harbour Pavilion We do diagram and interactive controls">
+          <div class="stage-top"><span>THE QUIET HARBOUR PAVILION</span><span>Hands-On Investigation</span></div>
+          <div class="stage-canvas compact"><svg class="lesson-svg" viewBox="0 0 760 380" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Four symbol cards on dark brown: cream and orange battery lamp, bright red and black poppy, teal and brown planted tree, and light silver-grey white dove." style="display:block;width:100%;height:auto;background:#110e0c"><rect x="0" y="0" width="760" height="380" rx="8" fill="#110e0c"/><text x="380" y="36" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#f6c462" text-anchor="middle">Quiet Harbour Pavilion — Four Symbols, Many Meanings</text><rect x="32" y="76" width="160" height="212" rx="10" fill="#162030" stroke="#f6c462" stroke-width="2.5"/><rect x="92" y="128" width="40" height="65" rx="6" fill="#fef3c7" stroke="#f6c462" stroke-width="2"/><polygon points="112,96 100,126 124,126" fill="#f59e0b"/><text x="112" y="232" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f6c462" text-anchor="middle">Battery Lamp</text><text x="112" y="260" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#cbd5e1" text-anchor="middle">(Battery only)</text><rect x="208" y="76" width="160" height="212" rx="10" fill="#162030" stroke="#fca5a5" stroke-width="2.5"/><circle cx="288" cy="148" r="36" fill="#ef4444" stroke="#f7f4ec" stroke-width="2"/><circle cx="288" cy="148" r="12" fill="#111827"/><text x="288" y="232" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#fca5a5" text-anchor="middle">Red Poppy</text><text x="288" y="260" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#cbd5e1" text-anchor="middle">Memory &amp; peace</text><rect x="384" y="76" width="160" height="212" rx="10" fill="#162030" stroke="#5eead4" stroke-width="2.5"/><polygon points="464,104 428,166 500,166" fill="#2dd4bf" stroke="#f7f4ec" stroke-width="2"/><rect x="456" y="166" width="16" height="28" fill="#a16207"/><text x="464" y="232" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#5eead4" text-anchor="middle">Planted Tree</text><text x="464" y="260" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#cbd5e1" text-anchor="middle">Future growth</text><rect x="560" y="76" width="168" height="212" rx="10" fill="#162030" stroke="#93c5fd" stroke-width="2.5"/><ellipse cx="644" cy="146" rx="40" ry="24" fill="#e2e8f0" stroke="#93c5fd" stroke-width="2.5"/><polygon points="622,126 594,104 640,136" fill="#cbd5e1"/><text x="644" y="232" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#93c5fd" text-anchor="middle">White Dove</text><text x="644" y="260" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#cbd5e1" text-anchor="middle">Hope for peace</text><text x="380" y="336" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#f7f4ec" text-anchor="middle">Two crews light the same lamp for different reasons — private pointing fine</text></svg></div>
+          <div class="caprow"><span class="glyph">◆</span><span>Result shapes what we do next</span></div>
+          <div class="stage-controls"><div class="box"><strong>Tabletop Pavilion — Reveal One Crew Account</strong><div class="acts" style="margin-top:4px"><button type="button" class="main js-reveal-btn" data-rev="re1">Account 1</button><button type="button" class="js-reveal-btn" data-rev="re2">Account 2</button><button type="button" class="js-reveal-btn" data-rev="re3">Account 3</button></div><div class="tally-pill" id="reRevealBox" style="margin-top:4px">Tap Account 1, 2 or 3 to read one crew account at a time.</div></div></div>
+        </section>
+        <section class="activity" aria-label="We do workbench and board write-over space">
+          <div class="hot">THE QUIET HARBOUR PAVILION · WE DO (9 MIN)</div>
+          <h2>We do — Hands-On Check &amp; Board Write-Over Space</h2>
+          <div class="choicebox" data-fade-box="wedo"><strong>Prompt (<span class="js-fade-name">Full help</span>): </strong><span class="js-fade-text" data-full="Tabletop pavilion (battery candles only!). Read one third-person crew account at a time." data-hint="Notice two crews light the same lamp for different reasons — build a two-voice label!" data-try="Test whether a single label cuts out one crew&#x27;s voice.">Tabletop pavilion (battery candles only!). Read one third-person crew account at a time.</span></div>
+          <div class="chunk-box" data-chunk="wedo" data-idx="0"><div class="chunk-tag">Step 1 of 2 · Tabletop pavilion (Round 3)</div><p>Read the three short third-person crew accounts one at a time. Place crew figures by the tabletop objects (battery lamps only).</p></div>
+<div class="chunk-box" data-chunk="wedo" data-idx="1" hidden><div class="chunk-tag">Step 2 of 2 · Two-voice label check</div><p>Test a label on the lamp. If the label loses either crew&#x27;s meaning, write a two-voice label on the tag and board.</p></div><div class="chunk-controls"><button type="button" class="main js-next-chunk" data-stage="wedo">Show next step (1 of 2)</button><button type="button" class="ghost js-all-chunks" data-stage="wedo">Show all steps</button></div>
+          <div class="write-over" aria-label="Empty board write-over panel for dry-wipe pen">
+            <div><strong>Board Write-Over Space:</strong> Two-Voice Pavilion Labels (Crews 1, 2 &amp; 3)</div>
+            <div class="helptext">Test single label vs upgraded two-voice label for Thursday&#x27;s display:</div>
+            <div class="wo-lines"><span class="wo-rule"></span><span class="wo-rule"></span><span class="wo-rule"></span><span class="wo-rule"></span><span class="wo-rule"></span></div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="screen" id="scr-selfcheck" data-stage="selfcheck" hidden>
+      <div class="phasebar">
+        <span class="phase-name">SELF-CHECK</span>
+        <span class="phase-time">Readiness check</span>
+        <span class="tpv-badge">Think · Pair · Volunteers</span>
+      </div>
+      <div class="workspace">
+        <section class="stage" aria-label="The Quiet Harbour Pavilion method anchor">
+          <div class="stage-top"><span>THE QUIET HARBOUR PAVILION</span><span>Method Anchor</span></div>
+          <div class="stage-canvas"><svg class="lesson-svg" viewBox="0 0 760 380" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Four symbol cards on dark brown: cream and orange battery lamp, bright red and black poppy, teal and brown planted tree, and light silver-grey white dove." style="display:block;width:100%;height:auto;background:#110e0c"><rect x="0" y="0" width="760" height="380" rx="8" fill="#110e0c"/><text x="380" y="36" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#f6c462" text-anchor="middle">Quiet Harbour Pavilion — Four Symbols, Many Meanings</text><rect x="32" y="76" width="160" height="212" rx="10" fill="#162030" stroke="#f6c462" stroke-width="2.5"/><rect x="92" y="128" width="40" height="65" rx="6" fill="#fef3c7" stroke="#f6c462" stroke-width="2"/><polygon points="112,96 100,126 124,126" fill="#f59e0b"/><text x="112" y="232" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f6c462" text-anchor="middle">Battery Lamp</text><text x="112" y="260" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#cbd5e1" text-anchor="middle">(Battery only)</text><rect x="208" y="76" width="160" height="212" rx="10" fill="#162030" stroke="#fca5a5" stroke-width="2.5"/><circle cx="288" cy="148" r="36" fill="#ef4444" stroke="#f7f4ec" stroke-width="2"/><circle cx="288" cy="148" r="12" fill="#111827"/><text x="288" y="232" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#fca5a5" text-anchor="middle">Red Poppy</text><text x="288" y="260" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#cbd5e1" text-anchor="middle">Memory &amp; peace</text><rect x="384" y="76" width="160" height="212" rx="10" fill="#162030" stroke="#5eead4" stroke-width="2.5"/><polygon points="464,104 428,166 500,166" fill="#2dd4bf" stroke="#f7f4ec" stroke-width="2"/><rect x="456" y="166" width="16" height="28" fill="#a16207"/><text x="464" y="232" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#5eead4" text-anchor="middle">Planted Tree</text><text x="464" y="260" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#cbd5e1" text-anchor="middle">Future growth</text><rect x="560" y="76" width="168" height="212" rx="10" fill="#162030" stroke="#93c5fd" stroke-width="2.5"/><ellipse cx="644" cy="146" rx="40" ry="24" fill="#e2e8f0" stroke="#93c5fd" stroke-width="2.5"/><polygon points="622,126 594,104 640,136" fill="#cbd5e1"/><text x="644" y="232" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#93c5fd" text-anchor="middle">White Dove</text><text x="644" y="260" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#cbd5e1" text-anchor="middle">Hope for peace</text><text x="380" y="336" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#f7f4ec" text-anchor="middle">Two crews light the same lamp for different reasons — private pointing fine</text></svg></div>
+          <div class="caprow"><span class="glyph">◆</span><span>Quick readiness check straight after We do</span></div>
+        </section>
+        <section class="activity" aria-label="Self-check readiness">
+          <div class="hot">THE QUIET HARBOUR PAVILION · SELF-CHECK</div>
+          <h2>Self-Check — Ready for Independent Work?</h2>
+          <div class="choicebox" data-fade-box="selfcheck"><strong>Prompt (<span class="js-fade-name">Hint</span>): </strong><span class="js-fade-text" data-full="Tick &#x27;I can explain a symbol&#x27; using symbol + meaning + who uses it." data-hint="Keep every example anchored in the Harbour Isle crew accounts." data-try="Select your Independent route quietly.">Keep every example anchored in the Harbour Isle crew accounts.</span></div>
+          <label class="check-tile"><input type="checkbox" id="selfCheckTick"> <span>I can explain a symbol</span></label>
+          <div class="box">
+            <strong>How ready do you feel right now?</strong>
+            <div class="acts" style="margin-top:4px">
+              <button type="button" class="js-pick-btn" data-group="readiness">On my own</button>
+              <button type="button" class="js-pick-btn" data-group="readiness">With a hint</button>
+              <button type="button" class="js-pick-btn" data-group="readiness">Worked with support (WS)</button>
+            </div>
+            <div class="tally-pill" data-pick-out="readiness" style="margin-top:4px">Select quietly — adaptations stay private.</div>
+          </div>
+          <div class="book-frame"><div class="bf-header">Autumn 2 · Week 6 · Tuesday 8 December · Hope and remembrance</div><h3>Book Frame — Harbour Pavilion Symbol</h3><div class="book-line">Symbol chosen: ___</div><div class="book-line">Meaning(s) and who uses it: ___</div><div class="book-line">Two-voice label / comparison note: ___</div><div class="book-line">I showed this by ___</div><div class="help-footer">Help I used: on my own / a hint / worked with support (WS)</div></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="screen" id="scr-independent" data-stage="independent" hidden>
+      <div class="phasebar">
+        <span class="phase-name">INDEPENDENT</span>
+        <span class="phase-time">20–30 min</span>
+        <span class="tpv-badge">Think · Pair · Volunteers</span>
+      </div>
+      <div class="workspace">
+        <section class="stage" aria-label="The Quiet Harbour Pavilion independent studio and book frame">
+          <div class="stage-top"><span>THE QUIET HARBOUR PAVILION</span><span>10 min (2-min core first)</span></div>
+          <div class="stage-canvas compact"><svg class="lesson-svg" viewBox="0 0 760 380" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Four symbol cards on dark brown: cream and orange battery lamp, bright red and black poppy, teal and brown planted tree, and light silver-grey white dove." style="display:block;width:100%;height:auto;background:#110e0c"><rect x="0" y="0" width="760" height="380" rx="8" fill="#110e0c"/><text x="380" y="36" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#f6c462" text-anchor="middle">Quiet Harbour Pavilion — Four Symbols, Many Meanings</text><rect x="32" y="76" width="160" height="212" rx="10" fill="#162030" stroke="#f6c462" stroke-width="2.5"/><rect x="92" y="128" width="40" height="65" rx="6" fill="#fef3c7" stroke="#f6c462" stroke-width="2"/><polygon points="112,96 100,126 124,126" fill="#f59e0b"/><text x="112" y="232" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f6c462" text-anchor="middle">Battery Lamp</text><text x="112" y="260" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#cbd5e1" text-anchor="middle">(Battery only)</text><rect x="208" y="76" width="160" height="212" rx="10" fill="#162030" stroke="#fca5a5" stroke-width="2.5"/><circle cx="288" cy="148" r="36" fill="#ef4444" stroke="#f7f4ec" stroke-width="2"/><circle cx="288" cy="148" r="12" fill="#111827"/><text x="288" y="232" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#fca5a5" text-anchor="middle">Red Poppy</text><text x="288" y="260" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#cbd5e1" text-anchor="middle">Memory &amp; peace</text><rect x="384" y="76" width="160" height="212" rx="10" fill="#162030" stroke="#5eead4" stroke-width="2.5"/><polygon points="464,104 428,166 500,166" fill="#2dd4bf" stroke="#f7f4ec" stroke-width="2"/><rect x="456" y="166" width="16" height="28" fill="#a16207"/><text x="464" y="232" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#5eead4" text-anchor="middle">Planted Tree</text><text x="464" y="260" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#cbd5e1" text-anchor="middle">Future growth</text><rect x="560" y="76" width="168" height="212" rx="10" fill="#162030" stroke="#93c5fd" stroke-width="2.5"/><ellipse cx="644" cy="146" rx="40" ry="24" fill="#e2e8f0" stroke="#93c5fd" stroke-width="2.5"/><polygon points="622,126 594,104 640,136" fill="#cbd5e1"/><text x="644" y="232" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#93c5fd" text-anchor="middle">White Dove</text><text x="644" y="260" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#cbd5e1" text-anchor="middle">Hope for peace</text><text x="380" y="336" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#f7f4ec" text-anchor="middle">Two crews light the same lamp for different reasons — private pointing fine</text></svg></div><div class="caprow"><span class="glyph">◆</span><span>Everyone starts with the 2-minute shared core</span></div><div class="stage-controls"><div class="book-frame"><div class="bf-header">Autumn 2 · Week 6 · Tuesday 8 December · Hope and remembrance</div><h3>Book Frame — Harbour Pavilion Symbol</h3><div class="book-line">Symbol chosen: ___</div><div class="book-line">Meaning(s) and who uses it: ___</div><div class="book-line">Two-voice label / comparison note: ___</div><div class="book-line">I showed this by ___</div><div class="help-footer">Help I used: on my own / a hint / worked with support (WS)</div></div></div>
+        </section>
+        <section class="activity" aria-label="Independent shared core, routes and stretch">
+          <div class="hot">THE QUIET HARBOUR PAVILION · INDEPENDENT (10 MIN (2-MIN CORE FIRST))</div>
+          <h2>Independent — Shared Core First, Then Your Route</h2>
+          <div class="choicebox" data-fade-box="independent"><strong>Prompt (<span class="js-fade-name">Hint</span>): </strong><span class="js-fade-text" data-full="Core first: record one symbol and its meaning in your book (source-based)." data-hint="Remember Thursday&#x27;s Peace Committee uses today&#x27;s chosen object and caption!" data-try="Choose compare, design-and-label, or recorded pavilion guide.">Remember Thursday&#x27;s Peace Committee uses today&#x27;s chosen object and caption!</span></div>
+          <div class="chunk-box start-here" data-chunk="independent" data-idx="0"><div class="chunk-tag">Step 1 of 2 — Start here · 2-minute shared core</div><p>Everyone writes one pavilion symbol and its meaning (plus who uses it) in the book.</p></div>
+<div class="chunk-box" data-chunk="independent" data-idx="1" hidden><div class="chunk-tag">Step 2 of 2 · Three pavilion routes</div><p>Complete one route below to prepare material for Thursday&#x27;s Peace Committee.</p></div><div class="chunk-controls"><button type="button" class="main js-next-chunk" data-stage="independent">Show next step (1 of 2)</button><button type="button" class="ghost js-all-chunks" data-stage="independent">Show all steps</button></div>
+          <div class="routes-grid"><div class="chunk-box"><div class="chunk-tag">Route 1: Written comparison</div><p>Write how two Harbour Isle crews use symbols differently (e.g. quiet lamp vs shared celebration).</p></div>
+<div class="chunk-box"><div class="chunk-tag">Route 2: Design pavilion symbol</div><p>Design a pavilion symbol with clear labels showing both remembrance and hope.</p></div>
+<div class="chunk-box"><div class="chunk-tag">Route 3: Recorded pavilion guide</div><p>Record a short audio guide introducing a chosen tabletop symbol for visitors, plus 1 book line.</p></div></div>
+          <div class="choicebox"><strong>NS+ stretch: </strong>Draft one opening welcome line for Thursday&#x27;s Peace Committee that honours both quiet silence and hopeful gathering on the exact same footing.</div>
+
+        </section>
+      </div>
+    </section>
+
+    <section class="screen" id="scr-check" data-stage="check" hidden>
+      <div class="phasebar">
+        <span class="phase-name">CHECK</span>
+        <span class="phase-time">30–34 min</span>
+        <span class="tpv-badge">Think · Pair · Volunteers</span>
+      </div>
+      <div class="workspace">
+        <section class="stage" aria-label="The Quiet Harbour Pavilion hinge case visual">
+          <div class="stage-top"><span>THE QUIET HARBOUR PAVILION</span><span>Hinge Check — New Case</span></div>
+          <div class="stage-canvas"><svg class="lesson-svg" viewBox="0 0 760 380" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Harbour Isle ice gate diagram on dark brown showing a silver rail with four colourful ribbons in pale blue, gold, pale red, and teal." style="display:block;width:100%;height:auto;background:#110e0c"><rect x="0" y="0" width="760" height="380" rx="8" fill="#110e0c"/><text x="380" y="36" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#f6c462" text-anchor="middle">Ice Gate Ribbons — Hope, Remembrance, or Both?</text><rect x="75" y="72" width="610" height="222" rx="10" fill="#162030" stroke="#5eead4" stroke-width="2.5"/><line x1="130" y1="132" x2="630" y2="132" stroke="#cbd5e1" stroke-width="6"/><rect x="200" y="132" width="26" height="90" rx="5" fill="#93c5fd" stroke="#f7f4ec" stroke-width="2"/><rect x="310" y="132" width="26" height="90" rx="5" fill="#f6c462" stroke="#f7f4ec" stroke-width="2"/><rect x="420" y="132" width="26" height="90" rx="5" fill="#fca5a5" stroke="#f7f4ec" stroke-width="2"/><rect x="530" y="132" width="26" height="90" rx="5" fill="#5eead4" stroke="#f7f4ec" stroke-width="2"/><text x="380" y="264" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#f7f4ec" text-anchor="middle">Some tied to remember a person · Some tied for a safe return</text><text x="380" y="336" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f6c462" text-anchor="middle">Your chosen object and caption open Thursday&#x27;s Peace Committee</text></svg></div>
+          <div class="caprow"><span class="glyph">◆</span><span>Point, speak, type or pass — no cold calling</span></div>
+        </section>
+        <section class="activity" aria-label="Hinge vote and self-check">
+          <div class="hot">THE QUIET HARBOUR PAVILION · CHECK (4 MIN)</div>
+          <h2>Check — Hinge Question in a New Case</h2>
+          <div class="choicebox" data-fade-box="check"><strong>Prompt (<span class="js-fade-name">Try first</span>): </strong><span class="js-fade-text" data-full="Silence vs joyful celebration/party — can both be genuine ways to remember?" data-hint="Check our I can goal: people remember in different respectful ways." data-try="Think -&gt; Pair -&gt; Volunteers (private pointing respected).">Think -&gt; Pair -&gt; Volunteers (private pointing respected).</span></div>
+          <div class="chunk-box" data-chunk="check" data-idx="0"><div class="chunk-tag">Step 1 of 1 · New hinge case</div><p>Two people remember the same person differently: one chooses quiet silence, and one holds a joyful celebration. Is one of them wrong?</p></div>
+          <div class="box">
+            <strong>Class Vote Tally (point, speak, type or pass):</strong>
+            <div class="acts" style="margin-top:4px"><button type="button" class="js-tally-btn" data-tkey="chk_0">A: Only silence is respectful</button><button type="button" class="js-tally-btn" data-tkey="chk_1">B: Only celebration works</button><button type="button" class="js-tally-btn" data-tkey="chk_2">C: Neither is wrong — people remember differently</button><button type="button" class="js-tally-btn" data-tkey="chk_3">Pass</button><button type="button" class="ghost js-tally-reset" data-group="chk">Reset</button></div>
+            <div class="acts" style="margin-top:4px"><span class="tally-pill">A: Only silence is respectful: <span data-tval="chk_0">0</span></span><span class="tally-pill">B: Only celebration works: <span data-tval="chk_1">0</span></span><span class="tally-pill">C: Neither is wrong — people remember differently: <span data-tval="chk_2">0</span></span><span class="tally-pill">Pass: <span data-tval="chk_3">0</span></span></div>
+          </div>
+          <label class="check-tile"><input type="checkbox" id="hingeSelfTick"> <span>Self-check: I can explain a symbol</span></label>
+        </section>
+      </div>
+    </section>
+
+    <section class="screen" id="scr-exit" data-stage="exit" hidden>
+      <div class="phasebar">
+        <span class="phase-name">EXIT</span>
+        <span class="phase-time">34–40 min</span>
+        <span class="tpv-badge">Think · Pair · Volunteers</span>
+      </div>
+      <div class="workspace">
+        <section class="stage" aria-label="The Quiet Harbour Pavilion exit visual and Pupil Voice Loop">
+          <div class="stage-top"><span>THE QUIET HARBOUR PAVILION</span><span>Exit Transfer &amp; Pupil Voice Loop</span></div>
+          <div class="stage-canvas compact"><svg class="lesson-svg" viewBox="0 0 760 380" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Harbour Isle ice gate diagram on dark brown showing a silver rail with four colourful ribbons in pale blue, gold, pale red, and teal." style="display:block;width:100%;height:auto;background:#110e0c"><rect x="0" y="0" width="760" height="380" rx="8" fill="#110e0c"/><text x="380" y="36" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#f6c462" text-anchor="middle">Ice Gate Ribbons — Hope, Remembrance, or Both?</text><rect x="75" y="72" width="610" height="222" rx="10" fill="#162030" stroke="#5eead4" stroke-width="2.5"/><line x1="130" y1="132" x2="630" y2="132" stroke="#cbd5e1" stroke-width="6"/><rect x="200" y="132" width="26" height="90" rx="5" fill="#93c5fd" stroke="#f7f4ec" stroke-width="2"/><rect x="310" y="132" width="26" height="90" rx="5" fill="#f6c462" stroke="#f7f4ec" stroke-width="2"/><rect x="420" y="132" width="26" height="90" rx="5" fill="#fca5a5" stroke="#f7f4ec" stroke-width="2"/><rect x="530" y="132" width="26" height="90" rx="5" fill="#5eead4" stroke="#f7f4ec" stroke-width="2"/><text x="380" y="264" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#f7f4ec" text-anchor="middle">Some tied to remember a person · Some tied for a safe return</text><text x="380" y="336" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f6c462" text-anchor="middle">Your chosen object and caption open Thursday&#x27;s Peace Committee</text></svg></div>
+          <div class="caprow"><span class="glyph">◆</span><span>Pupil Voice Loop shapes how next lesson opens</span></div>
+          <div class="stage-controls">
+            <strong>Pupil Voice Loop — What Shapes Next Lesson?</strong>
+            <div class="acts"><button type="button" class="js-pvl-btn" data-choice="Two-Voice Lamp &amp; caption" data-next="open Thursday&#x27;s Peace Committee with the lamp tag">Send Two-Voice Lamp to Peace Committee</button><button type="button" class="js-pvl-btn" data-choice="Ice Gate Ribbons &amp; caption" data-next="open Thursday&#x27;s Peace Committee with the ribbon tag">Send Ice Gate Ribbons to Peace Committee</button><button type="button" class="js-pvl-btn" data-choice="Dove &amp; Poppy display" data-next="open Thursday&#x27;s Peace Committee with both tags">Send White Dove &amp; Poppy Pair</button></div>
+            <div class="tally-pill" id="pvlSentence">You chose ___, so next time we will ___.</div>
+          </div>
+        </section>
+        <section class="activity" aria-label="Exit transfer frame">
+          <div class="hot">THE QUIET HARBOUR PAVILION · EXIT (6 MIN)</div>
+          <h2>Exit &amp; Pupil Voice Loop — New Transfer Case</h2>
+          <div class="choicebox" data-fade-box="exit"><strong>Prompt (<span class="js-fade-name">Try first</span>): </strong><span class="js-fade-text" data-full="Ribbons at the ice gate: some for remembrance, some for safe return!" data-hint="Explain both meanings clearly in your exit frame." data-try="Vote which object + caption opens Thursday&#x27;s Peace Committee!">Vote which object + caption opens Thursday&#x27;s Peace Committee!</span></div>
+          <div class="chunk-box" data-chunk="exit" data-idx="0"><div class="chunk-tag">Step 1 of 1 · Ice gate ribbons (Round 3)</div><p>Ribbons are tied to an ice gate — some for remembrance and some for a safe return. Is this hope, remembrance, or both, and why?</p></div>
+          <div class="book-frame"><div class="bf-header">Autumn 2 · Week 6 · Tuesday 8 December · Hope and remembrance</div><h3>Exit Book Frame — Ice Gate Ribbons</h3><div class="book-line">Hope, remembrance, or both? ___</div><div class="book-line">Reason (how two meanings sit on the same gate): ___</div><div class="book-line">I showed this by ___</div><div class="help-footer">Help I used: on my own / a hint / worked with support (WS)</div></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <nav class="footnav" id="footNav" aria-label="Lesson stages">
+    <button type="button" id="prevStageBtn" disabled>← Back</button>
+    <div class="steps" id="stageSteps">
+      <button type="button" data-stage="title" aria-current="step" aria-pressed="true">Title</button>
+      <button type="button" data-stage="arrival" aria-pressed="false">1 Arrival</button>
+      <button type="button" data-stage="starter" aria-pressed="false">2 Starter</button>
+      <button type="button" data-stage="ido" aria-pressed="false">3 I do</button>
+      <button type="button" data-stage="wedo" aria-pressed="false">4 We do</button>
+      <button type="button" data-stage="selfcheck" aria-pressed="false">5 Self-check</button>
+      <button type="button" data-stage="independent" aria-pressed="false">6 Independent</button>
+      <button type="button" data-stage="check" aria-pressed="false">7 Check</button>
+      <button type="button" data-stage="exit" aria-pressed="false">8 Exit</button>
+    </div>
+    <button type="button" class="main" id="nextStageBtn">Next →</button>
+  </nav>
+
+
+    <section id="staffCardView" class="staff-card-wrap" hidden>
+      <div id="staffCardHeader" class="staff-banner">
+        BUILD_RE_A2_W05 · The Quiet Harbour Pavilion · Hope and remembrance · Made by Matt — STAFF CARD (STAFF ONLY — DO NOT PROJECT)
+
+      </div>
+      <div class="staff-box">
+        <p><strong>Care notes &amp; non-negotiables:</strong> PRE-CARE: Topic touches bereavement and loss. Pre-warn calmly at door; keep all examples strictly third-person (Harbour Isle crews); accept private pointing and passing without comment; never press personal sharing. Battery candles only.</p>
+        <p><strong>Arrival regulation check (4-colour &#x27;How ready am I?&#x27; point, no names): Blue = calm check-in &amp; clear step 1; Green = ready; Amber or Red = offer Calm 60s reset and a quiet start with zero pressure.</strong></p>
+        <p><strong>Feedback codes:</strong> VF · WS · I · NS(+) · E · R · // · ? (VF verbal · WS with support · I independent · NS(+) next step / stretch · E edit in same colour · R recall · // change point · ? check — no scribing)</p>
+      </div>
+
+      <h2>Minute-by-Minute Plan (40 minutes total)</h2>
+      <table class="staff-table">
+        <thead>
+          <tr>
+            <th style="width:9%">Min</th>
+            <th style="width:12%">Stage</th>
+            <th style="width:27%">Pupils are doing</th>
+            <th style="width:26%">Adult move</th>
+            <th style="width:26%">Support adult (no scribing)</th>
+          </tr>
+        </thead>
+        <tbody><tr><td><strong>0–3</strong></td><td><strong>Arrival</strong></td><td>Point privately to a symbol of hope; complete frame; tick BV recall.</td><td>Accept silent pointing; keep tone calm and matter-of-fact.</td><td>Support adult: pre-warn calmly; accept silent pointing &amp; readiness colour — no scribing.</td></tr><tr><td><strong>3–6</strong></td><td><strong>Starter</strong></td><td>Sort 4 symbols into remembrance / hope / both.</td><td>Note that symbols often overlap cleanly.</td><td>Support adult: model placing a third-person symbol respectfully; check comfort — no scribing.</td></tr><tr><td><strong>6–11</strong></td><td><strong>I do</strong></td><td>Follow Symbol -&gt; Meaning -&gt; Who model; note single-meaning misconception.</td><td>State clearly: no symbol belongs to only one single interpretation.</td><td>Support adult: prompt tracing the Sea-Grass Wreath steps aloud — no scribing.</td></tr><tr><td><strong>11–20</strong></td><td><strong>We do</strong></td><td>Tabletop pavilion: read 3 crew accounts one by one; place crew figures; test &amp; upgrade two-voice label.</td><td>Read accounts one at a time; check single labels drop a crew voice; scribe two-voice tag.</td><td>Support adult: check battery lamps only; prompt checking if a label omits either crew; record help level — no scribing.</td></tr><tr><td><strong>20–30</strong></td><td><strong>Independent</strong></td><td>2-min core (1 symbol + meaning in book), then compare / design / audio guide route.</td><td>Ensure all pupil routes stay third-person unless pupil volunteers safely.</td><td>Support adult: keep routes third-person; prompt NS+ stretch &amp; record help level — no scribing.</td></tr><tr><td><strong>30–34</strong></td><td><strong>Check</strong></td><td>Vote on silence vs celebration hinge case; tick self-check.</td><td>Reinforce mutual respect across different remembrance styles.</td><td>Support adult: prompt checking whether people may remember respectfully in varied ways — no scribing.</td></tr><tr><td><strong>34–40</strong></td><td><strong>Exit</strong></td><td>Analyse ice-gate ribbons + help line; vote object &amp; caption for Thursday Peace Committee.</td><td>Record Pupil Voice Loop selection to open Thursday P3 Humanities.</td><td>Support adult: check ice-gate ribbon two-meaning response &amp; record final help level — no scribing.</td></tr></tbody>
+      </table>
+
+      <div class="staff-grid2">
+        <div class="staff-box">
+          <h2>Kit List &amp; Safety</h2>
+          <ul><li>Tabletop pavilion items (battery candles/lamps ONLY, red poppy, sapling/branch, paper dove)</li><li>Crew figures/tokens</li><li>Laminated station cards, 3 crew account cards &amp; wipe-clean two-voice tags</li></ul>
+          <p><strong>Safety:</strong> Battery candles/lamps only — ZERO matches, lighters, or real flames. Bereavement sensitivity: never require personal disclosure.</p>
+        </div>
+        <div class="staff-box">
+          <h2>Misconception &amp; Expert Move</h2>
+          <p><strong>I do spoken script:</strong> Say aloud: &#x27;Take the woven sea-grass wreath through every step: Symbol — sea-grass wreath at the harbour wall. Meaning — both remembrance and hope. Who and why — Elder Watch families place it in quiet memory of lost crews, while trainee crews touch it in hope of safe return. Here is the completed two-voice model book line.&#x27;</p>
+          <p><strong>Trap:</strong> Thinking each symbol has only one correct meaning or that only solemn silence counts as respect.</p>
+          <p><strong>Counter-move:</strong> Bring back Crew 1 (silent memory) and Crew 2 (hopeful celebration) lighting the same lamp.</p>
+        </div>
+      </div>
+
+      <div class="staff-box">
+        <h2>Hinge, Exit &amp; British Values Recall Answers (STAFF ONLY)</h2>
+        <p><strong>Arrival &amp; Starter check:</strong> Arrival: any personal/private pointing valid. Starter: poppy &amp; battery lamp commonly hold both remembrance and hope; dove &amp; sapling focus on hope/peace.</p>
+        <p><strong>British values 20s recall answer:</strong> Mutual respect and tolerance of those with different faiths and beliefs — Why: the pavilion honours different traditions and peaceful ways of remembering equally.</p>
+        <p><strong>We do expected finding:</strong> A single-meaning label (&#x27;Only for quiet grief&#x27; or &#x27;Only for celebration&#x27;) erases one crew&#x27;s account; a two-voice tag honours both memory and hope.</p>
+        <p><strong>NS+ stretch expected thinking:</strong> Draft one opening welcome line for Thursday&#x27;s Peace Committee that honours both quiet silence and hopeful gathering on the exact same footing.</p>
+        <p><strong>Hinge answer:</strong> Option C — Neither is wrong. People and communities express remembrance respectfully in different ways (silence, stories, music, gathering).</p>
+        <p><strong>Exit answer:</strong> Both — ribbons tied for remembrance honour people lost, while ribbons tied for safe return express hope for the living; both coexist on the same ice gate.</p>
+      </div>
+
+      <div class="staff-grid2">
+        <div class="staff-box">
+          <h2>Visible Success Feedback Lines</h2>
+          <p>Use strictly: <strong>"You did ___ independently. Next, ___."</strong></p>
+          <ul><li>You did spotting why the first single-word lamp label excluded Crew 2 independently. Next, add who uses it in your caption.</li><li>You did writing a balanced two-voice label for the pavilion display independently. Next, prepare one reading point for Thursday.</li><li>You did explaining both silence and gathering respectfully in the hinge check independently. Next, complete the ribbon transfer.</li></ul>
+        </div>
+        <div class="staff-box">
+          <h2>Three Questions Any Pupil Can Answer</h2>
+          <ol><li>Point to one tabletop object and name one meaning it can hold.</li><li>Why did our two crews light the exact same battery lamp for different reasons?</li><li>How do the ice gate ribbons show both hope and remembrance together?</li></ol>
+        </div>
+      </div>
+
+      <div class="staff-box">
+        <h2>Adaptations (fill from the staff-only adaptation doc)</h2>
+        <p>Code only — leave pupil names and needs off this sheet.</p>
+        <table class="staff-table">
+          <thead><tr><th>Code</th><th>Adaptation from staff-only doc</th><th>Help recorded</th></tr></thead>
+          <tbody><tr><td style='height:32px;width:18%'></td><td style='width:58%'></td><td style='width:24%'></td></tr><tr><td style='height:32px;width:18%'></td><td style='width:58%'></td><td style='width:24%'></td></tr><tr><td style='height:32px;width:18%'></td><td style='width:58%'></td><td style='width:24%'></td></tr><tr><td style='height:32px;width:18%'></td><td style='width:58%'></td><td style='width:24%'></td></tr><tr><td style='height:32px;width:18%'></td><td style='width:58%'></td><td style='width:24%'></td></tr><tr><td style='height:32px;width:18%'></td><td style='width:58%'></td><td style='width:24%'></td></tr></tbody>
+        </table>
+      </div>
+    </section>
+</div>
+
+<dialog id="calmDialog" aria-labelledby="calmTitle">
+  <div class="dhead">
+    <h2 id="calmTitle">Calm 60s Reset</h2>
+    <button type="button" id="calmXBtn">Close</button>
+  </div>
+  <div class="dbody">
+    <div class="calm-ring">
+      <div class="calm-num" id="calmSec">60</div>
+      <div>
+        <p><strong>Set materials down calmly and take a steady breath.</strong> Zero points lost. Rejoin whenever steady.</p>
+        <p class="helptext">Rest hands flat. Breathe in slowly for 4 counts, out slowly for 6 counts.</p>
+      </div>
+    </div>
+    <div class="acts">
+      <button type="button" id="calmPauseBtn">Pause timer</button>
+      <button type="button" class="ghost" id="calmResetBtn">Reset 60s</button>
+      <button type="button" class="main" id="calmCloseBtn">Back to my step</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+(function(){
+  const DATA = {"reAccounts": ["Account 1 (North Pier crew): Lit the battery lamp to remember a friend lost in winter fog — stayed silent for two minutes.", "Account 2 (Harbour Chime crew): Lit the very same lamp to signal safe arrival home — shared warm tea and stories.", "Account 3 (Lantern Watch crew): Put two tags on the lamp: one for quiet memory, one for hope that next season brings everyone back safely."], "ictFixes": {}, "psheReplies": {}, "calmLine": "Set materials down calmly and take a steady pause in The Quiet Harbour Pavilion."};
+  const screens = Array.from(document.querySelectorAll('.screen'));
+  const stepBtns = Array.from(document.querySelectorAll('.steps [data-stage]'));
+  const fadeBtns = Array.from(document.querySelectorAll('.js-fade-btn'));
+  const staffToggle = document.getElementById('staffToggleBtn');
+  const stageMain = document.getElementById('stageMain');
+  const footNav = document.getElementById('footNav');
+  const staffView = document.getElementById('staffCardView');
+  const fadeGroup = document.getElementById('fadeGroup');
+  const prevBtn = document.getElementById('prevStageBtn');
+  const nextBtn = document.getElementById('nextStageBtn');
+  const calmBtn = document.getElementById('calmBtn');
+  const calmDialog = document.getElementById('calmDialog');
+
+  const STAGE_ORDER = ['title','arrival','starter','ido','wedo','selfcheck','independent','check','exit'];
+  // Part B #7: Full help on I do and We do, Hint on Independent (and Self-check), Try first on Check and Exit
+  const DEFAULT_FADE = {
+    title:'full', arrival:'full', starter:'full', ido:'full',
+    wedo:'full', selfcheck:'hint', independent:'hint', check:'try', exit:'try'
+  };
+  let curIdx = 0;
+
+  function applyFade(mode){
+    fadeBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.fade === mode ? 'true' : 'false'));
+    const labelMap = {full: 'Full help', hint: 'Hint', try: 'Try first'};
+    document.querySelectorAll('[data-fade-box]').forEach(box => {
+      const nm = box.querySelector('.js-fade-name');
+      const tx = box.querySelector('.js-fade-text');
+      if (nm) nm.textContent = labelMap[mode] || 'Full help';
+      if (tx) tx.textContent = tx.dataset[mode] || tx.dataset.full || '';
+    });
+  }
+
+  function showStage(stageKey){
+    const i = STAGE_ORDER.indexOf(stageKey);
+    if (i < 0) return;
+    curIdx = i;
+    screens.forEach(s => { s.hidden = (s.dataset.stage !== stageKey); });
+    stepBtns.forEach(b => {
+      const active = (b.dataset.stage === stageKey);
+      if (active) b.setAttribute('aria-current', 'step');
+      else b.removeAttribute('aria-current');
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    prevBtn.disabled = (curIdx === 0);
+    nextBtn.disabled = (curIdx === STAGE_ORDER.length - 1);
+    applyFade(DEFAULT_FADE[stageKey] || 'full');
+  }
+
+  stepBtns.forEach(b => b.addEventListener('click', () => showStage(b.dataset.stage)));
+  prevBtn.addEventListener('click', () => { if (curIdx > 0) showStage(STAGE_ORDER[curIdx - 1]); });
+  nextBtn.addEventListener('click', () => { if (curIdx < STAGE_ORDER.length - 1) showStage(STAGE_ORDER[curIdx + 1]); });
+  fadeBtns.forEach(b => b.addEventListener('click', () => applyFade(b.dataset.fade)));
+
+  if (staffToggle) {
+    staffToggle.addEventListener('click', () => {
+      const isStaff = staffView.hidden;
+      document.body.classList.toggle('staff-mode', isStaff);
+      stageMain.hidden = isStaff;
+      footNav.hidden = isStaff;
+      fadeGroup.hidden = isStaff;
+      staffView.hidden = !isStaff;
+      staffToggle.setAttribute('aria-pressed', isStaff ? 'true' : 'false');
+      staffToggle.textContent = isStaff ? 'Back to lesson' : 'Staff card';
+    });
+  }
+
+  // Calm 60s dialog (house style)
+  let calmSec = 60, calmRunning = false, calmIv = null;
+  function stopCalm(){
+    if (calmIv) { clearInterval(calmIv); calmIv = null; }
+    calmRunning = false;
+  }
+  function updateCalmUi(){
+    const n = document.getElementById('calmSec');
+    const pb = document.getElementById('calmPauseBtn');
+    if (n) n.textContent = String(calmSec);
+    if (pb) pb.textContent = calmRunning ? 'Pause timer' : 'Resume timer';
+  }
+  if (calmBtn && calmDialog) {
+    calmBtn.addEventListener('click', () => {
+      stopCalm();
+      calmSec = 60;
+      calmRunning = true;
+      updateCalmUi();
+      if (!calmDialog.open) calmDialog.showModal();
+      calmIv = setInterval(() => {
+        if (!calmRunning) return;
+        calmSec = Math.max(0, calmSec - 1);
+        updateCalmUi();
+        if (calmSec === 0) { stopCalm(); updateCalmUi(); }
+      }, 1000);
+    });
+    document.getElementById('calmPauseBtn').addEventListener('click', () => { calmRunning = !calmRunning; updateCalmUi(); });
+    document.getElementById('calmResetBtn').addEventListener('click', () => { calmSec = 60; calmRunning = true; updateCalmUi(); });
+    document.getElementById('calmCloseBtn').addEventListener('click', () => { stopCalm(); if (calmDialog.open) calmDialog.close(); });
+    document.getElementById('calmXBtn').addEventListener('click', () => { stopCalm(); if (calmDialog.open) calmDialog.close(); });
+    calmDialog.addEventListener('close', stopCalm);
+  }
+
+  // Progressive chunk reveal
+  document.querySelectorAll('.js-next-chunk').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const st = btn.dataset.stage;
+      const chunks = Array.from(document.querySelectorAll('.chunk-box[data-chunk="' + st + '"]'));
+      const hiddenIdx = chunks.findIndex(c => c.hidden);
+      if (hiddenIdx >= 0) {
+        chunks[hiddenIdx].hidden = false;
+        const shown = chunks.filter(c => !c.hidden).length;
+        if (shown >= chunks.length) {
+          btn.disabled = true;
+          btn.textContent = 'All ' + chunks.length + ' steps shown';
+        } else {
+          btn.textContent = 'Show next step (' + shown + ' of ' + chunks.length + ')';
+        }
+      }
+    });
+  });
+  document.querySelectorAll('.js-all-chunks').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const st = btn.dataset.stage;
+      const chunks = Array.from(document.querySelectorAll('.chunk-box[data-chunk="' + st + '"]'));
+      chunks.forEach(c => { c.hidden = false; });
+      const nxt = document.querySelector('.js-next-chunk[data-stage="' + st + '"]');
+      if (nxt) { nxt.disabled = true; nxt.textContent = 'All ' + chunks.length + ' steps shown'; }
+    });
+  });
+
+  // Sync BV recall choice between Title & Arrival
+  const bvPicks = Array.from(document.querySelectorAll('.js-bv-pick'));
+  const bvOuts = Array.from(document.querySelectorAll('.js-bv-out'));
+  bvPicks.forEach(btn => btn.addEventListener('click', () => {
+    const val = btn.dataset.bv || '';
+    bvPicks.forEach(b => b.setAttribute('aria-pressed', b.dataset.bv === val ? 'true' : 'false'));
+    const msg = val === 'Pass' ? 'Recorded: Pass (no penalty).' : ('Selected: ' + val);
+    bvOuts.forEach(o => { o.textContent = msg; });
+  }));
+
+  // Arrival 4-colour regulation check (point/tap only, no names)
+  document.querySelectorAll('.js-reg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.js-reg-btn').forEach(x => x.setAttribute('aria-pressed', x === btn ? 'true' : 'false'));
+      const out = document.querySelector('.js-reg-out');
+      const v = btn.dataset.reg || '';
+      if (out) {
+        if (v.startsWith('Amber') || v.startsWith('Red')) {
+          out.textContent = v + ' noted privately — Calm 60s and a quiet start are ready.';
+        } else {
+          out.textContent = v + ' noted privately — ready to start.';
+        }
+      }
+    });
+  });
+
+  // Choice pick buttons
+  document.querySelectorAll('.js-pick-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const g = btn.dataset.group;
+      document.querySelectorAll('.js-pick-btn[data-group="' + g + '"]').forEach(x => x.setAttribute('aria-pressed', x === btn ? 'true' : 'false'));
+      const out = document.querySelector('[data-pick-out="' + g + '"]');
+      if (out) out.textContent = 'Selected: ' + btn.textContent + ' (discuss in pair or keep private)';
+    });
+  });
+
+  // Tallies
+  const counts = {};
+  document.querySelectorAll('.js-tally-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const k = btn.dataset.tkey;
+      counts[k] = (counts[k] || 0) + 1;
+      const sp = document.querySelector('[data-tval="' + k + '"]');
+      if (sp) sp.textContent = String(counts[k]);
+    });
+  });
+  document.querySelectorAll('.js-tally-reset').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const grp = btn.dataset.group;
+      document.querySelectorAll('[data-tval^="' + grp + '_"]').forEach(sp => {
+        counts[sp.dataset.tval] = 0;
+        sp.textContent = '0';
+      });
+    });
+  });
+
+  // Pupil Voice Loop
+  document.querySelectorAll('.js-pvl-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.js-pvl-btn').forEach(x => x.setAttribute('aria-pressed', x === btn ? 'true' : 'false'));
+      const el = document.getElementById('pvlSentence');
+      if (el) el.textContent = 'You chose ' + btn.dataset.choice + ', so next time we will ' + btn.dataset.next + '.';
+    });
+  });
+
+  // Lesson-specific widgets (same offline interactions preserved)
+  const humCalc = document.getElementById('humCalcBtn');
+  if (humCalc) {
+    humCalc.addEventListener('click', () => {
+      const aCmV = document.getElementById('humACm').value.trim();
+      const aScV = document.getElementById('humAScale').value.trim();
+      const bCmV = document.getElementById('humBCm').value.trim();
+      const bScV = document.getElementById('humBScale').value.trim();
+      if (!aCmV || !aScV || !bCmV || !bScV) {
+        document.getElementById('humResult').textContent = 'Measure first and enter all four numbers above.';
+        return;
+      }
+      const a = Number(aCmV) * Number(aScV);
+      const b = Number(bCmV) * Number(bScV);
+      document.getElementById('humResult').textContent = 'Map A width = ' + a + ' km | Map B width = ' + b + ' km — write verdict on the board.';
+    });
+  }
+  const humMatch = document.getElementById('humCheckMatchBtn');
+  if (humMatch) {
+    humMatch.addEventListener('click', () => {
+      const sc = document.getElementById('humSameScale').value;
+      const lay = document.getElementById('humLayer').value;
+      const ok = lay.indexOf('Same Date') >= 0;
+      document.getElementById('humMatchStatus').textContent = ok
+        ? 'Both places matched at ' + sc + ' km/cm with same key and date — fair comparison ready.'
+        : 'Mismatch detected: different dates mean buildings cannot be fairly compared yet.';
+    });
+  }
+
+  let relayT0 = 0, relayIv = null, relayRun = 0;
+  const rStart = document.getElementById('relayStartBtn');
+  if (rStart) {
+    const rClk = document.getElementById('relayClock');
+    const rLog = document.getElementById('relayLog');
+    const logs = [];
+    rStart.addEventListener('click', () => {
+      if (relayIv) return;
+      relayT0 = Date.now();
+      relayIv = setInterval(() => { rClk.textContent = ((Date.now() - relayT0) / 1000).toFixed(1) + ' s'; }, 100);
+    });
+    document.getElementById('relayStopBtn').addEventListener('click', () => {
+      if (!relayIv) return;
+      clearInterval(relayIv); relayIv = null;
+      const elapsed = ((Date.now() - relayT0) / 1000).toFixed(1);
+      relayRun = (relayRun % 2) + 1;
+      const acc = document.getElementById(relayRun === 1 ? 'relayR1Acc' : 'relayR2Acc').value;
+      logs[relayRun - 1] = 'Run ' + relayRun + ': ' + acc + ' (' + elapsed + ' s)';
+      rLog.textContent = logs.filter(Boolean).join('  |  ');
+    });
+    document.getElementById('relayResetBtn').addEventListener('click', () => {
+      if (relayIv) { clearInterval(relayIv); relayIv = null; }
+      rClk.textContent = '0.0 s'; logs.length = 0; relayRun = 0;
+      rLog.textContent = 'Run 1: — | Run 2: —';
+    });
+  }
+
+  const sciBtn = document.getElementById('sciCalcBtn');
+  if (sciBtn) {
+    sciBtn.addEventListener('click', () => {
+      const s1V = document.getElementById('sciSq1').value.trim();
+      const s2V = document.getElementById('sciSq2').value.trim();
+      if (!s1V || !s2V) {
+        document.getElementById('sciOut').textContent = 'Count squares on paper first and enter both numbers above.';
+        return;
+      }
+      const s1 = Math.max(1, Number(s1V));
+      const s2 = Math.max(1, Number(s2V));
+      document.getElementById('sciOut').textContent =
+        'Area counted: ' + s1 + ' vs ' + s2 + ' sq | Energy per square in our model: ' + (12 / s1).toFixed(2) + ' vs ' + (12 / s2).toFixed(2) + ' units/sq (no temperature measured).';
+    });
+  }
+
+  document.querySelectorAll('.js-reveal-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const k = btn.dataset.rev;
+      if (k.startsWith('re')) {
+        const idx = Number(k.slice(2)) - 1;
+        document.getElementById('reRevealBox').textContent = DATA.reAccounts[idx] || '';
+      } else if (k.startsWith('ict_')) {
+        document.getElementById('ictFixPriority').textContent = DATA.ictFixes[k] || '';
+      } else if (k.startsWith('pshe_')) {
+        document.getElementById('psheReplyBox').textContent = DATA.psheReplies[k] || '';
+      }
+    });
+  });
+
+  const ictTitleIn = document.getElementById('ictTitleIn');
+  if (ictTitleIn) {
+    const slides = [
+      {t: 'Slide 1', d: '', c: false, o: false},
+      {t: 'Signal chart', d: '', c: true, o: false},
+      {t: 'Depth alarm', d: '', c: false, o: true},
+      {t: 'Power log', d: '', c: true, o: true}
+    ];
+    let saved = null, curS = 0;
+    const dIn = document.getElementById('ictDescIn');
+    const stBox = document.getElementById('ictStatusBox');
+    const editor = document.getElementById('ictEditor');
+    function loadSlide(i){
+      curS = i;
+      document.querySelectorAll('.js-ict-slide').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.s) === i ? 'true' : 'false'));
+      ictTitleIn.value = slides[i].t;
+      dIn.value = slides[i].d;
+      stBox.textContent = 'Slide ' + (i+1) + ' | Contrast: ' + (slides[i].c ? 'Dark-on-light OK' : 'Low contrast fault') + ' | Order: ' + (slides[i].o ? '1.Title -> 2.Chart -> 3.Summary' : 'Broken order');
+    }
+    ictTitleIn.addEventListener('input', () => { slides[curS].t = ictTitleIn.value; });
+    dIn.addEventListener('input', () => { slides[curS].d = dIn.value; });
+    document.querySelectorAll('.js-ict-slide').forEach(b => b.addEventListener('click', () => loadSlide(Number(b.dataset.s))));
+    document.getElementById('ictContrastBtn').addEventListener('click', () => { slides[curS].c = !slides[curS].c; loadSlide(curS); });
+    document.getElementById('ictOrderBtn').addEventListener('click', () => { slides[curS].o = true; loadSlide(curS); });
+    document.getElementById('ictSaveBtn').addEventListener('click', () => {
+      saved = JSON.parse(JSON.stringify(slides));
+      stBox.textContent = 'Saved 4 slides offline. Close then Reopen saved file for an adult.';
+    });
+    document.getElementById('ictCloseBtn').addEventListener('click', () => {
+      editor.hidden = true;
+      stBox.textContent = 'File closed. Press Reopen to verify saved title, order & alt held.';
+    });
+    document.getElementById('ictReopenBtn').addEventListener('click', () => {
+      editor.hidden = false;
+      if (!saved) { stBox.textContent = 'Nothing saved yet — press Save first.'; return; }
+      for (let k=0;k<4;k++) slides[k] = saved[k];
+      loadSlide(curS);
+      const hasDesc = slides.filter(x => x.d.trim().length > 4).length;
+      stBox.textContent = 'Reopened saved offline briefing: ' + hasDesc + '/4 slides have descriptions saved.';
+    });
+    loadSlide(0);
+  }
+
+  const rsheTw = document.getElementById('rsheTwistBtn');
+  if (rsheTw) {
+    let flipped = false;
+    rsheTw.addEventListener('click', () => {
+      flipped = !flipped;
+      document.getElementById('rsheTwistText').textContent = flipped
+        ? 'Card 6 TWIST: "If it suits, you can say no and LOSE your place." — Move any decisions that change!'
+        : 'Card 6 original: "If it suits, you can say no and keep your place."';
+    });
+    document.getElementById('rshePrivBtn').addEventListener('click', () => {
+      const bx = document.getElementById('rshePrivBox');
+      bx.hidden = !bx.hidden;
+    });
+  }
+
+  const moss10 = document.getElementById('mossDraw10');
+  if (moss10) {
+    let poolTotal = 0, poolGlow = 0;
+    function drawN(n){
+      let g = 0;
+      for (let i = 0; i < n; i++) { if (Math.random() < 0.5) g++; }
+      poolTotal += n; poolGlow += g;
+      const pct = Math.round((g / n) * 100);
+      const poolPct = Math.round((poolGlow / poolTotal) * 100);
+      document.getElementById('mossLast').textContent = 'Sample of ' + n + ': ' + g + ' glowing (Aa), ' + (n - g) + ' dark (aa) = ' + pct + '% glowing (counters replaced).';
+      document.getElementById('mossPool').textContent = 'Class pool total: ' + poolTotal + ' seeds | Glowing (Aa): ' + poolGlow + ' (' + poolPct + '%) | Non-glowing (aa): ' + (poolTotal - poolGlow);
+    }
+    moss10.addEventListener('click', () => drawN(10));
+    document.getElementById('mossDraw20').addEventListener('click', () => drawN(20));
+    document.getElementById('mossReset').addEventListener('click', () => {
+      poolTotal = 0; poolGlow = 0;
+      document.getElementById('mossLast').textContent = 'Last draw: tap Draw 10 or Draw 20 (counters replaced).';
+      document.getElementById('mossPool').textContent = 'Class pool total: 0 seeds | Glowing (Aa): 0 | Non-glowing (aa): 0';
+    });
+  }
+
+  const rockBtn = document.getElementById('rockTimerBtn');
+  if (rockBtn) {
+    let rockS = 30, rockIv = null;
+    const rc = document.getElementById('rockClock');
+    rockBtn.addEventListener('click', () => {
+      if (rockIv) return;
+      rockS = 30; rc.textContent = '30 s';
+      rockIv = setInterval(() => {
+        rockS -= 1;
+        rc.textContent = rockS > 0 ? (rockS + ' s waiting...') : '30 s done — check rock face AND tray!';
+        if (rockS <= 0) { clearInterval(rockIv); rockIv = null; }
+      }, 1000);
+    });
+    document.getElementById('rockResetBtn').addEventListener('click', () => {
+      if (rockIv) { clearInterval(rockIv); rockIv = null; }
+      rc.textContent = '30 s ready';
+    });
+  }
+
+  const cueBtn = document.getElementById('artCuePlayBtn');
+  if (cueBtn) {
+    let cueIv = null;
+    cueBtn.addEventListener('click', () => {
+      if (cueIv) return;
+      let sec = 6;
+      const st = document.getElementById('artCueStatus');
+      st.textContent = 'Replaying timing cue: 6 s remaining...';
+      cueIv = setInterval(() => {
+        sec -= 1;
+        if (sec <= 0) {
+          clearInterval(cueIv); cueIv = null;
+          st.textContent = 'Cue finished — collect exact witness phrase below.';
+        } else {
+          st.textContent = 'Replaying timing cue: ' + sec + ' s remaining...';
+        }
+      }, 1000);
+    });
+  }
+
+  const vocTw = document.getElementById('vocTwistBtn');
+  if (vocTw) {
+    vocTw.addEventListener('click', () => {
+      document.getElementById('vocTwistBox').textContent = 'TWIST LABEL: Winter Berry Oat Bite — "Contains OATS. May contain MILK & NUTS." Checked swap forced onto costing: Spiced Apple Loaf (8/pack = £2.00, verified nut-free tray).';
+    });
+    document.getElementById('vocClearBtn').addEventListener('click', () => {
+      document.getElementById('vocTwistBox').textContent = 'Check empty packets/cards first, then reveal Twist Label.';
+    });
+  }
+  const vocCostBtn = document.getElementById('vocCostBtn');
+  if (vocCostBtn) {
+    vocCostBtn.addEventListener('click', () => {
+      const pV = document.getElementById('vocPrice').value.trim();
+      const sV = document.getElementById('vocServ').value.trim();
+      if (!pV || !sV) {
+        document.getElementById('vocCostOut').textContent = 'Check the pack label first and enter price and servings.';
+        return;
+      }
+      const price = Number(pV);
+      const serv = Math.max(1, Number(sV));
+      const packs = Math.ceil(10 / serv);
+      const spend = packs * price;
+      const each = price / serv;
+      const used = each * 10;
+      const left = packs * serv - 10;
+      document.getElementById('vocCostOut').textContent =
+        'Buy ' + packs + ' pack(s): spend £' + spend.toFixed(2) + ' | Per serving: £' + each.toFixed(2) + ' | Used for 10: £' + used.toFixed(2) + ' | Left: ' + left;
+    });
+  }
+
+  showStage('title');
+})();
+</script>
+</body>
+</html>
