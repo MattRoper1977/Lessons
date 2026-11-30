@@ -195,8 +195,10 @@ FAMILIES = {r['path']: family(r['path']) for r in DATA['lessons']}
 
 
 # --------------------------------------------- strand rows (every served lesson, badged)
-CONFORMS_PILL = '<span class="pill ok" data-conforms="1">CONFORMS</span>'
-NOT_YET_PILL = '<span class="pill" data-conforms="0">NOT YET</span>'
+# Badge words are plain English for visitors (29 Nov 2026, public words sweep);
+# data-conforms keeps the census meaning for filters and checks.
+CONFORMS_PILL = '<span class="pill ok" data-conforms="1">Latest layout</span>'
+NOT_YET_PILL = '<span class="pill" data-conforms="0">Older layout</span>'
 
 
 def strand_rows() -> list[dict]:
@@ -594,8 +596,8 @@ for r in D['earlier']:
 note_items = ''.join(f'<li>{E(p)} · {E(TERM_LABEL.get(t, t))}: {n} lessons</li>' for (p, t), n in sorted(served_by_earlier.items(), key=lambda kv: (S.PATHWAYS.index(kv[0][0]), (S.TERM_ORDER.index(kv[0][1]) if kv[0][1] in S.TERM_ORDER else len(S.TERM_ORDER)))))
 conforming_now = len([r for r in DATA['lessons'] if r['path'] in CONFORMING])
 not_yet_now = len(D['current']) - conforming_now
-note_html = (f'<details class="hub-gaps" id="pre-chassis"><summary>How these lessons are ordered and badged · {conforming_now} CONFORMS, {not_yet_now} NOT YET</summary>'
-             f'<p class="hub-note">Each week lists its newest lessons first: the lessons in that week\u2019s newest folder, then that folder\u2019s Classic. Older 40-minute copies sit in Earlier versions. CONFORMS means the lesson\u2019s own bytes carry the exemplar chassis (the PASS B census); NOT YET means they do not yet. The badge changes as lessons are rebuilt in place, and it never changes a lesson\u2019s position.</p>'
+note_html = (f'<details class="hub-gaps" id="pre-chassis"><summary>How these lessons are ordered and badged · {conforming_now} in the latest layout, {not_yet_now} in an older layout</summary>'
+             f'<p class="hub-note">Each week lists its newest lessons first: the lessons in that week\u2019s newest folder, then that folder\u2019s Classic. Older 40-minute copies sit in Earlier versions. Latest layout means the lesson already uses the newest page layout; Older layout means it is still on an earlier one. The badge changes as lessons are rebuilt in place, and it never changes a lesson\u2019s position.</p>'
              f'<p class="hub-note">Older copies now in Earlier versions, by pathway and term:</p><ul>{note_items}</ul></details>')
 
 # ------------------------------------------------------------ page
@@ -613,19 +615,19 @@ base_css = re.sub(r'^/\*.*?\*/\n', '', (ROOT / 'assets/catalogue/shelf-base.css'
 assert ':root{--navy:#161D3D' in base_css and base_css.count('{') == base_css.count('}') >= 200, 'shelf-base.css is not the house block'
 output = '''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Science by pathway, term and week — Made by Matt</title><meta name="description" content="Find the current Science lesson for any week by BUILD, GROW and LAUNCH pathway, then packs and downloads, then earlier versions.">
+<title>Science by pathway, term and week — Made by Matt</title><meta name="description" content="Find the current Science lesson for any week by BASE, TRACK and SUMMIT pathway, then packs and downloads, then earlier versions.">
 <meta name="theme-color" content="#161D3D"><link rel="icon" href="https://madebymatt.uk/favicon.svg">
 <style>''' + base_css + '''</style><link rel="stylesheet" href="../assets/mbm-platform.css"><link rel="stylesheet" href="../assets/mbm-hub.css"><link rel="stylesheet" href="../assets/catalogue/catalogue.css"><link rel="stylesheet" href="../assets/catalogue/science-shelf.css">
 <script>try{var theme=localStorage.getItem('mbm_reading_theme');if(theme&&theme!=='cream')document.documentElement.setAttribute('data-theme',theme)}catch(e){}</script>
 </head><body class="mbm-hub mbm-hub-lessons hub-v2" data-mbm-estate="lessons" data-catalogue-subject="Science" data-catalogue-noun="teaching version"><a class="skip" href="#main">Skip to Science lessons</a>''' + header + '''
 <main id="main"><section class="hero hero-compact"><div class="hero-in"><nav class="lesson-breadcrumb" aria-label="Breadcrumb"><a href="/">Learning home</a><a href="../">All lessons</a></nav><p class="eyebrow">Science</p><h1>Science by pathway, term and week</h1><p class="lede">The current lesson for each week first, then packs and downloads, then earlier versions.</p></div></section>
 ''' + strip + '''
-<div class="toolbar" role="search" aria-label="Filter Science lessons"><label>Search<input id="science-search" type="search" placeholder="Try: osmosis, muscles, fossils…" autocomplete="off"></label><label>Pathway<select id="science-pathway"><option value="">All pathways</option><option value="BUILD">BUILD</option><option value="GROW">GROW</option><option value="LAUNCH">LAUNCH</option></select></label><label>Strand<select id="science-strand"><option value="">All strands</option><option value="Science">Science</option></select></label><label>Term<select id="science-term"><option value="">All terms</option>''' + term_options + '''</select></label><label>Week within term<select id="science-week"><option value="">All weeks</option>''' + ''.join(f'<option value="{n}">Week {n}</option>' for n in range(1, WEEK_MAX + 1)) + '''<option value="unspecified">Week not specified</option></select></label><label>Teaching style<select id="science-style"><option value="">All teaching styles</option>''' + style_options + '''</select></label></div>
+<div class="toolbar" role="search" aria-label="Filter Science lessons"><label>Search<input id="science-search" type="search" placeholder="Try: osmosis, muscles, fossils…" autocomplete="off"></label><label>Pathway<select id="science-pathway"><option value="">All pathways</option><option value="BUILD">BASE</option><option value="GROW">TRACK</option><option value="LAUNCH">SUMMIT</option></select></label><label>Strand<select id="science-strand"><option value="">All strands</option><option value="Science">Science</option></select></label><label>Term<select id="science-term"><option value="">All terms</option>''' + term_options + '''</select></label><label>Week within term<select id="science-week"><option value="">All weeks</option>''' + ''.join(f'<option value="{n}">Week {n}</option>' for n in range(1, WEEK_MAX + 1)) + '''<option value="unspecified">Week not specified</option></select></label><label>Teaching style<select id="science-style"><option value="">All teaching styles</option>''' + style_options + '''</select></label></div>
 <div class="science-status"><p id="science-count" role="status" aria-live="polite" aria-atomic="true">''' + str(len(DATA['lessons'])) + ''' Science teaching versions</p><button type="button" id="science-clear">Clear filters</button></div>
 <p id="science-empty" class="status" hidden>No matching lessons. Try a different term or clear the filters.</p>
 <noscript><p class="status">All lessons are listed below: current lessons first, then packs and downloads, then earlier versions. The filters need JavaScript; every link works without it.</p></noscript>
 <div id="science-lessons">''' + current_html + note_html + packs_html + earlier_html + '''</div></main><footer class="footer"><div class="bar"><p>Made by Matt · Learn • Build • Explore</p><a href="../">Return to the Lesson Hub</a></div></footer>
-<script src="../assets/catalogue/science-shelf.js"></script><script defer src="../assets/mbm-theme.js"></script><script defer src="../assets/mbm-platform.js"></script><script defer src="/hud.js"></script>
+<script src="../assets/catalogue/science-shelf.js"></script><script defer src="../assets/mbm-theme.js"></script><script defer src="../assets/mbm-platform.js"></script><script defer src="../assets/catalogue/public-words.js"></script><script defer src="/hud.js"></script>
 </body></html>
 '''
 (ROOT / 'Science/index.html').write_text(output)

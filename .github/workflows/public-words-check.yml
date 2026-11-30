@@ -1,0 +1,51 @@
+name: Public words
+
+# Lessons hub pages show the pathway words BASE, TRACK and SUMMIT and no real
+# names of bodies, places or products. The check and the mapper's source copy
+# live in the Site repository (tools/check_public_words.py,
+# assets/mbm-public-words.js); assets/catalogue/public-words.js here must be a
+# byte copy of it (rule P6). The check reads the Site at its main branch, so a
+# mapper change lands on the Site first and is copied here after.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  public-words:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            index.html
+            subject.html
+            Science/index.html
+            resources.json
+            assets/catalogue/public-words.js
+            assets/catalogue/display-titles.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          repository: MattRoper1977/mattroper1977.github.io
+          ref: main
+          path: .site
+          persist-credentials: false
+          sparse-checkout: |
+            tools/check_public_words.py
+            assets/mbm-public-words.js
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Planted failures go red
+        run: python3 .site/tools/check_public_words.py --self-test
+      - name: No school pathway word, listed name or shorthand on a Lessons hub page
+        run: python3 .site/tools/check_public_words.py --site .site --lessons .
