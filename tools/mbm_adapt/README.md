@@ -16,7 +16,7 @@ Everyone keeps the same question on the board.
 | Control | What it does | Never does |
 |---|---|---|
 | **Time left: Full (40m) · Tight (20m) · Rescue (12m)** | Skips steps marked `data-mbm-trim`, in both directions, using the page's own Next/Back. The pill shows "Step 2 of 5" over the kept steps. | Trim a `data-mbm-keep` step (the spine: Arrival, Live Check, Solo Run, Sign-Off). |
-| **Fade in / out: + Worked Row 1 · + Stems · + Oral / Diagram route** | Each starts closed and toggles on and off live, so prompts fade as the room gets going. | Touch the question. |
+| **Fade in / out: + Worked row 1 · + Word bank and stems · + Spoken or diagram route** | Each starts closed and toggles on and off live, so prompts fade as the room gets going. | Touch the question. |
 | **Help: Full help · Hint · Try first** | Shows or hides `full` / `hint` scaffolds. Full help opens the Bench spec; Try first closes it. At Hint the Bench spec opens on its own after its delay (default 40 s) and its key row glows. | |
 | **Sharp** | Shows one stretch item (NS+). | |
 | **Tagged hinge options** | The adult taps the option most of the room chose. A wrong option opens only the micro-repair (re-model) for its misconception and glows the part of the screen it points at; "Try the same question again" closes it. The right option shows "Banked". | Colour any option right or wrong. Show a score. |

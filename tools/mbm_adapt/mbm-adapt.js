@@ -15,7 +15,7 @@
  *   [data-mbm-scaffold="full|hint"] worked example / hint. "full" shows at Full help only;
  *                                   "hint" shows at Full help and Hint.
  *   [data-mbm-scaffold="worked|stems|route"]  adult toggles, closed at the start and
- *                                   faded in or out live: + Worked Row 1, + Stems, + Oral / Diagram route
+ *                                   faded in or out live: + Worked row 1, + Word bank and stems, + Spoken or diagram route
  *   [data-mbm-sharp]                one stretch item, hidden until the teacher turns Sharp on
  *   details[data-mbm-spec]          Bench spec box. Open at Full help; at Hint it opens on its own
  *                                   after data-mbm-spec-after seconds (default 40) on that step.
@@ -44,7 +44,7 @@
   var HELPS = ['full', 'hint', 'try'];
   var HELP_LABEL = { full: 'Full help', hint: 'Hint', try: 'Try first' };
   var TOGGLES = ['worked', 'stems', 'route'];
-  var TOGGLE_LABEL = { worked: '+ Worked Row 1', stems: '+ Stems', route: '+ Oral / Diagram route' };
+  var TOGGLE_LABEL = { worked: '+ Worked row 1', stems: '+ Word bank and stems', route: '+ Spoken or diagram route' };
 
   var cfg = { next: '#next, [data-action="next"], .js-next', prev: '#prev, [data-action="prev"], .js-prev',
               specAfter: 40, nextLesson: '', help: 'full' };
@@ -365,11 +365,19 @@
     buildPill();
     state.current = currentIndex();
     applyLevel();
+    // Coalesce: animated widgets can change style every frame; check steps at most once per frame,
+    // but synchronously enough that a trimmed step is skipped before it paints.
+    var queued = false;
     var mo = new MutationObserver(function (recs) {
       for (var i = 0; i < recs.length; i++) {
         var t = recs[i].target;
-        if (t.nodeType === 1 && t.closest && t.closest('#mbm-pill')) continue;
-        onStepChange(); return;
+        if (t.nodeType !== 1 || !t.closest) continue;
+        if (t.closest('#mbm-pill')) continue;
+        if (!t.hasAttribute('data-mbm-step') && !t.querySelector('[data-mbm-step]') && t.closest('[data-mbm-step]')) continue; // inside a step: a widget, not navigation
+        if (queued) return;
+        queued = true;
+        Promise.resolve().then(function () { queued = false; onStepChange(); });
+        return;
       }
     });
     mo.observe(document.body, { attributes: true, attributeFilter: ['class', 'hidden', 'style', 'aria-hidden'], subtree: true });
