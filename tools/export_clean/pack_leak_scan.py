@@ -22,6 +22,9 @@ deck or web lesson:
   STAFF_TIMETABLE_SLOT  an exact school clock slot ("Wednesday 10:00-10:40")
   STAFF_COVER_NAME      a personal first name in a cover folder or file name
   DUPLICATE_TERM_FOLDER (WARN) one half-term split across sibling folders
+  TEMPLATE_SLOT_TOKEN   (WARN) an unfilled slot key in visible text
+                        ("ORG_SLOT", "PRACTITIONER_SLOT", "EVENT_SLOT"); keys
+                        inside <script> config are not visible and not flagged
 
 Optional (--check-school-pathway, WARN only): the school pathway words BUILD,
 GROW and LAUNCH in a public web lesson's visible text. The public words are
@@ -175,6 +178,9 @@ def _make_snippet(text: str, start: int, end: int, radius: int = 36) -> str:
     return f"{'...' if lo > 0 else ''}{compact}{'...' if hi < len(text) else ''}"
 
 
+SLOT_TOKEN_RE = re.compile(r"\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*_SLOT\b")
+
+
 def scan_text_segments(rel_file: str, segments: Iterable[Tuple[str, str]],
                        check_school_pathway: bool = False) -> List[FindingGroup]:
     grouped: Dict[Tuple[str, str], FindingGroup] = {}
@@ -192,6 +198,7 @@ def scan_text_segments(rel_file: str, segments: Iterable[Tuple[str, str]],
     rules.append(("ERROR", "STAFF_PERIOD_SLOT", PERIOD_SLOT_RE))
     rules.append(("ERROR", "STAFF_TIMETABLE_SLOT", TIMETABLE_SLOT_RE))
     rules.append(("ERROR", "GIT_COMMIT_SHA", GIT_SHA_RE))
+    rules.append(("WARN", "TEMPLATE_SLOT_TOKEN", SLOT_TOKEN_RE))
     if PUPIL_FILE_RE.search(rel_file):
         rules.append(("ERROR", "PUPIL_MARKING_CODE", PUPIL_CODE_RE))
     if check_school_pathway and rel_file.endswith(".html"):
@@ -527,6 +534,9 @@ def run_selftests(verbose: bool = False) -> int:
         dc.save(str(clean_docx))
         public_html = root / "SCI_BUILD_A2_W06.html"
         public_html.write_text("<html><body><p>Science · BASE · Week 6</p><p>Science · BUILD · Week 6</p></body></html>")
+        slots = root / "ART_BUILD_A2_W06_P1.html"
+        slots.write_text("<html><body><p>Invite ORG_SLOT and PRACTITIONER_SLOT to EVENT_SLOT.</p>"
+                         "<script>var cfg={ORG_SLOT:'', EVENT_SLOT:''};</script></body></html>")
         glued = root / "VOC_BUILD_A2_W06_Glued.pdf"
         traces = root / "Kitchen_Handover.html"
         traces.write_text("<html><body><p>Trace: 'LAUNCH Weekly - Autumn'!C51.</p><p>[Sample Timetable]!E9</p>"
@@ -548,6 +558,7 @@ def run_selftests(verbose: bool = False) -> int:
         html_res = scan_single_file(public_html, public_html.name, check_school_pathway=True)
         glued_res = scan_single_file(glued, glued.name)
         trace_res = scan_single_file(traces, traces.name)
+        slot_res = scan_single_file(slots, slots.name)
         path_res = scan_paths([root])
         after = {p: (hashlib.sha256(p.read_bytes()).hexdigest(), os.stat(p).st_mtime_ns) for p in tracked}
 
@@ -586,6 +597,10 @@ def run_selftests(verbose: bool = False) -> int:
               {f.code for f in trace_res.findings} == {"CELL_LOCATOR_LEAK", "DRAFT_QA_STATUS",
                                                         "STAFF_PERIOD_SLOT", "OFFLINE_PURITY"},
               str(trace_res.findings))
+        check("visible_slot_tokens_warned_script_config_not",
+              sorted((f.severity, f.matched_text, f.occurrences) for f in slot_res.findings)
+              == [("WARN", "EVENT_SLOT", 1), ("WARN", "ORG_SLOT", 1), ("WARN", "PRACTITIONER_SLOT", 1)],
+              str(slot_res.findings))
         check("personal_cover_folder_flagged_generic_cover_plan_not",
               [f.matched_text for f in path_res if f.code == "STAFF_COVER_NAME"] == ["Alex_Cover_"],
               str(path_res))
