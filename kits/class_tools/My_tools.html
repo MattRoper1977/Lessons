@@ -15375,5 +15375,16 @@ function initPaperworkSection() {
 }
 initPaperworkSection();
 </script>
+<script id="myToolsQuickOpen">
+/* Quick open: keeps the last good copy of this page on this device so the app opens even when the network is slow. Page only; no pupil data. */
+(function(){
+  try {
+    if (!('serviceWorker' in navigator) || location.protocol !== 'https:') return;
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('my_tools_sw.js', { scope: './My_tools.html' }).catch(function(){});
+    });
+  } catch (e) { /* older browser: page works as before */ }
+})();
+</script>
 </body>
 </html>
