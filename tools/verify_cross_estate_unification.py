@@ -1692,6 +1692,7 @@ CATALOGUE_PINS = {
         "Science/Grow/Autumn_2_2026-27/GROW_SCI_A2_W03/GROW_SCI_A2_W03_P2.html": "38d4331a73b8d6cd661dcb10bbab40bcfd339d539588b17e8bb7369853b26319",
         "Science/Grow/Autumn_2_2026-27/GROW_SCI_A2_W04/GROW_SCI_A2_W04_P1.html": "03ae40c5784670fd3acf79acd4abd6f835ab5dc6e65eff5fe854219e29287eb5",
         "Science/Grow/Autumn_2_2026-27/GROW_SCI_A2_W04/GROW_SCI_A2_W04_P2.html": "c131d51e13bf039465fb226677ce4f4811b895520c6d2fe5db470d048841da33",
+        "Science/Grow/Autumn_2_2026-27/GROW_SCI_A2_W04/GROW_SCI_A2_W04_P2_Classroom.html": "a74b279ba82f9888cabe8405f8158e7ef7ff5db0b6f9b517e30252acb07c3c7d",
         "Science/Grow/Autumn_2_2026-27/GROW_SCI_A2_W05/GROW_SCI_A2_W05_P1.html": "4f0c633c4e673bde1cfae56054c625b8af8002e831be68b9e4a88401478caaac",
         "Science/Grow/Autumn_2_2026-27/GROW_SCI_A2_W05/GROW_SCI_A2_W05_P1_Classroom.html": "1f1f9c88398e40f8c4eae43c9e0000936f290cd749c377331c8171bec91d1724",
         "Science/Grow/Autumn_2_2026-27/GROW_SCI_A2_W05/GROW_SCI_A2_W05_P1_Word_Page.pdf": "0a691063cce660bdf5589f29e49b5cdfc7bce1215f307f6e95df400d8b3d720d",
