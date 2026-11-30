@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adaptive helper demo: Mean Machine</title>
+<meta name="mbm-next-lesson" content="demo.html">
+<style>
+  :root{color-scheme:dark}
+  html{background:#17140f}
+  body{margin:0;font:20px/1.45 system-ui,sans-serif;color:#f4ead2;background:#17140f}
+  section.screen{padding:28px 40px 120px;max-width:1100px;margin:0 auto}
+  section.screen:not(.on){display:none}
+  h2{color:#f2c14e;margin:.2em 0}
+  .target{background:#221e17;border:1px solid #6b604c;border-radius:10px;padding:14px 18px}
+  .opts{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+  .opts button{font:inherit;padding:10px 16px;border-radius:8px;border:1px solid #6b604c;background:#2f2a22;color:#f4ead2;min-height:44px}
+  .opts button[aria-pressed=true]{outline:3px solid #8fd6c0}
+  .repair,.clear{background:#1e2a26;border-left:4px solid #8fd6c0;padding:10px 14px;margin-top:10px;border-radius:6px}
+  details[data-mbm-spec]{float:right;width:300px;background:#f4ead2;color:#1a1712;border-radius:8px;padding:8px 12px;margin:0 0 10px 16px}
+  table{border-collapse:collapse}td,th{border:1px solid #6b604c;padding:4px 10px}
+  nav.footnav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:12px;padding:12px;background:#0f0d0a}
+  nav.footnav button{font:inherit;padding:10px 20px;min-height:44px}
+  #pos{align-self:center}
+</style>
+</head>
+<body>
+<script type="application/json" id="mbm-adapt-config">{"next":"#next","prev":"#prev","specAfter":40}</script>
+
+<section class="screen on" data-mbm-step data-mbm-keep id="s-arrival">
+  <h2>Arrival · Spot the rigged test</h2>
+  <div data-mbm-recall-default><p>Three lab teams timed the same trolley. One team's timer started late. Which result gives it away?</p></div>
+  <div data-mbm-recall-slot hidden><p><b>Back from last lesson:</b></p></div>
+</section>
+
+<section class="screen" data-mbm-step data-mbm-trim="tight" id="s-starter">
+  <h2>Starter · Middle value</h2>
+  <p>In plain words first: a fair "typical" number for a set of readings. Subject word: <b>mean</b>.</p>
+</section>
+
+<section class="screen" data-mbm-step data-mbm-trim="rescue" id="s-model">
+  <h2>1 · Model (I do)</h2>
+  <details data-mbm-spec><summary>Bench spec</summary>
+    <p>mean = total ÷ how many readings</p>
+    <p data-mbm-spec-row>Leave out an anomaly before you add.</p>
+  </details>
+  <p data-mbm-scaffold="full">Worked example: 4.1, 4.3, 4.2 → total 12.6 → 12.6 ÷ 3 = 4.2 s.</p>
+</section>
+
+<section class="screen" data-mbm-step data-mbm-keep id="s-live">
+  <h2>2 · Live Check (We do)</h2>
+  <details data-mbm-spec data-mbm-spec-after="40"><summary>Bench spec</summary>
+    <p>mean = total ÷ how many readings</p>
+    <table><tr><th>Run</th><th>Time (s)</th></tr><tr><td>1</td><td>3.8</td></tr><tr data-mbm-spec-row><td>2</td><td>6.9</td></tr><tr><td>3</td><td>4.0</td></tr><tr><td>4</td><td>3.9</td></tr></table>
+  </details>
+  <div data-mbm-target class="target" id="target-live">
+    <p>Runs: 3.8, 6.9, 4.0, 3.9 seconds. Run 2 is an anomaly. What is the mean time?</p>
+  </div>
+  <p data-mbm-scaffold="hint">Hint: which reading do you leave out before adding?</p>
+  <p data-mbm-scaffold="worked">Worked Row 1 (different numbers): 2.0, 2.2, 7.5, 2.1 → leave out 7.5 → 6.3 ÷ 3 = 2.1 s.</p>
+  <p data-mbm-scaffold="stems">Stems: "I left out run ___ because ___. The mean is ___ s."</p>
+  <p data-mbm-scaffold="route">Oral / Diagram route: circle the odd run, draw one arrow to the total, say the mean aloud. Same answer, same bar.</p>
+  <p data-mbm-scaffold="full">Full help: cross out the odd one, add the other three, divide by how many you added.</p>
+  <div data-mbm-check="mean-anomaly">
+    <div class="opts">
+      <button type="button" data-mbm-opt data-correct>3.9 s</button>
+      <button type="button" data-mbm-opt data-trap="kept-anomaly">4.65 s</button>
+      <button type="button" data-mbm-opt data-trap="divide-wrong">2.9 s</button>
+    </div>
+    <div class="repair" data-mbm-repair="kept-anomaly" data-mbm-highlight="[data-mbm-spec-row]">
+      <p>Every step was right except one link: run 2 went into the total. Leave it out and add the other three again.</p>
+      <button type="button" data-mbm-again>Try the same question again</button>
+    </div>
+    <div class="repair" data-mbm-repair="divide-wrong">
+      <p>The adding was right. Divide by the number of readings you added (3), not by 4.</p>
+      <button type="button" data-mbm-again>Try the same question again</button>
+    </div>
+    <div class="clear" data-mbm-clear><p>Banked. Next: does leaving out run 2 change the conclusion?</p></div>
+  </div>
+</section>
+
+<section class="screen" data-mbm-step data-mbm-trim="tight" id="s-bench">
+  <h2>60s Bench Check</h2><p>Box 01 banked?</p>
+</section>
+
+<section class="screen" data-mbm-step data-mbm-keep id="s-solo">
+  <h2>3 · Solo Run (Independent)</h2>
+  <div data-mbm-target class="target" id="target-solo"><p>01 Lock the data. 02 Spot the pattern. 03 Technical ruling (max 10 words).</p></div>
+  <p data-mbm-sharp>Sharp: a fifth run reads 4.4 s. Does the mean move more or less than 0.1 s?</p>
+</section>
+
+<section class="screen" data-mbm-step data-mbm-trim="rescue" id="s-check">
+  <h2>Check</h2><p>One hinge question. Think, pair, volunteers.</p>
+</section>
+
+<section class="screen" data-mbm-step data-mbm-keep id="s-signoff">
+  <h2>Sign-Off</h2><p>You chose ___, so next time we will ___.</p>
+</section>
+
+<div data-mbm-recall-bank hidden>
+  <template data-recall-tag="mean-anomaly"><p data-recall-item="mean-anomaly">Quick one: 5.0, 5.2, 9.9, 5.1. Which reading do you leave out, and what is the mean?</p></template>
+  <template data-recall-tag="divide-wrong"><p data-recall-item="divide-wrong">Quick one: three readings add to 15.3. What do you divide by?</p></template>
+  <template data-recall-spaced><p data-recall-item="spaced">From three weeks ago: name one control variable in the trolley test.</p></template>
+</div>
+
+<nav class="footnav" aria-label="Lesson stages">
+  <button type="button" id="prev">◀ Back</button><span id="pos"></span><button type="button" id="next">Next ▶</button>
+</nav>
+<script>
+(function(){
+  var s=[].slice.call(document.querySelectorAll('section.screen')), i=0;
+  function go(n){ i=Math.max(0,Math.min(s.length-1,n)); s.forEach(function(el,k){el.classList.toggle('on',k===i);}); document.getElementById('pos').textContent=(i+1)+' / '+s.length; }
+  document.getElementById('next').onclick=function(){go(i+1);};
+  document.getElementById('prev').onclick=function(){go(i-1);};
+  document.addEventListener('keydown',function(e){ if(e.altKey) return; if(e.key==='ArrowRight'||e.key==='PageDown') go(i+1); if(e.key==='ArrowLeft'||e.key==='PageUp') go(i-1); });
+  go(0);
+})();
+</script>
+<!-- mbm-adapt:start -->
+<script src="mbm-adapt.js"></script>
+<!-- mbm-adapt:end -->
+</body>
+</html>
