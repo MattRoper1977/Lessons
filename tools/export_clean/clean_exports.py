@@ -188,10 +188,14 @@ def clean_html(data, path):
 
 LIT = rb"\((?:\\.|[^\\)])*\)"
 SIMPLE_BT = re.compile(
-    rb"(?P<head>\s*1 0 0 1 (?P<x>-?[\d.]+) (?P<y>-?[\d.]+) Tm\s*(?:-?[\d.]+ Tw\s*)?"
-    rb"/(?P<font>\S+) (?P<size>[\d.]+) Tf (?P<lead>[\d.]+) TL\s*)"
-    rb"(?P<lines>(?:(?:-?[\d.]+ Tw\s*)?" + LIT + rb" Tj T\*\s*)+)$", re.S)
-LINE_LIT = re.compile(rb"(?:(-?[\d.]+) Tw\s*)?(" + LIT + rb") Tj T\*")
+    rb"(?P<head>\s*1 0 0 1 (?P<x>-?[\d.]+) (?P<y>-?[\d.]+) Tm\s*"
+    rb"(?:(?:-?[\d.]+ Tw|[\d.]+ TL|(?:[\d.]+ ){3}rg|[\d.]+ g)\s*)*"
+    rb"/(?P<font>\S+) (?P<size>[\d.]+) Tf\s*(?:(?P<lead>[\d.]+) TL\s*)?)"
+    rb"(?P<lines>(?:(?:-?[\d.]+ Tw\s*)?(?:" + LIT + rb"\s*Tj\s*)+T\*\s*)+)$", re.S)
+# one output line: optional word spacing, then one or more literals (the
+# generator splits a line at apostrophes), then T*
+LINE_LIT = re.compile(rb"(?:(-?[\d.]+) Tw\s*)?((?:" + LIT + rb"\s*Tj\s*)+)T\*")
+LIT_RE = re.compile(LIT)
 BT_RE = re.compile(rb"\bBT\b(.*?)\bET\b", re.S)
 AT_RE = re.compile(rb"/ActualText\s*<([0-9A-Fa-f\s]+)>")
 PAGE_W = 595.276
@@ -333,8 +337,8 @@ def _rewrite_block(body, fonts, kind, notes):
     if not fm or not fm.ok:
         return None
     size = float(m.group("size"))
-    raw_lines = [_lit_decode(l.group(2)) for l in LINE_LIT.finditer(m.group("lines"))]
-    lines = [fm.decode(r) for r in raw_lines]
+    lines = ["".join(fm.decode(_lit_decode(x.group(0))) for x in LIT_RE.finditer(l.group(2)))
+             for l in LINE_LIT.finditer(m.group("lines"))]
     text = re.sub(r"\s+", " ", " ".join(l.strip() for l in lines)).strip()
     if rules.VERSION_RE.fullmatch(text):
         return m.group("head") + b"() Tj T* "
@@ -360,7 +364,13 @@ def _rewrite_block(body, fonts, kind, notes):
     else:
         limit = max(lo, PAGE_W - 80 - max(x, 0))
     tz = 100
-    out_lines = _wrap(new.split(" "), fm, size, limit)
+    # The widest original line is a width we know fits the box; only reach
+    # towards the upper bound when the text would otherwise need more lines.
+    out_lines = _wrap(new.split(" "), fm, size, lo)
+    if len(out_lines) > len(lines):
+        out_lines = _wrap(new.split(" "), fm, size, limit)
+    else:
+        limit = lo
     while len(out_lines) > len(lines) and tz > 85:
         tz -= 1
         out_lines = _wrap(new.split(" "), fm, size, limit * 100.0 / tz)
@@ -398,6 +408,10 @@ def _rewrite_literals(body, fonts, kind, notes):
         if codes is None:
             notes.append("unencodable literal: " + new[:60])
             continue
+        ow, nw = fm.width(old, 10), fm.width(new, 10)
+        if ow and nw and nw > ow + 0.05:
+            # would run past its line; leave it for the paragraph fallback
+            continue
         out.append(body[last:t.start(2)] + _lit_encode(codes))
         last = t.end(2)
         changed = True
@@ -433,10 +447,12 @@ def _line_fallback(page, kind, notes):
     Only used for lines the stream pass could not reach."""
     import pymupdf
     fixes = []
+    reflows = []
     d = page.get_text("dict", flags=pymupdf.TEXTFLAGS_TEXT & ~pymupdf.TEXT_PRESERVE_LIGATURES)
     for b in d["blocks"]:
         if b.get("type") != 0:
             continue
+        rows = []
         for l in b["lines"]:
             spans = [s for s in l["spans"] if s["text"]]
             if not spans:
@@ -445,16 +461,36 @@ def _line_fallback(page, kind, notes):
             new = rules.clean_text(text, kind)
             if rules.VERSION_RE.fullmatch(new.strip()):
                 new = ""
-            if new == text:
-                continue
-            fixes.append((l, spans, text, new))
-    if not fixes:
+            rows.append((l, spans, text, new))
+        if not rows:
+            continue
+        # A sentence the rules match only when the lines are joined (the
+        # generator wrapped it), or a line that would no longer fit: re-set
+        # the whole paragraph instead of line by line.
+        joined = ""
+        for _l, _s, t, _n in rows:
+            joined += t if joined.endswith("-") and not joined.endswith(" -") or not joined else " " + t
+        whole = rules.clean_text(joined, kind)
+        per_line = " ".join(n for _l, _s, _t, n in rows if n)
+        changed_rows = [r for r in rows if r[2] != r[3]]
+        if len(rows) > 1 and (whole != joined) and (
+                _norm(whole) != _norm(per_line) or _overflows(changed_rows)):
+            reflows.append((b, rows, whole))
+            continue
+        fixes.extend(changed_rows)
+    if not fixes and not reflows:
         return False
     for l, spans, text, new in fixes:
         r = pymupdf.Rect(l["bbox"])
         r.y0 += 0.8
         r.y1 -= 0.8
         page.add_redact_annot(r, fill=False)
+    for b, rows, whole in reflows:
+        for l, _s, _t, _n in rows:
+            r = pymupdf.Rect(l["bbox"])
+            r.y0 += 0.8
+            r.y1 -= 0.8
+            page.add_redact_annot(r, fill=False)
     page.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_NONE,
                           graphics=pymupdf.PDF_REDACT_LINE_ART_NONE,
                           text=pymupdf.PDF_REDACT_TEXT_REMOVE)
@@ -475,8 +511,70 @@ def _line_fallback(page, kind, notes):
         tw = pymupdf.TextWriter(page.rect, color=_color(s0))
         tw.append(s0["origin"], new, font=font, fontsize=size)
         tw.write_text(page)
-    notes.append("fallback lines: %d" % len(fixes))
+    for b, rows, whole in reflows:
+        _reflow(page, rows, whole, notes)
+    notes.append("fallback lines: %d; paragraphs re-set: %d" % (len(fixes), len(reflows)))
     return True
+
+
+def _norm(s):
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def _fb_font(span):
+    import pymupdf
+    bold = "Bold" in span["font"] or bool(span["flags"] & 16)
+    serif = "Times" in span["font"]
+    return pymupdf.Font(("tibo" if bold else "tiro") if serif else ("hebo" if bold else "helv"))
+
+
+def _overflows(rows):
+    for l, spans, _t, new in rows:
+        s0 = spans[0]
+        width = l["bbox"][2] - l["bbox"][0]
+        if _fb_font(s0).text_length(new, fontsize=s0["size"] * 0.85) > width + 0.5:
+            return True
+    return False
+
+
+def _reflow(page, rows, text, notes):
+    """Re-set a wrapped paragraph from its first line's origin, keeping the
+    original line pitch and line count where the text allows."""
+    import pymupdf
+    s0 = rows[0][1][0]
+    font = _fb_font(s0)
+    x0 = min(l["bbox"][0] for l, *_ in rows)
+    x1 = max(l["bbox"][2] for l, *_ in rows)
+    width = (x1 - x0) * 0.97  # base-14 stand-in can run a touch wider
+    ys = [l["spans"][0]["origin"][1] for l, *_ in rows]
+    pitch = (ys[-1] - ys[0]) / (len(ys) - 1) if len(ys) > 1 else s0["size"] * 1.2
+    size = s0["size"]
+    words = text.split()
+    while True:
+        lines = _wrap_plain(words, font, size, width)
+        if len(lines) <= len(rows) or size <= s0["size"] * 0.85:
+            break
+        size -= 0.1
+    if len(lines) > len(rows):
+        notes.append("re-set paragraph needs %d lines, had %d: %s" % (len(lines), len(rows), text[:50]))
+    tw = pymupdf.TextWriter(page.rect, color=_color(s0))
+    for i, ln in enumerate(lines):
+        tw.append((x0, ys[0] + i * pitch), ln, font=font, fontsize=size)
+    tw.write_text(page)
+
+
+def _wrap_plain(words, font, size, limit):
+    lines, cur = [], ""
+    for w in words:
+        t = w if not cur else cur + " " + w
+        if cur and font.text_length(t, fontsize=size) > limit:
+            lines.append(cur)
+            cur = w
+        else:
+            cur = t
+    if cur:
+        lines.append(cur)
+    return lines
 
 
 def _color(span):
@@ -495,8 +593,9 @@ def clean_pdf(data, path):
         for fx, _ext, _typ, _base, name, _enc in page.get_fonts():
             fonts[name] = FontMap(doc, fx)
         key_spots = []
-        if kind != "pupil":
-            key_spots = [r for r in page.search_for("Version ______")]
+        if kind != "pupil" and "Key:" not in page.get_text():
+            key_spots = [r for r in page.search_for("Version ______")
+                         if "Version" in page.get_textbox(r + (-1, -1, 1, 1))]
         for xref in page.get_contents():
             s = doc.xref_stream(xref)
 

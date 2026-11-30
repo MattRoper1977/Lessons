@@ -26,7 +26,7 @@ EVIDENCE_SYSTEM = "your school's evidence or tracking system"
 # paragraphs, so each clause is its own rule.
 _WORKBOOK = (
     r"Workbook:\s*\S+?\.xlsx;\s*(?:BUILD|GROW|LAUNCH)(?:\s+W)?\s+Weekly\s*-\s*"
-    r"(?:Autumn|Spring|Summer)\s+(?:[A-Z]{1,2}\d{1,4}\s+\S+?;\s*)?[A-Z]{1,2}\d{1,4}"
+    r"(?:Autumn|Spring|Summer)\s+(?:[A-Z]{1,2}\d{1,4}\s+\S+?\s*[;,/]\s*)?[A-Z]{1,2}\d{1,4}"
 )
 
 # A quoted or bare sheet locator such as 'GROW Weekly - Autumn'!C143
@@ -59,6 +59,39 @@ RULES = [
                 r"(?: and P[1-7] \d{1,2}:\d{2}\s*[\u2013-]\s*\d{1,2}:\d{2})?"), "", ALL),
 
     # --- A: anonymisation tokens ---------------------------------------------
+    # In the Science staff packs one [SYS] token stands for several different
+    # cut names (a school-science safety body, the pupil's individual plan,
+    # the evidence app), so the sentence-shaped rules come first and the
+    # generic fallbacks at the end only catch what is left.
+    (re.compile(r"publicly accessible \[SYS\]\s+\[QUAL\]\s+Enzymes\s+and\s+\[QUAL\]\s+Iodine"),
+     "publicly accessible school-science safety guidance on enzymes and iodine", ALL),
+    (re.compile(r"full member-only \[QUAL\] method and \[SYS\] were"),
+     "full member-only safety method and guidance were", ALL),
+    (re.compile(r"risk assessment and \[SYS\] guidance"),
+     "risk assessment and school-science safety guidance", ALL),
+    (re.compile(r"(pupil|learner)(['’]s) own \[SYS\] target"), r"\1\2 own plan target", ALL),
+    (re.compile(r"the \[SYS\] carries their (?:EHCP|\[SYS\])-linked and \[SYS\] targets"),
+     "the app carries their EHCP-linked and other plan targets", ALL),
+    (re.compile(r"(pupil|learner)(['’]s) \[SYS\] where"), r"\1\2 individual plan where", ALL),
+    (re.compile(r"\[SYS\] strategies"), "Individual plan strategies", ALL),
+    (re.compile(r"\[AWARD\]\s+\[QUAL\]\s+Paper 1 \(\[QUAL\]\) topic tests"), "GCSE Paper 1 topic tests", ALL),
+    (re.compile(r"\[AWARD\]\s+\[QUAL\]\s+Paper 1 foundation"), "GCSE Paper 1 foundation", ALL),
+    (re.compile(r"\[AWARD\]\s+\[QUAL\]\s+foundation topic tests and science units"),
+     "GCSE foundation topic tests and qualification science units", ALL),
+    (re.compile(r"\[AWARD\]\s+\[QUAL\]\s+science units"), "qualification science units", ALL),
+    (re.compile(r"\[AWARD\]\s+\[QUAL\]\s+introductory science route"),
+     "introductory science qualification route", ALL),
+    (re.compile(r"\[AWARD\]\s+\[QUAL\]\s+(Biology Paper 1|Foundation Biology)"), r"GCSE \1", ALL),
+    (re.compile(r"Assessment references \[AWARD\]\s+\[QUAL\]\s+topic checks and end-of-unit evidence "
+                r"are masked as required\."),
+     "Assessment uses qualification topic checks and end-of-unit evidence.", ALL),
+    (re.compile(r"Source curriculum mapping is masked \[AWARD\]/\[QUAL\]\."),
+     "Source curriculum mapping is to specification criteria only.", ALL),
+    (re.compile(r"Planning bridge: \[AWARD\]\s+\[QUAL\]\."), "Planning bridge: qualification specification.", ALL),
+    (re.compile(r"\[AWARD\]\s+\[QUAL\];\s+\[AWARD\]\s+\[QUAL\]\."), "mapped specification criteria.", ALL),
+    (re.compile(r"\[AWARD\]\s+(Entry Level)"), r"\1", ALL),
+    (re.compile(r"\[QUAL\]\s+Biology"), "GCSE Biology", ALL),
+    (re.compile(r"centre-approved \[AWARD\] method"), "centre-approved method", ALL),
     (re.compile(r"Source evidence mapping remains \[AWARD\]\s*\[QUAL\];"),
      "Source evidence is mapped to specification criteria only;", ALL),
     (re.compile(r"\s*\[AWARD\]\s*\[QUAL\] names remain masked\."), "", ALL),
@@ -79,6 +112,10 @@ RULES = [
 
     # glued week number in staff answers ("Week7 reviews ...") ---------------
     (re.compile(r"\bWeek(\d{1,2})\b"), r"Week \1", ALL),
+
+    # --- C: a "Version" blank after the lesson code in older footers --------
+    (re.compile(r"Date and Version stay blank\."), "Date stays blank.", ALL),
+    (re.compile(r"\s*·\s*[Vv]ersion\s*_{3,}"), "", ALL),
 
     # --- C: a "Version" blank inside an evaluation line -----------------------
     (re.compile(r"Date(\s*_{3,}\s*)Version\s*_{3,}"), r"Date\1", ALL),
