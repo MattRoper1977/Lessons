@@ -494,6 +494,11 @@ ART_GROW_W04_P2_RUN_TAKE_FIX_REVIEW_BASE = '2be27747d11706030540f0c31ee0307a520c
 # it replaces carried; no companion file moves. Base is the merge base with main; blobs read there,
 # written with admit_sx3_release.write(). Every member also carries a CATALOGUE_PINS admission.
 TUESDAY_1_DEC_CLASSROOM_PAGES_REVIEW_BASE = '6e9a417fd213341db39f4157dd16148ed249e12d'
+# Tuesday and Wednesday round 4 classroom pages (owner-requested 15 Nov 2026: the redesigned lesson boards replace the earlier pages at their
+# landed paths). Each member keeps its way home, its term and week line and every local link the page
+# it replaces carried; no companion file moves. Base is the merge base with main; blobs read there,
+# written with admit_sx3_release.write(). Every member also carries a CATALOGUE_PINS admission.
+TUESDAY_AND_WEDNESDAY_ROUND_4_CLASSROOM_PAGES_REVIEW_BASE = 'c3634058c84af4b1529e4e053455147763aeb198'
 # BEGIN DECLARED TRANSACTIONS
 # BEGIN S3 OFFLINE EDITION REPLACEMENTS
 CX2_S3_REPLACEMENTS = {'Science/Teaching_Packs/web-slides.html': {'beforeGitBlob': '6596d65c7a9bd5bb1875c5b46bbc331df8652144', 'afterSha256': 'f31f09d03f5d8c417af1745b38309fa537afb8bb4c6a08f387db3349d9e1cba2', 'bytes': 18607}}
@@ -796,6 +801,9 @@ ART_GROW_W04_P2_RUN_TAKE_FIX_REPLACEMENTS = {'Art/Grow/CREATIVE_ARTS_A2_W04/Publ
 # BEGIN TUESDAY_1_DEC_CLASSROOM_PAGES REPLACEMENTS
 TUESDAY_1_DEC_CLASSROOM_PAGES_REPLACEMENTS = {'Art/Build/CREATIVE_ARTS_A2_W04/Public/ART_BUILD_A2_W04_P2_Classroom.html': {'beforeGitBlob': '75a00713a7e6b376b2ce12b7373650c716d76a2b', 'afterSha256': '0ecbde0d117c960ad4e83e7194bdd969cc44187869b4ecf39ff3d5523399237e', 'bytes': 47261}, 'Humanities/Teaching_Packs/HUM_Autumn_2_LAUNCH_Reviewed/LAUNCH/Autumn_2/W05/HUM_LAUNCH_A2_W05_Classroom.html': {'beforeGitBlob': 'bbad7312b8752aac3103c4aa83f2a45c2fd38d93', 'afterSha256': '673b6c40269523fecd1a908d1773bfee0b41caa30290501e6d767b220b42f16c', 'bytes': 60992}, 'Humanities/Teaching_Packs/RE_Autumn_BUILD_Reviewed/BUILD/Autumn_2/W03/BUILD_RE_A2_W03.html': {'beforeGitBlob': 'ece2e23ae7a732314a6e1f2b6ffbac7d68028ea3', 'afterSha256': 'f7862172278ffe7f02e586bca81d465e67629e0ff94f037dabe437090d7e220c', 'bytes': 651428}, 'Science/Grow/Autumn_2_2026-27/GROW_SCI_A2_W04/GROW_SCI_A2_W04_P2.html': {'beforeGitBlob': '6779e7d187ff0e55bfb99c764c2de5504cd13d93', 'afterSha256': 'f5f72d8903169a89a9340e54ca838e8d1865eb15a62342e2726b31943203436c', 'bytes': 796745}}
 # END TUESDAY_1_DEC_CLASSROOM_PAGES REPLACEMENTS
+# BEGIN TUESDAY_AND_WEDNESDAY_ROUND_4_CLASSROOM_PAGES REPLACEMENTS
+TUESDAY_AND_WEDNESDAY_ROUND_4_CLASSROOM_PAGES_REPLACEMENTS = {'Art/Build/CREATIVE_ARTS_A2_W04/Public/ART_BUILD_A2_W04_P2_Classroom.html': {'beforeGitBlob': '54c83c4a6e6da435bae6be57dce9ac00d0a216f3', 'afterSha256': '2464cd61a39eb86955d6d23cf3a5eee4fffd26ced388d09c1362b95f7a21f82a', 'bytes': 106230}, 'Art/Grow/ART_GROW_A2_W05_P1/Public/ART_GROW_A2_W05_P1_Classroom.html': {'beforeGitBlob': '20c0adc398f90d5cdbe7d07cf9450c7ecfe311eb', 'afterSha256': 'daffd9a53e1b5c7ad7a436ddf6b16842822ade22dc2fe44de24d42cc637d5290', 'bytes': 108051}, 'Humanities/Teaching_Packs/HUM_Autumn_2_LAUNCH_Reviewed/LAUNCH/Autumn_2/W05/HUM_LAUNCH_A2_W05_Classroom.html': {'beforeGitBlob': '65bf6f29646c463d7e116c0aba52ee757b41be57', 'afterSha256': '3844a1aa5d03245458e5fb3cec8051459ecdfa89390520d6548f7270d9733c20', 'bytes': 119587}, 'Humanities/Teaching_Packs/RE_Autumn_BUILD_Reviewed/BUILD/Autumn_2/W03/BUILD_RE_A2_W03_Classroom.html': {'beforeGitBlob': '9e38d73d504aeebfa5e1a9535e63876065f437e6', 'afterSha256': 'a1756283337e15db4501111d28bdb8c796bc3c9d5d0ffb957c012bb08ed97d90', 'bytes': 110813}, 'Science/Build/Autumn_2_2026-27/SCI_BUILD_A2_W04/SCI_BUILD_A2_W04_L2.html': {'beforeGitBlob': '53714630b8579436b4e646a34f0165e113137f9e', 'afterSha256': '003eca90c0d8bbde62c3086e07cda8435e54d0abfc51d1728824db645d7e1d26', 'bytes': 781934}, 'Science/Grow/Autumn_2_2026-27/GROW_SCI_A2_W04/GROW_SCI_A2_W04_P2_Classroom.html': {'beforeGitBlob': 'edd8289d7f180fc1f1ab4d654287c36e8a74a4ee', 'afterSha256': 'f092cd95dd7956854e822d9372eb50740e8cc96b23ec2e16fc353a74e829c4db', 'bytes': 111425}, 'Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W04/SCI_LAUNCH_A2_W04_L2_Classroom.html': {'beforeGitBlob': '8a4273f6afe6c1f6d463276da58593dcd2c87e26', 'afterSha256': '034c5fe5c3052fd5986e400f78e21543470879a680c1ff27927a6edb5f67ae31', 'bytes': 110193}}
+# END TUESDAY_AND_WEDNESDAY_ROUND_4_CLASSROOM_PAGES REPLACEMENTS
 # END DECLARED TRANSACTIONS
 
 # Each transaction is judged on its own: every member present as exactly one
@@ -998,6 +1006,7 @@ REPLACEMENT_TRANSACTIONS = {
     'Rocks lesson fix 985': (ROCKS_LESSON_FIX_985_REVIEW_BASE, ROCKS_LESSON_FIX_985_REPLACEMENTS),
     'Art GROW W04 P2 Run Take fix': (ART_GROW_W04_P2_RUN_TAKE_FIX_REVIEW_BASE, ART_GROW_W04_P2_RUN_TAKE_FIX_REPLACEMENTS),
     'Tuesday 1 Dec classroom pages': (TUESDAY_1_DEC_CLASSROOM_PAGES_REVIEW_BASE, TUESDAY_1_DEC_CLASSROOM_PAGES_REPLACEMENTS),
+    'Tuesday and Wednesday round 4 classroom pages': (TUESDAY_AND_WEDNESDAY_ROUND_4_CLASSROOM_PAGES_REVIEW_BASE, TUESDAY_AND_WEDNESDAY_ROUND_4_CLASSROOM_PAGES_REPLACEMENTS),
 }
 # RULING um add.5 (24 Oct 2026): the retired member type is admitted only inside a transaction listed here against the
 # lettered ruling that retired it. Today that is um only. Any other transaction that carries a retired member fails
