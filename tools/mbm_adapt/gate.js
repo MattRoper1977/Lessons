@@ -109,6 +109,26 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   ok((await shownRep()).length === 0 && await p.$eval('#s-live [data-mbm-clear]', e => !e.hidden), 'right pick shows Banked, no repair');
   ok(JSON.stringify(await p.evaluate(() => MBMAdapt.state().missed)) === '["mean-anomaly"]', 'memory holds the check tag only');
 
+  // --- fade all, badges, re-model drawer
+  await ui('toggle-worked'); await ui('toggle-stems');
+  ok(/on: .*Worked.*Stems/.test(await pill()), 'collapsed pill names live toggles: ' + await pill());
+  await ui('fade-all');
+  ok(await vis('[data-mbm-scaffold="worked"],[data-mbm-scaffold="stems"],[data-mbm-scaffold="route"]') === 0 && !/on:/.test(await pill()), 'Fade all → I closes every toggle');
+  ok(await p.$eval('#s-live [data-mbm-remodel]', e => e.hidden), 're-model drawer starts closed');
+  await p.click('#s-live [data-trap="kept-anomaly"]');
+  await p.keyboard.press('Alt+h');
+  ok(await p.$eval('#s-live [data-mbm-remodel]', e => !e.hidden), 'Alt+H opens the 90s re-model drawer');
+  await p.waitForTimeout(1300);
+  const w = await p.$eval('#s-live .mbm-pace>i', e => parseFloat(e.style.width));
+  ok(w > 0 && w < 5, 'silent pacing bar is moving (' + w + '%)');
+  ok(!/\d/.test(await p.$eval('#s-live .mbm-pace', e => e.textContent)), 'pacing bar shows no numbers');
+  await p.click('#s-live [data-mbm-repoll]');
+  ok(await p.$eval('#s-live [data-mbm-remodel]', e => e.hidden) && (await shownRep()).length === 0, 'Close and re-poll shuts the drawer and resets the same question');
+  await p.keyboard.press('Alt+t');
+  ok(await p.$eval('#mbm-panel', e => !e.hidden), 'Alt+T opens the pill');
+  await p.keyboard.press('Alt+t');
+  ok(await p.$eval('#mbm-panel', e => e.hidden), 'Alt+T closes it again');
+
   // --- target never changed
   await ui('level-rescue'); await ui('level-full'); await ui('help-full'); await ui('sharp');
   ok(JSON.stringify(await targets()) === JSON.stringify(t0), 'every target is byte-identical after all modes and picks');

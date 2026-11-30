@@ -17,6 +17,8 @@ Everyone keeps the same question on the board.
 |---|---|---|
 | **Time left: Full (40m) · Tight (20m) · Rescue (12m)** | Skips steps marked `data-mbm-trim`, in both directions, using the page's own Next/Back. The pill shows "Step 2 of 5" over the kept steps. | Trim a `data-mbm-keep` step (the spine: Arrival, Live Check, Solo Run, Sign-Off). |
 | **Fade in / out: + Worked row 1 · + Word bank and stems · + Spoken or diagram route** | Each starts closed and toggles on and off live, so prompts fade as the room gets going. | Touch the question. |
+| **Fade all → I** | Turns every toggle off at once when pens are moving. The collapsed pill names any toggle still live ("on: Stems"). | |
+| **90s re-model** | Opens the check's `data-mbm-remodel` drawer (fresh visual counter-examples), with a silent 90-second pacing bar and "Close and re-poll", which resets the same question. | Show a countdown number or a sound. |
 | **Help: Full help · Hint · Try first** | Shows or hides `full` / `hint` scaffolds. Full help opens the Bench spec; Try first closes it. At Hint the Bench spec opens on its own after its delay (default 40 s) and its key row glows. | |
 | **Sharp** | Shows one stretch item (NS+). | |
 | **Tagged hinge options** | The adult taps the option most of the room chose. A wrong option opens only the micro-repair (re-model) for its misconception and glows the part of the screen it points at; "Try the same question again" closes it. The right option shows "Banked". | Colour any option right or wrong. Show a score. |
@@ -27,7 +29,7 @@ slot with those retrieval items plus one older throwback, and sets the usual
 warm-up aside. Unknown words in the address are dropped.
 
 Keys (Alt so they never clash with the page or the Live-Teach kit):
-Alt+1/2/3 time left, Alt+H cycle help, Alt+S open/close the Bench spec, Esc closes the panel.
+Alt+1/2/3 time left, Alt+T open/close the pill, Alt+F fade all toggles, Alt+H open/close the 90 s re-model, Alt+S open/close the Bench spec, Esc closes the re-model (and re-polls) or the panel.
 
 ## Markup contract
 
@@ -65,7 +67,7 @@ node tools/mbm_adapt/gate.js                 # the demo page
 node tools/mbm_adapt/gate.js path/to/page.html
 ```
 
-36 checks over `file://`, including: kept steps only in Tight and Rescue (forward,
+45 checks over `file://`, including: kept steps only in Tight and Rescue (forward,
 back and by arrow key), toggles fade in and out, Bench spec auto-open, each trap
 opens only its repair with no right/wrong colouring, every target byte-identical
 after all modes (with a negative control), recall drops unknown words, zero

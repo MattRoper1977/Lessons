@@ -26,6 +26,9 @@
  *     [data-mbm-repair=x] (hidden)  the 15-20 s micro-repair for trap x
  *       data-mbm-highlight="sel"    elements (inside the step) to glow during the repair
  *     [data-mbm-clear] (hidden)     shown when the room picks the right option
+ *     [data-mbm-remodel] (hidden)   the 90-second re-model drawer for this check: fresh visual
+ *                                   counter-examples. Opened from the pill or Alt+H; carries a
+ *                                   silent 90 s pacing bar and "Close and re-poll".
  *   [data-mbm-recall-slot]          in Arrival: filled from #recall=tag1,tag2
  *   [data-mbm-recall-default]       Arrival's usual warm-up, hidden while recall runs
  *   [data-mbm-recall-bank] > template[data-recall-tag="tag"]   retrieval items by tag
@@ -45,6 +48,8 @@
   var HELP_LABEL = { full: 'Full help', hint: 'Hint', try: 'Try first' };
   var TOGGLES = ['worked', 'stems', 'route'];
   var TOGGLE_LABEL = { worked: '+ Worked row 1', stems: '+ Word bank and stems', route: '+ Spoken or diagram route' };
+  var TOGGLE_BADGE = { worked: 'Worked', stems: 'Stems', route: 'Route' };
+  var REMODEL_SECS = 90;
 
   var cfg = { next: '#next, [data-action="next"], .js-next', prev: '#prev, [data-action="prev"], .js-prev',
               specAfter: 40, nextLesson: '', help: 'full' };
@@ -103,6 +108,9 @@
     '#mbm-panel input{width:100%;box-sizing:border-box;margin-top:6px;font:13px monospace;padding:6px;background:#111;color:#f4ead2;border:1px solid #6b604c}' +
     '#mbm-pill button:focus-visible,#mbm-panel button:focus-visible{outline:3px solid #8fd6c0;outline-offset:2px}' +
     '[data-contrast=high] #mbm-pill>button,.hc #mbm-pill>button,[data-contrast=high] #mbm-panel,.hc #mbm-panel{background:#000;color:#fff;border-color:#fff}' +
+    '.mbm-pace{height:6px;border-radius:3px;background:rgba(127,127,127,.3);margin:10px 0;overflow:hidden}' +
+    '.mbm-pace>i{display:block;height:100%;width:0;background:var(--mbm-glow,#f2c14e)}' +
+    '.mbm-repoll{font:inherit;min-height:44px;padding:8px 14px;border-radius:8px;cursor:pointer}' +
     '@media print{#mbm-pill{display:none!important}}';
   var st = document.createElement('style');
   st.id = 'mbm-adapt-style';
@@ -196,7 +204,7 @@
   // ---------- misconception-tagged checks ----------
   function wireChecks() {
     $all('[data-mbm-check]').forEach(function (chk) {
-      $all('[data-mbm-repair],[data-mbm-clear]', chk).forEach(function (r) { r.hidden = true; });
+      $all('[data-mbm-repair],[data-mbm-clear],[data-mbm-remodel]', chk).forEach(function (r) { r.hidden = true; });
       chk.addEventListener('click', function (ev) {
         var opt = ev.target.closest('[data-mbm-opt]');
         if (opt && chk.contains(opt)) return pick(chk, opt);
@@ -230,6 +238,45 @@
     }
     if (TAG_RE.test(tag) && state.missed.indexOf(tag) < 0) state.missed.push(tag);
     renderRecall();
+  }
+
+  // ---------- 90-second re-model drawer ----------
+  var paceTimer = null, openDrawer = null;
+  function currentCheck() {
+    var idx = currentIndex();
+    var scope = idx >= 0 ? steps()[idx] : document;
+    var withDrawer = $all('[data-mbm-check]', scope).filter(function (c) { return c.querySelector('[data-mbm-remodel]'); });
+    return withDrawer[0] || null;
+  }
+  function openRemodel() {
+    var chk = currentCheck();
+    if (!chk) return false;
+    var d = chk.querySelector('[data-mbm-remodel]');
+    if (!d.querySelector('.mbm-pace')) {
+      var bar = document.createElement('div'); bar.className = 'mbm-pace'; bar.setAttribute('aria-hidden', 'true');
+      bar.appendChild(document.createElement('i'));
+      var close = document.createElement('button'); close.type = 'button'; close.className = 'mbm-repoll';
+      close.textContent = 'Close and re-poll'; close.setAttribute('data-mbm-repoll', '');
+      close.addEventListener('click', function () { closeRemodel(true); });
+      d.appendChild(bar); d.appendChild(close);
+    }
+    d.hidden = false; openDrawer = d;
+    var fill = d.querySelector('.mbm-pace>i'), t0 = Date.now();
+    if (paceTimer) clearInterval(paceTimer);
+    fill.style.width = '0%';
+    paceTimer = setInterval(function () {
+      var f = Math.min(1, (Date.now() - t0) / (REMODEL_SECS * 1000));
+      fill.style.width = (f * 100).toFixed(1) + '%';
+      if (f >= 1) { clearInterval(paceTimer); paceTimer = null; }
+    }, 1000);
+    return true;
+  }
+  function closeRemodel(repoll) {
+    if (!openDrawer) return;
+    var chk = openDrawer.closest('[data-mbm-check]');
+    openDrawer.hidden = true; openDrawer = null;
+    if (paceTimer) { clearInterval(paceTimer); paceTimer = null; }
+    if (repoll && chk) { reset(chk); var first = chk.querySelector('[data-mbm-opt]'); if (first) first.focus(); }
   }
 
   // ---------- next-lesson Arrival recall ----------
@@ -315,7 +362,9 @@
     if ($all('[data-mbm-scaffold="full"],[data-mbm-scaffold="hint"],details[data-mbm-spec]').length) row('Help', HELPS.map(function (h) {
       return btn(HELP_LABEL[h], state.help === h, function () { setHelp(h); }, { 'data-mbm-ui': 'help-' + h });
     }));
+    if (tg.length) panel.lastChild.appendChild(btn('Fade all → I', null, fadeAll, { 'data-mbm-ui': 'fade-all' }));
     var extras = [];
+    if ($all('[data-mbm-remodel]').length) extras.push(btn('90s re-model', null, function () { openRemodel(); }, { 'data-mbm-ui': 'remodel' }));
     if ($all('[data-mbm-sharp]').length) extras.push(btn('Sharp', state.sharp, function () { state.sharp = !state.sharp; applyHelp(); renderPanel(); }, { 'data-mbm-ui': 'sharp' }));
     if ($all('details[data-mbm-spec]').length) extras.push(btn('Spec opens itself', state.autoSpec, function () { state.autoSpec = !state.autoSpec; armSpec(); renderPanel(); }, { 'data-mbm-ui': 'autospec' }));
     if (extras.length) row('Extras', extras);
@@ -328,6 +377,7 @@
     }
     renderProgress();
   }
+  function fadeAll() { TOGGLES.forEach(function (t) { state.on[t] = false; }); applyHelp(); renderPanel(); }
   function closePanel() { if (panel && !panel.hidden) { panel.hidden = true; pill._main.setAttribute('aria-expanded', 'false'); } }
   function renderRecall() {
     if (!linkBox) return;
@@ -346,6 +396,8 @@
     var txt = '⏱ ' + (state.level === 'full' ? '40m' : state.level === 'tight' ? '20m' : '12m');
     if (s.length && pos > 0) txt += ' · Step ' + pos + ' of ' + kept.length;
     if ($all('[data-mbm-scaffold="full"],[data-mbm-scaffold="hint"],details[data-mbm-spec]').length) txt += ' · ' + HELP_LABEL[state.help];
+    var live = TOGGLES.filter(function (t) { return state.on[t]; }).map(function (t) { return TOGGLE_BADGE[t]; });
+    if (live.length) txt += ' · on: ' + live.join(', ');
     pill._main.textContent = txt;
   }
   function setLevel(l) { state.level = l; applyLevel(); renderPanel(); }
@@ -382,10 +434,13 @@
     });
     mo.observe(document.body, { attributes: true, attributeFilter: ['class', 'hidden', 'style', 'aria-hidden'], subtree: true });
     document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && openDrawer) { closeRemodel(true); return; }
       if (e.key === 'Escape' && panel && !panel.hidden) { closePanel(); pill._main.focus(); return; }
       if (!e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.key === '1' || e.key === '2' || e.key === '3') { setLevel(LEVELS[+e.key - 1]); e.preventDefault(); }
-      else if (e.key === 'h' || e.key === 'H') { setHelp(HELPS[(HELPS.indexOf(state.help) + 1) % 3]); e.preventDefault(); }
+      else if (e.key === 'h' || e.key === 'H') { if (openDrawer) closeRemodel(true); else openRemodel(); e.preventDefault(); }
+      else if (e.key === 't' || e.key === 'T') { pill._main.click(); e.preventDefault(); }
+      else if (e.key === 'f' || e.key === 'F') { fadeAll(); e.preventDefault(); }
       else if (e.key === 's' || e.key === 'S') { $all('details[data-mbm-spec]').forEach(function (d) { d.open ? (d.open = false) : openSpec(d); }); e.preventDefault(); }
     });
   }
@@ -394,7 +449,7 @@
     version: VERSION,
     // read-only view for tests and the teacher; holds no pupil data
     state: function () { return { level: state.level, help: state.help, sharp: state.sharp, on: { worked: state.on.worked, stems: state.on.stems, route: state.on.route }, autoSpec: state.autoSpec, missed: state.missed.slice(), recall: state.recall.slice() }; },
-    setLevel: setLevel, setHelp: setHelp, recallLink: recallLink
+    setLevel: setLevel, setHelp: setHelp, recallLink: recallLink, fadeAll: fadeAll
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
