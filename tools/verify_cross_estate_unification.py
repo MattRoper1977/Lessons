@@ -245,7 +245,7 @@ CATALOGUE_PINS = {
         "Science/Grow/W8-W13_2026-27/SCI_G_W9_Turn_Earth_explain_the_sky_Classic.html": "178c695fe2dc166a80abfd26e41174e28ecfa39d4700db0870d7ee27bbffd6e8",
         "Science/Build/W8-W13_2026-27/SCI_B_W12_Give_a_rock_a_job_Classic.html": "509f38056bd09e903c70b0426ac55ab7ff73f7da10261a97eec11d49d7b27d1c",
         ".github/workflows/glv3-verify.yml": "4bf27ca7471a21359e35d1bc7277c5fa0adeb5f31a47c769f192165796037088",
-        "_glv3/tools/verify_change_boundary.py": "30af5ff5989a7b76c9c8d7af4c576580bf793699d9532362cfb235a86439c341",
+        "_glv3/tools/verify_change_boundary.py": "c44fb87154d58430a7413c3ec8b7a215e46cf890c124b010c06a787a6bf1c111",
         "_glv3/tools/browser_verify.mjs": "737ad30f297e061407161743f017614179cc6c56f1c9a3904bbe7c98df38c888",
         "_glv3/tools/chip_gate.mjs": "6e5d07c0c4a4855442c09c4c6ae259acfbbe123c8bbb9e643eb21c980c562a67",
         "_glv3/tools/catalogue_membership.mjs": "4d7ab03e23ee0d3c3fc934f4f0a901afc61169754db099f4f5c24dd9cce058ec",
@@ -3606,7 +3606,7 @@ CATALOGUE_PINS = {
         "kits/class_tools/Class_names.html": "7465659a2aabfb2ba9afce1fe4ec48f6781e0c4dcbc1b7d177b7687b2a8eecb5",
         "kits/class_tools/Class_record.html": "b8d1f644e4e51f9c43a1102f18c33161367a7e316b0b07d65840be3eb2c9a009",
         "kits/class_tools/How_to_use.html": "0eb6033c3cc108950d6ec2cf731bd041ba1006cfc6f648b1fc763017b6637c10",
-        "kits/class_tools/My_tools.html": "cab588bff9ab6065d7d3fb423c3077298687070c4e968bb3afcc7495e3ecba96",
+        "kits/class_tools/My_tools.html": "ec7150e58fe6fc74ff898a690bf1fd3e3b1231d3d74263a21a8a69f131fded58",
         "kits/class_tools/Practical_log.html": "6fded535b36c2768955ae9a9486fb6cb5fe24ed6109d3502208026ae01193f26",
         "kits/class_tools/Requests.html": "affb763c12ae2d873ecbc7cffd08bcb404ab8bf30bc4854e10d91e5e07f160e7",
         "kits/class_tools/Missed_last_week.html": "b33ff12ee8364ad6b9d387d6c79fd620ef62088b2580f17c9d0a9bc7a053f9bf",
@@ -4094,7 +4094,7 @@ CATALOGUE_PINS = {
         "Assembly/Behaviour Focus/resilience_assembly.html": "4d035e6b3bf70a379721439186a8815da1c1d61108514103468174fdac8bacb5",
         "Assembly/KCSIE/emergency_kcsie_assembly (1).html": "10428b62e9e7d298a359cf746b93898e82cfc2e02509c2a0fd0d975eaba46dc9",
         "Art/Build/CREATIVE_ARTS_A2_W04/Public/ART_BUILD_A2_W04_P2_Classroom.html": "b9b8b47d69114e8a4c3a0eafa1c6f8482ea7f574636cbdf07039ef7a569e16f5",
-        "Art/Grow/CREATIVE_ARTS_A2_W04/Public/ART_GROW_A2_W04_P2_Classroom.html": "8f7e6ee55b517d3a8a9632e3eecbc3f24688d0f4a4ea8a1f80a613ecba8af782",
+        "Art/Grow/CREATIVE_ARTS_A2_W04/Public/ART_GROW_A2_W04_P2_Classroom.html": "1c137fcd0071b826a202696cc9bd9b215ae15add0996804096c193d74c00f438",
         "Science/Grow/Autumn_2_2026-27/GROW_SCI_A2_W04/GROW_SCI_A2_W04_P1_Classroom.html": "8eaed0db2ee8634b6a87eacbe3e1e7c25d46866fcb64ea72a442be9dad4ecf99"
     }
 }
