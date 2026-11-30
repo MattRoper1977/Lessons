@@ -28,6 +28,10 @@ On the next lesson, `#recall=tag1,tag2` (or `?recall=`) fills Arrival's recall
 slot with those retrieval items plus one older throwback, and sets the usual
 warm-up aside. Unknown words in the address are dropped.
 
+If the page keeps its Back button bottom-left, pass `"mount":".tools"` (or any toolbar selector) so the pill sits in the page's own teacher toolbar and opens downward.
+
+The helper skips trimmed steps only when the adult steps with Next/Back or a nav key. A direct jump (a stage pill) to a trimmed step is the adult's choice and is honoured.
+
 Keys (Alt so they never clash with the page or the Live-Teach kit):
 Alt+1/2/3 time left, Alt+T open/close the pill, Alt+F fade all toggles, Alt+H open/close the 90 s re-model, Alt+S open/close the Bench spec, Esc closes the re-model (and re-polls) or the panel.
 
@@ -67,7 +71,7 @@ node tools/mbm_adapt/gate.js                 # the demo page
 node tools/mbm_adapt/gate.js path/to/page.html
 ```
 
-45 checks over `file://`, including: kept steps only in Tight and Rescue (forward,
+46 checks over `file://`, including: kept steps only in Tight and Rescue (forward,
 back and by arrow key), toggles fade in and out, Bench spec auto-open, each trap
 opens only its repair with no right/wrong colouring, every target byte-identical
 after all modes (with a negative control), recall drops unknown words, zero

@@ -65,11 +65,16 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   const spine = await p.$$eval('[data-mbm-keep]', els => els.map(e => e.id));
   ok(spine.every(id => rw.includes(id)), 'no data-mbm-keep step is ever trimmed');
   // also via keyboard (page owns the keys)
-  await ui('level-tight');
   await p.goto(url); await p.waitForFunction(() => window.MBMAdapt);
   await ui('level-tight');
   await p.keyboard.press('ArrowRight');
   ok(!(await p.$$eval('[data-mbm-trimmed]', els => els.filter(e => e.getClientRects().length).length)), 'arrow key never lands on a trimmed step');
+
+  // a direct jump (stage pill) to a trimmed step is honoured, not bounced
+  await p.waitForTimeout(1600);
+  await p.evaluate(() => { document.querySelectorAll('section.screen').forEach(s => s.classList.toggle('on', s.id === 's-bench')); });
+  await p.waitForTimeout(100);
+  ok((await cur())[0] === 's-bench', 'direct jump to a trimmed step is honoured');
 
   // --- help levels and fade toggles: scaffolding only
   await p.goto(url); await p.waitForFunction(() => window.MBMAdapt);

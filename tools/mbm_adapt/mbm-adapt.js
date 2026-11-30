@@ -34,7 +34,9 @@
  *   [data-mbm-recall-bank] > template[data-recall-tag="tag"]   retrieval items by tag
  *     template[data-recall-spaced]  one older throwback added whenever recall runs
  *   <script type="application/json" id="mbm-adapt-config">
- *     {"next":"#next","prev":"#prev","specAfter":40,"nextLesson":"../NEXT/NEXT.html","help":"full"}
+ *     {"next":"#next","prev":"#prev","specAfter":40,"nextLesson":"../NEXT/NEXT.html","help":"full",
+ *      "mount":".tools"}   mount: put the pill inside the page's own teacher toolbar instead of
+ *                          floating bottom-left (use it when bottom-left holds the page's Back button)
  */
 (function () {
   'use strict';
@@ -52,7 +54,7 @@
   var REMODEL_SECS = 90;
 
   var cfg = { next: '#next, [data-action="next"], .js-next', prev: '#prev, [data-action="prev"], .js-prev',
-              specAfter: 40, nextLesson: '', help: 'full' };
+              specAfter: 40, nextLesson: '', help: 'full', mount: '' };
   try {
     var cfgEl = document.getElementById('mbm-adapt-config');
     if (cfgEl) {
@@ -99,7 +101,9 @@
     '@keyframes mbmGlow{50%{outline-color:transparent}}' +
     '.mbm-stepmark{display:inline-block;font:600 13px/1.2 system-ui,sans-serif;padding:2px 8px;border-radius:999px;background:#33302a;color:#f4ead2;margin:4px}' +
     '#mbm-pill{position:fixed;left:12px;bottom:12px;z-index:2147483000;font:15px/1.3 system-ui,sans-serif;color:#f4ead2}' +
-    '#mbm-pill>button{background:#2a2620;color:#f4ead2;border:1px solid #6b604c;border-radius:999px;padding:8px 14px;font:inherit;cursor:pointer;min-height:44px}' +
+    '#mbm-pill.mbm-mounted{position:relative;left:auto;bottom:auto;display:inline-block;font:inherit;color:inherit;z-index:50}' +
+    '#mbm-pill.mbm-mounted #mbm-panel{bottom:auto;top:calc(100% + 6px);left:auto;right:0}' +
+    '#mbm-pill:not(.mbm-mounted)>button{background:#2a2620;color:#f4ead2;border:1px solid #6b604c;border-radius:999px;padding:8px 14px;font:inherit;cursor:pointer;min-height:44px}' +
     '#mbm-panel{position:absolute;left:0;bottom:52px;background:#1f1c17;border:1px solid #6b604c;border-radius:12px;padding:12px;min-width:280px;box-shadow:0 8px 24px rgba(0,0,0,.45)}' +
     '#mbm-panel h4{margin:8px 0 4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#cbbf9f}' +
     '#mbm-panel .row{display:flex;flex-wrap:wrap;gap:6px}' +
@@ -136,7 +140,7 @@
       // In a one-at-a-time layout the page owns visibility; we skip past them instead.
       if (isStack) el.classList.toggle('mbm-off', t);
     });
-    if (!isStack) maybeSkip();
+    if (!isStack) { markIntent(); maybeSkip(); }
     renderProgress();
   }
   function keptSteps() { return steps().filter(function (el) { return !isTrimmed(el, state.level); }); }
@@ -159,10 +163,15 @@
     btn.click();
     skipping = Math.max(0, skipping - 1);
   }
+  // Skip a trimmed step only when the adult stepped with Next/Back (or a nav key).
+  // A direct jump (a stage pill, a link) to a trimmed step is the adult's choice and is honoured.
+  var navIntent = 0;
+  function markIntent() { navIntent = Date.now(); }
+  function stepped() { return Date.now() - navIntent < 1500; }
   function onStepChange() {
     var idx = currentIndex();
     if (idx === state.current) return;
-    if (idx >= 0 && isTrimmed(steps()[idx], state.level)) { maybeSkip(); return; }
+    if (idx >= 0 && isTrimmed(steps()[idx], state.level) && stepped()) { maybeSkip(); return; }
     if (idx >= 0) state.current = idx;
     renderProgress();
     armSpec();
@@ -348,7 +357,9 @@
     pill.appendChild(panel); pill.appendChild(main);
     pill._main = main;
     renderPanel();
-    document.body.appendChild(pill);
+    var host = firstSel(cfg.mount);
+    if (host) { pill.classList.add('mbm-mounted'); host.appendChild(pill); }
+    else document.body.appendChild(pill);
   }
   function renderPanel() {
     panel.textContent = '';
@@ -420,6 +431,14 @@
     // Coalesce: animated widgets can change style every frame; check steps at most once per frame,
     // but synchronously enough that a trimmed step is skipped before it paints.
     var queued = false;
+    document.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target : null;
+      if (!t) return;
+      try { if (t.closest(cfg.next) || t.closest(cfg.prev)) markIntent(); } catch (err) {}
+    }, true);
+    document.addEventListener('keydown', function (e) {
+      if (/^(ArrowRight|ArrowLeft|PageUp|PageDown| )$/.test(e.key) && !e.altKey) markIntent();
+    }, true);
     var mo = new MutationObserver(function (recs) {
       for (var i = 0; i < recs.length; i++) {
         var t = recs[i].target;
