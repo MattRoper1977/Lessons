@@ -77,6 +77,9 @@ RULES = [
     (re.compile(r"record E for — against the pupil's target"),
      "record E against the pupil's own target", ALL),
 
+    # glued week number in staff answers ("Week7 reviews ...") ---------------
+    (re.compile(r"\bWeek(\d{1,2})\b"), r"Week \1", ALL),
+
     # --- C: a "Version" blank inside an evaluation line -----------------------
     (re.compile(r"Date(\s*_{3,}\s*)Version\s*_{3,}"), r"Date\1", ALL),
     (re.compile(r"Date/Version(\s*_{3,})"), r"Date\1", ALL),
