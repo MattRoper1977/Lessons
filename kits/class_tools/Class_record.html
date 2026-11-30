@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<meta name="author" content="Lesson resource">
+<meta name="creator" content="Lesson resource">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'none'; worker-src 'none'">
 <title>Class record</title>
 <style>
@@ -198,6 +200,7 @@ body.slips main>*,body.slips header.top{display:none!important}body.slips #slips
     <div><label for="c-teacher">Teacher</label><select id="c-teacher"></select></div>
     <div><label for="c-need">Show</label><select id="c-need"><option value="">Everything</option><option value="need">Needs catch-up only</option><option value="notes">Rows with a note only</option></select></div>
   </div>
+  <div id="centralConflicts" class="msg bad" hidden role="region" aria-label="Conflicting revisions"></div>
   <p class="count" id="centralCount"></p>
   <div class="tablewrap"><table id="central"><thead></thead><tbody></tbody></table></div>
   <div class="row noprint">
@@ -2587,7 +2590,7 @@ function blank(){return {version:2,teacher:'Teacher 1',name:'',size:13,classCode
 function readJSON(k,fb){try{var r=localStorage.getItem(k);return r?JSON.parse(r):fb;}catch(e){return fb;}}
 function loadS(s){if(!s||typeof s!=='object'||!s.lessons||!s.rows)s=blank();var b=blank();for(var k in b)if(s[k]===undefined)s[k]=b[k];s.classes=normClasses(s.classes);s.tt=s.tt?normTT(s.tt):null;s.skills=normSkills(s.skills);return s;}
 var S;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true;}catch(e){say('This could not be saved. The device storage may be full or blocked.','bad');return false;}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));try{if('BroadcastChannel'in window){var bc=new BroadcastChannel('mbm_sync_v1');bc.postMessage({type:'mbm_store_update',key:KEY});bc.close();}}catch(_){}return true;}catch(e){say('This could not be saved. The device storage may be full or blocked.','bad');return false;}}
 var sayTimer;
 function say(t,kind){var el=$('status');el.textContent=t;el.className='msg '+(kind||'ok');el.hidden=false;clearTimeout(sayTimer);if(kind!=='bad')sayTimer=setTimeout(function(){el.hidden=true;},6000);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -2692,7 +2695,8 @@ $('saveLesson').addEventListener('click',function(){
   var chosen=[];$('pupilGrid').querySelectorAll('button').forEach(function(b){var v=b.getAttribute('data-v');if(v)chosen.push([+b.getAttribute('data-n'),v]);});
   if(!chosen.length){say('Tap All got it, or tap a result for at least one pupil.','bad');return;}
   var id=lessonId();S.lessons[id]=L;
-  chosen.forEach(function(p){var r=p[1];S.rows[id+'|'+p[0]]={result:r,missed:(r==='absent'||r==='notyet')?(L.skill||L.objective):'',catchup:defaultCatch(r),note:''};});
+  var nowIso=new Date().toISOString();
+  chosen.forEach(function(p){var r=p[1];S.rows[id+'|'+p[0]]={result:r,missed:(r==='absent'||r==='notyet')?(L.skill||L.objective):'',catchup:defaultCatch(r),note:'',rev:1,updatedAt:nowIso};});
   if(!save())return;
   say('Saved '+chosen.length+' rows to My sheet.');renderSendBar();
   $('f-objective').value='';$('f-skill').value='';$('f-code').value='';picks={};renderGrid();fillSubjects();renderToday();
@@ -2773,17 +2777,17 @@ $('sheet').addEventListener('change',function(e){
   if(!plain&&nameHit(v)){say(NAME_MSG,'bad');el.value=obj[name]||'';return;}
   if(name==='date'&&!v){el.value=obj.date;return;}
   obj[name]=v;
-  if(isL){for(var q in S.rows)if(q.indexOf(id+'|')===0)S.rows[q].sent=false;}else S.rows[k].sent=false;
+  if(isL){for(var q in S.rows)if(q.indexOf(id+'|')===0){S.rows[q].sent=false;S.rows[q].rev=(S.rows[q].rev||1)+1;S.rows[q].updatedAt=new Date().toISOString();}}else{S.rows[k].sent=false;S.rows[k].rev=(S.rows[k].rev||1)+1;S.rows[k].updatedAt=new Date().toISOString();}
   if(name==='result'){var r=S.rows[k];r.catchup=defaultCatch(v);if((v==='absent'||v==='notyet')&&!r.missed)r.missed=S.lessons[id].skill||S.lessons[id].objective||'';if(v==='got')r.missed='';}
   if(save()){say('Saved.');renderSendBar();if(isL||name==='result')renderSheet();}
 });
 $('sheet').addEventListener('click',function(e){var k=e.target.getAttribute&&e.target.getAttribute('data-del');if(!k)return;if(!confirm('Delete this one row?'))return;var id=k.slice(0,k.lastIndexOf('|'));delete S.rows[k];var any=false;for(var q in S.rows)if(q.indexOf(id+'|')===0){any=true;break;}if(!any)delete S.lessons[id];save();renderSheet();});
 
 /* ---------- export ---------- */
-function flat(teacher,x){return {lid:x.id,teacher:teacher,date:x.L.date,period:x.L.period||'',cls:x.L.cls,subject:x.L.subject,code:x.L.code||'',objective:x.L.objective,skill:x.L.skill,pupil:x.n,result:x.r.result,missed:x.r.missed,catchup:x.r.catchup,note:x.r.note};}
+function flat(teacher,x){return {lid:x.id,teacher:teacher,date:x.L.date,period:x.L.period||'',cls:x.L.cls,subject:x.L.subject,code:x.L.code||'',objective:x.L.objective,skill:x.L.skill,pupil:x.n,result:x.r.result,missed:x.r.missed,catchup:x.r.catchup,note:x.r.note,rev:x.r.rev||0,updatedAt:x.r.updatedAt||''};}
 function download(name,text,type){var b=new Blob([text],{type:type}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},2000);}
 function cell(v){v=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';}
-function csvOf(lines){return '﻿'+lines.map(function(a){return a.map(cell).join(',');}).join('\r\n')+'\r\n';}
+function csvOf(lines){return '\uFEFF'+lines.map(function(a){return a.map(cell).join(',');}).join('\r\n')+'\r\n';}
 function toCSV(rows,withTeacher){
   var lines=[(withTeacher?['Teacher']:[]).concat(['Date','Period','Class','Subject','Lesson code','Lesson objective','Skill or content','Pupil','Result','Missed (skill or content)','Catch-up','Adaptive teaching note'])];
   rows.forEach(function(r){lines.push((withTeacher?[staffName(r.teacher)]:[]).concat([r.date,r.period,r.cls,r.subject,r.code,r.objective,r.skill,'Pupil '+r.pupil,RESULTS[r.result]||'',r.missed,CATCH[r.catchup]||'',r.note]));});
@@ -2852,7 +2856,7 @@ $('combineFiles').addEventListener('change',function(){
   files.forEach(function(f){var rd=new FileReader();
     rd.onload=function(){try{var d=JSON.parse(String(rd.result));if(!d||d.kind!=='mbm_class_record_share'||!Array.isArray(d.rows))throw 0;
         var t=/^Teacher ([1-9]|1[0-2])$/.test(String(d.teacher))?d.teacher:'Teacher ?';
-        d.rows.forEach(function(r){if(!validRow(r))return;var o={lid:clean(r.lid,24),teacher:t,date:r.date,period:/^[1-6]$/.test(String(r.period))?String(r.period):'',cls:clean(r.cls,12),subject:clean(r.subject,40),code:clean(r.code,30),objective:clean(r.objective),skill:clean(r.skill),pupil:+r.pupil,result:r.result,missed:clean(r.missed),catchup:CATCH[r.catchup]!==undefined?r.catchup:'',note:clean(r.note)};
+        d.rows.forEach(function(r){if(!validRow(r))return;var o={lid:clean(r.lid,24),teacher:t,date:r.date,period:/^[1-6]$/.test(String(r.period))?String(r.period):'',cls:clean(r.cls,12),subject:clean(r.subject,40),code:clean(r.code,30),objective:clean(r.objective),skill:clean(r.skill),pupil:+r.pupil,result:r.result,missed:clean(r.missed),catchup:CATCH[r.catchup]!==undefined?r.catchup:'',note:clean(r.note),rev:Number(r.rev)||0,updatedAt:typeof r.updatedAt==='string'?r.updatedAt:'',sourceMade:typeof d.made==='string'?d.made:''};
           if(nameHit([o.cls,o.subject,o.code,o.objective,o.skill,o.missed,o.note].join(' | '))){blockedCount++;return;}loaded.push(o);});
       }catch(e){bad++;}done();};
     rd.onerror=function(){bad++;done();};rd.readAsText(f);});
@@ -2861,18 +2865,102 @@ $('combineFiles').addEventListener('change',function(){
     else say('Combined '+files.length+' share file'+(files.length>1?'s':'')+'.');}
 });
 function sig(r){return r.lid?[r.teacher,r.lid,r.pupil].join('\u0001'):[r.teacher,r.date,r.period,r.cls,r.subject,r.code,r.objective,r.skill,r.pupil].join('\u0001');}
-function centralRows(){
+var centralResolutions={};
+function variantSig(r){return [r.result||'',r.catchup||'',r.missed||'',r.note||''].join('\u0001');}
+function compareRevision(a,b){
+  var ar=+a.rev||0,br=+b.rev||0;
+  if(ar>0&&br>0&&ar!==br)return ar>br?1:-1;
+  var au=String(a.updatedAt||''),bu=String(b.updatedAt||'');
+  if(au&&bu&&au!==bu)return au>bu?1:-1;
+  var am=String(a.sourceMade||''),bm=String(b.sourceMade||'');
+  if(am&&bm&&am!==bm)return am>bm?1:-1;
+  return 0;
+}
+function reconcileCentralRows(rawRows){
+  var groups={},order=[],out=[],conflicts=[];
+  (Array.isArray(rawRows)?rawRows:[]).forEach(function(r){
+    if(!r)return;
+    var s=sig(r);
+    if(!groups[s]){groups[s]=[];order.push(s);}
+    groups[s].push(r);
+  });
+  order.forEach(function(s){
+    var items=groups[s];
+    if(items.length===1){out.push(items[0]);return;}
+    // Collapse exact content duplicates while keeping highest revision metadata
+    var byVar={};
+    items.forEach(function(r){
+      var vs=variantSig(r);
+      if(!byVar[vs]||compareRevision(r,byVar[vs])>0)byVar[vs]=r;
+    });
+    var variants=Object.keys(byVar).sort().map(function(k){return byVar[k];});
+    if(variants.length===1){out.push(variants[0]);return;}
+    // Find if a single variant strictly dominates every other by revision metadata
+    var winner=null;
+    for(var i=0;i<variants.length;i++){
+      var strictAll=true;
+      for(var j=0;j<variants.length;j++){
+        if(i!==j&&compareRevision(variants[i],variants[j])<=0){strictAll=false;break;}
+      }
+      if(strictAll){winner=variants[i];break;}
+    }
+    if(winner){out.push(winner);return;}
+    var chosenIdx=centralResolutions[s];
+    if(chosenIdx!==undefined&&variants[chosenIdx]){out.push(variants[chosenIdx]);return;}
+    var diffFields=[];
+    ['result','catchup','missed','note'].forEach(function(f){
+      var vals={};variants.forEach(function(v){vals[String(v[f]||'')]=1;});
+      if(Object.keys(vals).length>1)diffFields.push(f);
+    });
+    conflicts.push({sig:s,cls:variants[0].cls,pupil:variants[0].pupil,date:variants[0].date,subject:variants[0].subject,diffFields:diffFields,variants:variants});
+    out.push(variants[0]);
+  });
+  return {rows:out,conflicts:conflicts};
+}
+window.ClassRecordMerge={reconcileCentralRows:reconcileCentralRows,sig:sig};
+function renderConflicts(conflicts){
+  var box=$('centralConflicts');if(!box)return;
+  if(!conflicts||!conflicts.length){box.hidden=true;box.innerHTML='';return;}
+  box.hidden=false;
+  var h='<strong>'+conflicts.length+' conflicting version(s) need a choice (same lesson &amp; pupil):</strong>';
+  conflicts.forEach(function(c,cIdx){
+    h+='<div style="margin-top:6px;padding:6px 8px;background:var(--card);border:1px solid var(--line);border-radius:8px">'+
+      '<div><b>'+esc(c.cls)+' · Pupil '+esc(c.pupil)+'</b> ('+esc(c.date)+' · '+esc(c.subject)+') · differs in: <b>'+esc(c.diffFields.join(', '))+'</b></div>'+
+      '<div class="row" style="margin-top:4px">';
+    c.variants.forEach(function(v,vIdx){
+      var parts=[];
+      if(c.diffFields.indexOf('result')>=0)parts.push('Result: '+(RESULTS[v.result]||v.result));
+      if(c.diffFields.indexOf('catchup')>=0)parts.push('Catch-up: '+(CATCH[v.catchup]||v.catchup||'None'));
+      if(c.diffFields.indexOf('missed')>=0&&v.missed)parts.push('Missed: '+v.missed);
+      if(c.diffFields.indexOf('note')>=0&&v.note)parts.push('Note: '+v.note);
+      h+='<button type="button" data-cr-resolve="'+cIdx+':'+vIdx+'">Keep: '+esc(parts.join(' · ')||'Option '+(vIdx+1))+'</button>';
+    });
+    h+='</div></div>';
+  });
+  box.innerHTML=h;
+  box._conflicts=conflicts;
+}
+$('centralConflicts').addEventListener('click',function(e){
+  var b=e.target.closest('button[data-cr-resolve]');if(!b||!this._conflicts)return;
+  var pts=b.getAttribute('data-cr-resolve').split(':'),c=this._conflicts[+pts[0]];
+  if(!c)return;
+  centralResolutions[c.sig]=+pts[1];
+  renderCentral();
+});
+function centralRowsWithConflicts(){
   var rows=loaded.concat(pasted),ib=inbox().rows;Object.keys(ib).forEach(function(k){rows.push(ib[k]);});
   if($('includeMine').checked)allRows().forEach(function(x){rows.push(flat(S.teacher,x));});
-  var seen={},out=[];rows.forEach(function(r){var s=sig(r);if(seen[s])return;seen[s]=1;out.push(r);});
-  out.sort(function(a,b){return a.cls<b.cls?-1:a.cls>b.cls?1:a.pupil-b.pupil||(a.date<b.date?1:a.date>b.date?-1:0)||(a.teacher<b.teacher?-1:1);});return out;
+  var rec=reconcileCentralRows(rows);
+  rec.rows.sort(function(a,b){return a.cls<b.cls?-1:a.cls>b.cls?1:a.pupil-b.pupil||(a.date<b.date?1:a.date>b.date?-1:0)||(a.teacher<b.teacher?-1:1);});
+  return rec;
 }
+function centralRows(){return centralRowsWithConflicts().rows;}
 function pk(r){return r.cls+' · '+r.pupil;}
 function centralFiltered(){var p=$('c-pupil').value,t=$('c-teacher').value,nd=$('c-need').value;return centralRows().filter(function(r){return (!p||pk(r)===p)&&(!t||r.teacher===t)&&(nd!=='need'||needs(r))&&(nd!=='notes'||r.note);});}
 function staffName(label){if(!S.admin||!$('c-names').checked)return label;var A=adminData();for(var i=0;i<A.staff.length;i++)if(A.staff[i].label===label&&A.staff[i].name)return A.staff[i].name+' ('+label+')';return label;}
 function uniq(a){var s={},o=[];a.forEach(function(v){if(v&&!s[v]){s[v]=1;o.push(v);}});return o;}
 function renderCentral(){
-  var all=centralRows(),ps={},ts={};all.forEach(function(r){ps[pk(r)]=[r.cls,r.pupil];ts[r.teacher]=1;});
+  var rec=centralRowsWithConflicts(),all=rec.rows,ps={},ts={};renderConflicts(rec.conflicts);all.forEach(function(r){ps[pk(r)]=[r.cls,r.pupil];ts[r.teacher]=1;});
   var nIn=Object.keys(inbox().rows).length;$('inboxInfo').textContent=nIn?nIn+' rows received by link or QR code are included.':'No rows received by link or QR code yet.';$('inboxClear').hidden=!nIn;
   $('namesWrap').hidden=!(S.admin&&adminData().staff.some(function(s){return s.name;}));
   var cp=$('c-pupil').value,ct=$('c-teacher').value;

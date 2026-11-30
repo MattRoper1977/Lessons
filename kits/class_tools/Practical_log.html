@@ -329,12 +329,12 @@ $("add").onclick=function(){
  say("Added "+added+" pupil(s)."+(redactedAny?" Replaced pupil names with Pupil codes.":""),"ok");
 };
 
-function csv(v){v=String(v==null?"":v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function csv(v){v=String(v==null?"":v);if(/^[=+\-@\t\r]/.test(v)||/^[\s]*[=+\-@\t\r]/.test(v))v="'"+v;return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
 
 $("save").onclick=function(){
  if(!rows.length){say("Nothing to save yet.","warn");return;}
  var cols=["date","pathway","subject","lesson","practical","pupil","result","skills","note"];
- var body=cols.join(",")+"\r\n"+rows.map(function(r){
+ var body="\uFEFF"+cols.join(",")+"\r\n"+rows.map(function(r){
   return cols.map(function(c){
    var val=c==="pupil"?r[c]:redactText(r[c]);
    return csv(val);
