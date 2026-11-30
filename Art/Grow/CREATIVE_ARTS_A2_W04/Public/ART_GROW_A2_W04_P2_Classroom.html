@@ -438,7 +438,8 @@ function take(n) {
   const g = group();
   if (n === 2 && !g.completed[0] && state.phase !== 2) { notice('Run Take 1 to ▭ first so Take 1 controls stay locked.'); return; }
   halt(); player = { take: n, index: -1, active: true }; render(false);
-  document.querySelector('[data-action=step]')?.focus();
+  play();
+  document.querySelector('[data-action=play]')?.focus({ preventScroll: true });
 }
 function advance() {
   const g = group(), o = optionsFor(g, player.take), f = frames(o);

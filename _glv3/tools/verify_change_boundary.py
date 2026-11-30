@@ -484,6 +484,11 @@ WEBSITE_EDITIONS_BATCH_98_REVIEW_BASE = '23716282ae40886f2fb5dea4739e2045a81a408
 # it replaces carried; no companion file moves. Base is the merge base with main; blobs read there,
 # written with admit_sx3_release.write(). Every member also carries a CATALOGUE_PINS admission.
 ROCKS_LESSON_FIX_985_REVIEW_BASE = '8667e33477e440b2dfecc3fe187b38ad08b618c7'
+# Art GROW W04 P2 Run Take fix (owner-requested 15 Nov 2026: the redesigned lesson boards replace the earlier pages at their
+# landed paths). Each member keeps its way home, its term and week line and every local link the page
+# it replaces carried; no companion file moves. Base is the merge base with main; blobs read there,
+# written with admit_sx3_release.write(). Every member also carries a CATALOGUE_PINS admission.
+ART_GROW_W04_P2_RUN_TAKE_FIX_REVIEW_BASE = '2be27747d11706030540f0c31ee0307a520c8f49'
 # BEGIN DECLARED TRANSACTIONS
 # BEGIN S3 OFFLINE EDITION REPLACEMENTS
 CX2_S3_REPLACEMENTS = {'Science/Teaching_Packs/web-slides.html': {'beforeGitBlob': '6596d65c7a9bd5bb1875c5b46bbc331df8652144', 'afterSha256': 'f31f09d03f5d8c417af1745b38309fa537afb8bb4c6a08f387db3349d9e1cba2', 'bytes': 18607}}
@@ -780,6 +785,9 @@ WEBSITE_EDITIONS_BATCH_98_REPLACEMENTS = {'Art/Build/CREATIVE_ARTS_A2_W07/Public
 # BEGIN ROCKS_LESSON_FIX_985 REPLACEMENTS
 ROCKS_LESSON_FIX_985_REPLACEMENTS = {'Science/Build/Autumn_2_2026-27/SCI_BUILD_A2_W04/SCI_BUILD_A2_W04_L2.html': {'beforeGitBlob': '713a30b63e0d4b7f518a7fc4bca996b1dcff0262', 'afterSha256': '313c5eafd988e7c2ec2b20263b57e27e73c43535fdb5fb52e55e0dc19705d2e4', 'bytes': 781781}}
 # END ROCKS_LESSON_FIX_985 REPLACEMENTS
+# BEGIN ART_GROW_W04_P2_RUN_TAKE_FIX REPLACEMENTS
+ART_GROW_W04_P2_RUN_TAKE_FIX_REPLACEMENTS = {'Art/Grow/CREATIVE_ARTS_A2_W04/Public/ART_GROW_A2_W04_P2_Classroom.html': {'beforeGitBlob': '707cfdc47cd28abdac585b34d08c197633076efb', 'afterSha256': '1c137fcd0071b826a202696cc9bd9b215ae15add0996804096c193d74c00f438', 'bytes': 200338}}
+# END ART_GROW_W04_P2_RUN_TAKE_FIX REPLACEMENTS
 # END DECLARED TRANSACTIONS
 
 # Each transaction is judged on its own: every member present as exactly one
@@ -980,6 +988,7 @@ REPLACEMENT_TRANSACTIONS = {
     'Public words leak fix 29 Nov': (PUBLIC_WORDS_LEAK_FIX_29_NOV_REVIEW_BASE, PUBLIC_WORDS_LEAK_FIX_29_NOV_REPLACEMENTS),
     'Website editions batch 98': (WEBSITE_EDITIONS_BATCH_98_REVIEW_BASE, WEBSITE_EDITIONS_BATCH_98_REPLACEMENTS),
     'Rocks lesson fix 985': (ROCKS_LESSON_FIX_985_REVIEW_BASE, ROCKS_LESSON_FIX_985_REPLACEMENTS),
+    'Art GROW W04 P2 Run Take fix': (ART_GROW_W04_P2_RUN_TAKE_FIX_REVIEW_BASE, ART_GROW_W04_P2_RUN_TAKE_FIX_REPLACEMENTS),
 }
 # RULING um add.5 (24 Oct 2026): the retired member type is admitted only inside a transaction listed here against the
 # lettered ruling that retired it. Today that is um only. Any other transaction that carries a retired member fails
