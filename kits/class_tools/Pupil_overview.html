@@ -108,14 +108,18 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .ov-list{margin:0;padding-left:20px;font-size:16px}
 .ov-list li{margin:2px 0}
 .empty-box{background:var(--card);border:2px dashed var(--line);border-radius:12px;padding:18px;font-size:17px}
+.card-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ov-subgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ov-mini{background:var(--soft);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;display:grid;gap:4px}
 .print-only{display:none}
 
 @media (max-width: 720px){
-  .ov-grid{grid-template-columns:minmax(0,1fr)}
+  .ov-grid,.ov-subgrid{grid-template-columns:minmax(0,1fr)}
   .controls{flex-direction:column;align-items:stretch}
   .ctrl-group{width:100%}
   .ctrl-group select{flex:1 1 auto;width:100%}
   .controls button{width:100%}
+  .card-actions{width:100%}
   .card-head button{width:100%}
 }
 @media (prefers-reduced-motion: reduce){
@@ -127,7 +131,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
   html,body{width:auto!important;height:auto!important;background:#ffffff!important;color:#000000!important;margin:0!important;padding:0!important}
   main,.noprint{display:none!important}
   #reviewPrintArea{display:block!important}
-  article.review-sheet{
+  article.review-sheet,article.apdr-sheet,article.parent-sheet{
     width:190mm;
     height:274mm;
     max-height:274mm;
@@ -142,10 +146,19 @@ button:disabled{opacity:.55;cursor:not-allowed}
     background:#ffffff;
     font:9.3pt/1.24 "Segoe UI",Arial,sans-serif;
   }
-  article.review-sheet:last-child{
+  article.review-sheet:last-child,article.apdr-sheet:last-child,article.parent-sheet:last-child{
     page-break-after:auto;
     break-after:auto;
   }
+  .apdr-grid{display:grid;grid-template-columns:1fr 1fr;gap:2.8mm}
+  .apdr-box{border:1.2px solid #10243a;border-radius:1.8mm;padding:2mm 2.4mm;display:flex;flex-direction:column;gap:1.1mm}
+  .apdr-box p{margin:0;font-size:8.7pt;line-height:1.26}
+  .apdr-box ul{margin:0;padding-left:4.2mm;font-size:8.6pt;line-height:1.25}
+  .parent-banner{background:#edf2f7;border:1.4px solid #10243a;border-radius:2mm;padding:2.5mm 3mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .parent-banner p{margin:.6mm 0 0;font-size:9.2pt;line-height:1.3}
+  .parent-card{border:1.2px solid #10243a;border-radius:2mm;padding:2.2mm 2.8mm;display:flex;flex-direction:column;gap:1.2mm}
+  .parent-card p,.parent-card li{font-size:9.1pt;line-height:1.3;margin:0}
+  .parent-card ul{margin:0;padding-left:4.5mm}
   .pr-head{border-bottom:1.6px solid #10243a;padding-bottom:1.6mm}
   .pr-toprow{display:flex;justify-content:space-between;align-items:center;font-size:9pt;font-weight:700;color:#223a54}
   .pr-meta{display:flex;flex-wrap:wrap;gap:2mm 5mm;align-items:baseline;margin-top:1mm}
@@ -208,6 +221,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
       <span>Only pupils with catch-up owed</span>
     </label>
     <button type="button" id="printAllBtn">Print every IEDP review</button>
+    <button type="button" id="printAllApdrBtn" class="ghost">Print all APDR sheets</button>
+    <button type="button" id="printAllParentBtn" class="ghost">Print parent strengths</button>
   </section>
 
   <p id="summary" aria-live="polite"></p>
@@ -228,10 +243,29 @@ button:disabled{opacity:.55;cursor:not-allowed}
     exitTally: 'mbm_exit_tally_v1',
     tracker: 'mbm_catchup_tracker_v1',
     iedp: 'mbm_iedp_targets_v1',
+    iedpPlan: 'mbm_iedp_plan_v1',
     lessonToday: 'mbm_lesson_today_v1',
     adaptLog: 'mbm_adapt_log_v1',
     targetWords: 'mbm_pupil_target_words_v1',
-    subjectSettings: 'mbm_pupil_subject_v1'
+    subjectSettings: 'mbm_pupil_subject_v1',
+    classRecord: 'mbm_class_record_v1',
+    bookMarking: 'mbm_book_marking_v1',
+    practicalLog: 'mbm_practical_log_v1',
+    awardsTracker: 'mbm_awards_tracker_v1',
+    evidenceCounts: 'mbm_evidence_counts_v1'
+  };
+
+  const BARRIER_LABELS = {
+    concept: 'Concept',
+    vocab: 'Vocabulary',
+    stamina: 'Stamina',
+    regulation: 'Regulation'
+  };
+  const CR_LABELS = {
+    got: 'Secure',
+    partly: 'Developing',
+    notyet: 'Emerging',
+    absent: 'Absent'
   };
 
   const ROUTE_LABELS = {
@@ -343,6 +377,27 @@ button:disabled{opacity:.55;cursor:not-allowed}
     const m = String(iso || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
     if (!m) return NaN;
     return new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10), 12, 0, 0, 0).getTime();
+  }
+
+  function tsToIsoDate(ts, fallbackStr) {
+    if (Number.isFinite(ts) && ts > 0) {
+      const d = new Date(ts);
+      if (!isNaN(d.getTime())) {
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+    }
+    const m = String(fallbackStr || '').trim().match(/^(\d{4}-\d{2}-\d{2})/);
+    return m ? m[1] : '';
+  }
+
+  function sanitizePlainEnglish(text) {
+    return String(text || '')
+      .replace(/\b[A-Z]{2,}_[A-Z0-9_]+\b/g, '')
+      .replace(/\b(?:A1|A2|SP1|SP2|SU1|SU2)_W0*\d+(?:_L0*\d+)?\b/gi, '')
+      .replace(/\bW0*\d+\s*L0*\d+\b/gi, '')
+      .replace(/\s{2,}/g, ' ')
+      .replace(/^[\s·:\-]+|[\s·:\-]+$/g, '')
+      .trim();
   }
 
   function shortDay(raw) {
@@ -476,6 +531,25 @@ button:disabled{opacity:.55;cursor:not-allowed}
     const subjRaw = readJson(STORAGE_KEYS.subjectSettings);
     const subjectItems = (subjRaw && typeof subjRaw === 'object' && subjRaw.items && typeof subjRaw.items === 'object') ? subjRaw.items : {};
 
+    const planRaw = readJson(STORAGE_KEYS.iedpPlan);
+    const planPupils = (planRaw && typeof planRaw === 'object' && planRaw.pupils && typeof planRaw.pupils === 'object') ? planRaw.pupils : {};
+
+    const crRaw = readJson(STORAGE_KEYS.classRecord);
+    const crLessons = (crRaw && typeof crRaw === 'object' && crRaw.lessons && typeof crRaw.lessons === 'object') ? crRaw.lessons : {};
+    const crRows = (crRaw && typeof crRaw === 'object' && crRaw.rows && typeof crRaw.rows === 'object') ? crRaw.rows : {};
+
+    const bookRaw = readJson(STORAGE_KEYS.bookMarking);
+    const bookStore = (bookRaw && typeof bookRaw === 'object' && !Array.isArray(bookRaw)) ? bookRaw : {};
+
+    const pracRaw = readJson(STORAGE_KEYS.practicalLog);
+    const pracRows = Array.isArray(pracRaw) ? pracRaw : [];
+
+    const awardsRaw = readJson(STORAGE_KEYS.awardsTracker);
+    const awardsStore = (awardsRaw && typeof awardsRaw === 'object' && !Array.isArray(awardsRaw)) ? awardsRaw : {};
+
+    const evCountsRaw = readJson(STORAGE_KEYS.evidenceCounts);
+    const evCountsStore = (evCountsRaw && typeof evCountsRaw === 'object' && !Array.isArray(evCountsRaw)) ? evCountsRaw : {};
+
     // Normalised per-pupil profile records
     const profileByNum = {};
     Object.keys(rawPupils).forEach(k => {
@@ -543,6 +617,45 @@ button:disabled{opacity:.55;cursor:not-allowed}
       if (sep > 0) {
         const n = normPupilNum(k.slice(0, sep));
         if (n !== null) numSet.add(n);
+      }
+    });
+    Object.keys(planPupils).forEach(k => {
+      const n = normPupilNum(k);
+      if (n !== null) numSet.add(n);
+    });
+    Object.keys(crRows).forEach(k => {
+      const sep = k.lastIndexOf('|');
+      if (sep > 0) {
+        const n = normPupilNum(k.slice(sep + 1));
+        if (n !== null) numSet.add(n);
+      }
+    });
+    Object.values(bookStore).forEach(entry => {
+      if (entry && entry.books && typeof entry.books === 'object') {
+        Object.keys(entry.books).forEach(k => {
+          const n = normPupilNum(k);
+          if (n !== null) numSet.add(n);
+        });
+      }
+    });
+    pracRows.forEach(r => {
+      if (!r || typeof r !== 'object') return;
+      const n = normPupilNum(r.pupil);
+      if (n !== null) numSet.add(n);
+    });
+    Object.keys(evCountsStore).forEach(k => {
+      const sep = k.lastIndexOf('|');
+      if (sep > 0) {
+        const n = normPupilNum(k.slice(sep + 1));
+        if (n !== null) numSet.add(n);
+      }
+    });
+    [awardsStore.elcAttempts, awardsStore.bioPracticals, awardsStore.bioTopicChecks, awardsStore.hospEntries].forEach(map => {
+      if (map && typeof map === 'object') {
+        Object.keys(map).forEach(k => {
+          const n = normPupilNum(k);
+          if (n !== null) numSet.add(n);
+        });
       }
     });
 
@@ -622,8 +735,62 @@ button:disabled{opacity:.55;cursor:not-allowed}
         }
       });
 
+      // IEDP plan (active targets, steps & strategies) + plain targets merge
+      const iedpSeen = new Set(iedpTargets.map(x => x.toLowerCase()));
+      const planRec = planPupils[String(n)] || planPupils[n] || null;
+      const iedpSteps = { met: 0, partly: 0, notyet: 0, total: 0, activeTitles: [], strategies: [], directEvidence: [] };
+      if (planRec && typeof planRec === 'object') {
+        if (Array.isArray(planRec.strategies)) {
+          planRec.strategies.forEach(s => {
+            const st = String(s || '').trim();
+            if (st && !iedpSteps.strategies.includes(st)) iedpSteps.strategies.push(st);
+          });
+        }
+        if (Array.isArray(planRec.targets)) {
+          planRec.targets.forEach(t => {
+            if (!t || typeof t !== 'object') return;
+            const status = String(t.status || 'active').toLowerCase();
+            if (status !== 'active') return;
+            const title = String(t.title || t.overall || '').trim();
+            if (title) {
+              iedpSteps.activeTitles.push(title);
+              if (!iedpSeen.has(title.toLowerCase())) {
+                iedpSeen.add(title.toLowerCase());
+                iedpTargets.push(title);
+              }
+            }
+            if (Array.isArray(t.steps)) {
+              t.steps.forEach(st => {
+                if (!st || typeof st !== 'object') return;
+                iedpSteps.total += 1;
+                const ss = String(st.state || 'notyet').toLowerCase();
+                if (ss === 'met') iedpSteps.met += 1;
+                else if (ss === 'partly') iedpSteps.partly += 1;
+                else iedpSteps.notyet += 1;
+              });
+            }
+            if (Array.isArray(t.evidenceLog)) {
+              t.evidenceLog.forEach(ev => {
+                if (!ev || typeof ev !== 'object' || !String(ev.action || '').trim()) return;
+                iedpSteps.directEvidence.push({
+                  date: String(ev.date || '').trim(),
+                  target: title,
+                  action: String(ev.action || '').trim(),
+                  prompt: String(ev.prompt || '').trim(),
+                  ref: String(ev.ref || '').trim(),
+                  nextAction: String(ev.nextAction || '').trim()
+                });
+              });
+            }
+          });
+        }
+      }
+
       // Exit results (all, sorted newest first; last 8 for overview, last 4 weeks counts for review)
       const exitRecords = [];
+      const gotDates = new Set();
+      let amGot = 0, amTotal = 0, pmGot = 0, pmTotal = 0, gotI = 0, gotWS = 0;
+      const barriers = { concept: 0, vocab: 0, stamina: 0, regulation: 0 };
       Object.keys(exitStore).forEach(k => {
         const er = exitStore[k];
         if (!er || typeof er !== 'object') return;
@@ -639,27 +806,59 @@ button:disabled{opacity:.55;cursor:not-allowed}
         const dayStr = shortDay((parts.length >= 2 && parts[1]) ? parts[1] : er.day);
         const perNum = parseInt(String(parts[2] || '').replace(/\D+/g, ''), 10) || 0;
         const wl = formatWeekLesson(er.code, wRaw);
+        const isoDate = tsToIsoDate(NaN, er.lessonDate || er.date) || tsToIsoDate(ts, '');
+        const dateMsFromIso = isoDate ? parseIsoDateMs(isoDate) : NaN;
+        const recordMs = Number.isFinite(dateMsFromIso) ? dateMsFromIso : (ts > 0 ? ts : NaN);
+        const support = er.support === 'WS' ? 'WS' : (er.support === 'I' ? 'I' : '');
+        const barrier = String(er.barrier || '').trim().toLowerCase();
+        if (st === 'got' || st === 'nearly' || st === 'again') {
+          if (perNum >= 1 && perNum <= 4) {
+            amTotal += 1;
+            if (st === 'got') amGot += 1;
+          } else if (perNum >= 5) {
+            pmTotal += 1;
+            if (st === 'got') pmGot += 1;
+          }
+        }
+        if (st === 'got') {
+          if (support === 'WS') gotWS += 1;
+          else gotI += 1;
+          if (isoDate) gotDates.add(isoDate);
+        }
+        if ((st === 'nearly' || st === 'again') && Object.prototype.hasOwnProperty.call(barriers, barrier)) {
+          barriers[barrier] += 1;
+        }
         exitRecords.push({
           state: st,
           label: EXIT_LABELS[st],
           wl: wl,
           day: dayStr,
           ts: ts,
+          recordMs: recordMs,
           wNum: wNum,
           dRank: dayRank(dayStr),
-          perNum: perNum
+          perNum: perNum,
+          support: support,
+          barrier: barrier
         });
       });
       exitRecords.sort((a, b) => {
-        if (b.ts !== a.ts) return b.ts - a.ts;
+        const am = Number.isFinite(a.recordMs) ? a.recordMs : 0;
+        const bm = Number.isFinite(b.recordMs) ? b.recordMs : 0;
+        if (bm !== am) return bm - am;
         if (b.wNum !== a.wNum) return b.wNum - a.wNum;
         if (b.dRank !== a.dRank) return b.dRank - a.dRank;
         return b.perNum - a.perNum;
       });
       const exitLast8 = exitRecords.slice(0, 8);
       const exit4wCounts = { got: 0, nearly: 0, again: 0, absent: 0 };
+      let exitUndatedCount = 0;
       exitRecords.forEach(er => {
-        if (!er.ts || (nowMs - er.ts <= 28 * 86400000 && er.ts <= nowMs + 86400000)) {
+        if (!Number.isFinite(er.recordMs)) {
+          exitUndatedCount += 1;
+          return;
+        }
+        if (nowMs - er.recordMs <= 28 * 86400000 && er.recordMs <= nowMs + 86400000) {
           exit4wCounts[er.state] = (exit4wCounts[er.state] || 0) + 1;
         }
       });
@@ -699,15 +898,22 @@ button:disabled{opacity:.55;cursor:not-allowed}
       });
       catchupOwed.sort((a, b) => a.wNum - b.wNum || a.subj.localeCompare(b.subj));
 
-      // Adaptation log (last 28 days)
+      // Adaptation log (last 28 days) + helps active on Got it days
       const routeCounts = { CATCHUP: 0, FIXIT: 0, EXIT_AGAIN: 0, RECALL_STRETCH: 0, DEFAULT: 0 };
       const lineCounts = {};
+      const gotDayLineCounts = {};
       let packCount28 = 0;
       let lastPackDate = '';
       logRows.forEach(r => {
         if (!r || typeof r !== 'object') return;
         if (normPupilNum(r.n) !== n) return;
         const dStr = String(r.d || '').trim();
+        if (dStr && gotDates.has(dStr) && Array.isArray(r.lines)) {
+          r.lines.forEach(id => {
+            const key = String(id || '').trim();
+            if (key) gotDayLineCounts[key] = (gotDayLineCounts[key] || 0) + 1;
+          });
+        }
         const dMs = parseIsoDateMs(dStr);
         if (Number.isFinite(dMs) && dMs < cutoff28Ms) return;
         packCount28 += 1;
@@ -721,6 +927,143 @@ button:disabled{opacity:.55;cursor:not-allowed}
           });
         }
       });
+
+      const patternLens = {
+        amGot: amGot,
+        amTotal: amTotal,
+        pmGot: pmGot,
+        pmTotal: pmTotal,
+        gotI: gotI,
+        gotWS: gotWS,
+        barriers: barriers,
+        gotDayLineCounts: gotDayLineCounts
+      };
+
+      // Suite evidence: Class record, Book marking, Practicals, Evidence photos, Awards
+      const crMoves = { secure: 0, developing: 0, emerging: 0, absent: 0, total: 0, latestText: '', latestPlain: '', latestDate: '' };
+      Object.keys(crRows).forEach(rk => {
+        const sep = rk.lastIndexOf('|');
+        if (sep <= 0) return;
+        if (normPupilNum(rk.slice(sep + 1)) !== n) return;
+        const row = crRows[rk];
+        if (!row || typeof row !== 'object') return;
+        const res = String(row.result || '').toLowerCase();
+        if (!CR_LABELS[res]) return;
+        crMoves.total += 1;
+        if (res === 'got') crMoves.secure += 1;
+        else if (res === 'partly') crMoves.developing += 1;
+        else if (res === 'notyet') crMoves.emerging += 1;
+        else if (res === 'absent') crMoves.absent += 1;
+        const lid = rk.slice(0, sep);
+        const L = crLessons[lid] || {};
+        const dStr = String(L.date || '');
+        if (!crMoves.latestText || (dStr && dStr >= crMoves.latestDate)) {
+          crMoves.latestDate = dStr;
+          const topicRaw = String(L.skill || L.subject || L.code || '').trim();
+          crMoves.latestText = (topicRaw ? (topicRaw + ': ') : '') + CR_LABELS[res];
+          const plainTopic = sanitizePlainEnglish(L.skill || L.subject || '');
+          crMoves.latestPlain = plainTopic ? (plainTopic + ' (' + CR_LABELS[res] + ')') : CR_LABELS[res];
+        }
+      });
+
+      const bookSummary = { marked: 0, editsOwed: 0, repliesOwed: 0, strengths: [], latestStrength: '' };
+      Object.values(bookStore).forEach(entry => {
+        if (!entry || !entry.books || typeof entry.books !== 'object') return;
+        const b = entry.books[String(n)] || entry.books[n];
+        if (!b || typeof b !== 'object') return;
+        const tags = Array.isArray(b.tags) ? b.tags : [];
+        const strTxt = String(b.strength || '').trim();
+        const editTxt = String(b.edit_prompt || '').trim();
+        const voiceTxt = String(b.voice_reply || '').trim();
+        if (tags.length || strTxt || editTxt || voiceTxt) bookSummary.marked += 1;
+        if (tags.includes('//') || editTxt) bookSummary.editsOwed += 1;
+        if (b.reply_owed && !voiceTxt) bookSummary.repliesOwed += 1;
+        if (strTxt) {
+          bookSummary.latestStrength = strTxt;
+          if (!bookSummary.strengths.includes(strTxt)) bookSummary.strengths.push(strTxt);
+        }
+      });
+
+      let practicalCount = 0;
+      let practicalDidIt = 0;
+      pracRows.forEach(r => {
+        if (!r || typeof r !== 'object') return;
+        if (normPupilNum(r.pupil) !== n) return;
+        practicalCount += 1;
+        if (String(r.result || '').trim().toLowerCase() === 'did it') practicalDidIt += 1;
+      });
+
+      let evidencePhotos = 0;
+      Object.keys(evCountsStore).forEach(k => {
+        const sep = k.lastIndexOf('|');
+        if (sep > 0 && normPupilNum(k.slice(sep + 1)) === n) {
+          const val = Number(evCountsStore[k]);
+          if (Number.isFinite(val) && val > 0) evidencePhotos += val;
+        }
+      });
+
+      const awardsParts = [];
+      const elcMap = (awardsStore.elcAttempts && (awardsStore.elcAttempts[String(n)] || awardsStore.elcAttempts[n])) || null;
+      if (elcMap && typeof elcMap === 'object') {
+        let elcTests = 0, elcTotal = 0;
+        Object.values(elcMap).forEach(arr => {
+          if (Array.isArray(arr) && arr.length) {
+            elcTests += 1;
+            let best = 0;
+            arr.forEach(a => { if (a && Number(a.mark) > best) best = Number(a.mark); });
+            elcTotal += best;
+          }
+        });
+        if (elcTests > 0) awardsParts.push('ELC: ' + elcTests + ' test(s), ' + elcTotal + ' best marks');
+      }
+      const bioPracs = (awardsStore.bioPracticals && (awardsStore.bioPracticals[String(n)] || awardsStore.bioPracticals[n])) || null;
+      if (bioPracs && typeof bioPracs === 'object') {
+        let bioDone = 0;
+        Object.values(bioPracs).forEach(c => {
+          const st = c && c.status;
+          if (st === 'done in class' || st === 'caught up' || st === 'watched demo + own write-up') bioDone += 1;
+        });
+        if (bioDone > 0) awardsParts.push('Biology practicals: ' + bioDone);
+      }
+      const bioChecks = (awardsStore.bioTopicChecks && (awardsStore.bioTopicChecks[String(n)] || awardsStore.bioTopicChecks[n])) || null;
+      if (bioChecks && typeof bioChecks === 'object') {
+        const ckCount = Object.keys(bioChecks).filter(k => bioChecks[k] && bioChecks[k].mark).length;
+        if (ckCount > 0) awardsParts.push('Biology checks: ' + ckCount);
+      }
+      const hospMap = (awardsStore.hospEntries && (awardsStore.hospEntries[String(n)] || awardsStore.hospEntries[n])) || null;
+      if (hospMap && typeof hospMap === 'object') {
+        let hospHours = 0, hospCount = 0;
+        Object.values(hospMap).forEach(arr => {
+          if (Array.isArray(arr)) {
+            arr.forEach(e => {
+              hospCount += 1;
+              const hrs = Number(e && e.hours);
+              if (Number.isFinite(hrs) && hrs > 0) hospHours += hrs;
+            });
+          }
+        });
+        if (hospCount > 0) awardsParts.push('Hospitality: ' + Math.round(hospHours * 10) / 10 + 'h (' + hospCount + ' entries)');
+      }
+      if (Array.isArray(awardsStore.units) && awardsStore.units.length) {
+        let unitDone = 0;
+        awardsStore.units.forEach(u => {
+          const recs = u && u.records && (u.records[String(n)] || u.records[n]);
+          if (recs && typeof recs === 'object') {
+            Object.values(recs).forEach(r => { if (r && r.done) unitDone += 1; });
+          }
+        });
+        if (unitDone > 0) awardsParts.push('Unit outcomes: ' + unitDone);
+      }
+
+      const suiteEvidence = {
+        iedpSteps: iedpSteps,
+        crMoves: crMoves,
+        bookSummary: bookSummary,
+        practicalCount: practicalCount,
+        practicalDidIt: practicalDidIt,
+        evidencePhotos: evidencePhotos,
+        awardsSummary: awardsParts
+      };
 
       // Private note ONLY when printNote === true (never shown on screen overview!)
       const printableNote = (rec.printNote === true && typeof rec.note === 'string' && rec.note.trim())
@@ -737,12 +1080,15 @@ button:disabled{opacity:.55;cursor:not-allowed}
         iedpTargets: iedpTargets,
         exitLast8: exitLast8,
         exit4wCounts: exit4wCounts,
+        exitUndatedCount: exitUndatedCount,
         catchupOwed: catchupOwed,
         catchupDoneCount: catchupDoneCount,
         packCount28: packCount28,
         lastPackDate: lastPackDate,
         routeCounts: routeCounts,
         lineCounts: lineCounts,
+        patternLens: patternLens,
+        suiteEvidence: suiteEvidence,
         printableNote: printableNote
       };
     });
@@ -834,7 +1180,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
     const two = el('section', 'pr-two');
 
     const leftPanel = el('div', 'pr-panel');
-    leftPanel.appendChild(el('h2', 'pr-sec-title', 'Help used in the last 4 weeks'));
+    leftPanel.appendChild(el('h2', 'pr-sec-title', 'Support prepared (last 4 weeks)'));
     if (pupil.packCount28 === 0) {
       leftPanel.appendChild(el('p', null, 'No adapted packs logged in the last 4 weeks.'));
     } else {
@@ -843,9 +1189,21 @@ button:disabled{opacity:.55;cursor:not-allowed}
       const lineTxt = lineEntries.length
         ? lineEntries.map(([id, cnt]) => (HELP_ID_LABELS[id] ? (HELP_ID_LABELS[id] + ' (' + id + ')') : id) + ' ×' + cnt).join(', ')
         : 'Standard pack (no extra help lines)';
-      leftPanel.appendChild(el('p', null, 'Help lines: ' + lineTxt));
+      leftPanel.appendChild(el('p', null, 'Prepared help lines: ' + lineTxt));
       const routeTxt = ROUTE_ORDER.map(r => ROUTE_LABELS[r] + ': ' + (pupil.routeCounts[r] || 0)).join(' · ');
       leftPanel.appendChild(el('p', null, 'Routes: ' + routeTxt));
+    }
+    const plReview = summarizePatternLens(pupil);
+    leftPanel.appendChild(el('p', null, 'Seen in use & effect: ' + plReview.splitText + (plReview.gotHelps.length ? (' · Present on Got it days: ' + plReview.gotHelps.slice(0, 4).join(', ')) : '')));
+    const revDirect = (pupil.suiteEvidence && pupil.suiteEvidence.iedpSteps && Array.isArray(pupil.suiteEvidence.iedpSteps.directEvidence))
+      ? pupil.suiteEvidence.iedpSteps.directEvidence : [];
+    if (revDirect.length) {
+      const latestEv = revDirect[revDirect.length - 1];
+      leftPanel.appendChild(el('p', null, 'Direct target evidence (' + revDirect.length + '): '
+        + (latestEv.date ? (latestEv.date + ' · ') : '') + latestEv.action
+        + (latestEv.prompt ? (' [' + latestEv.prompt + ']') : '')
+        + (latestEv.ref ? (' · ' + latestEv.ref) : '')
+        + (latestEv.nextAction ? (' · Next: ' + latestEv.nextAction) : '')));
     }
     if (pupil.subjectSettings.length) {
       leftPanel.appendChild(el('p', null, 'Subject settings: ' + pupil.subjectSettings.map(s => s.text).join(' · ')));
@@ -855,6 +1213,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
     const rightPanel = el('div', 'pr-panel');
     rightPanel.appendChild(el('h2', 'pr-sec-title', 'Exit results in the last 4 weeks'));
     const exParts = EXIT_ORDER.map(st => EXIT_LABELS[st] + ': ' + (pupil.exit4wCounts[st] || 0));
+    if (pupil.exitUndatedCount > 0) exParts.push('Undated (excluded): ' + pupil.exitUndatedCount);
     rightPanel.appendChild(el('p', null, exParts.join(' · ')));
 
     const cuTitle = el('h2', 'pr-sec-title', 'Catch-up');
@@ -909,10 +1268,289 @@ button:disabled{opacity:.55;cursor:not-allowed}
     return art;
   }
 
+  function summarizePatternLens(p) {
+    const pl = p.patternLens || { amGot: 0, amTotal: 0, pmGot: 0, pmTotal: 0, gotI: 0, gotWS: 0, barriers: {}, gotDayLineCounts: {} };
+    const amPct = pl.amTotal ? Math.round((pl.amGot / pl.amTotal) * 100) : null;
+    const pmPct = pl.pmTotal ? Math.round((pl.pmGot / pl.pmTotal) * 100) : null;
+    const timingText = 'AM (P1–P4): ' + (pl.amTotal ? (pl.amGot + '/' + pl.amTotal + ' (' + amPct + '%)') : 'No data')
+      + ' · PM (P5–P6): ' + (pl.pmTotal ? (pl.pmGot + '/' + pl.pmTotal + ' (' + pmPct + '%)') : 'No data');
+    const splitText = 'Independent (I): ' + pl.gotI + ' · With support (WS): ' + pl.gotWS;
+    const barrierList = Object.entries(pl.barriers || {})
+      .filter(([, cnt]) => cnt > 0)
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .map(([k, cnt]) => (BARRIER_LABELS[k] || k) + ' ×' + cnt);
+    const gotHelps = Object.entries(pl.gotDayLineCounts || {})
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .slice(0, 6)
+      .map(([id, cnt]) => (HELP_ID_LABELS[id] || id) + ' ×' + cnt);
+    const hasData = (pl.amTotal + pl.pmTotal + pl.gotI + pl.gotWS + barrierList.length + gotHelps.length) > 0;
+    return { hasData: hasData, timingText: timingText, splitText: splitText, barrierList: barrierList, gotHelps: gotHelps };
+  }
+
+  function summarizeSuiteEvidence(p) {
+    const se = p.suiteEvidence || {};
+    const st = se.iedpSteps || { met: 0, partly: 0, notyet: 0, total: 0, activeTitles: [], strategies: [] };
+    const cr = se.crMoves || { secure: 0, developing: 0, emerging: 0, total: 0, latestText: '' };
+    const bk = se.bookSummary || { marked: 0, editsOwed: 0, repliesOwed: 0, strengths: [] };
+    const lines = [];
+    if (st.total > 0 || st.activeTitles.length) {
+      lines.push('IEDP plan steps: ' + st.met + ' met · ' + st.partly + ' partly · ' + st.notyet + ' not yet (of ' + st.total + ')');
+    }
+    if (Array.isArray(st.directEvidence) && st.directEvidence.length) {
+      const latestEv = st.directEvidence[st.directEvidence.length - 1];
+      lines.push('Direct target evidence (' + st.directEvidence.length + '): '
+        + (latestEv.date ? (latestEv.date + ' · ') : '') + latestEv.action
+        + (latestEv.ref ? (' [' + latestEv.ref + ']') : ''));
+    }
+    if (cr.total > 0) {
+      lines.push('Class record: ' + cr.secure + ' Secure · ' + cr.developing + ' Developing · ' + cr.emerging + ' Emerging' + (cr.latestText ? (' (latest: ' + cr.latestText + ')') : ''));
+    }
+    if (bk.marked > 0 || bk.editsOwed > 0 || bk.repliesOwed > 0) {
+      lines.push('Book marking: ' + bk.marked + ' stamped · ' + bk.editsOwed + ' margin edits (//) · ' + bk.repliesOwed + ' open voice replies');
+    }
+    if ((se.practicalCount || 0) > 0 || (se.evidencePhotos || 0) > 0) {
+      lines.push('Practicals & photos: ' + (se.practicalCount || 0) + ' practical(s) (' + (se.practicalDidIt || 0) + ' independent) · ' + (se.evidencePhotos || 0) + ' photo count');
+    }
+    if (Array.isArray(se.awardsSummary) && se.awardsSummary.length) {
+      lines.push('Awards: ' + se.awardsSummary.join(' · '));
+    }
+    return lines;
+  }
+
+  function buildApdrSheet(pupil, labelText, dateStr) {
+    const art = el('article', 'apdr-sheet');
+    const head = el('header', 'pr-head');
+    const top = el('div', 'pr-toprow');
+    top.appendChild(el('span', null, 'Made by Matt · SEN APDR (Assess · Plan · Do · Review)'));
+    top.appendChild(el('span', null, 'Teacher / SENCO copy'));
+    head.appendChild(top);
+
+    const meta = el('div', 'pr-meta');
+    meta.appendChild(el('h1', null, labelText));
+    meta.appendChild(el('span', null, 'Group: ' + (pupil.group || 'Unassigned')));
+    meta.appendChild(el('span', null, 'Tier: ' + pupil.tier));
+    meta.appendChild(el('span', null, 'Date printed: ' + dateStr));
+    head.appendChild(meta);
+    art.appendChild(head);
+
+    const pl = summarizePatternLens(pupil);
+    const se = pupil.suiteEvidence || {};
+    const st = se.iedpSteps || { met: 0, partly: 0, notyet: 0, total: 0, activeTitles: [], strategies: [] };
+
+    const gridTop = el('section', 'apdr-grid');
+
+    // ASSESS
+    const assessBox = el('div', 'apdr-box');
+    assessBox.appendChild(el('h2', 'pr-sec-title', '1 · Assess (current baseline & patterns)'));
+    const exParts = EXIT_ORDER.map(s => EXIT_LABELS[s] + ': ' + (pupil.exit4wCounts[s] || 0));
+    assessBox.appendChild(el('p', null, '4-week exit checks: ' + exParts.join(' · ')));
+    assessBox.appendChild(el('p', null, pl.timingText));
+    assessBox.appendChild(el('p', null, pl.splitText));
+    assessBox.appendChild(el('p', null, 'Stall barriers: ' + (pl.barrierList.length ? pl.barrierList.join(' · ') : 'None logged')));
+    if (se.crMoves && se.crMoves.total > 0) {
+      assessBox.appendChild(el('p', null, 'Class record: ' + se.crMoves.secure + ' Secure · ' + se.crMoves.developing + ' Developing · ' + se.crMoves.emerging + ' Emerging'));
+    }
+    assessBox.appendChild(el('p', null, 'Catch-up: ' + pupil.catchupDoneCount + ' done · ' + pupil.catchupOwed.length + ' owed'));
+    gridTop.appendChild(assessBox);
+
+    // PLAN
+    const planBox = el('div', 'apdr-box');
+    planBox.appendChild(el('h2', 'pr-sec-title', '2 · Plan (targets, adjustments & strategies)'));
+    planBox.appendChild(el('p', null, 'Standing help lines: ' + (pupil.helpLines.length ? pupil.helpLines.join(', ') : 'Standard classroom support')));
+    if (pupil.targetWord) planBox.appendChild(el('p', null, 'Pupil target: ' + pupil.targetWord));
+    if (st.strategies && st.strategies.length) {
+      planBox.appendChild(el('p', null, 'Agreed adult strategies: ' + st.strategies.slice(0, 4).join('; ')));
+    }
+    if (pupil.iedpTargets.length) {
+      const ul = el('ul');
+      pupil.iedpTargets.slice(0, 4).forEach(t => ul.appendChild(el('li', null, t)));
+      planBox.appendChild(ul);
+      if (pupil.iedpTargets.length > 4) planBox.appendChild(el('p', 'pr-more', 'and ' + (pupil.iedpTargets.length - 4) + ' more target(s)'));
+    } else {
+      planBox.appendChild(el('p', null, 'No active IEDP targets recorded yet.'));
+    }
+    if (st.total > 0) {
+      planBox.appendChild(el('p', null, 'Plan steps: ' + st.met + ' met · ' + st.partly + ' partly · ' + st.notyet + ' not yet (of ' + st.total + ')'));
+    }
+    gridTop.appendChild(planBox);
+
+    // DO
+    const doBox = el('div', 'apdr-box');
+    doBox.appendChild(el('h2', 'pr-sec-title', '3 · Do (adaptations & evidence in practice)'));
+    doBox.appendChild(el('p', null, 'Adapted packs (28d): ' + pupil.packCount28 + (pupil.lastPackDate ? (' (last: ' + pupil.lastPackDate + ')') : '')));
+    doBox.appendChild(el('p', null, 'Helps present on Got it days: ' + (pl.gotHelps.length ? pl.gotHelps.join(', ') : 'Not yet paired with daily packs')));
+    if (pupil.subjectSettings.length) {
+      doBox.appendChild(el('p', null, 'Subject tiers: ' + pupil.subjectSettings.map(s => s.text).join(' · ')));
+    }
+    if (se.practicalCount > 0 || se.evidencePhotos > 0) {
+      doBox.appendChild(el('p', null, 'Practical work: ' + se.practicalCount + ' logged (' + se.practicalDidIt + ' Did it) · ' + se.evidencePhotos + ' photo evidence count'));
+    }
+    gridTop.appendChild(doBox);
+
+    // EVIDENCE & AWARDS
+    const evBox = el('div', 'apdr-box');
+    evBox.appendChild(el('h2', 'pr-sec-title', '4 · Review evidence (direct targets, books & awards)'));
+    const bk = se.bookSummary || { marked: 0, editsOwed: 0, repliesOwed: 0 };
+    if (Array.isArray(st.directEvidence) && st.directEvidence.length) {
+      st.directEvidence.slice(-2).forEach(ev => {
+        evBox.appendChild(el('p', null, 'Direct target (' + (ev.date || 'undated') + '): ' + ev.action
+          + (ev.prompt ? (' [' + ev.prompt + ']') : '')
+          + (ev.ref ? (' · ' + ev.ref) : '')
+          + (ev.nextAction ? (' · Next: ' + ev.nextAction) : '')));
+      });
+    }
+    evBox.appendChild(el('p', null, 'Book marking: ' + bk.marked + ' stamped · ' + bk.editsOwed + ' margin edits (//) · ' + bk.repliesOwed + ' open voice replies'));
+    if (se.awardsSummary && se.awardsSummary.length) {
+      const ul = el('ul');
+      se.awardsSummary.slice(0, 4).forEach(line => ul.appendChild(el('li', null, line)));
+      evBox.appendChild(ul);
+    } else {
+      evBox.appendChild(el('p', null, 'No award tracker entries saved for this pupil yet.'));
+    }
+    gridTop.appendChild(evBox);
+
+    art.appendChild(gridTop);
+
+    const ruledWrap = el('section', 'pr-ruled-wrap');
+    const ruledGrid = el('div', 'pr-ruled-grid');
+
+    const pvBox = el('div', 'pr-ruled-box');
+    pvBox.appendChild(el('h2', 'pr-sec-title', 'Pupil view'));
+    for (let i = 0; i < 3; i++) pvBox.appendChild(el('div', 'pr-write-line'));
+    ruledGrid.appendChild(pvBox);
+
+    const nextBox = el('div', 'pr-ruled-box');
+    nextBox.appendChild(el('h2', 'pr-sec-title', 'Next APDR cycle focus & agreed provision'));
+    for (let i = 0; i < 3; i++) nextBox.appendChild(el('div', 'pr-write-line'));
+    ruledGrid.appendChild(nextBox);
+
+    ruledWrap.appendChild(ruledGrid);
+
+    const homeBox = el('div', 'pr-ruled-box');
+    homeBox.appendChild(el('h2', 'pr-sec-title', 'SENCO / Parent & Carer discussion notes & review date'));
+    for (let i = 0; i < 3; i++) homeBox.appendChild(el('div', 'pr-write-line'));
+    ruledWrap.appendChild(homeBox);
+    art.appendChild(ruledWrap);
+
+    if (pupil.printableNote) {
+      art.appendChild(el('p', 'pr-priv-note', 'Teacher note (marked for print): ' + pupil.printableNote));
+    }
+
+    const foot = el('footer', 'pr-foot');
+    foot.appendChild(el('span', null, 'Made by Matt · SEN APDR evidence sheet · Private pupil data stays on this device'));
+    foot.appendChild(el('span', null, 'APDR review · ' + dateStr));
+    art.appendChild(foot);
+    return art;
+  }
+
+  function buildParentStrengthsSheet(pupil, labelText, dateStr) {
+    const art = el('article', 'parent-sheet');
+    const se = pupil.suiteEvidence || {};
+    const pl = pupil.patternLens || { gotI: 0, gotWS: 0, gotDayLineCounts: {} };
+    const st = se.iedpSteps || { met: 0, partly: 0, notyet: 0, total: 0, activeTitles: [] };
+    const bk = se.bookSummary || { strengths: [] };
+
+    const head = el('header', 'pr-head');
+    const top = el('div', 'pr-toprow');
+    top.appendChild(el('span', null, 'Made by Matt · Positive progress & strengths note'));
+    top.appendChild(el('span', null, 'Home / Carer copy'));
+    head.appendChild(top);
+
+    const meta = el('div', 'pr-meta');
+    meta.appendChild(el('h1', null, labelText));
+    meta.appendChild(el('span', null, 'Shared on: ' + dateStr));
+    head.appendChild(meta);
+    art.appendChild(head);
+
+    const banner = el('section', 'parent-banner');
+    banner.appendChild(el('h2', 'pr-sec-title', 'Celebrating calm effort and progress in class'));
+    banner.appendChild(el('p', null, 'This note highlights what helps your young person feel confident and succeed in lessons, written in plain English without internal school lesson codes.'));
+    art.appendChild(banner);
+
+    // Strengths & recent wins (strictly positive, zero internal codes)
+    const winCard = el('section', 'parent-card');
+    winCard.appendChild(el('h2', 'pr-sec-title', 'Recent strengths and proud moments'));
+    const wins = [];
+    const totalGot = (pupil.exit4wCounts && pupil.exit4wCounts.got) || 0;
+    if (pl.gotI > 0) wins.push('Completed ' + pl.gotI + ' lesson check(s) calmly and independently over recent weeks.');
+    else if (totalGot > 0) wins.push('Achieved the main learning goal in ' + totalGot + ' lesson check(s) over recent weeks.');
+    if (st.met > 0) wins.push('Achieved ' + st.met + ' individual learning step(s) towards personal goals.');
+    if (se.practicalCount > 0) wins.push('Took part in ' + se.practicalCount + ' hands-on practical activity task(s)' + (se.practicalDidIt > 0 ? (' (completing ' + se.practicalDidIt + ' independently).') : '.'));
+    if (bk.strengths && bk.strengths.length) {
+      const cleanStr = sanitizePlainEnglish(bk.strengths[0]);
+      if (cleanStr) wins.push('Noted in book feedback: ' + cleanStr + '.');
+    }
+    if (se.crMoves && se.crMoves.secure > 0) {
+      const topicTxt = sanitizePlainEnglish(se.crMoves.latestPlain || '');
+      wins.push('Showed secure understanding in class work' + (topicTxt ? (' (' + topicTxt + ').') : '.'));
+    }
+    if (se.awardsSummary && se.awardsSummary.length) {
+      const cleanAw = se.awardsSummary.map(sanitizePlainEnglish).filter(Boolean);
+      if (cleanAw.length) wins.push('Working steadily towards coursework & practical milestones: ' + cleanAw.join('; ') + '.');
+    }
+    if (!wins.length) {
+      wins.push('Turned up and engaged steadily with classroom routines and guided activities.');
+    }
+    const winUl = el('ul');
+    wins.forEach(w => winUl.appendChild(el('li', null, sanitizePlainEnglish(w) || w)));
+    winCard.appendChild(winUl);
+    art.appendChild(winCard);
+
+    // What we are working towards
+    const focusCard = el('section', 'parent-card');
+    focusCard.appendChild(el('h2', 'pr-sec-title', 'What we are practising next'));
+    const goalLines = [];
+    const cleanTargetWord = sanitizePlainEnglish(pupil.targetWord || '');
+    if (cleanTargetWord) goalLines.push('Personal focus: ' + cleanTargetWord);
+    const cleanTitles = (st.activeTitles && st.activeTitles.length ? st.activeTitles : pupil.iedpTargets)
+      .map(sanitizePlainEnglish)
+      .filter(Boolean)
+      .slice(0, 3);
+    cleanTitles.forEach(t => goalLines.push(t));
+    if (!goalLines.length) goalLines.push('Building steady confidence with key words and independent starts in lessons.');
+    const goalUl = el('ul');
+    goalLines.forEach(g => goalUl.appendChild(el('li', null, g)));
+    focusCard.appendChild(goalUl);
+    art.appendChild(focusCard);
+
+    // What helps them thrive
+    const helpCard = el('section', 'parent-card');
+    helpCard.appendChild(el('h2', 'pr-sec-title', 'Classroom supports that help them succeed'));
+    const helpfulLabels = [];
+    const seenH = new Set();
+    Object.keys(pl.gotDayLineCounts || {}).forEach(id => {
+      const lbl = sanitizePlainEnglish(HELP_ID_LABELS[id] || id);
+      if (lbl && !seenH.has(lbl.toLowerCase())) { seenH.add(lbl.toLowerCase()); helpfulLabels.push(lbl); }
+    });
+    pupil.helpLines.forEach(h => {
+      const lbl = sanitizePlainEnglish(h);
+      if (lbl && !seenH.has(lbl.toLowerCase())) { seenH.add(lbl.toLowerCase()); helpfulLabels.push(lbl); }
+    });
+    helpCard.appendChild(el('p', null, helpfulLabels.length ? ('Helpful approaches in lessons: ' + helpfulLabels.slice(0, 6).join(', ') + '.') : 'Clear step-by-step instructions, calm check-ins, and regular encouragement.'));
+    art.appendChild(helpCard);
+
+    // Home conversation & signature
+    const homeWrap = el('section', 'pr-ruled-wrap');
+    const homeBox = el('div', 'pr-ruled-box');
+    homeBox.appendChild(el('h2', 'pr-sec-title', 'Ideas to celebrate together & home notes'));
+    homeBox.appendChild(el('p', 'pr-more', 'Ask what practical task or new word felt easiest this week, or share any notes back with school below:'));
+    for (let i = 0; i < 4; i++) homeBox.appendChild(el('div', 'pr-write-line'));
+    homeWrap.appendChild(homeBox);
+    art.appendChild(homeWrap);
+
+    const foot = el('footer', 'pr-foot');
+    foot.appendChild(el('span', null, 'Made by Matt · Positive home update'));
+    foot.appendChild(el('span', null, dateStr));
+    art.appendChild(foot);
+    return art;
+  }
+
   const showSel = document.getElementById('showTags');
   const pathSel = document.getElementById('pathFilter');
   const onlyOwedCb = document.getElementById('onlyOwed');
   const printAllBtn = document.getElementById('printAllBtn');
+  const printAllApdrBtn = document.getElementById('printAllApdrBtn');
+  const printAllParentBtn = document.getElementById('printAllParentBtn');
   const summaryEl = document.getElementById('summary');
   const listEl = document.getElementById('pupilList');
   const printArea = document.getElementById('reviewPrintArea');
@@ -923,15 +1561,21 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
   showSel.value = currentShow;
 
-  function triggerReviewPrint(pupilsToPrint) {
+  function triggerSheetPrint(pupilsToPrint, mode) {
     if (!pupilsToPrint || !pupilsToPrint.length) return;
     printArea.textContent = '';
     const dateStr = formatDatePrinted();
     pupilsToPrint.forEach(p => {
       const lbl = formatPupilLabel(p.n, state.keyByNum, state.initialsByNum, currentShow);
-      printArea.appendChild(buildReviewSheet(p, lbl, dateStr));
+      if (mode === 'apdr') printArea.appendChild(buildApdrSheet(p, lbl, dateStr));
+      else if (mode === 'parent') printArea.appendChild(buildParentStrengthsSheet(p, lbl, dateStr));
+      else printArea.appendChild(buildReviewSheet(p, lbl, dateStr));
     });
     window.print();
+  }
+
+  function triggerReviewPrint(pupilsToPrint) {
+    triggerSheetPrint(pupilsToPrint, 'review');
   }
 
   window.addEventListener('afterprint', () => {
@@ -955,6 +1599,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
       summaryEl.textContent = visiblePupils.length + ' pupil' + (visiblePupils.length === 1 ? '' : 's') + ' · ' + owedCount + ' with catch-up owed';
     }
     printAllBtn.disabled = visiblePupils.length === 0;
+    if (printAllApdrBtn) printAllApdrBtn.disabled = visiblePupils.length === 0;
+    if (printAllParentBtn) printAllParentBtn.disabled = visiblePupils.length === 0;
 
     listEl.textContent = '';
     if (!state.pupils.length) {
@@ -978,10 +1624,20 @@ button:disabled{opacity:.55;cursor:not-allowed}
       titleWrap.appendChild(el('span', 'pill', p.tier));
       head.appendChild(titleWrap);
 
+      const actions = el('div', 'card-actions');
       const printBtn = el('button', null, 'Print IEDP review');
       printBtn.type = 'button';
-      printBtn.addEventListener('click', () => triggerReviewPrint([p]));
-      head.appendChild(printBtn);
+      printBtn.addEventListener('click', () => triggerSheetPrint([p], 'review'));
+      const apdrBtn = el('button', 'ghost', 'Print APDR');
+      apdrBtn.type = 'button';
+      apdrBtn.addEventListener('click', () => triggerSheetPrint([p], 'apdr'));
+      const parBtn = el('button', 'ghost', 'Print strengths');
+      parBtn.type = 'button';
+      parBtn.addEventListener('click', () => triggerSheetPrint([p], 'parent'));
+      actions.appendChild(printBtn);
+      actions.appendChild(apdrBtn);
+      actions.appendChild(parBtn);
+      head.appendChild(actions);
       card.appendChild(head);
 
       const grid = el('div', 'ov-grid');
@@ -1077,6 +1733,47 @@ button:disabled{opacity:.55;cursor:not-allowed}
       }
       grid.appendChild(logSec);
 
+      // Pattern lens (AM/PM mastery, I vs WS split, barriers, helps on Got it days)
+      const patSec = el('div', 'ov-sec full');
+      patSec.appendChild(el('div', 'ov-label', 'Pattern lens (when and how they succeed)'));
+      const patSum = summarizePatternLens(p);
+      if (!patSum.hasData) {
+        patSec.appendChild(el('p', 'ov-empty', 'Nothing saved yet'));
+      } else {
+        const sub = el('div', 'ov-subgrid');
+        const m1 = el('div', 'ov-mini');
+        m1.appendChild(el('p', 'ov-text', patSum.timingText));
+        m1.appendChild(el('p', 'ov-text', patSum.splitText));
+        sub.appendChild(m1);
+
+        const m2 = el('div', 'ov-mini');
+        m2.appendChild(el('p', 'ov-text', 'Barriers when not secure: ' + (patSum.barrierList.length ? patSum.barrierList.join(' · ') : 'None logged')));
+        if (patSum.gotHelps.length) {
+          m2.appendChild(el('p', 'ov-text', 'Helps present on Got it days:'));
+          const gc = el('div', 'chips');
+          patSum.gotHelps.forEach(h => gc.appendChild(el('span', 'chip chip-got', h)));
+          m2.appendChild(gc);
+        } else {
+          m2.appendChild(el('p', 'ov-empty', 'Helps present on Got it days: Not yet logged alongside packs'));
+        }
+        sub.appendChild(m2);
+        patSec.appendChild(sub);
+      }
+      grid.appendChild(patSec);
+
+      // Suite evidence (IEDP plan steps, Class record, Book marking, Practicals, Awards)
+      const evSec = el('div', 'ov-sec full');
+      evSec.appendChild(el('div', 'ov-label', 'Suite evidence (IEDP plan, Class record, Books, Practicals & Awards)'));
+      const seLines = summarizeSuiteEvidence(p);
+      if (!seLines.length) {
+        evSec.appendChild(el('p', 'ov-empty', 'Nothing saved yet'));
+      } else {
+        const ul = el('ul', 'ov-list');
+        seLines.forEach(line => ul.appendChild(el('li', null, line)));
+        evSec.appendChild(ul);
+      }
+      grid.appendChild(evSec);
+
       card.appendChild(grid);
       listEl.appendChild(card);
     });
@@ -1088,12 +1785,26 @@ button:disabled{opacity:.55;cursor:not-allowed}
   });
   pathSel.addEventListener('change', render);
   onlyOwedCb.addEventListener('change', render);
-  printAllBtn.addEventListener('click', () => triggerReviewPrint(visiblePupils));
+  printAllBtn.addEventListener('click', () => triggerSheetPrint(visiblePupils, 'review'));
+  if (printAllApdrBtn) printAllApdrBtn.addEventListener('click', () => triggerSheetPrint(visiblePupils, 'apdr'));
+  if (printAllParentBtn) printAllParentBtn.addEventListener('click', () => triggerSheetPrint(visiblePupils, 'parent'));
 
   window.addEventListener('storage', () => {
     state = loadAllData();
     render();
   });
+
+  try {
+    if ('BroadcastChannel' in window) {
+      const bc = new BroadcastChannel('mbm_sync_v1');
+      bc.onmessage = ev => {
+        if (ev && ev.data && ev.data.type === 'mbm_store_update') {
+          state = loadAllData();
+          render();
+        }
+      };
+    }
+  } catch (_) {}
 
   render();
 })();

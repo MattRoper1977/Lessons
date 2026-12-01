@@ -1783,7 +1783,7 @@ table.resp-grid th {
     if (tallies && typeof tallies === "object") {
       Object.keys(tallies).forEach(function (k) {
         var parts = k.split("|");
-        if (parts.length === 4) {
+        if (parts.length >= 4) {
           var wNum = Number(parts[0]);
           if (wNum >= 1 && wNum <= 7) {
             var slot = "A2_W0" + wNum;
@@ -3512,7 +3512,7 @@ table.resp-grid th {
   // --- EXPORTS (JSON & CSV, Strictly "Pupil N" ONLY) ---
   function csvCell(val) {
     var s = redactPublic(val == null ? "" : String(val));
-    if (/^[\s]*[=+@-]/.test(s)) s = "'" + s;
+    if (/^[=+\-@\t\r]/.test(s) || /^[\s]*[=+\-@\t\r]/.test(s)) s = "'" + s;
     if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
     return s;
   }
