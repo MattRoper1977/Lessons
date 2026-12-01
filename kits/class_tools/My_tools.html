@@ -939,34 +939,34 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 </details>
 
 <details id="aaaAdminDeskDetails" class="panel">
-  <summary id="aaaAdminDeskSummary">5 · School Admin &amp; Evidence Desk (Arbor, OneDrive &amp; SLT Impact)</summary>
+  <summary id="aaaAdminDeskSummary">5 · School Admin &amp; Evidence Desk (School Register, School Cloud &amp; SLT Impact)</summary>
   <div class="aaa-lane-banner">
     <span class="pill ok">🟢 Google Drive Lane: Pupil N only (DAY_PACK_*.zip)</span>
-    <span class="pill path-LAUNCH">🔵 School Lane: Arbor &amp; OneDrive (local device only, never uploaded)</span>
+    <span class="pill path-LAUNCH">🔵 School Lane: School Register &amp; School Cloud (local device only, never uploaded)</span>
   </div>
   <div class="hub-grid">
     <div class="hub-box">
-      <h3>Arbor Morning Register &amp; Friday Digest</h3>
-      <p class="hint">Zero connections: paste an Arbor morning roll CSV or export copy-ready blocks sorted in your local alphabetical register order.</p>
-      <label for="aaaArborCsvInput">Optional: paste Arbor morning roll CSV / lines to match absences</label>
-      <textarea id="aaaArborCsvInput" rows="3" style="min-height:84px" placeholder="Paste rows from Arbor CSV or register lines (never saved or sent)..."></textarea>
+      <h3>School Register Morning Register &amp; Friday Digest</h3>
+      <p class="hint">Zero connections: paste an School Register morning roll CSV or export copy-ready blocks sorted in your local alphabetical register order.</p>
+      <label for="aaaRegisterCsvInput">Optional: paste School Register morning roll CSV / lines to match absences</label>
+      <textarea id="aaaRegisterCsvInput" rows="3" style="min-height:84px" placeholder="Paste rows from School Register CSV or register lines (never saved or sent)..."></textarea>
       <div class="row">
-        <button type="button" id="aaaMatchArborBtn">Check against morning roll</button>
-        <button type="button" id="aaaCopyAbsencesAlphaBtn">Copy absences (Arbor order)</button>
+        <button type="button" id="aaaMatchRegisterBtn">Check against morning roll</button>
+        <button type="button" id="aaaCopyAbsencesAlphaBtn">Copy absences (School Register order)</button>
       </div>
       <div class="row">
-        <button type="button" class="primary" id="aaaBuildFridayDigestBtn">Build Friday Arbor &amp; Parent Digest</button>
-        <button type="button" id="aaaDownloadKpiCsvBtn">Export Arbor / Excel KPI CSV</button>
-        <button type="button" id="aaaExportEvidenceIndexBtn">Export OneDrive Evidence Index (.csv)</button>
+        <button type="button" class="primary" id="aaaBuildFridayDigestBtn">Build Friday School Register &amp; Parent Digest</button>
+        <button type="button" id="aaaDownloadKpiCsvBtn">Export School Register / Excel KPI CSV</button>
+        <button type="button" id="aaaExportEvidenceIndexBtn">Export School Cloud Evidence Index (.csv)</button>
         <button type="button" id="aaaRefreshChecklistBtn">Friday transfer checklist</button>
       </div>
-      <p id="aaaArborStatus" class="status" role="status" aria-live="polite"></p>
+      <p id="aaaRegisterStatus" class="status" role="status" aria-live="polite"></p>
       <div id="aaaDigestOutput" class="aaa-digest-box" hidden></div>
-      <div id="aaaFridayChecklist" class="aaa-transfer-box" hidden role="region" aria-label="Friday Arbor and OneDrive transfer checklist"></div>
+      <div id="aaaFridayChecklist" class="aaa-transfer-box" hidden role="region" aria-label="Friday School Register and School Cloud transfer checklist"></div>
     </div>
 
     <div class="hub-box">
-      <h3>SLT Cohort Impact &amp; OneDrive Term Archive</h3>
+      <h3>SLT Cohort Impact &amp; School Cloud Term Archive</h3>
       <p class="hint">Strictly anonymised (Pupil N only) cohort impact charts for line management or moderation, plus a frozen read-only HTML term archive.</p>
       <div class="row">
         <button type="button" class="primary" id="aaaOpenCohortDashBtn">Show SLT Cohort Impact Dashboard</button>
@@ -5122,7 +5122,7 @@ function renderRoomBrief(activeCtx, roster = buildRoster()){
         }
         refInp.value = '';
         nextInp.value = '';
-        if ($('briefStatus')) $('briefStatus').textContent = '✓ Pinned direct evidence for ' + pupilTag(r.n, roster) + ' (feeds IEDP, next Arrival cue & OneDrive CSV).';
+        if ($('briefStatus')) $('briefStatus').textContent = '✓ Pinned direct evidence for ' + pupilTag(r.n, roster) + ' (feeds IEDP, next Arrival cue & School Cloud CSV).';
         renderAll();
       };
       evPin.append(evGrid, pinBtn);
@@ -16716,7 +16716,7 @@ function initPaperworkSection() {
         + '<td style="border:1px solid #52677c;padding:6px;vertical-align:top">' + escapeHTML(evTxt).replace(/\n/g, '<br>') + '</td></tr>';
     });
     html += '</tbody></table></div>';
-    pwCopy(pwCleanPlainCopy(plainRows.join('\n'), roster), 'Copied Word table for ' + pLbl + ' (paste straight into Word / OneDrive).', pwCopyWholeIedpWordBtn, html);
+    pwCopy(pwCleanPlainCopy(plainRows.join('\n'), roster), 'Copied Word table for ' + pLbl + ' (paste straight into Word / School Cloud).', pwCopyWholeIedpWordBtn, html);
   });
 
   function pwBuildWholePathwayData() {
@@ -16881,12 +16881,8 @@ initPaperworkSection();
   let origSetItem = null;
   try {
     origSetItem = localStorage.setItem.bind(localStorage);
-    localStorage.setItem = function(k, v){
-      origSetItem(k, v);
-      if (syncChan && String(k).startsWith('mbm_')) {
-        try { syncChan.postMessage({ type: 'mbm_store_update', key: String(k) }); } catch (e) {}
-      }
-    };
+    // Assigning to localStorage.setItem only stores a stray "setItem" entry; the browser's own storage event already keeps other tabs in step.
+    if (Object.prototype.hasOwnProperty.call(localStorage, 'setItem')) localStorage.removeItem('setItem');
   } catch (e) {}
 
   // 5. IndexedDB helpers for Local Drive Handle & Rolling 7-Day Safety Vault
@@ -17110,7 +17106,7 @@ initPaperworkSection();
   updateDataHealthUI();
   setTimeout(() => saveRollingVaultSnapshot(false), 1200);
 
-  // 8. School Admin & Evidence Desk (Arbor, OneDrive, SLT Cohort Impact, Term Archive)
+  // 8. School Admin & Evidence Desk (School Register, School Cloud, SLT Cohort Impact, Term Archive)
   function localDisplayLabel(n, roster){
     const shield = document.documentElement.getAttribute('data-privacy-shield') === 'on';
     if (shield) return 'Pupil ' + n;
@@ -17134,9 +17130,9 @@ initPaperworkSection();
     return d + '/' + m + '/' + y;
   }
 
-  $('aaaMatchArborBtn')?.addEventListener('click', () => {
-    const raw = $('aaaArborCsvInput')?.value || '';
-    if (!raw.trim()) { $('aaaArborStatus').textContent = 'Paste Arbor CSV rows or pupil names first.'; return; }
+  $('aaaMatchRegisterBtn')?.addEventListener('click', () => {
+    const raw = $('aaaRegisterCsvInput')?.value || '';
+    if (!raw.trim()) { $('aaaRegisterStatus').textContent = 'Paste School Register CSV rows or pupil names first.'; return; }
     const roster = buildRoster();
     const now = new Date();
     const live = schoolSlots(now, times);
@@ -17146,8 +17142,8 @@ initPaperworkSection();
     const tallies = read(KEYS.tally, {}) || {};
     const tracker = ensureTrackerState(roster);
     const lines = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-    const arborOut = new Set();
-    const arborIn = new Set();
+    const registerOut = new Set();
+    const registerIn = new Set();
 
     lines.forEach(line => {
       const low = line.toLocaleLowerCase('en-GB');
@@ -17157,17 +17153,17 @@ initPaperworkSection();
         const pCode = 'pupil ' + n;
         const matched = (full && low.includes(full)) || (first.length >= 3 && new RegExp('\\b' + escapeRE(first) + '\\b', 'i').test(low)) || low.includes(pCode);
         if (!matched) continue;
-        if (/\b(absent|ill|sick|unauth|auth|out|n\b|o\b|i\b|m\b|c\b)\b/i.test(low)) arborOut.add(n);
-        else if (/\b(present|in|late|\/|\\|l\b)\b/i.test(low)) arborIn.add(n);
+        if (/\b(absent|ill|sick|unauth|auth|out|n\b|o\b|i\b|m\b|c\b)\b/i.test(low)) registerOut.add(n);
+        else if (/\b(present|in|late|\/|\\|l\b)\b/i.test(low)) registerIn.add(n);
       }
     });
     const mismatches = [];
     roster.allPupils.forEach(n => {
       const att = pupilTodayAttendance(n, w, d, now, tallies, tracker, roster);
-      if (arborOut.has(n) && !att.outNow) mismatches.push(localDisplayLabel(n, roster) + ': Arbor Out vs Roll In');
-      else if (arborIn.has(n) && att.outNow) mismatches.push(localDisplayLabel(n, roster) + ': Arbor In vs Roll Out');
+      if (registerOut.has(n) && !att.outNow) mismatches.push(localDisplayLabel(n, roster) + ': School Register Out vs Roll In');
+      else if (registerIn.has(n) && att.outNow) mismatches.push(localDisplayLabel(n, roster) + ': School Register In vs Roll Out');
     });
-    $('aaaArborStatus').textContent = mismatches.length
+    $('aaaRegisterStatus').textContent = mismatches.length
       ? ('Reconciled ' + lines.length + ' line(s) — differences: ' + mismatches.join('; '))
       : ('Reconciled ' + lines.length + ' line(s) — matches morning check-in.');
   });
@@ -17186,7 +17182,7 @@ initPaperworkSection();
       .sort((a, b) => localAlphaSortKey(a, roster).localeCompare(localAlphaSortKey(b, roster)))
       .map(n => localDisplayLabel(n, roster) + ' (Pupil ' + n + ')');
     const txt = abs.length ? ('Absences (' + ukDateFormat(dateISO(now)) + '):\n' + abs.join('\n')) : ('No absences marked for ' + ukDateFormat(dateISO(now)) + '.');
-    copyText(txt, $('aaaArborStatus'), abs.length ? ('Copied ' + abs.length + ' absence(s) in alphabetical order.') : 'No absences to copy.');
+    copyText(txt, $('aaaRegisterStatus'), abs.length ? ('Copied ' + abs.length + ' absence(s) in alphabetical order.') : 'No absences to copy.');
   });
 
   function computeCohortStats(){
@@ -17356,9 +17352,9 @@ initPaperworkSection();
     if (!box) return;
     box.replaceChildren();
     [
-      ['1 · Arbor Positive Points / Commendations', posLines.join('\n') || 'No praise or independent marks recorded yet this week.', false],
-      ['2 · Arbor Intervention & Catch-up Log', cuLines.join('\n') || 'No catch-up marks recorded yet.', false],
-      ['3 · Arbor Factual Observations (editable before copying)', obsLines.join('\n') || 'No direct target observations pinned yet (use Room Brief Note -> Pin to IEDP evidence or Paperwork + Direct evidence).', true],
+      ['1 · School Register Positive Points / Commendations', posLines.join('\n') || 'No praise or independent marks recorded yet this week.', false],
+      ['2 · School Register Intervention & Catch-up Log', cuLines.join('\n') || 'No catch-up marks recorded yet.', false],
+      ['3 · School Register Factual Observations (editable before copying)', obsLines.join('\n') || 'No direct target observations pinned yet (use Room Brief Note -> Pin to IEDP evidence or Paperwork + Direct evidence).', true],
       ['4 · Parent In-App Message Drafts (Plain English, zero internal codes)', parentLines.join('\n\n'), false]
     ].forEach(([title, text, editable], idx) => {
       const card = el('div', { class: 'aaa-digest-card' });
@@ -17368,7 +17364,7 @@ initPaperworkSection();
       const ta = el('textarea', editable ? { 'data-aaa-editable-obs': '1' } : { readonly: 'readonly' });
       ta.value = text;
       cBtn.onclick = () => {
-        copyText(ta.value, $('aaaArborStatus'), 'Copied: ' + title + '.');
+        copyText(ta.value, $('aaaRegisterStatus'), 'Copied: ' + title + '.');
         markAllActiveTransfersCopied();
       };
       head.append(cBtn);
@@ -17377,10 +17373,10 @@ initPaperworkSection();
     });
     box.hidden = false;
     renderFridayTransferChecklist(true);
-    $('aaaArborStatus').textContent = 'Built Friday Arbor & Parent Digest for ' + sorted.length + ' pupil(s).';
+    $('aaaRegisterStatus').textContent = 'Built Friday School Register & Parent Digest for ' + sorted.length + ' pupil(s).';
   });
 
-  // OneDrive Dated Evidence Index CSV (Date | Pupil | Pathway | Subject | Objective/Code | Support/Prompt | Evidence_Ref | Next_Check)
+  // School Cloud Dated Evidence Index CSV (Date | Pupil | Pathway | Subject | Objective/Code | Support/Prompt | Evidence_Ref | Next_Check)
   function collectEvidenceIndexRows(){
     const roster = buildRoster();
     const tallies = read(KEYS.tally, {}) || {};
@@ -17490,13 +17486,13 @@ initPaperworkSection();
     const header = ['Date', 'Pupil', 'Pathway', 'Subject', 'Objective_or_Code', 'Support_or_Prompt', 'Evidence_Ref', 'Next_Check'];
     const rows = [header, ...collectEvidenceIndexRows()];
     const csv = '\uFEFF' + rows.map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
-    const file = new File([csv], 'OneDrive_Evidence_Index_' + dateStamp(new Date()) + '.csv', { type: 'text/csv;charset=utf-8' });
+    const file = new File([csv], 'Cloud_Evidence_Index_' + dateStamp(new Date()) + '.csv', { type: 'text/csv;charset=utf-8' });
     downloadFile(file);
-    markAllActiveTransfersFiledOneDrive();
-    $('aaaArborStatus').textContent = 'Exported ' + file.name + ' (' + (rows.length - 1) + ' evidence row(s), UTF-8 BOM, UK dates).';
+    markAllActiveTransfersFiledSchoolCloud();
+    $('aaaRegisterStatus').textContent = 'Exported ' + file.name + ' (' + (rows.length - 1) + ' evidence row(s), UTF-8 BOM, UK dates).';
   });
 
-  // Friday Transfer Checklist ("Ready" / "Copied" / "Entered in Arbor" / "Filed in OneDrive" / "Changed since entry")
+  // Friday Transfer Checklist ("Ready" / "Copied" / "Entered in School Register" / "Filed in School Cloud" / "Changed since entry")
   function pupilTransferSignature(n, p, tallies){
     let noteBits = '';
     Object.entries(tallies).forEach(([k, r]) => {
@@ -17530,14 +17526,14 @@ initPaperworkSection();
     renderFridayTransferChecklist(false);
   }
 
-  function markAllActiveTransfersFiledOneDrive(){
+  function markAllActiveTransfersFiledSchoolCloud(){
     const stats = computeCohortStats();
     const tallies = read(KEYS.tally, {}) || {};
     const store = readFridayTransfers();
     stats.roster.allPupils.forEach(n => {
       const p = stats.perPupil[n];
       const sig = pupilTransferSignature(n, p, tallies);
-      store[n] = { ...(store[n] || {}), onedrive: 'filed', onedriveSig: sig, status: store[n]?.status === 'entered_arbor' ? 'entered_arbor' : 'filed_onedrive', sig, at: new Date().toISOString() };
+      store[n] = { ...(store[n] || {}), schoolcloud: 'filed', schoolcloudSig: sig, status: store[n]?.status === 'entered_register' ? 'entered_register' : 'filed_schoolcloud', sig, at: new Date().toISOString() };
     });
     write(FRIDAY_TRANSFERS_KEY, store);
     renderFridayTransferChecklist(false);
@@ -17556,7 +17552,7 @@ initPaperworkSection();
 
     box.replaceChildren();
     const head = el('div', { class: 'section-head' });
-    head.append(el('strong', {}, 'Friday Arbor & OneDrive transfer checklist (manual clearing)'));
+    head.append(el('strong', {}, 'Friday School Register & School Cloud transfer checklist (manual clearing)'));
     const resetBtn = el('button', { type: 'button', id: 'aaaResetChecklistBtn' }, 'Reset checklist');
     resetBtn.onclick = () => { write(FRIDAY_TRANSFERS_KEY, {}); renderFridayTransferChecklist(true); };
     head.append(resetBtn);
@@ -17568,16 +17564,16 @@ initPaperworkSection();
       const sig = pupilTransferSignature(n, p, tallies);
       const rec = store[n] || { status: 'ready', sig };
       let effStatus = rec.status || 'ready';
-      if ((effStatus === 'entered_arbor' || effStatus === 'filed_onedrive') && rec.sig && rec.sig !== sig) {
+      if ((effStatus === 'entered_register' || effStatus === 'filed_schoolcloud') && rec.sig && rec.sig !== sig) {
         effStatus = 'changed';
       }
-      if (effStatus !== 'entered_arbor') needCount++;
+      if (effStatus !== 'entered_register') needCount++;
 
       const statusMeta = ({
         ready: ['pill', 'Ready to copy'],
         copied: ['pill warn', 'Copied'],
-        entered_arbor: ['pill ok', 'Entered in Arbor'],
-        filed_onedrive: ['pill ok', 'Filed in OneDrive'],
+        entered_register: ['pill ok', 'Entered in School Register'],
+        filed_schoolcloud: ['pill ok', 'Filed in School Cloud'],
         changed: ['pill miss', 'Changed since entry']
       })[effStatus] || ['pill', 'Ready to copy'];
 
@@ -17588,17 +17584,17 @@ initPaperworkSection();
         el('span', { class: statusMeta[0] }, statusMeta[1])
       );
       const acts = el('div', { class: 'aaa-transfer-acts' });
-      const arbBtn = el('button', { type: 'button', 'data-mark-arbor': n }, effStatus === 'entered_arbor' ? 'Arbor ✓' : 'Mark entered in Arbor');
+      const arbBtn = el('button', { type: 'button', 'data-mark-register': n }, effStatus === 'entered_register' ? 'School Register ✓' : 'Mark entered in School Register');
       arbBtn.onclick = () => {
         const s = readFridayTransfers();
-        s[n] = { status: 'entered_arbor', sig, at: new Date().toISOString() };
+        s[n] = { status: 'entered_register', sig, at: new Date().toISOString() };
         write(FRIDAY_TRANSFERS_KEY, s);
         renderFridayTransferChecklist(true);
       };
-      const odBtn = el('button', { type: 'button', 'data-mark-onedrive': n }, effStatus === 'filed_onedrive' ? 'OneDrive ✓' : 'Filed in OneDrive');
+      const odBtn = el('button', { type: 'button', 'data-mark-schoolcloud': n }, effStatus === 'filed_schoolcloud' ? 'School Cloud ✓' : 'Filed in School Cloud');
       odBtn.onclick = () => {
         const s = readFridayTransfers();
-        s[n] = { status: 'filed_onedrive', sig, at: new Date().toISOString() };
+        s[n] = { status: 'filed_schoolcloud', sig, at: new Date().toISOString() };
         write(FRIDAY_TRANSFERS_KEY, s);
         renderFridayTransferChecklist(true);
       };
@@ -17606,7 +17602,7 @@ initPaperworkSection();
       row.append(info, acts);
       box.append(row);
     });
-    box.prepend(el('p', { class: 'hint', style: 'margin:0' }, needCount ? (needCount + ' pupil(s) ready or changed for Friday entry.') : '✓ All pupils marked entered in Arbor.'));
+    box.prepend(el('p', { class: 'hint', style: 'margin:0' }, needCount ? (needCount + ' pupil(s) ready or changed for Friday entry.') : '✓ All pupils marked entered in School Register.'));
   }
 
   $('aaaRefreshChecklistBtn')?.addEventListener('click', () => {
@@ -17637,9 +17633,9 @@ initPaperworkSection();
       ]);
     });
     const csv = '\uFEFF' + rows.map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
-    const file = new File([csv], 'Arbor_KPI_Markbook_' + dateStamp(new Date()) + '.csv', { type: 'text/csv;charset=utf-8' });
+    const file = new File([csv], 'Register_KPI_Markbook_' + dateStamp(new Date()) + '.csv', { type: 'text/csv;charset=utf-8' });
     downloadFile(file);
-    $('aaaArborStatus').textContent = 'Exported ' + file.name + ' (UTF-8 BOM, UK dates, formula-safe).';
+    $('aaaRegisterStatus').textContent = 'Exported ' + file.name + ' (UTF-8 BOM, UK dates, formula-safe).';
   });
 
   function buildCohortSvgDashboardHTML(){
@@ -17706,7 +17702,7 @@ initPaperworkSection();
     const doc = buildStandaloneHtmlDoc('Term Evidence Archive · ' + (termCfg.termCode || 'A2'), table);
     const file = new File([doc], 'TERM_EVIDENCE_ARCHIVE_' + (termCfg.termCode || 'A2') + '_' + dateStamp(new Date()) + '.html', { type: 'text/html;charset=utf-8' });
     downloadFile(file);
-    $('aaaEvidenceStatus').textContent = 'Froze ' + file.name + ' for long-term OneDrive archive (Pupil N only).';
+    $('aaaEvidenceStatus').textContent = 'Froze ' + file.name + ' for long-term School Cloud archive (Pupil N only).';
   });
 
   // 9. One-Click Cover / Supply & Visitor Impact Sheet (Pupil N safe, zero names/initials)
