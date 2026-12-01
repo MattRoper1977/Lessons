@@ -509,6 +509,11 @@ TUESDAY_AND_WEDNESDAY_CLASSROOM_PAGES_WITH_DRIVE_CARD_PUPIL_PRINTS_REVIEW_BASE =
 # it replaces carried; no companion file moves. Base is the merge base with main; blobs read there,
 # written with admit_sx3_release.write(). Every member also carries a CATALOGUE_PINS admission.
 WEDNESDAY_THURSDAY_AND_FRIDAY_CLASSROOM_PAGES_WITH_DRIVE_CARD_PUPIL_PRINTS_REVIEW_BASE = '468670e46b784af8615387d9a651c34609e74c90'
+# Wednesday 2 Dec classroom pages with the owner's Slides edits (owner-requested 15 Nov 2026: the redesigned lesson boards replace the earlier pages at their
+# landed paths). Each member keeps its way home, its term and week line and every local link the page
+# it replaces carried; no companion file moves. Base is the merge base with main; blobs read there,
+# written with admit_sx3_release.write(). Every member also carries a CATALOGUE_PINS admission.
+WEDNESDAY_2_DEC_CLASSROOM_PAGES_WITH_THE_OWNER_S_SLIDES_EDITS_REVIEW_BASE = 'c191834af818fccbf05db852714327938dcb8e18'
 # BEGIN DECLARED TRANSACTIONS
 # BEGIN S3 OFFLINE EDITION REPLACEMENTS
 CX2_S3_REPLACEMENTS = {'Science/Teaching_Packs/web-slides.html': {'beforeGitBlob': '6596d65c7a9bd5bb1875c5b46bbc331df8652144', 'afterSha256': 'f31f09d03f5d8c417af1745b38309fa537afb8bb4c6a08f387db3349d9e1cba2', 'bytes': 18607}}
@@ -820,6 +825,9 @@ TUESDAY_AND_WEDNESDAY_CLASSROOM_PAGES_WITH_DRIVE_CARD_PUPIL_PRINTS_REPLACEMENTS 
 # BEGIN WEDNESDAY_THURSDAY_AND_FRIDAY_CLASSROOM_PAGES_WITH_DRIVE_CARD_PUPIL_PRINTS REPLACEMENTS
 WEDNESDAY_THURSDAY_AND_FRIDAY_CLASSROOM_PAGES_WITH_DRIVE_CARD_PUPIL_PRINTS_REPLACEMENTS = {'Art/Grow/ART_GROW_A2_W05_P1/Public/ART_GROW_A2_W05_P1_Classroom.html': {'beforeGitBlob': 'dc255f2d8396265813ba75a05656611e52dfce3d', 'afterSha256': '387fda6c197288c8b5adf61aee26fdbc12b34796340c17d74f069cef9b7520a9', 'bytes': 192303}, 'Humanities/Teaching_Packs/HUM_Autumn_2_BUILD_Reviewed/BUILD/Autumn_2/W03/HUM_BUILD_A2_W03.html': {'beforeGitBlob': '76db37bdfbcdf37a094c7035ac3ed2e11cd35264', 'afterSha256': '6ce56597cc51b970b4dbc771d35ab0affa8b30b15f2a2a1de2a03395d17007b4', 'bytes': 885035}, 'Humanities/Teaching_Packs/HUM_Autumn_2_GROW_Reviewed/GROW/Autumn_2/W03/HUM_GROW_A2_W03.html': {'beforeGitBlob': 'e7e9bc9392ab6124a1f4954e258da1540d14f068', 'afterSha256': 'cf443805f1c9626604ec1091c070fb5f4def297b9f02d63e1264980957053669', 'bytes': 911000}, 'Humanities/Teaching_Packs/RE_Autumn_GROW_Reviewed/GROW/Autumn_2/W03/GROW_RE_A2_W03_Classroom.html': {'beforeGitBlob': '4b878d3dcf037204efb09cbdfeb589f21465a0a8', 'afterSha256': '6a837d5232e69c9deade8751140903fa1f224712610892c32ef7e97e24692ca4', 'bytes': 200611}, 'Science/Build/Autumn_2_2026-27/SCI_BUILD_A2_W04/SCI_BUILD_A2_W04_L2_Classroom.html': {'beforeGitBlob': '566bf409daf37144eb2f8b614e6fb713cbb49f76', 'afterSha256': '047883446ff42902f4e794f0973c033983f544d57200243e967bed34060bf4c1', 'bytes': 184815}, 'Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W04/SCI_LAUNCH_A2_W04_L2_Classroom.html': {'beforeGitBlob': '1770fe0b5194a53016353869ea33ea7659f3768d', 'afterSha256': 'c3312a5afe350752e34c24b60e92bd8aba834bcbf47fe20c60af1604991834cc', 'bytes': 196552}, 'Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W05/SCI_LAUNCH_A2_W05_L1_Classroom.html': {'beforeGitBlob': 'cecbfb454c4fc383c03ebbc75e2e99e92bf3ae48', 'afterSha256': '46fcdbe53d91656c42043632dc42db807ed31dcd7422d9bc8f48d619df025215', 'bytes': 196655}}
 # END WEDNESDAY_THURSDAY_AND_FRIDAY_CLASSROOM_PAGES_WITH_DRIVE_CARD_PUPIL_PRINTS REPLACEMENTS
+# BEGIN WEDNESDAY_2_DEC_CLASSROOM_PAGES_WITH_THE_OWNER_S_SLIDES_EDITS REPLACEMENTS
+WEDNESDAY_2_DEC_CLASSROOM_PAGES_WITH_THE_OWNER_S_SLIDES_EDITS_REPLACEMENTS = {'Art/Grow/ART_GROW_A2_W05_P1/Public/ART_GROW_A2_W05_P1_Classroom.html': {'beforeGitBlob': 'c640ea7eae5e61c4aba148ab364fdd8bdc44a11d', 'afterSha256': 'ac2195ac31bc71a5804c2a11cb7e92d732f892db7e5440a0ac69ff1dd22ef192', 'bytes': 383821}, 'Science/Build/Autumn_2_2026-27/SCI_BUILD_A2_W04/SCI_BUILD_A2_W04_L2_Classroom.html': {'beforeGitBlob': '5c88fd152e645becb46f992de6bc1f261c94d4e9', 'afterSha256': '251f5b8f22fd7f5a5580fc4a20deb7cc95b1de387189bcac0dbb00521226d230', 'bytes': 431605}, 'Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W04/SCI_LAUNCH_A2_W04_L2_Classroom.html': {'beforeGitBlob': 'bb685e9aa0c2ae80d2399612a93807859a7aeb0a', 'afterSha256': '367f748e4e5844671e89e6771379584e9d538947100664208c3ece263b351b50', 'bytes': 349484}}
+# END WEDNESDAY_2_DEC_CLASSROOM_PAGES_WITH_THE_OWNER_S_SLIDES_EDITS REPLACEMENTS
 # END DECLARED TRANSACTIONS
 
 # Each transaction is judged on its own: every member present as exactly one
@@ -1025,6 +1033,7 @@ REPLACEMENT_TRANSACTIONS = {
     'Tuesday and Wednesday round 4 classroom pages': (TUESDAY_AND_WEDNESDAY_ROUND_4_CLASSROOM_PAGES_REVIEW_BASE, TUESDAY_AND_WEDNESDAY_ROUND_4_CLASSROOM_PAGES_REPLACEMENTS),
     'Tuesday and Wednesday classroom pages with Drive-card Pupil prints': (TUESDAY_AND_WEDNESDAY_CLASSROOM_PAGES_WITH_DRIVE_CARD_PUPIL_PRINTS_REVIEW_BASE, TUESDAY_AND_WEDNESDAY_CLASSROOM_PAGES_WITH_DRIVE_CARD_PUPIL_PRINTS_REPLACEMENTS),
     'Wednesday, Thursday and Friday classroom pages with Drive-card Pupil prints': (WEDNESDAY_THURSDAY_AND_FRIDAY_CLASSROOM_PAGES_WITH_DRIVE_CARD_PUPIL_PRINTS_REVIEW_BASE, WEDNESDAY_THURSDAY_AND_FRIDAY_CLASSROOM_PAGES_WITH_DRIVE_CARD_PUPIL_PRINTS_REPLACEMENTS),
+    "Wednesday 2 Dec classroom pages with the owner's Slides edits": (WEDNESDAY_2_DEC_CLASSROOM_PAGES_WITH_THE_OWNER_S_SLIDES_EDITS_REVIEW_BASE, WEDNESDAY_2_DEC_CLASSROOM_PAGES_WITH_THE_OWNER_S_SLIDES_EDITS_REPLACEMENTS),
 }
 # RULING um add.5 (24 Oct 2026): the retired member type is admitted only inside a transaction listed here against the
 # lettered ruling that retired it. Today that is um only. Any other transaction that carries a retired member fails
