@@ -493,8 +493,19 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 .c3-groups-box{display:flex;flex-direction:column;gap:4px;padding:6px 8px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:15px;max-width:100%}
 .c3-group-line{overflow-wrap:anywhere}
 .c3-change-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:4px 10px;border:1.5px solid var(--accent);border-radius:8px;background:var(--bg);color:var(--accent);font-size:14.5px;font-weight:650;text-decoration:none;max-width:100%;box-sizing:border-box}
+.c3-amend-date{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;max-width:100%}
+.c3-amend-date label{font-weight:650}
+.c3-amend-box{display:flex;flex-direction:column;gap:8px;padding:8px;border-radius:8px;background:var(--bg);border:1px dashed var(--accent);max-width:100%;min-width:0}
+.c3-amend-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line);max-width:100%;min-width:0}
+.c3-amend-row:last-child{border-bottom:0}
+.c3-amend-row strong{flex:0 0 100%}
+.c3-amend-row label{display:flex;flex-direction:column;gap:2px;font-size:14px;min-width:0;flex:1 1 130px}
+.c3-amend-row select,.c3-amend-row input,.c3-amend-box select,.c3-amend-box input,.c3-amend-box textarea{max-width:100%;min-height:44px;box-sizing:border-box}
+.c3-amend-row .c3-amend-note{flex:2 1 220px}
+.c3-amend-hist{font-size:13.5px;color:var(--ink);opacity:.85;flex:0 0 100%;overflow-wrap:anywhere}
+.c3-amend-actions{display:flex;flex-wrap:wrap;gap:8px}
 @media(max-width:580px){
-  .c3-day-bar button,.c3-past-head button,.c3-change-link{width:100%}
+  .c3-day-bar button,.c3-past-head button,.c3-change-link,.c3-amend-actions button,.c3-amend-date button{width:100%}
   .c3-day-toggle{padding:9px 10px}
   .c3-day-body{padding:8px 10px}
 }
@@ -1093,8 +1104,17 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 <details id="pastDaysDetails" class="panel">
   <summary id="pastDaysSummary">4 · Past days</summary>
   <div class="c3-past-head">
-    <p class="hint" id="pastDaysHint" style="margin:0">Look back at saved lesson results by day, or save a copy of tally files without changing your End-of-day pack.</p>
+    <p class="hint" id="pastDaysHint" style="margin:0">Look back at lesson results by day. Tap a day, then <strong>Amend this day</strong> to change a result, add a lesson you didn't record, or add an observation. Late entries keep the lesson's own date.</p>
     <button type="button" id="c3SaveAllPastBtn" hidden>Save all past days</button>
+  </div>
+  <div class="c3-amend-date" role="group" aria-label="Amend a day with no results yet">
+    <label for="c3AmendDateInput">Amend another date</label>
+    <input type="date" id="c3AmendDateInput">
+    <button type="button" id="c3AmendDateBtn">Open this day</button>
+  </div>
+  <div id="pastUndoBar" class="undo-bar" hidden role="status">
+    <span id="pastUndoText">Updated</span>
+    <button type="button" id="pastUndoBtn">Undo</button>
   </div>
   <p id="c3PastStatus" class="status" role="status" aria-live="polite"></p>
   <div id="pastDaysList" class="c3-past-list" role="region" aria-label="Past school days with saved results"></div>
@@ -2703,7 +2723,8 @@ const ALL_BACKUP_UNDO_KEYS = [
   KEYS.subjectSettings, KEYS.profile, KEYS.qcQueue,
   'mbm_paperwork_v1', 'mbm_iedp_plan_v1', 'mbm_class_record_v1',
   'mbm_book_marking_v1', 'mbm_evidence_counts_v1', 'mbm_coverage_taught_v1',
-  'mbm_coverage_map_v1', 'mbm_owl_aids_v1', PRACTICAL_EXPORTED_KEY, SESSION_OVERRIDES_KEY, APPLIED_SYNC_KEY, REQUEST_LEDGER_KEY
+  'mbm_coverage_map_v1', 'mbm_owl_aids_v1', PRACTICAL_EXPORTED_KEY, SESSION_OVERRIDES_KEY, APPLIED_SYNC_KEY, REQUEST_LEDGER_KEY,
+  'mbm_assessments_v1', 'mbm_effort_log_v1', 'mbm_interventions_v1', 'mbm_subject_queue_v1'
 ];
 
 function resolveValidPracticalPupil(rawPupil, roster = buildRoster()){
@@ -2788,6 +2809,10 @@ function addDirectTargetEvidence(n, targetId, entry){
     code: String(entry?.code || '').trim().slice(0, 40),
     subj: String(entry?.subj || '').trim().slice(0, 40)
   };
+  if (entry?.enteredLate) {
+    evRec.enteredLate = true;
+    evRec.amendedAt = new Date().toISOString();
+  }
   if (!Array.isArray(t.evidenceLog)) t.evidenceLog = [];
   t.evidenceLog.push(evRec);
   t.lastChanged = evRec.date;
@@ -2801,7 +2826,7 @@ window.aaaDirectEvidence = { readActiveTargetsForPupil, getLatestDirectEvidenceF
 const undoStack = [];
 function refreshUndoBars(){
   const top = undoStack[undoStack.length - 1] || null;
-  ['brief', 'morning', 'eod', 'hub'].forEach(prefix => {
+  ['brief', 'morning', 'eod', 'hub', 'past'].forEach(prefix => {
     const bar = $(prefix + 'UndoBar'), txt = $(prefix + 'UndoText'), btn = $(prefix + 'UndoBtn');
     if (!bar || !txt || !btn) return;
     if (top && prefix === top.kind) {
@@ -2824,6 +2849,7 @@ function saveUndoSnapshot(kind, labelText){
     briefRaw: localStorage.getItem(KEYS.brief),
     lessonTodayRaw: localStorage.getItem(KEYS.lessonToday)
   };
+  if (kind === 'past') snap.iedpRaw = localStorage.getItem('mbm_iedp_plan_v1');
   if (kind === 'hub') {
     snap.fullKeys = {};
     ALL_BACKUP_UNDO_KEYS.forEach(k => {
@@ -2864,7 +2890,9 @@ function runUndo(){
     if (Object.prototype.hasOwnProperty.call(u, 'lessonTodayRaw') && u.lessonTodayRaw !== localStorage.getItem(KEYS.lessonToday)) {
       restoreRawKey(KEYS.lessonToday, u.lessonTodayRaw);
     }
+    if (Object.prototype.hasOwnProperty.call(u, 'iedpRaw')) restoreRawKey('mbm_iedp_plan_v1', u.iedpRaw);
   }
+  qqCache = null;
   if (typeof c1ResetTransientNotices === 'function') c1ResetTransientNotices();
   refreshUndoBars();
   renderAll();
@@ -2874,6 +2902,7 @@ function runUndo(){
 $('briefUndoBtn').onclick = runUndo;
 $('morningUndoBtn').onclick = runUndo;
 $('eodUndoBtn').onclick = runUndo;
+if ($('pastUndoBtn')) $('pastUndoBtn').onclick = runUndo;
 $('hubUndoBtn').onclick = runUndo;
 
 // --- Shared Attendance Marks ("Out today" & "Back in now" identical across A and B) ---
@@ -5522,7 +5551,9 @@ function setBriefPupilTally(slot, effPath, n, nextState, nextNote, skipUndo = fa
   write(KEYS.tracker, tracker);
   write(KEYS.tally, tallies);
   write(KEYS.qcQueue, sendQueue);
-  if (nextState !== undefined) window.mbmStep2?.onTally?.(slot, effPath, n, nextState);
+  // Look-back amends (Past days) must not nudge today's Room brief or pop today's print sheet
+  const lookBack = !!window.__mbmPastAmending;
+  if (nextState !== undefined && !lookBack) window.mbmStep2?.onTally?.(slot, effPath, n, nextState);
   if (reRender) {
     renderAll();
   } else {
@@ -5537,8 +5568,8 @@ function setBriefPupilTally(slot, effPath, n, nextState, nextNote, skipUndo = fa
     renderEndOfDayPack(now, curRoster);
     renderOfflineHub(now, curRoster);
   }
-  if (nextState) window.aaaHooks?.onLessonTallied?.(slot, false);
-  window.mbmRefreshPacks?.();
+  if (nextState && !lookBack) window.aaaHooks?.onLessonTallied?.(slot, false);
+  if (!lookBack) window.mbmRefreshPacks?.();
 }
 
 function setBriefPupilMeta(slot, effPath, n, patch){
@@ -7201,7 +7232,7 @@ function c3ScreenPupilLabel(n, roster){
 function c3CollectPastDays(roster = buildRoster()){
   const tallies = read(KEYS.tally, {}) || {};
   const sendQueue = read(KEYS.qcQueue, {}) || {};
-  const VALID_STATES = new Set(['got', 'nearly', 'again', 'absent']);
+  const VALID_STATES = new Set(['got', 'nearly', 'again', 'absent', 'unchecked']);
 
   // Group saved exit results strictly from mbm_exit_tally_v1 into day -> lesson buckets
   const dayBuckets = new Map();
@@ -7267,6 +7298,7 @@ function c3CollectPastDays(roster = buildRoster()){
       const qid = queueIDFor(c.w, c.d, c.p, c.path, c.code);
       const directQ = sendQueue[qid];
       let savedInPack = !!(directQ && typeof directQ.sentCSV === 'string' && directQ.sentCSV === csv);
+      const everSaved = !!(directQ && typeof directQ.sentCSV === 'string' && directQ.sentCSV);
       if (!savedInPack) {
         savedInPack = Object.values(sendQueue).some(e =>
           e?.c && +e.c.w === +c.w && e.c.d === c.d && +e.c.p === +c.p && e.c.path === c.path && typeof e.sentCSV === 'string' && e.sentCSV === csv
@@ -7278,10 +7310,10 @@ function c3CollectPastDays(roster = buildRoster()){
       lRec.explicitPupils.forEach(n => { if (!rosterNums.includes(n)) rosterNums.push(n); });
       rosterNums.sort((a, b) => a - b);
 
-      const groups = { got: [], nearly: [], again: [], absent: [], none: [] };
+      const groups = { got: [], nearly: [], again: [], absent: [], unchecked: [], none: [] };
       rosterNums.forEach(n => {
         const st = tallies[[dEntry.w, dEntry.day, lRec.p, n].join('|')]?.state;
-        if (st === 'got' || st === 'nearly' || st === 'again' || st === 'absent') {
+        if (st === 'got' || st === 'nearly' || st === 'again' || st === 'absent' || st === 'unchecked') {
           groups[st].push(n);
         } else {
           // Missing result is strictly unknown ("no result"), never counted or shown as Out
@@ -7302,6 +7334,7 @@ function c3CollectPastDays(roster = buildRoster()){
         lessonOpen: !!tInfo.lessonOpen,
         canOpenInBrief: !!lRec.ttRow,
         savedInPack,
+        changedSinceSaved: !savedInPack && everSaved,
         groups,
         c,
         csv
@@ -7311,7 +7344,9 @@ function c3CollectPastDays(roster = buildRoster()){
     if (!lessons.length) return;
     lessons.sort((a, b) => a.p - b.p || PATHWAYS.indexOf(a.path) - PATHWAYS.indexOf(b.path));
     const allSaved = lessons.every(l => l.savedInPack);
+    const changedSinceSaved = !allSaved && lessons.some(l => l.changedSinceSaved);
     days.push({
+      changedSinceSaved,
       w: dEntry.w,
       day: dEntry.day,
       iso: dEntry.iso,
@@ -7395,6 +7430,324 @@ function c3OpenPastDaysSection(){
   $('pastDaysSummary')?.focus({ preventScroll: true });
 }
 
+// --- Batch 2: look back and amend past days ---
+// Every amended or late record keeps the lesson's own date, gains enteredLate + amendedAt,
+// and keeps its last 3 previous values in hist. One Undo per save restores the stores byte-equal.
+var c3AmendDays = new Set();      // day isos open for amending (transient)
+var c3ExtraDays = new Set();      // day isos picked with "Amend another date" (transient)
+var c3AmendDrafts = new Map();    // 'w|day|p|path|n' -> unsaved edits; survives the 30s re-render
+var c3AddLessonOpen = new Set();  // day isos with the add-lesson form showing
+const C3_AMEND_STATES = [['', 'No result'], ['got', 'Got it'], ['nearly', 'Nearly'], ['again', 'Not yet'], ['absent', 'Out'], ['unchecked', 'Present, not checked']];
+const C3_AMEND_SUPPORT = [['', 'Not recorded'], ['I', 'I · Independent'], ['WS', 'WS · With support']];
+const C3_AMEND_BARRIER = [['', 'None'], ['concept', 'Concept'], ['vocab', 'Vocab'], ['stamina', 'Stamina'], ['regulation', 'Regulation']];
+
+function c3TodayISO(){ return dateISO(new Date()); }
+
+function c3DayFromISO(iso){
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(iso || ''))) return { ok: false, msg: 'Pick a date first.' };
+  const [y, mo, d] = iso.split('-').map(Number);
+  const dt = new Date(y, mo - 1, d, 12);
+  const di = (dt.getDay() + 6) % 7;
+  if (di > 4) return { ok: false, msg: 'That date is a weekend. Pick a school day.' };
+  if (iso > c3TodayISO()) return { ok: false, msg: 'That date has not happened yet.' };
+  const w = schoolWeek(dt);
+  const day = DAYS[di];
+  if (!(w >= 1 && w <= (termCfg.weeksCount || 7))) return { ok: false, msg: 'That date is outside this term (Weeks 1 to ' + (termCfg.weeksCount || 7) + ').' };
+  if (dateISO(lessonDate(w, day)) !== iso) return { ok: false, msg: 'Could not match that date to the term calendar.' };
+  return { ok: true, w, day, iso, dateWords: c3FormatDateInWords(dt) };
+}
+
+function c3SlotFor(w, day, p, path){
+  const ttRow = (TT[day] || []).find(r => r[0] === +p) || null;
+  return {
+    w: +w, day, p: +p,
+    path: ttRow ? ttRow[1] : path,
+    subject: ttRow ? ttRow[2] : '',
+    lesson: LN[day + '|' + p] || 1
+  };
+}
+
+function c3HistEntry(rec){
+  if (!rec || typeof rec !== 'object') return null;
+  return {
+    state: rec.state || '',
+    support: rec.support || '',
+    barrier: rec.barrier || '',
+    note: rec.note || '',
+    at: rec.amendedAt || rec.editedAt || rec.ts || ''
+  };
+}
+
+function c3SameValues(a, b){
+  return (a.state || '') === (b.state || '') && (a.support || '') === (b.support || '')
+    && (a.barrier || '') === (b.barrier || '') && (a.note || '') === (b.note || '');
+}
+
+// changes: [{ n, state, support, barrier, note }] (full wanted values per pupil)
+// opts: { code } to record that a different lesson was taught (add-a-lesson only)
+function c3AmendLesson(ref, changes, opts = {}){
+  const dayInfo = c3DayFromISO(dateISO(lessonDate(ref.w, ref.day)));
+  if (!dayInfo.ok) return { ok: false, msg: dayInfo.msg };
+  const slot = c3SlotFor(ref.w, ref.day, ref.p, ref.path);
+  const path = PATHWAYS.includes(ref.path) ? ref.path : slot.path;
+  if (!PATHWAYS.includes(path)) return { ok: false, msg: 'Pick a group first.' };
+  if (!slot.subject) slot.subject = String(ref.subj || '').trim() || c1SubjectForCode(opts.code || '', '');
+  const before = read(KEYS.tally, {}) || {};
+  const todo = (Array.isArray(changes) ? changes : []).map(ch => {
+    const n = c1NormNum(ch.n);
+    if (!n) return null;
+    const tk = [slot.w, slot.day, slot.p, n].join('|');
+    const prev = before[tk] && typeof before[tk] === 'object' ? before[tk] : null;
+    const want = {
+      state: C3_AMEND_STATES.some(s => s[0] === ch.state) ? ch.state : '',
+      support: ch.support === 'I' || ch.support === 'WS' ? ch.support : '',
+      barrier: C3_AMEND_BARRIER.some(b => b[0] === ch.barrier) ? ch.barrier : '',
+      note: String(ch.note || '').trim().slice(0, 300)
+    };
+    if (want.state !== 'got') want.support = '';
+    if (want.state !== 'nearly' && want.state !== 'again') want.barrier = '';
+    const had = prev ? c3HistEntry(prev) : { state: '', support: '', barrier: '', note: '' };
+    if (c3SameValues(had, want) && !(opts.code && want.state)) return null;
+    return { n, tk, prev, want };
+  }).filter(Boolean);
+  if (!todo.length && !opts.code) return { ok: false, msg: 'Nothing changed.' };
+  if (!todo.length) return { ok: false, msg: 'Pick at least one result for this lesson.' };
+
+  saveUndoSnapshot('past', 'Amended ' + dayInfo.dateWords + ' P' + slot.p + ' ' + path + ' (' + todo.length + ' pupil' + (todo.length === 1 ? '' : 's') + ')');
+  if (opts.code) {
+    const cleanCode = String(opts.code).trim().slice(0, 60);
+    const q = read(KEYS.qcQueue, {}) || {};
+    const subj = c1SubjectForCode(cleanCode, slot.subject);
+    enqueueLessonInQC(q, slot.w, slot.day, slot.p, path, subj, slot.lesson, cleanCode);
+    write(KEYS.qcQueue, q);
+  }
+  const amendedAt = new Date().toISOString();
+  window.__mbmPastAmending = true;
+  try {
+    todo.forEach(t => {
+      const nextState = t.want.state || '';
+      setBriefPupilTally(slot, path, t.n, nextState, t.want.note, true, false);
+      const tallies = read(KEYS.tally, {}) || {};
+      const rec = tallies[t.tk];
+      if (!rec) return; // cleared with no note: nothing left to mark
+      if (t.want.support) rec.support = t.want.support; else delete rec.support;
+      if (t.want.barrier) rec.barrier = t.want.barrier; else delete rec.barrier;
+      rec.enteredLate = true;
+      rec.amendedAt = amendedAt;
+      const prevHist = t.prev && Array.isArray(t.prev.hist) ? t.prev.hist : [];
+      const h = t.prev ? prevHist.concat([c3HistEntry(t.prev)]) : prevHist;
+      if (h.length) rec.hist = h.slice(-3); else delete rec.hist;
+      tallies[t.tk] = rec;
+      write(KEYS.tally, tallies);
+    });
+  } finally {
+    window.__mbmPastAmending = false;
+  }
+  todo.forEach(t => c3AmendDrafts.delete([slot.w, slot.day, slot.p, path, t.n].join('|')));
+  qqCache = null;
+  renderAll();
+  window.mbmRefreshPacks?.();
+  return { ok: true, changed: todo.length, dateWords: dayInfo.dateWords };
+}
+
+function c3AddPastObservation(iso, n, targetId, action, nextAction){
+  const dayInfo = c3DayFromISO(iso);
+  if (!dayInfo.ok) return { ok: false, msg: dayInfo.msg };
+  const pn = c1NormNum(n);
+  if (!pn) return { ok: false, msg: 'Pick a pupil first.' };
+  if (!String(action || '').trim()) return { ok: false, msg: 'Enter what the pupil did first.' };
+  const snapBefore = localStorage.getItem('mbm_iedp_plan_v1');
+  saveUndoSnapshot('past', 'Added observation for ' + dayInfo.dateWords);
+  const res = addDirectTargetEvidence(pn, targetId || '', {
+    date: iso,
+    action,
+    nextAction: nextAction || '',
+    enteredLate: iso < c3TodayISO()
+  });
+  if (!res.ok) {
+    // Nothing was written: drop the snapshot so Undo doesn't point at a no-op
+    if (localStorage.getItem('mbm_iedp_plan_v1') === snapBefore) { undoStack.pop(); refreshUndoBars(); }
+    return res;
+  }
+  renderAll();
+  return { ok: true, entry: res.entry, dateWords: dayInfo.dateWords };
+}
+
+function c3PupilsForPath(path, roster){
+  return ((roster.groups && roster.groups[path]) || []).slice().sort((a, b) => a - b);
+}
+
+function c3DraftFor(key, rec){
+  if (c3AmendDrafts.has(key)) return c3AmendDrafts.get(key);
+  return rec ? c3HistEntry(rec) : { state: '', support: '', barrier: '', note: '' };
+}
+
+function c3MakeSelect(opts, value, attrs){
+  const s = el('select', attrs);
+  opts.forEach(([v, l]) => {
+    const o = el('option', { value: v }, l);
+    if (v === value) o.selected = true;
+    s.append(o);
+  });
+  return s;
+}
+
+function c3HistText(rec){
+  if (!rec || !Array.isArray(rec.hist) || !rec.hist.length) return '';
+  const last = rec.hist[rec.hist.length - 1];
+  const bits = [stateLabel(last.state) === 'No prior tally' ? 'no result' : stateLabel(last.state)];
+  if (last.support) bits.push(last.support);
+  if (last.barrier) bits.push(last.barrier);
+  return 'Was: ' + bits.join(', ') + (rec.hist.length > 1 ? ' (' + rec.hist.length + ' earlier values kept)' : '');
+}
+
+// Per-pupil editor for one lesson. pupils: numbers to list; ref: {w, day, p, path}
+function c3BuildAmendEditor(ref, pupils, roster, opts = {}){
+  const tallies = read(KEYS.tally, {}) || {};
+  const box = el('div', { class: 'c3-amend-box', 'data-past-amend': [ref.w, ref.day, ref.p, ref.path].join('|') });
+  pupils.forEach(n => {
+    const tk = [ref.w, ref.day, ref.p, n].join('|');
+    const rec = tallies[tk] && typeof tallies[tk] === 'object' ? tallies[tk] : null;
+    const dk = [ref.w, ref.day, ref.p, ref.path, n].join('|');
+    const d = c3DraftFor(dk, rec);
+    const row = el('div', { class: 'c3-amend-row', 'data-past-amend-pupil': n });
+    const label = c3ScreenPupilLabel(n, roster);
+    row.append(el('strong', {}, label + (rec && rec.enteredLate ? ' · entered late' : '')));
+    const mk = (txt, node) => { const l = el('label', {}); l.append(document.createTextNode(txt), node); return l; };
+    const stSel = c3MakeSelect(C3_AMEND_STATES, d.state, { 'data-past-amend-field': 'state', 'data-past-amend': '1', 'aria-label': 'Result for ' + label });
+    const supSel = c3MakeSelect(C3_AMEND_SUPPORT, d.support, { 'data-past-amend-field': 'support', 'data-past-amend': '1', 'aria-label': 'Support for ' + label });
+    const barSel = c3MakeSelect(C3_AMEND_BARRIER, d.barrier, { 'data-past-amend-field': 'barrier', 'data-past-amend': '1', 'aria-label': 'Barrier for ' + label });
+    const noteIn = el('input', { type: 'text', maxlength: '300', value: d.note, 'data-past-amend-field': 'note', 'data-past-amend': '1', 'aria-label': 'Note for ' + label });
+    noteIn.value = d.note;
+    const supLbl = mk('How', supSel), barLbl = mk('Why', barSel), noteLbl = mk('Note', noteIn);
+    noteLbl.classList.add('c3-amend-note');
+    const sync = () => {
+      supLbl.hidden = stSel.value !== 'got';
+      barLbl.hidden = !(stSel.value === 'nearly' || stSel.value === 'again');
+      c3AmendDrafts.set(dk, { state: stSel.value, support: supSel.value, barrier: barSel.value, note: noteIn.value });
+    };
+    supLbl.hidden = d.state !== 'got';
+    barLbl.hidden = !(d.state === 'nearly' || d.state === 'again');
+    [stSel, supSel, barSel].forEach(s => s.addEventListener('change', sync));
+    noteIn.addEventListener('input', sync);
+    row.append(mk('Result', stSel), supLbl, barLbl, noteLbl);
+    const ht = c3HistText(rec);
+    if (ht) row.append(el('span', { class: 'c3-amend-hist' }, ht));
+    box.append(row);
+  });
+  const actions = el('div', { class: 'c3-amend-actions' });
+  const saveBtn = el('button', { type: 'button', class: 'primary', 'data-past-amend-save': [ref.w, ref.day, ref.p, ref.path].join('|') }, opts.saveText || 'Save changes to this lesson');
+  saveBtn.onclick = () => {
+    const changes = pupils.map(n => {
+      const dk = [ref.w, ref.day, ref.p, ref.path, n].join('|');
+      const tk = [ref.w, ref.day, ref.p, n].join('|');
+      const cur = read(KEYS.tally, {})?.[tk] || null;
+      return { n, ...c3DraftFor(dk, cur) };
+    });
+    const res = c3AmendLesson(ref, changes, { code: opts.code ? opts.code() : '' });
+    if ($('c3PastStatus')) {
+      $('c3PastStatus').textContent = res.ok
+        ? ('✓ Saved ' + res.changed + ' change' + (res.changed === 1 ? '' : 's') + ' for ' + res.dateWords + '. Kept the lesson date and marked them entered late. Catch-ups, queue and reports now use the new results. Save the day pack again when ready.')
+        : res.msg;
+    }
+    if (res.ok && opts.onSaved) opts.onSaved();
+    if (res.ok) c3RenderPastDays(buildRoster());
+  };
+  const cancelBtn = el('button', { type: 'button', 'data-past-amend-cancel': '1' }, 'Clear unsaved edits');
+  cancelBtn.onclick = () => {
+    pupils.forEach(n => c3AmendDrafts.delete([ref.w, ref.day, ref.p, ref.path, n].join('|')));
+    c3RenderPastDays(buildRoster());
+  };
+  actions.append(saveBtn, cancelBtn);
+  box.append(actions);
+  return box;
+}
+
+function c3BuildAddLessonForm(d, roster){
+  const wrap = el('div', { class: 'c3-amend-box', 'data-past-add-lesson': d.iso });
+  wrap.append(el('strong', {}, 'Add a lesson you did not record'));
+  const rows = (TT[d.day] || []).filter(r => !d.lessons.some(l => l.p === r[0] && l.path === r[1]));
+  if (!rows.length) {
+    wrap.append(el('p', { class: 'hint', style: 'margin:0' }, 'Every timetabled lesson on this day already has results. Change them in the lesson cards above.'));
+    return wrap;
+  }
+  const key = 'add|' + d.iso;
+  const st = c3AmendDrafts.get(key) || { pick: rows[0][0] + '|' + rows[0][1], code: '' };
+  const pickSel = el('select', { 'data-past-add-pick': '1', 'data-past-amend': '1', 'aria-label': 'Which lesson' });
+  rows.forEach(r => {
+    const o = el('option', { value: r[0] + '|' + r[1] }, 'P' + r[0] + ' · ' + r[1] + ' · ' + r[2]);
+    if (o.value === st.pick) o.selected = true;
+    pickSel.append(o);
+  });
+  const [pp, ppath] = String(pickSel.value).split('|');
+  const slot = c3SlotFor(d.w, d.day, +pp, ppath);
+  const planned = activeLessonCode(slot, ppath);
+  const codeIn = el('input', { type: 'text', maxlength: '60', 'data-past-add-code': '1', 'data-past-amend': '1', 'aria-label': 'Lesson code taught' });
+  codeIn.value = st.code || planned;
+  const pickLbl = el('label', {}); pickLbl.append(document.createTextNode('Lesson'), pickSel);
+  const codeLbl = el('label', {}); codeLbl.append(document.createTextNode('Lesson taught (change it if you taught something else)'), codeIn);
+  const head = el('div', { class: 'c3-amend-row' });
+  head.append(pickLbl, codeLbl);
+  wrap.append(head);
+  pickSel.addEventListener('change', () => { c3AmendDrafts.set(key, { pick: pickSel.value, code: '' }); c3RenderPastDays(buildRoster()); });
+  codeIn.addEventListener('input', () => c3AmendDrafts.set(key, { pick: pickSel.value, code: codeIn.value }));
+  const ref = { w: d.w, day: d.day, p: +pp, path: ppath };
+  wrap.append(c3BuildAmendEditor(ref, c3PupilsForPath(ppath, roster), roster, {
+    saveText: 'Add this lesson',
+    code: () => {
+      const v = String(codeIn.value || '').trim();
+      return v && v !== planned ? v : '';
+    },
+    onSaved: () => { c3AmendDrafts.delete(key); c3AddLessonOpen.delete(d.iso); }
+  }));
+  return wrap;
+}
+
+function c3BuildObservationForm(d, roster){
+  const wrap = el('div', { class: 'c3-amend-box', 'data-past-add-obs': d.iso });
+  wrap.append(el('strong', {}, 'Add an observation for ' + d.dateWords));
+  const pupils = (roster.allPupils || []).filter(n => readActiveTargetsForPupil(n).length);
+  if (!pupils.length) {
+    wrap.append(el('p', { class: 'hint', style: 'margin:0' }, 'No pupil has an active target saved yet, so there is nothing to log against.'));
+    return wrap;
+  }
+  const key = 'obs|' + d.iso;
+  const st = c3AmendDrafts.get(key) || { n: pupils[0], targetId: '', action: '', next: '' };
+  if (!pupils.includes(+st.n)) st.n = pupils[0];
+  const pSel = el('select', { 'data-past-obs-pupil': '1', 'data-past-amend': '1', 'aria-label': 'Pupil' });
+  pupils.forEach(n => { const o = el('option', { value: String(n) }, c3ScreenPupilLabel(n, roster)); if (+st.n === n) o.selected = true; pSel.append(o); });
+  const targets = readActiveTargetsForPupil(+st.n);
+  const tSel = el('select', { 'data-past-obs-target': '1', 'data-past-amend': '1', 'aria-label': 'Target' });
+  targets.forEach(t => { const o = el('option', { value: t.id || '' }, String(t.title || t.overall || 'Target').slice(0, 80)); if (t.id === st.targetId) o.selected = true; tSel.append(o); });
+  const aIn = el('textarea', { rows: '2', maxlength: '220', 'data-past-obs-action': '1', 'data-past-amend': '1', 'aria-label': 'What the pupil did' });
+  aIn.value = st.action;
+  const nIn = el('input', { type: 'text', maxlength: '160', 'data-past-obs-next': '1', 'data-past-amend': '1', 'aria-label': 'Next step' });
+  nIn.value = st.next;
+  const save = () => c3AmendDrafts.set(key, { n: +pSel.value, targetId: tSel.value, action: aIn.value, next: nIn.value });
+  pSel.addEventListener('change', () => { c3AmendDrafts.set(key, { n: +pSel.value, targetId: '', action: aIn.value, next: nIn.value }); c3RenderPastDays(buildRoster()); });
+  tSel.addEventListener('change', save); aIn.addEventListener('input', save); nIn.addEventListener('input', save);
+  const row = el('div', { class: 'c3-amend-row' });
+  const lab = (t, n) => { const l = el('label', {}); l.append(document.createTextNode(t), n); return l; };
+  const aLbl = lab('What they did (evidence)', aIn); aLbl.classList.add('c3-amend-note');
+  const nLbl = lab('Next step (optional)', nIn); nLbl.classList.add('c3-amend-note');
+  row.append(lab('Pupil', pSel), lab('Target', tSel), aLbl, nLbl);
+  wrap.append(row);
+  const btn = el('button', { type: 'button', class: 'primary', 'data-past-obs-save': d.iso }, 'Add observation dated ' + d.dateWords);
+  btn.onclick = () => {
+    const res = c3AddPastObservation(d.iso, +pSel.value, tSel.value, aIn.value, nIn.value);
+    if (res.ok) c3AmendDrafts.delete(key);
+    if ($('c3PastStatus')) $('c3PastStatus').textContent = res.ok
+      ? ('✓ Observation added, dated ' + res.dateWords + ' (entered late). Target readiness now counts it.')
+      : res.msg;
+    if (res.ok) c3RenderPastDays(buildRoster());
+  };
+  const act = el('div', { class: 'c3-amend-actions' }); act.append(btn);
+  wrap.append(act);
+  return wrap;
+}
+
+window.mbmPastAmend = { amendLesson: c3AmendLesson, addObservation: c3AddPastObservation, dayFromISO: c3DayFromISO };
+
 function c3RenderPastDays(roster = buildRoster()){
   const box = $('pastDaysList');
   const sumEl = $('pastDaysSummary');
@@ -7402,12 +7755,20 @@ function c3RenderPastDays(roster = buildRoster()){
   if (!box) return;
 
   const days = c3CollectPastDays(roster);
+  const withResults = days.length;
+  c3ExtraDays.forEach(iso => {
+    if (days.some(d => d.iso === iso)) return;
+    const info = c3DayFromISO(iso);
+    if (!info.ok) return;
+    days.push({ w: info.w, day: info.day, iso, stamp: iso.replace(/-/g, ''), dateWords: info.dateWords, lessons: [], allSaved: true, synthetic: true });
+  });
+  days.sort((a, b) => b.iso.localeCompare(a.iso));
   if (sumEl) {
-    sumEl.textContent = days.length
-      ? ('4 · Past days · ' + days.length + ' day' + (days.length === 1 ? '' : 's') + ' with results')
+    sumEl.textContent = withResults
+      ? ('4 · Past days · ' + withResults + ' day' + (withResults === 1 ? '' : 's') + ' with results')
       : '4 · Past days';
   }
-  if (saveAllBtn) saveAllBtn.hidden = days.length === 0;
+  if (saveAllBtn) saveAllBtn.hidden = withResults === 0;
 
   box.replaceChildren();
   if (!days.length) {
@@ -7428,13 +7789,15 @@ function c3RenderPastDays(roster = buildRoster()){
     main.append(
       el('strong', {}, d.dateWords),
       el('span', { class: 'pill' }, 'Week ' + d.w),
-      el('span', {}, d.lessons.length + ' lesson' + (d.lessons.length === 1 ? '' : 's') + ' with results')
+      el('span', {}, d.synthetic ? 'no results yet' : (d.lessons.length + ' lesson' + (d.lessons.length === 1 ? '' : 's') + ' with results'))
     );
     const meta = el('span', { class: 'c3-day-meta' });
-    meta.append(el('span', {
-      class: d.allSaved ? 'pill ok' : 'pill warn',
-      'data-past-saved': d.allSaved ? 'saved' : 'unsaved'
-    }, d.allSaved ? 'saved in a pack' : 'not saved yet'));
+    if (!d.synthetic) {
+      meta.append(el('span', {
+        class: d.allSaved ? 'pill ok' : 'pill warn',
+        'data-past-saved': d.allSaved ? 'saved' : (d.changedSinceSaved ? 'changed' : 'unsaved')
+      }, d.allSaved ? 'saved in a pack' : (d.changedSinceSaved ? 'changed since saved' : 'not saved yet')));
+    }
     toggleBtn.append(main, meta);
     toggleBtn.onclick = () => {
       if (c3OpenPastDays.has(d.iso)) c3OpenPastDays.delete(d.iso);
@@ -7447,7 +7810,15 @@ function c3RenderPastDays(roster = buildRoster()){
     if (isOpen) {
       const body = el('div', { class: 'c3-day-body', 'data-past-day-body': d.iso });
       const bar = el('div', { class: 'c3-day-bar' });
-      bar.append(el('span', { class: 'hint', style: 'margin:0' }, d.dateWords + ' · Week ' + d.w + ' · Read-only look-back'));
+      const amending = c3AmendDays.has(d.iso);
+      bar.append(el('span', { class: 'hint', style: 'margin:0' }, d.dateWords + ' · Week ' + d.w + (amending ? ' · Amending: changes keep this date' : ' · Look back')));
+      const amendBtn = el('button', { type: 'button', 'data-past-amend-day': d.iso, 'aria-pressed': String(amending) }, amending ? 'Done amending' : 'Amend this day');
+      amendBtn.onclick = () => {
+        if (c3AmendDays.has(d.iso)) c3AmendDays.delete(d.iso); else c3AmendDays.add(d.iso);
+        c3RenderPastDays(buildRoster());
+        document.querySelector('button[data-past-amend-day="' + d.iso + '"]')?.focus({ preventScroll: true });
+      };
+      bar.append(amendBtn);
       const saveDayBtn = el('button', {
         type: 'button',
         class: 'primary',
@@ -7456,6 +7827,7 @@ function c3RenderPastDays(roster = buildRoster()){
       saveDayBtn.onclick = () => c3SavePastDayZip(d).catch(() => {
         if ($('c3PastStatus')) $('c3PastStatus').textContent = 'Could not prepare past day zip. Try again.';
       });
+      saveDayBtn.hidden = !d.lessons.length;
       bar.append(saveDayBtn);
       body.append(bar);
 
@@ -7508,6 +7880,7 @@ function c3RenderPastDays(roster = buildRoster()){
           ['nearly', 'Nearly', 'pill warn'],
           ['again', 'Not yet', 'pill miss'],
           ['absent', 'Out', 'pill miss'],
+          ['unchecked', 'Not checked', 'pill'],
           ['none', 'no result', 'pill']
         ];
         countDefs.forEach(([k, lbl, cls]) => {
@@ -7526,8 +7899,28 @@ function c3RenderPastDays(roster = buildRoster()){
           grpBox.append(line);
         });
         lCard.append(grpBox);
+        if (amending) {
+          const pupils = c3PupilsForPath(les.path, roster);
+          Object.values(les.groups).forEach(arr => arr.forEach(n => { if (!pupils.includes(n)) pupils.push(n); }));
+          pupils.sort((a, b) => a - b);
+          lCard.append(c3BuildAmendEditor({ w: les.w, day: les.day, p: les.p, path: les.path, subj: les.subj }, pupils, roster));
+        }
         body.append(lCard);
       });
+      if (!d.lessons.length && !amending) {
+        body.append(el('p', { class: 'hint', style: 'margin:0' }, 'No results saved for this day. Tap Amend this day to add a lesson or an observation.'));
+      }
+      if (amending) {
+        if (c3AddLessonOpen.has(d.iso) || !d.lessons.length) {
+          body.append(c3BuildAddLessonForm(d, roster));
+        } else {
+          const addBtn = el('button', { type: 'button', 'data-past-add-lesson-open': d.iso }, 'Add a lesson you did not record');
+          addBtn.onclick = () => { c3AddLessonOpen.add(d.iso); c3RenderPastDays(buildRoster()); };
+          const act = el('div', { class: 'c3-amend-actions' }); act.append(addBtn);
+          body.append(act);
+        }
+        body.append(c3BuildObservationForm(d, roster));
+      }
       card.append(body);
     }
 
@@ -7535,6 +7928,17 @@ function c3RenderPastDays(roster = buildRoster()){
   });
 }
 
+$('c3AmendDateBtn')?.addEventListener('click', () => {
+  const iso = String($('c3AmendDateInput')?.value || '').trim();
+  const info = c3DayFromISO(iso);
+  if (!info.ok) { if ($('c3PastStatus')) $('c3PastStatus').textContent = info.msg; return; }
+  c3ExtraDays.add(iso);
+  c3OpenPastDays.add(iso);
+  c3AmendDays.add(iso);
+  c3RenderPastDays(buildRoster());
+  if ($('c3PastStatus')) $('c3PastStatus').textContent = 'Opened ' + info.dateWords + ' (Week ' + info.w + ') for amending.';
+  document.querySelector('[data-past-day="' + iso + '"]')?.scrollIntoView({ block: 'start', behavior: 'auto' });
+});
 $('c3SaveAllPastBtn')?.addEventListener('click', () => {
   c3SaveAllPastDaysZip().catch(() => {
     if ($('c3PastStatus')) $('c3PastStatus').textContent = 'Could not prepare past days zip. Try again.';
@@ -8535,7 +8939,12 @@ function buildFullSafeBackup(roster = buildRoster()){
       evidenceCounts: deepRedactObjectPublic(read('mbm_evidence_counts_v1', null), roster),
       coverageTaught: deepRedactObjectPublic(read('mbm_coverage_taught_v1', null), roster),
       coverageMap: deepRedactObjectPublic(read('mbm_coverage_map_v1', null), roster),
-      owl: deepRedactObjectPublic(read(OWL_KEY, null), roster)
+      owl: deepRedactObjectPublic(read(OWL_KEY, null), roster),
+      // Report data: assessment checkpoints and mocks, effort grades, interventions, subject queue choices
+      assessments: (() => { const a = read('mbm_assessments_v1', null); return Array.isArray(a) ? deepRedactObjectPublic(a, roster) : null; })(),
+      effortLog: (() => { const e = read('mbm_effort_log_v1', null); return e && typeof e === 'object' && !Array.isArray(e) ? deepRedactObjectPublic(e, roster) : null; })(),
+      interventions: (() => { const v = read('mbm_interventions_v1', null); return v && typeof v === 'object' && !Array.isArray(v) ? deepRedactObjectPublic(v, roster) : null; })(),
+      subjectQueue: (() => { const q = read('mbm_subject_queue_v1', null); return q && typeof q === 'object' && q.slots && typeof q.slots === 'object' ? q : null; })()
     }
   };
 }
@@ -8576,6 +8985,10 @@ window.aaaRestoreSafeBackupObject = function(parsed, statusEl = $('backupStatus'
   if (d.paperwork) affectedSections.push('weekly paperwork');
   if (d.profilePublic?.pupils) affectedSections.push('pupil adaptations');
   if (d.owl) affectedSections.push('aids & praise');
+  if (Array.isArray(d.assessments)) affectedSections.push('assessments & mocks');
+  if (d.effortLog && typeof d.effortLog === 'object') affectedSections.push('effort grades');
+  if (d.interventions && typeof d.interventions === 'object') affectedSections.push('interventions');
+  if (d.subjectQueue && typeof d.subjectQueue === 'object') affectedSections.push('subject queue');
   saveUndoSnapshot('hub', 'Restored safe backup (' + (affectedSections.length || 'device') + ' section(s))');
   // A safe backup holds Pupil N only. Read this device's own names and notes first, so the restore cannot write over them.
   const localRoster = buildRoster(), localTracker = read(KEYS.tracker, null);
@@ -8622,6 +9035,11 @@ window.aaaRestoreSafeBackupObject = function(parsed, statusEl = $('backupStatus'
   if (d.coverageTaught && typeof d.coverageTaught === 'object' && !Array.isArray(d.coverageTaught)) write('mbm_coverage_taught_v1', d.coverageTaught);
   if (d.coverageMap && typeof d.coverageMap === 'object' && !Array.isArray(d.coverageMap)) write('mbm_coverage_map_v1', d.coverageMap);
   if (d.owl && typeof d.owl === 'object' && !Array.isArray(d.owl)) { write(OWL_KEY, d.owl); owlState = readOwlState(); }
+  // Older backups have none of these: leave this device's own copies alone then
+  if (Array.isArray(d.assessments)) write('mbm_assessments_v1', d.assessments.filter(a => a && typeof a === 'object' && !Array.isArray(a)));
+  if (d.effortLog && typeof d.effortLog === 'object' && !Array.isArray(d.effortLog)) write('mbm_effort_log_v1', d.effortLog);
+  if (d.interventions && typeof d.interventions === 'object' && !Array.isArray(d.interventions)) write('mbm_interventions_v1', d.interventions);
+  if (d.subjectQueue && typeof d.subjectQueue === 'object' && d.subjectQueue.slots && typeof d.subjectQueue.slots === 'object' && !Array.isArray(d.subjectQueue.slots)) { write('mbm_subject_queue_v1', d.subjectQueue); qqCache = null; }
   // Merge public group & adapt into local profile while preserving any local private .note!
   if (d.profilePublic?.pupils) {
     const curProf = read(KEYS.profile, {}) || {};
@@ -11584,7 +12002,7 @@ function initDayLauncher() {
 }
 initDayLauncher();
 
-setInterval(() => { if (!document.activeElement?.dataset?.briefNoteInput && !document.activeElement?.dataset?.stepNoteInput) renderAll(); }, 30000);
+setInterval(() => { if (!document.activeElement?.dataset?.briefNoteInput && !document.activeElement?.dataset?.stepNoteInput && !document.activeElement?.dataset?.pastAmend) renderAll(); }, 30000);
 
 const icon = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="38" fill="#153e64"/><g fill="#fff"><rect x="40" y="40" width="48" height="48" rx="10"/><rect x="104" y="40" width="48" height="48" rx="10"/><rect x="40" y="104" width="48" height="48" rx="10"/><rect x="104" y="104" width="48" height="48" rx="10"/></g></svg>');
 const start = new URL('My_tools.html', location.href).href;
