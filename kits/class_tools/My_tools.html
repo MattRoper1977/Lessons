@@ -61,7 +61,7 @@ input::placeholder,textarea::placeholder{color:var(--ink);opacity:.8}.tile{-webk
 .stack-list{display:flex;flex-direction:column;gap:8px;margin:8px 0}
 .stack-meta{flex:1 1 200px;min-width:0}
 .stack-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-#printObserverSheet,#printPrivateSlip,#printDeskCardsSheet,#printEodPackSheet,#printWeeklyReportsSheet,#printTermReviewSheet,#printPostcardsSheet,#printMatrixSheet,#printQaPackSheet,#boardDialog{display:none}
+#printObserverSheet,#printPrivateSlip,#printDeskCardsSheet,#printEodPackSheet,#printWeeklyReportsSheet,#printTermReviewSheet,#printPostcardsSheet,#printMatrixSheet,#printQaPackSheet,#printGraphsSheet,#boardDialog{display:none}
 /* --- Calm Owl Edition: Clean Workspace Tabs, Period Strip, Sub-Pills & Pupil Aids --- */
 .app-header{position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 0 6px;border-bottom:1px solid var(--line);margin-bottom:10px}
 .workspace-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 2px}
@@ -196,7 +196,7 @@ body.board-open>main{visibility:hidden}
 @media print{
   body{background:#fff!important;color:#000!important;margin:0;padding:0}
   body>main,#pupilPage{display:none!important}
-  .private-tag,.noprint,#boardDialog,#aaaTargetSuggestDialog,#aaaEodPrintDialog,#aaaWeeklyReportDialog,#aaaTermReviewDialog,#aaaPostcardsDialog,#aaaMatrixDialog,#aaaPupil360Dialog,#aaaQaPackDialog{display:none!important}
+  .private-tag,.noprint,#boardDialog,#aaaTargetSuggestDialog,#aaaEodPrintDialog,#aaaWeeklyReportDialog,#aaaTermReviewDialog,#aaaPostcardsDialog,#aaaMatrixDialog,#aaaPupil360Dialog,#aaaQaPackDialog,#aaaGraphsDialog{display:none!important}
   body.print-observer-sheet #printObserverSheet{display:block!important}
   body.print-private-slip #printPrivateSlip{display:block!important}
   body.print-eod-pack #printEodPackSheet{display:block!important}
@@ -205,7 +205,8 @@ body.board-open>main{visibility:hidden}
   body.print-postcards #printPostcardsSheet{display:block!important}
   body.print-matrix #printMatrixSheet{display:block!important}
   body.print-qa-pack #printQaPackSheet{display:block!important}
-  body:not(.print-observer-sheet):not(.print-private-slip):not(.print-desk-cards):not(.print-eod-pack):not(.print-weekly-reports):not(.print-term-review):not(.print-postcards):not(.print-matrix):not(.print-qa-pack)::before{content:'Private: keep this copy. Print is turned off here to keep pupil labels private.';font:18px/1.5 sans-serif;color:#000}
+  body.print-graphs #printGraphsSheet{display:block!important}
+  body:not(.print-observer-sheet):not(.print-private-slip):not(.print-desk-cards):not(.print-eod-pack):not(.print-weekly-reports):not(.print-term-review):not(.print-postcards):not(.print-matrix):not(.print-qa-pack):not(.print-graphs)::before{content:'Private: keep this copy. Print is turned off here to keep pupil labels private.';font:18px/1.5 sans-serif;color:#000}
   .sheet-doc{color:#000!important;font-size:11pt;line-height:1.35}
   .sheet-doc h2{font-size:18pt;color:#000!important;border-bottom:2px solid #000}
   .sheet-doc h3{font-size:13pt;color:#000!important}
@@ -630,17 +631,46 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 .aaa-traj-bar{height:8px;background:var(--bg);border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:4px 0}
 .aaa-traj-fill{height:100%;background:var(--accent)}
 .aaa-pc-card{padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--soft);display:grid;gap:6px}
+.aaa-tf-bar{padding:10px 12px;border:1.5px solid var(--accent);border-radius:12px;background:var(--soft);display:grid;gap:8px;margin:6px 0 8px}
+.aaa-tf-presets{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.aaa-tf-presets button{min-height:38px;font-size:13.5px;padding:4px 10px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.aaa-tf-presets button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:700}
+.aaa-tf-custom{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13.5px}
+.aaa-tf-custom label{display:inline-flex;align-items:center;gap:5px;margin:0;font-weight:600;font-size:13.5px}
+.aaa-tf-custom select,.aaa-tf-custom input[type="date"]{width:auto;min-height:38px;padding:4px 8px;font-size:13.5px}
+.aaa-tf-meta{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:13.5px;font-weight:650;color:var(--accent)}
+.aaa-chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0}
+.aaa-chart-grid.single{grid-template-columns:1fr}
+.aaa-chart-card{padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:#14243a;display:grid;gap:6px;overflow:hidden;break-inside:avoid}
+.aaa-chart-card h4{margin:0;font-size:14.5px;color:#153e64;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.aaa-chart-card small{font-size:12.5px;color:#475569;font-weight:500}
+.aaa-chart-svg{width:100%;height:auto;display:block;max-width:100%}
+.aaa-insight-box{padding:10px 12px;border-left:4px solid var(--accent);border-radius:8px;background:var(--soft);font-size:14.5px;line-height:1.45;margin:6px 0}
+.aaa-wk-filter-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 8px}
+.aaa-wk-filter-row select{width:auto;min-width:210px;min-height:40px;font-size:14px}
+.aaa-inline-pick{display:inline-flex;align-items:center;gap:6px}
+.aaa-inline-pick[hidden]{display:none!important}
+.aaa-print-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0}
 @media print{
-  .aaa-print-page{page-break-after:always;break-after:page;padding:2mm 0;color:#000!important;background:#fff!important}
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  .aaa-print-page{page-break-after:always;break-after:page;padding:1mm 0;color:#000!important;background:#fff!important}
   .aaa-print-page:last-child{page-break-after:auto;break-after:auto}
-  .aaa-print-kpis{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:3mm!important;margin:3mm 0!important}
-  .aaa-print-kpi{border:1pt solid #000!important;border-radius:2mm;padding:2.5mm!important;background:#fff!important;color:#000!important;font-size:9.5pt}
-  .aaa-print-box{border:1pt solid #000!important;border-radius:2mm;padding:3mm!important;margin:2.5mm 0!important;break-inside:avoid}
+  .aaa-print-page.aaa-wk-onepage{font-size:9pt!important;line-height:1.25!important}
+  .aaa-print-page.aaa-wk-onepage h2{font-size:13.5pt!important;margin:0 0 2mm!important;padding-bottom:1mm!important}
+  .aaa-print-page.aaa-wk-onepage h3{font-size:10pt!important;margin:0 0 1.5mm!important}
+  .aaa-print-page.aaa-wk-onepage table{font-size:8.5pt!important;margin:2mm 0!important}
+  .aaa-print-page.aaa-wk-onepage th,.aaa-print-page.aaa-wk-onepage td{padding:2.5px 5px!important}
+  .aaa-print-kpis{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:2.5mm!important;margin:2mm 0!important}
+  .aaa-print-kpi{border:1pt solid #000!important;border-radius:2mm;padding:2mm!important;background:#fff!important;color:#000!important;font-size:8.5pt!important}
+  .aaa-print-box{border:1pt solid #000!important;border-radius:2mm;padding:2.2mm!important;margin:2mm 0!important;break-inside:avoid}
+  .aaa-print-charts{display:grid!important;grid-template-columns:repeat(2,1fr)!important;gap:2.5mm!important;margin:2mm 0!important;break-inside:avoid}
+  .aaa-chart-card{border:1pt solid #334155!important;border-radius:2mm!important;padding:2mm!important;background:#fff!important;color:#000!important;break-inside:avoid}
+  .aaa-chart-card h4{font-size:9pt!important;color:#0f2a4d!important}
   .aaa-postcard-sheet{page-break-after:always;break-after:page;display:grid!important;grid-template-columns:90mm 90mm!important;grid-auto-rows:126mm!important;gap:5mm!important;justify-content:center}
   .aaa-postcard-sheet:last-child{page-break-after:auto;break-after:auto}
   .aaa-print-postcard{border:1.5pt dashed #000!important;border-radius:3mm;padding:5mm!important;box-sizing:border-box;display:flex!important;flex-direction:column!important;justify-content:space-between!important;break-inside:avoid;background:#fff!important;color:#000!important;font:10.5pt/1.38 system-ui,sans-serif}
 }
-@media(max-width:820px){.aaa-cloud-split.has-preview{grid-template-columns:1fr}.aaa-cloud-controls{grid-template-columns:1fr 1fr}.aaa-rep-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:820px){.aaa-cloud-split.has-preview{grid-template-columns:1fr}.aaa-cloud-controls{grid-template-columns:1fr 1fr}.aaa-rep-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.aaa-chart-grid,.aaa-print-charts{grid-template-columns:1fr}}
 @media(max-width:580px){.aaa-nav-jump{margin-left:0}.aaa-svg-row{grid-template-columns:1fr}.tally-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.aaa-cloud-controls{grid-template-columns:1fr}.aaa-cloud-meta{white-space:normal}.aaa-rep-kpis{grid-template-columns:1fr}}
 </style></head>
 <body>
@@ -1041,6 +1071,10 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
     <button type="button" id="previewLastFridayBtn" hidden>Preview Friday lessons</button>
     <a class="btn" id="eodPastDaysLink" href="#pastDaysDetails">Look back at past days</a>
   </div>
+  <label class="pw-check-row" for="aaaEodAutoPopupChk" style="margin:6px 0 4px">
+    <input type="checkbox" id="aaaEodAutoPopupChk" checked>
+    <span>Automatically pop up End-of-Day print &amp; close-out pack when the last lesson of the day is tallied</span>
+  </label>
   <p id="eodStatus" class="status" role="status" aria-live="polite"></p>
 </details>
 
@@ -1299,6 +1333,7 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
       <h3>SLT Cohort Impact &amp; School Cloud Term Archive</h3>
       <p class="hint">Strictly anonymised (Pupil N only) cohort impact charts for line management or moderation, plus a frozen read-only HTML term archive.</p>
       <div class="row">
+        <button type="button" class="primary" id="aaaOpenGraphsBtn">📈 Visual Graphs &amp; Trends</button>
         <button type="button" class="primary" id="aaaOpenMatrixBtn">📊 Attainment, Effort &amp; Mastery Matrix</button>
         <button type="button" class="primary" id="aaaOpenPupil360Btn">🎯 Pupil 360° IEDP &amp; Intervention Console</button>
         <button type="button" id="aaaOpenQaPackBtn">🏛️ Leadership &amp; QA Inspection Pack</button>
@@ -1459,7 +1494,7 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 
 <section class="tool-group"><h2>Today</h2><div class="tiles"><a class="tile" href="Quick_capture.html"><b>Quick capture</b><span>Exit tally, evidence photos and the IEDP helper.</span></a><a class="tile" id="tomorrowTile" href="https://drive.google.com/drive/u/0/search?q=type%3Afolder%20Tomorrow" target="_blank" rel="noopener"><b>Tomorrow pack</b><span id="tomorrowHint">_OUTBOX / Tomorrow. Find the folder in Drive, or save its direct link below.</span></a><a class="tile" href="Lesson_extras.html"><b>Lesson extras</b><span>Visitor sheet and cover pack from a lesson file, made on this device.</span></a><a class="tile" href="Practical_log.html"><b>Practical log</b><span>Tick who did each experiment (pupil codes only).</span></a><a class="tile" href="Requests.html"><b>Request box</b><span>Ask for something; the agents pick it up.</span></a></div></section>
 <details class="note"><summary>Set Tomorrow folder link</summary><p>The direct Tomorrow folder link was not available in the reference. Until set, the tile searches Drive for folders called Tomorrow. Choose the one inside _OUTBOX.</p><form id="tomorrowForm"><label for="tomorrowUrl">Paste the Drive _OUTBOX / Tomorrow folder link</label><input id="tomorrowUrl" type="url" placeholder="https://drive.google.com/drive/folders/…" autocomplete="off"><div class="row"><button type="submit">Save folder link</button></div></form><p id="folderStatus" role="status"></p></details>
-<section class="tool-group"><h2>This week</h2><div class="tiles"><a class="tile" href="#assessment-matrix" id="matrixTileLink"><b>Attainment &amp; effort matrix</b><span>Whole-class RAG mastery heatmap, 1–4 effort log, checkpoint scores &amp; multi-sheet .xlsx markbook.</span></a><a class="tile" href="#pupil-360" id="pupil360TileLink"><b>Pupil 360° IEDP console</b><span>Per-pupil evidence freshness audit, SMART target builder &amp; intervention impact log.</span></a><a class="tile" href="#qa-pack" id="qaPackTileLink"><b>Leadership &amp; QA pack</b><span>Anonymised pathway equity, IEDP currency &amp; barrier audit ready for moderation or SLT review.</span></a><a class="tile" href="#weekly-reports" id="weeklyReportsTileLink"><b>Weekly pupil reports</b><span>Automatic weekly attainment, effort, IEDP &amp; attendance evidence sheets to print and save.</span></a><a class="tile" href="#term-review" id="termReviewTileLink"><b>Half-term APDR pack</b><span>Weeks 1–7 trajectory bars, IEDP sign-offs &amp; EHCP/review paragraphs per pupil.</span></a><a class="tile" href="#postcards" id="postcardsTileLink"><b>Good news postcards</b><span>4-per-A4 praise slips, parent call scripts &amp; equitable family contact tracker.</span></a><a class="tile" href="Catch_up_Tracker.html"><b>Catch-up tracker</b><span id="c2CatchupTileMeta">Who missed what, and the right catch-up sheet.</span></a><a class="tile" href="Quick_capture.html#absence-panel"><b>Absent catch-up</b><span>Preview missed lessons and save a catch-up request.</span></a><a class="tile" href="Missed_last_week.html"><b>Missed last week</b><span>Catch-up sheets for the lessons that did not run, and when to use them.</span></a><a class="tile" href="Pupil_overview.html"><b>Pupil overview</b><span>Everything saved per pupil, and one-page IEDP review prints.</span></a></div></section>
+<section class="tool-group"><h2>This week</h2><div class="tiles"><a class="tile" href="#visual-graphs" id="graphsTileLink"><b>Visual graphs &amp; trends</b><span>Print-ready attainment, attendance &amp; effort graphs by pupil, pathway (BASE/TRACK/SUMMIT), class or subject.</span></a><a class="tile" href="#assessment-matrix" id="matrixTileLink"><b>Attainment &amp; effort matrix</b><span>Whole-class RAG mastery heatmap, 1–4 effort log, checkpoint scores &amp; multi-sheet .xlsx markbook.</span></a><a class="tile" href="#pupil-360" id="pupil360TileLink"><b>Pupil 360° IEDP console</b><span>Per-pupil evidence freshness audit, SMART target builder &amp; intervention impact log.</span></a><a class="tile" href="#qa-pack" id="qaPackTileLink"><b>Leadership &amp; QA pack</b><span>Anonymised pathway equity, IEDP currency &amp; barrier audit ready for moderation or SLT review.</span></a><a class="tile" href="#weekly-reports" id="weeklyReportsTileLink"><b>Weekly pupil reports</b><span>One-page pupil reports with graphs, custom timeframes, attainment, effort, IEDP &amp; attendance to print and save.</span></a><a class="tile" href="#term-review" id="termReviewTileLink"><b>Half-term APDR pack</b><span>Weeks 1–7 trajectory bars, IEDP sign-offs &amp; EHCP/review paragraphs per pupil.</span></a><a class="tile" href="#postcards" id="postcardsTileLink"><b>Good news postcards</b><span>4-per-A4 praise slips, parent call scripts &amp; equitable family contact tracker.</span></a><a class="tile" href="Catch_up_Tracker.html"><b>Catch-up tracker</b><span id="c2CatchupTileMeta">Who missed what, and the right catch-up sheet.</span></a><a class="tile" href="Quick_capture.html#absence-panel"><b>Absent catch-up</b><span>Preview missed lessons and save a catch-up request.</span></a><a class="tile" href="Missed_last_week.html"><b>Missed last week</b><span>Catch-up sheets for the lessons that did not run, and when to use them.</span></a><a class="tile" href="Pupil_overview.html"><b>Pupil overview</b><span>Everything saved per pupil, and one-page IEDP review prints.</span></a></div></section>
 <section class="tool-group"><h2>Private</h2><div class="tiles"><a class="tile" href="Class_names.html"><b>Class names</b><span>Your private names list for the laptop.</span></a><a class="tile" href="#school-cloud" id="schoolCloudTileLink"><b>School Cloud folder</b><span>Browse, search &amp; preview your attached folder on this computer.</span></a><a class="tile" href="https://drive.google.com/drive/search?q=MBM%20private%20tracker" target="_blank" rel="noopener"><b>Private folder</b><span>Tracker, targets text, practical record. Never share.</span></a></div></section>
 
 <section class="tool-group" id="driveChecksSection">
@@ -1492,6 +1527,7 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 <section id="printPostcardsSheet" aria-hidden="true"></section>
 <section id="printMatrixSheet" class="sheet-doc" aria-hidden="true"></section>
 <section id="printQaPackSheet" class="sheet-doc" aria-hidden="true"></section>
+<section id="printGraphsSheet" class="sheet-doc" aria-hidden="true"></section>
 
 <dialog id="aaaTargetSuggestDialog" class="aaa-modal-dialog noprint" aria-labelledby="aaaTargetSuggestTitle">
   <div class="section-head">
@@ -1566,9 +1602,14 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 
   <div class="row" style="margin:0 0 10px">
     <button type="button" class="primary" id="aaaModalSaveDayPackBtn">📦 Save today's DAY_PACK (.zip)</button>
-    <button type="button" id="aaaModalSaveToInboxBtn" hidden>Save straight to linked Drive _INBOX</button>
+    <button type="button" id="aaaModalSaveEodHtmlBtn">💾 Save Printable Pack (.html)</button>
+    <button type="button" id="aaaModalSaveToInboxBtn" hidden>☁️ Save straight to School Cloud</button>
     <button type="button" id="aaaModalOpenWeeklyReportsBtn" hidden>📊 Open Week's Pupil Evidence Reports</button>
   </div>
+  <label class="pw-check-row" for="aaaModalAutoEodChk" style="margin:0 0 8px">
+    <input type="checkbox" id="aaaModalAutoEodChk" checked>
+    <span>Auto-open this print pack whenever the last lesson of the day is tallied</span>
+  </label>
 
   <p id="aaaEodModalStatus" class="status" role="status" aria-live="polite" style="margin:0 0 8px"></p>
   <div id="aaaEodModalBody" style="display:grid;gap:10px"></div>
@@ -1576,28 +1617,37 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 
 <dialog id="aaaWeeklyReportDialog" class="aaa-modal-dialog noprint" aria-labelledby="aaaWeeklyReportTitle">
   <div class="section-head">
-    <h2 id="aaaWeeklyReportTitle" style="margin:0">📊 Weekly Pupil Attainment, Effort, IEDP &amp; Attendance Reports</h2>
+    <h2 id="aaaWeeklyReportTitle" style="margin:0">📊 Pupil Attainment, Effort, IEDP &amp; Attendance Reports</h2>
     <button type="button" id="aaaWeeklyReportCloseBtn" style="min-height:42px">Close</button>
   </div>
-  <p class="hint" style="margin:4px 0 8px">Automatically compiled per pupil from this week's lesson tallies, independence/barrier checks, exercise book notes, practicals, catch-ups, and IEDP target steps. Print A4 sheets for evidence folders or save locally.</p>
+  <p class="hint" style="margin:4px 0 8px">Choose any week, multi-week window or custom dates, pick your pupils, preview the 1-page evidence report with graphs, then print (1 A4 page per pupil) or save.</p>
 
-  <div class="hub-grid" style="margin:6px 0">
-    <div>
-      <label for="aaaWkReportWeekSel">Teaching week</label>
-      <select id="aaaWkReportWeekSel"></select>
+  <div id="aaaWkTimeframeMount" aria-label="Choose report timeframe"></div>
+
+  <div class="aaa-wk-filter-row" role="group" aria-label="Choose pupils for reports">
+    <div class="aaa-cloud-chips" id="aaaWkPathChips" role="group" aria-label="Filter by pathway">
+      <button type="button" data-wk-path="ALL" aria-pressed="true">All pathways</button>
+      <button type="button" data-wk-path="BUILD" aria-pressed="false">BASE</button>
+      <button type="button" data-wk-path="GROW" aria-pressed="false">TRACK</button>
+      <button type="button" data-wk-path="LAUNCH" aria-pressed="false">SUMMIT</button>
     </div>
-    <div>
-      <label for="aaaWkReportPupilSel">Pupils to view &amp; print</label>
-      <select id="aaaWkReportPupilSel"></select>
-    </div>
+    <label for="aaaWkReportWeekSel" class="sr-only">Teaching week</label>
+    <select id="aaaWkReportWeekSel" hidden aria-hidden="true"></select>
+    <label for="aaaWkReportPupilSel" class="sr-only">Pupils to view and print</label>
+    <select id="aaaWkReportPupilSel" aria-label="Pupils to view and print"></select>
+    <label class="pw-check-row" for="aaaWkIncludeGraphsChk" style="margin:0;white-space:nowrap">
+      <input type="checkbox" id="aaaWkIncludeGraphsChk" checked>
+      <span>Include visual graphs on 1-page print</span>
+    </label>
   </div>
 
   <div class="row" style="margin:6px 0">
-    <button type="button" class="primary" id="aaaWkPrintBtn">🖨️ Print Evidence Report(s) (A4)</button>
+    <button type="button" class="primary" id="aaaWkPrintBtn">🖨️ Print Selected (1 A4 Page / Pupil)</button>
     <button type="button" id="aaaWkSaveHtmlBtn">💾 Save Printable Report Pack (.html)</button>
-    <button type="button" id="aaaWkSaveCsvBtn">📊 Save Weekly Summary (.csv)</button>
+    <button type="button" id="aaaWkSaveCsvBtn">📊 Save Summary (.csv)</button>
     <button type="button" id="aaaWkSaveToCloudBtn" hidden>☁️ Save Both Straight to School Cloud</button>
     <button type="button" id="aaaWkAutoFilePupilsBtn" hidden>🗂️ Auto-file per Pupil into School Cloud</button>
+    <button type="button" id="aaaWkOpenGraphsBtn">📈 Open Full Graphs View</button>
     <button type="button" id="aaaJumpToTermReviewBtn">📑 Half-Term W1–W7 Roll-Up</button>
     <button type="button" id="aaaWkAnonToggleBtn" aria-pressed="false">Labels: Local display</button>
   </div>
@@ -1660,6 +1710,7 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
   </div>
 
   <div id="aaaMatrixRagPane">
+    <div id="aaaMatrixTimeframeMount" aria-label="Choose matrix timeframe"></div>
     <div class="row" style="margin:6px 0">
       <label for="aaaMatrixPathSel" class="sr-only">Filter pathway</label>
       <select id="aaaMatrixPathSel" aria-label="Filter pathway" style="width:auto;min-width:140px">
@@ -1669,12 +1720,13 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
         <option value="LAUNCH">SUMMIT</option>
       </select>
       <label for="aaaMatrixWindowSel" class="sr-only">Time window</label>
-      <select id="aaaMatrixWindowSel" aria-label="Time window" style="width:auto;min-width:160px">
+      <select id="aaaMatrixWindowSel" aria-label="Time window" hidden aria-hidden="true">
         <option value="term">Whole half-term</option>
         <option value="week">Current week only</option>
         <option value="recent2">Last 2 weeks</option>
       </select>
       <button type="button" id="aaaMatrixAnonBtn" aria-pressed="false">Labels: Local display</button>
+      <button type="button" id="aaaMatrixOpenGraphsBtn">📈 View as Graphs</button>
       <button type="button" class="primary" id="aaaMatrixPrintBtn">🖨️ Print A4 Matrix</button>
       <button type="button" id="aaaMatrixExportXlsxBtn">📗 Export Markbook (.xlsx)</button>
       <button type="button" id="aaaMatrixSaveCloudXlsxBtn" hidden>☁️ Save .xlsx to Cloud</button>
@@ -1727,12 +1779,15 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
     <label for="aaa360PupilSel" class="sr-only">Select pupil</label>
     <select id="aaa360PupilSel" aria-label="Select pupil" style="width:auto;min-width:190px"></select>
     <button type="button" id="aaa360NextBtn" style="min-height:42px">Next &rarr;</button>
-    <button type="button" id="aaa360JumpWeeklyBtn" style="min-height:42px">📋 Weekly Report</button>
+    <button type="button" id="aaa360JumpGraphsBtn" style="min-height:42px">📈 Pupil Graphs</button>
+    <button type="button" id="aaa360JumpWeeklyBtn" style="min-height:42px">📋 1-Page Report</button>
     <button type="button" id="aaa360JumpApdrBtn" style="min-height:42px">📑 APDR Review</button>
     <button type="button" id="aaa360JumpPostcardBtn" style="min-height:42px">🏡 Good News Card</button>
   </div>
+  <div id="aaa360TimeframeMount" aria-label="Choose Pupil 360 timeframe"></div>
   <p id="aaa360Status" class="status" role="status" aria-live="polite" style="margin:0 0 6px"></p>
   <div id="aaa360KpisMount" class="aaa-360-kpis"></div>
+  <div id="aaa360ChartsMount" class="aaa-chart-grid"></div>
   <div id="aaa360AuditMount" style="display:grid;gap:8px;margin:8px 0"></div>
 
   <details class="note" style="margin:8px 0">
@@ -1779,15 +1834,62 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
     <h2 id="aaaQaPackTitle" style="margin:0">🏛️ AAA Leadership, Moderation &amp; Quality Assurance Pack</h2>
     <button type="button" id="aaaQaPackCloseBtn" style="min-height:42px">Close</button>
   </div>
-  <p class="hint" style="margin:4px 0 8px">Strictly anonymised (<b>Pupil N only</b> — zero pupil names). Compiles pathway equity (BASE / TRACK / SUMMIT), IEDP evidence freshness, barrier breakdown, and baseline-to-latest assessment impact for line management or quality assurance reviews.</p>
+  <p class="hint" style="margin:4px 0 8px">Strictly anonymised (<b>Pupil N only</b> — zero pupil names). Compiles pathway equity (BASE / TRACK / SUMMIT), IEDP evidence freshness, barrier breakdown, visual graphs, and baseline-to-latest assessment impact for line management or quality assurance reviews.</p>
+  <div id="aaaQaTimeframeMount" aria-label="Choose QA pack timeframe"></div>
   <div class="row" style="margin:6px 0">
     <button type="button" class="primary" id="aaaQaPrintBtn">🖨️ Print A4 Executive Pack</button>
     <button type="button" id="aaaQaSaveHtmlBtn">Save QA Pack (.html)</button>
     <button type="button" id="aaaQaCopyBriefBtn">📋 Copy Executive Summary</button>
+    <button type="button" id="aaaQaOpenGraphsBtn">📈 Open Visual Graphs</button>
     <button type="button" id="aaaQaSaveCloudBtn" hidden>☁️ Save QA Pack to Cloud</button>
   </div>
   <p id="aaaQaStatus" class="status" role="status" aria-live="polite" style="margin:0 0 8px"></p>
   <div id="aaaQaMount" style="display:grid;gap:10px"></div>
+</dialog>
+
+<dialog id="aaaGraphsDialog" class="aaa-modal-dialog noprint" aria-labelledby="aaaGraphsTitle">
+  <div class="section-head">
+    <h2 id="aaaGraphsTitle" style="margin:0">📈 Visual Data Graphs &amp; Progress Trends</h2>
+    <button type="button" id="aaaGraphsCloseBtn" style="min-height:42px">Close</button>
+  </div>
+  <p class="hint" style="margin:4px 0 8px">View attainment, attendance, independence, effort, IEDP progress and learning barriers as crisp, print-ready graphs for any individual pupil, whole pathway (BASE / TRACK / SUMMIT), whole class, or single subject across any timeframe.</p>
+
+  <div class="aaa-cloud-chips" id="aaaGraphsScopeTabs" role="tablist" aria-label="Graph view scope" style="margin-bottom:8px">
+    <button type="button" data-graph-scope="pupil" aria-pressed="true">👤 Individual Pupil</button>
+    <button type="button" data-graph-scope="pathway" aria-pressed="false">🧭 Whole Pathway</button>
+    <button type="button" data-graph-scope="class" aria-pressed="false">🏫 Whole Class</button>
+    <button type="button" data-graph-scope="subject" aria-pressed="false">📚 By Subject</button>
+  </div>
+
+  <div id="aaaGraphsTimeframeMount" aria-label="Choose graphs timeframe"></div>
+
+  <div class="row" style="margin:6px 0">
+    <div id="aaaGraphsPupilWrap" class="aaa-inline-pick">
+      <label for="aaaGraphsPupilSel" style="margin:0;font-size:14px">Pupil:</label>
+      <select id="aaaGraphsPupilSel" aria-label="Choose pupil for graphs" style="width:auto;min-width:190px"></select>
+    </div>
+    <div id="aaaGraphsPathWrap" class="aaa-inline-pick" hidden>
+      <label for="aaaGraphsPathSel" style="margin:0;font-size:14px">Pathway:</label>
+      <select id="aaaGraphsPathSel" aria-label="Choose pathway for graphs" style="width:auto;min-width:150px">
+        <option value="BUILD">BASE (BUILD)</option>
+        <option value="GROW">TRACK (GROW)</option>
+        <option value="LAUNCH">SUMMIT (LAUNCH)</option>
+      </select>
+    </div>
+    <div id="aaaGraphsSubjWrap" class="aaa-inline-pick" hidden>
+      <label for="aaaGraphsSubjSel" style="margin:0;font-size:14px">Subject:</label>
+      <select id="aaaGraphsSubjSel" aria-label="Choose subject for graphs" style="width:auto;min-width:170px"></select>
+    </div>
+    <button type="button" id="aaaGraphsAnonBtn" aria-pressed="false">Labels: Local display</button>
+    <button type="button" class="primary" id="aaaGraphsPrintBtn">🖨️ Print A4 Graphs</button>
+    <button type="button" id="aaaGraphsSaveHtmlBtn">💾 Save Graphs (.html)</button>
+    <button type="button" id="aaaGraphsSaveCloudBtn" hidden>☁️ Save to Cloud</button>
+  </div>
+
+  <p id="aaaGraphsStatus" class="status" role="status" aria-live="polite" style="margin:0 0 6px"></p>
+  <div id="aaaGraphsKpisMount" class="aaa-360-kpis"></div>
+  <div id="aaaGraphsInsightMount"></div>
+  <div id="aaaGraphsMount" class="aaa-chart-grid"></div>
 </dialog>
 <dialog id="boardDialog" class="board-dialog noprint" aria-labelledby="boardHeading">
   <div class="board-shell">
@@ -2825,6 +2927,10 @@ function markPupilOutToday(n, w, day, sourceKind = 'brief'){
   write(KEYS.qcQueue, sendQueue);
   renderAll();
   window.mbmRefreshPacks?.();
+  if (pSlots.length) {
+    const lastSlot = pSlots.reduce((best, s) => (!best || s.p > best.p) ? s : best, null);
+    if (lastSlot) window.aaaHooks?.onLessonTallied?.(lastSlot, false);
+  }
 }
 
 function markPupilBackInNow(n, w, day, sourceKind = 'brief'){
@@ -6092,13 +6198,16 @@ function printBriefSheet(privateSlip){
   window.print();
 }
 window.addEventListener('afterprint', () => {
-  document.body.classList.remove('print-observer-sheet', 'print-private-slip', 'print-eod-pack', 'print-weekly-reports', 'print-term-review', 'print-postcards');
+  document.body.classList.remove('print-observer-sheet', 'print-private-slip', 'print-desk-cards', 'print-eod-pack', 'print-weekly-reports', 'print-term-review', 'print-postcards', 'print-matrix', 'print-qa-pack', 'print-graphs');
   $('printObserverSheet').innerHTML = '';
   $('printPrivateSlip').innerHTML = '';
   if ($('printEodPackSheet')) $('printEodPackSheet').innerHTML = '';
   if ($('printWeeklyReportsSheet')) $('printWeeklyReportsSheet').innerHTML = '';
   if ($('printTermReviewSheet')) $('printTermReviewSheet').innerHTML = '';
   if ($('printPostcardsSheet')) $('printPostcardsSheet').innerHTML = '';
+  if ($('printMatrixSheet')) $('printMatrixSheet').innerHTML = '';
+  if ($('printQaPackSheet')) $('printQaPackSheet').innerHTML = '';
+  if ($('printGraphsSheet')) $('printGraphsSheet').innerHTML = '';
 });
 $('printObserverBtn').onclick = () => printBriefSheet(false);
 $('printTaSlipBtn').onclick = () => printBriefSheet(true);
@@ -8152,6 +8261,11 @@ function applyTodaySyncCode(rawCode, allowOrderMismatch = false, conflictDecisio
   write(KEYS.qcQueue, sendQueue);
   renderAll();
   window.mbmRefreshPacks?.();
+  if (appliedCount > 0 && w && day) {
+    const daySlots = slotsOnDay(w, day, times);
+    const maxS = daySlots.reduce((best, s) => (!best || s.p > best.p) ? s : best, null);
+    if (maxS) window.aaaHooks?.onLessonTallied?.(maxS, false);
+  }
   if (appliedCount === 0 && conflicts.length === 0) {
     return { ok: true, alreadyApplied: true, conflicts: [], msg: 'Already applied · 0 changes.' };
   }
@@ -20765,9 +20879,8 @@ initPaperworkSection();
             if (ent.name.endsWith('/')) return;
             const innerExt = fileExt(ent.name);
             const canPeek = ['txt', 'md', 'json', 'csv', 'tsv', 'xml', 'html', 'htm', 'log'].includes(innerExt);
-            const row = el('div', { class: 'aaa-ev-item' },
-              el('span', {}, fileIconFor(ent.name, 'file') + ' ' + ent.name + ' (' + formatBytes(ent.uncompSize) + ')')
-            );
+            const row = el('div', { class: 'aaa-ev-item' });
+            row.append(el('span', {}, fileIconFor(ent.name, 'file') + ' ' + ent.name + ' (' + formatBytes(ent.uncompSize) + ')'));
             if (canPeek) {
               const peekBtn = el('button', { type: 'button', style: 'min-height:36px;font-size:13.5px;padding:2px 8px' }, 'Inspect');
               peekBtn.onclick = async () => {
@@ -22280,7 +22393,36 @@ initPaperworkSection();
   // 13. Automatic End-of-Day Print & Pack Pop-Up When Final Lesson is Tallied
   // =========================================================================
   const EOD_SHOWN_KEY = 'mbm_eod_popup_shown_v1';
+  const EOD_AUTO_KEY = 'mbm_eod_auto_popup_v1';
   let activeEodCtx = { w: 0, day: '' };
+  let pendingAutoEod = null;
+
+  function clearAllPrintModes(){
+    document.body.classList.remove(
+      'print-observer-sheet', 'print-private-slip', 'print-desk-cards',
+      'print-eod-pack', 'print-weekly-reports', 'print-term-review',
+      'print-postcards', 'print-matrix', 'print-qa-pack', 'print-graphs'
+    );
+  }
+
+  function isEodAutoPopupEnabled(){
+    const saved = read(EOD_AUTO_KEY, null);
+    return saved === null ? true : !!saved;
+  }
+
+  function syncEodAutoCheckboxes(){
+    const on = isEodAutoPopupEnabled();
+    if ($('aaaEodAutoPopupChk')) $('aaaEodAutoPopupChk').checked = on;
+    if ($('aaaModalAutoEodChk')) $('aaaModalAutoEodChk').checked = on;
+  }
+  syncEodAutoCheckboxes();
+
+  function setEodAutoPopupEnabled(on){
+    write(EOD_AUTO_KEY, !!on);
+    syncEodAutoCheckboxes();
+  }
+  $('aaaEodAutoPopupChk')?.addEventListener('change', e => setEodAutoPopupEnabled(e.target.checked));
+  $('aaaModalAutoEodChk')?.addEventListener('change', e => setEodAutoPopupEnabled(e.target.checked));
 
   function paperColourForPath(path){
     if (path === 'BUILD') return 'Cream / Buff';
@@ -22448,9 +22590,17 @@ initPaperworkSection();
     const sheet = $('printEodPackSheet');
     if (!sheet) return;
     sheet.innerHTML = buildEodPrintSheetHTML(info, mode);
-    document.body.classList.remove('print-observer-sheet', 'print-private-slip', 'print-desk-cards', 'print-weekly-reports');
+    clearAllPrintModes();
     document.body.classList.add('print-eod-pack');
     window.print();
+  }
+
+  function buildStandaloneEodHtmlFile(info, mode = 'combined'){
+    const bodyHtml = buildEodPrintSheetHTML(info, mode);
+    const extraCss = '<style>.aaa-print-page{border:2px solid #153e64;border-radius:10px;padding:14px;margin:14px 0;page-break-after:always;break-after:page}.aaa-print-page:last-child{page-break-after:auto;break-after:auto}@media print{.aaa-print-page{border:0;padding:0;margin:0}}</style>';
+    const title = 'End-of-Day Print Pack · ' + info.dayName + ' Week ' + info.w + ' (' + ukDateFormat(info.dateIso) + ')';
+    const doc = buildStandaloneHtmlDoc(title, extraCss + bodyHtml);
+    return new File([doc], 'End_of_Day_Pack_W0' + info.w + '_' + info.dayName + '_' + dateStamp(new Date()) + '.html', { type: 'text/html;charset=utf-8' });
   }
 
   function openEodPrintModal(opts = {}){
@@ -22460,26 +22610,36 @@ initPaperworkSection();
     const w = opts.w || active?.slot?.w || Math.max(1, Math.min(termCfg.weeksCount || 7, schoolWeek(new Date())));
     const day = opts.day || active?.slot?.day || DAYS[Math.max(0, Math.min(4, new Date().getDay() - 1))] || 'Friday';
     activeEodCtx = { w, day };
+    syncEodAutoCheckboxes();
 
     const info = evaluateDayPackReadiness(w, day);
     const roster = buildRoster();
     if ($('aaaEodPrintTitle')) {
       $('aaaEodPrintTitle').textContent = info.allComplete
         ? ('🖨️ All Lessons Tallied (' + day + ', Week ' + w + ') — Print Packs Ready')
-        : ('🖨️ End-of-Day & Tomorrow Print Packs (' + day + ', Week ' + w + ')');
+        : (opts.autoTriggered
+          ? ('🖨️ Final Lesson Tallied (' + day + ', Week ' + w + ') — End-of-Day Packs Ready')
+          : ('🖨️ End-of-Day & Tomorrow Print Packs (' + day + ', Week ' + w + ')'));
     }
     if ($('aaaEodPrintLead')) {
       $('aaaEodPrintLead').textContent = info.completeCount + ' of ' + info.totalLessons + ' lesson group(s) tallied · '
         + info.followUps.length + ' catch-up / follow-up pack(s) for today'
         + (info.nextDay ? (' · ' + info.nextDay.totalCopies + ' copies scheduled for ' + info.nextDay.dayName + '.') : '.');
     }
-    if ($('aaaModalSaveToInboxBtn')) $('aaaModalSaveToInboxBtn').hidden = !linkedDriveHandle;
+    const cloudRoot = preferredWritableCloudRoot();
+    if ($('aaaModalSaveToInboxBtn')) {
+      const canSaveCloud = !!(cloudRoot || linkedDriveHandle);
+      $('aaaModalSaveToInboxBtn').hidden = !canSaveCloud;
+      $('aaaModalSaveToInboxBtn').textContent = cloudRoot
+        ? ('☁️ Save Print Pack to "' + cloudRoot.name + '"')
+        : 'Save straight to linked Drive _INBOX';
+    }
     if ($('aaaModalOpenWeeklyReportsBtn')) {
       const showWkBtn = day === 'Friday' || info.completeCount > 0;
       $('aaaModalOpenWeeklyReportsBtn').hidden = !showWkBtn;
       $('aaaModalOpenWeeklyReportsBtn').textContent = '📊 Open Week ' + w + ' Pupil Evidence Reports';
     }
-    if ($('aaaEodModalStatus')) $('aaaEodModalStatus').textContent = opts.autoTriggered ? '✓ Final lesson tallied — ready to print your packs and save today’s DAY_PACK.' : '';
+    if ($('aaaEodModalStatus')) $('aaaEodModalStatus').textContent = opts.autoTriggered ? '✓ Final lesson tallied — ready to print your catch-up & tomorrow packs or save today’s DAY_PACK.' : '';
 
     const body = $('aaaEodModalBody');
     if (body) {
@@ -22493,10 +22653,12 @@ initPaperworkSection();
         info.followUps.slice(0, 24).forEach(f => {
           const pillCls = f.state === 'absent' ? 'pill miss' : 'pill warn';
           const stTxt = f.state === 'absent' ? 'Absent (full catch-up)' : (f.state === 'again' ? 'Not yet (reteach)' : 'Partly (bridge)');
-          list.append(el('div', { class: 'aaa-ev-item' },
+          const row = el('div', { class: 'aaa-ev-item' });
+          row.append(
             el('span', {}, localDisplayLabel(f.n, roster) + ' · P' + f.p + ' ' + f.path + ' ' + f.subj + ' — ' + f.title),
             el('span', { class: pillCls }, stTxt + ' · ' + paperColourForPath(f.path))
-          ));
+          );
+          list.append(row);
         });
         box1.append(list);
       }
@@ -22507,10 +22669,12 @@ initPaperworkSection();
         box2.append(el('h3', {}, '2 · Next School Day Copier Checklist (' + info.nextDay.dayName + ' · Week ' + info.nextDay.w + ' · ' + info.nextDay.totalCopies + ' copies)'));
         const list2 = el('div', { style: 'display:grid;gap:4px;margin-top:6px' });
         info.nextDay.rows.forEach(r => {
-          list2.append(el('div', { class: 'aaa-ev-item' },
+          const row2 = el('div', { class: 'aaa-ev-item' });
+          row2.append(
             el('span', {}, 'P' + r.p + ' (' + r.time + ') · ' + r.group + ' ' + r.subj + ' — ' + r.title),
             el('span', { class: 'pill' }, r.copies + ' copies · ' + r.paper + (r.reteach ? (' · ' + r.reteach + ' reteach') : ''))
-          ));
+          );
+          list2.append(row2);
         });
         box2.append(list2);
         body.append(box2);
@@ -22520,24 +22684,51 @@ initPaperworkSection();
     if (!dlg.open) dlg.showModal();
   }
 
+  function anyBlockingModalOpen(){
+    return ['boardDialog', 'aaaTargetSuggestDialog', 'aaaWeeklyReportDialog', 'aaaGraphsDialog', 'aaaMatrixDialog', 'aaaPupil360Dialog', 'aaaQaPackDialog', 'aaaTermReviewDialog', 'aaaPostcardsDialog', 'aaaEodPrintDialog']
+      .some(id => !!$(id)?.open);
+  }
+
+  function flushPendingAutoEod(){
+    if (!pendingAutoEod || !isEodAutoPopupEnabled()) return;
+    if (anyBlockingModalOpen()) return;
+    const ctx = pendingAutoEod;
+    pendingAutoEod = null;
+    const dayKey = (termCfg.termCode || 'A2') + '|W' + ctx.w + '|' + ctx.day;
+    const shownMap = read(EOD_SHOWN_KEY, {}) || {};
+    if (shownMap[dayKey]) return;
+    shownMap[dayKey] = Date.now();
+    write(EOD_SHOWN_KEY, shownMap);
+    openEodPrintModal({ w: ctx.w, day: ctx.day, autoTriggered: true });
+  }
+
+  ['boardDialog', 'aaaTargetSuggestDialog', 'aaaWeeklyReportDialog', 'aaaGraphsDialog', 'aaaMatrixDialog', 'aaaPupil360Dialog', 'aaaQaPackDialog'].forEach(id => {
+    $(id)?.addEventListener('close', () => setTimeout(flushPendingAutoEod, 120));
+  });
+
   function onLessonTallied(slot, wasExplicitSave = false){
     refreshWeeklyReportPrompt();
     if (typeof scheduleAutoPhoneSync === 'function') scheduleAutoPhoneSync();
     if (!slot || !slot.w || !slot.day) return;
+    if (!isEodAutoPopupEnabled()) return;
     const info = evaluateDayPackReadiness(+slot.w, slot.day);
     if (!info.totalLessons) return;
 
     const slotLessons = info.expanded.filter(x => x.p === +slot.p);
     const slotDone = slotLessons.length > 0 && slotLessons.every(x => x.isComplete);
-    const isFinalPeriodExplicit = wasExplicitSave && +slot.p === info.maxPeriod && slotDone;
-    if (!info.allComplete && !isFinalPeriodExplicit) return;
+    const isFinalPeriodDone = +slot.p === info.maxPeriod && slotDone;
+    const isFinalPeriodSaved = wasExplicitSave && +slot.p === info.maxPeriod && slotLessons.some(x => x.marked > 0);
+    if (!info.allComplete && !isFinalPeriodDone && !isFinalPeriodSaved) return;
 
     const dayKey = (termCfg.termCode || 'A2') + '|W' + slot.w + '|' + slot.day;
     const shownMap = read(EOD_SHOWN_KEY, {}) || {};
     if (shownMap[dayKey]) return;
 
-    // Avoid colliding if another modal is currently open
-    if ($('boardDialog')?.open || $('aaaTargetSuggestDialog')?.open || $('aaaWeeklyReportDialog')?.open) return;
+    // Queue if another modal is open so it opens cleanly the instant the teacher closes that modal
+    if (anyBlockingModalOpen()) {
+      pendingAutoEod = { w: +slot.w, day: slot.day };
+      return;
+    }
 
     shownMap[dayKey] = Date.now();
     write(EOD_SHOWN_KEY, shownMap);
@@ -22549,11 +22740,29 @@ initPaperworkSection();
   $('aaaPrintCombinedEodBtn')?.addEventListener('click', () => triggerEodPrint('combined'));
   $('aaaPrintTodayCatchupsOnlyBtn')?.addEventListener('click', () => triggerEodPrint('today'));
   $('aaaPrintTomorrowOnlyBtn')?.addEventListener('click', () => triggerEodPrint('tomorrow'));
+  $('aaaModalSaveEodHtmlBtn')?.addEventListener('click', () => {
+    const info = evaluateDayPackReadiness(activeEodCtx.w, activeEodCtx.day);
+    const f = buildStandaloneEodHtmlFile(info, 'combined');
+    downloadFile(f);
+    if ($('aaaEodModalStatus')) $('aaaEodModalStatus').textContent = '✓ Saved printable ' + f.name + '.';
+  });
   $('aaaModalSaveDayPackBtn')?.addEventListener('click', async () => {
     await saveTodaysPack();
     if ($('aaaEodModalStatus')) $('aaaEodModalStatus').textContent = $('eodStatus')?.textContent || '✓ Saved today’s DAY_PACK.';
   });
-  $('aaaModalSaveToInboxBtn')?.addEventListener('click', () => {
+  $('aaaModalSaveToInboxBtn')?.addEventListener('click', async () => {
+    const cloudRoot = preferredWritableCloudRoot();
+    if (cloudRoot && await verifyDirPermission(cloudRoot, 'readwrite')) {
+      const info = evaluateDayPackReadiness(activeEodCtx.w, activeEodCtx.day);
+      const f = buildStandaloneEodHtmlFile(info, 'combined');
+      const fh = await cloudRoot.getFileHandle(f.name, { create: true });
+      const wr = await fh.createWritable();
+      await wr.write(f);
+      await wr.close();
+      if (!$('aaaCloudBrowserBody')?.hidden) await loadCurrentCloudFolder();
+      if ($('aaaEodModalStatus')) $('aaaEodModalStatus').textContent = '✓ Saved ' + f.name + ' straight into "' + cloudRoot.name + '".';
+      return;
+    }
     $('aaaSavePackToDriveBtn')?.click();
     setTimeout(() => {
       if ($('aaaEodModalStatus')) $('aaaEodModalStatus').textContent = $('eodStatus')?.textContent || '✓ Saved pack to _INBOX.';
@@ -22566,13 +22775,591 @@ initPaperworkSection();
   });
 
   // =========================================================================
-  // 14. Automatic Weekly Per-Pupil Attainment, Effort, IEDP & Attendance Reports
+  // 13B. Unified Timeframe Picker & Filtering Engine (Shared Across Reports & Graphs)
+  // =========================================================================
+  function defaultActiveWeekNum(){
+    const maxW = termCfg.weeksCount || 7;
+    const activeW = currentActiveSlot(new Date())?.slot?.w || schoolWeek(new Date()) || 1;
+    return Math.max(1, Math.min(maxW, +activeW || 1));
+  }
+
+  function resolveTimeframe(spec){
+    const maxW = termCfg.weeksCount || 7;
+    const curW = defaultActiveWeekNum();
+    let preset = 'this_week';
+    let fromW = curW, toW = curW;
+    let customFromDate = '', customToDate = '';
+
+    if (typeof spec === 'number' && Number.isFinite(spec)) {
+      fromW = Math.max(1, Math.min(maxW, +spec));
+      toW = fromW;
+      preset = fromW === curW ? 'this_week' : (fromW === Math.max(1, curW - 1) ? 'last_week' : 'custom');
+    } else if (typeof spec === 'string') {
+      if (spec === 'term' || spec === 'half_term') preset = 'half_term';
+      else if (spec === 'week' || spec === 'this_week') preset = 'this_week';
+      else if (spec === 'last_week') preset = 'last_week';
+      else if (spec === 'recent2' || spec === 'last_2') preset = 'last_2';
+      else if (spec === 'last_4') preset = 'last_4';
+      else preset = 'this_week';
+    } else if (spec && typeof spec === 'object') {
+      preset = spec.preset || 'this_week';
+      if (spec.fromWeek) fromW = Math.max(1, Math.min(maxW, +spec.fromWeek));
+      if (spec.toWeek) toW = Math.max(1, Math.min(maxW, +spec.toWeek));
+      if (spec.fromDate) customFromDate = String(spec.fromDate).slice(0, 10);
+      if (spec.toDate) customToDate = String(spec.toDate).slice(0, 10);
+    }
+
+    if (preset === 'this_week') { fromW = curW; toW = curW; }
+    else if (preset === 'last_week') { fromW = Math.max(1, curW - 1); toW = fromW; }
+    else if (preset === 'last_2') { fromW = Math.max(1, curW - 1); toW = curW; }
+    else if (preset === 'last_4') { fromW = Math.max(1, curW - 3); toW = curW; }
+    else if (preset === 'half_term') { fromW = 1; toW = maxW; }
+
+    if (fromW > toW) { const tmp = fromW; fromW = toW; toW = tmp; }
+
+    let fromDate = dateISO(lessonDate(fromW, 'Monday'));
+    let toDate = dateISO(lessonDate(toW, 'Friday'));
+    if (preset === 'custom' && customFromDate && customToDate) {
+      fromDate = customFromDate <= customToDate ? customFromDate : customToDate;
+      toDate = customFromDate <= customToDate ? customToDate : customFromDate;
+      // Align week span to dates
+      let minMatchW = maxW, maxMatchW = 1, foundW = false;
+      for (let w = 1; w <= maxW; w++) {
+        const wMon = dateISO(lessonDate(w, 'Monday'));
+        const wFri = dateISO(lessonDate(w, 'Friday'));
+        if (wFri >= fromDate && wMon <= toDate) {
+          if (w < minMatchW) minMatchW = w;
+          if (w > maxMatchW) maxMatchW = w;
+          foundW = true;
+        }
+      }
+      if (foundW) { fromW = minMatchW; toW = maxMatchW; }
+    }
+
+    const weeks = [];
+    for (let w = fromW; w <= toW; w++) weeks.push(w);
+    const rangeUk = ukDateFormat(fromDate) + ' – ' + ukDateFormat(toDate);
+    let label = '';
+    let shortTag = '';
+    if (preset === 'half_term' || (fromW === 1 && toW === maxW && preset !== 'custom')) {
+      label = 'Whole Half-Term W1–W' + maxW + ' (' + rangeUk + ')';
+      shortTag = 'W01-W0' + maxW;
+    } else if (fromW === toW && fromDate === dateISO(lessonDate(fromW, 'Monday')) && toDate === dateISO(lessonDate(fromW, 'Friday'))) {
+      label = 'Week ' + fromW + ' (' + rangeUk + ')';
+      shortTag = 'W0' + fromW;
+    } else if (preset === 'custom' && customFromDate && customToDate && (fromDate !== dateISO(lessonDate(fromW, 'Monday')) || toDate !== dateISO(lessonDate(toW, 'Friday')))) {
+      label = 'Custom (' + rangeUk + ')';
+      shortTag = fromDate.replace(/-/g, '') + '-' + toDate.replace(/-/g, '');
+    } else {
+      label = 'Weeks ' + fromW + '–' + toW + ' (' + rangeUk + ')';
+      shortTag = 'W0' + fromW + '-W0' + toW;
+    }
+
+    return {
+      preset,
+      fromWeek: fromW,
+      toWeek: toW,
+      fromDate,
+      toDate,
+      rangeUk,
+      weeks,
+      singleWeek: fromW === toW,
+      label,
+      shortTag
+    };
+  }
+
+  function tallyMatchesTimeframe(weekNum, dayName, tf){
+    const w = +weekNum || 0;
+    if (!w) return false;
+    if (DAYS.includes(dayName)) {
+      const iso = dateISO(lessonDate(w, dayName));
+      return iso >= tf.fromDate && iso <= tf.toDate;
+    }
+    return w >= tf.fromWeek && w <= tf.toWeek;
+  }
+
+  function isoMatchesTimeframe(iso, tf, allowBlank = true){
+    if (!iso) return allowBlank;
+    const s = String(iso).slice(0, 10);
+    return s >= tf.fromDate && s <= tf.toDate;
+  }
+
+  function countTimeframeSnapshot(tf, pathFilter = 'ALL', pupilFilter = 0){
+    const roster = buildRoster();
+    const tallies = read(KEYS.tally, {}) || {};
+    const lessonSlots = new Set();
+    const pupilSet = new Set();
+    let entries = 0;
+    Object.entries(tallies).forEach(([k, rec]) => {
+      if (!rec || !['got', 'nearly', 'again', 'absent', 'unchecked'].includes(rec.state)) return;
+      const parts = k.split('|');
+      if (parts.length < 4) return;
+      const rw = +parts[0], rDay = parts[1], rP = parts[2], pn = +parts[3];
+      if (!tallyMatchesTimeframe(rw, rDay, tf)) return;
+      if (pupilFilter > 0 && pn !== +pupilFilter) return;
+      if (pathFilter && pathFilter !== 'ALL' && (roster.groupByNum[pn] || 'GROW') !== pathFilter) return;
+      lessonSlots.add(rw + '|' + rDay + '|' + rP);
+      pupilSet.add(pn);
+      entries++;
+    });
+    return { lessons: lessonSlots.size, pupils: pupilSet.size, entries };
+  }
+
+  function renderTimeframeBar(mountEl, currentTf, onChange, opts = {}){
+    if (!mountEl) return;
+    const tf = resolveTimeframe(currentTf);
+    const maxW = termCfg.weeksCount || 7;
+    const snap = countTimeframeSnapshot(tf, opts.pathFilter || 'ALL', opts.pupilFilter || 0);
+
+    const bar = el('div', { class: 'aaa-tf-bar', 'data-tf-bar': opts.id || 'tf' });
+    const presetsRow = el('div', { class: 'aaa-tf-presets', role: 'group', 'aria-label': 'Quick timeframe presets' });
+    presetsRow.append(el('strong', { style: 'font-size:13.5px;margin-right:2px' }, 'Timeframe:'));
+    [
+      ['this_week', 'This week'],
+      ['last_week', 'Last week'],
+      ['last_2', 'Last 2 weeks'],
+      ['last_4', 'Last 4 weeks'],
+      ['half_term', 'Whole half-term'],
+      ['custom', 'Custom dates']
+    ].forEach(([pid, plbl]) => {
+      const b = el('button', {
+        type: 'button',
+        'data-tf-preset': pid,
+        'aria-pressed': String(tf.preset === pid)
+      }, plbl);
+      b.onclick = () => {
+        if (pid === 'custom') {
+          onChange(resolveTimeframe({ preset: 'custom', fromWeek: tf.fromWeek, toWeek: tf.toWeek, fromDate: tf.fromDate, toDate: tf.toDate }));
+        } else {
+          onChange(resolveTimeframe(pid));
+        }
+      };
+      presetsRow.append(b);
+    });
+    bar.append(presetsRow);
+
+    const customRow = el('div', { class: 'aaa-tf-custom' });
+    const mkWLabel = (txt, attr, curVal) => {
+      const lb = el('label', {});
+      lb.append(el('span', {}, txt));
+      const sel = el('select', { [attr]: '1', 'aria-label': txt + ' week' });
+      for (let w = 1; w <= maxW; w++) {
+        const o = el('option', { value: String(w) }, 'W' + w);
+        if (w === curVal) o.selected = true;
+        sel.append(o);
+      }
+      lb.append(sel);
+      return { lb, sel };
+    };
+    const fromWObj = mkWLabel('From', 'data-tf-from-w', tf.fromWeek);
+    const toWObj = mkWLabel('To', 'data-tf-to-w', tf.toWeek);
+    fromWObj.sel.onchange = () => {
+      const fw = +fromWObj.sel.value || 1;
+      const tw = Math.max(fw, +toWObj.sel.value || fw);
+      onChange(resolveTimeframe({ preset: 'custom', fromWeek: fw, toWeek: tw }));
+    };
+    toWObj.sel.onchange = () => {
+      const tw = +toWObj.sel.value || 1;
+      const fw = Math.min(tw, +fromWObj.sel.value || 1);
+      onChange(resolveTimeframe({ preset: 'custom', fromWeek: fw, toWeek: tw }));
+    };
+
+    const fromDLbl = el('label', {});
+    fromDLbl.append(el('span', {}, 'Dates:'));
+    const fromDIn = el('input', { type: 'date', value: tf.fromDate, 'data-tf-from-d': '1', 'aria-label': 'From date' });
+    fromDLbl.append(fromDIn);
+
+    const toDLbl = el('label', {});
+    toDLbl.append(el('span', {}, 'to'));
+    const toDIn = el('input', { type: 'date', value: tf.toDate, 'data-tf-to-d': '1', 'aria-label': 'To date' });
+    toDLbl.append(toDIn);
+
+    const applyDates = () => {
+      const fd = fromDIn.value || tf.fromDate;
+      const td = toDIn.value || tf.toDate;
+      onChange(resolveTimeframe({ preset: 'custom', fromDate: fd, toDate: td }));
+    };
+    fromDIn.onchange = applyDates;
+    toDIn.onchange = applyDates;
+
+    const meta = el('span', { class: 'aaa-tf-meta', 'data-tf-summary': '1' },
+      tf.label + ' · ' + snap.lessons + ' lesson' + (snap.lessons === 1 ? '' : 's') + ' recorded'
+    );
+    customRow.append(fromWObj.lb, toWObj.lb, fromDLbl, toDLbl, meta);
+    bar.append(customRow);
+
+    mountEl.replaceChildren(bar);
+  }
+
+  // =========================================================================
+  // 13C. Pure Inline SVG Charting Engine (CSP-Safe, Print-Ready A4 Graphs)
+  // =========================================================================
+  function svgEsc(s){
+    return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function svgRagFill(pct){
+    if (pct === null || pct === undefined) return '#94a3b8';
+    return pct >= 75 ? '#157347' : (pct >= 50 ? '#b4690e' : '#b42318');
+  }
+
+  function buildSvgEmptyChart(title, message, height = 120){
+    const w = 440;
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + ' ' + height + '" class="aaa-chart-svg" role="img" aria-label="' + svgEsc(title + ': ' + message) + '">'
+      + '<title>' + svgEsc(title) + '</title>'
+      + '<rect x="1" y="1" width="' + (w - 2) + '" height="' + (height - 2) + '" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="4 3"/>'
+      + '<text x="' + (w / 2) + '" y="' + Math.round(height / 2 + 4) + '" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="#475569">' + svgEsc(message) + '</text>'
+      + '</svg>';
+  }
+
+  function buildSvgSubjectBars(subjects, opts = {}){
+    const compact = !!opts.compact;
+    const maxRows = opts.maxRows || (compact ? 7 : 18);
+    const list = (subjects || [])
+      .filter(s => s && (s.checked > 0 || (s.got + s.partly + s.notyet) > 0))
+      .map(s => {
+        const checked = s.checked !== undefined ? s.checked : (s.got + s.partly + s.notyet);
+        const pct = s.pct !== undefined && s.pct !== null ? s.pct : (checked ? Math.round((s.got / checked) * 100) : 0);
+        return { subj: s.subj || s.label || 'Subject', got: s.got || 0, checked, pct };
+      })
+      .sort((a, b) => b.pct - a.pct || b.checked - a.checked)
+      .slice(0, maxRows);
+
+    if (!list.length) return buildSvgEmptyChart('Subject mastery chart', 'No checked subject lessons in this timeframe yet.', compact ? 110 : 140);
+
+    const W = 440;
+    const labelW = compact ? 116 : 132;
+    const rightW = compact ? 74 : 84;
+    const barW = W - labelW - rightW - 10;
+    const rowH = compact ? 20 : 25;
+    const topPad = compact ? 16 : 20;
+    const botPad = compact ? 16 : 20;
+    const H = topPad + list.length * rowH + botPad;
+    const targetX = labelW + Math.round(barW * 0.75);
+
+    let out = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" class="aaa-chart-svg" role="img" aria-label="Subject mastery percentage bar chart">'
+      + '<title>Subject Mastery Percentage</title>'
+      + '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#ffffff" rx="6"/>';
+
+    // Gridlines 0%, 50%, 75%, 100%
+    [0, 50, 75, 100].forEach(tick => {
+      const tx = labelW + Math.round((barW * tick) / 100);
+      const isTarget = tick === 75;
+      out += '<line x1="' + tx + '" y1="' + (topPad - 4) + '" x2="' + tx + '" y2="' + (H - botPad + 2) + '" stroke="' + (isTarget ? '#155e95' : '#e2e8f0') + '" stroke-width="' + (isTarget ? '1.3' : '1') + '"' + (isTarget ? ' stroke-dasharray="3 3"' : '') + '/>';
+      out += '<text x="' + tx + '" y="' + (H - 4) + '" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" fill="' + (isTarget ? '#155e95' : '#64748b') + '">' + tick + '%</text>';
+    });
+    out += '<text x="' + targetX + '" y="10" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" font-weight="700" fill="#155e95">75% target</text>';
+
+    list.forEach((item, i) => {
+      const y = topPad + i * rowH;
+      const bh = compact ? 13 : 16;
+      const by = y + Math.round((rowH - bh) / 2);
+      const fw = Math.max(2, Math.round((barW * Math.max(0, Math.min(100, item.pct))) / 100));
+      const col = svgRagFill(item.pct);
+      const shortSubj = item.subj.length > (compact ? 16 : 19) ? (item.subj.slice(0, compact ? 15 : 18) + '…') : item.subj;
+      out += '<text x="' + (labelW - 6) + '" y="' + (by + bh - 2) + '" text-anchor="end" font-family="system-ui,sans-serif" font-size="' + (compact ? '10.5' : '11.5') + '" font-weight="600" fill="#14243a">' + svgEsc(shortSubj) + '</text>';
+      out += '<rect x="' + labelW + '" y="' + by + '" width="' + barW + '" height="' + bh + '" rx="3" fill="#eef2f6"/>';
+      out += '<rect x="' + labelW + '" y="' + by + '" width="' + fw + '" height="' + bh + '" rx="3" fill="' + col + '"/>';
+      out += '<text x="' + (labelW + barW + 6) + '" y="' + (by + bh - 2) + '" font-family="system-ui,sans-serif" font-size="' + (compact ? '10' : '11') + '" font-weight="700" fill="#14243a">' + item.pct + '% (' + item.got + '/' + item.checked + ')</text>';
+    });
+    out += '</svg>';
+    return out;
+  }
+
+  function buildSvgTrendLines(points, opts = {}){
+    const compact = !!opts.compact;
+    const pts = (points || []).filter(Boolean);
+    const hasAny = pts.some(p => p.mastPct !== null || p.attPct !== null || p.effortPct !== null);
+    if (!pts.length || !hasAny) {
+      return buildSvgEmptyChart('Progress trend chart', 'Add lesson tallies to plot mastery & attendance trends.', compact ? 120 : 165);
+    }
+
+    const W = 440;
+    const H = compact ? 152 : 205;
+    const padL = 34, padR = 16, padT = 24, padB = 26;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const xAt = i => pts.length === 1 ? (padL + plotW / 2) : (padL + (plotW * i) / (pts.length - 1));
+    const yAt = pct => padT + plotH - (plotH * Math.max(0, Math.min(100, pct))) / 100;
+
+    let out = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" class="aaa-chart-svg" role="img" aria-label="Mastery and attendance trend graph">'
+      + '<title>Mastery, Attendance and Effort Trend</title>'
+      + '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#ffffff" rx="6"/>';
+
+    // Legend top
+    out += '<circle cx="42" cy="11" r="3.5" fill="#155e95"/><text x="50" y="14" font-family="system-ui,sans-serif" font-size="10" font-weight="700" fill="#155e95">Mastery %</text>';
+    out += '<line x1="112" y1="11" x2="128" y2="11" stroke="#157347" stroke-width="2" stroke-dasharray="4 2"/><text x="133" y="14" font-family="system-ui,sans-serif" font-size="10" font-weight="700" fill="#157347">Attendance %</text>';
+    const hasEff = pts.some(p => p.effortPct !== null && p.effortPct !== undefined);
+    if (hasEff) {
+      out += '<rect x="214" y="7.5" width="7" height="7" transform="rotate(45 217.5 11)" fill="#b4690e"/><text x="226" y="14" font-family="system-ui,sans-serif" font-size="10" font-weight="700" fill="#b4690e">Effort score</text>';
+    }
+
+    // Y gridlines
+    [0, 25, 50, 75, 100].forEach(v => {
+      const gy = Math.round(yAt(v));
+      const isT = v === 75;
+      out += '<line x1="' + padL + '" y1="' + gy + '" x2="' + (W - padR) + '" y2="' + gy + '" stroke="' + (isT ? '#93c5fd' : '#e2e8f0') + '" stroke-width="1"' + (isT ? ' stroke-dasharray="3 3"' : '') + '/>';
+      out += '<text x="' + (padL - 5) + '" y="' + (gy + 3.5) + '" text-anchor="end" font-family="system-ui,sans-serif" font-size="9.5" fill="#64748b">' + v + '%</text>';
+    });
+
+    // X labels
+    pts.forEach((p, i) => {
+      const gx = Math.round(xAt(i));
+      out += '<text x="' + gx + '" y="' + (H - 7) + '" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="600" fill="#334155">' + svgEsc(p.label) + '</text>';
+    });
+
+    // Helper for polyline segments (breaks gracefully on null)
+    const drawSeries = (key, color, dashed, fillArea) => {
+      const coords = pts.map((p, i) => (p[key] !== null && p[key] !== undefined) ? [Math.round(xAt(i)), Math.round(yAt(p[key])), p[key]] : null);
+      let seg = [];
+      const flush = () => {
+        if (seg.length >= 2) {
+          const poly = seg.map(c => c[0] + ',' + c[1]).join(' ');
+          if (fillArea) {
+            const baseY = Math.round(yAt(0));
+            const areaPts = seg[0][0] + ',' + baseY + ' ' + poly + ' ' + seg[seg.length - 1][0] + ',' + baseY;
+            out += '<polygon points="' + areaPts + '" fill="' + color + '" fill-opacity="0.10"/>';
+          }
+          out += '<polyline fill="none" stroke="' + color + '" stroke-width="2.2"' + (dashed ? ' stroke-dasharray="5 3"' : '') + ' points="' + poly + '"/>';
+        }
+        seg = [];
+      };
+      coords.forEach(c => { if (c) seg.push(c); else flush(); });
+      flush();
+      return coords;
+    };
+
+    const attCoords = drawSeries('attPct', '#157347', true, false);
+    const mastCoords = drawSeries('mastPct', '#155e95', false, true);
+    const effCoords = hasEff ? drawSeries('effortPct', '#b4690e', false, false) : [];
+
+    attCoords.forEach(c => {
+      if (!c) return;
+      out += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="3" fill="#ffffff" stroke="#157347" stroke-width="1.8"/>';
+    });
+    effCoords.forEach(c => {
+      if (!c) return;
+      out += '<rect x="' + (c[0] - 3.2) + '" y="' + (c[1] - 3.2) + '" width="6.4" height="6.4" transform="rotate(45 ' + c[0] + ' ' + c[1] + ')" fill="#b4690e"/>';
+    });
+    mastCoords.forEach(c => {
+      if (!c) return;
+      out += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="3.8" fill="#155e95" stroke="#ffffff" stroke-width="1.4"/>';
+      const ly = c[1] > padT + 14 ? (c[1] - 7) : (c[1] + 13);
+      out += '<text x="' + c[0] + '" y="' + ly + '" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" font-weight="700" fill="#155e95">' + c[2] + '%</text>';
+    });
+
+    out += '</svg>';
+    return out;
+  }
+
+  function buildSvgComparisonBars(items, opts = {}){
+    const list = (items || []).filter(Boolean);
+    if (!list.length) return buildSvgEmptyChart(opts.title || 'Comparison chart', 'No comparison data in this timeframe yet.', 140);
+
+    const showIndep = !!opts.showIndep;
+    const W = 440;
+    const labelW = opts.labelW || 114;
+    const rightW = 54;
+    const barW = W - labelW - rightW - 8;
+    const subBars = showIndep ? 3 : 2;
+    const barH = showIndep ? 9 : 11;
+    const rowH = subBars * (barH + 2) + 12;
+    const topPad = 24;
+    const botPad = 18;
+    const H = topPad + list.length * rowH + botPad;
+
+    let out = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" class="aaa-chart-svg" role="img" aria-label="' + svgEsc(opts.title || 'Comparison bar chart') + '">'
+      + '<title>' + svgEsc(opts.title || 'Comparison bar chart') + '</title>'
+      + '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#ffffff" rx="6"/>';
+
+    // Legend
+    out += '<rect x="' + labelW + '" y="6" width="10" height="8" rx="2" fill="#155e95"/><text x="' + (labelW + 14) + '" y="13.5" font-family="system-ui,sans-serif" font-size="10" font-weight="700" fill="#155e95">Mastery %</text>';
+    out += '<rect x="' + (labelW + 84) + '" y="6" width="10" height="8" rx="2" fill="#157347"/><text x="' + (labelW + 98) + '" y="13.5" font-family="system-ui,sans-serif" font-size="10" font-weight="700" fill="#157347">Attendance %</text>';
+    if (showIndep) {
+      out += '<rect x="' + (labelW + 184) + '" y="6" width="10" height="8" rx="2" fill="#6d28d9"/><text x="' + (labelW + 198) + '" y="13.5" font-family="system-ui,sans-serif" font-size="10" font-weight="700" fill="#6d28d9">Indep (I) %</text>';
+    }
+
+    [0, 50, 75, 100].forEach(tick => {
+      const tx = labelW + Math.round((barW * tick) / 100);
+      out += '<line x1="' + tx + '" y1="' + (topPad - 3) + '" x2="' + tx + '" y2="' + (H - botPad + 2) + '" stroke="' + (tick === 75 ? '#93c5fd' : '#e2e8f0') + '" stroke-width="1"' + (tick === 75 ? ' stroke-dasharray="3 3"' : '') + '/>';
+      out += '<text x="' + tx + '" y="' + (H - 4) + '" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" fill="#64748b">' + tick + '%</text>';
+    });
+
+    list.forEach((it, idx) => {
+      const y0 = topPad + idx * rowH;
+      const shortLbl = String(it.label || '').length > 16 ? (String(it.label).slice(0, 15) + '…') : String(it.label || '');
+      out += '<text x="' + (labelW - 6) + '" y="' + (y0 + 14) + '" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#14243a">' + svgEsc(shortLbl) + '</text>';
+      if (it.sub) {
+        out += '<text x="' + (labelW - 6) + '" y="' + (y0 + 25) + '" text-anchor="end" font-family="system-ui,sans-serif" font-size="9" fill="#64748b">' + svgEsc(it.sub) + '</text>';
+      }
+      const metrics = [
+        { val: it.mastPct, col: '#155e95' },
+        { val: it.attPct, col: '#157347' }
+      ];
+      if (showIndep) metrics.push({ val: it.indepPct, col: '#6d28d9' });
+      metrics.forEach((m, mi) => {
+        const by = y0 + mi * (barH + 2) + 2;
+        out += '<rect x="' + labelW + '" y="' + by + '" width="' + barW + '" height="' + barH + '" rx="2.5" fill="#f1f5f9"/>';
+        if (m.val !== null && m.val !== undefined) {
+          const fw = Math.max(2, Math.round((barW * Math.max(0, Math.min(100, m.val))) / 100));
+          out += '<rect x="' + labelW + '" y="' + by + '" width="' + fw + '" height="' + barH + '" rx="2.5" fill="' + m.col + '"/>';
+          out += '<text x="' + (labelW + barW + 5) + '" y="' + (by + barH - 1.5) + '" font-family="system-ui,sans-serif" font-size="9.5" font-weight="700" fill="' + m.col + '">' + m.val + '%</text>';
+        } else {
+          out += '<text x="' + (labelW + barW + 5) + '" y="' + (by + barH - 1.5) + '" font-family="system-ui,sans-serif" font-size="9.5" fill="#94a3b8">—</text>';
+        }
+      });
+    });
+
+    out += '</svg>';
+    return out;
+  }
+
+  function buildSvgBarriersChart(barriers, opts = {}){
+    const keys = [
+      ['concept', 'Concept / Understanding', '#155e95'],
+      ['vocab', 'Vocabulary / Language', '#7c3aed'],
+      ['stamina', 'Task Stamina / Focus', '#b4690e'],
+      ['regulation', 'Regulation / Sensory', '#b42318']
+    ];
+    const counts = keys.map(([k, lbl, col]) => ({ lbl, col, val: Number(barriers?.[k]) || 0 }));
+    const maxV = Math.max(1, ...counts.map(c => c.val));
+    const total = counts.reduce((a, c) => a + c.val, 0);
+    if (!total) return buildSvgEmptyChart('Learning barriers chart', 'Zero learning barrier tags recorded in this timeframe.', 115);
+
+    const W = 440, labelW = 148, rightW = 68, barW = W - labelW - rightW - 8;
+    const rowH = 26, topPad = 10, botPad = 10;
+    const H = topPad + counts.length * rowH + botPad;
+    let out = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" class="aaa-chart-svg" role="img" aria-label="Recorded learning barriers bar chart">'
+      + '<title>Recorded Learning Barriers</title>'
+      + '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#ffffff" rx="6"/>';
+    counts.forEach((c, i) => {
+      const y = topPad + i * rowH;
+      const by = y + 5;
+      const fw = c.val ? Math.max(4, Math.round((barW * c.val) / maxV)) : 0;
+      const share = Math.round((c.val / total) * 100);
+      out += '<text x="' + (labelW - 6) + '" y="' + (by + 12) + '" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#14243a">' + svgEsc(c.lbl) + '</text>';
+      out += '<rect x="' + labelW + '" y="' + by + '" width="' + barW + '" height="15" rx="3" fill="#eef2f6"/>';
+      if (fw) out += '<rect x="' + labelW + '" y="' + by + '" width="' + fw + '" height="15" rx="3" fill="' + c.col + '"/>';
+      out += '<text x="' + (labelW + barW + 6) + '" y="' + (by + 12) + '" font-family="system-ui,sans-serif" font-size="10.5" font-weight="700" fill="#14243a">' + c.val + ' (' + share + '%)</text>';
+    });
+    out += '</svg>';
+    return out;
+  }
+
+  function buildSvgCheckpointsChart(cpPoints){
+    const pts = (cpPoints || []).filter(p => Number.isFinite(p.pct));
+    if (!pts.length) return buildSvgEmptyChart('Assessment checkpoints', 'Log Baseline or Mid-Term Checkpoints in the Attainment Matrix to plot value-added progress.', 115);
+
+    const W = 440, H = 165, padL = 36, padR = 18, padT = 20, padB = 34;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const slotW = plotW / pts.length;
+    const bw = Math.min(44, Math.max(18, Math.floor(slotW * 0.56)));
+    let out = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" class="aaa-chart-svg" role="img" aria-label="Assessment checkpoint progression chart">'
+      + '<title>Assessment Checkpoint Scores</title>'
+      + '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#ffffff" rx="6"/>';
+    [0, 50, 75, 100].forEach(v => {
+      const gy = Math.round(padT + plotH - (plotH * v) / 100);
+      out += '<line x1="' + padL + '" y1="' + gy + '" x2="' + (W - padR) + '" y2="' + gy + '" stroke="#e2e8f0" stroke-width="1"/>';
+      out += '<text x="' + (padL - 5) + '" y="' + (gy + 3.5) + '" text-anchor="end" font-family="system-ui,sans-serif" font-size="9.5" fill="#64748b">' + v + '%</text>';
+    });
+    pts.forEach((p, i) => {
+      const cx = Math.round(padL + slotW * i + slotW / 2);
+      const bh = Math.max(3, Math.round((plotH * p.pct) / 100));
+      const by = Math.round(padT + plotH - bh);
+      const col = svgRagFill(p.pct);
+      const shortT = p.title.length > 12 ? (p.title.slice(0, 11) + '…') : p.title;
+      out += '<rect x="' + Math.round(cx - bw / 2) + '" y="' + by + '" width="' + bw + '" height="' + bh + '" rx="3" fill="' + col + '"/>';
+      out += '<text x="' + cx + '" y="' + (by - 4) + '" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="700" fill="#14243a">' + p.pct + '%</text>';
+      out += '<text x="' + cx + '" y="' + (H - 16) + '" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" font-weight="600" fill="#334155">' + svgEsc(shortT) + '</text>';
+      if (p.sub) out += '<text x="' + cx + '" y="' + (H - 5) + '" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8.5" fill="#64748b">' + svgEsc(p.sub) + '</text>';
+    });
+    out += '</svg>';
+    return out;
+  }
+
+  function effortGradeToPct(g){
+    const n = +g || 0;
+    if (n === 1) return 100;
+    if (n === 2) return 75;
+    if (n === 3) return 50;
+    if (n === 4) return 25;
+    return null;
+  }
+
+  function buildTimeframeTrendSeries(pupilNums, tf, tallies, effStore, subjFilter = ''){
+    const tc = termCfg.termCode || 'A2';
+    const pSet = new Set((pupilNums || []).map(Number));
+    const single = tf.fromWeek === tf.toWeek;
+    const buckets = [];
+    if (single) {
+      DAYS.forEach(d => {
+        const iso = dateISO(lessonDate(tf.fromWeek, d));
+        if (iso >= tf.fromDate && iso <= tf.toDate) {
+          buckets.push({ key: d, label: d.slice(0, 3), pres: 0, tot: 0, got: 0, checked: 0, effSum: 0, effCnt: 0 });
+        }
+      });
+    } else {
+      tf.weeks.forEach(w => {
+        buckets.push({ key: 'W' + w, w, label: 'W' + w, pres: 0, tot: 0, got: 0, checked: 0, effSum: 0, effCnt: 0 });
+      });
+    }
+    const bMap = new Map(buckets.map(b => [b.key, b]));
+
+    Object.entries(tallies || {}).forEach(([k, rec]) => {
+      if (!rec || !rec.state) return;
+      const parts = k.split('|');
+      if (parts.length < 4) return;
+      const rw = +parts[0], rDay = parts[1], pn = +parts[3];
+      if (!pSet.has(pn)) return;
+      if (!tallyMatchesTimeframe(rw, rDay, tf)) return;
+      if (subjFilter) {
+        const s = String(rec.subj || c1SubjectForCode(rec.code || '', 'Lesson')).trim();
+        if (s !== subjFilter) return;
+      }
+      const b = bMap.get(single ? rDay : ('W' + rw));
+      if (!b) return;
+      if (['got', 'nearly', 'again', 'absent', 'unchecked'].includes(rec.state)) {
+        b.tot++;
+        if (rec.state !== 'absent') b.pres++;
+      }
+      if (['got', 'nearly', 'again'].includes(rec.state)) {
+        b.checked++;
+        if (rec.state === 'got') b.got++;
+      }
+    });
+
+    if (!single && effStore) {
+      buckets.forEach(b => {
+        pSet.forEach(pn => {
+          const er = effStore[tc + '|W' + b.w + '|' + pn];
+          const ep = effortGradeToPct(er?.grade);
+          if (ep !== null) { b.effSum += ep; b.effCnt++; }
+        });
+      });
+    }
+
+    return buckets.map(b => ({
+      label: b.label,
+      mastPct: b.checked ? Math.round((b.got / b.checked) * 100) : null,
+      attPct: b.tot ? Math.round((b.pres / b.tot) * 100) : null,
+      effortPct: b.effCnt ? Math.round(b.effSum / b.effCnt) : null,
+      checked: b.checked,
+      recorded: b.tot
+    }));
+  }
+
+  // =========================================================================
+  // 14. Automatic Weekly & Custom-Timeframe Per-Pupil Reports (With 1-Page Graphs)
   // =========================================================================
   const WK_REPORT_STATUS_KEY = 'mbm_weekly_report_status_v1';
   const WK_REPORT_NOTES_KEY = 'mbm_weekly_report_notes_v1';
   let wkPromptSnoozedThisSession = false;
   let wkReportAnonOverride = false;
   let currentPromptWeek = 0;
+  let wkActiveTf = null;
+  let wkPathFilter = 'ALL';
+  let wkIncludeGraphs = true;
 
   function weekDateRangeLabel(w){
     const mon = lessonDate(w, 'Monday');
@@ -22591,8 +23378,9 @@ initPaperworkSection();
     return entries.length + '#' + (crc32(new TextEncoder().encode(entries.join(';'))) >>> 0).toString(16);
   }
 
-  function compileWeeklyPupilReports(weekNum, forceAnon = false){
-    const w = +weekNum || 1;
+  function compileWeeklyPupilReports(weekOrTf, forceAnon = false){
+    const tf = resolveTimeframe(weekOrTf || wkActiveTf || defaultActiveWeekNum());
+    const w = tf.toWeek;
     const roster = buildRoster();
     const anon = forceAnon || wkReportAnonOverride || isPrivacyShieldActive();
     const tallies = read(KEYS.tally, {}) || {};
@@ -22602,17 +23390,22 @@ initPaperworkSection();
     const cr = read('mbm_class_record_v1', null);
     const awards = read(KEYS.awards, null) || {};
     const savedNotes = read(WK_REPORT_NOTES_KEY, {}) || {};
+    const effStore = read('mbm_effort_log_v1', {}) || {};
     const tc = termCfg.termCode || 'A2';
-    const monIso = dateISO(lessonDate(w, 'Monday'));
-    const sunEndIso = dateISO(new Date(lessonDate(w, 'Friday').getTime() + 2 * 86400000));
+    const fromIso = tf.fromDate;
+    const toEndIso = dateISO(new Date(Date.parse(tf.toDate + 'T12:00:00') + 2 * 86400000));
 
-    // Precompute expected weekly slot count per pathway
+    // Precompute expected slot count across selected timeframe
     const expectedByPath = { BUILD: 0, GROW: 0, LAUNCH: 0 };
-    DAYS.forEach(dayName => {
-      if (termCfg.skipW1Mon && w === 1 && dayName === 'Monday') return;
-      (TT[dayName] || []).forEach(r => {
-        if (r[1] === 'ALL') PATHWAYS.forEach(p => expectedByPath[p]++);
-        else if (expectedByPath[r[1]] !== undefined) expectedByPath[r[1]]++;
+    tf.weeks.forEach(wk => {
+      DAYS.forEach(dayName => {
+        if (termCfg.skipW1Mon && wk === 1 && dayName === 'Monday') return;
+        const dIso = dateISO(lessonDate(wk, dayName));
+        if (dIso < tf.fromDate || dIso > tf.toDate) return;
+        (TT[dayName] || []).forEach(r => {
+          if (r[1] === 'ALL') PATHWAYS.forEach(p => expectedByPath[p]++);
+          else if (expectedByPath[r[1]] !== undefined) expectedByPath[r[1]]++;
+        });
       });
     });
 
@@ -22629,7 +23422,7 @@ initPaperworkSection();
         if (!rec || !rec.state) return;
         const parts = k.split('|');
         if (parts.length < 4 || +parts[3] !== +n) return;
-        const rw = +parts[0], rP = +parts[2] || 1;
+        const rw = +parts[0], rDay = parts[1], rP = +parts[2] || 1;
         const st = rec.state;
         if (['got', 'nearly', 'again', 'absent', 'unchecked'].includes(st)) {
           termTot++;
@@ -22639,7 +23432,7 @@ initPaperworkSection();
             if (st === 'got') termGot++;
           }
         }
-        if (rw !== w) return;
+        if (!tallyMatchesTimeframe(rw, rDay, tf)) return;
 
         const subj = String(rec.subj || c1SubjectForCode(rec.code || '', 'Lesson')).trim() || 'Lesson';
         if (!subjMap.has(subj)) subjMap.set(subj, { subj, pres: 0, abs: 0, got: 0, gotI: 0, gotWS: 0, partly: 0, notyet: 0, notes: [] });
@@ -22672,24 +23465,28 @@ initPaperworkSection();
         }
       });
 
-      // Book marking highlights in this week
+      // Book marking highlights in timeframe
       let bookStrengths = 0, bookReplies = 0;
       Object.values(books).forEach(entry => {
-        if (!entry || (+entry.week && +entry.week !== w)) return;
-        if (!entry.week && entry.date && (entry.date < monIso || entry.date > sunEndIso)) return;
+        if (!entry) return;
+        if (entry.date) {
+          if (entry.date < fromIso || entry.date > toEndIso) return;
+        } else if (+entry.week && (+entry.week < tf.fromWeek || +entry.week > tf.toWeek)) {
+          return;
+        }
         const b = entry.books?.[String(n)];
         if (!b) return;
         if (b.strength) bookStrengths++;
         if (b.voice_reply && String(b.voice_reply).trim()) bookReplies++;
       });
 
-      // Practicals logged in this week or overall
+      // Practicals logged in timeframe or overall
       let wkPrac = 0, totalPrac = 0;
       if (Array.isArray(practical)) {
         practical.forEach(pr => {
           if (resolveValidPracticalPupil(pr?.pupil, roster) !== n) return;
           totalPrac++;
-          if (pr.date && pr.date >= monIso && pr.date <= sunEndIso) wkPrac++;
+          if (pr.date && pr.date >= fromIso && pr.date <= toEndIso) wkPrac++;
         });
       }
 
@@ -22703,11 +23500,11 @@ initPaperworkSection();
         else cuOpen++;
       });
 
-      // Class record skills secure in this week
+      // Class record skills secure in timeframe
       let crGot = 0;
       if (cr && cr.lessons && cr.rows) {
         Object.entries(cr.lessons).forEach(([lid, l]) => {
-          if (!l || (l.date && (l.date < monIso || l.date > sunEndIso))) return;
+          if (!l || (l.date && (l.date < fromIso || l.date > toEndIso))) return;
           if (cr.rows[lid + '|' + n]?.result === 'got') crGot++;
         });
       }
@@ -22723,8 +23520,8 @@ initPaperworkSection();
       const dispPlan = window.mbmStep2?.getDisplayPlan?.(n)?.record || { targets: [], strategies: [] };
       const activeTargets = (dispPlan.targets || []).filter(t => t && t.status === 'active').map(t => {
         const mast = evaluateTargetMastery(n, t);
-        const wkStepsTicked = (t.steps || []).filter(s => s && s.state !== 'notyet' && (!s.date || (s.date >= monIso && s.date <= sunEndIso))).length;
-        const wkObs = (t.evidenceLog || []).filter(ev => ev && (!ev.date || (ev.date >= monIso && ev.date <= sunEndIso)));
+        const wkStepsTicked = (t.steps || []).filter(s => s && s.state !== 'notyet' && (!s.date || (s.date >= fromIso && s.date <= toEndIso))).length;
+        const wkObs = (t.evidenceLog || []).filter(ev => ev && (!ev.date || (ev.date >= fromIso && ev.date <= toEndIso)));
         return {
           title: anon ? redactPublic(t.title, roster) : t.title,
           need: anon ? redactPublic(t.need || '', roster) : (t.need || ''),
@@ -22741,7 +23538,7 @@ initPaperworkSection();
           }))
         };
       });
-      const metTargetsThisWeek = (dispPlan.targets || []).filter(t => t && t.status === 'retired' && (t.metDate ? (t.metDate >= monIso && t.metDate <= sunEndIso) : t.rating === 'Met')).map(t => ({
+      const metTargetsThisWeek = (dispPlan.targets || []).filter(t => t && t.status === 'retired' && (t.metDate ? (t.metDate >= fromIso && t.metDate <= toEndIso) : t.rating === 'Met')).map(t => ({
         title: anon ? redactPublic(t.title, roster) : t.title,
         metDate: t.metDate || ''
       }));
@@ -22756,9 +23553,12 @@ initPaperworkSection();
       const indepPct = wkGot ? Math.round((wkGotI / wkGot) * 100) : null;
       const praiseCnt = Number(owlState?.praise?.[String(n)]) || 0;
 
-      // Explicit weekly Effort & Engagement grade (1-4) if recorded, else factual auto-band
-      const effStore = read('mbm_effort_log_v1', {}) || {};
-      const effRec = effStore[(tc || 'A2') + '|W' + w + '|' + n] || null;
+      // Latest explicit effort grade within selected timeframe
+      let effRec = null;
+      for (let wi = tf.weeks.length - 1; wi >= 0; wi--) {
+        const cand = effStore[(tc || 'A2') + '|W' + tf.weeks[wi] + '|' + n];
+        if (cand && +cand.grade) { effRec = cand; break; }
+      }
       const EFFORT_LABELS = { 1: '1 · Outstanding', 2: '2 · Good', 3: '3 · Variable', 4: '4 · Support needed' };
       let effortBand = 'Awaiting lesson tallies';
       if (effRec && EFFORT_LABELS[+effRec.grade]) {
@@ -22770,20 +23570,21 @@ initPaperworkSection();
         else effortBand = 'Building task stamina & guided engagement';
       }
 
-      // Auto-draft factual weekly teacher summary
+      // Auto-draft factual teacher summary for the chosen timeframe
       const topSubjs = Array.from(subjMap.values()).filter(s => s.got > 0).map(s => s.subj).slice(0, 3);
       const totalStepsMet = activeTargets.reduce((acc, t) => acc + t.stepsMet, 0);
       const totalStepsAll = activeTargets.reduce((acc, t) => acc + t.stepsTotal, 0);
+      const periodPhrase = tf.singleWeek ? ('Week ' + tf.fromWeek) : tf.label;
       const autoLines = [];
       if (wkRecorded > 0) {
-        autoLines.push(label + ' attended ' + wkPresent + ' of ' + wkRecorded + ' recorded session(s) in Week ' + w + ' (' + wkAttPct + '%).');
+        autoLines.push(label + ' attended ' + wkPresent + ' of ' + wkRecorded + ' recorded session(s) across ' + periodPhrase + ' (' + wkAttPct + '%).');
         if (wkChecked > 0) {
           autoLines.push('Attainment: secure (Got it) in ' + wkGot + ' of ' + wkChecked + ' checked lesson(s)'
             + (wkGot ? (' (' + wkGotI + ' independent, ' + wkGotWS + ' with support)') : '')
             + (topSubjs.length ? (', notably in ' + topSubjs.join(', ')) : '') + '.');
         }
       } else {
-        autoLines.push('No Week ' + w + ' exit tallies recorded yet for ' + label + ' (expected timetabled lessons: ' + (expectedByPath[grp] || 0) + ').');
+        autoLines.push('No exit tallies recorded yet for ' + label + ' in ' + periodPhrase + ' (expected timetabled lessons: ' + (expectedByPath[grp] || 0) + ').');
       }
       if (praiseCnt || bookStrengths || wkPrac || cuDone) {
         const effBits = [];
@@ -22801,20 +23602,26 @@ initPaperworkSection();
           + (readyCnt ? (' — ' + readyCnt + ' ready to sign off Met & set next target') : '') + '.');
       }
 
-      const noteKey = tc + '|W' + w + '|' + n;
-      const customNote = typeof savedNotes[noteKey] === 'string' && savedNotes[noteKey].trim()
-        ? (anon ? redactPublic(savedNotes[noteKey], roster) : savedNotes[noteKey])
-        : '';
+      const noteKey = tc + '|' + tf.shortTag + '|' + n;
+      const legacyNoteKey = tc + '|W' + w + '|' + n;
+      const rawSaved = typeof savedNotes[noteKey] === 'string' && savedNotes[noteKey].trim()
+        ? savedNotes[noteKey]
+        : (tf.singleWeek && typeof savedNotes[legacyNoteKey] === 'string' && savedNotes[legacyNoteKey].trim() ? savedNotes[legacyNoteKey] : '');
+      const customNote = rawSaved ? (anon ? redactPublic(rawSaved, roster) : rawSaved) : '';
+
+      const subjectsArr = Array.from(subjMap.values());
+      const trendSeries = buildTimeframeTrendSeries([n], tf, tallies, effStore);
 
       return {
-        n, label, grp, week: w, termCode: tc, dateRange: weekDateRangeLabel(w),
+        n, label, grp, week: w, termCode: tc, dateRange: tf.rangeUk, timeframe: tf,
         expectedSlots: expectedByPath[grp] || 0,
         wkRecorded, wkPresent, wkAbsent, wkAttPct, termAttPct,
         amPres, amTot, pmPres, pmTot,
         wkChecked, wkGot, wkGotI, wkGotWS, wkPartly, wkNotYet, wkUnchecked, wkMastPct, termMastPct, indepPct,
         effortBand, praiseCnt, bookStrengths, bookReplies, wkPrac, totalPrac, cuDone, cuOpen, crGot, awardsLogged,
         barriers: wkBarriers,
-        subjects: Array.from(subjMap.values()),
+        subjects: subjectsArr,
+        trendSeries,
         activeTargets,
         metTargetsThisWeek,
         activeStrats,
@@ -22824,11 +23631,27 @@ initPaperworkSection();
       };
     });
 
-    return { week: w, termCode: tc, dateRange: weekDateRangeLabel(w), anon, reports };
+    return { week: w, termCode: tc, dateRange: tf.rangeUk, timeframe: tf, anon, reports };
   }
 
-  function renderWeeklyReportPrintHTML(pack, selectedPupil = 0){
-    const list = selectedPupil > 0 ? pack.reports.filter(r => r.n === +selectedPupil) : pack.reports;
+  function renderPupilReportChartsHtml(r, compact = true){
+    const subSvg = buildSvgSubjectBars(r.subjects, { compact, maxRows: compact ? 6 : 12 });
+    const trendTitle = r.timeframe?.singleWeek ? 'Daily Progress (Mon–Fri)' : ('Weekly Trend (' + (r.timeframe?.shortTag || '') + ')');
+    const trendSvg = buildSvgTrendLines(r.trendSeries, { compact });
+    return '<div class="aaa-print-charts">'
+      + '<div class="aaa-chart-card"><h4>Subject Mastery % <small>75% target line</small></h4>' + subSvg + '</div>'
+      + '<div class="aaa-chart-card"><h4>' + escapeHTML(trendTitle) + ' <small>Mastery &amp; Attendance</small></h4>' + trendSvg + '</div>'
+      + '</div>';
+  }
+
+  function renderWeeklyReportPrintHTML(pack, selectedPupil = 0, opts = {}){
+    const pathF = opts.pathFilter || 'ALL';
+    const includeGraphs = opts.includeGraphs !== undefined ? !!opts.includeGraphs : wkIncludeGraphs;
+    let list = pack.reports;
+    if (selectedPupil > 0) list = list.filter(r => r.n === +selectedPupil);
+    else if (pathF && pathF !== 'ALL') list = list.filter(r => r.grp === pathF);
+    const tfLbl = pack.timeframe?.label || ('Week ' + pack.week + ' (' + pack.dateRange + ')');
+
     return list.map(r => {
       const attVal = r.wkAttPct !== null ? (r.wkPresent + '/' + r.wkRecorded + ' (' + r.wkAttPct + '%)') : ('0/' + r.expectedSlots + ' logged');
       const mastVal = r.wkMastPct !== null ? (r.wkGot + '/' + r.wkChecked + ' (' + r.wkMastPct + '%)') : 'Not checked yet';
@@ -22838,21 +23661,21 @@ initPaperworkSection();
       let subjTable = '';
       if (r.subjects.length) {
         subjTable = '<table><thead><tr><th>Subject</th><th>Attendance</th><th>Attainment (Got / Partly / Not yet)</th><th>Independence</th><th>Notes &amp; Evidence</th></tr></thead><tbody>'
-          + r.subjects.map(s => '<tr>'
+          + r.subjects.slice(0, includeGraphs ? 8 : 14).map(s => '<tr>'
             + '<td><b>' + escapeHTML(s.subj) + '</b></td>'
             + '<td>' + s.pres + ' in' + (s.abs ? (' · ' + s.abs + ' out') : '') + '</td>'
             + '<td>' + s.got + ' Got · ' + s.partly + ' Partly · ' + s.notyet + ' Not yet</td>'
             + '<td>' + (s.got ? (s.gotI + ' I / ' + s.gotWS + ' WS') : '—') + '</td>'
-            + '<td>' + escapeHTML(s.notes.slice(0, 2).join('; ') || '—') + '</td>'
+            + '<td>' + escapeHTML(s.notes.slice(0, 1).join('; ') || '—') + '</td>'
             + '</tr>').join('')
           + '</tbody></table>';
       } else {
-        subjTable = '<p class="hint">No subject exit tallies recorded for Week ' + r.week + ' yet.</p>';
+        subjTable = '<p class="hint">No subject exit tallies recorded for ' + escapeHTML(tfLbl) + ' yet.</p>';
       }
 
       let iedpHtml = '';
       if (r.activeTargets.length || r.metTargetsThisWeek.length) {
-        iedpHtml = '<ul style="margin:4px 0;padding-left:18px">';
+        iedpHtml = '<ul style="margin:3px 0;padding-left:16px">';
         r.metTargetsThisWeek.forEach(mt => {
           iedpHtml += '<li><b>✓ MET &amp; SIGNED OFF:</b> ' + escapeHTML(mt.title) + (mt.metDate ? (' (' + escapeHTML(ukDateFormat(mt.metDate)) + ')') : '') + '</li>';
         });
@@ -22866,53 +23689,59 @@ initPaperworkSection();
         iedpHtml = '<p class="hint" style="margin:2px 0">No active IEDP targets recorded on this device yet.</p>';
       }
 
-      return '<article class="aaa-print-page">'
-        + '<h2>Weekly Pupil Evidence Report · ' + escapeHTML(r.label) + ' (' + escapeHTML(r.grp) + ')</h2>'
-        + '<p class="hint">Made by Matt · Half-term ' + escapeHTML(r.termCode) + ' · Week ' + r.week + ' (' + escapeHTML(r.dateRange) + ') · Generated ' + escapeHTML(ukDateFormat(dateISO(new Date()))) + '</p>'
+      const graphsBlock = includeGraphs ? renderPupilReportChartsHtml(r, true) : '';
+
+      return '<article class="aaa-print-page aaa-wk-onepage">'
+        + '<h2>' + (pack.timeframe?.singleWeek ? 'Weekly Pupil Evidence Report' : 'Pupil Evidence Report') + ' · ' + escapeHTML(r.label) + ' (' + escapeHTML(PUBLIC_PATH_MAP[r.grp] || r.grp) + ')</h2>'
+        + '<p class="hint" style="margin:0 0 4px">Made by Matt · Half-term ' + escapeHTML(r.termCode) + ' · ' + escapeHTML(tfLbl) + ' · Generated ' + escapeHTML(ukDateFormat(dateISO(new Date()))) + '</p>'
         + '<div class="aaa-print-kpis">'
         + '<div class="aaa-print-kpi"><b>1. Attendance</b><br><strong>' + escapeHTML(attVal) + '</strong><br>AM ' + r.amPres + '/' + r.amTot + ' · PM ' + r.pmPres + '/' + r.pmTot + (r.termAttPct !== null ? (' · Term ' + r.termAttPct + '%') : '') + '</div>'
         + '<div class="aaa-print-kpi"><b>2. Attainment</b><br><strong>' + escapeHTML(mastVal) + '</strong><br>' + r.wkPartly + ' Partly · ' + r.wkNotYet + ' Not yet' + (r.termMastPct !== null ? (' · Term ' + r.termMastPct + '%') : '') + '</div>'
-        + '<div class="aaa-print-kpi"><b>3. Effort &amp; Engagement</b><br><strong>' + escapeHTML(r.effortBand) + '</strong><br>Praise: ' + r.praiseCnt + ' · Catch-ups done: ' + r.cuDone + ' (open: ' + r.cuOpen + ')</div>'
+        + '<div class="aaa-print-kpi"><b>3. Effort &amp; Engagement</b><br><strong>' + escapeHTML(r.effortBand) + '</strong><br>Praise: ' + r.praiseCnt + ' · Catch-ups: ' + r.cuDone + ' done / ' + r.cuOpen + ' open</div>'
         + '<div class="aaa-print-kpi"><b>4. IEDP Progress</b><br><strong>' + r.activeTargets.length + ' active · ' + r.metTargetsThisWeek.length + ' met</strong><br>Steps met: ' + stepsMetAll + '/' + stepsTotAll + ' · Practicals: ' + r.totalPrac + '</div>'
         + '</div>'
-        + '<div class="aaa-print-box"><h3 style="margin:0 0 4px">Subject Attainment, Independence &amp; Evidence</h3>' + subjTable + '</div>'
-        + '<div class="aaa-print-box"><h3 style="margin:0 0 4px">IEDP Targets, Steps &amp; Classroom Support</h3>' + iedpHtml
-        + (r.activeStrats.length ? ('<p class="hint" style="margin:4px 0 0"><b>Classroom strategies in use:</b> ' + escapeHTML(r.activeStrats.join(' · ')) + '</p>') : '')
+        + graphsBlock
+        + '<div class="aaa-print-box"><h3 style="margin:0 0 3px">Subject Attainment, Independence &amp; Evidence</h3>' + subjTable + '</div>'
+        + '<div class="aaa-print-box"><h3 style="margin:0 0 3px">IEDP Targets, Steps &amp; Classroom Support</h3>' + iedpHtml
+        + (r.activeStrats.length ? ('<p class="hint" style="margin:3px 0 0"><b>Classroom strategies in use:</b> ' + escapeHTML(r.activeStrats.join(' · ')) + '</p>') : '')
         + '</div>'
-        + '<div class="aaa-print-box"><h3 style="margin:0 0 4px">Weekly Teacher Evidence Summary &amp; Sign-Off</h3><p style="margin:4px 0">' + escapeHTML(r.teacherSummary) + '</p>'
-        + '<p class="hint" style="margin:8px 0 0;border-top:1px dashed #52677c;padding-top:4px">Teacher / Tutor check: ________________________ &nbsp;&nbsp; Date: ' + escapeHTML(ukDateFormat(dateISO(new Date()))) + '</p></div>'
+        + '<div class="aaa-print-box"><h3 style="margin:0 0 3px">Teacher Evidence Summary &amp; Sign-Off</h3><p style="margin:2px 0">' + escapeHTML(r.teacherSummary) + '</p>'
+        + '<p class="hint" style="margin:5px 0 0;border-top:1px dashed #52677c;padding-top:3px">Teacher / Tutor check: ________________________ &nbsp;&nbsp; Date: ' + escapeHTML(ukDateFormat(dateISO(new Date()))) + '</p></div>'
         + '</article>';
     }).join('\n');
   }
 
   function markWeekReportSaved(w){
+    const wNum = typeof w === 'object' ? (w.toWeek || defaultActiveWeekNum()) : (+w || defaultActiveWeekNum());
     const tallies = read(KEYS.tally, {}) || {};
-    const sig = weekEvidenceSignature(w, tallies);
+    const sig = weekEvidenceSignature(wNum, tallies);
     const store = read(WK_REPORT_STATUS_KEY, {}) || {};
-    store[(termCfg.termCode || 'A2') + '|W' + w] = { sig, savedAt: new Date().toISOString() };
+    store[(termCfg.termCode || 'A2') + '|W' + wNum] = { sig, savedAt: new Date().toISOString() };
     write(WK_REPORT_STATUS_KEY, store);
     refreshWeeklyReportPrompt();
   }
 
-  function buildStandaloneWeeklyReportsFile(weekOverride, pupilOverride){
-    const w = weekOverride || +($('aaaWkReportWeekSel')?.value || currentPromptWeek || 1);
+  function buildStandaloneWeeklyReportsFile(weekOrTfOverride, pupilOverride){
+    const tf = resolveTimeframe(weekOrTfOverride || wkActiveTf || +($('aaaWkReportWeekSel')?.value || currentPromptWeek || defaultActiveWeekNum()));
     const pSel = pupilOverride !== undefined ? pupilOverride : +($('aaaWkReportPupilSel')?.value || 0);
-    const pack = compileWeeklyPupilReports(w);
-    const bodyHtml = renderWeeklyReportPrintHTML(pack, pSel);
-    const extraCss = '<style>.aaa-print-page{border:2px solid #153e64;border-radius:10px;padding:14px;margin:14px 0;page-break-after:always;break-after:page}.aaa-print-page:last-child{page-break-after:auto;break-after:auto}.aaa-print-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}.aaa-print-kpi,.aaa-print-box{border:1px solid #52677c;border-radius:8px;padding:8px;margin:6px 0}@media print{.aaa-print-page{border:0;padding:0;margin:0}}</style>';
-    const doc = buildStandaloneHtmlDoc('Weekly Pupil Evidence Reports · ' + pack.termCode + ' Week ' + pack.week, extraCss + bodyHtml);
-    const suffix = pSel > 0 ? ('_Pupil_' + pSel) : '_All_Pupils';
-    return new File([doc], 'Weekly_Pupil_Reports_' + pack.termCode + '_W0' + pack.week + suffix + '_' + dateStamp(new Date()) + '.html', { type: 'text/html;charset=utf-8' });
+    const pack = compileWeeklyPupilReports(tf);
+    const bodyHtml = renderWeeklyReportPrintHTML(pack, pSel, { pathFilter: pSel > 0 ? 'ALL' : wkPathFilter, includeGraphs: wkIncludeGraphs });
+    const extraCss = '<style>*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.aaa-print-page{border:2px solid #153e64;border-radius:10px;padding:12px;margin:12px 0;page-break-after:always;break-after:page}.aaa-print-page:last-child{page-break-after:auto;break-after:auto}.aaa-print-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0}.aaa-print-kpi,.aaa-print-box{border:1px solid #52677c;border-radius:6px;padding:6px;margin:5px 0}.aaa-print-charts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:6px 0}.aaa-chart-card{border:1px solid #52677c;border-radius:6px;padding:6px;background:#fff}.aaa-chart-card h4{margin:0 0 4px;font-size:12px;color:#153e64}.aaa-chart-svg{width:100%;height:auto;display:block}@media print{.aaa-print-page{border:0;padding:0;margin:0;font-size:9pt;line-height:1.25}}</style>';
+    const doc = buildStandaloneHtmlDoc('Pupil Evidence Reports · ' + pack.termCode + ' ' + tf.label, extraCss + bodyHtml);
+    const suffix = pSel > 0 ? ('_Pupil_' + pSel) : (wkPathFilter !== 'ALL' ? ('_' + (PUBLIC_PATH_MAP[wkPathFilter] || wkPathFilter)) : '_All_Pupils');
+    return new File([doc], 'Weekly_Pupil_Reports_' + pack.termCode + '_' + tf.shortTag + suffix + '_' + dateStamp(new Date()) + '.html', { type: 'text/html;charset=utf-8' });
   }
 
-  function buildWeeklySummaryCsvFile(w){
-    const pack = compileWeeklyPupilReports(w);
-    const header = ['Term', 'Week', 'Date_Range', 'Pupil_Label', 'Pupil_Code', 'Pathway', 'Sessions_Present', 'Sessions_Recorded', 'Weekly_Attendance_Pct', 'Term_Attendance_Pct', 'Lessons_Got_It', 'Lessons_Checked', 'Weekly_Mastery_Pct', 'Independent_I_Count', 'With_Support_WS_Count', 'Effort_Summary', 'Praise_Count', 'IEDP_Active_Targets', 'IEDP_Steps_Met', 'IEDP_Targets_Met_This_Week', 'Open_Catchups', 'Practicals_Total', 'Teacher_Summary'];
+  function buildWeeklySummaryCsvFile(weekOrTf){
+    const tf = resolveTimeframe(weekOrTf || wkActiveTf || defaultActiveWeekNum());
+    const pack = compileWeeklyPupilReports(tf);
+    const list = wkPathFilter !== 'ALL' ? pack.reports.filter(r => r.grp === wkPathFilter) : pack.reports;
+    const header = ['Term', 'Timeframe', 'Date_Range', 'Pupil_Label', 'Pupil_Code', 'Pathway', 'Sessions_Present', 'Sessions_Recorded', 'Period_Attendance_Pct', 'Term_Attendance_Pct', 'Lessons_Got_It', 'Lessons_Checked', 'Period_Mastery_Pct', 'Independent_I_Count', 'With_Support_WS_Count', 'Effort_Summary', 'Praise_Count', 'IEDP_Active_Targets', 'IEDP_Steps_Met', 'IEDP_Targets_Met', 'Open_Catchups', 'Practicals_Total', 'Teacher_Summary'];
     const rows = [header];
-    pack.reports.forEach(r => {
+    list.forEach(r => {
       const stepsMet = r.activeTargets.reduce((a, t) => a + t.stepsMet, 0);
       rows.push([
-        r.termCode, 'W' + r.week, r.dateRange, r.label, 'Pupil ' + r.n, r.grp,
+        r.termCode, tf.label, r.dateRange, r.label, 'Pupil ' + r.n, PUBLIC_PATH_MAP[r.grp] || r.grp,
         r.wkPresent, r.wkRecorded, r.wkAttPct ?? '', r.termAttPct ?? '',
         r.wkGot, r.wkChecked, r.wkMastPct ?? '', r.wkGotI, r.wkGotWS,
         r.effortBand, r.praiseCnt, r.activeTargets.length, stepsMet, r.metTargetsThisWeek.length,
@@ -22920,16 +23749,49 @@ initPaperworkSection();
       ]);
     });
     const csv = '\uFEFF' + rows.map(row => row.map(csvCell).join(',')).join('\r\n') + '\r\n';
-    return new File([csv], 'Weekly_Pupil_Summary_' + pack.termCode + '_W0' + pack.week + '_' + dateStamp(new Date()) + '.csv', { type: 'text/csv;charset=utf-8' });
+    return new File([csv], 'Weekly_Pupil_Summary_' + pack.termCode + '_' + tf.shortTag + '_' + dateStamp(new Date()) + '.csv', { type: 'text/csv;charset=utf-8' });
+  }
+
+  function refreshWeeklyPupilDropdown(){
+    const roster = buildRoster();
+    const pSel = $('aaaWkReportPupilSel');
+    if (!pSel) return;
+    const prevP = pSel.value || '0';
+    const filtered = wkPathFilter === 'ALL' ? roster.allPupils : roster.allPupils.filter(n => (roster.groupByNum[n] || 'GROW') === wkPathFilter);
+    const scopeName = wkPathFilter === 'ALL' ? 'All active pupils' : ('All ' + (PUBLIC_PATH_MAP[wkPathFilter] || wkPathFilter) + ' pupils');
+    pSel.replaceChildren(el('option', { value: '0' }, scopeName + ' (' + filtered.length + ' A4 page' + (filtered.length === 1 ? '' : 's') + ')'));
+    filtered.forEach(n => {
+      pSel.append(el('option', { value: String(n) }, localDisplayLabel(n, roster) + ' (Pupil ' + n + ' · ' + (PUBLIC_PATH_MAP[roster.groupByNum[n] || 'GROW'] || '') + ')'));
+    });
+    if ([...pSel.options].some(o => o.value === prevP)) pSel.value = prevP;
+    else pSel.value = '0';
   }
 
   function renderWeeklyReportModalCards(){
     const mount = $('aaaWkReportMount');
     if (!mount) return;
-    const w = +($('aaaWkReportWeekSel')?.value || 1);
+    if (!wkActiveTf) wkActiveTf = resolveTimeframe(+($('aaaWkReportWeekSel')?.value || defaultActiveWeekNum()));
+    const tf = resolveTimeframe(wkActiveTf);
+    wkActiveTf = tf;
+    if ($('aaaWkReportWeekSel') && [...$('aaaWkReportWeekSel').options].some(o => o.value === String(tf.toWeek))) {
+      $('aaaWkReportWeekSel').value = String(tf.toWeek);
+    }
     const pFilter = +($('aaaWkReportPupilSel')?.value || 0);
-    const pack = compileWeeklyPupilReports(w);
-    const shown = pFilter > 0 ? pack.reports.filter(r => r.n === pFilter) : pack.reports;
+
+    renderTimeframeBar($('aaaWkTimeframeMount'), tf, nextTf => {
+      wkActiveTf = nextTf;
+      renderWeeklyReportModalCards();
+    }, { id: 'weekly', pathFilter: wkPathFilter, pupilFilter: pFilter });
+
+    document.querySelectorAll('#aaaWkPathChips [data-wk-path]').forEach(b => {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-wk-path') === wkPathFilter));
+    });
+    if ($('aaaWkIncludeGraphsChk')) $('aaaWkIncludeGraphsChk').checked = wkIncludeGraphs;
+
+    const pack = compileWeeklyPupilReports(tf);
+    let shown = pack.reports;
+    if (pFilter > 0) shown = shown.filter(r => r.n === pFilter);
+    else if (wkPathFilter !== 'ALL') shown = shown.filter(r => r.grp === wkPathFilter);
 
     const writableCloud = preferredWritableCloudRoot();
     if ($('aaaWkSaveToCloudBtn')) $('aaaWkSaveToCloudBtn').hidden = !writableCloud;
@@ -22939,16 +23801,24 @@ initPaperworkSection();
       $('aaaWkAnonToggleBtn').setAttribute('aria-pressed', String(effAnon));
       $('aaaWkAnonToggleBtn').textContent = effAnon ? 'Labels: Pupil N only (Anonymised)' : 'Labels: Local display';
     }
+    if ($('aaaWkPrintBtn')) {
+      $('aaaWkPrintBtn').textContent = '🖨️ Print Selected (' + shown.length + ' A4 Page' + (shown.length === 1 ? '' : 's') + ')';
+    }
 
     mount.replaceChildren();
     shown.forEach(r => {
       const card = el('article', { class: 'aaa-rep-card', 'data-wk-report-pupil': String(r.n) });
       const head = el('div', { class: 'section-head' });
+      const headActs = el('div', { class: 'row', style: 'margin:0' });
+      const printOneBtn = el('button', { type: 'button', style: 'min-height:40px;font-size:14px' }, '🖨️ Print 1-page A4');
+      printOneBtn.onclick = () => printWeeklyReports(tf, r.n);
+      const graphOneBtn = el('button', { type: 'button', style: 'min-height:40px;font-size:14px' }, '📈 Graphs');
+      graphOneBtn.onclick = () => { $('aaaWeeklyReportDialog')?.close(); openGraphsModal({ scope: 'pupil', pupil: r.n, tf }); };
+      headActs.append(graphOneBtn, printOneBtn);
       head.append(
-        el('h3', { style: 'margin:0' }, r.label + ' · ' + r.grp + ' (Week ' + r.week + ' · ' + r.dateRange + ')'),
-        el('button', { type: 'button', style: 'min-height:40px;font-size:14px' }, '🖨️ Print this pupil')
+        el('h3', { style: 'margin:0' }, r.label + ' · ' + (PUBLIC_PATH_MAP[r.grp] || r.grp) + ' (' + tf.label + ')'),
+        headActs
       );
-      head.querySelector('button').onclick = () => printWeeklyReports(w, r.n);
       card.append(head);
 
       const kpis = el('div', { class: 'aaa-rep-kpis' });
@@ -22964,6 +23834,12 @@ initPaperworkSection();
       addKpi('Effort & Independence', r.indepPct !== null ? (r.indepPct + '% Independent') : r.effortBand, r.effortBand + ' · Praise: ' + r.praiseCnt);
       addKpi('IEDP Targets', r.activeTargets.length + ' active · ' + r.metTargetsThisWeek.length + ' met', 'Steps met: ' + stepsMetAll + '/' + stepsTotAll + ' · Open catch-ups: ' + r.cuOpen);
       card.append(kpis);
+
+      if (wkIncludeGraphs) {
+        const chartWrap = el('div', { 'data-wk-charts-pupil': String(r.n) });
+        chartWrap.innerHTML = renderPupilReportChartsHtml(r, true);
+        card.append(chartWrap);
+      }
 
       if (r.subjects.length) {
         const matrix = [['Subject', 'Attendance', 'Got / Partly / Not yet', 'I / WS', 'Lesson Evidence']];
@@ -22994,16 +23870,16 @@ initPaperworkSection();
       card.append(iedpBox);
 
       const sumWrap = el('div', {});
-      const areaId = 'aaaWkSum_' + w + '_' + r.n;
-      sumWrap.append(el('label', { for: areaId, style: 'font-size:15px' }, 'Weekly Teacher Evidence Summary (editable before print/save)'));
-      const area = el('textarea', { id: areaId, rows: '3', style: 'min-height:76px;font-size:14.5px;margin-top:4px' });
+      const areaId = 'aaaWkSum_' + tf.shortTag + '_' + r.n;
+      sumWrap.append(el('label', { for: areaId, style: 'font-size:15px' }, 'Teacher Evidence Summary (editable before print/save)'));
+      const area = el('textarea', { id: areaId, rows: '3', style: 'min-height:72px;font-size:14.5px;margin-top:4px' });
       area.value = r.teacherSummary;
       if (isPrivacyShieldActive()) area.readOnly = true;
       area.addEventListener('change', () => {
         const notesStore = read(WK_REPORT_NOTES_KEY, {}) || {};
         notesStore[r.noteKey] = area.value.trim();
         write(WK_REPORT_NOTES_KEY, notesStore);
-        if ($('aaaWkReportStatus')) $('aaaWkReportStatus').textContent = '✓ Saved weekly summary edit for ' + r.label + '.';
+        if ($('aaaWkReportStatus')) $('aaaWkReportStatus').textContent = '✓ Saved summary edit for ' + r.label + '.';
       });
       sumWrap.append(area);
       card.append(sumWrap);
@@ -23012,41 +23888,37 @@ initPaperworkSection();
     });
   }
 
-  function printWeeklyReports(weekOverride, pupilOverride = 0){
-    const w = weekOverride || +($('aaaWkReportWeekSel')?.value || currentPromptWeek || 1);
-    const pack = compileWeeklyPupilReports(w);
+  function printWeeklyReports(weekOrTfOverride, pupilOverride = 0){
+    const tf = resolveTimeframe(weekOrTfOverride || wkActiveTf || +($('aaaWkReportWeekSel')?.value || currentPromptWeek || defaultActiveWeekNum()));
+    const pack = compileWeeklyPupilReports(tf);
     const sheet = $('printWeeklyReportsSheet');
     if (!sheet) return;
-    sheet.innerHTML = renderWeeklyReportPrintHTML(pack, pupilOverride);
-    markWeekReportSaved(w);
-    document.body.classList.remove('print-observer-sheet', 'print-private-slip', 'print-desk-cards', 'print-eod-pack', 'print-term-review', 'print-postcards');
+    sheet.innerHTML = renderWeeklyReportPrintHTML(pack, pupilOverride, { pathFilter: pupilOverride > 0 ? 'ALL' : wkPathFilter, includeGraphs: wkIncludeGraphs });
+    markWeekReportSaved(tf);
+    clearAllPrintModes();
     document.body.classList.add('print-weekly-reports');
     window.print();
   }
 
-  function openWeeklyReportsModal(preferredWeek){
+  function openWeeklyReportsModal(preferredWeekOrTf, preferredPupil){
     const dlg = $('aaaWeeklyReportDialog');
     if (!dlg) return;
-    const roster = buildRoster();
-    const wSel = $('aaaWkReportWeekSel'), pSel = $('aaaWkReportPupilSel');
+    const wSel = $('aaaWkReportWeekSel');
     const maxW = termCfg.weeksCount || 7;
-    const activeW = currentActiveSlot(new Date())?.slot?.w || Math.max(1, Math.min(maxW, schoolWeek(new Date())));
-    const chosenW = preferredWeek || currentPromptWeek || activeW;
+    const chosenSpec = preferredWeekOrTf || wkActiveTf || currentPromptWeek || defaultActiveWeekNum();
+    wkActiveTf = resolveTimeframe(chosenSpec);
 
     if (wSel) {
       wSel.replaceChildren();
       for (let w = 1; w <= maxW; w++) {
         wSel.append(el('option', { value: String(w) }, 'Week ' + w + ' (' + weekDateRangeLabel(w) + ')'));
       }
-      wSel.value = String(Math.max(1, Math.min(maxW, chosenW)));
+      wSel.value = String(wkActiveTf.toWeek);
     }
-    if (pSel) {
-      const prevP = pSel.value || '0';
-      pSel.replaceChildren(el('option', { value: '0' }, 'All active pupils (' + roster.allPupils.length + ' A4 pages)'));
-      roster.allPupils.forEach(n => {
-        pSel.append(el('option', { value: String(n) }, localDisplayLabel(n, roster) + ' (Pupil ' + n + ' · ' + (roster.groupByNum[n] || '') + ')'));
-      });
-      if ([...pSel.options].some(o => o.value === prevP)) pSel.value = prevP;
+    if (preferredPupil > 0) wkPathFilter = 'ALL';
+    refreshWeeklyPupilDropdown();
+    if (preferredPupil > 0 && $('aaaWkReportPupilSel')) {
+      $('aaaWkReportPupilSel').value = String(preferredPupil);
     }
 
     if ($('aaaWkReportStatus')) $('aaaWkReportStatus').textContent = '';
@@ -23122,31 +23994,53 @@ initPaperworkSection();
     openWeeklyReportsModal();
   });
   $('aaaWeeklyReportCloseBtn')?.addEventListener('click', () => $('aaaWeeklyReportDialog')?.close());
-  $('aaaWkReportWeekSel')?.addEventListener('change', renderWeeklyReportModalCards);
+  $('aaaWkReportWeekSel')?.addEventListener('change', () => {
+    wkActiveTf = resolveTimeframe(+($('aaaWkReportWeekSel')?.value || defaultActiveWeekNum()));
+    renderWeeklyReportModalCards();
+  });
   $('aaaWkReportPupilSel')?.addEventListener('change', renderWeeklyReportModalCards);
+  document.querySelectorAll('#aaaWkPathChips [data-wk-path]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      wkPathFilter = btn.getAttribute('data-wk-path') || 'ALL';
+      refreshWeeklyPupilDropdown();
+      renderWeeklyReportModalCards();
+    });
+  });
+  $('aaaWkIncludeGraphsChk')?.addEventListener('change', e => {
+    wkIncludeGraphs = !!e.target.checked;
+    renderWeeklyReportModalCards();
+  });
+  $('aaaWkOpenGraphsBtn')?.addEventListener('click', () => {
+    const p = +($('aaaWkReportPupilSel')?.value || 0);
+    const tf = resolveTimeframe(wkActiveTf || defaultActiveWeekNum());
+    $('aaaWeeklyReportDialog')?.close();
+    if (p > 0) openGraphsModal({ scope: 'pupil', pupil: p, tf });
+    else if (wkPathFilter !== 'ALL') openGraphsModal({ scope: 'pathway', pathway: wkPathFilter, tf });
+    else openGraphsModal({ scope: 'class', tf });
+  });
   $('aaaWkAnonToggleBtn')?.addEventListener('click', () => {
     wkReportAnonOverride = !wkReportAnonOverride;
     renderWeeklyReportModalCards();
   });
   $('aaaWkPrintBtn')?.addEventListener('click', () => {
-    const w = +($('aaaWkReportWeekSel')?.value || 1);
+    const tf = resolveTimeframe(wkActiveTf || +($('aaaWkReportWeekSel')?.value || defaultActiveWeekNum()));
     const p = +($('aaaWkReportPupilSel')?.value || 0);
-    printWeeklyReports(w, p);
-    if ($('aaaWkReportStatus')) $('aaaWkReportStatus').textContent = '✓ Opened A4 print view and marked Week ' + w + ' evidence report ready.';
+    printWeeklyReports(tf, p);
+    if ($('aaaWkReportStatus')) $('aaaWkReportStatus').textContent = '✓ Opened A4 print view for ' + tf.label + '.';
   });
   $('aaaWkSaveHtmlBtn')?.addEventListener('click', () => {
-    const w = +($('aaaWkReportWeekSel')?.value || 1);
+    const tf = resolveTimeframe(wkActiveTf || +($('aaaWkReportWeekSel')?.value || defaultActiveWeekNum()));
     const p = +($('aaaWkReportPupilSel')?.value || 0);
-    const file = buildStandaloneWeeklyReportsFile(w, p);
+    const file = buildStandaloneWeeklyReportsFile(tf, p);
     downloadFile(file);
-    markWeekReportSaved(w);
+    markWeekReportSaved(tf);
     if ($('aaaWkReportStatus')) $('aaaWkReportStatus').textContent = '✓ Saved ' + file.name + '.';
   });
   $('aaaWkSaveCsvBtn')?.addEventListener('click', () => {
-    const w = +($('aaaWkReportWeekSel')?.value || 1);
-    const file = buildWeeklySummaryCsvFile(w);
+    const tf = resolveTimeframe(wkActiveTf || +($('aaaWkReportWeekSel')?.value || defaultActiveWeekNum()));
+    const file = buildWeeklySummaryCsvFile(tf);
     downloadFile(file);
-    markWeekReportSaved(w);
+    markWeekReportSaved(tf);
     if ($('aaaWkReportStatus')) $('aaaWkReportStatus').textContent = '✓ Saved ' + file.name + ' (UTF-8 BOM, UK dates).';
   });
 
@@ -23157,18 +24051,18 @@ initPaperworkSection();
       if ($('aaaWkReportStatus')) $('aaaWkReportStatus').textContent = 'Write permission to attached cloud folder was not granted.';
       return;
     }
-    const w = wOverride || +($('aaaWkReportWeekSel')?.value || currentPromptWeek || 1);
+    const tf = resolveTimeframe(wOverride || wkActiveTf || +($('aaaWkReportWeekSel')?.value || currentPromptWeek || defaultActiveWeekNum()));
     const activeCur = cloudPathStack[cloudPathStack.length - 1]?.handle;
     const curDir = (activeCur && !activeCur.isSnapshot && !activeCur.isDirectFilesBundle && typeof activeCur.getFileHandle === 'function') ? activeCur : targetRoot;
-    const htmlFile = buildStandaloneWeeklyReportsFile(w, 0);
-    const csvFile = buildWeeklySummaryCsvFile(w);
+    const htmlFile = buildStandaloneWeeklyReportsFile(tf, 0);
+    const csvFile = buildWeeklySummaryCsvFile(tf);
     for (const f of [htmlFile, csvFile]) {
       const fh = await curDir.getFileHandle(f.name, { create: true });
       const wr = await fh.createWritable();
       await wr.write(f);
       await wr.close();
     }
-    markWeekReportSaved(w);
+    markWeekReportSaved(tf);
     if (!$('aaaCloudBrowserBody')?.hidden) await loadCurrentCloudFolder();
     const msg = '✓ Saved ' + htmlFile.name + ' and ' + csvFile.name + ' straight into "' + curDir.name + '".';
     if ($('aaaWkReportStatus')) $('aaaWkReportStatus').textContent = msg;
@@ -24262,7 +25156,9 @@ initPaperworkSection();
     return await writeZipArchive(entries, outName, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
   }
 
-  function computeAttainmentMatrixModel(pathFilter = 'ALL', windowMode = 'term', forceAnon = false){
+  let matrixActiveTf = null;
+
+  function computeAttainmentMatrixModel(pathFilter = 'ALL', windowModeOrTf = 'term', forceAnon = false){
     const roster = buildRoster();
     const anon = forceAnon || matrixAnonOverride || isPrivacyShieldActive();
     const tallies = read(KEYS.tally, {}) || {};
@@ -24270,7 +25166,8 @@ initPaperworkSection();
     const effStore = readEffortLog();
     const checkpoints = readAssessments();
     const tc = termCfg.termCode || 'A2';
-    const curW = currentActiveSlot(new Date())?.slot?.w || 1;
+    const curW = defaultActiveWeekNum();
+    const tf = resolveTimeframe(windowModeOrTf || matrixActiveTf || 'half_term');
 
     const subjectSet = new Set();
     DAYS.forEach(d => (TT[d] || []).forEach(r => { if (r[2]) subjectSet.add(String(r[2]).trim()); }));
@@ -24291,9 +25188,8 @@ initPaperworkSection();
         if (!rec || !rec.state) return;
         const parts = k.split('|');
         if (parts.length < 4 || +parts[3] !== +n) return;
-        const rw = +parts[0] || 1;
-        if (windowMode === 'week' && rw !== curW) return;
-        if (windowMode === 'recent2' && rw < Math.max(1, curW - 1)) return;
+        const rw = +parts[0] || 1, rDay = parts[1];
+        if (!tallyMatchesTimeframe(rw, rDay, tf)) return;
         const st = rec.state;
         if (st === 'absent') { abs++; return; }
         if (['got', 'nearly', 'again', 'unchecked'].includes(st)) pres++;
@@ -24334,8 +25230,11 @@ initPaperworkSection();
       const activeTs = (plan.targets || []).filter(t => t && t.status === 'active');
       const readyIedp = activeTs.filter(t => evaluateTargetMastery(n, t).isReadyToMeet).length;
 
-      // Latest logged effort grade for current week (or latest week available)
-      let effRec = effStore[tc + '|W' + curW + '|' + n] || null;
+      // Latest logged effort grade within selected timeframe (fallback to latest overall)
+      let effRec = null;
+      for (let wi = tf.weeks.length - 1; wi >= 0; wi--) {
+        if (effStore[tc + '|W' + tf.weeks[wi] + '|' + n]) { effRec = effStore[tc + '|W' + tf.weeks[wi] + '|' + n]; break; }
+      }
       if (!effRec) {
         for (let ww = termCfg.weeksCount || 7; ww >= 1; ww--) {
           if (effStore[tc + '|W' + ww + '|' + n]) { effRec = effStore[tc + '|W' + ww + '|' + n]; break; }
@@ -24344,8 +25243,10 @@ initPaperworkSection();
       const effortGrade = effRec ? (+effRec.grade || 0) : 0;
       const effortShort = effortGrade ? ('G' + effortGrade) : '—';
 
-      // Baseline vs Latest assessment checkpoint delta
-      const pScores = checkpoints
+      // Baseline vs Latest assessment checkpoint delta (filtered by timeframe if >=1 in range, else full term)
+      const inRangeCps = checkpoints.filter(cp => isoMatchesTimeframe(cp.date, tf, true));
+      const useCps = inRangeCps.length ? inRangeCps : checkpoints;
+      const pScores = useCps
         .map(cp => ({ kind: cp.kind, date: cp.date || '', pct: cp.scores?.[String(n)]?.pct }))
         .filter(x => Number.isFinite(x.pct));
       let cpLatestPct = pScores.length ? pScores[pScores.length - 1].pct : null;
@@ -24376,12 +25277,15 @@ initPaperworkSection();
       };
     });
 
-    return { termCode: tc, currentWeek: curW, anon, subjects, rows };
+    return { termCode: tc, currentWeek: curW, timeframe: tf, anon, subjects, rows };
   }
 
-  async function buildMultiSheetMarkbookWorkbook(forceAnon = false){
-    const model = computeAttainmentMatrixModel('ALL', 'term', forceAnon);
-    const checkpoints = readAssessments();
+  async function buildMultiSheetMarkbookWorkbook(forceAnon = false, tfOverride = null){
+    const tf = resolveTimeframe(tfOverride || matrixActiveTf || 'half_term');
+    const pFilter = $('aaaMatrixPathSel')?.value || 'ALL';
+    const model = computeAttainmentMatrixModel(pFilter, tf, forceAnon);
+    const checkpoints = readAssessments().filter(cp => isoMatchesTimeframe(cp.date, tf, true));
+    const allCps = checkpoints.length ? checkpoints : readAssessments();
     const effStore = readEffortLog();
     const roster = buildRoster();
     const tc = model.termCode;
@@ -24389,6 +25293,7 @@ initPaperworkSection();
 
     // Sheet 1: Mastery Matrix
     const s1 = [
+      ['Timeframe', tf.label, 'Pathway Filter', pFilter === 'ALL' ? 'All pathways' : (PUBLIC_PATH_MAP[pFilter] || pFilter)],
       ['Pupil', 'Pathway', 'Attendance %', 'Mastery %', 'Independent (I) %', 'Effort (1-4)', 'Latest Check %', 'Value-Added Delta %', 'Open Catch-Ups', 'Active IEDP', 'Ready to Sign Off', ...model.subjects.map(s => s + ' %')]
     ];
     model.rows.forEach(r => {
@@ -24403,7 +25308,7 @@ initPaperworkSection();
 
     // Sheet 2: Assessment Checkpoints
     const s2 = [['Date', 'Checkpoint', 'Subject', 'Type', 'Max Marks', ...roster.allPupils.map(n => model.anon ? ('Pupil ' + n) : localDisplayLabel(n, roster))]];
-    checkpoints.forEach(cp => {
+    allCps.forEach(cp => {
       s2.push([
         cp.date || '', cp.title, cp.subject, cp.kind, cp.maxScore,
         ...roster.allPupils.map(n => {
@@ -24455,7 +25360,7 @@ initPaperworkSection();
         { name: 'Weekly Effort', rows: s3 },
         { name: 'IEDP Progress', rows: s4 }
       ],
-      'Class_Markbook_' + tc + '_' + stamp + '.xlsx'
+      'Class_Markbook_' + tc + '_' + tf.shortTag + '_' + stamp + '.xlsx'
     );
   }
 
@@ -24463,8 +25368,16 @@ initPaperworkSection();
     const mount = $('aaaMatrixRagMount');
     if (!mount) return;
     const pFilter = $('aaaMatrixPathSel')?.value || 'ALL';
-    const wMode = $('aaaMatrixWindowSel')?.value || 'term';
-    const model = computeAttainmentMatrixModel(pFilter, wMode, false);
+    if (!matrixActiveTf) matrixActiveTf = resolveTimeframe($('aaaMatrixWindowSel')?.value || 'half_term');
+    const tf = resolveTimeframe(matrixActiveTf);
+    matrixActiveTf = tf;
+
+    renderTimeframeBar($('aaaMatrixTimeframeMount'), tf, nextTf => {
+      matrixActiveTf = nextTf;
+      renderMatrixRagTable();
+    }, { id: 'matrix', pathFilter: pFilter });
+
+    const model = computeAttainmentMatrixModel(pFilter, tf, false);
 
     if ($('aaaMatrixAnonBtn')) {
       $('aaaMatrixAnonBtn').setAttribute('aria-pressed', String(model.anon));
@@ -24685,11 +25598,22 @@ initPaperworkSection();
   $('matrixTileLink')?.addEventListener('click', e => { e.preventDefault(); openMatrixModal('rag'); });
   $('aaaMatrixCloseBtn')?.addEventListener('click', () => $('aaaMatrixDialog')?.close());
   $('aaaMatrixPathSel')?.addEventListener('change', renderMatrixRagTable);
-  $('aaaMatrixWindowSel')?.addEventListener('change', renderMatrixRagTable);
+  $('aaaMatrixWindowSel')?.addEventListener('change', () => {
+    matrixActiveTf = resolveTimeframe($('aaaMatrixWindowSel')?.value || 'half_term');
+    renderMatrixRagTable();
+  });
   $('aaaMatrixAnonBtn')?.addEventListener('click', () => { matrixAnonOverride = !matrixAnonOverride; renderMatrixRagTable(); });
+  $('aaaMatrixOpenGraphsBtn')?.addEventListener('click', () => {
+    const pFilter = $('aaaMatrixPathSel')?.value || 'ALL';
+    const tf = resolveTimeframe(matrixActiveTf || 'half_term');
+    $('aaaMatrixDialog')?.close();
+    if (pFilter !== 'ALL') openGraphsModal({ scope: 'pathway', pathway: pFilter, tf });
+    else openGraphsModal({ scope: 'class', tf });
+  });
 
   $('aaaMatrixPrintBtn')?.addEventListener('click', () => {
-    const model = computeAttainmentMatrixModel($('aaaMatrixPathSel')?.value || 'ALL', $('aaaMatrixWindowSel')?.value || 'term', false);
+    const tf = resolveTimeframe(matrixActiveTf || 'half_term');
+    const model = computeAttainmentMatrixModel($('aaaMatrixPathSel')?.value || 'ALL', tf, false);
     const sheet = $('printMatrixSheet');
     if (!sheet) return;
     const ths = ['Pupil', 'Pathway', 'Att %', 'Mastery %', 'Indep %', 'Effort', 'Check Δ', ...model.subjects].map(h => '<th>' + escapeHTML(h) + '</th>').join('');
@@ -24698,10 +25622,10 @@ initPaperworkSection();
       + (r.indepPct === null ? '—' : (r.indepPct + '%')) + '</td><td>' + escapeHTML(r.effortShort) + '</td><td>'
       + (r.cpDelta === null ? '—' : ((r.cpDelta >= 0 ? '+' : '') + r.cpDelta + '%')) + '</td>'
       + model.subjects.map(s => '<td>' + (r.bySubject[s]?.checked ? (r.bySubject[s].pct + '%') : '—') + '</td>').join('') + '</tr>').join('');
-    sheet.innerHTML = '<h2>Attainment, Effort &amp; Subject Mastery Matrix · ' + escapeHTML(model.termCode) + '</h2>'
+    sheet.innerHTML = '<h2>Attainment, Effort &amp; Subject Mastery Matrix · ' + escapeHTML(model.termCode + ' · ' + tf.label) + '</h2>'
       + '<p>Generated ' + escapeHTML(formatUkDateTime(Date.now())) + ' · Made by Matt</p>'
       + '<table><thead><tr>' + ths + '</tr></thead><tbody>' + trs + '</tbody></table>';
-    document.body.classList.remove('print-observer-sheet', 'print-private-slip', 'print-desk-cards', 'print-eod-pack', 'print-weekly-reports', 'print-term-review', 'print-postcards', 'print-qa-pack');
+    clearAllPrintModes();
     document.body.classList.add('print-matrix');
     window.print();
   });
@@ -24777,6 +25701,7 @@ initPaperworkSection();
   // 22. Pupil 360° IEDP, Assessment & Intervention Review Console
   // =========================================================================
   let active360Pupil = 1;
+  let p360ActiveTf = null;
 
   function renderPupil360Console(){
     const roster = buildRoster();
@@ -24789,7 +25714,16 @@ initPaperworkSection();
         sel.append(opt);
       });
     }
-    const model = computeAttainmentMatrixModel('ALL', 'term', false);
+    if (!p360ActiveTf) p360ActiveTf = resolveTimeframe('half_term');
+    const tf = resolveTimeframe(p360ActiveTf);
+    p360ActiveTf = tf;
+
+    renderTimeframeBar($('aaa360TimeframeMount'), tf, nextTf => {
+      p360ActiveTf = nextTf;
+      renderPupil360Console();
+    }, { id: 'p360', pupilFilter: active360Pupil });
+
+    const model = computeAttainmentMatrixModel('ALL', tf, false);
     const row = model.rows.find(r => r.n === active360Pupil) || model.rows[0];
     if (!row) return;
     active360Pupil = row.n;
@@ -24809,6 +25743,15 @@ initPaperworkSection();
         kCard.append(el('b', {}, val), el('span', {}, lbl));
         kpiMount.append(kCard);
       });
+    }
+
+    const chartsMount = $('aaa360ChartsMount');
+    if (chartsMount) {
+      const subItems = Object.entries(row.bySubject || {}).map(([subj, c]) => ({ subj, got: c.got, checked: c.checked, pct: c.pct }));
+      const trendPts = buildTimeframeTrendSeries([row.n], tf, read(KEYS.tally, {}) || {}, readEffortLog());
+      const trendTitle = tf.singleWeek ? 'Daily Progress (Mon–Fri)' : ('Progress Trend (' + tf.shortTag + ')');
+      chartsMount.innerHTML = '<div class="aaa-chart-card"><h4>Subject Mastery % <small>' + escapeHTML(tf.shortTag) + '</small></h4>' + buildSvgSubjectBars(subItems, { compact: true }) + '</div>'
+        + '<div class="aaa-chart-card"><h4>' + escapeHTML(trendTitle) + ' <small>Mastery, Attendance &amp; Effort</small></h4>' + buildSvgTrendLines(trendPts, { compact: true }) + '</div>';
     }
 
     // IEDP Evidence Strength & Freshness Audit
@@ -24926,7 +25869,16 @@ initPaperworkSection();
     active360Pupil = ps[(idx + 1) % ps.length];
     renderPupil360Console();
   });
-  $('aaa360JumpWeeklyBtn')?.addEventListener('click', () => { $('aaaPupil360Dialog')?.close(); openWeeklyReportsModal(undefined, active360Pupil); });
+  $('aaa360JumpGraphsBtn')?.addEventListener('click', () => {
+    const tf = resolveTimeframe(p360ActiveTf || 'half_term');
+    $('aaaPupil360Dialog')?.close();
+    openGraphsModal({ scope: 'pupil', pupil: active360Pupil, tf });
+  });
+  $('aaa360JumpWeeklyBtn')?.addEventListener('click', () => {
+    const tf = resolveTimeframe(p360ActiveTf || defaultActiveWeekNum());
+    $('aaaPupil360Dialog')?.close();
+    openWeeklyReportsModal(tf, active360Pupil);
+  });
   $('aaa360JumpApdrBtn')?.addEventListener('click', () => { $('aaaPupil360Dialog')?.close(); openTermReviewModal(active360Pupil); });
   $('aaa360JumpPostcardBtn')?.addEventListener('click', () => { $('aaaPupil360Dialog')?.close(); openPostcardsModal(active360Pupil); });
 
@@ -24998,11 +25950,14 @@ initPaperworkSection();
   // =========================================================================
   // 23. AAA Leadership, Moderation & Quality Assurance Executive Pack
   // =========================================================================
-  function compileLeadershipQaModel(){
+  let qaActiveTf = null;
+
+  function compileLeadershipQaModel(tfOverride){
+    const tf = resolveTimeframe(tfOverride || qaActiveTf || 'half_term');
     const roster = buildRoster();
     const tallies = read(KEYS.tally, {}) || {};
     const tracker = ensureTrackerState(roster);
-    const model = computeAttainmentMatrixModel('ALL', 'term', true);
+    const model = computeAttainmentMatrixModel('ALL', tf, true);
     const nowMs = Date.now();
 
     let pres = 0, tot = 0, got = 0, gotI = 0, checked = 0;
@@ -25020,7 +25975,8 @@ initPaperworkSection();
     Object.entries(tallies).forEach(([k, rec]) => {
       if (!rec || !rec.state) return;
       const parts = k.split('|');
-      const pn = +parts[3];
+      const rw = +parts[0], rDay = parts[1], pn = +parts[3];
+      if (!tallyMatchesTimeframe(rw, rDay, tf)) return;
       const g = roster.groupByNum[pn] || 'GROW';
       const pb = byPath[g];
       if (['got', 'nearly', 'again', 'absent', 'unchecked'].includes(rec.state)) {
@@ -25068,6 +26024,7 @@ initPaperworkSection();
 
     return {
       termCode: termCfg.termCode || 'A2',
+      timeframe: tf,
       pupilCount: roster.allPupils.length,
       attPct: tot ? Math.round((pres / tot) * 100) : null,
       mastPct: checked ? Math.round((got / checked) * 100) : null,
@@ -25093,12 +26050,18 @@ initPaperworkSection();
   }
 
   function buildLeadershipQaHtmlBody(qa){
+    const tfLbl = qa.timeframe?.label || qa.termCode;
     const pathRows = qa.pathways.map(p => '<tr><td><b>' + escapeHTML(p.label) + '</b></td><td>' + p.pupils + '</td><td>'
       + (p.attPct === null ? '—' : (p.attPct + '%')) + '</td><td>' + (p.mastPct === null ? '—' : (p.mastPct + '%')) + '</td><td>'
       + (p.indepPct === null ? '—' : (p.indepPct + '%')) + '</td></tr>').join('');
     const totalB = Object.values(qa.barriers).reduce((a, b) => a + b, 0);
     const barRows = Object.entries(qa.barriers).map(([k, v]) => '<tr><td>' + escapeHTML(k.charAt(0).toUpperCase() + k.slice(1)) + '</td><td>' + v + '</td><td>' + (totalB ? Math.round((v / totalB) * 100) : 0) + '%</td></tr>').join('');
-    return '<h2>AAA Leadership, Moderation &amp; Quality Assurance Pack (' + escapeHTML(qa.termCode) + ')</h2>'
+    const pathSvg = buildSvgComparisonBars(
+      qa.pathways.map(p => ({ label: p.label, sub: p.pupils + ' pupil(s)', mastPct: p.mastPct, attPct: p.attPct, indepPct: p.indepPct })),
+      { title: 'Pathway Equity Comparison', showIndep: true, labelW: 96 }
+    );
+    const barSvg = buildSvgBarriersChart(qa.barriers);
+    return '<h2>AAA Leadership, Moderation &amp; Quality Assurance Pack (' + escapeHTML(qa.termCode + ' · ' + tfLbl) + ')</h2>'
       + '<p>Generated ' + escapeHTML(formatUkDateTime(Date.now())) + ' · Strictly anonymised (Pupil N cohort summary) · Made by Matt</p>'
       + '<h3>1 · Cohort Impact Headlines (' + qa.pupilCount + ' pupils)</h3>'
       + '<table><thead><tr><th>Attendance</th><th>Mastery (Got it)</th><th>Independence (I)</th><th>Catch-Up Closure</th><th>Assessment Value-Added</th><th>IEDP Freshness (14d)</th></tr></thead>'
@@ -25106,46 +26069,71 @@ initPaperworkSection();
       + (qa.indepPct === null ? '—' : (qa.indepPct + '%')) + '</b></td><td><b>' + (qa.cuClosurePct === null ? '—' : (qa.cuClosurePct + '%')) + '</b> (' + qa.cuDone + ' done / ' + qa.cuOpen + ' open)</td><td><b>'
       + (qa.avgDelta === null ? '—' : ((qa.avgDelta >= 0 ? '+' : '') + qa.avgDelta + '%')) + '</b></td><td><b>'
       + (qa.iedpFreshPct === null ? '—' : (qa.iedpFreshPct + '%')) + '</b> (' + qa.readyCount + ' ready · ' + qa.metTargets + ' met)</td></tr></tbody></table>'
+      + '<div class="aaa-print-charts">'
+      + '<div class="aaa-chart-card"><h4>Pathway Equity Graph <small>BASE / TRACK / SUMMIT</small></h4>' + pathSvg + '</div>'
+      + '<div class="aaa-chart-card"><h4>Learning Barriers Graph <small>Adaptive scaffold demand</small></h4>' + barSvg + '</div>'
+      + '</div>'
       + '<h3>2 · Pathway Equity Comparison (BASE / TRACK / SUMMIT)</h3>'
       + '<table><thead><tr><th>Pathway</th><th>Pupils</th><th>Attendance</th><th>Mastery</th><th>Independence (I)</th></tr></thead><tbody>' + pathRows + '</tbody></table>'
       + '<h3>3 · Recorded Learning Barriers &amp; Adaptive Scaffold Demand</h3>'
       + '<table><thead><tr><th>Barrier</th><th>Occurrences</th><th>Share</th></tr></thead><tbody>' + barRows + '</tbody></table>';
   }
 
-  function openQaPackModal(){
-    const dlg = $('aaaQaPackDialog'), mount = $('aaaQaMount');
-    if (!dlg || !mount) return;
-    const qa = compileLeadershipQaModel();
+  function renderQaPackModal(){
+    const mount = $('aaaQaMount');
+    if (!mount) return;
+    if (!qaActiveTf) qaActiveTf = resolveTimeframe('half_term');
+    const tf = resolveTimeframe(qaActiveTf);
+    qaActiveTf = tf;
+    renderTimeframeBar($('aaaQaTimeframeMount'), tf, nextTf => {
+      qaActiveTf = nextTf;
+      renderQaPackModal();
+    }, { id: 'qa' });
+    const qa = compileLeadershipQaModel(tf);
     if ($('aaaQaSaveCloudBtn')) $('aaaQaSaveCloudBtn').hidden = !preferredWritableCloudRoot();
     mount.innerHTML = buildLeadershipQaHtmlBody(qa);
+  }
+
+  function openQaPackModal(tfOverride){
+    const dlg = $('aaaQaPackDialog');
+    if (!dlg) return;
+    if (tfOverride) qaActiveTf = resolveTimeframe(tfOverride);
+    renderQaPackModal();
     if (!dlg.open) dlg.showModal();
   }
 
-  $('aaaOpenQaPackBtn')?.addEventListener('click', openQaPackModal);
+  $('aaaOpenQaPackBtn')?.addEventListener('click', () => openQaPackModal());
   $('qaPackTileLink')?.addEventListener('click', e => { e.preventDefault(); openQaPackModal(); });
   $('aaaQaPackCloseBtn')?.addEventListener('click', () => $('aaaQaPackDialog')?.close());
+  $('aaaQaOpenGraphsBtn')?.addEventListener('click', () => {
+    const tf = resolveTimeframe(qaActiveTf || 'half_term');
+    $('aaaQaPackDialog')?.close();
+    openGraphsModal({ scope: 'class', tf, anon: true });
+  });
   $('aaaQaPrintBtn')?.addEventListener('click', () => {
-    const qa = compileLeadershipQaModel();
+    const qa = compileLeadershipQaModel(qaActiveTf || 'half_term');
     const sheet = $('printQaPackSheet');
     if (!sheet) return;
     sheet.innerHTML = buildLeadershipQaHtmlBody(qa);
-    document.body.classList.remove('print-observer-sheet', 'print-private-slip', 'print-desk-cards', 'print-eod-pack', 'print-weekly-reports', 'print-term-review', 'print-postcards', 'print-matrix');
+    clearAllPrintModes();
     document.body.classList.add('print-qa-pack');
     window.print();
   });
   $('aaaQaSaveHtmlBtn')?.addEventListener('click', () => {
-    const qa = compileLeadershipQaModel();
-    const html = buildStandaloneHtmlDoc('Leadership QA Pack · ' + qa.termCode, buildLeadershipQaHtmlBody(qa));
-    const f = new File([html], 'QA_Executive_Pack_' + qa.termCode + '_' + dateStamp(new Date()) + '.html', { type: 'text/html;charset=utf-8' });
+    const qa = compileLeadershipQaModel(qaActiveTf || 'half_term');
+    const extraCss = '<style>*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.aaa-print-charts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0}.aaa-chart-card{border:1px solid #52677c;border-radius:8px;padding:8px;background:#fff}.aaa-chart-card h4{margin:0 0 4px;font-size:13px;color:#153e64}.aaa-chart-svg{width:100%;height:auto;display:block}</style>';
+    const html = buildStandaloneHtmlDoc('Leadership QA Pack · ' + qa.termCode + ' · ' + qa.timeframe.label, extraCss + buildLeadershipQaHtmlBody(qa));
+    const f = new File([html], 'QA_Executive_Pack_' + qa.termCode + '_' + qa.timeframe.shortTag + '_' + dateStamp(new Date()) + '.html', { type: 'text/html;charset=utf-8' });
     downloadFile(f);
     if ($('aaaQaStatus')) $('aaaQaStatus').textContent = '✓ Saved ' + f.name + '.';
   });
   $('aaaQaSaveCloudBtn')?.addEventListener('click', async () => {
     const targetRoot = preferredWritableCloudRoot();
     if (!targetRoot || !(await verifyDirPermission(targetRoot, 'readwrite'))) return;
-    const qa = compileLeadershipQaModel();
-    const html = buildStandaloneHtmlDoc('Leadership QA Pack · ' + qa.termCode, buildLeadershipQaHtmlBody(qa));
-    const f = new File([html], 'QA_Executive_Pack_' + qa.termCode + '_' + dateStamp(new Date()) + '.html', { type: 'text/html;charset=utf-8' });
+    const qa = compileLeadershipQaModel(qaActiveTf || 'half_term');
+    const extraCss = '<style>*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.aaa-print-charts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0}.aaa-chart-card{border:1px solid #52677c;border-radius:8px;padding:8px;background:#fff}.aaa-chart-card h4{margin:0 0 4px;font-size:13px;color:#153e64}.aaa-chart-svg{width:100%;height:auto;display:block}</style>';
+    const html = buildStandaloneHtmlDoc('Leadership QA Pack · ' + qa.termCode + ' · ' + qa.timeframe.label, extraCss + buildLeadershipQaHtmlBody(qa));
+    const f = new File([html], 'QA_Executive_Pack_' + qa.termCode + '_' + qa.timeframe.shortTag + '_' + dateStamp(new Date()) + '.html', { type: 'text/html;charset=utf-8' });
     const fh = await targetRoot.getFileHandle(f.name, { create: true });
     const wr = await fh.createWritable();
     await wr.write(f);
@@ -25154,9 +26142,9 @@ initPaperworkSection();
     if ($('aaaQaStatus')) $('aaaQaStatus').textContent = '✓ Saved ' + f.name + ' straight into "' + targetRoot.name + '".';
   });
   $('aaaQaCopyBriefBtn')?.addEventListener('click', () => {
-    const qa = compileLeadershipQaModel();
+    const qa = compileLeadershipQaModel(qaActiveTf || 'half_term');
     const summary = [
-      'Cohort QA Executive Summary (' + qa.termCode + ' · ' + qa.pupilCount + ' pupils, anonymised):',
+      'Cohort QA Executive Summary (' + qa.termCode + ' · ' + qa.timeframe.label + ' · ' + qa.pupilCount + ' pupils, anonymised):',
       '- Attendance: ' + (qa.attPct === null ? 'n/a' : (qa.attPct + '%')) + ' | Mastery: ' + (qa.mastPct === null ? 'n/a' : (qa.mastPct + '%')) + ' | Independence (I): ' + (qa.indepPct === null ? 'n/a' : (qa.indepPct + '%')),
       '- Catch-Up Closure: ' + (qa.cuClosurePct === null ? 'n/a' : (qa.cuClosurePct + '%')) + ' (' + qa.cuDone + ' closed, ' + qa.cuOpen + ' open)',
       '- IEDP Currency: ' + qa.activeTargets + ' active (' + qa.readyCount + ' ready to sign off, ' + qa.metTargets + ' met this term; 14-day fresh evidence: ' + (qa.iedpFreshPct === null ? 'n/a' : (qa.iedpFreshPct + '%')) + ')',
@@ -25165,12 +26153,348 @@ initPaperworkSection();
     copyText(summary, $('aaaQaStatus'), '✓ Copied anonymised QA Executive Summary.');
   });
 
-  window.addEventListener('afterprint', () => {
-    document.body.classList.remove('print-matrix', 'print-qa-pack');
-    if ($('printMatrixSheet')) $('printMatrixSheet').innerHTML = '';
-    if ($('printQaPackSheet')) $('printQaPackSheet').innerHTML = '';
+  // =========================================================================
+  // 24. Visual Data Graphs & Progress Trends Console (Pupil / Pathway / Class / Subject)
+  // =========================================================================
+  let graphsState = {
+    scope: 'pupil',
+    pupil: 1,
+    pathway: 'GROW',
+    subject: '',
+    anon: false,
+    tf: null
+  };
+
+  function collectAllSubjectsList(){
+    const tallies = read(KEYS.tally, {}) || {};
+    const set = new Set();
+    DAYS.forEach(d => (TT[d] || []).forEach(r => { if (r[2]) set.add(String(r[2]).trim()); }));
+    Object.values(tallies).forEach(rec => { if (rec?.subj) set.add(String(rec.subj).trim()); });
+    return Array.from(set).filter(Boolean).sort((a, b) => a.localeCompare(b, 'en-GB'));
+  }
+
+  function compileGraphsViewModel(override = {}){
+    const st = { ...graphsState, ...override };
+    const tf = resolveTimeframe(st.tf || graphsState.tf || 'half_term');
+    const roster = buildRoster();
+    const anon = !!(st.anon || isPrivacyShieldActive());
+    const tallies = read(KEYS.tally, {}) || {};
+    const effStore = readEffortLog();
+    const checkpoints = readAssessments();
+    const allSubjects = collectAllSubjectsList();
+    const chosenSubj = st.subject && allSubjects.includes(st.subject) ? st.subject : (allSubjects[0] || 'Science');
+    const chosenPupil = roster.allPupils.includes(+st.pupil) ? +st.pupil : (roster.allPupils[0] || 1);
+    const chosenPath = ['BUILD', 'GROW', 'LAUNCH'].includes(st.pathway) ? st.pathway : 'GROW';
+
+    const fullModel = computeAttainmentMatrixModel('ALL', tf, anon);
+    const pLabel = n => anon ? ('Pupil ' + n) : localDisplayLabel(n, roster);
+    const countBarriers = (pupilSet, subjF = '') => {
+      const b = { concept: 0, vocab: 0, stamina: 0, regulation: 0 };
+      Object.entries(tallies).forEach(([k, rec]) => {
+        if (!rec || !rec.barrier || b[rec.barrier] === undefined) return;
+        const parts = k.split('|');
+        const rw = +parts[0], rDay = parts[1], pn = +parts[3];
+        if (!pupilSet.has(pn) || !tallyMatchesTimeframe(rw, rDay, tf)) return;
+        if (subjF && String(rec.subj || c1SubjectForCode(rec.code || '', 'Lesson')).trim() !== subjF) return;
+        b[rec.barrier]++;
+      });
+      return b;
+    };
+
+    const charts = [];
+    const kpis = [];
+    let title = '';
+    let insight = '';
+
+    if (st.scope === 'pupil') {
+      const row = fullModel.rows.find(r => r.n === chosenPupil) || fullModel.rows[0];
+      const lbl = pLabel(chosenPupil);
+      const pubP = PUBLIC_PATH_MAP[roster.groupByNum[chosenPupil] || 'GROW'] || 'TRACK';
+      title = 'Individual Pupil Progress Graphs · ' + lbl + ' (' + pubP + ')';
+      kpis.push(
+        [row?.attPct != null ? (row.attPct + '%') : '—', 'Attendance'],
+        [row?.mastPct != null ? (row.mastPct + '%') : '—', 'Mastery (Got it)'],
+        [row?.indepPct != null ? (row.indepPct + '%') : '—', 'Independence (I)'],
+        [row?.effortGrade ? ('Grade ' + row.effortGrade) : '—', 'Latest Effort']
+      );
+      const subItems = Object.entries(row?.bySubject || {}).map(([subj, c]) => ({ subj, got: c.got, checked: c.checked, pct: c.pct }));
+      const trendPts = buildTimeframeTrendSeries([chosenPupil], tf, tallies, effStore);
+      const barriers = countBarriers(new Set([chosenPupil]));
+      const cpPts = checkpoints
+        .filter(cp => isoMatchesTimeframe(cp.date, tf, true))
+        .map(cp => ({ title: cp.title, sub: cp.subject, pct: cp.scores?.[String(chosenPupil)]?.pct }))
+        .filter(x => Number.isFinite(x.pct));
+      const useCpPts = cpPts.length ? cpPts : checkpoints.map(cp => ({ title: cp.title, sub: cp.subject, pct: cp.scores?.[String(chosenPupil)]?.pct })).filter(x => Number.isFinite(x.pct));
+
+      charts.push(
+        { title: 'Subject Mastery %', sub: '75% secure target line · ' + tf.shortTag, svg: buildSvgSubjectBars(subItems, { compact: false }) },
+        { title: tf.singleWeek ? 'Daily Mastery & Attendance (Mon–Fri)' : 'Weekly Mastery, Attendance & Effort Trend', sub: tf.label, svg: buildSvgTrendLines(trendPts, { compact: false }) },
+        { title: 'Recorded Learning Barriers', sub: 'Scaffold & support focus', svg: buildSvgBarriersChart(barriers) },
+        { title: 'Assessment Checkpoints', sub: row?.cpDelta != null ? ('Value-added Δ ' + (row.cpDelta >= 0 ? '+' : '') + row.cpDelta + '%') : 'Baseline → Latest', svg: buildSvgCheckpointsChart(useCpPts) }
+      );
+      const strongSubjs = subItems.filter(s => s.checked > 0 && s.pct >= 75).map(s => s.subj).slice(0, 3);
+      const focusSubjs = subItems.filter(s => s.checked > 0 && s.pct < 60).map(s => s.subj).slice(0, 2);
+      insight = lbl + ' (' + pubP + ') · ' + tf.label + ': '
+        + (row?.mastPct != null ? (row.mastPct + '% secure mastery across checked lessons') : 'no checked lessons recorded yet')
+        + (strongSubjs.length ? ('; strongest in ' + strongSubjs.join(', ')) : '')
+        + (focusSubjs.length ? ('; next scaffold priority: ' + focusSubjs.join(', ')) : '') + '.';
+    } else if (st.scope === 'pathway') {
+      const pubP = PUBLIC_PATH_MAP[chosenPath] || chosenPath;
+      const pRows = fullModel.rows.filter(r => r.grp === chosenPath);
+      const pNums = pRows.map(r => r.n);
+      const avgOf = arr => { const v = arr.filter(x => x !== null && x !== undefined); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null; };
+      const pAtt = avgOf(pRows.map(r => r.attPct));
+      const pMast = avgOf(pRows.map(r => r.mastPct));
+      const pInd = avgOf(pRows.map(r => r.indepPct));
+      title = 'Whole Pathway Progress Graphs · ' + pubP + ' (' + pRows.length + ' pupils)';
+      kpis.push(
+        [String(pRows.length), pubP + ' Pupils'],
+        [pAtt != null ? (pAtt + '%') : '—', 'Pathway Attendance'],
+        [pMast != null ? (pMast + '%') : '—', 'Pathway Mastery'],
+        [pInd != null ? (pInd + '%') : '—', 'Independence (I)']
+      );
+      const pupilComp = pRows.map(r => ({ label: r.label, sub: r.effortShort !== '—' ? ('Effort ' + r.effortShort) : '', mastPct: r.mastPct, attPct: r.attPct, indepPct: r.indepPct }));
+      const trendPts = buildTimeframeTrendSeries(pNums, tf, tallies, effStore);
+      const subjAgg = allSubjects.map(s => {
+        let got = 0, checked = 0;
+        pRows.forEach(r => { got += r.bySubject[s]?.got || 0; checked += r.bySubject[s]?.checked || 0; });
+        return { subj: s, got, checked, pct: checked ? Math.round((got / checked) * 100) : null };
+      });
+      const barriers = countBarriers(new Set(pNums));
+
+      charts.push(
+        { title: pubP + ' Pathway: Pupil Comparison', sub: 'Mastery, Attendance & Independence', svg: buildSvgComparisonBars(pupilComp, { title: pubP + ' Pupil Comparison', showIndep: true }) },
+        { title: pubP + ' Pathway Trend Over Time', sub: tf.label, svg: buildSvgTrendLines(trendPts, { compact: false }) },
+        { title: pubP + ' Subject Mastery %', sub: 'Combined across all ' + pubP + ' pupils', svg: buildSvgSubjectBars(subjAgg, { compact: false }) },
+        { title: pubP + ' Learning Barriers', sub: 'Adaptive focus for ' + pubP, svg: buildSvgBarriersChart(barriers) }
+      );
+      insight = pubP + ' pathway (' + pRows.length + ' pupil' + (pRows.length === 1 ? '' : 's') + ') · ' + tf.label + ': '
+        + (pMast != null ? ('average mastery ' + pMast + '% and attendance ' + (pAtt ?? '—') + '%') : 'awaiting lesson tallies in this timeframe') + '.';
+    } else if (st.scope === 'subject') {
+      title = 'Subject Deep-Dive Graphs · ' + chosenSubj;
+      const pRows = fullModel.rows;
+      let sGot = 0, sChecked = 0, sGotI = 0;
+      pRows.forEach(r => {
+        const c = r.bySubject[chosenSubj];
+        if (c) { sGot += c.got; sChecked += c.checked; sGotI += c.gotI; }
+      });
+      const sMast = sChecked ? Math.round((sGot / sChecked) * 100) : null;
+      const sInd = sGot ? Math.round((sGotI / sGot) * 100) : null;
+      const pupilsChecked = pRows.filter(r => (r.bySubject[chosenSubj]?.checked || 0) > 0).length;
+      kpis.push(
+        [sMast != null ? (sMast + '%') : '—', chosenSubj + ' Mastery'],
+        [sInd != null ? (sInd + '%') : '—', 'Independence (I)'],
+        [sGot + '/' + sChecked, 'Lessons Got It'],
+        [String(pupilsChecked), 'Pupils Assessed']
+      );
+      const byPupil = pRows.map(r => {
+        const c = r.bySubject[chosenSubj] || { got: 0, checked: 0, pct: null };
+        return { subj: r.label + ' (' + r.publicPath + ')', got: c.got, checked: c.checked, pct: c.pct };
+      });
+      const trendPts = buildTimeframeTrendSeries(roster.allPupils, tf, tallies, null, chosenSubj);
+      const byPath = ['BUILD', 'GROW', 'LAUNCH'].map(gp => {
+        const pr = pRows.filter(r => r.grp === gp);
+        let g = 0, ch = 0, gi = 0;
+        pr.forEach(r => { const c = r.bySubject[chosenSubj]; if (c) { g += c.got; ch += c.checked; gi += c.gotI; } });
+        return { label: PUBLIC_PATH_MAP[gp], sub: pr.length + ' pupil(s)', mastPct: ch ? Math.round((g / ch) * 100) : null, attPct: null, indepPct: g ? Math.round((gi / g) * 100) : null };
+      });
+      const barriers = countBarriers(new Set(roster.allPupils), chosenSubj);
+
+      charts.push(
+        { title: chosenSubj + ': Pupil Mastery %', sub: tf.label, svg: buildSvgSubjectBars(byPupil, { compact: false }) },
+        { title: chosenSubj + ': Progress Trend', sub: tf.singleWeek ? 'Mon–Fri' : tf.shortTag, svg: buildSvgTrendLines(trendPts, { compact: false }) },
+        { title: chosenSubj + ': Pathway Equity', sub: 'BASE vs TRACK vs SUMMIT', svg: buildSvgComparisonBars(byPath, { title: chosenSubj + ' Pathway Equity', showIndep: true, labelW: 96 }) },
+        { title: chosenSubj + ': Learning Barriers', sub: 'Tagged barriers in ' + chosenSubj, svg: buildSvgBarriersChart(barriers) }
+      );
+      insight = chosenSubj + ' (' + tf.label + '): '
+        + (sChecked ? (sGot + ' of ' + sChecked + ' checked lessons secure (' + sMast + '% mastery, ' + (sInd ?? 0) + '% independent).') : 'no exit tallies recorded for ' + chosenSubj + ' in this timeframe yet.');
+    } else {
+      // Whole class
+      const qa = compileLeadershipQaModel(tf);
+      title = 'Whole-Class Attainment, Equity & Trend Graphs (' + qa.pupilCount + ' pupils)';
+      kpis.push(
+        [qa.attPct != null ? (qa.attPct + '%') : '—', 'Class Attendance'],
+        [qa.mastPct != null ? (qa.mastPct + '%') : '—', 'Class Mastery'],
+        [qa.indepPct != null ? (qa.indepPct + '%') : '—', 'Independence (I)'],
+        [qa.iedpFreshPct != null ? (qa.iedpFreshPct + '%') : '—', 'IEDP Currency (14d)']
+      );
+      const pathComp = qa.pathways.map(p => ({ label: p.label, sub: p.pupils + ' pupil(s)', mastPct: p.mastPct, attPct: p.attPct, indepPct: p.indepPct }));
+      const trendPts = buildTimeframeTrendSeries(roster.allPupils, tf, tallies, effStore);
+      const subjAgg = allSubjects.map(s => {
+        let got = 0, checked = 0;
+        fullModel.rows.forEach(r => { got += r.bySubject[s]?.got || 0; checked += r.bySubject[s]?.checked || 0; });
+        return { subj: s, got, checked, pct: checked ? Math.round((got / checked) * 100) : null };
+      });
+      const pupilComp = fullModel.rows.map(r => ({ label: r.label, sub: r.publicPath, mastPct: r.mastPct, attPct: r.attPct }));
+
+      charts.push(
+        { title: 'Pathway Equity (BASE / TRACK / SUMMIT)', sub: 'Mastery, Attendance & Independence', svg: buildSvgComparisonBars(pathComp, { title: 'Pathway Equity', showIndep: true, labelW: 96 }) },
+        { title: 'Whole-Class Trend Over Time', sub: tf.label, svg: buildSvgTrendLines(trendPts, { compact: false }) },
+        { title: 'Whole-Class Subject Mastery %', sub: 'All taught subjects · 75% target', svg: buildSvgSubjectBars(subjAgg, { compact: false }) },
+        { title: 'All Pupils Comparison', sub: anon ? 'Anonymised Pupil N' : 'Local display', svg: buildSvgComparisonBars(pupilComp, { title: 'All Pupils Comparison', showIndep: false }) }
+      );
+      insight = 'Whole class (' + qa.pupilCount + ' pupils) · ' + tf.label + ': '
+        + (qa.mastPct != null ? ('Mastery ' + qa.mastPct + '%, Attendance ' + (qa.attPct ?? '—') + '%, Independence ' + (qa.indepPct ?? '—') + '%') : 'awaiting lesson tallies in this timeframe')
+        + (qa.readyCount ? (' · ' + qa.readyCount + ' IEDP target(s) ready to sign off Met.') : '.');
+    }
+
+    return { title, insight, kpis, charts, timeframe: tf, anon, scope: st.scope, chosenPupil, chosenPath, chosenSubj, allSubjects };
+  }
+
+  function buildGraphsPrintHtml(vm){
+    const kpiHtml = '<div class="aaa-print-kpis">' + vm.kpis.map(([v, l]) => '<div class="aaa-print-kpi"><b>' + escapeHTML(l) + '</b><br><strong style="font-size:14pt">' + escapeHTML(v) + '</strong></div>').join('') + '</div>';
+    const cardsHtml = '<div class="aaa-print-charts">' + vm.charts.map(c => '<div class="aaa-chart-card"><h4>' + escapeHTML(c.title) + ' <small>' + escapeHTML(c.sub || '') + '</small></h4>' + c.svg + '</div>').join('') + '</div>';
+    return '<article class="aaa-print-page">'
+      + '<h2>' + escapeHTML(vm.title) + '</h2>'
+      + '<p class="hint">Made by Matt · ' + escapeHTML(vm.timeframe.label) + ' · ' + (vm.anon ? 'Anonymised (Pupil N)' : 'Local display') + ' · Generated ' + escapeHTML(ukDateFormat(dateISO(new Date()))) + '</p>'
+      + kpiHtml
+      + '<div class="aaa-print-box"><b>Key Takeaway:</b> ' + escapeHTML(vm.insight) + '</div>'
+      + cardsHtml
+      + '</article>';
+  }
+
+  function renderGraphsModal(){
+    const mount = $('aaaGraphsMount');
+    if (!mount) return;
+    const roster = buildRoster();
+    const allSubjs = collectAllSubjectsList();
+    if (!graphsState.tf) graphsState.tf = resolveTimeframe('half_term');
+    const tf = resolveTimeframe(graphsState.tf);
+    graphsState.tf = tf;
+
+    // Sync scope tabs & sub-selectors
+    document.querySelectorAll('#aaaGraphsScopeTabs [data-graph-scope]').forEach(b => {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-graph-scope') === graphsState.scope));
+    });
+    if ($('aaaGraphsPupilWrap')) $('aaaGraphsPupilWrap').hidden = graphsState.scope !== 'pupil';
+    if ($('aaaGraphsPathWrap')) $('aaaGraphsPathWrap').hidden = graphsState.scope !== 'pathway';
+    if ($('aaaGraphsSubjWrap')) $('aaaGraphsSubjWrap').hidden = graphsState.scope !== 'subject';
+
+    const pSel = $('aaaGraphsPupilSel');
+    if (pSel) {
+      pSel.replaceChildren();
+      roster.allPupils.forEach(n => {
+        const lbl = (graphsState.anon || isPrivacyShieldActive()) ? ('Pupil ' + n) : localDisplayLabel(n, roster);
+        const o = el('option', { value: String(n) }, lbl + ' (' + (PUBLIC_PATH_MAP[roster.groupByNum[n] || 'GROW'] || 'TRACK') + ')');
+        if (n === +graphsState.pupil) o.selected = true;
+        pSel.append(o);
+      });
+    }
+    if ($('aaaGraphsPathSel')) $('aaaGraphsPathSel').value = graphsState.pathway;
+    const sSel = $('aaaGraphsSubjSel');
+    if (sSel) {
+      if (!graphsState.subject || !allSubjs.includes(graphsState.subject)) graphsState.subject = allSubjs[0] || 'Science';
+      sSel.replaceChildren();
+      allSubjs.forEach(s => {
+        const o = el('option', { value: s }, s);
+        if (s === graphsState.subject) o.selected = true;
+        sSel.append(o);
+      });
+    }
+
+    renderTimeframeBar($('aaaGraphsTimeframeMount'), tf, nextTf => {
+      graphsState.tf = nextTf;
+      renderGraphsModal();
+    }, {
+      id: 'graphs',
+      pathFilter: graphsState.scope === 'pathway' ? graphsState.pathway : 'ALL',
+      pupilFilter: graphsState.scope === 'pupil' ? graphsState.pupil : 0
+    });
+
+    const vm = compileGraphsViewModel();
+    if ($('aaaGraphsAnonBtn')) {
+      $('aaaGraphsAnonBtn').setAttribute('aria-pressed', String(vm.anon));
+      $('aaaGraphsAnonBtn').textContent = vm.anon ? 'Labels: Pupil N only (Anonymised)' : 'Labels: Local display';
+    }
+    if ($('aaaGraphsSaveCloudBtn')) $('aaaGraphsSaveCloudBtn').hidden = !preferredWritableCloudRoot();
+
+    const kpiMount = $('aaaGraphsKpisMount');
+    if (kpiMount) {
+      kpiMount.replaceChildren();
+      vm.kpis.forEach(([val, lbl]) => {
+        const kc = el('div', { class: 'aaa-kpi-card' });
+        kc.append(el('b', {}, val), el('span', {}, lbl));
+        kpiMount.append(kc);
+      });
+    }
+    if ($('aaaGraphsInsightMount')) {
+      const box = el('div', { class: 'aaa-insight-box' });
+      box.append(el('strong', {}, 'Insight: '), el('span', {}, vm.insight));
+      $('aaaGraphsInsightMount').replaceChildren(box);
+    }
+
+    mount.innerHTML = vm.charts.map(c => '<div class="aaa-chart-card"><h4>' + escapeHTML(c.title) + ' <small>' + escapeHTML(c.sub || '') + '</small></h4>' + c.svg + '</div>').join('');
+  }
+
+  function openGraphsModal(opts = {}){
+    const dlg = $('aaaGraphsDialog');
+    if (!dlg) return;
+    if (opts.scope) graphsState.scope = opts.scope;
+    if (opts.pupil) graphsState.pupil = +opts.pupil;
+    if (opts.pathway) graphsState.pathway = opts.pathway;
+    if (opts.subject) graphsState.subject = opts.subject;
+    if (opts.anon !== undefined) graphsState.anon = !!opts.anon;
+    if (opts.tf) graphsState.tf = resolveTimeframe(opts.tf);
+    if ($('aaaGraphsStatus')) $('aaaGraphsStatus').textContent = '';
+    renderGraphsModal();
+    if (!dlg.open) dlg.showModal();
+  }
+
+  function buildStandaloneGraphsFile(){
+    const vm = compileGraphsViewModel();
+    const extraCss = '<style>*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.aaa-print-page{border:2px solid #153e64;border-radius:10px;padding:12px;margin:10px 0}.aaa-print-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}.aaa-print-kpi,.aaa-print-box{border:1px solid #52677c;border-radius:8px;padding:8px;margin:6px 0}.aaa-print-charts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:8px 0}.aaa-chart-card{border:1px solid #52677c;border-radius:8px;padding:8px;background:#fff;break-inside:avoid}.aaa-chart-card h4{margin:0 0 4px;font-size:13px;color:#153e64}.aaa-chart-svg{width:100%;height:auto;display:block}@media print{.aaa-print-page{border:0;padding:0;margin:0}}</style>';
+    const doc = buildStandaloneHtmlDoc(vm.title + ' · ' + vm.timeframe.label, extraCss + buildGraphsPrintHtml(vm));
+    const slug = vm.scope === 'pupil' ? ('Pupil_' + vm.chosenPupil) : (vm.scope === 'pathway' ? (PUBLIC_PATH_MAP[vm.chosenPath] || vm.chosenPath) : (vm.scope === 'subject' ? vm.chosenSubj.replace(/[^a-zA-Z0-9]+/g, '_') : 'Whole_Class'));
+    return new File([doc], 'Graphs_' + slug + '_' + vm.timeframe.shortTag + '_' + dateStamp(new Date()) + '.html', { type: 'text/html;charset=utf-8' });
+  }
+
+  $('aaaOpenGraphsBtn')?.addEventListener('click', () => openGraphsModal());
+  $('graphsTileLink')?.addEventListener('click', e => { e.preventDefault(); openGraphsModal(); });
+  $('aaaGraphsCloseBtn')?.addEventListener('click', () => $('aaaGraphsDialog')?.close());
+  document.querySelectorAll('#aaaGraphsScopeTabs [data-graph-scope]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      graphsState.scope = btn.getAttribute('data-graph-scope') || 'pupil';
+      renderGraphsModal();
+    });
+  });
+  $('aaaGraphsPupilSel')?.addEventListener('change', e => { graphsState.pupil = +e.target.value || 1; renderGraphsModal(); });
+  $('aaaGraphsPathSel')?.addEventListener('change', e => { graphsState.pathway = e.target.value || 'GROW'; renderGraphsModal(); });
+  $('aaaGraphsSubjSel')?.addEventListener('change', e => { graphsState.subject = e.target.value || ''; renderGraphsModal(); });
+  $('aaaGraphsAnonBtn')?.addEventListener('click', () => { graphsState.anon = !graphsState.anon; renderGraphsModal(); });
+  $('aaaGraphsPrintBtn')?.addEventListener('click', () => {
+    const vm = compileGraphsViewModel();
+    const sheet = $('printGraphsSheet');
+    if (!sheet) return;
+    sheet.innerHTML = buildGraphsPrintHtml(vm);
+    clearAllPrintModes();
+    document.body.classList.add('print-graphs');
+    window.print();
+  });
+  $('aaaGraphsSaveHtmlBtn')?.addEventListener('click', () => {
+    const f = buildStandaloneGraphsFile();
+    downloadFile(f);
+    if ($('aaaGraphsStatus')) $('aaaGraphsStatus').textContent = '✓ Saved ' + f.name + '.';
+  });
+  $('aaaGraphsSaveCloudBtn')?.addEventListener('click', async () => {
+    const targetRoot = preferredWritableCloudRoot();
+    if (!targetRoot || !(await verifyDirPermission(targetRoot, 'readwrite'))) return;
+    const f = buildStandaloneGraphsFile();
+    const fh = await targetRoot.getFileHandle(f.name, { create: true });
+    const wr = await fh.createWritable();
+    await wr.write(f);
+    await wr.close();
+    if (!$('aaaCloudBrowserBody')?.hidden) await loadCurrentCloudFolder();
+    if ($('aaaGraphsStatus')) $('aaaGraphsStatus').textContent = '✓ Saved ' + f.name + ' straight into "' + targetRoot.name + '".';
   });
 
+  window.addEventListener('afterprint', () => {
+    clearAllPrintModes();
+    if ($('printMatrixSheet')) $('printMatrixSheet').innerHTML = '';
+    if ($('printQaPackSheet')) $('printQaPackSheet').innerHTML = '';
+    if ($('printGraphsSheet')) $('printGraphsSheet').innerHTML = '';
+  });
+
+  if (location.hash === '#visual-graphs') setTimeout(() => openGraphsModal(), 0);
   if (location.hash === '#assessment-matrix') setTimeout(() => openMatrixModal('rag'), 0);
   if (location.hash === '#pupil-360') setTimeout(() => openPupil360Modal(), 0);
   if (location.hash === '#qa-pack') setTimeout(() => openQaPackModal(), 0);
@@ -25187,6 +26511,7 @@ initPaperworkSection();
     attachCloudHandleForTest,
     attachSharedCloudHandleForTest,
     onLessonTallied,
+    flushPendingAutoEod,
     openEodPrintModal,
     openWeeklyReportsModal,
     compileWeeklyPupilReports,
@@ -25207,7 +26532,13 @@ initPaperworkSection();
     buildMultiSheetMarkbookWorkbook,
     openPupil360Modal,
     openQaPackModal,
-    compileLeadershipQaModel
+    compileLeadershipQaModel,
+    resolveTimeframe,
+    openGraphsModal,
+    compileGraphsViewModel,
+    buildSvgSubjectBars,
+    buildSvgTrendLines,
+    buildSvgComparisonBars
   };
   renderMorningDriftRadar(buildRoster(), read(KEYS.tally, {}));
   const initCtx = currentActiveSlot(new Date());
