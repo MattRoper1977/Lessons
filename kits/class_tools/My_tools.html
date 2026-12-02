@@ -493,6 +493,13 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 .c3-groups-box{display:flex;flex-direction:column;gap:4px;padding:6px 8px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:15px;max-width:100%}
 .c3-group-line{overflow-wrap:anywhere}
 .c3-change-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:4px 10px;border:1.5px solid var(--accent);border-radius:8px;background:var(--bg);color:var(--accent);font-size:14.5px;font-weight:650;text-decoration:none;max-width:100%;box-sizing:border-box}
+.na-panel,.na-next{display:flex;flex-direction:column;gap:6px;padding:9px 10px;border-radius:8px;border:2px solid var(--accent);background:var(--bg);margin:8px 0;max-width:100%;min-width:0;overflow-wrap:anywhere}
+.na-next{border-style:dashed}
+.na-panel ul,.na-next ul{margin:0;padding-left:20px}
+.na-ask-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.na-ask-row strong{flex:1 1 120px}
+.na-ask-row button,.na-panel .row button{min-height:44px}
+.aaa-rag-cell-btn{min-height:36px;width:100%;padding:3px 6px;font:inherit;background:transparent;border:0;color:inherit;cursor:pointer;text-decoration:underline dotted}
 .c3-amend-date{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;max-width:100%}
 .c3-amend-date label{font-weight:650}
 .c3-amend-box{display:flex;flex-direction:column;gap:8px;padding:8px;border-radius:8px;background:var(--bg);border:1px dashed var(--accent);max-width:100%;min-width:0}
@@ -979,11 +986,14 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
     <div class="row">
       <button type="button" class="primary" id="saveExitResultsBtn">Save exit results</button>
       <button type="button" class="primary" id="briefAllGotBtn">✓ Fill unmarked got it</button>
+      <button type="button" class="primary" id="finishLessonBtn" aria-expanded="false">Finish lesson</button>
       <button type="button" id="suggestTaBtn">Suggest TA focus</button>
       <button type="button" id="clearTaBtn">Clear TA focus</button>
       <a class="btn" id="briefPracticalLink" href="Practical_log.html" hidden>Log practical</a>
     </div>
     <div id="exitSavePanel" class="c1-save-panel" hidden role="region" aria-labelledby="exitSaveHeading"></div>
+    <div id="finishLessonPanel" class="na-panel" hidden role="region" aria-label="Finish lesson: next steps"></div>
+    <div id="briefNextBox" class="na-next" hidden role="region" aria-label="From the last lesson in this subject"></div>
     <div id="briefPupils" class="brief-pupils" role="region" aria-label="Pupils in this lesson"></div>
   </div>
 
@@ -2724,7 +2734,7 @@ const ALL_BACKUP_UNDO_KEYS = [
   'mbm_paperwork_v1', 'mbm_iedp_plan_v1', 'mbm_class_record_v1',
   'mbm_book_marking_v1', 'mbm_evidence_counts_v1', 'mbm_coverage_taught_v1',
   'mbm_coverage_map_v1', 'mbm_owl_aids_v1', PRACTICAL_EXPORTED_KEY, SESSION_OVERRIDES_KEY, APPLIED_SYNC_KEY, REQUEST_LEDGER_KEY,
-  'mbm_assessments_v1', 'mbm_effort_log_v1', 'mbm_interventions_v1', 'mbm_subject_queue_v1'
+  'mbm_assessments_v1', 'mbm_effort_log_v1', 'mbm_interventions_v1', 'mbm_subject_queue_v1', 'mbm_next_actions_v1'
 ];
 
 function resolveValidPracticalPupil(rawPupil, roster = buildRoster()){
@@ -2850,6 +2860,7 @@ function saveUndoSnapshot(kind, labelText){
     lessonTodayRaw: localStorage.getItem(KEYS.lessonToday)
   };
   if (kind === 'past') snap.iedpRaw = localStorage.getItem('mbm_iedp_plan_v1');
+  snap.nextRaw = localStorage.getItem('mbm_next_actions_v1');
   if (kind === 'hub') {
     snap.fullKeys = {};
     ALL_BACKUP_UNDO_KEYS.forEach(k => {
@@ -2891,6 +2902,10 @@ function runUndo(){
       restoreRawKey(KEYS.lessonToday, u.lessonTodayRaw);
     }
     if (Object.prototype.hasOwnProperty.call(u, 'iedpRaw')) restoreRawKey('mbm_iedp_plan_v1', u.iedpRaw);
+    if (Object.prototype.hasOwnProperty.call(u, 'nextRaw')) restoreRawKey('mbm_next_actions_v1', u.nextRaw);
+    // Undo also clears what the undone step left on screen: the Finish lesson panel and any unsaved look-back edits.
+    if (typeof naClosePanel === 'function') naClosePanel();
+    if (typeof c3AmendDrafts !== 'undefined' && c3AmendDrafts) c3AmendDrafts.clear();
   }
   qqCache = null;
   if (typeof c1ResetTransientNotices === 'function') c1ResetTransientNotices();
@@ -5485,13 +5500,15 @@ function setBriefPupilTally(slot, effPath, n, nextState, nextNote, skipUndo = fa
     if (nextState) rec.state = nextState;
     else delete rec.state;
     if (nextState === 'got') {
-      if (!rec.support) rec.support = 'I';
+      if (!rec.support && !rec.scribed) rec.support = 'I';
       delete rec.barrier;
     } else if (nextState === 'nearly' || nextState === 'again') {
       delete rec.support;
+      delete rec.scribed;
     } else {
       delete rec.support;
       delete rec.barrier;
+      delete rec.scribed;
     }
   }
   // Sync tracker ownership identically to Quick_capture.html; never create catch-up for 'unchecked'
@@ -5587,14 +5604,322 @@ function setBriefPupilMeta(slot, effPath, n, patch){
     if (patch.barrier) next.barrier = String(patch.barrier);
     else delete next.barrier;
   }
+  if (Object.prototype.hasOwnProperty.call(patch, 'scribed')) {
+    // Scribed is its own record: it is neither I nor WS, so it leaves the independence figure alone.
+    if (patch.scribed && next.state === 'got') { next.scribed = true; delete next.support; }
+    else delete next.scribed;
+  }
   tallies[tk] = next;
   write(KEYS.tally, tallies);
   if ($('briefStatus')) {
-    const msg = patch.support ? (pupilTag(n, roster) + ' marked ' + (patch.support === 'I' ? 'Independent (I)' : 'With support (WS)')) : (pupilTag(n, roster) + ' barrier tag updated');
+    const msg = patch.scribed ? (pupilTag(n, roster) + ' marked Explained aloud, adult scribed')
+      : patch.support ? (pupilTag(n, roster) + ' marked ' + (patch.support === 'I' ? 'Independent (I)' : 'With support (WS)'))
+      : Object.prototype.hasOwnProperty.call(patch, 'scribed') ? (pupilTag(n, roster) + ' scribed mark removed')
+      : (pupilTag(n, roster) + ' barrier tag updated');
     $('briefStatus').textContent = msg + '.';
   }
   renderAll();
   window.mbmRefreshPacks?.();
+}
+
+// --- Batch 3: Finish lesson -> next actions -> next Room brief ---
+// Reuses the marks already tapped. One next action per pupil from the approved catch-up rules:
+// whole class out = run again; a few out = bridge; present but not seen = one observation next lesson
+// (attainment unchanged); same slip twice on comparable tasks = worked example with the TA.
+var NA_KEY = 'mbm_next_actions_v1';
+var NA_BARRIER_ADJUST = {
+  concept: 'Re-model the key idea with one fresh worked example before the task.',
+  vocab: 'Pre-teach the key words at the start, with a picture or example for each.',
+  stamina: 'Chunk the task into two shorter parts with a pause between them.',
+  regulation: 'Open with the calm entry routine and one quick win before the main task.'
+};
+function naRead(){
+  const raw = read(NA_KEY, null);
+  const ok = raw && typeof raw === 'object' && !Array.isArray(raw);
+  return {
+    v: 1,
+    lessons: ok && raw.lessons && typeof raw.lessons === 'object' && !Array.isArray(raw.lessons) ? raw.lessons : {},
+    recheck: ok && Array.isArray(raw.recheck) ? raw.recheck.filter(x => x && typeof x === 'object') : []
+  };
+}
+function naWrite(store){ return write(NA_KEY, store); }
+function naLessonId(iso, p, path){ return iso + '|' + p + '|' + path; }
+function naDateWords(iso){
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+  if (!m) return '';
+  return c3FormatDateInWords(new Date(+m[1], +m[2] - 1, +m[3], 12));
+}
+// Most recent earlier record for this pupil in the same subject (comparable task), with its barrier.
+function naPrevSubjectRecord(n, subj, slot, tallies){
+  const curKey = slot.w * 100 + DAYS.indexOf(slot.day) * 10 + slot.p;
+  let best = null, bestKey = -1;
+  Object.entries(tallies).forEach(([k, r]) => {
+    const parts = k.split('|');
+    if (parts.length !== 4 || +parts[3] !== +n || !r || r.subj !== subj) return;
+    if (r.state !== 'got' && r.state !== 'nearly' && r.state !== 'again') return; // the last one they attended and were checked on
+    if (r.termCode && r.termCode !== (termCfg.termCode || 'A2')) return;
+    const key = +parts[0] * 100 + DAYS.indexOf(parts[1]) * 10 + +parts[2];
+    if (key < curKey && key > bestKey) { best = r; bestKey = key; }
+  });
+  return best;
+}
+function naBuild(slot, effPath, roster = buildRoster()){
+  const m = buildBriefModel(slot, roster);
+  const iso = dateISO(lessonDate(slot.w, slot.day));
+  const subj = m.taughtInfo?.taughtSubj || slot.subject;
+  const skill = c1PlainTitle(m.code) || subj;
+  const unknown = [], pupils = {};
+  let present = 0, absent = 0;
+  m.rows.forEach(r => {
+    const st = r.out && !r.curState ? 'absent' : r.curState;
+    if (!st) { unknown.push(r.n); return; }
+    if (st === 'absent') absent++; else present++;
+  });
+  const size = m.rows.length;
+  const rerun = size > 0 && !unknown.length && present * 2 < size;
+  const barrierCount = {};
+  const watchPool = [];
+  m.rows.forEach(r => {
+    const st = r.out && !r.curState ? 'absent' : r.curState;
+    if (!st) return;
+    const rec = m.tallies[[slot.w, slot.day, slot.p, r.n].join('|')] || {};
+    let action, reason, rank = 0, moment = '';
+    if (st === 'absent') {
+      if (rerun) { action = 'Joins the re-run of this lesson.'; reason = 'Out, and the class runs it again.'; }
+      else { action = 'Bridge at the start of the next lesson.'; reason = 'Out for this lesson.'; }
+    } else if (st === 'unchecked') {
+      action = 'One observation next lesson. Attainment unchanged.'; reason = 'Present but not seen.';
+      rank = 1; moment = 'in the first independent step';
+    } else if (st === 'nearly' || st === 'again') {
+      const b = typeof rec.barrier === 'string' ? rec.barrier : '';
+      if (b) barrierCount[b] = (barrierCount[b] || 0) + 1;
+      const prev = naPrevSubjectRecord(r.n, subj, slot, m.tallies);
+      const repeat = !!(b && prev && (prev.state === 'nearly' || prev.state === 'again') && prev.barrier === b);
+      if (repeat) {
+        action = 'Worked example with the TA before the task.'; reason = 'Same slip twice (' + b + ').';
+        rank = 4; moment = 'before the new task starts';
+      } else {
+        action = 'Re-check at the start of the next lesson.';
+        reason = (st === 'again' ? 'Not yet' : 'Nearly') + (b ? ' (' + b + ')' : '') + '.';
+        rank = st === 'again' ? 3 : 2; moment = 'in the opening re-check';
+      }
+    } else if (rec.scribed) {
+      action = 'Same kind of task: pupil writes the first line, adult scribes the rest.'; reason = 'Explained aloud, adult scribed.';
+    } else if (rec.support === 'WS') {
+      action = 'Fade one prompt next lesson.'; reason = 'Got it with support.';
+    } else {
+      action = 'Move on.'; reason = rec.support === 'I' ? 'Got it independently.' : 'Got it (support not recorded).';
+    }
+    pupils[r.n] = { state: st, action, reason };
+    if (rank) watchPool.push({ n: r.n, rank, skill, moment, reason });
+  });
+  watchPool.sort((a, b) => b.rank - a.rank || a.n - b.n);
+  const watch = watchPool.slice(0, 2).map(w => ({ n: w.n, skill: w.skill, moment: w.moment, reason: w.reason }));
+  let adjust;
+  const topBarrier = Object.keys(barrierCount).sort((a, b) => barrierCount[b] - barrierCount[a])[0];
+  const anyStuck = Object.values(pupils).some(p => p.state === 'nearly' || p.state === 'again');
+  const anyUnseen = Object.values(pupils).some(p => p.state === 'unchecked');
+  if (rerun) adjust = 'Run this lesson again: only ' + present + ' of ' + size + ' were in.';
+  else if (topBarrier && NA_BARRIER_ADJUST[topBarrier]) adjust = NA_BARRIER_ADJUST[topBarrier];
+  else if (anyStuck) adjust = 'Open with a 3-minute re-check of the key step from this lesson.';
+  else if (anyUnseen) adjust = 'Check the pupils you did not see first.';
+  else adjust = 'No change needed. Move to the next lesson.';
+  return {
+    id: naLessonId(iso, slot.p, effPath), iso, w: slot.w, day: slot.day, p: slot.p, path: effPath, subj, code: m.code, skill,
+    size, present, absent, unknown, classAction: rerun ? 'rerun' : 'move', adjust, watch, pupils
+  };
+}
+function naFinish(slot, effPath){
+  const plan = naBuild(slot, effPath);
+  if (plan.unknown.length) return { ok: false, msg: plan.unknown.length + ' pupil' + (plan.unknown.length === 1 ? ' has' : 's have') + ' no mark yet.', plan };
+  if (!plan.size) return { ok: false, msg: 'No pupils in this group.', plan };
+  saveUndoSnapshot('brief', 'Finished ' + plan.path + ' ' + plan.subj + ' P' + plan.p + ' (next steps saved)');
+  const store = naRead();
+  const { unknown, ...keep } = plan;
+  store.lessons[plan.id] = { ...keep, finishedAt: new Date().toISOString() };
+  // A finished lesson answers any "check again" asked for these pupils in this subject before it.
+  store.recheck = store.recheck.filter(x => !(x.subj === plan.subj && plan.pupils[x.n] && plan.pupils[x.n].state !== 'absent' && String(x.addedISO || '') <= plan.iso));
+  const ok = naWrite(store);
+  if (ok === false) { undoStack.pop(); refreshUndoBars(); return { ok: false, msg: 'This device could not save that.', plan }; }
+  return { ok: true, plan };
+}
+// What the next Room brief for this group and subject should show.
+function naForBrief(slot, effPath){
+  const store = naRead();
+  const iso = dateISO(lessonDate(slot.w, slot.day));
+  const subj = slot.subject;
+  let last = null;
+  Object.values(store.lessons).forEach(l => {
+    if (!l || l.path !== effPath || l.subj !== subj) return;
+    if (l.iso > iso || (l.iso === iso && +l.p >= +slot.p)) return;
+    if (!last || l.iso > last.iso || (l.iso === last.iso && +l.p > +last.p)) last = l;
+  });
+  const group = new Set((buildRoster().groups[effPath] || []));
+  const asked = store.recheck.filter(x => x.subj === subj && group.has(+x.n) && String(x.addedISO || '') <= iso)
+    .map(x => ({ n: +x.n, skill: x.skill || subj, moment: 'in the first independent step', reason: 'You asked to check again (' + naDateWords(x.addedISO) + ').' }));
+  const watch = [];
+  asked.concat(last ? (last.watch || []) : []).forEach(wt => { if (watch.length < 2 && !watch.some(x => x.n === wt.n)) watch.push(wt); });
+  if (!last && !watch.length) return null;
+  return { last, adjust: last ? last.adjust : '', watch };
+}
+function naAskRecheck(n, subj, skill){
+  const store = naRead();
+  const pn = +n;
+  if (store.recheck.some(x => +x.n === pn && x.subj === subj)) return { ok: true, already: true };
+  store.recheck.push({ n: pn, subj, skill: String(skill || '').slice(0, 120), addedISO: dateISO(new Date()) });
+  return { ok: naWrite(store) !== false, already: false };
+}
+// Dated records for one pupil in one subject, newest first (for the matrix cell tap and the Friday review).
+function naEvidenceFor(n, subj){
+  const tallies = read(KEYS.tally, {}) || {};
+  const out = [];
+  Object.entries(tallies).forEach(([k, r]) => {
+    const parts = k.split('|');
+    if (parts.length !== 4 || +parts[3] !== +n || !r || !r.state) return;
+    if (subj && r.subj !== subj) return;
+    if (r.termCode && r.termCode !== (termCfg.termCode || 'A2')) return;
+    if (!DAYS.includes(parts[1])) return;
+    const iso = /^\d{4}-\d{2}-\d{2}$/.test(String(r.lessonDate || '')) ? r.lessonDate : dateISO(lessonDate(+parts[0], parts[1]));
+    out.push({ iso, w: +parts[0], day: parts[1], p: +parts[2], state: r.state, support: r.support || '', scribed: !!r.scribed, barrier: r.barrier || '',
+      note: r.note || '', code: r.code || '', subj: r.subj || '', title: c1PlainTitle(r.code || '') || r.subj || '', enteredLate: !!r.enteredLate });
+  });
+  out.sort((a, b) => b.iso.localeCompare(a.iso) || b.p - a.p);
+  return out;
+}
+function naHowText(e){
+  if (e.state !== 'got') return stateLabel(e.state) + (e.barrier ? ' (' + e.barrier + ')' : '');
+  return 'Got it' + (e.scribed ? ', explained aloud, adult scribed' : e.support === 'I' ? ', independent' : e.support === 'WS' ? ', with support' : ', support not recorded');
+}
+// Friday review: what they showed, what helped, what next. Every line is tied to a dated record or says none.
+function naFridayThreeLines(n, w, roster = buildRoster()){
+  const wkStart = dateISO(lessonDate(w, 'Monday')), wkEnd = dateISO(lessonDate(w, 'Friday'));
+  const ev = naEvidenceFor(n, '').filter(e => e.iso >= wkStart && e.iso <= wkEnd);
+  const obs = [];
+  readActiveTargetsForPupil(n).forEach(t => (Array.isArray(t.evidenceLog) ? t.evidenceLog : []).forEach(o => {
+    if (o && o.action && o.date >= wkStart && o.date <= wkEnd) obs.push(o);
+  }));
+  obs.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  if (!ev.length && !obs.length) return null;
+  const gots = ev.filter(e => e.state === 'got');
+  const bestGot = gots.find(e => e.support === 'I') || gots[0] || null;
+  let showed, helped, next;
+  if (bestGot) showed = bestGot.title + ': ' + naHowText(bestGot).toLowerCase() + ' (' + naDateWords(bestGot.iso) + ').';
+  else if (obs.length) showed = redactPublic(obs[0].action, roster) + ' (' + naDateWords(obs[0].date) + ').';
+  else showed = 'No success recorded this week.';
+  const helpedRec = gots.find(e => e.scribed) || gots.find(e => e.support === 'WS') || gots.find(e => e.note);
+  const helpedObs = obs.find(o => o.prompt);
+  if (helpedRec) helped = (helpedRec.scribed ? 'Explaining aloud while an adult scribed' : helpedRec.support === 'WS' ? 'Adult support' : 'Noted')
+    + (helpedRec.note ? ': ' + redactPublic(helpedRec.note, roster) : '') + ' in ' + helpedRec.title + ' (' + naDateWords(helpedRec.iso) + ').';
+  else if (helpedObs) helped = redactPublic(helpedObs.prompt, roster) + ' (' + naDateWords(helpedObs.date) + ').';
+  else helped = 'Nothing recorded this week.';
+  const store = naRead();
+  let lastPlan = null;
+  Object.values(store.lessons).forEach(l => {
+    if (!l || l.iso < wkStart || l.iso > wkEnd || !l.pupils || !l.pupils[n]) return;
+    if (!lastPlan || l.iso > lastPlan.iso || (l.iso === lastPlan.iso && +l.p > +lastPlan.p)) lastPlan = l;
+  });
+  const stuck = ev.find(e => e.state === 'nearly' || e.state === 'again');
+  const nextObs = obs.find(o => o.nextAction);
+  if (lastPlan) next = lastPlan.pupils[n].action + ' ' + lastPlan.subj + ' (' + naDateWords(lastPlan.iso) + ').';
+  else if (stuck) next = 'Re-check ' + stuck.title + ' (' + naDateWords(stuck.iso) + ').';
+  else if (nextObs) next = redactPublic(nextObs.nextAction, roster) + ' (' + naDateWords(nextObs.date) + ').';
+  else next = 'Nothing recorded this week.';
+  return { showed, helped, next };
+}
+window.mbmNext = { build: naBuild, finish: naFinish, forBrief: naForBrief, askRecheck: naAskRecheck, evidenceFor: naEvidenceFor, fridayThreeLines: naFridayThreeLines, read: naRead };
+
+var naPanelOpen = false;
+function naClosePanel(){
+  naPanelOpen = false;
+  const panel = $('finishLessonPanel');
+  if (panel) { panel.hidden = true; panel.replaceChildren(); }
+  $('finishLessonBtn')?.setAttribute('aria-expanded', 'false');
+}
+function naRenderBrief(m){
+  const roster = m.roster;
+  // 1) What the last lesson in this subject asked for: one adjustment, at most two pupils to watch.
+  const nextBox = $('briefNextBox');
+  if (nextBox) {
+    const info = naForBrief(m.slot, m.effPath);
+    nextBox.replaceChildren();
+    nextBox.hidden = !info;
+    if (info) {
+      if (info.last) {
+        nextBox.append(el('strong', {}, 'From ' + naDateWords(info.last.iso) + ' · ' + info.last.skill));
+        nextBox.append(el('div', { 'data-next-adjust': '1' }, 'One adjustment: ' + info.adjust));
+      } else {
+        nextBox.append(el('strong', {}, 'Asked from the matrix'));
+      }
+      if (info.watch.length) {
+        const ul = el('ul', { 'data-next-watch': String(info.watch.length) });
+        info.watch.forEach(wt => ul.append(el('li', { 'data-next-watch-pupil': String(wt.n) }, pupilTag(wt.n, roster) + ': ' + wt.skill + ', ' + wt.moment + '. ' + wt.reason)));
+        nextBox.append(el('div', {}, 'Watch:'), ul);
+      }
+    }
+  }
+  // 2) The Finish lesson panel, kept in step with the marks while it is open.
+  const panel = $('finishLessonPanel');
+  if (!panel) return;
+  if (!naPanelOpen) { panel.hidden = true; return; }
+  const slot = m.slot, effPath = m.effPath;
+  const plan = naBuild(slot, effPath, roster);
+  panel.hidden = false;
+  panel.replaceChildren();
+  panel.append(el('strong', {}, 'Finish lesson · ' + effPath + ' ' + plan.subj + ' P' + slot.p + ' · ' + plan.skill));
+  if (plan.unknown.length) {
+    panel.append(el('p', { style: 'margin:0', 'data-finish-unknown': String(plan.unknown.length) },
+      plan.unknown.length + (plan.unknown.length === 1 ? ' pupil has' : ' pupils have') + ' no mark. Out, or present but not checked? Your other marks are kept as they are.'));
+    const setOne = (n, st) => setBriefPupilTally(slot, effPath, n, st);
+    plan.unknown.forEach(n => {
+      const row = el('div', { class: 'na-ask-row', 'data-finish-ask': String(n) });
+      const bOut = el('button', { type: 'button', 'data-finish-set': n + ':absent' }, 'Out');
+      const bUn = el('button', { type: 'button', 'data-finish-set': n + ':unchecked' }, 'Present, not checked');
+      bOut.onclick = () => setOne(n, 'absent');
+      bUn.onclick = () => setOne(n, 'unchecked');
+      row.append(el('strong', {}, pupilTag(n, roster)), bOut, bUn);
+      panel.append(row);
+    });
+    if (plan.unknown.length > 1) {
+      const bulk = el('div', { class: 'row' });
+      [['absent', 'All ' + plan.unknown.length + ' unmarked were out'], ['unchecked', 'All ' + plan.unknown.length + ' unmarked were present, not checked']].forEach(([st, lbl]) => {
+        const b = el('button', { type: 'button', 'data-finish-bulk': st }, lbl);
+        b.onclick = () => {
+          saveUndoSnapshot('brief', lbl);
+          plan.unknown.forEach((n, i) => setBriefPupilTally(slot, effPath, n, st, undefined, true, i === plan.unknown.length - 1));
+        };
+        bulk.append(b);
+      });
+      panel.append(bulk);
+    }
+  } else {
+    panel.append(el('div', { 'data-finish-class': plan.classAction },
+      plan.present + ' of ' + plan.size + ' were in: ' + (plan.classAction === 'rerun' ? 'this lesson runs again.' : 'the class moves on.')));
+    panel.append(el('div', { 'data-finish-adjust': '1' }, 'One adjustment for next time: ' + plan.adjust));
+    const ul = el('ul', {});
+    Object.keys(plan.pupils).map(Number).sort((a, b) => a - b).forEach(n => {
+      const pp = plan.pupils[n];
+      ul.append(el('li', { 'data-finish-pupil': String(n) }, pupilTag(n, roster) + ': ' + pp.action + ' ' + pp.reason));
+    });
+    panel.append(ul);
+    const saved = naRead().lessons[plan.id];
+    const row = el('div', { class: 'row' });
+    const saveBtn = el('button', { type: 'button', class: 'primary', 'data-finish-save': '1' }, saved ? 'Save next steps again' : 'Save next steps');
+    saveBtn.onclick = () => {
+      const res = naFinish(slot, effPath);
+      if ($('briefStatus')) $('briefStatus').textContent = res.ok
+        ? ('✓ Lesson finished. Next steps saved for ' + Object.keys(res.plan.pupils).length + ' pupils. The next ' + res.plan.subj + ' Room brief shows one adjustment and up to two pupils to watch.')
+        : res.msg;
+      if (res.ok) naClosePanel();
+      renderAll();
+      window.mbmRefreshPacks?.();
+    };
+    row.append(saveBtn);
+    panel.append(row);
+    if (saved) panel.append(el('p', { class: 'hint', style: 'margin:0' }, 'Next steps were saved for this lesson already. Saving again replaces them with the marks as they are now.'));
+  }
+  const closeBtn = el('button', { type: 'button', 'data-finish-close': '1' }, 'Close');
+  closeBtn.onclick = () => { naClosePanel(); $('finishLessonBtn')?.focus({ preventScroll: true }); };
+  panel.append(closeBtn);
 }
 
 function buildPracticalLogHref(m, tallies){
@@ -5653,6 +5978,7 @@ function buildBriefModel(slot, roster = buildRoster()){
     const curNote = String(curRec.note || '');
     const curSupport = curRec.support === 'WS' ? 'WS' : (curState === 'got' && curRec.support === 'I' ? 'I' : '');
     const curBarrier = typeof curRec.barrier === 'string' ? curRec.barrier : '';
+    const curScribed = curState === 'got' && curRec.scribed === true;
     const out = isPupilAbsentInSlot(n, slot.w, slot.day, slot.p, tallies, tracker, roster);
     const last = lastSubjectTallyForPupil(n, effPath, slot.subject, slot.w, slot.day, slot.p, tallies);
     const catchups = openCatchupsForPupil(n, tracker, roster);
@@ -5662,7 +5988,7 @@ function buildBriefModel(slot, roster = buildRoster()){
     const taFocus = focusList.includes(n);
     const hist = aaaPupilSubjectHistoryMetrics(n, slot, effPath, tallies);
     const watch = !out && (taFocus || (last && ['again', 'nearly'].includes(last.state)) || subjCatchups.length > 0);
-    return { n, grp: effPath, out, curState, curNote, curSupport, curBarrier, last, catchups, subjCatchups, adapts, firstTarget, taFocus, watch, recallDue: hist.recallDue, taStreak: hist.taStreak };
+    return { n, grp: effPath, out, curState, curNote, curSupport, curBarrier, curScribed, last, catchups, subjCatchups, adapts, firstTarget, taFocus, watch, recallDue: hist.recallDue, taStreak: hist.taStreak };
   });
 
   const outCount = rows.filter(r => r.out).length;
@@ -5791,6 +6117,8 @@ function renderRoomBrief(activeCtx, roster = buildRoster()){
     $('roomBriefSummary').textContent = 'Room brief · No scheduled lesson';
     $('briefStats').replaceChildren();
     $('briefPupils').replaceChildren(el('p', { class: 'hint' }, 'Use Preview another lesson below to inspect a timetabled group.'));
+    if ($('briefNextBox')) $('briefNextBox').hidden = true;
+    naClosePanel();
     return;
   }
   const m = buildBriefModel(slot, roster);
@@ -5829,19 +6157,20 @@ function renderRoomBrief(activeCtx, roster = buildRoster()){
     beforeBar = el('div', { id: 'briefBeforeBar', class: 'aaa-before-bar', 'aria-live': 'polite' });
     stats.insertAdjacentElement('afterend', beforeBar);
   }
-  let gotICnt = 0, gotWSCnt = 0, gotUCnt = 0, partCnt = 0, unchkCnt = 0;
+  let gotICnt = 0, gotWSCnt = 0, gotUCnt = 0, gotScCnt = 0, partCnt = 0, unchkCnt = 0;
   m.rows.forEach(r => {
     if (r.out) return;
-    if (r.curState === 'got') { if (r.curSupport === 'WS') gotWSCnt++; else if (r.curSupport === 'I') gotICnt++; else gotUCnt++; }
+    if (r.curState === 'got') { if (r.curScribed) gotScCnt++; else if (r.curSupport === 'WS') gotWSCnt++; else if (r.curSupport === 'I') gotICnt++; else gotUCnt++; }
     else if (r.curState === 'nearly' || r.curState === 'again') partCnt++;
     else if (r.curState === 'unchecked') unchkCnt++;
   });
-  const checkedNow = gotICnt + gotWSCnt + gotUCnt + partCnt;
+  const checkedNow = gotICnt + gotWSCnt + gotUCnt + gotScCnt + partCnt;
   beforeBar.textContent = m.rows.length + ' expected · '
-    + checkedNow + ' checked (' + gotICnt + ' independent, ' + gotWSCnt + ' with support' + (gotUCnt ? (', ' + gotUCnt + ' support not recorded') : '') + (partCnt ? (', ' + partCnt + ' follow-up') : '') + ') · '
+    + checkedNow + ' checked (' + gotICnt + ' independent, ' + gotWSCnt + ' with support' + (gotScCnt ? (', ' + gotScCnt + ' explained aloud and scribed') : '') + (gotUCnt ? (', ' + gotUCnt + ' support not recorded') : '') + (partCnt ? (', ' + partCnt + ' follow-up') : '') + ') · '
     + unchkCnt + ' present, not checked · '
     + m.outCount + ' absent.';
   window.aaaHooks?.renderBriefTaClusterAndNudge?.(m, beforeBar);
+  naRenderBrief(m);
 
   const box = $('briefPupils');
   window.mbmStep2?.beforeBriefRender?.();
@@ -5925,10 +6254,14 @@ function renderRoomBrief(activeCtx, roster = buildRoster()){
       const supBar = el('div', { class: 'aaa-meta-bar', role: 'group', 'aria-label': 'Independence level for Pupil ' + r.n });
       supBar.append(el('span', { class: 'aaa-meta-lbl' }, 'How:'));
       [['I', 'I · Independent'], ['WS', 'WS · With support']].forEach(([sk, sl]) => {
-        const sb = el('button', { type: 'button', 'data-brief-support': r.n + ':' + sk, 'aria-pressed': String(r.curSupport === sk) }, sl);
-        sb.onclick = () => setBriefPupilMeta(slot, m.effPath, r.n, { support: sk });
+        const sb = el('button', { type: 'button', 'data-brief-support': r.n + ':' + sk, 'aria-pressed': String(!r.curScribed && r.curSupport === sk) }, sl);
+        sb.onclick = () => setBriefPupilMeta(slot, m.effPath, r.n, { support: sk, scribed: false });
         supBar.append(sb);
       });
+      // Kept apart from WS: the pupil had the understanding and said it; only the writing was done for them.
+      const scB = el('button', { type: 'button', 'data-brief-scribed': String(r.n), 'aria-pressed': String(r.curScribed) }, 'Explained aloud, adult scribed');
+      scB.onclick = () => setBriefPupilMeta(slot, m.effPath, r.n, { scribed: !r.curScribed });
+      supBar.append(scB);
       card.append(supBar);
     } else if (!r.out && (r.curState === 'nearly' || r.curState === 'again')) {
       const barBar = el('div', { class: 'aaa-meta-bar', role: 'group', 'aria-label': 'Stall barrier tag for Pupil ' + r.n });
@@ -6177,6 +6510,16 @@ $('clearTaBtn').onclick = () => {
   writeBriefFocusSlot(m.slotKey, []);
   $('briefStatus').textContent = 'TA focus cleared for this lesson.';
   renderAll();
+};
+
+$('finishLessonBtn').onclick = () => {
+  const c = currentActiveSlot(new Date());
+  if (!c.slot) { $('briefStatus').textContent = 'No lesson is showing. Pick one in Switch lesson first.'; return; }
+  naPanelOpen = !naPanelOpen;
+  $('finishLessonBtn').setAttribute('aria-expanded', String(naPanelOpen));
+  if (!naPanelOpen) { naClosePanel(); return; }
+  naRenderBrief(buildBriefModel(c.slot));
+  $('finishLessonPanel')?.scrollIntoView({ block: 'nearest', behavior: 'auto' });
 };
 
 $('briefAllGotBtn').onclick = () => {
@@ -7438,7 +7781,7 @@ var c3ExtraDays = new Set();      // day isos picked with "Amend another date" (
 var c3AmendDrafts = new Map();    // 'w|day|p|path|n' -> unsaved edits; survives the 30s re-render
 var c3AddLessonOpen = new Set();  // day isos with the add-lesson form showing
 const C3_AMEND_STATES = [['', 'No result'], ['got', 'Got it'], ['nearly', 'Nearly'], ['again', 'Not yet'], ['absent', 'Out'], ['unchecked', 'Present, not checked']];
-const C3_AMEND_SUPPORT = [['', 'Not recorded'], ['I', 'I · Independent'], ['WS', 'WS · With support']];
+const C3_AMEND_SUPPORT = [['', 'Not recorded'], ['I', 'I · Independent'], ['WS', 'WS · With support'], ['SC', 'Explained aloud, adult scribed']];
 const C3_AMEND_BARRIER = [['', 'None'], ['concept', 'Concept'], ['vocab', 'Vocab'], ['stamina', 'Stamina'], ['regulation', 'Regulation']];
 
 function c3TodayISO(){ return dateISO(new Date()); }
@@ -7449,10 +7792,10 @@ function c3DayFromISO(iso){
   const dt = new Date(y, mo - 1, d, 12);
   const di = (dt.getDay() + 6) % 7;
   if (di > 4) return { ok: false, msg: 'That date is a weekend. Pick a school day.' };
-  if (iso > c3TodayISO()) return { ok: false, msg: 'That date has not happened yet.' };
   const w = schoolWeek(dt);
   const day = DAYS[di];
   if (!(w >= 1 && w <= (termCfg.weeksCount || 7))) return { ok: false, msg: 'That date is outside this term (Weeks 1 to ' + (termCfg.weeksCount || 7) + ').' };
+  if (iso > c3TodayISO()) return { ok: false, msg: 'That date has not happened yet.' };
   if (dateISO(lessonDate(w, day)) !== iso) return { ok: false, msg: 'Could not match that date to the term calendar.' };
   return { ok: true, w, day, iso, dateWords: c3FormatDateInWords(dt) };
 }
@@ -7471,7 +7814,7 @@ function c3HistEntry(rec){
   if (!rec || typeof rec !== 'object') return null;
   return {
     state: rec.state || '',
-    support: rec.support || '',
+    support: rec.scribed ? 'SC' : (rec.support || ''),
     barrier: rec.barrier || '',
     note: rec.note || '',
     at: rec.amendedAt || rec.editedAt || rec.ts || ''
@@ -7500,7 +7843,7 @@ function c3AmendLesson(ref, changes, opts = {}){
     const prev = before[tk] && typeof before[tk] === 'object' ? before[tk] : null;
     const want = {
       state: C3_AMEND_STATES.some(s => s[0] === ch.state) ? ch.state : '',
-      support: ch.support === 'I' || ch.support === 'WS' ? ch.support : '',
+      support: ch.support === 'I' || ch.support === 'WS' || ch.support === 'SC' ? ch.support : '',
       barrier: C3_AMEND_BARRIER.some(b => b[0] === ch.barrier) ? ch.barrier : '',
       note: String(ch.note || '').trim().slice(0, 300)
     };
@@ -7530,7 +7873,8 @@ function c3AmendLesson(ref, changes, opts = {}){
       const tallies = read(KEYS.tally, {}) || {};
       const rec = tallies[t.tk];
       if (!rec) return; // cleared with no note: nothing left to mark
-      if (t.want.support) rec.support = t.want.support; else delete rec.support;
+      if (t.want.support === 'SC') { rec.scribed = true; delete rec.support; }
+      else { delete rec.scribed; if (t.want.support) rec.support = t.want.support; else delete rec.support; }
       if (t.want.barrier) rec.barrier = t.want.barrier; else delete rec.barrier;
       rec.enteredLate = true;
       rec.amendedAt = amendedAt;
@@ -8944,7 +9288,8 @@ function buildFullSafeBackup(roster = buildRoster()){
       assessments: (() => { const a = read('mbm_assessments_v1', null); return Array.isArray(a) ? deepRedactObjectPublic(a, roster) : null; })(),
       effortLog: (() => { const e = read('mbm_effort_log_v1', null); return e && typeof e === 'object' && !Array.isArray(e) ? deepRedactObjectPublic(e, roster) : null; })(),
       interventions: (() => { const v = read('mbm_interventions_v1', null); return v && typeof v === 'object' && !Array.isArray(v) ? deepRedactObjectPublic(v, roster) : null; })(),
-      subjectQueue: (() => { const q = read('mbm_subject_queue_v1', null); return q && typeof q === 'object' && q.slots && typeof q.slots === 'object' ? q : null; })()
+      subjectQueue: (() => { const q = read('mbm_subject_queue_v1', null); return q && typeof q === 'object' && q.slots && typeof q.slots === 'object' ? q : null; })(),
+      nextActions: (() => { const v = read('mbm_next_actions_v1', null); return v && typeof v === 'object' && !Array.isArray(v) && v.lessons ? deepRedactObjectPublic(v, roster) : null; })()
     }
   };
 }
@@ -8989,6 +9334,7 @@ window.aaaRestoreSafeBackupObject = function(parsed, statusEl = $('backupStatus'
   if (d.effortLog && typeof d.effortLog === 'object') affectedSections.push('effort grades');
   if (d.interventions && typeof d.interventions === 'object') affectedSections.push('interventions');
   if (d.subjectQueue && typeof d.subjectQueue === 'object') affectedSections.push('subject queue');
+  if (d.nextActions && typeof d.nextActions === 'object') affectedSections.push('next steps');
   saveUndoSnapshot('hub', 'Restored safe backup (' + (affectedSections.length || 'device') + ' section(s))');
   // A safe backup holds Pupil N only. Read this device's own names and notes first, so the restore cannot write over them.
   const localRoster = buildRoster(), localTracker = read(KEYS.tracker, null);
@@ -9040,6 +9386,7 @@ window.aaaRestoreSafeBackupObject = function(parsed, statusEl = $('backupStatus'
   if (d.effortLog && typeof d.effortLog === 'object' && !Array.isArray(d.effortLog)) write('mbm_effort_log_v1', d.effortLog);
   if (d.interventions && typeof d.interventions === 'object' && !Array.isArray(d.interventions)) write('mbm_interventions_v1', d.interventions);
   if (d.subjectQueue && typeof d.subjectQueue === 'object' && d.subjectQueue.slots && typeof d.subjectQueue.slots === 'object' && !Array.isArray(d.subjectQueue.slots)) { write('mbm_subject_queue_v1', d.subjectQueue); qqCache = null; }
+  if (d.nextActions && typeof d.nextActions === 'object' && !Array.isArray(d.nextActions) && d.nextActions.lessons && typeof d.nextActions.lessons === 'object') write('mbm_next_actions_v1', d.nextActions);
   // Merge public group & adapt into local profile while preserving any local private .note!
   if (d.profilePublic?.pupils) {
     const curProf = read(KEYS.profile, {}) || {};
@@ -18646,7 +18993,7 @@ initPaperworkSection();
     const planStore = read('mbm_iedp_plan_v1', null);
     const cr = read('mbm_class_record_v1', null);
 
-    let got = 0, gotI = 0, gotWS = 0, nearly = 0, again = 0, absent = 0;
+    let got = 0, gotI = 0, gotWS = 0, gotSc = 0, nearly = 0, again = 0, absent = 0;
     const barriers = { concept: 0, vocab: 0, stamina: 0, regulation: 0 };
     const perPupil = {};
     roster.allPupils.forEach(n => {
@@ -18661,7 +19008,8 @@ initPaperworkSection();
       if (!perPupil[n]) return;
       if (rec.state === 'got') {
         got++; perPupil[n].got++;
-        if (rec.support === 'WS') { gotWS++; perPupil[n].gotWS++; }
+        if (rec.scribed) gotSc++;
+        else if (rec.support === 'WS') { gotWS++; perPupil[n].gotWS++; }
         else if (rec.support === 'I') { gotI++; perPupil[n].gotI++; }
       } else if (rec.state === 'nearly') {
         nearly++; perPupil[n].nearly++;
@@ -18756,7 +19104,7 @@ initPaperworkSection();
     }
     const awardReadiness = { elcCount, bioPracCount, hospCount, unitCount, directObsTotal };
 
-    return { roster, got, gotI, gotWS, nearly, again, absent, barriers, openCu, doneCu, bridgeDone, bridgeTotal, respTotal, respConverted, awardReadiness, perPupil, zeroPraise, awards };
+    return { roster, got, gotI, gotWS, gotSc, nearly, again, absent, barriers, openCu, doneCu, bridgeDone, bridgeTotal, respTotal, respConverted, awardReadiness, perPupil, zeroPraise, awards };
   }
 
   $('aaaBuildFridayDigestBtn')?.addEventListener('click', () => {
@@ -18769,6 +19117,7 @@ initPaperworkSection();
     const cuLines = [];
     const obsLines = [];
     const parentLines = [];
+    const threeLines = [];
     const planStoreForDigest = read('mbm_iedp_plan_v1', null);
     // Only this school week counts: tallies from this week and observations dated this week. No dated success, no positive line.
     const digestNow = new Date();
@@ -18814,6 +19163,8 @@ initPaperworkSection();
         : (wk.got > 0 ? ('got the learning in ' + wk.got + ' lesson(s)')
         : (wkObs > 0 ? 'showed progress we noted in class' : ''));
       if (bestBit) parentLines.push(safeWinWho + ' had a positive week in class and ' + bestBit + '. Please celebrate their effort at home this weekend.');
+      const three = naFridayThreeLines(n, digestW, roster);
+      if (three) threeLines.push(who + '\n  Showed: ' + three.showed + '\n  Helped: ' + three.helped + '\n  Next: ' + three.next);
     });
 
     const box = $('aaaDigestOutput');
@@ -18823,7 +19174,8 @@ initPaperworkSection();
       ['1 · School Register Positive Points / Commendations', posLines.join('\n') || ('No independent finishes recorded in Week ' + digestW + ' yet.'), false],
       ['2 · School Register Intervention & Catch-up Log', cuLines.join('\n') || 'No catch-up marks recorded yet.', false],
       ['3 · School Register Factual Observations (editable before copying)', obsLines.join('\n') || ('No target observations dated in Week ' + digestW + ' (use Room Brief Note -> Pin to IEDP evidence or Paperwork + Direct evidence).'), true],
-      ['4 · Parent In-App Message Drafts (Plain English, zero internal codes)', parentLines.join('\n\n') || ('No dated successes recorded in Week ' + digestW + ' yet, so no parent lines were written.'), false]
+      ['4 · Parent In-App Message Drafts (Plain English, zero internal codes)', parentLines.join('\n\n') || ('No dated successes recorded in Week ' + digestW + ' yet, so no parent lines were written.'), false],
+      ['5 · Friday three-line review (each line tied to a dated record)', threeLines.join('\n\n') || ('Nothing dated in Week ' + digestW + ' yet, so no review lines were written.'), true]
     ].forEach(([title, text, editable], idx) => {
       const card = el('div', { class: 'aaa-digest-card' });
       const head = el('div', { class: 'section-head' });
@@ -19111,7 +19463,7 @@ initPaperworkSection();
     const attended = stats.got + stats.nearly + stats.again;
     const masteryPct = attended ? Math.round((stats.got / attended) * 100) : 0;
     const indepPct = (stats.gotI + stats.gotWS) ? Math.round((stats.gotI / (stats.gotI + stats.gotWS)) * 100) : 0;
-    const unrecSup = Math.max(0, stats.got - stats.gotI - stats.gotWS);
+    const unrecSup = Math.max(0, stats.got - stats.gotI - stats.gotWS - (stats.gotSc || 0));
     const totalCu = stats.openCu + stats.doneCu;
     const cuPct = totalCu ? Math.round((stats.doneCu / totalCu) * 100) : 100;
     const bridgePct = stats.bridgeTotal ? Math.round((stats.bridgeDone / stats.bridgeTotal) * 100) : 0;
@@ -19124,7 +19476,7 @@ initPaperworkSection();
     let html = '<div><h3>SLT Cohort Impact Dashboard (Anonymised · Pupil N only)</h3>';
     html += '<p class="hint">Generated ' + escapeHTML(ukDateFormat(dateISO(new Date()))) + ' · Half-term ' + escapeHTML(termCfg.termCode || 'A2') + ' · Active pupils: ' + stats.roster.allPupils.length + '</p>';
     html += barRow('Lesson mastery (Got it)', masteryPct, stats.got + '/' + attended + ' (' + masteryPct + '%)');
-    html += barRow('Independence (I vs WS)', indepPct, stats.gotI + ' I / ' + stats.gotWS + ' WS (' + indepPct + '%)' + (unrecSup ? ' · ' + unrecSup + ' support not recorded' : ''));
+    html += barRow('Independence (I vs WS)', indepPct, stats.gotI + ' I / ' + stats.gotWS + ' WS (' + indepPct + '%)' + (stats.gotSc ? ' · ' + stats.gotSc + ' explained aloud and scribed' : '') + (unrecSup ? ' · ' + unrecSup + ' support not recorded' : ''));
     html += barRow('Catch-up closure rate', cuPct, stats.doneCu + '/' + totalCu + ' (' + cuPct + '%)');
     html += barRow('Bridge conversion', bridgePct, stats.bridgeDone + '/' + stats.bridgeTotal + ' (' + bridgePct + '%)');
     html += barRow('Responsive teaching conversion', respPct, stats.respTotal ? (stats.respConverted + '/' + stats.respTotal + ' (' + respPct + '%)') : 'Awaiting follow-up');
@@ -23891,7 +24243,7 @@ initPaperworkSection();
     const reports = roster.allPupils.map(n => {
       const grp = roster.groupByNum[n] || 'GROW';
       const label = anon ? ('Pupil ' + n) : localDisplayLabel(n, roster);
-      let wkPresent = 0, wkAbsent = 0, wkGot = 0, wkGotI = 0, wkGotWS = 0, wkPartly = 0, wkNotYet = 0, wkUnchecked = 0;
+      let wkPresent = 0, wkAbsent = 0, wkGot = 0, wkGotI = 0, wkGotWS = 0, wkGotSc = 0, wkPartly = 0, wkNotYet = 0, wkUnchecked = 0;
       let amPres = 0, amTot = 0, pmPres = 0, pmTot = 0;
       let termPres = 0, termTot = 0, termGot = 0, termChecked = 0;
       const subjMap = new Map();
@@ -23927,7 +24279,8 @@ initPaperworkSection();
           if (rP <= 4) amPres++; else pmPres++;
           if (st === 'got') {
             wkGot++; sm.got++;
-            if (rec.support === 'WS') { wkGotWS++; sm.gotWS++; }
+            if (rec.scribed) wkGotSc++;
+            else if (rec.support === 'WS') { wkGotWS++; sm.gotWS++; }
             else if (rec.support === 'I') { wkGotI++; sm.gotI++; }
           } else if (st === 'nearly') {
             wkPartly++; sm.partly++;
@@ -24030,7 +24383,7 @@ initPaperworkSection();
       const wkMastPct = wkChecked ? Math.round((wkGot / wkChecked) * 100) : null;
       const termMastPct = termChecked ? Math.round((termGot / termChecked) * 100) : null;
       const indepPct = (wkGotI + wkGotWS) ? Math.round((wkGotI / (wkGotI + wkGotWS)) * 100) : null;
-      const wkGotU = Math.max(0, wkGot - wkGotI - wkGotWS);
+      const wkGotU = Math.max(0, wkGot - wkGotI - wkGotWS - wkGotSc);
       const praiseCnt = Number(owlState?.praise?.[String(n)]) || 0;
 
       // Latest explicit effort grade within selected timeframe
@@ -24060,7 +24413,7 @@ initPaperworkSection();
         autoLines.push(label + ' attended ' + wkPresent + ' of ' + wkRecorded + ' recorded session(s) across ' + periodPhrase + ' (' + wkAttPct + '%).');
         if (wkChecked > 0) {
           autoLines.push('Attainment: secure (Got it) in ' + wkGot + ' of ' + wkChecked + ' checked lesson(s)'
-            + (wkGot ? (' (' + wkGotI + ' independent, ' + wkGotWS + ' with support' + (wkGotU ? ', ' + wkGotU + ' support not recorded' : '') + ')') : '')
+            + (wkGot ? (' (' + wkGotI + ' independent, ' + wkGotWS + ' with support' + (wkGotSc ? ', ' + wkGotSc + ' explained aloud and scribed' : '') + (wkGotU ? ', ' + wkGotU + ' support not recorded' : '') + ')') : '')
             + (topSubjs.length ? (', notably in ' + topSubjs.join(', ')) : '') + '.');
         }
       } else {
@@ -24097,7 +24450,7 @@ initPaperworkSection();
         expectedSlots: expectedByPath[grp] || 0,
         wkRecorded, wkPresent, wkAbsent, wkAttPct, termAttPct,
         amPres, amTot, pmPres, pmTot,
-        wkChecked, wkGot, wkGotI, wkGotWS, wkPartly, wkNotYet, wkUnchecked, wkMastPct, termMastPct, indepPct,
+        wkChecked, wkGot, wkGotI, wkGotWS, wkGotSc, wkPartly, wkNotYet, wkUnchecked, wkMastPct, termMastPct, indepPct,
         effortBand, praiseCnt, bookStrengths, bookReplies, wkPrac, totalPrac, cuDone, cuOpen, crGot, awardsLogged,
         barriers: wkBarriers,
         subjects: subjectsArr,
@@ -24576,7 +24929,7 @@ initPaperworkSection();
       const adapts = (pupilAdapt(n, roster) || []).map(a => anon ? redactPublic(a, roster) : a);
       const perWeek = weeklyPacks.map(wp => wp.reports.find(r => r.n === n));
 
-      let totPres = 0, totRec = 0, totGot = 0, totChk = 0, totGotI = 0, totGotWS = 0;
+      let totPres = 0, totRec = 0, totGot = 0, totChk = 0, totGotI = 0, totGotWS = 0, totGotSc = 0;
       let earlyGot = 0, earlyGotI = 0, earlyGotWS = 0, lateGot = 0, lateGotI = 0, lateGotWS = 0;
       let amPres = 0, amTot = 0, pmPres = 0, pmTot = 0;
       const barTotals = {};
@@ -24589,6 +24942,7 @@ initPaperworkSection();
         totChk += wr.wkChecked;
         totGotI += wr.wkGotI;
         totGotWS += wr.wkGotWS;
+        totGotSc += (wr.wkGotSc || 0);
         amPres += wr.amPres; amTot += wr.amTot;
         pmPres += wr.pmPres; pmTot += wr.pmTot;
         if (idx < Math.ceil(maxW / 2)) { earlyGot += wr.wkGot; earlyGotI += wr.wkGotI; earlyGotWS += wr.wkGotWS; }
@@ -24601,7 +24955,7 @@ initPaperworkSection();
       const indepPct = (totGotI + totGotWS) ? Math.round((totGotI / (totGotI + totGotWS)) * 100) : null;
       const earlyIPct = (earlyGotI + earlyGotWS) ? Math.round((earlyGotI / (earlyGotI + earlyGotWS)) * 100) : null;
       const lateIPct = (lateGotI + lateGotWS) ? Math.round((lateGotI / (lateGotI + lateGotWS)) * 100) : null;
-      const totGotU = Math.max(0, totGot - totGotI - totGotWS);
+      const totGotU = Math.max(0, totGot - totGotI - totGotWS - totGotSc);
 
       const dispPlan = window.mbmStep2?.getDisplayPlan?.(n)?.record || { plan: '', targets: [], strategies: [] };
       const allTargets = dispPlan.targets || [];
@@ -25661,7 +26015,7 @@ initPaperworkSection();
     const rows = pupils.map(n => {
       const grp = roster.groupByNum[n] || 'GROW';
       const label = anon ? ('Pupil ' + n) : localDisplayLabel(n, roster);
-      let pres = 0, abs = 0, got = 0, gotI = 0, gotWS = 0, checked = 0;
+      let pres = 0, abs = 0, got = 0, gotI = 0, gotWS = 0, gotSc = 0, checked = 0;
       const bySubject = {};
       subjects.forEach(s => { bySubject[s] = { checked: 0, got: 0, gotI: 0, gotWS: 0, pct: null, rag: 'n' }; });
 
@@ -25678,7 +26032,7 @@ initPaperworkSection();
           checked++;
           if (st === 'got') {
             got++;
-            if (rec.support === 'I') gotI++; else if (rec.support === 'WS') gotWS++;
+            if (rec.scribed) gotSc++; else if (rec.support === 'I') gotI++; else if (rec.support === 'WS') gotWS++;
           }
           const subj = String(rec.subj || c1SubjectForCode(rec.code || '', 'Lesson')).trim();
           if (subj) {
@@ -25758,7 +26112,8 @@ initPaperworkSection();
         attPct: tot ? Math.round((pres / tot) * 100) : null,
         mastPct: checked ? Math.round((got / checked) * 100) : null,
         indepPct: (gotI + gotWS) ? Math.round((gotI / (gotI + gotWS)) * 100) : null,
-        supportUnrecorded: Math.max(0, got - gotI - gotWS),
+        supportUnrecorded: Math.max(0, got - gotI - gotWS - gotSc),
+        scribed: gotSc,
         effortGrade,
         effortShort,
         openCu,
@@ -25917,7 +26272,7 @@ initPaperworkSection();
       tr.append(el('td', {}, r.publicPath));
       tr.append(el('td', { class: r.attPct === null ? 'rag-n' : (r.attPct >= 90 ? 'rag-g' : (r.attPct >= 80 ? 'rag-a' : 'rag-r')) }, r.attPct === null ? '—' : (r.attPct + '%')));
       tr.append(el('td', { class: r.mastPct === null ? 'rag-n' : (r.mastPct >= 80 ? 'rag-g' : (r.mastPct >= 50 ? 'rag-a' : 'rag-r')) }, r.mastPct === null ? '—' : (r.mastPct + '%')));
-      tr.append(el('td', {}, (r.indepPct === null ? '—' : (r.indepPct + '%')) + (r.supportUnrecorded ? ' (' + r.supportUnrecorded + ' not recorded)' : '')));
+      tr.append(el('td', {}, (r.indepPct === null ? '—' : (r.indepPct + '%')) + (r.scribed ? ' (' + r.scribed + ' scribed)' : '') + (r.supportUnrecorded ? ' (' + r.supportUnrecorded + ' not recorded)' : '')));
 
       const tdEff = el('td', {});
       const sel = el('select', { class: 'aaa-effort-sel', 'aria-label': 'Effort grade for ' + r.label });
@@ -25947,14 +26302,48 @@ initPaperworkSection();
 
       model.subjects.forEach(s => {
         const c = r.bySubject[s];
-        const td = el('td', { class: 'rag-' + (c?.rag || 'n') }, c && c.checked ? (c.got + '/' + c.checked) : '—');
-        if (c && c.checked) td.title = s + ': ' + c.got + ' of ' + c.checked + ' checks Got it (' + c.pct + '%; ' + c.gotI + ' I, ' + (c.gotWS || 0) + ' WS)' + (c.checked < 3 ? '. Fewer than 3 checks, so not coloured.' : '');
+        const td = el('td', { class: 'rag-' + (c?.rag || 'n') });
+        if (c && c.checked) {
+          td.title = s + ': ' + c.got + ' of ' + c.checked + ' checks Got it (' + c.pct + '%; ' + c.gotI + ' I, ' + (c.gotWS || 0) + ' WS)' + (c.checked < 3 ? '. Fewer than 3 checks, so not coloured.' : '');
+          const cellBtn = el('button', { type: 'button', class: 'aaa-rag-cell-btn', 'data-matrix-cell': r.n + '|' + s, 'aria-label': r.label + ', ' + s + ': ' + c.got + ' of ' + c.checked + ' got it. Show the dated evidence.' }, c.got + '/' + c.checked);
+          cellBtn.onclick = () => renderMatrixCellEvidence(r.n, s, r.label);
+          td.append(cellBtn);
+        } else td.textContent = '—';
         tr.append(td);
       });
       tbody.append(tr);
     });
     tbl.append(thead, tbody);
-    mount.replaceChildren(tbl);
+    const evBox = el('div', { id: 'aaaMatrixEvidenceBox', class: 'na-next', hidden: 'hidden', role: 'region', 'aria-label': 'Dated evidence for the chosen cell', tabindex: '-1' });
+    mount.replaceChildren(tbl, evBox);
+  }
+
+  // Tap a subject cell: the dated records behind the number, with one tap to ask for a re-check next lesson.
+  function renderMatrixCellEvidence(n, subj, label){
+    const box = $('aaaMatrixEvidenceBox');
+    if (!box) return;
+    const ev = naEvidenceFor(n, subj);
+    box.hidden = false;
+    box.replaceChildren();
+    box.append(el('strong', {}, label + ' · ' + subj + ' · ' + ev.length + ' dated record' + (ev.length === 1 ? '' : 's') + ' this term'));
+    const ul = el('ul', {});
+    ev.forEach(e => {
+      ul.append(el('li', { 'data-matrix-ev': e.iso }, naDateWords(e.iso) + ' P' + e.p + ' · ' + e.title + ': ' + naHowText(e) + (e.note ? '. Note: ' + redactPublic(e.note, buildRoster()) : '') + (e.enteredLate ? ' (entered late)' : '')));
+    });
+    box.append(ul);
+    const row = el('div', { class: 'row' });
+    const again = el('button', { type: 'button', class: 'primary', 'data-matrix-recheck': n + '|' + subj }, 'Check again next lesson');
+    again.onclick = () => {
+      const res = naAskRecheck(n, subj, (ev[0] && ev[0].title) || subj);
+      if ($('aaaMatrixStatus')) $('aaaMatrixStatus').textContent = !res.ok ? 'This device could not save that.'
+        : (res.already ? (label + ' is already down for a re-check in ' + subj + '.') : ('✓ ' + label + ' will show under Watch in the next ' + subj + ' Room brief.'));
+    };
+    const close = el('button', { type: 'button' }, 'Close');
+    close.onclick = () => { box.hidden = true; box.replaceChildren(); document.querySelector('[data-matrix-cell="' + n + '|' + subj + '"]')?.focus({ preventScroll: true }); };
+    row.append(again, close);
+    box.append(row);
+    box.focus({ preventScroll: true });
+    box.scrollIntoView({ block: 'nearest', behavior: 'auto' });
   }
 
   function renderCheckpointsPane(){
@@ -26491,7 +26880,7 @@ initPaperworkSection();
     const model = computeAttainmentMatrixModel('ALL', tf, true);
     const nowMs = Date.now();
 
-    let pres = 0, tot = 0, got = 0, gotI = 0, gotWS = 0, checked = 0;
+    let pres = 0, tot = 0, got = 0, gotI = 0, gotWS = 0, gotSc = 0, checked = 0;
     const barriers = { concept: 0, vocab: 0, stamina: 0, regulation: 0 };
     const byPath = {
       BUILD: { label: 'BASE', pupils: 0, pres: 0, tot: 0, got: 0, gotI: 0, checked: 0 },
@@ -26518,7 +26907,7 @@ initPaperworkSection();
         checked++; if (pb) pb.checked++;
         if (rec.state === 'got') {
           got++; if (pb) pb.got++;
-          if (rec.support === 'I') { gotI++; if (pb) pb.gotI++; } else if (rec.support === 'WS') { gotWS++; if (pb) pb.gotWS = (pb.gotWS || 0) + 1; }
+          if (rec.scribed) gotSc++; else if (rec.support === 'I') { gotI++; if (pb) pb.gotI++; } else if (rec.support === 'WS') { gotWS++; if (pb) pb.gotWS = (pb.gotWS || 0) + 1; }
         }
       }
       if (rec.barrier && barriers[rec.barrier] !== undefined) barriers[rec.barrier]++;
@@ -26560,7 +26949,7 @@ initPaperworkSection();
       attPct: tot ? Math.round((pres / tot) * 100) : null,
       mastPct: checked ? Math.round((got / checked) * 100) : null,
       indepPct: (gotI + gotWS) ? Math.round((gotI / (gotI + gotWS)) * 100) : null,
-      supportUnrecorded: Math.max(0, got - gotI - gotWS),
+      supportUnrecorded: Math.max(0, got - gotI - gotWS - gotSc),
       cuClosurePct: (cuDone + cuOpen) ? Math.round((cuDone / (cuDone + cuOpen)) * 100) : null,
       cuDone,
       cuOpen,
