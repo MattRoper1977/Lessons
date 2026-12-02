@@ -5695,7 +5695,12 @@ function naBuild(slot, effPath, roster = buildRoster()){
       if (b) barrierCount[b] = (barrierCount[b] || 0) + 1;
       const prev = naPrevSubjectRecord(r.n, subj, slot, m.tallies);
       const repeat = !!(b && prev && (prev.state === 'nearly' || prev.state === 'again') && prev.barrier === b);
-      if (repeat) {
+      if (rerun) {
+        // About to be taught it again: no separate re-check, but keep them in view.
+        action = 'Joins the re-run; watch the step they slipped on.';
+        reason = (st === 'again' ? 'Not yet' : 'Nearly') + (b ? ' (' + b + ')' : '') + '.';
+        rank = st === 'again' ? 3 : 2; moment = 'at the step they slipped on';
+      } else if (repeat) {
         action = 'Worked example with the TA before the task.'; reason = 'Same slip twice (' + b + ').';
         rank = 4; moment = 'before the new task starts';
       } else {
@@ -5703,6 +5708,9 @@ function naBuild(slot, effPath, roster = buildRoster()){
         reason = (st === 'again' ? 'Not yet' : 'Nearly') + (b ? ' (' + b + ')' : '') + '.';
         rank = st === 'again' ? 3 : 2; moment = 'in the opening re-check';
       }
+    } else if (rerun) {
+      // Already showed it: a fresh application in the re-run, not the same task again.
+      action = 'Fresh application task in the re-run.'; reason = 'Already showed it.';
     } else if (rec.scribed) {
       action = 'Same kind of task: pupil writes the first line, adult scribes the rest.'; reason = 'Explained aloud, adult scribed.';
     } else if (rec.support === 'WS') {
@@ -5719,7 +5727,7 @@ function naBuild(slot, effPath, roster = buildRoster()){
   const topBarrier = Object.keys(barrierCount).sort((a, b) => barrierCount[b] - barrierCount[a])[0];
   const anyStuck = Object.values(pupils).some(p => p.state === 'nearly' || p.state === 'again');
   const anyUnseen = Object.values(pupils).some(p => p.state === 'unchecked');
-  if (rerun) adjust = 'Run this lesson again: only ' + present + ' of ' + size + ' were in.';
+  if (rerun) adjust = 'Run this lesson again: ' + (present ? 'only ' + present + ' of ' + size + ' were in.' : 'nobody was in.');
   else if (topBarrier && NA_BARRIER_ADJUST[topBarrier]) adjust = NA_BARRIER_ADJUST[topBarrier];
   else if (anyStuck) adjust = 'Open with a 3-minute re-check of the key step from this lesson.';
   else if (anyUnseen) adjust = 'Check the pupils you did not see first.';
@@ -5893,7 +5901,7 @@ function naRenderBrief(m){
     }
   } else {
     panel.append(el('div', { 'data-finish-class': plan.classAction },
-      plan.present + ' of ' + plan.size + ' were in: ' + (plan.classAction === 'rerun' ? 'this lesson runs again.' : 'the class moves on.')));
+      (plan.present ? plan.present + ' of ' + plan.size + ' were in: ' : 'Nobody was in: ') + (plan.classAction === 'rerun' ? 'this lesson runs again.' : 'the class moves on.')));
     panel.append(el('div', { 'data-finish-adjust': '1' }, 'One adjustment for next time: ' + plan.adjust));
     const ul = el('ul', {});
     Object.keys(plan.pupils).map(Number).sort((a, b) => a - b).forEach(n => {
