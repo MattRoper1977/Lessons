@@ -1802,7 +1802,7 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
         <input type="date" id="aaaMockDateInput" aria-label="Date sat" style="width:auto">
         <button type="button" class="primary" id="aaaMockAddBtn">+ Add mock</button>
       </div>
-      <p class="hint" style="margin:6px 0 0">Type a mark and press Enter to move down the column. Percentages are worked out for you. A date in the past is fine: those marks are stamped as entered late.</p>
+      <p class="hint" style="margin:6px 0 0">Type a mark and press Enter to move down the column. Percentages are worked out for you. A date in the past is fine.</p>
     </div>
     <p id="aaaMockStatus" class="status" role="status" aria-live="polite" style="margin:0 0 6px"></p>
     <div id="aaaMockListMount" style="display:grid;gap:10px"></div>
@@ -26505,8 +26505,10 @@ initPaperworkSection();
     const key = String(+n);
     const prev = cp.scores[key] || null;
     const late = String(cp.date || '') < dateISO(new Date());
-    const stamp = late ? { enteredLate: true, amendedAt: new Date().toISOString() } : {};
-    const g = grade === undefined ? String(prev?.grade || '') : String(grade || '').trim().slice(0, 6);
+    // A mock is always marked after the day it was sat, so it is never "entered late": only when it was typed in is kept.
+    const stamp = late ? { amendedAt: new Date().toISOString() } : {};
+    let g = grade === undefined ? String(prev?.grade || '') : String(grade || '').trim().slice(0, 6);
+    let gradeCleared = false;
     if (value === 'absent' || value === 'notsat') cp.scores[key] = { raw: null, pct: null, status: value, ...stamp };
     else if (value === '' || value === null || value === undefined) {
       if (g && prev && Number.isFinite(prev.raw)) cp.scores[key] = { ...prev, grade: g, ...stamp };
@@ -26514,12 +26516,14 @@ initPaperworkSection();
     } else {
       const num = +value;
       if (!Number.isFinite(num) || num < 0 || num > cp.maxScore) return { ok: false, msg: 'Marks go from 0 to ' + cp.maxScore + '.' };
+      // A changed mark never keeps the grade that went with the old mark: a stale grade must not export.
+      if (prev && Number.isFinite(prev.raw) && prev.raw !== num && g && g === String(prev.grade || '')) { g = ''; gradeCleared = true; }
       const rec = { raw: num, pct: Math.round((num / cp.maxScore) * 100), ...stamp };
       if (g) rec.grade = g;
       cp.scores[key] = rec;
     }
     writeAssessments(all);
-    return { ok: true, score: cp.scores[key] || null };
+    return { ok: true, score: cp.scores[key] || null, gradeCleared };
   }
   // One value per line, in the order shown. A number is a mark; a, abs or absent = absent; n, ns or - = not sat; blank = leave alone.
   function mockPasteColumn(mockId, text, order){
@@ -26575,6 +26579,8 @@ initPaperworkSection();
         const refresh = res => {
           if (!res.ok) { if ($('aaaMockStatus')) $('aaaMockStatus').textContent = res.msg; return; }
           pct.textContent = res.score && Number.isFinite(res.score.pct) ? res.score.pct + '%' : '—';
+          gIn.value = res.score && res.score.grade ? res.score.grade : '';
+          if (res.gradeCleared && $('aaaMockStatus')) $('aaaMockStatus').textContent = lbl + ': mark changed, so the old grade was cleared. Enter the grade again if there is one.';
           const cc = mockCounts(readAssessments().find(x => x.id === cp.id) || cp, roster);
           const cEl = card.querySelector('[data-mock-count]');
           if (cEl) cEl.textContent = cc.sat + ' sat, ' + cc.absent + ' absent, ' + cc.notSat + ' not sat yet';
@@ -26618,7 +26624,7 @@ initPaperworkSection();
         downloadFile(new File([res.csv], name, { type: 'text/csv;charset=utf-8' }));
         prev.hidden = false;
         prev.textContent = res.countText + '. First lines:\n' + res.preview;
-        if ($('aaaMockStatus')) $('aaaMockStatus').textContent = '✓ Saved ' + name + ' (' + res.countText + '). It stays on this device: upload it to School Register yourself.';
+        if ($('aaaMockStatus')) $('aaaMockStatus').textContent = '✓ Saved ' + name + ' (' + res.countText + '). It stays on this device: upload it to School Register yourself. Check the first upload against your marksheet: this layout has not been tried on a real export yet.';
       };
       const copyBtn = el('button', { type: 'button', 'data-mock-copy': cp.id }, 'Copy column (marks only)');
       copyBtn.onclick = () => copyText(mockColumnText(cp.id), $('aaaMockStatus'), 'Copied the marks in register order. Paste into the marksheet column.');
