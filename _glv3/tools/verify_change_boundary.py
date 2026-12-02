@@ -519,6 +519,11 @@ WEDNESDAY_2_DEC_CLASSROOM_PAGES_WITH_THE_OWNER_S_SLIDES_EDITS_REVIEW_BASE = 'c19
 # it replaces carried; no companion file moves. Base is the merge base with main; blobs read there,
 # written with admit_sx3_release.write(). Every member also carries a CATALOGUE_PINS admission.
 THURSDAY_3_DEC_CLASSROOM_PAGES_THE_OWNER_S_UPGRADED_AAA_PAGES_REVIEW_BASE = '66aa335aeeeee02e395a157780f217c1dab1d7c6'
+# Fri 4 Dec P4 Science re-run page and My tools subject queues (owner-requested 15 Nov 2026: the redesigned lesson boards replace the earlier pages at their
+# landed paths). Each member keeps its way home, its term and week line and every local link the page
+# it replaces carried; no companion file moves. Base is the merge base with main; blobs read there,
+# written with admit_sx3_release.write(). Every member also carries a CATALOGUE_PINS admission.
+FRI_4_DEC_P4_SCIENCE_RE_RUN_PAGE_AND_MY_TOOLS_SUBJECT_QUEUES_REVIEW_BASE = '65e2393957ed083b6e3dfaf88a0e087b1899f9c2'
 # BEGIN DECLARED TRANSACTIONS
 # BEGIN S3 OFFLINE EDITION REPLACEMENTS
 CX2_S3_REPLACEMENTS = {'Science/Teaching_Packs/web-slides.html': {'beforeGitBlob': '6596d65c7a9bd5bb1875c5b46bbc331df8652144', 'afterSha256': 'f31f09d03f5d8c417af1745b38309fa537afb8bb4c6a08f387db3349d9e1cba2', 'bytes': 18607}}
@@ -836,6 +841,9 @@ WEDNESDAY_2_DEC_CLASSROOM_PAGES_WITH_THE_OWNER_S_SLIDES_EDITS_REPLACEMENTS = {'A
 # BEGIN THURSDAY_3_DEC_CLASSROOM_PAGES_THE_OWNER_S_UPGRADED_AAA_PAGES REPLACEMENTS
 THURSDAY_3_DEC_CLASSROOM_PAGES_THE_OWNER_S_UPGRADED_AAA_PAGES_REPLACEMENTS = {'Humanities/Teaching_Packs/HUM_Autumn_2_BUILD_Reviewed/BUILD/Autumn_2/W03/HUM_BUILD_A2_W03_Classroom.html': {'beforeGitBlob': 'ade375116ee224ca9b494f9f036e1cdea70e6fe9', 'afterSha256': '32839fc4896439c5e0bb0a093a2d405ef13f2734b3512c5ba1d0bac8e3ee6536', 'bytes': 389919}, 'Humanities/Teaching_Packs/RE_Autumn_GROW_Reviewed/GROW/Autumn_2/W03/GROW_RE_A2_W03_Classroom.html': {'beforeGitBlob': '188f767cdd865b994cce2c28823449cc918f503b', 'afterSha256': '5dbcaaa76ee0800a9a0d38f1f5b6f15b5fc99a514f4324e1cc6c59590eecb04e', 'bytes': 371682}}
 # END THURSDAY_3_DEC_CLASSROOM_PAGES_THE_OWNER_S_UPGRADED_AAA_PAGES REPLACEMENTS
+# BEGIN FRI_4_DEC_P4_SCIENCE_RE_RUN_PAGE_AND_MY_TOOLS_SUBJECT_QUEUES REPLACEMENTS
+FRI_4_DEC_P4_SCIENCE_RE_RUN_PAGE_AND_MY_TOOLS_SUBJECT_QUEUES_REPLACEMENTS = {'Art/Build/CREATIVE_ARTS_A2_W04/Public/ART_BUILD_A2_W04_P2_Classroom.html': {'beforeGitBlob': 'f564eeed06e9518efb36ae92e29969f2075fea48', 'afterSha256': 'a2ec17ca872a2e7cb61059510fbc485eaae767db474a8c98187a377d55034d0e', 'bytes': 271250}, 'Humanities/Teaching_Packs/HUM_Autumn_2_LAUNCH_Reviewed/LAUNCH/Autumn_2/W05/HUM_LAUNCH_A2_W05_Classroom.html': {'beforeGitBlob': 'b13ee3d370402d7e23c4fa044a425070c1352b40', 'afterSha256': 'da323e881c271b0a14bc0a15f952cbf274379de8dc365d4a747eefe61d0a7367', 'bytes': 309752}, 'Humanities/Teaching_Packs/RE_Autumn_BUILD_Reviewed/BUILD/Autumn_2/W03/BUILD_RE_A2_W03_Classroom.html': {'beforeGitBlob': '132e70309149a261540ef88ca6dd633b7af3f7b5', 'afterSha256': '95cc406667433f78b0fa9960358ca4f5a150e763fdd922cdcfe232a9fbb01397', 'bytes': 280642}, 'Science/Grow/Autumn_2_2026-27/GROW_SCI_A2_W04/GROW_SCI_A2_W04_P2_Classroom.html': {'beforeGitBlob': '4bbddfa3e8c4d3b8ee59f7a38fa1e9cd04bdb341', 'afterSha256': 'd10c1bbe9ca5a2b537644e986c6d65703b37d986ed0a8856821bd0c557435fe3', 'bytes': 273496}, 'Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W04/SCI_LAUNCH_A2_W04_L2_Classroom.html': {'beforeGitBlob': 'f88111e102c93863972ee78dc7910a442e010617', 'afterSha256': '729f61c5776458ae378a931f3d364e1fc40cb53276512bf52ef071816800f69a', 'bytes': 374786}, 'Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W05/SCI_LAUNCH_A2_W05_L1_Classroom.html': {'beforeGitBlob': '3117a2aeac91f70f216fb9d52003cb0da31ca08c', 'afterSha256': 'de11ea6e857692276cf7dd8bb4dd0d2b9853129822b8f45f3be7e03dfeb11aac', 'bytes': 267845}}
+# END FRI_4_DEC_P4_SCIENCE_RE_RUN_PAGE_AND_MY_TOOLS_SUBJECT_QUEUES REPLACEMENTS
 # END DECLARED TRANSACTIONS
 
 # Each transaction is judged on its own: every member present as exactly one
@@ -1043,6 +1051,7 @@ REPLACEMENT_TRANSACTIONS = {
     'Wednesday, Thursday and Friday classroom pages with Drive-card Pupil prints': (WEDNESDAY_THURSDAY_AND_FRIDAY_CLASSROOM_PAGES_WITH_DRIVE_CARD_PUPIL_PRINTS_REVIEW_BASE, WEDNESDAY_THURSDAY_AND_FRIDAY_CLASSROOM_PAGES_WITH_DRIVE_CARD_PUPIL_PRINTS_REPLACEMENTS),
     "Wednesday 2 Dec classroom pages with the owner's Slides edits": (WEDNESDAY_2_DEC_CLASSROOM_PAGES_WITH_THE_OWNER_S_SLIDES_EDITS_REVIEW_BASE, WEDNESDAY_2_DEC_CLASSROOM_PAGES_WITH_THE_OWNER_S_SLIDES_EDITS_REPLACEMENTS),
     "Thursday 3 Dec classroom pages: the owner's upgraded AAA pages": (THURSDAY_3_DEC_CLASSROOM_PAGES_THE_OWNER_S_UPGRADED_AAA_PAGES_REVIEW_BASE, THURSDAY_3_DEC_CLASSROOM_PAGES_THE_OWNER_S_UPGRADED_AAA_PAGES_REPLACEMENTS),
+    'Fri 4 Dec P4 Science re-run page and My tools subject queues': (FRI_4_DEC_P4_SCIENCE_RE_RUN_PAGE_AND_MY_TOOLS_SUBJECT_QUEUES_REVIEW_BASE, FRI_4_DEC_P4_SCIENCE_RE_RUN_PAGE_AND_MY_TOOLS_SUBJECT_QUEUES_REPLACEMENTS),
 }
 # RULING um add.5 (24 Oct 2026): the retired member type is admitted only inside a transaction listed here against the
 # lettered ruling that retired it. Today that is um only. Any other transaction that carries a retired member fails
