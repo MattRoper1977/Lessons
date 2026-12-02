@@ -61,7 +61,7 @@ input::placeholder,textarea::placeholder{color:var(--ink);opacity:.8}.tile{-webk
 .stack-list{display:flex;flex-direction:column;gap:8px;margin:8px 0}
 .stack-meta{flex:1 1 200px;min-width:0}
 .stack-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-#printObserverSheet,#printPrivateSlip,#printDeskCardsSheet,#printEodPackSheet,#printWeeklyReportsSheet,#printTermReviewSheet,#printPostcardsSheet,#boardDialog{display:none}
+#printObserverSheet,#printPrivateSlip,#printDeskCardsSheet,#printEodPackSheet,#printWeeklyReportsSheet,#printTermReviewSheet,#printPostcardsSheet,#printMatrixSheet,#printQaPackSheet,#boardDialog{display:none}
 /* --- Calm Owl Edition: Clean Workspace Tabs, Period Strip, Sub-Pills & Pupil Aids --- */
 .app-header{position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 0 6px;border-bottom:1px solid var(--line);margin-bottom:10px}
 .workspace-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 2px}
@@ -196,14 +196,16 @@ body.board-open>main{visibility:hidden}
 @media print{
   body{background:#fff!important;color:#000!important;margin:0;padding:0}
   body>main,#pupilPage{display:none!important}
-  .private-tag,.noprint,#boardDialog,#aaaTargetSuggestDialog,#aaaEodPrintDialog,#aaaWeeklyReportDialog,#aaaTermReviewDialog,#aaaPostcardsDialog{display:none!important}
+  .private-tag,.noprint,#boardDialog,#aaaTargetSuggestDialog,#aaaEodPrintDialog,#aaaWeeklyReportDialog,#aaaTermReviewDialog,#aaaPostcardsDialog,#aaaMatrixDialog,#aaaPupil360Dialog,#aaaQaPackDialog{display:none!important}
   body.print-observer-sheet #printObserverSheet{display:block!important}
   body.print-private-slip #printPrivateSlip{display:block!important}
   body.print-eod-pack #printEodPackSheet{display:block!important}
   body.print-weekly-reports #printWeeklyReportsSheet{display:block!important}
   body.print-term-review #printTermReviewSheet{display:block!important}
   body.print-postcards #printPostcardsSheet{display:block!important}
-  body:not(.print-observer-sheet):not(.print-private-slip):not(.print-desk-cards):not(.print-eod-pack):not(.print-weekly-reports):not(.print-term-review):not(.print-postcards)::before{content:'Private: keep this copy. Print is turned off here to keep pupil labels private.';font:18px/1.5 sans-serif;color:#000}
+  body.print-matrix #printMatrixSheet{display:block!important}
+  body.print-qa-pack #printQaPackSheet{display:block!important}
+  body:not(.print-observer-sheet):not(.print-private-slip):not(.print-desk-cards):not(.print-eod-pack):not(.print-weekly-reports):not(.print-term-review):not(.print-postcards):not(.print-matrix):not(.print-qa-pack)::before{content:'Private: keep this copy. Print is turned off here to keep pupil labels private.';font:18px/1.5 sans-serif;color:#000}
   .sheet-doc{color:#000!important;font-size:11pt;line-height:1.35}
   .sheet-doc h2{font-size:18pt;color:#000!important;border-bottom:2px solid #000}
   .sheet-doc h3{font-size:13pt;color:#000!important}
@@ -582,6 +584,28 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 .aaa-cloud-editor-doc:focus{outline:3px solid var(--focus);outline-offset:2px}
 .aaa-cloud-grid-in{width:100%;min-width:96px;min-height:38px;padding:4px 6px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:14px/1.35 inherit}
 .aaa-cloud-grid-in:focus{border-color:var(--accent);outline:2px solid var(--focus)}
+.aaa-sync-strip{padding:10px 12px;border:2px solid var(--ok);border-radius:10px;background:var(--ok-bg);color:var(--ink);display:grid;gap:8px;font-size:14.5px}
+.aaa-sync-strip button{min-height:42px;font-size:14.5px;padding:4px 10px}
+.aaa-rag-wrap{overflow:auto;max-height:460px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+.aaa-rag-table{width:100%;border-collapse:collapse;font-size:14px}
+.aaa-rag-table th,.aaa-rag-table td{border:1px solid var(--line);padding:6px 8px;text-align:center;vertical-align:middle}
+.aaa-rag-table th{position:sticky;top:0;background:var(--soft);font-weight:700;z-index:2;white-space:nowrap}
+.aaa-rag-table td:first-child,.aaa-rag-table th:first-child{text-align:left;position:sticky;left:0;background:var(--bg);z-index:1;min-width:130px}
+.aaa-rag-table th:first-child{background:var(--soft);z-index:3}
+.rag-g{background:var(--ok-bg);color:var(--ok);font-weight:700}
+.rag-a{background:var(--warn-bg);color:var(--warn);font-weight:700}
+.rag-r{background:var(--miss-bg);color:var(--miss);font-weight:700}
+.rag-n{background:var(--soft);color:var(--ink);opacity:.72}
+.aaa-effort-sel{min-height:36px!important;min-width:74px!important;padding:3px 6px!important;font-size:13.5px!important;font-weight:700}
+.aaa-360-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0}
+.aaa-kpi-card{padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--soft);text-align:center}
+.aaa-kpi-card b{display:block;font-size:20px;color:var(--accent)}
+.aaa-kpi-card span{font-size:13px;opacity:.88}
+.aaa-qa-bar-track{height:14px;border-radius:999px;background:var(--soft);border:1px solid var(--line);overflow:hidden;min-width:90px}
+.aaa-qa-bar-fill{height:100%;background:var(--accent)}
+.aaa-ev-badge-ok{display:inline-block;padding:2px 8px;border-radius:999px;font-size:13px;font-weight:700;background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok)}
+.aaa-ev-badge-warn{display:inline-block;padding:2px 8px;border-radius:999px;font-size:13px;font-weight:700;background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn)}
+.aaa-ev-badge-miss{display:inline-block;padding:2px 8px;border-radius:999px;font-size:13px;font-weight:700;background:var(--miss-bg);color:var(--miss);border:1px solid var(--miss)}
 .aaa-iedp-ready{margin:8px 0;padding:9px 12px;border:2px solid var(--ok);border-radius:10px;background:var(--ok-bg);color:var(--ink);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
 .aaa-iedp-ready strong{color:var(--ok)}
 .brief-target-chip.is-ready-met{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
@@ -1092,6 +1116,7 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
     <div class="aaa-cloud-bar" role="group" aria-label="Attached folder connection controls">
       <button type="button" class="primary" id="aaaAttachSchoolCloudBtn">Attach folder (live read &amp; edit)</button>
       <button type="button" class="primary" id="aaaReconnectCloudBtn" hidden>Reconnect folder</button>
+      <button type="button" id="aaaMobileFilesBtn" title="Android &amp; mobile-safe multi-file picker: works directly with cloud apps and Downloads without triggering folder safety blocks">📱 Open files (Phone / Cloud app)</button>
       <button type="button" id="aaaFallbackCloudBtn" title="Opens any folder even if the browser blocks live-sync due to Windows system files">📂 Open folder with system files</button>
       <button type="button" id="aaaPickEditableFilesBtn" title="Select individual files inside any protected/system folder to view and edit live">📄 Attach editable files</button>
       <button type="button" id="aaaRefreshCloudBtn" hidden>Refresh</button>
@@ -1100,8 +1125,27 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
       <button type="button" id="aaaPinCloudSubfolderBtn" hidden>★ Pin subfolder</button>
       <button type="button" id="aaaNewCloudSubfolderBtn" hidden>New subfolder</button>
       <button type="button" id="aaaDetachCloudBtn" hidden>Detach</button>
+      <input type="file" id="aaaMobileFilesInput" multiple hidden>
       <input type="file" id="aaaFallbackCloudInput" webkitdirectory multiple hidden>
       <input type="file" id="aaaUploadToCloudInput" multiple hidden>
+    </div>
+
+    <div id="aaaPhoneSyncStrip" class="aaa-sync-strip" role="region" aria-label="School PC to Phone and Home Live Sync Bridge">
+      <div class="section-head" style="margin:0">
+        <strong>📱 School PC &harr; Phone / Home Live Sync Bridge</strong>
+        <span id="aaaPhoneSyncMeta" class="pill">Ready to sync</span>
+      </div>
+      <span style="font-size:13.5px">On your work PC, auto-sync writes a Pupil N-safe <code>MY_TOOLS_LIVE_SYNC.json</code> plus a mobile-ready <code>PHONE_LIVE_DASHBOARD.html</code> straight into your attached cloud folder after every tally or IEDP update. On your phone or at home, tap <b>Load school sync</b> below (zero login needed in this page, zero folder safety blocks).</span>
+      <div class="row" style="margin:0">
+        <label class="check" style="min-height:40px;font-size:14px;font-weight:600">
+          <input type="checkbox" id="aaaAutoPhoneSyncChk" checked>
+          <span>Auto-sync to attached cloud folder</span>
+        </label>
+        <button type="button" class="primary" id="aaaPushPhoneSyncBtn">📤 Sync live snapshot &amp; phone dashboard now</button>
+        <button type="button" id="aaaPullCloudSyncBtn" hidden>🔄 Pull latest sync from open folder</button>
+        <button type="button" id="aaaLoadPhoneSyncBtn">📱 Load school sync (.json)</button>
+        <input type="file" id="aaaLoadPhoneSyncInput" accept=".json,application/json" hidden>
+      </div>
     </div>
 
     <div id="aaaSystemFolderHelpBar" class="aaa-cloud-sysbar" hidden role="region" aria-label="System files folder workaround">
@@ -1200,6 +1244,7 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
             <button type="button" id="aaaCloudSaveAsBtn" hidden>Save as…</button>
             <button type="button" id="aaaCloudCancelEditBtn" hidden>Cancel edit</button>
             <a class="btn primary" id="aaaCloudOpenTabLink" href="#" target="_blank" rel="noopener" hidden>Open in browser tab</a>
+            <button type="button" id="aaaCloudShareFileBtn" hidden>📤 Share to app</button>
             <button type="button" id="aaaCloudDownloadFileBtn">Save / open local copy</button>
             <button type="button" id="aaaCloudCopyTextBtn" hidden>Copy text</button>
             <button type="button" id="aaaCloudRenameFileBtn" hidden>Rename</button>
@@ -1253,6 +1298,12 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
     <div class="hub-box">
       <h3>SLT Cohort Impact &amp; School Cloud Term Archive</h3>
       <p class="hint">Strictly anonymised (Pupil N only) cohort impact charts for line management or moderation, plus a frozen read-only HTML term archive.</p>
+      <div class="row">
+        <button type="button" class="primary" id="aaaOpenMatrixBtn">📊 Attainment, Effort &amp; Mastery Matrix</button>
+        <button type="button" class="primary" id="aaaOpenPupil360Btn">🎯 Pupil 360° IEDP &amp; Intervention Console</button>
+        <button type="button" id="aaaOpenQaPackBtn">🏛️ Leadership &amp; QA Inspection Pack</button>
+        <button type="button" id="aaaExportXlsxMarkbookBtn">📗 Export Multi-Sheet Markbook (.xlsx)</button>
+      </div>
       <div class="row">
         <button type="button" class="primary" id="aaaOpenWeeklyReportsBtn">📊 Weekly Pupil Reports (Print &amp; Save)</button>
         <button type="button" id="aaaOpenTermReviewBtn">📑 Half-Term Trajectory &amp; APDR Pack</button>
@@ -1408,7 +1459,7 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 
 <section class="tool-group"><h2>Today</h2><div class="tiles"><a class="tile" href="Quick_capture.html"><b>Quick capture</b><span>Exit tally, evidence photos and the IEDP helper.</span></a><a class="tile" id="tomorrowTile" href="https://drive.google.com/drive/u/0/search?q=type%3Afolder%20Tomorrow" target="_blank" rel="noopener"><b>Tomorrow pack</b><span id="tomorrowHint">_OUTBOX / Tomorrow. Find the folder in Drive, or save its direct link below.</span></a><a class="tile" href="Lesson_extras.html"><b>Lesson extras</b><span>Visitor sheet and cover pack from a lesson file, made on this device.</span></a><a class="tile" href="Practical_log.html"><b>Practical log</b><span>Tick who did each experiment (pupil codes only).</span></a><a class="tile" href="Requests.html"><b>Request box</b><span>Ask for something; the agents pick it up.</span></a></div></section>
 <details class="note"><summary>Set Tomorrow folder link</summary><p>The direct Tomorrow folder link was not available in the reference. Until set, the tile searches Drive for folders called Tomorrow. Choose the one inside _OUTBOX.</p><form id="tomorrowForm"><label for="tomorrowUrl">Paste the Drive _OUTBOX / Tomorrow folder link</label><input id="tomorrowUrl" type="url" placeholder="https://drive.google.com/drive/folders/…" autocomplete="off"><div class="row"><button type="submit">Save folder link</button></div></form><p id="folderStatus" role="status"></p></details>
-<section class="tool-group"><h2>This week</h2><div class="tiles"><a class="tile" href="#weekly-reports" id="weeklyReportsTileLink"><b>Weekly pupil reports</b><span>Automatic weekly attainment, effort, IEDP &amp; attendance evidence sheets to print and save.</span></a><a class="tile" href="#term-review" id="termReviewTileLink"><b>Half-term APDR pack</b><span>Weeks 1–7 trajectory bars, IEDP sign-offs &amp; EHCP/review paragraphs per pupil.</span></a><a class="tile" href="#postcards" id="postcardsTileLink"><b>Good news postcards</b><span>4-per-A4 praise slips, parent call scripts &amp; equitable family contact tracker.</span></a><a class="tile" href="Catch_up_Tracker.html"><b>Catch-up tracker</b><span id="c2CatchupTileMeta">Who missed what, and the right catch-up sheet.</span></a><a class="tile" href="Quick_capture.html#absence-panel"><b>Absent catch-up</b><span>Preview missed lessons and save a catch-up request.</span></a><a class="tile" href="Missed_last_week.html"><b>Missed last week</b><span>Catch-up sheets for the lessons that did not run, and when to use them.</span></a><a class="tile" href="Pupil_overview.html"><b>Pupil overview</b><span>Everything saved per pupil, and one-page IEDP review prints.</span></a></div></section>
+<section class="tool-group"><h2>This week</h2><div class="tiles"><a class="tile" href="#assessment-matrix" id="matrixTileLink"><b>Attainment &amp; effort matrix</b><span>Whole-class RAG mastery heatmap, 1–4 effort log, checkpoint scores &amp; multi-sheet .xlsx markbook.</span></a><a class="tile" href="#pupil-360" id="pupil360TileLink"><b>Pupil 360° IEDP console</b><span>Per-pupil evidence freshness audit, SMART target builder &amp; intervention impact log.</span></a><a class="tile" href="#qa-pack" id="qaPackTileLink"><b>Leadership &amp; QA pack</b><span>Anonymised pathway equity, IEDP currency &amp; barrier audit ready for moderation or SLT review.</span></a><a class="tile" href="#weekly-reports" id="weeklyReportsTileLink"><b>Weekly pupil reports</b><span>Automatic weekly attainment, effort, IEDP &amp; attendance evidence sheets to print and save.</span></a><a class="tile" href="#term-review" id="termReviewTileLink"><b>Half-term APDR pack</b><span>Weeks 1–7 trajectory bars, IEDP sign-offs &amp; EHCP/review paragraphs per pupil.</span></a><a class="tile" href="#postcards" id="postcardsTileLink"><b>Good news postcards</b><span>4-per-A4 praise slips, parent call scripts &amp; equitable family contact tracker.</span></a><a class="tile" href="Catch_up_Tracker.html"><b>Catch-up tracker</b><span id="c2CatchupTileMeta">Who missed what, and the right catch-up sheet.</span></a><a class="tile" href="Quick_capture.html#absence-panel"><b>Absent catch-up</b><span>Preview missed lessons and save a catch-up request.</span></a><a class="tile" href="Missed_last_week.html"><b>Missed last week</b><span>Catch-up sheets for the lessons that did not run, and when to use them.</span></a><a class="tile" href="Pupil_overview.html"><b>Pupil overview</b><span>Everything saved per pupil, and one-page IEDP review prints.</span></a></div></section>
 <section class="tool-group"><h2>Private</h2><div class="tiles"><a class="tile" href="Class_names.html"><b>Class names</b><span>Your private names list for the laptop.</span></a><a class="tile" href="#school-cloud" id="schoolCloudTileLink"><b>School Cloud folder</b><span>Browse, search &amp; preview your attached folder on this computer.</span></a><a class="tile" href="https://drive.google.com/drive/search?q=MBM%20private%20tracker" target="_blank" rel="noopener"><b>Private folder</b><span>Tracker, targets text, practical record. Never share.</span></a></div></section>
 
 <section class="tool-group" id="driveChecksSection">
@@ -1439,6 +1490,8 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 <section id="printWeeklyReportsSheet" class="sheet-doc" aria-hidden="true"></section>
 <section id="printTermReviewSheet" class="sheet-doc" aria-hidden="true"></section>
 <section id="printPostcardsSheet" aria-hidden="true"></section>
+<section id="printMatrixSheet" class="sheet-doc" aria-hidden="true"></section>
+<section id="printQaPackSheet" class="sheet-doc" aria-hidden="true"></section>
 
 <dialog id="aaaTargetSuggestDialog" class="aaa-modal-dialog noprint" aria-labelledby="aaaTargetSuggestTitle">
   <div class="section-head">
@@ -1591,6 +1644,150 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 
   <p id="aaaPostcardsStatus" class="status" role="status" aria-live="polite" style="margin:0 0 8px"></p>
   <div id="aaaPostcardsMount" style="display:grid;gap:8px"></div>
+</dialog>
+
+<dialog id="aaaMatrixDialog" class="aaa-modal-dialog noprint" aria-labelledby="aaaMatrixTitle">
+  <div class="section-head">
+    <h2 id="aaaMatrixTitle" style="margin:0">📊 Attainment, Effort &amp; Mastery Matrix</h2>
+    <button type="button" id="aaaMatrixCloseBtn" style="min-height:42px">Close</button>
+  </div>
+  <p class="hint" style="margin:4px 0 8px">Whole-class RAG attainment heatmap across all taught subjects, 1–4 effort &amp; engagement logging, formative assessment checkpoints with Baseline &rarr; Latest value-added tracking, and 1-click multi-sheet <code>.xlsx</code> markbook export.</p>
+
+  <div class="aaa-cloud-chips" role="tablist" aria-label="Assessment matrix views" style="margin-bottom:8px">
+    <button type="button" data-matrix-tab="rag" aria-pressed="true">🟩 RAG Mastery Matrix</button>
+    <button type="button" data-matrix-tab="checkpoints" aria-pressed="false">📝 Assessment Checkpoints</button>
+    <button type="button" data-matrix-tab="effort" aria-pressed="false">⭐ Weekly Effort &amp; Readiness (1–4)</button>
+  </div>
+
+  <div id="aaaMatrixRagPane">
+    <div class="row" style="margin:6px 0">
+      <label for="aaaMatrixPathSel" class="sr-only">Filter pathway</label>
+      <select id="aaaMatrixPathSel" aria-label="Filter pathway" style="width:auto;min-width:140px">
+        <option value="ALL">All pathways</option>
+        <option value="BUILD">BASE</option>
+        <option value="GROW">TRACK</option>
+        <option value="LAUNCH">SUMMIT</option>
+      </select>
+      <label for="aaaMatrixWindowSel" class="sr-only">Time window</label>
+      <select id="aaaMatrixWindowSel" aria-label="Time window" style="width:auto;min-width:160px">
+        <option value="term">Whole half-term</option>
+        <option value="week">Current week only</option>
+        <option value="recent2">Last 2 weeks</option>
+      </select>
+      <button type="button" id="aaaMatrixAnonBtn" aria-pressed="false">Labels: Local display</button>
+      <button type="button" class="primary" id="aaaMatrixPrintBtn">🖨️ Print A4 Matrix</button>
+      <button type="button" id="aaaMatrixExportXlsxBtn">📗 Export Markbook (.xlsx)</button>
+      <button type="button" id="aaaMatrixSaveCloudXlsxBtn" hidden>☁️ Save .xlsx to Cloud</button>
+    </div>
+    <p id="aaaMatrixStatus" class="status" role="status" aria-live="polite" style="margin:0 0 6px"></p>
+    <div id="aaaMatrixRagMount" class="aaa-rag-wrap" role="region" aria-label="Whole class RAG attainment table"></div>
+  </div>
+
+  <div id="aaaMatrixCheckpointsPane" hidden>
+    <div class="hub-box" style="margin:6px 0 10px">
+      <h3 style="margin:0 0 6px">Add Assessment Checkpoint (Baseline, Mid-Term, Unit Quiz, Fluency or Practical)</h3>
+      <div class="row" style="margin:0">
+        <input type="text" id="aaaCpTitleInput" maxlength="70" placeholder="Assessment title (e.g. Science W4 Forces Check)" style="flex:2;min-width:210px" autocomplete="off">
+        <input type="text" id="aaaCpSubjectInput" maxlength="40" placeholder="Subject (e.g. Science)" style="flex:1;min-width:130px" autocomplete="off">
+        <select id="aaaCpKindSel" aria-label="Checkpoint type" style="width:auto;min-width:140px">
+          <option value="baseline">Baseline</option>
+          <option value="midterm">Mid-term check</option>
+          <option value="summative">End-of-unit</option>
+          <option value="fluency">Reading / Fluency</option>
+          <option value="practical">Practical rubric</option>
+        </select>
+        <input type="number" id="aaaCpMaxInput" min="1" max="500" value="20" aria-label="Maximum marks" title="Maximum marks" style="width:88px">
+        <input type="date" id="aaaCpDateInput" aria-label="Assessment date" style="width:auto">
+        <button type="button" class="primary" id="aaaCpCreateBtn">+ Add checkpoint</button>
+      </div>
+    </div>
+    <p id="aaaCpStatus" class="status" role="status" aria-live="polite" style="margin:0 0 6px"></p>
+    <div id="aaaCpListMount" style="display:grid;gap:10px"></div>
+  </div>
+
+  <div id="aaaMatrixEffortPane" hidden>
+    <div class="row" style="margin:6px 0">
+      <label for="aaaEffortWeekSel" style="margin:0">Week:</label>
+      <select id="aaaEffortWeekSel" aria-label="Select week for effort grading" style="width:auto;min-width:130px"></select>
+      <button type="button" id="aaaEffortFillGoodBtn">Set unmarked to 2 · Good</button>
+      <span class="hint" style="font-size:13.5px">1 = Outstanding · 2 = Good · 3 = Variable · 4 = Support needed (feeds Weekly Reports &amp; APDR automatically)</span>
+    </div>
+    <p id="aaaEffortStatus" class="status" role="status" aria-live="polite" style="margin:0 0 6px"></p>
+    <div id="aaaEffortMount" style="display:grid;gap:8px"></div>
+  </div>
+</dialog>
+
+<dialog id="aaaPupil360Dialog" class="aaa-modal-dialog noprint" aria-labelledby="aaaPupil360Title">
+  <div class="section-head">
+    <h2 id="aaaPupil360Title" style="margin:0">🎯 Pupil 360° IEDP, Assessment &amp; Intervention Console</h2>
+    <button type="button" id="aaaPupil360CloseBtn" style="min-height:42px">Close</button>
+  </div>
+  <div class="row" style="margin:6px 0">
+    <button type="button" id="aaa360PrevBtn" style="min-height:42px">&larr; Prev</button>
+    <label for="aaa360PupilSel" class="sr-only">Select pupil</label>
+    <select id="aaa360PupilSel" aria-label="Select pupil" style="width:auto;min-width:190px"></select>
+    <button type="button" id="aaa360NextBtn" style="min-height:42px">Next &rarr;</button>
+    <button type="button" id="aaa360JumpWeeklyBtn" style="min-height:42px">📋 Weekly Report</button>
+    <button type="button" id="aaa360JumpApdrBtn" style="min-height:42px">📑 APDR Review</button>
+    <button type="button" id="aaa360JumpPostcardBtn" style="min-height:42px">🏡 Good News Card</button>
+  </div>
+  <p id="aaa360Status" class="status" role="status" aria-live="polite" style="margin:0 0 6px"></p>
+  <div id="aaa360KpisMount" class="aaa-360-kpis"></div>
+  <div id="aaa360AuditMount" style="display:grid;gap:8px;margin:8px 0"></div>
+
+  <details class="note" style="margin:8px 0">
+    <summary>➕ Add SMART IEDP Target (writes straight into active IEDP)</summary>
+    <div style="display:grid;gap:6px;margin-top:8px">
+      <div class="row" style="margin:0">
+        <select id="aaa360SmartAreaSel" aria-label="Need area" style="width:auto;min-width:180px">
+          <option value="Cognition & Learning">Cognition &amp; Learning</option>
+          <option value="Communication & Interaction">Communication &amp; Interaction</option>
+          <option value="SEMH & Readiness">SEMH &amp; Readiness</option>
+          <option value="Independence & Sensory">Independence &amp; Sensory</option>
+        </select>
+        <input type="text" id="aaa360SmartSubjInput" maxlength="40" placeholder="Linked subject(s), e.g. Maths, Science" style="flex:1;min-width:170px" autocomplete="off">
+      </div>
+      <input type="text" id="aaa360SmartStmtInput" maxlength="180" placeholder="SMART target statement (e.g. Independently check 3 steps using a worked example across 3 lessons)" autocomplete="off">
+      <input type="text" id="aaa360SmartStepsInput" maxlength="220" placeholder="Small steps separated by | (e.g. Point to step 1 | Match cue card | Complete check independently)" autocomplete="off">
+      <div class="row" style="margin:0">
+        <button type="button" class="primary" id="aaa360SaveSmartBtn">Save SMART target to pupil IEDP</button>
+      </div>
+    </div>
+  </details>
+
+  <details class="note" style="margin:8px 0" open>
+    <summary>🧩 Targeted Provision &amp; Intervention Impact Log</summary>
+    <div style="display:grid;gap:6px;margin-top:8px">
+      <div class="row" style="margin:0">
+        <input type="text" id="aaa360IntTitleInput" maxlength="80" placeholder="Intervention (e.g. 3-min TA vocab pre-teach or Maths fluency)" style="flex:2;min-width:200px" autocomplete="off">
+        <input type="text" id="aaa360IntFreqInput" maxlength="40" placeholder="Frequency (e.g. 3x/wk)" style="flex:1;min-width:110px" autocomplete="off">
+        <select id="aaa360IntImpactSel" aria-label="Impact rating" style="width:auto;min-width:155px">
+          <option value="Active">Active / running</option>
+          <option value="Accelerated">Accelerated progress</option>
+          <option value="Steady">Steady progress</option>
+          <option value="Adjust">Adjust strategy</option>
+        </select>
+        <button type="button" class="primary" id="aaa360AddIntBtn">+ Log intervention</button>
+      </div>
+      <div id="aaa360IntListMount" style="display:grid;gap:6px;margin-top:4px"></div>
+    </div>
+  </details>
+</dialog>
+
+<dialog id="aaaQaPackDialog" class="aaa-modal-dialog noprint" aria-labelledby="aaaQaPackTitle">
+  <div class="section-head">
+    <h2 id="aaaQaPackTitle" style="margin:0">🏛️ AAA Leadership, Moderation &amp; Quality Assurance Pack</h2>
+    <button type="button" id="aaaQaPackCloseBtn" style="min-height:42px">Close</button>
+  </div>
+  <p class="hint" style="margin:4px 0 8px">Strictly anonymised (<b>Pupil N only</b> — zero pupil names). Compiles pathway equity (BASE / TRACK / SUMMIT), IEDP evidence freshness, barrier breakdown, and baseline-to-latest assessment impact for line management or quality assurance reviews.</p>
+  <div class="row" style="margin:6px 0">
+    <button type="button" class="primary" id="aaaQaPrintBtn">🖨️ Print A4 Executive Pack</button>
+    <button type="button" id="aaaQaSaveHtmlBtn">Save QA Pack (.html)</button>
+    <button type="button" id="aaaQaCopyBriefBtn">📋 Copy Executive Summary</button>
+    <button type="button" id="aaaQaSaveCloudBtn" hidden>☁️ Save QA Pack to Cloud</button>
+  </div>
+  <p id="aaaQaStatus" class="status" role="status" aria-live="polite" style="margin:0 0 8px"></p>
+  <div id="aaaQaMount" style="display:grid;gap:10px"></div>
 </dialog>
 <dialog id="boardDialog" class="board-dialog noprint" aria-labelledby="boardHeading">
   <div class="board-shell">
@@ -20481,6 +20678,11 @@ initPaperworkSection();
     const parentWritable = !!(item.parentDirHandle && typeof item.parentDirHandle.removeEntry === 'function' && !item.parentDirHandle.isDirectFilesBundle);
     if ($('aaaCloudRenameFileBtn')) $('aaaCloudRenameFileBtn').hidden = !parentWritable;
     if ($('aaaCloudDeleteFileBtn')) $('aaaCloudDeleteFileBtn').hidden = !parentWritable;
+    if ($('aaaCloudShareFileBtn')) {
+      let canSh = false;
+      try { canSh = !!(navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))); } catch (e) {}
+      $('aaaCloudShareFileBtn').hidden = !canSh;
+    }
 
     if (ext === 'pdf' || ext === 'html' || ext === 'htm') {
       const mime = ext === 'pdf' ? 'application/pdf' : 'text/html;charset=utf-8';
@@ -20741,6 +20943,7 @@ initPaperworkSection();
     if (detachBtn) detachBtn.hidden = false;
     if (bodyWrap) bodyWrap.hidden = false;
     if (saveBar) saveBar.hidden = !canDirectExport;
+    if ($('aaaPullCloudSyncBtn')) $('aaaPullCloudSyncBtn').hidden = isDirectBundle;
 
     if (!cloudPathStack.length || cloudPathStack[0].handle !== root) {
       cloudPathStack = [{ name: root.name, handle: root }];
@@ -20892,7 +21095,7 @@ initPaperworkSection();
 
   async function pickEditableFilesDirectly(){
     if (typeof window.showOpenFilePicker !== 'function') {
-      $('aaaFallbackCloudInput')?.click();
+      $('aaaMobileFilesInput')?.click();
       return;
     }
     try {
@@ -20935,6 +21138,35 @@ initPaperworkSection();
     }
     if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = '✓ Reconnected "' + root.name + '".';
     await syncCloudState(true);
+  });
+
+  $('aaaMobileFilesBtn')?.addEventListener('click', () => $('aaaMobileFilesInput')?.click());
+  $('aaaMobileFilesInput')?.addEventListener('change', async e => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    const vRoot = createVirtualDirNode(cloudSlotLabel(cloudSource) + ' (' + files.length + ' file' + (files.length === 1 ? '' : 's') + ')');
+    files.forEach(f => vRoot._children.set(f.name, createVirtualFileNode(f.name, f, null)));
+    cloudSnapshotHandles.set(cloudSource, vRoot);
+    cloudRootHandles.delete(cloudSource);
+    if (cloudSource === 'school') schoolCloudHandle = null;
+    if (cloudSource === 'shared') sharedCloudHandle = null;
+    cloudPathStack = [{ name: vRoot.name, handle: vRoot }];
+    cloudSearchMode = false;
+    closeCloudPreview();
+    if ($('aaaSystemFolderHelpBar')) $('aaaSystemFolderHelpBar').hidden = true;
+    if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = '✓ Opened ' + files.length + ' file(s) from device / cloud app — tap any file to view, ✏️ Edit, and save or share back.';
+    await syncCloudState(true);
+    e.target.value = '';
+  });
+
+  $('aaaCloudShareFileBtn')?.addEventListener('click', async () => {
+    if (!cloudSelectedFile || typeof navigator.share !== 'function') return;
+    try {
+      await navigator.share({ title: cloudSelectedFile.name, files: [cloudSelectedFile] });
+      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = '✓ Shared "' + cloudSelectedFile.name + '" to your chosen app.';
+    } catch (e) {
+      if (e?.name !== 'AbortError' && $('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Could not share file on this device — use Save / open local copy instead.';
+    }
   });
 
   $('aaaFallbackCloudBtn')?.addEventListener('click', () => $('aaaFallbackCloudInput')?.click());
@@ -21165,7 +21397,8 @@ initPaperworkSection();
     let initialFile;
     const titleStem = base.replace(/\.[^.]+$/, '').replace(/_/g, ' ');
     if (ext === 'docx') {
-      const dummy = el('div', {}, el('h2', {}, titleStem), el('p', {}, 'Notes...'));
+      const dummy = el('div', {});
+      dummy.append(el('h2', {}, titleStem), el('p', {}, 'Notes...'));
       initialFile = await buildDocxFileFromDom(dummy, null, base);
     } else if (ext === 'xlsx') {
       initialFile = await buildXlsxFileFromSheets([{ name: 'Sheet 1', path: 'xl/worksheets/sheet1.xml', origXml: '', rows: [['Heading 1', 'Heading 2', 'Notes'], ['', '', '']] }], null, base);
@@ -22289,6 +22522,7 @@ initPaperworkSection();
 
   function onLessonTallied(slot, wasExplicitSave = false){
     refreshWeeklyReportPrompt();
+    if (typeof scheduleAutoPhoneSync === 'function') scheduleAutoPhoneSync();
     if (!slot || !slot.w || !slot.day) return;
     const info = evaluateDayPackReadiness(+slot.w, slot.day);
     if (!info.totalLessons) return;
@@ -22522,9 +22756,14 @@ initPaperworkSection();
       const indepPct = wkGot ? Math.round((wkGotI / wkGot) * 100) : null;
       const praiseCnt = Number(owlState?.praise?.[String(n)]) || 0;
 
-      // Factual, encouraging Effort & Engagement descriptor
+      // Explicit weekly Effort & Engagement grade (1-4) if recorded, else factual auto-band
+      const effStore = read('mbm_effort_log_v1', {}) || {};
+      const effRec = effStore[(tc || 'A2') + '|W' + w + '|' + n] || null;
+      const EFFORT_LABELS = { 1: '1 · Outstanding', 2: '2 · Good', 3: '3 · Variable', 4: '4 · Support needed' };
       let effortBand = 'Awaiting lesson tallies';
-      if (wkRecorded > 0) {
+      if (effRec && EFFORT_LABELS[+effRec.grade]) {
+        effortBand = 'Effort ' + EFFORT_LABELS[+effRec.grade] + (effRec.note ? (' — ' + (anon ? redactPublic(effRec.note, roster) : effRec.note)) : '');
+      } else if (wkRecorded > 0) {
         if (wkPresent === 0) effortBand = 'Absent for recorded sessions — catch-up pack ready';
         else if (wkGot >= 1 && (indepPct !== null && indepPct >= 65)) effortBand = 'Strong independent effort (' + indepPct + '% I)';
         else if (wkGot >= 1 || wkPartly >= 1) effortBand = 'Consistent effort with scaffolded support';
@@ -23109,9 +23348,11 @@ initPaperworkSection();
       p.perWeek.forEach(w => {
         const cell = el('div', { class: 'aaa-traj-cell' });
         const pct = w.mastPct ?? 0;
+        const bar = el('div', { class: 'aaa-traj-bar' });
+        bar.append(el('div', { class: 'aaa-traj-fill', style: 'width:' + pct + '%' }));
         cell.append(
           el('strong', {}, 'W' + w.w),
-          el('div', { class: 'aaa-traj-bar' }, el('div', { class: 'aaa-traj-fill', style: 'width:' + pct + '%' })),
+          bar,
           el('div', {}, w.mastPct !== null ? (w.mastPct + '% Got') : '—'),
           el('div', { class: 'hint', style: 'font-size:12px' }, w.attPct !== null ? ('Att ' + w.attPct + '%') : '0 roll')
         );
@@ -23676,6 +23917,1264 @@ initPaperworkSection();
     ($('briefAllGotBtn') || $('saveExitResultsBtn') || $('openBoardBtn'))?.focus({ preventScroll: true });
   }
 
+  // =========================================================================
+  // 20. School PC <-> Phone / Home Live Auto-Sync Bridge
+  // =========================================================================
+  const EFFORT_LOG_KEY = 'mbm_effort_log_v1';
+  const ASSESSMENTS_KEY = 'mbm_assessments_v1';
+  const INTERVENTIONS_KEY = 'mbm_interventions_v1';
+  const PHONE_SYNC_PREF_KEY = 'mbm_phone_sync_pref_v1';
+  const EFFORT_BAND_NAMES = {
+    1: '1 · Outstanding',
+    2: '2 · Good',
+    3: '3 · Variable',
+    4: '4 · Support needed'
+  };
+  let phoneSyncDebounceTimer = null;
+
+  function readEffortLog(){
+    const raw = read(EFFORT_LOG_KEY, {});
+    return (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+  }
+  function writeEffortLog(obj){ write(EFFORT_LOG_KEY, obj || {}); }
+
+  function readAssessments(){
+    const raw = read(ASSESSMENTS_KEY, []);
+    return Array.isArray(raw) ? raw : [];
+  }
+  function writeAssessments(arr){ write(ASSESSMENTS_KEY, Array.isArray(arr) ? arr : []); }
+
+  function readInterventions(){
+    const raw = read(INTERVENTIONS_KEY, {});
+    return (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+  }
+  function writeInterventions(obj){ write(INTERVENTIONS_KEY, obj || {}); }
+
+  function readPhoneSyncPref(){
+    const raw = read(PHONE_SYNC_PREF_KEY, null);
+    return (raw && typeof raw === 'object') ? { auto: raw.auto !== false, lastSyncIso: raw.lastSyncIso || '', lastTargetName: raw.lastTargetName || '' } : { auto: true, lastSyncIso: '', lastTargetName: '' };
+  }
+  function savePhoneSyncPref(patch){
+    const cur = readPhoneSyncPref();
+    const next = { ...cur, ...patch };
+    write(PHONE_SYNC_PREF_KEY, next);
+    renderPhoneSyncStatus();
+    return next;
+  }
+
+  function renderPhoneSyncStatus(){
+    const pref = readPhoneSyncPref();
+    const chk = $('aaaAutoPhoneSyncChk');
+    if (chk) chk.checked = pref.auto;
+    const badge = $('aaaPhoneSyncMeta');
+    if (badge) {
+      if (pref.lastSyncIso) {
+        badge.className = 'pill ok';
+        badge.textContent = 'Synced ' + formatUkDateTime(Date.parse(pref.lastSyncIso)) + (pref.lastTargetName ? (' · ' + pref.lastTargetName) : '');
+      } else {
+        badge.className = 'pill';
+        badge.textContent = 'Ready to sync';
+      }
+    }
+  }
+
+  function buildSanitisedExtraSyncData(roster){
+    const effOut = {};
+    Object.entries(readEffortLog()).forEach(([k, v]) => {
+      if (!v || !v.grade) return;
+      effOut[k] = { grade: +v.grade, note: redactPublic(v.note || '', roster), updatedAt: v.updatedAt || '' };
+    });
+    const cpOut = readAssessments().map(cp => {
+      const cleanScores = {};
+      Object.entries(cp.scores || {}).forEach(([pn, sc]) => {
+        if (!sc) return;
+        cleanScores[pn] = { raw: sc.raw, pct: sc.pct, note: redactPublic(sc.note || '', roster) };
+      });
+      return {
+        id: cp.id,
+        title: redactPublic(cp.title || '', roster),
+        subject: redactPublic(cp.subject || '', roster),
+        kind: cp.kind || 'midterm',
+        maxScore: +cp.maxScore || 20,
+        date: cp.date || '',
+        scores: cleanScores
+      };
+    });
+    const intOut = {};
+    Object.entries(readInterventions()).forEach(([pn, list]) => {
+      intOut[pn] = (Array.isArray(list) ? list : []).map(it => ({
+        id: it.id,
+        title: redactPublic(it.title || '', roster),
+        freq: redactPublic(it.freq || '', roster),
+        impact: it.impact || 'Active',
+        startDate: it.startDate || '',
+        updatedAt: it.updatedAt || ''
+      }));
+    });
+    return { effortLog: effOut, assessments: cpOut, interventions: intOut };
+  }
+
+  function buildPhoneLiveSyncPayload(){
+    const roster = buildRoster();
+    const activeW = currentActiveSlot(new Date())?.slot?.w || 1;
+    return {
+      schema: 'mbm_live_phone_sync_v1',
+      exportedAt: new Date().toISOString(),
+      termCode: termCfg.termCode || 'A2',
+      weeksCount: termCfg.weeksCount || 7,
+      currentWeek: activeW,
+      pupilCount: roster.allPupils.length,
+      backup: buildFullSafeBackup(roster),
+      aaaExtra: buildSanitisedExtraSyncData(roster)
+    };
+  }
+
+  function buildPhoneLiveDashboardHtml(){
+    const model = computeAttainmentMatrixModel('ALL', 'term', true);
+    const qa = compileLeadershipQaModel();
+    const nowTxt = formatUkDateTime(Date.now());
+    const cardsHtml = model.rows.map(r => {
+      const ragCls = r.mastPct === null ? 'n' : (r.mastPct >= 80 ? 'g' : (r.mastPct >= 50 ? 'a' : 'r'));
+      const deltaTxt = r.cpDelta !== null ? ((r.cpDelta >= 0 ? '+' : '') + r.cpDelta + '% vs baseline') : 'No baseline delta yet';
+      const iedpTxt = r.readyIedp
+        ? ('🎯 ' + r.readyIedp + ' ready to sign off · ' + r.activeIedp + ' active')
+        : (r.activeIedp + ' active target(s)');
+      const subjBadges = model.subjects.map(s => {
+        const cell = r.bySubject[s];
+        if (!cell || !cell.checked) return '';
+        const sc = cell.rag;
+        return '<span class="chip ' + sc + '">' + escapeHTML(s) + ': ' + cell.pct + '%</span>';
+      }).filter(Boolean).join(' ');
+      return '<article class="card">'
+        + '<div class="head"><strong>' + escapeHTML(r.label) + '</strong><span class="pill">' + escapeHTML(r.publicPath) + '</span></div>'
+        + '<div class="kpis">'
+        + '<span>Att: <b>' + (r.attPct === null ? '—' : (r.attPct + '%')) + '</b></span>'
+        + '<span class="' + ragCls + '">Mastery: <b>' + (r.mastPct === null ? '—' : (r.mastPct + '%')) + '</b></span>'
+        + '<span>Indep: <b>' + (r.indepPct === null ? '—' : (r.indepPct + '%')) + '</b></span>'
+        + '<span>Effort: <b>' + escapeHTML(r.effortShort) + '</b></span>'
+        + '</div>'
+        + '<div class="meta">IEDP: ' + escapeHTML(iedpTxt) + ' · Open catch-ups: ' + r.openCu + ' · Assessments: ' + escapeHTML(deltaTxt) + '</div>'
+        + (subjBadges ? ('<div class="chips">' + subjBadges + '</div>') : '')
+        + '</article>';
+    }).join('\n');
+
+    return '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+      + '<meta name="robots" content="noindex,nofollow"><meta name="author" content="Lesson resource"><meta name="creator" content="Lesson resource">'
+      + '<title>Made by Matt · Live Mobile Classroom Snapshot</title>'
+      + '<style>body{margin:0;padding:12px;font:16px/1.45 system-ui,sans-serif;background:#f4f7fb;color:#18283b;max-width:760px;margin:auto}'
+      + 'header{background:#153e64;color:#fff;padding:14px;border-radius:12px;margin-bottom:12px}'
+      + 'header h1{margin:0;font-size:20px}header p{margin:4px 0 0;font-size:13.5px;opacity:.92}'
+      + '.grid4{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}'
+      + '.kpi{background:#fff;border:1.5px solid #52677c;border-radius:10px;padding:10px;text-align:center}.kpi b{display:block;font-size:20px;color:#153e64}'
+      + '.card{background:#fff;border:1.5px solid #52677c;border-radius:10px;padding:10px 12px;margin-bottom:10px}'
+      + '.head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}'
+      + '.pill{background:#edf3f7;border:1px solid #153e64;color:#153e64;border-radius:999px;padding:2px 8px;font-size:12.5px;font-weight:700}'
+      + '.kpis{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;margin-bottom:6px}.meta{font-size:13.5px;color:#3d5166}'
+      + '.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.chip{padding:2px 7px;border-radius:999px;font-size:12.5px;font-weight:650}'
+      + '.g{background:#e3f4e8;color:#155724}.a{background:#fff2dc;color:#6b3a00}.r{background:#fdeaea;color:#7a1c1c}.n{background:#edf3f7;color:#18283b}'
+      + 'footer{font-size:13px;color:#3d5166;text-align:center;margin-top:16px}</style></head><body>'
+      + '<header><h1>📱 Live Classroom Snapshot (' + escapeHTML(termCfg.termCode || 'A2') + ' · Week ' + (currentActiveSlot(new Date())?.slot?.w || 1) + ')</h1>'
+      + '<p>Made by Matt · Synced ' + escapeHTML(nowTxt) + ' · Pupil N safe (zero names)</p></header>'
+      + '<div class="grid4">'
+      + '<div class="kpi"><b>' + (qa.attPct === null ? '—' : (qa.attPct + '%')) + '</b><span>Cohort Attendance</span></div>'
+      + '<div class="kpi"><b>' + (qa.mastPct === null ? '—' : (qa.mastPct + '%')) + '</b><span>Lesson Mastery</span></div>'
+      + '<div class="kpi"><b>' + (qa.indepPct === null ? '—' : (qa.indepPct + '%')) + '</b><span>Independent (I)</span></div>'
+      + '<div class="kpi"><b>' + qa.readyCount + ' / ' + qa.activeTargets + '</b><span>IEDP Ready / Active</span></div>'
+      + '</div>'
+      + cardsHtml
+      + '<footer>To load full interactive data on your phone, open My tools &rarr; School Cloud &rarr; Load school sync (.json) and select MY_TOOLS_LIVE_SYNC.json.</footer>'
+      + '</body></html>';
+  }
+
+  async function pushPhoneSyncSnapshot(manual = false){
+    const targetDir = preferredWritableCloudRoot() || linkedDriveHandle || null;
+    const payload = buildPhoneLiveSyncPayload();
+    const jsonFile = new File([JSON.stringify(payload, null, 2)], 'MY_TOOLS_LIVE_SYNC.json', { type: 'application/json;charset=utf-8' });
+    const htmlFile = new File([buildPhoneLiveDashboardHtml()], 'PHONE_LIVE_DASHBOARD.html', { type: 'text/html;charset=utf-8' });
+
+    if (targetDir && typeof targetDir.getFileHandle === 'function') {
+      let permitted = false;
+      try {
+        const q = await targetDir.queryPermission({ mode: 'readwrite' });
+        if (q === 'granted') permitted = true;
+        else if (manual) permitted = await verifyDirPermission(targetDir, 'readwrite');
+      } catch (e) {}
+
+      if (permitted) {
+        try {
+          for (const f of [jsonFile, htmlFile]) {
+            const fh = await targetDir.getFileHandle(f.name, { create: true });
+            const wr = await fh.createWritable();
+            await wr.write(f);
+            await wr.close();
+          }
+          savePhoneSyncPref({ lastSyncIso: payload.exportedAt, lastTargetName: targetDir.name });
+          if (manual) {
+            if (!$('aaaCloudBrowserBody')?.hidden) await loadCurrentCloudFolder();
+            if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = '✓ Synced MY_TOOLS_LIVE_SYNC.json & PHONE_LIVE_DASHBOARD.html straight into "' + targetDir.name + '" (ready for your phone!).';
+          }
+          return true;
+        } catch (e) {
+          if (!manual) return false;
+        }
+      }
+    }
+
+    if (manual) {
+      downloadFile(jsonFile);
+      setTimeout(() => downloadFile(htmlFile), 250);
+      savePhoneSyncPref({ lastSyncIso: payload.exportedAt, lastTargetName: 'Downloaded' });
+      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = '✓ Saved MY_TOOLS_LIVE_SYNC.json & PHONE_LIVE_DASHBOARD.html — place in your synced cloud folder to view on your phone.';
+      return true;
+    }
+    return false;
+  }
+
+  function scheduleAutoPhoneSync(){
+    if (!readPhoneSyncPref().auto) return;
+    if (phoneSyncDebounceTimer) clearTimeout(phoneSyncDebounceTimer);
+    phoneSyncDebounceTimer = setTimeout(() => { pushPhoneSyncSnapshot(false); }, 1800);
+  }
+
+  function applyPhoneSyncPayload(data, statusEl){
+    if (!data || typeof data !== 'object') {
+      if (statusEl) statusEl.textContent = 'Not a valid school sync JSON file.';
+      return false;
+    }
+    const backupObj = data.schema === 'mbm_live_phone_sync_v1' && data.backup ? data.backup : data;
+    const ok = window.aaaRestoreSafeBackupObject(backupObj, statusEl);
+    if (!ok) return false;
+
+    if (data.aaaExtra && typeof data.aaaExtra === 'object') {
+      if (data.aaaExtra.effortLog && typeof data.aaaExtra.effortLog === 'object') {
+        writeEffortLog({ ...readEffortLog(), ...data.aaaExtra.effortLog });
+      }
+      if (Array.isArray(data.aaaExtra.assessments)) {
+        const byId = new Map(readAssessments().map(a => [a.id, a]));
+        data.aaaExtra.assessments.forEach(a => { if (a && a.id) byId.set(a.id, a); });
+        writeAssessments(Array.from(byId.values()));
+      }
+      if (data.aaaExtra.interventions && typeof data.aaaExtra.interventions === 'object') {
+        const cur = readInterventions();
+        Object.entries(data.aaaExtra.interventions).forEach(([pn, list]) => {
+          const map = new Map((cur[pn] || []).map(x => [x.id, x]));
+          (Array.isArray(list) ? list : []).forEach(x => { if (x && x.id) map.set(x.id, x); });
+          cur[pn] = Array.from(map.values());
+        });
+        writeInterventions(cur);
+      }
+    }
+
+    savePhoneSyncPref({ lastSyncIso: data.exportedAt || new Date().toISOString(), lastTargetName: 'Loaded on device' });
+    renderAll();
+    updateDataHealthUI();
+    renderMorningDriftRadar(buildRoster(), read(KEYS.tally, {}));
+    if (statusEl) statusEl.textContent = '✓ Loaded latest school sync (' + formatUkDateTime(Date.parse(data.exportedAt || new Date().toISOString())) + ') — local pupil names preserved.';
+    return true;
+  }
+
+  $('aaaAutoPhoneSyncChk')?.addEventListener('change', e => {
+    savePhoneSyncPref({ auto: !!e.target.checked });
+  });
+  $('aaaPushPhoneSyncBtn')?.addEventListener('click', () => pushPhoneSyncSnapshot(true));
+  $('aaaLoadPhoneSyncBtn')?.addEventListener('click', () => $('aaaLoadPhoneSyncInput')?.click());
+  $('aaaLoadPhoneSyncInput')?.addEventListener('change', async e => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    try {
+      const parsed = JSON.parse(await f.text());
+      applyPhoneSyncPayload(parsed, $('aaaCloudStatus'));
+    } catch (err) {
+      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Could not read sync file — choose MY_TOOLS_LIVE_SYNC.json.';
+    }
+    e.target.value = '';
+  });
+  $('aaaPullCloudSyncBtn')?.addEventListener('click', async () => {
+    const curDir = cloudPathStack[cloudPathStack.length - 1]?.handle || activeRootHandle();
+    if (!curDir || typeof curDir.getFileHandle !== 'function') return;
+    try {
+      const fh = await curDir.getFileHandle('MY_TOOLS_LIVE_SYNC.json');
+      const f = await fh.getFile();
+      applyPhoneSyncPayload(JSON.parse(await f.text()), $('aaaCloudStatus'));
+    } catch (e) {
+      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'No MY_TOOLS_LIVE_SYNC.json found in "' + curDir.name + '" yet — click Sync on your school PC first.';
+    }
+  });
+  renderPhoneSyncStatus();
+
+  // =========================================================================
+  // 21. Whole-Class Attainment, Effort & Mastery Matrix + Multi-Sheet .xlsx
+  // =========================================================================
+  const PUBLIC_PATH_MAP = { BUILD: 'BASE', GROW: 'TRACK', LAUNCH: 'SUMMIT' };
+  let matrixAnonOverride = false;
+
+  async function buildMultiSheetXlsxFile(sheetDefs, outName){
+    const safeDefs = (sheetDefs || []).length ? sheetDefs : [{ name: 'Sheet 1', rows: [['Empty']] }];
+    const entries = [];
+    const ctOverrides = [
+      '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+    ];
+    const wbRels = [];
+    const wbSheets = [];
+
+    safeDefs.forEach((sh, i) => {
+      const idx = i + 1;
+      const cleanName = String(sh.name || ('Sheet ' + idx)).replace(/[\\/*?:[\]]/g, '').trim().slice(0, 31) || ('Sheet ' + idx);
+      const path = 'xl/worksheets/sheet' + idx + '.xml';
+      ctOverrides.push('<Override PartName="/' + path + '" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>');
+      wbRels.push('<Relationship Id="rId' + idx + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + idx + '.xml"/>');
+      wbSheets.push('<sheet name="' + escapeXml(cleanName) + '" sheetId="' + idx + '" r:id="rId' + idx + '"/>');
+      entries.push({ name: path, text: buildWorksheetXmlFromRows(sh.rows || [['']], '') });
+    });
+
+    entries.unshift(
+      {
+        name: '[Content_Types].xml',
+        text: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+          + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+          + '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+          + '<Default Extension="xml" ContentType="application/xml"/>'
+          + ctOverrides.join('')
+          + '</Types>'
+      },
+      {
+        name: '_rels/.rels',
+        text: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+          + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+          + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
+          + '</Relationships>'
+      },
+      {
+        name: 'xl/_rels/workbook.xml.rels',
+        text: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+          + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+          + wbRels.join('')
+          + '</Relationships>'
+      },
+      {
+        name: 'xl/workbook.xml',
+        text: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+          + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+          + '<sheets>' + wbSheets.join('') + '</sheets>'
+          + '</workbook>'
+      }
+    );
+    return await writeZipArchive(entries, outName, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  }
+
+  function computeAttainmentMatrixModel(pathFilter = 'ALL', windowMode = 'term', forceAnon = false){
+    const roster = buildRoster();
+    const anon = forceAnon || matrixAnonOverride || isPrivacyShieldActive();
+    const tallies = read(KEYS.tally, {}) || {};
+    const tracker = ensureTrackerState(roster);
+    const effStore = readEffortLog();
+    const checkpoints = readAssessments();
+    const tc = termCfg.termCode || 'A2';
+    const curW = currentActiveSlot(new Date())?.slot?.w || 1;
+
+    const subjectSet = new Set();
+    DAYS.forEach(d => (TT[d] || []).forEach(r => { if (r[2]) subjectSet.add(String(r[2]).trim()); }));
+    Object.values(tallies).forEach(rec => {
+      if (rec?.subj) subjectSet.add(String(rec.subj).trim());
+    });
+    const subjects = Array.from(subjectSet).filter(Boolean).sort((a, b) => a.localeCompare(b, 'en-GB'));
+
+    const pupils = roster.allPupils.filter(n => pathFilter === 'ALL' || (roster.groupByNum[n] || 'GROW') === pathFilter);
+    const rows = pupils.map(n => {
+      const grp = roster.groupByNum[n] || 'GROW';
+      const label = anon ? ('Pupil ' + n) : localDisplayLabel(n, roster);
+      let pres = 0, abs = 0, got = 0, gotI = 0, checked = 0;
+      const bySubject = {};
+      subjects.forEach(s => { bySubject[s] = { checked: 0, got: 0, gotI: 0, pct: null, rag: 'n' }; });
+
+      Object.entries(tallies).forEach(([k, rec]) => {
+        if (!rec || !rec.state) return;
+        const parts = k.split('|');
+        if (parts.length < 4 || +parts[3] !== +n) return;
+        const rw = +parts[0] || 1;
+        if (windowMode === 'week' && rw !== curW) return;
+        if (windowMode === 'recent2' && rw < Math.max(1, curW - 1)) return;
+        const st = rec.state;
+        if (st === 'absent') { abs++; return; }
+        if (['got', 'nearly', 'again', 'unchecked'].includes(st)) pres++;
+        if (['got', 'nearly', 'again'].includes(st)) {
+          checked++;
+          if (st === 'got') {
+            got++;
+            if (rec.support !== 'WS') gotI++;
+          }
+          const subj = String(rec.subj || c1SubjectForCode(rec.code || '', 'Lesson')).trim();
+          if (subj) {
+            if (!bySubject[subj]) bySubject[subj] = { checked: 0, got: 0, gotI: 0, pct: null, rag: 'n' };
+            bySubject[subj].checked++;
+            if (st === 'got') {
+              bySubject[subj].got++;
+              if (rec.support !== 'WS') bySubject[subj].gotI++;
+            }
+          }
+        }
+      });
+
+      subjects.forEach(s => {
+        const c = bySubject[s];
+        if (c.checked > 0) {
+          c.pct = Math.round((c.got / c.checked) * 100);
+          c.rag = c.pct >= 80 ? 'g' : (c.pct >= 50 ? 'a' : 'r');
+        }
+      });
+
+      let openCu = 0;
+      Object.entries(tracker.marks || {}).forEach(([mk, m]) => {
+        if (!m || m.done || m.state === 'done') return;
+        const parts = mk.split('|');
+        if (matchTrackerPupilNumber(parts.slice(3).join('|'), tracker, roster) === n) openCu++;
+      });
+
+      const plan = window.mbmStep2?.getDisplayPlan?.(n)?.record || { targets: [] };
+      const activeTs = (plan.targets || []).filter(t => t && t.status === 'active');
+      const readyIedp = activeTs.filter(t => evaluateTargetMastery(n, t).isReadyToMeet).length;
+
+      // Latest logged effort grade for current week (or latest week available)
+      let effRec = effStore[tc + '|W' + curW + '|' + n] || null;
+      if (!effRec) {
+        for (let ww = termCfg.weeksCount || 7; ww >= 1; ww--) {
+          if (effStore[tc + '|W' + ww + '|' + n]) { effRec = effStore[tc + '|W' + ww + '|' + n]; break; }
+        }
+      }
+      const effortGrade = effRec ? (+effRec.grade || 0) : 0;
+      const effortShort = effortGrade ? ('G' + effortGrade) : '—';
+
+      // Baseline vs Latest assessment checkpoint delta
+      const pScores = checkpoints
+        .map(cp => ({ kind: cp.kind, date: cp.date || '', pct: cp.scores?.[String(n)]?.pct }))
+        .filter(x => Number.isFinite(x.pct));
+      let cpLatestPct = pScores.length ? pScores[pScores.length - 1].pct : null;
+      let cpDelta = null;
+      if (pScores.length >= 2) {
+        const base = pScores.find(x => x.kind === 'baseline') || pScores[0];
+        const latest = pScores[pScores.length - 1];
+        if (latest !== base) cpDelta = latest.pct - base.pct;
+      }
+
+      const tot = pres + abs;
+      return {
+        n,
+        label,
+        grp,
+        publicPath: PUBLIC_PATH_MAP[grp] || grp,
+        attPct: tot ? Math.round((pres / tot) * 100) : null,
+        mastPct: checked ? Math.round((got / checked) * 100) : null,
+        indepPct: got ? Math.round((gotI / got) * 100) : null,
+        effortGrade,
+        effortShort,
+        openCu,
+        activeIedp: activeTs.length,
+        readyIedp,
+        cpLatestPct,
+        cpDelta,
+        bySubject
+      };
+    });
+
+    return { termCode: tc, currentWeek: curW, anon, subjects, rows };
+  }
+
+  async function buildMultiSheetMarkbookWorkbook(forceAnon = false){
+    const model = computeAttainmentMatrixModel('ALL', 'term', forceAnon);
+    const checkpoints = readAssessments();
+    const effStore = readEffortLog();
+    const roster = buildRoster();
+    const tc = model.termCode;
+    const stamp = dateStamp(new Date());
+
+    // Sheet 1: Mastery Matrix
+    const s1 = [
+      ['Pupil', 'Pathway', 'Attendance %', 'Mastery %', 'Independent (I) %', 'Effort (1-4)', 'Latest Check %', 'Value-Added Delta %', 'Open Catch-Ups', 'Active IEDP', 'Ready to Sign Off', ...model.subjects.map(s => s + ' %')]
+    ];
+    model.rows.forEach(r => {
+      s1.push([
+        r.label, r.publicPath,
+        r.attPct ?? '', r.mastPct ?? '', r.indepPct ?? '',
+        r.effortGrade || '', r.cpLatestPct ?? '', r.cpDelta ?? '',
+        r.openCu, r.activeIedp, r.readyIedp,
+        ...model.subjects.map(s => r.bySubject[s]?.pct ?? '')
+      ]);
+    });
+
+    // Sheet 2: Assessment Checkpoints
+    const s2 = [['Date', 'Checkpoint', 'Subject', 'Type', 'Max Marks', ...roster.allPupils.map(n => model.anon ? ('Pupil ' + n) : localDisplayLabel(n, roster))]];
+    checkpoints.forEach(cp => {
+      s2.push([
+        cp.date || '', cp.title, cp.subject, cp.kind, cp.maxScore,
+        ...roster.allPupils.map(n => {
+          const sc = cp.scores?.[String(n)];
+          return sc && sc.raw !== '' && sc.raw !== undefined ? (sc.raw + '/' + cp.maxScore + ' (' + sc.pct + '%)') : '';
+        })
+      ]);
+    });
+
+    // Sheet 3: Weekly Effort (1-4)
+    const wCount = termCfg.weeksCount || 7;
+    const s3 = [['Pupil', 'Pathway', ...Array.from({ length: wCount }, (_, i) => 'W' + (i + 1) + ' Effort')]];
+    roster.allPupils.forEach(n => {
+      const lbl = model.anon ? ('Pupil ' + n) : localDisplayLabel(n, roster);
+      const grp = PUBLIC_PATH_MAP[roster.groupByNum[n] || 'GROW'] || 'TRACK';
+      s3.push([
+        lbl, grp,
+        ...Array.from({ length: wCount }, (_, i) => {
+          const rec = effStore[tc + '|W' + (i + 1) + '|' + n];
+          return rec?.grade ? rec.grade : '';
+        })
+      ]);
+    });
+
+    // Sheet 4: IEDP Progress
+    const s4 = [['Pupil', 'Pathway', 'Target', 'Need Area', 'Status', 'Steps Met', 'Total Steps', 'Evidence Notes', 'Ready to Sign Off']];
+    roster.allPupils.forEach(n => {
+      const lbl = model.anon ? ('Pupil ' + n) : localDisplayLabel(n, roster);
+      const grp = PUBLIC_PATH_MAP[roster.groupByNum[n] || 'GROW'] || 'TRACK';
+      const plan = window.mbmStep2?.getDisplayPlan?.(n)?.record || { targets: [] };
+      (plan.targets || []).forEach(t => {
+        if (!t) return;
+        const m = evaluateTargetMastery(n, t);
+        s4.push([
+          lbl, grp,
+          model.anon ? redactPublic(t.title, roster) : t.title,
+          model.anon ? redactPublic(t.need || '', roster) : (t.need || ''),
+          t.status === 'retired' ? (t.rating || 'Met') : 'Active',
+          m.stepsMet, m.stepsTotal, m.directObsCount,
+          m.isReadyToMeet ? 'YES' : ''
+        ]);
+      });
+    });
+
+    return await buildMultiSheetXlsxFile(
+      [
+        { name: 'Mastery Matrix', rows: s1 },
+        { name: 'Checkpoints', rows: s2 },
+        { name: 'Weekly Effort', rows: s3 },
+        { name: 'IEDP Progress', rows: s4 }
+      ],
+      'Class_Markbook_' + tc + '_' + stamp + '.xlsx'
+    );
+  }
+
+  function renderMatrixRagTable(){
+    const mount = $('aaaMatrixRagMount');
+    if (!mount) return;
+    const pFilter = $('aaaMatrixPathSel')?.value || 'ALL';
+    const wMode = $('aaaMatrixWindowSel')?.value || 'term';
+    const model = computeAttainmentMatrixModel(pFilter, wMode, false);
+
+    if ($('aaaMatrixAnonBtn')) {
+      $('aaaMatrixAnonBtn').setAttribute('aria-pressed', String(model.anon));
+      $('aaaMatrixAnonBtn').textContent = model.anon ? 'Labels: Pupil N only' : 'Labels: Local display';
+    }
+    if ($('aaaMatrixSaveCloudXlsxBtn')) $('aaaMatrixSaveCloudXlsxBtn').hidden = !preferredWritableCloudRoot();
+
+    const tbl = el('table', { class: 'aaa-rag-table' });
+    const thead = el('thead', {});
+    const hr = el('tr', {});
+    ['Pupil (tap for 360°)', 'Pathway', 'Att %', 'Mastery %', 'Indep %', 'Effort', 'Check Δ', 'IEDP', ...model.subjects].forEach(h => {
+      hr.append(el('th', {}, h));
+    });
+    thead.append(hr);
+
+    const tbody = el('tbody', {});
+    model.rows.forEach(r => {
+      const tr = el('tr', {});
+      const pBtn = el('button', {
+        type: 'button',
+        style: 'min-height:36px;padding:3px 8px;font-size:13.5px;width:100%;justify-content:flex-start',
+        'data-open-360-pupil': String(r.n)
+      }, r.label);
+      pBtn.onclick = () => openPupil360Modal(r.n);
+      const tdName = el('td', {});
+      tdName.append(pBtn);
+      tr.append(tdName);
+      tr.append(el('td', {}, r.publicPath));
+      tr.append(el('td', { class: r.attPct === null ? 'rag-n' : (r.attPct >= 90 ? 'rag-g' : (r.attPct >= 80 ? 'rag-a' : 'rag-r')) }, r.attPct === null ? '—' : (r.attPct + '%')));
+      tr.append(el('td', { class: r.mastPct === null ? 'rag-n' : (r.mastPct >= 80 ? 'rag-g' : (r.mastPct >= 50 ? 'rag-a' : 'rag-r')) }, r.mastPct === null ? '—' : (r.mastPct + '%')));
+      tr.append(el('td', {}, r.indepPct === null ? '—' : (r.indepPct + '%')));
+
+      const tdEff = el('td', {});
+      const sel = el('select', { class: 'aaa-effort-sel', 'aria-label': 'Effort grade for ' + r.label });
+      [['0', '—'], ['1', '1 · Out'], ['2', '2 · Good'], ['3', '3 · Var'], ['4', '4 · Supp']].forEach(([val, txt]) => {
+        const opt = el('option', { value: val }, txt);
+        if (String(r.effortGrade || 0) === val) opt.selected = true;
+        sel.append(opt);
+      });
+      sel.onchange = () => {
+        const store = readEffortLog();
+        const k = model.termCode + '|W' + model.currentWeek + '|' + r.n;
+        const g = +sel.value;
+        if (!g) delete store[k];
+        else store[k] = { grade: g, note: store[k]?.note || '', updatedAt: new Date().toISOString() };
+        writeEffortLog(store);
+        scheduleAutoPhoneSync();
+        if ($('aaaMatrixStatus')) $('aaaMatrixStatus').textContent = '✓ Saved Week ' + model.currentWeek + ' effort for ' + r.label + '.';
+      };
+      tdEff.append(sel);
+      tr.append(tdEff);
+
+      const dCls = r.cpDelta === null ? 'rag-n' : (r.cpDelta > 0 ? 'rag-g' : (r.cpDelta === 0 ? 'rag-a' : 'rag-r'));
+      tr.append(el('td', { class: dCls }, r.cpDelta === null ? (r.cpLatestPct !== null ? (r.cpLatestPct + '%') : '—') : ((r.cpDelta >= 0 ? '+' : '') + r.cpDelta + '%')));
+      tr.append(el('td', { class: r.readyIedp ? 'rag-g' : '' }, r.readyIedp ? ('🎯 ' + r.readyIedp + ' ready') : (r.activeIedp + ' act')));
+
+      model.subjects.forEach(s => {
+        const c = r.bySubject[s];
+        const td = el('td', { class: 'rag-' + (c?.rag || 'n') }, c && c.checked ? (c.pct + '%') : '—');
+        if (c && c.checked) td.title = s + ': ' + c.got + '/' + c.checked + ' Got it (' + c.gotI + ' I)';
+        tr.append(td);
+      });
+      tbody.append(tr);
+    });
+    tbl.append(thead, tbody);
+    mount.replaceChildren(tbl);
+  }
+
+  function renderCheckpointsPane(){
+    const mount = $('aaaCpListMount');
+    if (!mount) return;
+    const cps = readAssessments();
+    const roster = buildRoster();
+    const anon = matrixAnonOverride || isPrivacyShieldActive();
+    if (!cps.length) {
+      mount.replaceChildren(el('p', { class: 'empty' }, 'No assessment checkpoints logged yet — add a Baseline, Mid-Term Check, Unit Quiz, or Fluency score above to track Baseline → Latest value-added progress.'));
+      return;
+    }
+    mount.replaceChildren();
+    cps.slice().reverse().forEach(cp => {
+      const card = el('div', { class: 'hub-box', 'data-cp-id': cp.id });
+      const head = el('div', { class: 'section-head' });
+      const delBtn = el('button', { type: 'button', style: 'min-height:38px;font-size:13.5px' }, 'Delete');
+      delBtn.onclick = () => {
+        writeAssessments(readAssessments().filter(x => x.id !== cp.id));
+        renderCheckpointsPane();
+        renderMatrixRagTable();
+        scheduleAutoPhoneSync();
+      };
+      head.append(
+        el('strong', {}, cp.title + ' · ' + cp.subject + ' (' + cp.kind + ' · /' + cp.maxScore + (cp.date ? (' · ' + ukDateFormat(cp.date)) : '') + ')'),
+        delBtn
+      );
+      const grid = el('div', { style: 'display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px;margin-top:8px' });
+      roster.allPupils.forEach(n => {
+        const lbl = anon ? ('Pupil ' + n) : localDisplayLabel(n, roster);
+        const cur = cp.scores?.[String(n)] || { raw: '', pct: null };
+        const row = el('div', { style: 'display:flex;align-items:center;gap:6px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg)' });
+        const inp = el('input', {
+          type: 'number',
+          min: '0',
+          max: String(cp.maxScore),
+          step: '0.5',
+          value: cur.raw !== undefined && cur.raw !== null ? String(cur.raw) : '',
+          'data-cp-score': cp.id + ':' + n,
+          'aria-label': cp.title + ' score for ' + lbl,
+          style: 'width:70px;min-height:36px;padding:3px 6px'
+        });
+        const pctTag = el('span', { class: 'hint', style: 'font-size:13px;min-width:42px' }, Number.isFinite(cur.pct) ? (cur.pct + '%') : '—');
+        inp.oninput = () => {
+          const all = readAssessments();
+          const target = all.find(x => x.id === cp.id);
+          if (!target) return;
+          target.scores = target.scores || {};
+          if (inp.value === '') {
+            delete target.scores[String(n)];
+            pctTag.textContent = '—';
+          } else {
+            const num = Math.max(0, Math.min(+cp.maxScore || 20, +inp.value));
+            const pct = Math.round((num / (+cp.maxScore || 20)) * 100);
+            target.scores[String(n)] = { raw: num, pct, note: '' };
+            pctTag.textContent = pct + '%';
+          }
+          writeAssessments(all);
+          renderMatrixRagTable();
+          scheduleAutoPhoneSync();
+        };
+        row.append(el('span', { style: 'flex:1;font-size:14px;font-weight:600' }, lbl), inp, pctTag);
+        grid.append(row);
+      });
+      card.append(head, grid);
+      mount.append(card);
+    });
+  }
+
+  function renderEffortPane(){
+    const mount = $('aaaEffortMount'), wSel = $('aaaEffortWeekSel');
+    if (!mount || !wSel) return;
+    const wCount = termCfg.weeksCount || 7;
+    const curW = currentActiveSlot(new Date())?.slot?.w || 1;
+    if (!wSel.options.length) {
+      for (let w = 1; w <= wCount; w++) {
+        const opt = el('option', { value: String(w) }, 'Week ' + w);
+        if (w === curW) opt.selected = true;
+        wSel.append(opt);
+      }
+    }
+    const selW = +(wSel.value || curW);
+    const tc = termCfg.termCode || 'A2';
+    const roster = buildRoster();
+    const anon = matrixAnonOverride || isPrivacyShieldActive();
+    const store = readEffortLog();
+    mount.replaceChildren();
+
+    roster.allPupils.forEach(n => {
+      const k = tc + '|W' + selW + '|' + n;
+      const rec = store[k] || { grade: 0, note: '' };
+      const lbl = anon ? ('Pupil ' + n) : localDisplayLabel(n, roster);
+      const row = el('div', { class: 'roll-row' });
+      const btnGrp = el('div', { class: 'aaa-cloud-chips' });
+      [1, 2, 3, 4].forEach(g => {
+        const b = el('button', {
+          type: 'button',
+          'data-eff-pupil': String(n),
+          'data-eff-grade': String(g),
+          'aria-pressed': String(+rec.grade === g)
+        }, EFFORT_BAND_NAMES[g]);
+        b.onclick = () => {
+          const s = readEffortLog();
+          s[k] = { grade: g, note: s[k]?.note || '', updatedAt: new Date().toISOString() };
+          writeEffortLog(s);
+          renderEffortPane();
+          renderMatrixRagTable();
+          scheduleAutoPhoneSync();
+          if ($('aaaEffortStatus')) $('aaaEffortStatus').textContent = '✓ Set Week ' + selW + ' effort for ' + lbl + ' to ' + EFFORT_BAND_NAMES[g] + '.';
+        };
+        btnGrp.append(b);
+      });
+      const noteIn = el('input', {
+        type: 'text',
+        value: rec.note || '',
+        maxlength: '90',
+        placeholder: 'Optional effort/readiness note...',
+        style: 'flex:1;min-width:180px;min-height:40px;font-size:14px',
+        'aria-label': 'Effort note for ' + lbl
+      });
+      noteIn.onchange = () => {
+        const s = readEffortLog();
+        s[k] = { grade: +(s[k]?.grade || 2), note: noteIn.value.trim(), updatedAt: new Date().toISOString() };
+        writeEffortLog(s);
+        scheduleAutoPhoneSync();
+      };
+      row.append(el('strong', { style: 'min-width:120px' }, lbl), btnGrp, noteIn);
+      mount.append(row);
+    });
+  }
+
+  function openMatrixModal(tabName = 'rag'){
+    const dlg = $('aaaMatrixDialog');
+    if (!dlg) return;
+    if ($('aaaCpDateInput') && !$('aaaCpDateInput').value) $('aaaCpDateInput').value = dateISO(new Date());
+    document.querySelectorAll('#aaaMatrixDialog [data-matrix-tab]').forEach(b => {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-matrix-tab') === tabName));
+    });
+    if ($('aaaMatrixRagPane')) $('aaaMatrixRagPane').hidden = tabName !== 'rag';
+    if ($('aaaMatrixCheckpointsPane')) $('aaaMatrixCheckpointsPane').hidden = tabName !== 'checkpoints';
+    if ($('aaaMatrixEffortPane')) $('aaaMatrixEffortPane').hidden = tabName !== 'effort';
+    renderMatrixRagTable();
+    if (tabName === 'checkpoints') renderCheckpointsPane();
+    if (tabName === 'effort') renderEffortPane();
+    if (!dlg.open) dlg.showModal();
+  }
+
+  document.querySelectorAll('#aaaMatrixDialog [data-matrix-tab]').forEach(btn => {
+    btn.addEventListener('click', () => openMatrixModal(btn.getAttribute('data-matrix-tab') || 'rag'));
+  });
+  $('aaaOpenMatrixBtn')?.addEventListener('click', () => openMatrixModal('rag'));
+  $('matrixTileLink')?.addEventListener('click', e => { e.preventDefault(); openMatrixModal('rag'); });
+  $('aaaMatrixCloseBtn')?.addEventListener('click', () => $('aaaMatrixDialog')?.close());
+  $('aaaMatrixPathSel')?.addEventListener('change', renderMatrixRagTable);
+  $('aaaMatrixWindowSel')?.addEventListener('change', renderMatrixRagTable);
+  $('aaaMatrixAnonBtn')?.addEventListener('click', () => { matrixAnonOverride = !matrixAnonOverride; renderMatrixRagTable(); });
+
+  $('aaaMatrixPrintBtn')?.addEventListener('click', () => {
+    const model = computeAttainmentMatrixModel($('aaaMatrixPathSel')?.value || 'ALL', $('aaaMatrixWindowSel')?.value || 'term', false);
+    const sheet = $('printMatrixSheet');
+    if (!sheet) return;
+    const ths = ['Pupil', 'Pathway', 'Att %', 'Mastery %', 'Indep %', 'Effort', 'Check Δ', ...model.subjects].map(h => '<th>' + escapeHTML(h) + '</th>').join('');
+    const trs = model.rows.map(r => '<tr><td><b>' + escapeHTML(r.label) + '</b></td><td>' + escapeHTML(r.publicPath) + '</td><td>'
+      + (r.attPct === null ? '—' : (r.attPct + '%')) + '</td><td>' + (r.mastPct === null ? '—' : (r.mastPct + '%')) + '</td><td>'
+      + (r.indepPct === null ? '—' : (r.indepPct + '%')) + '</td><td>' + escapeHTML(r.effortShort) + '</td><td>'
+      + (r.cpDelta === null ? '—' : ((r.cpDelta >= 0 ? '+' : '') + r.cpDelta + '%')) + '</td>'
+      + model.subjects.map(s => '<td>' + (r.bySubject[s]?.checked ? (r.bySubject[s].pct + '%') : '—') + '</td>').join('') + '</tr>').join('');
+    sheet.innerHTML = '<h2>Attainment, Effort &amp; Subject Mastery Matrix · ' + escapeHTML(model.termCode) + '</h2>'
+      + '<p>Generated ' + escapeHTML(formatUkDateTime(Date.now())) + ' · Made by Matt</p>'
+      + '<table><thead><tr>' + ths + '</tr></thead><tbody>' + trs + '</tbody></table>';
+    document.body.classList.remove('print-observer-sheet', 'print-private-slip', 'print-desk-cards', 'print-eod-pack', 'print-weekly-reports', 'print-term-review', 'print-postcards', 'print-qa-pack');
+    document.body.classList.add('print-matrix');
+    window.print();
+  });
+
+  async function exportXlsxMarkbook(toCloud = false){
+    const file = await buildMultiSheetMarkbookWorkbook(false);
+    if (toCloud) {
+      const targetRoot = preferredWritableCloudRoot();
+      if (targetRoot && await verifyDirPermission(targetRoot, 'readwrite')) {
+        const fh = await targetRoot.getFileHandle(file.name, { create: true });
+        const wr = await fh.createWritable();
+        await wr.write(file);
+        await wr.close();
+        if (!$('aaaCloudBrowserBody')?.hidden) await loadCurrentCloudFolder();
+        const msg = '✓ Saved 4-sheet workbook ' + file.name + ' straight into "' + targetRoot.name + '".';
+        if ($('aaaMatrixStatus')) $('aaaMatrixStatus').textContent = msg;
+        if ($('aaaEvidenceStatus')) $('aaaEvidenceStatus').textContent = msg;
+        return;
+      }
+    }
+    downloadFile(file);
+    const msg = '✓ Exported 4-sheet workbook ' + file.name + ' (Mastery Matrix, Checkpoints, Weekly Effort, IEDP Progress).';
+    if ($('aaaMatrixStatus')) $('aaaMatrixStatus').textContent = msg;
+    if ($('aaaEvidenceStatus')) $('aaaEvidenceStatus').textContent = msg;
+  }
+
+  $('aaaMatrixExportXlsxBtn')?.addEventListener('click', () => exportXlsxMarkbook(false));
+  $('aaaExportXlsxMarkbookBtn')?.addEventListener('click', () => exportXlsxMarkbook(false));
+  $('aaaMatrixSaveCloudXlsxBtn')?.addEventListener('click', () => exportXlsxMarkbook(true));
+
+  $('aaaCpCreateBtn')?.addEventListener('click', () => {
+    const title = ($('aaaCpTitleInput')?.value || '').trim();
+    const subject = ($('aaaCpSubjectInput')?.value || '').trim() || 'Core';
+    const kind = $('aaaCpKindSel')?.value || 'midterm';
+    const maxScore = Math.max(1, Math.min(500, +($('aaaCpMaxInput')?.value || 20)));
+    const date = $('aaaCpDateInput')?.value || dateISO(new Date());
+    if (!title) {
+      if ($('aaaCpStatus')) $('aaaCpStatus').textContent = 'Enter an assessment checkpoint title first.';
+      $('aaaCpTitleInput')?.focus();
+      return;
+    }
+    const all = readAssessments();
+    all.push({ id: 'cp_' + Date.now().toString(36), title, subject, kind, maxScore, date, scores: {} });
+    writeAssessments(all);
+    if ($('aaaCpTitleInput')) $('aaaCpTitleInput').value = '';
+    if ($('aaaCpStatus')) $('aaaCpStatus').textContent = '✓ Added "' + title + '" — enter pupil scores below.';
+    renderCheckpointsPane();
+    scheduleAutoPhoneSync();
+  });
+
+  $('aaaEffortWeekSel')?.addEventListener('change', renderEffortPane);
+  $('aaaEffortFillGoodBtn')?.addEventListener('click', () => {
+    const selW = +($('aaaEffortWeekSel')?.value || 1);
+    const tc = termCfg.termCode || 'A2';
+    const roster = buildRoster();
+    const s = readEffortLog();
+    let count = 0;
+    roster.allPupils.forEach(n => {
+      const k = tc + '|W' + selW + '|' + n;
+      if (!s[k]?.grade) {
+        s[k] = { grade: 2, note: '', updatedAt: new Date().toISOString() };
+        count++;
+      }
+    });
+    writeEffortLog(s);
+    renderEffortPane();
+    renderMatrixRagTable();
+    scheduleAutoPhoneSync();
+    if ($('aaaEffortStatus')) $('aaaEffortStatus').textContent = '✓ Marked ' + count + ' unmarked pupil(s) as 2 · Good for Week ' + selW + '.';
+  });
+
+  // =========================================================================
+  // 22. Pupil 360° IEDP, Assessment & Intervention Review Console
+  // =========================================================================
+  let active360Pupil = 1;
+
+  function renderPupil360Console(){
+    const roster = buildRoster();
+    const sel = $('aaa360PupilSel');
+    if (sel) {
+      sel.replaceChildren();
+      roster.allPupils.forEach(n => {
+        const opt = el('option', { value: String(n) }, localDisplayLabel(n, roster) + ' (' + (PUBLIC_PATH_MAP[roster.groupByNum[n] || 'GROW'] || 'TRACK') + ')');
+        if (n === active360Pupil) opt.selected = true;
+        sel.append(opt);
+      });
+    }
+    const model = computeAttainmentMatrixModel('ALL', 'term', false);
+    const row = model.rows.find(r => r.n === active360Pupil) || model.rows[0];
+    if (!row) return;
+    active360Pupil = row.n;
+
+    const kpiMount = $('aaa360KpisMount');
+    if (kpiMount) {
+      kpiMount.replaceChildren();
+      [
+        [row.attPct === null ? '—' : (row.attPct + '%'), 'Attendance'],
+        [row.mastPct === null ? '—' : (row.mastPct + '%'), 'Mastery'],
+        [row.indepPct === null ? '—' : (row.indepPct + '%'), 'Independence (I)'],
+        [row.effortGrade ? ('Grade ' + row.effortGrade) : '—', 'Latest Effort'],
+        [row.cpDelta === null ? (row.cpLatestPct !== null ? (row.cpLatestPct + '%') : '—') : ((row.cpDelta >= 0 ? '+' : '') + row.cpDelta + '%'), 'Assessment Δ'],
+        [String(row.openCu), 'Open Catch-Ups']
+      ].forEach(([val, lbl]) => {
+        const kCard = el('div', { class: 'aaa-kpi-card' });
+        kCard.append(el('b', {}, val), el('span', {}, lbl));
+        kpiMount.append(kCard);
+      });
+    }
+
+    // IEDP Evidence Strength & Freshness Audit
+    const auditMount = $('aaa360AuditMount');
+    if (auditMount) {
+      auditMount.replaceChildren(el('h3', { style: 'margin:0' }, 'IEDP Target Evidence Freshness Audit'));
+      const plan = window.mbmStep2?.getDisplayPlan?.(row.n)?.record || { targets: [] };
+      const activeTs = (plan.targets || []).filter(t => t && t.status === 'active');
+      if (!activeTs.length) {
+        auditMount.append(el('p', { class: 'hint', style: 'margin:0' }, 'No active IEDP targets yet — add a SMART target below.'));
+      } else {
+        const nowMs = Date.now();
+        activeTs.forEach(t => {
+          const m = evaluateTargetMastery(row.n, t);
+          const dates = [
+            ...(t.evidenceLog || []).map(x => x?.date).filter(Boolean),
+            ...(t.steps || []).filter(s => s?.state !== 'notyet' && s?.date).map(s => s.date)
+          ].sort();
+          const lastIso = dates.length ? dates[dates.length - 1] : '';
+          const daysAgo = lastIso ? Math.max(0, Math.round((nowMs - Date.parse(lastIso + 'T12:00:00')) / 86400000)) : null;
+
+          let badgeTxt = '🔴 Needs evidence observation';
+          let badgeCls = 'aaa-ev-badge-miss';
+          if (m.isReadyToMeet) {
+            badgeTxt = '🎯 Ready to sign off & set next target!';
+            badgeCls = 'aaa-ev-badge-ok';
+          } else if (daysAgo !== null && daysAgo <= 14) {
+            badgeTxt = '✓ Fresh evidence (' + daysAgo + 'd ago · ' + m.directObsCount + ' note(s))';
+            badgeCls = 'aaa-ev-badge-ok';
+          } else if (daysAgo !== null) {
+            badgeTxt = '⚠️ Evidence ageing (' + daysAgo + 'd ago)';
+            badgeCls = 'aaa-ev-badge-warn';
+          }
+
+          const card = el('div', { class: 'hub-box', style: 'padding:8px 10px' });
+          const top = el('div', { class: 'section-head' });
+          top.append(el('strong', {}, t.title), el('span', { class: badgeCls }, badgeTxt));
+          card.append(top);
+          card.append(el('div', { class: 'hint', style: 'font-size:13.5px;margin-top:3px' },
+            'Area: ' + (t.need || 'General') + ' · Steps met: ' + m.stepsMet + '/' + m.stepsTotal + ' · Subject Got it: ' + m.subjectGotCount + ' (' + m.subjectIndepCount + ' I)'
+          ));
+          if (m.isReadyToMeet) {
+            const sugBtn = el('button', { type: 'button', class: 'primary', style: 'min-height:38px;font-size:13.5px;margin-top:6px' }, '🎯 Mark Met & Pick Next Target');
+            sugBtn.onclick = () => { $('aaaPupil360Dialog')?.close(); openTargetSuggesterModal(row.n, t); };
+            card.append(sugBtn);
+          }
+          auditMount.append(card);
+        });
+      }
+    }
+
+    // Interventions list
+    const intMount = $('aaa360IntListMount');
+    if (intMount) {
+      const store = readInterventions();
+      const list = Array.isArray(store[String(row.n)]) ? store[String(row.n)] : [];
+      intMount.replaceChildren();
+      if (!list.length) {
+        intMount.append(el('p', { class: 'hint', style: 'margin:0' }, 'No targeted provisions or interventions logged yet for this pupil.'));
+      } else {
+        list.forEach(it => {
+          const itemEl = el('div', { class: 'roll-row' });
+          const impSel = el('select', { style: 'width:auto;min-height:38px;font-size:13.5px', 'aria-label': 'Impact rating for ' + it.title });
+          ['Active', 'Accelerated', 'Steady', 'Adjust'].forEach(v => {
+            const o = el('option', { value: v }, v);
+            if (it.impact === v) o.selected = true;
+            impSel.append(o);
+          });
+          impSel.onchange = () => {
+            const st = readInterventions();
+            const arr = st[String(row.n)] || [];
+            const found = arr.find(x => x.id === it.id);
+            if (found) { found.impact = impSel.value; found.updatedAt = dateISO(new Date()); writeInterventions(st); scheduleAutoPhoneSync(); }
+          };
+          const rmBtn = el('button', { type: 'button', style: 'min-height:38px;font-size:13.5px;padding:3px 9px' }, '×');
+          rmBtn.onclick = () => {
+            const st = readInterventions();
+            st[String(row.n)] = (st[String(row.n)] || []).filter(x => x.id !== it.id);
+            writeInterventions(st);
+            renderPupil360Console();
+            scheduleAutoPhoneSync();
+          };
+          const infoDiv = el('div', {});
+          infoDiv.append(el('strong', {}, it.title), el('span', { class: 'hint', style: 'display:block;font-size:13px' }, (it.freq || 'Ongoing') + (it.startDate ? (' · Started ' + ukDateFormat(it.startDate)) : '')));
+          const ctrlDiv = el('div', { class: 'row', style: 'margin:0' });
+          ctrlDiv.append(impSel, rmBtn);
+          itemEl.append(infoDiv, ctrlDiv);
+          intMount.append(itemEl);
+        });
+      }
+    }
+  }
+
+  function openPupil360Modal(pupilNum){
+    const roster = buildRoster();
+    active360Pupil = pupilNum || roster.allPupils[0] || 1;
+    renderPupil360Console();
+    const dlg = $('aaaPupil360Dialog');
+    if (dlg && !dlg.open) dlg.showModal();
+  }
+
+  $('aaaOpenPupil360Btn')?.addEventListener('click', () => openPupil360Modal());
+  $('pupil360TileLink')?.addEventListener('click', e => { e.preventDefault(); openPupil360Modal(); });
+  $('aaaPupil360CloseBtn')?.addEventListener('click', () => $('aaaPupil360Dialog')?.close());
+  $('aaa360PupilSel')?.addEventListener('change', e => { active360Pupil = +e.target.value || 1; renderPupil360Console(); });
+  $('aaa360PrevBtn')?.addEventListener('click', () => {
+    const ps = buildRoster().allPupils;
+    const idx = ps.indexOf(active360Pupil);
+    active360Pupil = ps[(idx - 1 + ps.length) % ps.length];
+    renderPupil360Console();
+  });
+  $('aaa360NextBtn')?.addEventListener('click', () => {
+    const ps = buildRoster().allPupils;
+    const idx = ps.indexOf(active360Pupil);
+    active360Pupil = ps[(idx + 1) % ps.length];
+    renderPupil360Console();
+  });
+  $('aaa360JumpWeeklyBtn')?.addEventListener('click', () => { $('aaaPupil360Dialog')?.close(); openWeeklyReportsModal(undefined, active360Pupil); });
+  $('aaa360JumpApdrBtn')?.addEventListener('click', () => { $('aaaPupil360Dialog')?.close(); openTermReviewModal(active360Pupil); });
+  $('aaa360JumpPostcardBtn')?.addEventListener('click', () => { $('aaaPupil360Dialog')?.close(); openPostcardsModal(active360Pupil); });
+
+  $('aaa360SaveSmartBtn')?.addEventListener('click', () => {
+    const stmt = ($('aaa360SmartStmtInput')?.value || '').trim();
+    if (!stmt) {
+      if ($('aaa360Status')) $('aaa360Status').textContent = 'Enter a SMART target statement first.';
+      return;
+    }
+    const need = $('aaa360SmartAreaSel')?.value || 'Cognition & Learning';
+    const subjects = ($('aaa360SmartSubjInput')?.value || '').split(',').map(s => s.trim()).filter(Boolean);
+    const stepsRaw = ($('aaa360SmartStepsInput')?.value || '').split('|').map(s => s.trim()).filter(Boolean);
+    const steps = (stepsRaw.length ? stepsRaw : ['Practise step with adult model', 'Use visual cue independently', 'Show secure outcome across 3 checks'])
+      .map(text => ({ text, state: 'notyet', date: '', note: '' }));
+    const todayIso = dateISO(new Date());
+    const mutate = window.mbmStep2?.mutatePupilPlan;
+    if (typeof mutate === 'function') {
+      mutate(active360Pupil, rec => {
+        rec.targets.push({
+          id: window.mbmStep2?.makeTargetId ? window.mbmStep2.makeTargetId() : ('t_' + Date.now().toString(36)),
+          status: 'active',
+          need,
+          title: stmt.slice(0, 95),
+          overall: stmt,
+          measure: 'Demonstrated securely across 3 independent checks.',
+          subjects,
+          steps,
+          rating: '',
+          links: [],
+          lastChanged: todayIso,
+          lastCopied: '',
+          history: [{ date: todayIso, was: 'Added via Pupil 360 SMART target builder' }],
+          evidenceLog: []
+        });
+      });
+      if ($('aaa360SmartStmtInput')) $('aaa360SmartStmtInput').value = '';
+      if ($('aaa360SmartStepsInput')) $('aaa360SmartStepsInput').value = '';
+      renderPupil360Console();
+      renderMatrixRagTable();
+      scheduleAutoPhoneSync();
+      if ($('aaa360Status')) $('aaa360Status').textContent = '✓ Saved new SMART target to active IEDP.';
+    }
+  });
+
+  $('aaa360AddIntBtn')?.addEventListener('click', () => {
+    const title = ($('aaa360IntTitleInput')?.value || '').trim();
+    if (!title) {
+      if ($('aaa360Status')) $('aaa360Status').textContent = 'Enter an intervention or provision title first.';
+      return;
+    }
+    const st = readInterventions();
+    const key = String(active360Pupil);
+    st[key] = Array.isArray(st[key]) ? st[key] : [];
+    st[key].push({
+      id: 'int_' + Date.now().toString(36),
+      title,
+      freq: ($('aaa360IntFreqInput')?.value || '').trim() || '3x/wk',
+      impact: $('aaa360IntImpactSel')?.value || 'Active',
+      startDate: dateISO(new Date()),
+      updatedAt: dateISO(new Date())
+    });
+    writeInterventions(st);
+    if ($('aaa360IntTitleInput')) $('aaa360IntTitleInput').value = '';
+    renderPupil360Console();
+    scheduleAutoPhoneSync();
+    if ($('aaa360Status')) $('aaa360Status').textContent = '✓ Logged intervention "' + title + '".';
+  });
+
+  // =========================================================================
+  // 23. AAA Leadership, Moderation & Quality Assurance Executive Pack
+  // =========================================================================
+  function compileLeadershipQaModel(){
+    const roster = buildRoster();
+    const tallies = read(KEYS.tally, {}) || {};
+    const tracker = ensureTrackerState(roster);
+    const model = computeAttainmentMatrixModel('ALL', 'term', true);
+    const nowMs = Date.now();
+
+    let pres = 0, tot = 0, got = 0, gotI = 0, checked = 0;
+    const barriers = { concept: 0, vocab: 0, stamina: 0, regulation: 0 };
+    const byPath = {
+      BUILD: { label: 'BASE', pupils: 0, pres: 0, tot: 0, got: 0, gotI: 0, checked: 0 },
+      GROW: { label: 'TRACK', pupils: 0, pres: 0, tot: 0, got: 0, gotI: 0, checked: 0 },
+      LAUNCH: { label: 'SUMMIT', pupils: 0, pres: 0, tot: 0, got: 0, gotI: 0, checked: 0 }
+    };
+    roster.allPupils.forEach(n => {
+      const g = roster.groupByNum[n] || 'GROW';
+      if (byPath[g]) byPath[g].pupils++;
+    });
+
+    Object.entries(tallies).forEach(([k, rec]) => {
+      if (!rec || !rec.state) return;
+      const parts = k.split('|');
+      const pn = +parts[3];
+      const g = roster.groupByNum[pn] || 'GROW';
+      const pb = byPath[g];
+      if (['got', 'nearly', 'again', 'absent', 'unchecked'].includes(rec.state)) {
+        tot++; if (pb) pb.tot++;
+        if (rec.state !== 'absent') { pres++; if (pb) pb.pres++; }
+      }
+      if (['got', 'nearly', 'again'].includes(rec.state)) {
+        checked++; if (pb) pb.checked++;
+        if (rec.state === 'got') {
+          got++; if (pb) pb.got++;
+          if (rec.support !== 'WS') { gotI++; if (pb) pb.gotI++; }
+        }
+      }
+      if (rec.barrier && barriers[rec.barrier] !== undefined) barriers[rec.barrier]++;
+    });
+
+    let cuDone = 0, cuOpen = 0;
+    Object.values(tracker.marks || {}).forEach(m => {
+      if (!m) return;
+      if (m.done || m.state === 'done') cuDone++;
+      else cuOpen++;
+    });
+
+    let activeTargets = 0, metTargets = 0, readyCount = 0, freshEvidenceTargets = 0, pupilsWithTarget = 0;
+    roster.allPupils.forEach(n => {
+      const plan = window.mbmStep2?.getDisplayPlan?.(n)?.record || { targets: [] };
+      const act = (plan.targets || []).filter(t => t && t.status === 'active');
+      const met = (plan.targets || []).filter(t => t && t.status === 'retired' && t.rating === 'Met');
+      if (act.length) pupilsWithTarget++;
+      activeTargets += act.length;
+      metTargets += met.length;
+      act.forEach(t => {
+        const m = evaluateTargetMastery(n, t);
+        if (m.isReadyToMeet) readyCount++;
+        const dates = [...(t.evidenceLog || []).map(x => x?.date).filter(Boolean), ...(t.steps || []).filter(s => s?.state !== 'notyet' && s?.date).map(s => s.date)].sort();
+        if (dates.length) {
+          const dAgo = Math.round((nowMs - Date.parse(dates[dates.length - 1] + 'T12:00:00')) / 86400000);
+          if (dAgo <= 14) freshEvidenceTargets++;
+        }
+      });
+    });
+
+    const deltas = model.rows.map(r => r.cpDelta).filter(d => Number.isFinite(d));
+    const avgDelta = deltas.length ? Math.round(deltas.reduce((a, b) => a + b, 0) / deltas.length) : null;
+
+    return {
+      termCode: termCfg.termCode || 'A2',
+      pupilCount: roster.allPupils.length,
+      attPct: tot ? Math.round((pres / tot) * 100) : null,
+      mastPct: checked ? Math.round((got / checked) * 100) : null,
+      indepPct: got ? Math.round((gotI / got) * 100) : null,
+      cuClosurePct: (cuDone + cuOpen) ? Math.round((cuDone / (cuDone + cuOpen)) * 100) : null,
+      cuDone,
+      cuOpen,
+      activeTargets,
+      metTargets,
+      readyCount,
+      iedpCoveragePct: roster.allPupils.length ? Math.round((pupilsWithTarget / roster.allPupils.length) * 100) : 0,
+      iedpFreshPct: activeTargets ? Math.round((freshEvidenceTargets / activeTargets) * 100) : null,
+      avgDelta,
+      barriers,
+      pathways: Object.values(byPath).map(p => ({
+        label: p.label,
+        pupils: p.pupils,
+        attPct: p.tot ? Math.round((p.pres / p.tot) * 100) : null,
+        mastPct: p.checked ? Math.round((p.got / p.checked) * 100) : null,
+        indepPct: p.got ? Math.round((p.gotI / p.got) * 100) : null
+      }))
+    };
+  }
+
+  function buildLeadershipQaHtmlBody(qa){
+    const pathRows = qa.pathways.map(p => '<tr><td><b>' + escapeHTML(p.label) + '</b></td><td>' + p.pupils + '</td><td>'
+      + (p.attPct === null ? '—' : (p.attPct + '%')) + '</td><td>' + (p.mastPct === null ? '—' : (p.mastPct + '%')) + '</td><td>'
+      + (p.indepPct === null ? '—' : (p.indepPct + '%')) + '</td></tr>').join('');
+    const totalB = Object.values(qa.barriers).reduce((a, b) => a + b, 0);
+    const barRows = Object.entries(qa.barriers).map(([k, v]) => '<tr><td>' + escapeHTML(k.charAt(0).toUpperCase() + k.slice(1)) + '</td><td>' + v + '</td><td>' + (totalB ? Math.round((v / totalB) * 100) : 0) + '%</td></tr>').join('');
+    return '<h2>AAA Leadership, Moderation &amp; Quality Assurance Pack (' + escapeHTML(qa.termCode) + ')</h2>'
+      + '<p>Generated ' + escapeHTML(formatUkDateTime(Date.now())) + ' · Strictly anonymised (Pupil N cohort summary) · Made by Matt</p>'
+      + '<h3>1 · Cohort Impact Headlines (' + qa.pupilCount + ' pupils)</h3>'
+      + '<table><thead><tr><th>Attendance</th><th>Mastery (Got it)</th><th>Independence (I)</th><th>Catch-Up Closure</th><th>Assessment Value-Added</th><th>IEDP Freshness (14d)</th></tr></thead>'
+      + '<tbody><tr><td><b>' + (qa.attPct === null ? '—' : (qa.attPct + '%')) + '</b></td><td><b>' + (qa.mastPct === null ? '—' : (qa.mastPct + '%')) + '</b></td><td><b>'
+      + (qa.indepPct === null ? '—' : (qa.indepPct + '%')) + '</b></td><td><b>' + (qa.cuClosurePct === null ? '—' : (qa.cuClosurePct + '%')) + '</b> (' + qa.cuDone + ' done / ' + qa.cuOpen + ' open)</td><td><b>'
+      + (qa.avgDelta === null ? '—' : ((qa.avgDelta >= 0 ? '+' : '') + qa.avgDelta + '%')) + '</b></td><td><b>'
+      + (qa.iedpFreshPct === null ? '—' : (qa.iedpFreshPct + '%')) + '</b> (' + qa.readyCount + ' ready · ' + qa.metTargets + ' met)</td></tr></tbody></table>'
+      + '<h3>2 · Pathway Equity Comparison (BASE / TRACK / SUMMIT)</h3>'
+      + '<table><thead><tr><th>Pathway</th><th>Pupils</th><th>Attendance</th><th>Mastery</th><th>Independence (I)</th></tr></thead><tbody>' + pathRows + '</tbody></table>'
+      + '<h3>3 · Recorded Learning Barriers &amp; Adaptive Scaffold Demand</h3>'
+      + '<table><thead><tr><th>Barrier</th><th>Occurrences</th><th>Share</th></tr></thead><tbody>' + barRows + '</tbody></table>';
+  }
+
+  function openQaPackModal(){
+    const dlg = $('aaaQaPackDialog'), mount = $('aaaQaMount');
+    if (!dlg || !mount) return;
+    const qa = compileLeadershipQaModel();
+    if ($('aaaQaSaveCloudBtn')) $('aaaQaSaveCloudBtn').hidden = !preferredWritableCloudRoot();
+    mount.innerHTML = buildLeadershipQaHtmlBody(qa);
+    if (!dlg.open) dlg.showModal();
+  }
+
+  $('aaaOpenQaPackBtn')?.addEventListener('click', openQaPackModal);
+  $('qaPackTileLink')?.addEventListener('click', e => { e.preventDefault(); openQaPackModal(); });
+  $('aaaQaPackCloseBtn')?.addEventListener('click', () => $('aaaQaPackDialog')?.close());
+  $('aaaQaPrintBtn')?.addEventListener('click', () => {
+    const qa = compileLeadershipQaModel();
+    const sheet = $('printQaPackSheet');
+    if (!sheet) return;
+    sheet.innerHTML = buildLeadershipQaHtmlBody(qa);
+    document.body.classList.remove('print-observer-sheet', 'print-private-slip', 'print-desk-cards', 'print-eod-pack', 'print-weekly-reports', 'print-term-review', 'print-postcards', 'print-matrix');
+    document.body.classList.add('print-qa-pack');
+    window.print();
+  });
+  $('aaaQaSaveHtmlBtn')?.addEventListener('click', () => {
+    const qa = compileLeadershipQaModel();
+    const html = buildStandaloneHtmlDoc('Leadership QA Pack · ' + qa.termCode, buildLeadershipQaHtmlBody(qa));
+    const f = new File([html], 'QA_Executive_Pack_' + qa.termCode + '_' + dateStamp(new Date()) + '.html', { type: 'text/html;charset=utf-8' });
+    downloadFile(f);
+    if ($('aaaQaStatus')) $('aaaQaStatus').textContent = '✓ Saved ' + f.name + '.';
+  });
+  $('aaaQaSaveCloudBtn')?.addEventListener('click', async () => {
+    const targetRoot = preferredWritableCloudRoot();
+    if (!targetRoot || !(await verifyDirPermission(targetRoot, 'readwrite'))) return;
+    const qa = compileLeadershipQaModel();
+    const html = buildStandaloneHtmlDoc('Leadership QA Pack · ' + qa.termCode, buildLeadershipQaHtmlBody(qa));
+    const f = new File([html], 'QA_Executive_Pack_' + qa.termCode + '_' + dateStamp(new Date()) + '.html', { type: 'text/html;charset=utf-8' });
+    const fh = await targetRoot.getFileHandle(f.name, { create: true });
+    const wr = await fh.createWritable();
+    await wr.write(f);
+    await wr.close();
+    if (!$('aaaCloudBrowserBody')?.hidden) await loadCurrentCloudFolder();
+    if ($('aaaQaStatus')) $('aaaQaStatus').textContent = '✓ Saved ' + f.name + ' straight into "' + targetRoot.name + '".';
+  });
+  $('aaaQaCopyBriefBtn')?.addEventListener('click', () => {
+    const qa = compileLeadershipQaModel();
+    const summary = [
+      'Cohort QA Executive Summary (' + qa.termCode + ' · ' + qa.pupilCount + ' pupils, anonymised):',
+      '- Attendance: ' + (qa.attPct === null ? 'n/a' : (qa.attPct + '%')) + ' | Mastery: ' + (qa.mastPct === null ? 'n/a' : (qa.mastPct + '%')) + ' | Independence (I): ' + (qa.indepPct === null ? 'n/a' : (qa.indepPct + '%')),
+      '- Catch-Up Closure: ' + (qa.cuClosurePct === null ? 'n/a' : (qa.cuClosurePct + '%')) + ' (' + qa.cuDone + ' closed, ' + qa.cuOpen + ' open)',
+      '- IEDP Currency: ' + qa.activeTargets + ' active (' + qa.readyCount + ' ready to sign off, ' + qa.metTargets + ' met this term; 14-day fresh evidence: ' + (qa.iedpFreshPct === null ? 'n/a' : (qa.iedpFreshPct + '%')) + ')',
+      '- Assessment Value-Added: ' + (qa.avgDelta === null ? 'No baseline-to-latest pair yet' : ((qa.avgDelta >= 0 ? '+' : '') + qa.avgDelta + '% average shift'))
+    ].join('\n');
+    copyText(summary, $('aaaQaStatus'), '✓ Copied anonymised QA Executive Summary.');
+  });
+
+  window.addEventListener('afterprint', () => {
+    document.body.classList.remove('print-matrix', 'print-qa-pack');
+    if ($('printMatrixSheet')) $('printMatrixSheet').innerHTML = '';
+    if ($('printQaPackSheet')) $('printQaPackSheet').innerHTML = '';
+  });
+
+  if (location.hash === '#assessment-matrix') setTimeout(() => openMatrixModal('rag'), 0);
+  if (location.hash === '#pupil-360') setTimeout(() => openPupil360Modal(), 0);
+  if (location.hash === '#qa-pack') setTimeout(() => openQaPackModal(), 0);
+
   if (location.hash === '#term-review') setTimeout(() => openTermReviewModal(0), 0);
   if (location.hash === '#postcards') setTimeout(() => openPostcardsModal(0), 0);
 
@@ -23698,7 +25197,17 @@ initPaperworkSection();
     renderMorningDriftRadar,
     openPostcardsModal,
     renderBriefTaClusterAndNudge,
-    nudgeRoomBriefTallyAfterBoard
+    nudgeRoomBriefTallyAfterBoard,
+    pushPhoneSyncSnapshot,
+    applyPhoneSyncPayload,
+    buildPhoneLiveSyncPayload,
+    buildPhoneLiveDashboardHtml,
+    openMatrixModal,
+    computeAttainmentMatrixModel,
+    buildMultiSheetMarkbookWorkbook,
+    openPupil360Modal,
+    openQaPackModal,
+    compileLeadershipQaModel
   };
   renderMorningDriftRadar(buildRoster(), read(KEYS.tally, {}));
   const initCtx = currentActiveSlot(new Date());
