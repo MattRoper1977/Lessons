@@ -249,6 +249,8 @@ body.board-open>main{visibility:hidden}
 </style>
 <style id="livePacksStyle">
 .launch-card .launch-link{margin:.25rem .45rem 0 0}
+.launch-queue{margin:.45rem 0 0;padding:.4rem .6rem;border-left:4px solid currentColor;border-radius:6px;font-size:.94em;display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .55rem;max-width:100%}
+.launch-queue p{margin:0;flex-basis:100%;overflow-wrap:anywhere}
 #pupilPages{margin-top:.75rem;border-top:1px solid #95a79b;padding-top:.55rem}
 #pupilPagesList{list-style:none;padding:0;margin:.5rem 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:.45rem}
 #pupilPagesList li{margin:0}
@@ -1827,8 +1829,14 @@ function taughtWeek(w, path, subj){ return Math.max(1, +w - (activeOneBehind()[p
 /* Weeks 4 to 7 slot codes, from the school by-day folders (19 Nov listing) with the 19 Nov scheme-of-work filing applied. Key: calendar week|group|subject|lesson number in the week. Only slots that differ from the calendar rule are listed. */
 const SLOT_CODES = {"4|BUILD|Careers|1":"CAREERS_BUILD_A2_W03","4|BUILD|Creative Arts|1":"ART_BUILD_A2_W03_P2","4|BUILD|Creative Arts|2":"ART_BUILD_A2_W04_P1","4|BUILD|Humanities|1":"HUM_BUILD_A2_W03","4|BUILD|RE|1":"BUILD_RE_A2_W03","4|BUILD|RSHE|1":"RSHE_BUILD_A2_W03","4|BUILD|Science|1":"SCI_BUILD_A2_W03_L2","4|BUILD|Science|2":"SCI_BUILD_A2_W04_L1","4|BUILD|Vocational|1":"VOC_BUILD_A2_W02","4|GROW|Creative Arts|1":"ART_GROW_A2_W03_P2","4|GROW|Creative Arts|2":"ART_GROW_A2_W04_P1","4|GROW|PSHE|1":"PSHE_GROW_A2_W03","4|GROW|RE|1":"GROW_RE_A2_W03","4|GROW|Science|1":"GROW_SCI_A2_W03_P2","4|GROW|Science|2":"GROW_SCI_A2_W04_P1","4|LAUNCH|Science|1":"SCI_LAUNCH_A2_W03_L2","4|LAUNCH|Science|2":"SCI_LAUNCH_A2_W03_L3","4|LAUNCH|Science|3":"SCI_LAUNCH_A2_W04_L1","4|LAUNCH|Vocational|1":"VOC_LAUNCH_HOSP_A2_W04_L1","4|LAUNCH|Vocational|2":"VOC_LAUNCH_HOSP_A2_W04_L2","5|BUILD|Careers|1":"CAREERS_BUILD_A2_W03","5|BUILD|Creative Arts|1":"ART_BUILD_A2_W04_P2","5|GROW|Humanities|1":"HUM_GROW_A2_W03","5|BUILD|Creative Arts|2":"ART_BUILD_A2_W04_P2","5|BUILD|Humanities|1":"HUM_BUILD_A2_W03","5|BUILD|RE|1":"BUILD_RE_A2_W03","5|BUILD|RSHE|1":"RSHE_BUILD_A2_W04","5|BUILD|Science|1":"SCI_BUILD_A2_W04_L2","5|BUILD|Science|2":"SCI_BUILD_A2_W04_L2","5|BUILD|Vocational|1":"VOC_BUILD_A2_W02","5|GROW|Creative Arts|1":"ART_GROW_A2_W04_P2","5|GROW|Creative Arts|2":"ART_GROW_A2_W05_P1","5|GROW|PSHE|1":"PSHE_GROW_A2_W04","5|GROW|RE|1":"GROW_RE_A2_W03","5|GROW|Science|1":"GROW_SCI_A2_W04_P1","5|GROW|Science|2":"GROW_SCI_A2_W04_P2","5|LAUNCH|Science|1":"SCI_LAUNCH_A2_W04_L1","5|LAUNCH|Science|2":"SCI_LAUNCH_A2_W04_L2","5|LAUNCH|Science|3":"SCI_LAUNCH_A2_W05_L1","5|LAUNCH|Vocational|1":"VOC_LAUNCH_HOSP_A2_W04_L2","5|LAUNCH|Vocational|2":"VOC_LAUNCH_HOSP_A2_W05_L1","6|BUILD|Careers|1":"CAREERS_BUILD_A2_W05","6|BUILD|Creative Arts|1":"ART_BUILD_A2_W05_P2","6|BUILD|Creative Arts|2":"ART_BUILD_A2_W06_P1","6|BUILD|Humanities|1":"HUM_BUILD_A2_W05","6|BUILD|RE|1":"BUILD_RE_A2_W05","6|BUILD|RSHE|1":"RSHE_BUILD_A2_W05","6|BUILD|Science|1":"SCI_BUILD_A2_W05_L2","6|BUILD|Science|2":"SCI_BUILD_A2_W06_L1","6|BUILD|Vocational|1":"VOC_BUILD_A2_W03","6|GROW|Creative Arts|1":"ART_GROW_A2_W05_P2","6|GROW|Creative Arts|2":"ART_GROW_A2_W06_P1","6|GROW|PSHE|1":"PSHE_GROW_A2_W05","6|GROW|RE|1":"GROW_RE_A2_W04","6|GROW|Science|1":"GROW_SCI_A2_W05_P1","6|GROW|Science|2":"GROW_SCI_A2_W05_P2","6|LAUNCH|Science|1":"SCI_LAUNCH_A2_W05_L2","6|LAUNCH|Science|2":"SCI_LAUNCH_A2_W05_L3","6|LAUNCH|Science|3":"SCI_LAUNCH_A2_W06_L1","6|LAUNCH|Vocational|1":"VOC_LAUNCH_HOSP_A2_W05_L2","6|LAUNCH|Vocational|2":"VOC_LAUNCH_HOSP_A2_W06_L2","7|BUILD|Creative Arts|1":"ART_BUILD_A2_W06_P2","7|BUILD|Creative Arts|2":"ART_BUILD_A2_W07_P1","7|BUILD|Science|1":"SCI_BUILD_A2_W06_L2","7|BUILD|Science|2":"SCI_BUILD_A2_W07_L1","7|BUILD|Vocational|1":"VOC_BUILD_A2_W07","7|GROW|Creative Arts|1":"ART_GROW_A2_W06_P2","7|GROW|Creative Arts|2":"ART_GROW_A2_W07_P1","7|GROW|Humanities|1":"HUM_GROW_A2_W07","7|GROW|Science|1":"GROW_SCI_A2_W06_P2","7|GROW|Science|2":"GROW_SCI_A2_W07_P1","7|LAUNCH|Careers|1":"CAREERS_LAUNCH_A2_W07","7|LAUNCH|Science|1":"SCI_LAUNCH_A2_W06_L2","7|LAUNCH|Science|2":"SCI_LAUNCH_A2_W06_L3","7|LAUNCH|Science|3":"SCI_LAUNCH_A2_W07_L1","7|LAUNCH|Vocational|1":"VOC_LAUNCH_HOSP_A2_W06_L1","7|LAUNCH|Vocational|2":"VOC_LAUNCH_HOSP_A2_W07_L2","7|GROW|RE|1":"GROW_RE_A2_W05"};
 function lessonCode(w, path, subj, n, part = 1){
+  const queued = qqQueueCode(w, path, subj, n);
+  if (queued) return queued;
   const fixed = activeSlotCodes()[w + '|' + path + '|' + subj + '|' + n];
   if (fixed) return fixed;
+  return lessonCodeCalendar(w, path, subj, n, part);
+}
+/* The dated rule: the lesson filed for this calendar week (one behind for the late-start Friday classes). */
+function lessonCodeCalendar(w, path, subj, n, part = 1){
   const tc = VALID_TERM_CODES.has(termCfg.termCode) ? termCfg.termCode : 'A2';
   const week = tc + '_W' + pad(taughtWeek(w, path, subj));
   if (subj === 'Community Projects'){ const cw = (tc === 'A2' && +w === 4) ? (+part === 2 ? 4 : 3) : ((tc === 'A2' && +w < 4) ? Math.max(1, +w - 1) : +w); return 'COMMUNITY_' + tc + '_W' + pad(cw); }
@@ -1852,6 +1860,184 @@ const SCHOOL_DAY = [
   {p:6,start:'13:30',end:'14:10'},
   {label:'Check-out',start:'14:10',end:'14:30'}
 ];
+/* Subject queues (from Mon 7 Dec 2026). Lessons are no longer tied to dates: each subject has one ordered queue,
+   and a slot opens the first lesson in it that earlier slots have not moved on from. A slot moves its lesson on when
+   about half or more of the group was in (from this device's saved tallies: pupils marked Out are counted as missed),
+   or when the teacher taps "Taught, move on". Whole class or most missed: the lesson stays first (re-run).
+   From QQ_FROM the queue outranks SLOT_CODES for the subjects listed here; other subjects are unchanged. Var and function declarations only, so nothing here is ever in a
+   temporal dead zone when lessonCode() runs. */
+var QQ_FROM = '2026-12-07';        // slots on or after this date take their lesson from the queue
+var QQ_COUNT_FROM = '2026-12-03';  // taught lessons from this date tick queue items off
+var QQ_KEY = 'mbm_subject_queue_v1';
+var QQ = {
+  'BUILD|Science': ['SCI_BUILD_A2_W04_L2','SCI_BUILD_A2_W05_L1','SCI_BUILD_A2_W05_L2','SCI_BUILD_A2_W06_L1','SCI_BUILD_A2_W06_L2','SCI_BUILD_A2_W07_L1'],
+  'BUILD|RSHE': ['RSHE_BUILD_A2_W04','RSHE_BUILD_A2_W05','RSHE_BUILD_A2_W07'],
+  'BUILD|RE': ['BUILD_RE_A2_W03','BUILD_RE_A2_W04','BUILD_RE_A2_W05','BUILD_RE_A2_W07'],
+  'BUILD|Humanities': ['HUM_BUILD_A2_W03','HUM_BUILD_A2_W04','HUM_BUILD_A2_W05','HUM_BUILD_A2_W07'],
+  'BUILD|Creative Arts': ['ART_BUILD_A2_W04_P2','ART_BUILD_A2_W05_P1','ART_BUILD_A2_W05_P2','ART_BUILD_A2_W06_P1','ART_BUILD_A2_W06_P2','ART_BUILD_A2_W07_P1'],
+  'BUILD|Careers': ['CAREERS_BUILD_A2_W03','CAREERS_BUILD_A2_W04','CAREERS_BUILD_A2_W05','CAREERS_BUILD_A2_W07'],
+  'BUILD|Vocational': ['VOC_BUILD_A2_W02','VOC_BUILD_A2_W03','VOC_BUILD_A2_W04','VOC_BUILD_A2_W05','VOC_BUILD_A2_W07'],
+  'GROW|Science': ['GROW_SCI_A2_W04_P2','GROW_SCI_A2_W05_P1','GROW_SCI_A2_W05_P2','GROW_SCI_A2_W06_P2','GROW_SCI_A2_W07_P1'],
+  'GROW|PSHE': ['PSHE_GROW_A2_W04','PSHE_GROW_A2_W05','PSHE_GROW_A2_W07'],
+  'GROW|RE': ['GROW_RE_A2_W03','GROW_RE_A2_W04','GROW_RE_A2_W05','GROW_RE_A2_W07'],
+  'GROW|Humanities': ['HUM_GROW_A2_W03','HUM_GROW_A2_W04','HUM_GROW_A2_W05','HUM_GROW_A2_W07'],
+  'GROW|Creative Arts': ['ART_GROW_A2_W05_P1','ART_GROW_A2_W05_P2','ART_GROW_A2_W06_P1','ART_GROW_A2_W06_P2','ART_GROW_A2_W07_P1'],
+  'LAUNCH|Science': ['SCI_LAUNCH_A2_W04_L2','SCI_LAUNCH_A2_W05_L1','SCI_LAUNCH_A2_W05_L2','SCI_LAUNCH_A2_W05_L3','SCI_LAUNCH_A2_W06_L1','SCI_LAUNCH_A2_W06_L2','SCI_LAUNCH_A2_W06_L3','SCI_LAUNCH_A2_W07_L1'],
+  'LAUNCH|Humanities': ['HUM_LAUNCH_A2_W05','HUM_LAUNCH_A2_W06','HUM_LAUNCH_A2_W07'],
+  'LAUNCH|ICT': ['ICT_LAUNCH_A2_W06','ICT_LAUNCH_A2_W07'],
+  'LAUNCH|DT': ['DT_LAUNCH_A2_W05','DT_LAUNCH_A2_W06','DT_LAUNCH_A2_W07'],
+  'LAUNCH|RSE': ['RSE_LAUNCH_A2_W05','RSE_LAUNCH_A2_W06','RSE_LAUNCH_A2_W07'],
+  'LAUNCH|Careers': ['CAREERS_LAUNCH_A2_W04','CAREERS_LAUNCH_A2_W05','CAREERS_LAUNCH_A2_W06','CAREERS_LAUNCH_A2_W07']
+};
+var qqCache = null;
+
+function qqSlotId(iso, p, path, subj){ return iso + '|' + p + '|' + path + '|' + subj; }
+function qqReadStore(){
+  const s = read(QQ_KEY, null);
+  return (s && typeof s === 'object' && s.slots && typeof s.slots === 'object') ? s : { v: 1, slots: {} };
+}
+function qqWeekSlots(path, subj){
+  const out = [];
+  let n = 0;
+  DAYS.forEach(day => (TT[day] || []).forEach(row => {
+    if (row[1] === path && row[2] === subj) { n += 1; out.push({ day, p: +row[0], n }); }
+  }));
+  return out;
+}
+function qqPeriodEnd(d, p){
+  const row = SCHOOL_DAY.find(r => r.p === +p);
+  const [h, m] = String(row ? row.end : '23:59').split(':').map(Number);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m);
+}
+/* What the saved tallies say about one slot: null when nothing was saved for it. */
+function qqTallyOutcome(w, day, p, pupils, tallies){
+  let any = false, absent = 0;
+  const codes = {};
+  pupils.forEach(n => {
+    const rec = tallies[[w, day, p, n].join('|')];
+    if (!rec) return;
+    any = true;
+    if (rec.state === 'absent') absent += 1;
+    const c = String(rec.code || '').trim();
+    if (c) codes[c] = (codes[c] || 0) + 1;
+  });
+  if (!any) return null;
+  const size = pupils.length;
+  const present = Math.max(0, size - absent);
+  const code = Object.keys(codes).sort((a, b) => codes[b] - codes[a])[0] || '';
+  return { present, size, code, moved: present > 0 && present * 2 >= size };
+}
+function qqBuildPlan(path, subj){
+  const key = path + '|' + subj;
+  const queue = QQ[key];
+  if (!queue) return null;
+  const store = qqReadStore();
+  const tallies = read(KEYS.tally, {}) || {};
+  const pupils = (buildRoster().groups[path] || []).slice();
+  const ov = activeSlotCodes();
+  const now = new Date();
+  const termStartISO = dateISO(lessonDate(1, 'Monday'));
+  const done = new Set();
+  // Lessons moved on in an earlier term (kept on this device) still count.
+  Object.keys(store.slots).forEach(id => {
+    const e = store.slots[id];
+    if (e && e.path === path && e.subj === subj && e.iso < termStartISO && e.verdict === 'moved' && e.code) done.add(e.code);
+  });
+  const weekSlots = qqWeekSlots(path, subj);
+  const byWN = {};
+  let storeChanged = false;
+  const weeks = Number.isInteger(+termCfg.weeksCount) ? +termCfg.weeksCount : 7;
+  for (let w = 1; w <= weeks; w++) {
+    weekSlots.forEach(ws => {
+      const d = lessonDate(w, ws.day);
+      const iso = dateISO(d);
+      if (iso < QQ_COUNT_FROM) return;
+      const fixed = ov[w + '|' + path + '|' + subj + '|' + ws.n];
+      const head = queue.find(c => !done.has(c)) || '';
+      const queueDriven = iso >= QQ_FROM && !!head;
+      const plannedCode = queueDriven ? head : (fixed || lessonCodeCalendar(w, path, subj, ws.n));
+      const id = qqSlotId(iso, ws.p, path, subj);
+      const saved = store.slots[id];
+      const ended = now >= qqPeriodEnd(d, ws.p);
+      let verdict, source, outcome = null;
+      if (saved && saved.src === 'manual') { verdict = saved.verdict; source = 'manual'; }
+      else if (ended) {
+        outcome = qqTallyOutcome(w, ws.day, ws.p, pupils, tallies);
+        if (!outcome && iso === dateISO(now)) { verdict = 'projected'; source = 'unsaved-today'; }
+        else { verdict = outcome && outcome.moved ? 'moved' : 'stay'; source = outcome ? 'tally' : 'none'; }
+      } else { verdict = 'projected'; source = 'projected'; }
+      const taughtCode = (outcome && outcome.code) || plannedCode;
+      if ((verdict === 'moved' || verdict === 'projected') && queue.includes(taughtCode)) done.add(taughtCode);
+      if (source === 'tally' || source === 'none') {
+        const rec = { iso, p: ws.p, path, subj, code: taughtCode, verdict, src: source };
+        if (!saved || saved.src !== 'manual' && (saved.verdict !== rec.verdict || saved.code !== rec.code || saved.src !== rec.src)) {
+          store.slots[id] = rec;
+          storeChanged = true;
+        }
+      }
+      const left = queue.filter(c => !done.has(c)).length;
+      byWN[w + '|' + ws.n] = { w, day: ws.day, p: ws.p, n: ws.n, iso, code: plannedCode, queueDriven, verdict, source, outcome,
+        position: queueDriven ? queue.indexOf(head) + 1 : 0, total: queue.length, leftAfter: left };
+    });
+  }
+  if (storeChanged) write(QQ_KEY, store);
+  return { key, byWN };
+}
+function qqPlan(path, subj){
+  const t = Date.now();
+  if (!qqCache || t - qqCache.t > 750) qqCache = { t, plans: {} };
+  const key = path + '|' + subj;
+  if (!Object.prototype.hasOwnProperty.call(qqCache.plans, key)) {
+    try { qqCache.plans[key] = qqBuildPlan(path, subj); }
+    catch (e) { console.error('Subject queue could not be worked out; using the dated lesson instead.', e); return null; }
+  }
+  return qqCache.plans[key];
+}
+function qqQueueCode(w, path, subj, n){
+  if (!QQ[path + '|' + subj]) return '';
+  const plan = qqPlan(path, subj);
+  const e = plan && plan.byWN[w + '|' + n];
+  return e && e.queueDriven ? e.code : '';
+}
+function qqSetManual(slot, path, verdict){
+  const d = lessonDate(slot.w, slot.day);
+  const id = qqSlotId(dateISO(d), slot.p, path, slot.subject);
+  const store = qqReadStore();
+  const code = lessonCode(slot.w, path, slot.subject, slot.lesson);
+  if (verdict) store.slots[id] = { iso: dateISO(d), p: +slot.p, path, subj: slot.subject, code, verdict, src: 'manual' };
+  else delete store.slots[id];
+  qqCache = null;
+  return write(QQ_KEY, store);
+}
+/* Line and buttons under the lesson code on a day card. Returns null for slots the queue does not drive. */
+function qqCardLine(slot, path){
+  if (!QQ[path + '|' + slot.subject]) return null;
+  const plan = qqPlan(path, slot.subject);
+  const e = plan && plan.byWN[slot.w + '|' + slot.lesson];
+  if (!e || !e.queueDriven) return null;
+  const box = el('div', { class: 'launch-queue', 'data-queue-slot': slot.day + '|' + slot.p });
+  const what = 'Next in the ' + path + ' ' + slot.subject + ' list · ' + e.position + ' of ' + e.total + '.';
+  let status;
+  if (e.source === 'manual') status = e.verdict === 'moved' ? ' You marked it taught: the next slot moves on.' : ' You marked it not taught: it stays next.';
+  else if (e.source === 'tally') status = e.verdict === 'moved' ? ' ' + e.outcome.present + ' of ' + e.outcome.size + ' were in: the next slot moves on.' : ' Only ' + e.outcome.present + ' of ' + e.outcome.size + ' were in: it stays next (re-run).';
+  else if (e.source === 'none') status = ' Nothing saved for this lesson, so it stays next.';
+  else if (e.source === 'unsaved-today') status = ' Not saved yet. Later slots assume it went ahead until today\'s tallies are in.';
+  else status = ' Later slots assume this one goes ahead.';
+  box.append(el('p', {}, what + status));
+  const mk = (label, verdict) => {
+    const b = el('button', { type: 'button' }, label);
+    b.onclick = () => {
+      const ok = qqSetManual(slot, path, verdict);
+      notice(ok ? (verdict === 'moved' ? 'Marked taught. The next ' + slot.subject + ' slot opens the next lesson.' : verdict === 'stay' ? 'Marked not taught. It stays next.' : 'Back to the saved tallies for this lesson.') : 'This device could not save that.');
+      renderAll();
+      if (typeof window.mbmRefreshPacks === 'function') window.mbmRefreshPacks();
+    };
+    return b;
+  };
+  if (e.source === 'manual') box.append(mk('Undo my choice', null));
+  else { box.append(mk('Taught, move on', 'moved'), mk('Not taught, keep it next', 'stay')); }
+  return box;
+}
 /* Thursday 09:00 tutor time is Independent Life Skills from 26 Nov. Titles are the 19 Nov filed session titles. */
 const LIFE_SKILLS = { 4: 'Plan a weekly budget', 5: 'My spending diary', 6: 'Bills and bank statements', 7: 'Keeping my money safe (with evidence check)' };
 const LIFE_SKILLS_CATCHUP = ['What does being independent mean?', 'Plan a basic cold meal', 'Use by or best before?', 'Using a washing machine', 'How often should I clean it?'];
@@ -10907,6 +11093,8 @@ function initDayLauncher() {
       card.append(el('h3',{},'Period '+slot.p+' · '+time+(state ? ' · '+state : '')),
         el('p',{},slot.subject+' · '+(slot.path === 'ALL' ? 'All groups' : path)),
         el('p',{class:'launch-code'},code));
+      const queueLine = qqCardLine(slot, path);
+      if (queueLine) card.append(queueLine);
       const strip = el('div',{class:'launch-bits'});
       for (const [label, values] of [['Adaptations',adapted],['Missed last lesson',missed],['Open catch-up',owed]]) {
         const row = el('span',{}); row.append(el('b',{},label+' '),values.join(', ') || 'None'); strip.append(row);
