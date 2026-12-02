@@ -1738,6 +1738,7 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
   <div class="aaa-cloud-chips" role="tablist" aria-label="Assessment matrix views" style="margin-bottom:8px">
     <button type="button" data-matrix-tab="rag" aria-pressed="true">🟩 RAG Mastery Matrix</button>
     <button type="button" data-matrix-tab="checkpoints" aria-pressed="false">📝 Assessment Checkpoints</button>
+    <button type="button" data-matrix-tab="mocks" aria-pressed="false">🧾 Mock results</button>
     <button type="button" data-matrix-tab="effort" aria-pressed="false">⭐ Weekly Effort &amp; Readiness (1–4)</button>
   </div>
 
@@ -1789,6 +1790,28 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
     </div>
     <p id="aaaCpStatus" class="status" role="status" aria-live="polite" style="margin:0 0 6px"></p>
     <div id="aaaCpListMount" style="display:grid;gap:10px"></div>
+  </div>
+
+  <div id="aaaMatrixMocksPane" hidden>
+    <div class="hub-box" style="margin:6px 0 10px">
+      <h3 style="margin:0 0 6px">Add a mock</h3>
+      <div class="row" style="margin:0">
+        <input type="text" id="aaaMockSubjectInput" maxlength="40" placeholder="Subject (e.g. Science)" aria-label="Mock subject" style="flex:1;min-width:130px" autocomplete="off">
+        <input type="text" id="aaaMockPaperInput" maxlength="60" placeholder="Paper or component (e.g. Paper 1)" aria-label="Paper or component" style="flex:2;min-width:180px" autocomplete="off">
+        <input type="number" id="aaaMockMaxInput" min="1" max="500" value="60" aria-label="Maximum mark" title="Maximum mark" style="width:88px">
+        <input type="date" id="aaaMockDateInput" aria-label="Date sat" style="width:auto">
+        <button type="button" class="primary" id="aaaMockAddBtn">+ Add mock</button>
+      </div>
+      <p class="hint" style="margin:6px 0 0">Type a mark and press Enter to move down the column. Percentages are worked out for you. A date in the past is fine: those marks are stamped as entered late.</p>
+    </div>
+    <p id="aaaMockStatus" class="status" role="status" aria-live="polite" style="margin:0 0 6px"></p>
+    <div id="aaaMockListMount" style="display:grid;gap:10px"></div>
+    <div class="hub-box" style="margin:10px 0 0">
+      <h3 style="margin:0 0 6px">School Register file (you upload it yourself; this page uploads nothing)</h3>
+      <label for="aaaMockSheetFile">Load one blank marksheet export (.csv)</label>
+      <input type="file" id="aaaMockSheetFile" accept=".csv,text/csv">
+      <div id="aaaMockSheetBox" style="display:flex;flex-direction:column;gap:6px;margin-top:6px"></div>
+    </div>
   </div>
 
   <div id="aaaMatrixEffortPane" hidden>
@@ -2734,7 +2757,7 @@ const ALL_BACKUP_UNDO_KEYS = [
   'mbm_paperwork_v1', 'mbm_iedp_plan_v1', 'mbm_class_record_v1',
   'mbm_book_marking_v1', 'mbm_evidence_counts_v1', 'mbm_coverage_taught_v1',
   'mbm_coverage_map_v1', 'mbm_owl_aids_v1', PRACTICAL_EXPORTED_KEY, SESSION_OVERRIDES_KEY, APPLIED_SYNC_KEY, REQUEST_LEDGER_KEY,
-  'mbm_assessments_v1', 'mbm_effort_log_v1', 'mbm_interventions_v1', 'mbm_subject_queue_v1', 'mbm_next_actions_v1'
+  'mbm_assessments_v1', 'mbm_effort_log_v1', 'mbm_interventions_v1', 'mbm_subject_queue_v1', 'mbm_next_actions_v1', 'mbm_register_map_v1'
 ];
 
 function resolveValidPracticalPupil(rawPupil, roster = buildRoster()){
@@ -9297,6 +9320,8 @@ function buildFullSafeBackup(roster = buildRoster()){
       effortLog: (() => { const e = read('mbm_effort_log_v1', null); return e && typeof e === 'object' && !Array.isArray(e) ? deepRedactObjectPublic(e, roster) : null; })(),
       interventions: (() => { const v = read('mbm_interventions_v1', null); return v && typeof v === 'object' && !Array.isArray(v) ? deepRedactObjectPublic(v, roster) : null; })(),
       subjectQueue: (() => { const q = read('mbm_subject_queue_v1', null); return q && typeof q === 'object' && q.slots && typeof q.slots === 'object' ? q : null; })(),
+      // Column names and three column numbers only: no identifiers from the marksheet are ever kept
+      registerMap: (() => { const m = read('mbm_register_map_v1', null); return m && typeof m === 'object' && Array.isArray(m.headers) ? { v: 1, headers: m.headers.map(h => redactPublic(String(h), roster)), idCol: m.idCol, markCol: m.markCol, gradeCol: m.gradeCol } : null; })(),
       nextActions: (() => { const v = read('mbm_next_actions_v1', null); return v && typeof v === 'object' && !Array.isArray(v) && v.lessons ? deepRedactObjectPublic(v, roster) : null; })()
     }
   };
@@ -9395,6 +9420,7 @@ window.aaaRestoreSafeBackupObject = function(parsed, statusEl = $('backupStatus'
   if (d.interventions && typeof d.interventions === 'object' && !Array.isArray(d.interventions)) write('mbm_interventions_v1', d.interventions);
   if (d.subjectQueue && typeof d.subjectQueue === 'object' && d.subjectQueue.slots && typeof d.subjectQueue.slots === 'object' && !Array.isArray(d.subjectQueue.slots)) { write('mbm_subject_queue_v1', d.subjectQueue); qqCache = null; }
   if (d.nextActions && typeof d.nextActions === 'object' && !Array.isArray(d.nextActions) && d.nextActions.lessons && typeof d.nextActions.lessons === 'object') write('mbm_next_actions_v1', d.nextActions);
+  if (d.registerMap && typeof d.registerMap === 'object' && Array.isArray(d.registerMap.headers) && Number.isInteger(d.registerMap.idCol) && Number.isInteger(d.registerMap.markCol)) write('mbm_register_map_v1', d.registerMap);
   // Merge public group & adapt into local profile while preserving any local private .note!
   if (d.profilePublic?.pupils) {
     const curProf = read(KEYS.profile, {}) || {};
@@ -26354,6 +26380,351 @@ initPaperworkSection();
     box.scrollIntoView({ block: 'nearest', behavior: 'auto' });
   }
 
+  // --- Batch 4: Mock results (stored as kind 'mock' in the assessments store) and the School Register file ---
+  // The page uploads nothing. It makes a file the teacher uploads himself. From a blank marksheet it keeps only
+  // the column match (header names and which three columns matter); identifiers from that file stay in memory.
+  var REGISTER_MAP_KEY = 'mbm_register_map_v1';
+  var mockSheetMem = null;        // { headers, ids: [identifier text per row] } for this session only
+  var mockSheetPicks = new Map(); // sheet row index -> pupil number chosen by hand (session only)
+  function mockParseCsv(text){
+    const rows = []; let row = [], cell = '', q = false;
+    const s = String(text || '').replace(/^﻿/, '');
+    for (let i = 0; i < s.length; i++) {
+      const ch = s[i];
+      if (q) {
+        if (ch === '"') { if (s[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+        else cell += ch;
+      } else if (ch === '"') q = true;
+      else if (ch === ',') { row.push(cell); cell = ''; }
+      else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r' && s[i + 1] === '\n') i++;
+        row.push(cell); cell = '';
+        if (row.some(c => c !== '')) rows.push(row);
+        row = [];
+      } else cell += ch;
+    }
+    row.push(cell);
+    if (row.some(c => c !== '')) rows.push(row);
+    return rows;
+  }
+  function mockCsvCell(v){
+    const t = v === null || v === undefined ? '' : String(v);
+    return /[",\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+  }
+  function mockReadMap(){
+    const m = read(REGISTER_MAP_KEY, null);
+    if (!m || typeof m !== 'object' || !Array.isArray(m.headers) || !m.headers.length) return null;
+    const ok = i => Number.isInteger(i) && i >= 0 && i < m.headers.length;
+    if (!ok(m.idCol) || !ok(m.markCol)) return null;
+    return { headers: m.headers.map(h => String(h)), idCol: m.idCol, markCol: m.markCol, gradeCol: ok(m.gradeCol) ? m.gradeCol : -1 };
+  }
+  function mockNameKey(t){
+    return String(t || '').toLowerCase().normalize('NFKD').replace(/[^a-z ,]/g, ' ').split(/[ ,]+/).filter(Boolean).sort().join(' ');
+  }
+  function mockOrder(roster){
+    return roster.allPupils.slice().sort((a, b) => localAlphaSortKey(a, roster).localeCompare(localAlphaSortKey(b, roster)) || a - b);
+  }
+  // Which pupil each loaded sheet row is: by on-device name, or by the pick the teacher made.
+  function mockMatchSheet(roster){
+    if (!mockSheetMem) return [];
+    const byKey = new Map();
+    roster.allPupils.forEach(n => { const k = mockNameKey(roster.keyByNum[n]); if (k) byKey.set(k, byKey.has(k) ? 0 : n); });
+    return mockSheetMem.ids.map((id, i) => {
+      const cells = (mockSheetMem.idRows && mockSheetMem.idRows[i]) || null;
+      if (mockSheetPicks.has(i)) return { id, n: mockSheetPicks.get(i), picked: true, cells };
+      const n = byKey.get(mockNameKey(id)) || 0;
+      return { id, n, picked: false, cells };
+    });
+  }
+  function mockScoreCells(cp, n){
+    const sc = cp.scores?.[String(n)];
+    if (!sc || sc.status === 'absent' || sc.status === 'notsat' || !Number.isFinite(sc.raw)) return { mark: '', grade: '', sat: false };
+    return { mark: String(sc.raw), grade: String(sc.grade || ''), sat: true };
+  }
+  // Returns { ok, csv, rows, notSat, unmatched, preview } or { ok:false, msg }.
+  function mockBuildRegisterCsv(mockId){
+    if (isPrivacyShieldActive()) return { ok: false, msg: 'Privacy shield is on, so no file with pupil identifiers is made. Turn the shield off on your own screen first.' };
+    const map = mockReadMap();
+    if (!map) return { ok: false, msg: 'Match the marksheet columns first: load one blank marksheet export below and pick the three columns.' };
+    const cp = readAssessments().find(x => x.id === mockId && x.kind === 'mock');
+    if (!cp) return { ok: false, msg: 'That mock was not found.' };
+    const roster = buildRoster();
+    let lines;
+    if (mockSheetMem && mockSheetMem.headers.join('\u0001') === map.headers.join('\u0001')) {
+      const matched = mockMatchSheet(roster);
+      const unmatched = matched.filter(m => !m.n).length;
+      if (unmatched) return { ok: false, unmatched, msg: unmatched + ' row' + (unmatched === 1 ? '' : 's') + ' in the marksheet could not be matched to a pupil. Pick the pupil for each one below, then export again.' };
+      lines = matched.map(m => ({ id: m.id, n: m.n, cells: m.cells }));
+    } else {
+      lines = mockOrder(roster).map(n => ({ id: String(roster.keyByNum[n] || '').trim() || ('Pupil ' + n), n }));
+    }
+    let notSat = 0;
+    const out = [map.headers.map(mockCsvCell).join(',')];
+    lines.forEach(l => {
+      const c = mockScoreCells(cp, l.n);
+      if (!c.sat) notSat++;
+      // With the marksheet loaded this session, every other cell in the row is passed through as the school system wrote it.
+      const cells = map.headers.map((h, i) => (l.cells && l.cells[i] !== undefined ? String(l.cells[i]) : ''));
+      cells[map.idCol] = l.id;
+      cells[map.markCol] = c.mark;
+      if (map.gradeCol >= 0) cells[map.gradeCol] = c.grade;
+      out.push(cells.map(mockCsvCell).join(','));
+    });
+    return { ok: true, csv: out.join('\r\n') + '\r\n', rows: lines.length, notSat,
+      countText: lines.length + ' row' + (lines.length === 1 ? '' : 's') + ', ' + notSat + ' not sat', preview: out.slice(0, 4).join('\n') };
+  }
+  // Marks only, in register order (the loaded sheet's order when one is loaded, else the on-screen order).
+  function mockColumnText(mockId){
+    const cp = readAssessments().find(x => x.id === mockId && x.kind === 'mock');
+    if (!cp) return '';
+    const roster = buildRoster();
+    const map = mockReadMap();
+    const order = (mockSheetMem && map && mockSheetMem.headers.join('\u0001') === map.headers.join('\u0001'))
+      ? mockMatchSheet(roster).map(m => m.n) : mockOrder(roster);
+    return order.map(n => (n ? mockScoreCells(cp, n).mark : '')).join('\n');
+  }
+  function mockAdd(subject, paper, date, maxScore){
+    const subj = String(subject || '').trim().slice(0, 40), pap = String(paper || '').trim().slice(0, 60);
+    if (!subj) return { ok: false, msg: 'Enter the subject first.' };
+    const mx = Math.round(+maxScore);
+    if (!(mx >= 1 && mx <= 500)) return { ok: false, msg: 'Enter the maximum mark (1 to 500).' };
+    const iso = /^\d{4}-\d{2}-\d{2}$/.test(String(date || '')) ? date : dateISO(new Date());
+    const all = readAssessments();
+    const rec = { id: 'mock_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), title: subj + ' mock' + (pap ? ' · ' + pap : ''), subject: subj, paper: pap, skill: pap, kind: 'mock', maxScore: mx, date: iso, scores: {} };
+    all.push(rec);
+    writeAssessments(all);
+    scheduleAutoPhoneSync();
+    return { ok: true, id: rec.id };
+  }
+  // value: a number, '' to clear, 'absent' or 'notsat'. Percentages are worked out here, never typed.
+  function mockSetScore(mockId, n, value, grade){
+    const all = readAssessments();
+    const cp = all.find(x => x.id === mockId && x.kind === 'mock');
+    if (!cp) return { ok: false, msg: 'That mock was not found.' };
+    cp.scores = cp.scores || {};
+    const key = String(+n);
+    const prev = cp.scores[key] || null;
+    const late = String(cp.date || '') < dateISO(new Date());
+    const stamp = late ? { enteredLate: true, amendedAt: new Date().toISOString() } : {};
+    const g = grade === undefined ? String(prev?.grade || '') : String(grade || '').trim().slice(0, 6);
+    if (value === 'absent' || value === 'notsat') cp.scores[key] = { raw: null, pct: null, status: value, ...stamp };
+    else if (value === '' || value === null || value === undefined) {
+      if (g && prev && Number.isFinite(prev.raw)) cp.scores[key] = { ...prev, grade: g, ...stamp };
+      else delete cp.scores[key];
+    } else {
+      const num = +value;
+      if (!Number.isFinite(num) || num < 0 || num > cp.maxScore) return { ok: false, msg: 'Marks go from 0 to ' + cp.maxScore + '.' };
+      const rec = { raw: num, pct: Math.round((num / cp.maxScore) * 100), ...stamp };
+      if (g) rec.grade = g;
+      cp.scores[key] = rec;
+    }
+    writeAssessments(all);
+    return { ok: true, score: cp.scores[key] || null };
+  }
+  // One value per line, in the order shown. A number is a mark; a, abs or absent = absent; n, ns or - = not sat; blank = leave alone.
+  function mockPasteColumn(mockId, text, order){
+    const lines = String(text || '').replace(/\r/g, '').split('\n');
+    let set = 0, bad = 0;
+    order.forEach((n, i) => {
+      const raw = String(lines[i] === undefined ? '' : lines[i]).trim();
+      if (!raw) return;
+      const low = raw.toLowerCase();
+      const v = /^(a|abs|absent)$/.test(low) ? 'absent' : /^(n|ns|not sat|-)$/.test(low) ? 'notsat' : raw;
+      const res = mockSetScore(mockId, n, v);
+      if (res.ok) set++; else bad++;
+    });
+    return { set, bad, extra: Math.max(0, lines.filter(l => l.trim()).length - order.length) };
+  }
+  function mockCounts(cp, roster){
+    let sat = 0, absent = 0, notSat = 0;
+    roster.allPupils.forEach(n => {
+      const sc = cp.scores?.[String(n)];
+      if (sc && Number.isFinite(sc.raw)) sat++; else if (sc && sc.status === 'absent') absent++; else notSat++;
+    });
+    return { sat, absent, notSat };
+  }
+  function renderMocksPane(){
+    const mount = $('aaaMockListMount');
+    if (!mount) return;
+    const roster = buildRoster();
+    const anon = matrixAnonOverride || isPrivacyShieldActive();
+    const order = anon ? roster.allPupils.slice().sort((a, b) => a - b) : mockOrder(roster);
+    const mocks = readAssessments().filter(x => x && x.kind === 'mock');
+    mount.replaceChildren();
+    if (!mocks.length) mount.append(el('p', { class: 'empty' }, 'No mock results yet. Add a mock above, then type the marks down the column.'));
+    mocks.slice().reverse().forEach(cp => {
+      const card = el('div', { class: 'hub-box', 'data-mock-id': cp.id });
+      const c = mockCounts(cp, roster);
+      const head = el('div', { class: 'section-head' });
+      head.append(el('strong', {}, cp.title + ' · /' + cp.maxScore + ' · ' + ukDateFormat(cp.date)),
+        el('span', { class: 'hint', style: 'margin:0', 'data-mock-count': cp.id }, c.sat + ' sat, ' + c.absent + ' absent, ' + c.notSat + ' not sat yet'));
+      card.append(head);
+      const grid = el('div', { style: 'display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px;margin-top:8px' });
+      const markInputs = [];
+      order.forEach(n => {
+        const lbl = anon ? ('Pupil ' + n) : localDisplayLabel(n, roster);
+        const sc = cp.scores?.[String(n)] || null;
+        const row = el('div', { style: 'display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg)', 'data-mock-row': cp.id + ':' + n });
+        const inp = el('input', { type: 'number', min: '0', max: String(cp.maxScore), step: '0.5', 'data-mock-mark': cp.id + ':' + n, 'aria-label': cp.title + ' mark for ' + lbl, style: 'width:72px;min-height:40px;padding:3px 6px' });
+        inp.value = sc && Number.isFinite(sc.raw) ? String(sc.raw) : '';
+        const gIn = el('input', { type: 'text', maxlength: '6', placeholder: 'Grade', 'data-mock-grade': cp.id + ':' + n, 'aria-label': cp.title + ' grade for ' + lbl + ' (optional)', style: 'width:66px;min-height:40px;padding:3px 6px' });
+        gIn.value = sc && sc.grade ? sc.grade : '';
+        const stSel = el('select', { 'data-mock-status': cp.id + ':' + n, 'aria-label': cp.title + ' status for ' + lbl, style: 'width:auto;min-height:40px' });
+        [['', 'Sat / not entered'], ['absent', 'Absent'], ['notsat', 'Not sat yet']].forEach(([v, t]) => { const o = el('option', { value: v }, t); if ((sc?.status || '') === v) o.selected = true; stSel.append(o); });
+        const pct = el('span', { class: 'hint', style: 'margin:0;min-width:44px', 'data-mock-pct': cp.id + ':' + n }, sc && Number.isFinite(sc.pct) ? sc.pct + '%' : '—');
+        const refresh = res => {
+          if (!res.ok) { if ($('aaaMockStatus')) $('aaaMockStatus').textContent = res.msg; return; }
+          pct.textContent = res.score && Number.isFinite(res.score.pct) ? res.score.pct + '%' : '—';
+          const cc = mockCounts(readAssessments().find(x => x.id === cp.id) || cp, roster);
+          const cEl = card.querySelector('[data-mock-count]');
+          if (cEl) cEl.textContent = cc.sat + ' sat, ' + cc.absent + ' absent, ' + cc.notSat + ' not sat yet';
+          renderMatrixRagTable();
+          scheduleAutoPhoneSync();
+        };
+        inp.addEventListener('change', () => { if (inp.value !== '') stSel.value = ''; refresh(mockSetScore(cp.id, n, inp.value, gIn.value)); });
+        gIn.addEventListener('change', () => refresh(mockSetScore(cp.id, n, inp.value, gIn.value)));
+        stSel.addEventListener('change', () => { if (stSel.value) { inp.value = ''; gIn.value = ''; } refresh(mockSetScore(cp.id, n, stSel.value || inp.value, gIn.value)); });
+        // Enter moves down the column, like a marksheet.
+        inp.addEventListener('keydown', e => {
+          if (e.key !== 'Enter') return;
+          e.preventDefault();
+          inp.dispatchEvent(new Event('change'));
+          const nx = markInputs[markInputs.indexOf(inp) + 1];
+          if (nx) { nx.focus(); nx.select(); }
+        });
+        markInputs.push(inp);
+        row.append(el('span', { style: 'flex:1 1 90px;font-size:14px;font-weight:600' }, lbl), inp, pct, gIn, stSel);
+        grid.append(row);
+      });
+      card.append(grid);
+      const paste = el('details', {});
+      paste.append(el('summary', {}, 'Paste a column of marks'));
+      const ta = el('textarea', { rows: '4', 'data-mock-paste': cp.id, 'aria-label': 'Marks, one per line, in the order shown above', placeholder: 'One mark per line, in the order shown above. a = absent, n = not sat, blank = leave alone.' });
+      const pasteBtn = el('button', { type: 'button', 'data-mock-paste-apply': cp.id }, 'Fill from this column');
+      pasteBtn.onclick = () => {
+        const r = mockPasteColumn(cp.id, ta.value, order);
+        if ($('aaaMockStatus')) $('aaaMockStatus').textContent = '✓ Filled ' + r.set + ' pupil' + (r.set === 1 ? '' : 's') + (r.bad ? ', ' + r.bad + ' skipped (not a mark from 0 to ' + cp.maxScore + ')' : '') + (r.extra ? ', ' + r.extra + ' extra line' + (r.extra === 1 ? '' : 's') + ' ignored' : '') + '.';
+        renderMocksPane(); renderMatrixRagTable(); scheduleAutoPhoneSync();
+      };
+      paste.append(ta, pasteBtn);
+      card.append(paste);
+      const act = el('div', { class: 'row', style: 'margin-top:8px' });
+      const expBtn = el('button', { type: 'button', class: 'primary', 'data-mock-export': cp.id }, 'Export for School Register (.csv)');
+      const prev = el('pre', { class: 'hint', 'data-mock-preview': cp.id, style: 'margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere', hidden: 'hidden' });
+      expBtn.onclick = () => {
+        const res = mockBuildRegisterCsv(cp.id);
+        if (!res.ok) { if ($('aaaMockStatus')) $('aaaMockStatus').textContent = res.msg; if (res.unmatched) renderMockSheetBox(); return; }
+        const name = 'SCHOOL_REGISTER_' + cp.subject.replace(/[^A-Za-z0-9]+/g, '_') + '_MOCK_' + String(cp.date).replace(/-/g, '') + '.csv';
+        downloadFile(new File([res.csv], name, { type: 'text/csv;charset=utf-8' }));
+        prev.hidden = false;
+        prev.textContent = res.countText + '. First lines:\n' + res.preview;
+        if ($('aaaMockStatus')) $('aaaMockStatus').textContent = '✓ Saved ' + name + ' (' + res.countText + '). It stays on this device: upload it to School Register yourself.';
+      };
+      const copyBtn = el('button', { type: 'button', 'data-mock-copy': cp.id }, 'Copy column (marks only)');
+      copyBtn.onclick = () => copyText(mockColumnText(cp.id), $('aaaMockStatus'), 'Copied the marks in register order. Paste into the marksheet column.');
+      const delBtn = el('button', { type: 'button', 'data-mock-delete': cp.id }, 'Delete this mock');
+      delBtn.onclick = () => {
+        if (delBtn.dataset.sure !== '1') { delBtn.dataset.sure = '1'; delBtn.textContent = 'Tap again to delete'; return; }
+        writeAssessments(readAssessments().filter(x => x.id !== cp.id));
+        renderMocksPane(); renderMatrixRagTable(); scheduleAutoPhoneSync();
+      };
+      act.append(expBtn, copyBtn, delBtn);
+      card.append(act, prev);
+      mount.append(card);
+    });
+    renderMockSheetBox();
+  }
+  function renderMockSheetBox(){
+    const box = $('aaaMockSheetBox');
+    if (!box) return;
+    const map = mockReadMap();
+    const roster = buildRoster();
+    box.replaceChildren();
+    box.append(el('p', { class: 'hint', style: 'margin:0', 'data-mock-map-state': map ? 'saved' : 'none' }, map
+      ? ('Column match saved on this device: identifier "' + map.headers[map.idCol] + '", mark "' + map.headers[map.markCol] + '"' + (map.gradeCol >= 0 ? ', grade "' + map.headers[map.gradeCol] + '"' : '') + '.')
+      : 'No column match yet. Load one blank marksheet export from School Register (.csv). Only its header row is kept.'));
+    if (isPrivacyShieldActive()) {
+      box.append(el('p', { class: 'hint', style: 'margin:0' }, 'Privacy shield is on: marksheet loading and the export are off until you turn it off on your own screen.'));
+      return;
+    }
+    if (!mockSheetMem) return;
+    const mk = (id, label, allowNone) => {
+      const sel = el('select', { id, 'aria-label': label });
+      if (allowNone) sel.append(el('option', { value: '-1' }, 'No grade column'));
+      mockSheetMem.headers.forEach((h, i) => sel.append(el('option', { value: String(i) }, h || ('Column ' + (i + 1)))));
+      const l = el('label', { style: 'display:flex;flex-direction:column;gap:2px;flex:1 1 150px' });
+      l.append(document.createTextNode(label), sel);
+      return { sel, l };
+    };
+    const guess = re => Math.max(0, mockSheetMem.headers.findIndex(h => re.test(h)));
+    const idS = mk('aaaMockMapId', 'Pupil identifier column'), mkS = mk('aaaMockMapMark', 'Mark column'), grS = mk('aaaMockMapGrade', 'Grade column (optional)', true);
+    const sameSheet = map && map.headers.join('\u0001') === mockSheetMem.headers.join('\u0001');
+    idS.sel.value = String(sameSheet ? map.idCol : guess(/name|pupil|student|learner|id/i));
+    mkS.sel.value = String(sameSheet ? map.markCol : guess(/mark|score|raw|result/i));
+    grS.sel.value = String(sameSheet ? map.gradeCol : mockSheetMem.headers.findIndex(h => /grade/i.test(h)));
+    const row = el('div', { class: 'row' });
+    row.append(idS.l, mkS.l, grS.l);
+    const saveBtn = el('button', { type: 'button', class: 'primary', id: 'aaaMockMapSaveBtn' }, 'Save column match');
+    saveBtn.onclick = () => {
+      const idCol = +idS.sel.value, markCol = +mkS.sel.value, gradeCol = +grS.sel.value;
+      if (idCol === markCol || gradeCol === idCol || gradeCol === markCol) { if ($('aaaMockStatus')) $('aaaMockStatus').textContent = 'Pick a different column for each of identifier, mark and grade.'; return; }
+      // Kept on this device: header names and three column numbers. No identifiers, no marks.
+      mockSheetMem.idRows = mockSheetMem.rows.filter(r => String(r[idCol] || '').trim());
+      const newIds = mockSheetMem.idRows.map(r => String(r[idCol]).trim());
+      mockSheetMem.ids = newIds;
+      mockSheetPicks.clear();
+      write(REGISTER_MAP_KEY, { v: 1, headers: mockSheetMem.headers, idCol, markCol, gradeCol });
+      if ($('aaaMockStatus')) $('aaaMockStatus').textContent = '✓ Column match saved. ' + newIds.length + ' rows read from the marksheet for this session only.';
+      renderMockSheetBox();
+    };
+    box.append(row, saveBtn);
+    if (sameSheet) {
+      const un = mockMatchSheet(roster).map((m, i) => ({ ...m, i })).filter(m => !m.n || m.picked);
+      if (un.length) {
+        box.append(el('p', { style: 'margin:6px 0 0', 'data-mock-unmatched': String(un.filter(m => !m.n).length) }, un.filter(m => !m.n).length + ' marksheet row(s) need a pupil picked:'));
+        un.forEach(m => {
+          const sel = el('select', { 'data-mock-pick': String(m.i), 'aria-label': 'Pupil for marksheet row ' + m.id });
+          sel.append(el('option', { value: '0' }, 'Pick the pupil'));
+          mockOrder(roster).forEach(n => { const o = el('option', { value: String(n) }, localDisplayLabel(n, roster)); if (m.n === n) o.selected = true; sel.append(o); });
+          sel.onchange = () => { if (+sel.value) mockSheetPicks.set(m.i, +sel.value); else mockSheetPicks.delete(m.i); renderMockSheetBox(); };
+          const l = el('label', { style: 'display:flex;flex-wrap:wrap;gap:6px;align-items:center' });
+          l.append(document.createTextNode(m.id), sel);
+          box.append(l);
+        });
+      }
+    }
+  }
+  function mockLoadSheetText(text){
+    if (isPrivacyShieldActive()) return { ok: false, msg: 'Privacy shield is on, so the marksheet is not read. Turn it off on your own screen first.' };
+    const rows = mockParseCsv(text);
+    if (rows.length < 1 || rows[0].length < 2) return { ok: false, msg: 'That file does not look like a marksheet export (.csv with a header row).' };
+    mockSheetMem = { headers: rows[0].map(h => String(h).trim()), rows: rows.slice(1), ids: [] };
+    mockSheetPicks.clear();
+    const map = mockReadMap();
+    if (map && map.headers.join('\u0001') === mockSheetMem.headers.join('\u0001')) {
+      mockSheetMem.idRows = mockSheetMem.rows.filter(r => String(r[map.idCol] || '').trim());
+      mockSheetMem.ids = mockSheetMem.idRows.map(r => String(r[map.idCol]).trim());
+    }
+    return { ok: true, headers: mockSheetMem.headers.length, rows: mockSheetMem.rows.length };
+  }
+  $('aaaMockAddBtn')?.addEventListener('click', () => {
+    const res = mockAdd($('aaaMockSubjectInput')?.value, $('aaaMockPaperInput')?.value, $('aaaMockDateInput')?.value, $('aaaMockMaxInput')?.value);
+    if ($('aaaMockStatus')) $('aaaMockStatus').textContent = res.ok ? '✓ Mock added. Type the marks down the column: Enter moves to the next pupil.' : res.msg;
+    if (res.ok) { if ($('aaaMockPaperInput')) $('aaaMockPaperInput').value = ''; renderMocksPane(); document.querySelector('[data-mock-id="' + res.id + '"] [data-mock-mark]')?.focus(); }
+  });
+  $('aaaMockSheetFile')?.addEventListener('change', e => {
+    const f = e.target.files?.[0];
+    e.target.value = '';
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const res = mockLoadSheetText(String(reader.result || ''));
+      if ($('aaaMockStatus')) $('aaaMockStatus').textContent = res.ok ? ('Read the header row (' + res.headers + ' columns). Pick the three columns below and save the match. Nothing else from the file is kept.') : res.msg;
+      renderMockSheetBox();
+    };
+    reader.readAsText(f);
+  });
+
   function renderCheckpointsPane(){
     const mount = $('aaaCpListMount');
     if (!mount) return;
@@ -26502,6 +26873,9 @@ initPaperworkSection();
     if ($('aaaMatrixRagPane')) $('aaaMatrixRagPane').hidden = tabName !== 'rag';
     if ($('aaaMatrixCheckpointsPane')) $('aaaMatrixCheckpointsPane').hidden = tabName !== 'checkpoints';
     if ($('aaaMatrixEffortPane')) $('aaaMatrixEffortPane').hidden = tabName !== 'effort';
+    if ($('aaaMatrixMocksPane')) $('aaaMatrixMocksPane').hidden = tabName !== 'mocks';
+    if ($('aaaMockDateInput') && !$('aaaMockDateInput').value) $('aaaMockDateInput').value = dateISO(new Date());
+    if (tabName === 'mocks') renderMocksPane();
     renderMatrixRagTable();
     if (tabName === 'checkpoints') renderCheckpointsPane();
     if (tabName === 'effort') renderEffortPane();
@@ -27458,6 +27832,7 @@ initPaperworkSection();
     buildPhoneLiveSyncPayload,
     buildPhoneLiveDashboardHtml,
     openMatrixModal,
+    mocks: { parseCsv: mockParseCsv, add: mockAdd, setScore: mockSetScore, pasteColumn: mockPasteColumn, buildRegisterCsv: mockBuildRegisterCsv, columnText: mockColumnText, loadSheetText: mockLoadSheetText, order: r => mockOrder(r || buildRoster()), pick: (i, n) => { if (n) mockSheetPicks.set(i, n); else mockSheetPicks.delete(i); } },
     computeAttainmentMatrixModel,
     buildMultiSheetMarkbookWorkbook,
     openPupil360Modal,
