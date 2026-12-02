@@ -1097,6 +1097,7 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
     <input type="checkbox" id="aaaEodAutoPopupChk" checked>
     <span>Automatically pop up End-of-Day print &amp; close-out pack when the last lesson of the day is tallied</span>
   </label>
+  <div class="row" data-webmail-kind="handover" data-webmail-status="eodStatus" role="group" aria-label="Email today's handover"></div>
   <p id="eodStatus" class="status" role="status" aria-live="polite"></p>
 </details>
 
@@ -1136,6 +1137,14 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
     <span class="pill ok">🟢 Google Drive Lane: Pupil N only (DAY_PACK_*.zip)</span>
     <span class="pill path-LAUNCH">🔵 School Lane: School Register &amp; School Cloud (local device only, never uploaded)</span>
   </div>
+
+  <div id="aaaQuickLinksShelf" class="row" style="margin:8px 0;align-items:center" hidden></div>
+  <details id="aaaWebmailDetails" class="hub-box" style="margin:8px 0">
+    <summary>School webmail and my school links (this device only)</summary>
+    <p class="hint" style="margin:6px 0">Buttons marked ✉️ open a new message with the subject and summary filled in. You press send; this page sends nothing. The link text always uses Pupil N. What you save here stays in this browser and is left out of backups.</p>
+    <div id="aaaWebmailBox" style="display:flex;flex-direction:column;gap:6px"></div>
+    <p id="aaaWebmailStatus" class="status" role="status" aria-live="polite" style="margin:6px 0 0"></p>
+  </details>
 
   <section id="aaaSchoolCloudDesk" class="aaa-cloud-desk" aria-labelledby="aaaSchoolCloudHeading">
     <div class="aaa-cloud-head">
@@ -1766,6 +1775,7 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
       <span id="aaaMatrixExportPreview" class="hint" style="margin:0"></span>
       <button type="button" id="aaaMatrixSaveCloudXlsxBtn" hidden>☁️ Save .xlsx to Cloud</button>
     </div>
+    <div class="row" data-webmail-kind="matrix" data-webmail-status="aaaMatrixStatus" role="group" aria-label="Email this progress view" style="margin:0 0 6px"></div>
     <p id="aaaMatrixStatus" class="status" role="status" aria-live="polite" style="margin:0 0 6px"></p>
     <div id="aaaMatrixRagMount" class="aaa-rag-wrap" role="region" aria-label="Whole class RAG attainment table"></div>
   </div>
@@ -1900,6 +1910,7 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
     <button type="button" id="aaaQaOpenGraphsBtn">📈 Open Visual Graphs</button>
     <button type="button" id="aaaQaSaveCloudBtn" hidden>☁️ Save QA Pack to Cloud</button>
   </div>
+  <div class="row" data-webmail-kind="qa" data-webmail-status="aaaQaStatus" role="group" aria-label="Email the cohort summary" style="margin:0 0 8px"></div>
   <p id="aaaQaStatus" class="status" role="status" aria-live="polite" style="margin:0 0 8px"></p>
   <div id="aaaQaMount" style="display:grid;gap:10px"></div>
 </dialog>
@@ -27450,6 +27461,203 @@ initPaperworkSection();
     if (!$('aaaCloudBrowserBody')?.hidden) await loadCurrentCloudFolder();
     if ($('aaaQaStatus')) $('aaaQaStatus').textContent = '✓ Saved ' + f.name + ' straight into "' + targetRoot.name + '".';
   });
+  // --- Part 5: School webmail bridge ---
+  // The page sends nothing. It opens a new message in the teacher's own mail with the subject and summary filled
+  // in, and he presses send. The webmail link and addresses live only on this device and are left out of backups.
+  // Link text is always Pupil N: a link stays in browser history. Names can only travel by paste, shield off.
+  var WEBMAIL_KEY = 'mbm_webmail_local_v1';
+  var WEBMAIL_BODY_MAX = 1400;
+  function wmRead(){
+    const raw = read(WEBMAIL_KEY, null);
+    const ok = raw && typeof raw === 'object' && !Array.isArray(raw);
+    const link = ok && typeof raw.link === 'string' && /^https:\/\/[^\s"'<>]+$/i.test(raw.link.trim()) ? raw.link.trim() : '';
+    const shortcuts = ok && Array.isArray(raw.shortcuts) ? raw.shortcuts.filter(s => s && typeof s.label === 'string' && typeof s.to === 'string' && /^[^\s@,;<>"']+@[^\s@,;<>"']+\.[^\s@,;<>"']+$/.test(s.to.trim())).slice(0, 8).map(s => ({ label: s.label.trim().slice(0, 30) || s.to.trim(), to: s.to.trim() })) : [];
+    const links = ok && Array.isArray(raw.links) ? raw.links.filter(s => s && typeof s.label === 'string' && typeof s.url === 'string' && /^https:\/\/[^\s"'<>]+$/i.test(s.url.trim())).slice(0, 6).map(s => ({ label: s.label.trim().slice(0, 30) || 'Link', url: s.url.trim() })) : [];
+    return { link, shortcuts, links };
+  }
+  function wmRenderShelf(){
+    const shelf = $('aaaQuickLinksShelf');
+    if (!shelf) return;
+    const links = wmRead().links;
+    shelf.replaceChildren();
+    shelf.hidden = !links.length;
+    if (!links.length) return;
+    shelf.append(el('strong', {}, 'My school links:'));
+    links.forEach(k => shelf.append(el('a', { class: 'btn', href: k.url, target: '_blank', rel: 'noopener noreferrer' }, k.label + ' ↗')));
+  }
+  function wmComposeUrl(to, subject, body){
+    const cfg = wmRead();
+    let text = String(body || '');
+    if (text.length > WEBMAIL_BODY_MAX) text = text.slice(0, WEBMAIL_BODY_MAX).replace(/\n[^\n]*$/, '') + '\n\n(The full summary is copied: paste it here.)';
+    const q = 'subject=' + encodeURIComponent(String(subject || '')) + '&body=' + encodeURIComponent(text);
+    if (cfg.link) return cfg.link + (cfg.link.includes('?') ? '&' : '?') + (to ? 'to=' + encodeURIComponent(to) + '&' : '') + q;
+    return 'mailto:' + encodeURIComponent(String(to || '')).replace(/%40/g, '@') + '?' + q;
+  }
+  function wmTableHtml(headers, rows){
+    const cell = (t, tag) => '<' + tag + ' style="border:1px solid #52677c;padding:4px 8px;text-align:left">' + escapeHTML(String(t)) + '</' + tag + '>';
+    return '<table style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:14px"><thead><tr>' + headers.map(h => cell(h, 'th')).join('') + '</tr></thead><tbody>'
+      + rows.map(r => '<tr>' + r.map(c => cell(c, 'td')).join('') + '</tr>').join('') + '</tbody></table>';
+  }
+  async function wmCopyRich(text, html){
+    try {
+      if (html && navigator.clipboard && typeof navigator.clipboard.write === 'function' && typeof ClipboardItem === 'function') {
+        await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([text], { type: 'text/plain' }) })]);
+        return true;
+      }
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') { await navigator.clipboard.writeText(text); return true; }
+    } catch (e) { /* falls through: the draft still opens */ }
+    return false;
+  }
+  // kind: 'handover' | 'matrix' | 'qa'. link* is always Pupil N; paste* follows the screen (names only with the shield off).
+  function wmBuild(kind){
+    const roster = buildRoster();
+    const shield = isPrivacyShieldActive();
+    const today = new Date();
+    const dateWords = c3FormatDateInWords(today);
+    if (kind === 'handover') {
+      const iso = dateISO(today);
+      const day = c3CollectPastDays(roster).find(d => d.iso === iso);
+      if (!day) return { ok: false, msg: 'No results saved for today yet, so there is nothing to hand over.' };
+      const mk = lab => {
+        const headers = ['Lesson', 'Got it', 'Nearly', 'Not yet', 'Out', 'Not checked / no result'];
+        const names = arr => arr.map(lab).join(', ') || '-';
+        const rows = day.lessons.map(l => ['P' + l.p + ' ' + l.path + ' ' + l.subj, names(l.groups.got), names(l.groups.nearly), names(l.groups.again), names(l.groups.absent), names(l.groups.unchecked.concat(l.groups.none))]);
+        const text = ['Handover for ' + dateWords + ' (' + day.lessons.length + ' lesson' + (day.lessons.length === 1 ? '' : 's') + ')', '']
+          .concat(rows.map(r => r[0] + '\n  Got it: ' + r[1] + '\n  Nearly: ' + r[2] + '\n  Not yet: ' + r[3] + '\n  Out: ' + r[4] + '\n  Not checked or no result: ' + r[5])).join('\n');
+        return { text, html: wmTableHtml(headers, rows) };
+      };
+      const safe = mk(n => 'Pupil ' + n);
+      const shown = shield ? safe : mk(n => c3ScreenPupilLabel(n, roster));
+      return { ok: true, subject: 'Handover ' + dateWords, linkBody: safe.text, pasteText: shown.text, pasteHtml: shown.html, rows: day.lessons.length };
+    }
+    if (kind === 'matrix') {
+      const pFilter = $('aaaMatrixPathSel')?.value || 'ALL';
+      const tf = matrixActiveTf || resolveTimeframe($('aaaMatrixWindowSel')?.value || 'half_term');
+      const mk = anon => {
+        const m = computeAttainmentMatrixModel(pFilter, tf, anon);
+        const headers = ['Pupil', 'Pathway', 'Attendance', 'Mastery', 'Independence', 'Value added'];
+        const pct = v => (v === null || v === undefined ? '-' : v + '%');
+        const rows = m.rows.map(r => [anon ? 'Pupil ' + r.n : r.label, r.publicPath, pct(r.attPct), pct(r.mastPct), pct(r.indepPct), r.cpDelta === null ? '-' : (r.cpDelta >= 0 ? '+' : '') + r.cpDelta + ' pts']);
+        const text = ['Progress summary (' + (m.timeframe?.label || 'this view') + ', ' + rows.length + ' pupils)', ''].concat(rows.map(r => r[0] + ' (' + r[1] + '): attendance ' + r[2] + ', mastery ' + r[3] + ', independence ' + r[4] + ', value added ' + r[5])).join('\n');
+        return { text, html: wmTableHtml(headers, rows), n: rows.length };
+      };
+      const safe = mk(true);
+      const shown = shield || matrixAnonOverride ? safe : mk(false);
+      return { ok: true, subject: 'Progress summary ' + dateWords, linkBody: safe.text, pasteText: shown.text, pasteHtml: shown.html, rows: safe.n };
+    }
+    if (kind === 'qa') {
+      const qa = compileLeadershipQaModel(qaActiveTf || 'half_term');
+      const na = v => (v === null ? 'n/a' : v + '%');
+      const rows = [
+        ['Attendance', na(qa.attPct)], ['Mastery', na(qa.mastPct)], ['Independence (I)', na(qa.indepPct)],
+        ['Catch-up closure', na(qa.cuClosurePct) + ' (' + qa.cuDone + ' closed, ' + qa.cuOpen + ' open)'],
+        ['Active targets', qa.activeTargets + ' (' + qa.readyCount + ' ready to sign off)'],
+        ['Assessment value added', qa.avgDelta === null ? 'No baseline-to-latest pair yet' : (qa.avgDelta >= 0 ? '+' : '') + qa.avgDelta + '% average shift']
+      ];
+      const text = ['Cohort summary (' + qa.timeframe.label + ', ' + qa.pupilCount + ' pupils, anonymised)', ''].concat(rows.map(r => '- ' + r[0] + ': ' + r[1])).join('\n');
+      return { ok: true, subject: 'Cohort summary ' + dateWords, linkBody: text, pasteText: text, pasteHtml: wmTableHtml(['Measure', 'Result'], rows), rows: rows.length };
+    }
+    return { ok: false, msg: 'Unknown summary.' };
+  }
+  async function wmOpen(kind, to, statusEl){
+    const built = wmBuild(kind);
+    if (!built.ok) { if (statusEl) statusEl.textContent = built.msg; return built; }
+    const copied = await wmCopyRich(built.pasteText, built.pasteHtml);
+    const url = wmComposeUrl(to, built.subject, built.linkBody);
+    if (url.startsWith('mailto:')) location.href = url;
+    else window.open(url, '_blank', 'noopener');
+    if (statusEl) statusEl.textContent = 'Opened a draft' + (to ? ' to ' + to : '') + '. Nothing is sent until you press send.' + (copied ? ' A table is copied too: paste it into the message if you want it laid out.' : '');
+    return { ...built, url, copied };
+  }
+  function wmRenderButtons(){
+    const cfg = wmRead();
+    document.querySelectorAll('[data-webmail-kind]').forEach(wrap => {
+      const kind = wrap.getAttribute('data-webmail-kind');
+      const statusEl = $(wrap.getAttribute('data-webmail-status') || '') || null;
+      wrap.replaceChildren();
+      const main = el('button', { type: 'button', 'data-webmail-open': kind }, cfg.link ? '✉️ Open in school webmail' : '✉️ Open as an email');
+      main.onclick = () => wmOpen(kind, '', statusEl);
+      wrap.append(main);
+      cfg.shortcuts.forEach((s, i) => {
+        const b = el('button', { type: 'button', 'data-webmail-open': kind, 'data-webmail-to': String(i) }, '✉️ To ' + s.label);
+        b.onclick = () => wmOpen(kind, s.to, statusEl);
+        wrap.append(b);
+      });
+      const copy = el('button', { type: 'button', 'data-webmail-copy': kind }, '📋 Copy as a table');
+      copy.onclick = async () => {
+        const built = wmBuild(kind);
+        if (!built.ok) { if (statusEl) statusEl.textContent = built.msg; return; }
+        const ok = await wmCopyRich(built.pasteText, built.pasteHtml);
+        if (statusEl) statusEl.textContent = ok ? 'Copied as a table. Paste it into your email.' : 'This device would not copy that. Select the text and copy it by hand.';
+      };
+      wrap.append(copy);
+    });
+  }
+  function wmRenderSettings(){
+    const box = $('aaaWebmailBox');
+    if (!box) return;
+    const cfg = wmRead();
+    const st = $('aaaWebmailStatus');
+    box.replaceChildren();
+    const linkIn = el('input', { type: 'url', id: 'aaaWebmailLinkInput', maxlength: '300', autocomplete: 'off', placeholder: 'https://… your webmail "new message" link (leave empty to use this device\'s mail app)', 'aria-label': 'School webmail new-message link' });
+    linkIn.value = cfg.link;
+    const list = el('div', { style: 'display:flex;flex-direction:column;gap:6px' });
+    const rows = cfg.shortcuts.concat([{ label: '', to: '' }]).slice(0, 8);
+    rows.forEach((s, i) => {
+      const r = el('div', { class: 'row', style: 'margin:0' });
+      const l = el('input', { type: 'text', maxlength: '30', placeholder: 'Who (e.g. TA team)', 'data-webmail-label': String(i), 'aria-label': 'Shortcut ' + (i + 1) + ' name', style: 'flex:1;min-width:120px', autocomplete: 'off' });
+      const t = el('input', { type: 'email', maxlength: '120', placeholder: 'Email address', 'data-webmail-addr': String(i), 'aria-label': 'Shortcut ' + (i + 1) + ' email address', style: 'flex:2;min-width:180px', autocomplete: 'off' });
+      l.value = s.label; t.value = s.to;
+      r.append(l, t);
+      list.append(r);
+    });
+    const linkList = el('div', { style: 'display:flex;flex-direction:column;gap:6px' });
+    cfg.links.concat([{ label: '', url: '' }]).slice(0, 6).forEach((k, i) => {
+      const r = el('div', { class: 'row', style: 'margin:0' });
+      const l = el('input', { type: 'text', maxlength: '30', placeholder: 'Name (e.g. Shared folder)', 'data-quicklink-label': String(i), 'aria-label': 'School link ' + (i + 1) + ' name', style: 'flex:1;min-width:120px', autocomplete: 'off' });
+      const u = el('input', { type: 'url', maxlength: '300', placeholder: 'https://…', 'data-quicklink-url': String(i), 'aria-label': 'School link ' + (i + 1) + ' web address', style: 'flex:2;min-width:180px', autocomplete: 'off' });
+      l.value = k.label; u.value = k.url;
+      r.append(l, u);
+      linkList.append(r);
+    });
+    const save = el('button', { type: 'button', class: 'primary', id: 'aaaWebmailSaveBtn' }, 'Save on this device');
+    save.onclick = () => {
+      const link = linkIn.value.trim();
+      if (link && !/^https:\/\/[^\s"'<>]+$/i.test(link)) { if (st) st.textContent = 'The link must start with https:// and have no spaces.'; return; }
+      const shortcuts = [];
+      let bad = 0;
+      list.querySelectorAll('[data-webmail-addr]').forEach(t => {
+        const to = t.value.trim();
+        const label = list.querySelector('[data-webmail-label="' + t.getAttribute('data-webmail-addr') + '"]').value.trim();
+        if (!to && !label) return;
+        if (!/^[^\s@,;<>"']+@[^\s@,;<>"']+\.[^\s@,;<>"']+$/.test(to)) { bad++; return; }
+        shortcuts.push({ label: label || to, to });
+      });
+      if (bad) { if (st) st.textContent = bad + ' shortcut' + (bad === 1 ? ' has' : 's have') + ' no valid email address. Fix or clear ' + (bad === 1 ? 'it' : 'them') + ' first.'; return; }
+      const links = [];
+      let badLinks = 0;
+      linkList.querySelectorAll('[data-quicklink-url]').forEach(u => {
+        const url = u.value.trim();
+        const label = linkList.querySelector('[data-quicklink-label="' + u.getAttribute('data-quicklink-url') + '"]').value.trim();
+        if (!url && !label) return;
+        if (!/^https:\/\/[^\s"'<>]+$/i.test(url)) { badLinks++; return; }
+        links.push({ label: label || 'Link', url });
+      });
+      if (badLinks) { if (st) st.textContent = badLinks + ' school link' + (badLinks === 1 ? ' does' : 's do') + ' not start with https://. Fix or clear ' + (badLinks === 1 ? 'it' : 'them') + ' first.'; return; }
+      write(WEBMAIL_KEY, { v: 1, link, shortcuts, links });
+      if (st) st.textContent = '✓ Saved on this device only. It is not in your backup and never leaves this browser.';
+      wmRenderSettings(); wmRenderButtons(); wmRenderShelf();
+    };
+    const clear = el('button', { type: 'button', id: 'aaaWebmailClearBtn' }, 'Clear');
+    clear.onclick = () => { try { localStorage.removeItem(WEBMAIL_KEY); } catch (e) {} if (st) st.textContent = 'Cleared.'; wmRenderSettings(); wmRenderButtons(); wmRenderShelf(); };
+    const act = el('div', { class: 'row', style: 'margin:0' });
+    act.append(save, clear);
+    box.append(linkIn, el('p', { class: 'hint', style: 'margin:0' }, 'Up to 8 people you email often:'), list, el('p', { class: 'hint', style: 'margin:0' }, 'Up to 6 school web pages you open often (shared folder, staff page). They show as buttons at the top of this desk:'), linkList, act);
+  }
+  wmRenderSettings();
+  wmRenderShelf();
+  wmRenderButtons();
+
   $('aaaQaCopyBriefBtn')?.addEventListener('click', () => {
     const qa = compileLeadershipQaModel(qaActiveTf || 'half_term');
     const summary = [
@@ -27838,6 +28046,7 @@ initPaperworkSection();
     buildPhoneLiveSyncPayload,
     buildPhoneLiveDashboardHtml,
     openMatrixModal,
+    webmail: { build: wmBuild, url: wmComposeUrl, read: wmRead, open: wmOpen },
     mocks: { parseCsv: mockParseCsv, add: mockAdd, setScore: mockSetScore, pasteColumn: mockPasteColumn, buildRegisterCsv: mockBuildRegisterCsv, columnText: mockColumnText, loadSheetText: mockLoadSheetText, order: r => mockOrder(r || buildRoster()), pick: (i, n) => { if (n) mockSheetPicks.set(i, n); else mockSheetPicks.delete(i); } },
     computeAttainmentMatrixModel,
     buildMultiSheetMarkbookWorkbook,
