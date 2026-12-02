@@ -2250,7 +2250,7 @@ function qqBuildPlan(path, subj){
   // Lessons moved on in an earlier term (kept on this device) still count.
   Object.keys(store.slots).forEach(id => {
     const e = store.slots[id];
-    if (e && e.path === path && e.subj === subj && e.iso < termStartISO && (e.verdict === 'moved' || e.verdict === 'projected') && e.code) done.add(e.code);
+    if (e && e.path === path && e.subj === subj && e.iso < termStartISO && e.verdict === 'moved' && e.code) done.add(e.code);
   });
   const weekSlots = qqWeekSlots(path, subj);
   const byWN = {};
@@ -2273,7 +2273,7 @@ function qqBuildPlan(path, subj){
       else if (ended) {
         outcome = qqTallyOutcome(w, ws.day, ws.p, pupils, tallies);
         if (!outcome && iso === dateISO(now)) { verdict = 'projected'; source = 'unsaved-today'; }
-        else if (outcome && !outcome.decided) { verdict = 'projected'; source = 'unknowns'; }
+        else if (outcome && !outcome.decided) { verdict = 'stay'; source = 'unknowns'; } // safe default: a wrong stay shows at once
         else { verdict = outcome && outcome.moved ? 'moved' : 'stay'; source = outcome ? 'tally' : 'none'; }
       } else { verdict = 'projected'; source = 'projected'; }
       const taughtCode = (outcome && outcome.code) || plannedCode;
@@ -2331,7 +2331,7 @@ function qqCardLine(slot, path){
   if (e.source === 'manual') status = e.verdict === 'moved' ? ' You marked it taught: the next slot moves on.' : ' You marked it not taught: it stays next.';
   else if (e.source === 'tally') status = e.verdict === 'moved' ? ' ' + e.outcome.present + ' of ' + e.outcome.size + ' were in: the next slot moves on.' : ' Only ' + e.outcome.present + ' of ' + e.outcome.size + ' were in: it stays next (re-run).';
   else if (e.source === 'none') status = ' Nothing saved for this lesson, so it stays next.';
-  else if (e.source === 'unknowns') status = ' ' + e.outcome.unknown + (e.outcome.unknown === 1 ? ' pupil has' : ' pupils have') + ' no mark: absent, or not checked? Until you mark them or tap a button, later slots assume it went ahead.';
+  else if (e.source === 'unknowns') status = ' ' + e.outcome.unknown + (e.outcome.unknown === 1 ? ' pupil has' : ' pupils have') + ' no mark: absent, or not checked? Until you mark them or tap a button, this lesson stays next.';
   else if (e.source === 'unsaved-today') status = ' Not saved yet. Later slots assume it went ahead until today\'s tallies are in.';
   else status = ' Later slots assume this one goes ahead.';
   box.append(el('p', {}, what + status));
