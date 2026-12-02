@@ -493,8 +493,19 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 .c3-groups-box{display:flex;flex-direction:column;gap:4px;padding:6px 8px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:15px;max-width:100%}
 .c3-group-line{overflow-wrap:anywhere}
 .c3-change-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:4px 10px;border:1.5px solid var(--accent);border-radius:8px;background:var(--bg);color:var(--accent);font-size:14.5px;font-weight:650;text-decoration:none;max-width:100%;box-sizing:border-box}
+.c3-amend-date{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;max-width:100%}
+.c3-amend-date label{font-weight:650}
+.c3-amend-box{display:flex;flex-direction:column;gap:8px;padding:8px;border-radius:8px;background:var(--bg);border:1px dashed var(--accent);max-width:100%;min-width:0}
+.c3-amend-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line);max-width:100%;min-width:0}
+.c3-amend-row:last-child{border-bottom:0}
+.c3-amend-row strong{flex:0 0 100%}
+.c3-amend-row label{display:flex;flex-direction:column;gap:2px;font-size:14px;min-width:0;flex:1 1 130px}
+.c3-amend-row select,.c3-amend-row input,.c3-amend-box select,.c3-amend-box input,.c3-amend-box textarea{max-width:100%;min-height:44px;box-sizing:border-box}
+.c3-amend-row .c3-amend-note{flex:2 1 220px}
+.c3-amend-hist{font-size:13.5px;color:var(--ink);opacity:.85;flex:0 0 100%;overflow-wrap:anywhere}
+.c3-amend-actions{display:flex;flex-wrap:wrap;gap:8px}
 @media(max-width:580px){
-  .c3-day-bar button,.c3-past-head button,.c3-change-link{width:100%}
+  .c3-day-bar button,.c3-past-head button,.c3-change-link,.c3-amend-actions button,.c3-amend-date button{width:100%}
   .c3-day-toggle{padding:9px 10px}
   .c3-day-body{padding:8px 10px}
 }
@@ -544,6 +555,7 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 .aaa-cloud-desk{margin:10px 0 12px;padding:12px 14px;border:2px solid var(--accent);border-radius:12px;background:var(--bg);display:grid;gap:10px}
 .aaa-cloud-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
 .aaa-cloud-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media (max-width:600px){#aaaMobileFilesBtn{order:-1}}
 .aaa-cloud-crumbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px;border:1.5px solid var(--line);border-radius:10px;background:var(--soft)}
 .aaa-cloud-crumbs button{min-height:40px;font-size:14.5px;padding:4px 10px}
 .aaa-cloud-pins{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -1092,8 +1104,17 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 <details id="pastDaysDetails" class="panel">
   <summary id="pastDaysSummary">4 · Past days</summary>
   <div class="c3-past-head">
-    <p class="hint" id="pastDaysHint" style="margin:0">Look back at saved lesson results by day, or save a copy of tally files without changing your End-of-day pack.</p>
+    <p class="hint" id="pastDaysHint" style="margin:0">Look back at lesson results by day. Tap a day, then <strong>Amend this day</strong> to change a result, add a lesson you didn't record, or add an observation. Late entries keep the lesson's own date.</p>
     <button type="button" id="c3SaveAllPastBtn" hidden>Save all past days</button>
+  </div>
+  <div class="c3-amend-date" role="group" aria-label="Amend a day with no results yet">
+    <label for="c3AmendDateInput">Amend another date</label>
+    <input type="date" id="c3AmendDateInput">
+    <button type="button" id="c3AmendDateBtn">Open this day</button>
+  </div>
+  <div id="pastUndoBar" class="undo-bar" hidden role="status">
+    <span id="pastUndoText">Updated</span>
+    <button type="button" id="pastUndoBtn">Undo</button>
   </div>
   <p id="c3PastStatus" class="status" role="status" aria-live="polite"></p>
   <div id="pastDaysList" class="c3-past-list" role="region" aria-label="Past school days with saved results"></div>
@@ -1147,6 +1168,7 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
       </div>
     </div>
 
+    <p class="hint" id="aaaFolderDeviceHint">Folder links stay on the device where you made them. On a phone, use <b>Open files</b> or <b>Load school sync</b>. On the school PC, pick a folder <em>inside</em> Documents, not Documents itself.</p>
     <div class="aaa-cloud-bar" role="group" aria-label="Attached folder connection controls">
       <button type="button" class="primary" id="aaaAttachSchoolCloudBtn">Attach folder (live read &amp; edit)</button>
       <button type="button" class="primary" id="aaaReconnectCloudBtn" hidden>Reconnect folder</button>
@@ -1337,7 +1359,7 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
         <button type="button" class="primary" id="aaaOpenMatrixBtn">📊 Attainment, Effort &amp; Mastery Matrix</button>
         <button type="button" class="primary" id="aaaOpenPupil360Btn">🎯 Pupil 360° IEDP &amp; Intervention Console</button>
         <button type="button" id="aaaOpenQaPackBtn">🏛️ Leadership &amp; QA Inspection Pack</button>
-        <button type="button" id="aaaExportXlsxMarkbookBtn">📗 Export Multi-Sheet Markbook (.xlsx)</button>
+        <button type="button" id="aaaExportXlsxMarkbookBtn">📗 Export whole-class markbook (.xlsx)</button>
       </div>
       <div class="row">
         <button type="button" class="primary" id="aaaOpenWeeklyReportsBtn">📊 Weekly Pupil Reports (Print &amp; Save)</button>
@@ -1728,7 +1750,9 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
       <button type="button" id="aaaMatrixAnonBtn" aria-pressed="false">Labels: Local display</button>
       <button type="button" id="aaaMatrixOpenGraphsBtn">📈 View as Graphs</button>
       <button type="button" class="primary" id="aaaMatrixPrintBtn">🖨️ Print A4 Matrix</button>
-      <button type="button" id="aaaMatrixExportXlsxBtn">📗 Export Markbook (.xlsx)</button>
+      <button type="button" id="aaaMatrixExportXlsxBtn">📗 Export this view (.xlsx)</button>
+      <button type="button" id="aaaMatrixExportWholeBtn">📗 Export whole class (.xlsx)</button>
+      <span id="aaaMatrixExportPreview" class="hint" style="margin:0"></span>
       <button type="button" id="aaaMatrixSaveCloudXlsxBtn" hidden>☁️ Save .xlsx to Cloud</button>
     </div>
     <p id="aaaMatrixStatus" class="status" role="status" aria-live="polite" style="margin:0 0 6px"></p>
@@ -1761,7 +1785,7 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
     <div class="row" style="margin:6px 0">
       <label for="aaaEffortWeekSel" style="margin:0">Week:</label>
       <select id="aaaEffortWeekSel" aria-label="Select week for effort grading" style="width:auto;min-width:130px"></select>
-      <button type="button" id="aaaEffortFillGoodBtn">Set unmarked to 2 · Good</button>
+      <button type="button" id="aaaEffortFillGoodBtn">Set ticked (unmarked) to 2 · Good</button>
       <span class="hint" style="font-size:13.5px">1 = Outstanding · 2 = Good · 3 = Variable · 4 = Support needed (feeds Weekly Reports &amp; APDR automatically)</span>
     </div>
     <p id="aaaEffortStatus" class="status" role="status" aria-live="polite" style="margin:0 0 6px"></p>
@@ -2208,23 +2232,29 @@ function qqPeriodEnd(d, p){
   const [h, m] = String(row ? row.end : '23:59').split(':').map(Number);
   return new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m);
 }
-/* What the saved tallies say about one slot: null when nothing was saved for it. */
+/* What the saved tallies say about one slot: null when nothing was saved for it.
+   Present = a saved result other than absent or not checked. A pupil with no saved mark is unknown, never present.
+   decided is false when the unknowns could swing the half-the-group rule either way. */
 function qqTallyOutcome(w, day, p, pupils, tallies){
-  let any = false, absent = 0;
+  let any = false, absent = 0, present = 0;
   const codes = {};
   pupils.forEach(n => {
     const rec = tallies[[w, day, p, n].join('|')];
     if (!rec) return;
     any = true;
-    if (rec.state === 'absent') absent += 1;
+    const st = String(rec.state || '');
+    if (st === 'absent') absent += 1;
+    else if (st && st !== 'unchecked') present += 1;
     const c = String(rec.code || '').trim();
     if (c) codes[c] = (codes[c] || 0) + 1;
   });
   if (!any) return null;
   const size = pupils.length;
-  const present = Math.max(0, size - absent);
+  const unknown = Math.max(0, size - absent - present);
+  const movesIf = k => k > 0 && k * 2 >= size;
+  const low = movesIf(present), high = movesIf(present + unknown);
   const code = Object.keys(codes).sort((a, b) => codes[b] - codes[a])[0] || '';
-  return { present, size, code, moved: present > 0 && present * 2 >= size };
+  return { present, absent, unknown, size, code, moved: low, decided: low === high };
 }
 function qqBuildPlan(path, subj){
   const key = path + '|' + subj;
@@ -2263,11 +2293,12 @@ function qqBuildPlan(path, subj){
       else if (ended) {
         outcome = qqTallyOutcome(w, ws.day, ws.p, pupils, tallies);
         if (!outcome && iso === dateISO(now)) { verdict = 'projected'; source = 'unsaved-today'; }
+        else if (outcome && !outcome.decided) { verdict = 'stay'; source = 'unknowns'; } // safe default: a wrong stay shows at once
         else { verdict = outcome && outcome.moved ? 'moved' : 'stay'; source = outcome ? 'tally' : 'none'; }
       } else { verdict = 'projected'; source = 'projected'; }
       const taughtCode = (outcome && outcome.code) || plannedCode;
       if ((verdict === 'moved' || verdict === 'projected') && queue.includes(taughtCode)) done.add(taughtCode);
-      if (source === 'tally' || source === 'none') {
+      if (source === 'tally' || source === 'none' || source === 'unknowns') {
         const rec = { iso, p: ws.p, path, subj, code: taughtCode, verdict, src: source };
         if (!saved || saved.src !== 'manual' && (saved.verdict !== rec.verdict || saved.code !== rec.code || saved.src !== rec.src)) {
           store.slots[id] = rec;
@@ -2320,6 +2351,7 @@ function qqCardLine(slot, path){
   if (e.source === 'manual') status = e.verdict === 'moved' ? ' You marked it taught: the next slot moves on.' : ' You marked it not taught: it stays next.';
   else if (e.source === 'tally') status = e.verdict === 'moved' ? ' ' + e.outcome.present + ' of ' + e.outcome.size + ' were in: the next slot moves on.' : ' Only ' + e.outcome.present + ' of ' + e.outcome.size + ' were in: it stays next (re-run).';
   else if (e.source === 'none') status = ' Nothing saved for this lesson, so it stays next.';
+  else if (e.source === 'unknowns') status = ' ' + e.outcome.unknown + (e.outcome.unknown === 1 ? ' pupil has' : ' pupils have') + ' no mark: absent, or not checked? Until you mark them or tap a button, this lesson stays next.';
   else if (e.source === 'unsaved-today') status = ' Not saved yet. Later slots assume it went ahead until today\'s tallies are in.';
   else status = ' Later slots assume this one goes ahead.';
   box.append(el('p', {}, what + status));
@@ -2691,7 +2723,8 @@ const ALL_BACKUP_UNDO_KEYS = [
   KEYS.subjectSettings, KEYS.profile, KEYS.qcQueue,
   'mbm_paperwork_v1', 'mbm_iedp_plan_v1', 'mbm_class_record_v1',
   'mbm_book_marking_v1', 'mbm_evidence_counts_v1', 'mbm_coverage_taught_v1',
-  'mbm_coverage_map_v1', 'mbm_owl_aids_v1', PRACTICAL_EXPORTED_KEY, SESSION_OVERRIDES_KEY, APPLIED_SYNC_KEY, REQUEST_LEDGER_KEY
+  'mbm_coverage_map_v1', 'mbm_owl_aids_v1', PRACTICAL_EXPORTED_KEY, SESSION_OVERRIDES_KEY, APPLIED_SYNC_KEY, REQUEST_LEDGER_KEY,
+  'mbm_assessments_v1', 'mbm_effort_log_v1', 'mbm_interventions_v1', 'mbm_subject_queue_v1'
 ];
 
 function resolveValidPracticalPupil(rawPupil, roster = buildRoster()){
@@ -2776,6 +2809,10 @@ function addDirectTargetEvidence(n, targetId, entry){
     code: String(entry?.code || '').trim().slice(0, 40),
     subj: String(entry?.subj || '').trim().slice(0, 40)
   };
+  if (entry?.enteredLate) {
+    evRec.enteredLate = true;
+    evRec.amendedAt = new Date().toISOString();
+  }
   if (!Array.isArray(t.evidenceLog)) t.evidenceLog = [];
   t.evidenceLog.push(evRec);
   t.lastChanged = evRec.date;
@@ -2789,7 +2826,7 @@ window.aaaDirectEvidence = { readActiveTargetsForPupil, getLatestDirectEvidenceF
 const undoStack = [];
 function refreshUndoBars(){
   const top = undoStack[undoStack.length - 1] || null;
-  ['brief', 'morning', 'eod', 'hub'].forEach(prefix => {
+  ['brief', 'morning', 'eod', 'hub', 'past'].forEach(prefix => {
     const bar = $(prefix + 'UndoBar'), txt = $(prefix + 'UndoText'), btn = $(prefix + 'UndoBtn');
     if (!bar || !txt || !btn) return;
     if (top && prefix === top.kind) {
@@ -2812,6 +2849,7 @@ function saveUndoSnapshot(kind, labelText){
     briefRaw: localStorage.getItem(KEYS.brief),
     lessonTodayRaw: localStorage.getItem(KEYS.lessonToday)
   };
+  if (kind === 'past') snap.iedpRaw = localStorage.getItem('mbm_iedp_plan_v1');
   if (kind === 'hub') {
     snap.fullKeys = {};
     ALL_BACKUP_UNDO_KEYS.forEach(k => {
@@ -2852,7 +2890,9 @@ function runUndo(){
     if (Object.prototype.hasOwnProperty.call(u, 'lessonTodayRaw') && u.lessonTodayRaw !== localStorage.getItem(KEYS.lessonToday)) {
       restoreRawKey(KEYS.lessonToday, u.lessonTodayRaw);
     }
+    if (Object.prototype.hasOwnProperty.call(u, 'iedpRaw')) restoreRawKey('mbm_iedp_plan_v1', u.iedpRaw);
   }
+  qqCache = null;
   if (typeof c1ResetTransientNotices === 'function') c1ResetTransientNotices();
   refreshUndoBars();
   renderAll();
@@ -2862,6 +2902,7 @@ function runUndo(){
 $('briefUndoBtn').onclick = runUndo;
 $('morningUndoBtn').onclick = runUndo;
 $('eodUndoBtn').onclick = runUndo;
+if ($('pastUndoBtn')) $('pastUndoBtn').onclick = runUndo;
 $('hubUndoBtn').onclick = runUndo;
 
 // --- Shared Attendance Marks ("Out today" & "Back in now" identical across A and B) ---
@@ -5356,9 +5397,12 @@ async function c2LoadManifestFile(file){
     return;
   }
   try {
-    const parsed = c2ParseEveningManifest(JSON.parse(await file.text()));
+    const raw = JSON.parse(await file.text());
+    const parsed = c2ParseEveningManifest(raw);
     if (!parsed) {
-      $('c2MorningStatus').textContent = 'Manifest not loaded: expected builtFromMarksSaved or packs list.';
+      $('c2MorningStatus').textContent = (raw && raw.schema === 'mbm_my_tools_safe_backup_v1')
+        ? 'This is a My tools backup, not a print manifest. Nothing was changed. To put it back: All tools > Offline hub > Restore backup (.json).'
+        : 'This file is not an evening print manifest. Nothing was changed.';
       return;
     }
     c2LoadedManifest = parsed;
@@ -5507,7 +5551,9 @@ function setBriefPupilTally(slot, effPath, n, nextState, nextNote, skipUndo = fa
   write(KEYS.tracker, tracker);
   write(KEYS.tally, tallies);
   write(KEYS.qcQueue, sendQueue);
-  if (nextState !== undefined) window.mbmStep2?.onTally?.(slot, effPath, n, nextState);
+  // Look-back amends (Past days) must not nudge today's Room brief or pop today's print sheet
+  const lookBack = !!window.__mbmPastAmending;
+  if (nextState !== undefined && !lookBack) window.mbmStep2?.onTally?.(slot, effPath, n, nextState);
   if (reRender) {
     renderAll();
   } else {
@@ -5522,8 +5568,8 @@ function setBriefPupilTally(slot, effPath, n, nextState, nextNote, skipUndo = fa
     renderEndOfDayPack(now, curRoster);
     renderOfflineHub(now, curRoster);
   }
-  if (nextState) window.aaaHooks?.onLessonTallied?.(slot, false);
-  window.mbmRefreshPacks?.();
+  if (nextState && !lookBack) window.aaaHooks?.onLessonTallied?.(slot, false);
+  if (!lookBack) window.mbmRefreshPacks?.();
 }
 
 function setBriefPupilMeta(slot, effPath, n, patch){
@@ -5605,7 +5651,7 @@ function buildBriefModel(slot, roster = buildRoster()){
     const curRec = tallies[[slot.w, slot.day, slot.p, n].join('|')] || {};
     const curState = ['got', 'nearly', 'again', 'absent', 'unchecked'].includes(curRec.state) ? curRec.state : '';
     const curNote = String(curRec.note || '');
-    const curSupport = curRec.support === 'WS' ? 'WS' : (curState === 'got' ? (curRec.support || 'I') : '');
+    const curSupport = curRec.support === 'WS' ? 'WS' : (curState === 'got' && curRec.support === 'I' ? 'I' : '');
     const curBarrier = typeof curRec.barrier === 'string' ? curRec.barrier : '';
     const out = isPupilAbsentInSlot(n, slot.w, slot.day, slot.p, tallies, tracker, roster);
     const last = lastSubjectTallyForPupil(n, effPath, slot.subject, slot.w, slot.day, slot.p, tallies);
@@ -5783,16 +5829,16 @@ function renderRoomBrief(activeCtx, roster = buildRoster()){
     beforeBar = el('div', { id: 'briefBeforeBar', class: 'aaa-before-bar', 'aria-live': 'polite' });
     stats.insertAdjacentElement('afterend', beforeBar);
   }
-  let gotICnt = 0, gotWSCnt = 0, partCnt = 0, unchkCnt = 0;
+  let gotICnt = 0, gotWSCnt = 0, gotUCnt = 0, partCnt = 0, unchkCnt = 0;
   m.rows.forEach(r => {
     if (r.out) return;
-    if (r.curState === 'got') { if (r.curSupport === 'WS') gotWSCnt++; else gotICnt++; }
+    if (r.curState === 'got') { if (r.curSupport === 'WS') gotWSCnt++; else if (r.curSupport === 'I') gotICnt++; else gotUCnt++; }
     else if (r.curState === 'nearly' || r.curState === 'again') partCnt++;
     else if (r.curState === 'unchecked') unchkCnt++;
   });
-  const checkedNow = gotICnt + gotWSCnt + partCnt;
+  const checkedNow = gotICnt + gotWSCnt + gotUCnt + partCnt;
   beforeBar.textContent = m.rows.length + ' expected · '
-    + checkedNow + ' checked (' + gotICnt + ' independent, ' + gotWSCnt + ' with support' + (partCnt ? (', ' + partCnt + ' follow-up') : '') + ') · '
+    + checkedNow + ' checked (' + gotICnt + ' independent, ' + gotWSCnt + ' with support' + (gotUCnt ? (', ' + gotUCnt + ' support not recorded') : '') + (partCnt ? (', ' + partCnt + ' follow-up') : '') + ') · '
     + unchkCnt + ' present, not checked · '
     + m.outCount + ' absent.';
   window.aaaHooks?.renderBriefTaClusterAndNudge?.(m, beforeBar);
@@ -6037,7 +6083,12 @@ function renderRoomBrief(activeCtx, roster = buildRoster()){
       evGrid.append(refInp, nextInp, tSel);
       const pinBtn = el('button', { type: 'button', 'data-ev-save': r.n }, 'Pin note to IEDP target evidence');
       pinBtn.onclick = () => {
-        const obsTxt = noteInput.value.trim() || ('Demonstrated ' + stateLabel(r.curState || 'got') + ' in ' + slot.subject);
+        const obsTxt = noteInput.value.trim();
+        if (!obsTxt) {
+          if ($('briefStatus')) $('briefStatus').textContent = 'Type what Pupil ' + r.n + ' did, or tap a note chip, before pinning it as evidence.';
+          noteInput.focus();
+          return;
+        }
         const promptTxt = r.curState === 'got'
           ? (r.curSupport === 'WS' ? 'With support (WS)' : 'Independent (I)')
           : (r.curBarrier ? ('Barrier: ' + r.curBarrier) : stateLabel(r.curState || ''));
@@ -6714,7 +6765,8 @@ function markLessonSafeAllGotIt(c, undoTarget = 'eod'){
       if (prev && ['got', 'nearly', 'again', 'absent', 'unchecked'].includes(prev.state)) {
         return;
       }
-      const nextRec = { ...(prev || {}), code: effCode, path: c.path, subj: c.subj, state: 'got', support: 'I', note: prev?.note || '', ts: nowIso };
+      // Bulk fill records Got it but not how: support stays unrecorded until the teacher marks I or WS.
+      const nextRec = { ...(prev || {}), code: effCode, path: c.path, subj: c.subj, state: 'got', bulk: true, note: prev?.note || '', ts: nowIso };
       writeTallyEntrySafe(tallies, c.w, c.d, c.p, n, nextRec, slotDateStr);
       c1RunAutoCloseForPupil(slotObj, c.path, n, 'got', effCode, tallies, tracker, roster);
     }
@@ -7180,7 +7232,7 @@ function c3ScreenPupilLabel(n, roster){
 function c3CollectPastDays(roster = buildRoster()){
   const tallies = read(KEYS.tally, {}) || {};
   const sendQueue = read(KEYS.qcQueue, {}) || {};
-  const VALID_STATES = new Set(['got', 'nearly', 'again', 'absent']);
+  const VALID_STATES = new Set(['got', 'nearly', 'again', 'absent', 'unchecked']);
 
   // Group saved exit results strictly from mbm_exit_tally_v1 into day -> lesson buckets
   const dayBuckets = new Map();
@@ -7246,6 +7298,7 @@ function c3CollectPastDays(roster = buildRoster()){
       const qid = queueIDFor(c.w, c.d, c.p, c.path, c.code);
       const directQ = sendQueue[qid];
       let savedInPack = !!(directQ && typeof directQ.sentCSV === 'string' && directQ.sentCSV === csv);
+      const everSaved = !!(directQ && typeof directQ.sentCSV === 'string' && directQ.sentCSV);
       if (!savedInPack) {
         savedInPack = Object.values(sendQueue).some(e =>
           e?.c && +e.c.w === +c.w && e.c.d === c.d && +e.c.p === +c.p && e.c.path === c.path && typeof e.sentCSV === 'string' && e.sentCSV === csv
@@ -7257,10 +7310,10 @@ function c3CollectPastDays(roster = buildRoster()){
       lRec.explicitPupils.forEach(n => { if (!rosterNums.includes(n)) rosterNums.push(n); });
       rosterNums.sort((a, b) => a - b);
 
-      const groups = { got: [], nearly: [], again: [], absent: [], none: [] };
+      const groups = { got: [], nearly: [], again: [], absent: [], unchecked: [], none: [] };
       rosterNums.forEach(n => {
         const st = tallies[[dEntry.w, dEntry.day, lRec.p, n].join('|')]?.state;
-        if (st === 'got' || st === 'nearly' || st === 'again' || st === 'absent') {
+        if (st === 'got' || st === 'nearly' || st === 'again' || st === 'absent' || st === 'unchecked') {
           groups[st].push(n);
         } else {
           // Missing result is strictly unknown ("no result"), never counted or shown as Out
@@ -7281,6 +7334,7 @@ function c3CollectPastDays(roster = buildRoster()){
         lessonOpen: !!tInfo.lessonOpen,
         canOpenInBrief: !!lRec.ttRow,
         savedInPack,
+        changedSinceSaved: !savedInPack && everSaved,
         groups,
         c,
         csv
@@ -7290,7 +7344,9 @@ function c3CollectPastDays(roster = buildRoster()){
     if (!lessons.length) return;
     lessons.sort((a, b) => a.p - b.p || PATHWAYS.indexOf(a.path) - PATHWAYS.indexOf(b.path));
     const allSaved = lessons.every(l => l.savedInPack);
+    const changedSinceSaved = !allSaved && lessons.some(l => l.changedSinceSaved);
     days.push({
+      changedSinceSaved,
       w: dEntry.w,
       day: dEntry.day,
       iso: dEntry.iso,
@@ -7374,6 +7430,324 @@ function c3OpenPastDaysSection(){
   $('pastDaysSummary')?.focus({ preventScroll: true });
 }
 
+// --- Batch 2: look back and amend past days ---
+// Every amended or late record keeps the lesson's own date, gains enteredLate + amendedAt,
+// and keeps its last 3 previous values in hist. One Undo per save restores the stores byte-equal.
+var c3AmendDays = new Set();      // day isos open for amending (transient)
+var c3ExtraDays = new Set();      // day isos picked with "Amend another date" (transient)
+var c3AmendDrafts = new Map();    // 'w|day|p|path|n' -> unsaved edits; survives the 30s re-render
+var c3AddLessonOpen = new Set();  // day isos with the add-lesson form showing
+const C3_AMEND_STATES = [['', 'No result'], ['got', 'Got it'], ['nearly', 'Nearly'], ['again', 'Not yet'], ['absent', 'Out'], ['unchecked', 'Present, not checked']];
+const C3_AMEND_SUPPORT = [['', 'Not recorded'], ['I', 'I · Independent'], ['WS', 'WS · With support']];
+const C3_AMEND_BARRIER = [['', 'None'], ['concept', 'Concept'], ['vocab', 'Vocab'], ['stamina', 'Stamina'], ['regulation', 'Regulation']];
+
+function c3TodayISO(){ return dateISO(new Date()); }
+
+function c3DayFromISO(iso){
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(iso || ''))) return { ok: false, msg: 'Pick a date first.' };
+  const [y, mo, d] = iso.split('-').map(Number);
+  const dt = new Date(y, mo - 1, d, 12);
+  const di = (dt.getDay() + 6) % 7;
+  if (di > 4) return { ok: false, msg: 'That date is a weekend. Pick a school day.' };
+  if (iso > c3TodayISO()) return { ok: false, msg: 'That date has not happened yet.' };
+  const w = schoolWeek(dt);
+  const day = DAYS[di];
+  if (!(w >= 1 && w <= (termCfg.weeksCount || 7))) return { ok: false, msg: 'That date is outside this term (Weeks 1 to ' + (termCfg.weeksCount || 7) + ').' };
+  if (dateISO(lessonDate(w, day)) !== iso) return { ok: false, msg: 'Could not match that date to the term calendar.' };
+  return { ok: true, w, day, iso, dateWords: c3FormatDateInWords(dt) };
+}
+
+function c3SlotFor(w, day, p, path){
+  const ttRow = (TT[day] || []).find(r => r[0] === +p) || null;
+  return {
+    w: +w, day, p: +p,
+    path: ttRow ? ttRow[1] : path,
+    subject: ttRow ? ttRow[2] : '',
+    lesson: LN[day + '|' + p] || 1
+  };
+}
+
+function c3HistEntry(rec){
+  if (!rec || typeof rec !== 'object') return null;
+  return {
+    state: rec.state || '',
+    support: rec.support || '',
+    barrier: rec.barrier || '',
+    note: rec.note || '',
+    at: rec.amendedAt || rec.editedAt || rec.ts || ''
+  };
+}
+
+function c3SameValues(a, b){
+  return (a.state || '') === (b.state || '') && (a.support || '') === (b.support || '')
+    && (a.barrier || '') === (b.barrier || '') && (a.note || '') === (b.note || '');
+}
+
+// changes: [{ n, state, support, barrier, note }] (full wanted values per pupil)
+// opts: { code } to record that a different lesson was taught (add-a-lesson only)
+function c3AmendLesson(ref, changes, opts = {}){
+  const dayInfo = c3DayFromISO(dateISO(lessonDate(ref.w, ref.day)));
+  if (!dayInfo.ok) return { ok: false, msg: dayInfo.msg };
+  const slot = c3SlotFor(ref.w, ref.day, ref.p, ref.path);
+  const path = PATHWAYS.includes(ref.path) ? ref.path : slot.path;
+  if (!PATHWAYS.includes(path)) return { ok: false, msg: 'Pick a group first.' };
+  if (!slot.subject) slot.subject = String(ref.subj || '').trim() || c1SubjectForCode(opts.code || '', '');
+  const before = read(KEYS.tally, {}) || {};
+  const todo = (Array.isArray(changes) ? changes : []).map(ch => {
+    const n = c1NormNum(ch.n);
+    if (!n) return null;
+    const tk = [slot.w, slot.day, slot.p, n].join('|');
+    const prev = before[tk] && typeof before[tk] === 'object' ? before[tk] : null;
+    const want = {
+      state: C3_AMEND_STATES.some(s => s[0] === ch.state) ? ch.state : '',
+      support: ch.support === 'I' || ch.support === 'WS' ? ch.support : '',
+      barrier: C3_AMEND_BARRIER.some(b => b[0] === ch.barrier) ? ch.barrier : '',
+      note: String(ch.note || '').trim().slice(0, 300)
+    };
+    if (want.state !== 'got') want.support = '';
+    if (want.state !== 'nearly' && want.state !== 'again') want.barrier = '';
+    const had = prev ? c3HistEntry(prev) : { state: '', support: '', barrier: '', note: '' };
+    if (c3SameValues(had, want) && !(opts.code && want.state)) return null;
+    return { n, tk, prev, want };
+  }).filter(Boolean);
+  if (!todo.length && !opts.code) return { ok: false, msg: 'Nothing changed.' };
+  if (!todo.length) return { ok: false, msg: 'Pick at least one result for this lesson.' };
+
+  saveUndoSnapshot('past', 'Amended ' + dayInfo.dateWords + ' P' + slot.p + ' ' + path + ' (' + todo.length + ' pupil' + (todo.length === 1 ? '' : 's') + ')');
+  if (opts.code) {
+    const cleanCode = String(opts.code).trim().slice(0, 60);
+    const q = read(KEYS.qcQueue, {}) || {};
+    const subj = c1SubjectForCode(cleanCode, slot.subject);
+    enqueueLessonInQC(q, slot.w, slot.day, slot.p, path, subj, slot.lesson, cleanCode);
+    write(KEYS.qcQueue, q);
+  }
+  const amendedAt = new Date().toISOString();
+  window.__mbmPastAmending = true;
+  try {
+    todo.forEach(t => {
+      const nextState = t.want.state || '';
+      setBriefPupilTally(slot, path, t.n, nextState, t.want.note, true, false);
+      const tallies = read(KEYS.tally, {}) || {};
+      const rec = tallies[t.tk];
+      if (!rec) return; // cleared with no note: nothing left to mark
+      if (t.want.support) rec.support = t.want.support; else delete rec.support;
+      if (t.want.barrier) rec.barrier = t.want.barrier; else delete rec.barrier;
+      rec.enteredLate = true;
+      rec.amendedAt = amendedAt;
+      const prevHist = t.prev && Array.isArray(t.prev.hist) ? t.prev.hist : [];
+      const h = t.prev ? prevHist.concat([c3HistEntry(t.prev)]) : prevHist;
+      if (h.length) rec.hist = h.slice(-3); else delete rec.hist;
+      tallies[t.tk] = rec;
+      write(KEYS.tally, tallies);
+    });
+  } finally {
+    window.__mbmPastAmending = false;
+  }
+  todo.forEach(t => c3AmendDrafts.delete([slot.w, slot.day, slot.p, path, t.n].join('|')));
+  qqCache = null;
+  renderAll();
+  window.mbmRefreshPacks?.();
+  return { ok: true, changed: todo.length, dateWords: dayInfo.dateWords };
+}
+
+function c3AddPastObservation(iso, n, targetId, action, nextAction){
+  const dayInfo = c3DayFromISO(iso);
+  if (!dayInfo.ok) return { ok: false, msg: dayInfo.msg };
+  const pn = c1NormNum(n);
+  if (!pn) return { ok: false, msg: 'Pick a pupil first.' };
+  if (!String(action || '').trim()) return { ok: false, msg: 'Enter what the pupil did first.' };
+  const snapBefore = localStorage.getItem('mbm_iedp_plan_v1');
+  saveUndoSnapshot('past', 'Added observation for ' + dayInfo.dateWords);
+  const res = addDirectTargetEvidence(pn, targetId || '', {
+    date: iso,
+    action,
+    nextAction: nextAction || '',
+    enteredLate: iso < c3TodayISO()
+  });
+  if (!res.ok) {
+    // Nothing was written: drop the snapshot so Undo doesn't point at a no-op
+    if (localStorage.getItem('mbm_iedp_plan_v1') === snapBefore) { undoStack.pop(); refreshUndoBars(); }
+    return res;
+  }
+  renderAll();
+  return { ok: true, entry: res.entry, dateWords: dayInfo.dateWords };
+}
+
+function c3PupilsForPath(path, roster){
+  return ((roster.groups && roster.groups[path]) || []).slice().sort((a, b) => a - b);
+}
+
+function c3DraftFor(key, rec){
+  if (c3AmendDrafts.has(key)) return c3AmendDrafts.get(key);
+  return rec ? c3HistEntry(rec) : { state: '', support: '', barrier: '', note: '' };
+}
+
+function c3MakeSelect(opts, value, attrs){
+  const s = el('select', attrs);
+  opts.forEach(([v, l]) => {
+    const o = el('option', { value: v }, l);
+    if (v === value) o.selected = true;
+    s.append(o);
+  });
+  return s;
+}
+
+function c3HistText(rec){
+  if (!rec || !Array.isArray(rec.hist) || !rec.hist.length) return '';
+  const last = rec.hist[rec.hist.length - 1];
+  const bits = [stateLabel(last.state) === 'No prior tally' ? 'no result' : stateLabel(last.state)];
+  if (last.support) bits.push(last.support);
+  if (last.barrier) bits.push(last.barrier);
+  return 'Was: ' + bits.join(', ') + (rec.hist.length > 1 ? ' (' + rec.hist.length + ' earlier values kept)' : '');
+}
+
+// Per-pupil editor for one lesson. pupils: numbers to list; ref: {w, day, p, path}
+function c3BuildAmendEditor(ref, pupils, roster, opts = {}){
+  const tallies = read(KEYS.tally, {}) || {};
+  const box = el('div', { class: 'c3-amend-box', 'data-past-amend': [ref.w, ref.day, ref.p, ref.path].join('|') });
+  pupils.forEach(n => {
+    const tk = [ref.w, ref.day, ref.p, n].join('|');
+    const rec = tallies[tk] && typeof tallies[tk] === 'object' ? tallies[tk] : null;
+    const dk = [ref.w, ref.day, ref.p, ref.path, n].join('|');
+    const d = c3DraftFor(dk, rec);
+    const row = el('div', { class: 'c3-amend-row', 'data-past-amend-pupil': n });
+    const label = c3ScreenPupilLabel(n, roster);
+    row.append(el('strong', {}, label + (rec && rec.enteredLate ? ' · entered late' : '')));
+    const mk = (txt, node) => { const l = el('label', {}); l.append(document.createTextNode(txt), node); return l; };
+    const stSel = c3MakeSelect(C3_AMEND_STATES, d.state, { 'data-past-amend-field': 'state', 'data-past-amend': '1', 'aria-label': 'Result for ' + label });
+    const supSel = c3MakeSelect(C3_AMEND_SUPPORT, d.support, { 'data-past-amend-field': 'support', 'data-past-amend': '1', 'aria-label': 'Support for ' + label });
+    const barSel = c3MakeSelect(C3_AMEND_BARRIER, d.barrier, { 'data-past-amend-field': 'barrier', 'data-past-amend': '1', 'aria-label': 'Barrier for ' + label });
+    const noteIn = el('input', { type: 'text', maxlength: '300', value: d.note, 'data-past-amend-field': 'note', 'data-past-amend': '1', 'aria-label': 'Note for ' + label });
+    noteIn.value = d.note;
+    const supLbl = mk('How', supSel), barLbl = mk('Why', barSel), noteLbl = mk('Note', noteIn);
+    noteLbl.classList.add('c3-amend-note');
+    const sync = () => {
+      supLbl.hidden = stSel.value !== 'got';
+      barLbl.hidden = !(stSel.value === 'nearly' || stSel.value === 'again');
+      c3AmendDrafts.set(dk, { state: stSel.value, support: supSel.value, barrier: barSel.value, note: noteIn.value });
+    };
+    supLbl.hidden = d.state !== 'got';
+    barLbl.hidden = !(d.state === 'nearly' || d.state === 'again');
+    [stSel, supSel, barSel].forEach(s => s.addEventListener('change', sync));
+    noteIn.addEventListener('input', sync);
+    row.append(mk('Result', stSel), supLbl, barLbl, noteLbl);
+    const ht = c3HistText(rec);
+    if (ht) row.append(el('span', { class: 'c3-amend-hist' }, ht));
+    box.append(row);
+  });
+  const actions = el('div', { class: 'c3-amend-actions' });
+  const saveBtn = el('button', { type: 'button', class: 'primary', 'data-past-amend-save': [ref.w, ref.day, ref.p, ref.path].join('|') }, opts.saveText || 'Save changes to this lesson');
+  saveBtn.onclick = () => {
+    const changes = pupils.map(n => {
+      const dk = [ref.w, ref.day, ref.p, ref.path, n].join('|');
+      const tk = [ref.w, ref.day, ref.p, n].join('|');
+      const cur = read(KEYS.tally, {})?.[tk] || null;
+      return { n, ...c3DraftFor(dk, cur) };
+    });
+    const res = c3AmendLesson(ref, changes, { code: opts.code ? opts.code() : '' });
+    if ($('c3PastStatus')) {
+      $('c3PastStatus').textContent = res.ok
+        ? ('✓ Saved ' + res.changed + ' change' + (res.changed === 1 ? '' : 's') + ' for ' + res.dateWords + '. Kept the lesson date and marked them entered late. Catch-ups, queue and reports now use the new results. Save the day pack again when ready.')
+        : res.msg;
+    }
+    if (res.ok && opts.onSaved) opts.onSaved();
+    if (res.ok) c3RenderPastDays(buildRoster());
+  };
+  const cancelBtn = el('button', { type: 'button', 'data-past-amend-cancel': '1' }, 'Clear unsaved edits');
+  cancelBtn.onclick = () => {
+    pupils.forEach(n => c3AmendDrafts.delete([ref.w, ref.day, ref.p, ref.path, n].join('|')));
+    c3RenderPastDays(buildRoster());
+  };
+  actions.append(saveBtn, cancelBtn);
+  box.append(actions);
+  return box;
+}
+
+function c3BuildAddLessonForm(d, roster){
+  const wrap = el('div', { class: 'c3-amend-box', 'data-past-add-lesson': d.iso });
+  wrap.append(el('strong', {}, 'Add a lesson you did not record'));
+  const rows = (TT[d.day] || []).filter(r => !d.lessons.some(l => l.p === r[0] && l.path === r[1]));
+  if (!rows.length) {
+    wrap.append(el('p', { class: 'hint', style: 'margin:0' }, 'Every timetabled lesson on this day already has results. Change them in the lesson cards above.'));
+    return wrap;
+  }
+  const key = 'add|' + d.iso;
+  const st = c3AmendDrafts.get(key) || { pick: rows[0][0] + '|' + rows[0][1], code: '' };
+  const pickSel = el('select', { 'data-past-add-pick': '1', 'data-past-amend': '1', 'aria-label': 'Which lesson' });
+  rows.forEach(r => {
+    const o = el('option', { value: r[0] + '|' + r[1] }, 'P' + r[0] + ' · ' + r[1] + ' · ' + r[2]);
+    if (o.value === st.pick) o.selected = true;
+    pickSel.append(o);
+  });
+  const [pp, ppath] = String(pickSel.value).split('|');
+  const slot = c3SlotFor(d.w, d.day, +pp, ppath);
+  const planned = activeLessonCode(slot, ppath);
+  const codeIn = el('input', { type: 'text', maxlength: '60', 'data-past-add-code': '1', 'data-past-amend': '1', 'aria-label': 'Lesson code taught' });
+  codeIn.value = st.code || planned;
+  const pickLbl = el('label', {}); pickLbl.append(document.createTextNode('Lesson'), pickSel);
+  const codeLbl = el('label', {}); codeLbl.append(document.createTextNode('Lesson taught (change it if you taught something else)'), codeIn);
+  const head = el('div', { class: 'c3-amend-row' });
+  head.append(pickLbl, codeLbl);
+  wrap.append(head);
+  pickSel.addEventListener('change', () => { c3AmendDrafts.set(key, { pick: pickSel.value, code: '' }); c3RenderPastDays(buildRoster()); });
+  codeIn.addEventListener('input', () => c3AmendDrafts.set(key, { pick: pickSel.value, code: codeIn.value }));
+  const ref = { w: d.w, day: d.day, p: +pp, path: ppath };
+  wrap.append(c3BuildAmendEditor(ref, c3PupilsForPath(ppath, roster), roster, {
+    saveText: 'Add this lesson',
+    code: () => {
+      const v = String(codeIn.value || '').trim();
+      return v && v !== planned ? v : '';
+    },
+    onSaved: () => { c3AmendDrafts.delete(key); c3AddLessonOpen.delete(d.iso); }
+  }));
+  return wrap;
+}
+
+function c3BuildObservationForm(d, roster){
+  const wrap = el('div', { class: 'c3-amend-box', 'data-past-add-obs': d.iso });
+  wrap.append(el('strong', {}, 'Add an observation for ' + d.dateWords));
+  const pupils = (roster.allPupils || []).filter(n => readActiveTargetsForPupil(n).length);
+  if (!pupils.length) {
+    wrap.append(el('p', { class: 'hint', style: 'margin:0' }, 'No pupil has an active target saved yet, so there is nothing to log against.'));
+    return wrap;
+  }
+  const key = 'obs|' + d.iso;
+  const st = c3AmendDrafts.get(key) || { n: pupils[0], targetId: '', action: '', next: '' };
+  if (!pupils.includes(+st.n)) st.n = pupils[0];
+  const pSel = el('select', { 'data-past-obs-pupil': '1', 'data-past-amend': '1', 'aria-label': 'Pupil' });
+  pupils.forEach(n => { const o = el('option', { value: String(n) }, c3ScreenPupilLabel(n, roster)); if (+st.n === n) o.selected = true; pSel.append(o); });
+  const targets = readActiveTargetsForPupil(+st.n);
+  const tSel = el('select', { 'data-past-obs-target': '1', 'data-past-amend': '1', 'aria-label': 'Target' });
+  targets.forEach(t => { const o = el('option', { value: t.id || '' }, String(t.title || t.overall || 'Target').slice(0, 80)); if (t.id === st.targetId) o.selected = true; tSel.append(o); });
+  const aIn = el('textarea', { rows: '2', maxlength: '220', 'data-past-obs-action': '1', 'data-past-amend': '1', 'aria-label': 'What the pupil did' });
+  aIn.value = st.action;
+  const nIn = el('input', { type: 'text', maxlength: '160', 'data-past-obs-next': '1', 'data-past-amend': '1', 'aria-label': 'Next step' });
+  nIn.value = st.next;
+  const save = () => c3AmendDrafts.set(key, { n: +pSel.value, targetId: tSel.value, action: aIn.value, next: nIn.value });
+  pSel.addEventListener('change', () => { c3AmendDrafts.set(key, { n: +pSel.value, targetId: '', action: aIn.value, next: nIn.value }); c3RenderPastDays(buildRoster()); });
+  tSel.addEventListener('change', save); aIn.addEventListener('input', save); nIn.addEventListener('input', save);
+  const row = el('div', { class: 'c3-amend-row' });
+  const lab = (t, n) => { const l = el('label', {}); l.append(document.createTextNode(t), n); return l; };
+  const aLbl = lab('What they did (evidence)', aIn); aLbl.classList.add('c3-amend-note');
+  const nLbl = lab('Next step (optional)', nIn); nLbl.classList.add('c3-amend-note');
+  row.append(lab('Pupil', pSel), lab('Target', tSel), aLbl, nLbl);
+  wrap.append(row);
+  const btn = el('button', { type: 'button', class: 'primary', 'data-past-obs-save': d.iso }, 'Add observation dated ' + d.dateWords);
+  btn.onclick = () => {
+    const res = c3AddPastObservation(d.iso, +pSel.value, tSel.value, aIn.value, nIn.value);
+    if (res.ok) c3AmendDrafts.delete(key);
+    if ($('c3PastStatus')) $('c3PastStatus').textContent = res.ok
+      ? ('✓ Observation added, dated ' + res.dateWords + ' (entered late). Target readiness now counts it.')
+      : res.msg;
+    if (res.ok) c3RenderPastDays(buildRoster());
+  };
+  const act = el('div', { class: 'c3-amend-actions' }); act.append(btn);
+  wrap.append(act);
+  return wrap;
+}
+
+window.mbmPastAmend = { amendLesson: c3AmendLesson, addObservation: c3AddPastObservation, dayFromISO: c3DayFromISO };
+
 function c3RenderPastDays(roster = buildRoster()){
   const box = $('pastDaysList');
   const sumEl = $('pastDaysSummary');
@@ -7381,12 +7755,20 @@ function c3RenderPastDays(roster = buildRoster()){
   if (!box) return;
 
   const days = c3CollectPastDays(roster);
+  const withResults = days.length;
+  c3ExtraDays.forEach(iso => {
+    if (days.some(d => d.iso === iso)) return;
+    const info = c3DayFromISO(iso);
+    if (!info.ok) return;
+    days.push({ w: info.w, day: info.day, iso, stamp: iso.replace(/-/g, ''), dateWords: info.dateWords, lessons: [], allSaved: true, synthetic: true });
+  });
+  days.sort((a, b) => b.iso.localeCompare(a.iso));
   if (sumEl) {
-    sumEl.textContent = days.length
-      ? ('4 · Past days · ' + days.length + ' day' + (days.length === 1 ? '' : 's') + ' with results')
+    sumEl.textContent = withResults
+      ? ('4 · Past days · ' + withResults + ' day' + (withResults === 1 ? '' : 's') + ' with results')
       : '4 · Past days';
   }
-  if (saveAllBtn) saveAllBtn.hidden = days.length === 0;
+  if (saveAllBtn) saveAllBtn.hidden = withResults === 0;
 
   box.replaceChildren();
   if (!days.length) {
@@ -7407,13 +7789,15 @@ function c3RenderPastDays(roster = buildRoster()){
     main.append(
       el('strong', {}, d.dateWords),
       el('span', { class: 'pill' }, 'Week ' + d.w),
-      el('span', {}, d.lessons.length + ' lesson' + (d.lessons.length === 1 ? '' : 's') + ' with results')
+      el('span', {}, d.synthetic ? 'no results yet' : (d.lessons.length + ' lesson' + (d.lessons.length === 1 ? '' : 's') + ' with results'))
     );
     const meta = el('span', { class: 'c3-day-meta' });
-    meta.append(el('span', {
-      class: d.allSaved ? 'pill ok' : 'pill warn',
-      'data-past-saved': d.allSaved ? 'saved' : 'unsaved'
-    }, d.allSaved ? 'saved in a pack' : 'not saved yet'));
+    if (!d.synthetic) {
+      meta.append(el('span', {
+        class: d.allSaved ? 'pill ok' : 'pill warn',
+        'data-past-saved': d.allSaved ? 'saved' : (d.changedSinceSaved ? 'changed' : 'unsaved')
+      }, d.allSaved ? 'saved in a pack' : (d.changedSinceSaved ? 'changed since saved' : 'not saved yet')));
+    }
     toggleBtn.append(main, meta);
     toggleBtn.onclick = () => {
       if (c3OpenPastDays.has(d.iso)) c3OpenPastDays.delete(d.iso);
@@ -7426,7 +7810,15 @@ function c3RenderPastDays(roster = buildRoster()){
     if (isOpen) {
       const body = el('div', { class: 'c3-day-body', 'data-past-day-body': d.iso });
       const bar = el('div', { class: 'c3-day-bar' });
-      bar.append(el('span', { class: 'hint', style: 'margin:0' }, d.dateWords + ' · Week ' + d.w + ' · Read-only look-back'));
+      const amending = c3AmendDays.has(d.iso);
+      bar.append(el('span', { class: 'hint', style: 'margin:0' }, d.dateWords + ' · Week ' + d.w + (amending ? ' · Amending: changes keep this date' : ' · Look back')));
+      const amendBtn = el('button', { type: 'button', 'data-past-amend-day': d.iso, 'aria-pressed': String(amending) }, amending ? 'Done amending' : 'Amend this day');
+      amendBtn.onclick = () => {
+        if (c3AmendDays.has(d.iso)) c3AmendDays.delete(d.iso); else c3AmendDays.add(d.iso);
+        c3RenderPastDays(buildRoster());
+        document.querySelector('button[data-past-amend-day="' + d.iso + '"]')?.focus({ preventScroll: true });
+      };
+      bar.append(amendBtn);
       const saveDayBtn = el('button', {
         type: 'button',
         class: 'primary',
@@ -7435,6 +7827,7 @@ function c3RenderPastDays(roster = buildRoster()){
       saveDayBtn.onclick = () => c3SavePastDayZip(d).catch(() => {
         if ($('c3PastStatus')) $('c3PastStatus').textContent = 'Could not prepare past day zip. Try again.';
       });
+      saveDayBtn.hidden = !d.lessons.length;
       bar.append(saveDayBtn);
       body.append(bar);
 
@@ -7487,6 +7880,7 @@ function c3RenderPastDays(roster = buildRoster()){
           ['nearly', 'Nearly', 'pill warn'],
           ['again', 'Not yet', 'pill miss'],
           ['absent', 'Out', 'pill miss'],
+          ['unchecked', 'Not checked', 'pill'],
           ['none', 'no result', 'pill']
         ];
         countDefs.forEach(([k, lbl, cls]) => {
@@ -7505,8 +7899,28 @@ function c3RenderPastDays(roster = buildRoster()){
           grpBox.append(line);
         });
         lCard.append(grpBox);
+        if (amending) {
+          const pupils = c3PupilsForPath(les.path, roster);
+          Object.values(les.groups).forEach(arr => arr.forEach(n => { if (!pupils.includes(n)) pupils.push(n); }));
+          pupils.sort((a, b) => a - b);
+          lCard.append(c3BuildAmendEditor({ w: les.w, day: les.day, p: les.p, path: les.path, subj: les.subj }, pupils, roster));
+        }
         body.append(lCard);
       });
+      if (!d.lessons.length && !amending) {
+        body.append(el('p', { class: 'hint', style: 'margin:0' }, 'No results saved for this day. Tap Amend this day to add a lesson or an observation.'));
+      }
+      if (amending) {
+        if (c3AddLessonOpen.has(d.iso) || !d.lessons.length) {
+          body.append(c3BuildAddLessonForm(d, roster));
+        } else {
+          const addBtn = el('button', { type: 'button', 'data-past-add-lesson-open': d.iso }, 'Add a lesson you did not record');
+          addBtn.onclick = () => { c3AddLessonOpen.add(d.iso); c3RenderPastDays(buildRoster()); };
+          const act = el('div', { class: 'c3-amend-actions' }); act.append(addBtn);
+          body.append(act);
+        }
+        body.append(c3BuildObservationForm(d, roster));
+      }
       card.append(body);
     }
 
@@ -7514,6 +7928,17 @@ function c3RenderPastDays(roster = buildRoster()){
   });
 }
 
+$('c3AmendDateBtn')?.addEventListener('click', () => {
+  const iso = String($('c3AmendDateInput')?.value || '').trim();
+  const info = c3DayFromISO(iso);
+  if (!info.ok) { if ($('c3PastStatus')) $('c3PastStatus').textContent = info.msg; return; }
+  c3ExtraDays.add(iso);
+  c3OpenPastDays.add(iso);
+  c3AmendDays.add(iso);
+  c3RenderPastDays(buildRoster());
+  if ($('c3PastStatus')) $('c3PastStatus').textContent = 'Opened ' + info.dateWords + ' (Week ' + info.w + ') for amending.';
+  document.querySelector('[data-past-day="' + iso + '"]')?.scrollIntoView({ block: 'start', behavior: 'auto' });
+});
 $('c3SaveAllPastBtn')?.addEventListener('click', () => {
   c3SaveAllPastDaysZip().catch(() => {
     if ($('c3PastStatus')) $('c3PastStatus').textContent = 'Could not prepare past days zip. Try again.';
@@ -8514,7 +8939,12 @@ function buildFullSafeBackup(roster = buildRoster()){
       evidenceCounts: deepRedactObjectPublic(read('mbm_evidence_counts_v1', null), roster),
       coverageTaught: deepRedactObjectPublic(read('mbm_coverage_taught_v1', null), roster),
       coverageMap: deepRedactObjectPublic(read('mbm_coverage_map_v1', null), roster),
-      owl: deepRedactObjectPublic(read(OWL_KEY, null), roster)
+      owl: deepRedactObjectPublic(read(OWL_KEY, null), roster),
+      // Report data: assessment checkpoints and mocks, effort grades, interventions, subject queue choices
+      assessments: (() => { const a = read('mbm_assessments_v1', null); return Array.isArray(a) ? deepRedactObjectPublic(a, roster) : null; })(),
+      effortLog: (() => { const e = read('mbm_effort_log_v1', null); return e && typeof e === 'object' && !Array.isArray(e) ? deepRedactObjectPublic(e, roster) : null; })(),
+      interventions: (() => { const v = read('mbm_interventions_v1', null); return v && typeof v === 'object' && !Array.isArray(v) ? deepRedactObjectPublic(v, roster) : null; })(),
+      subjectQueue: (() => { const q = read('mbm_subject_queue_v1', null); return q && typeof q === 'object' && q.slots && typeof q.slots === 'object' ? q : null; })()
     }
   };
 }
@@ -8555,6 +8985,10 @@ window.aaaRestoreSafeBackupObject = function(parsed, statusEl = $('backupStatus'
   if (d.paperwork) affectedSections.push('weekly paperwork');
   if (d.profilePublic?.pupils) affectedSections.push('pupil adaptations');
   if (d.owl) affectedSections.push('aids & praise');
+  if (Array.isArray(d.assessments)) affectedSections.push('assessments & mocks');
+  if (d.effortLog && typeof d.effortLog === 'object') affectedSections.push('effort grades');
+  if (d.interventions && typeof d.interventions === 'object') affectedSections.push('interventions');
+  if (d.subjectQueue && typeof d.subjectQueue === 'object') affectedSections.push('subject queue');
   saveUndoSnapshot('hub', 'Restored safe backup (' + (affectedSections.length || 'device') + ' section(s))');
   // A safe backup holds Pupil N only. Read this device's own names and notes first, so the restore cannot write over them.
   const localRoster = buildRoster(), localTracker = read(KEYS.tracker, null);
@@ -8601,6 +9035,11 @@ window.aaaRestoreSafeBackupObject = function(parsed, statusEl = $('backupStatus'
   if (d.coverageTaught && typeof d.coverageTaught === 'object' && !Array.isArray(d.coverageTaught)) write('mbm_coverage_taught_v1', d.coverageTaught);
   if (d.coverageMap && typeof d.coverageMap === 'object' && !Array.isArray(d.coverageMap)) write('mbm_coverage_map_v1', d.coverageMap);
   if (d.owl && typeof d.owl === 'object' && !Array.isArray(d.owl)) { write(OWL_KEY, d.owl); owlState = readOwlState(); }
+  // Older backups have none of these: leave this device's own copies alone then
+  if (Array.isArray(d.assessments)) write('mbm_assessments_v1', d.assessments.filter(a => a && typeof a === 'object' && !Array.isArray(a)));
+  if (d.effortLog && typeof d.effortLog === 'object' && !Array.isArray(d.effortLog)) write('mbm_effort_log_v1', d.effortLog);
+  if (d.interventions && typeof d.interventions === 'object' && !Array.isArray(d.interventions)) write('mbm_interventions_v1', d.interventions);
+  if (d.subjectQueue && typeof d.subjectQueue === 'object' && d.subjectQueue.slots && typeof d.subjectQueue.slots === 'object' && !Array.isArray(d.subjectQueue.slots)) { write('mbm_subject_queue_v1', d.subjectQueue); qqCache = null; }
   // Merge public group & adapt into local profile while preserving any local private .note!
   if (d.profilePublic?.pupils) {
     const curProf = read(KEYS.profile, {}) || {};
@@ -11563,7 +12002,7 @@ function initDayLauncher() {
 }
 initDayLauncher();
 
-setInterval(() => { if (!document.activeElement?.dataset?.briefNoteInput && !document.activeElement?.dataset?.stepNoteInput) renderAll(); }, 30000);
+setInterval(() => { if (!document.activeElement?.dataset?.briefNoteInput && !document.activeElement?.dataset?.stepNoteInput && !document.activeElement?.dataset?.pastAmend) renderAll(); }, 30000);
 
 const icon = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="38" fill="#153e64"/><g fill="#fff"><rect x="40" y="40" width="48" height="48" rx="10"/><rect x="104" y="40" width="48" height="48" rx="10"/><rect x="40" y="104" width="48" height="48" rx="10"/><rect x="104" y="104" width="48" height="48" rx="10"/></g></svg>');
 const start = new URL('My_tools.html', location.href).href;
@@ -18223,7 +18662,7 @@ initPaperworkSection();
       if (rec.state === 'got') {
         got++; perPupil[n].got++;
         if (rec.support === 'WS') { gotWS++; perPupil[n].gotWS++; }
-        else { gotI++; perPupil[n].gotI++; }
+        else if (rec.support === 'I') { gotI++; perPupil[n].gotI++; }
       } else if (rec.state === 'nearly') {
         nearly++; perPupil[n].nearly++;
       } else if (rec.state === 'again') {
@@ -18331,22 +18770,38 @@ initPaperworkSection();
     const obsLines = [];
     const parentLines = [];
     const planStoreForDigest = read('mbm_iedp_plan_v1', null);
+    // Only this school week counts: tallies from this week and observations dated this week. No dated success, no positive line.
+    const digestNow = new Date();
+    const digestW = Math.max(1, Math.min(termCfg.weeksCount || 7, schoolWeek(digestNow)));
+    const wkStartISO = dateISO(lessonDate(digestW, 'Monday')), wkEndISO = dateISO(lessonDate(digestW, 'Friday'));
+    const digestTallies = read(KEYS.tally, {}) || {};
+    const wkByPupil = {};
+    Object.entries(digestTallies).forEach(([k, rec]) => {
+      const pp = k.split('|');
+      if (pp.length < 4 || +pp[0] !== digestW || !rec || !rec.state) return;
+      const pn = +pp[3];
+      const w = wkByPupil[pn] || (wkByPupil[pn] = { got: 0, gotI: 0, days: new Set() });
+      if (rec.state === 'got') { w.got++; if (rec.support === 'I') { w.gotI++; w.days.add(pp[1]); } }
+    });
     sorted.forEach(n => {
       const p = perPupil[n];
+      const wk = wkByPupil[n] || { got: 0, gotI: 0, days: new Set() };
       const who = localDisplayLabel(n, roster);
       const safeWinWho = shield ? ('Pupil ' + n) : (String(roster.keyByNum[n] || '').trim().split(/\s+/)[0] || who);
-      if (p.praise > 0 || p.gotI > 0) {
-        posLines.push(who + ': +' + Math.max(1, p.praise + (p.gotI >= 2 ? 1 : 0)) + ' commendation(s) — calm effort & ' + p.gotI + ' independent finish(es).');
+      if (wk.gotI > 0) {
+        posLines.push(who + ': ' + wk.gotI + ' independent finish(es) this week (' + Array.from(wk.days).map(d => d.slice(0, 3)).join(', ') + ').');
       }
       if (p.doneCu > 0 || p.openCu > 0) {
         cuLines.push(who + ': ' + p.doneCu + ' catch-up completed, ' + p.openCu + ' ongoing.');
       }
+      let wkObs = 0;
       const pRec = planStoreForDigest?.pupils?.[String(n)] || planStoreForDigest?.pupils?.[n];
       if (pRec && Array.isArray(pRec.targets)) {
         pRec.targets.filter(t => t && t.status === 'active').forEach(t => {
-          (t.evidenceLog || []).slice(-2).forEach(ev => {
-            if (!ev || !ev.action) return;
-            const dLbl = ev.date ? (ukDateFormat(ev.date) + ' · ') : '';
+          (t.evidenceLog || []).forEach(ev => {
+            if (!ev || !ev.action || !ev.date || ev.date < wkStartISO || ev.date > wkEndISO) return;
+            wkObs++;
+            const dLbl = ukDateFormat(ev.date) + ' · ';
             const act = redactPublic(ev.action, roster);
             const pr = ev.prompt ? (' (' + redactPublic(ev.prompt, roster) + ')') : '';
             const rf = ev.ref ? ('. Ref: ' + redactPublic(ev.ref, roster)) : '';
@@ -18355,20 +18810,20 @@ initPaperworkSection();
           });
         });
       }
-      const bestBit = p.gotI > 0 ? ('worked independently in ' + p.gotI + ' lesson(s)')
-        : (p.stepsMet > 0 ? ('met ' + p.stepsMet + ' target step(s)')
-        : (p.praise > 0 ? 'showed steady calm effort across lessons' : 'engaged steadily with support'));
-      parentLines.push(safeWinWho + ' had a positive week in class and ' + bestBit + '. Please celebrate their effort at home this weekend.');
+      const bestBit = wk.gotI > 0 ? ('worked independently in ' + wk.gotI + ' lesson(s)')
+        : (wk.got > 0 ? ('got the learning in ' + wk.got + ' lesson(s)')
+        : (wkObs > 0 ? 'showed progress we noted in class' : ''));
+      if (bestBit) parentLines.push(safeWinWho + ' had a positive week in class and ' + bestBit + '. Please celebrate their effort at home this weekend.');
     });
 
     const box = $('aaaDigestOutput');
     if (!box) return;
     box.replaceChildren();
     [
-      ['1 · School Register Positive Points / Commendations', posLines.join('\n') || 'No praise or independent marks recorded yet this week.', false],
+      ['1 · School Register Positive Points / Commendations', posLines.join('\n') || ('No independent finishes recorded in Week ' + digestW + ' yet.'), false],
       ['2 · School Register Intervention & Catch-up Log', cuLines.join('\n') || 'No catch-up marks recorded yet.', false],
-      ['3 · School Register Factual Observations (editable before copying)', obsLines.join('\n') || 'No direct target observations pinned yet (use Room Brief Note -> Pin to IEDP evidence or Paperwork + Direct evidence).', true],
-      ['4 · Parent In-App Message Drafts (Plain English, zero internal codes)', parentLines.join('\n\n'), false]
+      ['3 · School Register Factual Observations (editable before copying)', obsLines.join('\n') || ('No target observations dated in Week ' + digestW + ' (use Room Brief Note -> Pin to IEDP evidence or Paperwork + Direct evidence).'), true],
+      ['4 · Parent In-App Message Drafts (Plain English, zero internal codes)', parentLines.join('\n\n') || ('No dated successes recorded in Week ' + digestW + ' yet, so no parent lines were written.'), false]
     ].forEach(([title, text, editable], idx) => {
       const card = el('div', { class: 'aaa-digest-card' });
       const head = el('div', { class: 'section-head' });
@@ -18639,7 +19094,7 @@ initPaperworkSection();
       const present = p.got + p.nearly + p.again;
       const attPct = totalSlots ? Math.round((present / totalSlots) * 100) : '';
       const mastPct = present ? Math.round((p.got / present) * 100) : '';
-      const indPct = p.got ? Math.round((p.gotI / p.got) * 100) : '';
+      const indPct = (p.gotI + p.gotWS) ? Math.round((p.gotI / (p.gotI + p.gotWS)) * 100) : '';
       rows.push([
         todayUk, localDisplayLabel(n, roster), 'Pupil ' + n, p.grp,
         attPct, mastPct, indPct, p.openCu, p.prac, p.latestCr, p.stepsMet, p.praise
@@ -18655,7 +19110,8 @@ initPaperworkSection();
     const stats = computeCohortStats();
     const attended = stats.got + stats.nearly + stats.again;
     const masteryPct = attended ? Math.round((stats.got / attended) * 100) : 0;
-    const indepPct = stats.got ? Math.round((stats.gotI / stats.got) * 100) : 0;
+    const indepPct = (stats.gotI + stats.gotWS) ? Math.round((stats.gotI / (stats.gotI + stats.gotWS)) * 100) : 0;
+    const unrecSup = Math.max(0, stats.got - stats.gotI - stats.gotWS);
     const totalCu = stats.openCu + stats.doneCu;
     const cuPct = totalCu ? Math.round((stats.doneCu / totalCu) * 100) : 100;
     const bridgePct = stats.bridgeTotal ? Math.round((stats.bridgeDone / stats.bridgeTotal) * 100) : 0;
@@ -18668,7 +19124,7 @@ initPaperworkSection();
     let html = '<div><h3>SLT Cohort Impact Dashboard (Anonymised · Pupil N only)</h3>';
     html += '<p class="hint">Generated ' + escapeHTML(ukDateFormat(dateISO(new Date()))) + ' · Half-term ' + escapeHTML(termCfg.termCode || 'A2') + ' · Active pupils: ' + stats.roster.allPupils.length + '</p>';
     html += barRow('Lesson mastery (Got it)', masteryPct, stats.got + '/' + attended + ' (' + masteryPct + '%)');
-    html += barRow('Independence (I vs WS)', indepPct, stats.gotI + '/' + stats.got + ' (' + indepPct + '%)');
+    html += barRow('Independence (I vs WS)', indepPct, stats.gotI + ' I / ' + stats.gotWS + ' WS (' + indepPct + '%)' + (unrecSup ? ' · ' + unrecSup + ' support not recorded' : ''));
     html += barRow('Catch-up closure rate', cuPct, stats.doneCu + '/' + totalCu + ' (' + cuPct + '%)');
     html += barRow('Bridge conversion', bridgePct, stats.bridgeDone + '/' + stats.bridgeTotal + ' (' + bridgePct + '%)');
     html += barRow('Responsive teaching conversion', respPct, stats.respTotal ? (stats.respConverted + '/' + stats.respTotal + ' (' + respPct + '%)') : 'Awaiting follow-up');
@@ -21196,7 +21652,10 @@ initPaperworkSection();
         }
       }
       await storeAttachedLiveRoot(cloudSource, handle);
-      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = '✓ Attached "' + handle.name + '" to ' + cloudSlotLabel(cloudSource) + ' (live read & edit on this PC, zero network).';
+      // Say which permission actually worked, not the one we asked for.
+      let canEdit = false;
+      try { canEdit = (await handle.queryPermission({ mode: 'readwrite' })) === 'granted'; } catch (e) { canEdit = false; }
+      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = '✓ Attached "' + handle.name + '" to ' + cloudSlotLabel(cloudSource) + (canEdit ? ' (read & edit on this PC, zero network).' : ' (read only: this browser did not allow editing, so files can be opened but not saved back).');
     } catch (e) {
       // Surface the 1-click system-files workaround bar whenever the OS/browser blocked a system-marked folder
       if ($('aaaSystemFolderHelpBar')) $('aaaSystemFolderHelpBar').hidden = false;
@@ -21337,7 +21796,9 @@ initPaperworkSection();
 
       if (!handleBlocked && fsHandles.length === 1 && fsHandles[0].kind === 'directory') {
         await storeAttachedLiveRoot(cloudSource, fsHandles[0]);
-        if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = '✓ Attached dropped folder "' + fsHandles[0].name + '" (live read & edit).';
+        let canEditDrop = false;
+        try { canEditDrop = (await fsHandles[0].queryPermission({ mode: 'readwrite' })) === 'granted'; } catch (e) { canEditDrop = false; }
+        if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = '✓ Attached dropped folder "' + fsHandles[0].name + '"' + (canEditDrop ? ' (read & edit).' : ' (read only for now: editing asks for permission the first time you save).');
         return;
       }
 
@@ -21752,7 +22213,7 @@ initPaperworkSection();
           todayUk, localDisplayLabel(n, roster), 'Pupil ' + n, p.grp,
           totalSlots ? Math.round((present / totalSlots) * 100) : '',
           present ? Math.round((p.got / present) * 100) : '',
-          p.got ? Math.round((p.gotI / p.got) * 100) : '',
+          (p.gotI + p.gotWS) ? Math.round((p.gotI / (p.gotI + p.gotWS)) * 100) : '',
           p.openCu, p.prac, p.latestCr, p.stepsMet, p.praise
         ]);
       });
@@ -21859,19 +22320,27 @@ initPaperworkSection();
     const stepsMet = steps.filter(s => s && s.state === 'met').length;
     const stepsPartly = steps.filter(s => s && s.state === 'partly').length;
     const stepsNotYet = Math.max(0, stepsTotal - stepsMet - stepsPartly);
-    const directObsCount = Array.isArray(target.evidenceLog) ? target.evidenceLog.length : 0;
+    const evLog = Array.isArray(target.evidenceLog) ? target.evidenceLog.filter(e => e && String(e.action || '').trim()) : [];
+    const directObsCount = evLog.length;
+    const evDates = Array.from(new Set(evLog.map(e => String(e.date || '')).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)))).sort();
+    const lastObsISO = evDates.length ? evDates[evDates.length - 1] : '';
 
     const subjsLow = (Array.isArray(target.subjects) ? target.subjects : []).map(s => String(s || '').trim().toLowerCase()).filter(Boolean);
     const tallies = read(KEYS.tally, {}) || {};
-    let subjectGotCount = 0, subjectIndepCount = 0;
+    let subjectGotCount = 0, subjectIndepCount = 0, lessonsSinceObs = 0;
     Object.entries(tallies).forEach(([k, rec]) => {
-      if (!rec || rec.state !== 'got') return;
+      if (!rec || !rec.state) return;
       const parts = k.split('|');
       if (parts.length < 4 || +parts[3] !== +pupilNum) return;
       const recSubj = String(rec.subj || '').trim().toLowerCase();
       if (!subjsLow.length || subjsLow.some(s => recSubj.includes(s) || s.includes(recSubj))) {
+        if (rec.state !== 'absent' && rec.state !== 'unchecked' && lastObsISO && DAYS.includes(parts[1])) {
+          const iso = dateISO(lessonDate(+parts[0] || 1, parts[1]));
+          if (iso > lastObsISO) lessonsSinceObs++;
+        }
+        if (rec.state !== 'got') return;
         subjectGotCount++;
-        if (rec.support !== 'WS') subjectIndepCount++;
+        if (rec.support === 'I') subjectIndepCount++;
       }
     });
 
@@ -21883,17 +22352,20 @@ initPaperworkSection();
     } else if (stepsTotal >= 2 && stepsNotYet === 0 && (stepsMet / stepsTotal) >= 0.75 && (directObsCount >= 1 || subjectIndepCount >= 2)) {
       isReadyToMeet = true;
       reason = stepsMet + '/' + stepsTotal + ' steps Met + consistent classroom evidence';
-    } else if (stepsTotal === 0 && (directObsCount >= 3 || (directObsCount >= 2 && subjectIndepCount >= 2) || target.rating === 'Met')) {
+    } else if (stepsTotal === 0 && evDates.length >= 2 && (directObsCount >= 3 || (directObsCount >= 2 && subjectIndepCount >= 2))) {
+      // No steps: never ready from a count or a rating alone. Needs dated observations on at least two different days.
       isReadyToMeet = true;
-      reason = (directObsCount ? (directObsCount + ' direct observation(s)') : 'Rated Met') + (subjectIndepCount ? (' + ' + subjectIndepCount + ' independent lesson(s)') : '');
+      reason = directObsCount + ' dated observation(s) on ' + evDates.length + ' different days' + (subjectIndepCount ? (' + ' + subjectIndepCount + ' independent lesson(s)') : '');
     }
 
     const summaryLine = 'Evidence: '
       + (stepsTotal ? (stepsMet + '/' + stepsTotal + ' steps met') : '0 steps')
       + (directObsCount ? (' · ' + directObsCount + ' direct obs') : '')
-      + (subjectGotCount ? (' · ' + subjectGotCount + ' Got-it (' + subjectIndepCount + ' I)') : '');
+      + (evDates.length ? (' (' + evDates.map(d => ukDateFormat(d)).join(', ') + ')') : '')
+      + (subjectGotCount ? (' · ' + subjectGotCount + ' Got-it (' + subjectIndepCount + ' I)') : '')
+      + (lastObsISO ? (' · ' + lessonsSinceObs + ' relevant lesson' + (lessonsSinceObs === 1 ? '' : 's') + ' attended since last observation') : '');
 
-    return { isReadyToMeet, reason, summaryLine, stepsMet, stepsTotal, directObsCount, subjectGotCount, subjectIndepCount };
+    return { isReadyToMeet, reason, summaryLine, stepsMet, stepsTotal, directObsCount, subjectGotCount, subjectIndepCount, evidenceDates: evDates, lessonsSinceObs };
   }
 
   function cleanPresetStepText(raw, roster){
@@ -22547,7 +23019,14 @@ initPaperworkSection();
       } else {
         html += '<table><thead><tr><th>Pupil</th><th>Pathway &amp; Paper</th><th>Period &amp; Subject</th><th>Lesson</th><th>Reason &amp; Action</th></tr></thead><tbody>';
         info.followUps.forEach(f => {
-          const reasonTxt = f.state === 'absent' ? 'Absent — print full catch-up sheet'
+          // If the subject list keeps this lesson next (most of the class missed it), the class runs it again: no catch-up sheet.
+          let runsAgain = false;
+          if (f.state === 'absent' && typeof qqPlan === 'function' && QQ[f.path + '|' + f.subj]) {
+            const qp = qqPlan(f.path, f.subj);
+            const qe = qp && Object.values(qp.byWN).find(e => e.w === +info.w && e.day === info.dayName && e.p === +f.p);
+            runsAgain = !!(qe && qe.verdict === 'stay');
+          }
+          const reasonTxt = f.state === 'absent' ? (runsAgain ? 'Absent — no sheet needed: the class runs this lesson again' : 'Absent — print full catch-up sheet')
             : (f.state === 'again' ? 'Not yet — print reteach / bridge slip' : 'Partly — short starter bridge check');
           const barBit = f.barrier ? (' (Barrier: ' + f.barrier + ')') : '';
           html += '<tr>'
@@ -23449,7 +23928,7 @@ initPaperworkSection();
           if (st === 'got') {
             wkGot++; sm.got++;
             if (rec.support === 'WS') { wkGotWS++; sm.gotWS++; }
-            else { wkGotI++; sm.gotI++; }
+            else if (rec.support === 'I') { wkGotI++; sm.gotI++; }
           } else if (st === 'nearly') {
             wkPartly++; sm.partly++;
           } else if (st === 'again') {
@@ -23550,7 +24029,8 @@ initPaperworkSection();
       const wkChecked = wkGot + wkPartly + wkNotYet;
       const wkMastPct = wkChecked ? Math.round((wkGot / wkChecked) * 100) : null;
       const termMastPct = termChecked ? Math.round((termGot / termChecked) * 100) : null;
-      const indepPct = wkGot ? Math.round((wkGotI / wkGot) * 100) : null;
+      const indepPct = (wkGotI + wkGotWS) ? Math.round((wkGotI / (wkGotI + wkGotWS)) * 100) : null;
+      const wkGotU = Math.max(0, wkGot - wkGotI - wkGotWS);
       const praiseCnt = Number(owlState?.praise?.[String(n)]) || 0;
 
       // Latest explicit effort grade within selected timeframe
@@ -23580,7 +24060,7 @@ initPaperworkSection();
         autoLines.push(label + ' attended ' + wkPresent + ' of ' + wkRecorded + ' recorded session(s) across ' + periodPhrase + ' (' + wkAttPct + '%).');
         if (wkChecked > 0) {
           autoLines.push('Attainment: secure (Got it) in ' + wkGot + ' of ' + wkChecked + ' checked lesson(s)'
-            + (wkGot ? (' (' + wkGotI + ' independent, ' + wkGotWS + ' with support)') : '')
+            + (wkGot ? (' (' + wkGotI + ' independent, ' + wkGotWS + ' with support' + (wkGotU ? ', ' + wkGotU + ' support not recorded' : '') + ')') : '')
             + (topSubjs.length ? (', notably in ' + topSubjs.join(', ')) : '') + '.');
         }
       } else {
@@ -23665,7 +24145,7 @@ initPaperworkSection();
             + '<td><b>' + escapeHTML(s.subj) + '</b></td>'
             + '<td>' + s.pres + ' in' + (s.abs ? (' · ' + s.abs + ' out') : '') + '</td>'
             + '<td>' + s.got + ' Got · ' + s.partly + ' Partly · ' + s.notyet + ' Not yet</td>'
-            + '<td>' + (s.got ? (s.gotI + ' I / ' + s.gotWS + ' WS') : '—') + '</td>'
+            + '<td>' + (s.got ? (s.gotI + ' I / ' + s.gotWS + ' WS' + ((s.got - s.gotI - s.gotWS) > 0 ? ' / ' + (s.got - s.gotI - s.gotWS) + ' not recorded' : '')) : '—') + '</td>'
             + '<td>' + escapeHTML(s.notes.slice(0, 1).join('; ') || '—') + '</td>'
             + '</tr>').join('')
           + '</tbody></table>';
@@ -23848,7 +24328,7 @@ initPaperworkSection();
             s.subj,
             s.pres + ' in' + (s.abs ? (' / ' + s.abs + ' out') : ''),
             s.got + ' / ' + s.partly + ' / ' + s.notyet,
-            s.got ? (s.gotI + ' I · ' + s.gotWS + ' WS') : '—',
+            s.got ? (s.gotI + ' I · ' + s.gotWS + ' WS' + ((s.got - s.gotI - s.gotWS) > 0 ? ' · ' + (s.got - s.gotI - s.gotWS) + ' not recorded' : '')) : '—',
             s.notes.slice(0, 2).join('; ') || '—'
           ]);
         });
@@ -24097,7 +24577,7 @@ initPaperworkSection();
       const perWeek = weeklyPacks.map(wp => wp.reports.find(r => r.n === n));
 
       let totPres = 0, totRec = 0, totGot = 0, totChk = 0, totGotI = 0, totGotWS = 0;
-      let earlyGot = 0, earlyGotI = 0, lateGot = 0, lateGotI = 0;
+      let earlyGot = 0, earlyGotI = 0, earlyGotWS = 0, lateGot = 0, lateGotI = 0, lateGotWS = 0;
       let amPres = 0, amTot = 0, pmPres = 0, pmTot = 0;
       const barTotals = {};
 
@@ -24111,16 +24591,17 @@ initPaperworkSection();
         totGotWS += wr.wkGotWS;
         amPres += wr.amPres; amTot += wr.amTot;
         pmPres += wr.pmPres; pmTot += wr.pmTot;
-        if (idx < Math.ceil(maxW / 2)) { earlyGot += wr.wkGot; earlyGotI += wr.wkGotI; }
-        else { lateGot += wr.wkGot; lateGotI += wr.wkGotI; }
+        if (idx < Math.ceil(maxW / 2)) { earlyGot += wr.wkGot; earlyGotI += wr.wkGotI; earlyGotWS += wr.wkGotWS; }
+        else { lateGot += wr.wkGot; lateGotI += wr.wkGotI; lateGotWS += wr.wkGotWS; }
         Object.entries(wr.barriers || {}).forEach(([bk, bv]) => { barTotals[bk] = (barTotals[bk] || 0) + bv; });
       });
 
       const attPct = totRec ? Math.round((totPres / totRec) * 100) : null;
       const mastPct = totChk ? Math.round((totGot / totChk) * 100) : null;
-      const indepPct = totGot ? Math.round((totGotI / totGot) * 100) : null;
-      const earlyIPct = earlyGot ? Math.round((earlyGotI / earlyGot) * 100) : null;
-      const lateIPct = lateGot ? Math.round((lateGotI / lateGot) * 100) : null;
+      const indepPct = (totGotI + totGotWS) ? Math.round((totGotI / (totGotI + totGotWS)) * 100) : null;
+      const earlyIPct = (earlyGotI + earlyGotWS) ? Math.round((earlyGotI / (earlyGotI + earlyGotWS)) * 100) : null;
+      const lateIPct = (lateGotI + lateGotWS) ? Math.round((lateGotI / (lateGotI + lateGotWS)) * 100) : null;
+      const totGotU = Math.max(0, totGot - totGotI - totGotWS);
 
       const dispPlan = window.mbmStep2?.getDisplayPlan?.(n)?.record || { plan: '', targets: [], strategies: [] };
       const allTargets = dispPlan.targets || [];
@@ -24147,7 +24628,7 @@ initPaperworkSection();
       const barSummary = Object.entries(barTotals).map(([k, v]) => k + ' (' + v + ')').join(', ') || 'No recurring barriers logged';
       const convNote = (earlyIPct !== null && lateIPct !== null)
         ? ('Independence moved from ' + earlyIPct + '% (early term) to ' + lateIPct + '% (recent weeks).')
-        : (indepPct !== null ? ('Overall independent mastery rate: ' + indepPct + '% (' + totGotI + ' I / ' + totGotWS + ' WS).') : 'Awaiting further checked sessions.');
+        : (indepPct !== null ? ('Overall independent mastery rate: ' + indepPct + '% (' + totGotI + ' I / ' + totGotWS + ' WS' + (totGotU ? '; support not recorded for ' + totGotU : '') + ').') : 'Awaiting further checked sessions.');
 
       const apdrAssess = label + ' (' + grp + ' pathway) attended ' + totPres + '/' + totRec + ' recorded sessions across ' + tc + ' (' + (attPct !== null ? attPct + '%' : 'no roll logged') + '; AM ' + amPres + '/' + amTot + ', PM ' + pmPres + '/' + pmTot + '). Stall barrier profile: ' + barSummary + '.';
       const apdrPlan = 'Active IEDP targets (' + activeTargets.length + '): ' + (activeTargets.map(t => t.title).join('; ') || 'None set') + '. Agreed classroom adaptations & strategies: ' + ([...adapts, ...strats].join('; ') || 'Standard chunked CALM routines') + '.';
@@ -24158,7 +24639,7 @@ initPaperworkSection();
       return {
         n, label, grp, termCode: tc, weeksCount: maxW,
         totPres, totRec, attPct, amPres, amTot, pmPres, pmTot,
-        totGot, totChk, mastPct, totGotI, totGotWS, indepPct, earlyIPct, lateIPct,
+        totGot, totChk, mastPct, totGotI, totGotWS, totGotU, indepPct, earlyIPct, lateIPct,
         barSummary, adapts, strats, activeTargets, metTargets,
         totalPrac: latestRef.totalPrac || 0,
         cuDone: latestRef.cuDone || 0,
@@ -24190,7 +24671,7 @@ initPaperworkSection();
         + '<div class="aaa-print-kpis">'
         + '<div class="aaa-print-kpi"><b>Term Attendance</b><br><strong>' + (p.attPct !== null ? (p.attPct + '% (' + p.totPres + '/' + p.totRec + ')') : '0 logged') + '</strong><br>AM ' + p.amPres + '/' + p.amTot + ' · PM ' + p.pmPres + '/' + p.pmTot + '</div>'
         + '<div class="aaa-print-kpi"><b>Term Mastery</b><br><strong>' + (p.mastPct !== null ? (p.mastPct + '% (' + p.totGot + '/' + p.totChk + ')') : '0 checked') + '</strong><br>Practicals: ' + p.totalPrac + '</div>'
-        + '<div class="aaa-print-kpi"><b>Independence (I vs WS)</b><br><strong>' + (p.indepPct !== null ? (p.indepPct + '% Independent') : '—') + '</strong><br>' + p.totGotI + ' I · ' + p.totGotWS + ' WS</div>'
+        + '<div class="aaa-print-kpi"><b>Independence (I vs WS)</b><br><strong>' + (p.indepPct !== null ? (p.indepPct + '% Independent') : '—') + '</strong><br>' + p.totGotI + ' I · ' + p.totGotWS + ' WS' + (p.totGotU ? ' · ' + p.totGotU + ' not recorded' : '') + '</div>'
         + '<div class="aaa-print-kpi"><b>IEDP &amp; Catch-Ups</b><br><strong>' + p.metTargets.length + ' Met · ' + p.activeTargets.length + ' Active</strong><br>Catch-ups closed: ' + p.cuDone + '</div>'
         + '</div>'
         + '<div class="aaa-print-box"><h3 style="margin:0 0 4px">Week-by-Week Trajectory (W1 → W' + p.weeksCount + ')</h3><table><tbody><tr>' + wkCols + '</tr></tbody></table></div>'
@@ -24354,11 +24835,11 @@ initPaperworkSection();
     const allEvRows = collectEvidenceIndexRows();
     const tc = termCfg.termCode || 'A2';
 
-    const activeCur = cloudPathStack[cloudPathStack.length - 1]?.handle;
-    const baseDir = (activeCur && !activeCur.isSnapshot && !activeCur.isDirectFilesBundle && typeof activeCur.getDirectoryHandle === 'function') ? activeCur : targetRoot;
-    const evidenceRoot = /^Pupil Evidence$/i.test(baseDir.name)
-      ? baseDir
-      : await baseDir.getDirectoryHandle('Pupil Evidence', { create: true });
+    // One fixed destination: "Pupil Evidence" at the top of the attached folder, never wherever the browser happens to be open.
+    const evidenceRoot = /^Pupil Evidence$/i.test(targetRoot.name)
+      ? targetRoot
+      : await targetRoot.getDirectoryHandle('Pupil Evidence', { create: true });
+    const destLabel = /^Pupil Evidence$/i.test(targetRoot.name) ? targetRoot.name : (targetRoot.name + ' / Pupil Evidence');
 
     const extraCss = '<style>.aaa-print-page{border:2px solid #153e64;border-radius:10px;padding:14px;margin:14px 0}.aaa-print-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}.aaa-print-kpi,.aaa-print-box{border:1px solid #52677c;border-radius:8px;padding:8px;margin:6px 0}</style>';
     let filedPupils = 0;
@@ -24406,7 +24887,7 @@ initPaperworkSection();
     markWeekReportSaved(activeW);
     markAllActiveTransfersFiledSchoolCloud();
     if (!$('aaaCloudBrowserBody')?.hidden) await loadCurrentCloudFolder();
-    const msg = '✓ Auto-filed Week ' + activeW + ' reports, Half-Term APDR dossiers & CSV logs into ' + filedPupils + ' individual pupil folder(s) under "Pupil Evidence".';
+    const msg = '✓ Auto-filed Week ' + activeW + ' reports, Half-Term APDR dossiers & CSV logs into ' + filedPupils + ' individual pupil folder(s) in "' + destLabel + '".';
     if (statusTargetEl) statusTargetEl.textContent = msg;
     if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = msg;
     return true;
@@ -24439,7 +24920,7 @@ initPaperworkSection();
 
         if (st === 'got') {
           if (rec.support === 'WS') wsGot++;
-          else indepGot++;
+          else if (rec.support === 'I') indepGot++;
         } else if (st === 'nearly' || st === 'again') {
           priorPartOrAgain++;
           if (rec.barrier) barriers[rec.barrier] = (barriers[rec.barrier] || 0) + 1;
@@ -24929,7 +25410,7 @@ initPaperworkSection();
     const nowTxt = formatUkDateTime(Date.now());
     const cardsHtml = model.rows.map(r => {
       const ragCls = r.mastPct === null ? 'n' : (r.mastPct >= 80 ? 'g' : (r.mastPct >= 50 ? 'a' : 'r'));
-      const deltaTxt = r.cpDelta !== null ? ((r.cpDelta >= 0 ? '+' : '') + r.cpDelta + '% vs baseline') : 'No baseline delta yet';
+      const deltaTxt = r.cpDeltaText || 'No checkpoint yet';
       const iedpTxt = r.readyIedp
         ? ('🎯 ' + r.readyIedp + ' ready to sign off · ' + r.activeIedp + ' active')
         : (r.activeIedp + ' active target(s)');
@@ -25180,9 +25661,9 @@ initPaperworkSection();
     const rows = pupils.map(n => {
       const grp = roster.groupByNum[n] || 'GROW';
       const label = anon ? ('Pupil ' + n) : localDisplayLabel(n, roster);
-      let pres = 0, abs = 0, got = 0, gotI = 0, checked = 0;
+      let pres = 0, abs = 0, got = 0, gotI = 0, gotWS = 0, checked = 0;
       const bySubject = {};
-      subjects.forEach(s => { bySubject[s] = { checked: 0, got: 0, gotI: 0, pct: null, rag: 'n' }; });
+      subjects.forEach(s => { bySubject[s] = { checked: 0, got: 0, gotI: 0, gotWS: 0, pct: null, rag: 'n' }; });
 
       Object.entries(tallies).forEach(([k, rec]) => {
         if (!rec || !rec.state) return;
@@ -25197,15 +25678,15 @@ initPaperworkSection();
           checked++;
           if (st === 'got') {
             got++;
-            if (rec.support !== 'WS') gotI++;
+            if (rec.support === 'I') gotI++; else if (rec.support === 'WS') gotWS++;
           }
           const subj = String(rec.subj || c1SubjectForCode(rec.code || '', 'Lesson')).trim();
           if (subj) {
-            if (!bySubject[subj]) bySubject[subj] = { checked: 0, got: 0, gotI: 0, pct: null, rag: 'n' };
+            if (!bySubject[subj]) bySubject[subj] = { checked: 0, got: 0, gotI: 0, gotWS: 0, pct: null, rag: 'n' };
             bySubject[subj].checked++;
             if (st === 'got') {
               bySubject[subj].got++;
-              if (rec.support !== 'WS') bySubject[subj].gotI++;
+              if (rec.support === 'I') bySubject[subj].gotI++; else if (rec.support === 'WS') bySubject[subj].gotWS++;
             }
           }
         }
@@ -25215,7 +25696,8 @@ initPaperworkSection();
         const c = bySubject[s];
         if (c.checked > 0) {
           c.pct = Math.round((c.got / c.checked) * 100);
-          c.rag = c.pct >= 80 ? 'g' : (c.pct >= 50 ? 'a' : 'r');
+          // Fewer than 3 checks is too little to colour: grey, never green or red.
+          c.rag = c.checked < 3 ? 'n' : (c.pct >= 80 ? 'g' : (c.pct >= 50 ? 'a' : 'r'));
         }
       });
 
@@ -25233,11 +25715,11 @@ initPaperworkSection();
       // Latest logged effort grade within selected timeframe (fallback to latest overall)
       let effRec = null;
       for (let wi = tf.weeks.length - 1; wi >= 0; wi--) {
-        if (effStore[tc + '|W' + tf.weeks[wi] + '|' + n]) { effRec = effStore[tc + '|W' + tf.weeks[wi] + '|' + n]; break; }
+        if (+effStore[tc + '|W' + tf.weeks[wi] + '|' + n]?.grade) { effRec = effStore[tc + '|W' + tf.weeks[wi] + '|' + n]; break; }
       }
       if (!effRec) {
         for (let ww = termCfg.weeksCount || 7; ww >= 1; ww--) {
-          if (effStore[tc + '|W' + ww + '|' + n]) { effRec = effStore[tc + '|W' + ww + '|' + n]; break; }
+          if (+effStore[tc + '|W' + ww + '|' + n]?.grade) { effRec = effStore[tc + '|W' + ww + '|' + n]; break; }
         }
       }
       const effortGrade = effRec ? (+effRec.grade || 0) : 0;
@@ -25247,15 +25729,25 @@ initPaperworkSection();
       const inRangeCps = checkpoints.filter(cp => isoMatchesTimeframe(cp.date, tf, true));
       const useCps = inRangeCps.length ? inRangeCps : checkpoints;
       const pScores = useCps
-        .map(cp => ({ kind: cp.kind, date: cp.date || '', pct: cp.scores?.[String(n)]?.pct }))
-        .filter(x => Number.isFinite(x.pct));
+        .map(cp => ({ kind: cp.kind, subject: String(cp.subject || 'Core').trim() || 'Core', skill: String(cp.skill || '').trim(), date: cp.date || '', pct: cp.scores?.[String(n)]?.pct }))
+        .filter(x => Number.isFinite(x.pct))
+        .sort((a, b) => String(a.date).localeCompare(String(b.date)));
       let cpLatestPct = pScores.length ? pScores[pScores.length - 1].pct : null;
-      let cpDelta = null;
-      if (pScores.length >= 2) {
-        const base = pScores.find(x => x.kind === 'baseline') || pScores[0];
-        const latest = pScores[pScores.length - 1];
-        if (latest !== base) cpDelta = latest.pct - base.pct;
-      }
+      // Value added only compares like with like: same subject (and same skill where one is set), in date order.
+      let cpDelta = null, cpDeltaText = pScores.length ? 'Awaiting recheck' : '';
+      const cpGroups = new Map();
+      pScores.forEach(x => { const gk = x.subject + '|' + x.skill; if (!cpGroups.has(gk)) cpGroups.set(gk, []); cpGroups.get(gk).push(x); });
+      let bestLatestDate = '';
+      cpGroups.forEach(list => {
+        if (list.length < 2) return;
+        const base = list.find(x => x.kind === 'baseline') || list[0];
+        const latest = list[list.length - 1];
+        if (latest === base || String(latest.date) < bestLatestDate) return;
+        bestLatestDate = String(latest.date);
+        cpDelta = latest.pct - base.pct;
+        cpDeltaText = latest.subject + (latest.skill ? ' (' + latest.skill + ')' : '') + ': ' + base.pct + '% to ' + latest.pct + '% ('
+          + (cpDelta >= 0 ? '+' : '') + cpDelta + ' points), ' + (base.date ? ukDateFormat(base.date) : 'undated') + ' to ' + (latest.date ? ukDateFormat(latest.date) : 'undated');
+      });
 
       const tot = pres + abs;
       return {
@@ -25265,7 +25757,8 @@ initPaperworkSection();
         publicPath: PUBLIC_PATH_MAP[grp] || grp,
         attPct: tot ? Math.round((pres / tot) * 100) : null,
         mastPct: checked ? Math.round((got / checked) * 100) : null,
-        indepPct: got ? Math.round((gotI / got) * 100) : null,
+        indepPct: (gotI + gotWS) ? Math.round((gotI / (gotI + gotWS)) * 100) : null,
+        supportUnrecorded: Math.max(0, got - gotI - gotWS),
         effortGrade,
         effortShort,
         openCu,
@@ -25273,6 +25766,7 @@ initPaperworkSection();
         readyIedp,
         cpLatestPct,
         cpDelta,
+        cpDeltaText,
         bySubject
       };
     });
@@ -25280,10 +25774,25 @@ initPaperworkSection();
     return { termCode: tc, currentWeek: curW, timeframe: tf, anon, subjects, rows };
   }
 
-  async function buildMultiSheetMarkbookWorkbook(forceAnon = false, tfOverride = null){
-    const tf = resolveTimeframe(tfOverride || matrixActiveTf || 'half_term');
-    const pFilter = $('aaaMatrixPathSel')?.value || 'ALL';
+  /* scope 'view' = exactly what the matrix shows (pathway filter + timeframe) on every sheet; 'whole' = all pupils, whole term. */
+  function markbookScope(scope = 'view', tfOverride = null){
+    if (scope === 'whole') return { tf: resolveTimeframe('term'), pFilter: 'ALL' };
+    return { tf: resolveTimeframe(tfOverride || matrixActiveTf || 'half_term'), pFilter: $('aaaMatrixPathSel')?.value || 'ALL' };
+  }
+  function markbookPreviewText(scope = 'view'){
+    const sc = markbookScope(scope);
+    const roster = buildRoster();
+    const n = roster.allPupils.filter(p => sc.pFilter === 'ALL' || (roster.groupByNum[p] || 'GROW') === sc.pFilter).length;
+    const wk = Array.isArray(sc.tf.weeks) && sc.tf.weeks.length ? ('Week' + (sc.tf.weeks.length > 1 ? 's ' + sc.tf.weeks[0] + '-' + sc.tf.weeks[sc.tf.weeks.length - 1] : ' ' + sc.tf.weeks[0])) : sc.tf.label;
+    return n + ' pupil' + (n === 1 ? '' : 's') + ', ' + wk + (sc.pFilter === 'ALL' ? '' : ', ' + (PUBLIC_PATH_MAP[sc.pFilter] || sc.pFilter) + ' only');
+  }
+  async function buildMultiSheetMarkbookWorkbook(forceAnon = false, tfOverride = null, scope = 'view'){
+    const sc = markbookScope(scope, tfOverride);
+    const tf = sc.tf;
+    const pFilter = sc.pFilter;
     const model = computeAttainmentMatrixModel(pFilter, tf, forceAnon);
+    const viewPupils = model.rows.map(r => r.n);
+    const viewWeeks = Array.isArray(tf.weeks) && tf.weeks.length ? tf.weeks.slice() : Array.from({ length: termCfg.weeksCount || 7 }, (_, i) => i + 1);
     const checkpoints = readAssessments().filter(cp => isoMatchesTimeframe(cp.date, tf, true));
     const allCps = checkpoints.length ? checkpoints : readAssessments();
     const effStore = readEffortLog();
@@ -25307,11 +25816,11 @@ initPaperworkSection();
     });
 
     // Sheet 2: Assessment Checkpoints
-    const s2 = [['Date', 'Checkpoint', 'Subject', 'Type', 'Max Marks', ...roster.allPupils.map(n => model.anon ? ('Pupil ' + n) : localDisplayLabel(n, roster))]];
+    const s2 = [['Date', 'Checkpoint', 'Subject', 'Type', 'Max Marks', ...viewPupils.map(n => model.anon ? ('Pupil ' + n) : localDisplayLabel(n, roster))]];
     allCps.forEach(cp => {
       s2.push([
         cp.date || '', cp.title, cp.subject, cp.kind, cp.maxScore,
-        ...roster.allPupils.map(n => {
+        ...viewPupils.map(n => {
           const sc = cp.scores?.[String(n)];
           return sc && sc.raw !== '' && sc.raw !== undefined ? (sc.raw + '/' + cp.maxScore + ' (' + sc.pct + '%)') : '';
         })
@@ -25319,15 +25828,14 @@ initPaperworkSection();
     });
 
     // Sheet 3: Weekly Effort (1-4)
-    const wCount = termCfg.weeksCount || 7;
-    const s3 = [['Pupil', 'Pathway', ...Array.from({ length: wCount }, (_, i) => 'W' + (i + 1) + ' Effort')]];
-    roster.allPupils.forEach(n => {
+    const s3 = [['Pupil', 'Pathway', ...viewWeeks.map(w => 'W' + w + ' Effort')]];
+    viewPupils.forEach(n => {
       const lbl = model.anon ? ('Pupil ' + n) : localDisplayLabel(n, roster);
       const grp = PUBLIC_PATH_MAP[roster.groupByNum[n] || 'GROW'] || 'TRACK';
       s3.push([
         lbl, grp,
-        ...Array.from({ length: wCount }, (_, i) => {
-          const rec = effStore[tc + '|W' + (i + 1) + '|' + n];
+        ...viewWeeks.map(w => {
+          const rec = effStore[tc + '|W' + w + '|' + n];
           return rec?.grade ? rec.grade : '';
         })
       ]);
@@ -25335,7 +25843,7 @@ initPaperworkSection();
 
     // Sheet 4: IEDP Progress
     const s4 = [['Pupil', 'Pathway', 'Target', 'Need Area', 'Status', 'Steps Met', 'Total Steps', 'Evidence Notes', 'Ready to Sign Off']];
-    roster.allPupils.forEach(n => {
+    viewPupils.forEach(n => {
       const lbl = model.anon ? ('Pupil ' + n) : localDisplayLabel(n, roster);
       const grp = PUBLIC_PATH_MAP[roster.groupByNum[n] || 'GROW'] || 'TRACK';
       const plan = window.mbmStep2?.getDisplayPlan?.(n)?.record || { targets: [] };
@@ -25384,6 +25892,7 @@ initPaperworkSection();
       $('aaaMatrixAnonBtn').textContent = model.anon ? 'Labels: Pupil N only' : 'Labels: Local display';
     }
     if ($('aaaMatrixSaveCloudXlsxBtn')) $('aaaMatrixSaveCloudXlsxBtn').hidden = !preferredWritableCloudRoot();
+    if ($('aaaMatrixExportPreview')) $('aaaMatrixExportPreview').textContent = 'This view: ' + markbookPreviewText('view') + ' · Whole class: ' + markbookPreviewText('whole');
 
     const tbl = el('table', { class: 'aaa-rag-table' });
     const thead = el('thead', {});
@@ -25408,7 +25917,7 @@ initPaperworkSection();
       tr.append(el('td', {}, r.publicPath));
       tr.append(el('td', { class: r.attPct === null ? 'rag-n' : (r.attPct >= 90 ? 'rag-g' : (r.attPct >= 80 ? 'rag-a' : 'rag-r')) }, r.attPct === null ? '—' : (r.attPct + '%')));
       tr.append(el('td', { class: r.mastPct === null ? 'rag-n' : (r.mastPct >= 80 ? 'rag-g' : (r.mastPct >= 50 ? 'rag-a' : 'rag-r')) }, r.mastPct === null ? '—' : (r.mastPct + '%')));
-      tr.append(el('td', {}, r.indepPct === null ? '—' : (r.indepPct + '%')));
+      tr.append(el('td', {}, (r.indepPct === null ? '—' : (r.indepPct + '%')) + (r.supportUnrecorded ? ' (' + r.supportUnrecorded + ' not recorded)' : '')));
 
       const tdEff = el('td', {});
       const sel = el('select', { class: 'aaa-effort-sel', 'aria-label': 'Effort grade for ' + r.label });
@@ -25419,25 +25928,27 @@ initPaperworkSection();
       });
       sel.onchange = () => {
         const store = readEffortLog();
-        const k = model.termCode + '|W' + model.currentWeek + '|' + r.n;
+        // Save to the week being viewed (last week of the chosen timeframe), not always the current week.
+        const viewWeek = (Array.isArray(model.timeframe?.weeks) && model.timeframe.weeks.length) ? model.timeframe.weeks[model.timeframe.weeks.length - 1] : model.currentWeek;
+        const k = model.termCode + '|W' + viewWeek + '|' + r.n;
         const g = +sel.value;
-        if (!g) delete store[k];
+        if (!g) { if (store[k]?.note) store[k] = { ...store[k], grade: 0, updatedAt: new Date().toISOString() }; else delete store[k]; }
         else store[k] = { grade: g, note: store[k]?.note || '', updatedAt: new Date().toISOString() };
         writeEffortLog(store);
         scheduleAutoPhoneSync();
-        if ($('aaaMatrixStatus')) $('aaaMatrixStatus').textContent = '✓ Saved Week ' + model.currentWeek + ' effort for ' + r.label + '.';
+        if ($('aaaMatrixStatus')) $('aaaMatrixStatus').textContent = '✓ Saved Week ' + viewWeek + ' effort for ' + r.label + '.';
       };
       tdEff.append(sel);
       tr.append(tdEff);
 
       const dCls = r.cpDelta === null ? 'rag-n' : (r.cpDelta > 0 ? 'rag-g' : (r.cpDelta === 0 ? 'rag-a' : 'rag-r'));
-      tr.append(el('td', { class: dCls }, r.cpDelta === null ? (r.cpLatestPct !== null ? (r.cpLatestPct + '%') : '—') : ((r.cpDelta >= 0 ? '+' : '') + r.cpDelta + '%')));
+      tr.append(el('td', { class: dCls, title: r.cpDeltaText || '' }, r.cpDelta === null ? (r.cpLatestPct !== null ? 'Awaiting recheck' : '—') : ((r.cpDelta >= 0 ? '+' : '') + r.cpDelta + ' pts')));
       tr.append(el('td', { class: r.readyIedp ? 'rag-g' : '' }, r.readyIedp ? ('🎯 ' + r.readyIedp + ' ready') : (r.activeIedp + ' act')));
 
       model.subjects.forEach(s => {
         const c = r.bySubject[s];
-        const td = el('td', { class: 'rag-' + (c?.rag || 'n') }, c && c.checked ? (c.pct + '%') : '—');
-        if (c && c.checked) td.title = s + ': ' + c.got + '/' + c.checked + ' Got it (' + c.gotI + ' I)';
+        const td = el('td', { class: 'rag-' + (c?.rag || 'n') }, c && c.checked ? (c.got + '/' + c.checked) : '—');
+        if (c && c.checked) td.title = s + ': ' + c.got + ' of ' + c.checked + ' checks Got it (' + c.pct + '%; ' + c.gotI + ' I, ' + (c.gotWS || 0) + ' WS)' + (c.checked < 3 ? '. Fewer than 3 checks, so not coloured.' : '');
         tr.append(td);
       });
       tbody.append(tr);
@@ -25513,6 +26024,7 @@ initPaperworkSection();
     });
   }
 
+  var effortBulkPicks = effortBulkPicks || new Set(); // var: hoisted, so no temporal dead zone if the pane renders early
   function renderEffortPane(){
     const mount = $('aaaEffortMount'), wSel = $('aaaEffortWeekSel');
     if (!mount || !wSel) return;
@@ -25566,11 +26078,19 @@ initPaperworkSection();
       });
       noteIn.onchange = () => {
         const s = readEffortLog();
-        s[k] = { grade: +(s[k]?.grade || 2), note: noteIn.value.trim(), updatedAt: new Date().toISOString() };
+        // A note may stand alone: it never sets a grade by itself.
+        s[k] = { grade: +(s[k]?.grade || 0), note: noteIn.value.trim(), updatedAt: new Date().toISOString() };
+        if (!s[k].grade && !s[k].note) delete s[k];
         writeEffortLog(s);
         scheduleAutoPhoneSync();
       };
-      row.append(el('strong', { style: 'min-width:120px' }, lbl), btnGrp, noteIn);
+      const pickLbl = el('label', { class: 'check', style: 'min-height:40px;font-size:13.5px' });
+      const pick = el('input', { type: 'checkbox', 'data-eff-pick': String(n), 'aria-label': 'Include ' + lbl + ' in Set ticked' });
+      if (!effortBulkPicks) effortBulkPicks = new Set();
+      if (effortBulkPicks.has(n)) pick.checked = true;
+      pick.onchange = () => { if (pick.checked) effortBulkPicks.add(n); else effortBulkPicks.delete(n); };
+      pickLbl.append(pick, el('span', {}, 'Tick'));
+      row.append(el('strong', { style: 'min-width:120px' }, lbl), btnGrp, noteIn, pickLbl);
       mount.append(row);
     });
   }
@@ -25620,7 +26140,7 @@ initPaperworkSection();
     const trs = model.rows.map(r => '<tr><td><b>' + escapeHTML(r.label) + '</b></td><td>' + escapeHTML(r.publicPath) + '</td><td>'
       + (r.attPct === null ? '—' : (r.attPct + '%')) + '</td><td>' + (r.mastPct === null ? '—' : (r.mastPct + '%')) + '</td><td>'
       + (r.indepPct === null ? '—' : (r.indepPct + '%')) + '</td><td>' + escapeHTML(r.effortShort) + '</td><td>'
-      + (r.cpDelta === null ? '—' : ((r.cpDelta >= 0 ? '+' : '') + r.cpDelta + '%')) + '</td>'
+      + escapeHTML(r.cpDeltaText || '—') + '</td>'
       + model.subjects.map(s => '<td>' + (r.bySubject[s]?.checked ? (r.bySubject[s].pct + '%') : '—') + '</td>').join('') + '</tr>').join('');
     sheet.innerHTML = '<h2>Attainment, Effort &amp; Subject Mastery Matrix · ' + escapeHTML(model.termCode + ' · ' + tf.label) + '</h2>'
       + '<p>Generated ' + escapeHTML(formatUkDateTime(Date.now())) + ' · Made by Matt</p>'
@@ -25630,8 +26150,8 @@ initPaperworkSection();
     window.print();
   });
 
-  async function exportXlsxMarkbook(toCloud = false){
-    const file = await buildMultiSheetMarkbookWorkbook(false);
+  async function exportXlsxMarkbook(toCloud = false, scope = 'view'){
+    const file = await buildMultiSheetMarkbookWorkbook(false, null, scope);
     if (toCloud) {
       const targetRoot = preferredWritableCloudRoot();
       if (targetRoot && await verifyDirPermission(targetRoot, 'readwrite')) {
@@ -25652,8 +26172,9 @@ initPaperworkSection();
     if ($('aaaEvidenceStatus')) $('aaaEvidenceStatus').textContent = msg;
   }
 
-  $('aaaMatrixExportXlsxBtn')?.addEventListener('click', () => exportXlsxMarkbook(false));
-  $('aaaExportXlsxMarkbookBtn')?.addEventListener('click', () => exportXlsxMarkbook(false));
+  $('aaaMatrixExportXlsxBtn')?.addEventListener('click', () => exportXlsxMarkbook(false, 'view'));
+  $('aaaMatrixExportWholeBtn')?.addEventListener('click', () => exportXlsxMarkbook(false, 'whole'));
+  $('aaaExportXlsxMarkbookBtn')?.addEventListener('click', () => exportXlsxMarkbook(false, 'whole'));
   $('aaaMatrixSaveCloudXlsxBtn')?.addEventListener('click', () => exportXlsxMarkbook(true));
 
   $('aaaCpCreateBtn')?.addEventListener('click', () => {
@@ -25682,19 +26203,29 @@ initPaperworkSection();
     const tc = termCfg.termCode || 'A2';
     const roster = buildRoster();
     const s = readEffortLog();
-    let count = 0;
+    const tallies = read(KEYS.tally, {}) || {};
+    let count = 0, skippedAbsent = 0;
+    if (!effortBulkPicks.size) {
+      if ($('aaaEffortStatus')) $('aaaEffortStatus').textContent = 'Tick the pupils to set first. Nobody is graded until you tick them.';
+      return;
+    }
     roster.allPupils.forEach(n => {
+      if (!effortBulkPicks.has(n)) return;
+      // Skip anyone absent all week (every saved mark that week is absent).
+      const wk = Object.entries(tallies).filter(([key, rec]) => { const pp = key.split('|'); return +pp[0] === selW && +pp[3] === +n && rec && rec.state; });
+      if (wk.length && wk.every(([, rec]) => rec.state === 'absent')) { skippedAbsent++; return; }
       const k = tc + '|W' + selW + '|' + n;
       if (!s[k]?.grade) {
-        s[k] = { grade: 2, note: '', updatedAt: new Date().toISOString() };
+        s[k] = { grade: 2, note: s[k]?.note || '', updatedAt: new Date().toISOString() };
         count++;
       }
     });
     writeEffortLog(s);
+    effortBulkPicks.clear();
     renderEffortPane();
     renderMatrixRagTable();
     scheduleAutoPhoneSync();
-    if ($('aaaEffortStatus')) $('aaaEffortStatus').textContent = '✓ Marked ' + count + ' unmarked pupil(s) as 2 · Good for Week ' + selW + '.';
+    if ($('aaaEffortStatus')) $('aaaEffortStatus').textContent = '✓ Marked ' + count + ' ticked pupil(s) as 2 · Good for Week ' + selW + '.' + (skippedAbsent ? ' Skipped ' + skippedAbsent + ' absent all week.' : '');
   });
 
   // =========================================================================
@@ -25736,7 +26267,7 @@ initPaperworkSection();
         [row.mastPct === null ? '—' : (row.mastPct + '%'), 'Mastery'],
         [row.indepPct === null ? '—' : (row.indepPct + '%'), 'Independence (I)'],
         [row.effortGrade ? ('Grade ' + row.effortGrade) : '—', 'Latest Effort'],
-        [row.cpDelta === null ? (row.cpLatestPct !== null ? (row.cpLatestPct + '%') : '—') : ((row.cpDelta >= 0 ? '+' : '') + row.cpDelta + '%'), 'Assessment Δ'],
+        [row.cpDelta === null ? (row.cpLatestPct !== null ? 'Awaiting recheck' : '—') : ((row.cpDelta >= 0 ? '+' : '') + row.cpDelta + ' pts'), row.cpDeltaText || 'Assessment Δ'],
         [String(row.openCu), 'Open Catch-Ups']
       ].forEach(([val, lbl]) => {
         const kCard = el('div', { class: 'aaa-kpi-card' });
@@ -25960,7 +26491,7 @@ initPaperworkSection();
     const model = computeAttainmentMatrixModel('ALL', tf, true);
     const nowMs = Date.now();
 
-    let pres = 0, tot = 0, got = 0, gotI = 0, checked = 0;
+    let pres = 0, tot = 0, got = 0, gotI = 0, gotWS = 0, checked = 0;
     const barriers = { concept: 0, vocab: 0, stamina: 0, regulation: 0 };
     const byPath = {
       BUILD: { label: 'BASE', pupils: 0, pres: 0, tot: 0, got: 0, gotI: 0, checked: 0 },
@@ -25987,7 +26518,7 @@ initPaperworkSection();
         checked++; if (pb) pb.checked++;
         if (rec.state === 'got') {
           got++; if (pb) pb.got++;
-          if (rec.support !== 'WS') { gotI++; if (pb) pb.gotI++; }
+          if (rec.support === 'I') { gotI++; if (pb) pb.gotI++; } else if (rec.support === 'WS') { gotWS++; if (pb) pb.gotWS = (pb.gotWS || 0) + 1; }
         }
       }
       if (rec.barrier && barriers[rec.barrier] !== undefined) barriers[rec.barrier]++;
@@ -26028,7 +26559,8 @@ initPaperworkSection();
       pupilCount: roster.allPupils.length,
       attPct: tot ? Math.round((pres / tot) * 100) : null,
       mastPct: checked ? Math.round((got / checked) * 100) : null,
-      indepPct: got ? Math.round((gotI / got) * 100) : null,
+      indepPct: (gotI + gotWS) ? Math.round((gotI / (gotI + gotWS)) * 100) : null,
+      supportUnrecorded: Math.max(0, got - gotI - gotWS),
       cuClosurePct: (cuDone + cuOpen) ? Math.round((cuDone / (cuDone + cuOpen)) * 100) : null,
       cuDone,
       cuOpen,
@@ -26044,7 +26576,7 @@ initPaperworkSection();
         pupils: p.pupils,
         attPct: p.tot ? Math.round((p.pres / p.tot) * 100) : null,
         mastPct: p.checked ? Math.round((p.got / p.checked) * 100) : null,
-        indepPct: p.got ? Math.round((p.gotI / p.got) * 100) : null
+        indepPct: (p.gotI + (p.gotWS || 0)) ? Math.round((p.gotI / (p.gotI + (p.gotWS || 0))) * 100) : null
       }))
     };
   }
@@ -26230,7 +26762,7 @@ initPaperworkSection();
         { title: 'Subject Mastery %', sub: '75% secure target line · ' + tf.shortTag, svg: buildSvgSubjectBars(subItems, { compact: false }) },
         { title: tf.singleWeek ? 'Daily Mastery & Attendance (Mon–Fri)' : 'Weekly Mastery, Attendance & Effort Trend', sub: tf.label, svg: buildSvgTrendLines(trendPts, { compact: false }) },
         { title: 'Recorded Learning Barriers', sub: 'Scaffold & support focus', svg: buildSvgBarriersChart(barriers) },
-        { title: 'Assessment Checkpoints', sub: row?.cpDelta != null ? ('Value-added Δ ' + (row.cpDelta >= 0 ? '+' : '') + row.cpDelta + '%') : 'Baseline → Latest', svg: buildSvgCheckpointsChart(useCpPts) }
+        { title: 'Assessment Checkpoints', sub: row?.cpDelta != null ? row.cpDeltaText : 'Same subject: baseline → latest (awaiting recheck)', svg: buildSvgCheckpointsChart(useCpPts) }
       );
       const strongSubjs = subItems.filter(s => s.checked > 0 && s.pct >= 75).map(s => s.subj).slice(0, 3);
       const focusSubjs = subItems.filter(s => s.checked > 0 && s.pct < 60).map(s => s.subj).slice(0, 2);
@@ -26273,13 +26805,13 @@ initPaperworkSection();
     } else if (st.scope === 'subject') {
       title = 'Subject Deep-Dive Graphs · ' + chosenSubj;
       const pRows = fullModel.rows;
-      let sGot = 0, sChecked = 0, sGotI = 0;
+      let sGot = 0, sChecked = 0, sGotI = 0, sGotWS = 0;
       pRows.forEach(r => {
         const c = r.bySubject[chosenSubj];
-        if (c) { sGot += c.got; sChecked += c.checked; sGotI += c.gotI; }
+        if (c) { sGot += c.got; sChecked += c.checked; sGotI += c.gotI; sGotWS += (c.gotWS || 0); }
       });
       const sMast = sChecked ? Math.round((sGot / sChecked) * 100) : null;
-      const sInd = sGot ? Math.round((sGotI / sGot) * 100) : null;
+      const sInd = (sGotI + sGotWS) ? Math.round((sGotI / (sGotI + sGotWS)) * 100) : null;
       const pupilsChecked = pRows.filter(r => (r.bySubject[chosenSubj]?.checked || 0) > 0).length;
       kpis.push(
         [sMast != null ? (sMast + '%') : '—', chosenSubj + ' Mastery'],
@@ -26295,8 +26827,9 @@ initPaperworkSection();
       const byPath = ['BUILD', 'GROW', 'LAUNCH'].map(gp => {
         const pr = pRows.filter(r => r.grp === gp);
         let g = 0, ch = 0, gi = 0;
-        pr.forEach(r => { const c = r.bySubject[chosenSubj]; if (c) { g += c.got; ch += c.checked; gi += c.gotI; } });
-        return { label: PUBLIC_PATH_MAP[gp], sub: pr.length + ' pupil(s)', mastPct: ch ? Math.round((g / ch) * 100) : null, attPct: null, indepPct: g ? Math.round((gi / g) * 100) : null };
+        let gw = 0;
+        pr.forEach(r => { const c = r.bySubject[chosenSubj]; if (c) { g += c.got; ch += c.checked; gi += c.gotI; gw += (c.gotWS || 0); } });
+        return { label: PUBLIC_PATH_MAP[gp], sub: pr.length + ' pupil(s)', mastPct: ch ? Math.round((g / ch) * 100) : null, attPct: null, indepPct: (gi + gw) ? Math.round((gi / (gi + gw)) * 100) : null };
       });
       const barriers = countBarriers(new Set(roster.allPupils), chosenSubj);
 
