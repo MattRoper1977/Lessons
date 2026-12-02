@@ -514,6 +514,11 @@ WEDNESDAY_THURSDAY_AND_FRIDAY_CLASSROOM_PAGES_WITH_DRIVE_CARD_PUPIL_PRINTS_REVIE
 # it replaces carried; no companion file moves. Base is the merge base with main; blobs read there,
 # written with admit_sx3_release.write(). Every member also carries a CATALOGUE_PINS admission.
 WEDNESDAY_2_DEC_CLASSROOM_PAGES_WITH_THE_OWNER_S_SLIDES_EDITS_REVIEW_BASE = 'c191834af818fccbf05db852714327938dcb8e18'
+# Thursday 3 Dec classroom pages: the owner's upgraded AAA pages (owner-requested 15 Nov 2026: the redesigned lesson boards replace the earlier pages at their
+# landed paths). Each member keeps its way home, its term and week line and every local link the page
+# it replaces carried; no companion file moves. Base is the merge base with main; blobs read there,
+# written with admit_sx3_release.write(). Every member also carries a CATALOGUE_PINS admission.
+THURSDAY_3_DEC_CLASSROOM_PAGES_THE_OWNER_S_UPGRADED_AAA_PAGES_REVIEW_BASE = '66aa335aeeeee02e395a157780f217c1dab1d7c6'
 # BEGIN DECLARED TRANSACTIONS
 # BEGIN S3 OFFLINE EDITION REPLACEMENTS
 CX2_S3_REPLACEMENTS = {'Science/Teaching_Packs/web-slides.html': {'beforeGitBlob': '6596d65c7a9bd5bb1875c5b46bbc331df8652144', 'afterSha256': 'f31f09d03f5d8c417af1745b38309fa537afb8bb4c6a08f387db3349d9e1cba2', 'bytes': 18607}}
@@ -828,6 +833,9 @@ WEDNESDAY_THURSDAY_AND_FRIDAY_CLASSROOM_PAGES_WITH_DRIVE_CARD_PUPIL_PRINTS_REPLA
 # BEGIN WEDNESDAY_2_DEC_CLASSROOM_PAGES_WITH_THE_OWNER_S_SLIDES_EDITS REPLACEMENTS
 WEDNESDAY_2_DEC_CLASSROOM_PAGES_WITH_THE_OWNER_S_SLIDES_EDITS_REPLACEMENTS = {'Art/Grow/ART_GROW_A2_W05_P1/Public/ART_GROW_A2_W05_P1_Classroom.html': {'beforeGitBlob': 'c640ea7eae5e61c4aba148ab364fdd8bdc44a11d', 'afterSha256': 'f207c0b19398dc10a8b99da72f4c0bc0f37f7c3e5ff87c6edf3b148270c0e65a', 'bytes': 409090}, 'Science/Build/Autumn_2_2026-27/SCI_BUILD_A2_W04/SCI_BUILD_A2_W04_L2_Classroom.html': {'beforeGitBlob': '5c88fd152e645becb46f992de6bc1f261c94d4e9', 'afterSha256': 'ce44d13b3b1146f1a85ee63bcc8cc09b8c79c6bb9fb49791f036baad0641b8ed', 'bytes': 456874}, 'Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W04/SCI_LAUNCH_A2_W04_L2_Classroom.html': {'beforeGitBlob': 'bb685e9aa0c2ae80d2399612a93807859a7aeb0a', 'afterSha256': '6095126d2a537c56ade1aa58f9b509947a317789f5758cfba23f757c174c7a7f', 'bytes': 374753}}
 # END WEDNESDAY_2_DEC_CLASSROOM_PAGES_WITH_THE_OWNER_S_SLIDES_EDITS REPLACEMENTS
+# BEGIN THURSDAY_3_DEC_CLASSROOM_PAGES_THE_OWNER_S_UPGRADED_AAA_PAGES REPLACEMENTS
+THURSDAY_3_DEC_CLASSROOM_PAGES_THE_OWNER_S_UPGRADED_AAA_PAGES_REPLACEMENTS = {'Humanities/Teaching_Packs/HUM_Autumn_2_BUILD_Reviewed/BUILD/Autumn_2/W03/HUM_BUILD_A2_W03_Classroom.html': {'beforeGitBlob': 'ade375116ee224ca9b494f9f036e1cdea70e6fe9', 'afterSha256': '32839fc4896439c5e0bb0a093a2d405ef13f2734b3512c5ba1d0bac8e3ee6536', 'bytes': 389919}, 'Humanities/Teaching_Packs/RE_Autumn_GROW_Reviewed/GROW/Autumn_2/W03/GROW_RE_A2_W03_Classroom.html': {'beforeGitBlob': '188f767cdd865b994cce2c28823449cc918f503b', 'afterSha256': '5dbcaaa76ee0800a9a0d38f1f5b6f15b5fc99a514f4324e1cc6c59590eecb04e', 'bytes': 371682}}
+# END THURSDAY_3_DEC_CLASSROOM_PAGES_THE_OWNER_S_UPGRADED_AAA_PAGES REPLACEMENTS
 # END DECLARED TRANSACTIONS
 
 # Each transaction is judged on its own: every member present as exactly one
@@ -1034,6 +1042,7 @@ REPLACEMENT_TRANSACTIONS = {
     'Tuesday and Wednesday classroom pages with Drive-card Pupil prints': (TUESDAY_AND_WEDNESDAY_CLASSROOM_PAGES_WITH_DRIVE_CARD_PUPIL_PRINTS_REVIEW_BASE, TUESDAY_AND_WEDNESDAY_CLASSROOM_PAGES_WITH_DRIVE_CARD_PUPIL_PRINTS_REPLACEMENTS),
     'Wednesday, Thursday and Friday classroom pages with Drive-card Pupil prints': (WEDNESDAY_THURSDAY_AND_FRIDAY_CLASSROOM_PAGES_WITH_DRIVE_CARD_PUPIL_PRINTS_REVIEW_BASE, WEDNESDAY_THURSDAY_AND_FRIDAY_CLASSROOM_PAGES_WITH_DRIVE_CARD_PUPIL_PRINTS_REPLACEMENTS),
     "Wednesday 2 Dec classroom pages with the owner's Slides edits": (WEDNESDAY_2_DEC_CLASSROOM_PAGES_WITH_THE_OWNER_S_SLIDES_EDITS_REVIEW_BASE, WEDNESDAY_2_DEC_CLASSROOM_PAGES_WITH_THE_OWNER_S_SLIDES_EDITS_REPLACEMENTS),
+    "Thursday 3 Dec classroom pages: the owner's upgraded AAA pages": (THURSDAY_3_DEC_CLASSROOM_PAGES_THE_OWNER_S_UPGRADED_AAA_PAGES_REVIEW_BASE, THURSDAY_3_DEC_CLASSROOM_PAGES_THE_OWNER_S_UPGRADED_AAA_PAGES_REPLACEMENTS),
 }
 # RULING um add.5 (24 Oct 2026): the retired member type is admitted only inside a transaction listed here against the
 # lettered ruling that retired it. Today that is um only. Any other transaction that carries a retired member fails

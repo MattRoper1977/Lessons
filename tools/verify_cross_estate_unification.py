@@ -245,7 +245,7 @@ CATALOGUE_PINS = {
         "Science/Grow/W8-W13_2026-27/SCI_G_W9_Turn_Earth_explain_the_sky_Classic.html": "178c695fe2dc166a80abfd26e41174e28ecfa39d4700db0870d7ee27bbffd6e8",
         "Science/Build/W8-W13_2026-27/SCI_B_W12_Give_a_rock_a_job_Classic.html": "509f38056bd09e903c70b0426ac55ab7ff73f7da10261a97eec11d49d7b27d1c",
         ".github/workflows/glv3-verify.yml": "4bf27ca7471a21359e35d1bc7277c5fa0adeb5f31a47c769f192165796037088",
-        "_glv3/tools/verify_change_boundary.py": "5a228e4f1e5d656dccb3b73c698c5035c226cd8794f5f9bbf18b3493383ab111",
+        "_glv3/tools/verify_change_boundary.py": "d575dca102b1be11412e02bd2c131625b45223362319d8cf5ed372d03a6b3d5d",
         "_glv3/tools/browser_verify.mjs": "737ad30f297e061407161743f017614179cc6c56f1c9a3904bbe7c98df38c888",
         "_glv3/tools/chip_gate.mjs": "6e5d07c0c4a4855442c09c4c6ae259acfbbe123c8bbb9e643eb21c980c562a67",
         "_glv3/tools/catalogue_membership.mjs": "4d7ab03e23ee0d3c3fc934f4f0a901afc61169754db099f4f5c24dd9cce058ec",
@@ -1975,7 +1975,7 @@ CATALOGUE_PINS = {
         "Humanities/Teaching_Packs/HUM_Autumn_2_BUILD_Reviewed/BUILD/Autumn_2/W02/HUM_BUILD_A2_W02_Tier_Pack_Stretch.pdf": "be2f29ce6bc471461f7ded62e43ab49a9f6e53f059ddfa0a1d6afe8f0b782eb0",
         "Humanities/Teaching_Packs/HUM_Autumn_2_BUILD_Reviewed/BUILD/Autumn_2/W02/HUM_BUILD_A2_W02_Tier_Pack_Supported.pdf": "5442f7549e0bc347c0b554d5d69f5ad3513f68816153061d1c3217a47faf0371",
         "Humanities/Teaching_Packs/HUM_Autumn_2_BUILD_Reviewed/BUILD/Autumn_2/W03/HUM_BUILD_A2_W03.html": "6ce56597cc51b970b4dbc771d35ab0affa8b30b15f2a2a1de2a03395d17007b4",
-        "Humanities/Teaching_Packs/HUM_Autumn_2_BUILD_Reviewed/BUILD/Autumn_2/W03/HUM_BUILD_A2_W03_Classroom.html": "179823bb04ad4bbd4dc2e19f3f878ed00f5e152c4c5a2ea0cc086132461886e4",
+        "Humanities/Teaching_Packs/HUM_Autumn_2_BUILD_Reviewed/BUILD/Autumn_2/W03/HUM_BUILD_A2_W03_Classroom.html": "32839fc4896439c5e0bb0a093a2d405ef13f2734b3512c5ba1d0bac8e3ee6536",
         "Humanities/Teaching_Packs/HUM_Autumn_2_BUILD_Reviewed/BUILD/Autumn_2/W03/HUM_BUILD_A2_W03_Editable_Pack.docx": "417e5bb5c93a98cba9b43656707a721515b1157593ab5cf728164d17c682fb49",
         "Humanities/Teaching_Packs/HUM_Autumn_2_BUILD_Reviewed/BUILD/Autumn_2/W03/HUM_BUILD_A2_W03_Knowledge_Organiser.pdf": "2757623c185e0cbb467542238acd8424bb7b96a65f5e7e1694fc140a36785bac",
         "Humanities/Teaching_Packs/HUM_Autumn_2_BUILD_Reviewed/BUILD/Autumn_2/W03/HUM_BUILD_A2_W03_Pupil_Resources.pdf": "007ba940ed1d2690b2b47ec1fc73b8240cf5493336d41a46b2dc56574ba0644a",
@@ -2259,7 +2259,7 @@ CATALOGUE_PINS = {
         "Humanities/Teaching_Packs/RE_Autumn_GROW_Reviewed/GROW/Autumn_2/W02/GROW_RE_A2_W02_Tier_Pack_Stretch.pdf": "434447f22f137acd1d23db12c3dfa3604821c93a88974e451a125e881fea942b",
         "Humanities/Teaching_Packs/RE_Autumn_GROW_Reviewed/GROW/Autumn_2/W02/GROW_RE_A2_W02_Tier_Pack_Supported.pdf": "4f93aa529401f46fc0ea447b226c45ce51cd236f3281996faa696f7467628411",
         "Humanities/Teaching_Packs/RE_Autumn_GROW_Reviewed/GROW/Autumn_2/W03/GROW_RE_A2_W03.html": "f2f0fa1fc5ab9c26f3fc51705853f0d64220478a5f8b86d42d97cbde1b18e7de",
-        "Humanities/Teaching_Packs/RE_Autumn_GROW_Reviewed/GROW/Autumn_2/W03/GROW_RE_A2_W03_Classroom.html": "6a837d5232e69c9deade8751140903fa1f224712610892c32ef7e97e24692ca4",
+        "Humanities/Teaching_Packs/RE_Autumn_GROW_Reviewed/GROW/Autumn_2/W03/GROW_RE_A2_W03_Classroom.html": "5dbcaaa76ee0800a9a0d38f1f5b6f15b5fc99a514f4324e1cc6c59590eecb04e",
         "Humanities/Teaching_Packs/RE_Autumn_GROW_Reviewed/GROW/Autumn_2/W03/GROW_RE_A2_W03_Slides.pptx": "cf7b644eaaf7400f7eaae46b7010d6aeaac1b03569c8af40ee7965ef603fb4ec",
         "Humanities/Teaching_Packs/RE_Autumn_GROW_Reviewed/GROW/Autumn_2/W03/GROW_RE_A2_W03_Staff_Answers.pdf": "a1b6aea987050b40469c66d3fe52501bbb2b864158d44237e0b32673b753c5cb",
         "Humanities/Teaching_Packs/RE_Autumn_GROW_Reviewed/GROW/Autumn_2/W03/GROW_RE_A2_W03_Teacher_and_Cover_Plan.pdf": "9a6f3cd3082da88b9ffcfc5134f551ee6e497afa0d042106987c4ba525187ea6",
@@ -2324,7 +2324,7 @@ CATALOGUE_PINS = {
         "DT/Launch/Autumn_2_2026-27/DT_LAUNCH_A2_W03/DT_LAUNCH_A2_W03.html": "17745e5291aebfeaaee5ae6f9cf41b31430680dd602b0ca9dedd4dadafdeab80",
         "DT/Launch/Autumn_2_2026-27/DT_LAUNCH_A2_W04/DT_LAUNCH_A2_W04.html": "1f498118b132b522e9e156a353b7532f2ccad2f5db7a9237845a5f5204f39a4c",
         "DT/Launch/Autumn_2_2026-27/DT_LAUNCH_A2_W05/DT_LAUNCH_A2_W05.html": "b97ecc10543b344d8d43a5808436d8067566e14fde8d37adc7814b11f1ede34a",
-        "DT/Launch/Autumn_2_2026-27/DT_LAUNCH_A2_W05/DT_LAUNCH_A2_W05_Classroom.html": "4bb5ac203a73721f2a541ea048cc2f3756d7ad27126cd2c3914241ae19c63b89",
+        "DT/Launch/Autumn_2_2026-27/DT_LAUNCH_A2_W05/DT_LAUNCH_A2_W05_Classroom.html": "7095a4c7a64abc8864462a97ef5f64bcd664c9f8943f9597745d26e39722bb06",
         "DT/Launch/Autumn_2_2026-27/DT_LAUNCH_A2_W06/DT_LAUNCH_A2_W06.html": "5b5291904ec04c49c7fd1e16aa54d45d83ff5913978e470d1ae185fcdb26bb2f",
         "DT/Launch/Autumn_2_2026-27/DT_LAUNCH_A2_W06/DT_LAUNCH_A2_W06_Classroom.html": "006f73eb6d9e60d49bad36ed7e2691e776f0f4dd4b598ae74b3067a05f2ecaff",
         "DT/Launch/Autumn_2_2026-27/DT_LAUNCH_A2_W07/DT_LAUNCH_A2_W07.html": "20fa303438df0e8229e5c219664f856cb061fc2e6e649143e430deee4ae6994d",
@@ -2338,7 +2338,7 @@ CATALOGUE_PINS = {
         "RSE/Launch/Autumn_2_2026-27/RSE_LAUNCH_A2_W03/RSE_LAUNCH_A2_W03.html": "778088dcbd01dc04b0b36272ecfe3503dfdec92cf8e1ffd5d7c913e1c4bd1fdd",
         "RSE/Launch/Autumn_2_2026-27/RSE_LAUNCH_A2_W04/RSE_LAUNCH_A2_W04.html": "8972fd6ef9a695ce37528fd382ab9c81249999ba8289bd2d44b8f5ac4e11aba3",
         "RSE/Launch/Autumn_2_2026-27/RSE_LAUNCH_A2_W05/RSE_LAUNCH_A2_W05.html": "9b8d1619c9edd0533bac944f99338d3892b222ae299981e3a1d241a2c85af869",
-        "RSE/Launch/Autumn_2_2026-27/RSE_LAUNCH_A2_W05/RSE_LAUNCH_A2_W05_Classroom.html": "cfed1bd47126b5eb64355ba22052df17406b6ad8c4e31a21bc2f5c71922f3419",
+        "RSE/Launch/Autumn_2_2026-27/RSE_LAUNCH_A2_W05/RSE_LAUNCH_A2_W05_Classroom.html": "b4ef1a70e0ff502fd40a01b170c16483bc348b0abb23ec08e21b6cdbb9c685ea",
         "RSE/Launch/Autumn_2_2026-27/RSE_LAUNCH_A2_W06/RSE_LAUNCH_A2_W06.html": "a865589306bc4710149577cd2b233eb61a437b46a0757e6f23f6232c71fe311a",
         "RSE/Launch/Autumn_2_2026-27/RSE_LAUNCH_A2_W06/RSE_LAUNCH_A2_W06_Classroom.html": "5cdbc87fdb35ef855e872ad58c49b6fc568b4d6b96cbb92db8d79f010af9fd11",
         "RSE/Launch/Autumn_2_2026-27/RSE_LAUNCH_A2_W07/RSE_LAUNCH_A2_W07.html": "0d372a10c6dda13357c7778e44f675c5cfef1af3dc8d025789f2c6135da784fb",
@@ -4451,7 +4451,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # Re-cut 2026-11-13 (pin edit on this branch, made by the ruling side at the owner's word): the carrier moves to Site main 80069b0f, the merge of Site #639 (admission of the class tools tabs and books update with a home-screen manifest and three icons); no other line of the caller file changes.
 # Re-cut 2026-11-13 (second pin edit of the day, made by the ruling side at the owner's word): the carrier moves to Site main db52baa4, the merge of Site #641 (admission of the class tools prompt studio on three unlisted staff pages), carrying Site #640; no other line of the caller file changes.
 # Re-cut 2026-11-14 (pin edit on this branch, made at the owner's word): the carrier moves to Site main 2f12d3cf, the merge of Site #642 (security hardening and transition admission pairs); no other line of the caller file changes.
-    "lessons": "16fec784629c02f2591f134df5d848a9ecfc1cb1ffd3da0360d82db7e187b25d",
+    "lessons": "6523f27d7232bf9e3243154b337ffeb970ddf2793cbecf7e0fd05092b11b6165",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
