@@ -568,6 +568,18 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 .aaa-cloud-doc p{margin:4px 0 8px}
 .aaa-cloud-exports{padding:8px 10px;border:1.5px dashed var(--line);border-radius:10px;background:var(--soft);display:grid;gap:6px}
 .aaa-cloud-exports button{min-height:42px;font-size:14.5px;padding:4px 10px}
+.aaa-cloud-desk.is-dragover{border-style:dashed;box-shadow:0 0 0 3px var(--accent);background:var(--soft)}
+.aaa-cloud-slots{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding-bottom:8px;border-bottom:1.5px solid var(--line)}
+.aaa-cloud-slots button{min-height:42px;font-size:14.5px;padding:4px 12px}
+.aaa-cloud-helpbox{padding:9px 12px;border:1.5px solid var(--accent);border-radius:10px;background:var(--soft);display:grid;gap:6px;font-size:14.5px}
+.aaa-cloud-sysbar{padding:10px 12px;border:2px solid var(--warn);border-radius:10px;background:var(--warn-bg);color:var(--ink);display:grid;gap:6px;font-size:14.5px}
+.aaa-cloud-edit-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--soft);margin-bottom:6px}
+.aaa-cloud-edit-bar button{min-height:40px;font-size:14px;padding:4px 10px}
+.aaa-cloud-editor-text{width:100%;min-height:280px;padding:10px;border:2px solid var(--accent);border-radius:8px;background:var(--bg);color:var(--ink);font:14px/1.5 ui-monospace,Consolas,monospace;resize:vertical}
+.aaa-cloud-editor-doc{min-height:260px;max-height:380px;overflow:auto;padding:12px;border:2px solid var(--accent);border-radius:8px;background:var(--bg);color:var(--ink);font-size:15.5px;line-height:1.55}
+.aaa-cloud-editor-doc:focus{outline:3px solid var(--focus);outline-offset:2px}
+.aaa-cloud-grid-in{width:100%;min-width:96px;min-height:38px;padding:4px 6px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:14px/1.35 inherit}
+.aaa-cloud-grid-in:focus{border-color:var(--accent);outline:2px solid var(--focus)}
 .aaa-iedp-ready{margin:8px 0;padding:9px 12px;border:2px solid var(--ok);border-radius:10px;background:var(--ok-bg);color:var(--ink);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
 .aaa-iedp-ready strong{color:var(--ok)}
 .brief-target-chip.is-ready-met{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
@@ -1037,23 +1049,70 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
   <section id="aaaSchoolCloudDesk" class="aaa-cloud-desk" aria-labelledby="aaaSchoolCloudHeading">
     <div class="aaa-cloud-head">
       <div>
-        <h3 id="aaaSchoolCloudHeading" style="margin:0">Attached School Cloud Folder (This Computer)</h3>
-        <p class="hint" style="margin:2px 0 0">Attach your local synced School Cloud folder once on this computer to browse subfolders, search, preview documents/sheets/slides/PDFs/CSVs, and save exports straight into it. Zero network — nothing ever leaves this PC.</p>
+        <h3 id="aaaSchoolCloudHeading" style="margin:0">Attached School Cloud &amp; Shared Folders (This Computer)</h3>
+        <p class="hint" style="margin:2px 0 0">Attach both your personal School Cloud folder and any Shared Cloud folders on this computer — even top-level folders containing system files — to view, edit, create, and save documents, spreadsheets, CSVs, and notes directly in place. Zero network — nothing leaves this PC.</p>
       </div>
       <span id="aaaCloudStateBadge" class="pill">Not attached on this PC</span>
     </div>
 
-    <div class="aaa-cloud-bar" role="group" aria-label="Attached folder connection controls">
-      <button type="button" id="aaaCloudSourceSchoolBtn" aria-pressed="true">🔵 School Cloud folder</button>
+    <div id="aaaCloudSlotsBar" class="aaa-cloud-slots" role="group" aria-label="Choose cloud folder workspace">
+      <button type="button" id="aaaCloudSourceSchoolBtn" aria-pressed="true">🔵 My School Cloud</button>
+      <button type="button" id="aaaCloudSourceSharedBtn" aria-pressed="false">🤝 Shared Cloud folder</button>
+      <span id="aaaExtraSharedSlotsMount" style="display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center"></span>
+      <button type="button" id="aaaAddExtraSharedBtn" title="Add another shared cloud folder tab">+ Shared folder</button>
       <button type="button" id="aaaCloudSourceDriveBtn" aria-pressed="false" hidden>🟢 Automation Drive folder</button>
-      <button type="button" class="primary" id="aaaAttachSchoolCloudBtn">Attach School Cloud folder</button>
+    </div>
+
+    <div id="aaaAddSharedSlotWrap" class="row" hidden style="margin:0">
+      <label for="aaaAddSharedSlotInput" class="sr-only">Shared folder tab label</label>
+      <input type="text" id="aaaAddSharedSlotInput" maxlength="40" placeholder="Tab name (e.g. Department Shared or SEN Shared)" style="max-width:340px" autocomplete="off">
+      <button type="button" class="primary" id="aaaAddSharedSlotConfirmBtn">Add tab &amp; attach</button>
+      <button type="button" id="aaaAddSharedSlotCancelBtn">Cancel</button>
+    </div>
+
+    <div id="aaaSharedCloudHelperBox" class="aaa-cloud-helpbox" hidden role="region" aria-label="Shared cloud folder setup and shortcut">
+      <div>
+        <strong>🤝 Viewing &amp; editing your Shared Cloud folder:</strong>
+        <span>If a shared folder is already synced in File Explorer on this PC, attach it below to view and edit every file directly here (your PC syncs edits back for everyone). If it only appears in your cloud web portal's <em>Shared</em> view right now, click <strong>Sync</strong> or <strong>Add shortcut to My files</strong> there once so it appears on this PC — or save its web link below for 1-tap browser access.</span>
+      </div>
+      <div class="row" style="margin:0">
+        <a class="btn primary" id="aaaOpenSharedWebLinkBtn" href="#" target="_blank" rel="noopener noreferrer" hidden>Open shared folder online ↗</a>
+        <button type="button" id="aaaToggleSharedWebLinkFormBtn">🔗 Save / edit web folder link</button>
+        <button type="button" id="aaaClearSharedWebLinkBtn" hidden>Clear link</button>
+      </div>
+      <div id="aaaSharedWebLinkForm" class="row" hidden style="margin:0">
+        <label for="aaaSharedWebLinkInput" class="sr-only">Shared cloud folder https web link</label>
+        <input type="url" id="aaaSharedWebLinkInput" placeholder="https://... (optional saved web shortcut on this PC only)" style="max-width:440px" autocomplete="off">
+        <button type="button" class="primary" id="aaaSaveSharedWebLinkBtn">Save shortcut</button>
+      </div>
+    </div>
+
+    <div class="aaa-cloud-bar" role="group" aria-label="Attached folder connection controls">
+      <button type="button" class="primary" id="aaaAttachSchoolCloudBtn">Attach folder (live read &amp; edit)</button>
       <button type="button" class="primary" id="aaaReconnectCloudBtn" hidden>Reconnect folder</button>
+      <button type="button" id="aaaFallbackCloudBtn" title="Opens any folder even if the browser blocks live-sync due to Windows system files">📂 Open folder with system files</button>
+      <button type="button" id="aaaPickEditableFilesBtn" title="Select individual files inside any protected/system folder to view and edit live">📄 Attach editable files</button>
       <button type="button" id="aaaRefreshCloudBtn" hidden>Refresh</button>
+      <button type="button" id="aaaNewCloudFileBtn" hidden>+ New file</button>
+      <button type="button" id="aaaUploadToCloudBtn" hidden>⬆️ Add files here</button>
       <button type="button" id="aaaPinCloudSubfolderBtn" hidden>★ Pin subfolder</button>
       <button type="button" id="aaaNewCloudSubfolderBtn" hidden>New subfolder</button>
-      <button type="button" id="aaaFallbackCloudBtn">Browse folder snapshot</button>
       <button type="button" id="aaaDetachCloudBtn" hidden>Detach</button>
       <input type="file" id="aaaFallbackCloudInput" webkitdirectory multiple hidden>
+      <input type="file" id="aaaUploadToCloudInput" multiple hidden>
+    </div>
+
+    <div id="aaaSystemFolderHelpBar" class="aaa-cloud-sysbar" hidden role="region" aria-label="System files folder workaround">
+      <div>
+        <strong>⚠️ Did your browser say "contains system files"?</strong>
+        <span>Top-level synced roots and redirected Desktop/Documents folders contain hidden OS markers that block standard live-folder pickers. Choose any option below to open and edit your files anyway:</span>
+      </div>
+      <div class="row" style="margin:0">
+        <button type="button" class="primary" id="aaaSysBarOpenAllBtn">📂 Open whole folder anyway (system-files safe)</button>
+        <button type="button" id="aaaSysBarPickFilesBtn">📄 Pick editable files inside it (live save)</button>
+        <button type="button" id="aaaSysBarDismissBtn">Dismiss</button>
+      </div>
+      <span class="hint" style="font-size:13.5px">Tip: You can also drag-and-drop any folder straight from File Explorer onto this box, or double-click <em>into</em> a subfolder inside the folder picker.</span>
     </div>
 
     <p id="aaaCloudStatus" class="status" role="status" aria-live="polite" style="margin:0"></p>
@@ -1063,6 +1122,22 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
       <input type="text" id="aaaCloudNewFolderInput" maxlength="80" placeholder="New subfolder name (e.g. Week 5 Evidence)" style="max-width:320px" autocomplete="off">
       <button type="button" class="primary" id="aaaCloudCreateFolderConfirmBtn">Create folder</button>
       <button type="button" id="aaaCloudCreateFolderCancelBtn">Cancel</button>
+    </div>
+
+    <div id="aaaCloudNewFileWrap" class="row" hidden style="margin:0">
+      <label for="aaaCloudNewFileNameInput" class="sr-only">New file name</label>
+      <input type="text" id="aaaCloudNewFileNameInput" maxlength="90" placeholder="File name (e.g. Shared_Notes or Tracking_Sheet)" style="max-width:290px" autocomplete="off">
+      <label for="aaaCloudNewFileTypeSelect" class="sr-only">New file format</label>
+      <select id="aaaCloudNewFileTypeSelect" aria-label="New file format" style="width:auto;min-width:190px">
+        <option value="docx">Document (.docx)</option>
+        <option value="xlsx">Spreadsheet (.xlsx)</option>
+        <option value="csv">Table (.csv)</option>
+        <option value="txt">Plain notes (.txt)</option>
+        <option value="md">Markdown (.md)</option>
+        <option value="html">Web page (.html)</option>
+      </select>
+      <button type="button" class="primary" id="aaaCloudCreateFileConfirmBtn">Create &amp; edit</button>
+      <button type="button" id="aaaCloudCreateFileCancelBtn">Cancel</button>
     </div>
 
     <div id="aaaCloudPinsBar" class="aaa-cloud-pins" hidden role="region" aria-label="Pinned School Cloud subfolders"></div>
@@ -1088,15 +1163,21 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
         </div>
       </div>
 
-      <div id="aaaCloudFilterChips" class="aaa-cloud-chips" role="group" aria-label="Filter by file type" style="margin-bottom:8px">
-        <button type="button" data-cloud-filter="all" aria-pressed="true">All</button>
-        <button type="button" data-cloud-filter="office" aria-pressed="false">Docs &amp; Sheets</button>
-        <button type="button" data-cloud-filter="slides" aria-pressed="false">Slides</button>
-        <button type="button" data-cloud-filter="pdf" aria-pressed="false">PDFs</button>
-        <button type="button" data-cloud-filter="data" aria-pressed="false">CSV &amp; Text</button>
-        <button type="button" data-cloud-filter="html" aria-pressed="false">HTML</button>
-        <button type="button" data-cloud-filter="image" aria-pressed="false">Images</button>
-        <button type="button" data-cloud-filter="zip" aria-pressed="false">ZIPs</button>
+      <div class="row" style="justify-content:space-between;margin:0 0 8px">
+        <div id="aaaCloudFilterChips" class="aaa-cloud-chips" role="group" aria-label="Filter by file type">
+          <button type="button" data-cloud-filter="all" aria-pressed="true">All</button>
+          <button type="button" data-cloud-filter="office" aria-pressed="false">Docs &amp; Sheets</button>
+          <button type="button" data-cloud-filter="slides" aria-pressed="false">Slides</button>
+          <button type="button" data-cloud-filter="pdf" aria-pressed="false">PDFs</button>
+          <button type="button" data-cloud-filter="data" aria-pressed="false">CSV &amp; Text</button>
+          <button type="button" data-cloud-filter="html" aria-pressed="false">HTML</button>
+          <button type="button" data-cloud-filter="image" aria-pressed="false">Images</button>
+          <button type="button" data-cloud-filter="zip" aria-pressed="false">ZIPs</button>
+        </div>
+        <label class="check" style="min-height:38px;font-size:14.5px;font-weight:500">
+          <input type="checkbox" id="aaaShowSystemFilesChk">
+          <span>Show system / hidden files</span>
+        </label>
       </div>
 
       <div id="aaaCloudSplit" class="aaa-cloud-split">
@@ -1108,20 +1189,32 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
         <div id="aaaCloudPreviewPane" class="aaa-cloud-preview" hidden role="region" aria-labelledby="aaaCloudPreviewTitle">
           <div class="aaa-cloud-head">
             <strong id="aaaCloudPreviewTitle" style="font-size:17px">File preview</strong>
-            <button type="button" id="aaaCloudClosePreviewBtn" style="min-height:40px;font-size:14px">Close preview</button>
+            <button type="button" id="aaaCloudClosePreviewBtn" style="min-height:40px;font-size:14px">Close</button>
           </div>
           <p id="aaaCloudPreviewMeta" class="hint" style="margin:0"></p>
           <div class="row" style="margin:0">
+            <button type="button" class="primary" id="aaaCloudEditFileBtn" hidden>✏️ Edit file</button>
+            <button type="button" class="primary" id="aaaCloudSaveEditBtn" hidden>💾 Save changes</button>
+            <button type="button" id="aaaCloudSaveAsBtn" hidden>Save as…</button>
+            <button type="button" id="aaaCloudCancelEditBtn" hidden>Cancel edit</button>
             <a class="btn primary" id="aaaCloudOpenTabLink" href="#" target="_blank" rel="noopener" hidden>Open in browser tab</a>
             <button type="button" id="aaaCloudDownloadFileBtn">Save / open local copy</button>
             <button type="button" id="aaaCloudCopyTextBtn" hidden>Copy text</button>
+            <button type="button" id="aaaCloudRenameFileBtn" hidden>Rename</button>
+            <button type="button" id="aaaCloudDeleteFileBtn" hidden>Delete</button>
+          </div>
+          <div id="aaaCloudRenameWrap" class="row" hidden style="margin:0">
+            <label for="aaaCloudRenameInput" class="sr-only">New file name</label>
+            <input type="text" id="aaaCloudRenameInput" maxlength="100" style="max-width:300px" autocomplete="off">
+            <button type="button" class="primary" id="aaaCloudRenameConfirmBtn">Save name</button>
+            <button type="button" id="aaaCloudRenameCancelBtn">Cancel</button>
           </div>
           <div id="aaaCloudPreviewBody" class="aaa-cloud-prev-body"></div>
         </div>
       </div>
 
       <div id="aaaCloudDirectSaveBar" class="aaa-cloud-exports" hidden style="margin-top:10px">
-        <strong style="font-size:15px">Save straight into this open School Cloud folder:</strong>
+        <strong style="font-size:15px">Save straight into this open cloud folder:</strong>
         <div class="row" style="margin:0">
           <button type="button" data-cloud-save="evidence">Save Evidence Index (.csv) here</button>
           <button type="button" data-cloud-save="kpi">Save Register KPI (.csv) here</button>
@@ -18245,22 +18338,67 @@ initPaperworkSection();
   });
   syncFirstRunBanner();
 
-  // 11. Attached School Cloud & Local Folder Viewer + Zero-Dependency File Previewer
+  // 11. Attached School Cloud & Shared Folder Viewer + System-Files Support + In-App Editor
   const CLOUD_HANDLE_KEY = 'schoolCloudRoot';
+  const SHARED_HANDLE_KEY = 'sharedCloudRoot';
+  const EXTRA_SHARED_META_KEY = 'extraSharedCloudSlots_v1';
+  const DIRECT_FILES_KEY_PREFIX = 'cloudDirectFiles_';
+  const SHARED_WEB_LINKS_KEY = 'mbm_shared_cloud_links_v1';
   const CLOUD_PINS_KEY = 'schoolCloudPins_v1';
-  const HIDDEN_SYS_RE = /^(?:desktop\.ini|thumbs\.db|\.ds_store|~\$.*)$/i;
+  const HIDDEN_SYS_RE = /^(?:desktop\.ini|thumbs\.db|ehthumbs(?:_vista)?\.db|\.ds_store|~\$.*|\.~lock\..*|\.tmp\.drivedownload|\.849c9593-d756-4e56-8d6e-42412f2a707b|\$recycle\.bin|system volume information)$/i;
+  const EDITABLE_CLOUD_EXTS = new Set(['txt', 'md', 'csv', 'tsv', 'json', 'html', 'htm', 'xml', 'yml', 'yaml', 'log', 'docx', 'xlsx', 'pptx']);
+
   let schoolCloudHandle = null;
-  let snapshotCloudHandle = null;
-  let cloudSource = 'school'; // 'school' | 'drive'
+  let sharedCloudHandle = null;
+  let extraSharedSlots = []; // [{ id, label }]
+  const cloudRootHandles = new Map();     // sourceKey -> FileSystemDirectoryHandle | VirtualHandleRoot
+  const cloudSnapshotHandles = new Map(); // sourceKey -> VirtualSnapshotRoot
+  let cloudSource = 'school'; // 'school' | 'shared' | 'shared:<id>' | 'drive'
   let cloudPathStack = []; // [{ name, handle }]
   let cloudEntries = []; // current folder or deep-search results
   let cloudSearchMode = false;
   let cloudFilterCat = 'all';
   let cloudSelectedKey = '';
+  let cloudSelectedItem = null;
   let cloudSelectedFile = null;
   let cloudCopyableText = '';
   let cloudBlobUrl = '';
   let cloudPins = [];
+  let cloudEditSession = null; // { item, ext, buildUpdatedFile: async (targetName) => File }
+  let cloudPendingDeleteKey = '';
+
+  function shouldHideSysEntry(name){
+    if (!name) return true;
+    if ($('aaaShowSystemFilesChk')?.checked) return false;
+    return HIDDEN_SYS_RE.test(String(name).trim());
+  }
+
+  function isSharedCloudSource(src = cloudSource){
+    return src === 'shared' || String(src || '').startsWith('shared:');
+  }
+
+  function cloudSlotLabel(src = cloudSource){
+    if (src === 'school') return 'My School Cloud';
+    if (src === 'shared') return 'Shared Cloud folder';
+    if (src === 'drive') return 'Automation Drive folder';
+    if (String(src).startsWith('shared:')) {
+      const id = src.slice(7);
+      const found = extraSharedSlots.find(s => s.id === id);
+      return found ? found.label : 'Shared folder';
+    }
+    return 'Cloud folder';
+  }
+
+  function idbKeyForSource(src = cloudSource){
+    if (src === 'school') return CLOUD_HANDLE_KEY;
+    if (src === 'shared') return SHARED_HANDLE_KEY;
+    if (String(src).startsWith('shared:')) return 'sharedSlotHandle_' + src.slice(7);
+    return CLOUD_HANDLE_KEY;
+  }
+
+  function safePickerIdForSource(src = cloudSource){
+    return ('mbm_' + String(src || 'cloud').replace(/[^a-z0-9_-]/gi, '_')).slice(0, 30);
+  }
 
   function revokeCloudBlob(){
     if (cloudBlobUrl) {
@@ -18293,6 +18431,10 @@ initPaperworkSection();
     return m ? m[1].toLowerCase() : '';
   }
 
+  function isEditableCloudFile(name){
+    return EDITABLE_CLOUD_EXTS.has(fileExt(name));
+  }
+
   function fileCategory(name, kind){
     if (kind === 'directory') return 'folder';
     const ext = fileExt(name);
@@ -18319,31 +18461,73 @@ initPaperworkSection();
     return '📄';
   }
 
-  function buildVirtualDirFromFileList(fileList){
+  // Virtual directory tree (supports system-files folders via webkitdirectory/drop AND in-session create/edit/rename/delete + showSaveFilePicker upgrade)
+  function createVirtualDirNode(name){
+    const children = new Map();
+    return {
+      kind: 'directory',
+      name,
+      isSnapshot: true,
+      _children: children,
+      async queryPermission(){ return 'granted'; },
+      async requestPermission(){ return 'granted'; },
+      async getDirectoryHandle(subName, opts){
+        let c = children.get(subName);
+        if (!c && opts?.create) {
+          c = createVirtualDirNode(subName);
+          children.set(subName, c);
+        }
+        if (!c || c.kind !== 'directory') throw new Error('Subfolder not found: ' + subName);
+        return c;
+      },
+      async getFileHandle(fName, opts){
+        let c = children.get(fName);
+        if (!c && opts?.create) {
+          let memFile = new File([''], fName, { type: 'application/octet-stream', lastModified: Date.now() });
+          c = createVirtualFileNode(fName, memFile, null);
+          children.set(fName, c);
+        }
+        if (!c || c.kind !== 'file') throw new Error('File not found: ' + fName);
+        return c;
+      },
+      async removeEntry(entryName){
+        children.delete(entryName);
+      },
+      async *entries(){
+        for (const [k, v] of children.entries()) yield [k, v];
+      }
+    };
+  }
+
+  function createVirtualFileNode(leafName, initialFile, liveHandle){
+    const node = {
+      kind: 'file',
+      name: leafName,
+      isSnapshot: !liveHandle,
+      _file: initialFile || null,
+      _writableHandle: liveHandle || null,
+      async getFile(){
+        if (node._writableHandle && typeof node._writableHandle.getFile === 'function') {
+          return await node._writableHandle.getFile();
+        }
+        if (node._file) return node._file;
+        throw new Error('File unavailable');
+      }
+    };
+    if (liveHandle && typeof liveHandle.createWritable === 'function') {
+      node.createWritable = (...args) => node._writableHandle.createWritable(...args);
+      node.queryPermission = (...args) => node._writableHandle.queryPermission ? node._writableHandle.queryPermission(...args) : Promise.resolve('granted');
+      node.requestPermission = (...args) => node._writableHandle.requestPermission ? node._writableHandle.requestPermission(...args) : Promise.resolve('granted');
+    }
+    return node;
+  }
+
+  function buildVirtualDirFromFileList(fileList, fallbackRootName){
     const files = Array.from(fileList || []);
     if (!files.length) return null;
-    const firstRel = String(files[0].webkitRelativePath || files[0].name || '');
-    const rootName = (firstRel.split('/')[0] || 'Selected folder').trim();
-    function makeNode(name){
-      const children = new Map();
-      return {
-        kind: 'directory',
-        name,
-        isSnapshot: true,
-        _children: children,
-        async queryPermission(){ return 'granted'; },
-        async requestPermission(){ return 'granted'; },
-        async getDirectoryHandle(subName){
-          const c = children.get(subName);
-          if (!c || c.kind !== 'directory') throw new Error('Subfolder not found: ' + subName);
-          return c;
-        },
-        async *entries(){
-          for (const [k, v] of children.entries()) yield [k, v];
-        }
-      };
-    }
-    const root = makeNode(rootName);
+    const firstRel = String(files[0].webkitRelativePath || '').replace(/\\/g, '/');
+    const rootName = (firstRel ? firstRel.split('/')[0] : (fallbackRootName || 'Opened folder')).trim() || 'Opened folder';
+    const root = createVirtualDirNode(rootName);
     files.forEach(f => {
       const rel = String(f.webkitRelativePath || f.name || '').replace(/\\/g, '/');
       const parts = rel.split('/').filter(Boolean);
@@ -18352,23 +18536,172 @@ initPaperworkSection();
       let cur = root;
       for (let i = 0; i < segs.length - 1; i++) {
         const dirName = segs[i];
-        if (!cur._children.has(dirName)) cur._children.set(dirName, makeNode(dirName));
+        if (!cur._children.has(dirName)) cur._children.set(dirName, createVirtualDirNode(dirName));
         cur = cur._children.get(dirName);
       }
       const leaf = segs[segs.length - 1];
-      cur._children.set(leaf, {
-        kind: 'file',
-        name: leaf,
-        isSnapshot: true,
-        async getFile(){ return f; }
-      });
+      cur._children.set(leaf, createVirtualFileNode(leaf, f, null));
     });
     return root;
   }
 
+  function buildVirtualDirFromFileHandles(rootLabel, fileHandles){
+    const handles = Array.from(fileHandles || []).filter(h => h && h.kind === 'file');
+    if (!handles.length) return null;
+    const root = createVirtualDirNode(rootLabel || 'Attached editable files');
+    root.isDirectFilesBundle = true;
+    root._rawHandles = handles;
+    root.queryPermission = async opts => {
+      for (const h of handles) {
+        if (typeof h.queryPermission === 'function') {
+          const p = await h.queryPermission(opts || { mode: 'read' });
+          if (p !== 'granted') return p;
+        }
+      }
+      return 'granted';
+    };
+    root.requestPermission = async opts => {
+      for (const h of handles) {
+        if (typeof h.requestPermission === 'function') {
+          const p = await h.requestPermission(opts || { mode: 'readwrite' });
+          if (p !== 'granted') return p;
+        }
+      }
+      return 'granted';
+    };
+    handles.forEach(h => {
+      root._children.set(h.name, createVirtualFileNode(h.name, null, h));
+    });
+    return root;
+  }
+
+  async function readWebkitEntryRecursive(entry, prefixSegs, outFiles){
+    if (!entry) return;
+    if (entry.isFile) {
+      await new Promise(resolve => {
+        try {
+          entry.file(f => {
+            try {
+              Object.defineProperty(f, 'webkitRelativePath', { value: [...prefixSegs, f.name].join('/'), configurable: true });
+            } catch (e) {}
+            outFiles.push(f);
+            resolve();
+          }, () => resolve());
+        } catch (e) { resolve(); }
+      });
+    } else if (entry.isDirectory) {
+      const reader = entry.createReader();
+      const nextPrefix = [...prefixSegs, entry.name];
+      const readBatch = () => new Promise(resolve => {
+        try { reader.readEntries(entries => resolve(entries || []), () => resolve([])); }
+        catch (e) { resolve([]); }
+      });
+      let batch = await readBatch();
+      while (batch.length && outFiles.length < 4000) {
+        for (const child of batch) {
+          await readWebkitEntryRecursive(child, nextPrefix, outFiles);
+        }
+        batch = await readBatch();
+      }
+    }
+  }
+
   function activeRootHandle(){
     if (cloudSource === 'drive') return linkedDriveHandle || null;
-    return schoolCloudHandle || snapshotCloudHandle || null;
+    return cloudRootHandles.get(cloudSource) || cloudSnapshotHandles.get(cloudSource) || null;
+  }
+
+  function preferredWritableCloudRoot(){
+    const cur = activeRootHandle();
+    if (cur && !cur.isSnapshot && !cur.isDirectFilesBundle && typeof cur.getFileHandle === 'function') return cur;
+    if (schoolCloudHandle && !schoolCloudHandle.isSnapshot && !schoolCloudHandle.isDirectFilesBundle) return schoolCloudHandle;
+    if (sharedCloudHandle && !sharedCloudHandle.isSnapshot && !sharedCloudHandle.isDirectFilesBundle) return sharedCloudHandle;
+    for (const [, h] of cloudRootHandles.entries()) {
+      if (h && !h.isSnapshot && !h.isDirectFilesBundle && typeof h.getFileHandle === 'function') return h;
+    }
+    return null;
+  }
+
+  async function loadExtraSharedSlots(){
+    try {
+      const saved = await idbGet(HANDLE_STORE, EXTRA_SHARED_META_KEY);
+      extraSharedSlots = Array.isArray(saved) ? saved.filter(s => s && s.id && s.label) : [];
+    } catch (e) { extraSharedSlots = []; }
+  }
+
+  async function saveExtraSharedSlots(){
+    try { await idbSet(HANDLE_STORE, EXTRA_SHARED_META_KEY, extraSharedSlots); } catch (e) {}
+  }
+
+  function renderExtraSharedSlotsBar(){
+    const mount = $('aaaExtraSharedSlotsMount');
+    if (!mount) return;
+    mount.replaceChildren();
+    extraSharedSlots.forEach(slot => {
+      const srcKey = 'shared:' + slot.id;
+      const wrap = el('span', { style: 'display:inline-flex;gap:2px;align-items:center' });
+      const hasH = cloudRootHandles.has(srcKey) || cloudSnapshotHandles.has(srcKey);
+      const btn = el('button', {
+        type: 'button',
+        'data-extra-shared-slot': slot.id,
+        'aria-pressed': String(cloudSource === srcKey)
+      }, '🤝 ' + slot.label + (hasH ? ' ✓' : ''));
+      btn.onclick = async () => {
+        cloudSource = srcKey;
+        cloudPathStack = [];
+        cloudSearchMode = false;
+        closeCloudPreview();
+        await syncCloudState(true);
+      };
+      const rmBtn = el('button', {
+        type: 'button',
+        'aria-label': 'Remove shared folder tab ' + slot.label,
+        title: 'Remove tab',
+        style: 'min-width:34px;padding:4px 7px'
+      }, '×');
+      rmBtn.onclick = async () => {
+        extraSharedSlots = extraSharedSlots.filter(x => x.id !== slot.id);
+        await saveExtraSharedSlots();
+        cloudRootHandles.delete(srcKey);
+        cloudSnapshotHandles.delete(srcKey);
+        try { await idbDelete(HANDLE_STORE, idbKeyForSource(srcKey)); } catch (e) {}
+        try { await idbDelete(HANDLE_STORE, DIRECT_FILES_KEY_PREFIX + srcKey); } catch (e) {}
+        if (cloudSource === srcKey) {
+          cloudSource = 'shared';
+          cloudPathStack = [];
+          closeCloudPreview();
+        }
+        await syncCloudState(true);
+      };
+      wrap.append(btn, rmBtn);
+      mount.append(wrap);
+    });
+  }
+
+  function readSavedSharedWebLinks(){
+    const raw = read(SHARED_WEB_LINKS_KEY, {});
+    return (raw && typeof raw === 'object') ? raw : {};
+  }
+
+  function renderSharedCloudHelper(){
+    const box = $('aaaSharedCloudHelperBox');
+    if (!box) return;
+    const isShared = isSharedCloudSource(cloudSource);
+    box.hidden = !isShared;
+    if (!isShared) return;
+    const links = readSavedSharedWebLinks();
+    const url = String(links[cloudSource] || '').trim();
+    const openLink = $('aaaOpenSharedWebLinkBtn');
+    const clearBtn = $('aaaClearSharedWebLinkBtn');
+    const input = $('aaaSharedWebLinkInput');
+    const validHttps = /^https:\/\/[^\s<>"]+$/i.test(url);
+    if (openLink) {
+      openLink.hidden = !validHttps;
+      openLink.href = validHttps ? url : '#';
+      openLink.textContent = 'Open "' + cloudSlotLabel(cloudSource) + '" online ↗';
+    }
+    if (clearBtn) clearBtn.hidden = !validHttps;
+    if (input && document.activeElement !== input) input.value = validHttps ? url : '';
   }
 
   async function loadCloudPins(){
@@ -18430,9 +18763,26 @@ initPaperworkSection();
     }
   }
 
+  function resetPreviewActionButtons(){
+    cloudEditSession = null;
+    cloudPendingDeleteKey = '';
+    if ($('aaaCloudEditFileBtn')) $('aaaCloudEditFileBtn').hidden = true;
+    if ($('aaaCloudSaveEditBtn')) $('aaaCloudSaveEditBtn').hidden = true;
+    if ($('aaaCloudSaveAsBtn')) $('aaaCloudSaveAsBtn').hidden = true;
+    if ($('aaaCloudCancelEditBtn')) $('aaaCloudCancelEditBtn').hidden = true;
+    if ($('aaaCloudRenameFileBtn')) $('aaaCloudRenameFileBtn').hidden = true;
+    if ($('aaaCloudDeleteFileBtn')) {
+      $('aaaCloudDeleteFileBtn').hidden = true;
+      $('aaaCloudDeleteFileBtn').textContent = 'Delete';
+    }
+    if ($('aaaCloudRenameWrap')) $('aaaCloudRenameWrap').hidden = true;
+  }
+
   function closeCloudPreview(){
     revokeCloudBlob();
+    resetPreviewActionButtons();
     cloudSelectedKey = '';
+    cloudSelectedItem = null;
     cloudSelectedFile = null;
     cloudCopyableText = '';
     if ($('aaaCloudPreviewPane')) $('aaaCloudPreviewPane').hidden = true;
@@ -18477,6 +18827,7 @@ initPaperworkSection();
     const q = ($('aaaCloudSearchInput')?.value || '').trim().toLocaleLowerCase('en-GB');
     const sortBy = $('aaaCloudSortSelect')?.value || 'name';
     const filtered = cloudEntries.filter(item => {
+      if (shouldHideSysEntry(item.name)) return false;
       if (cloudFilterCat !== 'all') {
         if (item.kind === 'directory') {
           if (!q && !cloudSearchMode) return true;
@@ -18517,22 +18868,23 @@ initPaperworkSection();
     if (isPrivacyShieldActive()) {
       closeCloudPreview();
       if (countEl) countEl.textContent = 'Privacy Shield is active.';
-      listEl.append(el('p', { class: 'empty', style: 'padding:12px;margin:0' }, '🔒 Attached School Cloud folder contents are hidden while Privacy Shield is on. Switch Show back from Number / turn Privacy Shield off when not projecting.'));
+      listEl.append(el('p', { class: 'empty', style: 'padding:12px;margin:0' }, '🔒 Attached cloud folder contents are hidden while Privacy Shield is on. Switch Show back from Number / turn Privacy Shield off when not projecting.'));
       return;
     }
 
     const items = getFilteredSortedCloudEntries();
     const dirCount = items.filter(x => x.kind === 'directory').length;
     const fileCount = items.length - dirCount;
+    const hiddenSysCount = cloudEntries.filter(x => shouldHideSysEntry(x.name)).length;
     if (countEl) {
       countEl.textContent = (cloudSearchMode ? 'Subfolder search results: ' : 'Showing: ')
         + dirCount + ' folder' + (dirCount === 1 ? '' : 's') + ' · '
         + fileCount + ' file' + (fileCount === 1 ? '' : 's')
-        + (items.length !== cloudEntries.length ? (' (filtered from ' + cloudEntries.length + ')') : '');
+        + (hiddenSysCount ? (' · ' + hiddenSysCount + ' system file' + (hiddenSysCount === 1 ? '' : 's') + ' hidden') : '');
     }
 
     if (!items.length) {
-      listEl.append(el('p', { class: 'empty', style: 'padding:10px;margin:0' }, cloudEntries.length ? 'No items match the current filter.' : 'This folder is empty.'));
+      listEl.append(el('p', { class: 'empty', style: 'padding:10px;margin:0' }, cloudEntries.length ? 'No items match the current filter (toggle "Show system / hidden files" if needed).' : 'This folder is empty — click "+ New file" or "⬆️ Add files here" above.'));
       return;
     }
 
@@ -18550,6 +18902,7 @@ initPaperworkSection();
       if (item.kind === 'directory') {
         metaParts.push('Folder →');
       } else {
+        if (isEditableCloudFile(item.name)) metaParts.push('Editable');
         if (item.unhydrated) metaParts.push('Cloud-only');
         else if (Number.isFinite(item.size)) metaParts.push(formatBytes(item.size));
         if (item.lastModified) metaParts.push(formatUkDateTime(item.lastModified));
@@ -18590,25 +18943,30 @@ initPaperworkSection();
     const curDir = cloudPathStack[cloudPathStack.length - 1].handle;
     const raw = [];
     try {
-      for await (const [name, handle] of curDir.entries()) {
-        if (!name || HIDDEN_SYS_RE.test(name)) continue;
-        raw.push({
-          key: handle.kind + ':' + name,
-          name,
-          kind: handle.kind,
-          handle,
-          ext: handle.kind === 'file' ? fileExt(name) : '',
-          cat: fileCategory(name, handle.kind),
-          size: null,
-          lastModified: 0,
-          unhydrated: false
-        });
+      for await (const entryPair of curDir.entries()) {
+        try {
+          const [name, handle] = entryPair;
+          if (!name || !handle) continue;
+          raw.push({
+            key: handle.kind + ':' + name,
+            name,
+            kind: handle.kind,
+            handle,
+            parentDirHandle: curDir,
+            ext: handle.kind === 'file' ? fileExt(name) : '',
+            cat: fileCategory(name, handle.kind),
+            size: null,
+            lastModified: 0,
+            unhydrated: false
+          });
+        } catch (innerErr) {
+          // Gracefully skip individual locked OS / system entries so the folder still opens cleanly
+        }
       }
-      // Enrich file metadata gently for reasonable folder sizes so Files On-Demand stays responsive
-      const fileItems = raw.filter(x => x.kind === 'file');
-      if (fileItems.length <= 120) {
-        for (let i = 0; i < fileItems.length; i += 12) {
-          await Promise.all(fileItems.slice(i, i + 12).map(async it => {
+      const visibleFiles = raw.filter(x => x.kind === 'file' && !HIDDEN_SYS_RE.test(x.name));
+      if (visibleFiles.length <= 120) {
+        for (let i = 0; i < visibleFiles.length; i += 12) {
+          await Promise.all(visibleFiles.slice(i, i + 12).map(async it => {
             try {
               const f = await it.handle.getFile();
               it.size = f.size;
@@ -18643,29 +19001,32 @@ initPaperworkSection();
     let scanned = 0;
     async function walk(dirH, relSegs, depth){
       if (depth > 6 || scanned > 2500) return;
-      for await (const [name, h] of dirH.entries()) {
-        if (!name || HIDDEN_SYS_RE.test(name)) continue;
-        scanned++;
-        if (scanned > 2500) break;
-        const nextSegs = [...relSegs, name];
-        if (name.toLocaleLowerCase('en-GB').includes(q)) {
-          hits.push({
-            key: h.kind + ':' + nextSegs.join('/'),
-            name,
-            kind: h.kind,
-            handle: h,
-            ext: h.kind === 'file' ? fileExt(name) : '',
-            cat: fileCategory(name, h.kind),
-            relDir: relSegs.length ? relSegs.join(' / ') : root.name,
-            pathSegments: h.kind === 'directory' ? nextSegs : relSegs,
-            size: null,
-            lastModified: 0
-          });
+      try {
+        for await (const [name, h] of dirH.entries()) {
+          if (!name || shouldHideSysEntry(name)) continue;
+          scanned++;
+          if (scanned > 2500) break;
+          const nextSegs = [...relSegs, name];
+          if (name.toLocaleLowerCase('en-GB').includes(q)) {
+            hits.push({
+              key: h.kind + ':' + nextSegs.join('/'),
+              name,
+              kind: h.kind,
+              handle: h,
+              parentDirHandle: dirH,
+              ext: h.kind === 'file' ? fileExt(name) : '',
+              cat: fileCategory(name, h.kind),
+              relDir: relSegs.length ? relSegs.join(' / ') : root.name,
+              pathSegments: h.kind === 'directory' ? nextSegs : relSegs,
+              size: null,
+              lastModified: 0
+            });
+          }
+          if (h.kind === 'directory' && depth < 6) {
+            try { await walk(h, nextSegs, depth + 1); } catch (e) {}
+          }
         }
-        if (h.kind === 'directory' && depth < 6) {
-          try { await walk(h, nextSegs, depth + 1); } catch (e) {}
-        }
-      }
+      } catch (e) {}
     }
     if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Searching subfolders for "' + q + '"...';
     await walk(baseDir, basePrefix, 0);
@@ -18676,7 +19037,7 @@ initPaperworkSection();
     renderCloudList();
   }
 
-  // --- Minimal Zero-Dependency ZIP + Office XML / CSV / HTML / PDF / Image Preview Engine ---
+  // --- Minimal Zero-Dependency ZIP Reader & Writer + Office XML / CSV / HTML / PDF / Image Preview & Edit Engine ---
   async function readZipEntries(arrayBuf){
     const bytes = new Uint8Array(arrayBuf);
     const view = new DataView(arrayBuf);
@@ -18732,6 +19093,359 @@ initPaperworkSection();
       });
     }
     return out;
+  }
+
+  async function writeZipArchive(entryList, outFileName, mimeType = 'application/zip'){
+    const enc = new TextEncoder();
+    const chunks = [], central = [];
+    let offset = 0;
+    for (const ent of entryList) {
+      const nameBytes = enc.encode(String(ent.name || '').replace(/^\/+/, ''));
+      const rawBytes = ent.bytes instanceof Uint8Array
+        ? ent.bytes
+        : enc.encode(String(ent.text ?? ''));
+      const crc = crc32(rawBytes);
+      let compBytes = rawBytes;
+      let method = 0;
+      if (rawBytes.length > 48 && typeof CompressionStream === 'function') {
+        try {
+          const cs = new CompressionStream('deflate-raw');
+          const stream = new Blob([rawBytes]).stream().pipeThrough(cs);
+          const deflated = new Uint8Array(await new Response(stream).arrayBuffer());
+          if (deflated.length < rawBytes.length) {
+            compBytes = deflated;
+            method = 8;
+          }
+        } catch (e) {}
+      }
+      const lh = zipHeader(30);
+      lh.v.setUint32(0, 0x04034b50, true);
+      lh.v.setUint16(4, 20, true);
+      lh.v.setUint16(6, 0x0800, true);
+      lh.v.setUint16(8, method, true);
+      lh.v.setUint32(14, crc, true);
+      lh.v.setUint32(18, compBytes.length, true);
+      lh.v.setUint32(22, rawBytes.length, true);
+      lh.v.setUint16(26, nameBytes.length, true);
+
+      const ch = zipHeader(46);
+      ch.v.setUint32(0, 0x02014b50, true);
+      ch.v.setUint16(4, 20, true);
+      ch.v.setUint16(6, 20, true);
+      ch.v.setUint16(8, 0x0800, true);
+      ch.v.setUint16(10, method, true);
+      ch.v.setUint32(16, crc, true);
+      ch.v.setUint32(20, compBytes.length, true);
+      ch.v.setUint32(24, rawBytes.length, true);
+      ch.v.setUint16(28, nameBytes.length, true);
+      ch.v.setUint32(42, offset, true);
+
+      chunks.push(lh.b, nameBytes, compBytes);
+      central.push(ch.b, nameBytes);
+      offset += lh.b.length + nameBytes.length + compBytes.length;
+    }
+    const cdSize = central.reduce((s, a) => s + a.length, 0);
+    const eocd = zipHeader(22);
+    eocd.v.setUint32(0, 0x06054b50, true);
+    eocd.v.setUint16(8, entryList.length, true);
+    eocd.v.setUint16(10, entryList.length, true);
+    eocd.v.setUint32(12, cdSize, true);
+    eocd.v.setUint32(16, offset, true);
+    return new File([...chunks, ...central, eocd.b], outFileName, { type: mimeType, lastModified: Date.now() });
+  }
+
+  function escapeXml(str){
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&apos;');
+  }
+
+  function colIndexToLetters(idx){
+    let n = idx + 1, out = '';
+    while (n > 0) {
+      const rem = (n - 1) % 26;
+      out = String.fromCharCode(65 + rem) + out;
+      n = Math.floor((n - 1) / 26);
+    }
+    return out || 'A';
+  }
+
+  function buildWorksheetXmlFromRows(rows, existingXml = ''){
+    const nonEmptyRows = rows.slice();
+    while (nonEmptyRows.length > 1 && nonEmptyRows[nonEmptyRows.length - 1].every(c => String(c ?? '').trim() === '')) {
+      nonEmptyRows.pop();
+    }
+    let maxCol = 0;
+    const rowXmlParts = [];
+    nonEmptyRows.forEach((r, rIdx) => {
+      const rNum = rIdx + 1;
+      const cells = [];
+      for (let cIdx = 0; cIdx < r.length; cIdx++) {
+        const rawVal = String(r[cIdx] ?? '');
+        if (rawVal === '') continue;
+        if (cIdx > maxCol) maxCol = cIdx;
+        const cellRef = colIndexToLetters(cIdx) + rNum;
+        if (/^-?(?:0|[1-9]\d*)(?:\.\d+)?$/.test(rawVal.trim()) && rawVal.trim().length <= 15) {
+          cells.push('<c r="' + cellRef + '"><v>' + rawVal.trim() + '</v></c>');
+        } else {
+          cells.push('<c r="' + cellRef + '" t="inlineStr"><is><t xml:space="preserve">' + escapeXml(rawVal) + '</t></is></c>');
+        }
+      }
+      rowXmlParts.push('<row r="' + rNum + '">' + cells.join('') + '</row>');
+    });
+    const sheetDataXml = '<sheetData>' + rowXmlParts.join('') + '</sheetData>';
+    const lastRef = colIndexToLetters(maxCol) + Math.max(1, nonEmptyRows.length);
+    if (existingXml) {
+      let updated = existingXml;
+      if (/<dimension\b[^>]*\/>/.test(updated)) {
+        updated = updated.replace(/<dimension\b[^>]*\/>/, '<dimension ref="A1:' + lastRef + '"/>');
+      }
+      if (/<sheetData>[\s\S]*?<\/sheetData>/.test(updated)) {
+        return updated.replace(/<sheetData>[\s\S]*?<\/sheetData>/, sheetDataXml);
+      }
+      if (/<sheetData\s*\/>/.test(updated)) {
+        return updated.replace(/<sheetData\s*\/>/, sheetDataXml);
+      }
+    }
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+      + '<dimension ref="A1:' + lastRef + '"/>'
+      + sheetDataXml
+      + '</worksheet>';
+  }
+
+  async function buildXlsxFileFromSheets(sheetsState, origZipMap, outName){
+    const entries = [];
+    if (origZipMap) {
+      const patchedPaths = new Map(sheetsState.map(s => [s.path, buildWorksheetXmlFromRows(s.rows, s.origXml)]));
+      for (const [entryName, ent] of origZipMap.entries()) {
+        if (/^xl\/calcChain\.xml$/i.test(entryName)) continue;
+        if (patchedPaths.has(entryName)) {
+          entries.push({ name: entryName, text: patchedPaths.get(entryName) });
+        } else if (entryName === '[Content_Types].xml') {
+          const ct = (await ent.extractText()).replace(/<Override[^>]*PartName="\/xl\/calcChain\.xml"[^>]*\/>/gi, '');
+          entries.push({ name: entryName, text: ct });
+        } else if (entryName === 'xl/_rels/workbook.xml.rels') {
+          const rel = (await ent.extractText()).replace(/<Relationship[^>]*Target="calcChain\.xml"[^>]*\/>/gi, '');
+          entries.push({ name: entryName, text: rel });
+        } else {
+          entries.push({ name: entryName, bytes: await ent.extractBytes() });
+        }
+      }
+    } else {
+      const shRows = sheetsState[0]?.rows || [['Column 1', 'Column 2'], ['', '']];
+      entries.push(
+        {
+          name: '[Content_Types].xml',
+          text: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+            + '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+            + '<Default Extension="xml" ContentType="application/xml"/>'
+            + '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+            + '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+            + '</Types>'
+        },
+        {
+          name: '_rels/.rels',
+          text: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
+            + '</Relationships>'
+        },
+        {
+          name: 'xl/_rels/workbook.xml.rels',
+          text: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
+            + '</Relationships>'
+        },
+        {
+          name: 'xl/workbook.xml',
+          text: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+            + '<sheets><sheet name="' + escapeXml(sheetsState[0]?.name || 'Sheet 1') + '" sheetId="1" r:id="rId1"/></sheets>'
+            + '</workbook>'
+        },
+        {
+          name: 'xl/worksheets/sheet1.xml',
+          text: buildWorksheetXmlFromRows(shRows, '')
+        }
+      );
+    }
+    return await writeZipArchive(entries, outName, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  }
+
+  function serializeDocxBodyChildrenFromDom(rootEl){
+    const blocks = [];
+    function collectRuns(node, bold = false, italic = false, runsOut = []){
+      if (!node) return runsOut;
+      if (node.nodeType === 3) {
+        const txt = node.nodeValue || '';
+        if (txt) {
+          const rPr = (bold || italic) ? ('<w:rPr>' + (bold ? '<w:b/>' : '') + (italic ? '<w:i/>' : '') + '</w:rPr>') : '';
+          runsOut.push('<w:r>' + rPr + '<w:t xml:space="preserve">' + escapeXml(txt) + '</w:t></w:r>');
+        }
+        return runsOut;
+      }
+      if (node.nodeType !== 1) return runsOut;
+      const tag = node.tagName.toLowerCase();
+      if (tag === 'br') {
+        runsOut.push('<w:r><w:br/></w:r>');
+        return runsOut;
+      }
+      const nextBold = bold || tag === 'strong' || tag === 'b';
+      const nextItalic = italic || tag === 'em' || tag === 'i';
+      Array.from(node.childNodes).forEach(ch => collectRuns(ch, nextBold, nextItalic, runsOut));
+      return runsOut;
+    }
+
+    function makeParaXml(elOrText, styleId = '', bulletPrefix = false){
+      const pPr = styleId ? ('<w:pPr><w:pStyle w:val="' + escapeXml(styleId) + '"/></w:pPr>') : '';
+      let runs = [];
+      if (typeof elOrText === 'string') {
+        if (elOrText) runs.push('<w:r><w:t xml:space="preserve">' + escapeXml(elOrText) + '</w:t></w:r>');
+      } else {
+        if (bulletPrefix) runs.push('<w:r><w:t xml:space="preserve">• </w:t></w:r>');
+        collectRuns(elOrText, false, false, runs);
+      }
+      return '<w:p>' + pPr + runs.join('') + '</w:p>';
+    }
+
+    Array.from(rootEl.childNodes).forEach(node => {
+      if (node.nodeType === 3) {
+        const t = (node.nodeValue || '').trim();
+        if (t) blocks.push(makeParaXml(t));
+        return;
+      }
+      if (node.nodeType !== 1) return;
+      const tag = node.tagName.toLowerCase();
+      if (tag === 'h1' || tag === 'h2') blocks.push(makeParaXml(node, 'Heading1'));
+      else if (tag === 'h3') blocks.push(makeParaXml(node, 'Heading2'));
+      else if (tag === 'h4') blocks.push(makeParaXml(node, 'Heading3'));
+      else if (tag === 'ul' || tag === 'ol') {
+        Array.from(node.children).filter(c => c.tagName.toLowerCase() === 'li').forEach(li => {
+          const cleanTxt = (li.textContent || '').replace(/^\s*•\s*/, '');
+          if (li.children.length === 0) blocks.push(makeParaXml('• ' + cleanTxt));
+          else blocks.push(makeParaXml(li, '', !/^\s*•/.test(li.textContent || '')));
+        });
+      } else if (tag === 'table') {
+        const trs = Array.from(node.querySelectorAll('tr'));
+        if (trs.length) {
+          const tblRows = trs.map(tr => {
+            const cells = Array.from(tr.querySelectorAll('th,td')).map(cell => {
+              const isTh = cell.tagName.toLowerCase() === 'th';
+              const runs = collectRuns(cell, isTh, false, []);
+              return '<w:tc><w:tcPr><w:tcW w:w="2400" w:type="dxa"/></w:tcPr><w:p>' + runs.join('') + '</w:p></w:tc>';
+            });
+            return '<w:tr>' + cells.join('') + '</w:tr>';
+          });
+          blocks.push('<w:tbl><w:tblPr><w:tblBorders>'
+            + '<w:top w:val="single" w:sz="4" w:space="0" w:color="52677C"/>'
+            + '<w:left w:val="single" w:sz="4" w:space="0" w:color="52677C"/>'
+            + '<w:bottom w:val="single" w:sz="4" w:space="0" w:color="52677C"/>'
+            + '<w:right w:val="single" w:sz="4" w:space="0" w:color="52677C"/>'
+            + '<w:insideH w:val="single" w:sz="4" w:space="0" w:color="52677C"/>'
+            + '<w:insideV w:val="single" w:sz="4" w:space="0" w:color="52677C"/>'
+            + '</w:tblBorders></w:tblPr>' + tblRows.join('') + '</w:tbl>');
+        }
+      } else {
+        blocks.push(makeParaXml(node));
+      }
+    });
+    if (!blocks.length) blocks.push('<w:p/>');
+    return blocks.join('');
+  }
+
+  async function buildDocxFileFromDom(editorEl, origZipMap, outName){
+    const bodyInner = serializeDocxBodyChildrenFromDom(editorEl);
+    const entries = [];
+    if (origZipMap && origZipMap.has('word/document.xml')) {
+      const origDocXml = await origZipMap.get('word/document.xml').extractText();
+      const sectMatch = origDocXml.match(/<w:sectPr[\s\S]*?<\/w:sectPr>/);
+      const sectXml = sectMatch ? sectMatch[0] : '';
+      const updatedDocXml = /<w:body>[\s\S]*?<\/w:body>/.test(origDocXml)
+        ? origDocXml.replace(/<w:body>[\s\S]*?<\/w:body>/, '<w:body>' + bodyInner + sectXml + '</w:body>')
+        : ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + bodyInner + sectXml + '</w:body></w:document>');
+      for (const [entryName, ent] of origZipMap.entries()) {
+        if (entryName === 'word/document.xml') entries.push({ name: entryName, text: updatedDocXml });
+        else entries.push({ name: entryName, bytes: await ent.extractBytes() });
+      }
+    } else {
+      entries.push(
+        {
+          name: '[Content_Types].xml',
+          text: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+            + '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+            + '<Default Extension="xml" ContentType="application/xml"/>'
+            + '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
+            + '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>'
+            + '</Types>'
+        },
+        {
+          name: '_rels/.rels',
+          text: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>'
+            + '</Relationships>'
+        },
+        {
+          name: 'word/_rels/document.xml.rels',
+          text: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
+            + '</Relationships>'
+        },
+        {
+          name: 'word/styles.xml',
+          text: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            + '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+            + '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>'
+            + '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:rPr><w:b/><w:sz w:val="36"/></w:rPr></w:style>'
+            + '<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:rPr><w:b/><w:sz w:val="28"/></w:rPr></w:style>'
+            + '<w:style w:type="paragraph" w:styleId="Heading3"><w:name w:val="heading 3"/><w:rPr><w:b/><w:sz w:val="24"/></w:rPr></w:style>'
+            + '</w:styles>'
+        },
+        {
+          name: 'word/document.xml',
+          text: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            + '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+            + '<w:body>' + bodyInner + '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/></w:sectPr></w:body>'
+            + '</w:document>'
+        }
+      );
+    }
+    return await writeZipArchive(entries, outName, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+  }
+
+  async function buildPptxFileFromSlideEdits(slideInputsByKey, origZipMap, outName){
+    const entries = [];
+    for (const [entryName, ent] of origZipMap.entries()) {
+      if (slideInputsByKey.has(entryName)) {
+        const newLines = slideInputsByKey.get(entryName);
+        const origXml = await ent.extractText();
+        const dom = new DOMParser().parseFromString(origXml, 'application/xml');
+        const pNodes = Array.from(dom.getElementsByTagName('*')).filter(n => n.localName === 'p');
+        let lineIdx = 0;
+        pNodes.forEach(pNode => {
+          const tNodes = Array.from(pNode.getElementsByTagName('*')).filter(x => x.localName === 't');
+          if (!tNodes.length) return;
+          const origJoined = tNodes.map(x => x.textContent || '').join('').trim();
+          if (!origJoined && lineIdx >= newLines.length) return;
+          tNodes[0].textContent = newLines[lineIdx] ?? '';
+          for (let k = 1; k < tNodes.length; k++) tNodes[k].textContent = '';
+          lineIdx++;
+        });
+        const serialized = new XMLSerializer().serializeToString(dom);
+        entries.push({ name: entryName, text: serialized });
+      } else {
+        entries.push({ name: entryName, bytes: await ent.extractBytes() });
+      }
+    }
+    return await writeZipArchive(entries, outName, 'application/vnd.openxmlformats-officedocument.presentationml.presentation');
   }
 
   function renderMatrixTable(rows, maxRows = 250){
@@ -18807,6 +19521,17 @@ initPaperworkSection();
     return rows;
   }
 
+  function serializeDelimited(rows, sep = ','){
+    const esc = val => {
+      const s = String(val ?? '');
+      if (s.includes('"') || s.includes('\n') || s.includes('\r') || s.includes(sep)) {
+        return '"' + s.replace(/"/g, '""') + '"';
+      }
+      return s;
+    };
+    return '\uFEFF' + rows.map(r => r.map(esc).join(sep)).join('\r\n') + '\r\n';
+  }
+
   async function buildDocxPreview(zipMap){
     const docEntry = zipMap.get('word/document.xml');
     if (!docEntry) throw new Error('word/document.xml not found in document.');
@@ -18875,7 +19600,7 @@ initPaperworkSection();
         }
       });
     }
-    if (!pCount && !tblCount) container.append(el('p', { class: 'hint' }, 'No text paragraphs found in this document.'));
+    if (!pCount && !tblCount) container.append(el('p', { class: 'hint' }, 'No text paragraphs found in this document — click "✏️ Edit file" above to write into it.'));
     return { node: container, copyText: plainLines.join('\n'), metaExtra: pCount + ' paragraph(s)' + (tblCount ? (' · ' + tblCount + ' table(s)') : '') };
   }
 
@@ -18888,7 +19613,7 @@ initPaperworkSection();
     return idx - 1;
   }
 
-  async function buildXlsxPreview(zipMap){
+  async function extractXlsxSheetsData(zipMap){
     const sharedStrings = [];
     if (zipMap.has('xl/sharedStrings.xml')) {
       const ssXml = await zipMap.get('xl/sharedStrings.xml').extractText();
@@ -18930,11 +19655,14 @@ initPaperworkSection();
     }
     if (!sheets.length) throw new Error('No worksheets found in workbook.');
 
-    async function parseSheetRows(path){
-      const xml = await zipMap.get(path).extractText();
+    const out = [];
+    for (const sh of sheets) {
+      const xml = await zipMap.get(sh.path).extractText();
       const dom = new DOMParser().parseFromString(xml, 'application/xml');
       const rows = [];
-      Array.from(dom.getElementsByTagName('*')).filter(n => n.localName === 'row').slice(0, 300).forEach(rNode => {
+      let maxRowNum = 0;
+      Array.from(dom.getElementsByTagName('*')).filter(n => n.localName === 'row').slice(0, 400).forEach(rNode => {
+        const rAttr = +(rNode.getAttribute('r') || 0);
         const rowArr = [];
         let nextCol = 0;
         Array.from(rNode.children).filter(c => c.localName === 'c').forEach(cNode => {
@@ -18956,24 +19684,28 @@ initPaperworkSection();
           while (rowArr.length < pos) rowArr.push('');
           rowArr[pos] = val;
         });
-        if (rowArr.some(v => String(v || '').trim() !== '')) rows.push(rowArr);
+        const targetIdx = rAttr > 0 ? Math.min(rAttr - 1, rows.length + 20) : rows.length;
+        while (rows.length < targetIdx) rows.push([]);
+        rows.push(rowArr);
+        maxRowNum = rows.length;
       });
-      return rows;
+      out.push({ name: sh.name, path: sh.path, origXml: xml, rows });
     }
+    return out;
+  }
 
+  async function buildXlsxPreview(zipMap){
+    const sheets = await extractXlsxSheetsData(zipMap);
     const wrap = el('div', {});
     const tabBar = el('div', { class: 'aaa-cloud-chips', style: 'margin-bottom:8px' });
     const mount = el('div', {});
-    const parsedCache = new Map();
 
-    async function activateSheet(idx){
+    function activateSheet(idx){
       Array.from(tabBar.children).forEach((b, i) => b.setAttribute('aria-pressed', String(i === idx)));
-      const sh = sheets[idx];
-      if (!parsedCache.has(sh.path)) parsedCache.set(sh.path, await parseSheetRows(sh.path));
-      const rows = parsedCache.get(sh.path);
+      const rows = sheets[idx].rows;
       cloudCopyableText = rows.map(r => r.join('\t')).join('\n');
       if ($('aaaCloudCopyTextBtn')) $('aaaCloudCopyTextBtn').hidden = !cloudCopyableText;
-      mount.replaceChildren(rows.length ? renderMatrixTable(rows, 250) : el('p', { class: 'hint' }, 'This sheet is blank.'));
+      mount.replaceChildren(rows.length ? renderMatrixTable(rows, 250) : el('p', { class: 'hint' }, 'This sheet is blank — click "✏️ Edit file" above to add cells.'));
     }
 
     sheets.forEach((sh, idx) => {
@@ -18983,8 +19715,8 @@ initPaperworkSection();
     });
     if (sheets.length > 1) wrap.append(tabBar);
     wrap.append(mount);
-    await activateSheet(0);
-    return { node: wrap, copyText: cloudCopyableText, metaExtra: sheets.length + ' sheet(s)' };
+    activateSheet(0);
+    return { node: wrap, copyText: cloudCopyableText, metaExtra: sheets.length + ' sheet(s)', sheets };
   }
 
   async function buildPptxPreview(zipMap){
@@ -18994,6 +19726,7 @@ initPaperworkSection();
     if (!slideKeys.length) throw new Error('No slides found in presentation.');
     const wrap = el('div', {});
     const allTxt = [];
+    const slidesData = [];
     for (let i = 0; i < slideKeys.length; i++) {
       const xml = await zipMap.get(slideKeys[i]).extractText();
       const dom = new DOMParser().parseFromString(xml, 'application/xml');
@@ -19002,6 +19735,7 @@ initPaperworkSection();
         const t = Array.from(p.getElementsByTagName('*')).filter(x => x.localName === 't').map(x => x.textContent || '').join('').trim();
         if (t) paras.push(t);
       });
+      slidesData.push({ key: slideKeys[i], index: i + 1, paras });
       const card = el('div', { class: 'aaa-cloud-slide' });
       card.append(el('strong', {}, 'Slide ' + (i + 1) + (paras[0] ? (' · ' + paras[0].slice(0, 80)) : '')));
       if (paras.length > 1) {
@@ -19014,7 +19748,7 @@ initPaperworkSection();
       wrap.append(card);
       allTxt.push('Slide ' + (i + 1) + ':\n' + paras.join('\n'));
     }
-    return { node: wrap, copyText: allTxt.join('\n\n'), metaExtra: slideKeys.length + ' slide(s)' };
+    return { node: wrap, copyText: allTxt.join('\n\n'), metaExtra: slideKeys.length + ' slide(s)', slidesData };
   }
 
   function buildSafeHtmlReaderNode(htmlText){
@@ -19112,6 +19846,415 @@ initPaperworkSection();
     });
   }
 
+  function canModifyCurrentFolder(){
+    const curDir = cloudPathStack[cloudPathStack.length - 1]?.handle || activeRootHandle();
+    return !!(curDir && typeof curDir.getFileHandle === 'function' && !curDir.isDirectFilesBundle);
+  }
+
+  async function saveUpdatedFileToCloudItem(item, updatedFile, saveAsCopy = false){
+    const curDir = item?.parentDirHandle || cloudPathStack[cloudPathStack.length - 1]?.handle || activeRootHandle();
+    // 1. Save-As flow
+    if (saveAsCopy) {
+      if (typeof window.showSaveFilePicker === 'function') {
+        try {
+          const picked = await window.showSaveFilePicker({ suggestedName: updatedFile.name });
+          const wr = await picked.createWritable();
+          await wr.write(updatedFile);
+          await wr.close();
+          if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = '✓ Saved copy "' + (picked.name || updatedFile.name) + '" to your chosen folder.';
+          return true;
+        } catch (e) {
+          if (e?.name === 'AbortError') return false;
+        }
+      }
+      downloadFile(updatedFile);
+      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = '✓ Downloaded updated copy "' + updatedFile.name + '".';
+      return true;
+    }
+
+    // 2. Direct write to live FileSystemFileHandle (either from live directory handle, showOpenFilePicker, or previously upgraded handle)
+    const directHandle = (item?.handle && typeof item.handle.createWritable === 'function')
+      ? item.handle
+      : (item?.handle?._writableHandle && typeof item.handle._writableHandle.createWritable === 'function' ? item.handle._writableHandle : null);
+
+    if (directHandle) {
+      try {
+        if (typeof directHandle.requestPermission === 'function') {
+          const p = await directHandle.queryPermission({ mode: 'readwrite' });
+          if (p !== 'granted') {
+            const rp = await directHandle.requestPermission({ mode: 'readwrite' });
+            if (rp !== 'granted') throw new Error('Write permission denied');
+          }
+        } else {
+          const root = activeRootHandle();
+          if (root && !root.isSnapshot) await verifyDirPermission(root, 'readwrite');
+        }
+        const wr = await directHandle.createWritable();
+        await wr.write(updatedFile);
+        await wr.close();
+        if (item.handle && '_file' in item.handle) item.handle._file = updatedFile;
+        cloudSelectedFile = updatedFile;
+        if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = '✓ Saved changes directly to "' + item.name + '" (synced on this PC).';
+        return true;
+      } catch (e) {
+        // Fall through to parent directory handle or showSaveFilePicker if file handle write failed
+      }
+    }
+
+    // 3. Write via live parent directory handle
+    if (curDir && !curDir.isSnapshot && typeof curDir.getFileHandle === 'function') {
+      const root = activeRootHandle();
+      if (root && await verifyDirPermission(root, 'readwrite')) {
+        try {
+          const fh = await curDir.getFileHandle(item.name, { create: true });
+          const wr = await fh.createWritable();
+          await wr.write(updatedFile);
+          await wr.close();
+          item.handle = fh;
+          cloudSelectedFile = updatedFile;
+          if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = '✓ Saved changes directly to "' + item.name + '" in "' + curDir.name + '".';
+          return true;
+        } catch (e) {}
+      }
+    }
+
+    // 4. Opened via "Open folder with system files" (webkitdirectory / drag-drop snapshot):
+    // Upgrade seamlessly to a live writable FileSystemFileHandle via showSaveFilePicker (permitted inside protected roots!)
+    if (typeof window.showSaveFilePicker === 'function') {
+      try {
+        const picked = await window.showSaveFilePicker({ suggestedName: item.name });
+        const wr = await picked.createWritable();
+        await wr.write(updatedFile);
+        await wr.close();
+        if (item.handle) {
+          item.handle._writableHandle = picked;
+          item.handle._file = updatedFile;
+          item.handle.createWritable = (...args) => picked.createWritable(...args);
+        }
+        cloudSelectedFile = updatedFile;
+        if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = '✓ Saved "' + (picked.name || item.name) + '" to disk — future saves on this file are now instant 1-click!';
+        return true;
+      } catch (e) {
+        if (e?.name === 'AbortError') return false;
+      }
+    }
+
+    // 5. Final fallback: update snapshot in memory & trigger browser download
+    if (item?.handle) item.handle._file = updatedFile;
+    cloudSelectedFile = updatedFile;
+    downloadFile(updatedFile);
+    if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = '✓ Updated preview and downloaded "' + updatedFile.name + '".';
+    return true;
+  }
+
+  async function openCloudFileEditor(item){
+    if (!item || isPrivacyShieldActive()) return;
+    const body = $('aaaCloudPreviewBody'), metaEl = $('aaaCloudPreviewMeta');
+    if (!body) return;
+    let file = cloudSelectedFile;
+    if (!file) {
+      try { file = await item.handle.getFile(); } catch (e) { return; }
+    }
+    const ext = fileExt(item.name);
+    if (!EDITABLE_CLOUD_EXTS.has(ext)) return;
+
+    if ($('aaaCloudEditFileBtn')) $('aaaCloudEditFileBtn').hidden = true;
+    if ($('aaaCloudSaveEditBtn')) $('aaaCloudSaveEditBtn').hidden = false;
+    if ($('aaaCloudSaveAsBtn')) $('aaaCloudSaveAsBtn').hidden = false;
+    if ($('aaaCloudCancelEditBtn')) $('aaaCloudCancelEditBtn').hidden = false;
+    if ($('aaaCloudRenameWrap')) $('aaaCloudRenameWrap').hidden = true;
+
+    const bindCtrlS = targetEl => {
+      targetEl.addEventListener('keydown', e => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+          e.preventDefault();
+          $('aaaCloudSaveEditBtn')?.click();
+        }
+      });
+    };
+
+    if (ext === 'csv' || ext === 'tsv' || ext === 'xlsx') {
+      const sep = ext === 'tsv' ? '\t' : ',';
+      let origZipMap = null;
+      let sheetsState = [];
+      if (ext === 'xlsx') {
+        origZipMap = await readZipEntries(await file.arrayBuffer());
+        const extracted = await extractXlsxSheetsData(origZipMap);
+        sheetsState = extracted.map(s => ({
+          name: s.name,
+          path: s.path,
+          origXml: s.origXml,
+          rows: s.rows.length ? s.rows.map(r => r.slice()) : [['Column 1', 'Column 2'], ['', '']]
+        }));
+      } else {
+        const parsed = parseDelimited(await file.text(), sep);
+        sheetsState = [{
+          name: item.name,
+          path: 'sheet1',
+          origXml: '',
+          rows: parsed.length ? parsed.map(r => r.slice()) : [['Column 1', 'Column 2'], ['', '']]
+        }];
+      }
+
+      sheetsState.forEach(sh => {
+        const initCols = Math.max(2, sh.rows.reduce((m, r) => Math.max(m, r.length), 0));
+        while (sh.rows.length < 4) sh.rows.push(new Array(initCols).fill(''));
+      });
+
+      let activeSheetIdx = 0;
+      const wrap = el('div', {});
+      const bar = el('div', { class: 'aaa-cloud-edit-bar' });
+      const addRowBtn = el('button', { type: 'button' }, '+ Add row');
+      const addColBtn = el('button', { type: 'button' }, '+ Add column');
+      const trimRowBtn = el('button', { type: 'button' }, '− Remove last row');
+      const hintSpan = el('span', { class: 'hint', style: 'font-size:13.5px;margin-left:auto' }, 'Tip: Press Ctrl+S to save');
+      bar.append(addRowBtn, addColBtn, trimRowBtn, hintSpan);
+
+      const sheetTabs = el('div', { class: 'aaa-cloud-chips', style: 'margin-bottom:6px' });
+      const gridMount = el('div', { class: 'aaa-cloud-table-wrap' });
+
+      function ensureRect(sh){
+        const cols = Math.max(2, sh.rows.reduce((m, r) => Math.max(m, r.length), 0));
+        if (!sh.rows.length) sh.rows.push(new Array(cols).fill(''));
+        sh.rows.forEach(r => { while (r.length < cols) r.push(''); });
+        return cols;
+      }
+
+      function renderGrid(){
+        const sh = sheetsState[activeSheetIdx];
+        const cols = ensureRect(sh);
+        Array.from(sheetTabs.children).forEach((b, i) => b.setAttribute('aria-pressed', String(i === activeSheetIdx)));
+        const tbl = el('table', { class: 'aaa-cloud-table' });
+        const thead = el('thead', {});
+        const hr = el('tr', {});
+        hr.append(el('th', { style: 'width:40px;text-align:center' }, '#'));
+        for (let c = 0; c < cols; c++) hr.append(el('th', {}, colIndexToLetters(c)));
+        thead.append(hr);
+        const tbody = el('tbody', {});
+        sh.rows.forEach((r, rIdx) => {
+          const tr = el('tr', {});
+          tr.append(el('th', { style: 'text-align:center;font-size:12.5px' }, String(rIdx + 1)));
+          for (let cIdx = 0; cIdx < cols; cIdx++) {
+            const td = el('td', { style: 'padding:3px' });
+            const inp = el('input', {
+              type: 'text',
+              class: 'aaa-cloud-grid-in',
+              value: String(r[cIdx] ?? ''),
+              'data-grid-cell': rIdx + ':' + cIdx,
+              'aria-label': 'Row ' + (rIdx + 1) + ' Column ' + colIndexToLetters(cIdx)
+            });
+            inp.oninput = () => { sh.rows[rIdx][cIdx] = inp.value; };
+            bindCtrlS(inp);
+            td.append(inp);
+            tr.append(td);
+          }
+          tbody.append(tr);
+        });
+        tbl.append(thead, tbody);
+        gridMount.replaceChildren(tbl);
+        if (metaEl) metaEl.textContent = 'Editing ' + sh.name + ' · ' + sh.rows.length + ' row(s) × ' + cols + ' col(s)';
+      }
+
+      if (sheetsState.length > 1) {
+        sheetsState.forEach((s, idx) => {
+          const tb = el('button', { type: 'button', 'aria-pressed': String(idx === 0) }, s.name);
+          tb.onclick = () => { activeSheetIdx = idx; renderGrid(); };
+          sheetTabs.append(tb);
+        });
+        wrap.append(sheetTabs);
+      }
+
+      addRowBtn.onclick = () => {
+        const sh = sheetsState[activeSheetIdx];
+        const cols = ensureRect(sh);
+        sh.rows.push(new Array(cols).fill(''));
+        renderGrid();
+      };
+      addColBtn.onclick = () => {
+        const sh = sheetsState[activeSheetIdx];
+        ensureRect(sh);
+        sh.rows.forEach(r => r.push(''));
+        renderGrid();
+      };
+      trimRowBtn.onclick = () => {
+        const sh = sheetsState[activeSheetIdx];
+        if (sh.rows.length > 1) { sh.rows.pop(); renderGrid(); }
+      };
+
+      wrap.append(bar, gridMount);
+      body.replaceChildren(wrap);
+      renderGrid();
+
+      cloudEditSession = {
+        item,
+        ext,
+        async buildUpdatedFile(targetName){
+          const finalName = targetName || item.name;
+          if (ext === 'xlsx') return await buildXlsxFileFromSheets(sheetsState, origZipMap, finalName);
+          const csvTxt = serializeDelimited(sheetsState[0].rows, sep);
+          return new File([csvTxt], finalName, { type: ext === 'tsv' ? 'text/tab-separated-values;charset=utf-8' : 'text/csv;charset=utf-8', lastModified: Date.now() });
+        }
+      };
+      return;
+    }
+
+    if (ext === 'docx') {
+      let origZipMap = null;
+      let previewNode = null;
+      try {
+        origZipMap = await readZipEntries(await file.arrayBuffer());
+        const built = await buildDocxPreview(origZipMap);
+        previewNode = built.node;
+      } catch (e) {}
+
+      const wrap = el('div', {});
+      const bar = el('div', { class: 'aaa-cloud-edit-bar' });
+      const editor = el('div', {
+        id: 'aaaCloudDocEditor',
+        class: 'aaa-cloud-editor-doc',
+        contenteditable: 'true',
+        role: 'textbox',
+        'aria-multiline': 'true',
+        'aria-label': 'Document editor for ' + item.name
+      });
+      if (previewNode && previewNode.children.length) {
+        Array.from(previewNode.childNodes).forEach(ch => editor.append(ch.cloneNode(true)));
+      } else {
+        editor.append(el('p', {}, ''));
+      }
+      bindCtrlS(editor);
+
+      const mkCmdBtn = (label, fn) => {
+        const b = el('button', { type: 'button' }, label);
+        b.onmousedown = e => e.preventDefault();
+        b.onclick = () => { editor.focus(); fn(); };
+        return b;
+      };
+      bar.append(
+        mkCmdBtn('H1', () => document.execCommand('formatBlock', false, 'H2')),
+        mkCmdBtn('H2', () => document.execCommand('formatBlock', false, 'H3')),
+        mkCmdBtn('Text', () => document.execCommand('formatBlock', false, 'P')),
+        mkCmdBtn('Bold', () => document.execCommand('bold', false, null)),
+        mkCmdBtn('Italic', () => document.execCommand('italic', false, null)),
+        mkCmdBtn('• List', () => document.execCommand('insertUnorderedList', false, null)),
+        mkCmdBtn('+ Table', () => {
+          const tbl = el('table', { class: 'aaa-cloud-table', style: 'margin:8px 0' });
+          const tb = el('tbody', {});
+          for (let r = 0; r < 3; r++) {
+            const tr = el('tr', {});
+            for (let c = 0; c < 3; c++) tr.append(el(r === 0 ? 'th' : 'td', {}, r === 0 ? ('Heading ' + (c + 1)) : 'Cell'));
+            tb.append(tr);
+          }
+          tbl.append(tb);
+          editor.append(tbl, el('p', {}, ''));
+        }),
+        el('span', { class: 'hint', style: 'font-size:13.5px;margin-left:auto' }, 'Ctrl+S to save .docx')
+      );
+      if (metaEl) metaEl.textContent = 'Editing WordprocessingML document (.docx) — formatting & tables save back cleanly.';
+      wrap.append(bar, editor);
+      body.replaceChildren(wrap);
+      editor.focus();
+
+      cloudEditSession = {
+        item,
+        ext,
+        async buildUpdatedFile(targetName){
+          return await buildDocxFileFromDom(editor, origZipMap, targetName || item.name);
+        }
+      };
+      return;
+    }
+
+    if (ext === 'pptx') {
+      const origZipMap = await readZipEntries(await file.arrayBuffer());
+      const res = await buildPptxPreview(origZipMap);
+      const wrap = el('div', { style: 'display:grid;gap:8px' });
+      const textareasByKey = new Map();
+      res.slidesData.forEach(sl => {
+        const card = el('div', { class: 'aaa-cloud-slide' });
+        card.append(el('strong', {}, 'Slide ' + sl.index + ' text lines (one text box / bullet per line):'));
+        const ta = el('textarea', {
+          class: 'aaa-cloud-editor-text',
+          style: 'min-height:96px;margin-top:4px',
+          'data-slide-editor': String(sl.index),
+          'aria-label': 'Slide ' + sl.index + ' text'
+        });
+        ta.value = sl.paras.join('\n');
+        bindCtrlS(ta);
+        textareasByKey.set(sl.key, ta);
+        card.append(ta);
+        wrap.append(card);
+      });
+      if (metaEl) metaEl.textContent = 'Editing ' + res.slidesData.length + ' slide(s) — slide layouts & visuals stay intact.';
+      body.replaceChildren(wrap);
+
+      cloudEditSession = {
+        item,
+        ext,
+        async buildUpdatedFile(targetName){
+          const mapLines = new Map();
+          for (const [k, ta] of textareasByKey.entries()) {
+            mapLines.set(k, ta.value.split(/\r?\n/));
+          }
+          return await buildPptxFileFromSlideEdits(mapLines, origZipMap, targetName || item.name);
+        }
+      };
+      return;
+    }
+
+    // Plain text / Markdown / JSON / HTML / XML / YAML
+    const rawText = await file.text();
+    const wrap = el('div', {});
+    const bar = el('div', { class: 'aaa-cloud-edit-bar' });
+    const statsSpan = el('span', { class: 'hint', style: 'font-size:13.5px' }, '');
+    const ta = el('textarea', {
+      id: 'aaaCloudTextEditor',
+      class: 'aaa-cloud-editor-text',
+      spellcheck: String(!['json', 'xml', 'yml', 'yaml', 'html', 'htm'].includes(ext)),
+      'aria-label': 'Text editor for ' + item.name
+    });
+    ta.value = rawText;
+
+    const updateTextStats = () => {
+      const v = ta.value;
+      const lines = v ? v.split(/\r?\n/).length : 0;
+      const words = v.trim() ? v.trim().split(/\s+/).length : 0;
+      let extra = '';
+      if (ext === 'json' && v.trim()) {
+        try { JSON.parse(v); extra = ' · Valid JSON ✓'; }
+        catch (e) { extra = ' · ⚠️ Check JSON syntax'; }
+      }
+      statsSpan.textContent = lines + ' line(s) · ' + words + ' word(s)' + extra + ' · Ctrl+S to save';
+    };
+    ta.addEventListener('input', updateTextStats);
+    ta.addEventListener('keydown', e => {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const start = ta.selectionStart, end = ta.selectionEnd;
+        ta.value = ta.value.slice(0, start) + '  ' + ta.value.slice(end);
+        ta.selectionStart = ta.selectionEnd = start + 2;
+        updateTextStats();
+      }
+    });
+    bindCtrlS(ta);
+    updateTextStats();
+    bar.append(statsSpan);
+    if (metaEl) metaEl.textContent = 'Editing ' + item.name;
+    wrap.append(bar, ta);
+    body.replaceChildren(wrap);
+    ta.focus();
+
+    cloudEditSession = {
+      item,
+      ext,
+      async buildUpdatedFile(targetName){
+        const mime = (ext === 'html' || ext === 'htm') ? 'text/html;charset=utf-8'
+          : (ext === 'json' ? 'application/json;charset=utf-8' : 'text/plain;charset=utf-8');
+        return new File([ta.value], targetName || item.name, { type: mime, lastModified: Date.now() });
+      }
+    };
+  }
+
   async function openCloudFilePreview(item){
     if (isPrivacyShieldActive()) return;
     const pane = $('aaaCloudPreviewPane'), body = $('aaaCloudPreviewBody'), titleEl = $('aaaCloudPreviewTitle');
@@ -19119,6 +20262,8 @@ initPaperworkSection();
     if (!pane || !body) return;
 
     revokeCloudBlob();
+    resetPreviewActionButtons();
+    cloudSelectedItem = item;
     cloudCopyableText = '';
     if (copyBtn) copyBtn.hidden = true;
     if (tabLink) { tabLink.hidden = true; tabLink.href = '#'; }
@@ -19133,7 +20278,7 @@ initPaperworkSection();
     } catch (e) {
       cloudSelectedFile = null;
       metaEl.textContent = 'Unavailable offline';
-      body.replaceChildren(el('p', { class: 'empty' }, '☁️ This School Cloud file is marked online-only on this PC and is not downloaded yet. Make sure the computer is connected so your desktop client can download it, then tap Refresh.'));
+      body.replaceChildren(el('p', { class: 'empty' }, '☁️ This cloud file is marked online-only on this PC and is not downloaded yet. Make sure the computer is connected so your desktop client can download it, then tap Refresh.'));
       return;
     }
 
@@ -19142,7 +20287,13 @@ initPaperworkSection();
     let baseMeta = formatBytes(file.size) + (file.lastModified ? (' · Modified ' + formatUkDateTime(file.lastModified)) : '');
     metaEl.textContent = baseMeta;
 
-    // Provide "Open in browser tab" for browser-renderable files (PDF / HTML)
+    if (isEditableCloudFile(file.name) && $('aaaCloudEditFileBtn')) {
+      $('aaaCloudEditFileBtn').hidden = false;
+    }
+    const parentWritable = !!(item.parentDirHandle && typeof item.parentDirHandle.removeEntry === 'function' && !item.parentDirHandle.isDirectFilesBundle);
+    if ($('aaaCloudRenameFileBtn')) $('aaaCloudRenameFileBtn').hidden = !parentWritable;
+    if ($('aaaCloudDeleteFileBtn')) $('aaaCloudDeleteFileBtn').hidden = !parentWritable;
+
     if (ext === 'pdf' || ext === 'html' || ext === 'htm') {
       const mime = ext === 'pdf' ? 'application/pdf' : 'text/html;charset=utf-8';
       cloudBlobUrl = URL.createObjectURL(new Blob([file], { type: mime }));
@@ -19175,7 +20326,7 @@ initPaperworkSection();
         if (copyBtn) copyBtn.hidden = !txt.trim();
         const rows = parseDelimited(txt, ext === 'tsv' ? '\t' : ',');
         metaEl.textContent = baseMeta + ' · ' + Math.max(0, rows.length - 1) + ' row(s)';
-        body.replaceChildren(rows.length ? renderMatrixTable(rows, 250) : el('p', { class: 'hint' }, 'Empty spreadsheet file.'));
+        body.replaceChildren(rows.length ? renderMatrixTable(rows, 250) : el('p', { class: 'hint' }, 'Empty spreadsheet file — click "✏️ Edit file" above to add rows.'));
       } else if (['txt', 'md', 'json', 'log', 'xml', 'yml', 'yaml', 'py', 'bat', 'ps1'].includes(ext)) {
         let txt = await file.text();
         if (ext === 'json') {
@@ -19267,40 +20418,92 @@ initPaperworkSection();
     }
   }
 
+  async function hydratePersistedCloudHandles(){
+    await loadExtraSharedSlots();
+    const sources = ['school', 'shared', ...extraSharedSlots.map(s => 'shared:' + s.id)];
+    for (const src of sources) {
+      if (!cloudRootHandles.has(src)) {
+        try {
+          const dirH = await idbGet(HANDLE_STORE, idbKeyForSource(src));
+          if (dirH) {
+            cloudRootHandles.set(src, dirH);
+            continue;
+          }
+        } catch (e) {}
+        try {
+          const directList = await idbGet(HANDLE_STORE, DIRECT_FILES_KEY_PREFIX + src);
+          if (Array.isArray(directList) && directList.length) {
+            const bundle = buildVirtualDirFromFileHandles(cloudSlotLabel(src) + ' (files)', directList);
+            if (bundle) cloudRootHandles.set(src, bundle);
+          }
+        } catch (e) {}
+      }
+    }
+    schoolCloudHandle = cloudRootHandles.get('school') || null;
+    sharedCloudHandle = cloudRootHandles.get('shared') || null;
+  }
+
   async function syncCloudState(autoLoad = false){
-    const hasPicker = typeof window.showDirectoryPicker === 'function';
+    const hasDirPicker = typeof window.showDirectoryPicker === 'function';
+    const hasFilePicker = typeof window.showOpenFilePicker === 'function';
     await loadCloudPins();
-    try {
-      if (!schoolCloudHandle) schoolCloudHandle = await idbGet(HANDLE_STORE, CLOUD_HANDLE_KEY);
-    } catch (e) {}
+    await hydratePersistedCloudHandles();
+    renderExtraSharedSlotsBar();
+    renderSharedCloudHelper();
 
     const badge = $('aaaCloudStateBadge');
     const navDot = $('schoolCloudNavDot');
     const attachBtn = $('aaaAttachSchoolCloudBtn');
+    const pickFilesBtn = $('aaaPickEditableFilesBtn');
+    const fallbackBtn = $('aaaFallbackCloudBtn');
     const reconBtn = $('aaaReconnectCloudBtn');
     const refBtn = $('aaaRefreshCloudBtn');
+    const newFileBtn = $('aaaNewCloudFileBtn');
+    const uploadBtn = $('aaaUploadToCloudBtn');
     const pinBtn = $('aaaPinCloudSubfolderBtn');
     const newDirBtn = $('aaaNewCloudSubfolderBtn');
     const detachBtn = $('aaaDetachCloudBtn');
     const bodyWrap = $('aaaCloudBrowserBody');
     const saveBar = $('aaaCloudDirectSaveBar');
     const srcSchoolBtn = $('aaaCloudSourceSchoolBtn');
+    const srcSharedBtn = $('aaaCloudSourceSharedBtn');
     const srcDriveBtn = $('aaaCloudSourceDriveBtn');
 
-    if (srcSchoolBtn) srcSchoolBtn.setAttribute('aria-pressed', String(cloudSource === 'school'));
+    const schoolAttached = cloudRootHandles.has('school') || cloudSnapshotHandles.has('school');
+    const sharedAttached = cloudRootHandles.has('shared') || cloudSnapshotHandles.has('shared');
+    if (srcSchoolBtn) {
+      srcSchoolBtn.setAttribute('aria-pressed', String(cloudSource === 'school'));
+      srcSchoolBtn.textContent = '🔵 My School Cloud' + (schoolAttached ? ' ✓' : '');
+    }
+    if (srcSharedBtn) {
+      srcSharedBtn.setAttribute('aria-pressed', String(cloudSource === 'shared'));
+      srcSharedBtn.textContent = '🤝 Shared Cloud folder' + (sharedAttached ? ' ✓' : '');
+    }
     if (srcDriveBtn) {
       srcDriveBtn.hidden = !linkedDriveHandle;
       srcDriveBtn.setAttribute('aria-pressed', String(cloudSource === 'drive'));
     }
-    if (attachBtn) attachBtn.hidden = !hasPicker || cloudSource === 'drive';
 
+    const isDrive = cloudSource === 'drive';
+    if (attachBtn) attachBtn.hidden = !hasDirPicker || isDrive;
+    if (pickFilesBtn) pickFilesBtn.hidden = !hasFilePicker || isDrive;
+    if (fallbackBtn) fallbackBtn.hidden = isDrive;
+
+    const anyCloudAttached = schoolAttached || sharedAttached || extraSharedSlots.some(s => cloudRootHandles.has('shared:' + s.id) || cloudSnapshotHandles.has('shared:' + s.id));
     const root = activeRootHandle();
+    const slotTitle = cloudSlotLabel(cloudSource);
+
     if (!root) {
-      if (badge) { badge.className = 'pill'; badge.textContent = 'Not attached on this PC'; }
-      if (navDot) navDot.hidden = true;
-      if (attachBtn) attachBtn.textContent = 'Attach School Cloud folder';
+      if (badge) { badge.className = 'pill'; badge.textContent = slotTitle + ': not attached'; }
+      if (navDot) {
+        navDot.hidden = !anyCloudAttached;
+        if (anyCloudAttached) navDot.textContent = '•';
+      }
+      if (attachBtn) attachBtn.textContent = isSharedCloudSource(cloudSource) ? 'Attach Shared folder (live read & edit)' : 'Attach folder (live read & edit)';
       if (reconBtn) reconBtn.hidden = true;
       if (refBtn) refBtn.hidden = true;
+      if (newFileBtn) newFileBtn.hidden = true;
+      if (uploadBtn) uploadBtn.hidden = true;
       if (pinBtn) pinBtn.hidden = true;
       if (newDirBtn) newDirBtn.hidden = true;
       if (detachBtn) detachBtn.hidden = true;
@@ -19319,30 +20522,37 @@ initPaperworkSection();
       if (attachBtn) attachBtn.textContent = 'Change folder';
       if (reconBtn) { reconBtn.hidden = false; reconBtn.textContent = 'Reconnect "' + root.name + '"'; }
       if (refBtn) refBtn.hidden = true;
+      if (newFileBtn) newFileBtn.hidden = true;
+      if (uploadBtn) uploadBtn.hidden = true;
       if (pinBtn) pinBtn.hidden = true;
       if (newDirBtn) newDirBtn.hidden = true;
       if (detachBtn) detachBtn.hidden = false;
       if (bodyWrap) bodyWrap.hidden = true;
       if (saveBar) saveBar.hidden = true;
-      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Folder "' + root.name + '" is remembered on this computer. Tap Reconnect above to view files in this session.';
+      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = '"' + root.name + '" is remembered for ' + slotTitle + '. Tap Reconnect above to view and edit files.';
       return;
     }
 
     const isSnapshot = !!root.isSnapshot;
-    const isWritable = !isSnapshot && typeof root.getFileHandle === 'function';
+    const isDirectBundle = !!root.isDirectFilesBundle;
+    const canManageFolder = !isDirectBundle && typeof root.getFileHandle === 'function';
+    const canDirectExport = !isSnapshot && !isDirectBundle && typeof root.getFileHandle === 'function' && cloudSource !== 'drive';
+
     if (badge) {
       badge.className = 'pill ok';
-      badge.textContent = (isSnapshot ? '📸 Snapshot: ' : '🟢 Attached: ') + root.name;
+      badge.textContent = (isDirectBundle ? '📄 Editable files: ' : (isSnapshot ? '📂 System-safe folder: ' : '🟢 Live folder: ')) + root.name;
     }
     if (navDot) { navDot.hidden = false; navDot.textContent = '✓'; }
     if (attachBtn) attachBtn.textContent = 'Change folder';
     if (reconBtn) reconBtn.hidden = true;
     if (refBtn) refBtn.hidden = false;
-    if (pinBtn) pinBtn.hidden = false;
-    if (newDirBtn) newDirBtn.hidden = !isWritable;
+    if (newFileBtn) newFileBtn.hidden = !canManageFolder || isDrive;
+    if (uploadBtn) uploadBtn.hidden = !(!isSnapshot && !isDirectBundle && !isDrive);
+    if (pinBtn) pinBtn.hidden = isDirectBundle;
+    if (newDirBtn) newDirBtn.hidden = !canManageFolder || isDrive;
     if (detachBtn) detachBtn.hidden = false;
     if (bodyWrap) bodyWrap.hidden = false;
-    if (saveBar) saveBar.hidden = !(isWritable && cloudSource === 'school');
+    if (saveBar) saveBar.hidden = !canDirectExport;
 
     if (!cloudPathStack.length || cloudPathStack[0].handle !== root) {
       cloudPathStack = [{ name: root.name, handle: root }];
@@ -19351,7 +20561,8 @@ initPaperworkSection();
     else renderCloudPinsBar();
   }
 
-  function openSchoolCloudViewer(){
+  function openSchoolCloudViewer(targetSlot){
+    if (typeof targetSlot === 'string' && targetSlot) cloudSource = targetSlot;
     owlState.allInOne = false;
     saveOwlState();
     $('tabBtnDay')?.click();
@@ -19369,7 +20580,7 @@ initPaperworkSection();
     });
   }
 
-  $('jumpSchoolCloudBtn')?.addEventListener('click', openSchoolCloudViewer);
+  $('jumpSchoolCloudBtn')?.addEventListener('click', () => openSchoolCloudViewer());
   $('schoolCloudTileLink')?.addEventListener('click', e => {
     e.preventDefault();
     openSchoolCloudViewer();
@@ -19377,6 +20588,13 @@ initPaperworkSection();
 
   $('aaaCloudSourceSchoolBtn')?.addEventListener('click', async () => {
     cloudSource = 'school';
+    cloudPathStack = [];
+    cloudSearchMode = false;
+    closeCloudPreview();
+    await syncCloudState(true);
+  });
+  $('aaaCloudSourceSharedBtn')?.addEventListener('click', async () => {
+    cloudSource = 'shared';
     cloudPathStack = [];
     cloudSearchMode = false;
     closeCloudPreview();
@@ -19391,29 +20609,140 @@ initPaperworkSection();
     await syncCloudState(true);
   });
 
+  $('aaaAddExtraSharedBtn')?.addEventListener('click', () => {
+    const wrap = $('aaaAddSharedSlotWrap');
+    if (!wrap) return;
+    wrap.hidden = !wrap.hidden;
+    if (!wrap.hidden) $('aaaAddSharedSlotInput')?.focus();
+  });
+  $('aaaAddSharedSlotCancelBtn')?.addEventListener('click', () => {
+    if ($('aaaAddSharedSlotWrap')) $('aaaAddSharedSlotWrap').hidden = true;
+  });
+  $('aaaAddSharedSlotConfirmBtn')?.addEventListener('click', async () => {
+    const label = ($('aaaAddSharedSlotInput')?.value || '').trim().replace(/\s{2,}/g, ' ').slice(0, 40);
+    if (!label) {
+      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Enter a short label for the shared folder tab.';
+      return;
+    }
+    const id = 's' + Date.now().toString(36);
+    extraSharedSlots.push({ id, label });
+    await saveExtraSharedSlots();
+    if ($('aaaAddSharedSlotInput')) $('aaaAddSharedSlotInput').value = '';
+    if ($('aaaAddSharedSlotWrap')) $('aaaAddSharedSlotWrap').hidden = true;
+    cloudSource = 'shared:' + id;
+    cloudPathStack = [];
+    cloudSearchMode = false;
+    closeCloudPreview();
+    await syncCloudState(true);
+    if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = '✓ Added shared folder tab "' + label + '" — click Attach or Open folder with system files above.';
+  });
+
+  $('aaaToggleSharedWebLinkFormBtn')?.addEventListener('click', () => {
+    const f = $('aaaSharedWebLinkForm');
+    if (!f) return;
+    f.hidden = !f.hidden;
+    if (!f.hidden) $('aaaSharedWebLinkInput')?.focus();
+  });
+  $('aaaSaveSharedWebLinkBtn')?.addEventListener('click', () => {
+    const raw = ($('aaaSharedWebLinkInput')?.value || '').trim();
+    if (!/^https:\/\/[^\s<>"]+$/i.test(raw)) {
+      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Enter a valid https:// shared folder link.';
+      return;
+    }
+    const map = readSavedSharedWebLinks();
+    map[cloudSource] = raw;
+    write(SHARED_WEB_LINKS_KEY, map);
+    if ($('aaaSharedWebLinkForm')) $('aaaSharedWebLinkForm').hidden = true;
+    renderSharedCloudHelper();
+    if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = '✓ Saved shared folder web shortcut on this browser.';
+  });
+  $('aaaClearSharedWebLinkBtn')?.addEventListener('click', () => {
+    const map = readSavedSharedWebLinks();
+    delete map[cloudSource];
+    write(SHARED_WEB_LINKS_KEY, map);
+    renderSharedCloudHelper();
+    if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Cleared saved web shortcut.';
+  });
+
+  async function storeAttachedLiveRoot(srcKey, handle){
+    cloudRootHandles.set(srcKey, handle);
+    cloudSnapshotHandles.delete(srcKey);
+    if (srcKey === 'school') schoolCloudHandle = handle;
+    if (srcKey === 'shared') sharedCloudHandle = handle;
+    cloudPathStack = [{ name: handle.name, handle }];
+    cloudSearchMode = false;
+    closeCloudPreview();
+    if ($('aaaSystemFolderHelpBar')) $('aaaSystemFolderHelpBar').hidden = true;
+    try { await idbDelete(HANDLE_STORE, DIRECT_FILES_KEY_PREFIX + srcKey); } catch (e) {}
+    try { await idbSet(HANDLE_STORE, idbKeyForSource(srcKey), handle); } catch (e) {}
+    await syncCloudState(true);
+  }
+
   $('aaaAttachSchoolCloudBtn')?.addEventListener('click', async () => {
+    const pickerId = safePickerIdForSource(cloudSource);
     try {
-      const handle = await window.showDirectoryPicker({ mode: 'readwrite' });
-      schoolCloudHandle = handle;
-      snapshotCloudHandle = null;
-      cloudSource = 'school';
-      cloudPathStack = [{ name: handle.name, handle }];
+      let handle;
+      try {
+        handle = await window.showDirectoryPicker({ id: pickerId, mode: 'readwrite' });
+      } catch (innerErr) {
+        if (innerErr?.name === 'SecurityError' || innerErr?.name === 'NotAllowedError') {
+          handle = await window.showDirectoryPicker({ id: pickerId, mode: 'read' });
+        } else {
+          throw innerErr;
+        }
+      }
+      await storeAttachedLiveRoot(cloudSource, handle);
+      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = '✓ Attached "' + handle.name + '" to ' + cloudSlotLabel(cloudSource) + ' (live read & edit on this PC, zero network).';
+    } catch (e) {
+      // Surface the 1-click system-files workaround bar whenever the OS/browser blocked a system-marked folder
+      if ($('aaaSystemFolderHelpBar')) $('aaaSystemFolderHelpBar').hidden = false;
+      if (e?.name !== 'AbortError' && $('aaaCloudStatus')) {
+        $('aaaCloudStatus').textContent = 'Browser blocked live-folder access (likely system files in a top-level folder) — click "Open whole folder anyway (system-files safe)" below.';
+      }
+    }
+  });
+
+  async function pickEditableFilesDirectly(){
+    if (typeof window.showOpenFilePicker !== 'function') {
+      $('aaaFallbackCloudInput')?.click();
+      return;
+    }
+    try {
+      const handles = await window.showOpenFilePicker({
+        id: safePickerIdForSource(cloudSource),
+        multiple: true
+      });
+      if (!handles || !handles.length) return;
+      const bundle = buildVirtualDirFromFileHandles(cloudSlotLabel(cloudSource) + ' (' + handles.length + ' file' + (handles.length === 1 ? '' : 's') + ')', handles);
+      cloudRootHandles.set(cloudSource, bundle);
+      cloudSnapshotHandles.delete(cloudSource);
+      try { await idbDelete(HANDLE_STORE, idbKeyForSource(cloudSource)); } catch (e) {}
+      try { await idbSet(HANDLE_STORE, DIRECT_FILES_KEY_PREFIX + cloudSource, handles); } catch (e) {}
+      cloudPathStack = [{ name: bundle.name, handle: bundle }];
       cloudSearchMode = false;
       closeCloudPreview();
-      await idbSet(HANDLE_STORE, CLOUD_HANDLE_KEY, handle);
-      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = '✓ Attached School Cloud folder "' + handle.name + '" on this computer (browser handle only, zero network).';
+      if ($('aaaSystemFolderHelpBar')) $('aaaSystemFolderHelpBar').hidden = true;
+      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = '✓ Attached ' + handles.length + ' editable file(s) with live 1-click save — works even inside system-marked folders.';
       await syncCloudState(true);
     } catch (e) {
-      if (e?.name !== 'AbortError' && $('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Could not attach folder.';
+      if (e?.name !== 'AbortError' && $('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Could not attach selected files.';
     }
+  }
+
+  $('aaaPickEditableFilesBtn')?.addEventListener('click', pickEditableFilesDirectly);
+  $('aaaSysBarPickFilesBtn')?.addEventListener('click', pickEditableFilesDirectly);
+  $('aaaSysBarOpenAllBtn')?.addEventListener('click', () => $('aaaFallbackCloudInput')?.click());
+  $('aaaSysBarDismissBtn')?.addEventListener('click', () => {
+    if ($('aaaSystemFolderHelpBar')) $('aaaSystemFolderHelpBar').hidden = true;
   });
 
   $('aaaReconnectCloudBtn')?.addEventListener('click', async () => {
     const root = activeRootHandle();
     if (!root) return;
-    const ok = await verifyDirPermission(root, 'read');
+    let ok = await verifyDirPermission(root, 'readwrite');
+    if (!ok) ok = await verifyDirPermission(root, 'read');
     if (!ok) {
-      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Folder read permission was not granted.';
+      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Folder permission was not granted.';
       return;
     }
     if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = '✓ Reconnected "' + root.name + '".';
@@ -19424,17 +20753,120 @@ initPaperworkSection();
   $('aaaFallbackCloudInput')?.addEventListener('change', async e => {
     const files = e.target.files;
     if (!files || !files.length) return;
-    const vRoot = buildVirtualDirFromFileList(files);
+    const vRoot = buildVirtualDirFromFileList(files, cloudSlotLabel(cloudSource));
     if (!vRoot) return;
-    snapshotCloudHandle = vRoot;
-    cloudSource = 'school';
+    cloudSnapshotHandles.set(cloudSource, vRoot);
+    cloudRootHandles.delete(cloudSource);
+    if (cloudSource === 'school') schoolCloudHandle = null;
+    if (cloudSource === 'shared') sharedCloudHandle = null;
     cloudPathStack = [{ name: vRoot.name, handle: vRoot }];
     cloudSearchMode = false;
     closeCloudPreview();
-    if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = '✓ Loaded read-only snapshot of "' + vRoot.name + '" (' + files.length + ' file(s), local memory only).';
+    if ($('aaaSystemFolderHelpBar')) $('aaaSystemFolderHelpBar').hidden = true;
+    if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = '✓ Opened "' + vRoot.name + '" (' + files.length + ' item(s), system files filtered automatically — click any file to view or ✏️ Edit & save back to PC).';
     await syncCloudState(true);
     e.target.value = '';
   });
+
+  // Drag & Drop support on Cloud Desk (handles live folders, individual files, AND system-blocked folders via webkitGetAsEntry fallback)
+  const cloudDeskEl = $('aaaSchoolCloudDesk');
+  if (cloudDeskEl) {
+    cloudDeskEl.addEventListener('dragover', e => {
+      if (e.dataTransfer?.types?.includes('Files')) {
+        e.preventDefault();
+        cloudDeskEl.classList.add('is-dragover');
+      }
+    });
+    cloudDeskEl.addEventListener('dragleave', e => {
+      if (!cloudDeskEl.contains(e.relatedTarget)) cloudDeskEl.classList.remove('is-dragover');
+    });
+    cloudDeskEl.addEventListener('drop', async e => {
+      cloudDeskEl.classList.remove('is-dragover');
+      if (!e.dataTransfer?.items?.length) return;
+      e.preventDefault();
+      const items = Array.from(e.dataTransfer.items).filter(it => it.kind === 'file');
+      if (!items.length) return;
+
+      // First try modern FileSystemHandle (live read & edit)
+      const fsHandles = [];
+      let handleBlocked = false;
+      for (const it of items) {
+        if (typeof it.getAsFileSystemHandle === 'function') {
+          try {
+            const h = await it.getAsFileSystemHandle();
+            if (h) fsHandles.push(h);
+            else handleBlocked = true;
+          } catch (err) { handleBlocked = true; }
+        } else {
+          handleBlocked = true;
+        }
+      }
+
+      if (!handleBlocked && fsHandles.length === 1 && fsHandles[0].kind === 'directory') {
+        await storeAttachedLiveRoot(cloudSource, fsHandles[0]);
+        if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = '✓ Attached dropped folder "' + fsHandles[0].name + '" (live read & edit).';
+        return;
+      }
+
+      // If a live writable folder is ALREADY open and user drops plain files onto it, copy them straight into the open folder!
+      const curDir = cloudPathStack[cloudPathStack.length - 1]?.handle || activeRootHandle();
+      const rawDroppedFiles = Array.from(e.dataTransfer.files || []);
+      const hasDirectoryEntry = items.some(it => {
+        try { return it.webkitGetAsEntry && it.webkitGetAsEntry()?.isDirectory; } catch (err) { return false; }
+      });
+      if (!hasDirectoryEntry && curDir && !curDir.isSnapshot && !curDir.isDirectFilesBundle && typeof curDir.getFileHandle === 'function' && rawDroppedFiles.length) {
+        if (await verifyDirPermission(activeRootHandle(), 'readwrite')) {
+          let copied = 0;
+          for (const f of rawDroppedFiles) {
+            try {
+              const fh = await curDir.getFileHandle(f.name, { create: true });
+              const wr = await fh.createWritable();
+              await wr.write(f);
+              await wr.close();
+              copied++;
+            } catch (err) {}
+          }
+          if (copied) {
+            await loadCurrentCloudFolder();
+            if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = '✓ Added ' + copied + ' dropped file(s) into "' + curDir.name + '".';
+            return;
+          }
+        }
+      }
+
+      if (!handleBlocked && fsHandles.length && fsHandles.every(h => h.kind === 'file')) {
+        const bundle = buildVirtualDirFromFileHandles(cloudSlotLabel(cloudSource) + ' (dropped files)', fsHandles);
+        cloudRootHandles.set(cloudSource, bundle);
+        cloudSnapshotHandles.delete(cloudSource);
+        try { await idbSet(HANDLE_STORE, DIRECT_FILES_KEY_PREFIX + cloudSource, fsHandles); } catch (err) {}
+        cloudPathStack = [{ name: bundle.name, handle: bundle }];
+        await syncCloudState(true);
+        if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = '✓ Attached ' + fsHandles.length + ' dropped file(s) for live editing.';
+        return;
+      }
+
+      // System-files safe fallback via webkitGetAsEntry recursive traversal
+      const collected = [];
+      for (const it of items) {
+        const ent = typeof it.webkitGetAsEntry === 'function' ? it.webkitGetAsEntry() : null;
+        if (ent) await readWebkitEntryRecursive(ent, [], collected);
+      }
+      const finalList = collected.length ? collected : rawDroppedFiles;
+      if (finalList.length) {
+        const vRoot = buildVirtualDirFromFileList(finalList, cloudSlotLabel(cloudSource));
+        if (vRoot) {
+          cloudSnapshotHandles.set(cloudSource, vRoot);
+          cloudRootHandles.delete(cloudSource);
+          cloudPathStack = [{ name: vRoot.name, handle: vRoot }];
+          if ($('aaaSystemFolderHelpBar')) $('aaaSystemFolderHelpBar').hidden = true;
+          await syncCloudState(true);
+          if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = '✓ Opened dropped folder "' + vRoot.name + '" (' + finalList.length + ' item(s), system-files safe).';
+        }
+      }
+    });
+  }
+
+  $('aaaShowSystemFilesChk')?.addEventListener('change', () => renderCloudList());
 
   $('aaaRefreshCloudBtn')?.addEventListener('click', async () => {
     cloudSearchMode = false;
@@ -19445,17 +20877,21 @@ initPaperworkSection();
 
   $('aaaDetachCloudBtn')?.addEventListener('click', async () => {
     closeCloudPreview();
-    if (cloudSource === 'school') {
-      schoolCloudHandle = null;
-      snapshotCloudHandle = null;
-      try { await idbDelete(HANDLE_STORE, CLOUD_HANDLE_KEY); } catch (e) {}
-      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Detached School Cloud folder handle from this browser.';
-    } else {
+    if (cloudSource === 'drive') {
       linkedDriveHandle = null;
       try { await idbDelete(HANDLE_STORE, 'driveRoot'); } catch (e) {}
       await refreshDriveButtons();
       cloudSource = 'school';
       if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Detached Automation Drive folder handle.';
+    } else {
+      const label = cloudSlotLabel(cloudSource);
+      cloudRootHandles.delete(cloudSource);
+      cloudSnapshotHandles.delete(cloudSource);
+      if (cloudSource === 'school') schoolCloudHandle = null;
+      if (cloudSource === 'shared') sharedCloudHandle = null;
+      try { await idbDelete(HANDLE_STORE, idbKeyForSource(cloudSource)); } catch (e) {}
+      try { await idbDelete(HANDLE_STORE, DIRECT_FILES_KEY_PREFIX + cloudSource); } catch (e) {}
+      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Detached ' + label + ' handle from this browser.';
     }
     cloudPathStack = [];
     cloudEntries = [];
@@ -19495,8 +20931,8 @@ initPaperworkSection();
       return;
     }
     const curDir = cloudPathStack[cloudPathStack.length - 1]?.handle || activeRootHandle();
-    if (!curDir || typeof curDir.getDirectoryHandle !== 'function' || curDir.isSnapshot) return;
-    if (!(await verifyDirPermission(activeRootHandle(), 'readwrite'))) {
+    if (!curDir || typeof curDir.getDirectoryHandle !== 'function') return;
+    if (!curDir.isSnapshot && !(await verifyDirPermission(activeRootHandle(), 'readwrite'))) {
       if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Write permission is required to create a subfolder.';
       return;
     }
@@ -19510,6 +20946,212 @@ initPaperworkSection();
       if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = '✓ Created and opened subfolder "' + rawName + '".';
     } catch (e) {
       if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Could not create subfolder.';
+    }
+  });
+
+  // + New file & Add/upload files in current folder
+  $('aaaNewCloudFileBtn')?.addEventListener('click', () => {
+    const wrap = $('aaaCloudNewFileWrap');
+    if (!wrap) return;
+    wrap.hidden = !wrap.hidden;
+    if (!wrap.hidden) $('aaaCloudNewFileNameInput')?.focus();
+  });
+  $('aaaCloudCreateFileCancelBtn')?.addEventListener('click', () => {
+    if ($('aaaCloudNewFileWrap')) $('aaaCloudNewFileWrap').hidden = true;
+  });
+  $('aaaCloudCreateFileConfirmBtn')?.addEventListener('click', async () => {
+    const ext = $('aaaCloudNewFileTypeSelect')?.value || 'docx';
+    let base = ($('aaaCloudNewFileNameInput')?.value || '').trim().replace(/[<>:"/\\|?*\x00-\x1F]/g, '');
+    if (!base) {
+      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Enter a name for the new file.';
+      return;
+    }
+    if (!new RegExp('\\.' + ext + '$', 'i').test(base)) base = base.replace(/\.[a-z0-9]{1,6}$/i, '') + '.' + ext;
+    const curDir = cloudPathStack[cloudPathStack.length - 1]?.handle || activeRootHandle();
+    if (!curDir || typeof curDir.getFileHandle !== 'function') return;
+    if (!curDir.isSnapshot && !(await verifyDirPermission(activeRootHandle(), 'readwrite'))) {
+      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Write permission is required to create a file here.';
+      return;
+    }
+
+    let initialFile;
+    const titleStem = base.replace(/\.[^.]+$/, '').replace(/_/g, ' ');
+    if (ext === 'docx') {
+      const dummy = el('div', {}, el('h2', {}, titleStem), el('p', {}, 'Notes...'));
+      initialFile = await buildDocxFileFromDom(dummy, null, base);
+    } else if (ext === 'xlsx') {
+      initialFile = await buildXlsxFileFromSheets([{ name: 'Sheet 1', path: 'xl/worksheets/sheet1.xml', origXml: '', rows: [['Heading 1', 'Heading 2', 'Notes'], ['', '', '']] }], null, base);
+    } else if (ext === 'csv') {
+      initialFile = new File([serializeDelimited([['Heading 1', 'Heading 2', 'Notes'], ['', '', '']], ',')], base, { type: 'text/csv;charset=utf-8' });
+    } else if (ext === 'html') {
+      initialFile = new File(['<!DOCTYPE html>\n<html lang="en-GB">\n<head><meta charset="utf-8"><title>' + escapeXml(titleStem) + '</title></head>\n<body>\n<h1>' + escapeXml(titleStem) + '</h1>\n<p></p>\n</body>\n</html>\n'], base, { type: 'text/html;charset=utf-8' });
+    } else if (ext === 'md') {
+      initialFile = new File(['# ' + titleStem + '\n\n'], base, { type: 'text/markdown;charset=utf-8' });
+    } else {
+      initialFile = new File([''], base, { type: 'text/plain;charset=utf-8' });
+    }
+
+    try {
+      const fh = await curDir.getFileHandle(base, { create: true });
+      if (typeof fh.createWritable === 'function') {
+        const wr = await fh.createWritable();
+        await wr.write(initialFile);
+        await wr.close();
+      } else {
+        fh._file = initialFile;
+      }
+      if ($('aaaCloudNewFileNameInput')) $('aaaCloudNewFileNameInput').value = '';
+      if ($('aaaCloudNewFileWrap')) $('aaaCloudNewFileWrap').hidden = true;
+      cloudSearchMode = false;
+      await loadCurrentCloudFolder();
+      const createdItem = cloudEntries.find(x => x.kind === 'file' && x.name === base);
+      if (createdItem) {
+        cloudSelectedKey = createdItem.key;
+        await openCloudFilePreview(createdItem);
+        await openCloudFileEditor(createdItem);
+      }
+      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = '✓ Created "' + base + '" — ready to edit and save.';
+    } catch (e) {
+      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Could not create "' + base + '".';
+    }
+  });
+
+  $('aaaUploadToCloudBtn')?.addEventListener('click', () => $('aaaUploadToCloudInput')?.click());
+  $('aaaUploadToCloudInput')?.addEventListener('change', async e => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    const curDir = cloudPathStack[cloudPathStack.length - 1]?.handle || activeRootHandle();
+    if (!curDir || curDir.isSnapshot || typeof curDir.getFileHandle !== 'function') return;
+    if (!(await verifyDirPermission(activeRootHandle(), 'readwrite'))) {
+      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Write permission is required to add files into this folder.';
+      e.target.value = '';
+      return;
+    }
+    let count = 0;
+    for (const f of files) {
+      try {
+        const fh = await curDir.getFileHandle(f.name, { create: true });
+        const wr = await fh.createWritable();
+        await wr.write(f);
+        await wr.close();
+        count++;
+      } catch (err) {}
+    }
+    e.target.value = '';
+    await loadCurrentCloudFolder();
+    if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = '✓ Added ' + count + ' file(s) into "' + curDir.name + '".';
+  });
+
+  // Preview pane Edit / Save / Save-As / Cancel / Rename / Delete handlers
+  $('aaaCloudEditFileBtn')?.addEventListener('click', async () => {
+    if (cloudSelectedItem) await openCloudFileEditor(cloudSelectedItem);
+  });
+  $('aaaCloudCancelEditBtn')?.addEventListener('click', async () => {
+    if (cloudSelectedItem) await openCloudFilePreview(cloudSelectedItem);
+  });
+  $('aaaCloudSaveEditBtn')?.addEventListener('click', async () => {
+    if (!cloudEditSession) return;
+    try {
+      const targetItem = cloudEditSession.item;
+      const updatedFile = await cloudEditSession.buildUpdatedFile(targetItem.name);
+      const ok = await saveUpdatedFileToCloudItem(targetItem, updatedFile, false);
+      if (ok) {
+        await loadCurrentCloudFolder();
+        const refreshed = cloudEntries.find(x => x.kind === 'file' && x.name === targetItem.name) || targetItem;
+        await openCloudFilePreview(refreshed);
+      }
+    } catch (err) {
+      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Could not save edits (' + (err?.message || 'write error') + ').';
+    }
+  });
+  $('aaaCloudSaveAsBtn')?.addEventListener('click', async () => {
+    if (!cloudEditSession) return;
+    try {
+      const targetItem = cloudEditSession.item;
+      const updatedFile = await cloudEditSession.buildUpdatedFile(targetItem.name);
+      await saveUpdatedFileToCloudItem(targetItem, updatedFile, true);
+    } catch (err) {
+      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Could not save copy.';
+    }
+  });
+
+  $('aaaCloudRenameFileBtn')?.addEventListener('click', () => {
+    if (!cloudSelectedItem) return;
+    const wrap = $('aaaCloudRenameWrap'), inp = $('aaaCloudRenameInput');
+    if (!wrap || !inp) return;
+    wrap.hidden = !wrap.hidden;
+    if (!wrap.hidden) {
+      inp.value = cloudSelectedItem.name;
+      inp.focus();
+    }
+  });
+  $('aaaCloudRenameCancelBtn')?.addEventListener('click', () => {
+    if ($('aaaCloudRenameWrap')) $('aaaCloudRenameWrap').hidden = true;
+  });
+  $('aaaCloudRenameConfirmBtn')?.addEventListener('click', async () => {
+    const item = cloudSelectedItem;
+    if (!item || !item.parentDirHandle) return;
+    let nextName = ($('aaaCloudRenameInput')?.value || '').trim().replace(/[<>:"/\\|?*\x00-\x1F]/g, '');
+    if (!nextName || nextName === item.name) {
+      if ($('aaaCloudRenameWrap')) $('aaaCloudRenameWrap').hidden = true;
+      return;
+    }
+    const origExt = fileExt(item.name);
+    if (origExt && !fileExt(nextName)) nextName += '.' + origExt;
+    const dir = item.parentDirHandle;
+    if (!dir.isSnapshot && !(await verifyDirPermission(activeRootHandle(), 'readwrite'))) {
+      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Write permission is required to rename files.';
+      return;
+    }
+    try {
+      const origFile = await item.handle.getFile();
+      const newFh = await dir.getFileHandle(nextName, { create: true });
+      if (typeof newFh.createWritable === 'function') {
+        const wr = await newFh.createWritable();
+        await wr.write(origFile);
+        await wr.close();
+      } else {
+        newFh._file = new File([origFile], nextName, { type: origFile.type, lastModified: Date.now() });
+      }
+      await dir.removeEntry(item.name);
+      if ($('aaaCloudRenameWrap')) $('aaaCloudRenameWrap').hidden = true;
+      await loadCurrentCloudFolder();
+      const renamed = cloudEntries.find(x => x.kind === 'file' && x.name === nextName);
+      if (renamed) {
+        cloudSelectedKey = renamed.key;
+        await openCloudFilePreview(renamed);
+      } else {
+        closeCloudPreview();
+      }
+      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = '✓ Renamed "' + item.name + '" to "' + nextName + '".';
+    } catch (err) {
+      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Could not rename file.';
+    }
+  });
+
+  $('aaaCloudDeleteFileBtn')?.addEventListener('click', async () => {
+    const item = cloudSelectedItem;
+    const btn = $('aaaCloudDeleteFileBtn');
+    if (!item || !item.parentDirHandle || !btn) return;
+    if (cloudPendingDeleteKey !== item.key) {
+      cloudPendingDeleteKey = item.key;
+      btn.textContent = 'Confirm delete?';
+      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Tap "Confirm delete?" again to remove "' + item.name + '" from this folder.';
+      return;
+    }
+    const dir = item.parentDirHandle;
+    if (!dir.isSnapshot && !(await verifyDirPermission(activeRootHandle(), 'readwrite'))) {
+      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Write permission is required to delete files.';
+      return;
+    }
+    try {
+      await dir.removeEntry(item.name);
+      const removedName = item.name;
+      closeCloudPreview();
+      await loadCurrentCloudFolder();
+      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = '✓ Deleted "' + removedName + '".';
+    } catch (err) {
+      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Could not delete file.';
     }
   });
 
@@ -19610,12 +21252,13 @@ initPaperworkSection();
 
   document.querySelectorAll('#aaaCloudDirectSaveBar [data-cloud-save]').forEach(btn => {
     btn.addEventListener('click', async () => {
-      if (cloudSource !== 'school' || !schoolCloudHandle) return;
-      if (!(await verifyDirPermission(schoolCloudHandle, 'readwrite'))) {
-        if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Write permission to attached School Cloud folder was not granted.';
+      const root = activeRootHandle();
+      if (cloudSource === 'drive' || !root || root.isSnapshot || root.isDirectFilesBundle) return;
+      if (!(await verifyDirPermission(root, 'readwrite'))) {
+        if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Write permission to attached cloud folder was not granted.';
         return;
       }
-      const curDir = cloudPathStack[cloudPathStack.length - 1]?.handle || schoolCloudHandle;
+      const curDir = cloudPathStack[cloudPathStack.length - 1]?.handle || root;
       const built = buildSchoolExportFile(btn.getAttribute('data-cloud-save'));
       if (!built) return;
       try {
@@ -19628,12 +21271,11 @@ initPaperworkSection();
         await loadCurrentCloudFolder();
         if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = '✓ Saved ' + built.file.name + ' straight into "' + curDir.name + '".';
       } catch (e) {
-        if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Could not write file to attached School Cloud folder.';
+        if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Could not write file to attached cloud folder.';
       }
     });
   });
 
-  // Automatically mask/restore School Cloud contents if Privacy Shield toggles
   if (typeof MutationObserver === 'function') {
     const shieldObs = new MutationObserver(() => {
       if (!$('aaaCloudBrowserBody')?.hidden) renderCloudList();
@@ -19641,21 +21283,32 @@ initPaperworkSection();
     shieldObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-privacy-shield'] });
   }
 
-  async function attachCloudHandleForTest(handle, persist = false){
-    schoolCloudHandle = handle;
-    snapshotCloudHandle = null;
-    cloudSource = 'school';
+  async function attachCloudHandleForTest(handle, persist = false, slotKey = 'school'){
+    cloudSource = slotKey || 'school';
+    if (handle) {
+      cloudRootHandles.set(cloudSource, handle);
+      cloudSnapshotHandles.delete(cloudSource);
+    } else {
+      cloudRootHandles.delete(cloudSource);
+    }
+    if (cloudSource === 'school') schoolCloudHandle = handle || null;
+    if (cloudSource === 'shared') sharedCloudHandle = handle || null;
     cloudPathStack = handle ? [{ name: handle.name, handle }] : [];
     cloudSearchMode = false;
     closeCloudPreview();
     if (persist && handle) {
-      try { await idbSet(HANDLE_STORE, CLOUD_HANDLE_KEY, handle); } catch (e) {}
+      try { await idbSet(HANDLE_STORE, idbKeyForSource(cloudSource), handle); } catch (e) {}
     }
     await syncCloudState(true);
   }
 
+  async function attachSharedCloudHandleForTest(handle, persist = false){
+    return await attachCloudHandleForTest(handle, persist, 'shared');
+  }
+
   syncCloudState(false);
-  if (location.hash === '#school-cloud') setTimeout(openSchoolCloudViewer, 0);
+  if (location.hash === '#school-cloud') setTimeout(() => openSchoolCloudViewer('school'), 0);
+  if (location.hash === '#shared-cloud') setTimeout(() => openSchoolCloudViewer('shared'), 0);
 
   // =========================================================================
   // 12. Smart IEDP Target Mastery Evaluator & Context-Aware Next-Target Suggester
@@ -20851,8 +22504,9 @@ initPaperworkSection();
     const pack = compileWeeklyPupilReports(w);
     const shown = pFilter > 0 ? pack.reports.filter(r => r.n === pFilter) : pack.reports;
 
-    if ($('aaaWkSaveToCloudBtn')) $('aaaWkSaveToCloudBtn').hidden = !schoolCloudHandle;
-    if ($('aaaWkAutoFilePupilsBtn')) $('aaaWkAutoFilePupilsBtn').hidden = !schoolCloudHandle;
+    const writableCloud = preferredWritableCloudRoot();
+    if ($('aaaWkSaveToCloudBtn')) $('aaaWkSaveToCloudBtn').hidden = !writableCloud;
+    if ($('aaaWkAutoFilePupilsBtn')) $('aaaWkAutoFilePupilsBtn').hidden = !writableCloud;
     if ($('aaaWkAnonToggleBtn')) {
       const effAnon = pack.anon;
       $('aaaWkAnonToggleBtn').setAttribute('aria-pressed', String(effAnon));
@@ -21025,7 +22679,7 @@ initPaperworkSection();
       $('aaaWeeklyPromptDesc').textContent = (hadPriorSave ? 'New lesson results were added since last save — ' : '')
         + 'Attainment, effort, IEDP progress, and attendance reports for Week ' + dueWeek + ' (' + weekDateRangeLabel(dueWeek) + ') are ready for your pupil evidence folders.';
     }
-    if ($('aaaWeeklyPromptSaveCloudBtn')) $('aaaWeeklyPromptSaveCloudBtn').hidden = !schoolCloudHandle;
+    if ($('aaaWeeklyPromptSaveCloudBtn')) $('aaaWeeklyPromptSaveCloudBtn').hidden = !preferredWritableCloudRoot();
     banner.hidden = false;
   }
 
@@ -21070,13 +22724,15 @@ initPaperworkSection();
   });
 
   async function saveWeeklyPackStraightToSchoolCloud(wOverride){
-    if (!schoolCloudHandle) return;
-    if (!(await verifyDirPermission(schoolCloudHandle, 'readwrite'))) {
-      if ($('aaaWkReportStatus')) $('aaaWkReportStatus').textContent = 'Write permission to attached School Cloud folder was not granted.';
+    const targetRoot = preferredWritableCloudRoot();
+    if (!targetRoot) return;
+    if (!(await verifyDirPermission(targetRoot, 'readwrite'))) {
+      if ($('aaaWkReportStatus')) $('aaaWkReportStatus').textContent = 'Write permission to attached cloud folder was not granted.';
       return;
     }
     const w = wOverride || +($('aaaWkReportWeekSel')?.value || currentPromptWeek || 1);
-    const curDir = cloudPathStack[cloudPathStack.length - 1]?.handle || schoolCloudHandle;
+    const activeCur = cloudPathStack[cloudPathStack.length - 1]?.handle;
+    const curDir = (activeCur && !activeCur.isSnapshot && !activeCur.isDirectFilesBundle && typeof activeCur.getFileHandle === 'function') ? activeCur : targetRoot;
     const htmlFile = buildStandaloneWeeklyReportsFile(w, 0);
     const csvFile = buildWeeklySummaryCsvFile(w);
     for (const f of [htmlFile, csvFile]) {
@@ -21243,7 +22899,7 @@ initPaperworkSection();
     const pack = compileHalfTermTrajectoryPack();
     const shown = pSel > 0 ? pack.pupils.filter(p => p.n === pSel) : pack.pupils;
 
-    if ($('aaaTermAutoFilePupilsBtn')) $('aaaTermAutoFilePupilsBtn').hidden = !schoolCloudHandle;
+    if ($('aaaTermAutoFilePupilsBtn')) $('aaaTermAutoFilePupilsBtn').hidden = !preferredWritableCloudRoot();
     if ($('aaaTermAnonToggleBtn')) {
       $('aaaTermAnonToggleBtn').setAttribute('aria-pressed', String(pack.anon));
       $('aaaTermAnonToggleBtn').textContent = pack.anon ? 'Labels: Pupil N only (Anonymised)' : 'Labels: Local display';
@@ -21357,12 +23013,13 @@ initPaperworkSection();
   // 16. Per-Pupil School Cloud Subfolder Auto-Filer
   // =========================================================================
   async function autoFileToPupilSubfolders(statusTargetEl){
-    if (!schoolCloudHandle) {
-      if (statusTargetEl) statusTargetEl.textContent = 'Attach your School Cloud folder first to auto-file per pupil.';
+    const targetRoot = preferredWritableCloudRoot();
+    if (!targetRoot) {
+      if (statusTargetEl) statusTargetEl.textContent = 'Attach your School Cloud or Shared Cloud folder first to auto-file per pupil.';
       return false;
     }
-    if (!(await verifyDirPermission(schoolCloudHandle, 'readwrite'))) {
-      if (statusTargetEl) statusTargetEl.textContent = 'Write permission to attached School Cloud folder was not granted.';
+    if (!(await verifyDirPermission(targetRoot, 'readwrite'))) {
+      if (statusTargetEl) statusTargetEl.textContent = 'Write permission to attached cloud folder was not granted.';
       return false;
     }
 
@@ -21374,7 +23031,8 @@ initPaperworkSection();
     const allEvRows = collectEvidenceIndexRows();
     const tc = termCfg.termCode || 'A2';
 
-    const baseDir = cloudPathStack[cloudPathStack.length - 1]?.handle || schoolCloudHandle;
+    const activeCur = cloudPathStack[cloudPathStack.length - 1]?.handle;
+    const baseDir = (activeCur && !activeCur.isSnapshot && !activeCur.isDirectFilesBundle && typeof activeCur.getDirectoryHandle === 'function') ? activeCur : targetRoot;
     const evidenceRoot = /^Pupil Evidence$/i.test(baseDir.name)
       ? baseDir
       : await baseDir.getDirectoryHandle('Pupil Evidence', { create: true });
@@ -21840,6 +23498,7 @@ initPaperworkSection();
     buildCoverSupplySheetHTML,
     openSchoolCloudViewer,
     attachCloudHandleForTest,
+    attachSharedCloudHandleForTest,
     onLessonTallied,
     openEodPrintModal,
     openWeeklyReportsModal,
