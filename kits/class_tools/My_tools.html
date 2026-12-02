@@ -5356,9 +5356,12 @@ async function c2LoadManifestFile(file){
     return;
   }
   try {
-    const parsed = c2ParseEveningManifest(JSON.parse(await file.text()));
+    const raw = JSON.parse(await file.text());
+    const parsed = c2ParseEveningManifest(raw);
     if (!parsed) {
-      $('c2MorningStatus').textContent = 'Manifest not loaded: expected builtFromMarksSaved or packs list.';
+      $('c2MorningStatus').textContent = (raw && raw.schema === 'mbm_my_tools_safe_backup_v1')
+        ? 'This is a My tools backup, not a print manifest. Nothing was changed. To put it back: All tools > Offline hub > Restore backup (.json).'
+        : 'This file is not an evening print manifest. Nothing was changed.';
       return;
     }
     c2LoadedManifest = parsed;
