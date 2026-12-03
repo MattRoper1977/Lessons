@@ -1271,11 +1271,11 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
         <strong>💻 School Drive &harr; Home Portable Folder Bridge</strong>
         <span id="aaaPortableDriveMeta" class="pill">No login needed at home</span>
       </div>
-      <span style="font-size:13.5px">Want your connected school drives and synced cloud folders to appear as full navigable folders inside <b>My tools</b> at home or on your phone — with zero cloud login and zero system-file blocks? Download and double-click the <b>School PC Bridge (.bat)</b> on your work computer to pack your folders into <code>SCHOOL_DRIVE_PORTABLE.zip</code>, mount it below, edit any file here, and export <code>SCHOOL_DRIVE_RETURN_EDITS.zip</code> to apply changes back at school with automatic <code>.bak</code> backups.</span>
+      <span style="font-size:13.5px">Want your connected school drives and synced cloud folders to appear as full navigable folders inside <b>My tools</b> at home or on your phone — with zero cloud login and zero system-file blocks? Download the <b>School PC Bridge</b> on your work computer (it comes as a <code>.zip</code> so your browser does not block it), open the zip and double-click the <code>.bat</code> inside to pack your folders into <code>SCHOOL_DRIVE_PORTABLE.zip</code>, mount it below, edit any file here, and export <code>SCHOOL_DRIVE_RETURN_EDITS.zip</code> to apply changes back at school with automatic <code>.bak</code> backups.</span>
       <div class="row" style="margin:0">
         <button type="button" class="primary" id="aaaMountPortableZipBtn">📦 Mount Portable School Drive (.zip)</button>
         <button type="button" class="primary" id="aaaExportReturnEditsBtn" hidden>📤 Export Home Edits (0 changed &rarr; .zip)</button>
-        <button type="button" id="aaaDownloadDriveBridgeBtn" title="Downloads a zero-install Windows .bat launcher you can double-click on your school PC">⚡ Download School PC Bridge (.bat)</button>
+        <button type="button" id="aaaDownloadDriveBridgeBtn" title="Downloads a zero-install Windows launcher, zipped so your browser does not block it. Open the zip and double-click the .bat inside on your school PC.">⚡ Download School PC Bridge (.zip)</button>
         <input type="file" id="aaaMountPortableZipInput" accept=".zip,application/zip" hidden>
       </div>
     </div>
@@ -22823,11 +22823,24 @@ initPaperworkSection();
       if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Could not build return edits archive (' + (err?.message || 'error') + ').';
     }
   });
-  $('aaaDownloadDriveBridgeBtn')?.addEventListener('click', () => {
+  $('aaaDownloadDriveBridgeBtn')?.addEventListener('click', async () => {
     const batFile = buildSchoolDriveBridgeBatFile();
-    downloadFile(batFile);
+    // A bare .bat is blocked or quarantined by most browsers (Chrome, Edge) and by managed
+    // school devices, so the launcher is delivered inside a .zip, which downloads cleanly.
+    // The user opens the zip and double-clicks the .bat inside. Fall back to the raw .bat
+    // only if zipping fails for any reason.
+    let delivered = 'zip';
+    try {
+      const zipFile = await makeZip([batFile], 'School_Drive_Bridge.zip');
+      downloadFile(zipFile);
+    } catch (e) {
+      delivered = 'bat';
+      downloadFile(batFile);
+    }
     if ($('aaaCloudStatus')) {
-      $('aaaCloudStatus').textContent = '✓ Downloaded "School_Drive_Bridge.bat" — double-click it on your Windows school PC (zero install) to pack your school cloud folders and connected drives into SCHOOL_DRIVE_PORTABLE.zip.';
+      $('aaaCloudStatus').textContent = delivered === 'zip'
+        ? '✓ Downloaded "School_Drive_Bridge.zip" — on your Windows school PC, open the zip and double-click School_Drive_Bridge.bat inside (zero install) to pack your folders into SCHOOL_DRIVE_PORTABLE.zip. It is sent zipped because a bare .bat is blocked by most browsers and school devices. If Windows SmartScreen warns, choose More info then Run anyway.'
+        : '✓ Downloaded "School_Drive_Bridge.bat" — double-click it on your Windows school PC to pack your folders into SCHOOL_DRIVE_PORTABLE.zip.';
     }
   });
 
