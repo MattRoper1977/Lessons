@@ -27782,6 +27782,12 @@ initPaperworkSection();
     return list.filter(e => e && typeof e.title === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(String(e.start || ''))).slice(0, 200)
       .map(e => ({ id: String(e.id || ''), title: e.title.slice(0, 120), start: e.start, time: /^\d{2}:\d{2}$/.test(String(e.time || '')) ? e.time : '', repeats: !!e.repeats }));
   }
+  function p6ShortHash(str){
+    let h1 = 0x811c9dc5, h2 = 0x1b873593;
+    const t = String(str);
+    for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); h1 = Math.imul(h1 ^ c, 16777619); h2 = Math.imul(h2 ^ c, 2246822519) + i; }
+    return 'ev' + (h1 >>> 0).toString(36) + (h2 >>> 0).toString(36);
+  }
   function p6IcsUnescape(v){ return String(v || '').replace(/\\n/gi, ' ').replace(/\\([,;\\])/g, '$1').replace(/\s+/g, ' ').trim(); }
   function p6ParseIcs(text, roster = buildRoster()){
     const body = String(text || '').replace(/\r\n?/g, '\n').replace(/\n[ \t]/g, '');
@@ -27789,7 +27795,7 @@ initPaperworkSection();
     let skipped = 0;
     const blocks = body.split(/BEGIN:VEVENT/i).slice(1);
     blocks.forEach(b => {
-      const chunk = b.split(/END:VEVENT/i)[0];
+      const chunk = b.split(/END:VEVENT/i)[0].replace(/BEGIN:VALARM[\s\S]*?(?:END:VALARM|$)/gi, '');
       const props = {};
       chunk.split('\n').forEach(line => {
         const m = /^([A-Za-z-]+)((?:;[^:]*)?):(.*)$/.exec(line);
@@ -27811,7 +27817,7 @@ initPaperworkSection();
       const probe = new Date(start + 'T12:00:00');
       if (isNaN(probe.getTime()) || dateISO(probe) !== start) { skipped++; return; }
       const uid = String(props.UID?.value || '').trim().slice(0, 120);
-      out.push({ id: uid || (start + '|' + time + '|' + title), title, start, time, repeats: !!props.RRULE });
+      out.push({ id: p6ShortHash(uid || (start + '|' + time + '|' + title)), title, start, time, repeats: !!props.RRULE });
     });
     return { events: out, skipped };
   }
@@ -27819,18 +27825,26 @@ initPaperworkSection();
     const parsed = p6ParseIcs(text);
     if (!parsed.events.length) return { ok: false, added: 0, msg: 'No dated events found in that file. It needs to be a calendar (.ics) file.' };
     const todayIso = dateISO(new Date());
-    const cur = p6CalRead();
+    const cur = p6CalRead().filter(e => e.start >= todayIso);
     const seen = new Set(cur.map(e => e.id));
-    let added = 0, old = 0;
+    let added = 0, old = 0, oldRepeats = 0, updated = 0;
     parsed.events.forEach(e => {
-      if (e.start < todayIso && !e.repeats) { old++; return; }
-      if (seen.has(e.id)) { const i = cur.findIndex(x => x.id === e.id); cur[i] = e; return; }
+      if (e.start < todayIso) { if (e.repeats) oldRepeats++; else old++; return; }
+      if (seen.has(e.id)) { const i = cur.findIndex(x => x.id === e.id); cur[i] = e; updated++; return; }
       seen.add(e.id); cur.push(e); added++;
     });
     cur.sort((a, b) => (a.start + a.time).localeCompare(b.start + b.time));
-    write(CAL_KEY, { v: 1, events: cur.slice(0, 200) });
-    const rep = parsed.events.some(e => e.repeats);
-    return { ok: true, added, msg: '✓ Added ' + added + ' event' + (added === 1 ? '' : 's') + (old ? ', skipped ' + old + ' already past' : '') + (parsed.skipped ? ', ' + parsed.skipped + ' unreadable or cancelled' : '') + '.' + (rep ? ' A repeating event shows its first date only.' : '') };
+    const kept = cur.slice(0, 200);
+    const keptIds = new Set(kept.map(e => e.id));
+    const dropped = cur.length - kept.length;
+    write(CAL_KEY, { v: 1, events: kept });
+    const rep = parsed.events.some(e => e.repeats && keptIds.has(e.id));
+    return { ok: true, added, kept: kept.length, oldRepeats, msg: '✓ Added ' + added + ' event' + (added === 1 ? '' : 's') + (updated ? ', refreshed ' + updated : '') + '. ' + kept.length + ' kept in all.'
+      + (old ? ' Skipped ' + old + ' already past.' : '')
+      + (oldRepeats ? ' ' + oldRepeats + ' repeating event' + (oldRepeats === 1 ? '' : 's') + ' started before today and ' + (oldRepeats === 1 ? 'is' : 'are') + ' not shown.' : '')
+      + (parsed.skipped ? ' ' + parsed.skipped + ' unreadable or cancelled.' : '')
+      + (dropped ? ' Only the next 200 are kept; ' + dropped + ' later one' + (dropped === 1 ? ' was' : 's were') + ' left out.' : '')
+      + (rep ? ' A repeating event shows its first date only.' : '') };
   }
   function p6IcsEscape(v){ return String(v || '').replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1').replace(/\s+/g, ' ').trim(); }
   function p6BuildIcs(title, dateStr, timeStr){
@@ -27856,7 +27870,17 @@ initPaperworkSection();
   function p6FuRead(){
     const raw = read(FU_KEY, null);
     const list = raw && typeof raw === 'object' && Array.isArray(raw.items) ? raw.items : [];
-    return list.filter(x => x && typeof x.text === 'string' && x.text.trim()).slice(0, 200);
+    const pupils = buildRoster().allPupils;
+    const isDate = v => { if (!/^\d{4}-\d{2}-\d{2}$/.test(String(v || ''))) return false; const d = new Date(v + 'T12:00:00'); return !isNaN(d.getTime()) && dateISO(d) === v; };
+    return list.filter(x => x && typeof x === 'object' && typeof x.text === 'string' && x.text.trim()).slice(0, 200).map((x, i) => ({
+      id: typeof x.id === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(x.id) ? x.id : 'fu_r' + i,
+      kind: x.kind === 'catchup' ? 'catchup' : 'followup',
+      n: Number.isInteger(+x.n) && pupils.includes(+x.n) ? +x.n : 0,
+      text: x.text.replace(/\s+/g, ' ').trim().slice(0, 300),
+      due: isDate(x.due) ? x.due : '',
+      createdAt: isDate(x.createdAt) ? x.createdAt : '',
+      doneAt: isDate(x.doneAt) ? x.doneAt : ''
+    }));
   }
   function p6FuAdd(kind, n, text, due){
     const items = p6FuRead();
@@ -27972,26 +27996,50 @@ initPaperworkSection();
     const num = Number.isInteger(+n) && roster.allPupils.includes(+n) ? +n : 0;
     if (!num && kind !== 'followup') return { ok: false, msg: 'Choose which pupil this is about first.' };
     if (kind === 'evidence') {
-      const prev = localStorage.getItem('mbm_iedp_plan_v1');
       const res = addDirectTargetEvidence(num, null, { action: clean.slice(0, 220), ref: 'From an email' });
       if (!res.ok) return { ok: false, msg: res.msg };
-      p6PasteUndo = { key: 'mbm_iedp_plan_v1', raw: prev };
+      p6PasteUndo = { kind: 'evidence', n: num, id: res.entry.id };
       return { ok: true, msg: '✓ Logged as IEDP evidence for Pupil ' + num + (clean.length > 220 ? ' (first 220 characters kept)' : '') + '.' };
     }
     if (kind === 'intervention') {
-      const prev = localStorage.getItem(INTERVENTIONS_KEY);
       const st = readInterventions();
+      const intId = 'int_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
       const key = String(num);
       st[key] = Array.isArray(st[key]) ? st[key] : [];
-      st[key].push({ id: 'int_' + Date.now().toString(36), title: clean.slice(0, 120), freq: 'As agreed', impact: 'Active', startDate: dateISO(new Date()), updatedAt: dateISO(new Date()) });
+      st[key].push({ id: intId, title: clean.slice(0, 120), freq: 'As agreed', impact: 'Active', startDate: dateISO(new Date()), updatedAt: dateISO(new Date()) });
       writeInterventions(st);
-      p6PasteUndo = { key: INTERVENTIONS_KEY, raw: prev };
+      p6PasteUndo = { kind: 'intervention', n: num, id: intId };
       return { ok: true, msg: '✓ Logged as an intervention for Pupil ' + num + '.' };
     }
-    const prev = localStorage.getItem(FU_KEY);
-    p6FuAdd(kind, num, clean, due);
-    p6PasteUndo = { key: FU_KEY, raw: prev };
+    const made = p6FuAdd(kind, num, clean, due);
+    p6PasteUndo = { kind: 'followup', n: num, id: made.id };
     return { ok: true, msg: kind === 'catchup' ? '✓ Added to the catch-up list for Pupil ' + num + '. It shows in the Morning check-in until you tap Done.' : '✓ Follow-up added. It shows in the Morning check-in until you tap Done.' };
+  }
+  function p6PasteUndoLast(){
+    const u = p6PasteUndo;
+    p6PasteUndo = null;
+    if (!u) return { ok: false, msg: 'Nothing to undo.' };
+    let removed = false;
+    if (u.kind === 'evidence') {
+      const plan = read('mbm_iedp_plan_v1', null);
+      const rec = plan?.pupils?.[String(u.n)];
+      (rec?.targets || []).forEach(t => {
+        if (!Array.isArray(t?.evidenceLog)) return;
+        const i = t.evidenceLog.findIndex(e => e && e.id === u.id);
+        if (i >= 0) { t.evidenceLog.splice(i, 1); removed = true; }
+      });
+      if (removed) { write('mbm_iedp_plan_v1', plan); try { window.dispatchEvent(new Event('storage')); } catch (e) {} }
+    } else if (u.kind === 'intervention') {
+      const st = readInterventions();
+      const arr = Array.isArray(st[String(u.n)]) ? st[String(u.n)] : [];
+      const i = arr.findIndex(x => x && x.id === u.id);
+      if (i >= 0) { arr.splice(i, 1); if (!arr.length) delete st[String(u.n)]; writeInterventions(st); removed = true; }
+    } else {
+      const items = p6FuRead();
+      const i = items.findIndex(x => x.id === u.id);
+      if (i >= 0) { items.splice(i, 1); write(FU_KEY, { v: 1, items }); removed = true; }
+    }
+    return removed ? { ok: true, msg: 'Undone. Only that one entry was removed; everything else is as it was.' } : { ok: false, msg: 'That entry has already gone, so there was nothing to undo.' };
   }
   function p6RenderPastePupils(){
     const sel = $('aaaPastePupilSel');
@@ -28021,11 +28069,9 @@ initPaperworkSection();
     p6RenderSoon();
   }));
   $('aaaPasteUndoBtn')?.addEventListener('click', () => {
-    if (!p6PasteUndo) return;
-    try { if (p6PasteUndo.raw === null) localStorage.removeItem(p6PasteUndo.key); else localStorage.setItem(p6PasteUndo.key, p6PasteUndo.raw); } catch (e) {}
-    p6PasteUndo = null;
+    const res = p6PasteUndoLast();
     $('aaaPasteUndoBtn').hidden = true;
-    if ($('aaaPasteStatus')) $('aaaPasteStatus').textContent = 'Undone. Nothing from that paste is saved.';
+    if ($('aaaPasteStatus')) $('aaaPasteStatus').textContent = res.msg;
     p6RenderSoon();
   });
   p6RenderPastePupils();
@@ -28422,7 +28468,7 @@ initPaperworkSection();
     buildPhoneLiveDashboardHtml,
     openMatrixModal,
     webmail: { build: wmBuild, url: wmComposeUrl, read: wmRead, open: wmOpen },
-    partSix: { parseIcs: p6ParseIcs, importIcs: p6CalImport, buildIcs: p6BuildIcs, soon: p6SoonModel, renderSoon: p6RenderSoon, pasteClean: p6PasteClean, pasteLog: p6PasteLog, followUps: p6FuRead, whatsNew: runCloudWhatsNew },
+    partSix: { parseIcs: p6ParseIcs, importIcs: p6CalImport, buildIcs: p6BuildIcs, soon: p6SoonModel, renderSoon: p6RenderSoon, pasteClean: p6PasteClean, pasteLog: p6PasteLog, pasteUndo: p6PasteUndoLast, followUps: p6FuRead, whatsNew: runCloudWhatsNew },
     mocks: { parseCsv: mockParseCsv, add: mockAdd, setScore: mockSetScore, pasteColumn: mockPasteColumn, buildRegisterCsv: mockBuildRegisterCsv, columnText: mockColumnText, loadSheetText: mockLoadSheetText, order: r => mockOrder(r || buildRoster()), pick: (i, n) => { if (n) mockSheetPicks.set(i, n); else mockSheetPicks.delete(i); } },
     computeAttainmentMatrixModel,
     buildMultiSheetMarkbookWorkbook,
