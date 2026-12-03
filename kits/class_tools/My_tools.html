@@ -196,7 +196,7 @@ body.board-open>main{visibility:hidden}
 @media print{
   body{background:#fff!important;color:#000!important;margin:0;padding:0}
   body>main,#pupilPage{display:none!important}
-  .private-tag,.noprint,#boardDialog,#aaaTargetSuggestDialog,#aaaEodPrintDialog,#aaaWeeklyReportDialog,#aaaTermReviewDialog,#aaaPostcardsDialog,#aaaMatrixDialog,#aaaPupil360Dialog,#aaaQaPackDialog,#aaaGraphsDialog,#aaaSeatingDialog,#aaaPrepSheetDialog,#aaaSheetLinkerDialog,#aaaLearningWalkDialog,#aaaCmdPaletteDialog{display:none!important}
+  .private-tag,.noprint,#boardDialog,#aaaTargetSuggestDialog,#aaaEodPrintDialog,#aaaWeeklyReportDialog,#aaaTermReviewDialog,#aaaPostcardsDialog,#aaaMatrixDialog,#aaaPupil360Dialog,#aaaQaPackDialog,#aaaGraphsDialog,#aaaSeatingDialog,#aaaPrepSheetDialog,#aaaSheetLinkerDialog,#aaaLearningWalkDialog,#aaaCmdPaletteDialog,#aaaArrivalCatchupDialog{display:none!important}
   body.print-observer-sheet #printObserverSheet{display:block!important}
   body.print-private-slip #printPrivateSlip{display:block!important}
   body.print-eod-pack #printEodPackSheet{display:block!important}
@@ -712,6 +712,11 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 .aaa-cmd-list{display:grid;gap:5px;max-height:54vh;overflow-y:auto;margin-top:8px}
 .aaa-cmd-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;border:1.5px solid var(--line);border-radius:9px;background:var(--bg);text-align:left;font-size:14.5px;cursor:pointer;width:100%}
 .aaa-cmd-item:hover,.aaa-cmd-item[aria-selected="true"]{border-color:var(--accent);background:var(--soft)}
+.aaa-arrival-slip{border:2px solid #153e64;border-radius:10px;padding:12px 14px;margin:0 0 10px;background:#fff;color:#14243a;break-inside:avoid}
+.aaa-arrival-slip.is-enlarged{font-size:18px;line-height:1.55;page-break-after:always;break-after:page}
+.aaa-arrival-wordbank{display:flex;flex-wrap:wrap;gap:6px;padding:6px 8px;border:1.5px dashed #153e64;border-radius:8px;background:#f4f7fb;margin:6px 0;font-weight:700}
+.aaa-arrival-stem{padding:8px 10px;border-left:4px solid #153e64;background:#f8fafc;border-radius:6px;margin:6px 0;font-weight:650}
+@media print{.aaa-arrival-slip{border:1.5pt solid #000!important;padding:4mm!important;margin:0 0 4mm!important;color:#000!important;background:#fff!important}.aaa-arrival-slip.is-enlarged{font-size:15pt!important;line-height:1.5!important}}
 @media(max-width:640px){.aaa-seating-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.aaa-desk-cell.is-aisle{display:none}}
 </style></head>
 <body>
@@ -1094,6 +1099,9 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
   <p class="hint" id="morningReadyHint">Open catch-ups for pupils who are in today, oldest first.</p>
   <div id="c2CatchupToolbar" class="c2-cu-toolbar">
     <div id="c2CatchupStats" class="c2-cu-stats" aria-live="polite"></div>
+    <div class="row" style="margin:0">
+      <button type="button" class="primary" id="aaaOpenArrivalStudioFromMorningBtn" style="min-height:38px;font-size:13.5px;padding:4px 10px">⚡ 5-Min Tailored Arrival Catch-Up Slips</button>
+    </div>
     <div id="c2CatchupFilters" class="c2-cu-filters" role="group" aria-label="Filter catch-up list">
       <button type="button" data-cu-filter="open" aria-pressed="true">All open</button>
       <button type="button" data-cu-filter="evidence" aria-pressed="false">Evidence owed</button>
@@ -1120,6 +1128,7 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
   <div class="row">
     <button type="button" class="primary" id="saveDayPackBtn">Save today's pack</button>
     <button type="button" id="aaaOpenEodPrintModalBtn">🖨️ Print end-of-day &amp; tomorrow packs</button>
+    <button type="button" class="primary" id="aaaOpenArrivalStudioFromDrawerBtn">⚡ 5-Min Tailored Arrival Catch-Ups</button>
     <button type="button" id="aaaSavePackToDriveBtn" hidden>Save pack directly to linked Drive _INBOX</button>
     <button type="button" id="previewLastFridayBtn" hidden>Preview Friday lessons</button>
     <a class="btn" id="eodPastDaysLink" href="#pastDaysDetails">Look back at past days</a>
@@ -1788,6 +1797,7 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 
   <div class="row" style="margin:0 0 10px">
     <button type="button" class="primary" id="aaaPrintCombinedEodBtn">🖨️ Print Today's Catch-Ups &amp; Tomorrow Checklist (A4)</button>
+    <button type="button" class="primary" id="aaaOpenArrivalStudioFromEodBtn">⚡ 5-Min Tailored Arrival Catch-Up Studio</button>
     <button type="button" id="aaaPrintTodayCatchupsOnlyBtn">🖨️ Print Today's Catch-Ups Only</button>
     <button type="button" id="aaaPrintTomorrowOnlyBtn">🖨️ Print Tomorrow Copier List Only</button>
   </div>
@@ -2298,6 +2308,40 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
   </div>
   <input type="search" id="aaaCmdSearchInput" placeholder="Type a tool, modal, action, or pupil (e.g. Mock, Seating, Sheet, Pupil 4, Graphs)..." autocomplete="off" style="width:100%;box-sizing:border-box;min-height:44px;font-size:15.5px;margin-top:6px">
   <div id="aaaCmdResultsList" class="aaa-cmd-list" role="listbox" aria-label="Quick jump commands"></div>
+</dialog>
+
+<dialog id="aaaArrivalCatchupDialog" class="aaa-modal-dialog noprint" aria-labelledby="aaaArrivalCatchupTitle">
+  <div class="section-head">
+    <h2 id="aaaArrivalCatchupTitle" style="margin:0">⚡ 5-Minute Tailored Arrival-Replacement Catch-Up Studio</h2>
+    <button type="button" id="aaaArrivalCatchupCloseBtn" style="min-height:42px">Close</button>
+  </div>
+  <p class="hint" style="margin:4px 0 8px">Turns End-of-Day tally gaps (<b>Absent</b>, <b>Not yet</b>, <b>Partly</b>) and open catch-ups into tailored <b>5-minute beginning-of-lesson snapshot activities</b> (to complete instead of standard Arrival). Automatically adapts font size, word banks, ◆/▲/★ route depth, barrier scaffolds, and active IEDP small steps — plus links directly to your Assistant or home <code>_INBOX</code> queue using <b>Pupil N only</b>.</p>
+
+  <div class="row" style="margin:6px 0;align-items:center">
+    <label for="aaaArrivalSourceSel" style="margin:0;font-size:14px">Include:</label>
+    <select id="aaaArrivalSourceSel" aria-label="Choose catch-up source" style="width:auto;min-width:255px">
+      <option value="both">Today’s EOD Tally + Open Catch-Ups (Recommended)</option>
+      <option value="eod">Today’s End-of-Day Tally Follow-Ups Only</option>
+      <option value="tracker">Open Catch-Up Tracker Items (Present Pupils)</option>
+    </select>
+    <button type="button" id="aaaArrivalAnonBtn" aria-pressed="false">Labels: Local display</button>
+    <button type="button" class="primary" id="aaaArrivalPrintBtn">🖨️ Print 5-Min Arrival Slips</button>
+    <button type="button" id="aaaArrivalSaveHtmlBtn">💾 Save Slips (.html)</button>
+  </div>
+
+  <div class="hub-box" style="margin:6px 0">
+    <h3 style="margin:0 0 6px">🤖 Link End-of-Day Tally to Assistant or Home Automation (Strictly Pupil N — Zero Names)</h3>
+    <p class="hint" style="margin:0 0 6px">Copies a structured, curriculum-aware prompt with each pupil’s missed lesson key concepts, vocabulary, pathway (BASE/TRACK/SUMMIT), recorded learning barrier, adaptations, and active IEDP step so your assistant or home script builds bespoke 5-minute arrival snapshots.</p>
+    <div class="row" style="margin:0;align-items:center">
+      <button type="button" class="primary" id="aaaArrivalCopyPromptBtn">📋 Copy Tailored Assistant Prompt (Pupil N)</button>
+      <span id="aaaArrivalAssistantBtnsMount" class="row" style="margin:0"></span>
+      <button type="button" id="aaaArrivalOpenPromptStudioBtn">Open Prompt studio</button>
+      <button type="button" id="aaaArrivalQueueInboxBtn">📥 Queue to _INBOX / School Cloud (.json)</button>
+    </div>
+  </div>
+
+  <p id="aaaArrivalStatus" class="status" role="status" aria-live="polite" style="margin:4px 0"></p>
+  <div id="aaaArrivalPreviewMount" style="display:grid;gap:10px;margin-top:6px"></div>
 </dialog>
 <dialog id="boardDialog" class="board-dialog noprint" aria-labelledby="boardHeading">
   <div class="board-shell">
@@ -25543,6 +25587,27 @@ initPaperworkSection();
       }
       body.append(box1);
 
+      if (info.followUps.length && typeof openArrivalCatchupModal === 'function') {
+        const boxArr = el('div', { class: 'hub-box', style: 'border-color:var(--accent);background:var(--soft)' });
+        boxArr.append(
+          el('h3', {}, '⚡ 5-Minute Tailored Arrival-Replacement Catch-Ups (' + info.followUps.length + ' ready)'),
+          el('p', { class: 'hint', style: 'margin:4px 0 8px' }, 'Automatically builds 5-minute beginning-of-lesson snapshot slips (instead of standard Arrival) tailored to each pupil’s pathway, adaptations, learning barrier & active IEDP step — or copies a Pupil-N-safe prompt for your assistant.')
+        );
+        const arrActs = el('div', { class: 'row', style: 'margin:0' });
+        const openArrBtn = el('button', { type: 'button', class: 'primary' }, '⚡ Open 5-Min Tailored Arrival Studio');
+        openArrBtn.onclick = () => { $('aaaEodPrintDialog')?.close(); openArrivalCatchupModal({ w, day, source: 'eod' }); };
+        const quickPrintArrBtn = el('button', { type: 'button' }, '🖨️ Print 5-Min Arrival Slips Now');
+        quickPrintArrBtn.onclick = () => { triggerArrivalCatchupPrint({ w, day, source: 'eod' }); };
+        const quickCopyPromptBtn = el('button', { type: 'button' }, '🤖 Copy Tailored Assistant Prompt (Pupil N)');
+        quickCopyPromptBtn.onclick = () => {
+          const snaps = compileArrivalCatchupSnapshots({ w, day, source: 'eod', forceAnon: true });
+          copyText(buildArrivalAssistantPrompt(snaps, w, day), $('aaaEodModalStatus'), '✓ Copied Pupil-N-safe tailored 5-minute arrival prompt to clipboard.');
+        };
+        arrActs.append(openArrBtn, quickPrintArrBtn, quickCopyPromptBtn);
+        boxArr.append(arrActs);
+        body.append(boxArr);
+      }
+
       if (info.nextDay) {
         const box2 = el('div', { class: 'hub-box' });
         box2.append(el('h3', {}, '2 · Next School Day Copier Checklist (' + info.nextDay.dayName + ' · Week ' + info.nextDay.w + ' · ' + info.nextDay.totalCopies + ' copies)'));
@@ -25564,7 +25629,7 @@ initPaperworkSection();
   }
 
   function anyBlockingModalOpen(){
-    return ['boardDialog', 'aaaTargetSuggestDialog', 'aaaWeeklyReportDialog', 'aaaGraphsDialog', 'aaaMatrixDialog', 'aaaPupil360Dialog', 'aaaQaPackDialog', 'aaaTermReviewDialog', 'aaaPostcardsDialog', 'aaaEodPrintDialog', 'aaaSeatingDialog', 'aaaPrepSheetDialog', 'aaaSheetLinkerDialog', 'aaaLearningWalkDialog', 'aaaCmdPaletteDialog']
+    return ['boardDialog', 'aaaTargetSuggestDialog', 'aaaWeeklyReportDialog', 'aaaGraphsDialog', 'aaaMatrixDialog', 'aaaPupil360Dialog', 'aaaQaPackDialog', 'aaaTermReviewDialog', 'aaaPostcardsDialog', 'aaaEodPrintDialog', 'aaaSeatingDialog', 'aaaPrepSheetDialog', 'aaaSheetLinkerDialog', 'aaaLearningWalkDialog', 'aaaCmdPaletteDialog', 'aaaArrivalCatchupDialog']
       .some(id => !!$(id)?.open);
   }
 
@@ -32523,8 +32588,9 @@ initPaperworkSection();
     });
     Object.entries(tracker.marks || {}).forEach(([mk, m]) => {
       if (!m || !(m.done || m.state === 'done')) return;
-      const code = mk.split('|')[0] || '';
-      const subj = c1SubjectForCode(code, 'Core');
+      const pp = mk.split('|');
+      const sl = slotsOnDay(+pp[0] || 1, pp[1] || 'Monday', times).find(s => s.p === +pp[2]);
+      const subj = sl ? sl.subject : c1SubjectForCode(pp[0] || '', 'Core');
       ensureSubj(subj).cuClosed++;
     });
     const fidelityRows = Array.from(subjMap.values()).sort((a, b) => a.subject.localeCompare(b.subject, 'en-GB'));
@@ -32852,6 +32918,7 @@ initPaperworkSection();
       { id: 'term_apdr', label: '📑 Half-Term APDR & EHCP Review Pack', tag: 'SEND / IEDP', run: () => openTermReviewModal(0) },
       { id: 'postcards', label: '🏡 Good News Postcards & Family / SENCO Contact Log', tag: 'Pastoral', run: () => openPostcardsModal(0) },
       { id: 'prep_sheet', label: '🧪 Next-Week Practical, Equipment & Copier Prep Sheet', tag: 'Planning', run: () => openPrepSheetModal() },
+      { id: 'arrival_studio', label: '⚡ 5-Minute Tailored Arrival-Replacement Catch-Up Studio & Assistant Link', tag: 'Catch-Up', run: () => openArrivalCatchupModal() },
       { id: 'eod_pack', label: '🖨️ End-of-Day Catch-Up & Tomorrow Print Pack', tag: 'End of Day', run: () => openEodPrintModal({ autoTriggered: false }) },
       { id: 'school_cloud', label: '☁️ Open Attached School Cloud & Portable Drive Viewer', tag: 'Files', run: () => openSchoolCloudViewer() },
       { id: 'offline_vault', label: '🛡️ Open Offline Hub, Backup & Time-Machine Vault', tag: 'Resilience', run: () => { applyWorkspaceView('tools'); if ($('offlineHubDetails')) { $('offlineHubDetails').open = true; $('offlineHubDetails').scrollIntoView({ block: 'start' }); } } }
@@ -32947,6 +33014,501 @@ initPaperworkSection();
     }
   });
 
+  // =========================================================================
+  // 30. Stage 6 — End-of-Day Tally -> 5-Minute Tailored Arrival-Replacement Catch-Up Studio & Assistant Link
+  // =========================================================================
+  var ARRIVAL_CUSTOM_TWEAKS_KEY = 'mbm_arrival_snapshot_tweaks_v1';
+  var arrivalStudioCtx = { w: 0, day: '', source: 'both', anon: false };
+
+  function readSavedAssistantsSafe(roster){
+    const raw = read('mbm_assistants_v1', []);
+    if (!Array.isArray(raw)) return [];
+    const out = [];
+    for (let i = 0; i < raw.length && out.length < 3; i++) {
+      const it = raw[i];
+      if (!it || typeof it !== 'object') continue;
+      const lbl = redactPublic(String(it.label || '').trim().slice(0, 28), roster);
+      let cleanUrl = '';
+      try {
+        const u = new URL(String(it.url || '').trim());
+        if (u.protocol === 'https:' || u.protocol === 'http:') cleanUrl = u.origin + u.pathname;
+      } catch (e) {}
+      if (lbl && cleanUrl) out.push({ label: lbl, url: cleanUrl });
+    }
+    return out;
+  }
+
+  function extractCoreChunksForSnapshot(rawChunks, roster){
+    const genericRe = /choose your route|same colour,\s*on the same page|read the box or listen to the model|complete the task one step at a time/i;
+    const cleaned = (Array.isArray(rawChunks) ? rawChunks : [])
+      .map(c => scrubPublicPathwayWords(redactPublic(String(c || '').trim(), roster)))
+      .filter(Boolean);
+    const specific = cleaned.filter(c => !genericRe.test(c));
+    return (specific.length ? specific : cleaned).slice(0, 2);
+  }
+
+  function compileArrivalCatchupSnapshots(opts = {}){
+    const roster = buildRoster();
+    const active = currentActiveSlot(new Date());
+    const w = +opts.w || arrivalStudioCtx.w || active?.slot?.w || defaultActiveWeekNum();
+    const day = opts.day || arrivalStudioCtx.day || active?.slot?.day || DAYS[Math.max(0, Math.min(4, new Date().getDay() - 1))] || 'Friday';
+    const source = opts.source || arrivalStudioCtx.source || ($('aaaArrivalSourceSel')?.value || 'both');
+    const forceAnon = !!opts.forceAnon || arrivalStudioCtx.anon || isPrivacyShieldActive();
+
+    const presets = readBoardPresets() || {};
+    const tallies = read(KEYS.tally, {}) || {};
+    const tracker = ensureTrackerState(roster);
+    const customTweaks = read(ARRIVAL_CUSTOM_TWEAKS_KEY, {}) || {};
+    const seenKeys = new Set();
+    const rawItems = [];
+
+    // 1. Today's End-of-Day tally follow-ups (Absent, Not yet, Partly)
+    if (source === 'both' || source === 'eod') {
+      const eodInfo = evaluateDayPackReadiness(w, day);
+      (eodInfo.followUps || []).forEach(f => {
+        const uKey = [w, day, f.p, f.n].join('|');
+        if (seenKeys.has(uKey)) return;
+        seenKeys.add(uKey);
+        rawItems.push({
+          uKey,
+          w,
+          day,
+          p: f.p,
+          n: f.n,
+          grp: roster.groupByNum[f.n] || f.path || 'GROW',
+          subj: f.subj,
+          code: f.code,
+          state: f.state,
+          barrier: f.barrier || '',
+          tallyNote: f.note || '',
+          fromTrackerOnly: false
+        });
+      });
+    }
+
+    // 2. Open Catch-Up Tracker items for pupils
+    if (source === 'both' || source === 'tracker') {
+      Object.entries(tracker.marks || {}).forEach(([mk, m]) => {
+        if (!m || m.done || m.state === 'done') return;
+        const pp = mk.split('|');
+        const mw = +pp[0] || 1, mDay = pp[1] || 'Monday', mp = +pp[2] || 1;
+        const pn = matchTrackerPupilNumber(pp.slice(3).join('|'), tracker, roster);
+        if (!pn || !roster.allPupils.includes(pn)) return;
+        const uKey = [mw, mDay, mp, pn].join('|');
+        if (seenKeys.has(uKey)) return;
+        if (resolveSlotOverride(mw, mDay, mp)) return;
+        const sl = slotsOnDay(mw, mDay, times).find(s => s.p === mp);
+        if (!sl) return;
+        const grp = roster.groupByNum[pn] || (sl.path === 'ALL' ? 'GROW' : sl.path);
+        const tRec = tallies[uKey] || {};
+        const code = tRec.code || activeLessonCode(sl, grp);
+        seenKeys.add(uKey);
+        rawItems.push({
+          uKey,
+          w: mw,
+          day: mDay,
+          p: mp,
+          n: pn,
+          grp,
+          subj: sl.subject,
+          code,
+          state: tRec.state || 'absent',
+          barrier: tRec.barrier || '',
+          tallyNote: tRec.note || '',
+          fromTrackerOnly: true,
+          trackerKey: mk
+        });
+      });
+    }
+
+    return rawItems.map(item => {
+      const publicPath = PUBLIC_PATH_MAP[item.grp] || 'TRACK';
+      const paper = paperColourForPath(item.grp);
+      const displayLabel = forceAnon ? ('Pupil ' + item.n) : localDisplayLabel(item.n, roster);
+      const pre = presets[item.code] || null;
+      const lessonTitle = scrubPublicPathwayWords(redactPublic(pre?.title || plainLessonTitle(item.code), roster));
+      const rawKw = pre?.keyWords ? scrubPublicPathwayWords(redactPublic(pre.keyWords, roster)) : '';
+      const kwTokens = rawKw
+        .split(/[·,|]+/)
+        .map(s => s.trim())
+        .filter(s => s && !/^ready$|^safe$|^one step at a time$/i.test(s))
+        .slice(0, 6);
+      const corePoints = extractCoreChunksForSnapshot(pre?.chunks, roster);
+      const rawStem = pre?.stem ? scrubPublicPathwayWords(redactPublic(pre.stem, roster)) : '';
+      const usableStem = (rawStem && !/check your answer in the same colour|today i can:\s*2\s*·\s*arrival/i.test(rawStem))
+        ? rawStem
+        : ('In ' + item.subj + ' (' + lessonTitle + '), the key idea is ___ because ___.');
+
+      const adapts = pupilAdapt(item.n, roster).map(a => redactPublic(a, roster));
+      const needsEnlarged = adapts.some(a => /\b(enlarged|large\s*print|16\s*pt|18\s*pt|a3)\b/i.test(a));
+      const needsWordBank = item.grp === 'BUILD' || item.barrier === 'vocab' || adapts.some(a => /\b(word\s*bank|vocab|symbol|visual)\b/i.test(a));
+      const needsOralOrScribe = item.barrier === 'stamina' || adapts.some(a => /\b(scribe|verbal|oral|low\s*write|aloud)\b/i.test(a));
+
+      const plan = window.mbmStep2?.getDisplayPlan?.(item.n)?.record || { targets: [] };
+      const actTarget = (plan.targets || []).find(t => t && t.status === 'active') || null;
+      const iedpStep = actTarget
+        ? scrubPublicPathwayWords(redactPublic(actTarget.steps?.find(s => s && s.state === 'notyet')?.text || actTarget.title || '', roster))
+        : '';
+
+      // Barrier- & pathway-specific 5-minute activity scaffolding
+      let routeBadge = '▲ TRACK · 5-Min Guided Arrival Bridge';
+      let microTaskInstruction = '';
+      if (item.grp === 'BUILD') {
+        routeBadge = '◆ BASE · 5-Min Supported Arrival Snapshot';
+        microTaskInstruction = needsOralOrScribe
+          ? '1) Read or listen to the key clue below with an adult. 2) Circle or say two words from the Word Bank, then say or fill in the sentence starter.'
+          : '1) Read the key clue below. 2) Tick two words you use from the Word Bank and fill the spaces in the sentence starter.';
+      } else if (item.grp === 'GROW') {
+        routeBadge = '▲ TRACK · 5-Min Guided-to-Independent Arrival Snapshot';
+        microTaskInstruction = needsOralOrScribe
+          ? '1) Read the missed lesson clues below. 2) Rehearse your answer aloud first, then complete the sentence stem using key words.'
+          : '1) Read the missed lesson clues below. 2) Use at least two key words to complete the sentence stem accurately.';
+      } else {
+        routeBadge = '★ SUMMIT · 5-Min Independent Synthesis Snapshot';
+        microTaskInstruction = '1) Review the core concept from the missed lesson. 2) Complete the prompt stem and add one precise reason ("because...") using subject vocabulary.';
+      }
+
+      let barrierScaffoldCue = '';
+      if (item.barrier === 'regulation') {
+        barrierScaffoldCue = 'Calm start cue: Feet flat & three steady breaths first — complete Box 1 only before checking in.';
+      } else if (item.barrier === 'vocab') {
+        barrierScaffoldCue = 'Vocabulary cue: Point to and say each key word in the Word Bank aloud before writing.';
+      } else if (item.barrier === 'concept') {
+        barrierScaffoldCue = 'Concept bridge: Use Clue 1 as your worked model before filling the blank.';
+      } else if (item.barrier === 'stamina') {
+        barrierScaffoldCue = 'Stamina adaptation: Short labels, ticking, or adult scribing from your spoken explanation all count.';
+      }
+
+      const whyMissedLabel = item.state === 'absent'
+        ? 'Missed while absent'
+        : (item.state === 'again' ? 'Reteach bridge (Not yet secure)' : 'Quick consolidation (Partly secure)');
+
+      const customTaskOverride = String(customTweaks[item.uKey] || '').trim();
+
+      return {
+        ...item,
+        pupilNum: item.n,
+        displayLabel,
+        anonLabel: 'Pupil ' + item.n,
+        publicPath,
+        paper,
+        lessonTitle,
+        kwTokens: kwTokens.length ? kwTokens : [item.subj, 'key clue', 'evidence', 'check'],
+        corePoints: corePoints.length ? corePoints : ['Core focus from ' + lessonTitle + ' (' + item.subj + ').'],
+        stem: customTaskOverride || usableStem,
+        customTaskOverride,
+        routeBadge,
+        microTaskInstruction,
+        barrierScaffoldCue,
+        whyMissedLabel,
+        adapts,
+        needsEnlarged,
+        needsWordBank,
+        needsOralOrScribe,
+        iedpStep
+      };
+    });
+  }
+
+  function buildArrivalCatchupSlipsHtml(snaps, titleContext = ''){
+    if (!snaps.length) {
+      return '<div class="aaa-print-page"><h2>5-Minute Tailored Arrival-Replacement Catch-Up Slips</h2><p>✓ Zero open catch-up or End-of-Day follow-up snapshots needed right now.</p></div>';
+    }
+    const cards = snaps.map(s => {
+      const wbHtml = (s.needsWordBank || s.kwTokens.length)
+        ? ('<div class="aaa-arrival-wordbank"><span>Word Bank:</span> ' + s.kwTokens.map(w => '<span>[' + escapeHTML(w) + ']</span>').join(' ') + '</div>')
+        : '';
+      const ptsHtml = s.corePoints.map((pt, i) => '<li><b>Clue ' + (i + 1) + ':</b> ' + escapeHTML(pt) + '</li>').join('');
+      const barHtml = s.barrierScaffoldCue ? ('<div style="font-size:13px;color:#6b3a00;margin:4px 0"><b>Support cue:</b> ' + escapeHTML(s.barrierScaffoldCue) + '</div>') : '';
+      const adTxt = s.adapts.length ? ('Adaptations: ' + s.adapts.slice(0, 3).join(' · ')) : 'Standard calm desk routine';
+      const iedpHtml = s.iedpStep
+        ? ('<div style="font-size:13px;margin-top:6px;padding-top:4px;border-top:1px dashed #64748b"><b>🎯 My personal step while doing this:</b> ' + escapeHTML(s.iedpStep) + '</div>')
+        : '';
+
+      return '<article class="aaa-arrival-slip' + (s.needsEnlarged ? ' is-enlarged' : '') + '">'
+        + '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;border-bottom:1.5px solid #153e64;padding-bottom:4px;margin-bottom:6px">'
+        + '<strong>⚡ 5-Minute Arrival Catch-Up (Instead of Standard Arrival) · ' + escapeHTML(s.displayLabel) + '</strong>'
+        + '<span style="font-size:12.5px;font-weight:700">' + escapeHTML(s.routeBadge + ' · Paper: ' + s.paper) + '</span>'
+        + '</div>'
+        + '<div style="font-size:13px;margin-bottom:4px"><b>Catching up on:</b> Week ' + s.w + ' ' + escapeHTML(s.day) + ' Period ' + s.p + ' · <b>' + escapeHTML(s.subj) + ' — ' + escapeHTML(s.lessonTitle) + '</b> (' + escapeHTML(s.whyMissedLabel) + ') · <i>' + escapeHTML(adTxt) + '</i></div>'
+        + '<div style="margin:4px 0"><b>1 · What we covered (1 min read):</b><ul style="margin:3px 0;padding-left:18px">' + ptsHtml + '</ul></div>'
+        + wbHtml
+        + barHtml
+        + '<div style="margin:6px 0 3px"><b>2 · Your 4-minute snapshot check:</b> ' + escapeHTML(s.microTaskInstruction) + '</div>'
+        + '<div class="aaa-arrival-stem">' + escapeHTML(s.stem) + '<div style="margin-top:10px;border-bottom:1px dotted #334155;height:18px"></div><div style="margin-top:8px;border-bottom:1px dotted #334155;height:18px"></div></div>'
+        + iedpHtml
+        + '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:12.5px">'
+        + '<span>☐ Checked in the same colour, on the same page</span>'
+        + '<span>☐ Adult / Self sign-off: __________ (Close catch-up · Made by Matt)</span>'
+        + '</div>'
+        + '</article>';
+    }).join('\n');
+
+    return '<div class="aaa-print-page">'
+      + '<h2>5-Minute Tailored Arrival-Replacement Catch-Up Snapshots' + (titleContext ? (' · ' + escapeHTML(titleContext)) : '') + '</h2>'
+      + '<p class="hint">Made by Matt · Hand out at the start of the lesson instead of standard Arrival · Tailored to pathway, adaptations &amp; missed lesson content (' + snaps.length + ' slip' + (snaps.length === 1 ? '' : 's') + ')</p>'
+      + cards
+      + '</div>';
+  }
+
+  function buildArrivalAssistantPrompt(snaps, w, day){
+    const header = [
+      'Create printable 5-minute beginning-of-lesson catch-up snapshot activities (to be completed INSTEAD of the standard Arrival task) for the following anonymised pupils.',
+      'STRICT HOUSE RULES:',
+      '- Keep all labels strictly as Pupil N and pathways as BASE / TRACK / SUMMIT (never invent names).',
+      '- Each activity must take 5 minutes max at the start of the next lesson: 1 minute concrete recap of what was missed + 4 minutes tailored check.',
+      '- Honour every pupil’s exact classroom adaptations, learning barrier, and active IEDP small step.',
+      '- Use our exact self-check wording at the foot of each slip: "An edit in the margin, in the same colour, on the same page."',
+      '',
+      'END-OF-DAY / CATCH-UP BRIEF (Week ' + w + ' ' + day + ' — ' + snaps.length + ' snapshot(s)):'
+    ];
+    if (!snaps.length) {
+      header.push('- No pupils currently owe a catch-up or reteach bridge.');
+      return header.join('\n');
+    }
+    snaps.forEach((s, i) => {
+      header.push(
+        (i + 1) + ') ' + s.anonLabel + ' | Pathway: ' + s.publicPath + ' (' + s.paper + (s.needsEnlarged ? ', Enlarged 16pt+' : '') + ')'
+        + '\n   - Missed / Gap: W' + s.w + ' ' + s.day + ' P' + s.p + ' ' + s.subj + ' — "' + s.lessonTitle + '" (' + s.whyMissedLabel + (s.barrier ? ', Barrier: ' + s.barrier : '') + ')'
+        + '\n   - Core lesson concepts missed: ' + s.corePoints.join(' | ')
+        + '\n   - Lesson key vocabulary: ' + s.kwTokens.join(', ')
+        + '\n   - Lesson sentence stem: "' + s.stem + '"'
+        + '\n   - Classroom adaptations: ' + (s.adapts.length ? s.adapts.join('; ') : 'Chunked steps & calm check-in')
+        + (s.iedpStep ? ('\n   - Active IEDP step to weave in: "' + s.iedpStep + '"') : '')
+      );
+    });
+    return header.join('\n');
+  }
+
+  function buildArrivalInboxQueuePayload(snaps, w, day){
+    return {
+      schema: 'mbm_arrival_5min_catchup_queue_v1',
+      createdAt: new Date().toISOString(),
+      termCode: termCfg.termCode || 'A2',
+      week: w,
+      day,
+      count: snaps.length,
+      items: snaps.map(s => ({
+        uKey: s.uKey,
+        pupil: s.anonLabel,
+        pupilNum: s.pupilNum,
+        pathway: s.publicPath,
+        paper: s.paper,
+        enlarged: s.needsEnlarged,
+        wordBank: s.needsWordBank,
+        oralOrScribe: s.needsOralOrScribe,
+        subject: s.subj,
+        lessonTitle: s.lessonTitle,
+        whyMissed: s.whyMissedLabel,
+        barrier: s.barrier || '',
+        corePoints: s.corePoints,
+        keyWords: s.kwTokens,
+        stem: redactPublic(s.stem, buildRoster()),
+        adaptations: s.adapts,
+        iedpStep: s.iedpStep,
+        routeBadge: s.routeBadge,
+        microTaskInstruction: s.microTaskInstruction
+      }))
+    };
+  }
+
+  function markArrivalSnapshotDone(snap){
+    const roster = buildRoster();
+    const tracker = ensureTrackerState(roster);
+    const grp = roster.groupByNum[snap.pupilNum] || snap.grp || 'GROW';
+    const rk = snap.trackerKey || trackerRowKeyFor(tracker, snap.w, snap.day, snap.p, snap.pupilNum, grp, roster);
+    tracker.marks[rk] = { ...(tracker.marks[rk] || {}), given: 1, done: true, state: 'done', doneAt: dateISO(new Date()) };
+    tracker.dirtySinceBackup = true;
+    write(KEYS.tracker, tracker);
+    // If today's tally had 'again' or 'nearly', record a follow-up bridge note without falsifying attendance
+    const tallies = read(KEYS.tally, {}) || {};
+    const tKey = [snap.w, snap.day, snap.p, snap.pupilNum].join('|');
+    if (tallies[tKey] && ['again', 'nearly'].includes(tallies[tKey].state)) {
+      tallies[tKey] = { ...tallies[tKey], state: 'got', support: 'WS', note: '5-min arrival catch-up completed', updatedAt: new Date().toISOString() };
+      write(KEYS.tally, tallies);
+    }
+    renderAll();
+    if (typeof scheduleAutoPhoneSync === 'function') scheduleAutoPhoneSync();
+  }
+
+  function renderArrivalCatchupModal(){
+    const mount = $('aaaArrivalPreviewMount'), asstMount = $('aaaArrivalAssistantBtnsMount');
+    if (!mount) return;
+    const roster = buildRoster();
+    if ($('aaaArrivalSourceSel')) $('aaaArrivalSourceSel').value = arrivalStudioCtx.source || 'both';
+    const effAnon = arrivalStudioCtx.anon || isPrivacyShieldActive();
+    if ($('aaaArrivalAnonBtn')) {
+      $('aaaArrivalAnonBtn').setAttribute('aria-pressed', String(effAnon));
+      $('aaaArrivalAnonBtn').textContent = effAnon ? 'Labels: Pupil N only' : 'Labels: Local display';
+    }
+
+    const snaps = compileArrivalCatchupSnapshots({
+      w: arrivalStudioCtx.w,
+      day: arrivalStudioCtx.day,
+      source: arrivalStudioCtx.source,
+      forceAnon: effAnon
+    });
+    const anonSnaps = effAnon ? snaps : compileArrivalCatchupSnapshots({
+      w: arrivalStudioCtx.w,
+      day: arrivalStudioCtx.day,
+      source: arrivalStudioCtx.source,
+      forceAnon: true
+    });
+
+    if (asstMount) {
+      asstMount.replaceChildren();
+      readSavedAssistantsSafe(roster).forEach(asst => {
+        const b = el('button', { type: 'button' }, '🚀 Copy & Open ' + asst.label);
+        b.onclick = () => {
+          copyText(buildArrivalAssistantPrompt(anonSnaps, arrivalStudioCtx.w || defaultActiveWeekNum(), arrivalStudioCtx.day || 'Today'), $('aaaArrivalStatus'), '✓ Copied Pupil-N prompt & opening ' + asst.label + '...');
+          window.open(asst.url, '_blank', 'noopener');
+        };
+        asstMount.append(b);
+      });
+    }
+
+    mount.replaceChildren();
+    if (!snaps.length) {
+      mount.append(el('div', { class: 'aaa-insight-box' }, '✓ Zero pupils currently owe an End-of-Day follow-up or open catch-up in this view. Try switching the "Include" filter above if looking for earlier tracker items.'));
+      return;
+    }
+
+    mount.append(el('div', { class: 'aaa-insight-box' },
+      'Compiled ' + snaps.length + ' tailored 5-minute arrival-replacement snapshot(s): '
+      + snaps.filter(s => s.needsEnlarged).length + ' enlarged-print, '
+      + snaps.filter(s => s.needsWordBank).length + ' with word banks, and '
+      + snaps.filter(s => s.iedpStep).length + ' linked to active IEDP steps.'));
+
+    snaps.forEach(s => {
+      const card = el('div', { class: 'hub-box', 'data-arrival-ukey': s.uKey });
+      const head = el('div', { class: 'section-head', style: 'margin:0 0 4px' });
+      const right = el('div', { class: 'row', style: 'margin:0' });
+      right.append(el('span', { class: 'pill' }, s.publicPath + ' · ' + s.paper + (s.needsEnlarged ? ' · 16pt+' : '')));
+      const doneBtn = el('button', { type: 'button', style: 'min-height:34px;font-size:13px;padding:2px 9px' }, '✓ Completed in Arrival');
+      doneBtn.onclick = () => {
+        markArrivalSnapshotDone(s);
+        renderArrivalCatchupModal();
+        if ($('aaaArrivalStatus')) $('aaaArrivalStatus').textContent = '✓ Marked 5-minute arrival catch-up complete for ' + s.displayLabel + ' (' + s.subj + ').';
+      };
+      right.append(doneBtn);
+      head.append(
+        el('strong', {}, s.displayLabel + ' · W' + s.w + ' ' + s.day + ' P' + s.p + ' ' + s.subj + ' — ' + s.lessonTitle + ' (' + s.whyMissedLabel + ')'),
+        right
+      );
+      card.append(head);
+
+      card.append(el('div', { class: 'hint', style: 'font-size:13.5px;margin:2px 0' },
+        'Recap clues: ' + s.corePoints.join(' | ') + ' · Key words: ' + s.kwTokens.join(', ')));
+      if (s.iedpStep || s.adapts.length) {
+        card.append(el('div', { class: 'hint', style: 'font-size:13px;margin:2px 0' },
+          (s.adapts.length ? ('Adaptations: ' + s.adapts.join(' · ')) : '')
+          + (s.iedpStep ? ((s.adapts.length ? ' · ' : '') + 'Active IEDP step: "' + s.iedpStep + '"') : '')));
+      }
+
+      const tweakRow = el('div', { class: 'row', style: 'margin:6px 0 0;align-items:center' });
+      tweakRow.append(el('span', { style: 'font-size:13px;font-weight:600' }, '4-min stem / prompt:'));
+      const inp = el('input', {
+        type: 'text',
+        value: s.stem,
+        maxlength: '220',
+        style: 'flex:1;min-width:220px;min-height:36px;font-size:13.5px',
+        'aria-label': 'Customise 5-minute snapshot prompt for ' + s.displayLabel
+      });
+      inp.onchange = () => {
+        const store = read(ARRIVAL_CUSTOM_TWEAKS_KEY, {}) || {};
+        const clean = inp.value.trim();
+        if (clean) store[s.uKey] = clean; else delete store[s.uKey];
+        write(ARRIVAL_CUSTOM_TWEAKS_KEY, store);
+        if ($('aaaArrivalStatus')) $('aaaArrivalStatus').textContent = '✓ Updated snapshot prompt for ' + s.displayLabel + '.';
+      };
+      tweakRow.append(inp);
+      card.append(tweakRow);
+      mount.append(card);
+    });
+  }
+
+  function triggerArrivalCatchupPrint(opts = {}){
+    const snaps = compileArrivalCatchupSnapshots(opts);
+    const sheet = $('printEodPackSheet');
+    if (!sheet) return;
+    const ctxLbl = (opts.day || arrivalStudioCtx.day || '') ? ('Week ' + (opts.w || arrivalStudioCtx.w) + ' ' + (opts.day || arrivalStudioCtx.day)) : '';
+    sheet.innerHTML = buildArrivalCatchupSlipsHtml(snaps, ctxLbl);
+    clearAllPrintModes();
+    document.body.classList.add('print-eod-pack');
+    window.print();
+  }
+
+  function openArrivalCatchupModal(opts = {}){
+    const dlg = $('aaaArrivalCatchupDialog');
+    if (!dlg) return;
+    const active = currentActiveSlot(new Date());
+    arrivalStudioCtx.w = +opts.w || activeEodCtx.w || active?.slot?.w || defaultActiveWeekNum();
+    arrivalStudioCtx.day = opts.day || activeEodCtx.day || active?.slot?.day || DAYS[Math.max(0, Math.min(4, new Date().getDay() - 1))] || 'Friday';
+    if (opts.source) arrivalStudioCtx.source = opts.source;
+    renderArrivalCatchupModal();
+    if (!dlg.open) dlg.showModal();
+  }
+
+  $('aaaOpenArrivalStudioFromEodBtn')?.addEventListener('click', () => {
+    $('aaaEodPrintDialog')?.close();
+    openArrivalCatchupModal({ w: activeEodCtx.w, day: activeEodCtx.day, source: 'both' });
+  });
+  $('aaaOpenArrivalStudioFromDrawerBtn')?.addEventListener('click', () => openArrivalCatchupModal({ source: 'both' }));
+  $('aaaOpenArrivalStudioFromMorningBtn')?.addEventListener('click', () => openArrivalCatchupModal({ source: 'both' }));
+  $('aaaArrivalCatchupCloseBtn')?.addEventListener('click', () => $('aaaArrivalCatchupDialog')?.close());
+  $('aaaArrivalSourceSel')?.addEventListener('change', e => {
+    arrivalStudioCtx.source = e.target.value || 'both';
+    renderArrivalCatchupModal();
+  });
+  $('aaaArrivalAnonBtn')?.addEventListener('click', () => {
+    arrivalStudioCtx.anon = !arrivalStudioCtx.anon;
+    renderArrivalCatchupModal();
+  });
+  $('aaaArrivalPrintBtn')?.addEventListener('click', () => triggerArrivalCatchupPrint(arrivalStudioCtx));
+  $('aaaArrivalSaveHtmlBtn')?.addEventListener('click', () => {
+    const snaps = compileArrivalCatchupSnapshots({ ...arrivalStudioCtx, forceAnon: true });
+    const extraCss = '<style>.aaa-arrival-slip{border:2px solid #153e64;border-radius:10px;padding:12px 14px;margin:0 0 12px;background:#fff;color:#14243a;break-inside:avoid}.aaa-arrival-slip.is-enlarged{font-size:18px;line-height:1.55;page-break-after:always;break-after:page}.aaa-arrival-wordbank{display:flex;flex-wrap:wrap;gap:6px;padding:6px 8px;border:1.5px dashed #153e64;border-radius:8px;background:#f4f7fb;margin:6px 0;font-weight:700}.aaa-arrival-stem{padding:8px 10px;border-left:4px solid #153e64;background:#f8fafc;border-radius:6px;margin:6px 0;font-weight:650}</style>';
+    const html = buildStandaloneHtmlDoc('5-Minute Tailored Arrival Catch-Up Slips', extraCss + buildArrivalCatchupSlipsHtml(snaps, 'Week ' + arrivalStudioCtx.w + ' ' + arrivalStudioCtx.day));
+    const f = new File([html], '5Min_Arrival_Catchups_W0' + arrivalStudioCtx.w + '_' + arrivalStudioCtx.day + '_' + dateStamp(new Date()) + '.html', { type: 'text/html;charset=utf-8' });
+    downloadFile(f);
+    if ($('aaaArrivalStatus')) $('aaaArrivalStatus').textContent = '✓ Saved printable ' + f.name + ' (Pupil N safe — zero names).';
+  });
+  $('aaaArrivalCopyPromptBtn')?.addEventListener('click', () => {
+    const snaps = compileArrivalCatchupSnapshots({ ...arrivalStudioCtx, forceAnon: true });
+    const prompt = buildArrivalAssistantPrompt(snaps, arrivalStudioCtx.w, arrivalStudioCtx.day);
+    copyText(prompt, $('aaaArrivalStatus'), '✓ Copied tailored 5-minute arrival catch-up prompt (Pupil N only) — paste straight into your assistant!');
+  });
+  $('aaaArrivalOpenPromptStudioBtn')?.addEventListener('click', () => {
+    const snaps = compileArrivalCatchupSnapshots({ ...arrivalStudioCtx, forceAnon: true });
+    copyText(buildArrivalAssistantPrompt(snaps, arrivalStudioCtx.w, arrivalStudioCtx.day), $('aaaArrivalStatus'), '✓ Copied tailored prompt — opening Prompt studio...');
+    window.location.href = 'Requests.html';
+  });
+  $('aaaArrivalQueueInboxBtn')?.addEventListener('click', async () => {
+    const snaps = compileArrivalCatchupSnapshots({ ...arrivalStudioCtx, forceAnon: true });
+    const payload = buildArrivalInboxQueuePayload(snaps, arrivalStudioCtx.w, arrivalStudioCtx.day);
+    const fName = 'ARRIVAL_5MIN_CATCHUP_REQUEST_' + dateStamp(new Date()) + '.json';
+    const file = new File([JSON.stringify(payload, null, 2)], fName, { type: 'application/json;charset=utf-8' });
+
+    // Record in local request ledger too
+    const ledger = read(REQUEST_LEDGER_KEY, []) || [];
+    ledger.unshift({ id: 'arr_' + Date.now().toString(36), file: fName, summary: snaps.length + ' tailored 5-min arrival catch-up snapshot(s)', status: 'Queued', at: new Date().toISOString() });
+    write(REQUEST_LEDGER_KEY, ledger.slice(0, 40));
+
+    const targetDir = preferredWritableCloudRoot() || linkedDriveHandle || homeRelayHandle || null;
+    if (targetDir && typeof targetDir.getFileHandle === 'function' && await verifyDirPermission(targetDir, 'readwrite')) {
+      let dest = targetDir;
+      try { dest = await targetDir.getDirectoryHandle('_INBOX'); } catch (e) {}
+      const fh = await dest.getFileHandle(fName, { create: true });
+      const wr = await fh.createWritable();
+      await wr.write(file);
+      await wr.close();
+      if ($('aaaArrivalStatus')) $('aaaArrivalStatus').textContent = '✓ Wrote ' + fName + ' straight into "' + dest.name + '" (ready for home automation build).';
+      return;
+    }
+    downloadFile(file);
+    if ($('aaaArrivalStatus')) $('aaaArrivalStatus').textContent = '✓ Saved ' + fName + ' — drop into _INBOX so your home script builds tomorrow’s 5-minute arrival slips.';
+  });
+
   if (location.hash === '#visual-graphs') setTimeout(() => openGraphsModal(), 0);
   if (location.hash === '#assessment-matrix') setTimeout(() => openMatrixModal('rag'), 0);
   if (location.hash === '#pupil-360') setTimeout(() => openPupil360Modal(), 0);
@@ -33033,7 +33595,13 @@ initPaperworkSection();
     openLearningWalkModal,
     compileLearningWalkSnapshot,
     compileSltDeepAnalyticsModel,
-    openCommandPalette
+    openCommandPalette,
+    openArrivalCatchupModal,
+    compileArrivalCatchupSnapshots,
+    buildArrivalCatchupSlipsHtml,
+    buildArrivalAssistantPrompt,
+    buildArrivalInboxQueuePayload,
+    markArrivalSnapshotDone
   };
   renderMorningDriftRadar(buildRoster(), read(KEYS.tally, {}));
   renderCarbonMeterUi();
