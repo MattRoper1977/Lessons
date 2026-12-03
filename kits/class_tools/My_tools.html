@@ -1266,6 +1266,20 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
       </div>
     </div>
 
+    <div id="aaaPortableDriveStrip" class="aaa-sync-strip" role="region" aria-label="School Drive to Home Portable Folder Bridge">
+      <div class="section-head" style="margin:0">
+        <strong>💻 School Drive &harr; Home Portable Folder Bridge</strong>
+        <span id="aaaPortableDriveMeta" class="pill">No login needed at home</span>
+      </div>
+      <span style="font-size:13.5px">Want your connected school drives and synced cloud folders to appear as full navigable folders inside <b>My tools</b> at home or on your phone — with zero cloud login and zero system-file blocks? Download and double-click the <b>School PC Bridge (.bat)</b> on your work computer to pack your folders into <code>SCHOOL_DRIVE_PORTABLE.zip</code>, mount it below, edit any file here, and export <code>SCHOOL_DRIVE_RETURN_EDITS.zip</code> to apply changes back at school with automatic <code>.bak</code> backups.</span>
+      <div class="row" style="margin:0">
+        <button type="button" class="primary" id="aaaMountPortableZipBtn">📦 Mount Portable School Drive (.zip)</button>
+        <button type="button" class="primary" id="aaaExportReturnEditsBtn" hidden>📤 Export Home Edits (0 changed &rarr; .zip)</button>
+        <button type="button" id="aaaDownloadDriveBridgeBtn" title="Downloads a zero-install Windows .bat launcher you can double-click on your school PC">⚡ Download School PC Bridge (.bat)</button>
+        <input type="file" id="aaaMountPortableZipInput" accept=".zip,application/zip" hidden>
+      </div>
+    </div>
+
     <div id="aaaSystemFolderHelpBar" class="aaa-cloud-sysbar" hidden role="region" aria-label="System files folder workaround">
       <div>
         <strong>⚠️ Did your browser say "contains system files"?</strong>
@@ -1332,6 +1346,7 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
       <div class="row" style="justify-content:space-between;margin:0 0 8px">
         <div id="aaaCloudFilterChips" class="aaa-cloud-chips" role="group" aria-label="Filter by file type">
           <button type="button" data-cloud-filter="all" aria-pressed="true">All</button>
+          <button type="button" data-cloud-filter="recent7d" aria-pressed="false">🔔 Recent (7d)</button>
           <button type="button" data-cloud-filter="office" aria-pressed="false">Docs &amp; Sheets</button>
           <button type="button" data-cloud-filter="slides" aria-pressed="false">Slides</button>
           <button type="button" data-cloud-filter="pdf" aria-pressed="false">PDFs</button>
@@ -19744,6 +19759,8 @@ initPaperworkSection();
   const SHARED_HANDLE_KEY = 'sharedCloudRoot';
   const EXTRA_SHARED_META_KEY = 'extraSharedCloudSlots_v1';
   const DIRECT_FILES_KEY_PREFIX = 'cloudDirectFiles_';
+  const PORTABLE_ZIP_KEY_PREFIX = 'portableZipDrive_';
+  const PORTABLE_EDITS_KEY_PREFIX = 'portableZipEdits_';
   const SHARED_WEB_LINKS_KEY = 'mbm_shared_cloud_links_v1';
   const CLOUD_PINS_KEY = 'schoolCloudPins_v1';
   const HIDDEN_SYS_RE = /^(?:desktop\.ini|thumbs\.db|ehthumbs(?:_vista)?\.db|\.ds_store|~\$.*|\.~lock\..*|\.tmp\.drivedownload|\.849c9593-d756-4e56-8d6e-42412f2a707b|\$recycle\.bin|system volume information)$/i;
@@ -19862,20 +19879,42 @@ initPaperworkSection();
     return '📄';
   }
 
-  // Virtual directory tree (supports system-files folders via webkitdirectory/drop AND in-session create/edit/rename/delete + showSaveFilePicker upgrade)
-  function createVirtualDirNode(name){
+  function mimeForCloudExt(name){
+    const ext = fileExt(name);
+    if (ext === 'docx') return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+    if (ext === 'xlsx') return 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+    if (ext === 'pptx') return 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
+    if (ext === 'pdf') return 'application/pdf';
+    if (ext === 'csv') return 'text/csv;charset=utf-8';
+    if (ext === 'tsv') return 'text/tab-separated-values;charset=utf-8';
+    if (ext === 'json') return 'application/json;charset=utf-8';
+    if (ext === 'html' || ext === 'htm') return 'text/html;charset=utf-8';
+    if (ext === 'svg') return 'image/svg+xml';
+    if (ext === 'png') return 'image/png';
+    if (ext === 'jpg' || ext === 'jpeg') return 'image/jpeg';
+    if (ext === 'webp') return 'image/webp';
+    if (ext === 'gif') return 'image/gif';
+    if (ext === 'zip') return 'application/zip';
+    if (['txt', 'md', 'log', 'xml', 'yml', 'yaml', 'bat', 'ps1', 'py'].includes(ext)) return 'text/plain;charset=utf-8';
+    return 'application/octet-stream';
+  }
+
+  // Virtual directory tree (supports system-files folders, Portable School Drive .zip mounts, and in-session create/edit/rename/delete)
+  function createVirtualDirNode(name, relPath = ''){
     const children = new Map();
-    return {
+    const dirNode = {
       kind: 'directory',
       name,
       isSnapshot: true,
+      _relPath: relPath,
       _children: children,
       async queryPermission(){ return 'granted'; },
       async requestPermission(){ return 'granted'; },
       async getDirectoryHandle(subName, opts){
         let c = children.get(subName);
         if (!c && opts?.create) {
-          c = createVirtualDirNode(subName);
+          const nextRel = dirNode._relPath ? (dirNode._relPath + '/' + subName) : subName;
+          c = createVirtualDirNode(subName, nextRel);
           children.set(subName, c);
         }
         if (!c || c.kind !== 'directory') throw new Error('Subfolder not found: ' + subName);
@@ -19884,8 +19923,9 @@ initPaperworkSection();
       async getFileHandle(fName, opts){
         let c = children.get(fName);
         if (!c && opts?.create) {
-          let memFile = new File([''], fName, { type: 'application/octet-stream', lastModified: Date.now() });
+          const memFile = new File([''], fName, { type: mimeForCloudExt(fName), lastModified: Date.now() });
           c = createVirtualFileNode(fName, memFile, null);
+          c._zipRelPath = dirNode._relPath ? (dirNode._relPath + '/' + fName) : fName;
           children.set(fName, c);
         }
         if (!c || c.kind !== 'file') throw new Error('File not found: ' + fName);
@@ -19898,6 +19938,7 @@ initPaperworkSection();
         for (const [k, v] of children.entries()) yield [k, v];
       }
     };
+    return dirNode;
   }
 
   function createVirtualFileNode(leafName, initialFile, liveHandle){
@@ -19907,6 +19948,7 @@ initPaperworkSection();
       isSnapshot: !liveHandle,
       _file: initialFile || null,
       _writableHandle: liveHandle || null,
+      _quickMeta: initialFile ? { size: initialFile.size, lastModified: initialFile.lastModified || 0, isStub: false, editedAtHome: false } : null,
       async getFile(){
         if (node._writableHandle && typeof node._writableHandle.getFile === 'function') {
           return await node._writableHandle.getFile();
@@ -19921,6 +19963,457 @@ initPaperworkSection();
       node.requestPermission = (...args) => node._writableHandle.requestPermission ? node._writableHandle.requestPermission(...args) : Promise.resolve('granted');
     }
     return node;
+  }
+
+  function createPortableZipFileNode(leafName, zipRelPath, zipEntry, metaInfo, editedRec){
+    let cachedFile = null;
+    if (editedRec) {
+      cachedFile = editedRec instanceof File
+        ? editedRec
+        : new File([editedRec.bytes], editedRec.name || leafName, { type: editedRec.type || mimeForCloudExt(leafName), lastModified: editedRec.lastModified || Date.now() });
+    }
+    const knownSize = cachedFile
+      ? cachedFile.size
+      : (Number.isFinite(metaInfo?.size) ? metaInfo.size : (zipEntry?.uncompSize || 0));
+    const knownMtime = cachedFile
+      ? (cachedFile.lastModified || Date.now())
+      : (Number.isFinite(metaInfo?.mtimeMs) && metaInfo.mtimeMs > 0 ? metaInfo.mtimeMs : 0);
+    const node = {
+      kind: 'file',
+      name: leafName,
+      isSnapshot: true,
+      _zipRelPath: zipRelPath,
+      _file: cachedFile,
+      _writableHandle: null,
+      _quickMeta: {
+        size: knownSize,
+        lastModified: knownMtime,
+        isStub: !cachedFile && !!metaInfo?.stub,
+        editedAtHome: !!cachedFile
+      },
+      async getFile(){
+        if (node._file) return node._file;
+        if (zipEntry) {
+          const bytes = await zipEntry.extractBytes();
+          const built = new File([bytes], leafName, {
+            type: mimeForCloudExt(leafName),
+            lastModified: knownMtime || Date.now()
+          });
+          node._file = built;
+          return built;
+        }
+        throw new Error('Portable archive entry unavailable');
+      }
+    };
+    return node;
+  }
+
+  async function buildVirtualDriveFromPortableZip(arrayBuf, zipName, savedEditsObj = null){
+    const zipMap = await readZipEntries(arrayBuf);
+    let manifest = null;
+    if (zipMap.has('DRIVE_MANIFEST.json')) {
+      try {
+        manifest = JSON.parse(await zipMap.get('DRIVE_MANIFEST.json').extractText());
+      } catch (e) { manifest = null; }
+    }
+    const hasManifest = !!(manifest && manifest.schema === 'mbm-portable-drive-v1');
+    const metaByPath = new Map();
+    if (hasManifest && Array.isArray(manifest.files)) {
+      manifest.files.forEach(mf => {
+        if (mf && mf.zipPath) metaByPath.set(String(mf.zipPath).replace(/\\/g, '/'), mf);
+      });
+    }
+    const cleanStem = String(zipName || 'Portable_School_Drive').replace(/\.zip$/i, '').trim() || 'Portable_School_Drive';
+    const rootTitle = hasManifest
+      ? ('Portable School Drive' + (manifest.machine ? (' (' + manifest.machine + ')') : ''))
+      : cleanStem;
+    const root = createVirtualDirNode(rootTitle, '');
+    root.isPortableZipDrive = true;
+    root._manifest = manifest;
+    root._zipName = zipName || 'SCHOOL_DRIVE_PORTABLE.zip';
+    root._defaultSourceLabel = (hasManifest && Array.isArray(manifest.sources) && manifest.sources[0]?.label)
+      ? String(manifest.sources[0].label)
+      : cleanStem.replace(/[^A-Za-z0-9._ -]+/g, '_');
+    root._editedFiles = new Map();
+    root._editedRawRecords = new Map();
+
+    if (hasManifest && Array.isArray(manifest.sources)) {
+      manifest.sources.forEach(src => {
+        const lbl = String(src?.label || '').trim();
+        if (lbl && !root._children.has(lbl)) {
+          root._children.set(lbl, createVirtualDirNode(lbl, lbl));
+        }
+      });
+    }
+
+    const savedEdits = (savedEditsObj && typeof savedEditsObj === 'object') ? savedEditsObj : {};
+    const insertPathNode = (relPosix, makeLeafFn) => {
+      const parts = String(relPosix || '').replace(/\\/g, '/').split('/').filter(p => p && p !== '.' && p !== '..');
+      if (!parts.length) return;
+      let cur = root;
+      for (let i = 0; i < parts.length - 1; i++) {
+        const seg = parts[i];
+        if (!cur._children.has(seg)) {
+          const nextRel = cur._relPath ? (cur._relPath + '/' + seg) : seg;
+          cur._children.set(seg, createVirtualDirNode(seg, nextRel));
+        }
+        const nextDir = cur._children.get(seg);
+        if (!nextDir || nextDir.kind !== 'directory') return;
+        cur = nextDir;
+      }
+      const leaf = parts[parts.length - 1];
+      const canonicalRel = parts.join('/');
+      cur._children.set(leaf, makeLeafFn(leaf, canonicalRel));
+    };
+
+    for (const [rawEntryName, ent] of zipMap.entries()) {
+      const norm = String(rawEntryName || '').replace(/\\/g, '/').replace(/^\/+/, '');
+      if (!norm || norm.endsWith('/') || norm === 'DRIVE_MANIFEST.json' || norm === 'RETURN_EDITS_MANIFEST.json') continue;
+      const editRec = savedEdits[norm] || null;
+      insertPathNode(norm, (leaf, canonicalRel) => createPortableZipFileNode(leaf, canonicalRel, ent, metaByPath.get(norm) || null, editRec));
+    }
+
+    for (const [editRel, rec] of Object.entries(savedEdits)) {
+      if (!rec || !rec.bytes) continue;
+      const norm = String(editRel || '').replace(/\\/g, '/').replace(/^\/+/, '');
+      if (!norm) continue;
+      const f = new File([rec.bytes], rec.name || norm.split('/').pop() || 'edited_file', {
+        type: rec.type || mimeForCloudExt(norm),
+        lastModified: rec.lastModified || Date.now()
+      });
+      root._editedFiles.set(norm, f);
+      root._editedRawRecords.set(norm, {
+        bytes: rec.bytes instanceof Uint8Array ? rec.bytes : new Uint8Array(rec.bytes),
+        name: f.name,
+        type: f.type,
+        lastModified: f.lastModified
+      });
+      if (!zipMap.has(norm)) {
+        insertPathNode(norm, (leaf, canonicalRel) => createPortableZipFileNode(leaf, canonicalRel, null, null, f));
+      }
+    }
+    return root;
+  }
+
+  function normalizePortableRelPath(root, rawRelPath, fallbackFileName){
+    let rel = String(rawRelPath || fallbackFileName || '').replace(/\\/g, '/').replace(/^\/+/, '');
+    if (!rel.includes('/') && root?._defaultSourceLabel) {
+      rel = root._defaultSourceLabel + '/' + rel;
+    }
+    return rel;
+  }
+
+  function refreshPortableDriveUi(){
+    const root = activeRootHandle();
+    const expBtn = $('aaaExportReturnEditsBtn');
+    const metaPill = $('aaaPortableDriveMeta');
+    const isPortable = !!(root && root.isPortableZipDrive);
+    const editCount = isPortable && root._editedFiles ? root._editedFiles.size : 0;
+    if (expBtn) {
+      expBtn.hidden = editCount === 0;
+      expBtn.textContent = '📤 Export Home Edits (' + editCount + ' changed → .zip)';
+    }
+    if (metaPill) {
+      if (isPortable && editCount > 0) {
+        metaPill.className = 'pill warn';
+        metaPill.textContent = editCount + ' home edit' + (editCount === 1 ? '' : 's') + ' ready to export';
+      } else if (isPortable) {
+        metaPill.className = 'pill ok';
+        const srcLen = Array.isArray(root._manifest?.sources) ? root._manifest.sources.length : 0;
+        metaPill.textContent = 'Mounted' + (srcLen ? (' · ' + srcLen + ' school drive' + (srcLen === 1 ? '' : 's')) : ' · offline ready');
+      } else {
+        metaPill.className = 'pill';
+        metaPill.textContent = 'No login needed at home';
+      }
+    }
+  }
+
+  async function persistPortableEditsForSource(srcKey, root){
+    if (!root || !root.isPortableZipDrive || !root._editedRawRecords) return;
+    const plain = {};
+    for (const [k, rec] of root._editedRawRecords.entries()) plain[k] = rec;
+    try { await idbSet(HANDLE_STORE, PORTABLE_EDITS_KEY_PREFIX + srcKey, plain); } catch (e) {}
+  }
+
+  async function recordPortableDriveEdit(srcKey, root, rawRelPath, updatedFile){
+    if (!root || !root.isPortableZipDrive) return '';
+    if (!root._editedFiles) root._editedFiles = new Map();
+    if (!root._editedRawRecords) root._editedRawRecords = new Map();
+    const normRel = normalizePortableRelPath(root, rawRelPath, updatedFile.name);
+    const bytes = new Uint8Array(await updatedFile.arrayBuffer());
+    root._editedFiles.set(normRel, updatedFile);
+    root._editedRawRecords.set(normRel, {
+      bytes,
+      name: updatedFile.name,
+      type: updatedFile.type || mimeForCloudExt(updatedFile.name),
+      lastModified: updatedFile.lastModified || Date.now()
+    });
+    await persistPortableEditsForSource(srcKey, root);
+    refreshPortableDriveUi();
+    return normRel;
+  }
+
+  async function buildReturnEditsZipFile(srcKey = cloudSource){
+    const root = (srcKey === cloudSource ? activeRootHandle() : (cloudRootHandles.get(srcKey) || cloudSnapshotHandles.get(srcKey))) || null;
+    if (!root || !root.isPortableZipDrive || !root._editedFiles || !root._editedFiles.size) return null;
+    const entries = [];
+    const manifestEdited = [];
+    for (const [relPath, fileObj] of root._editedFiles.entries()) {
+      const cleanRel = normalizePortableRelPath(root, relPath, fileObj.name);
+      const rawBytes = new Uint8Array(await fileObj.arrayBuffer());
+      entries.push({ name: cleanRel, bytes: rawBytes });
+      manifestEdited.push({
+        zipPath: cleanRel,
+        size: rawBytes.length,
+        lastModified: fileObj.lastModified || Date.now()
+      });
+    }
+    const retManifest = {
+      schema: 'mbm-return-edits-v1',
+      exportedAt: new Date().toISOString(),
+      sourceArchive: root._zipName || 'SCHOOL_DRIVE_PORTABLE.zip',
+      originalSources: Array.isArray(root._manifest?.sources) ? root._manifest.sources : [],
+      editedCount: manifestEdited.length,
+      editedFiles: manifestEdited
+    };
+    entries.push({ name: 'RETURN_EDITS_MANIFEST.json', text: JSON.stringify(retManifest, null, 2) + '\n' });
+    const outName = 'SCHOOL_DRIVE_RETURN_EDITS_' + dateStamp(new Date()) + '.zip';
+    return await writeZipArchive(entries, outName, 'application/zip');
+  }
+
+  async function mountPortableZipAsVirtualDrive(zipFile, srcKey = cloudSource, persistToIdb = true){
+    if (!zipFile) return null;
+    const arrayBuf = await zipFile.arrayBuffer();
+    const root = await buildVirtualDriveFromPortableZip(arrayBuf, zipFile.name, null);
+    cloudRootHandles.set(srcKey, root);
+    cloudSnapshotHandles.delete(srcKey);
+    if (srcKey === 'school') schoolCloudHandle = root;
+    if (srcKey === 'shared') sharedCloudHandle = root;
+    try { await idbDelete(HANDLE_STORE, idbKeyForSource(srcKey)); } catch (e) {}
+    try { await idbDelete(HANDLE_STORE, DIRECT_FILES_KEY_PREFIX + srcKey); } catch (e) {}
+    try { await idbDelete(HANDLE_STORE, PORTABLE_EDITS_KEY_PREFIX + srcKey); } catch (e) {}
+    if (persistToIdb) {
+      try {
+        await idbSet(HANDLE_STORE, PORTABLE_ZIP_KEY_PREFIX + srcKey, {
+          bytes: new Uint8Array(arrayBuf),
+          name: zipFile.name,
+          lastModified: zipFile.lastModified || Date.now()
+        });
+      } catch (e) {}
+    }
+    // If exactly 1 top-level drive folder is inside, step straight into it while keeping root in breadcrumbs
+    const topDirs = Array.from(root._children.values()).filter(c => c.kind === 'directory');
+    const topFiles = Array.from(root._children.values()).filter(c => c.kind === 'file');
+    if (topDirs.length === 1 && topFiles.length === 0) {
+      cloudPathStack = [{ name: root.name, handle: root }, { name: topDirs[0].name, handle: topDirs[0] }];
+    } else {
+      cloudPathStack = [{ name: root.name, handle: root }];
+    }
+    cloudSearchMode = false;
+    closeCloudPreview();
+    if ($('aaaSystemFolderHelpBar')) $('aaaSystemFolderHelpBar').hidden = true;
+    await syncCloudState(true);
+    const totalPacked = root._manifest?.totalPacked ?? '';
+    const srcCount = Array.isArray(root._manifest?.sources) ? root._manifest.sources.length : topDirs.length;
+    if ($('aaaCloudStatus')) {
+      $('aaaCloudStatus').textContent = '✓ Mounted "' + zipFile.name + '"'
+        + (srcCount ? (' (' + srcCount + ' school drive' + (srcCount === 1 ? '' : 's') + (totalPacked !== '' ? (', ' + totalPacked + ' files') : '') + ')') : '')
+        + ' — browse folders, preview or ✏️ Edit any file, and remember it across reloads.';
+    }
+    return root;
+  }
+
+  function buildSchoolDriveBridgeBatFile(){
+    const lines = [
+      '@echo off',
+      'setlocal',
+      'title Made by Matt - School Drive Portable Bridge',
+      'set "MBM_TMP_PS1=%TEMP%\\mbm_drive_bridge_%RANDOM%.ps1"',
+      'more +9 "%~f0" > "%MBM_TMP_PS1%"',
+      'powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -File "%MBM_TMP_PS1%" %*',
+      'set "MBM_RC=%ERRORLEVEL%"',
+      'del /q "%MBM_TMP_PS1%" >nul 2>&1',
+      'exit /b %MBM_RC%',
+      'param(',
+      '    [string[]]$SourceSpecs = @(),',
+      '    [string]$OutZip = "",',
+      '    [string]$ApplyEditsZip = "",',
+      '    [string]$ManifestZip = "",',
+      '    [double]$MaxFileMB = 15.0,',
+      '    [int]$WatchSeconds = 0,',
+      '    [switch]$Headless',
+      ')',
+      '$ErrorActionPreference = "Stop"',
+      'Add-Type -AssemblyName System.IO.Compression',
+      'Add-Type -AssemblyName System.IO.Compression.FileSystem',
+      'function Get-SafeLabel([string]$Raw) {',
+      '    $c = ($Raw -replace \'[^A-Za-z0-9._ -]+\', \'_\').Trim(\' \', \'.\', \'_\')',
+      '    if ([string]::IsNullOrWhiteSpace($c)) { return "School_Folder" }',
+      '    if ($c.Length -gt 48) { return $c.Substring(0, 48) }',
+      '    return $c',
+      '}',
+      'function Find-SchoolSources {',
+      '    $results = New-Object System.Collections.Generic.List[object]',
+      '    $seen = New-Object System.Collections.Generic.HashSet[string]',
+      '    function Add-Cand([string]$Lbl, [string]$Pth, [string]$Knd) {',
+      '        if ([string]::IsNullOrWhiteSpace($Pth) -or -not (Test-Path -LiteralPath $Pth -PathType Container)) { return }',
+      '        try { $res = (Resolve-Path -LiteralPath $Pth).Path.TrimEnd(\'\\\').ToLowerInvariant() } catch { return }',
+      '        if ($seen.Add($res)) {',
+      '            $results.Add([PSCustomObject]@{ Label = (Get-SafeLabel $Lbl); Path = (Resolve-Path -LiteralPath $Pth).Path; Kind = $Knd })',
+      '        }',
+      '    }',
+      '    Get-ChildItem env: -ErrorAction SilentlyContinue | Where-Object { $_.Name -match \'Drive\' -and $_.Name -notmatch \'^(SystemDrive|HOMEDRIVE)$\' } | ForEach-Object {',
+      '        if ($_.Value -and (Test-Path -LiteralPath $_.Value)) { Add-Cand (Split-Path $_.Value -Leaf) $_.Value "Cloud" }',
+      '    }',
+      '    $homeDir = $env:USERPROFILE',
+      '    if ($homeDir -and (Test-Path -LiteralPath $homeDir)) {',
+      '        Get-ChildItem -LiteralPath $homeDir -Directory -ErrorAction SilentlyContinue | ForEach-Object {',
+      '            if ($_.Name -match \'Drive\' -or (($_.Attributes -band 0x400) -ne 0)) { Add-Cand $_.Name $_.FullName "Cloud" }',
+      '            elseif ($_.Name -match \' - \') { Add-Cand ("Shared_" + $_.Name) $_.FullName "Shared" }',
+      '        }',
+      '    }',
+      '    Get-PSDrive -PSProvider FileSystem -ErrorAction SilentlyContinue | ForEach-Object {',
+      '        if ($_.Name.Length -eq 1 -and $_.Name -ne "C" -and $_.Root -and (Test-Path -LiteralPath $_.Root)) {',
+      '            $dLbl = if ($_.DisplayRoot) { "Network_Drive_" + $_.Name } else { "School_Drive_" + $_.Name }',
+      '            Add-Cand $dLbl $_.Root "Drive"',
+      '        }',
+      '    }',
+      '    return $results',
+      '}',
+      'function Build-PortableDriveZip([object[]]$Sources, [string]$TargetZip, [double]$LimitMB = 15.0) {',
+      '    $parentDir = Split-Path -Parent $TargetZip',
+      '    if ($parentDir -and -not (Test-Path -LiteralPath $parentDir)) { New-Item -ItemType Directory -Path $parentDir -Force | Out-Null }',
+      '    $tmpZip = $TargetZip + ".tmp"',
+      '    if (Test-Path -LiteralPath $tmpZip) { Remove-Item -LiteralPath $tmpZip -Force }',
+      '    $maxBytes = [int64]($LimitMB * 1048576)',
+      '    $skipDirs = @(".git", ".hg", ".svn", "__pycache__", "node_modules", "`$recycle.bin", "system volume information")',
+      '    $skipRe = \'^(?i)(desktop\\.ini|thumbs\\.db|\\.ds_store|~\\$.*|.*\\.tmp|school_drive_portable.*\\.zip|school_drive_return_edits.*\\.zip|.*\\.bak_\\d{8}_\\d{6}.*)$\'',
+      '    $cloudMask = 0x00441000',
+      '    $mSources = New-Object System.Collections.Generic.List[object]',
+      '    $mFiles = New-Object System.Collections.Generic.List[object]',
+      '    $totPacked = 0; $totStubs = 0',
+      '    $fs = New-Object System.IO.FileStream($tmpZip, [System.IO.FileMode]::Create)',
+      '    $za = New-Object System.IO.Compression.ZipArchive($fs, [System.IO.Compression.ZipArchiveMode]::Create, $false)',
+      '    try {',
+      '        foreach ($src in $Sources) {',
+      '            $lbl = [string]$src.Label; $rootP = ([string]$src.Path).TrimEnd(\'\\\')',
+      '            if (-not (Test-Path -LiteralPath $rootP -PathType Container)) { continue }',
+      '            $sPacked = 0; $sStubs = 0',
+      '            $stk = New-Object System.Collections.Generic.Stack[string]; $stk.Push($rootP)',
+      '            while ($stk.Count -gt 0) {',
+      '                $cur = $stk.Pop()',
+      '                try { foreach ($sd in [System.IO.Directory]::GetDirectories($cur)) { $dn = [System.IO.Path]::GetFileName($sd); if (-not $dn.StartsWith(".") -and ($skipDirs -notcontains $dn.ToLowerInvariant())) { $stk.Push($sd) } } } catch {}',
+      '                try { $fls = [System.IO.Directory]::GetFiles($cur) } catch { continue }',
+      '                foreach ($fp in $fls) {',
+      '                    $fn = [System.IO.Path]::GetFileName($fp)',
+      '                    if ($fn -match $skipRe -or $fp -eq $TargetZip) { continue }',
+      '                    try { $fi = New-Object System.IO.FileInfo($fp) } catch { continue }',
+      '                    $rel = $fp.Substring($rootP.Length).TrimStart(\'\\\', \'/\') -replace \'\\\\\', \'/\'',
+      '                    $zp = "$lbl/$rel"',
+      '                    $ms = [int64]([DateTimeOffset]$fi.LastWriteTimeUtc).ToUnixTimeMilliseconds()',
+      '                    $unhyd = (([int]$fi.Attributes) -band $cloudMask) -ne 0',
+      '                    $big = $fi.Length -gt $maxBytes',
+      '                    if ($unhyd -or $big) {',
+      '                        $rsn = if ($unhyd) { "Cloud-only placeholder on school PC" } else { "Large file" }',
+      '                        $ent = $za.CreateEntry("$zp.stub.txt", [System.IO.Compression.CompressionLevel]::Fastest)',
+      '                        $sw = New-Object System.IO.StreamWriter($ent.Open(), [System.Text.Encoding]::UTF8)',
+      '                        $sw.Write("[Portable School Drive Placeholder]`r`nFile: $fn`r`nPath: $zp`r`nOriginal Size: $($fi.Length) bytes`r`nNote: $rsn.`r`n"); $sw.Close()',
+      '                        $sStubs++; $totStubs++',
+      '                        $mFiles.Add([ordered]@{ zipPath="$zp.stub.txt"; originalZipPath=$zp; sourceLabel=$lbl; relPath=$rel; size=$fi.Length; mtimeMs=$ms; stub=$true; stubReason=$rsn })',
+      '                    } else {',
+      '                        try {',
+      '                            [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($za, $fp, $zp, [System.IO.Compression.CompressionLevel]::Optimal) | Out-Null',
+      '                            $sPacked++; $totPacked++',
+      '                            $mFiles.Add([ordered]@{ zipPath=$zp; sourceLabel=$lbl; relPath=$rel; size=$fi.Length; mtimeMs=$ms; stub=$false })',
+      '                        } catch {}',
+      '                    }',
+      '                }',
+      '            }',
+      '            $mSources.Add([ordered]@{ label=$lbl; rootPath=$rootP; filesPacked=$sPacked; stubs=$sStubs })',
+      '        }',
+      '        $mObj = [ordered]@{ schema="mbm-portable-drive-v1"; generatedAt=(Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ"); machine=$env:COMPUTERNAME; sources=$mSources.ToArray(); totalPacked=$totPacked; totalStubs=$totStubs; files=$mFiles.ToArray() }',
+      '        $mEnt = $za.CreateEntry("DRIVE_MANIFEST.json", [System.IO.Compression.CompressionLevel]::Optimal)',
+      '        $msw = New-Object System.IO.StreamWriter($mEnt.Open(), (New-Object System.Text.UTF8Encoding($false)))',
+      '        $msw.Write(($mObj | ConvertTo-Json -Depth 6) + "`n"); $msw.Close()',
+      '    } finally { $za.Dispose(); $fs.Dispose() }',
+      '    if (Test-Path -LiteralPath $TargetZip) { Remove-Item -LiteralPath $TargetZip -Force }',
+      '    Move-Item -LiteralPath $tmpZip -Destination $TargetZip -Force',
+      '    return [ordered]@{ ok=$true; outZip=$TargetZip; totalPacked=$totPacked; totalStubs=$totStubs }',
+      '}',
+      'function Invoke-ApplyReturnEdits([string]$EditsZipPath, [hashtable]$SourceMap) {',
+      '    if (-not (Test-Path -LiteralPath $EditsZipPath -PathType Leaf)) { throw "Return edits zip not found: $EditsZipPath" }',
+      '    $stamp = (Get-Date).ToString("yyyyMMdd_HHmmss")',
+      '    $applied = New-Object System.Collections.Generic.List[string]',
+      '    $backups = New-Object System.Collections.Generic.List[string]',
+      '    $za = [System.IO.Compression.ZipFile]::OpenRead($EditsZipPath)',
+      '    try {',
+      '        foreach ($entry in $za.Entries) {',
+      '            if ([string]::IsNullOrEmpty($entry.Name)) { continue }',
+      '            $norm = ($entry.FullName -replace \'\\\\\', \'/\').TrimStart(\'/\')',
+      '            if ($norm -in @("RETURN_EDITS_MANIFEST.json", "DRIVE_MANIFEST.json")) { continue }',
+      '            $parts = $norm -split \'/\'',
+      '            if ($parts.Count -lt 2 -or ($parts -contains "..")) { continue }',
+      '            $lbl = $parts[0]; $rel = ($parts[1..($parts.Count - 1)] -join \'\\\')',
+      '            $root = $SourceMap[$lbl]',
+      '            if (-not $root -and $SourceMap.Count -eq 1) { $root = @($SourceMap.Values)[0] }',
+      '            if (-not $root) { continue }',
+      '            $rootFull = [System.IO.Path]::GetFullPath($root).TrimEnd(\'\\\')',
+      '            $destFull = [System.IO.Path]::GetFullPath((Join-Path $rootFull $rel))',
+      '            if (-not $destFull.StartsWith($rootFull + "\\", [System.StringComparison]::OrdinalIgnoreCase)) { continue }',
+      '            $destDir = Split-Path -Parent $destFull',
+      '            if (-not (Test-Path -LiteralPath $destDir)) { New-Item -ItemType Directory -Path $destDir -Force | Out-Null }',
+      '            if (Test-Path -LiteralPath $destFull -PathType Leaf) {',
+      '                $bak = "$destFull.bak_$stamp"',
+      '                Copy-Item -LiteralPath $destFull -Destination $bak -Force; $backups.Add($bak)',
+      '            }',
+      '            [System.IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $destFull, $true)',
+      '            $applied.Add($destFull)',
+      '        }',
+      '    } finally { $za.Dispose() }',
+      '    return [ordered]@{ ok=$true; appliedCount=$applied.Count; appliedFiles=$applied; backupsCreated=$backups }',
+      '}',
+      'if ($Headless -or $SourceSpecs.Count -gt 0 -or $OutZip -or $ApplyEditsZip) {',
+      '    $parsed = New-Object System.Collections.Generic.List[object]; $sMap = @{}',
+      '    if ($SourceSpecs.Count -gt 0) {',
+      '        foreach ($rawSp in $SourceSpecs) { foreach ($sp in ($rawSp -split ";")) { if ([string]::IsNullOrWhiteSpace($sp)) { continue }',
+      '            if ($sp -match "^([^=]+)=(.+)$" -and -not (Test-Path -LiteralPath $sp)) { $l = Get-SafeLabel $Matches[1]; $p = (Resolve-Path -LiteralPath $Matches[2]).Path }',
+      '            else { $p = (Resolve-Path -LiteralPath $sp).Path; $l = Get-SafeLabel (Split-Path $p -Leaf) }',
+      '            $parsed.Add([PSCustomObject]@{ Label=$l; Path=$p }); $sMap[$l] = $p',
+      '        } }',
+      '    } else { foreach ($d in (Find-SchoolSources)) { $parsed.Add($d); $sMap[$d.Label] = $d.Path } }',
+      '    if ($ManifestZip -and (Test-Path -LiteralPath $ManifestZip)) {',
+      '        $mza = [System.IO.Compression.ZipFile]::OpenRead($ManifestZip)',
+      '        try { $me = $mza.GetEntry("DRIVE_MANIFEST.json"); if ($me) { $sr = New-Object System.IO.StreamReader($me.Open(), [System.Text.Encoding]::UTF8); $mObj = $sr.ReadToEnd() | ConvertFrom-Json; $sr.Close(); foreach ($ms in @($mObj.sources)) { if ($ms.label -and $ms.rootPath -and -not $sMap.ContainsKey($ms.label) -and (Test-Path -LiteralPath $ms.rootPath)) { $sMap[$ms.label] = $ms.rootPath } } } } finally { $mza.Dispose() }',
+      '    }',
+      '    if ($ApplyEditsZip) { $res = Invoke-ApplyReturnEdits -EditsZipPath $ApplyEditsZip -SourceMap $sMap; Write-Output ("BAT_APPLY_GREEN " + ($res | ConvertTo-Json -Compress)); exit 0 }',
+      '    if ($OutZip) { $res = Build-PortableDriveZip -Sources $parsed.ToArray() -TargetZip $OutZip -LimitMB $MaxFileMB; Write-Output ("BAT_PACK_GREEN " + ($res | ConvertTo-Json -Compress)); exit 0 }',
+      '}',
+      'Add-Type -AssemblyName System.Windows.Forms; Add-Type -AssemblyName System.Drawing',
+      '[System.Windows.Forms.Application]::EnableVisualStyles()',
+      '$form = New-Object System.Windows.Forms.Form; $form.Text = "Made by Matt - School Drive Portable Bridge"; $form.Size = New-Object System.Drawing.Size(660, 480); $form.StartPosition = "CenterScreen"; $form.Font = New-Object System.Drawing.Font("Segoe UI", 9.5)',
+      '$lbl = New-Object System.Windows.Forms.Label; $lbl.Text = "1. Tick the school drives or synced cloud folders to pack for home / mobile use inside My tools:"; $lbl.Location = New-Object System.Drawing.Point(16, 14); $lbl.Size = New-Object System.Drawing.Size(620, 34); $form.Controls.Add($lbl)',
+      '$chk = New-Object System.Windows.Forms.CheckedListBox; $chk.Location = New-Object System.Drawing.Point(16, 50); $chk.Size = New-Object System.Drawing.Size(612, 160); $chk.CheckOnClick = $true',
+      '$items = New-Object System.Collections.Generic.List[object]',
+      'foreach ($d in (Find-SchoolSources)) { $items.Add($d); [void]$chk.Items.Add("$($d.Label)  [$($d.Kind)]  ->  $($d.Path)", $true) }',
+      '$form.Controls.Add($chk)',
+      '$btnAdd = New-Object System.Windows.Forms.Button; $btnAdd.Text = "+ Add Folder / Drive..."; $btnAdd.Location = New-Object System.Drawing.Point(16, 218); $btnAdd.Size = New-Object System.Drawing.Size(185, 32)',
+      '$btnAdd.Add_Click({ $fbd = New-Object System.Windows.Forms.FolderBrowserDialog; if ($fbd.ShowDialog() -eq "OK" -and $fbd.SelectedPath) { $o = [PSCustomObject]@{ Label=(Get-SafeLabel (Split-Path $fbd.SelectedPath -Leaf)); Path=$fbd.SelectedPath; Kind="Custom" }; $items.Add($o); [void]$chk.Items.Add("$($o.Label)  [Custom]  ->  $($o.Path)", $true) } })',
+      '$form.Controls.Add($btnAdd)',
+      '$lblOut = New-Object System.Windows.Forms.Label; $lblOut.Text = "2. Save SCHOOL_DRIVE_PORTABLE.zip to (e.g. USB, Downloads, or personal cloud folder):"; $lblOut.Location = New-Object System.Drawing.Point(16, 262); $lblOut.Size = New-Object System.Drawing.Size(612, 22); $form.Controls.Add($lblOut)',
+      '$txtOut = New-Object System.Windows.Forms.TextBox; $txtOut.Location = New-Object System.Drawing.Point(16, 286); $txtOut.Size = New-Object System.Drawing.Size(490, 28); $txtOut.Text = (Join-Path ([Environment]::GetFolderPath("Desktop")) "SCHOOL_DRIVE_PORTABLE.zip"); $form.Controls.Add($txtOut)',
+      '$btnBrw = New-Object System.Windows.Forms.Button; $btnBrw.Text = "Browse..."; $btnBrw.Location = New-Object System.Drawing.Point(514, 284); $btnBrw.Size = New-Object System.Drawing.Size(114, 30)',
+      '$btnBrw.Add_Click({ $sfd = New-Object System.Windows.Forms.SaveFileDialog; $sfd.Filter = "ZIP Archive (*.zip)|*.zip"; $sfd.FileName = "SCHOOL_DRIVE_PORTABLE.zip"; if ($sfd.ShowDialog() -eq "OK") { $txtOut.Text = $sfd.FileName } })',
+      '$form.Controls.Add($btnBrw)',
+      '$statusLbl = New-Object System.Windows.Forms.Label; $statusLbl.Location = New-Object System.Drawing.Point(16, 384); $statusLbl.Size = New-Object System.Drawing.Size(612, 46); $statusLbl.Text = "Ready. Hidden system files and online-only placeholders are skipped safely."; $form.Controls.Add($statusLbl)',
+      '$btnPack = New-Object System.Windows.Forms.Button; $btnPack.Text = "Pack Portable Drive (.zip) Now"; $btnPack.Location = New-Object System.Drawing.Point(16, 330); $btnPack.Size = New-Object System.Drawing.Size(295, 42); $btnPack.BackColor = [System.Drawing.Color]::FromArgb(21, 62, 100); $btnPack.ForeColor = [System.Drawing.Color]::White',
+      '$btnPack.Add_Click({ $sel = @(); foreach ($idx in $chk.CheckedIndices) { $sel += $items[$idx] }; if ($sel.Count -eq 0) { $statusLbl.Text = "Tick at least one folder above first."; return }; $statusLbl.Text = "Packing folders... please wait."; $form.Refresh(); $r = Build-PortableDriveZip -Sources $sel -TargetZip $txtOut.Text; $statusLbl.Text = "Done! Packed $($r.totalPacked) file(s) ($($r.totalStubs) cloud placeholders skipped) -> $($r.outZip)" })',
+      '$form.Controls.Add($btnPack)',
+      '$btnApply = New-Object System.Windows.Forms.Button; $btnApply.Text = "Apply Home Edits (.zip)..."; $btnApply.Location = New-Object System.Drawing.Point(324, 330); $btnApply.Size = New-Object System.Drawing.Size(304, 42)',
+      '$btnApply.Add_Click({ $ofd = New-Object System.Windows.Forms.OpenFileDialog; $ofd.Filter = "Home Edits ZIP (*.zip)|*.zip"; $ofd.Title = "Select SCHOOL_DRIVE_RETURN_EDITS.zip"; if ($ofd.ShowDialog() -eq "OK") { $mp = @{}; foreach ($it in $items) { $mp[$it.Label] = $it.Path }; $r = Invoke-ApplyReturnEdits -EditsZipPath $ofd.FileName -SourceMap $mp; $statusLbl.Text = "Applied $($r.appliedCount) edited file(s) back to school drives (.bak backups saved)!" } })',
+      '$form.Controls.Add($btnApply)',
+      '[void]$form.ShowDialog()'
+    ];
+    return new File([lines.join('\r\n') + '\r\n'], 'School_Drive_Bridge.bat', { type: 'application/octet-stream', lastModified: Date.now() });
   }
 
   function buildVirtualDirFromFileList(fileList, fallbackRootName){
@@ -20067,6 +20560,8 @@ initPaperworkSection();
         cloudSnapshotHandles.delete(srcKey);
         try { await idbDelete(HANDLE_STORE, idbKeyForSource(srcKey)); } catch (e) {}
         try { await idbDelete(HANDLE_STORE, DIRECT_FILES_KEY_PREFIX + srcKey); } catch (e) {}
+        try { await idbDelete(HANDLE_STORE, PORTABLE_ZIP_KEY_PREFIX + srcKey); } catch (e) {}
+        try { await idbDelete(HANDLE_STORE, PORTABLE_EDITS_KEY_PREFIX + srcKey); } catch (e) {}
         if (cloudSource === srcKey) {
           cloudSource = 'shared';
           cloudPathStack = [];
@@ -20229,7 +20724,14 @@ initPaperworkSection();
     const sortBy = $('aaaCloudSortSelect')?.value || 'name';
     const filtered = cloudEntries.filter(item => {
       if (shouldHideSysEntry(item.name)) return false;
-      if (cloudFilterCat !== 'all') {
+      if (cloudFilterCat === 'recent7d') {
+        if (item.kind === 'directory') {
+          if (!q && !cloudSearchMode) return true;
+          return false;
+        }
+        const sevenDaysAgo = Date.now() - 7 * 86400000;
+        if (!item.lastModified || item.lastModified < sevenDaysAgo) return false;
+      } else if (cloudFilterCat !== 'all') {
         if (item.kind === 'directory') {
           if (!q && !cloudSearchMode) return true;
           if (cloudFilterCat !== 'folder') return false;
@@ -20303,8 +20805,10 @@ initPaperworkSection();
       if (item.kind === 'directory') {
         metaParts.push('Folder →');
       } else {
-        if (isEditableCloudFile(item.name)) metaParts.push('Editable');
+        if (item.editedAtHome) metaParts.push('✏️ Edited at home');
+        else if (isEditableCloudFile(item.name)) metaParts.push('Editable');
         if (item.unhydrated) metaParts.push('Cloud-only');
+        else if (item.isStub) metaParts.push('☁️ Placeholder');
         else if (Number.isFinite(item.size)) metaParts.push(formatBytes(item.size));
         if (item.lastModified) metaParts.push(formatUkDateTime(item.lastModified));
       }
@@ -20365,9 +20869,20 @@ initPaperworkSection();
         }
       }
       const visibleFiles = raw.filter(x => x.kind === 'file' && !HIDDEN_SYS_RE.test(x.name));
-      if (visibleFiles.length <= 120) {
-        for (let i = 0; i < visibleFiles.length; i += 12) {
-          await Promise.all(visibleFiles.slice(i, i + 12).map(async it => {
+      const needLiveStat = [];
+      visibleFiles.forEach(it => {
+        if (it.handle?._quickMeta) {
+          it.size = it.handle._quickMeta.size;
+          it.lastModified = it.handle._quickMeta.lastModified || 0;
+          it.isStub = !!it.handle._quickMeta.isStub;
+          it.editedAtHome = !!it.handle._quickMeta.editedAtHome;
+        } else {
+          needLiveStat.push(it);
+        }
+      });
+      if (needLiveStat.length <= 120) {
+        for (let i = 0; i < needLiveStat.length; i += 12) {
+          await Promise.all(needLiveStat.slice(i, i + 12).map(async it => {
             try {
               const f = await it.handle.getFile();
               it.size = f.size;
@@ -20413,12 +20928,21 @@ initPaperworkSection();
     for (let i = 0; i < files.length; i += 12) {
       await Promise.all(files.slice(i, i + 12).map(async f => {
         try {
-          const file = await f.h.getFile();
-          const lm = file.lastModified || 0;
+          let lm = 0, sz = 0, isStub = false, editedAtHome = false;
+          if (f.h?._quickMeta) {
+            lm = f.h._quickMeta.lastModified || 0;
+            sz = f.h._quickMeta.size || 0;
+            isStub = !!f.h._quickMeta.isStub;
+            editedAtHome = !!f.h._quickMeta.editedAtHome;
+          } else {
+            const file = await f.h.getFile();
+            lm = file.lastModified || 0;
+            sz = file.size;
+          }
           if (lm >= since) hits.push({
             key: 'file:' + [...f.relSegs, f.name].join('/'), name: f.name, kind: 'file', handle: f.h, parentDirHandle: f.dirH,
             ext: fileExt(f.name), cat: fileCategory(f.name, 'file'), relDir: f.relSegs.length ? f.relSegs.join(' / ') : root.name,
-            pathSegments: f.relSegs, size: file.size, lastModified: lm
+            pathSegments: f.relSegs, size: sz, lastModified: lm, isStub, editedAtHome
           });
         } catch (e) { unread++; }
       }));
@@ -21325,6 +21849,31 @@ initPaperworkSection();
       return true;
     }
 
+    // 1b. Mounted Portable School Drive (.zip): save straight into the virtual drive + IndexedDB and queue for SCHOOL_DRIVE_RETURN_EDITS.zip
+    const activeRoot = activeRootHandle();
+    if (activeRoot && activeRoot.isPortableZipDrive) {
+      const rawRel = item?.handle?._zipRelPath
+        || (curDir?._relPath ? (curDir._relPath + '/' + item.name) : item.name);
+      if (item?.handle) {
+        item.handle._file = updatedFile;
+        item.handle._quickMeta = {
+          size: updatedFile.size,
+          lastModified: updatedFile.lastModified || Date.now(),
+          isStub: false,
+          editedAtHome: true
+        };
+      }
+      await recordPortableDriveEdit(cloudSource, activeRoot, rawRel, updatedFile);
+      cloudSelectedFile = updatedFile;
+      const totEdits = activeRoot._editedFiles ? activeRoot._editedFiles.size : 1;
+      if ($('aaaCloudStatus')) {
+        $('aaaCloudStatus').textContent = '✓ Saved "' + item.name + '" in Portable School Drive ('
+          + totEdits + ' home edit' + (totEdits === 1 ? '' : 's')
+          + ' remembered — click "📤 Export Home Edits" above when ready to apply back at school).';
+      }
+      return true;
+    }
+
     // 2. Direct write to live FileSystemFileHandle (either from live directory handle, showOpenFilePicker, or previously upgraded handle)
     const directHandle = (item?.handle && typeof item.handle.createWritable === 'function')
       ? item.handle
@@ -21827,6 +22376,13 @@ initPaperworkSection();
           const entries = Array.from(zipMap.values());
           metaEl.textContent = baseMeta + ' · ' + entries.length + ' archived item(s)';
           const wrap = el('div', {});
+          const mountZipBar = el('div', { class: 'row', style: 'margin:0 0 8px' });
+          const mountZipTreeBtn = el('button', { type: 'button', class: 'primary' }, '📂 Browse .zip as Folder Tree');
+          mountZipTreeBtn.onclick = async () => {
+            await mountPortableZipAsVirtualDrive(file, cloudSource, true);
+          };
+          mountZipBar.append(mountZipTreeBtn, el('span', { class: 'hint', style: 'font-size:13.5px' }, 'Mounts this archive as a navigable, editable folder tree'));
+          wrap.append(mountZipBar);
           const innerView = el('div', { style: 'margin-top:8px' });
           const ul = el('div', { style: 'display:grid;gap:4px' });
           entries.slice(0, 150).forEach(ent => {
@@ -21891,7 +22447,20 @@ initPaperworkSection();
           const directList = await idbGet(HANDLE_STORE, DIRECT_FILES_KEY_PREFIX + src);
           if (Array.isArray(directList) && directList.length) {
             const bundle = buildVirtualDirFromFileHandles(cloudSlotLabel(src) + ' (files)', directList);
-            if (bundle) cloudRootHandles.set(src, bundle);
+            if (bundle) {
+              cloudRootHandles.set(src, bundle);
+              continue;
+            }
+          }
+        } catch (e) {}
+        try {
+          const savedPortable = await idbGet(HANDLE_STORE, PORTABLE_ZIP_KEY_PREFIX + src);
+          if (savedPortable && savedPortable.bytes) {
+            const savedEdits = await idbGet(HANDLE_STORE, PORTABLE_EDITS_KEY_PREFIX + src);
+            const rawArr = savedPortable.bytes instanceof Uint8Array ? savedPortable.bytes : new Uint8Array(savedPortable.bytes);
+            const buf = rawArr.buffer.slice(rawArr.byteOffset, rawArr.byteOffset + rawArr.byteLength);
+            const vDrive = await buildVirtualDriveFromPortableZip(buf, savedPortable.name || 'SCHOOL_DRIVE_PORTABLE.zip', savedEdits);
+            if (vDrive) cloudRootHandles.set(src, vDrive);
           }
         } catch (e) {}
       }
@@ -21966,6 +22535,7 @@ initPaperworkSection();
       if (detachBtn) detachBtn.hidden = true;
       if (bodyWrap) bodyWrap.hidden = true;
       if (saveBar) saveBar.hidden = true;
+      refreshPortableDriveUi();
       renderCloudPinsBar();
       return;
     }
@@ -21986,36 +22556,49 @@ initPaperworkSection();
       if (detachBtn) detachBtn.hidden = false;
       if (bodyWrap) bodyWrap.hidden = true;
       if (saveBar) saveBar.hidden = true;
+      refreshPortableDriveUi();
       if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = '"' + root.name + '" is remembered for ' + slotTitle + '. Tap Reconnect above to view and edit files.';
       return;
     }
 
     const isSnapshot = !!root.isSnapshot;
+    const isPortableZip = !!root.isPortableZipDrive;
     const isDirectBundle = !!root.isDirectFilesBundle;
     const canManageFolder = !isDirectBundle && typeof root.getFileHandle === 'function';
     const canDirectExport = !isSnapshot && !isDirectBundle && typeof root.getFileHandle === 'function' && cloudSource !== 'drive';
 
     if (badge) {
       badge.className = 'pill ok';
-      badge.textContent = (isDirectBundle ? '📄 Editable files: ' : (isSnapshot ? '📂 System-safe folder: ' : '🟢 Live folder: ')) + root.name;
+      badge.textContent = (isPortableZip ? '📦 Portable School Drive: ' : (isDirectBundle ? '📄 Editable files: ' : (isSnapshot ? '📂 System-safe folder: ' : '🟢 Live folder: '))) + root.name;
     }
     if (navDot) { navDot.hidden = false; navDot.textContent = '✓'; }
     if (attachBtn) attachBtn.textContent = 'Change folder';
     if (reconBtn) reconBtn.hidden = true;
     if (refBtn) refBtn.hidden = false;
     if (newFileBtn) newFileBtn.hidden = !canManageFolder || isDrive;
-    if (uploadBtn) uploadBtn.hidden = !(!isSnapshot && !isDirectBundle && !isDrive);
+    if (uploadBtn) uploadBtn.hidden = !((!isSnapshot || isPortableZip) && !isDirectBundle && !isDrive);
     if (pinBtn) pinBtn.hidden = isDirectBundle;
     if (newDirBtn) newDirBtn.hidden = !canManageFolder || isDrive;
     if (detachBtn) detachBtn.hidden = false;
     if (bodyWrap) bodyWrap.hidden = false;
     if (saveBar) saveBar.hidden = !canDirectExport;
     if ($('aaaPullCloudSyncBtn')) $('aaaPullCloudSyncBtn').hidden = isDirectBundle;
+    refreshPortableDriveUi();
 
     if (!cloudPathStack.length || cloudPathStack[0].handle !== root) {
-      cloudPathStack = [{ name: root.name, handle: root }];
+      if (isPortableZip) {
+        const topDirs = Array.from(root._children?.values?.() || []).filter(c => c.kind === 'directory');
+        const topFiles = Array.from(root._children?.values?.() || []).filter(c => c.kind === 'file');
+        if (topDirs.length === 1 && topFiles.length === 0) {
+          cloudPathStack = [{ name: root.name, handle: root }, { name: topDirs[0].name, handle: topDirs[0] }];
+        } else {
+          cloudPathStack = [{ name: root.name, handle: root }];
+        }
+      } else {
+        cloudPathStack = [{ name: root.name, handle: root }];
+      }
     }
-    if (autoLoad) await loadCurrentCloudFolder();
+    if (autoLoad || isPortableZip) await loadCurrentCloudFolder();
     else renderCloudPinsBar();
   }
 
@@ -22132,6 +22715,8 @@ initPaperworkSection();
     closeCloudPreview();
     if ($('aaaSystemFolderHelpBar')) $('aaaSystemFolderHelpBar').hidden = true;
     try { await idbDelete(HANDLE_STORE, DIRECT_FILES_KEY_PREFIX + srcKey); } catch (e) {}
+    try { await idbDelete(HANDLE_STORE, PORTABLE_ZIP_KEY_PREFIX + srcKey); } catch (e) {}
+    try { await idbDelete(HANDLE_STORE, PORTABLE_EDITS_KEY_PREFIX + srcKey); } catch (e) {}
     try { await idbSet(HANDLE_STORE, idbKeyForSource(srcKey), handle); } catch (e) {}
     await syncCloudState(true);
   }
@@ -22178,6 +22763,8 @@ initPaperworkSection();
       cloudRootHandles.set(cloudSource, bundle);
       cloudSnapshotHandles.delete(cloudSource);
       try { await idbDelete(HANDLE_STORE, idbKeyForSource(cloudSource)); } catch (e) {}
+      try { await idbDelete(HANDLE_STORE, PORTABLE_ZIP_KEY_PREFIX + cloudSource); } catch (e) {}
+      try { await idbDelete(HANDLE_STORE, PORTABLE_EDITS_KEY_PREFIX + cloudSource); } catch (e) {}
       try { await idbSet(HANDLE_STORE, DIRECT_FILES_KEY_PREFIX + cloudSource, handles); } catch (e) {}
       cloudPathStack = [{ name: bundle.name, handle: bundle }];
       cloudSearchMode = false;
@@ -22210,10 +22797,54 @@ initPaperworkSection();
     await syncCloudState(true);
   });
 
+  $('aaaMountPortableZipBtn')?.addEventListener('click', () => $('aaaMountPortableZipInput')?.click());
+  $('aaaMountPortableZipInput')?.addEventListener('change', async e => {
+    const zipFile = e.target.files?.[0];
+    if (!zipFile) return;
+    try {
+      await mountPortableZipAsVirtualDrive(zipFile, cloudSource, true);
+    } catch (err) {
+      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Could not mount ZIP archive (' + (err?.message || 'invalid ZIP') + ').';
+    }
+    e.target.value = '';
+  });
+  $('aaaExportReturnEditsBtn')?.addEventListener('click', async () => {
+    try {
+      const outZip = await buildReturnEditsZipFile(cloudSource);
+      if (!outZip) {
+        if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'No home edits queued yet — edit or create any file in the mounted Portable School Drive first.';
+        return;
+      }
+      downloadFile(outZip);
+      if ($('aaaCloudStatus')) {
+        $('aaaCloudStatus').textContent = '✓ Exported "' + outZip.name + '" — open the School PC Bridge on your work computer and click "Apply Home Edits (.zip)..." to write every change back with .bak backups.';
+      }
+    } catch (err) {
+      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Could not build return edits archive (' + (err?.message || 'error') + ').';
+    }
+  });
+  $('aaaDownloadDriveBridgeBtn')?.addEventListener('click', () => {
+    const batFile = buildSchoolDriveBridgeBatFile();
+    downloadFile(batFile);
+    if ($('aaaCloudStatus')) {
+      $('aaaCloudStatus').textContent = '✓ Downloaded "School_Drive_Bridge.bat" — double-click it on your Windows school PC (zero install) to pack your school cloud folders and connected drives into SCHOOL_DRIVE_PORTABLE.zip.';
+    }
+  });
+
   $('aaaMobileFilesBtn')?.addEventListener('click', () => $('aaaMobileFilesInput')?.click());
   $('aaaMobileFilesInput')?.addEventListener('change', async e => {
     const files = Array.from(e.target.files || []);
     if (!files.length) return;
+    if (files.length === 1 && /\.zip$/i.test(files[0].name)) {
+      try {
+        const zm = await readZipEntries(await files[0].arrayBuffer());
+        if (/^SCHOOL_DRIVE_PORTABLE/i.test(files[0].name) || zm.has('DRIVE_MANIFEST.json')) {
+          await mountPortableZipAsVirtualDrive(files[0], cloudSource, true);
+          e.target.value = '';
+          return;
+        }
+      } catch (err) {}
+    }
     const vRoot = createVirtualDirNode(cloudSlotLabel(cloudSource) + ' (' + files.length + ' file' + (files.length === 1 ? '' : 's') + ')');
     files.forEach(f => vRoot._children.set(f.name, createVirtualFileNode(f.name, f, null)));
     cloudSnapshotHandles.set(cloudSource, vRoot);
@@ -22306,6 +22937,16 @@ initPaperworkSection();
       const hasDirectoryEntry = items.some(it => {
         try { return it.webkitGetAsEntry && it.webkitGetAsEntry()?.isDirectory; } catch (err) { return false; }
       });
+
+      if (!hasDirectoryEntry && rawDroppedFiles.length === 1 && /\.zip$/i.test(rawDroppedFiles[0].name)) {
+        try {
+          const zm = await readZipEntries(await rawDroppedFiles[0].arrayBuffer());
+          if (/^SCHOOL_DRIVE_PORTABLE/i.test(rawDroppedFiles[0].name) || zm.has('DRIVE_MANIFEST.json')) {
+            await mountPortableZipAsVirtualDrive(rawDroppedFiles[0], cloudSource, true);
+            return;
+          }
+        } catch (err) {}
+      }
       if (!hasDirectoryEntry && curDir && !curDir.isSnapshot && !curDir.isDirectFilesBundle && typeof curDir.getFileHandle === 'function' && rawDroppedFiles.length) {
         if (await verifyDirPermission(activeRootHandle(), 'readwrite')) {
           let copied = 0;
@@ -22383,6 +23024,8 @@ initPaperworkSection();
       if (cloudSource === 'shared') sharedCloudHandle = null;
       try { await idbDelete(HANDLE_STORE, idbKeyForSource(cloudSource)); } catch (e) {}
       try { await idbDelete(HANDLE_STORE, DIRECT_FILES_KEY_PREFIX + cloudSource); } catch (e) {}
+      try { await idbDelete(HANDLE_STORE, PORTABLE_ZIP_KEY_PREFIX + cloudSource); } catch (e) {}
+      try { await idbDelete(HANDLE_STORE, PORTABLE_EDITS_KEY_PREFIX + cloudSource); } catch (e) {}
       if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Detached ' + label + ' handle from this browser.';
     }
     cloudPathStack = [];
@@ -22492,6 +23135,11 @@ initPaperworkSection();
         await wr.close();
       } else {
         fh._file = initialFile;
+        fh._quickMeta = { size: initialFile.size, lastModified: initialFile.lastModified || Date.now(), isStub: false, editedAtHome: !!activeRootHandle()?.isPortableZipDrive };
+        if (activeRootHandle()?.isPortableZipDrive) {
+          const relNew = fh._zipRelPath || (curDir._relPath ? (curDir._relPath + '/' + base) : base);
+          await recordPortableDriveEdit(cloudSource, activeRootHandle(), relNew, initialFile);
+        }
       }
       if ($('aaaCloudNewFileNameInput')) $('aaaCloudNewFileNameInput').value = '';
       if ($('aaaCloudNewFileWrap')) $('aaaCloudNewFileWrap').hidden = true;
@@ -22513,9 +23161,28 @@ initPaperworkSection();
   $('aaaUploadToCloudInput')?.addEventListener('change', async e => {
     const files = Array.from(e.target.files || []);
     if (!files.length) return;
-    const curDir = cloudPathStack[cloudPathStack.length - 1]?.handle || activeRootHandle();
-    if (!curDir || curDir.isSnapshot || typeof curDir.getFileHandle !== 'function') return;
-    if (!(await verifyDirPermission(activeRootHandle(), 'readwrite'))) {
+    const root = activeRootHandle();
+    const curDir = cloudPathStack[cloudPathStack.length - 1]?.handle || root;
+    if (!curDir || typeof curDir.getFileHandle !== 'function') return;
+    if (root?.isPortableZipDrive) {
+      let count = 0;
+      for (const f of files) {
+        try {
+          const fh = await curDir.getFileHandle(f.name, { create: true });
+          fh._file = f;
+          fh._quickMeta = { size: f.size, lastModified: f.lastModified || Date.now(), isStub: false, editedAtHome: true };
+          const relUp = fh._zipRelPath || (curDir._relPath ? (curDir._relPath + '/' + f.name) : f.name);
+          await recordPortableDriveEdit(cloudSource, root, relUp, f);
+          count++;
+        } catch (err) {}
+      }
+      e.target.value = '';
+      await loadCurrentCloudFolder();
+      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = '✓ Added ' + count + ' file(s) into "' + curDir.name + '" (queued in Home Edits for school return).';
+      return;
+    }
+    if (curDir.isSnapshot) return;
+    if (!(await verifyDirPermission(root, 'readwrite'))) {
       if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Write permission is required to add files into this folder.';
       e.target.value = '';
       return;
@@ -22604,7 +23271,17 @@ initPaperworkSection();
         await wr.write(origFile);
         await wr.close();
       } else {
-        newFh._file = new File([origFile], nextName, { type: origFile.type, lastModified: Date.now() });
+        const renamedFile = new File([origFile], nextName, { type: origFile.type, lastModified: Date.now() });
+        newFh._file = renamedFile;
+        newFh._quickMeta = { size: renamedFile.size, lastModified: renamedFile.lastModified, isStub: false, editedAtHome: !!activeRootHandle()?.isPortableZipDrive };
+        if (activeRootHandle()?.isPortableZipDrive) {
+          const root = activeRootHandle();
+          const oldRel = normalizePortableRelPath(root, item.handle?._zipRelPath || (dir._relPath ? (dir._relPath + '/' + item.name) : item.name), item.name);
+          root._editedFiles?.delete(oldRel);
+          root._editedRawRecords?.delete(oldRel);
+          const nextRel = newFh._zipRelPath || (dir._relPath ? (dir._relPath + '/' + nextName) : nextName);
+          await recordPortableDriveEdit(cloudSource, root, nextRel, renamedFile);
+        }
       }
       await dir.removeEntry(item.name);
       if ($('aaaCloudRenameWrap')) $('aaaCloudRenameWrap').hidden = true;
@@ -26065,15 +26742,34 @@ initPaperworkSection();
     e.target.value = '';
   });
   $('aaaPullCloudSyncBtn')?.addEventListener('click', async () => {
-    const curDir = cloudPathStack[cloudPathStack.length - 1]?.handle || activeRootHandle();
+    const root = activeRootHandle();
+    const curDir = cloudPathStack[cloudPathStack.length - 1]?.handle || root;
     if (!curDir || typeof curDir.getFileHandle !== 'function') return;
+    let syncFile = null;
     try {
       const fh = await curDir.getFileHandle('MY_TOOLS_LIVE_SYNC.json');
-      const f = await fh.getFile();
-      applyPhoneSyncPayload(JSON.parse(await f.text()), $('aaaCloudStatus'));
-    } catch (e) {
-      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'No MY_TOOLS_LIVE_SYNC.json found in "' + curDir.name + '" yet — click Sync on your school PC first.';
+      syncFile = await fh.getFile();
+    } catch (e) {}
+    if (!syncFile && root && typeof root.entries === 'function') {
+      try {
+        for await (const [, subH] of root.entries()) {
+          if (subH?.kind === 'directory' && typeof subH.getFileHandle === 'function') {
+            try {
+              const subFh = await subH.getFileHandle('MY_TOOLS_LIVE_SYNC.json');
+              const cand = await subFh.getFile();
+              if (!syncFile || (cand.lastModified || 0) > (syncFile.lastModified || 0)) syncFile = cand;
+            } catch (innerE) {}
+          }
+        }
+      } catch (e) {}
     }
+    if (syncFile) {
+      try {
+        applyPhoneSyncPayload(JSON.parse(await syncFile.text()), $('aaaCloudStatus'));
+        return;
+      } catch (err) {}
+    }
+    if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'No MY_TOOLS_LIVE_SYNC.json found in "' + curDir.name + '" yet — click Sync on your school PC first.';
   });
   renderPhoneSyncStatus();
 
@@ -28457,6 +29153,9 @@ initPaperworkSection();
     openSchoolCloudViewer,
     attachCloudHandleForTest,
     attachSharedCloudHandleForTest,
+    mountPortableZipAsVirtualDrive,
+    buildReturnEditsZipFile,
+    buildSchoolDriveBridgeBatFile,
     onLessonTallied,
     flushPendingAutoEod,
     openEodPrintModal,
