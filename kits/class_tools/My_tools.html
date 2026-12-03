@@ -1059,6 +1059,7 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
     <button type="button" id="morningUndoBtn">Undo</button>
   </div>
   <div id="aaaDriftRadarBox" class="aaa-drift-box" hidden role="region" aria-label="Early-warning pattern and celebration radar"></div>
+  <div id="aaaSoonBox" class="hub-box" style="margin:8px 0" hidden role="region" aria-label="Coming up and follow-ups"></div>
   <div id="morningRollList" class="roll-grid" role="region" aria-label="Morning attendance roll"></div>
   <h3 id="c2CatchupHeading" style="margin-top:12px" tabindex="-1">Catch-up ready now</h3>
   <p class="hint" id="morningReadyHint">Open catch-ups for pupils who are in today, oldest first.</p>
@@ -1141,9 +1142,51 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
   <div id="aaaQuickLinksShelf" class="row" style="margin:8px 0;align-items:center" hidden></div>
   <details id="aaaWebmailDetails" class="hub-box" style="margin:8px 0">
     <summary>School webmail and my school links (this device only)</summary>
-    <p class="hint" style="margin:6px 0">Buttons marked ✉️ open a new message with the subject and summary filled in. You press send; this page sends nothing. The link text always uses Pupil N. What you save here stays in this browser and is left out of backups.</p>
+    <p class="hint" style="margin:6px 0">Buttons marked ✉️ open a new message with the subject and summary filled in. You press send; this page sends nothing. The link text always uses Pupil N. What you save here stays in this browser and is left out of backups. Where the buttons are: Day &gt; End-of-day pack; the weekly matrix; the leadership pack; and beside Save Cover / Supply Sheet below.</p>
     <div id="aaaWebmailBox" style="display:flex;flex-direction:column;gap:6px"></div>
     <p id="aaaWebmailStatus" class="status" role="status" aria-live="polite" style="margin:6px 0 0"></p>
+  </details>
+
+  <details id="aaaCalendarDetails" class="hub-box" style="margin:8px 0">
+    <summary>Calendar files: reviews, meetings and deadlines (this device only)</summary>
+    <p class="hint" style="margin:6px 0">Save an invite from your calendar as a file (.ics) and load it here. The Morning check-in then warns you in the week before. Only the title, date and time are kept; names in your class names list are swapped for Pupil N. Nothing is uploaded and these are left out of backups.</p>
+    <div class="row" style="margin:0">
+      <button type="button" id="aaaCalendarPickBtn" class="primary">Load calendar file (.ics)</button>
+      <input type="file" id="aaaCalendarFile" accept=".ics,text/calendar" aria-label="Calendar file" hidden>
+      <button type="button" id="aaaCalendarClearBtn">Clear all</button>
+    </div>
+    <div id="aaaCalendarList" style="display:flex;flex-direction:column;gap:4px;margin:6px 0"></div>
+    <p class="hint" style="margin:6px 0 2px"><strong>Make a reminder file</strong> to open in your own calendar:</p>
+    <div class="row" style="margin:0">
+      <input type="text" id="aaaIcsTitleInput" maxlength="60" placeholder="What (e.g. Pupil 4 review)" aria-label="Reminder title" style="flex:2;min-width:160px" autocomplete="off">
+      <input type="date" id="aaaIcsDateInput" aria-label="Reminder date">
+      <input type="time" id="aaaIcsTimeInput" aria-label="Reminder time (leave empty for all day)">
+      <button type="button" id="aaaIcsSaveBtn">Save reminder file (.ics)</button>
+    </div>
+    <p id="aaaCalendarStatus" class="status" role="status" aria-live="polite" style="margin:6px 0 0"></p>
+  </details>
+
+  <details id="aaaPasteDetails" class="hub-box" style="margin:8px 0">
+    <summary>Paste from an email and log it</summary>
+    <p class="hint" style="margin:6px 0">Paste a snippet, swap the names, check it, then log it in one tap. What you paste is never saved; only the checked text below is.</p>
+    <textarea id="aaaPasteInput" rows="3" maxlength="4000" placeholder="Paste the email text here" aria-label="Email text to clean" style="width:100%;box-sizing:border-box"></textarea>
+    <div class="row" style="margin:6px 0"><button type="button" id="aaaPasteCleanBtn" class="primary">Swap names for pupil numbers</button></div>
+    <textarea id="aaaPasteClean" rows="3" maxlength="600" placeholder="The checked text appears here. Edit it down to what matters." aria-label="Checked text to log" style="width:100%;box-sizing:border-box"></textarea>
+    <p class="hint" style="margin:4px 0"><strong>Check before you log:</strong> only names in your class names list are swapped. Remove any other name yourself (parents, staff, nicknames).</p>
+    <div class="row" style="margin:6px 0;align-items:center">
+      <label for="aaaPastePupilSel">About</label>
+      <select id="aaaPastePupilSel"></select>
+      <label for="aaaPasteDueInput">Do by</label>
+      <input type="date" id="aaaPasteDueInput">
+    </div>
+    <div class="row" style="margin:6px 0">
+      <button type="button" data-paste-log="evidence">Log as IEDP evidence</button>
+      <button type="button" data-paste-log="intervention">Log as intervention</button>
+      <button type="button" data-paste-log="catchup">Add to catch-up list</button>
+      <button type="button" data-paste-log="followup">Add follow-up reminder</button>
+      <button type="button" id="aaaPasteUndoBtn" hidden>Undo last</button>
+    </div>
+    <p id="aaaPasteStatus" class="status" role="status" aria-live="polite" style="margin:6px 0 0"></p>
   </details>
 
   <section id="aaaSchoolCloudDesk" class="aaa-cloud-desk" aria-labelledby="aaaSchoolCloudHeading">
@@ -1272,6 +1315,8 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
           <input type="search" id="aaaCloudSearchInput" placeholder="Filter this folder (or press Search subfolders)..." autocomplete="off">
         </div>
         <button type="button" id="aaaCloudDeepSearchBtn">Search subfolders</button>
+        <button type="button" id="aaaCloudNew1Btn" data-cloud-new="24" title="Files changed in the last 24 hours, in every subfolder">🔔 New: 24 hours</button>
+        <button type="button" id="aaaCloudNew7Btn" data-cloud-new="168" title="Files changed in the last 7 days, in every subfolder">🔔 New: 7 days</button>
         <button type="button" id="aaaCloudClearSearchBtn" hidden>Back to folder</button>
         <div>
           <label for="aaaCloudSortSelect" class="sr-only">Sort folder items</label>
@@ -1393,6 +1438,7 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
         <button type="button" id="aaaFreezeArchiveBtn">Freeze Term Evidence Archive (.html)</button>
         <button type="button" id="aaaCoverSheetBtn">Save Cover / Supply Sheet (.html)</button>
       </div>
+      <div class="row" data-webmail-kind="cover" data-webmail-status="aaaEvidenceStatus"></div>
       <p id="aaaEvidenceStatus" class="status" role="status" aria-live="polite"></p>
       <div id="aaaCohortDashMount" class="aaa-cohort-mount" hidden></div>
     </div>
@@ -2768,7 +2814,7 @@ const ALL_BACKUP_UNDO_KEYS = [
   'mbm_paperwork_v1', 'mbm_iedp_plan_v1', 'mbm_class_record_v1',
   'mbm_book_marking_v1', 'mbm_evidence_counts_v1', 'mbm_coverage_taught_v1',
   'mbm_coverage_map_v1', 'mbm_owl_aids_v1', PRACTICAL_EXPORTED_KEY, SESSION_OVERRIDES_KEY, APPLIED_SYNC_KEY, REQUEST_LEDGER_KEY,
-  'mbm_assessments_v1', 'mbm_effort_log_v1', 'mbm_interventions_v1', 'mbm_subject_queue_v1', 'mbm_next_actions_v1', 'mbm_register_map_v1'
+  'mbm_assessments_v1', 'mbm_effort_log_v1', 'mbm_interventions_v1', 'mbm_subject_queue_v1', 'mbm_next_actions_v1', 'mbm_register_map_v1', 'mbm_followups_v1'
 ];
 
 function resolveValidPracticalPupil(rawPupil, roster = buildRoster()){
@@ -9333,7 +9379,8 @@ function buildFullSafeBackup(roster = buildRoster()){
       subjectQueue: (() => { const q = read('mbm_subject_queue_v1', null); return q && typeof q === 'object' && q.slots && typeof q.slots === 'object' ? q : null; })(),
       // Column names and three column numbers only: no identifiers from the marksheet are ever kept
       registerMap: (() => { const m = read('mbm_register_map_v1', null); return m && typeof m === 'object' && Array.isArray(m.headers) ? { v: 1, headers: m.headers.map(h => redactPublic(String(h), roster)), idCol: m.idCol, markCol: m.markCol, gradeCol: m.gradeCol } : null; })(),
-      nextActions: (() => { const v = read('mbm_next_actions_v1', null); return v && typeof v === 'object' && !Array.isArray(v) && v.lessons ? deepRedactObjectPublic(v, roster) : null; })()
+      nextActions: (() => { const v = read('mbm_next_actions_v1', null); return v && typeof v === 'object' && !Array.isArray(v) && v.lessons ? deepRedactObjectPublic(v, roster) : null; })(),
+      followUps: (() => { const v = read('mbm_followups_v1', null); return v && typeof v === 'object' && !Array.isArray(v) && Array.isArray(v.items) ? deepRedactObjectPublic(v, roster) : null; })()
     }
   };
 }
@@ -9379,6 +9426,7 @@ window.aaaRestoreSafeBackupObject = function(parsed, statusEl = $('backupStatus'
   if (d.interventions && typeof d.interventions === 'object') affectedSections.push('interventions');
   if (d.subjectQueue && typeof d.subjectQueue === 'object') affectedSections.push('subject queue');
   if (d.nextActions && typeof d.nextActions === 'object') affectedSections.push('next steps');
+  if (d.followUps && typeof d.followUps === 'object' && Array.isArray(d.followUps.items)) affectedSections.push('follow-ups');
   saveUndoSnapshot('hub', 'Restored safe backup (' + (affectedSections.length || 'device') + ' section(s))');
   // A safe backup holds Pupil N only. Read this device's own names and notes first, so the restore cannot write over them.
   const localRoster = buildRoster(), localTracker = read(KEYS.tracker, null);
@@ -9432,6 +9480,7 @@ window.aaaRestoreSafeBackupObject = function(parsed, statusEl = $('backupStatus'
   if (d.subjectQueue && typeof d.subjectQueue === 'object' && d.subjectQueue.slots && typeof d.subjectQueue.slots === 'object' && !Array.isArray(d.subjectQueue.slots)) { write('mbm_subject_queue_v1', d.subjectQueue); qqCache = null; }
   if (d.nextActions && typeof d.nextActions === 'object' && !Array.isArray(d.nextActions) && d.nextActions.lessons && typeof d.nextActions.lessons === 'object') write('mbm_next_actions_v1', d.nextActions);
   if (d.registerMap && typeof d.registerMap === 'object' && Array.isArray(d.registerMap.headers) && Number.isInteger(d.registerMap.idCol) && Number.isInteger(d.registerMap.markCol)) write('mbm_register_map_v1', d.registerMap);
+  if (d.followUps && typeof d.followUps === 'object' && !Array.isArray(d.followUps) && Array.isArray(d.followUps.items)) write('mbm_followups_v1', { v: 1, items: d.followUps.items.filter(x => x && typeof x === 'object' && typeof x.text === 'string').slice(0, 200) });
   // Merge public group & adapt into local profile while preserving any local private .note!
   if (d.profilePublic?.pupils) {
     const curProf = read(KEYS.profile, {}) || {};
@@ -20336,6 +20385,58 @@ initPaperworkSection();
     }
   }
 
+  async function runCloudWhatsNew(hours){
+    const root = activeRootHandle();
+    const st = $('aaaCloudStatus');
+    if (!root) { if (st) st.textContent = 'Attach a folder first.'; return { ok: false }; }
+    const span = Math.max(1, +hours || 24) * 3600000;
+    const since = Date.now() - span;
+    const label = hours >= 48 ? Math.round(hours / 24) + ' days' : hours + ' hours';
+    const files = [];
+    let scanned = 0, capped = false;
+    async function walk(dirH, relSegs, depth){
+      if (depth > 6 || capped) return;
+      try {
+        for await (const [name, h] of dirH.entries()) {
+          if (!name || shouldHideSysEntry(name)) continue;
+          scanned++;
+          if (scanned > 2500) { capped = true; break; }
+          if (h.kind === 'directory') { if (depth < 6) { try { await walk(h, [...relSegs, name], depth + 1); } catch (e) {} } }
+          else files.push({ name, h, dirH, relSegs });
+        }
+      } catch (e) {}
+    }
+    if (st) st.textContent = 'Looking for files changed in the last ' + label + '...';
+    await walk(root, [], 0);
+    const hits = [];
+    let unread = 0;
+    for (let i = 0; i < files.length; i += 12) {
+      await Promise.all(files.slice(i, i + 12).map(async f => {
+        try {
+          const file = await f.h.getFile();
+          const lm = file.lastModified || 0;
+          if (lm >= since) hits.push({
+            key: 'file:' + [...f.relSegs, f.name].join('/'), name: f.name, kind: 'file', handle: f.h, parentDirHandle: f.dirH,
+            ext: fileExt(f.name), cat: fileCategory(f.name, 'file'), relDir: f.relSegs.length ? f.relSegs.join(' / ') : root.name,
+            pathSegments: f.relSegs, size: file.size, lastModified: lm
+          });
+        } catch (e) { unread++; }
+      }));
+    }
+    hits.sort((a, b) => b.lastModified - a.lastModified);
+    cloudSearchMode = true;
+    cloudEntries = hits;
+    if ($('aaaCloudSearchInput')) $('aaaCloudSearchInput').value = '';
+    if ($('aaaCloudSortSelect')) $('aaaCloudSortSelect').value = 'modified';
+    if ($('aaaCloudClearSearchBtn')) $('aaaCloudClearSearchBtn').hidden = false;
+    if (st) st.textContent = hits.length + ' file' + (hits.length === 1 ? '' : 's') + ' changed in the last ' + label + ' (checked ' + files.length + ' file' + (files.length === 1 ? '' : 's') + ')'
+      + (capped ? '. This folder is very large, so only the first 2,500 items were checked: open a subfolder and try again' : '')
+      + (unread ? '. ' + unread + ' could not be read' : '') + '. Dates are when each file last changed on this computer.';
+    renderCloudList();
+    return { ok: true, hits: hits.length, files: files.length, capped };
+  }
+  document.querySelectorAll('[data-cloud-new]').forEach(b => b.addEventListener('click', () => runCloudWhatsNew(+b.getAttribute('data-cloud-new'))));
+
   async function runDeepCloudSearch(){
     const root = activeRootHandle();
     if (!root) return;
@@ -27557,16 +27658,30 @@ initPaperworkSection();
       const text = ['Cohort summary (' + qa.timeframe.label + ', ' + qa.pupilCount + ' pupils, anonymised)', ''].concat(rows.map(r => '- ' + r[0] + ': ' + r[1])).join('\n');
       return { ok: true, subject: 'Cohort summary ' + dateWords, linkBody: text, pasteText: text, pasteHtml: wmTableHtml(['Measure', 'Result'], rows), rows: rows.length };
     }
+    if (kind === 'cover') {
+      const sheet = buildCoverSupplySheetHTML(today);
+      const doc = new DOMParser().parseFromString(sheet.html, 'text/html');
+      const lines = [];
+      doc.body.querySelectorAll('h1,h2,h3,p,li,tr').forEach(node => {
+        const t = node.tagName === 'TR' ? Array.from(node.children).map(c => c.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean).join(' | ') : node.textContent.replace(/\s+/g, ' ').trim();
+        if (t) lines.push(t);
+      });
+      if (!lines.length) return { ok: false, msg: 'There is nothing on today\'s cover sheet yet.' };
+      const text = redactPublic(lines.join('\n'), roster);
+      const tableRows = lines.map(l => [redactPublic(l, roster)]);
+      return { ok: true, subject: 'Cover sheet ' + dateWords, linkBody: 'Cover for ' + dateWords + '. The full sheet is saved as a file to attach (pupil numbers only).\n\n' + text, pasteText: text, pasteHtml: wmTableHtml(['Cover sheet ' + dateWords], tableRows), rows: lines.length };
+    }
     return { ok: false, msg: 'Unknown summary.' };
   }
   async function wmOpen(kind, to, statusEl){
     const built = wmBuild(kind);
     if (!built.ok) { if (statusEl) statusEl.textContent = built.msg; return built; }
+    if (kind === 'cover') exportCoverSupplySheet(null);
     const copied = await wmCopyRich(built.pasteText, built.pasteHtml);
     const url = wmComposeUrl(to, built.subject, built.linkBody);
     if (url.startsWith('mailto:')) location.href = url;
     else window.open(url, '_blank', 'noopener');
-    if (statusEl) statusEl.textContent = 'Opened a draft' + (to ? ' to ' + to : '') + '. Nothing is sent until you press send.' + (copied ? ' A table is copied too: paste it into the message if you want it laid out.' : '');
+    if (statusEl) statusEl.textContent = 'Opened a draft' + (to ? ' to ' + to : '') + '. Nothing is sent until you press send.' + (kind === 'cover' ? ' The cover sheet file is in your Downloads: attach it.' : '') + (copied ? ' A table is copied too: paste it into the message if you want it laid out.' : '');
     return { ...built, url, copied };
   }
   function wmRenderButtons(){
@@ -27657,6 +27772,266 @@ initPaperworkSection();
   wmRenderSettings();
   wmRenderShelf();
   wmRenderButtons();
+
+  // --- Part six: calendar files, follow-ups, paste from an email (all local; nothing uploaded) ---
+  var CAL_KEY = 'mbm_calendar_local_v1';   // device only, never in the backup
+  var FU_KEY = 'mbm_followups_v1';         // Pupil N text only; carried in the backup
+  function p6CalRead(){
+    const raw = read(CAL_KEY, null);
+    const list = raw && typeof raw === 'object' && Array.isArray(raw.events) ? raw.events : [];
+    return list.filter(e => e && typeof e.title === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(String(e.start || ''))).slice(0, 200)
+      .map(e => ({ id: String(e.id || ''), title: e.title.slice(0, 120), start: e.start, time: /^\d{2}:\d{2}$/.test(String(e.time || '')) ? e.time : '', repeats: !!e.repeats }));
+  }
+  function p6IcsUnescape(v){ return String(v || '').replace(/\\n/gi, ' ').replace(/\\([,;\\])/g, '$1').replace(/\s+/g, ' ').trim(); }
+  function p6ParseIcs(text, roster = buildRoster()){
+    const body = String(text || '').replace(/\r\n?/g, '\n').replace(/\n[ \t]/g, '');
+    const out = [];
+    let skipped = 0;
+    const blocks = body.split(/BEGIN:VEVENT/i).slice(1);
+    blocks.forEach(b => {
+      const chunk = b.split(/END:VEVENT/i)[0];
+      const props = {};
+      chunk.split('\n').forEach(line => {
+        const m = /^([A-Za-z-]+)((?:;[^:]*)?):(.*)$/.exec(line);
+        if (m && !(m[1].toUpperCase() in props)) props[m[1].toUpperCase()] = { params: m[2] || '', value: m[3] };
+      });
+      if (/CANCELLED/i.test(props.STATUS?.value || '')) { skipped++; return; }
+      const ds = props.DTSTART;
+      const title = redactPublic(p6IcsUnescape(props.SUMMARY?.value), roster).slice(0, 120);
+      if (!ds || !title) { skipped++; return; }
+      const dm = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?$/.exec(ds.value.trim());
+      if (!dm) { skipped++; return; }
+      let start = dm[1] + '-' + dm[2] + '-' + dm[3], time = '';
+      if (dm[4]) {
+        if (dm[7]) {
+          const d = new Date(Date.UTC(+dm[1], +dm[2] - 1, +dm[3], +dm[4], +dm[5]));
+          start = dateISO(d); time = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+        } else time = dm[4] + ':' + dm[5];
+      }
+      const probe = new Date(start + 'T12:00:00');
+      if (isNaN(probe.getTime()) || dateISO(probe) !== start) { skipped++; return; }
+      const uid = String(props.UID?.value || '').trim().slice(0, 120);
+      out.push({ id: uid || (start + '|' + time + '|' + title), title, start, time, repeats: !!props.RRULE });
+    });
+    return { events: out, skipped };
+  }
+  function p6CalImport(text){
+    const parsed = p6ParseIcs(text);
+    if (!parsed.events.length) return { ok: false, added: 0, msg: 'No dated events found in that file. It needs to be a calendar (.ics) file.' };
+    const todayIso = dateISO(new Date());
+    const cur = p6CalRead();
+    const seen = new Set(cur.map(e => e.id));
+    let added = 0, old = 0;
+    parsed.events.forEach(e => {
+      if (e.start < todayIso && !e.repeats) { old++; return; }
+      if (seen.has(e.id)) { const i = cur.findIndex(x => x.id === e.id); cur[i] = e; return; }
+      seen.add(e.id); cur.push(e); added++;
+    });
+    cur.sort((a, b) => (a.start + a.time).localeCompare(b.start + b.time));
+    write(CAL_KEY, { v: 1, events: cur.slice(0, 200) });
+    const rep = parsed.events.some(e => e.repeats);
+    return { ok: true, added, msg: '✓ Added ' + added + ' event' + (added === 1 ? '' : 's') + (old ? ', skipped ' + old + ' already past' : '') + (parsed.skipped ? ', ' + parsed.skipped + ' unreadable or cancelled' : '') + '.' + (rep ? ' A repeating event shows its first date only.' : '') };
+  }
+  function p6IcsEscape(v){ return String(v || '').replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1').replace(/\s+/g, ' ').trim(); }
+  function p6BuildIcs(title, dateStr, timeStr){
+    const clean = redactPublic(String(title || '').trim(), buildRoster()).slice(0, 60);
+    if (!clean) return { ok: false, msg: 'Type what the reminder is for first.' };
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || ''))) return { ok: false, msg: 'Pick a date first.' };
+    const ymd = dateStr.replace(/-/g, '');
+    const now = new Date();
+    const stamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//My tools//Reminder//EN', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
+      'UID:' + stamp + '-' + Math.random().toString(36).slice(2, 10) + '@my-tools.local', 'DTSTAMP:' + stamp];
+    if (/^\d{2}:\d{2}$/.test(String(timeStr || ''))) {
+      const hm = timeStr.replace(':', '');
+      const end = new Date(dateStr + 'T' + timeStr + ':00'); end.setMinutes(end.getMinutes() + 30);
+      lines.push('DTSTART:' + ymd + 'T' + hm + '00', 'DTEND:' + dateISO(end).replace(/-/g, '') + 'T' + String(end.getHours()).padStart(2, '0') + String(end.getMinutes()).padStart(2, '0') + '00');
+    } else {
+      const next = new Date(dateStr + 'T12:00:00'); next.setDate(next.getDate() + 1);
+      lines.push('DTSTART;VALUE=DATE:' + ymd, 'DTEND;VALUE=DATE:' + dateISO(next).replace(/-/g, ''));
+    }
+    lines.push('SUMMARY:' + p6IcsEscape(clean), 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Reminder', 'TRIGGER:-P1D', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR');
+    return { ok: true, title: clean, text: lines.join('\r\n') + '\r\n', name: 'REMINDER_' + ymd + '.ics' };
+  }
+  function p6FuRead(){
+    const raw = read(FU_KEY, null);
+    const list = raw && typeof raw === 'object' && Array.isArray(raw.items) ? raw.items : [];
+    return list.filter(x => x && typeof x.text === 'string' && x.text.trim()).slice(0, 200);
+  }
+  function p6FuAdd(kind, n, text, due){
+    const items = p6FuRead();
+    const item = { id: 'fu_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6), kind: kind === 'catchup' ? 'catchup' : 'followup', n: Number.isInteger(+n) && +n > 0 ? +n : 0, text: String(text).slice(0, 300), due: /^\d{4}-\d{2}-\d{2}$/.test(String(due || '')) ? due : '', createdAt: dateISO(new Date()), doneAt: '' };
+    items.unshift(item);
+    write(FU_KEY, { v: 1, items: items.slice(0, 200) });
+    return item;
+  }
+  function p6FuDone(id){
+    const items = p6FuRead();
+    const it = items.find(x => x.id === id);
+    if (!it) return false;
+    it.doneAt = dateISO(new Date());
+    write(FU_KEY, { v: 1, items });
+    return true;
+  }
+  function p6DaysUntil(iso, now){
+    const a = new Date(dateISO(now) + 'T12:00:00'), b = new Date(iso + 'T12:00:00');
+    return Math.round((b - a) / 86400000);
+  }
+  function p6SoonModel(now = new Date()){
+    const events = p6CalRead().map(e => ({ ...e, days: p6DaysUntil(e.start, now) })).filter(e => e.days >= 0 && e.days <= 7).sort((a, b) => a.days - b.days || a.time.localeCompare(b.time));
+    const open = p6FuRead().filter(x => !x.doneAt).map(x => ({ ...x, days: x.due ? p6DaysUntil(x.due, now) : null }));
+    open.sort((a, b) => (a.days === null ? 99 : a.days) - (b.days === null ? 99 : b.days));
+    return { events, followUps: open };
+  }
+  function p6WhenWords(days, iso, time){
+    const d = new Date(iso + 'T12:00:00');
+    const dayWords = d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+    const lead = days < 0 ? 'Overdue (' + dayWords + ')' : days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : 'In ' + days + ' days (' + dayWords + ')';
+    return lead + (time ? ', ' + time : '');
+  }
+  function p6RenderSoon(now = new Date()){
+    const box = $('aaaSoonBox');
+    if (!box) return;
+    const m = p6SoonModel(now);
+    box.replaceChildren();
+    box.hidden = !(m.events.length || m.followUps.length);
+    if (box.hidden) return;
+    if (m.events.length) {
+      box.append(el('strong', {}, '📅 Coming up this week'));
+      m.events.forEach(e => box.append(el('div', { 'data-soon-event': e.id }, p6WhenWords(e.days, e.start, e.time) + ': ' + e.title)));
+    }
+    if (m.followUps.length) {
+      box.append(el('strong', { style: 'display:block;margin-top:' + (m.events.length ? '6px' : '0') }, '📌 Follow-ups and catch-up (' + m.followUps.length + ')'));
+      m.followUps.slice(0, 8).forEach(f => {
+        const row = el('div', { class: 'row', style: 'margin:2px 0;align-items:center', 'data-soon-followup': f.id });
+        const who = f.n ? 'Pupil ' + f.n + ': ' : '';
+        row.append(el('span', { style: 'flex:1;min-width:0;overflow-wrap:anywhere' }, (f.kind === 'catchup' ? 'Catch-up · ' : '') + who + f.text + (f.due ? ' · ' + p6WhenWords(f.days, f.due, '') : '')));
+        const done = el('button', { type: 'button', 'aria-label': 'Mark done: ' + f.text.slice(0, 40) }, 'Done');
+        done.onclick = () => { p6FuDone(f.id); p6RenderSoon(); };
+        row.append(done);
+        box.append(row);
+      });
+      if (m.followUps.length > 8) box.append(el('div', { class: 'hint' }, 'And ' + (m.followUps.length - 8) + ' more. Tick some off to see them.'));
+    }
+  }
+  function p6RenderCalendar(){
+    const list = $('aaaCalendarList');
+    if (!list) return;
+    const now = new Date();
+    const evs = p6CalRead().filter(e => p6DaysUntil(e.start, now) >= 0);
+    list.replaceChildren();
+    if (!evs.length) { list.append(el('p', { class: 'empty', style: 'margin:0' }, 'No events loaded yet.')); return; }
+    evs.slice(0, 40).forEach(e => {
+      const row = el('div', { class: 'row', style: 'margin:0;align-items:center' });
+      row.append(el('span', { style: 'flex:1;min-width:0;overflow-wrap:anywhere' }, p6WhenWords(p6DaysUntil(e.start, now), e.start, e.time) + ': ' + e.title));
+      const rm = el('button', { type: 'button', 'aria-label': 'Remove ' + e.title.slice(0, 40) }, 'Remove');
+      rm.onclick = () => { write(CAL_KEY, { v: 1, events: p6CalRead().filter(x => x.id !== e.id) }); p6RenderCalendar(); p6RenderSoon(); };
+      row.append(rm);
+      list.append(row);
+    });
+    if (evs.length > 40) list.append(el('p', { class: 'hint', style: 'margin:0' }, 'Showing the next 40 of ' + evs.length + '.'));
+  }
+  $('aaaCalendarPickBtn')?.addEventListener('click', () => $('aaaCalendarFile')?.click());
+  $('aaaCalendarFile')?.addEventListener('change', async ev => {
+    const f = ev.target.files && ev.target.files[0];
+    const st = $('aaaCalendarStatus');
+    if (!f) return;
+    if (f.size > 2000000) { if (st) st.textContent = 'That file is too big to be a calendar invite.'; ev.target.value = ''; return; }
+    let res;
+    try { res = p6CalImport(await f.text()); } catch (e) { res = { ok: false, msg: 'Could not read that file.' }; }
+    if (st) st.textContent = res.msg;
+    ev.target.value = '';
+    p6RenderCalendar(); p6RenderSoon();
+  });
+  $('aaaCalendarClearBtn')?.addEventListener('click', () => {
+    try { localStorage.removeItem(CAL_KEY); } catch (e) {}
+    if ($('aaaCalendarStatus')) $('aaaCalendarStatus').textContent = 'Cleared the loaded events on this device.';
+    p6RenderCalendar(); p6RenderSoon();
+  });
+  $('aaaIcsSaveBtn')?.addEventListener('click', () => {
+    const res = p6BuildIcs($('aaaIcsTitleInput')?.value, $('aaaIcsDateInput')?.value, $('aaaIcsTimeInput')?.value);
+    const st = $('aaaCalendarStatus');
+    if (!res.ok) { if (st) st.textContent = res.msg; return; }
+    downloadFile(new File([res.text], res.name, { type: 'text/calendar;charset=utf-8' }));
+    if (st) st.textContent = '✓ Saved ' + res.name + ' ("' + res.title + '"). Open it to add it to your calendar; it reminds you the day before.';
+  });
+
+  var p6PasteUndo = null;
+  function p6PasteClean(raw, roster = buildRoster()){
+    const src = String(raw || '').replace(/\r\n?/g, '\n').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+    const before = (src.match(/\bPupil \d+\b/g) || []).length;
+    const text = redactPublic(src, roster);
+    const after = (text.match(/\bPupil \d+\b/g) || []).length;
+    const first = /\bPupil (\d+)\b/.exec(text);
+    return { text: text.slice(0, 600), swapped: Math.max(0, after - before), pupil: first ? +first[1] : 0 };
+  }
+  function p6PasteLog(kind, n, text, due){
+    const roster = buildRoster();
+    const clean = redactPublic(String(text || '').replace(/\s+/g, ' ').trim(), roster);
+    if (!clean) return { ok: false, msg: 'There is no checked text to log yet.' };
+    const num = Number.isInteger(+n) && roster.allPupils.includes(+n) ? +n : 0;
+    if (!num && kind !== 'followup') return { ok: false, msg: 'Choose which pupil this is about first.' };
+    if (kind === 'evidence') {
+      const prev = localStorage.getItem('mbm_iedp_plan_v1');
+      const res = addDirectTargetEvidence(num, null, { action: clean.slice(0, 220), ref: 'From an email' });
+      if (!res.ok) return { ok: false, msg: res.msg };
+      p6PasteUndo = { key: 'mbm_iedp_plan_v1', raw: prev };
+      return { ok: true, msg: '✓ Logged as IEDP evidence for Pupil ' + num + (clean.length > 220 ? ' (first 220 characters kept)' : '') + '.' };
+    }
+    if (kind === 'intervention') {
+      const prev = localStorage.getItem(INTERVENTIONS_KEY);
+      const st = readInterventions();
+      const key = String(num);
+      st[key] = Array.isArray(st[key]) ? st[key] : [];
+      st[key].push({ id: 'int_' + Date.now().toString(36), title: clean.slice(0, 120), freq: 'As agreed', impact: 'Active', startDate: dateISO(new Date()), updatedAt: dateISO(new Date()) });
+      writeInterventions(st);
+      p6PasteUndo = { key: INTERVENTIONS_KEY, raw: prev };
+      return { ok: true, msg: '✓ Logged as an intervention for Pupil ' + num + '.' };
+    }
+    const prev = localStorage.getItem(FU_KEY);
+    p6FuAdd(kind, num, clean, due);
+    p6PasteUndo = { key: FU_KEY, raw: prev };
+    return { ok: true, msg: kind === 'catchup' ? '✓ Added to the catch-up list for Pupil ' + num + '. It shows in the Morning check-in until you tap Done.' : '✓ Follow-up added. It shows in the Morning check-in until you tap Done.' };
+  }
+  function p6RenderPastePupils(){
+    const sel = $('aaaPastePupilSel');
+    if (!sel) return;
+    const keep = sel.value;
+    sel.replaceChildren(el('option', { value: '0' }, 'No pupil'));
+    buildRoster().allPupils.forEach(n => sel.append(el('option', { value: String(n) }, 'Pupil ' + n)));
+    if (keep && sel.querySelector('option[value="' + keep + '"]')) sel.value = keep;
+  }
+  $('aaaPasteCleanBtn')?.addEventListener('click', () => {
+    const st = $('aaaPasteStatus');
+    const res = p6PasteClean($('aaaPasteInput')?.value);
+    if (!res.text) { if (st) st.textContent = 'Paste some text in the top box first.'; return; }
+    p6RenderPastePupils();
+    $('aaaPasteClean').value = res.text;
+    $('aaaPasteInput').value = '';
+    if (res.pupil) $('aaaPastePupilSel').value = String(res.pupil);
+    if (st) st.textContent = (res.swapped ? 'Swapped ' + res.swapped + ' name' + (res.swapped === 1 ? '' : 's') + ' for pupil numbers.' : 'No names from your class names list were found.') + ' Read it through and remove any other name before you log it.';
+  });
+  document.querySelectorAll('[data-paste-log]').forEach(b => b.addEventListener('click', () => {
+    const st = $('aaaPasteStatus');
+    const res = p6PasteLog(b.getAttribute('data-paste-log'), +($('aaaPastePupilSel')?.value || 0), $('aaaPasteClean')?.value, $('aaaPasteDueInput')?.value);
+    if (st) st.textContent = res.msg;
+    if (!res.ok) return;
+    $('aaaPasteClean').value = '';
+    if ($('aaaPasteUndoBtn')) $('aaaPasteUndoBtn').hidden = false;
+    p6RenderSoon();
+  }));
+  $('aaaPasteUndoBtn')?.addEventListener('click', () => {
+    if (!p6PasteUndo) return;
+    try { if (p6PasteUndo.raw === null) localStorage.removeItem(p6PasteUndo.key); else localStorage.setItem(p6PasteUndo.key, p6PasteUndo.raw); } catch (e) {}
+    p6PasteUndo = null;
+    $('aaaPasteUndoBtn').hidden = true;
+    if ($('aaaPasteStatus')) $('aaaPasteStatus').textContent = 'Undone. Nothing from that paste is saved.';
+    p6RenderSoon();
+  });
+  p6RenderPastePupils();
+  p6RenderCalendar();
+  p6RenderSoon();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) p6RenderSoon(); });
 
   $('aaaQaCopyBriefBtn')?.addEventListener('click', () => {
     const qa = compileLeadershipQaModel(qaActiveTf || 'half_term');
@@ -28047,6 +28422,7 @@ initPaperworkSection();
     buildPhoneLiveDashboardHtml,
     openMatrixModal,
     webmail: { build: wmBuild, url: wmComposeUrl, read: wmRead, open: wmOpen },
+    partSix: { parseIcs: p6ParseIcs, importIcs: p6CalImport, buildIcs: p6BuildIcs, soon: p6SoonModel, renderSoon: p6RenderSoon, pasteClean: p6PasteClean, pasteLog: p6PasteLog, followUps: p6FuRead, whatsNew: runCloudWhatsNew },
     mocks: { parseCsv: mockParseCsv, add: mockAdd, setScore: mockSetScore, pasteColumn: mockPasteColumn, buildRegisterCsv: mockBuildRegisterCsv, columnText: mockColumnText, loadSheetText: mockLoadSheetText, order: r => mockOrder(r || buildRoster()), pick: (i, n) => { if (n) mockSheetPicks.set(i, n); else mockSheetPicks.delete(i); } },
     computeAttainmentMatrixModel,
     buildMultiSheetMarkbookWorkbook,
