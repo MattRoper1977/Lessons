@@ -27996,9 +27996,11 @@ initPaperworkSection();
     const num = Number.isInteger(+n) && roster.allPupils.includes(+n) ? +n : 0;
     if (!num && kind !== 'followup') return { ok: false, msg: 'Choose which pupil this is about first.' };
     if (kind === 'evidence') {
+      const before = {};
+      (read('mbm_iedp_plan_v1', null)?.pupils?.[String(num)]?.targets || []).forEach(t => { if (t && t.id) before[t.id] = Object.prototype.hasOwnProperty.call(t, 'lastChanged') ? t.lastChanged : null; });
       const res = addDirectTargetEvidence(num, null, { action: clean.slice(0, 220), ref: 'From an email' });
       if (!res.ok) return { ok: false, msg: res.msg };
-      p6PasteUndo = { kind: 'evidence', n: num, id: res.entry.id };
+      p6PasteUndo = { kind: 'evidence', n: num, id: res.entry.id, date: res.entry.date, targetId: res.target.id, hadPrev: Object.prototype.hasOwnProperty.call(before, res.target.id), prevChanged: before[res.target.id] };
       return { ok: true, msg: '✓ Logged as IEDP evidence for Pupil ' + num + (clean.length > 220 ? ' (first 220 characters kept)' : '') + '.' };
     }
     if (kind === 'intervention') {
@@ -28026,7 +28028,13 @@ initPaperworkSection();
       (rec?.targets || []).forEach(t => {
         if (!Array.isArray(t?.evidenceLog)) return;
         const i = t.evidenceLog.findIndex(e => e && e.id === u.id);
-        if (i >= 0) { t.evidenceLog.splice(i, 1); removed = true; }
+        if (i < 0) return;
+        const wasNewest = i === t.evidenceLog.length - 1;
+        t.evidenceLog.splice(i, 1);
+        removed = true;
+        if (wasNewest && u.hadPrev && t.id === u.targetId && t.lastChanged === u.date) {
+          if (u.prevChanged === null || u.prevChanged === undefined) delete t.lastChanged; else t.lastChanged = u.prevChanged;
+        }
       });
       if (removed) { write('mbm_iedp_plan_v1', plan); try { window.dispatchEvent(new Event('storage')); } catch (e) {} }
     } else if (u.kind === 'intervention') {
