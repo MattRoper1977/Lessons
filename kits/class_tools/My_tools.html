@@ -61,7 +61,7 @@ input::placeholder,textarea::placeholder{color:var(--ink);opacity:.8}.tile{-webk
 .stack-list{display:flex;flex-direction:column;gap:8px;margin:8px 0}
 .stack-meta{flex:1 1 200px;min-width:0}
 .stack-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-#printObserverSheet,#printPrivateSlip,#printDeskCardsSheet,#printEodPackSheet,#printWeeklyReportsSheet,#printTermReviewSheet,#printPostcardsSheet,#printMatrixSheet,#printQaPackSheet,#printGraphsSheet,#boardDialog{display:none}
+#printObserverSheet,#printPrivateSlip,#printDeskCardsSheet,#printEodPackSheet,#printWeeklyReportsSheet,#printTermReviewSheet,#printPostcardsSheet,#printMatrixSheet,#printQaPackSheet,#printGraphsSheet,#printSeatingSheet,#printLearningWalkSheet,#boardDialog{display:none}
 /* --- Calm Owl Edition: Clean Workspace Tabs, Period Strip, Sub-Pills & Pupil Aids --- */
 .app-header{position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 0 6px;border-bottom:1px solid var(--line);margin-bottom:10px}
 .workspace-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 2px}
@@ -196,7 +196,7 @@ body.board-open>main{visibility:hidden}
 @media print{
   body{background:#fff!important;color:#000!important;margin:0;padding:0}
   body>main,#pupilPage{display:none!important}
-  .private-tag,.noprint,#boardDialog,#aaaTargetSuggestDialog,#aaaEodPrintDialog,#aaaWeeklyReportDialog,#aaaTermReviewDialog,#aaaPostcardsDialog,#aaaMatrixDialog,#aaaPupil360Dialog,#aaaQaPackDialog,#aaaGraphsDialog{display:none!important}
+  .private-tag,.noprint,#boardDialog,#aaaTargetSuggestDialog,#aaaEodPrintDialog,#aaaWeeklyReportDialog,#aaaTermReviewDialog,#aaaPostcardsDialog,#aaaMatrixDialog,#aaaPupil360Dialog,#aaaQaPackDialog,#aaaGraphsDialog,#aaaSeatingDialog,#aaaPrepSheetDialog,#aaaSheetLinkerDialog,#aaaLearningWalkDialog,#aaaCmdPaletteDialog{display:none!important}
   body.print-observer-sheet #printObserverSheet{display:block!important}
   body.print-private-slip #printPrivateSlip{display:block!important}
   body.print-eod-pack #printEodPackSheet{display:block!important}
@@ -206,7 +206,9 @@ body.board-open>main{visibility:hidden}
   body.print-matrix #printMatrixSheet{display:block!important}
   body.print-qa-pack #printQaPackSheet{display:block!important}
   body.print-graphs #printGraphsSheet{display:block!important}
-  body:not(.print-observer-sheet):not(.print-private-slip):not(.print-desk-cards):not(.print-eod-pack):not(.print-weekly-reports):not(.print-term-review):not(.print-postcards):not(.print-matrix):not(.print-qa-pack):not(.print-graphs)::before{content:'Private: keep this copy. Print is turned off here to keep pupil labels private.';font:18px/1.5 sans-serif;color:#000}
+  body.print-seating-plan #printSeatingSheet{display:block!important}
+  body.print-learning-walk #printLearningWalkSheet{display:block!important}
+  body:not(.print-observer-sheet):not(.print-private-slip):not(.print-desk-cards):not(.print-eod-pack):not(.print-weekly-reports):not(.print-term-review):not(.print-postcards):not(.print-matrix):not(.print-qa-pack):not(.print-graphs):not(.print-seating-plan):not(.print-learning-walk)::before{content:'Private: keep this copy. Print is turned off here to keep pupil labels private.';font:18px/1.5 sans-serif;color:#000}
   .sheet-doc{color:#000!important;font-size:11pt;line-height:1.35}
   .sheet-doc h2{font-size:18pt;color:#000!important;border-bottom:2px solid #000}
   .sheet-doc h3{font-size:13pt;color:#000!important}
@@ -691,6 +693,26 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 }
 @media(max-width:820px){.aaa-cloud-split.has-preview{grid-template-columns:1fr}.aaa-cloud-controls{grid-template-columns:1fr 1fr}.aaa-rep-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.aaa-chart-grid,.aaa-print-charts{grid-template-columns:1fr}}
 @media(max-width:580px){.aaa-nav-jump{margin-left:0}.aaa-svg-row{grid-template-columns:1fr}.tally-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.aaa-cloud-controls{grid-template-columns:1fr}.aaa-cloud-meta{white-space:normal}.aaa-rep-kpis{grid-template-columns:1fr}}
+.aaa-slot-mode-bar{padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--soft);margin:6px 0 8px;display:grid;gap:6px}
+.aaa-slot-mode-bar.is-special{border-color:var(--warn);background:var(--warn-bg)}
+.aaa-seating-grid{display:grid;gap:8px;margin:10px 0}
+.aaa-desk-cell{min-height:88px;padding:8px;border:2px solid var(--line);border-radius:10px;background:var(--bg);display:flex;flex-direction:column;justify-content:space-between;gap:4px;cursor:pointer;text-align:left;transition:border-color .12s,transform .08s}
+.aaa-desk-cell.is-selected{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.aaa-desk-cell.is-empty{border-style:dashed;opacity:.82;background:var(--soft)}
+.aaa-desk-cell.is-aisle{visibility:hidden;pointer-events:none;min-height:24px}
+.aaa-desk-top{display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;font-size:13px;font-weight:700}
+.aaa-desk-cue{font-size:12px;color:var(--muted);line-height:1.25}
+.aaa-huddle-card{padding:10px 12px;border:2px solid var(--accent);border-radius:10px;background:var(--soft);margin:8px 0;display:grid;gap:6px}
+.aaa-pacer-ring{width:96px;height:96px;border-radius:50%;border:6px solid var(--accent);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;margin:4px auto;transition:transform 4s ease-in-out,background-color 1s ease}
+.aaa-pacer-ring.inhale{transform:scale(1.22);background:rgba(21,62,100,.14)}
+.aaa-pacer-ring.hold{transform:scale(1.22);background:rgba(21,87,36,.16)}
+.aaa-pacer-ring.exhale{transform:scale(0.86);background:rgba(21,62,100,.05)}
+.aaa-heatmap-table{width:100%;border-collapse:collapse;font-size:13.5px}
+.aaa-heatmap-table th,.aaa-heatmap-table td{border:1px solid var(--line);padding:6px;text-align:center}
+.aaa-cmd-list{display:grid;gap:5px;max-height:54vh;overflow-y:auto;margin-top:8px}
+.aaa-cmd-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;border:1.5px solid var(--line);border-radius:9px;background:var(--bg);text-align:left;font-size:14.5px;cursor:pointer;width:100%}
+.aaa-cmd-item:hover,.aaa-cmd-item[aria-selected="true"]{border-color:var(--accent);background:var(--soft)}
+@media(max-width:640px){.aaa-seating-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.aaa-desk-cell.is-aisle{display:none}}
 </style></head>
 <body>
 <main>
@@ -701,6 +723,7 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
       <span id="netBadge" class="net-pill" role="status" aria-live="polite">Saved on this device</span>
     </div>
     <div class="top-controls">
+      <button type="button" id="openCmdPaletteBtn" aria-label="Open quick jump command palette (Ctrl+K)" title="Quick jump to any tool, pupil or action (Ctrl+K)">🔍 Jump</button>
       <button type="button" id="openBoardBtn" aria-label="Open projector-safe classroom board">Board</button>
       <div class="show-wrap">
         <label for="showTags">Show</label>
@@ -963,6 +986,7 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 
 <details id="roomBriefDetails">
   <summary id="roomBriefSummary">Room brief · 0 pupils, 0 out, 0 to watch</summary>
+  <div id="aaaSlotModeMount" class="noprint"></div>
   <div id="briefStats" class="brief-stats" aria-live="polite"></div>
   <div id="briefUndoBar" class="undo-bar" hidden role="status">
     <span id="briefUndoText">Attendance updated</span>
@@ -989,8 +1013,11 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
       <button type="button" class="primary" id="finishLessonBtn" aria-expanded="false">Finish lesson</button>
       <button type="button" id="suggestTaBtn">Suggest TA focus</button>
       <button type="button" id="clearTaBtn">Clear TA focus</button>
+      <button type="button" id="aaaBriefTaHuddleBtn" aria-expanded="false">🤝 30s TA Huddle</button>
+      <button type="button" id="aaaBriefSeatingBtn">🪑 Seating Plan</button>
       <a class="btn" id="briefPracticalLink" href="Practical_log.html" hidden>Log practical</a>
     </div>
+    <div id="aaaTaHuddleMount" hidden role="region" aria-label="30-second TA doorway huddle card"></div>
     <div id="exitSavePanel" class="c1-save-panel" hidden role="region" aria-labelledby="exitSaveHeading"></div>
     <div id="finishLessonPanel" class="na-panel" hidden role="region" aria-label="Finish lesson: next steps"></div>
     <div id="briefNextBox" class="na-next" hidden role="region" aria-label="From the last lesson in this subject"></div>
@@ -1012,6 +1039,8 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
       <button type="button" id="saveObserverTxt">Save observer text</button>
       <button type="button" id="copyObserverTxt">Copy observer summary</button>
       <button type="button" id="aaaHandoverCoverBtn">Save Cover / Supply sheet (.html)</button>
+      <button type="button" id="aaaHandoverSeatingBtn">🪑 Room &amp; Seating Plan</button>
+      <button type="button" id="aaaHandoverWalkBtn">🚶 Learning Walk 1-Page Pack</button>
     </div>
     <div id="taSlipPreviewBox" class="preview-sheet" hidden aria-label="Private TA slip preview"></div>
     <div id="observerPreviewBox" class="preview-sheet" hidden aria-label="Observer sheet preview"></div>
@@ -1085,6 +1114,7 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
     <span id="eodUndoText">Updated</span>
     <button type="button" id="eodUndoBtn">Undo</button>
   </div>
+  <div id="aaaEodDayModeMount" class="noprint"></div>
   <div id="eodChecklist" class="stack-list" role="region" aria-label="Today's lessons checklist"></div>
   <p id="eodMeta" class="hint"></p>
   <div class="row">
@@ -1108,6 +1138,7 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
   <div id="tomorrowList" class="stack-list"></div>
   <div class="row">
     <button type="button" class="primary" id="copyCopierBtn">Copy copier list</button>
+    <button type="button" id="aaaOpenPrepSheetBtn">🧪 Next-Week Practical &amp; Prep Sheet</button>
     <a class="btn" id="tomorrowDrawerFolderLink" href="https://drive.google.com/drive/u/0/search?q=type%3Afolder%20Tomorrow" target="_blank" rel="noopener">Open Tomorrow folder</a>
   </div>
   <p id="copierStatus" class="status" role="status" aria-live="polite"></p>
@@ -1406,6 +1437,7 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
           <p id="aaaCloudPreviewMeta" class="hint" style="margin:0"></p>
           <div class="row" style="margin:0">
             <button type="button" class="primary" id="aaaCloudEditFileBtn" hidden>✏️ Edit file</button>
+            <button type="button" id="aaaCloudLinkSheetBtn" hidden>🔗 Link Assessment Sheet</button>
             <button type="button" class="primary" id="aaaCloudSaveEditBtn" hidden>💾 Save changes</button>
             <button type="button" id="aaaCloudSaveAsBtn" hidden>Save as…</button>
             <button type="button" id="aaaCloudCancelEditBtn" hidden>Cancel edit</button>
@@ -1498,6 +1530,10 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
       <div class="row">
         <button type="button" id="aaaFreezeArchiveBtn">Freeze Term Evidence Archive (.html)</button>
         <button type="button" id="aaaCoverSheetBtn">Save Cover / Supply Sheet (.html)</button>
+        <button type="button" id="aaaAdminSeatingBtn">🪑 Room &amp; Seating Plan</button>
+        <button type="button" id="aaaAdminPrepSheetBtn">🧪 Next-Week Prep Sheet</button>
+        <button type="button" id="aaaAdminSheetLinkerBtn">🔗 Link School Assessment Sheet (.xlsx/.csv)</button>
+        <button type="button" id="aaaAdminWalkPackBtn">🚶 Learning Walk 1-Page Pack</button>
       </div>
       <div class="row" data-webmail-kind="cover" data-webmail-status="aaaEvidenceStatus"></div>
       <p id="aaaEvidenceStatus" class="status" role="status" aria-live="polite"></p>
@@ -1612,6 +1648,12 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
       <div class="row">
         <button type="button" id="aaaSaveVaultNowBtn">Save local vault snapshot</button>
         <button type="button" id="aaaRestoreLatestVaultBtn" hidden>Restore last auto-snapshot</button>
+        <button type="button" id="aaaRequestPersistBtn">🛡️ Lock browser storage</button>
+      </div>
+      <div class="row" id="aaaVaultTimeMachineRow" hidden style="margin:4px 0 0;align-items:center">
+        <label for="aaaVaultHistorySel" style="margin:0;font-size:13.5px">Time-machine restore:</label>
+        <select id="aaaVaultHistorySel" aria-label="Choose saved vault day to restore" style="width:auto;min-width:165px;min-height:38px"></select>
+        <button type="button" id="aaaRestoreSelectedVaultBtn" style="min-height:38px">⏪ Restore chosen day</button>
       </div>
       <p id="aaaVaultStatus" class="hint" role="status"></p>
 
@@ -1676,6 +1718,8 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 <section id="printMatrixSheet" class="sheet-doc" aria-hidden="true"></section>
 <section id="printQaPackSheet" class="sheet-doc" aria-hidden="true"></section>
 <section id="printGraphsSheet" class="sheet-doc" aria-hidden="true"></section>
+<section id="printSeatingSheet" class="sheet-doc" aria-hidden="true"></section>
+<section id="printLearningWalkSheet" class="sheet-doc" aria-hidden="true"></section>
 
 <dialog id="aaaTargetSuggestDialog" class="aaa-modal-dialog noprint" aria-labelledby="aaaTargetSuggestTitle">
   <div class="section-head">
@@ -1841,6 +1885,27 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
   </div>
 
   <p id="aaaPostcardsStatus" class="status" role="status" aria-live="polite" style="margin:0 0 8px"></p>
+  <details id="aaaPostcardsCommsDetails" class="hub-box" style="margin:0 0 10px" open>
+    <summary>📞 Chronological Family, SENCO &amp; Multi-Agency Contact Log (Pupil N safe)</summary>
+    <p class="hint" style="margin:4px 0 6px">Logs phone calls, family emails, praise cards, SENCO notes and multi-agency updates. Any pupil names typed in the note are swapped to Pupil N automatically.</p>
+    <div class="row" style="margin:0 0 6px">
+      <select id="aaaCommsPupilSel" aria-label="Select pupil for contact log" style="width:auto;min-width:160px"></select>
+      <select id="aaaCommsChannelSel" aria-label="Contact channel" style="width:auto;min-width:165px">
+        <option value="Phone call">📞 Phone call home</option>
+        <option value="Parent message">✉️ Parent email / message</option>
+        <option value="Praise / Postcard">★ Praise / Good news card</option>
+        <option value="SENCO / Internal">🧩 SENCO / Internal pastoral</option>
+        <option value="External agency">🤝 External agency / Review</option>
+      </select>
+      <input type="date" id="aaaCommsFollowDueInp" aria-label="Optional follow-up due date" title="Optional follow-up due date" style="width:auto">
+    </div>
+    <div class="row" style="margin:0 0 6px">
+      <input type="text" id="aaaCommsNoteInp" maxlength="240" placeholder="Outcome / agreed action (names auto-swapped to Pupil N)..." style="flex:2;min-width:220px" autocomplete="off">
+      <button type="button" class="primary" id="aaaCommsAddBtn">+ Log contact</button>
+      <button type="button" id="aaaCommsExportCsvBtn">Export log (.csv)</button>
+    </div>
+    <div id="aaaCommsHistoryMount" style="display:grid;gap:5px;max-height:220px;overflow-y:auto"></div>
+  </details>
   <div id="aaaPostcardsMount" style="display:grid;gap:8px"></div>
 </dialog>
 
@@ -1879,6 +1944,7 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
       <button type="button" class="primary" id="aaaMatrixPrintBtn">🖨️ Print A4 Matrix</button>
       <button type="button" id="aaaMatrixExportXlsxBtn">📗 Export this view (.xlsx)</button>
       <button type="button" id="aaaMatrixExportWholeBtn">📗 Export whole class (.xlsx)</button>
+      <button type="button" id="aaaMatrixOpenLinkerBtn">🔗 Link School Sheet (.xlsx/.csv)</button>
       <span id="aaaMatrixExportPreview" class="hint" style="margin:0"></span>
       <button type="button" id="aaaMatrixSaveCloudXlsxBtn" hidden>☁️ Save .xlsx to Cloud</button>
     </div>
@@ -2001,6 +2067,25 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
       <div id="aaa360IntListMount" style="display:grid;gap:6px;margin-top:4px"></div>
     </div>
   </details>
+
+  <details class="note" style="margin:8px 0" id="aaa360CommsDetails">
+    <summary>📞 Family, SENCO &amp; Multi-Agency Contact Log (this pupil)</summary>
+    <div style="display:grid;gap:6px;margin-top:8px">
+      <div class="row" style="margin:0">
+        <select id="aaa360CommsChannelSel" aria-label="Contact channel" style="width:auto;min-width:165px">
+          <option value="Phone call">📞 Phone call home</option>
+          <option value="Parent message">✉️ Parent email / message</option>
+          <option value="Praise / Postcard">★ Praise / Good news card</option>
+          <option value="SENCO / Internal">🧩 SENCO / Internal pastoral</option>
+          <option value="External agency">🤝 External agency / Review</option>
+        </select>
+        <input type="text" id="aaa360CommsNoteInp" maxlength="240" placeholder="Contact summary or agreed action..." style="flex:2;min-width:200px" autocomplete="off">
+        <input type="date" id="aaa360CommsDueInp" aria-label="Optional follow-up due date" style="width:auto">
+        <button type="button" class="primary" id="aaa360CommsAddBtn">+ Log</button>
+      </div>
+      <div id="aaa360CommsListMount" style="display:grid;gap:5px"></div>
+    </div>
+  </details>
 </dialog>
 
 <dialog id="aaaQaPackDialog" class="aaa-modal-dialog noprint" aria-labelledby="aaaQaPackTitle">
@@ -2019,6 +2104,11 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
   </div>
   <div class="row" data-webmail-kind="qa" data-webmail-status="aaaQaStatus" role="group" aria-label="Email the cohort summary" style="margin:0 0 8px"></div>
   <p id="aaaQaStatus" class="status" role="status" aria-live="polite" style="margin:0 0 8px"></p>
+  <details id="aaaQaSubgroupsDetails" class="hub-box noprint" style="margin:0 0 10px">
+    <summary>🏷️ Local Cohort Subgroup Tags (This Device Only — Powers Equity Gap Analysis)</summary>
+    <p class="hint" style="margin:4px 0 8px">Tick local-only cohort flags (EHCP, PP, SEND Support, LAC, Priority Focus) by pupil number on this device. Individual flags are never exported; the QA Pack aggregates them into anonymised subgroup equity percentages alongside the automatic <code>&lt;90% Attendance</code> group.</p>
+    <div id="aaaQaSubgroupGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px"></div>
+  </details>
   <div id="aaaQaMount" style="display:grid;gap:10px"></div>
 </dialog>
 
@@ -2065,6 +2155,149 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
   <div id="aaaGraphsKpisMount" class="aaa-360-kpis"></div>
   <div id="aaaGraphsInsightMount"></div>
   <div id="aaaGraphsMount" class="aaa-chart-grid"></div>
+</dialog>
+
+<dialog id="aaaSeatingDialog" class="aaa-modal-dialog noprint" aria-labelledby="aaaSeatingTitle">
+  <div class="section-head">
+    <h2 id="aaaSeatingTitle" style="margin:0">🪑 Interactive Room &amp; Seating Plan</h2>
+    <button type="button" id="aaaSeatingCloseBtn" style="min-height:42px">Close</button>
+  </div>
+  <p class="hint" style="margin:4px 0 8px">Tap a pupil chip or desk, then tap any desk to place or swap seats. Switch overlays for 1-tap live lesson exit tallying, open catch-ups, or TA focus cues. Prints strictly as <b>Pupil N</b> for cover staff &amp; observers.</p>
+  <div class="row" style="margin:6px 0;align-items:center">
+    <label for="aaaSeatingLayoutSel" style="margin:0">Room layout:</label>
+    <select id="aaaSeatingLayoutSel" aria-label="Choose desk layout" style="width:auto;min-width:165px">
+      <option value="4x4">4 &times; 4 Grid (16 desks)</option>
+      <option value="5x3">5 &times; 3 Rows (15 desks)</option>
+      <option value="5x4">5 &times; 4 Full Room (20 desks)</option>
+      <option value="pairs16">Paired Tables (8 pairs / 16)</option>
+      <option value="ushape16">U-Shape / Horseshoe (16)</option>
+    </select>
+    <button type="button" id="aaaSeatingSmartFillBtn">✨ Smart Fill Seats</button>
+    <button type="button" id="aaaSeatingClearBtn">Clear seats</button>
+    <button type="button" class="primary" id="aaaSeatingPrintBtn">🖨️ Print Anonymised Plan (A4)</button>
+    <button type="button" id="aaaSeatingSaveHtmlBtn">Save Plan (.html)</button>
+  </div>
+  <div class="aaa-cloud-chips" role="group" aria-label="Seating map overlay mode" style="margin:6px 0">
+    <button type="button" data-seat-overlay="cues" aria-pressed="true">📋 Support &amp; Positioning Cues</button>
+    <button type="button" data-seat-overlay="tally" aria-pressed="false">✅ Live 1-Tap Lesson Tally</button>
+    <button type="button" data-seat-overlay="catchup" aria-pressed="false">🔄 Open Catch-Ups</button>
+    <button type="button" data-seat-overlay="ta" aria-pressed="false">🤝 TA &amp; IEDP Focus</button>
+  </div>
+  <p id="aaaSeatingStatus" class="status" role="status" aria-live="polite" style="margin:4px 0"></p>
+  <div id="aaaSeatingBenchMount" class="row" style="margin:6px 0"></div>
+  <div style="text-align:center;padding:4px 8px;border-radius:6px;background:var(--soft);font-size:13px;font-weight:700;border:1px solid var(--line)">▲ FRONT OF ROOM / BOARD ▲</div>
+  <div id="aaaSeatingGridMount" class="aaa-seating-grid"></div>
+  <div id="aaaSeatingCueEditor" class="hub-box" hidden style="margin-top:8px"></div>
+</dialog>
+
+<dialog id="aaaPrepSheetDialog" class="aaa-modal-dialog noprint" aria-labelledby="aaaPrepSheetTitle">
+  <div class="section-head">
+    <h2 id="aaaPrepSheetTitle" style="margin:0">🧪 Next-Week Practical, Equipment &amp; Copier Prep Sheet</h2>
+    <button type="button" id="aaaPrepSheetCloseBtn" style="min-height:42px">Close</button>
+  </div>
+  <p class="hint" style="margin:4px 0 8px">Scans every lesson in the selected week for practical / making / studio resources, pathway pack counts, enlarged &amp; word-bank adaptations, and any scheduled Mock / Exam / Off-Timetable slots.</p>
+  <div class="row" style="margin:6px 0;align-items:center">
+    <label for="aaaPrepWeekSel" style="margin:0">Target week:</label>
+    <select id="aaaPrepWeekSel" aria-label="Choose week for resource prep" style="width:auto;min-width:140px"></select>
+    <button type="button" class="primary" id="aaaPrepPrintBtn">🖨️ Print A4 Prep Sheet</button>
+    <button type="button" id="aaaPrepCopyBtn">📋 Copy Prep Checklist</button>
+    <button type="button" id="aaaPrepSaveHtmlBtn">Save Prep (.html)</button>
+  </div>
+  <p id="aaaPrepStatus" class="status" role="status" aria-live="polite" style="margin:4px 0"></p>
+  <div id="aaaPrepMount" style="display:grid;gap:8px"></div>
+</dialog>
+
+<dialog id="aaaSheetLinkerDialog" class="aaa-modal-dialog noprint" aria-labelledby="aaaSheetLinkerTitle">
+  <div class="section-head">
+    <h2 id="aaaSheetLinkerTitle" style="margin:0">🔗 Two-Way School Assessment Spreadsheet Linker (.xlsx &amp; .csv)</h2>
+    <button type="button" id="aaaSheetLinkerCloseBtn" style="min-height:42px">Close</button>
+  </div>
+  <p class="hint" style="margin:4px 0 8px">Open your school assessment tracker (<code>.xlsx</code> or <code>.csv</code>) from this device or your attached School Cloud folder. Match pupil rows locally once, pull Baselines &amp; School Targets into <b>My tools</b>, and write updated Mastery %, Marks &amp; Effort straight back into your mapped columns (or copy a row-aligned TSV column block for shared online sheets). Zero network — nothing is uploaded.</p>
+
+  <div class="hub-box" style="margin:6px 0">
+    <div class="row" style="margin:0;align-items:center">
+      <button type="button" class="primary" id="aaaLinkerPickFileBtn">📂 Open spreadsheet (.xlsx / .csv)</button>
+      <input type="file" id="aaaLinkerFileInput" accept=".xlsx,.csv,.tsv,text/csv,text/tab-separated-values,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+      <select id="aaaLinkerCloudFileSel" aria-label="Or choose a spreadsheet from attached School Cloud" style="width:auto;min-width:220px" hidden></select>
+      <button type="button" id="aaaLinkerLoadCloudBtn" hidden>Load selected cloud sheet</button>
+      <span id="aaaLinkerFileBadge" class="pill">No file loaded yet</span>
+    </div>
+  </div>
+
+  <div id="aaaLinkerConfigWrap" hidden>
+    <div class="hub-box" style="margin:6px 0">
+      <h3 style="margin:0 0 6px">1 · Worksheet Tab, Header Row &amp; Scale</h3>
+      <div class="row" style="margin:0;align-items:center">
+        <label style="display:flex;flex-direction:column;gap:2px;min-width:155px">Worksheet tab<select id="aaaLinkerSheetSel"></select></label>
+        <label style="display:flex;flex-direction:column;gap:2px;min-width:125px">Header row #<select id="aaaLinkerHeaderRowSel"></select></label>
+        <label style="display:flex;flex-direction:column;gap:2px;min-width:140px">Subject<input type="text" id="aaaLinkerSubjectInp" maxlength="40" value="Science" autocomplete="off"></label>
+        <label style="display:flex;flex-direction:column;gap:2px;width:110px">Max mark / %<input type="number" id="aaaLinkerMaxScoreInp" min="1" max="500" value="100"></label>
+      </div>
+
+      <h3 style="margin:10px 0 6px">2 · Column Mapping (saved automatically per sheet layout — zero names stored)</h3>
+      <div id="aaaLinkerColMapGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:8px"></div>
+      <div class="row" style="margin:8px 0 0">
+        <button type="button" id="aaaLinkerSaveMapBtn">💾 Save column map</button>
+        <span class="hint" style="font-size:13px">Matches locally against Class names, Pupil 1..N, or manual row pickers below.</span>
+      </div>
+    </div>
+
+    <div class="hub-box" style="margin:6px 0">
+      <h3 style="margin:0 0 6px">3 · Two-Way Sync Actions</h3>
+      <div class="row" style="margin:0;align-items:center">
+        <button type="button" class="primary" id="aaaLinkerPullBtn">📥 Pull Baseline, Targets &amp; Scores into My tools</button>
+        <button type="button" class="primary" id="aaaLinkerPushFileBtn">📤 Write Updated Columns to Spreadsheet (.xlsx/.csv)</button>
+        <button type="button" id="aaaLinkerPushCloudInPlaceBtn" hidden>☁️ Save In-Place to Attached Folder (+ .bak backup)</button>
+      </div>
+      <div class="row" style="margin:6px 0 0;align-items:center">
+        <label for="aaaLinkerCopyColSel" style="margin:0;font-size:13.5px">Co-authoring safe paste:</label>
+        <select id="aaaLinkerCopyColSel" aria-label="Column to copy in exact spreadsheet row order" style="width:auto;min-width:190px">
+          <option value="mastery">Live Lesson Mastery %</option>
+          <option value="current">Latest Assessment / Mock %</option>
+          <option value="effort">Effort Grade (1–4)</option>
+          <option value="comment">Progress Comment (Pupil N safe)</option>
+          <option value="all_tsv">Mapped Write-Back Block (TSV)</option>
+        </select>
+        <button type="button" id="aaaLinkerCopyBlockBtn">📋 Copy Exact Row-Order Column (Ctrl+V into Online Sheet)</button>
+      </div>
+    </div>
+
+    <div id="aaaLinkerManualMatchBox" class="hub-box" hidden style="margin:6px 0"></div>
+    <div id="aaaLinkerPreviewMount" style="margin-top:8px"></div>
+  </div>
+  <p id="aaaLinkerStatus" class="status" role="status" aria-live="polite" style="margin:6px 0 0"></p>
+</dialog>
+
+<dialog id="aaaLearningWalkDialog" class="aaa-modal-dialog noprint" aria-labelledby="aaaLearningWalkTitle">
+  <div class="section-head">
+    <h2 id="aaaLearningWalkTitle" style="margin:0">🚶 1-Page Learning Walk &amp; Curriculum Deep-Dive Snapshot</h2>
+    <button type="button" id="aaaLearningWalkCloseBtn" style="min-height:42px">Close</button>
+  </div>
+  <p class="hint" style="margin:4px 0 8px">Strictly anonymised (<b>Pupil N</b> &amp; <b>BASE / TRACK / SUMMIT</b> only). Auto-compiles the 3-step curriculum sequence (<i>Building on &rarr; Today &rarr; Leading into</i>), CALM v4 route scaffolds (◆ / ▲ / ★), TA deployment, 3 Spotlight Pupil N books to inspect with evidence dates, and a local WWW / EBI walk log.</p>
+  <div class="row" style="margin:6px 0;align-items:center">
+    <button type="button" class="primary" id="aaaWalkPrintBtn">🖨️ Print 1-Page Clipboard Sheet (A4)</button>
+    <button type="button" id="aaaWalkSaveHtmlBtn">Save Snapshot (.html)</button>
+    <button type="button" id="aaaWalkCopyBtn">📋 Copy Walk Brief</button>
+  </div>
+  <div class="hub-box" style="margin:6px 0">
+    <h3 style="margin:0 0 6px">Observer / Self-Reflection Notes (saved locally per lesson, Pupil N safe)</h3>
+    <div class="row" style="margin:0">
+      <input type="text" id="aaaWalkWwwInp" maxlength="180" placeholder="WWW / Strength spotted (e.g. Calm entry & clear ◆/▲/★ route selection)..." style="flex:1;min-width:220px" autocomplete="off">
+      <input type="text" id="aaaWalkEbiInp" maxlength="180" placeholder="EBI / Agreed next step (e.g. Prompt independent check before adult cue)..." style="flex:1;min-width:220px" autocomplete="off">
+      <button type="button" id="aaaWalkSaveNotesBtn">Save note</button>
+    </div>
+  </div>
+  <p id="aaaWalkStatus" class="status" role="status" aria-live="polite" style="margin:4px 0"></p>
+  <div id="aaaWalkMount" style="display:grid;gap:8px"></div>
+</dialog>
+
+<dialog id="aaaCmdPaletteDialog" class="aaa-modal-dialog noprint" aria-labelledby="aaaCmdPaletteTitle" style="max-width:640px">
+  <div class="section-head">
+    <h2 id="aaaCmdPaletteTitle" style="margin:0">🔍 Quick Jump &amp; Command Palette (Ctrl+K)</h2>
+    <button type="button" id="aaaCmdPaletteCloseBtn" style="min-height:40px">Close (Esc)</button>
+  </div>
+  <input type="search" id="aaaCmdSearchInput" placeholder="Type a tool, modal, action, or pupil (e.g. Mock, Seating, Sheet, Pupil 4, Graphs)..." autocomplete="off" style="width:100%;box-sizing:border-box;min-height:44px;font-size:15.5px;margin-top:6px">
+  <div id="aaaCmdResultsList" class="aaa-cmd-list" role="listbox" aria-label="Quick jump commands"></div>
 </dialog>
 <dialog id="boardDialog" class="board-dialog noprint" aria-labelledby="boardHeading">
   <div class="board-shell">
@@ -2154,6 +2387,30 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
         <div id="calmCueText" class="calm-Cue">Tap Start Calm 60 for a steady 60-second breathing reset.</div>
       </div>
       <button type="button" id="calm60Btn">Start Calm 60</button>
+    </div>
+
+    <div class="board-support-grid">
+      <div class="board-stem-box" id="boardCalmResetBox">
+        <div class="section-head">
+          <h3 style="margin:0">2-Minute Visual Breathing Reset</h3>
+          <button type="button" id="boardStart2mResetBtn">Start 2m Visual Reset</button>
+        </div>
+        <div id="boardPacerRing" class="aaa-pacer-ring" aria-live="off">Ready</div>
+        <div id="boardPacerSubText" class="hint" style="text-align:center;margin:0">Feet flat · Shoulders down · Follow the steady circle (4s in · 2s hold · 6s out)</div>
+      </div>
+
+      <div class="board-stem-box" id="boardFairRoleBox">
+        <div class="section-head">
+          <h3 style="margin:0">Opt-In Table &amp; Helper Roles</h3>
+          <div class="row" style="margin:0">
+            <button type="button" id="boardRotateRolesBtn">Rotate Roles</button>
+            <button type="button" id="boardPickStationBtn">Next Opt-In Station</button>
+          </div>
+        </div>
+        <p class="hint" style="margin:0 0 6px">Voluntary station jobs (zero cold-calling): tap Rotate Roles to share jobs fairly across tables.</p>
+        <div id="boardRoleCardsMount" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px"></div>
+        <div id="boardVolunteerCueText" class="stem-display" style="margin-top:6px">Opt-in station ready: hands or quiet signal if your table wants the first turn.</div>
+      </div>
     </div>
   </div>
 </dialog>
@@ -8592,6 +8849,7 @@ function renderAll(){
   if (typeof decoratePupilCardsAndRadar === 'function') decoratePupilCardsAndRadar(now, roster);
   if (typeof renderDeskCardsPreview === 'function') renderDeskCardsPreview();
   if (typeof refreshPresetBanner === 'function') refreshPresetBanner(now);
+  window.aaaHooks?.onAfterRenderAll?.(now, roster);
 }
 
 $('showTags').onchange = e => setShowMode(e.target.value);
@@ -19013,9 +19271,25 @@ initPaperworkSection();
         if (b && b.reply_owed && !String(b.voice_reply || '').trim()) openReplies++;
       });
     });
+    let persistTag = '';
+    let idbEstTag = '';
+    try {
+      if (navigator.storage?.persisted) {
+        const isPersisted = await navigator.storage.persisted();
+        persistTag = isPersisted ? ' · 🛡️ Storage locked' : ' · Storage unpinned';
+      }
+      if (navigator.storage?.estimate) {
+        const est = await navigator.storage.estimate();
+        if (est && Number.isFinite(est.usage) && Number.isFinite(est.quota) && est.quota > 0) {
+          const usedMb = (est.usage / (1024 * 1024)).toFixed(1);
+          const quotaMb = Math.round(est.quota / (1024 * 1024));
+          idbEstTag = ' · IndexedDB/Origin: ' + usedMb + ' MB / ' + quotaMb + ' MB';
+        }
+      }
+    } catch (e) {}
     box.replaceChildren();
     box.append(
-      el('div', {}, 'Storage used: ' + kb + ' KB / 5,120 KB (' + pct + '%) · Last backup: ' + (tr.lastBackup || 'None yet')),
+      el('div', {}, 'Storage used: ' + kb + ' KB / 5,120 KB (' + pct + '%)' + idbEstTag + persistTag + ' · Last backup: ' + (tr.lastBackup || 'None yet')),
       el('div', { class: 'hint' }, 'Practical queue: ' + practicalRows.length + (unresolvedPrac ? (' (' + unresolvedPrac + ' unresolved pupil code)') : '') + ' · Open book replies: ' + openReplies + ' · Half-term: ' + (termCfg.termCode || 'A2') + ' (' + (termCfg.weeksCount || 7) + 'w)')
     );
     try {
@@ -19024,6 +19298,16 @@ initPaperworkSection();
       if (rb) {
         rb.hidden = !keys.length;
         if (keys.length) rb.textContent = 'Restore vault (' + keys[keys.length - 1] + ')';
+      }
+      const tmRow = $('aaaVaultTimeMachineRow'), tmSel = $('aaaVaultHistorySel'), tmBtn = $('aaaRestoreSelectedVaultBtn');
+      if (tmRow && tmSel && tmBtn) {
+        tmRow.hidden = keys.length === 0;
+        tmBtn.hidden = keys.length === 0;
+        tmSel.hidden = keys.length === 0;
+        tmSel.replaceChildren();
+        keys.slice().reverse().forEach(k => {
+          tmSel.append(el('option', { value: k }, ukDateFormat(k) + ' (' + k + ')'));
+        });
       }
     } catch (e) {}
   }
@@ -22297,7 +22581,7 @@ initPaperworkSection();
     return idx - 1;
   }
 
-  async function extractXlsxSheetsData(zipMap){
+  async function extractXlsxSheetsData(zipMap, maxRows = 1500){
     const sharedStrings = [];
     if (zipMap.has('xl/sharedStrings.xml')) {
       const ssXml = await zipMap.get('xl/sharedStrings.xml').extractText();
@@ -22345,7 +22629,7 @@ initPaperworkSection();
       const dom = new DOMParser().parseFromString(xml, 'application/xml');
       const rows = [];
       let maxRowNum = 0;
-      Array.from(dom.getElementsByTagName('*')).filter(n => n.localName === 'row').slice(0, 400).forEach(rNode => {
+      Array.from(dom.getElementsByTagName('*')).filter(n => n.localName === 'row').slice(0, maxRows).forEach(rNode => {
         const rAttr = +(rNode.getAttribute('r') || 0);
         const rowArr = [];
         let nextCol = 0;
@@ -22975,6 +23259,7 @@ initPaperworkSection();
     cloudSelectedItem = item;
     cloudCopyableText = '';
     if (copyBtn) copyBtn.hidden = true;
+    if ($('aaaCloudLinkSheetBtn')) $('aaaCloudLinkSheetBtn').hidden = true;
     if (tabLink) { tabLink.hidden = true; tabLink.href = '#'; }
     pane.hidden = false;
     $('aaaCloudSplit')?.classList.add('has-preview');
@@ -22998,6 +23283,9 @@ initPaperworkSection();
 
     if (isEditableCloudFile(file.name) && $('aaaCloudEditFileBtn')) {
       $('aaaCloudEditFileBtn').hidden = false;
+    }
+    if (['xlsx', 'csv', 'tsv'].includes(ext) && $('aaaCloudLinkSheetBtn')) {
+      $('aaaCloudLinkSheetBtn').hidden = false;
     }
     const parentWritable = !!(item.parentDirHandle && typeof item.parentDirHandle.removeEntry === 'function' && !item.parentDirHandle.isDirectFilesBundle);
     if ($('aaaCloudRenameFileBtn')) $('aaaCloudRenameFileBtn').hidden = !parentWritable;
@@ -24974,7 +25262,8 @@ initPaperworkSection();
     document.body.classList.remove(
       'print-observer-sheet', 'print-private-slip', 'print-desk-cards',
       'print-eod-pack', 'print-weekly-reports', 'print-term-review',
-      'print-postcards', 'print-matrix', 'print-qa-pack', 'print-graphs'
+      'print-postcards', 'print-matrix', 'print-qa-pack', 'print-graphs',
+      'print-seating-plan', 'print-learning-walk'
     );
   }
 
@@ -25014,6 +25303,7 @@ initPaperworkSection();
 
     rawSlots.forEach(s => {
       if (s.p > maxPeriod) maxPeriod = s.p;
+      const slotOv = typeof resolveSlotOverride === 'function' ? resolveSlotOverride(w, dayName, s.p) : null;
       const paths = s.path === 'ALL' ? PATHWAYS : [s.path];
       paths.forEach(pth => {
         const pupils = roster.groups[pth] || [];
@@ -25023,36 +25313,41 @@ initPaperworkSection();
         const subj = tInfo.taughtSubj || s.subject;
         let marked = 0;
         const followUps = [];
-        pupils.forEach(n => {
-          const rec = tallies[[w, dayName, s.p, n].join('|')];
-          const st = rec?.state || '';
-          if (['got', 'nearly', 'again', 'absent', 'unchecked'].includes(st)) {
-            marked++;
-            if (['absent', 'nearly', 'again'].includes(st)) {
+        if (!slotOv) {
+          pupils.forEach(n => {
+            const rec = tallies[[w, dayName, s.p, n].join('|')];
+            const st = rec?.state || '';
+            if (['got', 'nearly', 'again', 'absent', 'unchecked'].includes(st)) {
+              marked++;
+              if (['absent', 'nearly', 'again'].includes(st)) {
+                followUps.push({
+                  n, p: s.p, path: pth, subj, code,
+                  title: plainLessonTitle(code),
+                  state: st,
+                  barrier: rec?.barrier || '',
+                  note: rec?.note || ''
+                });
+              }
+            } else if (isPupilAbsentInSlot(n, w, dayName, s.p, tallies, tracker, roster)) {
+              marked++;
               followUps.push({
                 n, p: s.p, path: pth, subj, code,
                 title: plainLessonTitle(code),
-                state: st,
-                barrier: rec?.barrier || '',
-                note: rec?.note || ''
+                state: 'absent',
+                barrier: '',
+                note: ''
               });
             }
-          } else if (isPupilAbsentInSlot(n, w, dayName, s.p, tallies, tracker, roster)) {
-            marked++;
-            followUps.push({
-              n, p: s.p, path: pth, subj, code,
-              title: plainLessonTitle(code),
-              state: 'absent',
-              barrier: '',
-              note: ''
-            });
-          }
-        });
+          });
+        } else {
+          marked = pupils.length;
+        }
         expanded.push({
           w, day: dayName, p: s.p, path: pth, subj, code,
           totalPupils: pupils.length,
           marked,
-          isComplete: marked === pupils.length,
+          isComplete: !!slotOv || marked === pupils.length,
+          override: slotOv || null,
           followUps
         });
       });
@@ -25112,9 +25407,13 @@ initPaperworkSection();
     const roster = buildRoster();
     let html = '';
     if (mode === 'combined' || mode === 'today') {
+      const ovSlices = (info.expanded || []).filter(x => x.override);
+      const ovNoteHtml = ovSlices.length
+        ? (' · Special / off-timetable slots accounted for: ' + ovSlices.length + ' (' + escapeHTML([...new Set(ovSlices.map(x => 'P' + x.p + ' ' + x.override.shortBadge + (x.override.note ? ': ' + x.override.note : '')))].join('; ')) + ')')
+        : '';
       html += '<div class="aaa-print-page">'
         + '<h2>End-of-Day Catch-Up &amp; Follow-Up Print Pack · ' + escapeHTML(info.dayName + ' (Week ' + info.w + ' · ' + ukDateFormat(info.dateIso) + ')') + '</h2>'
-        + '<p class="hint">Made by Matt · Tallied lessons: ' + info.completeCount + ' of ' + info.totalLessons + ' · Follow-up / catch-up items: ' + info.followUps.length + '</p>';
+        + '<p class="hint">Made by Matt · Accounted lessons: ' + info.completeCount + ' of ' + info.totalLessons + ovNoteHtml + ' · Follow-up / catch-up items: ' + info.followUps.length + '</p>';
       if (!info.followUps.length) {
         html += '<p><b>✓ Zero catch-up or absence packs owed from today’s lessons.</b> Every tallied pupil was secure (Got it) or unchecked.</p>';
       } else {
@@ -25265,7 +25564,7 @@ initPaperworkSection();
   }
 
   function anyBlockingModalOpen(){
-    return ['boardDialog', 'aaaTargetSuggestDialog', 'aaaWeeklyReportDialog', 'aaaGraphsDialog', 'aaaMatrixDialog', 'aaaPupil360Dialog', 'aaaQaPackDialog', 'aaaTermReviewDialog', 'aaaPostcardsDialog', 'aaaEodPrintDialog']
+    return ['boardDialog', 'aaaTargetSuggestDialog', 'aaaWeeklyReportDialog', 'aaaGraphsDialog', 'aaaMatrixDialog', 'aaaPupil360Dialog', 'aaaQaPackDialog', 'aaaTermReviewDialog', 'aaaPostcardsDialog', 'aaaEodPrintDialog', 'aaaSeatingDialog', 'aaaPrepSheetDialog', 'aaaSheetLinkerDialog', 'aaaLearningWalkDialog', 'aaaCmdPaletteDialog']
       .some(id => !!$(id)?.open);
   }
 
@@ -27238,6 +27537,7 @@ initPaperworkSection();
       card.append(acts);
       mount.append(card);
     });
+    if (typeof renderCommsLogInPostcards === 'function') renderCommsLogInPostcards(focusPupil);
   }
 
   function openPostcardsModal(focusPupil = 0){
@@ -27489,7 +27789,33 @@ initPaperworkSection();
         updatedAt: it.updatedAt || ''
       }));
     });
-    return { effortLog: effOut, assessments: cpOut, interventions: intOut };
+    const slotOverridesOut = {};
+    if (typeof readSlotOverrides === 'function') {
+      Object.entries(readSlotOverrides()).forEach(([k, v]) => {
+        if (v && v.mode) slotOverridesOut[k] = { mode: v.mode, note: redactPublic(v.note || '', roster), updatedAt: v.updatedAt || '' };
+      });
+    }
+    const seatingOut = typeof readSeatingPlan === 'function' ? (() => {
+      const sp = readSeatingPlan();
+      const cleanCues = {};
+      Object.entries(sp.cues || {}).forEach(([pn, c]) => { cleanCues[pn] = redactPublic(c || '', roster); });
+      return { layout: sp.layout, desks: sp.desks || {}, cues: cleanCues, updatedAt: sp.updatedAt || '' };
+    })() : null;
+    const regPausesOut = typeof readRegPauses === 'function' ? readRegPauses() : null;
+    const commsOut = typeof readCommsLog === 'function'
+      ? readCommsLog().map(c => ({ ...c, note: redactPublic(c.note || '', roster) }))
+      : [];
+    const schoolTargetsOut = typeof readSchoolTargets === 'function' ? readSchoolTargets() : {};
+    return {
+      effortLog: effOut,
+      assessments: cpOut,
+      interventions: intOut,
+      slotOverrides: slotOverridesOut,
+      seatingPlan: seatingOut,
+      regPauses: regPausesOut,
+      commsLog: commsOut,
+      schoolTargets: schoolTargetsOut
+    };
   }
 
   function buildPhoneLiveSyncPayload(){
@@ -27619,13 +27945,38 @@ initPaperworkSection();
       if (statusEl) statusEl.textContent = 'Not a valid school sync JSON file.';
       return false;
     }
+    const tsMs = obj => {
+      const raw = obj?.updatedAt || obj?.ts || obj?.savedAt || '';
+      if (typeof raw === 'number') return raw;
+      const p = Date.parse(String(raw));
+      return Number.isFinite(p) ? p : 0;
+    };
+    const localTalliesBefore = read(KEYS.tally, {}) || {};
     const backupObj = data.schema === 'mbm_live_phone_sync_v1' && data.backup ? data.backup : data;
     const ok = window.aaaRestoreSafeBackupObject(backupObj, statusEl);
     if (!ok) return false;
 
+    // Smart timestamp-aware merge for tallies so newer local marks are never overwritten by older sync snapshots
+    const incomingTallies = read(KEYS.tally, {}) || {};
+    const mergedTallies = { ...incomingTallies };
+    let keptNewerLocal = 0;
+    Object.entries(localTalliesBefore).forEach(([k, locRec]) => {
+      if (!locRec || !locRec.state) return;
+      const incRec = mergedTallies[k];
+      if (!incRec || (tsMs(locRec) > 0 && tsMs(locRec) > tsMs(incRec))) {
+        mergedTallies[k] = locRec;
+        if (incRec && incRec.state !== locRec.state) keptNewerLocal++;
+      }
+    });
+    write(KEYS.tally, mergedTallies);
+
     if (data.aaaExtra && typeof data.aaaExtra === 'object') {
       if (data.aaaExtra.effortLog && typeof data.aaaExtra.effortLog === 'object') {
-        writeEffortLog({ ...readEffortLog(), ...data.aaaExtra.effortLog });
+        const curEff = readEffortLog();
+        Object.entries(data.aaaExtra.effortLog).forEach(([k, inc]) => {
+          if (!curEff[k] || tsMs(inc) >= tsMs(curEff[k])) curEff[k] = inc;
+        });
+        writeEffortLog(curEff);
       }
       if (Array.isArray(data.aaaExtra.assessments)) {
         const byId = new Map(readAssessments().map(a => [a.id, a]));
@@ -27636,10 +27987,43 @@ initPaperworkSection();
         const cur = readInterventions();
         Object.entries(data.aaaExtra.interventions).forEach(([pn, list]) => {
           const map = new Map((cur[pn] || []).map(x => [x.id, x]));
-          (Array.isArray(list) ? list : []).forEach(x => { if (x && x.id) map.set(x.id, x); });
+          (Array.isArray(list) ? list : []).forEach(x => {
+            if (x && x.id && (!map.has(x.id) || tsMs(x) >= tsMs(map.get(x.id)))) map.set(x.id, x);
+          });
           cur[pn] = Array.from(map.values());
         });
         writeInterventions(cur);
+      }
+      if (data.aaaExtra.slotOverrides && typeof data.aaaExtra.slotOverrides === 'object' && typeof readSlotOverrides === 'function') {
+        const curOv = readSlotOverrides();
+        Object.entries(data.aaaExtra.slotOverrides).forEach(([k, inc]) => {
+          if (!curOv[k] || tsMs(inc) >= tsMs(curOv[k])) curOv[k] = inc;
+        });
+        writeSlotOverrides(curOv);
+      }
+      if (data.aaaExtra.seatingPlan && typeof data.aaaExtra.seatingPlan === 'object' && typeof readSeatingPlan === 'function') {
+        const curSp = readSeatingPlan();
+        if (!curSp.updatedAt || tsMs(data.aaaExtra.seatingPlan) >= tsMs(curSp)) {
+          write(SEATING_PLAN_KEY, data.aaaExtra.seatingPlan);
+        }
+      }
+      if (data.aaaExtra.regPauses && typeof data.aaaExtra.regPauses === 'object' && typeof readRegPauses === 'function') {
+        const curRp = readRegPauses();
+        const byId = new Map((curRp.log || []).map(x => [x.id, x]));
+        (Array.isArray(data.aaaExtra.regPauses.log) ? data.aaaExtra.regPauses.log : []).forEach(x => { if (x && x.id) byId.set(x.id, x); });
+        writeRegPauses({ active: { ...curRp.active, ...(data.aaaExtra.regPauses.active || {}) }, log: Array.from(byId.values()) });
+      }
+      if (Array.isArray(data.aaaExtra.commsLog) && typeof readCommsLog === 'function') {
+        const byId = new Map(readCommsLog().map(x => [x.id, x]));
+        data.aaaExtra.commsLog.forEach(x => { if (x && x.id) byId.set(x.id, x); });
+        writeCommsLog(Array.from(byId.values()));
+      }
+      if (data.aaaExtra.schoolTargets && typeof data.aaaExtra.schoolTargets === 'object' && typeof readSchoolTargets === 'function') {
+        const curSt = readSchoolTargets();
+        Object.entries(data.aaaExtra.schoolTargets).forEach(([k, inc]) => {
+          if (!curSt[k] || tsMs(inc) >= tsMs(curSt[k])) curSt[k] = inc;
+        });
+        writeSchoolTargets(curSt);
       }
     }
 
@@ -27647,8 +28031,11 @@ initPaperworkSection();
     renderAll();
     updateDataHealthUI();
     renderMorningDriftRadar(buildRoster(), read(KEYS.tally, {}));
-  renderCarbonMeterUi();
-    if (statusEl) statusEl.textContent = '✓ Loaded latest school sync (' + formatUkDateTime(Date.parse(data.exportedAt || new Date().toISOString())) + ') — local pupil names preserved.';
+    renderCarbonMeterUi();
+    if (statusEl) {
+      statusEl.textContent = '✓ Smart-merged school sync (' + formatUkDateTime(Date.parse(data.exportedAt || new Date().toISOString())) + ') — local pupil names'
+        + (keptNewerLocal ? (' & ' + keptNewerLocal + ' newer local mark(s)') : '') + ' preserved.';
+    }
     return true;
   }
 
@@ -27792,8 +28179,9 @@ initPaperworkSection();
         if (!rec || !rec.state) return;
         const parts = k.split('|');
         if (parts.length < 4 || +parts[3] !== +n) return;
-        const rw = +parts[0] || 1, rDay = parts[1];
+        const rw = +parts[0] || 1, rDay = parts[1], rp = +parts[2] || 0;
         if (!tallyMatchesTimeframe(rw, rDay, tf)) return;
+        if (typeof resolveSlotOverride === 'function' && resolveSlotOverride(rw, rDay, rp)) return;
         const st = rec.state;
         if (st === 'absent') { abs++; return; }
         if (['got', 'nearly', 'again', 'unchecked'].includes(st)) pres++;
@@ -28797,10 +29185,27 @@ initPaperworkSection();
         + '<div class="aaa-chart-card"><h4>' + escapeHTML(trendTitle) + ' <small>Mastery, Attendance &amp; Effort</small></h4>' + buildSvgTrendLines(trendPts, { compact: true }) + '</div>';
     }
 
-    // IEDP Evidence Strength & Freshness Audit
+    // IEDP Evidence Strength & Freshness Audit + Official Linked School Targets
     const auditMount = $('aaa360AuditMount');
     if (auditMount) {
-      auditMount.replaceChildren(el('h3', { style: 'margin:0' }, 'IEDP Target Evidence Freshness Audit'));
+      auditMount.replaceChildren();
+      if (typeof readSchoolTargets === 'function') {
+        const stMap = readSchoolTargets();
+        const pupilTargets = Object.entries(stMap).filter(([k]) => +k.split('|')[0] === +row.n);
+        if (pupilTargets.length) {
+          const tBox = el('div', { class: 'aaa-insight-box', style: 'margin:0 0 6px' });
+          const bits = pupilTargets.map(([k, tv]) => {
+            const subj = k.split('|')[1] || 'Subject';
+            const liveSubjPct = row.bySubject?.[subj]?.pct ?? row.mastPct;
+            const gap = (liveSubjPct !== null && Number.isFinite(tv.pct)) ? (liveSubjPct - tv.pct) : null;
+            const statusWord = gap === null ? 'tracking' : (gap >= 0 ? ('✓ On/Above (+' + gap + '%)') : ('Gap ' + gap + '%'));
+            return subj + ' Target: ' + (tv.label || (tv.pct + '%')) + ' vs Live ' + (liveSubjPct !== null ? (liveSubjPct + '%') : '—') + ' [' + statusWord + ']';
+          });
+          tBox.textContent = '🎯 Linked School Sheet Targets — ' + bits.join(' · ');
+          auditMount.append(tBox);
+        }
+      }
+      auditMount.append(el('h3', { style: 'margin:0' }, 'IEDP Target Evidence Freshness Audit'));
       const plan = window.mbmStep2?.getDisplayPlan?.(row.n)?.record || { targets: [] };
       const activeTs = (plan.targets || []).filter(t => t && t.status === 'active');
       if (!activeTs.length) {
@@ -28886,6 +29291,7 @@ initPaperworkSection();
         });
       }
     }
+    if (typeof renderCommsLogIn360 === 'function') renderCommsLogIn360(row.n);
   }
 
   function openPupil360Modal(pupilNum){
@@ -29120,7 +29526,8 @@ initPaperworkSection();
       + '<h3>2 · Pathway Equity Comparison (BASE / TRACK / SUMMIT)</h3>'
       + '<table><thead><tr><th>Pathway</th><th>Pupils</th><th>Attendance</th><th>Mastery</th><th>Independence (I)</th></tr></thead><tbody>' + pathRows + '</tbody></table>'
       + '<h3>3 · Recorded Learning Barriers &amp; Adaptive Scaffold Demand</h3>'
-      + '<table><thead><tr><th>Barrier</th><th>Occurrences</th><th>Share</th></tr></thead><tbody>' + barRows + '</tbody></table>';
+      + '<table><thead><tr><th>Barrier</th><th>Occurrences</th><th>Share</th></tr></thead><tbody>' + barRows + '</tbody></table>'
+      + (typeof buildSltDeepAnalyticsHtml === 'function' ? buildSltDeepAnalyticsHtml(qa) : '');
   }
 
   function renderQaPackModal(){
@@ -29133,6 +29540,7 @@ initPaperworkSection();
       qaActiveTf = nextTf;
       renderQaPackModal();
     }, { id: 'qa' });
+    if (typeof renderQaSubgroupTagger === 'function') renderQaSubgroupTagger();
     const qa = compileLeadershipQaModel(tf);
     if ($('aaaQaSaveCloudBtn')) $('aaaQaSaveCloudBtn').hidden = !preferredWritableCloudRoot();
     mount.innerHTML = buildLeadershipQaHtmlBody(qa);
@@ -30062,12 +30470,2490 @@ initPaperworkSection();
     if ($('printMatrixSheet')) $('printMatrixSheet').innerHTML = '';
     if ($('printQaPackSheet')) $('printQaPackSheet').innerHTML = '';
     if ($('printGraphsSheet')) $('printGraphsSheet').innerHTML = '';
+    if ($('printSeatingSheet')) $('printSeatingSheet').innerHTML = '';
+    if ($('printLearningWalkSheet')) $('printLearningWalkSheet').innerHTML = '';
+  });
+
+  // =========================================================================
+  // 25. Stage 1 — Off-Timetable / Mock / Exam Slot Modes + Seating Plan + Comms Log + Next-Week Prep
+  // =========================================================================
+  var SLOT_OVERRIDES_KEY = 'mbm_slot_overrides_v1';
+  var SEATING_PLAN_KEY = 'mbm_seating_plan_v1';
+  var COMMS_LOG_KEY = 'mbm_comms_log_v1';
+  var PREP_NOTES_KEY = 'mbm_prep_notes_v1';
+
+  var SLOT_OVERRIDE_MODES = {
+    normal:     { label: 'Normal taught lesson', shortBadge: 'Normal', icon: '📘' },
+    mock:       { label: 'Mock Assessment', shortBadge: 'Mock', icon: '🧾' },
+    exam:       { label: 'Formal Exam', shortBadge: 'Exam', icon: '📝' },
+    off:        { label: 'Off-Timetable / Trip', shortBadge: 'Off-TT', icon: '🚫' },
+    enrichment: { label: 'Enrichment / Assembly', shortBadge: 'Enrich', icon: '🌟' },
+    collapsed:  { label: 'Collapsed / Cover / Custom', shortBadge: 'Custom', icon: '🔄' }
+  };
+
+  function readSlotOverrides(){
+    const raw = read(SLOT_OVERRIDES_KEY, {});
+    return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  }
+  function writeSlotOverrides(map){
+    write(SLOT_OVERRIDES_KEY, map && typeof map === 'object' ? map : {});
+  }
+  function resolveSlotOverride(w, dayName, p){
+    if (!w || !dayName) return null;
+    const tc = termCfg.termCode || 'A2';
+    const store = readSlotOverrides();
+    const pKey = tc + '|W' + (+w) + '|' + dayName + '|P' + (+p || 0);
+    const dKey = tc + '|W' + (+w) + '|' + dayName + '|*';
+    const hit = (p && store[pKey] && store[pKey].mode && store[pKey].mode !== 'normal')
+      ? { rec: store[pKey], scope: 'period' }
+      : ((store[dKey] && store[dKey].mode && store[dKey].mode !== 'normal') ? { rec: store[dKey], scope: 'day' } : null);
+    if (!hit) return null;
+    const meta = SLOT_OVERRIDE_MODES[hit.rec.mode] || SLOT_OVERRIDE_MODES.collapsed;
+    return {
+      mode: hit.rec.mode,
+      label: meta.label,
+      shortBadge: meta.shortBadge,
+      icon: meta.icon,
+      note: String(hit.rec.note || '').trim().slice(0, 120),
+      scope: hit.scope,
+      updatedAt: hit.rec.updatedAt || ''
+    };
+  }
+  function setSlotOverride(w, dayName, pOrAll, mode, note = ''){
+    if (!w || !dayName) return false;
+    const tc = termCfg.termCode || 'A2';
+    const store = readSlotOverrides();
+    const cleanMode = SLOT_OVERRIDE_MODES[mode] ? mode : 'normal';
+    const cleanNote = redactPublic(String(note || '').trim(), buildRoster()).slice(0, 120);
+    const nowIso = new Date().toISOString();
+    if (pOrAll === '*' || pOrAll === 'day') {
+      const dKey = tc + '|W' + (+w) + '|' + dayName + '|*';
+      if (cleanMode === 'normal') {
+        delete store[dKey];
+        for (let pp = 1; pp <= 6; pp++) delete store[tc + '|W' + (+w) + '|' + dayName + '|P' + pp];
+      } else {
+        store[dKey] = { mode: cleanMode, note: cleanNote, updatedAt: nowIso };
+      }
+    } else {
+      const pKey = tc + '|W' + (+w) + '|' + dayName + '|P' + (+pOrAll);
+      if (cleanMode === 'normal') {
+        delete store[pKey];
+        const dKey = tc + '|W' + (+w) + '|' + dayName + '|*';
+        if (store[dKey]) delete store[dKey];
+      } else {
+        store[pKey] = { mode: cleanMode, note: cleanNote, updatedAt: nowIso };
+      }
+    }
+    writeSlotOverrides(store);
+    renderAll();
+    if (typeof scheduleAutoPhoneSync === 'function') scheduleAutoPhoneSync();
+    if (cleanMode !== 'normal') {
+      const info = evaluateDayPackReadiness(+w, dayName);
+      if (info.allComplete && info.maxPeriod > 0) {
+        onLessonTallied({ w: +w, day: dayName, p: pOrAll === '*' || pOrAll === 'day' ? info.maxPeriod : +pOrAll }, true);
+      }
+    }
+    return true;
+  }
+
+  function renderBriefSlotModeBar(now = new Date()){
+    const mount = $('aaaSlotModeMount');
+    if (!mount) return;
+    const active = currentActiveSlot(now);
+    const slot = active?.slot;
+    if (!slot) {
+      mount.replaceChildren();
+      return;
+    }
+    const ov = resolveSlotOverride(slot.w, slot.day, slot.p);
+    mount.replaceChildren();
+    const bar = el('div', { class: 'aaa-slot-mode-bar' + (ov ? ' is-special' : ''), 'data-slot-mode': ov ? ov.mode : 'normal' });
+    const topRow = el('div', { class: 'row', style: 'margin:0;align-items:center' });
+    topRow.append(el('strong', { style: 'font-size:14px' }, 'Slot status (W' + slot.w + ' ' + slot.day + ' P' + slot.p + '):'));
+
+    const sel = el('select', { id: 'aaaSlotModeSelect', 'aria-label': 'Lesson slot mode', style: 'width:auto;min-width:190px;min-height:38px;font-size:14px' });
+    Object.entries(SLOT_OVERRIDE_MODES).forEach(([k, meta]) => {
+      const opt = el('option', { value: k }, meta.icon + ' ' + meta.label);
+      if ((ov ? ov.mode : 'normal') === k) opt.selected = true;
+      sel.append(opt);
+    });
+
+    const noteInp = el('input', {
+      type: 'text',
+      id: 'aaaSlotModeNoteInput',
+      value: ov ? ov.note : '',
+      maxlength: '100',
+      placeholder: 'Reason / paper (e.g. Science Mock Paper 1 or Trip)...',
+      style: 'flex:1;min-width:180px;min-height:38px;font-size:13.5px',
+      autocomplete: 'off'
+    });
+
+    const savePeriodBtn = el('button', { type: 'button', class: 'primary', id: 'aaaSlotModeSavePeriodBtn', style: 'min-height:38px;font-size:13.5px;padding:4px 10px' }, 'Set P' + slot.p);
+    savePeriodBtn.onclick = () => {
+      setSlotOverride(slot.w, slot.day, slot.p, sel.value, noteInp.value);
+      if ($('briefStatus')) $('briefStatus').textContent = sel.value === 'normal'
+        ? ('✓ Returned W' + slot.w + ' ' + slot.day + ' P' + slot.p + ' to normal taught lesson.')
+        : ('✓ Marked W' + slot.w + ' ' + slot.day + ' P' + slot.p + ' as ' + (SLOT_OVERRIDE_MODES[sel.value]?.label || sel.value) + ' — excluded from catch-up debt & counted for End-of-Day.');
+    };
+
+    const saveDayBtn = el('button', { type: 'button', id: 'aaaSlotModeSaveDayBtn', style: 'min-height:38px;font-size:13.5px;padding:4px 10px' }, 'Set whole ' + slot.day);
+    saveDayBtn.onclick = () => {
+      setSlotOverride(slot.w, slot.day, '*', sel.value, noteInp.value);
+      if ($('briefStatus')) $('briefStatus').textContent = sel.value === 'normal'
+        ? ('✓ Cleared special day mode for W' + slot.w + ' ' + slot.day + '.')
+        : ('✓ Marked whole of W' + slot.w + ' ' + slot.day + ' as ' + (SLOT_OVERRIDE_MODES[sel.value]?.label || sel.value) + '.');
+    };
+
+    topRow.append(sel, noteInp, savePeriodBtn, saveDayBtn);
+    bar.append(topRow);
+
+    if (ov) {
+      const bannerRow = el('div', { class: 'row', style: 'margin:0;align-items:center;justify-content:space-between' });
+      bannerRow.append(el('span', { style: 'font-size:13.5px;font-weight:650' },
+        ov.icon + ' Active (' + (ov.scope === 'day' ? ('Whole ' + slot.day) : ('Period ' + slot.p)) + '): ' + ov.label + (ov.note ? (' — "' + ov.note + '"') : '') + ' · Routine catch-up debt paused & slot counted as complete.'));
+      const rightActs = el('div', { class: 'row', style: 'margin:0' });
+      if (ov.mode === 'mock' || ov.mode === 'exam') {
+        const mockJumpBtn = el('button', { type: 'button', class: 'primary', id: 'aaaSlotJumpMocksBtn', style: 'min-height:36px;font-size:13px;padding:3px 9px' }, '🧾 Log Mock / Exam Scores');
+        mockJumpBtn.onclick = () => {
+          openMatrixModal('mocks');
+          if ($('aaaMockSubjectInput') && slot.subject) $('aaaMockSubjectInput').value = slot.subject;
+          if ($('aaaMockPaperInput') && ov.note) $('aaaMockPaperInput').value = ov.note;
+        };
+        rightActs.append(mockJumpBtn);
+      }
+      const clrBtn = el('button', { type: 'button', id: 'aaaSlotModeResetBtn', style: 'min-height:36px;font-size:13px;padding:3px 9px' }, 'Reset to normal');
+      clrBtn.onclick = () => setSlotOverride(slot.w, slot.day, ov.scope === 'day' ? '*' : slot.p, 'normal', '');
+      rightActs.append(clrBtn);
+      bannerRow.append(rightActs);
+      bar.append(bannerRow);
+    }
+    mount.append(bar);
+  }
+
+  function renderEodDayModeAndOverrides(now = new Date(), roster = buildRoster()){
+    const lessons = todayExpandedLessons(now);
+    const dayMount = $('aaaEodDayModeMount');
+    if (dayMount) {
+      dayMount.replaceChildren();
+      if (lessons.length) {
+        const w = lessons[0].w, d = lessons[0].d;
+        const dayOv = resolveSlotOverride(w, d, 0);
+        const wrap = el('div', { class: 'aaa-slot-mode-bar' + (dayOv ? ' is-special' : ''), style: 'margin:6px 0' });
+        const r = el('div', { class: 'row', style: 'margin:0;align-items:center' });
+        r.append(el('strong', { style: 'font-size:13.5px' }, d + ' W' + w + ' whole-day mode:'));
+        const sel = el('select', { id: 'aaaEodWholeDayModeSel', 'aria-label': 'Whole-day timetable mode', style: 'width:auto;min-width:185px;min-height:36px;font-size:13.5px' });
+        Object.entries(SLOT_OVERRIDE_MODES).forEach(([k, meta]) => {
+          const opt = el('option', { value: k }, meta.icon + ' ' + meta.label);
+          if ((dayOv?.scope === 'day' ? dayOv.mode : 'normal') === k) opt.selected = true;
+          sel.append(opt);
+        });
+        const noteIn = el('input', {
+          type: 'text',
+          id: 'aaaEodWholeDayNoteInp',
+          value: dayOv?.scope === 'day' ? dayOv.note : '',
+          maxlength: '90',
+          placeholder: 'Optional note (e.g. Mock week / Drop-down day)',
+          style: 'flex:1;min-width:170px;min-height:36px;font-size:13.5px'
+        });
+        const applyBtn = el('button', { type: 'button', id: 'aaaEodWholeDayApplyBtn', style: 'min-height:36px;font-size:13.5px;padding:3px 10px' }, 'Apply to day');
+        applyBtn.onclick = () => setSlotOverride(w, d, '*', sel.value, noteIn.value);
+        r.append(sel, noteIn, applyBtn);
+        wrap.append(r);
+        dayMount.append(wrap);
+      }
+    }
+
+    // Decorate #eodChecklist rows & recount accounted lessons
+    const box = $('eodChecklist');
+    if (box && lessons.length) {
+      const rows = Array.from(box.querySelectorAll('.stack-row'));
+      let accounted = 0;
+      const untalliedPeriods = new Set();
+      const tallies = read(KEYS.tally, {}) || {};
+      const tracker = ensureTrackerState(roster);
+
+      lessons.forEach((c, idx) => {
+        const rowEl = rows[idx];
+        const ov = resolveSlotOverride(c.w, c.d, c.p);
+        const grp = roster.groups[c.path] || [];
+        const normalDone = grp.length > 0 && grp.every(n => {
+          const st = tallies[[c.w, c.d, c.p, n].join('|')]?.state;
+          return ['got', 'nearly', 'again', 'absent'].includes(st) || isPupilAbsentInSlot(n, c.w, c.d, c.p, tallies, tracker, roster);
+        });
+        if (ov || normalDone) accounted++;
+        else untalliedPeriods.add(c.p);
+
+        if (rowEl && !rowEl.querySelector('[data-eod-slot-sel]')) {
+          if (ov) {
+            const pill = rowEl.querySelector('.stack-meta .pill');
+            if (pill) {
+              pill.className = 'pill ok';
+              pill.textContent = ov.icon + ' ' + ov.label + (ov.note ? (' · ' + ov.note) : '') + ' (accounted)';
+            }
+          }
+          const acts = rowEl.querySelector('.stack-actions');
+          if (acts) {
+            const pSel = el('select', {
+              'data-eod-slot-sel': [c.w, c.d, c.p].join('|'),
+              'aria-label': 'Mode for Period ' + c.p,
+              style: 'width:auto;min-width:145px;min-height:38px;font-size:13px'
+            });
+            Object.entries(SLOT_OVERRIDE_MODES).forEach(([k, meta]) => {
+              const o = el('option', { value: k }, meta.icon + ' ' + meta.shortBadge);
+              if ((ov ? ov.mode : 'normal') === k) o.selected = true;
+              pSel.append(o);
+            });
+            pSel.onchange = () => setSlotOverride(c.w, c.d, c.p, pSel.value, ov?.note || '');
+            acts.prepend(pSel);
+          }
+        }
+      });
+
+      const dayLabel = lessons[0].d + ' W' + lessons[0].w;
+      if ($('eodSummary')) {
+        $('eodSummary').textContent = 'End-of-day pack (' + dayLabel + ') · ' + accounted + ' of ' + lessons.length + ' lessons tallied / accounted';
+      }
+      const dot = $('dayTabBadge');
+      if (dot) {
+        dot.hidden = untalliedPeriods.size === 0;
+        dot.textContent = String(untalliedPeriods.size);
+      }
+    }
+
+    // Decorate #periodTimeline .p-chip buttons with short override badge
+    const active = currentActiveSlot(now);
+    const refW = active?.slot?.w || lessons[0]?.w || 1;
+    const refD = active?.slot?.day || lessons[0]?.d || '';
+    if (refD && $('periodTimeline')) {
+      Array.from($('periodTimeline').querySelectorAll('.p-chip')).forEach((chip, i) => {
+        const p = i + 1;
+        const ov = resolveSlotOverride(refW, refD, p);
+        if (ov) {
+          chip.classList.add('is-done');
+          const sub = chip.querySelector('span');
+          if (sub) sub.textContent = ov.icon + ' ' + ov.shortBadge;
+        }
+      });
+    }
+  }
+
+  // --- Interactive Room & Seating Plan (#aaaSeatingDialog) ---
+  var seatingSelectedSource = null; // { type: 'pupil', n } | { type: 'desk', idx }
+  var seatingOverlayMode = 'cues'; // 'cues' | 'tally' | 'catchup' | 'ta'
+  var seatingActiveCuePupil = 0;
+
+  var SEATING_LAYOUTS = {
+    '4x4':      { cols: 4, seats: 16, aisles: [] },
+    '5x3':      { cols: 5, seats: 15, aisles: [] },
+    '5x4':      { cols: 5, seats: 20, aisles: [] },
+    'pairs16':  { cols: 5, seats: 16, aisles: [2, 7, 12, 17], totalCells: 20 },
+    'ushape16': { cols: 6, seats: 16, horseshoe: true }
+  };
+
+  function readSeatingPlan(){
+    const raw = read(SEATING_PLAN_KEY, null);
+    if (!raw || typeof raw !== 'object') return { layout: '4x4', desks: {}, cues: {}, updatedAt: '' };
+    return {
+      layout: SEATING_LAYOUTS[raw.layout] ? raw.layout : '4x4',
+      desks: raw.desks && typeof raw.desks === 'object' ? raw.desks : {},
+      cues: raw.cues && typeof raw.cues === 'object' ? raw.cues : {},
+      updatedAt: String(raw.updatedAt || '')
+    };
+  }
+  function writeSeatingPlan(plan){
+    plan.updatedAt = new Date().toISOString();
+    write(SEATING_PLAN_KEY, plan);
+    if (typeof scheduleAutoPhoneSync === 'function') scheduleAutoPhoneSync();
+  }
+  function buildDeskCellDefinitions(layoutKey){
+    const cfg = SEATING_LAYOUTS[layoutKey] || SEATING_LAYOUTS['4x4'];
+    const cells = [];
+    if (cfg.horseshoe) {
+      // 6x4 outer U-shape = 6 bottom + 2*3 sides + 4 front = 16 seats
+      let dIdx = 0;
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 6; c++) {
+          const isSeat = (r === 0 && c >= 1 && c <= 4) || ((r === 1 || r === 2) && (c === 0 || c === 5)) || (r === 3);
+          if (isSeat) cells.push({ kind: 'seat', deskIdx: dIdx++ });
+          else cells.push({ kind: 'aisle' });
+        }
+      }
+      return { cols: 6, cells };
+    }
+    if (cfg.aisles && cfg.aisles.length) {
+      let dIdx = 0;
+      const total = cfg.totalCells || 20;
+      for (let i = 0; i < total; i++) {
+        if (cfg.aisles.includes(i)) cells.push({ kind: 'aisle' });
+        else cells.push({ kind: 'seat', deskIdx: dIdx++ });
+      }
+      return { cols: cfg.cols, cells };
+    }
+    for (let i = 0; i < cfg.seats; i++) cells.push({ kind: 'seat', deskIdx: i });
+    return { cols: cfg.cols, cells };
+  }
+
+  function smartFillSeatingPlan(){
+    const roster = buildRoster();
+    const plan = readSeatingPlan();
+    const defs = buildDeskCellDefinitions(plan.layout);
+    const seatCount = defs.cells.filter(c => c.kind === 'seat').length;
+    const ordered = roster.allPupils.slice().sort((a, b) => {
+      const adA = pupilAdapt(a, roster).length, adB = pupilAdapt(b, roster).length;
+      return adB - adA || a - b;
+    });
+    const nextDesks = {};
+    ordered.slice(0, seatCount).forEach((n, i) => { nextDesks[String(i)] = n; });
+    plan.desks = nextDesks;
+    writeSeatingPlan(plan);
+    seatingSelectedSource = null;
+    renderSeatingModal();
+    if ($('aaaSeatingStatus')) $('aaaSeatingStatus').textContent = '✓ Placed ' + Math.min(ordered.length, seatCount) + ' pupil(s) with higher-support adaptations prioritized near the front.';
+  }
+
+  function cycleLiveDeskTally(n){
+    const active = currentActiveSlot(new Date());
+    const slot = active?.slot;
+    if (!slot) {
+      if ($('aaaSeatingStatus')) $('aaaSeatingStatus').textContent = 'Select or preview an active lesson slot first to tally from desks.';
+      return;
+    }
+    const roster = buildRoster();
+    const pth = slot.path === 'ALL' ? (roster.groupByNum[n] || sharedPath) : slot.path;
+    const tInfo = c1SlotTaughtInfo(slot, pth);
+    const code = tInfo.taughtCode || activeLessonCode(slot, pth);
+    const tallies = read(KEYS.tally, {}) || {};
+    const key = [slot.w, slot.day, slot.p, n].join('|');
+    const cur = tallies[key] || {};
+    const seq = [
+      { state: 'got', support: 'I', label: 'Got it (I)' },
+      { state: 'got', support: 'WS', label: 'Got it (WS)' },
+      { state: 'nearly', support: 'WS', label: 'Partly' },
+      { state: 'again', support: 'WS', label: 'Not yet' },
+      { state: 'absent', support: '', label: 'Absent' }
+    ];
+    const curIdx = seq.findIndex(s => s.state === cur.state && (s.state !== 'got' || (cur.support || 'I') === s.support));
+    const next = seq[(curIdx + 1) % seq.length];
+    tallies[key] = {
+      ...cur,
+      state: next.state,
+      support: next.support,
+      code,
+      subj: tInfo.taughtSubj || slot.subject,
+      updatedAt: new Date().toISOString()
+    };
+    write(KEYS.tally, tallies);
+    renderAll();
+    onLessonTallied(slot, false);
+    renderSeatingModal();
+    if ($('aaaSeatingStatus')) $('aaaSeatingStatus').textContent = '✓ Desk tally updated for ' + localDisplayLabel(n, roster) + ': ' + next.label + '.';
+  }
+
+  function renderSeatingModal(){
+    const bench = $('aaaSeatingBenchMount'), grid = $('aaaSeatingGridMount'), cueBox = $('aaaSeatingCueEditor');
+    if (!bench || !grid) return;
+    const roster = buildRoster();
+    const plan = readSeatingPlan();
+    if ($('aaaSeatingLayoutSel')) $('aaaSeatingLayoutSel').value = plan.layout;
+    document.querySelectorAll('#aaaSeatingDialog [data-seat-overlay]').forEach(b => {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-seat-overlay') === seatingOverlayMode));
+    });
+
+    const defs = buildDeskCellDefinitions(plan.layout);
+    const seatIndices = defs.cells.filter(c => c.kind === 'seat').map(c => c.deskIdx);
+    const assignedMap = new Map(); // deskIdx -> pupilN
+    const seatedPupils = new Set();
+    seatIndices.forEach(idx => {
+      const pn = +plan.desks[String(idx)];
+      if (pn && roster.allPupils.includes(pn) && !seatedPupils.has(pn)) {
+        assignedMap.set(idx, pn);
+        seatedPupils.add(pn);
+      }
+    });
+
+    const unseated = roster.allPupils.filter(n => !seatedPupils.has(n));
+    bench.replaceChildren();
+    if (unseated.length) {
+      bench.append(el('span', { class: 'hint', style: 'margin-right:4px' }, 'Unseated (' + unseated.length + '):'));
+      unseated.forEach(n => {
+        const isSel = seatingSelectedSource?.type === 'pupil' && seatingSelectedSource.n === n;
+        const chip = el('button', {
+          type: 'button',
+          class: 'chip-btn',
+          'data-unseated-pupil': String(n),
+          'aria-pressed': String(isSel)
+        }, localDisplayLabel(n, roster) + ' (' + (PUBLIC_PATH_MAP[roster.groupByNum[n] || 'GROW'] || 'TRACK') + ')');
+        chip.onclick = () => {
+          seatingSelectedSource = isSel ? null : { type: 'pupil', n };
+          renderSeatingModal();
+        };
+        bench.append(chip);
+      });
+    } else {
+      bench.append(el('span', { class: 'hint' }, '✓ All ' + roster.allPupils.length + ' pupils are assigned to desks. Tap two desks to swap seats, or tap a desk below to edit its support cue.'));
+    }
+
+    const active = currentActiveSlot(new Date());
+    const tallies = read(KEYS.tally, {}) || {};
+    const tracker = ensureTrackerState(roster);
+    const briefState = read(KEYS.brief, {}) || {};
+
+    grid.style.gridTemplateColumns = 'repeat(' + defs.cols + ', minmax(0, 1fr))';
+    grid.replaceChildren();
+
+    defs.cells.forEach(cellDef => {
+      if (cellDef.kind === 'aisle') {
+        grid.append(el('div', { class: 'aaa-desk-cell is-aisle', 'aria-hidden': 'true' }));
+        return;
+      }
+      const dIdx = cellDef.deskIdx;
+      const pn = assignedMap.get(dIdx) || 0;
+      const isSel = seatingSelectedSource?.type === 'desk' && seatingSelectedSource.idx === dIdx;
+      const btn = el('button', {
+        type: 'button',
+        class: 'aaa-desk-cell' + (pn ? '' : ' is-empty') + (isSel ? ' is-selected' : ''),
+        'data-desk-idx': String(dIdx)
+      });
+
+      if (!pn) {
+        btn.append(
+          el('div', { class: 'aaa-desk-top' }, 'Desk ' + (dIdx + 1)),
+          el('div', { class: 'aaa-desk-cue' }, seatingSelectedSource ? 'Tap to place here' : 'Empty seat')
+        );
+      } else {
+        const pth = PUBLIC_PATH_MAP[roster.groupByNum[pn] || 'GROW'] || 'TRACK';
+        const top = el('div', { class: 'aaa-desk-top' });
+        top.append(
+          el('span', {}, localDisplayLabel(pn, roster)),
+          el('span', { class: 'pill', style: 'font-size:11px;padding:1px 6px' }, pth)
+        );
+        let cueTxt = '';
+        if (seatingOverlayMode === 'tally') {
+          const slot = active?.slot;
+          const rec = slot ? tallies[[slot.w, slot.day, slot.p, pn].join('|')] : null;
+          const st = rec?.state || '';
+          cueTxt = st ? ('Tally: ' + stateLabel(st) + (rec?.support ? ' (' + rec.support + ')' : '') + ' · Tap to cycle') : 'Untallied · Tap to mark Got it (I)';
+        } else if (seatingOverlayMode === 'catchup') {
+          let openCu = 0;
+          Object.entries(tracker.marks || {}).forEach(([mk, m]) => {
+            if (!m || m.done || m.state === 'done') return;
+            if (matchTrackerPupilNumber(mk.split('|').slice(3).join('|'), tracker, roster) === pn) openCu++;
+          });
+          cueTxt = openCu ? ('🔄 ' + openCu + ' open catch-up(s)') : '✓ Zero catch-ups owed';
+        } else if (seatingOverlayMode === 'ta') {
+          const planRec = window.mbmStep2?.getDisplayPlan?.(pn)?.record || { targets: [] };
+          const actT = (planRec.targets || []).find(t => t && t.status === 'active');
+          const taF = Array.isArray(briefState.taFocus) && briefState.taFocus.includes(pn);
+          cueTxt = (taF ? '🤝 TA Focus · ' : '') + (actT ? actT.title.slice(0, 48) : 'No active IEDP line');
+        } else {
+          const savedCue = String(plan.cues[String(pn)] || '').trim();
+          const adapts = pupilAdapt(pn, roster).slice(0, 2).join(' · ');
+          cueTxt = savedCue || adapts || 'Tap to swap or add seat cue';
+        }
+        btn.append(top, el('div', { class: 'aaa-desk-cue' }, cueTxt));
+      }
+
+      btn.onclick = () => {
+        if (seatingOverlayMode === 'tally' && pn && !seatingSelectedSource) {
+          cycleLiveDeskTally(pn);
+          return;
+        }
+        if (!seatingSelectedSource) {
+          if (pn) {
+            seatingSelectedSource = { type: 'desk', idx: dIdx };
+            seatingActiveCuePupil = pn;
+            renderSeatingModal();
+          }
+          return;
+        }
+        const nextPlan = readSeatingPlan();
+        if (seatingSelectedSource.type === 'pupil') {
+          const movingN = seatingSelectedSource.n;
+          Object.keys(nextPlan.desks).forEach(k => { if (+nextPlan.desks[k] === movingN) delete nextPlan.desks[k]; });
+          nextPlan.desks[String(dIdx)] = movingN;
+          seatingActiveCuePupil = movingN;
+        } else if (seatingSelectedSource.type === 'desk') {
+          const fromIdx = seatingSelectedSource.idx;
+          if (fromIdx === dIdx) {
+            seatingSelectedSource = null;
+            renderSeatingModal();
+            return;
+          }
+          const fromN = +nextPlan.desks[String(fromIdx)] || 0;
+          const toN = +nextPlan.desks[String(dIdx)] || 0;
+          if (fromN) nextPlan.desks[String(dIdx)] = fromN; else delete nextPlan.desks[String(dIdx)];
+          if (toN) nextPlan.desks[String(fromIdx)] = toN; else delete nextPlan.desks[String(fromIdx)];
+          seatingActiveCuePupil = fromN;
+        }
+        writeSeatingPlan(nextPlan);
+        seatingSelectedSource = null;
+        renderSeatingModal();
+      };
+
+      grid.append(btn);
+    });
+
+    if (cueBox) {
+      if (seatingActiveCuePupil && roster.allPupils.includes(seatingActiveCuePupil)) {
+        cueBox.hidden = false;
+        cueBox.replaceChildren();
+        const pn = seatingActiveCuePupil;
+        const row = el('div', { class: 'row', style: 'margin:0;align-items:center' });
+        row.append(el('strong', {}, 'Seat note for ' + localDisplayLabel(pn, roster) + ' (Pupil ' + pn + '):'));
+        const inp = el('input', {
+          type: 'text',
+          id: 'aaaSeatingCueInp',
+          value: String(plan.cues[String(pn)] || ''),
+          maxlength: '90',
+          placeholder: 'e.g. Near front · Keep clear sightline · Calm exit card',
+          style: 'flex:1;min-width:200px;min-height:38px'
+        });
+        const saveCueBtn = el('button', { type: 'button', class: 'primary', id: 'aaaSeatingCueSaveBtn', style: 'min-height:38px' }, 'Save seat note');
+        saveCueBtn.onclick = () => {
+          const p2 = readSeatingPlan();
+          const clean = redactPublic(inp.value.trim(), roster).slice(0, 90);
+          if (clean) p2.cues[String(pn)] = clean; else delete p2.cues[String(pn)];
+          writeSeatingPlan(p2);
+          renderSeatingModal();
+          if ($('aaaSeatingStatus')) $('aaaSeatingStatus').textContent = '✓ Saved Pupil-N-safe seat cue for Pupil ' + pn + '.';
+        };
+        const unseatBtn = el('button', { type: 'button', style: 'min-height:38px' }, 'Unseat pupil');
+        unseatBtn.onclick = () => {
+          const p2 = readSeatingPlan();
+          Object.keys(p2.desks).forEach(k => { if (+p2.desks[k] === pn) delete p2.desks[k]; });
+          writeSeatingPlan(p2);
+          seatingActiveCuePupil = 0;
+          seatingSelectedSource = null;
+          renderSeatingModal();
+        };
+        row.append(inp, saveCueBtn, unseatBtn);
+        cueBox.append(row);
+      } else {
+        cueBox.hidden = true;
+      }
+    }
+  }
+
+  function buildSeatingPrintHtml(){
+    const roster = buildRoster();
+    const plan = readSeatingPlan();
+    const defs = buildDeskCellDefinitions(plan.layout);
+    let cellsHtml = '';
+    defs.cells.forEach(c => {
+      if (c.kind === 'aisle') {
+        cellsHtml += '<div style="min-height:54px"></div>';
+        return;
+      }
+      const pn = +plan.desks[String(c.deskIdx)] || 0;
+      if (!pn || !roster.allPupils.includes(pn)) {
+        cellsHtml += '<div style="border:1px dashed #64748b;border-radius:8px;padding:8px;min-height:66px;color:#475569;font-size:10pt"><b>Desk ' + (c.deskIdx + 1) + '</b><br>Empty</div>';
+      } else {
+        const pth = PUBLIC_PATH_MAP[roster.groupByNum[pn] || 'GROW'] || 'TRACK';
+        const cue = redactPublic(String(plan.cues[String(pn)] || pupilAdapt(pn, roster).slice(0, 2).join(' · ') || 'Standard scaffold'), roster);
+        cellsHtml += '<div style="border:1.5px solid #0f2a4d;border-radius:8px;padding:8px;min-height:66px;background:#fff;font-size:10pt">'
+          + '<div style="display:flex;justify-content:space-between"><strong>Pupil ' + pn + '</strong><span>' + escapeHTML(pth) + '</span></div>'
+          + '<div style="font-size:9pt;color:#334155;margin-top:4px">' + escapeHTML(cue) + '</div></div>';
+      }
+    });
+    return '<div class="aaa-print-page">'
+      + '<h2>Classroom Seating &amp; Support Map (Pupil N Anonymised Copy)</h2>'
+      + '<p class="hint">Made by Matt · Generated ' + escapeHTML(formatUkDateTime(Date.now())) + ' · Safe for cover staff, TA handover &amp; learning walks (zero pupil names)</p>'
+      + '<div style="text-align:center;border:1.5px solid #0f2a4d;padding:5px;border-radius:6px;font-weight:700;margin:8px 0">▲ FRONT OF ROOM / PROJECTOR BOARD ▲</div>'
+      + '<div style="display:grid;grid-template-columns:repeat(' + defs.cols + ',1fr);gap:8px;margin-top:8px">' + cellsHtml + '</div>'
+      + '</div>';
+  }
+
+  function openSeatingModal(){
+    const dlg = $('aaaSeatingDialog');
+    if (!dlg) return;
+    seatingSelectedSource = null;
+    renderSeatingModal();
+    if (!dlg.open) dlg.showModal();
+  }
+
+  $('aaaBriefSeatingBtn')?.addEventListener('click', openSeatingModal);
+  $('aaaHandoverSeatingBtn')?.addEventListener('click', openSeatingModal);
+  $('aaaAdminSeatingBtn')?.addEventListener('click', openSeatingModal);
+  $('aaaSeatingCloseBtn')?.addEventListener('click', () => $('aaaSeatingDialog')?.close());
+  $('aaaSeatingLayoutSel')?.addEventListener('change', e => {
+    const plan = readSeatingPlan();
+    plan.layout = SEATING_LAYOUTS[e.target.value] ? e.target.value : '4x4';
+    writeSeatingPlan(plan);
+    seatingSelectedSource = null;
+    renderSeatingModal();
+  });
+  $('aaaSeatingSmartFillBtn')?.addEventListener('click', smartFillSeatingPlan);
+  $('aaaSeatingClearBtn')?.addEventListener('click', () => {
+    const plan = readSeatingPlan();
+    plan.desks = {};
+    writeSeatingPlan(plan);
+    seatingSelectedSource = null;
+    seatingActiveCuePupil = 0;
+    renderSeatingModal();
+  });
+  document.querySelectorAll('#aaaSeatingDialog [data-seat-overlay]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      seatingOverlayMode = btn.getAttribute('data-seat-overlay') || 'cues';
+      seatingSelectedSource = null;
+      renderSeatingModal();
+    });
+  });
+  $('aaaSeatingPrintBtn')?.addEventListener('click', () => {
+    const sheet = $('printSeatingSheet');
+    if (!sheet) return;
+    sheet.innerHTML = buildSeatingPrintHtml();
+    clearAllPrintModes();
+    document.body.classList.add('print-seating-plan');
+    window.print();
+  });
+  $('aaaSeatingSaveHtmlBtn')?.addEventListener('click', () => {
+    const doc = buildStandaloneHtmlDoc('Anonymised Classroom Seating Plan', buildSeatingPrintHtml());
+    const f = new File([doc], 'Seating_Plan_PupilN_' + dateStamp(new Date()) + '.html', { type: 'text/html;charset=utf-8' });
+    downloadFile(f);
+    if ($('aaaSeatingStatus')) $('aaaSeatingStatus').textContent = '✓ Saved ' + f.name + ' (Pupil N only).';
+  });
+
+  // --- Chronological Family, SENCO & Multi-Agency Contact Log ---
+  function readCommsLog(){
+    const raw = read(COMMS_LOG_KEY, []);
+    return Array.isArray(raw) ? raw.filter(x => x && typeof x === 'object' && +x.n > 0) : [];
+  }
+  function writeCommsLog(list){
+    write(COMMS_LOG_KEY, Array.isArray(list) ? list.slice(0, 400) : []);
+    if (typeof scheduleAutoPhoneSync === 'function') scheduleAutoPhoneSync();
+  }
+  function addCommsLogEntry(n, channel, noteText, followDue = ''){
+    const roster = buildRoster();
+    const pn = +n;
+    if (!pn || !roster.allPupils.includes(pn)) return { ok: false, msg: 'Choose a valid pupil first.' };
+    const cleanNote = redactPublic(String(noteText || '').trim(), roster).slice(0, 240);
+    if (!cleanNote) return { ok: false, msg: 'Enter a short contact summary or agreed outcome first.' };
+    const cleanCh = String(channel || 'Phone call').slice(0, 40);
+    const cleanDue = /^\d{4}-\d{2}-\d{2}$/.test(String(followDue || '')) ? followDue : '';
+    const todayIso = dateISO(new Date());
+    const entry = {
+      id: 'cm_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
+      n: pn,
+      date: todayIso,
+      channel: cleanCh,
+      note: cleanNote,
+      followDue: cleanDue,
+      updatedAt: new Date().toISOString()
+    };
+    const list = readCommsLog();
+    list.unshift(entry);
+    writeCommsLog(list);
+
+    // Sync positive family contact radar if phone/message/praise
+    if (/phone|parent|praise|postcard/i.test(cleanCh)) {
+      const store = read(FAMILY_CONTACTS_KEY, {}) || {};
+      const arr = Array.isArray(store[String(pn)]) ? store[String(pn)] : [];
+      arr.push({ date: todayIso, channel: cleanCh, week: defaultActiveWeekNum() });
+      store[String(pn)] = arr.slice(-20);
+      write(FAMILY_CONTACTS_KEY, store);
+    }
+    // Sync follow-up due date into Morning Check-In reminder stream
+    if (cleanDue) {
+      p6FuAdd('followup', pn, '[' + cleanCh + '] ' + cleanNote, cleanDue);
+      p6RenderSoon();
+    }
+    return { ok: true, entry };
+  }
+
+  function renderCommsLogInPostcards(focusPupil = 0){
+    const pSel = $('aaaCommsPupilSel'), hist = $('aaaCommsHistoryMount');
+    if (!pSel || !hist) return;
+    const roster = buildRoster();
+    const prevVal = focusPupil || +pSel.value || roster.allPupils[0] || 1;
+    pSel.replaceChildren();
+    roster.allPupils.forEach(n => {
+      const o = el('option', { value: String(n) }, localDisplayLabel(n, roster) + ' (P' + n + ')');
+      if (n === prevVal) o.selected = true;
+      pSel.append(o);
+    });
+    const list = readCommsLog();
+    hist.replaceChildren();
+    if (!list.length) {
+      hist.append(el('p', { class: 'hint', style: 'margin:0' }, 'No family or multi-agency contacts logged yet. Add a call, message, praise note or SENCO update above.'));
+      return;
+    }
+    list.slice(0, 30).forEach(item => {
+      const row = el('div', { class: 'aaa-ev-item' });
+      const left = el('div', {});
+      left.append(
+        el('strong', {}, localDisplayLabel(item.n, roster) + ' · ' + item.channel + ' (' + ukDateFormat(item.date) + ')'),
+        el('div', { class: 'hint', style: 'margin:2px 0 0' }, item.note + (item.followDue ? (' · Follow-up due: ' + ukDateFormat(item.followDue)) : ''))
+      );
+      const del = el('button', { type: 'button', style: 'min-height:32px;font-size:12.5px;padding:2px 8px' }, 'Remove');
+      del.onclick = () => {
+        writeCommsLog(readCommsLog().filter(x => x.id !== item.id));
+        renderCommsLogInPostcards(0);
+      };
+      row.append(left, del);
+      hist.append(row);
+    });
+  }
+
+  function renderCommsLogIn360(pupilNum){
+    const mount = $('aaa360CommsListMount');
+    if (!mount) return;
+    const roster = buildRoster();
+    const list = readCommsLog().filter(x => +x.n === +pupilNum);
+    mount.replaceChildren();
+    if (!list.length) {
+      mount.append(el('p', { class: 'hint', style: 'margin:0' }, 'No contacts logged yet for ' + localDisplayLabel(pupilNum, roster) + '.'));
+      return;
+    }
+    list.slice(0, 20).forEach(item => {
+      const row = el('div', { class: 'aaa-ev-item' });
+      row.append(
+        el('span', {}, ukDateFormat(item.date) + ' · ' + item.channel + ' — ' + item.note + (item.followDue ? (' (Due ' + ukDateFormat(item.followDue) + ')') : '')),
+        el('span', { class: 'pill' }, 'Pupil ' + item.n)
+      );
+      mount.append(row);
+    });
+  }
+
+  function exportCommsLogCsv(){
+    const list = readCommsLog();
+    const esc = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+    const lines = [['Date', 'Pupil', 'Channel', 'Summary (Pupil N safe)', 'Follow-up Due'].map(esc).join(',')];
+    list.forEach(x => {
+      lines.push([x.date, 'Pupil ' + x.n, x.channel, redactPublic(x.note, buildRoster()), x.followDue || ''].map(esc).join(','));
+    });
+    const f = new File([lines.join('\r\n') + '\r\n'], 'CONTACT_LOG_PUPIL_N_' + dateStamp(new Date()) + '.csv', { type: 'text/csv;charset=utf-8' });
+    downloadFile(f);
+    if ($('aaaPostcardsStatus')) $('aaaPostcardsStatus').textContent = '✓ Exported ' + f.name + ' (' + list.length + ' Pupil-N-safe row(s)).';
+  }
+
+  $('aaaCommsAddBtn')?.addEventListener('click', () => {
+    const res = addCommsLogEntry($('aaaCommsPupilSel')?.value, $('aaaCommsChannelSel')?.value, $('aaaCommsNoteInp')?.value, $('aaaCommsFollowDueInp')?.value);
+    if ($('aaaPostcardsStatus')) $('aaaPostcardsStatus').textContent = res.ok ? '✓ Logged contact (names auto-redacted to Pupil N).' : res.msg;
+    if (res.ok) {
+      if ($('aaaCommsNoteInp')) $('aaaCommsNoteInp').value = '';
+      if ($('aaaCommsFollowDueInp')) $('aaaCommsFollowDueInp').value = '';
+      renderPostcardsModal(0);
+    }
+  });
+  $('aaaCommsExportCsvBtn')?.addEventListener('click', exportCommsLogCsv);
+  $('aaa360CommsAddBtn')?.addEventListener('click', () => {
+    const res = addCommsLogEntry(active360Pupil, $('aaa360CommsChannelSel')?.value, $('aaa360CommsNoteInp')?.value, $('aaa360CommsDueInp')?.value);
+    if ($('aaa360Status')) $('aaa360Status').textContent = res.ok ? '✓ Logged contact entry for Pupil ' + active360Pupil + '.' : res.msg;
+    if (res.ok) {
+      if ($('aaa360CommsNoteInp')) $('aaa360CommsNoteInp').value = '';
+      if ($('aaa360CommsDueInp')) $('aaa360CommsDueInp').value = '';
+      renderPupil360Console();
+    }
+  });
+
+  // --- Next-Week Practical, Equipment & Resource Prep Sheet (#aaaPrepSheetDialog) ---
+  function compileNextWeekPrepModel(targetWeek){
+    const wCount = termCfg.weeksCount || 7;
+    const w = Math.max(1, Math.min(wCount, +targetWeek || Math.min(wCount, defaultActiveWeekNum() + 1)));
+    const roster = buildRoster();
+    const presets = readBoardPresets() || {};
+    const prepNotes = read(PREP_NOTES_KEY, {}) || {};
+    const rows = [];
+
+    DAYS.forEach(dayName => {
+      const daySlots = slotsOnDay(w, dayName, times);
+      daySlots.sort((a, b) => a.p - b.p).forEach(s => {
+        const ov = resolveSlotOverride(w, dayName, s.p);
+        const effPth = s.path === 'ALL' ? sharedPath : s.path;
+        const code = activeLessonCode(s, effPth);
+        const title = plainLessonTitle(code);
+        const pre = presets[code] || null;
+        const pupils = s.path === 'ALL' ? roster.allPupils : (roster.groups[s.path] || []);
+        let enlarged = 0, wordBank = 0;
+        pupils.forEach(n => {
+          const ad = pupilAdapt(n, roster);
+          if (ad.some(x => /\b(enlarged|large\s*print|16\s*pt|18\s*pt|a3)\b/i.test(x))) enlarged++;
+          if (ad.some(x => /\bword\s*bank\b/i.test(x))) wordBank++;
+        });
+        const combinedText = [s.subject, title, pre?.keyWords || '', ...(pre?.chunks || [])].join(' ');
+        const isPractical = /\b(practical|experiment|bridge|card|cut|ruler|lamp|globe|torch|tray|tongs|stall|paint|amber|navy|kitchen|cook|make|build|model|test|equipment|kit)\b/i.test(combinedText);
+        const kwHint = pre?.keyWords ? redactPublic(pre.keyWords, roster) : '';
+        const noteKey = (termCfg.termCode || 'A2') + '|W' + w + '|' + dayName + '|P' + s.p;
+        rows.push({
+          w,
+          day: dayName,
+          p: s.p,
+          path: s.path === 'ALL' ? 'ALL' : (PUBLIC_PATH_MAP[s.path] || s.path),
+          paper: s.path === 'ALL' ? 'Mixed by pathway' : paperColourForPath(s.path),
+          subject: s.subject,
+          code,
+          title: redactPublic(title, roster),
+          copies: ov ? 0 : pupils.length,
+          enlarged: ov ? 0 : enlarged,
+          wordBank: ov ? 0 : wordBank,
+          isPractical,
+          kwHint,
+          override: ov,
+          noteKey,
+          savedNote: String(prepNotes[noteKey] || '')
+        });
+      });
+    });
+    return { w, termCode: termCfg.termCode || 'A2', rows };
+  }
+
+  function renderPrepSheetModal(){
+    const wSel = $('aaaPrepWeekSel'), mount = $('aaaPrepMount');
+    if (!wSel || !mount) return;
+    const wCount = termCfg.weeksCount || 7;
+    if (!wSel.options.length) {
+      const defW = Math.min(wCount, defaultActiveWeekNum() + 1);
+      for (let i = 1; i <= wCount; i++) {
+        const o = el('option', { value: String(i) }, 'Week ' + i);
+        if (i === defW) o.selected = true;
+        wSel.append(o);
+      }
+    }
+    const model = compileNextWeekPrepModel(+wSel.value || 1);
+    mount.replaceChildren();
+    const pracCount = model.rows.filter(r => r.isPractical && !r.override).length;
+    const totalCopies = model.rows.reduce((s, r) => s + r.copies, 0);
+    mount.append(el('div', { class: 'aaa-insight-box' },
+      'Week ' + model.w + ' summary: ' + model.rows.length + ' scheduled slot(s) · ' + pracCount + ' practical / resource-heavy lesson(s) flagged · ' + totalCopies + ' total pupil pack copies needed.'));
+
+    model.rows.forEach(r => {
+      const box = el('div', { class: 'hub-box', style: 'padding:8px 10px' });
+      const head = el('div', { class: 'section-head', style: 'margin:0 0 4px' });
+      const badges = el('div', { class: 'row', style: 'margin:0' });
+      if (r.override) {
+        badges.append(el('span', { class: 'pill warn' }, r.override.icon + ' ' + r.override.label + (r.override.note ? ': ' + r.override.note : '')));
+      } else {
+        if (r.isPractical) badges.append(el('span', { class: 'pill warn' }, '🧪 Kit / Practical'));
+        badges.append(el('span', { class: 'pill' }, r.copies + ' copies · ' + r.paper + (r.enlarged ? ' · ' + r.enlarged + ' enlarged' : '') + (r.wordBank ? ' · ' + r.wordBank + ' word bank' : '')));
+      }
+      head.append(
+        el('strong', {}, r.day + ' P' + r.p + ' · ' + r.path + ' · ' + r.subject + ' — ' + r.title),
+        badges
+      );
+      box.append(head);
+      if (r.kwHint && !r.override) {
+        box.append(el('div', { class: 'hint', style: 'font-size:13px;margin-bottom:4px' }, 'Key cues / kit words: ' + r.kwHint));
+      }
+      const inp = el('input', {
+        type: 'text',
+        value: r.savedNote,
+        maxlength: '140',
+        placeholder: 'Optional kit / tray / technician prep note for ' + r.day + ' P' + r.p + '...',
+        style: 'width:100%;min-height:36px;font-size:13.5px;box-sizing:border-box'
+      });
+      inp.onchange = () => {
+        const store = read(PREP_NOTES_KEY, {}) || {};
+        const clean = redactPublic(inp.value.trim(), buildRoster()).slice(0, 140);
+        if (clean) store[r.noteKey] = clean; else delete store[r.noteKey];
+        write(PREP_NOTES_KEY, store);
+      };
+      box.append(inp);
+      mount.append(box);
+    });
+  }
+
+  function buildPrepSheetPrintHtml(model){
+    const trs = model.rows.map(r => '<tr>'
+      + '<td><b>' + escapeHTML(r.day + ' P' + r.p) + '</b><br><span class="hint">' + escapeHTML(r.path) + '</span></td>'
+      + '<td><b>' + escapeHTML(r.subject) + '</b> — ' + escapeHTML(r.title) + '</td>'
+      + '<td>' + (r.override ? escapeHTML(r.override.icon + ' ' + r.override.label + (r.override.note ? ' (' + r.override.note + ')' : '')) : (r.copies + ' (' + escapeHTML(r.paper) + (r.enlarged ? ', ' + r.enlarged + ' enl.' : '') + ')')) + '</td>'
+      + '<td>' + escapeHTML((r.isPractical && !r.override ? '[Kit] ' : '') + (r.savedNote || r.kwHint || 'Standard pack')) + '</td>'
+      + '</tr>').join('');
+    return '<div class="aaa-print-page">'
+      + '<h2>Week ' + model.w + ' Practical, Equipment &amp; Copier Prep Sheet (' + escapeHTML(model.termCode) + ')</h2>'
+      + '<p class="hint">Made by Matt · Generated ' + escapeHTML(formatUkDateTime(Date.now())) + '</p>'
+      + '<table><thead><tr><th>Slot &amp; Group</th><th>Subject &amp; Lesson</th><th>Copies &amp; Paper</th><th>Kit, Resources &amp; Prep Notes</th></tr></thead><tbody>' + trs + '</tbody></table>'
+      + '</div>';
+  }
+
+  function openPrepSheetModal(weekNum){
+    const dlg = $('aaaPrepSheetDialog');
+    if (!dlg) return;
+    renderPrepSheetModal();
+    if (weekNum && $('aaaPrepWeekSel')) {
+      $('aaaPrepWeekSel').value = String(weekNum);
+      renderPrepSheetModal();
+    }
+    if (!dlg.open) dlg.showModal();
+  }
+
+  $('aaaOpenPrepSheetBtn')?.addEventListener('click', () => openPrepSheetModal());
+  $('aaaAdminPrepSheetBtn')?.addEventListener('click', () => openPrepSheetModal());
+  $('aaaPrepSheetCloseBtn')?.addEventListener('click', () => $('aaaPrepSheetDialog')?.close());
+  $('aaaPrepWeekSel')?.addEventListener('change', renderPrepSheetModal);
+  $('aaaPrepPrintBtn')?.addEventListener('click', () => {
+    const model = compileNextWeekPrepModel(+($('aaaPrepWeekSel')?.value || 1));
+    const sheet = $('printEodPackSheet');
+    if (!sheet) return;
+    sheet.innerHTML = buildPrepSheetPrintHtml(model);
+    clearAllPrintModes();
+    document.body.classList.add('print-eod-pack');
+    window.print();
+  });
+  $('aaaPrepCopyBtn')?.addEventListener('click', () => {
+    const model = compileNextWeekPrepModel(+($('aaaPrepWeekSel')?.value || 1));
+    const lines = ['Week ' + model.w + ' Practical & Copier Prep (' + model.termCode + ')'];
+    model.rows.forEach(r => {
+      lines.push(r.day + ' P' + r.p + ' · ' + r.path + ' ' + r.subject + ' (' + r.title + ') — '
+        + (r.override ? (r.override.label + (r.override.note ? ': ' + r.override.note : '')) : (r.copies + ' copies [' + r.paper + ']'))
+        + (r.savedNote ? (' · Prep: ' + r.savedNote) : (r.isPractical ? (' · Cues: ' + r.kwHint) : '')));
+    });
+    copyText(lines.join('\n'), $('aaaPrepStatus'), '✓ Copied Week ' + model.w + ' prep checklist to clipboard.');
+  });
+  $('aaaPrepSaveHtmlBtn')?.addEventListener('click', () => {
+    const model = compileNextWeekPrepModel(+($('aaaPrepWeekSel')?.value || 1));
+    const doc = buildStandaloneHtmlDoc('Week ' + model.w + ' Practical & Copier Prep Sheet', buildPrepSheetPrintHtml(model));
+    const f = new File([doc], 'Week_0' + model.w + '_Prep_Sheet_' + dateStamp(new Date()) + '.html', { type: 'text/html;charset=utf-8' });
+    downloadFile(f);
+    if ($('aaaPrepStatus')) $('aaaPrepStatus').textContent = '✓ Saved ' + f.name + '.';
+  });
+
+  function onAfterRenderAll(now = new Date(), roster = buildRoster()){
+    renderBriefSlotModeBar(now);
+    renderEodDayModeAndOverrides(now, roster);
+    if (typeof decorateRoomBriefStage2 === 'function') decorateRoomBriefStage2(now, roster);
+  }
+
+  // =========================================================================
+  // 26. Stage 2 — Classroom Practitioner Live Toolkit (Board + Room Brief)
+  // =========================================================================
+  var REG_PAUSES_KEY = 'mbm_reg_pauses_v1';
+  var board2mTimerId = null;
+  var board2mSecLeft = 120;
+  var boardRoleRotationIdx = 0;
+  var boardStationTurnIdx = 0;
+  var taHuddleOpen = false;
+
+  var BOARD_HELPER_ROLES = [
+    { role: '📖 Reader / Cue', desc: 'Points to the step card or reads one line aloud' },
+    { role: '🧰 Kit & Trays', desc: 'Collects and returns shared resources calmly' },
+    { role: '✓ Step Checker', desc: 'Checks everyone has the right route ticked' },
+    { role: '⏱️ Timekeeper', desc: 'Gives a quiet 1-minute pack-away heads-up' }
+  ];
+  var BOARD_STATIONS = ['Table 1', 'Table 2', 'Table 3', 'Table 4'];
+
+  function renderBoardFairRoles(){
+    const mount = $('boardRoleCardsMount');
+    if (!mount) return;
+    mount.replaceChildren();
+    BOARD_STATIONS.forEach((stName, i) => {
+      const r = BOARD_HELPER_ROLES[(i + boardRoleRotationIdx) % BOARD_HELPER_ROLES.length];
+      const card = el('div', { style: 'padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg)' });
+      card.append(
+        el('strong', { style: 'display:block;font-size:14px' }, stName + ' · ' + r.role),
+        el('span', { class: 'hint', style: 'font-size:12.5px' }, r.desc)
+      );
+      mount.append(card);
+    });
+  }
+  renderBoardFairRoles();
+
+  $('boardRotateRolesBtn')?.addEventListener('click', () => {
+    boardRoleRotationIdx = (boardRoleRotationIdx + 1) % BOARD_HELPER_ROLES.length;
+    renderBoardFairRoles();
+  });
+  $('boardPickStationBtn')?.addEventListener('click', () => {
+    const stName = BOARD_STATIONS[boardStationTurnIdx % BOARD_STATIONS.length];
+    boardStationTurnIdx++;
+    if ($('boardVolunteerCueText')) {
+      $('boardVolunteerCueText').textContent = 'Opt-in invitation: ' + stName + ' — share one idea if a volunteer at your station is ready (or pass calmly).';
+    }
+  });
+
+  function stopBoard2mReset(){
+    if (board2mTimerId) {
+      clearInterval(board2mTimerId);
+      board2mTimerId = null;
+    }
+    const ring = $('boardPacerRing'), btn = $('boardStart2mResetBtn'), sub = $('boardPacerSubText');
+    if (ring) {
+      ring.className = 'aaa-pacer-ring';
+      ring.textContent = 'Ready';
+    }
+    if (btn) btn.textContent = 'Start 2m Visual Reset';
+    if (sub) sub.textContent = 'Feet flat · Shoulders down · Follow the steady circle (4s in · 2s hold · 6s out)';
+  }
+
+  function tickBoard2mReset(){
+    const ring = $('boardPacerRing'), sub = $('boardPacerSubText');
+    if (!ring) { stopBoard2mReset(); return; }
+    if (board2mSecLeft <= 0) {
+      stopBoard2mReset();
+      if (ring) ring.textContent = 'Done';
+      if (sub) sub.textContent = 'Reset complete · Ready for the next calm step.';
+      return;
+    }
+    const elapsed = 120 - board2mSecLeft;
+    const cyclePos = elapsed % 12; // 0..3 inhale (4s), 4..5 hold (2s), 6..11 exhale (6s)
+    const mm = String(Math.floor(board2mSecLeft / 60)).padStart(2, '0');
+    const ss = String(board2mSecLeft % 60).padStart(2, '0');
+    if (cyclePos < 4) {
+      ring.className = 'aaa-pacer-ring inhale';
+      ring.textContent = 'In · ' + (4 - cyclePos);
+      if (sub) sub.textContent = mm + ':' + ss + ' left · Breathe in gently through your nose…';
+    } else if (cyclePos < 6) {
+      ring.className = 'aaa-pacer-ring hold';
+      ring.textContent = 'Hold · ' + (6 - cyclePos);
+      if (sub) sub.textContent = mm + ':' + ss + ' left · Rest shoulders and hold softly…';
+    } else {
+      ring.className = 'aaa-pacer-ring exhale';
+      ring.textContent = 'Out · ' + (12 - cyclePos);
+      if (sub) sub.textContent = mm + ':' + ss + ' left · Slow, steady breath out…';
+    }
+    board2mSecLeft--;
+  }
+
+  $('boardStart2mResetBtn')?.addEventListener('click', () => {
+    if (board2mTimerId) {
+      stopBoard2mReset();
+      return;
+    }
+    board2mSecLeft = 120;
+    if ($('boardStart2mResetBtn')) $('boardStart2mResetBtn').textContent = 'Stop 2m Reset';
+    tickBoard2mReset();
+    board2mTimerId = setInterval(tickBoard2mReset, 1000);
+  });
+  $('boardDialog')?.addEventListener('close', stopBoard2mReset);
+
+  // --- 1-Tap Regulation Pause / Out-of-Room Timestamp Logger ---
+  function readRegPauses(){
+    const raw = read(REG_PAUSES_KEY, { active: {}, log: [] });
+    if (!raw || typeof raw !== 'object') return { active: {}, log: [] };
+    return {
+      active: raw.active && typeof raw.active === 'object' ? raw.active : {},
+      log: Array.isArray(raw.log) ? raw.log : []
+    };
+  }
+  function writeRegPauses(state){
+    state.log = (state.log || []).slice(0, 600);
+    write(REG_PAUSES_KEY, state);
+    if (typeof scheduleAutoPhoneSync === 'function') scheduleAutoPhoneSync();
+  }
+  function togglePupilRegPause(n, now = new Date()){
+    const pn = +n;
+    if (!pn) return null;
+    const st = readRegPauses();
+    const activeSlot = currentActiveSlot(now)?.slot;
+    const w = activeSlot?.w || defaultActiveWeekNum();
+    const day = activeSlot?.day || DAYS[Math.max(0, Math.min(4, now.getDay() - 1))] || 'Monday';
+    const p = activeSlot?.p || 1;
+    const subj = activeSlot?.subject || 'Lesson';
+
+    if (st.active[String(pn)]) {
+      const started = st.active[String(pn)];
+      delete st.active[String(pn)];
+      const durMin = Math.max(1, Math.round((now.getTime() - (started.startMs || now.getTime())) / 60000));
+      const entry = {
+        id: 'rp_' + now.getTime().toString(36) + '_' + pn,
+        n: pn,
+        date: dateISO(now),
+        w: started.w || w,
+        day: started.day || day,
+        p: started.p || p,
+        subject: started.subject || subj,
+        durationMin: durMin,
+        settled: true,
+        updatedAt: now.toISOString()
+      };
+      st.log.unshift(entry);
+      writeRegPauses(st);
+      renderAll();
+      return { state: 'returned', entry };
+    } else {
+      st.active[String(pn)] = {
+        startMs: now.getTime(),
+        w,
+        day,
+        p,
+        subject: subj
+      };
+      writeRegPauses(st);
+      renderAll();
+      return { state: 'paused', active: st.active[String(pn)] };
+    }
+  }
+
+  // --- 30-Second TA Doorway Huddle Card ---
+  function compileTaDoorwayHuddleModel(now = new Date(), roster = buildRoster()){
+    const active = currentActiveSlot(now);
+    const slot = active?.slot;
+    if (!slot) return null;
+    const m = buildBriefModel(slot, roster);
+    const presets = readBoardPresets() || {};
+    const pre = presets[m.code] || null;
+    const stem = pre?.stem ? redactPublic(pre.stem, roster) : 'Check your answer in the same colour, on the same page.';
+    const kw = pre?.keyWords ? redactPublic(pre.keyWords, roster) : '';
+
+    const scored = m.rows.filter(r => !r.out).map(r => {
+      const plan = window.mbmStep2?.getDisplayPlan?.(r.n)?.record || { targets: [] };
+      const actT = (plan.targets || []).find(t => t && t.status === 'active');
+      const nextStep = actT?.steps?.find(s => s && s.state === 'notyet')?.text || actT?.title || 'Calm verbal rehearsal before writing';
+      const adapts = pupilAdapt(r.n, roster).slice(0, 2);
+      let priority = 0;
+      if (r.taFocus) priority += 10;
+      if (r.subjCatchups?.length) priority += 5;
+      if (r.last && ['again', 'nearly'].includes(r.last.state)) priority += 4;
+      if (actT) priority += 2;
+      return {
+        n: r.n,
+        label: localDisplayLabel(r.n, roster),
+        publicPath: PUBLIC_PATH_MAP[roster.groupByNum[r.n] || 'GROW'] || 'TRACK',
+        priority,
+        taFocus: !!r.taFocus,
+        nextStep: redactPublic(nextStep, roster),
+        adapts: adapts.length ? adapts.join(' · ') : 'Chunked check-in & thinking time',
+        priorCue: r.last ? ('Last ' + slot.subject + ': ' + stateLabel(r.last.state)) : 'First check in unit'
+      };
+    }).sort((a, b) => b.priority - a.priority || a.n - b.n);
+
+    return {
+      w: slot.w,
+      day: slot.day,
+      p: slot.p,
+      subject: slot.subject,
+      lessonTitle: redactPublic(plainLessonTitle(m.code), roster),
+      stem,
+      kw,
+      focusPupils: scored.slice(0, 3)
+    };
+  }
+
+  function renderTaDoorwayHuddleCard(now = new Date(), roster = buildRoster()){
+    const mount = $('aaaTaHuddleMount'), btn = $('aaaBriefTaHuddleBtn');
+    if (!mount) return;
+    if (btn) btn.setAttribute('aria-expanded', String(taHuddleOpen));
+    mount.hidden = !taHuddleOpen;
+    if (!taHuddleOpen) return;
+    const h = compileTaDoorwayHuddleModel(now, roster);
+    mount.replaceChildren();
+    if (!h) {
+      mount.append(el('p', { class: 'hint' }, 'Select or preview a lesson slot to generate the 30-second TA doorway huddle brief.'));
+      return;
+    }
+    const card = el('div', { class: 'aaa-huddle-card' });
+    const head = el('div', { class: 'section-head', style: 'margin:0' });
+    const copyBtn = el('button', { type: 'button', style: 'min-height:36px;font-size:13px;padding:3px 9px' }, '📋 Copy Huddle (Pupil N)');
+    copyBtn.onclick = () => {
+      const lines = [
+        '30-Sec TA Doorway Huddle · W' + h.w + ' ' + h.day + ' P' + h.p + ' ' + h.subject + ' (' + h.lessonTitle + ')',
+        'Starter stem: ' + h.stem,
+        ...(h.kw ? ['Key words: ' + h.kw] : []),
+        ...h.focusPupils.map(fp => '• Pupil ' + fp.n + ' (' + fp.publicPath + '): Step="' + fp.nextStep + '" | Adaptations: ' + fp.adapts)
+      ];
+      copyText(lines.join('\n'), $('briefStatus'), '✓ Copied Pupil-N-safe TA doorway huddle brief.');
+    };
+    head.append(
+      el('strong', {}, '🤝 30-Sec TA Doorway Huddle · P' + h.p + ' ' + h.subject + ' — ' + h.lessonTitle),
+      copyBtn
+    );
+    card.append(head);
+    card.append(el('div', { class: 'hint', style: 'margin:0;font-size:13.5px' },
+      'Starter prompt stem: "' + h.stem + '"' + (h.kw ? (' · Key words: ' + h.kw) : '')));
+
+    const list = el('div', { style: 'display:grid;gap:5px' });
+    h.focusPupils.forEach(fp => {
+      const row = el('div', { class: 'aaa-ev-item' });
+      const left = el('div', {});
+      left.append(
+        el('strong', {}, fp.label + ' (' + fp.publicPath + ') · ' + fp.priorCue),
+        el('div', { class: 'hint', style: 'margin:2px 0 0' }, 'IEDP step: ' + fp.nextStep + ' · Adaptations: ' + fp.adapts)
+      );
+      row.append(left, el('span', { class: fp.taFocus ? 'pill warn' : 'pill' }, fp.taFocus ? 'TA Focus' : 'Priority watch'));
+      list.append(row);
+    });
+    card.append(list);
+    mount.append(card);
+  }
+
+  $('aaaBriefTaHuddleBtn')?.addEventListener('click', () => {
+    taHuddleOpen = !taHuddleOpen;
+    renderTaDoorwayHuddleCard(new Date(), buildRoster());
+  });
+
+  function decorateRoomBriefStage2(now = new Date(), roster = buildRoster()){
+    renderTaDoorwayHuddleCard(now, roster);
+    const pauses = readRegPauses();
+    const todayIso = dateISO(now);
+    document.querySelectorAll('#briefPupils .brief-card').forEach(card => {
+      const n = +card.dataset.pupil;
+      if (!n) return;
+      const bar = card.querySelector('.micro-actions');
+      if (!bar || bar.querySelector('[data-reg-pause-btn]')) return;
+      const act = pauses.active[String(n)];
+      const todayLogs = pauses.log.filter(x => +x.n === n && x.date === todayIso);
+      const totalMins = todayLogs.reduce((s, x) => s + (+x.durationMin || 0), 0);
+      let label = '⏸️ Reg pause';
+      if (act) {
+        const minsSoFar = Math.max(1, Math.round((now.getTime() - (act.startMs || now.getTime())) / 60000));
+        label = '🟢 Back & settled (' + minsSoFar + 'm)';
+      } else if (todayLogs.length) {
+        label = '⏸️ Pause (' + todayLogs.length + ' · ' + totalMins + 'm)';
+      }
+      const pBtn = el('button', {
+        type: 'button',
+        'data-reg-pause-btn': String(n),
+        'aria-pressed': String(!!act)
+      }, label);
+      pBtn.onclick = () => togglePupilRegPause(n, new Date());
+      bar.append(pBtn);
+    });
+  }
+
+  // =========================================================================
+  // 27. Stage 3 — Two-Way School Assessment Spreadsheet Linker (.xlsx & .csv)
+  // =========================================================================
+  var SHEET_LINKER_MAP_KEY = 'mbm_sheet_linker_map_v1';
+  var SCHOOL_TARGETS_KEY = 'mbm_school_targets_v1';
+  var sheetLinkerSession = null; // { file, ext, origZipMap, sheets: [{ name, path, origXml, rows }], sheetIdx, headerRowIdx, cloudItem }
+  var sheetLinkerManualPicks = new Map(); // dataRowIdx -> pupilNum
+
+  function readSchoolTargets(){
+    const raw = read(SCHOOL_TARGETS_KEY, {});
+    return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  }
+  function writeSchoolTargets(map){
+    write(SCHOOL_TARGETS_KEY, map && typeof map === 'object' ? map : {});
+  }
+
+  function guessHeaderRowIndex(rows){
+    let bestIdx = 0, bestScore = -1;
+    const lim = Math.min(12, rows.length);
+    for (let r = 0; r < lim; r++) {
+      const cells = (rows[r] || []).map(c => String(c ?? '').trim()).filter(Boolean);
+      if (cells.length < 2) continue;
+      let score = cells.length;
+      cells.forEach(c => {
+        if (/\b(pupil|student|learner|name|upn|id|baseline|target|current|grade|score|mark|effort|mastery|comment)\b/i.test(c)) score += 6;
+      });
+      if (score > bestScore) { bestScore = score; bestIdx = r; }
+    }
+    return bestIdx;
+  }
+
+  function guessSubjectFromSheetOrFile(sheetName, fileName){
+    const txt = (sheetName || '') + ' ' + (fileName || '');
+    const candidates = ['Science', 'Maths', 'English', 'Humanities', 'Art', 'Careers', 'RE', 'DT', 'Computing', 'PSHE', 'Hospitality', 'Community Projects'];
+    for (const s of candidates) {
+      if (new RegExp('\\b' + s.replace(/\s+/g, '\\s+') + '\\b', 'i').test(txt)) return s;
+    }
+    return 'Science';
+  }
+
+  function sheetLayoutSignature(headers){
+    return (headers || []).map(h => String(h ?? '').trim().toLowerCase()).join('|').slice(0, 260);
+  }
+
+  function readSavedLinkerMap(sig){
+    const all = read(SHEET_LINKER_MAP_KEY, {}) || {};
+    return sig && all[sig] ? all[sig] : null;
+  }
+  function saveLinkerMapForSig(sig, mapObj){
+    if (!sig) return;
+    const all = read(SHEET_LINKER_MAP_KEY, {}) || {};
+    // Store ONLY column numbers, header row index, scale & subject — NEVER pupil names or scores
+    all[sig] = {
+      headerRowIdx: +mapObj.headerRowIdx || 0,
+      subject: String(mapObj.subject || 'Science').slice(0, 40),
+      maxScore: +mapObj.maxScore || 100,
+      idCol: +mapObj.idCol,
+      baseCol: +mapObj.baseCol,
+      targetCol: +mapObj.targetCol,
+      currentCol: +mapObj.currentCol,
+      mastWriteCol: +mapObj.mastWriteCol,
+      effortCol: +mapObj.effortCol,
+      commentCol: +mapObj.commentCol,
+      updatedAt: new Date().toISOString()
+    };
+    write(SHEET_LINKER_MAP_KEY, all);
+  }
+
+  function matchSheetCellToPupil(rawCell, dataRowIdx, roster){
+    if (sheetLinkerManualPicks.has(dataRowIdx)) {
+      const picked = +sheetLinkerManualPicks.get(dataRowIdx);
+      return roster.allPupils.includes(picked) ? { n: picked, via: 'manual' } : { n: 0, via: 'none' };
+    }
+    const s = String(rawCell ?? '').trim();
+    if (!s) return { n: 0, via: 'empty' };
+    const mNum = /^(?:pupil\s*|p\s*#?\s*)(\d{1,2})$/i.exec(s);
+    if (mNum && roster.allPupils.includes(+mNum[1])) return { n: +mNum[1], via: 'code' };
+
+    if (!isPrivacyShieldActive()) {
+      const norm = v => String(v || '').toLocaleLowerCase('en-GB').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+      const needle = norm(s);
+      const commaParts = s.includes(',') ? s.split(',').map(x => x.trim()).filter(Boolean) : [];
+      const swapped = commaParts.length >= 2 ? norm(commaParts.slice(1).join(' ') + ' ' + commaParts[0]) : '';
+      let firstHits = [];
+      for (const n of roster.allPupils) {
+        const keyFull = norm(roster.keyByNum[n] || '');
+        if (!keyFull) continue;
+        if (keyFull === needle || (swapped && keyFull === swapped)) return { n, via: 'name' };
+        const firstTok = keyFull.split(' ')[0];
+        if (firstTok && firstTok.length >= 2 && (needle === firstTok || needle.startsWith(firstTok + ' ') || (swapped && swapped.startsWith(firstTok + ' ')))) {
+          firstHits.push(n);
+        }
+      }
+      if (firstHits.length === 1) return { n: firstHits[0], via: 'first' };
+    }
+    return { n: 0, via: 'unmatched' };
+  }
+
+  function parseAssessmentCellToScore(rawVal, maxScore = 100){
+    const s = String(rawVal ?? '').trim();
+    if (!s || /^(-|—|n\/a|abs|x)$/i.test(s)) return null;
+    const stepMap = {
+      e1: 25, 'entry 1': 25, e2: 40, 'entry 2': 40, e3: 55, 'entry 3': 55,
+      l1: 70, 'level 1': 70, l2: 85, 'level 2': 85,
+      wt: 45, 'working towards': 45, wts: 45,
+      exs: 75, exp: 75, expected: 75, secure: 75,
+      gds: 92, exceeding: 92
+    };
+    const low = s.toLowerCase();
+    if (stepMap[low] !== undefined) {
+      const pct = stepMap[low];
+      return { raw: Math.round((pct / 100) * maxScore * 10) / 10, pct, text: s };
+    }
+    const frac = /^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/.exec(s);
+    if (frac && +frac[2] > 0) {
+      const pct = Math.max(0, Math.min(100, Math.round((+frac[1] / +frac[2]) * 100)));
+      return { raw: +frac[1], pct, text: s };
+    }
+    const hasPct = s.endsWith('%');
+    const numMatch = /^-?\d+(?:\.\d+)?/.exec(s.replace(/%$/, '').trim());
+    if (numMatch) {
+      const num = +numMatch[0];
+      const pct = hasPct ? Math.max(0, Math.min(100, Math.round(num))) : Math.max(0, Math.min(100, Math.round((num / (maxScore || 100)) * 100)));
+      return { raw: num, pct, text: s };
+    }
+    return null;
+  }
+
+  function currentLinkerControls(){
+    const getCol = id => { const elSel = $(id); return elSel ? (+elSel.value) : -1; };
+    return {
+      sheetIdx: +($('aaaLinkerSheetSel')?.value || 0),
+      headerRowIdx: +($('aaaLinkerHeaderRowSel')?.value || 0),
+      subject: ($('aaaLinkerSubjectInp')?.value || 'Science').trim() || 'Science',
+      maxScore: Math.max(1, Math.min(500, +($('aaaLinkerMaxScoreInp')?.value || 100))),
+      idCol: getCol('aaaLinkCol_id'),
+      baseCol: getCol('aaaLinkCol_base'),
+      targetCol: getCol('aaaLinkCol_target'),
+      currentCol: getCol('aaaLinkCol_current'),
+      mastWriteCol: getCol('aaaLinkCol_mastWrite'),
+      effortCol: getCol('aaaLinkCol_effort'),
+      commentCol: getCol('aaaLinkCol_comment')
+    };
+  }
+
+  function computeLinkerRowMatches(){
+    if (!sheetLinkerSession) return { headers: [], matchedRows: [], unmatchedRows: [], allDataRows: [] };
+    const cfg = currentLinkerControls();
+    const sh = sheetLinkerSession.sheets[cfg.sheetIdx] || sheetLinkerSession.sheets[0];
+    const rows = sh?.rows || [];
+    const headers = (rows[cfg.headerRowIdx] || []).map((h, i) => String(h ?? '').trim() || ('Column ' + colIndexToLetters(i)));
+    const roster = buildRoster();
+    const matModel = computeAttainmentMatrixModel('ALL', 'half_term', false);
+    const byPupilModel = new Map(matModel.rows.map(r => [r.n, r]));
+    const matchedRows = [];
+    const unmatchedRows = [];
+    const allDataRows = [];
+
+    for (let rIdx = cfg.headerRowIdx + 1; rIdx < rows.length; rIdx++) {
+      const rowArr = rows[rIdx] || [];
+      if (rowArr.every(c => String(c ?? '').trim() === '')) {
+        allDataRows.push({ rIdx, empty: true, rowArr, n: 0 });
+        continue;
+      }
+      const idVal = cfg.idCol >= 0 ? rowArr[cfg.idCol] : ('Pupil ' + (rIdx - cfg.headerRowIdx));
+      const m = matchSheetCellToPupil(idVal, rIdx, roster);
+      const pRow = m.n ? byPupilModel.get(m.n) : null;
+      const subjCell = pRow?.bySubject?.[cfg.subject];
+      const liveMastPct = (subjCell && subjCell.checked > 0) ? subjCell.pct : (pRow ? pRow.mastPct : null);
+      const liveLatestPct = pRow?.cpLatestPct ?? liveMastPct;
+      const liveEffort = pRow?.effortGrade || 0;
+      const commentSafe = pRow
+        ? ('Pupil ' + pRow.n + ' (' + pRow.publicPath + '): '
+          + (liveMastPct !== null ? (liveMastPct + '% lesson mastery') : 'building evidence')
+          + (pRow.indepPct !== null ? (', ' + pRow.indepPct + '% independent') : '')
+          + (liveEffort ? (', Effort G' + liveEffort) : '') + '.')
+        : '';
+
+      const item = {
+        rIdx,
+        empty: false,
+        rowArr,
+        idVal: String(idVal ?? '').trim(),
+        n: m.n,
+        via: m.via,
+        baseParsed: cfg.baseCol >= 0 ? parseAssessmentCellToScore(rowArr[cfg.baseCol], cfg.maxScore) : null,
+        targetParsed: cfg.targetCol >= 0 ? parseAssessmentCellToScore(rowArr[cfg.targetCol], cfg.maxScore) : null,
+        curParsed: cfg.currentCol >= 0 ? parseAssessmentCellToScore(rowArr[cfg.currentCol], cfg.maxScore) : null,
+        sheetEffort: cfg.effortCol >= 0 ? (+String(rowArr[cfg.effortCol] ?? '').replace(/[^\d]/g, '') || 0) : 0,
+        liveMastPct,
+        liveLatestPct,
+        liveEffort,
+        commentSafe
+      };
+      allDataRows.push(item);
+      if (m.n) matchedRows.push(item);
+      else if (item.idVal) unmatchedRows.push(item);
+    }
+    return { cfg, sh, headers, matchedRows, unmatchedRows, allDataRows };
+  }
+
+  function renderLinkerColumnsAndPreview(preserveSelects = false){
+    if (!sheetLinkerSession) return;
+    const shSel = $('aaaLinkerSheetSel'), hrSel = $('aaaLinkerHeaderRowSel'), colGrid = $('aaaLinkerColMapGrid');
+    if (!shSel || !hrSel || !colGrid) return;
+
+    const sh = sheetLinkerSession.sheets[sheetLinkerSession.sheetIdx] || sheetLinkerSession.sheets[0];
+    const rows = sh?.rows || [];
+    const hIdx = Math.max(0, Math.min(Math.max(0, rows.length - 1), sheetLinkerSession.headerRowIdx || 0));
+    const colCount = rows.slice(0, 25).reduce((m, r) => Math.max(m, r.length), 0);
+    const headers = [];
+    for (let c = 0; c < colCount; c++) {
+      const txt = String(rows[hIdx]?.[c] ?? '').trim();
+      headers.push(txt ? (colIndexToLetters(c) + ' · ' + txt) : ('Column ' + colIndexToLetters(c)));
+    }
+    const rawHeaders = headers.map((_, c) => String(rows[hIdx]?.[c] ?? '').trim());
+    const sig = sheetLayoutSignature(rawHeaders);
+    const saved = readSavedLinkerMap(sig);
+
+    if (!preserveSelects) {
+      if (saved) {
+        if ($('aaaLinkerSubjectInp') && saved.subject) $('aaaLinkerSubjectInp').value = saved.subject;
+        if ($('aaaLinkerMaxScoreInp') && saved.maxScore) $('aaaLinkerMaxScoreInp').value = String(saved.maxScore);
+      }
+      const guessCol = (re, fallback = -1) => {
+        const idx = rawHeaders.findIndex(h => re.test(h));
+        return idx >= 0 ? idx : fallback;
+      };
+      const specs = [
+        { id: 'aaaLinkCol_id', label: 'Pupil Name / ID (Match)', allowNone: false, val: saved ? saved.idCol : guessCol(/pupil|student|learner|name|upn|id/i, 0) },
+        { id: 'aaaLinkCol_base', label: 'Baseline Score / % (Pull)', allowNone: true, val: saved ? saved.baseCol : guessCol(/base|start|prior|autumn\s*1|entry/i, -1) },
+        { id: 'aaaLinkCol_target', label: 'School Target (Pull)', allowNone: true, val: saved ? saved.targetCol : guessCol(/target|flight|goal|expected/i, -1) },
+        { id: 'aaaLinkCol_current', label: 'Current / Mock Score (Pull & Write)', allowNone: true, val: saved ? saved.currentCol : guessCol(/current|latest|mock|actual|score|mark|grade/i, -1) },
+        { id: 'aaaLinkCol_mastWrite', label: 'Lesson Mastery % (Write-Back)', allowNone: true, val: saved ? saved.mastWriteCol : guessCol(/mastery|lesson\s*%|attainment\s*%/i, -1) },
+        { id: 'aaaLinkCol_effort', label: 'Effort 1–4 (Pull & Write)', allowNone: true, val: saved ? saved.effortCol : guessCol(/effort|attitude|engagement|readiness/i, -1) },
+        { id: 'aaaLinkCol_comment', label: 'Progress Comment (Write-Back)', allowNone: true, val: saved ? saved.commentCol : guessCol(/comment|note|narrative|review/i, -1) }
+      ];
+      colGrid.replaceChildren();
+      specs.forEach(sp => {
+        const wrap = el('label', { style: 'display:flex;flex-direction:column;gap:2px;font-size:13px;font-weight:600' });
+        wrap.append(document.createTextNode(sp.label));
+        const s = el('select', { id: sp.id, style: 'min-height:38px;font-size:13.5px' });
+        if (sp.allowNone) s.append(el('option', { value: '-1' }, '— Not mapped —'));
+        headers.forEach((hLbl, idx) => {
+          const o = el('option', { value: String(idx) }, hLbl);
+          if (idx === sp.val) o.selected = true;
+          s.append(o);
+        });
+        s.onchange = () => renderLinkerColumnsAndPreview(true);
+        wrap.append(s);
+        colGrid.append(wrap);
+      });
+    }
+
+    const res = computeLinkerRowMatches();
+    const roster = buildRoster();
+
+    // Manual match helper for unmatched rows (up to 16)
+    const manBox = $('aaaLinkerManualMatchBox');
+    if (manBox) {
+      if (res.unmatchedRows.length && res.unmatchedRows.length <= 25 && !isPrivacyShieldActive()) {
+        manBox.hidden = false;
+        manBox.replaceChildren();
+        manBox.append(el('strong', { style: 'font-size:13.5px' }, 'Optional manual row match (' + res.unmatchedRows.length + ' spreadsheet row(s) not in this class or spelt differently):'));
+        const grid = el('div', { style: 'display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;margin-top:6px' });
+        res.unmatchedRows.slice(0, 16).forEach(u => {
+          const lbl = el('label', { style: 'display:flex;align-items:center;gap:6px;font-size:13px' });
+          lbl.append(el('span', { style: 'flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, 'Row ' + (u.rIdx + 1) + ': ' + u.idVal));
+          const pSel = el('select', { 'data-linker-pick-row': String(u.rIdx), style: 'width:auto;min-width:115px;min-height:34px;font-size:13px' });
+          pSel.append(el('option', { value: '0' }, 'Ignore row'));
+          roster.allPupils.forEach(n => {
+            pSel.append(el('option', { value: String(n) }, localDisplayLabel(n, roster) + ' (P' + n + ')'));
+          });
+          pSel.onchange = () => {
+            if (+pSel.value) sheetLinkerManualPicks.set(u.rIdx, +pSel.value);
+            else sheetLinkerManualPicks.delete(u.rIdx);
+            renderLinkerColumnsAndPreview(true);
+          };
+          lbl.append(pSel);
+          grid.append(lbl);
+        });
+        manBox.append(grid);
+      } else {
+        manBox.hidden = true;
+      }
+    }
+
+    // Live Preview Table
+    const prevMount = $('aaaLinkerPreviewMount');
+    if (prevMount) {
+      prevMount.replaceChildren();
+      const summary = el('div', { class: 'aaa-insight-box' },
+        'Matched ' + res.matchedRows.length + ' of ' + roster.allPupils.length + ' class pupil(s) on tab "' + (res.sh?.name || 'Sheet') + '" (Header Row ' + (res.cfg.headerRowIdx + 1) + '). '
+        + (isPrivacyShieldActive() ? 'Privacy shield is ON (matching Pupil N codes only; turn shield off to match local names).' : 'Other rows in a whole-school sheet remain untouched on write-back.'));
+      prevMount.append(summary);
+
+      if (res.matchedRows.length) {
+        const tblWrap = el('div', { class: 'aaa-cloud-table-wrap' });
+        const tbl = el('table', { class: 'aaa-cloud-table' });
+        const thead = el('thead', {}), hr = el('tr', {});
+        ['Row', 'Matched Pupil', 'Sheet Baseline', 'Sheet Target', 'Sheet Current', 'My tools Mastery %', 'My tools Effort'].forEach(h => hr.append(el('th', {}, h)));
+        thead.append(hr);
+        const tbody = el('tbody', {});
+        res.matchedRows.forEach(m => {
+          const tr = el('tr', {});
+          tr.append(
+            el('td', {}, String(m.rIdx + 1)),
+            el('td', {}, localDisplayLabel(m.n, roster) + ' (P' + m.n + ')'),
+            el('td', {}, m.baseParsed ? (m.baseParsed.pct + '% (' + m.baseParsed.text + ')') : '—'),
+            el('td', {}, m.targetParsed ? (m.targetParsed.pct + '% (' + m.targetParsed.text + ')') : '—'),
+            el('td', {}, m.curParsed ? (m.curParsed.pct + '% (' + m.curParsed.text + ')') : '—'),
+            el('td', {}, m.liveMastPct !== null ? (m.liveMastPct + '%') : '—'),
+            el('td', {}, m.liveEffort ? ('G' + m.liveEffort) : '—')
+          );
+          tbody.append(tr);
+        });
+        tbl.append(thead, tbody);
+        tblWrap.append(tbl);
+        prevMount.append(tblWrap);
+      }
+    }
+
+    const canInPlace = !!(sheetLinkerSession.cloudItem?.parentDirHandle && typeof sheetLinkerSession.cloudItem.parentDirHandle.getFileHandle === 'function');
+    if ($('aaaLinkerPushCloudInPlaceBtn')) {
+      $('aaaLinkerPushCloudInPlaceBtn').hidden = !canInPlace;
+    }
+  }
+
+  async function loadFileIntoSheetLinker(file, cloudItem = null){
+    if (!file) return false;
+    const ext = fileExt(file.name) || (file.name.toLowerCase().endsWith('.xlsx') ? 'xlsx' : 'csv');
+    let origZipMap = null;
+    let sheets = [];
+    try {
+      if (ext === 'xlsx') {
+        origZipMap = await readZipEntries(await file.arrayBuffer());
+        sheets = await extractXlsxSheetsData(origZipMap, 2000);
+      } else {
+        const txt = await file.text();
+        const sep = ext === 'tsv' || (txt.split('\n')[0] || '').includes('\t') ? '\t' : ',';
+        sheets = [{ name: file.name.replace(/\.[^.]+$/, ''), path: 'sheet1.csv', origXml: '', rows: parseDelimited(txt, sep), sep }];
+      }
+    } catch (err) {
+      if ($('aaaLinkerStatus')) $('aaaLinkerStatus').textContent = 'Could not parse spreadsheet: ' + (err?.message || err);
+      return false;
+    }
+    if (!sheets.length) {
+      if ($('aaaLinkerStatus')) $('aaaLinkerStatus').textContent = 'No readable rows found in that file.';
+      return false;
+    }
+    sheetLinkerManualPicks.clear();
+    const hGuess = guessHeaderRowIndex(sheets[0].rows || []);
+    sheetLinkerSession = { file, ext, origZipMap, sheets, sheetIdx: 0, headerRowIdx: hGuess, cloudItem };
+
+    if ($('aaaLinkerFileBadge')) $('aaaLinkerFileBadge').textContent = '📗 ' + file.name + ' (' + sheets.length + ' tab' + (sheets.length === 1 ? '' : 's') + ')';
+    if ($('aaaLinkerConfigWrap')) $('aaaLinkerConfigWrap').hidden = false;
+    if ($('aaaLinkerSubjectInp')) $('aaaLinkerSubjectInp').value = guessSubjectFromSheetOrFile(sheets[0].name, file.name);
+
+    const shSel = $('aaaLinkerSheetSel'), hrSel = $('aaaLinkerHeaderRowSel');
+    if (shSel) {
+      shSel.replaceChildren();
+      sheets.forEach((s, idx) => shSel.append(el('option', { value: String(idx) }, s.name)));
+    }
+    if (hrSel) {
+      hrSel.replaceChildren();
+      const maxH = Math.min(12, Math.max(1, (sheets[0].rows || []).length));
+      for (let i = 0; i < maxH; i++) {
+        const o = el('option', { value: String(i) }, 'Row ' + (i + 1));
+        if (i === hGuess) o.selected = true;
+        hrSel.append(o);
+      }
+    }
+    renderLinkerColumnsAndPreview(false);
+    if ($('aaaLinkerStatus')) $('aaaLinkerStatus').textContent = '✓ Loaded ' + file.name + ' — review matched rows below, then Pull or Write Back.';
+    return true;
+  }
+
+  function pullFromLinkedSheet(){
+    const res = computeLinkerRowMatches();
+    if (!res.matchedRows.length) {
+      if ($('aaaLinkerStatus')) $('aaaLinkerStatus').textContent = 'No matched pupils yet — pick the Pupil Name / ID column or assign rows first.';
+      return { ok: false, count: 0 };
+    }
+    const rawHeaders = (res.sh?.rows?.[res.cfg.headerRowIdx] || []).map(c => String(c ?? '').trim());
+    saveLinkerMapForSig(sheetLayoutSignature(rawHeaders), res.cfg);
+
+    const allCps = readAssessments();
+    const todayIso = dateISO(new Date());
+    const upsertCp = (idSuffix, title, kind) => {
+      const id = 'lnk_' + res.cfg.subject.toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_' + idSuffix;
+      let cp = allCps.find(x => x.id === id);
+      if (!cp) {
+        cp = { id, title, subject: res.cfg.subject, kind, maxScore: res.cfg.maxScore, date: todayIso, scores: {} };
+        allCps.push(cp);
+      } else {
+        cp.maxScore = res.cfg.maxScore;
+        cp.scores = cp.scores || {};
+      }
+      return cp;
+    };
+
+    let baseCount = 0, targetCount = 0, curCount = 0, effCount = 0;
+    const targetsMap = readSchoolTargets();
+    const effStore = readEffortLog();
+    const tc = termCfg.termCode || 'A2';
+    const curW = defaultActiveWeekNum();
+
+    const baseCp = res.matchedRows.some(m => m.baseParsed) ? upsertCp('baseline', res.cfg.subject + ' School Sheet Baseline', 'baseline') : null;
+    const curCp = res.matchedRows.some(m => m.curParsed) ? upsertCp('current', res.cfg.subject + ' School Sheet Current', 'summative') : null;
+
+    res.matchedRows.forEach(m => {
+      if (m.baseParsed && baseCp) {
+        baseCp.scores[String(m.n)] = { raw: m.baseParsed.raw, pct: m.baseParsed.pct, note: 'Linked sheet' };
+        baseCount++;
+      }
+      if (m.targetParsed) {
+        targetsMap[m.n + '|' + res.cfg.subject] = { raw: m.targetParsed.raw, pct: m.targetParsed.pct, label: m.targetParsed.text, updatedAt: new Date().toISOString() };
+        targetCount++;
+      }
+      if (m.curParsed && curCp) {
+        curCp.scores[String(m.n)] = { raw: m.curParsed.raw, pct: m.curParsed.pct, note: 'Linked sheet' };
+        curCount++;
+      }
+      if (m.sheetEffort >= 1 && m.sheetEffort <= 4) {
+        const ek = tc + '|W' + curW + '|' + m.n;
+        effStore[ek] = { grade: m.sheetEffort, note: effStore[ek]?.note || '', updatedAt: new Date().toISOString() };
+        effCount++;
+      }
+    });
+
+    writeAssessments(allCps);
+    writeSchoolTargets(targetsMap);
+    if (effCount) writeEffortLog(effStore);
+    renderMatrixRagTable();
+    renderCheckpointsPane();
+    if (typeof scheduleAutoPhoneSync === 'function') scheduleAutoPhoneSync();
+
+    const msg = '✓ Pulled from school sheet into ' + res.cfg.subject + ': '
+      + baseCount + ' baseline(s), ' + targetCount + ' school target(s), ' + curCount + ' current score(s)' + (effCount ? (', ' + effCount + ' effort grade(s)') : '') + '.';
+    if ($('aaaLinkerStatus')) $('aaaLinkerStatus').textContent = msg;
+    return { ok: true, baseCount, targetCount, curCount, effCount, msg };
+  }
+
+  async function buildUpdatedLinkedSheetFile(outFileName){
+    const res = computeLinkerRowMatches();
+    if (!sheetLinkerSession || !res.matchedRows.length) return null;
+    const rawHeaders = (res.sh?.rows?.[res.cfg.headerRowIdx] || []).map(c => String(c ?? '').trim());
+    saveLinkerMapForSig(sheetLayoutSignature(rawHeaders), res.cfg);
+
+    // Clone sheets deeply so non-mapped cells & tabs remain 100% intact
+    const clonedSheets = sheetLinkerSession.sheets.map((s, idx) => ({
+      ...s,
+      rows: idx === res.cfg.sheetIdx ? s.rows.map(r => r.slice()) : s.rows
+    }));
+    const targetRows = clonedSheets[res.cfg.sheetIdx].rows;
+    let cellsWritten = 0;
+
+    res.matchedRows.forEach(m => {
+      const row = targetRows[m.rIdx] || (targetRows[m.rIdx] = []);
+      const setCell = (colIdx, val) => {
+        if (colIdx < 0 || val === null || val === undefined || val === '') return;
+        while (row.length <= colIdx) row.push('');
+        row[colIdx] = String(val);
+        cellsWritten++;
+      };
+      if (res.cfg.mastWriteCol >= 0 && m.liveMastPct !== null) setCell(res.cfg.mastWriteCol, m.liveMastPct);
+      if (res.cfg.currentCol >= 0 && m.liveLatestPct !== null) {
+        const scaled = res.cfg.maxScore === 100 ? m.liveLatestPct : Math.round((m.liveLatestPct / 100) * res.cfg.maxScore * 10) / 10;
+        setCell(res.cfg.currentCol, scaled);
+      }
+      if (res.cfg.effortCol >= 0 && m.liveEffort) setCell(res.cfg.effortCol, m.liveEffort);
+      if (res.cfg.commentCol >= 0 && m.commentSafe) setCell(res.cfg.commentCol, m.commentSafe);
+    });
+
+    const finalName = outFileName || sheetLinkerSession.file.name;
+    if (sheetLinkerSession.ext === 'xlsx') {
+      const file = await buildXlsxFileFromSheets(clonedSheets, sheetLinkerSession.origZipMap, finalName);
+      return { file, cellsWritten, matchedCount: res.matchedRows.length };
+    }
+    const sep = clonedSheets[0].sep || ',';
+    const csvText = serializeDelimited(targetRows, sep);
+    const mime = sep === '\t' ? 'text/tab-separated-values;charset=utf-8' : 'text/csv;charset=utf-8';
+    return { file: new File([csvText], finalName, { type: mime }), cellsWritten, matchedCount: res.matchedRows.length };
+  }
+
+  function buildLinkedSheetCopyBlock(mode = 'mastery'){
+    const res = computeLinkerRowMatches();
+    if (!res.allDataRows.length) return '';
+    // Span from first non-empty data row down to last matched row so Ctrl+V aligns row-for-row in shared sheets!
+    let lastIdx = -1;
+    res.allDataRows.forEach((d, i) => { if (d.n) lastIdx = i; });
+    const slice = lastIdx >= 0 ? res.allDataRows.slice(0, lastIdx + 1) : res.allDataRows;
+    return slice.map(d => {
+      if (!d.n) {
+        // Keep existing cell value on non-class rows so pasting never wipes another class's row!
+        if (mode === 'mastery' && res.cfg.mastWriteCol >= 0) return String(d.rowArr?.[res.cfg.mastWriteCol] ?? '');
+        if (mode === 'current' && res.cfg.currentCol >= 0) return String(d.rowArr?.[res.cfg.currentCol] ?? '');
+        if (mode === 'effort' && res.cfg.effortCol >= 0) return String(d.rowArr?.[res.cfg.effortCol] ?? '');
+        if (mode === 'comment' && res.cfg.commentCol >= 0) return String(d.rowArr?.[res.cfg.commentCol] ?? '');
+        return '';
+      }
+      if (mode === 'mastery') return d.liveMastPct !== null ? String(d.liveMastPct) : '';
+      if (mode === 'current') {
+        if (d.liveLatestPct === null) return '';
+        return String(res.cfg.maxScore === 100 ? d.liveLatestPct : Math.round((d.liveLatestPct / 100) * res.cfg.maxScore * 10) / 10);
+      }
+      if (mode === 'effort') return d.liveEffort ? String(d.liveEffort) : '';
+      if (mode === 'comment') return d.commentSafe || '';
+      return [
+        d.liveMastPct !== null ? d.liveMastPct : '',
+        d.liveLatestPct !== null ? d.liveLatestPct : '',
+        d.liveEffort || '',
+        d.commentSafe || ''
+      ].join('\t');
+    }).join('\n');
+  }
+
+  async function populateCloudSheetsInLinkerDropdown(){
+    const sel = $('aaaLinkerCloudFileSel'), btn = $('aaaLinkerLoadCloudBtn');
+    if (!sel || !btn) return;
+    const sheetItems = (cloudEntries || []).filter(it => it.kind === 'file' && /\.(xlsx|csv|tsv)$/i.test(it.name));
+    if (!sheetItems.length) {
+      sel.hidden = true;
+      btn.hidden = true;
+      return;
+    }
+    sel.hidden = false;
+    btn.hidden = false;
+    sel.replaceChildren();
+    sheetItems.forEach((it, idx) => {
+      sel.append(el('option', { value: String(idx) }, '☁️ ' + it.name));
+    });
+    btn.onclick = async () => {
+      const chosen = sheetItems[+sel.value || 0];
+      if (!chosen?.handle) return;
+      const f = await chosen.handle.getFile();
+      await loadFileIntoSheetLinker(f, chosen);
+    };
+  }
+
+  function openSheetLinkerModal(){
+    const dlg = $('aaaSheetLinkerDialog');
+    if (!dlg) return;
+    populateCloudSheetsInLinkerDropdown();
+    if (sheetLinkerSession) renderLinkerColumnsAndPreview(true);
+    if (!dlg.open) dlg.showModal();
+  }
+
+  $('aaaMatrixOpenLinkerBtn')?.addEventListener('click', openSheetLinkerModal);
+  $('aaaAdminSheetLinkerBtn')?.addEventListener('click', openSheetLinkerModal);
+  $('aaaCloudLinkSheetBtn')?.addEventListener('click', async () => {
+    if (cloudSelectedFile && cloudSelectedItem) {
+      await loadFileIntoSheetLinker(cloudSelectedFile, cloudSelectedItem);
+      openSheetLinkerModal();
+    }
+  });
+  $('aaaSheetLinkerCloseBtn')?.addEventListener('click', () => $('aaaSheetLinkerDialog')?.close());
+  $('aaaLinkerPickFileBtn')?.addEventListener('click', () => $('aaaLinkerFileInput')?.click());
+  $('aaaLinkerFileInput')?.addEventListener('change', async e => {
+    const f = e.target.files?.[0];
+    e.target.value = '';
+    if (f) await loadFileIntoSheetLinker(f, null);
+  });
+  $('aaaLinkerSheetSel')?.addEventListener('change', e => {
+    if (!sheetLinkerSession) return;
+    sheetLinkerSession.sheetIdx = +e.target.value || 0;
+    const sh = sheetLinkerSession.sheets[sheetLinkerSession.sheetIdx];
+    sheetLinkerSession.headerRowIdx = guessHeaderRowIndex(sh?.rows || []);
+    const hrSel = $('aaaLinkerHeaderRowSel');
+    if (hrSel) {
+      hrSel.replaceChildren();
+      const maxH = Math.min(12, Math.max(1, (sh?.rows || []).length));
+      for (let i = 0; i < maxH; i++) {
+        const o = el('option', { value: String(i) }, 'Row ' + (i + 1));
+        if (i === sheetLinkerSession.headerRowIdx) o.selected = true;
+        hrSel.append(o);
+      }
+    }
+    if ($('aaaLinkerSubjectInp')) $('aaaLinkerSubjectInp').value = guessSubjectFromSheetOrFile(sh?.name || '', sheetLinkerSession.file.name);
+    renderLinkerColumnsAndPreview(false);
+  });
+  $('aaaLinkerHeaderRowSel')?.addEventListener('change', e => {
+    if (!sheetLinkerSession) return;
+    sheetLinkerSession.headerRowIdx = +e.target.value || 0;
+    renderLinkerColumnsAndPreview(false);
+  });
+  $('aaaLinkerSubjectInp')?.addEventListener('input', () => renderLinkerColumnsAndPreview(true));
+  $('aaaLinkerMaxScoreInp')?.addEventListener('input', () => renderLinkerColumnsAndPreview(true));
+  $('aaaLinkerSaveMapBtn')?.addEventListener('click', () => {
+    const res = computeLinkerRowMatches();
+    const rawHeaders = (res.sh?.rows?.[res.cfg.headerRowIdx] || []).map(c => String(c ?? '').trim());
+    saveLinkerMapForSig(sheetLayoutSignature(rawHeaders), res.cfg);
+    if ($('aaaLinkerStatus')) $('aaaLinkerStatus').textContent = '✓ Saved column mapping for this spreadsheet layout (zero pupil names stored).';
+  });
+  $('aaaLinkerPullBtn')?.addEventListener('click', pullFromLinkedSheet);
+  $('aaaLinkerPushFileBtn')?.addEventListener('click', async () => {
+    if (!sheetLinkerSession) return;
+    const stem = sheetLinkerSession.file.name.replace(/\.[^.]+$/, '');
+    const outName = stem + '_UPDATED_' + dateStamp(new Date()) + '.' + sheetLinkerSession.ext;
+    const built = await buildUpdatedLinkedSheetFile(outName);
+    if (!built) {
+      if ($('aaaLinkerStatus')) $('aaaLinkerStatus').textContent = 'Map at least one write-back column and match pupils first.';
+      return;
+    }
+    downloadFile(built.file);
+    if ($('aaaLinkerStatus')) $('aaaLinkerStatus').textContent = '✓ Saved ' + built.file.name + ' (' + built.cellsWritten + ' cell(s) updated across ' + built.matchedCount + ' pupil row(s); all other tabs & rows preserved).';
+  });
+  $('aaaLinkerPushCloudInPlaceBtn')?.addEventListener('click', async () => {
+    const dirH = sheetLinkerSession?.cloudItem?.parentDirHandle;
+    if (!dirH || typeof dirH.getFileHandle !== 'function') return;
+    if (!(await verifyDirPermission(dirH, 'readwrite'))) return;
+    const origName = sheetLinkerSession.file.name;
+    const built = await buildUpdatedLinkedSheetFile(origName);
+    if (!built) return;
+    // Save automatic .bak_<stamp> backup first
+    try {
+      const bakName = origName.replace(/(\.[^.]+)$/, '.bak_' + dateStamp(new Date()) + '$1');
+      const bakFh = await dirH.getFileHandle(bakName, { create: true });
+      const bakWr = await bakFh.createWritable();
+      await bakWr.write(sheetLinkerSession.file);
+      await bakWr.close();
+    } catch (e) {}
+    const fh = await dirH.getFileHandle(origName, { create: true });
+    const wr = await fh.createWritable();
+    await wr.write(built.file);
+    await wr.close();
+    sheetLinkerSession.file = built.file;
+    if (!$('aaaCloudBrowserBody')?.hidden) await loadCurrentCloudFolder();
+    if ($('aaaLinkerStatus')) $('aaaLinkerStatus').textContent = '✓ Wrote ' + built.cellsWritten + ' updated cell(s) straight into "' + origName + '" (with .bak safety backup saved alongside).';
+  });
+  $('aaaLinkerCopyBlockBtn')?.addEventListener('click', () => {
+    const mode = $('aaaLinkerCopyColSel')?.value || 'mastery';
+    const txt = buildLinkedSheetCopyBlock(mode);
+    if (!txt) {
+      if ($('aaaLinkerStatus')) $('aaaLinkerStatus').textContent = 'Load and match a spreadsheet first.';
+      return;
+    }
+    copyText(txt, $('aaaLinkerStatus'), '✓ Copied row-aligned ' + mode + ' column block — click the first data row cell in your shared online spreadsheet and press Ctrl+V.');
+  });
+
+  // =========================================================================
+  // 28. Stage 4 — Observer / Learning Walker 1-Pager & Headteacher SLT Analytics
+  // =========================================================================
+  var WALK_NOTES_KEY = 'mbm_learning_walk_notes_v1';
+  var LOCAL_COHORT_FLAGS_KEY = 'mbm_local_cohort_flags_v1';
+  var COHORT_FLAG_DEFS = [
+    { key: 'ehcp', label: 'EHCP' },
+    { key: 'pp', label: 'PP' },
+    { key: 'send', label: 'SEND Support' },
+    { key: 'lac', label: 'LAC / PLAC' },
+    { key: 'focus', label: 'Priority Focus' }
+  ];
+
+  function scrubPublicPathwayWords(str){
+    return String(str ?? '').replace(/\b(BUILD|GROW|LAUNCH)\b/g, k => PUBLIC_PATH_MAP[k] || k);
+  }
+
+  function readLocalCohortFlags(){
+    const raw = read(LOCAL_COHORT_FLAGS_KEY, {});
+    return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  }
+  function writeLocalCohortFlags(map){
+    write(LOCAL_COHORT_FLAGS_KEY, map && typeof map === 'object' ? map : {});
+  }
+
+  function renderQaSubgroupTagger(){
+    const grid = $('aaaQaSubgroupGrid');
+    if (!grid) return;
+    const roster = buildRoster();
+    const store = readLocalCohortFlags();
+    grid.replaceChildren();
+    roster.allPupils.forEach(n => {
+      const rec = store[String(n)] && typeof store[String(n)] === 'object' ? store[String(n)] : {};
+      const card = el('div', { style: 'padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg)' });
+      card.append(el('strong', { style: 'display:block;font-size:13.5px;margin-bottom:4px' }, localDisplayLabel(n, roster) + ' (Pupil ' + n + ')'));
+      const chips = el('div', { class: 'aaa-cloud-chips' });
+      COHORT_FLAG_DEFS.forEach(fd => {
+        const on = !!rec[fd.key];
+        const b = el('button', {
+          type: 'button',
+          'data-subgroup-pupil': String(n),
+          'data-subgroup-flag': fd.key,
+          'aria-pressed': String(on),
+          style: 'min-height:30px;font-size:12px;padding:2px 7px'
+        }, fd.label);
+        b.onclick = () => {
+          const next = readLocalCohortFlags();
+          next[String(n)] = next[String(n)] && typeof next[String(n)] === 'object' ? next[String(n)] : {};
+          next[String(n)][fd.key] = !next[String(n)][fd.key];
+          writeLocalCohortFlags(next);
+          renderQaPackModal();
+        };
+        chips.append(b);
+      });
+      card.append(chips);
+      grid.append(card);
+    });
+  }
+
+  function compileSltDeepAnalyticsModel(qa){
+    const tf = qa?.timeframe || resolveTimeframe('half_term');
+    const roster = buildRoster();
+    const tallies = read(KEYS.tally, {}) || {};
+    const tracker = ensureTrackerState(roster);
+    const mat = computeAttainmentMatrixModel('ALL', tf, true);
+    const flags = readLocalCohortFlags();
+    const pauses = readRegPauses();
+    const intsStore = readInterventions();
+
+    // 1. Subgroup Equity Gap Table
+    const buildGroupRow = (label, filterFn) => {
+      const members = mat.rows.filter(r => filterFn(r.n, r));
+      const attVals = members.map(r => r.attPct).filter(Number.isFinite);
+      const mastVals = members.map(r => r.mastPct).filter(Number.isFinite);
+      const indepVals = members.map(r => r.indepPct).filter(Number.isFinite);
+      const openCuSum = members.reduce((s, r) => s + (r.openCu || 0), 0);
+      const avg = arr => arr.length ? Math.round(arr.reduce((a, b) => a + b, 0) / arr.length) : null;
+      return {
+        label,
+        count: members.length,
+        attPct: avg(attVals),
+        mastPct: avg(mastVals),
+        indepPct: avg(indepVals),
+        openCu: openCuSum
+      };
+    };
+
+    const subgroups = [
+      buildGroupRow('All Class Pupils (Baseline)', () => true),
+      ...COHORT_FLAG_DEFS.map(fd => buildGroupRow(fd.label, n => !!flags[String(n)]?.[fd.key])).filter(g => g.count > 0),
+      buildGroupRow('Attendance < 90%', (_, r) => r.attPct !== null && r.attPct < 90)
+    ];
+
+    // 2. Intervention Before-vs-After ROI Table
+    const roiRows = [];
+    Object.entries(intsStore || {}).forEach(([pnStr, list]) => {
+      const pn = +pnStr;
+      if (!roster.allPupils.includes(pn) || !Array.isArray(list)) return;
+      list.forEach(it => {
+        if (!it || !it.title) return;
+        const startIso = it.startDate || '';
+        let preGot = 0, preChk = 0, postGot = 0, postChk = 0, postI = 0, postWS = 0;
+        Object.entries(tallies).forEach(([k, rec]) => {
+          if (!rec || !['got', 'nearly', 'again'].includes(rec.state)) return;
+          const pp = k.split('|');
+          if (+pp[3] !== pn) return;
+          const lIso = dateISO(lessonDate(+pp[0] || 1, pp[1] || 'Monday'));
+          if (startIso && lIso < startIso) {
+            preChk++;
+            if (rec.state === 'got') preGot++;
+          } else {
+            postChk++;
+            if (rec.state === 'got') {
+              postGot++;
+              if (rec.support === 'I') postI++; else if (rec.support === 'WS') postWS++;
+            }
+          }
+        });
+        const prePct = preChk ? Math.round((preGot / preChk) * 100) : null;
+        const postPct = postChk ? Math.round((postGot / postChk) * 100) : null;
+        const delta = (prePct !== null && postPct !== null) ? (postPct - prePct) : null;
+        roiRows.push({
+          pupilLabel: 'Pupil ' + pn,
+          title: scrubPublicPathwayWords(redactPublic(it.title, roster)),
+          freq: redactPublic(it.freq || 'Ongoing', roster),
+          impact: it.impact || 'Active',
+          startDate: startIso,
+          prePct,
+          postPct,
+          delta,
+          postIndepPct: (postI + postWS) ? Math.round((postI / (postI + postWS)) * 100) : null
+        });
+      });
+    });
+
+    // 3. Day x Period (Mon-Fri x P1-P6) Attendance & Regulation Heatmap
+    const heatmap = {};
+    DAYS.forEach(d => {
+      heatmap[d] = {};
+      for (let p = 1; p <= 6; p++) heatmap[d][p] = { pres: 0, tot: 0, regEvents: 0 };
+    });
+    Object.entries(tallies).forEach(([k, rec]) => {
+      if (!rec || !rec.state) return;
+      const pp = k.split('|');
+      const rw = +pp[0] || 1, rDay = pp[1], rp = +pp[2] || 0;
+      if (!heatmap[rDay]?.[rp] || !tallyMatchesTimeframe(rw, rDay, tf)) return;
+      if (resolveSlotOverride(rw, rDay, rp)) return;
+      if (['got', 'nearly', 'again', 'absent', 'unchecked'].includes(rec.state)) {
+        heatmap[rDay][rp].tot++;
+        if (rec.state !== 'absent') heatmap[rDay][rp].pres++;
+      }
+      if (rec.barrier === 'regulation') heatmap[rDay][rp].regEvents++;
+    });
+    (pauses.log || []).forEach(lg => {
+      if (heatmap[lg.day]?.[lg.p] && tallyMatchesTimeframe(+lg.w || 1, lg.day, tf)) {
+        heatmap[lg.day][lg.p].regEvents++;
+      }
+    });
+
+    // 4. Curriculum Sequencing Fidelity & Off-Timetable Audit by Subject
+    const subjMap = new Map();
+    const ensureSubj = s => {
+      if (!subjMap.has(s)) subjMap.set(s, { subject: s, planned: 0, taught: 0, mockExam: 0, offTt: 0, cuClosed: 0 });
+      return subjMap.get(s);
+    };
+    const weeks = Array.isArray(tf.weeks) && tf.weeks.length ? tf.weeks : [1, 2, 3, 4, 5, 6, 7];
+    weeks.forEach(w => {
+      DAYS.forEach(d => {
+        slotsOnDay(w, d, times).forEach(s => {
+          const row = ensureSubj(s.subject);
+          row.planned++;
+          const ov = resolveSlotOverride(w, d, s.p);
+          if (ov) {
+            if (ov.mode === 'mock' || ov.mode === 'exam') row.mockExam++;
+            else row.offTt++;
+          } else {
+            const hasTally = roster.allPupils.some(n => !!tallies[[w, d, s.p, n].join('|')]?.state);
+            if (hasTally) row.taught++;
+          }
+        });
+      });
+    });
+    Object.entries(tracker.marks || {}).forEach(([mk, m]) => {
+      if (!m || !(m.done || m.state === 'done')) return;
+      const code = mk.split('|')[0] || '';
+      const subj = c1SubjectForCode(code, 'Core');
+      ensureSubj(subj).cuClosed++;
+    });
+    const fidelityRows = Array.from(subjMap.values()).sort((a, b) => a.subject.localeCompare(b.subject, 'en-GB'));
+
+    // 5. Early-Help Pastoral & Inclusion Briefing Watchlist (Pupil N only)
+    const watchlist = [];
+    mat.rows.forEach(r => {
+      const regBarriers = Object.entries(tallies).filter(([k, rec]) => +k.split('|')[3] === r.n && rec?.barrier === 'regulation').length;
+      const pauseCount = (pauses.log || []).filter(lg => +lg.n === r.n).length;
+      const praiseCount = Number(owlState.praise?.[String(r.n)]) || 0;
+      const reasons = [];
+      if (r.attPct !== null && r.attPct < 90) reasons.push('Attendance ' + r.attPct + '% (<90%)');
+      if (regBarriers + pauseCount >= 2) reasons.push((regBarriers + pauseCount) + ' regulation pause/barrier log(s)');
+      if (r.openCu >= 3) reasons.push(r.openCu + ' open catch-up packs');
+      if (praiseCount === 0 && r.attPct !== null) reasons.push('Due positive recognition check-in');
+      if (reasons.length >= 2 || (r.attPct !== null && r.attPct < 85) || (regBarriers + pauseCount >= 2)) {
+        watchlist.push({
+          pupilLabel: 'Pupil ' + r.n,
+          pathway: r.publicPath,
+          triggers: reasons.join(' · '),
+          action: (regBarriers + pauseCount >= 2)
+            ? 'Check sensory/arrival regulation plan & 30s TA doorway cue'
+            : (r.attPct !== null && r.attPct < 90 ? 'Pastoral attendance check-in & morning bridge pack' : 'Prioritise quiet praise & scaffolded check')
+        });
+      }
+    });
+
+    return { subgroups, roiRows, heatmap, fidelityRows, watchlist };
+  }
+
+  function buildSltDeepAnalyticsHtml(qa){
+    const d = compileSltDeepAnalyticsModel(qa);
+    const sgRows = d.subgroups.map(g => '<tr><td><b>' + escapeHTML(g.label) + '</b></td><td>' + g.count + '</td><td>'
+      + (g.attPct === null ? '—' : (g.attPct + '%')) + '</td><td>'
+      + (g.mastPct === null ? '—' : (g.mastPct + '%')) + '</td><td>'
+      + (g.indepPct === null ? '—' : (g.indepPct + '%')) + '</td><td>' + g.openCu + '</td></tr>').join('');
+
+    const roiHtml = d.roiRows.length
+      ? ('<table><thead><tr><th>Pupil</th><th>Provision / Intervention</th><th>Started</th><th>Before Mastery</th><th>After Mastery</th><th>Impact Δ</th><th>Post Indep %</th></tr></thead><tbody>'
+        + d.roiRows.map(r => '<tr><td><b>' + escapeHTML(r.pupilLabel) + '</b></td><td>' + escapeHTML(r.title + ' (' + r.freq + ')') + '</td><td>'
+          + escapeHTML(r.startDate ? ukDateFormat(r.startDate) : 'Ongoing') + '</td><td>'
+          + (r.prePct === null ? 'Baseline pending' : (r.prePct + '%')) + '</td><td><b>'
+          + (r.postPct === null ? 'In progress' : (r.postPct + '%')) + '</b></td><td>'
+          + (r.delta === null ? escapeHTML(r.impact) : ((r.delta >= 0 ? '+' : '') + r.delta + ' pts')) + '</td><td>'
+          + (r.postIndepPct === null ? '—' : (r.postIndepPct + '%')) + '</td></tr>').join('') + '</tbody></table>')
+      : '<p class="hint">No interventions logged yet — add targeted provisions in Pupil 360° to track Before-vs-After ROI automatically.</p>';
+
+    const hmRows = DAYS.map(day => {
+      let tds = '<td><b>' + escapeHTML(day.slice(0, 3)) + '</b></td>';
+      for (let p = 1; p <= 6; p++) {
+        const c = d.heatmap[day][p];
+        const att = c.tot ? Math.round((c.pres / c.tot) * 100) : null;
+        const bg = att === null ? '#f8fafc' : (att >= 90 && !c.regEvents ? '#e3f4e8' : (att < 80 || c.regEvents >= 2 ? '#fdeaea' : '#fff2dc'));
+        const txt = (att === null ? '—' : (att + '%')) + (c.regEvents ? (' · ⏸️' + c.regEvents) : '');
+        tds += '<td style="background:' + bg + ';color:#14243a">' + txt + '</td>';
+      }
+      return '<tr>' + tds + '</tr>';
+    }).join('');
+
+    const fidRows = d.fidelityRows.map(f => '<tr><td><b>' + escapeHTML(f.subject) + '</b></td><td>' + f.planned + '</td><td>'
+      + f.taught + '</td><td>' + f.mockExam + '</td><td>' + f.offTt + '</td><td>' + f.cuClosed + '</td></tr>').join('');
+
+    const watchHtml = d.watchlist.length
+      ? ('<table><thead><tr><th>Pupil</th><th>Pathway</th><th>Multi-Factor Early-Help Triggers</th><th>Recommended Pastoral / Classroom Action</th></tr></thead><tbody>'
+        + d.watchlist.map(w => '<tr><td><b>' + escapeHTML(w.pupilLabel) + '</b></td><td>' + escapeHTML(w.pathway) + '</td><td>'
+          + escapeHTML(w.triggers) + '</td><td>' + escapeHTML(w.action) + '</td></tr>').join('') + '</tbody></table>')
+      : '<p class="hint">✓ Zero multi-factor pastoral alerts in this timeframe — attendance and regulation indicators are calm.</p>';
+
+    return '<h3>4 · Cohort Subgroup &amp; Equity Gap Analysis (Anonymised)</h3>'
+      + '<table><thead><tr><th>Cohort / Subgroup</th><th>Pupils</th><th>Attendance</th><th>Mastery</th><th>Independence (I)</th><th>Open Catch-Ups</th></tr></thead><tbody>' + sgRows + '</tbody></table>'
+      + '<h3>5 · Targeted Provision &amp; Intervention Before-vs-After ROI</h3>' + roiHtml
+      + '<h3>6 · Day &times; Period Attendance &amp; Regulation Pause Heatmap</h3>'
+      + '<table class="aaa-heatmap-table"><thead><tr><th>Day</th><th>Period 1</th><th>Period 2</th><th>Period 3</th><th>Period 4</th><th>Period 5</th><th>Period 6</th></tr></thead><tbody>' + hmRows + '</tbody></table>'
+      + '<h3>7 · Curriculum Sequencing Fidelity &amp; Special Timetable Audit</h3>'
+      + '<table><thead><tr><th>Subject</th><th>Planned Slots</th><th>Taught &amp; Tallied</th><th>Mock / Exam</th><th>Off-Timetable / Enrich</th><th>Catch-Ups Closed</th></tr></thead><tbody>' + fidRows + '</tbody></table>'
+      + '<h3>8 · Pastoral &amp; Inclusion Briefing Watchlist (Pupil N Only)</h3>' + watchHtml;
+  }
+
+  // --- 1-Page Learning Walk & Curriculum Deep-Dive Snapshot (#aaaLearningWalkDialog) ---
+  function compileLearningWalkSnapshot(now = new Date()){
+    const roster = buildRoster();
+    const active = currentActiveSlot(now);
+    const slot = active?.slot || { w: defaultActiveWeekNum(), day: 'Monday', p: 1, path: 'GROW', subject: 'Science', lesson: 1 };
+    const effPath = slot.path === 'ALL' ? sharedPath : slot.path;
+    const m = buildBriefModel(slot, roster);
+    const presets = readBoardPresets() || {};
+    const curPre = presets[m.code] || null;
+    const ov = resolveSlotOverride(slot.w, slot.day, slot.p);
+
+    // Build chronological sequence of same-subject lessons across the half-term
+    const seqSlots = [];
+    const wMax = termCfg.weeksCount || 7;
+    for (let w = 1; w <= wMax; w++) {
+      DAYS.forEach(d => {
+        slotsOnDay(w, d, times).forEach(s => {
+          if (s.subject === slot.subject && (s.path === slot.path || s.path === 'ALL' || slot.path === 'ALL')) {
+            const c = activeLessonCode(s, effPath);
+            seqSlots.push({
+              w, day: d, p: s.p, code: c,
+              title: scrubPublicPathwayWords(redactPublic(plainLessonTitle(c), roster))
+            });
+          }
+        });
+      });
+    }
+    const curIdx = seqSlots.findIndex(x => x.w === +slot.w && x.day === slot.day && x.p === +slot.p);
+    const prevLesson = curIdx > 0 ? seqSlots[curIdx - 1] : null;
+    const nextLesson = (curIdx >= 0 && curIdx + 1 < seqSlots.length) ? seqSlots[curIdx + 1] : null;
+
+    // 3 Spotlight Books (strictly Pupil N)
+    const mat = computeAttainmentMatrixModel('ALL', 'half_term', true);
+    const presentNums = m.rows.filter(r => !r.out).map(r => r.n);
+    const candRows = mat.rows.filter(r => presentNums.includes(r.n));
+    const pool = candRows.length ? candRows : mat.rows;
+
+    const used = new Set();
+    const pickTop = (scoreFn, roleTitle, focusCueFn) => {
+      const sorted = pool.filter(r => !used.has(r.n)).slice().sort((a, b) => scoreFn(b) - scoreFn(a) || a.n - b.n);
+      const chosen = sorted[0] || pool[0];
+      if (!chosen) return null;
+      used.add(chosen.n);
+      return {
+        role: roleTitle,
+        pupilLabel: 'Pupil ' + chosen.n,
+        pathway: chosen.publicPath,
+        stats: 'Mastery ' + (chosen.mastPct ?? '—') + '% · Indep ' + (chosen.indepPct ?? '—') + '%',
+        cue: focusCueFn(chosen)
+      };
+    };
+
+    const tracker = ensureTrackerState(roster);
+    const closedCuCount = n => Object.entries(tracker.marks || {}).filter(([mk, v]) => v && (v.done || v.state === 'done') && matchTrackerPupilNumber(mk.split('|').slice(3).join('|'), tracker, roster) === n).length;
+
+    const spotlights = [
+      pickTop(
+        r => (r.indepPct || 0) * 2 + (r.mastPct || 0),
+        'Spotlight 1 · Independent Mastery Exemplar',
+        r => 'Inspect same-colour self-check edits & ★/▲ route progression (' + (r.bySubject?.[slot.subject]?.pct ?? r.mastPct ?? '—') + '% mastery).'
+      ),
+      pickTop(
+        r => closedCuCount(r.n) * 30 + (r.cpDelta || 0) + (r.mastPct || 0),
+        'Spotlight 2 · Gap-Closure & Catch-Up Turnaround',
+        r => closedCuCount(r.n)
+          ? (closedCuCount(r.n) + ' completed catch-up bridge(s) — inspect prior gap vs secure follow-up work.')
+          : ('Checkpoint delta: ' + (r.cpDeltaText ? scrubPublicPathwayWords(r.cpDeltaText) : 'Building baseline-to-current trajectory.'))
+      ),
+      pickTop(
+        r => (r.activeIedp || 0) * 25 + pupilAdapt(r.n, roster).length * 10,
+        'Spotlight 3 · Adaptive IEDP & Scaffold in Action',
+        r => {
+          const plan = window.mbmStep2?.getDisplayPlan?.(r.n)?.record || { targets: [] };
+          const t = (plan.targets || []).find(x => x && x.status === 'active');
+          const ad = pupilAdapt(r.n, roster).slice(0, 2).join(' · ');
+          return (t ? ('Active IEDP: "' + scrubPublicPathwayWords(redactPublic(t.title, roster)) + '"') : 'Scaffolded route') + (ad ? (' · Adaptations: ' + redactPublic(ad, roster)) : '');
+        }
+      )
+    ].filter(Boolean);
+
+    const noteStore = read(WALK_NOTES_KEY, {}) || {};
+    const slotNoteKey = (termCfg.termCode || 'A2') + '|W' + slot.w + '|' + slot.day + '|P' + slot.p;
+    const savedNote = noteStore[slotNoteKey] || { www: '', ebi: '' };
+
+    return {
+      termCode: termCfg.termCode || 'A2',
+      w: slot.w,
+      day: slot.day,
+      p: slot.p,
+      subject: slot.subject,
+      publicPath: slot.path === 'ALL' ? ('All groups (' + (PUBLIC_PATH_MAP[effPath] || 'TRACK') + ')') : (PUBLIC_PATH_MAP[effPath] || 'TRACK'),
+      todayTitle: scrubPublicPathwayWords(redactPublic(plainLessonTitle(m.code), roster)),
+      keyWords: curPre?.keyWords ? scrubPublicPathwayWords(redactPublic(curPre.keyWords, roster)) : 'Ready · Safe · One step at a time',
+      stem: curPre?.stem ? scrubPublicPathwayWords(redactPublic(curPre.stem, roster)) : 'Check in the same colour, on the same page.',
+      chunks: (curPre?.chunks || ['Read & model together', 'Choose route: ◆ Supported · ▲ Independent · ★ Aspire', 'Complete desk task calmly', 'Same-colour check on the same page']).map(c => scrubPublicPathwayWords(redactPublic(c, roster))),
+      prevLesson,
+      nextLesson,
+      override: ov,
+      presentCount: m.rows.filter(r => !r.out).length,
+      outCount: m.outCount,
+      taFocusList: m.rows.filter(r => r.taFocus && !r.out).map(r => 'Pupil ' + r.n),
+      spotlights,
+      slotNoteKey,
+      www: scrubPublicPathwayWords(redactPublic(savedNote.www || '', roster)),
+      ebi: scrubPublicPathwayWords(redactPublic(savedNote.ebi || '', roster))
+    };
+  }
+
+  function buildLearningWalkHtml(snap){
+    const ovBanner = snap.override
+      ? ('<div class="aaa-print-box"><strong>' + escapeHTML(snap.override.icon + ' Special Timetable Mode Active: ' + snap.override.label) + '</strong>'
+        + (snap.override.note ? (' — ' + escapeHTML(snap.override.note)) : '') + '</div>')
+      : '';
+    const spotRows = snap.spotlights.map(s => '<tr><td><b>' + escapeHTML(s.role) + '</b></td><td><b>' + escapeHTML(s.pupilLabel) + '</b> (' + escapeHTML(s.pathway) + ')<br><span class="hint">' + escapeHTML(s.stats) + '</span></td><td>' + escapeHTML(s.cue) + '</td></tr>').join('');
+    const chunkLis = snap.chunks.map(c => '<li>' + escapeHTML(c) + '</li>').join('');
+    const notesHtml = (snap.www || snap.ebi)
+      ? ('<div class="aaa-print-box"><strong>Learning Walk / Reflection Log</strong>'
+        + (snap.www ? ('<div><b>WWW / Strength:</b> ' + escapeHTML(snap.www) + '</div>') : '')
+        + (snap.ebi ? ('<div><b>EBI / Next Step:</b> ' + escapeHTML(snap.ebi) + '</div>') : '') + '</div>')
+      : '';
+
+    return '<div class="aaa-print-page aaa-wk-onepage">'
+      + '<h2>1-Page Learning Walk &amp; Curriculum Deep-Dive Snapshot · ' + escapeHTML(snap.subject + ' (' + snap.publicPath + ')') + '</h2>'
+      + '<p class="hint">Made by Matt · Week ' + snap.w + ' ' + escapeHTML(snap.day) + ' Period ' + snap.p + ' · Strictly Anonymised (Pupil N only) · Present: ' + snap.presentCount + ' (' + snap.outCount + ' absent)'
+      + (snap.taFocusList.length ? (' · Adult / TA Focus: ' + escapeHTML(snap.taFocusList.join(', '))) : '') + '</p>'
+      + ovBanner
+      + '<h3>1 · 3-Step Curriculum Sequence ("Why This, Why Now?")</h3>'
+      + '<table><thead><tr><th>⬅️ Building On (Previous)</th><th>📍 Today’s Lesson &amp; Vocabulary</th><th>➡️ Leading Into (Next)</th></tr></thead><tbody><tr>'
+      + '<td>' + (snap.prevLesson ? ('<b>W' + snap.prevLesson.w + ' ' + escapeHTML(snap.prevLesson.day) + ':</b> ' + escapeHTML(snap.prevLesson.title)) : 'Start of half-term sequence') + '</td>'
+      + '<td><b>' + escapeHTML(snap.todayTitle) + '</b><br><span class="hint">Key words: ' + escapeHTML(snap.keyWords) + '</span><br><span class="hint">Starter / Stem: ' + escapeHTML(snap.stem) + '</span></td>'
+      + '<td>' + (snap.nextLesson ? ('<b>W' + snap.nextLesson.w + ' ' + escapeHTML(snap.nextLesson.day) + ':</b> ' + escapeHTML(snap.nextLesson.title)) : 'End-of-unit synthesis &amp; review') + '</td>'
+      + '</tr></tbody></table>'
+      + '<h3>2 · Adaptive Scaffolds &amp; Chunked Lesson Steps (◆ Supported · ▲ Independent · ★ Aspire)</h3>'
+      + '<div class="aaa-print-box"><ol style="margin:0;padding-left:18px">' + chunkLis + '</ol></div>'
+      + '<h3>3 · Three Contrasting Spotlight Books to Inspect (Pupil N Safe)</h3>'
+      + '<table><thead><tr><th>Inspection Lens</th><th>Pupil &amp; Pathway</th><th>What to Look For in Book / Folder</th></tr></thead><tbody>' + spotRows + '</tbody></table>'
+      + notesHtml
+      + '</div>';
+  }
+
+  function renderLearningWalkModal(){
+    const mount = $('aaaWalkMount');
+    if (!mount) return;
+    const snap = compileLearningWalkSnapshot(new Date());
+    if ($('aaaWalkWwwInp')) $('aaaWalkWwwInp').value = snap.www;
+    if ($('aaaWalkEbiInp')) $('aaaWalkEbiInp').value = snap.ebi;
+    mount.innerHTML = buildLearningWalkHtml(snap);
+  }
+
+  function openLearningWalkModal(){
+    const dlg = $('aaaLearningWalkDialog');
+    if (!dlg) return;
+    renderLearningWalkModal();
+    if (!dlg.open) dlg.showModal();
+  }
+
+  $('aaaHandoverWalkBtn')?.addEventListener('click', openLearningWalkModal);
+  $('aaaAdminWalkPackBtn')?.addEventListener('click', openLearningWalkModal);
+  $('aaaLearningWalkCloseBtn')?.addEventListener('click', () => $('aaaLearningWalkDialog')?.close());
+  $('aaaWalkSaveNotesBtn')?.addEventListener('click', () => {
+    const snap = compileLearningWalkSnapshot(new Date());
+    const roster = buildRoster();
+    const store = read(WALK_NOTES_KEY, {}) || {};
+    const www = redactPublic(($('aaaWalkWwwInp')?.value || '').trim(), roster).slice(0, 180);
+    const ebi = redactPublic(($('aaaWalkEbiInp')?.value || '').trim(), roster).slice(0, 180);
+    store[snap.slotNoteKey] = { www, ebi, updatedAt: new Date().toISOString() };
+    write(WALK_NOTES_KEY, store);
+    renderLearningWalkModal();
+    if ($('aaaWalkStatus')) $('aaaWalkStatus').textContent = '✓ Saved Pupil-N-safe walk notes for Week ' + snap.w + ' ' + snap.day + ' Period ' + snap.p + '.';
+  });
+  $('aaaWalkPrintBtn')?.addEventListener('click', () => {
+    const snap = compileLearningWalkSnapshot(new Date());
+    const sheet = $('printLearningWalkSheet');
+    if (!sheet) return;
+    sheet.innerHTML = buildLearningWalkHtml(snap);
+    clearAllPrintModes();
+    document.body.classList.add('print-learning-walk');
+    window.print();
+  });
+  $('aaaWalkSaveHtmlBtn')?.addEventListener('click', () => {
+    const snap = compileLearningWalkSnapshot(new Date());
+    const doc = buildStandaloneHtmlDoc('Learning Walk 1-Page Snapshot · ' + snap.subject, buildLearningWalkHtml(snap));
+    const f = new File([doc], 'Learning_Walk_Snapshot_W0' + snap.w + '_' + snap.day + '_P' + snap.p + '_' + dateStamp(new Date()) + '.html', { type: 'text/html;charset=utf-8' });
+    downloadFile(f);
+    if ($('aaaWalkStatus')) $('aaaWalkStatus').textContent = '✓ Saved ' + f.name + ' (Pupil N only).';
+  });
+  $('aaaWalkCopyBtn')?.addEventListener('click', () => {
+    const snap = compileLearningWalkSnapshot(new Date());
+    const lines = [
+      'Learning Walk Snapshot · W' + snap.w + ' ' + snap.day + ' Period ' + snap.p + ' · ' + snap.subject + ' (' + snap.publicPath + ')',
+      'Building on: ' + (snap.prevLesson ? snap.prevLesson.title : 'Start of unit'),
+      'Today: ' + snap.todayTitle + ' | Key words: ' + snap.keyWords,
+      'Leading into: ' + (snap.nextLesson ? snap.nextLesson.title : 'Unit review'),
+      ...snap.spotlights.map(s => '• ' + s.role + ': ' + s.pupilLabel + ' (' + s.pathway + ') — ' + s.cue)
+    ];
+    copyText(lines.join('\n'), $('aaaWalkStatus'), '✓ Copied 1-page Learning Walk summary to clipboard.');
+  });
+
+  // =========================================================================
+  // 29. Stage 5 — Global Command Palette (Ctrl+K) + Persistent Storage & Vault Time-Machine
+  // =========================================================================
+  $('aaaRequestPersistBtn')?.addEventListener('click', async () => {
+    let granted = false;
+    try {
+      if (navigator.storage?.persist) granted = await navigator.storage.persist();
+    } catch (e) {}
+    await updateDataHealthUI();
+    if ($('aaaVaultStatus')) {
+      $('aaaVaultStatus').textContent = granted
+        ? '✓ Browser persistent storage lock granted — browser cache eviction is disabled for this origin.'
+        : 'Storage lock requested (browser manages persistence automatically; keep weekly JSON backups too).';
+    }
+  });
+
+  $('aaaRestoreSelectedVaultBtn')?.addEventListener('click', async () => {
+    const selKey = $('aaaVaultHistorySel')?.value || '';
+    if (!selKey) return;
+    try {
+      const snap = await idbGet(VAULT_STORE, selKey);
+      if (snap && window.aaaRestoreSafeBackupObject(snap, $('aaaVaultStatus'))) {
+        if ($('aaaVaultStatus')) $('aaaVaultStatus').textContent = '✓ Time-machine restored vault snapshot from ' + ukDateFormat(selKey) + ' (' + selKey + ') — local pupil names preserved.';
+      }
+    } catch (e) {
+      if ($('aaaVaultStatus')) $('aaaVaultStatus').textContent = 'Could not restore selected vault snapshot.';
+    }
+  });
+
+  var cmdPaletteSelectedIdx = 0;
+  var cmdPaletteCurrentItems = [];
+
+  function buildCommandPaletteItems(){
+    const roster = buildRoster();
+    const base = [
+      { id: 'room_brief', label: '📘 Open Live Room Brief & Tally', tag: 'Now', run: () => { applyWorkspaceView('now'); if ($('roomBriefDetails')) { $('roomBriefDetails').open = true; $('roomBriefDetails').scrollIntoView({ block: 'start' }); } } },
+      { id: 'board', label: '🖥️ Launch Projector Classroom Board (Calm 60 + 2m Reset + Roles)', tag: 'Board', run: () => $('openBoardBtn')?.click() },
+      { id: 'seating', label: '🪑 Open Interactive Room & Seating Plan (Desks, Swap & 1-Tap Tally)', tag: 'Classroom', run: () => openSeatingModal() },
+      { id: 'ta_huddle', label: '🤝 Toggle 30-Second TA Doorway Huddle Card', tag: 'Room Brief', run: () => { applyWorkspaceView('now'); if ($('roomBriefDetails')) $('roomBriefDetails').open = true; taHuddleOpen = true; renderTaDoorwayHuddleCard(new Date(), buildRoster()); $('aaaTaHuddleMount')?.scrollIntoView({ block: 'center' }); } },
+      { id: 'sheet_linker', label: '🔗 Link Two-Way School Assessment Spreadsheet (.xlsx / .csv)', tag: 'Assessment', run: () => openSheetLinkerModal() },
+      { id: 'matrix_rag', label: '📊 Attainment, Effort & Mastery Matrix', tag: 'Assessment', run: () => openMatrixModal('rag') },
+      { id: 'matrix_mocks', label: '🧾 Log Mock / Exam Results & Export Register CSV', tag: 'Mocks', run: () => openMatrixModal('mocks') },
+      { id: 'slot_mock', label: '🧾 Mark Current Lesson Slot as Mock Assessment', tag: 'Timetable', run: () => { const s = currentActiveSlot(new Date())?.slot; if (s) { applyWorkspaceView('now'); if ($('roomBriefDetails')) $('roomBriefDetails').open = true; setSlotOverride(s.w, s.day, s.p, 'mock', 'Mock Assessment'); } } },
+      { id: 'slot_off', label: '🚫 Mark Current Lesson Slot as Off-Timetable / Trip', tag: 'Timetable', run: () => { const s = currentActiveSlot(new Date())?.slot; if (s) { applyWorkspaceView('now'); if ($('roomBriefDetails')) $('roomBriefDetails').open = true; setSlotOverride(s.w, s.day, s.p, 'off', 'Off-Timetable'); } } },
+      { id: 'learning_walk', label: '🚶 1-Page Learning Walk & Curriculum Deep-Dive Snapshot', tag: 'Observer / QA', run: () => openLearningWalkModal() },
+      { id: 'qa_pack', label: '🏛️ Headteacher Leadership, Equity, ROI & Heatmap Pack', tag: 'SLT / QA', run: () => openQaPackModal() },
+      { id: 'graphs', label: '📈 Visual Data Graphs & Progress Trends', tag: 'Analytics', run: () => openGraphsModal() },
+      { id: 'weekly_rep', label: '📋 1-Page Weekly Pupil Evidence Reports', tag: 'Reports', run: () => openWeeklyReportsModal() },
+      { id: 'term_apdr', label: '📑 Half-Term APDR & EHCP Review Pack', tag: 'SEND / IEDP', run: () => openTermReviewModal(0) },
+      { id: 'postcards', label: '🏡 Good News Postcards & Family / SENCO Contact Log', tag: 'Pastoral', run: () => openPostcardsModal(0) },
+      { id: 'prep_sheet', label: '🧪 Next-Week Practical, Equipment & Copier Prep Sheet', tag: 'Planning', run: () => openPrepSheetModal() },
+      { id: 'eod_pack', label: '🖨️ End-of-Day Catch-Up & Tomorrow Print Pack', tag: 'End of Day', run: () => openEodPrintModal({ autoTriggered: false }) },
+      { id: 'school_cloud', label: '☁️ Open Attached School Cloud & Portable Drive Viewer', tag: 'Files', run: () => openSchoolCloudViewer() },
+      { id: 'offline_vault', label: '🛡️ Open Offline Hub, Backup & Time-Machine Vault', tag: 'Resilience', run: () => { applyWorkspaceView('tools'); if ($('offlineHubDetails')) { $('offlineHubDetails').open = true; $('offlineHubDetails').scrollIntoView({ block: 'start' }); } } }
+    ];
+    roster.allPupils.forEach(n => {
+      const lbl = localDisplayLabel(n, roster);
+      const pth = PUBLIC_PATH_MAP[roster.groupByNum[n] || 'GROW'] || 'TRACK';
+      base.push({
+        id: 'p360_' + n,
+        label: '🎯 Pupil 360° Console — ' + lbl + ' (Pupil ' + n + ' · ' + pth + ')',
+        tag: 'Pupil ' + n,
+        run: () => openPupil360Modal(n)
+      });
+    });
+    return base;
+  }
+
+  function renderCommandPaletteList(){
+    const listEl = $('aaaCmdResultsList'), qInp = $('aaaCmdSearchInput');
+    if (!listEl) return;
+    const q = String(qInp?.value || '').trim().toLocaleLowerCase('en-GB');
+    const all = buildCommandPaletteItems();
+    cmdPaletteCurrentItems = q
+      ? all.filter(it => (it.label + ' ' + it.tag).toLocaleLowerCase('en-GB').includes(q))
+      : all;
+    if (cmdPaletteSelectedIdx >= cmdPaletteCurrentItems.length) cmdPaletteSelectedIdx = 0;
+    listEl.replaceChildren();
+    if (!cmdPaletteCurrentItems.length) {
+      listEl.append(el('p', { class: 'hint', style: 'margin:6px 0' }, 'No matching command or pupil found.'));
+      return;
+    }
+    cmdPaletteCurrentItems.slice(0, 30).forEach((it, idx) => {
+      const btn = el('button', {
+        type: 'button',
+        class: 'aaa-cmd-item',
+        role: 'option',
+        'data-cmd-id': it.id,
+        'aria-selected': String(idx === cmdPaletteSelectedIdx)
+      });
+      btn.append(
+        el('span', { style: 'font-weight:600' }, it.label),
+        el('span', { class: 'pill', style: 'font-size:12px' }, it.tag)
+      );
+      btn.onclick = () => {
+        $('aaaCmdPaletteDialog')?.close();
+        it.run();
+      };
+      listEl.append(btn);
+    });
+  }
+
+  function openCommandPalette(){
+    const dlg = $('aaaCmdPaletteDialog'), qInp = $('aaaCmdSearchInput');
+    if (!dlg) return;
+    cmdPaletteSelectedIdx = 0;
+    if (qInp) qInp.value = '';
+    renderCommandPaletteList();
+    if (!dlg.open) dlg.showModal();
+    setTimeout(() => qInp?.focus(), 20);
+  }
+
+  $('openCmdPaletteBtn')?.addEventListener('click', openCommandPalette);
+  $('aaaCmdPaletteCloseBtn')?.addEventListener('click', () => $('aaaCmdPaletteDialog')?.close());
+  $('aaaCmdSearchInput')?.addEventListener('input', () => {
+    cmdPaletteSelectedIdx = 0;
+    renderCommandPaletteList();
+  });
+  $('aaaCmdSearchInput')?.addEventListener('keydown', e => {
+    const max = Math.min(30, cmdPaletteCurrentItems.length);
+    if (!max) return;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      cmdPaletteSelectedIdx = (cmdPaletteSelectedIdx + 1) % max;
+      renderCommandPaletteList();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      cmdPaletteSelectedIdx = (cmdPaletteSelectedIdx - 1 + max) % max;
+      renderCommandPaletteList();
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      const chosen = cmdPaletteCurrentItems[cmdPaletteSelectedIdx];
+      if (chosen) {
+        $('aaaCmdPaletteDialog')?.close();
+        chosen.run();
+      }
+    }
+  });
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === 'k') {
+      e.preventDefault();
+      if ($('aaaCmdPaletteDialog')?.open) $('aaaCmdPaletteDialog').close();
+      else openCommandPalette();
+    }
   });
 
   if (location.hash === '#visual-graphs') setTimeout(() => openGraphsModal(), 0);
   if (location.hash === '#assessment-matrix') setTimeout(() => openMatrixModal('rag'), 0);
   if (location.hash === '#pupil-360') setTimeout(() => openPupil360Modal(), 0);
   if (location.hash === '#qa-pack') setTimeout(() => openQaPackModal(), 0);
+  if (location.hash === '#seating-plan') setTimeout(() => openSeatingModal(), 0);
+  if (location.hash === '#sheet-linker') setTimeout(() => openSheetLinkerModal(), 0);
+  if (location.hash === '#learning-walk') setTimeout(() => openLearningWalkModal(), 0);
 
   if (location.hash === '#term-review') setTimeout(() => openTermReviewModal(0), 0);
   if (location.hash === '#postcards') setTimeout(() => openPostcardsModal(0), 0);
@@ -30124,10 +33010,34 @@ initPaperworkSection();
     compileGraphsViewModel,
     buildSvgSubjectBars,
     buildSvgTrendLines,
-    buildSvgComparisonBars
+    buildSvgComparisonBars,
+    onAfterRenderAll,
+    resolveSlotOverride,
+    setSlotOverride,
+    openSeatingModal,
+    smartFillSeatingPlan,
+    cycleLiveDeskTally,
+    addCommsLogEntry,
+    readCommsLog,
+    openPrepSheetModal,
+    compileNextWeekPrepModel,
+    togglePupilRegPause,
+    readRegPauses,
+    compileTaDoorwayHuddleModel,
+    openSheetLinkerModal,
+    loadFileIntoSheetLinker,
+    pullFromLinkedSheet,
+    buildUpdatedLinkedSheetFile,
+    buildLinkedSheetCopyBlock,
+    readSchoolTargets,
+    openLearningWalkModal,
+    compileLearningWalkSnapshot,
+    compileSltDeepAnalyticsModel,
+    openCommandPalette
   };
   renderMorningDriftRadar(buildRoster(), read(KEYS.tally, {}));
   renderCarbonMeterUi();
+  onAfterRenderAll(new Date(), buildRoster());
   const initCtx = currentActiveSlot(new Date());
   if (initCtx?.slot && $('briefBeforeBar')) {
     renderBriefTaClusterAndNudge(buildBriefModel(initCtx.slot, buildRoster()), $('briefBeforeBar'));
