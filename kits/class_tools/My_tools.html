@@ -1266,17 +1266,48 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
       </div>
     </div>
 
-    <div id="aaaPortableDriveStrip" class="aaa-sync-strip" role="region" aria-label="School Drive to Home Portable Folder Bridge">
+    <div id="aaaPortableDriveStrip" class="aaa-sync-strip" role="region" aria-label="School Drive to Home and Google Drive Portable Folder Bridge">
       <div class="section-head" style="margin:0">
-        <strong>💻 School Drive &harr; Home Portable Folder Bridge</strong>
+        <strong>💻 School Drive &harr; Google Drive / Home / Phone Cross-Platform Bridge</strong>
         <span id="aaaPortableDriveMeta" class="pill">No login needed at home</span>
       </div>
-      <span style="font-size:13.5px">Want your connected school drives and synced cloud folders to appear as full navigable folders inside <b>My tools</b> at home or on your phone — with zero cloud login and zero system-file blocks? Download the <b>School PC Bridge</b> on your work computer (it comes as a <code>.zip</code> so your browser does not block it), open the zip and double-click the <code>.bat</code> inside to pack your folders into <code>SCHOOL_DRIVE_PORTABLE.zip</code>, mount it below, edit any file here, and export <code>SCHOOL_DRIVE_RETURN_EDITS.zip</code> to apply changes back at school with automatic <code>.bak</code> backups.</span>
+      <span style="font-size:13.5px">Works across Windows, Mac, Linux, iPad &amp; Android (zero login on this page). <b>At work:</b> pack your open folders straight inside this browser via <b>Pack Open Folders (.zip)</b> (zero <code>.bat</code> needed — or use the zipped Windows launcher) and drop <code>SCHOOL_DRIVE_PORTABLE.zip</code> into your open <b>Google Drive browser tab</b>. <b>At home:</b> link your synced <b>Google Drive Desktop</b> folder once below for 1-click auto-mount &amp; instant return saves, or export a 1-file <code>SCHOOL_BRIEFCASE.html</code> for your phone.</span>
+      <div id="aaaRelayAutoBanner" class="aaa-cloud-helpbox" hidden style="margin:2px 0">
+        <span id="aaaRelayAutoText">🚀 School pack found in your Home Google Drive Relay folder.</span>
+        <div class="row" style="margin:0">
+          <button type="button" class="primary" id="aaaRelayOneClickMountBtn">⚡ Mount Drive &amp; Sync Data in 1 Click</button>
+        </div>
+      </div>
       <div class="row" style="margin:0">
         <button type="button" class="primary" id="aaaMountPortableZipBtn">📦 Mount Portable School Drive (.zip)</button>
         <button type="button" class="primary" id="aaaExportReturnEditsBtn" hidden>📤 Export Home Edits (0 changed &rarr; .zip)</button>
-        <button type="button" id="aaaDownloadDriveBridgeBtn" title="Downloads a zero-install Windows launcher, zipped so your browser does not block it. Open the zip and double-click the .bat inside on your school PC.">⚡ Download School PC Bridge (.zip)</button>
+        <button type="button" class="primary" id="aaaSaveEditsToRelayBtn" hidden>☁️ Save Edits Straight to Home Drive (.zip)</button>
+        <button type="button" id="aaaCopyEditsCapsuleBtn" hidden title="Copies your home edits as a compressed text code you can paste into an email draft with zero file attachments">📋 Copy Home Edits Code</button>
         <input type="file" id="aaaMountPortableZipInput" accept=".zip,application/zip" hidden>
+      </div>
+      <div class="row" style="margin:0;align-items:center">
+        <label for="aaaPackWindowSelect" class="sr-only">Portable pack timeframe</label>
+        <select id="aaaPackWindowSelect" aria-label="Portable pack timeframe" style="width:auto;min-width:185px;max-width:100%">
+          <option value="0">Pack: All files (&le;15 MB)</option>
+          <option value="7">⚡ Fast 7-day changes (+ map)</option>
+          <option value="30">⚡ 30-day changes (+ map)</option>
+        </select>
+        <button type="button" class="primary" id="aaaPackBrowserFoldersBtn" title="Zero-script browser packer: packs all currently open/attached folder tabs plus live classroom sync into SCHOOL_DRIVE_PORTABLE.zip">🎒 Pack Open Folders in Browser (.zip)</button>
+        <button type="button" id="aaaApplyReturnEditsBrowserBtn" title="Zero-script browser applier: writes SCHOOL_DRIVE_RETURN_EDITS.zip back into your attached live folder on this PC with .bak backups">📥 Apply Home Edits (.zip) Here</button>
+        <button type="button" id="aaaPasteEditsCapsuleBtn" title="Apply a copied MBM_HOME_EDITS_V1 text code without needing a .zip file">📥 Paste Home Edits Code</button>
+        <input type="file" id="aaaApplyReturnEditsInput" accept=".zip,application/zip" hidden>
+      </div>
+      <div id="aaaPasteCapsuleWrap" class="row" hidden style="margin:0">
+        <label for="aaaPasteCapsuleInput" class="sr-only">Paste MBM_HOME_EDITS_V1 text capsule</label>
+        <input type="text" id="aaaPasteCapsuleInput" placeholder="Paste MBM_HOME_EDITS_V1:... code here" style="flex:1;min-width:180px" autocomplete="off">
+        <button type="button" class="primary" id="aaaConfirmPasteCapsuleBtn">Apply code</button>
+        <button type="button" id="aaaCancelPasteCapsuleBtn">Cancel</button>
+      </div>
+      <div class="row" style="margin:0">
+        <button type="button" id="aaaLinkRelayFolderBtn" title="At home, link your Google Drive Desktop folder (or a subfolder inside it) so packs dropped in your work browser appear automatically">🏠 Link Home Google Drive Folder</button>
+        <a class="btn" id="aaaOpenGoogleDriveWebBtn" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener noreferrer" title="Opens Google Drive in a browser tab so you can drag SCHOOL_DRIVE_PORTABLE.zip or SCHOOL_BRIEFCASE.html straight in at work">☁️ Open Google Drive Tab ↗</a>
+        <button type="button" id="aaaExportBriefcaseBtn" title="Exports a single offline HTML file with live pupil charts, KPIs, and readable recent folder documents for phone, tablet, Mac or PC">💼 Export 1-File Briefcase (.html)</button>
+        <button type="button" id="aaaDownloadDriveBridgeBtn" title="Downloads a zero-install Windows launcher, zipped so your browser does not block it. Open the zip and double-click the .bat inside on your school PC.">⚡ Download School PC Bridge (.zip)</button>
       </div>
     </div>
 
@@ -1409,6 +1440,21 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
       </div>
     </div>
   </section>
+
+  <section id="aaaCarbonMeterBox" class="aaa-sync-strip" style="margin:10px 0" role="region" aria-labelledby="aaaCarbonMeterHeading">
+    <div class="section-head" style="margin:0">
+      <strong id="aaaCarbonMeterHeading">🌱 Paperless &amp; Carbon Footprint Meter</strong>
+      <span id="aaaCarbonTotalBadge" class="pill ok">0 A4 sheets · 0 g CO₂e saved</span>
+    </div>
+    <span class="hint" style="font-size:13.5px">Tracks real A4 paper, carbon (4.6 g CO₂e per sheet), and pulp water conserved by logging tallies, catch-ups, weekly packs, live phone/relay syncs, and portable folder edits digitally instead of printing single-use sheets.</span>
+    <div id="aaaCarbonMetricsMount" class="row" style="margin:2px 0;gap:8px;flex-wrap:wrap"></div>
+    <div class="row" style="margin:0">
+      <button type="button" id="aaaLogPaperlessBoostBtn" title="Add 15 saved A4 sheets when running a paperless/board-only lesson or duplex pack">+ Log paperless / duplex batch (+15 sheets)</button>
+      <button type="button" id="aaaCopyCarbonSummaryBtn">📋 Copy Eco Impact Summary</button>
+    </div>
+    <p id="aaaCarbonStatus" class="status" role="status" aria-live="polite" style="margin:0"></p>
+  </section>
+
   <div class="hub-grid">
     <div class="hub-box">
       <h3>School Register Morning Register &amp; Friday Digest</h3>
@@ -19761,6 +19807,8 @@ initPaperworkSection();
   const DIRECT_FILES_KEY_PREFIX = 'cloudDirectFiles_';
   const PORTABLE_ZIP_KEY_PREFIX = 'portableZipDrive_';
   const PORTABLE_EDITS_KEY_PREFIX = 'portableZipEdits_';
+  const HOME_RELAY_HANDLE_KEY = 'homeGoogleDriveRelayRoot';
+  const ECO_METER_KEY = 'mbm_eco_meter_v1';
   const SHARED_WEB_LINKS_KEY = 'mbm_shared_cloud_links_v1';
   const CLOUD_PINS_KEY = 'schoolCloudPins_v1';
   const HIDDEN_SYS_RE = /^(?:desktop\.ini|thumbs\.db|ehthumbs(?:_vista)?\.db|\.ds_store|~\$.*|\.~lock\..*|\.tmp\.drivedownload|\.849c9593-d756-4e56-8d6e-42412f2a707b|\$recycle\.bin|system volume information)$/i;
@@ -19768,6 +19816,8 @@ initPaperworkSection();
 
   let schoolCloudHandle = null;
   let sharedCloudHandle = null;
+  let homeRelayHandle = null;
+  let detectedRelayPackInfo = null; // { zipHandle, zipFile, syncFile, folderName }
   let extraSharedSlots = []; // [{ id, label }]
   const cloudRootHandles = new Map();     // sourceKey -> FileSystemDirectoryHandle | VirtualHandleRoot
   const cloudSnapshotHandles = new Map(); // sourceKey -> VirtualSnapshotRoot
@@ -19977,7 +20027,9 @@ initPaperworkSection();
       : (Number.isFinite(metaInfo?.size) ? metaInfo.size : (zipEntry?.uncompSize || 0));
     const knownMtime = cachedFile
       ? (cachedFile.lastModified || Date.now())
-      : (Number.isFinite(metaInfo?.mtimeMs) && metaInfo.mtimeMs > 0 ? metaInfo.mtimeMs : 0);
+      : (Number.isFinite(metaInfo?.mtimeMs) && metaInfo.mtimeMs > 0
+          ? metaInfo.mtimeMs
+          : (Number.isFinite(zipEntry?.mtimeMs) && zipEntry.mtimeMs > 0 ? zipEntry.mtimeMs : 0));
     const node = {
       kind: 'file',
       name: leafName,
@@ -20103,15 +20155,35 @@ initPaperworkSection();
     return rel;
   }
 
+  function preferredRelayFolderHandle(){
+    return homeRelayHandle || linkedDriveHandle || null;
+  }
+
   function refreshPortableDriveUi(){
     const root = activeRootHandle();
     const expBtn = $('aaaExportReturnEditsBtn');
+    const relaySaveBtn = $('aaaSaveEditsToRelayBtn');
+    const copyCapBtn = $('aaaCopyEditsCapsuleBtn');
+    const relayLinkBtn = $('aaaLinkRelayFolderBtn');
     const metaPill = $('aaaPortableDriveMeta');
     const isPortable = !!(root && root.isPortableZipDrive);
     const editCount = isPortable && root._editedFiles ? root._editedFiles.size : 0;
+    const relayDir = preferredRelayFolderHandle();
     if (expBtn) {
       expBtn.hidden = editCount === 0;
       expBtn.textContent = '📤 Export Home Edits (' + editCount + ' changed → .zip)';
+    }
+    if (relaySaveBtn) {
+      relaySaveBtn.hidden = editCount === 0 || !relayDir;
+      if (relayDir) relaySaveBtn.textContent = '☁️ Save Edits to "' + relayDir.name + '" (' + editCount + ')';
+    }
+    if (copyCapBtn) {
+      copyCapBtn.hidden = editCount === 0;
+    }
+    if (relayLinkBtn) {
+      relayLinkBtn.textContent = homeRelayHandle
+        ? ('🏠 Home Google Drive: ' + homeRelayHandle.name + ' ✓')
+        : (linkedDriveHandle ? ('🏠 Relay via Linked Drive (' + linkedDriveHandle.name + ')') : '🏠 Link Home Google Drive Folder');
     }
     if (metaPill) {
       if (isPortable && editCount > 0) {
@@ -20121,6 +20193,9 @@ initPaperworkSection();
         metaPill.className = 'pill ok';
         const srcLen = Array.isArray(root._manifest?.sources) ? root._manifest.sources.length : 0;
         metaPill.textContent = 'Mounted' + (srcLen ? (' · ' + srcLen + ' school drive' + (srcLen === 1 ? '' : 's')) : ' · offline ready');
+      } else if (relayDir) {
+        metaPill.className = 'pill ok';
+        metaPill.textContent = 'Home Relay ready · ' + relayDir.name;
       } else {
         metaPill.className = 'pill';
         metaPill.textContent = 'No login needed at home';
@@ -20149,6 +20224,7 @@ initPaperworkSection();
       lastModified: updatedFile.lastModified || Date.now()
     });
     await persistPortableEditsForSource(srcKey, root);
+    recordEcoEvent('editsSaved', 1);
     refreshPortableDriveUi();
     return normRel;
   }
@@ -20221,6 +20297,600 @@ initPaperworkSection();
         + ' — browse folders, preview or ✏️ Edit any file, and remember it across reloads.';
     }
     return root;
+  }
+
+  function safeBridgeLabel(raw){
+    const c = String(raw || '').replace(/[^A-Za-z0-9._ -]+/g, '_').replace(/^[ ._]+|[ ._]+$/g, '');
+    return (c || 'School_Folder').slice(0, 48);
+  }
+
+  function readEcoMeterState(){
+    const raw = read(ECO_METER_KEY, null);
+    if (!raw || typeof raw !== 'object') {
+      return { packsBuilt: 0, editsSaved: 0, syncsPushed: 0, briefcasesBuilt: 0, manualSheetsAdded: 0 };
+    }
+    return {
+      packsBuilt: Math.max(0, +raw.packsBuilt || 0),
+      editsSaved: Math.max(0, +raw.editsSaved || 0),
+      syncsPushed: Math.max(0, +raw.syncsPushed || 0),
+      briefcasesBuilt: Math.max(0, +raw.briefcasesBuilt || 0),
+      manualSheetsAdded: Math.max(0, +raw.manualSheetsAdded || 0)
+    };
+  }
+
+  function recordEcoEvent(field, delta = 1){
+    const cur = readEcoMeterState();
+    if (!(field in cur)) return cur;
+    cur[field] = Math.max(0, (cur[field] || 0) + (+delta || 0));
+    write(ECO_METER_KEY, cur);
+    if (typeof renderCarbonMeterUi === 'function') renderCarbonMeterUi();
+    return cur;
+  }
+
+  function computeCarbonMeterModel(){
+    const eco = readEcoMeterState();
+    const tallies = read(KEYS.tally, {}) || {};
+    const slotSet = new Set();
+    Object.keys(tallies).forEach(k => {
+      const p = k.split('|');
+      if (p.length >= 3) slotSet.add(p[0] + '|' + p[1] + '|' + p[2]);
+    });
+    const tallySlots = slotSet.size;
+
+    const roster = buildRoster();
+    const tracker = ensureTrackerState(roster);
+    const cuRows = Object.keys(tracker.marks || {}).length;
+    let iedpObs = 0;
+    roster.allPupils.forEach(n => {
+      const rec = window.mbmStep2?.getDisplayPlan?.(n)?.record;
+      (rec?.targets || []).forEach(t => {
+        iedpObs += Array.isArray(t?.evidenceLog) ? t.evidenceLog.length : 0;
+      });
+    });
+
+    const recordSheets = tallySlots + Math.ceil((cuRows + iedpObs) / 4);
+    const bridgeSheets = (eco.packsBuilt * 8) + (eco.editsSaved * 2) + (eco.syncsPushed * 2) + (eco.briefcasesBuilt * 5);
+    const totalSheets = recordSheets + bridgeSheets + eco.manualSheetsAdded;
+    const co2Grams = Math.round(totalSheets * 4.6);
+    const co2Label = co2Grams >= 1000 ? ((co2Grams / 1000).toFixed(2) + ' kg CO₂e') : (co2Grams + ' g CO₂e');
+    const waterLitres = ((totalSheets * 10) / 1000).toFixed(1);
+    const reamsSaved = (totalSheets / 500).toFixed(2);
+    const digitalOps = eco.packsBuilt + eco.editsSaved + eco.syncsPushed + eco.briefcasesBuilt + tallySlots;
+    return {
+      eco,
+      tallySlots,
+      cuRows,
+      iedpObs,
+      recordSheets,
+      bridgeSheets,
+      totalSheets,
+      co2Grams,
+      co2Label,
+      waterLitres,
+      reamsSaved,
+      digitalOps
+    };
+  }
+
+  function renderCarbonMeterUi(){
+    const badge = $('aaaCarbonTotalBadge');
+    const mount = $('aaaCarbonMetricsMount');
+    if (!badge && !mount) return;
+    const m = computeCarbonMeterModel();
+    if (badge) badge.textContent = m.totalSheets + ' A4 sheets · ' + m.co2Label + ' saved';
+    if (mount) {
+      mount.replaceChildren();
+      const mkChip = (icon, title, val) => {
+        const c = el('span', { class: 'pill', style: 'font-size:13.5px;padding:4px 10px' });
+        c.append(el('strong', {}, icon + ' ' + val + ' '), el('span', {}, title));
+        return c;
+      };
+      mount.append(
+        mkChip('📄', 'A4 sheets avoided (' + m.reamsSaved + ' reams)', String(m.totalSheets)),
+        mkChip('🌿', 'carbon avoided', m.co2Label),
+        mkChip('💧', 'L pulp water conserved', m.waterLitres),
+        mkChip('⚡', 'digital syncs, packs & checks', String(m.digitalOps))
+      );
+    }
+  }
+
+  async function packOpenFoldersInBrowser(sinceDays = 0){
+    const candidateSlots = ['school', 'shared', ...extraSharedSlots.map(s => 'shared:' + s.id)];
+    const sourcesToPack = [];
+    const usedLabels = new Set();
+    for (const sk of candidateSlots) {
+      const h = cloudRootHandles.get(sk) || cloudSnapshotHandles.get(sk);
+      if (!h || typeof h.entries !== 'function') continue;
+      if (!h.isSnapshot) {
+        const perm = await verifyDirPermission(h, 'read');
+        if (!perm) continue;
+      }
+      const baseLbl = safeBridgeLabel(h.isPortableZipDrive ? cloudSlotLabel(sk) : (h.name || cloudSlotLabel(sk)));
+      let lbl = baseLbl;
+      let idx = 2;
+      while (usedLabels.has(lbl.toLowerCase())) { lbl = baseLbl + '_' + idx; idx++; }
+      usedLabels.add(lbl.toLowerCase());
+      sourcesToPack.push({ slotKey: sk, label: lbl, handle: h });
+    }
+    if (!sourcesToPack.length && linkedDriveHandle) {
+      if (await verifyDirPermission(linkedDriveHandle, 'read')) {
+        sourcesToPack.push({ slotKey: 'drive', label: safeBridgeLabel(linkedDriveHandle.name || 'Linked_Drive'), handle: linkedDriveHandle });
+      }
+    }
+    if (!sourcesToPack.length) {
+      throw new Error('Attach or open at least one folder first (via Attach folder or Open folder with system files), then click Pack Open Folders.');
+    }
+
+    const maxFileBytes = 15 * 1048576;
+    const maxTotalBytes = 250 * 1048576;
+    const cutoffMs = (+sinceDays > 0) ? (Date.now() - (+sinceDays * 86400000)) : 0;
+    const skipPackRe = /^(?:school_drive_portable.*\.zip|school_drive_return_edits.*\.zip|.*\.bak_\d{8}_\d{6}.*)$/i;
+
+    const zipEntries = [];
+    const manifestSources = [];
+    const manifestFiles = [];
+    let totalPacked = 0, totalStubs = 0, packedBytes = 0, scannedTotal = 0;
+
+    for (const src of sourcesToPack) {
+      let srcPacked = 0, srcStubs = 0;
+      const walkDir = async (dirH, relSegs, depth) => {
+        if (depth > 8 || scannedTotal > 3500) return;
+        let iter;
+        try { iter = dirH.entries(); } catch (e) { return; }
+        for await (const [name, childH] of iter) {
+          if (!name || !childH || HIDDEN_SYS_RE.test(name) || skipPackRe.test(name)) continue;
+          scannedTotal++;
+          if (scannedTotal > 3500) break;
+          if (childH.kind === 'directory') {
+            if (!name.startsWith('.')) await walkDir(childH, [...relSegs, name], depth + 1);
+            continue;
+          }
+          const relPosix = [...relSegs, name].join('/');
+          const zipPath = src.handle.isPortableZipDrive && relSegs.length > 0 ? relPosix : (src.label + '/' + relPosix);
+          let fileObj = null;
+          let unhydrated = false;
+          try {
+            fileObj = await childH.getFile();
+          } catch (e) {
+            unhydrated = true;
+          }
+          const sz = fileObj ? fileObj.size : (childH._quickMeta?.size || 0);
+          const lm = (fileObj?.lastModified || childH._quickMeta?.lastModified || Date.now());
+          const olderDelta = cutoffMs > 0 && lm < cutoffMs && name !== 'MY_TOOLS_LIVE_SYNC.json';
+          const tooBig = sz > maxFileBytes || (packedBytes + sz) > maxTotalBytes;
+
+          if (unhydrated || olderDelta || tooBig) {
+            const reason = unhydrated
+              ? 'Cloud-only placeholder on school PC'
+              : (olderDelta ? ('Unchanged in last ' + Math.round(+sinceDays) + ' days (delta pack)') : ('Large file (' + (sz / 1048576).toFixed(1) + ' MB)'));
+            const stubTxt = '[Portable School Drive Placeholder]\r\nFile: ' + name + '\r\nPath: ' + zipPath + '\r\nOriginal Size: ' + sz + ' bytes\r\nNote: ' + reason + '.\r\n';
+            zipEntries.push({ name: zipPath + '.stub.txt', text: stubTxt, lastModified: lm });
+            srcStubs++; totalStubs++;
+            manifestFiles.push({
+              zipPath: zipPath + '.stub.txt',
+              originalZipPath: zipPath,
+              sourceLabel: src.label,
+              relPath: relPosix,
+              size: sz,
+              mtimeMs: lm,
+              stub: true,
+              stubReason: reason
+            });
+          } else {
+            const rawBytes = new Uint8Array(await fileObj.arrayBuffer());
+            zipEntries.push({ name: zipPath, bytes: rawBytes, lastModified: lm });
+            packedBytes += rawBytes.length;
+            srcPacked++; totalPacked++;
+            manifestFiles.push({
+              zipPath,
+              sourceLabel: src.label,
+              relPath: relPosix,
+              size: rawBytes.length,
+              mtimeMs: lm,
+              stub: false
+            });
+          }
+        }
+      };
+      await walkDir(src.handle, [], 0);
+      manifestSources.push({ label: src.label, rootPath: src.handle.name || src.label, filesPacked: srcPacked, stubs: srcStubs });
+    }
+
+    // Always embed a fresh Pupil-N-safe MY_TOOLS_LIVE_SYNC.json inside the first folder so classroom tallies & IEDP sync in 1 pack!
+    if (manifestSources.length && typeof buildPhoneLiveSyncPayload === 'function') {
+      const firstLbl = manifestSources[0].label;
+      const syncRel = firstLbl + '/MY_TOOLS_LIVE_SYNC.json';
+      if (!zipEntries.some(e => e.name === syncRel)) {
+        const syncJson = JSON.stringify(buildPhoneLiveSyncPayload(), null, 2) + '\n';
+        const syncBytes = new TextEncoder().encode(syncJson);
+        const nowMs = Date.now();
+        zipEntries.push({ name: syncRel, bytes: syncBytes, lastModified: nowMs });
+        totalPacked++;
+        manifestSources[0].filesPacked++;
+        manifestFiles.push({ zipPath: syncRel, sourceLabel: firstLbl, relPath: 'MY_TOOLS_LIVE_SYNC.json', size: syncBytes.length, mtimeMs: nowMs, stub: false });
+      }
+    }
+
+    const manifest = {
+      schema: 'mbm-portable-drive-v1',
+      generatedAt: new Date().toISOString(),
+      machine: 'Browser-Pack',
+      sinceDays: +sinceDays || 0,
+      sources: manifestSources,
+      totalPacked,
+      totalStubs,
+      files: manifestFiles
+    };
+    zipEntries.push({ name: 'DRIVE_MANIFEST.json', text: JSON.stringify(manifest, null, 2) + '\n', lastModified: Date.now() });
+    const outZipName = (+sinceDays > 0)
+      ? ('SCHOOL_DRIVE_PORTABLE_' + Math.round(+sinceDays) + 'd_' + dateStamp(new Date()) + '.zip')
+      : 'SCHOOL_DRIVE_PORTABLE.zip';
+    const zipFile = await writeZipArchive(zipEntries, outZipName, 'application/zip');
+    recordEcoEvent('packsBuilt', 1);
+    return { zipFile, totalPacked, totalStubs, sourcesCount: manifestSources.length };
+  }
+
+  async function applyReturnEditsInBrowser(editsZipFile){
+    if (!editsZipFile) throw new Error('Select a SCHOOL_DRIVE_RETURN_EDITS.zip file first.');
+    const zipMap = await readZipEntries(await editsZipFile.arrayBuffer());
+    const writableMap = new Map();
+    const allWritableRoots = [];
+    const checkSlots = ['school', 'shared', ...extraSharedSlots.map(s => 'shared:' + s.id)];
+    for (const sk of checkSlots) {
+      const h = cloudRootHandles.get(sk);
+      if (h && !h.isPortableZipDrive && !h.isDirectFilesBundle && typeof h.getFileHandle === 'function') {
+        writableMap.set(safeBridgeLabel(cloudSlotLabel(sk)).toLowerCase(), h);
+        writableMap.set(safeBridgeLabel(h.name || '').toLowerCase(), h);
+        if (!allWritableRoots.includes(h)) allWritableRoots.push(h);
+      }
+    }
+    if (!allWritableRoots.length && linkedDriveHandle && typeof linkedDriveHandle.getFileHandle === 'function') {
+      writableMap.set(safeBridgeLabel(linkedDriveHandle.name || 'Linked_Drive').toLowerCase(), linkedDriveHandle);
+      allWritableRoots.push(linkedDriveHandle);
+    }
+    if (!allWritableRoots.length) {
+      throw new Error('Attach your live school folder first (via Attach folder) on this computer so return edits can be written with .bak backups.');
+    }
+
+    const now = new Date();
+    const pad2 = v => String(v).padStart(2, '0');
+    const stamp = dateStamp(now) + '_' + pad2(now.getHours()) + pad2(now.getMinutes()) + pad2(now.getSeconds());
+    let appliedCount = 0, backupsCreated = 0;
+    const skipped = [];
+
+    for (const [rawName, ent] of zipMap.entries()) {
+      const norm = String(rawName || '').replace(/\\/g, '/').replace(/^\/+/, '');
+      if (!norm || norm.endsWith('/') || norm === 'RETURN_EDITS_MANIFEST.json' || norm === 'DRIVE_MANIFEST.json') continue;
+      const parts = norm.split('/').filter(Boolean);
+      if (parts.length < 2 || parts.includes('..') || parts.includes('.')) {
+        skipped.push(norm);
+        continue;
+      }
+      const lbl = safeBridgeLabel(parts[0]).toLowerCase();
+      const relParts = parts.slice(1);
+      let targetRoot = writableMap.get(lbl) || (allWritableRoots.length === 1 ? allWritableRoots[0] : null);
+      if (!targetRoot) {
+        skipped.push(norm);
+        continue;
+      }
+      if (!targetRoot.isSnapshot && !(await verifyDirPermission(targetRoot, 'readwrite'))) {
+        throw new Error('Write permission was not granted for "' + targetRoot.name + '".');
+      }
+      let curDir = targetRoot;
+      for (let i = 0; i < relParts.length - 1; i++) {
+        curDir = await curDir.getDirectoryHandle(relParts[i], { create: true });
+      }
+      const leaf = relParts[relParts.length - 1];
+      // Save automatic .bak_<stamp> backup if existing file is present
+      try {
+        const existingFh = await curDir.getFileHandle(leaf, { create: false });
+        const existingFile = await existingFh.getFile();
+        const bakFh = await curDir.getFileHandle(leaf + '.bak_' + stamp, { create: true });
+        if (typeof bakFh.createWritable === 'function') {
+          const bwr = await bakFh.createWritable();
+          await bwr.write(existingFile);
+          await bwr.close();
+        } else {
+          bakFh._file = new File([existingFile], leaf + '.bak_' + stamp);
+        }
+        backupsCreated++;
+      } catch (noExistErr) {}
+
+      const newBytes = await ent.extractBytes();
+      const destFh = await curDir.getFileHandle(leaf, { create: true });
+      if (typeof destFh.createWritable === 'function') {
+        const wr = await destFh.createWritable();
+        await wr.write(newBytes);
+        await wr.close();
+      } else {
+        destFh._file = new File([newBytes], leaf, { type: mimeForCloudExt(leaf), lastModified: Date.now() });
+      }
+      appliedCount++;
+    }
+    recordEcoEvent('editsSaved', Math.max(1, appliedCount));
+    if (!$('aaaCloudBrowserBody')?.hidden) await loadCurrentCloudFolder();
+    return { ok: true, appliedCount, backupsCreated, skipped };
+  }
+
+  async function buildReturnEditsTextCapsule(srcKey = cloudSource){
+    const zf = await buildReturnEditsZipFile(srcKey);
+    if (!zf) return '';
+    if (zf.size > 1536 * 1024) {
+      throw new Error('Home edits exceed 1.5 MB — use Export Home Edits (.zip) or Save to Home Drive instead of text clipboard.');
+    }
+    const u8 = new Uint8Array(await zf.arrayBuffer());
+    const chunks = [];
+    for (let i = 0; i < u8.length; i += 8192) {
+      chunks.push(String.fromCharCode.apply(null, u8.subarray(i, i + 8192)));
+    }
+    return 'MBM_HOME_EDITS_V1:' + btoa(chunks.join(''));
+  }
+
+  async function applyReturnEditsTextCapsule(rawText){
+    const m = /MBM_HOME_EDITS_V1:([A-Za-z0-9+/=\s]+)/.exec(String(rawText || ''));
+    if (!m) throw new Error('No valid MBM_HOME_EDITS_V1:... code found in pasted text.');
+    const cleanB64 = m[1].replace(/\s+/g, '');
+    const bin = atob(cleanB64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const capZip = new File([bytes], 'SCHOOL_DRIVE_RETURN_EDITS_CAPSULE.zip', { type: 'application/zip', lastModified: Date.now() });
+
+    const writableRoot = preferredWritableCloudRoot();
+    if (writableRoot) {
+      const res = await applyReturnEditsInBrowser(capZip);
+      return { mode: 'applied_to_folder', ...res };
+    }
+    const active = activeRootHandle();
+    if (active && active.isPortableZipDrive) {
+      const zm = await readZipEntries(bytes.buffer);
+      let merged = 0;
+      for (const [ename, ent] of zm.entries()) {
+        const norm = String(ename || '').replace(/\\/g, '/').replace(/^\/+/, '');
+        if (!norm || norm.endsWith('/') || norm === 'RETURN_EDITS_MANIFEST.json' || norm === 'DRIVE_MANIFEST.json') continue;
+        const eb = await ent.extractBytes();
+        const leaf = norm.split('/').pop() || 'edited';
+        const f = new File([eb], leaf, { type: mimeForCloudExt(leaf), lastModified: Date.now() });
+        await recordPortableDriveEdit(cloudSource, active, norm, f);
+        merged++;
+      }
+      return { mode: 'merged_into_portable', appliedCount: merged, backupsCreated: 0 };
+    }
+    downloadFile(capZip);
+    return { mode: 'downloaded_zip', appliedCount: 1, backupsCreated: 0 };
+  }
+
+  async function scanRelayFolderForIncomingPack(){
+    const banner = $('aaaRelayAutoBanner');
+    const txtEl = $('aaaRelayAutoText');
+    const dir = preferredRelayFolderHandle();
+    detectedRelayPackInfo = null;
+    if (!dir || typeof dir.entries !== 'function') {
+      if (banner) banner.hidden = true;
+      return null;
+    }
+    let perm = 'prompt';
+    try { perm = await dir.queryPermission({ mode: 'read' }); } catch (e) { perm = 'prompt'; }
+    if (perm !== 'granted') {
+      if (banner) banner.hidden = true;
+      return null;
+    }
+    let bestZip = null;
+    let syncFile = null;
+    try {
+      for await (const [name, h] of dir.entries()) {
+        if (!name || !h || h.kind !== 'file') continue;
+        if (/^SCHOOL_DRIVE_PORTABLE.*\.zip$/i.test(name)) {
+          try {
+            const f = await h.getFile();
+            if (!bestZip || (f.lastModified || 0) > (bestZip.lastModified || 0)) bestZip = f;
+          } catch (e) {}
+        } else if (name === 'MY_TOOLS_LIVE_SYNC.json') {
+          try { syncFile = await h.getFile(); } catch (e) {}
+        }
+      }
+    } catch (e) {}
+    if (!bestZip && !syncFile) {
+      if (banner) banner.hidden = true;
+      return null;
+    }
+    detectedRelayPackInfo = { zipFile: bestZip, syncFile, folderName: dir.name };
+    if (banner && txtEl) {
+      const parts = [];
+      if (bestZip) parts.push(bestZip.name + (bestZip.lastModified ? (' · ' + formatUkDateTime(bestZip.lastModified)) : ''));
+      if (syncFile) parts.push('MY_TOOLS_LIVE_SYNC.json');
+      txtEl.textContent = '🚀 Found in Home Relay "' + dir.name + '": ' + parts.join(' + ');
+      banner.hidden = false;
+    }
+    return detectedRelayPackInfo;
+  }
+
+  async function attachHomeRelayHandleForTest(handle, persist = false){
+    homeRelayHandle = handle || null;
+    if (persist && handle) {
+      try { await idbSet(HANDLE_STORE, HOME_RELAY_HANDLE_KEY, handle); } catch (e) {}
+    } else if (!handle) {
+      try { await idbDelete(HANDLE_STORE, HOME_RELAY_HANDLE_KEY); } catch (e) {}
+    }
+    refreshPortableDriveUi();
+    return await scanRelayFolderForIncomingPack();
+  }
+
+  async function saveReturnEditsToRelayFolder(srcKey = cloudSource){
+    const dir = preferredRelayFolderHandle();
+    if (!dir) throw new Error('Link your Home Google Drive folder first.');
+    if (!dir.isSnapshot && !(await verifyDirPermission(dir, 'readwrite'))) {
+      throw new Error('Write permission to Home Google Drive folder was not granted.');
+    }
+    const outZip = await buildReturnEditsZipFile(srcKey);
+    if (!outZip) throw new Error('No home edits queued yet.');
+    const fh = await dir.getFileHandle(outZip.name, { create: true });
+    if (typeof fh.createWritable === 'function') {
+      const wr = await fh.createWritable();
+      await wr.write(outZip);
+      await wr.close();
+    } else {
+      fh._file = outZip;
+    }
+    recordEcoEvent('syncsPushed', 1);
+    return { fileName: outZip.name, folderName: dir.name, size: outZip.size };
+  }
+
+  async function buildSchoolBriefcaseHtmlFile(){
+    const model = computeAttainmentMatrixModel('ALL', 'term', true);
+    const qa = compileLeadershipQaModel();
+    const carbon = computeCarbonMeterModel();
+    const nowTxt = formatUkDateTime(Date.now());
+    let pathwaySvg = '';
+    try {
+      const gvm = compileGraphsViewModel({ scope: 'class', tfMode: 'term', anon: true });
+      if (gvm && Array.isArray(gvm.pathwayComp)) {
+        pathwaySvg = buildSvgComparisonBars(gvm.pathwayComp, 'Cohort Pathway Overview (BASE · TRACK · SUMMIT)')
+          .replace(/\b(BUILD|GROW|LAUNCH)\b/g, m => PUBLIC_PATH_MAP[m] || m);
+      }
+    } catch (e) {}
+
+    // Harvest up to 20 readable documents/sheets/notes from open/mounted folders
+    const docItems = [];
+    const seenPaths = new Set();
+    const rootsToHarvest = [];
+    for (const sk of ['school', 'shared', ...extraSharedSlots.map(s => 'shared:' + s.id)]) {
+      const h = cloudRootHandles.get(sk) || cloudSnapshotHandles.get(sk);
+      if (h && typeof h.entries === 'function') rootsToHarvest.push({ label: cloudSlotLabel(sk), handle: h });
+    }
+    const readableExts = new Set(['txt', 'md', 'csv', 'tsv', 'json', 'docx', 'xlsx', 'html', 'htm']);
+    const candidates = [];
+    for (const r of rootsToHarvest) {
+      const walk = async (dirH, segs, depth) => {
+        if (depth > 5 || candidates.length > 250) return;
+        let it;
+        try { it = dirH.entries(); } catch (e) { return; }
+        for await (const [nm, ch] of it) {
+          if (!nm || !ch || HIDDEN_SYS_RE.test(nm) || nm.endsWith('.stub.txt') || nm === 'MY_TOOLS_LIVE_SYNC.json') continue;
+          if (ch.kind === 'directory') {
+            if (!nm.startsWith('.')) await walk(ch, [...segs, nm], depth + 1);
+          } else if (readableExts.has(fileExt(nm))) {
+            const pKey = r.label + '/' + [...segs, nm].join('/');
+            if (seenPaths.has(pKey)) continue;
+            seenPaths.add(pKey);
+            candidates.push({
+              name: nm,
+              folderPath: [r.label, ...segs].join(' / '),
+              ext: fileExt(nm),
+              handle: ch,
+              mtime: ch._quickMeta?.lastModified || 0,
+              edited: !!ch._quickMeta?.editedAtHome
+            });
+          }
+        }
+      };
+      await walk(r.handle, [], 0);
+    }
+    candidates.sort((a, b) => (Number(b.edited) - Number(a.edited)) || ((b.mtime || 0) - (a.mtime || 0)));
+
+    for (const c of candidates.slice(0, 20)) {
+      try {
+        const f = await c.handle.getFile();
+        if (f.size > 2 * 1048576) continue;
+        let snippetHtml = '';
+        if (c.ext === 'docx') {
+          const zm = await readZipEntries(await f.arrayBuffer());
+          const built = await buildDocxPreview(zm);
+          snippetHtml = '<div class="doc-body">' + escapeHTML(built.copyText || '').slice(0, 12000).replace(/\n/g, '<br>') + '</div>';
+        } else if (c.ext === 'xlsx') {
+          const zm = await readZipEntries(await f.arrayBuffer());
+          const sheets = await extractXlsxSheetsData(zm);
+          const rows = sheets[0]?.rows?.slice(0, 35) || [];
+          snippetHtml = '<div class="tbl-wrap"><table>' + rows.map((rw, ri) => '<tr>' + rw.slice(0, 10).map(cl => (ri === 0 ? '<th>' : '<td>') + escapeHTML(String(cl ?? '')) + (ri === 0 ? '</th>' : '</td>')).join('') + '</tr>').join('') + '</table></div>';
+        } else if (c.ext === 'csv' || c.ext === 'tsv') {
+          const rows = parseDelimited(await f.text(), c.ext === 'tsv' ? '\t' : ',').slice(0, 35);
+          snippetHtml = '<div class="tbl-wrap"><table>' + rows.map((rw, ri) => '<tr>' + rw.slice(0, 10).map(cl => (ri === 0 ? '<th>' : '<td>') + escapeHTML(String(cl ?? '')) + (ri === 0 ? '</th>' : '</td>')).join('') + '</tr>').join('') + '</table></div>';
+        } else {
+          const rawT = redactPublic(await f.text(), buildRoster()).slice(0, 12000).replace(/\b(BUILD|GROW|LAUNCH)\b/g, m => PUBLIC_PATH_MAP[m] || m);
+          snippetHtml = '<pre>' + escapeHTML(rawT) + '</pre>';
+        }
+        docItems.push({
+          name: c.name,
+          folderPath: c.folderPath,
+          meta: formatBytes(f.size) + (f.lastModified ? (' · ' + formatUkDateTime(f.lastModified)) : '') + (c.edited ? ' · Edited' : ''),
+          html: snippetHtml
+        });
+      } catch (e) {}
+    }
+
+    const pupilCards = model.rows.map(r => {
+      const ragCls = r.mastPct === null ? 'n' : (r.mastPct >= 80 ? 'g' : (r.mastPct >= 50 ? 'a' : 'r'));
+      return '<article class="card">'
+        + '<div class="head"><strong>' + escapeHTML(r.label) + '</strong><span class="pill">' + escapeHTML(r.publicPath) + '</span></div>'
+        + '<div class="kpis">'
+        + '<span>Att: <b>' + (r.attPct === null ? '—' : (r.attPct + '%')) + '</b></span>'
+        + '<span class="' + ragCls + '">Mastery: <b>' + (r.mastPct === null ? '—' : (r.mastPct + '%')) + '</b></span>'
+        + '<span>Indep: <b>' + (r.indepPct === null ? '—' : (r.indepPct + '%')) + '</b></span>'
+        + '<span>Effort: <b>' + escapeHTML(r.effortShort) + '</b></span>'
+        + '</div>'
+        + '<div class="meta">Active IEDP: ' + r.activeIedp + (r.readyIedp ? (' (' + r.readyIedp + ' ready)') : '') + ' · Open catch-ups: ' + r.openCu + '</div>'
+        + '</article>';
+    }).join('\n');
+
+    const docsHtml = docItems.length
+      ? docItems.map((d, idx) => '<details class="card doc-item" data-doc-hay="' + escapeHTML((d.name + ' ' + d.folderPath).toLowerCase()) + '"' + (idx === 0 ? ' open' : '') + '>'
+          + '<summary><strong>' + escapeHTML(d.name) + '</strong> <span class="meta">(' + escapeHTML(d.folderPath) + ' · ' + escapeHTML(d.meta) + ')</span></summary>'
+          + '<div style="margin-top:8px">' + d.html + '</div></details>').join('\n')
+      : '<p class="card">No folder documents attached when this Briefcase was exported — attach or mount a folder in My tools first to embed recent documents and spreadsheets here.</p>';
+
+    const html = '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+      + '<meta name="robots" content="noindex,nofollow"><meta name="author" content="Lesson resource"><meta name="creator" content="Lesson resource">'
+      + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'; form-action \'none\'">'
+      + '<title>Made by Matt · Cross-Platform School Briefcase</title>'
+      + '<style>body{margin:0;padding:12px;font:16px/1.45 system-ui,-apple-system,sans-serif;background:#f4f7fb;color:#18283b;max-width:920px;margin:auto}'
+      + 'header{background:#153e64;color:#fff;padding:14px 16px;border-radius:12px;margin-bottom:12px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;font-size:13.5px;opacity:.92}'
+      + '.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.tabs button{min-height:42px;padding:6px 14px;border-radius:999px;border:2px solid #153e64;background:#fff;color:#153e64;font-weight:700;cursor:pointer}'
+      + '.tabs button[aria-selected="true"]{background:#153e64;color:#fff}'
+      + '.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-bottom:12px}'
+      + '.kpi{background:#fff;border:1.5px solid #52677c;border-radius:10px;padding:10px;text-align:center}.kpi b{display:block;font-size:20px;color:#153e64}'
+      + '.card{background:#fff;border:1.5px solid #52677c;border-radius:10px;padding:10px 12px;margin-bottom:10px}'
+      + '.head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}'
+      + '.pill{background:#edf3f7;border:1px solid #153e64;color:#153e64;border-radius:999px;padding:2px 8px;font-size:12.5px;font-weight:700}'
+      + '.kpis{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;margin-bottom:4px}.meta{font-size:13px;color:#3d5166}'
+      + '.g{background:#e3f4e8;color:#155724;padding:1px 6px;border-radius:6px}.a{background:#fff2dc;color:#6b3a00;padding:1px 6px;border-radius:6px}.r{background:#fdeaea;color:#7a1c1c;padding:1px 6px;border-radius:6px}'
+      + '.tbl-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{border:1px solid #9ab;padding:4px 6px;text-align:left}th{background:#edf3f7}'
+      + 'pre,.doc-body{white-space:pre-wrap;word-break:break-word;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:8px;font-size:13.5px;max-height:360px;overflow:auto}'
+      + 'input[type="search"]{width:100%;box-sizing:border-box;min-height:42px;padding:8px 12px;border:2px solid #52677c;border-radius:8px;font-size:15px;margin-bottom:10px}'
+      + 'svg{max-width:100%;height:auto}</style></head><body>'
+      + '<header><h1>💼 Cross-Platform School Briefcase (' + escapeHTML(termCfg.termCode || 'A2') + ')</h1>'
+      + '<p>Made by Matt · Built ' + escapeHTML(nowTxt) + ' · Works offline on Phone, Tablet, Mac &amp; PC · Pupil N safe</p></header>'
+      + '<nav class="tabs" role="tablist">'
+      + '<button type="button" role="tab" data-btab="class" aria-selected="true">📊 Classroom &amp; Charts</button>'
+      + '<button type="button" role="tab" data-btab="docs" aria-selected="false">📂 Folder Docs (' + docItems.length + ')</button>'
+      + '<button type="button" role="tab" data-btab="eco" aria-selected="false">🌱 Carbon Meter (' + escapeHTML(carbon.co2Label) + ')</button>'
+      + '</nav>'
+      + '<section id="bpane-class">'
+      + '<div class="grid4">'
+      + '<div class="kpi"><b>' + (qa.attPct === null ? '—' : (qa.attPct + '%')) + '</b><span>Cohort Attendance</span></div>'
+      + '<div class="kpi"><b>' + (qa.mastPct === null ? '—' : (qa.mastPct + '%')) + '</b><span>Lesson Mastery</span></div>'
+      + '<div class="kpi"><b>' + (qa.indepPct === null ? '—' : (qa.indepPct + '%')) + '</b><span>Independent (I)</span></div>'
+      + '<div class="kpi"><b>' + qa.readyCount + ' / ' + qa.activeTargets + '</b><span>IEDP Ready / Active</span></div>'
+      + '</div>'
+      + (pathwaySvg ? ('<div class="card">' + pathwaySvg + '</div>') : '')
+      + pupilCards
+      + '</section>'
+      + '<section id="bpane-docs" hidden>'
+      + '<input type="search" id="bdocSearch" placeholder="Filter embedded folder documents...">'
+      + docsHtml
+      + '</section>'
+      + '<section id="bpane-eco" hidden>'
+      + '<div class="grid4">'
+      + '<div class="kpi"><b>' + carbon.totalSheets + '</b><span>A4 Sheets Saved (' + carbon.reamsSaved + ' reams)</span></div>'
+      + '<div class="kpi"><b>' + escapeHTML(carbon.co2Label) + '</b><span>Carbon Avoided</span></div>'
+      + '<div class="kpi"><b>' + carbon.waterLitres + ' L</b><span>Pulp Water Conserved</span></div>'
+      + '<div class="kpi"><b>' + carbon.digitalOps + '</b><span>Digital Syncs &amp; Checks</span></div>'
+      + '</div>'
+      + '<div class="card"><p style="margin:0">Calculated at 4.6 g CO₂e and 10 ml water per avoided single-use A4 sheet across ' + carbon.tallySlots + ' digital lesson exit checks, ' + carbon.cuRows + ' catch-up items, ' + carbon.iedpObs + ' direct IEDP observations, and cross-platform cloud/portable folder packs.</p></div>'
+      + '</section>'
+      + '<script>document.querySelectorAll("[data-btab]").forEach(b=>b.addEventListener("click",()=>{const t=b.getAttribute("data-btab");document.querySelectorAll("[data-btab]").forEach(x=>x.setAttribute("aria-selected",String(x===b)));["class","docs","eco"].forEach(p=>{const el=document.getElementById("bpane-"+p);if(el)el.hidden=(p!==t);});}));const s=document.getElementById("bdocSearch");if(s)s.addEventListener("input",()=>{const q=s.value.trim().toLowerCase();document.querySelectorAll(".doc-item").forEach(d=>{d.hidden=Boolean(q&&!(d.getAttribute("data-doc-hay")||"").includes(q));});});<\/script>'
+      + '</body></html>';
+
+    recordEcoEvent('briefcasesBuilt', 1);
+    return new File([html], 'SCHOOL_BRIEFCASE_' + dateStamp(new Date()) + '.html', { type: 'text/html;charset=utf-8', lastModified: Date.now() });
   }
 
   function buildSchoolDriveBridgeBatFile(){
@@ -21034,6 +21704,8 @@ initPaperworkSection();
     for (let i = 0; i < totalEntries && ptr + 46 <= len; i++) {
       if (view.getUint32(ptr, true) !== 0x02014b50) break;
       const method = view.getUint16(ptr + 10, true);
+      const dosTime = view.getUint16(ptr + 12, true);
+      const dosDate = view.getUint16(ptr + 14, true);
       const compSize = view.getUint32(ptr + 20, true);
       const uncompSize = view.getUint32(ptr + 24, true);
       const nameLen = view.getUint16(ptr + 28, true);
@@ -21041,6 +21713,31 @@ initPaperworkSection();
       const commentLen = view.getUint16(ptr + 32, true);
       const localOff = view.getUint32(ptr + 42, true);
       const entryName = dec.decode(bytes.subarray(ptr + 46, ptr + 46 + nameLen));
+      let mtimeMs = 0;
+      if (dosDate > 0) {
+        const yr = ((dosDate >> 9) & 0x7f) + 1980;
+        const mo = Math.max(1, (dosDate >> 5) & 0x0f) - 1;
+        const dy = Math.max(1, dosDate & 0x1f);
+        const hr = (dosTime >> 11) & 0x1f;
+        const mn = (dosTime >> 5) & 0x3f;
+        const sc = (dosTime & 0x1f) * 2;
+        const parsedMs = new Date(yr, mo, dy, hr, mn, sc).getTime();
+        if (Number.isFinite(parsedMs) && parsedMs > 0) mtimeMs = parsedMs;
+      }
+      let ep = ptr + 46 + nameLen;
+      const epEnd = Math.min(len, ep + extraLen);
+      while (ep + 4 <= epEnd) {
+        const hdrId = view.getUint16(ep, true);
+        const dataSz = view.getUint16(ep + 2, true);
+        if (hdrId === 0x5455 && dataSz >= 5 && ep + 9 <= epEnd) {
+          const flags = bytes[ep + 4];
+          if (flags & 1) {
+            const unixSec = view.getUint32(ep + 5, true);
+            if (unixSec > 315532800) mtimeMs = unixSec * 1000;
+          }
+        }
+        ep += 4 + dataSz;
+      }
       ptr += 46 + nameLen + extraLen + commentLen;
       out.set(entryName, {
         name: entryName,
@@ -21048,6 +21745,7 @@ initPaperworkSection();
         compSize,
         uncompSize,
         localOff,
+        mtimeMs,
         async extractBytes(){
           if (localOff + 30 > len || view.getUint32(localOff, true) !== 0x04034b50) {
             throw new Error('Invalid local header for ' + entryName);
@@ -21095,11 +21793,18 @@ initPaperworkSection();
           }
         } catch (e) {}
       }
+      const tsDate = new Date(Number.isFinite(ent.lastModified) && ent.lastModified > 0 ? ent.lastModified : Date.now());
+      const dosYear = Math.max(1980, Math.min(2107, tsDate.getFullYear()));
+      const dosDateVal = ((dosYear - 1980) << 9) | ((tsDate.getMonth() + 1) << 5) | tsDate.getDate();
+      const dosTimeVal = (tsDate.getHours() << 11) | (tsDate.getMinutes() << 5) | Math.floor(tsDate.getSeconds() / 2);
+
       const lh = zipHeader(30);
       lh.v.setUint32(0, 0x04034b50, true);
       lh.v.setUint16(4, 20, true);
       lh.v.setUint16(6, 0x0800, true);
       lh.v.setUint16(8, method, true);
+      lh.v.setUint16(10, dosTimeVal, true);
+      lh.v.setUint16(12, dosDateVal, true);
       lh.v.setUint32(14, crc, true);
       lh.v.setUint32(18, compBytes.length, true);
       lh.v.setUint32(22, rawBytes.length, true);
@@ -21111,6 +21816,8 @@ initPaperworkSection();
       ch.v.setUint16(6, 20, true);
       ch.v.setUint16(8, 0x0800, true);
       ch.v.setUint16(10, method, true);
+      ch.v.setUint16(12, dosTimeVal, true);
+      ch.v.setUint16(14, dosDateVal, true);
       ch.v.setUint32(16, crc, true);
       ch.v.setUint32(20, compBytes.length, true);
       ch.v.setUint32(24, rawBytes.length, true);
@@ -22467,6 +23174,13 @@ initPaperworkSection();
     }
     schoolCloudHandle = cloudRootHandles.get('school') || null;
     sharedCloudHandle = cloudRootHandles.get('shared') || null;
+    if (!homeRelayHandle) {
+      try {
+        const savedRelay = await idbGet(HANDLE_STORE, HOME_RELAY_HANDLE_KEY);
+        if (savedRelay) homeRelayHandle = savedRelay;
+      } catch (e) {}
+    }
+    await scanRelayFolderForIncomingPack();
   }
 
   async function syncCloudState(autoLoad = false){
@@ -22842,6 +23556,205 @@ initPaperworkSection();
         ? '✓ Downloaded "School_Drive_Bridge.zip" — on your Windows school PC, open the zip and double-click School_Drive_Bridge.bat inside (zero install) to pack your folders into SCHOOL_DRIVE_PORTABLE.zip. It is sent zipped because a bare .bat is blocked by most browsers and school devices. If Windows SmartScreen warns, choose More info then Run anyway.'
         : '✓ Downloaded "School_Drive_Bridge.bat" — double-click it on your Windows school PC to pack your folders into SCHOOL_DRIVE_PORTABLE.zip.';
     }
+  });
+
+  $('aaaPackBrowserFoldersBtn')?.addEventListener('click', async () => {
+    const sinceDays = +($('aaaPackWindowSelect')?.value || 0);
+    if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Packing open folder(s) inside browser...';
+    try {
+      const res = await packOpenFoldersInBrowser(sinceDays);
+      downloadFile(res.zipFile);
+      if ($('aaaCloudStatus')) {
+        $('aaaCloudStatus').textContent = '✓ Packed "' + res.zipFile.name + '" straight inside your browser ('
+          + res.sourcesCount + ' folder' + (res.sourcesCount === 1 ? '' : 's') + ', ' + res.totalPacked + ' files + live classroom sync, zero .bat needed) — drop it onto your Google Drive browser tab to have it waiting at home!';
+      }
+    } catch (err) {
+      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = err?.message || 'Attach or open a folder first before packing.';
+    }
+  });
+
+  $('aaaApplyReturnEditsBrowserBtn')?.addEventListener('click', () => $('aaaApplyReturnEditsInput')?.click());
+  $('aaaApplyReturnEditsInput')?.addEventListener('change', async e => {
+    const zf = e.target.files?.[0];
+    if (!zf) return;
+    try {
+      const res = await applyReturnEditsInBrowser(zf);
+      if ($('aaaCloudStatus')) {
+        $('aaaCloudStatus').textContent = '✓ Applied ' + res.appliedCount + ' home-edited file(s) straight into your attached folder (' + res.backupsCreated + ' .bak backup(s) created automatically, zero .bat needed).';
+      }
+    } catch (err) {
+      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = err?.message || 'Could not apply return edits in browser.';
+    }
+    e.target.value = '';
+  });
+
+  $('aaaLinkRelayFolderBtn')?.addEventListener('click', async () => {
+    if (typeof window.showDirectoryPicker !== 'function') {
+      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'On mobile, tap Mount Portable School Drive (.zip) or Open files above to pick SCHOOL_DRIVE_PORTABLE.zip straight from your Google Drive app.';
+      $('aaaMountPortableZipInput')?.click();
+      return;
+    }
+    try {
+      let h;
+      try {
+        h = await window.showDirectoryPicker({ id: 'mbm_home_relay', mode: 'readwrite' });
+      } catch (innerE) {
+        if (innerE?.name === 'SecurityError' || innerE?.name === 'NotAllowedError') {
+          h = await window.showDirectoryPicker({ id: 'mbm_home_relay', mode: 'read' });
+        } else {
+          throw innerE;
+        }
+      }
+      homeRelayHandle = h;
+      try { await idbSet(HANDLE_STORE, HOME_RELAY_HANDLE_KEY, h); } catch (e) {}
+      refreshPortableDriveUi();
+      const found = await scanRelayFolderForIncomingPack();
+      if ($('aaaCloudStatus')) {
+        $('aaaCloudStatus').textContent = '✓ Linked Home Google Drive Relay folder "' + h.name + '"'
+          + (found ? ' — school pack detected! Click "⚡ Mount Drive & Sync Data in 1 Click" above.' : ' — any SCHOOL_DRIVE_PORTABLE.zip dropped into your Google Drive tab at work will be detected here automatically.');
+      }
+    } catch (err) {
+      if (err?.name !== 'AbortError' && $('aaaCloudStatus')) {
+        $('aaaCloudStatus').textContent = 'Could not link Home Google Drive folder — pick a subfolder inside My Drive (e.g. Class_Bridge).';
+      }
+    }
+  });
+
+  $('aaaRelayOneClickMountBtn')?.addEventListener('click', async () => {
+    if (!detectedRelayPackInfo) await scanRelayFolderForIncomingPack();
+    const info = detectedRelayPackInfo;
+    if (!info) return;
+    try {
+      if (info.zipFile) {
+        await mountPortableZipAsVirtualDrive(info.zipFile, cloudSource, true);
+      }
+      if (info.syncFile) {
+        applyPhoneSyncPayload(JSON.parse(await info.syncFile.text()), null);
+      } else {
+        // Check nested MY_TOOLS_LIVE_SYNC.json inside mounted zip
+        const root = activeRootHandle();
+        if (root && typeof root.entries === 'function') {
+          for await (const [, subH] of root.entries()) {
+            if (subH?.kind === 'directory') {
+              try {
+                const sfh = await subH.getFileHandle('MY_TOOLS_LIVE_SYNC.json');
+                const sf = await sfh.getFile();
+                applyPhoneSyncPayload(JSON.parse(await sf.text()), null);
+                break;
+              } catch (e) {}
+            }
+          }
+        }
+      }
+      if ($('aaaRelayAutoBanner')) $('aaaRelayAutoBanner').hidden = true;
+      if ($('aaaCloudStatus')) {
+        $('aaaCloudStatus').textContent = '✓ Mounted School Drive & synced latest classroom data from Home Google Drive folder "' + info.folderName + '" in 1 click!';
+      }
+    } catch (err) {
+      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Could not complete 1-click relay mount (' + (err?.message || 'error') + ').';
+    }
+  });
+
+  $('aaaSaveEditsToRelayBtn')?.addEventListener('click', async () => {
+    try {
+      const res = await saveReturnEditsToRelayFolder(cloudSource);
+      if ($('aaaCloudStatus')) {
+        $('aaaCloudStatus').textContent = '✓ Saved "' + res.fileName + '" straight into "' + res.folderName + '" — Google Drive Desktop will sync it automatically so it is ready in your work browser tomorrow!';
+      }
+    } catch (err) {
+      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = err?.message || 'Could not save return edits to Home Google Drive folder.';
+    }
+  });
+
+  $('aaaCopyEditsCapsuleBtn')?.addEventListener('click', async () => {
+    try {
+      const code = await buildReturnEditsTextCapsule(cloudSource);
+      if (!code) {
+        if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'No home edits queued yet.';
+        return;
+      }
+      copyText(code, $('aaaCloudStatus'), '✓ Copied Home Edits Capsule code to clipboard — paste into an email draft or note, then click "📥 Paste Home Edits Code" at school (zero file attachments needed).');
+    } catch (err) {
+      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = err?.message || 'Could not build text capsule.';
+    }
+  });
+
+  $('aaaPasteEditsCapsuleBtn')?.addEventListener('click', async () => {
+    if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+      try {
+        const clip = await navigator.clipboard.readText();
+        if (/MBM_HOME_EDITS_V1:/.test(clip || '')) {
+          const res = await applyReturnEditsTextCapsule(clip);
+          if ($('aaaCloudStatus')) {
+            $('aaaCloudStatus').textContent = '✓ Applied Home Edits Capsule (' + res.appliedCount + ' file(s)' + (res.backupsCreated ? (', ' + res.backupsCreated + ' .bak backup(s)') : '') + ').';
+          }
+          return;
+        }
+      } catch (e) {}
+    }
+    const wrap = $('aaaPasteCapsuleWrap');
+    if (wrap) {
+      wrap.hidden = !wrap.hidden;
+      if (!wrap.hidden) $('aaaPasteCapsuleInput')?.focus();
+    }
+  });
+  $('aaaCancelPasteCapsuleBtn')?.addEventListener('click', () => {
+    if ($('aaaPasteCapsuleWrap')) $('aaaPasteCapsuleWrap').hidden = true;
+  });
+  $('aaaConfirmPasteCapsuleBtn')?.addEventListener('click', async () => {
+    const raw = $('aaaPasteCapsuleInput')?.value || '';
+    try {
+      const res = await applyReturnEditsTextCapsule(raw);
+      if ($('aaaPasteCapsuleInput')) $('aaaPasteCapsuleInput').value = '';
+      if ($('aaaPasteCapsuleWrap')) $('aaaPasteCapsuleWrap').hidden = true;
+      if ($('aaaCloudStatus')) {
+        $('aaaCloudStatus').textContent = '✓ Applied Home Edits Capsule (' + res.appliedCount + ' file(s)' + (res.backupsCreated ? (', ' + res.backupsCreated + ' .bak backup(s)') : '') + ').';
+      }
+    } catch (err) {
+      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = err?.message || 'Invalid Home Edits Capsule code.';
+    }
+  });
+
+  $('aaaExportBriefcaseBtn')?.addEventListener('click', async () => {
+    if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Building 1-file cross-platform Briefcase...';
+    try {
+      const bf = await buildSchoolBriefcaseHtmlFile();
+      const relayDir = preferredRelayFolderHandle();
+      let savedToRelay = false;
+      if (relayDir && typeof relayDir.getFileHandle === 'function') {
+        try {
+          if (relayDir.isSnapshot || (await relayDir.queryPermission({ mode: 'readwrite' })) === 'granted') {
+            const fh = await relayDir.getFileHandle(bf.name, { create: true });
+            if (typeof fh.createWritable === 'function') {
+              const wr = await fh.createWritable();
+              await wr.write(bf);
+              await wr.close();
+              savedToRelay = true;
+            }
+          }
+        } catch (e) {}
+      }
+      downloadFile(bf);
+      if ($('aaaCloudStatus')) {
+        $('aaaCloudStatus').textContent = '✓ Built "' + bf.name + '"'
+          + (savedToRelay ? (' (and saved a copy into "' + relayDir.name + '")') : '')
+          + ' — works offline on Pixel / Android, iPad, Mac, and Windows!';
+      }
+    } catch (err) {
+      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Could not build Briefcase (' + (err?.message || 'error') + ').';
+    }
+  });
+
+  $('aaaLogPaperlessBoostBtn')?.addEventListener('click', () => {
+    recordEcoEvent('manualSheetsAdded', 15);
+    if ($('aaaCarbonStatus')) $('aaaCarbonStatus').textContent = '✓ Logged +15 saved A4 sheets (~69 g CO₂e avoided).';
+  });
+  $('aaaCopyCarbonSummaryBtn')?.addEventListener('click', () => {
+    const m = computeCarbonMeterModel();
+    const summary = 'Paperless & Carbon Impact Summary (' + (termCfg.termCode || 'A2') + ' · ' + ukDateFormat(dateISO(new Date())) + '): '
+      + m.totalSheets + ' single-use A4 sheets avoided (' + m.reamsSaved + ' reams), conserving '
+      + m.co2Label + ' and ' + m.waterLitres + ' L pulp water across ' + m.digitalOps + ' digital lesson checks, syncs, and portable folder updates.';
+    copyText(summary, $('aaaCarbonStatus'), '✓ Copied Eco Impact Summary to clipboard.');
   });
 
   $('aaaMobileFilesBtn')?.addEventListener('click', () => $('aaaMobileFilesInput')?.click());
@@ -26734,6 +27647,7 @@ initPaperworkSection();
     renderAll();
     updateDataHealthUI();
     renderMorningDriftRadar(buildRoster(), read(KEYS.tally, {}));
+  renderCarbonMeterUi();
     if (statusEl) statusEl.textContent = '✓ Loaded latest school sync (' + formatUkDateTime(Date.parse(data.exportedAt || new Date().toISOString())) + ') — local pupil names preserved.';
     return true;
   }
@@ -29166,9 +30080,19 @@ initPaperworkSection();
     openSchoolCloudViewer,
     attachCloudHandleForTest,
     attachSharedCloudHandleForTest,
+    attachHomeRelayHandleForTest,
+    scanRelayFolderForIncomingPack,
     mountPortableZipAsVirtualDrive,
+    packOpenFoldersInBrowser,
+    applyReturnEditsInBrowser,
     buildReturnEditsZipFile,
+    saveReturnEditsToRelayFolder,
+    buildReturnEditsTextCapsule,
+    applyReturnEditsTextCapsule,
+    buildSchoolBriefcaseHtmlFile,
     buildSchoolDriveBridgeBatFile,
+    computeCarbonMeterModel,
+    renderCarbonMeterUi,
     onLessonTallied,
     flushPendingAutoEod,
     openEodPrintModal,
@@ -29203,6 +30127,7 @@ initPaperworkSection();
     buildSvgComparisonBars
   };
   renderMorningDriftRadar(buildRoster(), read(KEYS.tally, {}));
+  renderCarbonMeterUi();
   const initCtx = currentActiveSlot(new Date());
   if (initCtx?.slot && $('briefBeforeBar')) {
     renderBriefTaClusterAndNudge(buildBriefModel(initCtx.slot, buildRoster()), $('briefBeforeBar'));
