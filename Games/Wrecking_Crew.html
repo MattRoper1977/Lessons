@@ -6165,9 +6165,26 @@ var Nn={};addEventListener("keydown",i=>{if(!(i.target&&/^(INPUT|TEXTAREA|SELECT
     renderer.toneMapping = 4;    // THREE.ACESFilmicToneMapping
     renderer.toneMappingExposure = 1.06;
 
+    // Lean mode for software rasterisers (no usable GPU: some school laptops, remote
+    // desktops, browsers with hardware acceleration switched off). There, soft shadows
+    // and the full post chain draw at one or two frames a second, which also starves
+    // the page so its own buttons and the estate controls stop responding. Detect one
+    // and draw a lighter frame: no shadows, no post chain, a lower render scale.
+    var LEAN_SCALE = 0.33;
+    var glx = renderer.getContext();
+    var dbg = glx.getExtension('WEBGL_debug_renderer_info');
+    var gpu = dbg ? String(glx.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : '';
+    var lean = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(gpu);
+    root.__WC_LEAN_GPU = lean;
+    if (lean) {
+      renderer.shadowMap.enabled = false;
+      renderer.setPixelRatio(LEAN_SCALE);
+      composer.render = function () { renderer.render(scene, camera); };
+    }
+
     sunLight.intensity = 2.65;
     sunLight.position.set(48, 86, 36);
-    sunLight.castShadow = true;
+    sunLight.castShadow = !lean;
     var shadowRes = profile.performance === 'performance' ? 1024 : 2048;
     sunLight.shadow.mapSize.set(shadowRes, shadowRes);
     sunLight.shadow.camera.left = -52;
@@ -6220,6 +6237,8 @@ var Nn={};addEventListener("keydown",i=>{if(!(i.target&&/^(INPUT|TEXTAREA|SELECT
         gradeMat.uniforms.uGrainAmt.value = (profile.calm || presetKey === 'performance') ? 0.0 : 0.007;
       }
       if (origApplyPerf) origApplyPerf(presetKey, preset);
+      // A preset change resets the render scale; lean mode keeps its own.
+      if (lean) renderer.setPixelRatio(LEAN_SCALE);
     };
 
     // ----------------------------------------------------------
