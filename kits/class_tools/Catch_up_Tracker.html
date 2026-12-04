@@ -808,6 +808,40 @@ function getFilteredList(){
 }
 
 var NOTE_PRESETS=["1:1 done","Printed","Sent home","Verbal check"];
+var TRI_WHERE_LABELS={therapy:"Speech / Therapy",intervention:"1:1 Intervention",sensory:"Sensory / Reset",exam:"Exam / Access",medical:"Medical check",pastoral:"Pastoral check-in",part_time:"Part-time (C2)",trip:"Educational visit",ap:"Off-site provision"};
+function rowDateIsoForTriangulation(r){
+ var baseIso="2026-11-02";
+ try{var tc=JSON.parse(localStorage.getItem("mbm_term_config_v1")||"null");if(tc&&/^\d{4}-\d{2}-\d{2}$/.test(tc.w1Monday))baseIso=tc.w1Monday;}catch(e){}
+ var bp=baseIso.split("-").map(Number),dIdx=DAYS.indexOf(r.d);if(dIdx<0)dIdx=0;
+ var dt=new Date(bp[0],bp[1]-1,bp[2]+(+r.w-1)*7+dIdx,12,0,0,0);
+ return dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0");
+}
+function triangulateCatchupRow(r){
+ var pNum=pupilNumber(r.pupil),dIso=rowDateIsoForTriangulation(r),regRec=null,tallies={};
+ try{var rs=JSON.parse(localStorage.getItem("mbm_reg_attendance_v1")||"null");if(rs&&rs.days&&rs.days[dIso])regRec=rs.days[dIso][String(pNum)]||null;}catch(e){}
+ try{tallies=JSON.parse(localStorage.getItem("mbm_exit_tally_v1")||"{}")||{};}catch(e){}
+ var presOther=[],prefix=r.w+"|"+r.d+"|";
+ Object.keys(tallies).forEach(function(tk){
+  if(!tk.startsWith(prefix))return;
+  var pp=tk.split("|");if(+pp[3]!==pNum||+pp[2]===+r.per)return;
+  var st=tallies[tk]&&tallies[tk].state;if(st==="got"||st==="nearly"||st==="again")presOther.push(+pp[2]);
+ });
+ if(regRec){
+  if(regRec.cat==="PART_TIME")return {cls:"tb-pt",text:"🕒 Part-time (C2)"};
+  if(regRec.cat==="OFFSITE_TRIP"||regRec.cat==="OFFSITE_AP")return {cls:"tb-pt",text:"🔵 Off-site ("+(regRec.am||"V")+")"};
+  if(regRec.cat==="LATE"&&+r.per<=2)return {cls:"tb-late",text:"🟠 Late arrival"+(regRec.minsLate?" (+"+regRec.minsLate+"m)":"")};
+  if(regRec.cat==="IN"||regRec.cat==="ELSEWHERE"||(regRec.cat==="LATE"&&+r.per>=2)){
+   var wl=TRI_WHERE_LABELS[regRec.whereTag]||"Extraction";
+   return {cls:"tb-else",text:"🟣 In school — "+wl};
+  }
+  if(["ABS_ILL","ABS_OUT","ABS_AUTH","ABS_MED"].indexOf(regRec.cat)>=0)return {cls:"tb-abs",text:"🔴 Confirmed absent ("+(regRec.am||"Out")+")"};
+ }
+ if(presOther.length){
+  if(+r.per===1&&presOther.some(function(p){return p>1;}))return {cls:"tb-late",text:"🟠 Late / missed P1 (in P"+presOther.sort()[0]+"+)"};
+  return {cls:"tb-else",text:"🟣 In school (present P"+presOther.sort().join(", P")+")"};
+ }
+ return null;
+}
 function renderList(){
  var box=$("table");box.textContent="";
  var list=getFilteredList(),f=$("filter").value,pf=$("pfilter").value,lp=$("lpath").value;var open=list.filter(function(r){return r.state!=="done";}).length;$("openCountBadge").textContent=String(open);$("openCountBadge").hidden=open===0;
@@ -821,6 +855,7 @@ function renderList(){
   var tr=el("tr",{"class":"st-"+r.state+(justDoneKeys[r.k]?" just-done":"")});
   var tdp=el("td");tdp.appendChild(pupilNode(r.pupil));tdp.appendChild(document.createTextNode(" ("+r.path+")"));if(r.state!=="done")addAdaptChips(tdp,r.pupil);tdp.appendChild(el("br"));tdp.appendChild(labelBtn(labelItem(r)));tr.appendChild(tdp);
   var tdm=el("td");tdm.appendChild(el("div",{},r.subj+", Wk "+r.w+" "+r.d+" P"+r.per));
+  if(r.state!=="done"){var tri=triangulateCatchupRow(r);if(tri)tdm.appendChild(el("div",{"class":"tri-badge "+tri.cls+" noprint"},tri.text));}
   if(r.state!=="done"){var ns=nextSlotFor(r.path,r.subj);if(ns)tdm.appendChild(el("div",{"class":"next-slot"},ns));}
   tr.appendChild(tdm);
   var td=el("td"),folder=r.path+" › week "+r.w+" › "+r.subj+" › Catch-up (Lesson "+r.lesson+")",lk=lkey(r.w,lessonPath(r),r.subj,r.lesson),u=linkFor(lk);
@@ -1148,7 +1183,7 @@ window.addEventListener("beforeprint",function(){if(!$("catchupPreview").hidden&
 window.addEventListener("afterprint",function(){document.body.classList.remove("printing-catchup","printing-labels");});
 $("showTags").value=pupilProfile().show||"initials";
 $("showTags").onchange=function(){if(!setShow(this.value))showToast("This browser could not save the Show choice.");refreshTags();};
-window.addEventListener("storage",function(e){if(e.key==="mbm_pupil_key_v1"||e.key==="mbm_pupil_profile_v1"){ $("showTags").value=pupilProfile().show||"initials";refreshTags();}});
+window.addEventListener("storage",function(e){if(!e.key||e.key==="mbm_pupil_key_v1"||e.key==="mbm_pupil_profile_v1"||e.key==="mbm_catchup_tracker_v1"||e.key==="mbm_reg_attendance_v1"||e.key==="mbm_exit_tally_v1"){S=load();$("showTags").value=pupilProfile().show||"initials";refreshTags();}});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"){if(!$("catchupPreview").hidden)closeSheets();if(!$("qrModal").hidden){$("qrModal").hidden=true;$("openCustomQr").focus();}}});
 
 var HELP_CHOICES=['Enlarged print','Now and next card','Extra time','Reader','Movement break','Word bank','Sit near front'];
@@ -1314,6 +1349,11 @@ initToolTour({
 <style id="mbmSiblingAutoSyncStyle">
 #mbmAutoSyncPill{display:inline-flex;align-items:center;gap:5px;min-height:38px;padding:4px 10px;border:1.5px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:650 13.5px/1.2 system-ui,sans-serif;cursor:pointer;margin-left:auto}
 #mbmAutoSyncPill.is-synced{border-color:#155724;color:#155724;background:rgba(21,87,36,.09)}
+.tri-badge{display:inline-flex;align-items:center;gap:4px;margin-top:3px;padding:2px 7px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid transparent}
+.tri-badge.tb-else{background:#f3e8ff;color:#5b21b6;border-color:#c4b5fd}
+.tri-badge.tb-late{background:#fff2dc;color:#8a4b00;border-color:#f5c26b}
+.tri-badge.tb-pt{background:#e0f2fe;color:#075985;border-color:#7dd3fc}
+.tri-badge.tb-abs{background:#fdeaea;color:#8a1c1c;border-color:#e5a3a3}
 @media(prefers-color-scheme:dark){html:not([data-theme="light"]) #mbmAutoSyncPill.is-synced{border-color:#a8edb9;color:#a8edb9;background:rgba(168,237,185,.12)}}
 html[data-theme="dark"] #mbmAutoSyncPill.is-synced{border-color:#a8edb9;color:#a8edb9;background:rgba(168,237,185,.12)}
 @media print{#mbmAutoSyncPill{display:none!important}}
@@ -1330,7 +1370,7 @@ html[data-theme="dark"] #mbmAutoSyncPill.is-synced{border-color:#a8edb9;color:#a
   const IGNORED_KEYS = new Set([
     PREF_KEY, PASS_DEVICE_KEY, 'mbm_security_prefs_v1', 'mbm_vault_last_ts_v1',
     'mbm_last_mutation_ts_v1', 'mbm_tour_seen_v1', 'mbm_pupil_key_v1',
-    'mbm_class_names_v1', 'mbm_names_list_v1'
+    'mbm_class_names_v1', 'mbm_names_list_v1', 'mbm_register_portal_url_v1'
   ]);
 
   const origProtoSet = Storage.prototype.setItem;
@@ -1694,6 +1734,19 @@ html[data-theme="dark"] #mbmAutoSyncPill.is-synced{border-color:#a8edb9;color:#a
     if (d.targets && typeof d.targets === 'object') rawWriteLS('mbm_iedp_targets_v1', d.targets);
     if (d.paperwork && typeof d.paperwork === 'object') rawWriteLS('mbm_paperwork_v1', d.paperwork);
     if (d.covAbs && typeof d.covAbs === 'object') rawWriteLS('mbm_coverage_absences_v1', d.covAbs);
+    const incRegAtt = (data.aaaExtra && data.aaaExtra.regAttendance && typeof data.aaaExtra.regAttendance === 'object') ? data.aaaExtra.regAttendance : d.regAttendance;
+    if (incRegAtt && typeof incRegAtt === 'object' && incRegAtt.days && typeof incRegAtt.days === 'object') {
+      const locRa = readLS('mbm_reg_attendance_v1', null) || { version: 1, cfg: { closeTime: '09:40', autoApplyToday: true }, days: {} };
+      const outDays = { ...(incRegAtt.days || {}) };
+      Object.keys(locRa.days || {}).forEach(dIso => {
+        outDays[dIso] = { ...(outDays[dIso] || {}) };
+        Object.keys(locRa.days[dIso] || {}).forEach(pn => {
+          const lr = locRa.days[dIso][pn], ir = outDays[dIso][pn];
+          if (!ir || tsMs(lr) > tsMs(ir)) outDays[dIso][pn] = lr;
+        });
+      });
+      rawWriteLS('mbm_reg_attendance_v1', { version: 1, cfg: { ...(incRegAtt.cfg || {}), ...(locRa.cfg || {}) }, days: outDays });
+    }
 
     return true;
   }
@@ -1830,6 +1883,14 @@ html[data-theme="dark"] #mbmAutoSyncPill.is-synced{border-color:#a8edb9;color:#a
 
       const aw = readLS('mbm_awards_tracker_v1', null);
       if (aw && typeof aw === 'object') bd.awards = redact(aw, 0);
+
+      const ra = readLS('mbm_reg_attendance_v1', null);
+      if (ra && typeof ra === 'object' && ra.days && typeof ra.days === 'object') {
+        const cleanRa = redact({ version: 1, cfg: { closeTime: String(ra.cfg?.closeTime || '09:40').slice(0, 5), autoApplyToday: ra.cfg?.autoApplyToday !== false }, days: ra.days }, 0);
+        bd.regAttendance = cleanRa;
+        basePayload.aaaExtra = basePayload.aaaExtra && typeof basePayload.aaaExtra === 'object' ? basePayload.aaaExtra : {};
+        basePayload.aaaExtra.regAttendance = cleanRa;
+      }
 
       const outText = await wrapPayload(basePayload);
       const outFile = new File([outText], 'MY_TOOLS_LIVE_SYNC.json', { type: 'application/json;charset=utf-8' });

@@ -897,7 +897,7 @@ html[data-theme="dark"] #mbmAutoSyncPill.is-synced{border-color:#a8edb9;color:#a
   const IGNORED_KEYS = new Set([
     PREF_KEY, PASS_DEVICE_KEY, 'mbm_security_prefs_v1', 'mbm_vault_last_ts_v1',
     'mbm_last_mutation_ts_v1', 'mbm_tour_seen_v1', 'mbm_pupil_key_v1',
-    'mbm_class_names_v1', 'mbm_names_list_v1'
+    'mbm_class_names_v1', 'mbm_names_list_v1', 'mbm_register_portal_url_v1'
   ]);
 
   const origProtoSet = Storage.prototype.setItem;
@@ -1261,6 +1261,19 @@ html[data-theme="dark"] #mbmAutoSyncPill.is-synced{border-color:#a8edb9;color:#a
     if (d.targets && typeof d.targets === 'object') rawWriteLS('mbm_iedp_targets_v1', d.targets);
     if (d.paperwork && typeof d.paperwork === 'object') rawWriteLS('mbm_paperwork_v1', d.paperwork);
     if (d.covAbs && typeof d.covAbs === 'object') rawWriteLS('mbm_coverage_absences_v1', d.covAbs);
+    const incRegAtt = (data.aaaExtra && data.aaaExtra.regAttendance && typeof data.aaaExtra.regAttendance === 'object') ? data.aaaExtra.regAttendance : d.regAttendance;
+    if (incRegAtt && typeof incRegAtt === 'object' && incRegAtt.days && typeof incRegAtt.days === 'object') {
+      const locRa = readLS('mbm_reg_attendance_v1', null) || { version: 1, cfg: { closeTime: '09:40', autoApplyToday: true }, days: {} };
+      const outDays = { ...(incRegAtt.days || {}) };
+      Object.keys(locRa.days || {}).forEach(dIso => {
+        outDays[dIso] = { ...(outDays[dIso] || {}) };
+        Object.keys(locRa.days[dIso] || {}).forEach(pn => {
+          const lr = locRa.days[dIso][pn], ir = outDays[dIso][pn];
+          if (!ir || tsMs(lr) > tsMs(ir)) outDays[dIso][pn] = lr;
+        });
+      });
+      rawWriteLS('mbm_reg_attendance_v1', { version: 1, cfg: { ...(incRegAtt.cfg || {}), ...(locRa.cfg || {}) }, days: outDays });
+    }
 
     return true;
   }
@@ -1397,6 +1410,14 @@ html[data-theme="dark"] #mbmAutoSyncPill.is-synced{border-color:#a8edb9;color:#a
 
       const aw = readLS('mbm_awards_tracker_v1', null);
       if (aw && typeof aw === 'object') bd.awards = redact(aw, 0);
+
+      const ra = readLS('mbm_reg_attendance_v1', null);
+      if (ra && typeof ra === 'object' && ra.days && typeof ra.days === 'object') {
+        const cleanRa = redact({ version: 1, cfg: { closeTime: String(ra.cfg?.closeTime || '09:40').slice(0, 5), autoApplyToday: ra.cfg?.autoApplyToday !== false }, days: ra.days }, 0);
+        bd.regAttendance = cleanRa;
+        basePayload.aaaExtra = basePayload.aaaExtra && typeof basePayload.aaaExtra === 'object' ? basePayload.aaaExtra : {};
+        basePayload.aaaExtra.regAttendance = cleanRa;
+      }
 
       const outText = await wrapPayload(basePayload);
       const outFile = new File([outText], 'MY_TOOLS_LIVE_SYNC.json', { type: 'application/json;charset=utf-8' });
