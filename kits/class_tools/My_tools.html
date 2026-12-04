@@ -197,7 +197,7 @@ body.board-open>main{visibility:hidden}
 @media print{
   body{background:#fff!important;color:#000!important;margin:0;padding:0}
   body>main,#pupilPage{display:none!important}
-  .private-tag,.noprint,#boardDialog,#aaaTargetSuggestDialog,#aaaEodPrintDialog,#aaaWeeklyReportDialog,#aaaTermReviewDialog,#aaaPostcardsDialog,#aaaMatrixDialog,#aaaPupil360Dialog,#aaaQaPackDialog,#aaaGraphsDialog,#aaaSeatingDialog,#aaaPrepSheetDialog,#aaaSheetLinkerDialog,#aaaLearningWalkDialog,#aaaCmdPaletteDialog,#aaaArrivalCatchupDialog,#aaaPinUnlockDialog{display:none!important}
+  .private-tag,.noprint,#boardDialog,#aaaTargetSuggestDialog,#aaaEodPrintDialog,#aaaWeeklyReportDialog,#aaaTermReviewDialog,#aaaPostcardsDialog,#aaaMatrixDialog,#aaaPupil360Dialog,#aaaQaPackDialog,#aaaGraphsDialog,#aaaSeatingDialog,#aaaPrepSheetDialog,#aaaSheetLinkerDialog,#aaaLearningWalkDialog,#aaaCmdPaletteDialog,#aaaArrivalCatchupDialog,#aaaPinUnlockDialog,#aaaTriangulationDialog{display:none!important}
   body.print-observer-sheet #printObserverSheet{display:block!important}
   body.print-private-slip #printPrivateSlip{display:block!important}
   body.print-eod-pack #printEodPackSheet{display:block!important}
@@ -721,6 +721,30 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 .aaa-sync-pill-btn.is-synced{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
 .aaa-shield-btn{min-height:42px;padding:6px 10px;font-size:15px;border-radius:10px}
 .aaa-shield-btn[aria-pressed="true"]{background:var(--warn);border-color:var(--warn);color:var(--bg)}
+.aaa-reg940-strip{margin:8px 0;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);display:grid;gap:7px}
+.aaa-reg940-strip.is-due{border-color:var(--warn);background:var(--warn-bg)}
+.aaa-reg940-strip.is-synced{border-color:var(--ok);background:var(--ok-bg)}
+.aaa-reg940-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.aaa-reg940-acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.aaa-reg940-acts button{min-height:38px;font-size:13.5px;padding:4px 10px}
+.aaa-tri-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px;border-bottom:1.5px solid var(--line);padding-bottom:8px}
+.aaa-tri-tabs button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.aaa-tri-verdict{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:12.5px;font-weight:700;border:1.5px solid transparent;white-space:nowrap}
+.aaa-tri-verdict.v-absent{background:#fdeaea;color:#8a1c1c;border-color:#e5a3a3}
+.aaa-tri-verdict.v-elsewhere{background:#f3e8ff;color:#5b21b6;border-color:#c4b5fd}
+.aaa-tri-verdict.v-parttime{background:#e0f2fe;color:#075985;border-color:#7dd3fc}
+.aaa-tri-verdict.v-offsite{background:#e0e7ff;color:#1e40af;border-color:#93c5fd}
+.aaa-tri-verdict.v-late{background:#fff2dc;color:#8a4b00;border-color:#f5c26b}
+.aaa-tri-verdict.v-mismatch{background:#fef2f2;color:#991b1b;border-color:#ef4444;border-style:dashed}
+.aaa-tri-verdict.v-ok{background:#e3f4e8;color:#14532d;border-color:#86efac}
+.aaa-tri-roll-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:8px;margin-top:8px}
+.aaa-tri-roll-card{padding:8px 10px;border:1.5px solid var(--line);border-radius:9px;background:var(--bg);display:grid;gap:6px}
+.aaa-tri-pchips{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.aaa-tri-pchips button{min-height:28px;min-width:34px;padding:2px 6px;font-size:12px;border-radius:6px}
+.aaa-tri-pchips button[aria-pressed="true"]{background:#5b21b6;border-color:#5b21b6;color:#fff}
+.aaa-brief-reg-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;font-size:12px;font-weight:700;margin-left:4px;background:#f3e8ff;color:#5b21b6;border:1px solid #c4b5fd}
+.aaa-brief-reg-pill.is-late{background:#fff2dc;color:#8a4b00;border-color:#f5c26b}
+.aaa-brief-reg-pill.is-pt{background:#e0f2fe;color:#075985;border-color:#7dd3fc}
 @media print{.aaa-arrival-slip{border:1.5pt solid #000!important;padding:4mm!important;margin:0 0 4mm!important;color:#000!important;background:#fff!important}.aaa-arrival-slip.is-enlarged{font-size:15pt!important;line-height:1.5!important}}
 @media(max-width:640px){.aaa-seating-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.aaa-desk-cell.is-aisle{display:none}}
 </style></head>
@@ -781,6 +805,34 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
     </div>
   </div>
   <p id="c2MorningStatus" class="status c2-small" role="status" aria-live="polite"></p>
+  <div id="aaaPostReg940Strip" class="aaa-reg940-strip noprint" role="region" aria-labelledby="aaaPostReg940Heading">
+    <div class="aaa-reg940-head">
+      <div>
+        <strong id="aaaPostReg940Heading" style="font-size:14.5px">🕘 09:40 Post-Registration Live Link &amp; Date Triangulator</strong>
+        <div id="aaaPostReg940Summary" class="c2-small" style="margin-top:2px">Ready for 09:40 morning registration close — paste, drop, or auto-watch your attendance sheet to update who is in, out, late, or elsewhere in school.</div>
+      </div>
+      <span id="aaaPostReg940Badge" class="pill">Closes 09:40</span>
+    </div>
+    <div class="aaa-reg940-acts">
+      <button type="button" class="primary" id="aaaPasteReg940Btn" title="Paste copied rows or text straight from your open school register browser tab">📋 Paste 09:40 Register</button>
+      <button type="button" id="aaaQuickRoll940Btn" title="Open 3-second visual 09:40 roll call &amp; period elsewhere tagger">✅ Quick 09:40 Roll</button>
+      <button type="button" id="aaaLoadRegFileBtn" title="Import single-day or multi-date attendance sheet (.csv, .tsv, or .xlsx)">📂 Import Attendance (.csv / .xlsx)</button>
+      <button type="button" id="aaaWatchRegFolderBtn" title="Link Downloads or Attendance folder once so newly saved register exports sync automatically after 09:40">👁️ Watch Register Folder</button>
+      <button type="button" id="aaaOpenTriangulatorBtn" title="Cross-check previous dates across AM/PM marks, period tallies, interventions &amp; pauses to see Truly Absent vs In-School Elsewhere">🕵️ Triangulate Dates &amp; Elsewhere</button>
+      <button type="button" class="primary" id="aaaOpenReturningSlipsBtn" hidden title="Print 5-minute arrival catch-up slips only for pupils confirmed IN today who missed earlier work">🎒 Returning Today Slips</button>
+      <button type="button" id="aaaOpenRegPortalBtn" hidden title="Open your saved school register browser tab">↗ Open Register Tab</button>
+      <input type="file" id="aaaLoadRegFileInput" accept=".csv,.tsv,.txt,.xlsx,text/csv,text/tab-separated-values,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+    </div>
+    <div id="aaaInlineRegPasteWrap" hidden style="display:grid;gap:6px;margin-top:4px">
+      <label for="aaaInlineRegPasteBox" class="c2-small" style="font-weight:700">Paste copied register rows or full register page text (Ctrl+V) — matched locally, stored strictly as Pupil N:</label>
+      <textarea id="aaaInlineRegPasteBox" rows="3" placeholder="Paste rows from your open school register tab (e.g. Surname, Forename  /  or  L  or  I  or multi-date table)..." style="font-size:13.5px"></textarea>
+      <div class="row" style="margin:0">
+        <button type="button" class="primary" id="aaaInlineRegApplyBtn" style="min-height:36px;font-size:13.5px">✓ Parse &amp; Sync Roll Now</button>
+        <button type="button" id="aaaInlineRegCancelBtn" style="min-height:36px;font-size:13.5px">Cancel</button>
+      </div>
+    </div>
+    <p id="aaaPostReg940Status" class="status c2-small" role="status" aria-live="polite" style="margin:0"></p>
+  </div>
   <div id="c2MorningExceptions" class="c2-exc-list" role="region" aria-label="Morning exceptions"></div>
   <div id="c2ReprintPanel" class="c2-reprint-panel" hidden role="region" aria-labelledby="c2ReprintHeading">
     <h4 id="c2ReprintHeading">Reprints by paper colour</h4>
@@ -1108,6 +1160,7 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
     <div id="c2CatchupStats" class="c2-cu-stats" aria-live="polite"></div>
     <div class="row" style="margin:0">
       <button type="button" class="primary" id="aaaOpenArrivalStudioFromMorningBtn" style="min-height:38px;font-size:13.5px;padding:4px 10px">⚡ 5-Min Tailored Arrival Catch-Up Slips</button>
+      <button type="button" id="aaaOpenTriangulatorFromMorningBtn" style="min-height:38px;font-size:13.5px;padding:4px 10px">🕵️ Triangulate Absences &amp; 09:40 Register</button>
     </div>
     <div id="c2CatchupFilters" class="c2-cu-filters" role="group" aria-label="Filter catch-up list">
       <button type="button" data-cu-filter="open" aria-pressed="true">All open</button>
@@ -1470,6 +1523,7 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
           <div class="row" style="margin:0">
             <button type="button" class="primary" id="aaaCloudEditFileBtn" hidden>✏️ Edit file</button>
             <button type="button" id="aaaCloudLinkSheetBtn" hidden>🔗 Link Assessment Sheet</button>
+            <button type="button" id="aaaCloudIngestRegBtn" hidden>🕵️ Sync Attendance / Register</button>
             <button type="button" class="primary" id="aaaCloudSaveEditBtn" hidden>💾 Save changes</button>
             <button type="button" id="aaaCloudSaveAsBtn" hidden>Save as…</button>
             <button type="button" id="aaaCloudCancelEditBtn" hidden>Cancel edit</button>
@@ -1565,6 +1619,7 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
         <button type="button" id="aaaAdminSeatingBtn">🪑 Room &amp; Seating Plan</button>
         <button type="button" id="aaaAdminPrepSheetBtn">🧪 Next-Week Prep Sheet</button>
         <button type="button" id="aaaAdminSheetLinkerBtn">🔗 Link School Assessment Sheet (.xlsx/.csv)</button>
+        <button type="button" id="aaaAdminTriangulateBtn">🕵️ 09:40 Register &amp; Date Triangulator</button>
         <button type="button" id="aaaAdminWalkPackBtn">🚶 Learning Walk 1-Page Pack</button>
       </div>
       <div class="row" data-webmail-kind="cover" data-webmail-status="aaaEvidenceStatus"></div>
@@ -2383,8 +2438,9 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
     <label for="aaaArrivalSourceSel" style="margin:0;font-size:14px">Include:</label>
     <select id="aaaArrivalSourceSel" aria-label="Choose catch-up source" style="width:auto;min-width:255px">
       <option value="both">Today’s EOD Tally + Open Catch-Ups (Recommended)</option>
+      <option value="returning_today">🎒 Returning Today (Confirmed IN with Missed Work)</option>
       <option value="eod">Today’s End-of-Day Tally Follow-Ups Only</option>
-      <option value="tracker">Open Catch-Up Tracker Items (Present Pupils)</option>
+      <option value="tracker">Open Catch-Up Tracker Items (All Open)</option>
     </select>
     <button type="button" id="aaaArrivalAnonBtn" aria-pressed="false">Labels: Local display</button>
     <button type="button" class="primary" id="aaaArrivalPrintBtn">🖨️ Print 5-Min Arrival Slips</button>
@@ -2416,6 +2472,113 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
   <p id="aaaPinUnlockStatus" class="status" role="status" aria-live="polite" style="margin:6px 0"></p>
   <div class="row" style="margin:6px 0 0">
     <button type="button" class="primary" id="aaaPinUnlockConfirmBtn">Unlock screen</button>
+  </div>
+</dialog>
+<dialog id="aaaTriangulationDialog" class="aaa-modal-dialog noprint" aria-labelledby="aaaTriangulationTitle">
+  <div class="section-head">
+    <h2 id="aaaTriangulationTitle" style="margin:0">🕵️ 09:40 Register Link &amp; Multi-Date Absence Triangulator</h2>
+    <div class="row" style="margin:0">
+      <button type="button" id="aaaTriUndoBtn" hidden style="min-height:38px;font-size:13.5px">↩ Undo last change</button>
+      <button type="button" id="aaaTriangulationCloseBtn" style="min-height:42px">Close</button>
+    </div>
+  </div>
+  <p class="hint" style="margin:4px 0 6px">Cross-checks AM/PM register marks across dates against period tallies, interventions, regulation pauses, and special timetables — separating <b>Truly Absent (out of school)</b> from <b>In-School Elsewhere (therapy / 1:1 / sensory / exam)</b>, <b>Part-Time (C2)</b>, and <b>Late Arrivals</b>. Stored &amp; synced strictly as <b>Pupil N</b>.</p>
+
+  <div class="aaa-tri-tabs" role="tablist" aria-label="Register and absence triangulation views">
+    <button type="button" role="tab" data-tri-tab="triangulate" aria-selected="true">🔍 1 · Triangulate Previous Dates</button>
+    <button type="button" role="tab" data-tri-tab="roll940" aria-selected="false">✅ 2 · 09:40 Roll Call &amp; Elsewhere</button>
+    <button type="button" role="tab" data-tri-tab="patterns" aria-selected="false">🚨 3 · Pattern Detective &amp; Alerts</button>
+    <button type="button" role="tab" data-tri-tab="setup" aria-selected="false">📥 4 · Paste / Import &amp; Auto-Watch</button>
+  </div>
+
+  <p id="aaaTriStatus" class="status" role="status" aria-live="polite" style="margin:4px 0"></p>
+
+  <!-- TAB 1: Multi-Date Triangulator -->
+  <div id="aaaTriPane_triangulate">
+    <div class="row" style="margin:6px 0;align-items:center">
+      <label for="aaaTriPupilFilter" style="margin:0;font-size:13.5px">Pupil:</label>
+      <select id="aaaTriPupilFilter" style="width:auto;min-width:155px;min-height:38px;font-size:13.5px">
+        <option value="0">All Class Pupils</option>
+      </select>
+      <label for="aaaTriVerdictFilter" style="margin:0;font-size:13.5px">Verdict:</label>
+      <select id="aaaTriVerdictFilter" style="width:auto;min-width:215px;min-height:38px;font-size:13.5px">
+        <option value="all">All Missed Slots &amp; Register Checks</option>
+        <option value="elsewhere">🟣 In School — Elsewhere / Extraction</option>
+        <option value="absent">🔴 Truly Absent (Out of School)</option>
+        <option value="parttime_offsite">🕒 Part-Time (C2) &amp; Approved Off-Site</option>
+        <option value="late">🟠 Late Arrival (Missed Early Slot)</option>
+        <option value="mismatch">⚠️ Register Out vs Lesson Present Check</option>
+        <option value="ghost_cu">🧹 Open Ghost Catch-Ups (Waivable)</option>
+      </select>
+      <button type="button" class="primary" id="aaaTriAutoWaiveBtn" style="min-height:38px;font-size:13.5px">🧹 Auto-Waive Part-Time &amp; Off-Site Catch-Ups</button>
+      <button type="button" id="aaaTriExportCsvBtn" style="min-height:38px;font-size:13.5px">💾 Export Triangulation (.csv)</button>
+    </div>
+    <div id="aaaTriSummaryKpis" class="aaa-kpi-grid" style="margin:6px 0"></div>
+    <div id="aaaTriTableMount" style="display:grid;gap:8px;margin-top:6px"></div>
+  </div>
+
+  <!-- TAB 2: Today's 09:40 Roll Call & Period Elsewhere Matrix -->
+  <div id="aaaTriPane_roll940" hidden>
+    <div class="row" style="margin:6px 0;align-items:center">
+      <label for="aaaTriRollDateInp" style="margin:0;font-size:13.5px">School Date:</label>
+      <input type="date" id="aaaTriRollDateInp" style="width:auto;min-height:38px;font-size:13.5px">
+      <button type="button" id="aaaTriRollAllInBtn" style="min-height:38px;font-size:13.5px">✓ Default All In (/)</button>
+      <button type="button" class="primary" id="aaaTriRollApplyBtn" style="min-height:38px;font-size:13.5px">⚡ Save &amp; Sync Day’s Roll + Packs</button>
+      <button type="button" id="aaaTriRollReturningSlipsBtn" style="min-height:38px;font-size:13.5px">🎒 Open Returning Pupils’ 5-Min Slips</button>
+    </div>
+    <p class="hint" style="margin:2px 0 6px">Tap any pupil’s status at 09:40 (<b>In /</b>, <b>Out Ill (I)</b>, <b>Late (L)</b>, <b>Part-Time (C2)</b>, <b>Off-Site (V/B)</b>, or <b>In-School Elsewhere</b>) and toggle <b>P1–P6</b> if they have a planned extraction (Speech &amp; Language, 1:1, Sensory, Exam) so catch-ups stay accurate.</p>
+    <div id="aaaTriRollGridMount" class="aaa-tri-roll-grid"></div>
+  </div>
+
+  <!-- TAB 3: Pattern Detective & Safeguarding Register Radar -->
+  <div id="aaaTriPane_patterns" hidden>
+    <div id="aaaTriPatternsMount" style="display:grid;gap:10px;margin-top:6px"></div>
+  </div>
+
+  <!-- TAB 4: Paste / Import Multi-Date Sheet & Watched Folder Setup -->
+  <div id="aaaTriPane_setup" hidden>
+    <div class="hub-box" style="margin:6px 0">
+      <h3 style="margin:0 0 4px">1 · Same-PC Auto-Watch &amp; 09:40 Bell Settings</h3>
+      <p class="hint" style="margin:0 0 8px">Link your <b>Downloads</b> or <b>Attendance</b> folder once. Every 20 seconds (and automatically at <b>09:40</b>), <b>My tools</b> checks that folder and your linked School Cloud / Sync folder for any newly saved attendance <code>.csv</code>, <code>.tsv</code>, or <code>.xlsx</code> file — matching names locally in RAM and updating Pupil N marks + phone sync automatically.</p>
+      <div class="row" style="margin:0;align-items:center">
+        <button type="button" class="primary" id="aaaTriPickWatchDirBtn">👁️ Link Watched Register Folder</button>
+        <button type="button" id="aaaTriPollWatchNowBtn">🔄 Scan Watched Folders Now</button>
+        <span id="aaaTriWatchBadge" class="pill">No dedicated watch folder yet (scanning Cloud/Sync folders)</span>
+      </div>
+      <div class="row" style="margin:8px 0 0;align-items:center">
+        <label for="aaaTriCloseTimeInp" style="margin:0;font-size:13.5px">Registration closes at:</label>
+        <input type="time" id="aaaTriCloseTimeInp" value="09:40" style="width:auto;min-height:36px;font-size:13.5px">
+        <label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-size:13.5px;cursor:pointer">
+          <input type="checkbox" id="aaaTriAutoApplyChk" checked> Auto-update Morning Roll &amp; Held Packs when today’s register lands
+        </label>
+      </div>
+      <div class="row" style="margin:8px 0 0;align-items:center">
+        <label for="aaaTriPortalUrlInp" style="margin:0;font-size:13.5px">Optional Register Tab Shortcut (<code>https://</code>, kept strictly on this PC):</label>
+        <input type="url" id="aaaTriPortalUrlInp" placeholder="https://..." style="flex:1;min-width:210px;min-height:36px;font-size:13.5px">
+        <button type="button" id="aaaTriSavePortalUrlBtn" style="min-height:36px;font-size:13.5px">Save Shortcut</button>
+      </div>
+    </div>
+
+    <div class="hub-box" style="margin:8px 0">
+      <h3 style="margin:0 0 4px">2 · Import Multi-Date or Single-Day Attendance Sheet (<code>.csv</code> / <code>.tsv</code> / <code>.xlsx</code>)</h3>
+      <p class="hint" style="margin:0 0 6px">Supports statutory UK attendance marks (<code>/</code>, <code>\</code>, <code>L</code>, <code>U</code>, <code>I</code>, <code>M</code>, <code>C</code>, <code>C2</code>, <code>B</code>, <code>V</code>, <code>W</code>, <code>P</code>, <code>E</code>, <code>G</code>, <code>N</code>, <code>O</code>) across single-day exports AND full half-term date-by-date grids (including two-row Date + AM/PM headers).</p>
+      <div class="row" style="margin:0;align-items:center">
+        <button type="button" class="primary" id="aaaTriPickFileBtn">📂 Choose Attendance Sheet (.csv / .xlsx)</button>
+        <select id="aaaTriCloudFileSel" hidden style="width:auto;min-width:220px;min-height:38px;font-size:13.5px" aria-label="Attendance files in attached School Cloud"></select>
+        <button type="button" id="aaaTriLoadCloudFileBtn" hidden>☁️ Load from School Cloud</button>
+      </div>
+    </div>
+
+    <div class="hub-box" style="margin:8px 0">
+      <h3 style="margin:0 0 4px">3 · Paste Copied Register Screen or Multi-Date Table</h3>
+      <p class="hint" style="margin:0 0 6px">On your open school register tab after 09:40, highlight the table (or press <code>Ctrl+A, Ctrl+C</code>) and paste below — or click <b>Read Clipboard &amp; Sync</b>.</p>
+      <textarea id="aaaTriPasteArea" rows="5" placeholder="Paste single-day 09:40 register text or multi-date attendance table here..." style="width:100%;box-sizing:border-box;font-size:13.5px"></textarea>
+      <div class="row" style="margin:6px 0 0;align-items:center">
+        <button type="button" class="primary" id="aaaTriParsePasteBtn">✓ Parse Pasted Register &amp; Triangulate</button>
+        <button type="button" id="aaaTriReadClipboardBtn">📋 Read Clipboard &amp; Sync</button>
+        <button type="button" id="aaaTriClearPasteBtn">Clear Box</button>
+      </div>
+    </div>
   </div>
 </dialog>
 <dialog id="boardDialog" class="board-dialog noprint" aria-labelledby="boardHeading">
@@ -9859,7 +10022,8 @@ function buildFullSafeBackup(roster = buildRoster()){
       // Column names and three column numbers only: no identifiers from the marksheet are ever kept
       registerMap: (() => { const m = read('mbm_register_map_v1', null); return m && typeof m === 'object' && Array.isArray(m.headers) ? { v: 1, headers: m.headers.map(h => redactPublic(String(h), roster)), idCol: m.idCol, markCol: m.markCol, gradeCol: m.gradeCol } : null; })(),
       nextActions: (() => { const v = read('mbm_next_actions_v1', null); return v && typeof v === 'object' && !Array.isArray(v) && v.lessons ? deepRedactObjectPublic(v, roster) : null; })(),
-      followUps: (() => { const v = read('mbm_followups_v1', null); return v && typeof v === 'object' && !Array.isArray(v) && Array.isArray(v.items) ? deepRedactObjectPublic(v, roster) : null; })()
+      followUps: (() => { const v = read('mbm_followups_v1', null); return v && typeof v === 'object' && !Array.isArray(v) && Array.isArray(v.items) ? deepRedactObjectPublic(v, roster) : null; })(),
+      regAttendance: (() => { const v = read('mbm_reg_attendance_v1', null); return v && typeof v === 'object' && !Array.isArray(v) && v.days && typeof v.days === 'object' ? deepRedactObjectPublic({ version: 1, cfg: { closeTime: String(v.cfg?.closeTime || '09:40').slice(0, 5), autoApplyToday: v.cfg?.autoApplyToday !== false }, days: v.days }, roster) : null; })()
     }
   };
 }
@@ -9970,6 +10134,10 @@ window.aaaRestoreSafeBackupObject = function(parsed, statusEl = $('backupStatus'
   if (d.nextActions && typeof d.nextActions === 'object' && !Array.isArray(d.nextActions) && d.nextActions.lessons && typeof d.nextActions.lessons === 'object') write('mbm_next_actions_v1', d.nextActions);
   if (d.registerMap && typeof d.registerMap === 'object' && Array.isArray(d.registerMap.headers) && Number.isInteger(d.registerMap.idCol) && Number.isInteger(d.registerMap.markCol)) write('mbm_register_map_v1', d.registerMap);
   if (d.followUps && typeof d.followUps === 'object' && !Array.isArray(d.followUps) && Array.isArray(d.followUps.items)) write('mbm_followups_v1', { v: 1, items: d.followUps.items.filter(x => x && typeof x === 'object' && typeof x.text === 'string').slice(0, 200) });
+  if (d.regAttendance && typeof d.regAttendance === 'object' && !Array.isArray(d.regAttendance) && d.regAttendance.days && typeof d.regAttendance.days === 'object') {
+    const curRa = read('mbm_reg_attendance_v1', null) || { version: 1, cfg: { closeTime: '09:40', autoApplyToday: true }, days: {} };
+    write('mbm_reg_attendance_v1', { version: 1, cfg: { ...(curRa.cfg || {}), ...(d.regAttendance.cfg || {}) }, days: d.regAttendance.days });
+  }
   // Merge public group & adapt into local profile while preserving any local private .note!
   if (d.profilePublic?.pupils) {
     const curProf = read(KEYS.profile, {}) || {};
@@ -23496,6 +23664,7 @@ initPaperworkSection();
     cloudCopyableText = '';
     if (copyBtn) copyBtn.hidden = true;
     if ($('aaaCloudLinkSheetBtn')) $('aaaCloudLinkSheetBtn').hidden = true;
+    if ($('aaaCloudIngestRegBtn')) $('aaaCloudIngestRegBtn').hidden = true;
     if (tabLink) { tabLink.hidden = true; tabLink.href = '#'; }
     pane.hidden = false;
     $('aaaCloudSplit')?.classList.add('has-preview');
@@ -23522,6 +23691,7 @@ initPaperworkSection();
     }
     if (['xlsx', 'csv', 'tsv'].includes(ext) && $('aaaCloudLinkSheetBtn')) {
       $('aaaCloudLinkSheetBtn').hidden = false;
+      if ($('aaaCloudIngestRegBtn')) $('aaaCloudIngestRegBtn').hidden = false;
     }
     const parentWritable = !!(item.parentDirHandle && typeof item.parentDirHandle.removeEntry === 'function' && !item.parentDirHandle.isDirectFilesBundle);
     if ($('aaaCloudRenameFileBtn')) $('aaaCloudRenameFileBtn').hidden = !parentWritable;
@@ -25821,7 +25991,7 @@ initPaperworkSection();
   }
 
   function anyBlockingModalOpen(){
-    return ['boardDialog', 'aaaTargetSuggestDialog', 'aaaWeeklyReportDialog', 'aaaGraphsDialog', 'aaaMatrixDialog', 'aaaPupil360Dialog', 'aaaQaPackDialog', 'aaaTermReviewDialog', 'aaaPostcardsDialog', 'aaaEodPrintDialog', 'aaaSeatingDialog', 'aaaPrepSheetDialog', 'aaaSheetLinkerDialog', 'aaaLearningWalkDialog', 'aaaCmdPaletteDialog', 'aaaArrivalCatchupDialog', 'aaaPinUnlockDialog']
+    return ['boardDialog', 'aaaTargetSuggestDialog', 'aaaWeeklyReportDialog', 'aaaGraphsDialog', 'aaaMatrixDialog', 'aaaPupil360Dialog', 'aaaQaPackDialog', 'aaaTermReviewDialog', 'aaaPostcardsDialog', 'aaaEodPrintDialog', 'aaaSeatingDialog', 'aaaPrepSheetDialog', 'aaaSheetLinkerDialog', 'aaaLearningWalkDialog', 'aaaCmdPaletteDialog', 'aaaArrivalCatchupDialog', 'aaaPinUnlockDialog', 'aaaTriangulationDialog']
       .some(id => !!$(id)?.open);
   }
 
@@ -28387,6 +28557,12 @@ initPaperworkSection();
     const walkNotesRaw = read('mbm_learning_walk_notes_v1', null);
     const missedRaw = read('mbm_missed_last_week_v1', null);
     const savedSlipsRaw = read('mbm_saved_slips_v1', null);
+    const regAttOut = typeof buildSanitisedRegAttendanceForSync === 'function'
+      ? buildSanitisedRegAttendanceForSync(roster)
+      : (() => {
+          const r = read('mbm_reg_attendance_v1', null);
+          return r && typeof r === 'object' && r.days ? deepRedactObjectPublic({ version: 1, cfg: { closeTime: String(r.cfg?.closeTime || '09:40').slice(0, 5), autoApplyToday: r.cfg?.autoApplyToday !== false }, days: r.days }, roster) : null;
+        })();
     return {
       effortLog: effOut,
       assessments: cpOut,
@@ -28396,6 +28572,7 @@ initPaperworkSection();
       regPauses: regPausesOut,
       commsLog: commsOut,
       schoolTargets: schoolTargetsOut,
+      regAttendance: regAttOut,
       weeklyReportNotes: wkNotesRaw && typeof wkNotesRaw === 'object' ? deepRedactObjectPublic(wkNotesRaw, roster) : null,
       learningWalkNotes: walkNotesRaw && typeof walkNotesRaw === 'object' ? deepRedactObjectPublic(walkNotesRaw, roster) : null,
       missedLastWeek: missedRaw && typeof missedRaw === 'object' ? deepRedactObjectPublic(missedRaw, roster) : null,
@@ -28757,6 +28934,7 @@ initPaperworkSection();
     const localPracBefore = read(KEYS.practical, []) || [];
     const localAwardsBefore = read(KEYS.awards, null);
     const localFollowUpsBefore = read('mbm_followups_v1', null);
+    const localRegAttBefore = read('mbm_reg_attendance_v1', null);
 
     const backupObj = data.schema === 'mbm_live_phone_sync_v1' && data.backup ? data.backup : data;
     const ok = window.aaaRestoreSafeBackupObject(backupObj, null);
@@ -28952,6 +29130,46 @@ initPaperworkSection();
       mergeMapStore('mbm_learning_walk_notes_v1', data.aaaExtra.learningWalkNotes);
       mergeMapStore('mbm_missed_last_week_v1', data.aaaExtra.missedLastWeek);
       mergeMapStore('mbm_saved_slips_v1', data.aaaExtra.savedSlips);
+    }
+
+    // Smart per-date, per-pupil timestamp merge for mbm_reg_attendance_v1 across backup & aaaExtra
+    const incRegAtt = (data.aaaExtra?.regAttendance && typeof data.aaaExtra.regAttendance === 'object')
+      ? data.aaaExtra.regAttendance
+      : read('mbm_reg_attendance_v1', null);
+    if ((localRegAttBefore && typeof localRegAttBefore === 'object') || (incRegAtt && typeof incRegAtt === 'object')) {
+      const mergedDays = {};
+      const applyDayMap = srcDays => {
+        if (!srcDays || typeof srcDays !== 'object' || Array.isArray(srcDays)) return;
+        Object.entries(srcDays).forEach(([dIso, pMap]) => {
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(dIso) || !pMap || typeof pMap !== 'object' || Array.isArray(pMap)) return;
+          mergedDays[dIso] = mergedDays[dIso] || {};
+          Object.entries(pMap).forEach(([pn, rec]) => {
+            if (!(+pn >= 1 && +pn <= 20) || !rec || typeof rec !== 'object') return;
+            const ex = mergedDays[dIso][String(+pn)];
+            if (!ex || tsMs(rec) >= tsMs(ex)) mergedDays[dIso][String(+pn)] = rec;
+          });
+        });
+      };
+      applyDayMap(incRegAtt?.days);
+      applyDayMap(localRegAttBefore?.days);
+      // Let newer incoming records win over older local records too
+      if (incRegAtt?.days && typeof incRegAtt.days === 'object') {
+        Object.entries(incRegAtt.days).forEach(([dIso, pMap]) => {
+          if (!mergedDays[dIso] || !pMap || typeof pMap !== 'object') return;
+          Object.entries(pMap).forEach(([pn, rec]) => {
+            if (!(+pn >= 1 && +pn <= 20) || !rec || typeof rec !== 'object') return;
+            const ex = mergedDays[dIso][String(+pn)];
+            if (!ex || tsMs(rec) >= tsMs(ex)) mergedDays[dIso][String(+pn)] = rec;
+          });
+        });
+      }
+      const nextCfg = {
+        closeTime: '09:40',
+        autoApplyToday: true,
+        ...(incRegAtt?.cfg || {}),
+        ...(localRegAttBefore?.cfg || {})
+      };
+      write('mbm_reg_attendance_v1', { version: 1, cfg: nextCfg, days: mergedDays });
     }
 
     savePhoneSyncPref({ lastSyncIso: data.exportedAt || new Date().toISOString(), lastTargetName: 'Loaded on device' });
@@ -32629,6 +32847,7 @@ initPaperworkSection();
     renderBriefSlotModeBar(now);
     renderEodDayModeAndOverrides(now, roster);
     if (typeof decorateRoomBriefStage2 === 'function') decorateRoomBriefStage2(now, roster);
+    if (typeof renderPostReg940Strip === 'function') renderPostReg940Strip(now, roster);
   }
 
   // =========================================================================
@@ -32811,6 +33030,11 @@ initPaperworkSection();
       if (r.subjCatchups?.length) priority += 5;
       if (r.last && ['again', 'nearly'].includes(r.last.state)) priority += 4;
       if (actT) priority += 2;
+      const regCue = typeof getPupilSlotRegisterBadgeInfo === 'function'
+        ? getPupilSlotRegisterBadgeInfo(r.n, slot.w, slot.day, slot.p, now)
+        : null;
+      if (regCue?.kind === 'late' || regCue?.kind === 'returning') priority += 3;
+      const basePriorCue = r.last ? ('Last ' + slot.subject + ': ' + stateLabel(r.last.state)) : 'First check in unit';
       return {
         n: r.n,
         label: localDisplayLabel(r.n, roster),
@@ -32819,7 +33043,7 @@ initPaperworkSection();
         taFocus: !!r.taFocus,
         nextStep: redactPublic(nextStep, roster),
         adapts: adapts.length ? adapts.join(' · ') : 'Chunked check-in & thinking time',
-        priorCue: r.last ? ('Last ' + slot.subject + ': ' + stateLabel(r.last.state)) : 'First check in unit'
+        priorCue: regCue?.huddleCue ? (basePriorCue + ' · ' + regCue.huddleCue) : basePriorCue
       };
     }).sort((a, b) => b.priority - a.priority || a.n - b.n);
 
@@ -32913,6 +33137,18 @@ initPaperworkSection();
       }, label);
       pBtn.onclick = () => togglePupilRegPause(n, new Date());
       bar.append(pBtn);
+      if (typeof getPupilSlotRegisterBadgeInfo === 'function' && !card.querySelector('[data-brief-reg940-pill]')) {
+        const activeSlot = currentActiveSlot(now)?.slot;
+        const badgeInfo = activeSlot ? getPupilSlotRegisterBadgeInfo(n, activeSlot.w, activeSlot.day, activeSlot.p, now) : null;
+        if (badgeInfo && badgeInfo.pillText) {
+          const pill = el('span', {
+            class: 'aaa-brief-reg-pill' + (badgeInfo.kind === 'late' ? ' is-late' : (badgeInfo.kind === 'parttime' ? ' is-pt' : '')),
+            'data-brief-reg940-pill': String(n),
+            title: badgeInfo.title || badgeInfo.pillText
+          }, badgeInfo.pillText);
+          bar.append(pill);
+        }
+      }
     });
   }
 
@@ -34055,6 +34291,10 @@ initPaperworkSection();
     const roster = buildRoster();
     const base = [
       { id: 'room_brief', label: '📘 Open Live Room Brief & Tally', tag: 'Now', run: () => { applyWorkspaceView('now'); if ($('roomBriefDetails')) { $('roomBriefDetails').open = true; $('roomBriefDetails').scrollIntoView({ block: 'start' }); } } },
+      { id: 'reg_940_roll', label: '🕘 09:40 Post-Registration Roll Call & Folder Sync', tag: '09:40 Register', run: () => openTriangulationModal('roll940') },
+      { id: 'triangulate_dates', label: '🕵️ Triangulate Previous Dates (Truly Absent vs In-School Elsewhere)', tag: 'Triangulate', run: () => openTriangulationModal('triangulate') },
+      { id: 'pattern_detective', label: '🚨 Attendance Pattern Detective & Register Mismatch Alerts', tag: 'Safeguarding', run: () => openTriangulationModal('patterns') },
+      { id: 'returning_slips', label: '🎒 Print 5-Min Arrival Slips for Pupils Returning Today (09:40 IN)', tag: 'Catch-Up', run: () => openArrivalCatchupModal({ source: 'returning_today' }) },
       { id: 'board', label: '🖥️ Launch Projector Classroom Board (Calm 60 + 2m Reset + Roles)', tag: 'Board', run: () => $('openBoardBtn')?.click() },
       { id: 'seating', label: '🪑 Open Interactive Room & Seating Plan (Desks, Swap & 1-Tap Tally)', tag: 'Classroom', run: () => openSeatingModal() },
       { id: 'ta_huddle', label: '🤝 Toggle 30-Second TA Doorway Huddle Card', tag: 'Room Brief', run: () => { applyWorkspaceView('now'); if ($('roomBriefDetails')) $('roomBriefDetails').open = true; taHuddleOpen = true; renderTaDoorwayHuddleCard(new Date(), buildRoster()); $('aaaTaHuddleMount')?.scrollIntoView({ block: 'center' }); } },
@@ -34241,16 +34481,22 @@ initPaperworkSection();
     }
 
     // 2. Open Catch-Up Tracker items for pupils
-    if (source === 'both' || source === 'tracker') {
+    if (source === 'both' || source === 'tracker' || source === 'returning_today') {
+      const nowDt = new Date();
+      const confirmedInSet = source === 'returning_today' && typeof getPupilsConfirmedInTodaySet === 'function'
+        ? getPupilsConfirmedInTodaySet(w, day, nowDt, tallies, tracker, roster)
+        : null;
       Object.entries(tracker.marks || {}).forEach(([mk, m]) => {
-        if (!m || m.done || m.state === 'done') return;
+        if (!m || m.done || m.state === 'done' || m.waived) return;
         const pp = mk.split('|');
         const mw = +pp[0] || 1, mDay = pp[1] || 'Monday', mp = +pp[2] || 1;
         const pn = matchTrackerPupilNumber(pp.slice(3).join('|'), tracker, roster);
         if (!pn || !roster.allPupils.includes(pn)) return;
+        if (confirmedInSet && !confirmedInSet.has(pn)) return;
         const uKey = [mw, mDay, mp, pn].join('|');
         if (seenKeys.has(uKey)) return;
         if (resolveSlotOverride(mw, mDay, mp)) return;
+        if (typeof isSlotAuthorisedSkipByRegister === 'function' && isSlotAuthorisedSkipByRegister(mw, mDay, mp, pn)) return;
         const sl = slotsOnDay(mw, mDay, times).find(s => s.p === mp);
         if (!sl) return;
         const grp = roster.groupByNum[pn] || (sl.path === 'ALL' ? 'GROW' : sl.path);
@@ -34333,8 +34579,11 @@ initPaperworkSection();
         barrierScaffoldCue = 'Stamina adaptation: Short labels, ticking, or adult scribing from your spoken explanation all count.';
       }
 
+      const triHint = (item.state === 'absent' && typeof describeSlotTriangulationShort === 'function')
+        ? describeSlotTriangulationShort(item.w, item.day, item.p, item.n)
+        : '';
       const whyMissedLabel = item.state === 'absent'
-        ? 'Missed while absent'
+        ? (triHint || 'Missed while absent')
         : (item.state === 'again' ? 'Reteach bridge (Not yet secure)' : 'Quick consolidation (Partly secure)');
 
       const customTaskOverride = String(customTweaks[item.uKey] || '').trim();
@@ -34674,6 +34923,2104 @@ initPaperworkSection();
   if (location.hash === '#term-review') setTimeout(() => openTermReviewModal(0), 0);
   if (location.hash === '#postcards') setTimeout(() => openPostcardsModal(0), 0);
 
+  // =========================================================================
+  // 31. Stage 7 — 09:40 Post-Registration Live Link, Watched Folder Auto-Ingest,
+  //     Multi-Date Absence Triangulator, Ghost Catch-Up Waiver & Pattern Detective
+  // =========================================================================
+  var REG_ATTENDANCE_KEY = 'mbm_reg_attendance_v1';
+  var REG_PORTAL_URL_KEY = 'mbm_register_portal_url_v1'; // Device-local only — NEVER exported or synced!
+  var REG_WATCH_DIR_IDB_KEY = 'regWatchDir';
+  var regWatchDirHandle = null;
+  var triModalActiveTab = 'triangulate';
+  var triUndoSnap = null;
+  var reg940BellHandledDate = '';
+
+  var WHERE_TAG_LABELS = {
+    '': 'Unspecified extraction',
+    intervention: '1:1 / Small-group intervention',
+    therapy: 'Speech, Language / OT / Therapy',
+    sensory: 'Sensory / Regulation reset',
+    exam: 'Access arrangement / Exam room',
+    medical: 'In-day medical / welfare check',
+    pastoral: 'Pastoral / Key-adult check-in',
+    part_time: 'Agreed part-time timetable (C2)',
+    trip: 'Approved educational visit / sport (V/P/W)',
+    ap: 'Approved off-site / dual-reg provision (B/D/K)'
+  };
+
+  function readRegAttendanceStore(){
+    const raw = read(REG_ATTENDANCE_KEY, null);
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+      return { version: 1, cfg: { closeTime: '09:40', autoApplyToday: true, watchedFileMeta: null }, days: {} };
+    }
+    const cfg = raw.cfg && typeof raw.cfg === 'object' ? raw.cfg : {};
+    const days = raw.days && typeof raw.days === 'object' && !Array.isArray(raw.days) ? raw.days : {};
+    return {
+      version: 1,
+      cfg: {
+        closeTime: /^\d{2}:\d{2}$/.test(String(cfg.closeTime || '')) ? String(cfg.closeTime) : '09:40',
+        autoApplyToday: cfg.autoApplyToday !== false,
+        watchedFileMeta: cfg.watchedFileMeta && typeof cfg.watchedFileMeta === 'object' ? cfg.watchedFileMeta : null
+      },
+      days
+    };
+  }
+
+  function sanitiseSingleRegRecord(rec, roster){
+    if (!rec || typeof rec !== 'object') return null;
+    const validCats = new Set(['IN', 'LATE', 'ELSEWHERE', 'PART_TIME', 'OFFSITE_TRIP', 'OFFSITE_AP', 'ABS_MED', 'ABS_ILL', 'ABS_AUTH', 'ABS_OUT']);
+    const cat = validCats.has(rec.cat) ? rec.cat : 'IN';
+    const cleanCode = v => String(v || '').trim().replace(/[^A-Za-z0-9/\\#-]/g, '').slice(0, 6);
+    const whereRaw = String(rec.whereTag || '').trim().toLowerCase();
+    const whereTag = Object.prototype.hasOwnProperty.call(WHERE_TAG_LABELS, whereRaw) ? whereRaw : '';
+    const periodsOut = Array.isArray(rec.periodsOut)
+      ? Array.from(new Set(rec.periodsOut.map(Number).filter(p => Number.isInteger(p) && p >= 1 && p <= 6))).sort((a, b) => a - b)
+      : [];
+    return {
+      am: cleanCode(rec.am || (cat === 'IN' ? '/' : '')),
+      pm: cleanCode(rec.pm || ''),
+      cat,
+      minsLate: Math.max(0, Math.min(300, Math.round(Number(rec.minsLate) || 0))),
+      whereTag,
+      periodsOut,
+      source: ['paste', 'file', 'watched_folder', 'manual', 'sync'].includes(rec.source) ? rec.source : 'manual',
+      note: rec.note ? redactPublic(String(rec.note).slice(0, 90), roster) : '',
+      updatedAt: typeof rec.updatedAt === 'string' && rec.updatedAt ? rec.updatedAt : new Date().toISOString()
+    };
+  }
+
+  function writeRegAttendanceStore(store){
+    const roster = buildRoster();
+    const cleanDays = {};
+    Object.entries(store?.days || {}).forEach(([dIso, pMap]) => {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dIso) || !pMap || typeof pMap !== 'object' || Array.isArray(pMap)) return;
+      const outMap = {};
+      Object.entries(pMap).forEach(([pnStr, rec]) => {
+        const pn = +pnStr;
+        if (!(pn >= 1 && pn <= 20)) return;
+        const clean = sanitiseSingleRegRecord(rec, roster);
+        if (clean) outMap[String(pn)] = clean;
+      });
+      if (Object.keys(outMap).length) cleanDays[dIso] = outMap;
+    });
+    const out = {
+      version: 1,
+      cfg: {
+        closeTime: /^\d{2}:\d{2}$/.test(String(store?.cfg?.closeTime || '')) ? String(store.cfg.closeTime) : '09:40',
+        autoApplyToday: store?.cfg?.autoApplyToday !== false,
+        watchedFileMeta: store?.cfg?.watchedFileMeta || null
+      },
+      days: cleanDays
+    };
+    write(REG_ATTENDANCE_KEY, out);
+    return out;
+  }
+
+  function buildSanitisedRegAttendanceForSync(roster = buildRoster()){
+    const st = readRegAttendanceStore();
+    const cleanDays = {};
+    Object.entries(st.days || {}).forEach(([dIso, pMap]) => {
+      const outMap = {};
+      Object.entries(pMap || {}).forEach(([pnStr, rec]) => {
+        const clean = sanitiseSingleRegRecord(rec, roster);
+        if (clean) outMap[String(+pnStr)] = clean;
+      });
+      if (Object.keys(outMap).length) cleanDays[dIso] = outMap;
+    });
+    return {
+      version: 1,
+      cfg: { closeTime: st.cfg.closeTime, autoApplyToday: st.cfg.autoApplyToday },
+      days: cleanDays
+    };
+  }
+
+  function readLocalRegisterPortalUrl(){
+    try {
+      const raw = String(localStorage.getItem(REG_PORTAL_URL_KEY) || '').trim();
+      if (!raw) return '';
+      const u = new URL(raw);
+      return u.protocol === 'https:' ? u.href : '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function saveLocalRegisterPortalUrl(rawUrl){
+    const setter = typeof origSetItem === 'function' ? origSetItem : localStorage.setItem.bind(localStorage);
+    const trimmed = String(rawUrl || '').trim();
+    if (!trimmed) {
+      try { localStorage.removeItem(REG_PORTAL_URL_KEY); } catch (e) {}
+      return { ok: true, url: '' };
+    }
+    try {
+      const u = new URL(trimmed);
+      if (u.protocol !== 'https:') return { ok: false, msg: 'Please enter an https:// address.' };
+      setter(REG_PORTAL_URL_KEY, u.href);
+      return { ok: true, url: u.href };
+    } catch (e) {
+      return { ok: false, msg: 'Invalid web address — include https:// at the start.' };
+    }
+  }
+
+  function saveTriUndoSnapshot(label){
+    saveUndoSnapshot('morning', label);
+    triUndoSnap = {
+      label,
+      regAttRaw: localStorage.getItem(REG_ATTENDANCE_KEY),
+      tallyRaw: localStorage.getItem(KEYS.tally),
+      trackerRaw: localStorage.getItem(KEYS.tracker),
+      queueRaw: localStorage.getItem(KEYS.qcQueue),
+      covRaw: localStorage.getItem(KEYS.covAbs)
+    };
+    if ($('aaaTriUndoBtn')) {
+      $('aaaTriUndoBtn').hidden = false;
+      $('aaaTriUndoBtn').textContent = '↩ Undo: ' + label.slice(0, 34);
+    }
+  }
+
+  function restoreTriUndoSnapshot(){
+    if (!triUndoSnap) return false;
+    const put = (k, raw) => {
+      if (raw === null || raw === undefined) localStorage.removeItem(k);
+      else localStorage.setItem(k, raw);
+    };
+    put(REG_ATTENDANCE_KEY, triUndoSnap.regAttRaw);
+    put(KEYS.tally, triUndoSnap.tallyRaw);
+    put(KEYS.tracker, triUndoSnap.trackerRaw);
+    put(KEYS.qcQueue, triUndoSnap.queueRaw);
+    put(KEYS.covAbs, triUndoSnap.covRaw);
+    const lbl = triUndoSnap.label;
+    triUndoSnap = null;
+    if ($('aaaTriUndoBtn')) $('aaaTriUndoBtn').hidden = true;
+    renderAll();
+    window.mbmRefreshPacks?.();
+    renderTriangulationModal();
+    if (typeof scheduleAutoPhoneSync === 'function') scheduleAutoPhoneSync();
+    if ($('aaaTriStatus')) $('aaaTriStatus').textContent = '↩ Reverted: ' + lbl + '.';
+    return true;
+  }
+
+  // --- Statutory UK Attendance Code & Status Classifier ---
+  function classifySingleSessionToken(tok){
+    const t = String(tok || '').trim();
+    if (!t) return null;
+    const up = t.toUpperCase();
+    if (t === '/' || t === '\\' || /^(PRESENT|IN|HERE|YES|✓|✔)$/i.test(t)) return { code: t === '\\' ? '\\' : '/', cat: 'IN', whereTag: '' };
+    if (up === 'L' || up === 'U' || /^LATE\b/i.test(t)) return { code: up === 'U' ? 'U' : 'L', cat: 'LATE', whereTag: '' };
+    if (up === 'C2' || /PART[\s-]*TIME/i.test(t)) return { code: 'C2', cat: 'PART_TIME', whereTag: 'part_time' };
+    if (['V', 'P', 'W'].includes(up) || /\b(TRIP|VISIT|SPORT|WORK\s*EXP)/i.test(t)) return { code: ['V', 'P', 'W'].includes(up) ? up : 'V', cat: 'OFFSITE_TRIP', whereTag: 'trip' };
+    if (['B', 'D', 'K', 'J1'].includes(up) || /\b(OFF[\s-]*SITE|DUAL|ALT\s*PROV|\bAP\b)/i.test(t)) return { code: ['B', 'D', 'K', 'J1'].includes(up) ? up : 'B', cat: 'OFFSITE_AP', whereTag: 'ap' };
+    if (/\b(THERAPY|SALT|SPEECH|OT|OCCUPATIONAL|PHYSIO|COUNSEL)/i.test(t)) return { code: '/', cat: 'ELSEWHERE', whereTag: 'therapy' };
+    if (/\b(INTERVENTION|1:1|1-TO-1|BOOSTER|CATCH[\s-]*UP\s*GROUP|PHONICS|READING\s*INT)/i.test(t)) return { code: '/', cat: 'ELSEWHERE', whereTag: 'intervention' };
+    if (/\b(SENSORY|REGULATION|RESET|CALM\s*ROOM)/i.test(t)) return { code: '/', cat: 'ELSEWHERE', whereTag: 'sensory' };
+    if (/\b(PASTORAL|MENTOR|SAFEGUARD|WELFARE|KEY\s*ADULT)/i.test(t)) return { code: '/', cat: 'ELSEWHERE', whereTag: 'pastoral' };
+    if (/\b(EXAM|MOCK|ACCESS\s*ARR)/i.test(t)) return { code: '/', cat: 'ELSEWHERE', whereTag: 'exam' };
+    if (up === 'M' || /\b(MEDICAL|DENTAL|HOSPITAL|CLINIC|APPOINTMENT|APPT)\b/i.test(t)) return { code: 'M', cat: 'ABS_MED', whereTag: 'medical' };
+    if (up === 'I' || /\b(ILL|ILLNESS|SICK|UNWELL)\b/i.test(t)) return { code: 'I', cat: 'ABS_ILL', whereTag: '' };
+    if (['C', 'C1', 'H', 'R', 'S', 'T', 'E', 'J'].includes(up) || /\b(AUTHORISED|AUTH\s*ABS|EXCLU|SUSPEN|RELIGIOUS|STUDY\s*LEAVE)\b/i.test(t)) {
+      return { code: ['C', 'C1', 'H', 'R', 'S', 'T', 'E', 'J'].includes(up) ? up : 'C', cat: 'ABS_AUTH', whereTag: '' };
+    }
+    if (['G', 'N', 'O'].includes(up) || /^(ABSENT|ABS|OUT|NO|UNAUTHORISED|MISSING)$/i.test(t)) {
+      return { code: ['G', 'N', 'O'].includes(up) ? up : 'N', cat: 'ABS_OUT', whereTag: '' };
+    }
+    if (['X', 'Y', 'Z', '#', 'Y1', 'Y2', 'Y3', 'Y4', 'Y5', 'Y6', 'Y7'].includes(up)) {
+      return { code: up.slice(0, 2), cat: 'PART_TIME', whereTag: 'part_time' };
+    }
+    return null;
+  }
+
+  function classifyRegisterMarkCell(rawVal, pmRawVal = ''){
+    const rawStr = String(rawVal ?? '').trim();
+    const pmStr = String(pmRawVal ?? '').trim();
+    if (!rawStr && !pmStr) return { valid: false };
+
+    let minsLate = 0;
+    const minMatch = /(\d{1,3})\s*(?:m|min|mins|minutes)\b/i.exec(rawStr + ' ' + pmStr);
+    if (minMatch) minsLate = +minMatch[1] || 0;
+
+    // Strip parenthetical minutes or code wrapper like "Present (/)" or "Late (L - 12 mins)"
+    const parenCodeMatch = /\(([A-Za-z0-9/\\]{1,2})(?:\s*[-–:]\s*\d+\s*m(?:in(?:ute)?s?)?)?\)/.exec(rawStr);
+    const cleanedMain = rawStr.replace(/\(\s*\d+\s*m(?:in(?:ute)?s?)?\s*\)/gi, '').trim();
+
+    // Check explicit period tags like "P3 Therapy" or "Out P2, P3"
+    const periodsOut = [];
+    const pRe = /\bP(?:eriod)?\s*([1-6])\b/gi;
+    let pmHit;
+    while ((pmHit = pRe.exec(rawStr + ' ' + pmStr)) !== null) {
+      periodsOut.push(+pmHit[1]);
+    }
+
+    // Combined two-session shorthand in a single cell: e.g. "/\", "L\", "II", "/ M", "M \"
+    let amParsed = null, pmParsed = null;
+    if (!pmStr) {
+      const compactPair = /^([/\\LUIMCBVDKPWEGHNORTX#]|C1|C2|J1)\s*[/|\s]?\s*([/\\LUIMCBVDKPWEGHNORTX#]|C1|C2|J1)$/i.exec(cleanedMain);
+      if (compactPair && cleanedMain.length <= 5 && !/^(IN|NO)$/i.test(cleanedMain)) {
+        amParsed = classifySingleSessionToken(compactPair[1]);
+        pmParsed = classifySingleSessionToken(compactPair[2]);
+      }
+    }
+    if (!amParsed) {
+      amParsed = classifySingleSessionToken(cleanedMain)
+        || (parenCodeMatch ? classifySingleSessionToken(parenCodeMatch[1]) : null);
+      if (!amParsed) {
+        // Scan multi-word cell (e.g. "Late - 14 mins" or "Illness - parent phoned" or "In - Speech Therapy P3")
+        const wordChecks = [
+          [/\b(THERAPY|SALT|SPEECH|OT)\b/i, { code: '/', cat: 'ELSEWHERE', whereTag: 'therapy' }],
+          [/\b(INTERVENTION|1:1|BOOSTER|PHONICS)\b/i, { code: '/', cat: 'ELSEWHERE', whereTag: 'intervention' }],
+          [/\b(SENSORY|REGULATION|RESET)\b/i, { code: '/', cat: 'ELSEWHERE', whereTag: 'sensory' }],
+          [/\b(PASTORAL|MENTOR|WELFARE)\b/i, { code: '/', cat: 'ELSEWHERE', whereTag: 'pastoral' }],
+          [/\b(EXAM|ACCESS\s*ARR)\b/i, { code: '/', cat: 'ELSEWHERE', whereTag: 'exam' }],
+          [/PART[\s-]*TIME|\bC2\b/i, { code: 'C2', cat: 'PART_TIME', whereTag: 'part_time' }],
+          [/\b(TRIP|VISIT|WORK\s*EXP)\b/i, { code: 'V', cat: 'OFFSITE_TRIP', whereTag: 'trip' }],
+          [/\b(OFF[\s-]*SITE|DUAL\s*REG|\bAP\b)\b/i, { code: 'B', cat: 'OFFSITE_AP', whereTag: 'ap' }],
+          [/\bLATE\b/i, { code: 'L', cat: 'LATE', whereTag: '' }],
+          [/\b(ILL|ILLNESS|SICK|UNWELL)\b/i, { code: 'I', cat: 'ABS_ILL', whereTag: '' }],
+          [/\b(MEDICAL|DENTAL|HOSPITAL|CLINIC|APPT|APPOINTMENT)\b/i, { code: 'M', cat: 'ABS_MED', whereTag: 'medical' }],
+          [/\b(UNAUTHORISED|ABSENT|OUT)\b/i, { code: 'N', cat: 'ABS_OUT', whereTag: '' }],
+          [/\b(AUTHORISED)\b/i, { code: 'C', cat: 'ABS_AUTH', whereTag: '' }],
+          [/\b(PRESENT|HERE)\b/i, { code: '/', cat: 'IN', whereTag: '' }]
+        ];
+        for (const [re, res] of wordChecks) {
+          if (re.test(cleanedMain)) { amParsed = { ...res }; break; }
+        }
+      }
+    }
+    if (pmStr && !pmParsed) {
+      const pmParen = /\(([A-Za-z0-9/\\]{1,2})\)/.exec(pmStr);
+      pmParsed = classifySingleSessionToken(pmStr) || (pmParen ? classifySingleSessionToken(pmParen[1]) : null);
+    }
+
+    if (!amParsed && !pmParsed) return { valid: false };
+    const am = amParsed ? amParsed.code : '/';
+    const pm = pmParsed ? pmParsed.code : (['IN', 'LATE', 'ELSEWHERE'].includes(amParsed?.cat) ? '\\' : am);
+    let cat = amParsed ? amParsed.cat : pmParsed.cat;
+    let whereTag = amParsed?.whereTag || pmParsed?.whereTag || '';
+
+    // Half-day AM present + PM medical/part-time/absent -> pupil WAS in school AM, out PM (P4-P6)!
+    if (amParsed && pmParsed) {
+      const amIn = amParsed.cat === 'IN' || amParsed.cat === 'LATE' || amParsed.cat === 'ELSEWHERE';
+      const pmIn = pmParsed.cat === 'IN' || pmParsed.cat === 'LATE' || pmParsed.cat === 'ELSEWHERE';
+      if (amIn && !pmIn) {
+        if (!periodsOut.length) periodsOut.push(4, 5, 6);
+        if (pmParsed.cat === 'PART_TIME') { cat = 'PART_TIME'; whereTag = 'part_time'; }
+        else if (pmParsed.cat === 'ABS_MED') { cat = 'ELSEWHERE'; whereTag = 'medical'; }
+        else if (amParsed.cat === 'LATE') { cat = 'LATE'; }
+        else { cat = 'ELSEWHERE'; whereTag = whereTag || 'medical'; }
+      } else if (!amIn && pmIn) {
+        if (!periodsOut.length) periodsOut.push(1, 2, 3);
+        if (amParsed.cat === 'PART_TIME') { cat = 'PART_TIME'; whereTag = 'part_time'; }
+        else if (amParsed.cat === 'ABS_MED') { cat = 'LATE'; whereTag = 'medical'; }
+        else { cat = 'LATE'; }
+      }
+    }
+
+    if (cat === 'LATE' && !periodsOut.length && minsLate >= 35) {
+      periodsOut.push(1);
+    }
+
+    return {
+      valid: true,
+      am,
+      pm,
+      cat,
+      minsLate,
+      whereTag,
+      periodsOut: Array.from(new Set(periodsOut)).sort((a, b) => a - b)
+    };
+  }
+
+  function parseFlexibleRegisterDateHeader(rawHdr, fallbackYear){
+    const s = String(rawHdr || '').trim();
+    if (!s || s.length > 48) return null;
+    let session = '';
+    if (/\bAM\b|\(AM\)/i.test(s)) session = 'AM';
+    else if (/\bPM\b|\(PM\)/i.test(s)) session = 'PM';
+
+    const clean = s.replace(/\(?(?:AM|PM)\)?/gi, '').replace(/^(?:mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)[a-z]*[\s,.-]+/i, '').trim();
+
+    // 1. ISO YYYY-MM-DD
+    const mIso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(clean);
+    if (mIso) return { dateIso: `${mIso[1]}-${mIso[2]}-${mIso[3]}`, session };
+
+    // 2. UK DD/MM/YYYY or DD/MM/YY or DD/MM
+    const mUk = /^(\d{1,2})[/.-](\d{1,2})(?:[/.-](\d{2,4}))?$/.exec(clean);
+    if (mUk) {
+      const dd = +mUk[1], mm = +mUk[2];
+      if (dd >= 1 && dd <= 31 && mm >= 1 && mm <= 12) {
+        let yy = mUk[3] ? (+mUk[3] < 100 ? 2000 + +mUk[3] : +mUk[3]) : (fallbackYear || new Date().getFullYear());
+        return { dateIso: `${yy}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`, session };
+      }
+    }
+
+    // 3. Month name: "04 Dec 2026", "4 Dec", "Dec 4"
+    const months = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, sept: 9, oct: 10, nov: 11, dec: 12 };
+    const mMon1 = /^(\d{1,2})(?:st|nd|rd|th)?[\s-]+([a-z]{3,9})(?:[\s,-]+(\d{2,4}))?$/i.exec(clean);
+    const mMon2 = /^([a-z]{3,9})[\s-]+(\d{1,2})(?:st|nd|rd|th)?(?:[\s,-]+(\d{2,4}))?$/i.exec(clean);
+    if (mMon1 || mMon2) {
+      const dd = mMon1 ? +mMon1[1] : +mMon2[2];
+      const mKey = (mMon1 ? mMon1[2] : mMon2[1]).slice(0, 4).toLowerCase();
+      const mm = months[mKey] || months[mKey.slice(0, 3)];
+      const rawY = mMon1 ? mMon1[3] : mMon2[3];
+      if (mm && dd >= 1 && dd <= 31) {
+        const yy = rawY ? (+rawY < 100 ? 2000 + +rawY : +rawY) : (fallbackYear || new Date().getFullYear());
+        return { dateIso: `${yy}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`, session };
+      }
+    }
+    return null;
+  }
+
+  function matchRegisterPupilText(rawNameText, roster = buildRoster()){
+    const s = String(rawNameText || '').trim();
+    if (!s) return 0;
+    const mCode = /^(?:pupil\s*|p\s*#?\s*)(\d{1,2})\b/i.exec(s);
+    if (mCode && roster.allPupils.includes(+mCode[1])) return +mCode[1];
+    if (isPrivacyShieldActive()) return 0;
+
+    const norm = v => String(v || '').toLocaleLowerCase('en-GB').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+    const cleaned = s.replace(/\([^)]*\)/g, ' ').trim();
+    const needle = norm(cleaned);
+    if (!needle) return 0;
+    const commaParts = cleaned.includes(',') ? cleaned.split(',').map(x => x.trim()).filter(Boolean) : [];
+    const swapped = commaParts.length >= 2 ? norm(commaParts.slice(1).join(' ') + ' ' + commaParts[0]) : '';
+
+    let firstHits = [];
+    for (const n of roster.allPupils) {
+      const keyFull = norm(roster.keyByNum[n] || '');
+      if (!keyFull) continue;
+      if (keyFull === needle || (swapped && keyFull === swapped)) return n;
+      // Also support "Surname Forename" without comma when keyFull is "Forename Surname"
+      const keyParts = keyFull.split(' ').filter(Boolean);
+      if (keyParts.length >= 2) {
+        const revKey = keyParts.slice(1).join(' ') + ' ' + keyParts[0];
+        if (needle === revKey) return n;
+      }
+      const firstTok = keyParts[0];
+      if (firstTok && firstTok.length >= 2 && (needle === firstTok || needle.startsWith(firstTok + ' ') || (swapped && swapped.startsWith(firstTok + ' ')))) {
+        firstHits.push(n);
+      }
+    }
+    return firstHits.length === 1 ? firstHits[0] : 0;
+  }
+
+  function inferFallbackYear(){
+    const m = /^(\d{4})-/.exec(String(termCfg?.w1Monday || ''));
+    return m ? +m[1] : new Date().getFullYear();
+  }
+
+  function extractDateFromMetadataOrFilename(rows, fileName, fallbackDateIso){
+    const fbYear = inferFallbackYear();
+    if (fileName) {
+      const mIso = /(\d{4}-\d{2}-\d{2})/.exec(fileName);
+      if (mIso) return mIso[1];
+      const mUk = /(\d{2})[_.-](\d{2})[_.-](\d{4})/.exec(fileName);
+      if (mUk) return `${mUk[3]}-${mUk[2]}-${mUk[1]}`;
+    }
+    for (let r = 0; r < Math.min(5, (rows || []).length); r++) {
+      for (const cell of (rows[r] || [])) {
+        const txt = String(cell || '').trim();
+        const mIso = /\b(\d{4}-\d{2}-\d{2})\b/.exec(txt);
+        if (mIso) return mIso[1];
+        const mUk = /\b(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})\b/.exec(txt);
+        if (mUk) {
+          const parsed = parseFlexibleRegisterDateHeader(mUk[0], fbYear);
+          if (parsed) return parsed.dateIso;
+        }
+      }
+    }
+    return fallbackDateIso || dateISO(new Date());
+  }
+
+  function parseSchoolRegisterRows(rows, opts = {}){
+    const roster = opts.roster || buildRoster();
+    const fbYear = inferFallbackYear();
+    const source = opts.source || 'file';
+    const defaultDateIso = extractDateFromMetadataOrFilename(rows, opts.fileName || '', opts.defaultDateIso || dateISO(new Date()));
+    const byDate = {}; // dateIso -> { [pupilNum]: rec }
+    const matchedPupils = new Set();
+
+    if (!Array.isArray(rows) || !rows.length) {
+      return { ok: false, datesCount: 0, pupilsCount: 0, recordsCount: 0, byDate };
+    }
+
+    // Detect header row & any multi-date columns (supporting 1-row date headers AND 2-row merged Date + AM/PM subheaders!)
+    let headerRowIdx = 0;
+    let dateCols = []; // [{ col, dateIso, session }]
+    let subHeaderUsed = false;
+
+    for (let r = 0; r < Math.min(10, rows.length); r++) {
+      const row = rows[r] || [];
+      const nextRow = rows[r + 1] || [];
+      const candidateCols = [];
+      let lastCarryDate = '';
+      for (let c = 0; c < row.length; c++) {
+        const parsed = parseFlexibleRegisterDateHeader(row[c], fbYear);
+        const subTxt = String(nextRow[c] || '').trim().toUpperCase();
+        if (parsed) {
+          lastCarryDate = parsed.dateIso;
+          const sess = parsed.session || ((subTxt === 'AM' || subTxt === 'PM') ? subTxt : '');
+          if (subTxt === 'AM' || subTxt === 'PM') subHeaderUsed = true;
+          candidateCols.push({ col: c, dateIso: parsed.dateIso, session: sess });
+        } else if (lastCarryDate && (subTxt === 'AM' || subTxt === 'PM')) {
+          subHeaderUsed = true;
+          candidateCols.push({ col: c, dateIso: lastCarryDate, session: subTxt });
+        } else {
+          lastCarryDate = '';
+        }
+      }
+      if (candidateCols.length >= 2) {
+        headerRowIdx = r;
+        dateCols = candidateCols;
+        break;
+      }
+    }
+
+    if (!dateCols.length) {
+      // Single-day table: find best header row (never treat a row matching a pupil or a 1-cell title banner as column headers!)
+      let bestR = -1, bestScore = 0;
+      for (let r = 0; r < Math.min(10, rows.length); r++) {
+        const cells = (rows[r] || []).map(x => String(x || '').trim());
+        if (cells.filter(Boolean).length < 2) continue;
+        if (cells.some(c => matchRegisterPupilText(c, roster) > 0)) continue;
+        let sc = 0;
+        cells.forEach(c => {
+          if (/^(pupil|student|learner|full\s*name|name|surname|forename|first\s*name|last\s*name|candidate|upn|id|am|pm|am\s*mark|pm\s*mark|mark|status|reg|attendance|code|minutes\s*late|reason|note|notes)$/i.test(c)) sc += 6;
+        });
+        if (sc > bestScore) { bestScore = sc; bestR = r; }
+      }
+      headerRowIdx = bestScore > 0 ? bestR : -1;
+    }
+
+    const headers = headerRowIdx >= 0 ? (rows[headerRowIdx] || []).map(h => String(h || '').trim()) : [];
+    const findCol = re => headers.findIndex(h => re.test(h));
+    const surnameCol = findCol(/^(surname|last\s*name|family\s*name)$/i);
+    const forenameCol = findCol(/^(forename|first\s*name|given\s*name|preferred\s*name)$/i);
+    const fullNameCol = findCol(/\b(pupil|student|learner|full\s*name|name|id)\b/i);
+    const dataStartRow = headerRowIdx >= 0 ? (headerRowIdx + (subHeaderUsed ? 2 : 1)) : 0;
+
+    const extractRowPupilNum = row => {
+      if (surnameCol >= 0 && forenameCol >= 0) {
+        const combined = String(row[forenameCol] || '').trim() + ' ' + String(row[surnameCol] || '').trim();
+        const n = matchRegisterPupilText(combined, roster);
+        if (n) return n;
+      }
+      if (fullNameCol >= 0) {
+        const n = matchRegisterPupilText(row[fullNameCol], roster);
+        if (n) return n;
+      }
+      for (let c = 0; c < Math.min(4, row.length); c++) {
+        const n = matchRegisterPupilText(row[c], roster);
+        if (n) return n;
+      }
+      return 0;
+    };
+
+    if (dateCols.length >= 1) {
+      // Group columns by dateIso so AM + PM columns pair cleanly!
+      const groupedByDate = new Map();
+      dateCols.forEach(dc => {
+        if (!groupedByDate.has(dc.dateIso)) groupedByDate.set(dc.dateIso, { amCol: -1, pmCol: -1, singleCol: -1 });
+        const entry = groupedByDate.get(dc.dateIso);
+        if (dc.session === 'AM') entry.amCol = dc.col;
+        else if (dc.session === 'PM') entry.pmCol = dc.col;
+        else if (entry.singleCol < 0) entry.singleCol = dc.col;
+        else if (entry.pmCol < 0) { entry.amCol = entry.singleCol; entry.pmCol = dc.col; entry.singleCol = -1; }
+      });
+
+      for (let r = dataStartRow; r < rows.length; r++) {
+        const row = rows[r] || [];
+        const pn = extractRowPupilNum(row);
+        if (!pn) continue;
+        groupedByDate.forEach((cols, dIso) => {
+          const rawAm = cols.amCol >= 0 ? row[cols.amCol] : (cols.singleCol >= 0 ? row[cols.singleCol] : '');
+          const rawPm = cols.pmCol >= 0 ? row[cols.pmCol] : '';
+          const cls = classifyRegisterMarkCell(rawAm, rawPm);
+          if (!cls.valid) return;
+          byDate[dIso] = byDate[dIso] || {};
+          byDate[dIso][String(pn)] = sanitiseSingleRegRecord({ ...cls, source, updatedAt: new Date().toISOString() }, roster);
+          matchedPupils.add(pn);
+        });
+      }
+    } else {
+      // Single-day tabular rows
+      const amCol = findCol(/^(am|am\s*mark|morning|reg|session\s*1|mark|status|attendance|code)$/i);
+      const pmCol = findCol(/^(pm|pm\s*mark|afternoon|session\s*2)$/i);
+      const lateMinCol = findCol(/\b(min|mins|minutes\s*late|late\s*min)\b/i);
+      const noteCol = findCol(/\b(note|notes|reason|comment|where|location|detail)\b/i);
+      const dateCol = findCol(/^date$/i);
+
+      for (let r = dataStartRow; r < rows.length; r++) {
+        const row = rows[r] || [];
+        const pn = extractRowPupilNum(row);
+        if (!pn) continue;
+        let rowDateIso = defaultDateIso;
+        if (dateCol >= 0 && row[dateCol]) {
+          const dp = parseFlexibleRegisterDateHeader(row[dateCol], fbYear);
+          if (dp) rowDateIso = dp.dateIso;
+        }
+        let rawAm = amCol >= 0 ? row[amCol] : '';
+        const rawPm = pmCol >= 0 ? row[pmCol] : '';
+        const extraNote = noteCol >= 0 ? String(row[noteCol] || '').trim() : '';
+        if (!rawAm && amCol < 0) {
+          // Scan remaining cells in the row for the mark token
+          for (let c = 1; c < row.length; c++) {
+            if (c === surnameCol || c === forenameCol || c === fullNameCol) continue;
+            if (classifyRegisterMarkCell(row[c]).valid) { rawAm = row[c]; break; }
+          }
+        }
+        const combinedAm = extraNote ? (String(rawAm || '') + ' ' + extraNote).trim() : rawAm;
+        const cls = classifyRegisterMarkCell(combinedAm, rawPm);
+        if (!cls.valid) continue;
+        if (lateMinCol >= 0 && +row[lateMinCol] > 0) cls.minsLate = +row[lateMinCol];
+        byDate[rowDateIso] = byDate[rowDateIso] || {};
+        byDate[rowDateIso][String(pn)] = sanitiseSingleRegRecord({
+          ...cls,
+          note: extraNote,
+          source,
+          updatedAt: new Date().toISOString()
+        }, roster);
+        matchedPupils.add(pn);
+      }
+    }
+
+    let recordsCount = 0;
+    Object.values(byDate).forEach(m => { recordsCount += Object.keys(m).length; });
+    return {
+      ok: recordsCount > 0,
+      datesCount: Object.keys(byDate).length,
+      pupilsCount: matchedPupils.size,
+      recordsCount,
+      byDate
+    };
+  }
+
+  function parseSchoolRegisterInput(rawText, opts = {}){
+    const txt = String(rawText || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
+    if (!txt) return { ok: false, datesCount: 0, pupilsCount: 0, recordsCount: 0, byDate: {} };
+    const roster = opts.roster || buildRoster();
+    const defaultDateIso = opts.defaultDateIso || dateISO(new Date());
+    const source = opts.source || 'paste';
+
+    // 1. Try TSV / CSV structured parse first
+    const hasTabs = txt.includes('\t');
+    const sep = hasTabs ? '\t' : ',';
+    const delimRows = parseDelimited(txt, sep);
+    let tabRes = null;
+    if (delimRows.length >= 1 && delimRows.some(r => r.length >= 2)) {
+      tabRes = parseSchoolRegisterRows(delimRows, { ...opts, roster, defaultDateIso, source });
+      // Multi-date tables return immediately; single-day pastes also check free-text lines in case of mixed tab/space web copy!
+      if (tabRes.ok && tabRes.datesCount > 1) return tabRes;
+    }
+
+    // 2. Free-text screen grab parser (Ctrl+A, Ctrl+C from open browser register tab)
+    const lines = txt.split('\n').map(l => l.trim()).filter(Boolean);
+    const detectedDate = extractDateFromMetadataOrFilename(lines.slice(0, 8).map(l => [l]), '', defaultDateIso);
+    const byDate = {};
+    const matchedPupils = new Set();
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      // Split line by multiple spaces, pipe, dash, colon, or tab
+      const chunks = line.split(/\s{2,}|\t|\s+[|–—:-]\s+/).map(s => s.trim()).filter(Boolean);
+      let pn = 0, restText = '';
+      if (chunks.length >= 2) {
+        pn = matchRegisterPupilText(chunks[0], roster);
+        if (pn) restText = chunks.slice(1).join(' ');
+      }
+      if (!pn) {
+        // Check if line starts with a matched pupil name or "Pupil N" followed by status
+        const mPupilCode = /^(?:pupil\s*|p\s*#?\s*)(\d{1,2})\b[\s:,-]*(.*)$/i.exec(line);
+        if (mPupilCode && roster.allPupils.includes(+mPupilCode[1])) {
+          pn = +mPupilCode[1];
+          restText = mPupilCode[2] || '';
+        } else if (!isPrivacyShieldActive()) {
+          for (const candN of roster.allPupils) {
+            const rawK = String(roster.keyByNum[candN] || '').trim();
+            if (!rawK) continue;
+            const parts = rawK.split(/\s+/).filter(Boolean);
+            const variants = [rawK];
+            if (parts.length >= 2) variants.push(parts.slice(1).join(' ') + ', ' + parts[0], parts.slice(1).join(' ') + ' ' + parts[0]);
+            for (const v of variants) {
+              if (line.toLocaleLowerCase('en-GB').startsWith(v.toLocaleLowerCase('en-GB'))) {
+                const after = line.slice(v.length).trim();
+                if (!after || /^[\s,:|/\\()-]/.test( line.slice(v.length) )) {
+                  pn = candN;
+                  restText = after.replace(/^[,:|()-]+\s*/, '');
+                  break;
+                }
+              }
+            }
+            if (pn) break;
+          }
+        }
+      }
+      if (!pn) continue;
+      // If mark wasn't on the same line, inspect next 1-2 lines (web register cards often put name on line i, mark on line i+1)
+      let cls = classifyRegisterMarkCell(restText);
+      if (!cls.valid && i + 1 < lines.length && !matchRegisterPupilText(lines[i + 1], roster)) {
+        cls = classifyRegisterMarkCell(lines[i + 1]);
+        if (cls.valid) i++;
+      }
+      if (!cls.valid) continue;
+      byDate[detectedDate] = byDate[detectedDate] || {};
+      byDate[detectedDate][String(pn)] = sanitiseSingleRegRecord({ ...cls, source, updatedAt: new Date().toISOString() }, roster);
+      matchedPupils.add(pn);
+    }
+
+    if (tabRes?.ok) {
+      Object.entries(tabRes.byDate).forEach(([dIso, pMap]) => {
+        byDate[dIso] = { ...(byDate[dIso] || {}), ...pMap };
+        Object.keys(pMap).forEach(k => matchedPupils.add(+k));
+      });
+    }
+    const recordsCount = Object.values(byDate).reduce((s, m) => s + Object.keys(m).length, 0);
+    return {
+      ok: recordsCount > 0,
+      datesCount: Object.keys(byDate).length,
+      pupilsCount: matchedPupils.size,
+      recordsCount,
+      byDate
+    };
+  }
+
+  function resolveTermWeekDayForIso(dateIso){
+    const wMax = termCfg.weeksCount || 7;
+    for (let w = 1; w <= wMax; w++) {
+      for (const d of DAYS) {
+        if (termCfg.skipW1Mon && w === 1 && d === 'Monday') continue;
+        if (dateISO(lessonDate(w, d)) === dateIso) return { w, day: d };
+      }
+    }
+    return null;
+  }
+
+  function isWholeDayOutCategory(cat){
+    return ['ABS_ILL', 'ABS_OUT', 'ABS_AUTH', 'ABS_MED', 'OFFSITE_TRIP', 'OFFSITE_AP'].includes(cat);
+  }
+
+  function isAuthorisedWaiveCategory(cat){
+    return ['PART_TIME', 'OFFSITE_TRIP', 'OFFSITE_AP'].includes(cat);
+  }
+
+  function applyDayRegisterToRoll(dateIso, opts = {}){
+    const roster = buildRoster();
+    const st = readRegAttendanceStore();
+    const dayRecs = st.days[dateIso];
+    if (!dayRecs || !Object.keys(dayRecs).length) {
+      return { ok: false, msg: 'No register marks saved for ' + ukDateFormat(dateIso) + '.' };
+    }
+
+    let termTarget = resolveTermWeekDayForIso(dateIso);
+    const todayIso = dateISO(new Date());
+    if (!termTarget && opts.fallbackToActiveToday !== false && dateIso === todayIso) {
+      const active = currentActiveSlot(new Date());
+      const fbW = active?.slot?.w || defaultActiveWeekNum();
+      const fbDay = active?.slot?.day || DAYS[Math.max(0, Math.min(4, new Date().getDay() - 1))] || 'Monday';
+      termTarget = { w: fbW, day: fbDay };
+    }
+    if (!termTarget) {
+      return { ok: true, historicalOnly: true, msg: 'Saved historical register marks for ' + ukDateFormat(dateIso) + '.' };
+    }
+
+    const { w, day } = termTarget;
+    if (!opts.skipUndo) saveTriUndoSnapshot('09:40 Register synced (' + ukDateFormat(dateIso) + ')');
+
+    const tallies = read(KEYS.tally, {}) || {};
+    const tracker = ensureTrackerState(roster);
+    const sendQueue = read(KEYS.qcQueue, {}) || {};
+    const now = new Date();
+    const sameCalendarDay = todayIso === dateISO(lessonDate(w, day));
+    let inCount = 0, outCount = 0, lateCount = 0, elsewhereCount = 0, waivedCount = 0;
+
+    Object.entries(dayRecs).forEach(([pnStr, rec]) => {
+      const n = +pnStr;
+      const grp = roster.groupByNum[n];
+      if (!grp) return;
+      const pSlots = pupilSlotsForDay(n, w, day, times, roster);
+      if (!pSlots.length) return;
+
+      const wholeOut = isWholeDayOutCategory(rec.cat) || (rec.cat === 'PART_TIME' && (!rec.periodsOut || !rec.periodsOut.length));
+      const waiveSlot = isAuthorisedWaiveCategory(rec.cat);
+      const specPeriods = new Set(Array.isArray(rec.periodsOut) ? rec.periodsOut : []);
+
+      if (wholeOut) outCount++;
+      else if (rec.cat === 'LATE') { inCount++; lateCount++; }
+      else if (rec.cat === 'ELSEWHERE' || specPeriods.size > 0) { inCount++; elsewhereCount++; }
+      else inCount++;
+
+      pSlots.forEach(s => {
+        const tk = [s.w, s.day, s.p, n].join('|');
+        const existingTally = tallies[tk];
+        const slotIsOut = wholeOut || specPeriods.has(s.p);
+        const code = lessonCode(s.w, grp, s.subject, s.lesson);
+        const mk = trackerRowKeyFor(tracker, s.w, s.day, s.p, n, grp, roster);
+
+        if (slotIsOut) {
+          // Do not overwrite an earlier lesson already taught & marked Got it/Partly/Not yet on the same live day
+          if (sameCalendarDay && now >= s.end && existingTally && ['got', 'nearly', 'again'].includes(existingTally.state)) return;
+          const safeNote = rec.cat === 'PART_TIME'
+            ? 'Authorised: Part-time timetable (C2)'
+            : (rec.cat === 'OFFSITE_TRIP' ? 'Authorised: Educational visit / off-site'
+              : (rec.cat === 'OFFSITE_AP' ? 'Authorised: Approved off-site provision'
+                : (specPeriods.has(s.p) && !wholeOut ? ('In school: ' + (WHERE_TAG_LABELS[rec.whereTag] || 'Extraction')) : (existingTally?.note || ''))));
+
+          if (waiveSlot) {
+            tracker.marks[mk] = {
+              ...(tracker.marks[mk] || {}),
+              path: grp, subj: s.subject, lesson: s.lesson, code,
+              reason: 'authorised', state: 'done', done: true, waived: true,
+              waiveReason: safeNote, doneAt: dateIso, note: safeNote
+            };
+            waivedCount++;
+          } else {
+            const prevMark = tracker.marks[mk];
+            if (!prevMark || (!prevMark.done && prevMark.state !== 'done')) {
+              const fl = typeof c1CardFlags === 'function' ? c1CardFlags(code) : { hands_on: false, evidence: false };
+              tracker.marks[mk] = {
+                ...(prevMark || {}),
+                path: grp, subj: s.subject, lesson: s.lesson, code,
+                reason: specPeriods.has(s.p) && !wholeOut ? 'elsewhere' : 'absent',
+                state: 'missed', done: false,
+                given: Number(prevMark?.given) || 0,
+                givenIn: Array.isArray(prevMark?.givenIn) ? prevMark.givenIn : [],
+                evidenceOwed: !!(prevMark?.evidenceOwed || fl.evidence),
+                note: safeNote || prevMark?.note || ''
+              };
+            }
+          }
+          tallies[tk] = { ...(existingTally || {}), code, path: grp, subj: s.subject, state: 'absent', note: safeNote, ts: now.toISOString(), updatedAt: now.toISOString() };
+          enqueueLessonInQC(sendQueue, s.w, s.day, s.p, grp, s.subject, s.lesson, code);
+        } else {
+          // Pupil is confirmed IN for this period: clear any morning absent hold (preserving earlier ended missed periods on live day unless explicitly in P1..P6)
+          const canClearSlot = !sameCalendarDay || s.end > now || !specPeriods.size;
+          if (canClearSlot && existingTally?.state === 'absent') {
+            if (existingTally.note && !/^Authorised:|^In school:/.test(existingTally.note)) {
+              delete existingTally.state;
+              delete existingTally.tracker;
+            } else {
+              delete tallies[tk];
+            }
+            const prefix = [s.w, s.day, s.p].join('|') + '|';
+            Object.keys(tracker.marks || {}).forEach(k => {
+              if (!k.startsWith(prefix)) return;
+              if (matchTrackerPupilNumber(k.slice(prefix.length), tracker, roster) !== n) return;
+              const m = tracker.marks[k];
+              if (m && !m.done && (m.state || 'missed') === 'missed') delete tracker.marks[k];
+            });
+          }
+        }
+      });
+    });
+
+    tracker.dirtySinceBackup = true;
+    write(KEYS.tracker, tracker);
+    write(KEYS.tally, tallies);
+    write(KEYS.qcQueue, sendQueue);
+    renderAll();
+    window.mbmRefreshPacks?.();
+    if (typeof scheduleAutoPhoneSync === 'function') scheduleAutoPhoneSync();
+
+    const msg = '✓ Synced 09:40 register for ' + ukDateFormat(dateIso) + ' (W' + w + ' ' + day + '): '
+      + inCount + ' in' + (lateCount ? (' (' + lateCount + ' late)') : '')
+      + (elsewhereCount ? (', ' + elsewhereCount + ' with period extraction') : '')
+      + ', ' + outCount + ' out'
+      + (waivedCount ? (' · ' + waivedCount + ' part-time/off-site slot(s) auto-waived') : '') + '.';
+    return { ok: true, w, day, inCount, outCount, lateCount, elsewhereCount, waivedCount, msg };
+  }
+
+  function mergeParsedRegisterResult(parsed, opts = {}){
+    if (!parsed || !parsed.ok) return { ok: false, msg: 'No matching class pupil attendance marks found. Check Privacy Shield is OFF when matching local names.' };
+    if (!opts.skipUndo) saveTriUndoSnapshot('Imported register (' + parsed.datesCount + ' date(s))');
+    const st = readRegAttendanceStore();
+    Object.entries(parsed.byDate).forEach(([dIso, pMap]) => {
+      st.days[dIso] = { ...(st.days[dIso] || {}), ...pMap };
+    });
+    if (opts.watchedFileMeta) st.cfg.watchedFileMeta = opts.watchedFileMeta;
+    writeRegAttendanceStore(st);
+
+    const todayIso = dateISO(new Date());
+    let rollRes = null;
+    // Apply historical C2/Off-site waivers automatically across term dates + sync today's roll if present!
+    Object.keys(parsed.byDate).sort().forEach(dIso => {
+      if (dIso === todayIso && st.cfg.autoApplyToday !== false && opts.applyToday !== false) {
+        rollRes = applyDayRegisterToRoll(dIso, { skipUndo: true, fallbackToActiveToday: true });
+      } else if (resolveTermWeekDayForIso(dIso)) {
+        // For past dates, auto-waive any confirmed C2 / Off-Site ghost catch-ups while preserving teacher's lesson tallies!
+        const dayRecs = st.days[dIso] || {};
+        const hasWaivable = Object.values(dayRecs).some(r => isAuthorisedWaiveCategory(r.cat));
+        if (hasWaivable) waiveAuthorisedForSingleDate(dIso, dayRecs);
+      }
+    });
+
+    renderAll();
+    if ($('aaaTriangulationDialog')?.open) renderTriangulationModal();
+    if (typeof scheduleAutoPhoneSync === 'function') scheduleAutoPhoneSync();
+
+    const msg = rollRes?.msg
+      ? (rollRes.msg + (parsed.datesCount > 1 ? (' (+ ' + (parsed.datesCount - 1) + ' historical date(s) triangulated)') : ''))
+      : ('✓ Imported ' + parsed.recordsCount + ' attendance mark(s) across ' + parsed.datesCount + ' date(s) for ' + parsed.pupilsCount + ' pupil(s) (Pupil N safe).');
+    return { ok: true, ...parsed, rollRes, msg };
+  }
+
+  function waiveAuthorisedForSingleDate(dateIso, dayRecs){
+    const td = resolveTermWeekDayForIso(dateIso);
+    if (!td) return 0;
+    const roster = buildRoster();
+    const tracker = ensureTrackerState(roster);
+    let count = 0;
+    Object.entries(dayRecs || {}).forEach(([pnStr, rec]) => {
+      if (!isAuthorisedWaiveCategory(rec.cat)) return;
+      const pn = +pnStr;
+      const specP = Array.isArray(rec.periodsOut) && rec.periodsOut.length ? new Set(rec.periodsOut) : null;
+      Object.entries(tracker.marks || {}).forEach(([mk, m]) => {
+        if (!m || m.done || m.state === 'done') return;
+        const pp = mk.split('|');
+        if (+pp[0] !== td.w || pp[1] !== td.day) return;
+        if (specP && !specP.has(+pp[2])) return;
+        if (matchTrackerPupilNumber(pp.slice(3).join('|'), tracker, roster) !== pn) return;
+        const reason = WHERE_TAG_LABELS[rec.whereTag] || 'Authorised timetable / off-site';
+        tracker.marks[mk] = { ...m, done: true, state: 'done', waived: true, waiveReason: reason, doneAt: dateIso };
+        count++;
+      });
+    });
+    if (count > 0) {
+      tracker.dirtySinceBackup = true;
+      write(KEYS.tracker, tracker);
+    }
+    return count;
+  }
+
+  async function ingestRegisterFile(file, opts = {}){
+    if (!file) return { ok: false, msg: 'No file selected.' };
+    const ext = (fileExt(file.name) || (file.name.toLowerCase().endsWith('.xlsx') ? 'xlsx' : 'csv')).toLowerCase();
+    try {
+      let allRows = [];
+      if (ext === 'xlsx') {
+        const zipMap = await readZipEntries(await file.arrayBuffer());
+        const sheets = await extractXlsxSheetsData(zipMap, 2500);
+        // Try first sheet with attendance marks
+        for (const sh of sheets) {
+          const parsed = parseSchoolRegisterRows(sh.rows || [], {
+            fileName: file.name,
+            source: opts.source || 'file',
+            defaultDateIso: opts.defaultDateIso
+          });
+          if (parsed.ok) {
+            return mergeParsedRegisterResult(parsed, opts);
+          }
+          if (!allRows.length && sh.rows?.length) allRows = sh.rows;
+        }
+      } else {
+        const txt = await file.text();
+        const parsed = parseSchoolRegisterInput(txt, {
+          fileName: file.name,
+          source: opts.source || 'file',
+          defaultDateIso: opts.defaultDateIso
+        });
+        if (parsed.ok) return mergeParsedRegisterResult(parsed, opts);
+      }
+      return { ok: false, msg: 'Could not match attendance rows in "' + file.name + '". Check Privacy Shield is OFF if matching pupil names.' };
+    } catch (err) {
+      return { ok: false, msg: 'Could not read attendance sheet: ' + (err?.message || err) };
+    }
+  }
+
+  // --- Background Watched-Folder Auto-Ingest (Same-PC Sanctioned File Handle Watcher) ---
+  var REG_FILE_NAME_RE = /(?:^|[^a-z0-9])(attendance|register|roll[_ -]?call|marks[_ -]?by[_ -]?date|morning[_ -]?reg|daily[_ -]?reg|session[_ -]?marks)(?:$|[^a-z0-9])/i;
+
+  async function restoreWatchedRegDirHandle(){
+    if (regWatchDirHandle) return regWatchDirHandle;
+    try {
+      const saved = await idbGet(HANDLE_STORE, REG_WATCH_DIR_IDB_KEY);
+      if (saved && typeof saved.values === 'function') regWatchDirHandle = saved;
+    } catch (e) {}
+    return regWatchDirHandle;
+  }
+
+  async function attachRegWatchFolderForTest(dirHandle){
+    regWatchDirHandle = dirHandle || null;
+    try {
+      if (dirHandle) await idbSet(HANDLE_STORE, REG_WATCH_DIR_IDB_KEY, dirHandle);
+      else await idbDelete(HANDLE_STORE, REG_WATCH_DIR_IDB_KEY);
+    } catch (e) {}
+    updateRegWatchBadge();
+    return await pollWatchedRegisterFiles({ manual: true });
+  }
+
+  async function pickWatchedRegFolder(){
+    if (typeof window.showDirectoryPicker !== 'function') {
+      if ($('aaaPostReg940Status')) $('aaaPostReg940Status').textContent = 'Folder watching requires a Chromium desktop browser — use Import (.csv/.xlsx) or Paste Register instead.';
+      return false;
+    }
+    try {
+      const dh = await window.showDirectoryPicker({ mode: 'read' });
+      regWatchDirHandle = dh;
+      try { await idbSet(HANDLE_STORE, REG_WATCH_DIR_IDB_KEY, dh); } catch (e) {}
+      updateRegWatchBadge();
+      const res = await pollWatchedRegisterFiles({ manual: true });
+      const msg = res?.ingested
+        ? res.msg
+        : ('✓ Watching folder "' + dh.name + '" — any newly saved attendance .csv/.xlsx file will auto-sync at 09:40 and every 20s.');
+      if ($('aaaPostReg940Status')) $('aaaPostReg940Status').textContent = msg;
+      if ($('aaaTriStatus')) $('aaaTriStatus').textContent = msg;
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function updateRegWatchBadge(){
+    const b = $('aaaTriWatchBadge'), topBtn = $('aaaWatchRegFolderBtn');
+    const name = regWatchDirHandle?.name || '';
+    if (b) {
+      b.className = name ? 'pill ok' : 'pill';
+      b.textContent = name ? ('👁️ Watching: ' + name + ' (+ Cloud/Sync folders)') : 'Scanning linked Cloud/Sync folders (link Downloads/Attendance to watch)';
+    }
+    if (topBtn) {
+      topBtn.textContent = name ? ('👁️ Watching: ' + name) : '👁️ Watch Register Folder';
+    }
+  }
+
+  async function collectCandidateRegisterFilesFromDir(dirH, outList, depth = 0){
+    if (!dirH || typeof dirH.values !== 'function' || depth > 1) return;
+    try {
+      if (typeof dirH.queryPermission === 'function') {
+        const perm = await dirH.queryPermission({ mode: 'read' });
+        if (perm !== 'granted') return;
+      }
+      for await (const entry of dirH.values()) {
+        if (!entry) continue;
+        if (entry.kind === 'file' && /\.(csv|tsv|xlsx)$/i.test(entry.name) && REG_FILE_NAME_RE.test(entry.name)) {
+          try {
+            const f = await entry.getFile();
+            outList.push({ file: f, dirName: dirH.name || 'Folder' });
+          } catch (fe) {}
+        } else if (entry.kind === 'directory' && depth === 0 && /^(attendance|registers?|_inbox|exports?)$/i.test(entry.name)) {
+          await collectCandidateRegisterFilesFromDir(entry, outList, depth + 1);
+        }
+      }
+    } catch (e) {}
+  }
+
+  async function pollWatchedRegisterFiles(opts = {}){
+    await restoreWatchedRegDirHandle();
+    updateRegWatchBadge();
+    const dirs = [];
+    const seenDir = new Set();
+    [regWatchDirHandle, typeof schoolCloudHandle !== 'undefined' ? schoolCloudHandle : null, typeof linkedDriveHandle !== 'undefined' ? linkedDriveHandle : null, typeof homeRelayHandle !== 'undefined' ? homeRelayHandle : null].forEach(d => {
+      if (d && !seenDir.has(d)) { seenDir.add(d); dirs.push(d); }
+    });
+    if (!dirs.length) return { ok: true, ingested: false, reason: 'no_dirs' };
+
+    const candidates = [];
+    for (const d of dirs) await collectCandidateRegisterFilesFromDir(d, candidates, 0);
+    if (!candidates.length) {
+      if (opts.manual && $('aaaTriStatus')) {
+        $('aaaTriStatus').textContent = 'Scanned watched folder(s) — no file named Attendance / Register (.csv or .xlsx) found yet.';
+      }
+      return { ok: true, ingested: false, reason: 'no_matching_files' };
+    }
+
+    candidates.sort((a, b) => (b.file.lastModified || 0) - (a.file.lastModified || 0));
+    const newest = candidates[0];
+    const sig = newest.file.name + '|' + (newest.file.lastModified || 0) + '|' + (newest.file.size || 0);
+    const st = readRegAttendanceStore();
+    if (!opts.force && st.cfg.watchedFileMeta?.sig === sig) {
+      if (opts.manual && $('aaaTriStatus')) {
+        $('aaaTriStatus').textContent = '✓ Up to date with "' + newest.file.name + '" (already synced).';
+      }
+      return { ok: true, ingested: false, reason: 'already_ingested', fileName: newest.file.name };
+    }
+
+    const res = await ingestRegisterFile(newest.file, {
+      source: 'watched_folder',
+      watchedFileMeta: { sig, name: newest.file.name, syncedAt: new Date().toISOString() }
+    });
+    if (res.ok) {
+      const statusMsg = '⚡ Auto-synced "' + newest.file.name + '" from ' + newest.dirName + ' — ' + res.msg.replace(/^✓\s*/, '');
+      if ($('aaaPostReg940Status')) $('aaaPostReg940Status').textContent = statusMsg;
+      if ($('aaaTriStatus')) $('aaaTriStatus').textContent = statusMsg;
+      return { ok: true, ingested: true, fileName: newest.file.name, msg: statusMsg, details: res };
+    }
+    return { ok: false, ingested: false, msg: res.msg };
+  }
+
+  // --- Returning Today Helper & Room Brief / TA Huddle Helpers ---
+  function getPupilsConfirmedInTodaySet(w, day, now = new Date(), tallies = read(KEYS.tally, {}) || {}, tracker = ensureTrackerState(buildRoster()), roster = buildRoster()){
+    const todayIso = dateISO(now);
+    const st = readRegAttendanceStore();
+    const todayReg = st.days[todayIso] || null;
+    const set = new Set();
+    roster.allPupils.forEach(n => {
+      const att = pupilTodayAttendance(n, w, day, now, tallies, tracker, roster);
+      if (att.outNow) return;
+      if (todayReg && todayReg[String(n)] && isWholeDayOutCategory(todayReg[String(n)].cat)) return;
+      set.add(n);
+    });
+    return set;
+  }
+
+  function isSlotAuthorisedSkipByRegister(w, day, p, pupilNum){
+    const dIso = dateISO(lessonDate(w, day));
+    const rec = readRegAttendanceStore().days[dIso]?.[String(pupilNum)];
+    if (!rec) return false;
+    if (isAuthorisedWaiveCategory(rec.cat)) {
+      if (!rec.periodsOut || !rec.periodsOut.length) return true;
+      return rec.periodsOut.includes(+p);
+    }
+    return false;
+  }
+
+  function getPupilSlotRegisterBadgeInfo(pupilNum, w, day, p, now = new Date()){
+    const slotIso = dateISO(lessonDate(w, day));
+    const st = readRegAttendanceStore();
+    const rec = st.days[slotIso]?.[String(pupilNum)];
+    if (rec) {
+      if (Array.isArray(rec.periodsOut) && rec.periodsOut.includes(+p) && !isWholeDayOutCategory(rec.cat)) {
+        const lbl = WHERE_TAG_LABELS[rec.whereTag] || 'Planned extraction';
+        return {
+          kind: rec.cat === 'PART_TIME' ? 'parttime' : 'elsewhere',
+          pillText: rec.cat === 'PART_TIME' ? ('🕒 Part-time (P' + p + ')') : ('🟣 P' + p + ': ' + lbl.split('/')[0].trim()),
+          title: lbl,
+          huddleCue: lbl
+        };
+      }
+      if (rec.cat === 'LATE') {
+        const mTxt = rec.minsLate ? (' +' + rec.minsLate + 'm') : '';
+        return {
+          kind: 'late',
+          pillText: '🟠 Late 09:40' + mTxt,
+          title: 'Arrived after morning register' + mTxt,
+          huddleCue: 'Arrived late' + mTxt + ' — calm settle first'
+        };
+      }
+      if (rec.cat === 'PART_TIME') {
+        return { kind: 'parttime', pillText: '🕒 Part-time (C2)', title: 'Agreed part-time timetable', huddleCue: 'Part-time timetable' };
+      }
+      if (rec.cat === 'ELSEWHERE' && rec.whereTag) {
+        const lbl = WHERE_TAG_LABELS[rec.whereTag] || 'Extraction';
+        return { kind: 'elsewhere', pillText: '🟣 ' + lbl.split('/')[0].trim(), title: lbl, huddleCue: lbl };
+      }
+    }
+    // Check if pupil is IN today and returning with open missed-lesson catch-ups
+    if (slotIso === dateISO(now)) {
+      const roster = buildRoster();
+      const tracker = ensureTrackerState(roster);
+      const hasOpenMissed = Object.entries(tracker.marks || {}).some(([mk, m]) => m && !m.done && m.state !== 'done' && !m.waived && matchTrackerPupilNumber(mk.split('|').slice(3).join('|'), tracker, roster) === +pupilNum);
+      if (hasOpenMissed && rec && (rec.cat === 'IN' || rec.cat === 'LATE')) {
+        return { kind: 'returning', pillText: '🎒 Confirmed IN · Catch-up ready', title: 'Confirmed present at 09:40 with open catch-up bridge', huddleCue: 'Confirmed IN today — 5-min arrival bridge ready' };
+      }
+    }
+    return null;
+  }
+
+  // --- 4-Signal Multi-Date Absence Triangulator ---
+  function classifySingleSlotTriangulation(w, day, p, n, ctx){
+    const dIso = dateISO(lessonDate(w, day));
+    const regRec = ctx.regStore.days[dIso]?.[String(n)] || null;
+    const pSlots = pupilSlotsForDay(n, w, day, times, ctx.roster);
+    const sameDayPresentPeriods = [];
+    const sameDayAbsentPeriods = [];
+
+    pSlots.forEach(s => {
+      if (resolveSlotOverride(s.w, s.day, s.p)) return;
+      const t = ctx.tallies[[s.w, s.day, s.p, n].join('|')];
+      if (!t || !t.state) return;
+      if (['got', 'nearly', 'again'].includes(t.state)) sameDayPresentPeriods.push(s.p);
+      else if (t.state === 'absent') sameDayAbsentPeriods.push(s.p);
+    });
+
+    const pausesThatDay = (ctx.regPauses.log || []).filter(lg => +lg.n === n && lg.date === dIso);
+    const pracThatDay = (ctx.practicals || []).some(pr => pr?.date === dIso && resolveValidPracticalPupil(pr?.pupil, ctx.roster) === n);
+    const bookThatDay = Object.entries(ctx.books || {}).some(([bk, bv]) => bk.startsWith(w + '|' + day + '|') && bv?.books?.[String(n)]);
+    const activeInts = (ctx.interventions[String(n)] || []).filter(it => it && it.title);
+
+    const inSchoolFootprint = [];
+    if (sameDayPresentPeriods.length) inSchoolFootprint.push('Tallied IN: ' + sameDayPresentPeriods.map(x => 'P' + x).join(', '));
+    if (pausesThatDay.length) inSchoolFootprint.push('Reg pause logged (' + pausesThatDay.reduce((a, b) => a + (+b.durationMin || 0), 0) + 'm)');
+    if (pracThatDay) inSchoolFootprint.push('Practical logged');
+    if (bookThatDay) inSchoolFootprint.push('Book marked');
+
+    let verdictCode = 'absent';
+    let verdictPillClass = 'v-absent';
+    let verdictLabel = '🔴 Truly Absent (Out of school)';
+    let whereTag = regRec?.whereTag || '';
+
+    // 1. Explicit Part-Time (C2) or Off-Site (V/B/W/D)
+    if (regRec && (regRec.cat === 'PART_TIME' || whereTag === 'part_time')) {
+      verdictCode = 'parttime';
+      verdictPillClass = 'v-parttime';
+      verdictLabel = '🕒 Part-Time Timetable (' + (regRec.am || 'C2') + ')';
+      whereTag = 'part_time';
+    } else if (regRec && (regRec.cat === 'OFFSITE_TRIP' || regRec.cat === 'OFFSITE_AP' || whereTag === 'trip' || whereTag === 'ap')) {
+      verdictCode = 'offsite';
+      verdictPillClass = 'v-offsite';
+      verdictLabel = '🔵 Approved Off-Site / Provision (' + (regRec.am || 'V') + ')';
+    } else if (
+      // 2. Late arrival: missed P1 (or P1-P2) while present in later periods that day, AND either Register=L/U OR P1 missed + later present with no earlier present!
+      (p <= 2 && sameDayPresentPeriods.some(sp => sp > p) && !sameDayPresentPeriods.some(sp => sp < p))
+      && (regRec?.cat === 'LATE' || (!regRec && p === 1))
+    ) {
+      verdictCode = 'late';
+      verdictPillClass = 'v-late';
+      const mTxt = regRec?.minsLate ? (' · ' + regRec.minsLate + 'm late') : '';
+      verdictLabel = '🟠 Late Arrival (Missed P' + p + mTxt + ')';
+    } else if (
+      // 3. In School — Elsewhere / Extraction!
+      (regRec && (regRec.cat === 'IN' || regRec.cat === 'ELSEWHERE' || (regRec.cat === 'LATE' && p >= 2)))
+      || inSchoolFootprint.length > 0
+    ) {
+      verdictCode = 'elsewhere';
+      verdictPillClass = 'v-elsewhere';
+      if (!whereTag && pausesThatDay.some(lg => +lg.p === +p)) whereTag = 'sensory';
+      else if (!whereTag && activeInts.length) {
+        const titles = activeInts.map(i => i.title).join(' ');
+        if (/\b(salt|speech|ot|therapy)\b/i.test(titles)) whereTag = 'therapy';
+        else whereTag = 'intervention';
+      }
+      const tagNice = whereTag ? (WHERE_TAG_LABELS[whereTag] || 'Extraction') : 'Extraction / Elsewhere';
+      verdictLabel = '🟣 In School — ' + tagNice;
+    } else if (regRec && isWholeDayOutCategory(regRec.cat)) {
+      verdictCode = 'absent';
+      verdictPillClass = 'v-absent';
+      const codeNice = regRec.cat === 'ABS_ILL' ? 'Illness (I)' : (regRec.cat === 'ABS_MED' ? 'Medical (M)' : ('Register ' + (regRec.am || 'Out')));
+      verdictLabel = '🔴 Confirmed Absent (' + codeNice + ')';
+    } else {
+      verdictCode = 'absent';
+      verdictPillClass = 'v-absent';
+      verdictLabel = sameDayAbsentPeriods.length >= 2
+        ? '🔴 Likely Absent (Out all ' + sameDayAbsentPeriods.length + ' tallied periods)'
+        : '🔴 Absent in Lesson (Import register to confirm)';
+    }
+
+    const regEvidence = regRec
+      ? ('09:40 Reg: ' + (regRec.am || '/') + (regRec.pm ? (' / ' + regRec.pm) : '') + (regRec.minsLate ? (' (' + regRec.minsLate + 'm late)') : ''))
+      : '09:40 Reg: Not imported for date';
+    const evidenceParts = [regEvidence, ...inSchoolFootprint];
+    if (!inSchoolFootprint.length && sameDayAbsentPeriods.length) {
+      evidenceParts.push('Out in: ' + sameDayAbsentPeriods.map(x => 'P' + x).join(', '));
+    }
+    if (activeInts.length && verdictCode === 'elsewhere') {
+      evidenceParts.push('Provision on file: ' + redactPublic(activeInts[0].title, ctx.roster));
+    }
+
+    return {
+      dateIso: dIso,
+      verdictCode,
+      verdictPillClass,
+      verdictLabel,
+      whereTag,
+      regRec,
+      sameDayPresentPeriods,
+      sameDayAbsentPeriods,
+      evidenceSummary: evidenceParts.join(' · ')
+    };
+  }
+
+  function describeSlotTriangulationShort(w, day, p, n){
+    const roster = buildRoster();
+    const ctx = {
+      roster,
+      regStore: readRegAttendanceStore(),
+      tallies: read(KEYS.tally, {}) || {},
+      regPauses: readRegPauses(),
+      practicals: read(KEYS.practical, []) || [],
+      books: read('mbm_book_marking_v1', {}) || {},
+      interventions: readInterventions()
+    };
+    const res = classifySingleSlotTriangulation(w, day, p, n, ctx);
+    if (res.verdictCode === 'elsewhere') return 'In school — ' + (WHERE_TAG_LABELS[res.whereTag] || 'extraction');
+    if (res.verdictCode === 'late') return 'Missed while arriving late';
+    if (res.verdictCode === 'parttime') return 'Part-time timetable';
+    if (res.verdictCode === 'offsite') return 'Approved off-site';
+    if (res.regRec && isWholeDayOutCategory(res.regRec.cat)) return 'Confirmed absent from school';
+    return 'Missed while absent';
+  }
+
+  function compileAbsenceTriangulationModel(opts = {}){
+    const roster = buildRoster();
+    const regStore = readRegAttendanceStore();
+    const tallies = read(KEYS.tally, {}) || {};
+    const tracker = ensureTrackerState(roster);
+    const regPauses = readRegPauses();
+    const practicals = read(KEYS.practical, []) || [];
+    const books = read('mbm_book_marking_v1', {}) || {};
+    const interventions = readInterventions();
+    const pupilFilter = +opts.pupil || 0;
+    const verdictFilter = opts.verdict || 'all';
+    const forceAnon = !!opts.forceAnon || isPrivacyShieldActive();
+
+    const ctx = { roster, regStore, tallies, regPauses, practicals, books, interventions };
+
+    // Index open & waived tracker marks by w|day|p|n
+    const trackerBySlot = new Map();
+    Object.entries(tracker.marks || {}).forEach(([mk, m]) => {
+      if (!m) return;
+      const pp = mk.split('|');
+      const pn = matchTrackerPupilNumber(pp.slice(3).join('|'), tracker, roster);
+      if (!pn) return;
+      trackerBySlot.set([+pp[0] || 1, pp[1] || 'Monday', +pp[2] || 1, pn].join('|'), { key: mk, mark: m });
+    });
+
+    const candidateKeys = new Set();
+    Object.entries(tallies).forEach(([tk, rec]) => {
+      if (!rec) return;
+      const pp = tk.split('|');
+      const w = +pp[0] || 1, day = pp[1] || 'Monday', p = +pp[2] || 1, n = +pp[3] || 0;
+      if (!roster.allPupils.includes(n)) return;
+      if (rec.state === 'absent') candidateKeys.add(tk);
+      else if (['got', 'nearly', 'again'].includes(rec.state)) {
+        const dIso = dateISO(lessonDate(w, day));
+        const rRec = regStore.days[dIso]?.[String(n)];
+        if (rRec && isWholeDayOutCategory(rRec.cat)) candidateKeys.add(tk);
+      }
+    });
+    trackerBySlot.forEach((entry, tk) => {
+      if (!entry.mark.done && entry.mark.state !== 'done' && !entry.mark.waived) candidateKeys.add(tk);
+    });
+
+    const allRows = [];
+    candidateKeys.forEach(tk => {
+      const pp = tk.split('|');
+      const w = +pp[0] || 1, day = pp[1] || 'Monday', p = +pp[2] || 1, n = +pp[3] || 0;
+      if (pupilFilter && n !== pupilFilter) return;
+      if (resolveSlotOverride(w, day, p)) return;
+      const sl = slotsOnDay(w, day, times).find(s => s.p === p);
+      if (!sl) return;
+      const grp = roster.groupByNum[n] || (sl.path === 'ALL' ? 'GROW' : sl.path);
+      const tRec = tallies[tk] || {};
+      const code = tRec.code || activeLessonCode(sl, grp);
+      const lessonTitle = scrubPublicPathwayWords(redactPublic(plainLessonTitle(code), roster));
+      const trInfo = trackerBySlot.get(tk) || null;
+      const hasOpenCatchup = !!(trInfo && !trInfo.mark.done && trInfo.mark.state !== 'done' && !trInfo.mark.waived);
+      const dIso = dateISO(lessonDate(w, day));
+      const regRec = regStore.days[dIso]?.[String(n)] || null;
+
+      // Safeguarding / Register Mismatch check: Register says whole-day Out, Lesson Tally says Present!
+      if (tRec && ['got', 'nearly', 'again'].includes(tRec.state) && regRec && isWholeDayOutCategory(regRec.cat)) {
+        allRows.push({
+          uKey: tk,
+          dateIso: dIso,
+          ukDate: ukDateFormat(dIso),
+          w, day, p, n,
+          displayLabel: forceAnon ? ('Pupil ' + n) : localDisplayLabel(n, roster),
+          anonLabel: 'Pupil ' + n,
+          publicPath: PUBLIC_PATH_MAP[grp] || 'TRACK',
+          subj: sl.subject,
+          lessonTitle,
+          verdictCode: 'mismatch',
+          verdictPillClass: 'v-mismatch',
+          verdictLabel: '⚠️ Register Out (' + (regRec.am || 'Abs') + ') vs Tallied Present!',
+          whereTag: '',
+          evidenceSummary: '09:40 Register shows ' + (regRec.am || 'Out') + ' (Out of school), yet Period ' + p + ' ' + sl.subject + ' was tallied "' + stateLabel(tRec.state) + '". Verify register mark!',
+          hasOpenCatchup: false,
+          trackerKey: trInfo?.key || '',
+          waivableGhost: false
+        });
+        return;
+      }
+
+      const tri = classifySingleSlotTriangulation(w, day, p, n, ctx);
+      const waivableGhost = hasOpenCatchup && (tri.verdictCode === 'parttime' || tri.verdictCode === 'offsite' || (tri.verdictCode === 'elsewhere' && !!tri.whereTag));
+
+      allRows.push({
+        uKey: tk,
+        dateIso: dIso,
+        ukDate: ukDateFormat(dIso),
+        w, day, p, n,
+        displayLabel: forceAnon ? ('Pupil ' + n) : localDisplayLabel(n, roster),
+        anonLabel: 'Pupil ' + n,
+        publicPath: PUBLIC_PATH_MAP[grp] || 'TRACK',
+        subj: sl.subject,
+        lessonTitle,
+        verdictCode: tri.verdictCode,
+        verdictPillClass: tri.verdictPillClass,
+        verdictLabel: tri.verdictLabel,
+        whereTag: tri.whereTag,
+        evidenceSummary: tri.evidenceSummary,
+        hasOpenCatchup,
+        waivedAlready: !!(trInfo?.mark?.waived),
+        trackerKey: trInfo?.key || '',
+        waivableGhost
+      });
+    });
+
+    allRows.sort((a, b) => b.dateIso.localeCompare(a.dateIso) || a.p - b.p || a.n - b.n);
+
+    const counts = {
+      total: allRows.length,
+      absent: allRows.filter(r => r.verdictCode === 'absent').length,
+      elsewhere: allRows.filter(r => r.verdictCode === 'elsewhere').length,
+      parttimeOffsite: allRows.filter(r => r.verdictCode === 'parttime' || r.verdictCode === 'offsite').length,
+      late: allRows.filter(r => r.verdictCode === 'late').length,
+      mismatch: allRows.filter(r => r.verdictCode === 'mismatch').length,
+      ghostCatchups: allRows.filter(r => r.waivableGhost).length
+    };
+
+    const filteredRows = allRows.filter(r => {
+      if (verdictFilter === 'elsewhere') return r.verdictCode === 'elsewhere';
+      if (verdictFilter === 'absent') return r.verdictCode === 'absent';
+      if (verdictFilter === 'parttime_offsite') return r.verdictCode === 'parttime' || r.verdictCode === 'offsite';
+      if (verdictFilter === 'late') return r.verdictCode === 'late';
+      if (verdictFilter === 'mismatch') return r.verdictCode === 'mismatch';
+      if (verdictFilter === 'ghost_cu') return r.waivableGhost || r.hasOpenCatchup;
+      return true;
+    });
+
+    return { counts, rows: filteredRows, allRows, syncedDatesCount: Object.keys(regStore.days || {}).length };
+  }
+
+  function setSlotTriangulationTag(row, newTag){
+    saveTriUndoSnapshot('Tagged ' + row.anonLabel + ' (' + row.ukDate + ' P' + row.p + ')');
+    const st = readRegAttendanceStore();
+    st.days[row.dateIso] = st.days[row.dateIso] || {};
+    const cur = st.days[row.dateIso][String(row.n)] || { am: '/', pm: '\\', cat: 'IN', minsLate: 0, whereTag: '', periodsOut: [], source: 'manual' };
+    const nextPeriods = new Set(Array.isArray(cur.periodsOut) ? cur.periodsOut : []);
+
+    if (newTag === 'absent') {
+      st.days[row.dateIso][String(row.n)] = sanitiseSingleRegRecord({ ...cur, am: 'I', pm: 'I', cat: 'ABS_ILL', whereTag: '', periodsOut: [], source: 'manual', updatedAt: new Date().toISOString() }, buildRoster());
+    } else if (newTag === 'part_time') {
+      nextPeriods.add(row.p);
+      st.days[row.dateIso][String(row.n)] = sanitiseSingleRegRecord({ ...cur, am: 'C2', pm: 'C2', cat: 'PART_TIME', whereTag: 'part_time', periodsOut: Array.from(nextPeriods), source: 'manual', updatedAt: new Date().toISOString() }, buildRoster());
+    } else if (newTag === 'reconcile_in') {
+      st.days[row.dateIso][String(row.n)] = sanitiseSingleRegRecord({ ...cur, am: '/', pm: '\\', cat: 'IN', whereTag: '', periodsOut: [], source: 'manual', updatedAt: new Date().toISOString() }, buildRoster());
+    } else {
+      nextPeriods.add(row.p);
+      st.days[row.dateIso][String(row.n)] = sanitiseSingleRegRecord({ ...cur, am: '/', pm: '\\', cat: 'ELSEWHERE', whereTag: newTag, periodsOut: Array.from(nextPeriods), source: 'manual', updatedAt: new Date().toISOString() }, buildRoster());
+    }
+    writeRegAttendanceStore(st);
+    renderAll();
+    renderTriangulationModal();
+    if (typeof scheduleAutoPhoneSync === 'function') scheduleAutoPhoneSync();
+  }
+
+  function waiveTriangulatedCatchup(row, skipUndo = false){
+    const roster = buildRoster();
+    const tracker = ensureTrackerState(roster);
+    const grp = roster.groupByNum[row.n] || 'GROW';
+    const rk = row.trackerKey || trackerRowKeyFor(tracker, row.w, row.day, row.p, row.n, grp, roster);
+    if (!tracker.marks[rk] || tracker.marks[rk].done) return false;
+    if (!skipUndo) saveTriUndoSnapshot('Waived catch-up for ' + row.anonLabel + ' (' + row.subj + ')');
+
+    const reason = WHERE_TAG_LABELS[row.whereTag] || row.verdictLabel.replace(/^[^\s]+\s*/, '');
+    tracker.marks[rk] = {
+      ...tracker.marks[rk],
+      done: true,
+      state: 'done',
+      waived: true,
+      waiveReason: reason,
+      doneAt: dateISO(new Date())
+    };
+    tracker.dirtySinceBackup = true;
+    write(KEYS.tracker, tracker);
+
+    const tallies = read(KEYS.tally, {}) || {};
+    if (tallies[row.uKey]) {
+      tallies[row.uKey] = { ...tallies[row.uKey], note: redactPublic('Waived: ' + reason, roster), updatedAt: new Date().toISOString() };
+      write(KEYS.tally, tallies);
+    }
+    renderAll();
+    window.mbmRefreshPacks?.();
+    renderTriangulationModal();
+    if (typeof scheduleAutoPhoneSync === 'function') scheduleAutoPhoneSync();
+    return true;
+  }
+
+  function bulkWaiveGhostCatchups(){
+    const model = compileAbsenceTriangulationModel({ pupil: 0, verdict: 'all' });
+    const targets = model.allRows.filter(r => r.hasOpenCatchup && (r.verdictCode === 'parttime' || r.verdictCode === 'offsite'));
+    if (!targets.length) {
+      if ($('aaaTriStatus')) $('aaaTriStatus').textContent = '✓ Zero open Part-Time (C2) or Approved Off-Site ghost catch-ups to waive.';
+      return { ok: true, count: 0 };
+    }
+    saveTriUndoSnapshot('Auto-waived ' + targets.length + ' Part-Time / Off-Site catch-up(s)');
+    let count = 0;
+    targets.forEach(t => { if (waiveTriangulatedCatchup(t, true)) count++; });
+    const msg = '✓ Cleared ' + count + ' Part-Time (C2) / Approved Off-Site ghost catch-up(s) from Catch-Up Ready Now (click Undo above to revert).';
+    if ($('aaaTriStatus')) $('aaaTriStatus').textContent = msg;
+    return { ok: true, count, msg };
+  }
+
+  // --- Pattern Detective & Safeguarding Register Mismatch Radar ---
+  function compileAttendancePatterns(){
+    const roster = buildRoster();
+    const forceAnon = isPrivacyShieldActive();
+    const lblFor = n => forceAnon ? ('Pupil ' + n) : (localDisplayLabel(n, roster) + ' (Pupil ' + n + ')');
+    const tri = compileAbsenceTriangulationModel({ pupil: 0, verdict: 'all' });
+    const regStore = readRegAttendanceStore();
+
+    // 1. Safeguarding / Register Mismatches
+    const mismatches = tri.allRows.filter(r => r.verdictCode === 'mismatch');
+
+    // 2. Recurring In-School Period / Subject Extractions (>= 2 occurrences for same pupil + subject or day/period)
+    const extByPupilSubj = new Map();
+    tri.allRows.filter(r => r.verdictCode === 'elsewhere').forEach(r => {
+      const k = r.n + '|' + r.subj;
+      if (!extByPupilSubj.has(k)) extByPupilSubj.set(k, []);
+      extByPupilSubj.get(k).push(r);
+    });
+    const recurringExtractions = [];
+    extByPupilSubj.forEach(list => {
+      if (list.length < 2) return;
+      const sample = list[0];
+      const slotsDesc = list.map(x => 'W' + x.w + ' ' + x.day.slice(0, 3) + ' P' + x.p).join(', ');
+      const tagDesc = sample.whereTag ? (WHERE_TAG_LABELS[sample.whereTag] || sample.whereTag) : 'Unspecified extraction';
+      recurringExtractions.push({
+        n: sample.n,
+        pupilLabel: lblFor(sample.n),
+        anonLabel: 'Pupil ' + sample.n,
+        subject: sample.subj,
+        count: list.length,
+        slotsDesc,
+        tagDesc,
+        recommendation: 'Rotate extraction slot with SENCO / therapist so ' + ('Pupil ' + sample.n) + ' does not repeatedly miss ' + sample.subj + '.'
+      });
+    });
+    recurringExtractions.sort((a, b) => b.count - a.count || a.n - b.n);
+
+    // 3. Chronic Morning Lateness & Period 1 Impact
+    const lateMap = new Map();
+    Object.entries(regStore.days || {}).forEach(([dIso, pMap]) => {
+      Object.entries(pMap || {}).forEach(([pnStr, rec]) => {
+        if (rec?.cat !== 'LATE') return;
+        const n = +pnStr;
+        if (!lateMap.has(n)) lateMap.set(n, { count: 0, totalMins: 0, dates: [] });
+        const entry = lateMap.get(n);
+        entry.count++;
+        entry.totalMins += (+rec.minsLate || 0);
+        entry.dates.push(ukDateFormat(dIso));
+      });
+    });
+    tri.allRows.filter(r => r.verdictCode === 'late').forEach(r => {
+      if (!lateMap.has(r.n)) lateMap.set(r.n, { count: 0, totalMins: 0, dates: [] });
+      const entry = lateMap.get(r.n);
+      if (!entry.dates.includes(r.ukDate)) {
+        entry.count++;
+        entry.dates.push(r.ukDate);
+      }
+    });
+    const chronicLate = [];
+    lateMap.forEach((info, n) => {
+      if (info.count < 2) return;
+      chronicLate.push({
+        n,
+        pupilLabel: lblFor(n),
+        anonLabel: 'Pupil ' + n,
+        count: info.count,
+        totalMins: info.totalMins,
+        datesDesc: info.dates.slice(0, 5).join(', ')
+      });
+    });
+    chronicLate.sort((a, b) => b.count - a.count || b.totalMins - a.totalMins);
+
+    return { mismatches, recurringExtractions, chronicLate };
+  }
+
+  // --- UI Renderers for #aaaPostReg940Strip & #aaaTriangulationDialog ---
+  function renderPostReg940Strip(now = new Date(), roster = buildRoster()){
+    const strip = $('aaaPostReg940Strip');
+    if (!strip) return;
+    const st = readRegAttendanceStore();
+    const todayIso = dateISO(now);
+    const todayMap = st.days[todayIso] || null;
+    const syncedCount = todayMap ? Object.keys(todayMap).length : 0;
+    const closeTime = st.cfg.closeTime || '09:40';
+    const [ch, cm] = closeTime.split(':').map(Number);
+    const isWeekday = now.getDay() >= 1 && now.getDay() <= 5;
+    const nowMins = now.getHours() * 60 + now.getMinutes();
+    const closeMins = (Number.isFinite(ch) ? ch : 9) * 60 + (Number.isFinite(cm) ? cm : 40);
+    const isAfterClose = isWeekday && nowMins >= closeMins;
+
+    strip.classList.toggle('is-synced', syncedCount > 0);
+    strip.classList.toggle('is-due', syncedCount === 0 && isAfterClose);
+
+    const badge = $('aaaPostReg940Badge');
+    const summary = $('aaaPostReg940Summary');
+    if (syncedCount > 0) {
+      let inC = 0, outC = 0, lateC = 0, elseC = 0;
+      Object.values(todayMap).forEach(r => {
+        if (isWholeDayOutCategory(r.cat) || (r.cat === 'PART_TIME' && (!r.periodsOut || !r.periodsOut.length))) outC++;
+        else {
+          inC++;
+          if (r.cat === 'LATE') lateC++;
+          if (r.cat === 'ELSEWHERE' || (Array.isArray(r.periodsOut) && r.periodsOut.length)) elseC++;
+        }
+      });
+      if (badge) {
+        badge.className = 'pill ok';
+        badge.textContent = '✓ ' + closeTime + ' Synced';
+      }
+      if (summary) {
+        summary.textContent = 'Today (' + ukDateFormat(todayIso) + '): ' + inC + ' confirmed IN'
+          + (lateC ? (' (' + lateC + ' late)') : '')
+          + (elseC ? (', ' + elseC + ' with planned extraction') : '')
+          + ', ' + outC + ' out · ' + Object.keys(st.days || {}).length + ' date(s) stored for triangulation.';
+      }
+    } else {
+      if (badge) {
+        badge.className = isAfterClose ? 'pill warn' : 'pill';
+        badge.textContent = isAfterClose ? ('🔔 Past ' + closeTime + ' — Sync Roll') : ('Closes ' + closeTime);
+      }
+      if (summary) {
+        summary.textContent = isAfterClose
+          ? ('Morning registration (' + closeTime + ') has finished — paste from your open register tab, tap Quick 09:40 Roll, or let your watched folder auto-sync.')
+          : ('Ready for ' + closeTime + ' registration close — paste, import, or watch your attendance folder so Morning Roll, Held Packs & Catch-Ups update automatically.');
+      }
+    }
+
+    // Returning pupils 5-min slips button
+    const retBtn = $('aaaOpenReturningSlipsBtn');
+    if (retBtn) {
+      const retSnaps = compileArrivalCatchupSnapshots({ source: 'returning_today', forceAnon: true });
+      retBtn.hidden = retSnaps.length === 0;
+      if (retSnaps.length > 0) {
+        retBtn.textContent = '🎒 Print ' + retSnaps.length + ' Returning Slip' + (retSnaps.length === 1 ? '' : 's');
+      }
+    }
+
+    // Optional local register tab shortcut
+    const portalUrl = readLocalRegisterPortalUrl();
+    const portalBtn = $('aaaOpenRegPortalBtn');
+    if (portalBtn) {
+      portalBtn.hidden = !portalUrl;
+    }
+    updateRegWatchBadge();
+  }
+
+  function renderTriangulateTab(){
+    const roster = buildRoster();
+    const pSel = $('aaaTriPupilFilter');
+    if (pSel) {
+      const prevVal = pSel.value || '0';
+      pSel.replaceChildren(el('option', { value: '0' }, 'All Class Pupils'));
+      roster.allPupils.forEach(n => {
+        const o = el('option', { value: String(n) }, localDisplayLabel(n, roster) + ' (P' + n + ')');
+        if (String(n) === prevVal) o.selected = true;
+        pSel.append(o);
+      });
+    }
+    const pupilFilter = +($('aaaTriPupilFilter')?.value || 0);
+    const verdictFilter = $('aaaTriVerdictFilter')?.value || 'all';
+    const m = compileAbsenceTriangulationModel({ pupil: pupilFilter, verdict: verdictFilter });
+
+    const kpiMount = $('aaaTriSummaryKpis');
+    if (kpiMount) {
+      kpiMount.replaceChildren();
+      [
+        { val: String(m.syncedDatesCount), lbl: 'Register Dates Synced' },
+        { val: String(m.counts.absent), lbl: '🔴 Truly Absent Slots' },
+        { val: String(m.counts.elsewhere), lbl: '🟣 In-School Elsewhere' },
+        { val: String(m.counts.parttimeOffsite), lbl: '🕒 Part-Time / Off-Site' },
+        { val: String(m.counts.late), lbl: '🟠 Late Arrivals' },
+        { val: String(m.counts.ghostCatchups), lbl: '🧹 Waivable Ghost Catch-Ups' }
+      ].forEach(k => {
+        const box = el('div', { class: 'aaa-kpi-card' });
+        box.append(el('div', { class: 'aaa-kpi-val' }, k.val), el('div', { class: 'aaa-kpi-lbl' }, k.lbl));
+        kpiMount.append(box);
+      });
+    }
+
+    const mount = $('aaaTriTableMount');
+    if (!mount) return;
+    mount.replaceChildren();
+    if (!m.rows.length) {
+      mount.append(el('div', { class: 'aaa-insight-box' }, '✓ Zero missed lessons or register mismatches match this filter. Import a multi-date attendance sheet in Tab 4 to triangulate historical absences across the half-term.'));
+      return;
+    }
+
+    m.rows.slice(0, 80).forEach(r => {
+      const card = el('div', { class: 'hub-box', 'data-tri-ukey': r.uKey, style: 'padding:9px 12px' });
+      const head = el('div', { class: 'section-head', style: 'margin:0 0 4px' });
+      head.append(
+        el('strong', {}, r.displayLabel + ' (' + r.publicPath + ') · ' + r.ukDate + ' · W' + r.w + ' ' + r.day.slice(0, 3) + ' P' + r.p + ' ' + r.subj + ' — ' + r.lessonTitle),
+        el('span', { class: 'aaa-tri-verdict ' + r.verdictPillClass }, r.verdictLabel)
+      );
+      card.append(head);
+      card.append(el('div', { class: 'hint', style: 'margin:2px 0 6px;font-size:13px' }, 'Evidence trail: ' + r.evidenceSummary));
+
+      const acts = el('div', { class: 'aaa-cloud-chips', style: 'align-items:center' });
+      if (r.verdictCode === 'mismatch') {
+        const fixBtn = el('button', { type: 'button', class: 'primary', style: 'min-height:30px;font-size:12.5px;padding:2px 8px' }, '✓ Mark Confirmed IN on Register');
+        fixBtn.onclick = () => setSlotTriangulationTag(r, 'reconcile_in');
+        acts.append(fixBtn);
+      } else {
+        [
+          { tag: 'therapy', lbl: '🟣 Therapy / SaLT' },
+          { tag: 'intervention', lbl: '🟣 1:1 Intervention' },
+          { tag: 'sensory', lbl: '🟣 Sensory / Reset' },
+          { tag: 'exam', lbl: '🟣 Exam / Access' },
+          { tag: 'part_time', lbl: '🕒 Part-Time (C2)' },
+          { tag: 'absent', lbl: '🔴 Truly Absent' }
+        ].forEach(chip => {
+          const active = (chip.tag === 'absent' && r.verdictCode === 'absent')
+            || (chip.tag === 'part_time' && r.verdictCode === 'parttime')
+            || (r.whereTag === chip.tag && r.verdictCode !== 'absent');
+          const b = el('button', {
+            type: 'button',
+            'data-tri-tag': chip.tag,
+            'aria-pressed': String(active),
+            style: 'min-height:30px;font-size:12px;padding:2px 8px'
+          }, chip.lbl);
+          b.onclick = () => setSlotTriangulationTag(r, chip.tag);
+          acts.append(b);
+        });
+
+        if (r.hasOpenCatchup) {
+          const wBtn = el('button', {
+            type: 'button',
+            'data-tri-waive': r.uKey,
+            style: 'min-height:30px;font-size:12px;padding:2px 9px;margin-left:auto'
+          }, '🧹 Waive Open Catch-Up');
+          wBtn.onclick = () => {
+            waiveTriangulatedCatchup(r, false);
+            if ($('aaaTriStatus')) $('aaaTriStatus').textContent = '✓ Waived catch-up for ' + r.displayLabel + ' (' + r.subj + ').';
+          };
+          acts.append(wBtn);
+        } else if (r.waivedAlready) {
+          acts.append(el('span', { class: 'pill ok', style: 'font-size:11.5px;margin-left:auto' }, '✓ Catch-up waived'));
+        }
+      }
+      card.append(acts);
+      mount.append(card);
+    });
+  }
+
+  function renderRoll940Tab(){
+    const dateInp = $('aaaTriRollDateInp'), grid = $('aaaTriRollGridMount');
+    if (!grid) return;
+    const todayIso = dateISO(new Date());
+    if (dateInp && !dateInp.value) dateInp.value = todayIso;
+    const selIso = dateInp?.value || todayIso;
+
+    const roster = buildRoster();
+    const st = readRegAttendanceStore();
+    const dayMap = st.days[selIso] || {};
+    grid.replaceChildren();
+
+    roster.allPupils.forEach(n => {
+      const rec = dayMap[String(n)] || { am: '/', pm: '\\', cat: 'IN', minsLate: 0, whereTag: '', periodsOut: [] };
+      const card = el('div', { class: 'aaa-tri-roll-card', 'data-roll940-pupil': String(n) });
+      const top = el('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:6px' });
+      top.append(
+        el('strong', { style: 'font-size:14px' }, localDisplayLabel(n, roster) + ' (P' + n + ')'),
+        el('span', { class: 'pill', style: 'font-size:11.5px' }, PUBLIC_PATH_MAP[roster.groupByNum[n] || 'GROW'] || 'TRACK')
+      );
+      card.append(top);
+
+      const statusSel = el('select', {
+        'data-roll940-cat': String(n),
+        'aria-label': '09:40 attendance mark for ' + localDisplayLabel(n, roster),
+        style: 'min-height:36px;font-size:13px'
+      });
+      [
+        { val: 'IN', lbl: '✓ In School (/)' },
+        { val: 'LATE', lbl: '🟠 Late Arrival (L)' },
+        { val: 'ELSEWHERE', lbl: '🟣 In School — Planned Extraction' },
+        { val: 'PART_TIME', lbl: '🕒 Part-Time Timetable (C2)' },
+        { val: 'OFFSITE_TRIP', lbl: '🔵 Approved Off-Site / Visit (V/B)' },
+        { val: 'ABS_ILL', lbl: '🔴 Absent — Illness (I)' },
+        { val: 'ABS_MED', lbl: '🔴 Absent — Medical Appt (M)' },
+        { val: 'ABS_OUT', lbl: '🔴 Absent — Out of School (N/O)' }
+      ].forEach(opt => {
+        const o = el('option', { value: opt.val }, opt.lbl);
+        if (opt.val === rec.cat) o.selected = true;
+        statusSel.append(o);
+      });
+
+      const updatePupilDayRec = patch => {
+        const curSt = readRegAttendanceStore();
+        curSt.days[selIso] = curSt.days[selIso] || {};
+        const prev = curSt.days[selIso][String(n)] || { am: '/', pm: '\\', cat: 'IN', minsLate: 0, whereTag: '', periodsOut: [] };
+        const merged = { ...prev, ...patch, source: 'manual', updatedAt: new Date().toISOString() };
+        const codeByCat = { IN: '/', LATE: 'L', ELSEWHERE: '/', PART_TIME: 'C2', OFFSITE_TRIP: 'V', ABS_ILL: 'I', ABS_MED: 'M', ABS_OUT: 'N' };
+        merged.am = codeByCat[merged.cat] || '/';
+        merged.pm = ['IN', 'LATE', 'ELSEWHERE'].includes(merged.cat) ? '\\' : merged.am;
+        if (merged.cat === 'PART_TIME') merged.whereTag = 'part_time';
+        else if (merged.cat === 'OFFSITE_TRIP') merged.whereTag = 'trip';
+        curSt.days[selIso][String(n)] = sanitiseSingleRegRecord(merged, roster);
+        writeRegAttendanceStore(curSt);
+        renderRoll940Tab();
+        renderPostReg940Strip(new Date(), roster);
+      };
+
+      statusSel.onchange = () => updatePupilDayRec({ cat: statusSel.value });
+      card.append(statusSel);
+
+      if (rec.cat === 'ELSEWHERE' || rec.cat === 'PART_TIME' || rec.cat === 'LATE' || (rec.periodsOut && rec.periodsOut.length)) {
+        const extraRow = el('div', { style: 'display:flex;gap:6px;align-items:center;flex-wrap:wrap' });
+        if (rec.cat === 'LATE') {
+          const minInp = el('input', {
+            type: 'number', min: '0', max: '240',
+            value: String(rec.minsLate || 10),
+            style: 'width:70px;min-height:32px;font-size:12.5px',
+            'aria-label': 'Minutes late'
+          });
+          minInp.onchange = () => updatePupilDayRec({ minsLate: +minInp.value || 0 });
+          extraRow.append(el('span', { class: 'hint', style: 'font-size:12px' }, 'Mins late:'), minInp);
+        } else if (rec.cat === 'ELSEWHERE') {
+          const wSel = el('select', { style: 'min-height:32px;font-size:12.5px;flex:1' });
+          ['therapy', 'intervention', 'sensory', 'exam', 'medical', 'pastoral'].forEach(wt => {
+            const o = el('option', { value: wt }, WHERE_TAG_LABELS[wt]);
+            if (wt === (rec.whereTag || 'intervention')) o.selected = true;
+            wSel.append(o);
+          });
+          wSel.onchange = () => updatePupilDayRec({ whereTag: wSel.value });
+          extraRow.append(wSel);
+        }
+        card.append(extraRow);
+      }
+
+      // Period P1-P6 elsewhere / out toggles
+      const pWrap = el('div', { class: 'aaa-tri-pchips' });
+      pWrap.append(el('span', { class: 'hint', style: 'font-size:11.5px;margin-right:2px' }, 'Out P:'));
+      for (let p = 1; p <= 6; p++) {
+        const isOutP = Array.isArray(rec.periodsOut) && rec.periodsOut.includes(p);
+        const pb = el('button', {
+          type: 'button',
+          'data-roll940-period': String(p),
+          'aria-pressed': String(isOutP),
+          title: 'Toggle Period ' + p + ' planned extraction / part-time out'
+        }, 'P' + p);
+        pb.onclick = () => {
+          const set = new Set(Array.isArray(rec.periodsOut) ? rec.periodsOut : []);
+          if (set.has(p)) set.delete(p); else set.add(p);
+          const nextArr = Array.from(set).sort((a, b) => a - b);
+          const nextCat = (rec.cat === 'IN' && nextArr.length) ? 'ELSEWHERE' : rec.cat;
+          updatePupilDayRec({ periodsOut: nextArr, cat: nextCat, whereTag: rec.whereTag || (nextCat === 'ELSEWHERE' ? 'intervention' : '') });
+        };
+        pWrap.append(pb);
+      }
+      card.append(pWrap);
+      grid.append(card);
+    });
+  }
+
+  function renderPatternsTab(){
+    const mount = $('aaaTriPatternsMount');
+    if (!mount) return;
+    mount.replaceChildren();
+    const pat = compileAttendancePatterns();
+
+    // 1. Safeguarding / Register Mismatch Box
+    const misBox = el('div', { class: 'hub-box' });
+    misBox.append(el('h3', { style: 'margin:0 0 4px' }, '⚠️ 1 · Safeguarding & Register Accuracy Checks (' + pat.mismatches.length + ')'));
+    if (!pat.mismatches.length) {
+      misBox.append(el('p', { class: 'hint', style: 'margin:0' }, '✓ Zero conflicts between School Register marks and Classroom Lesson Tallies.'));
+    } else {
+      pat.mismatches.forEach(m => {
+        const item = el('div', { class: 'aaa-ev-item', style: 'margin-top:6px' });
+        const left = el('div', {});
+        left.append(
+          el('strong', {}, m.displayLabel + ' · ' + m.ukDate + ' (W' + m.w + ' ' + m.day + ' P' + m.p + ' ' + m.subj + ')'),
+          el('div', { class: 'hint', style: 'margin:2px 0 0' }, m.evidenceSummary)
+        );
+        const fixBtn = el('button', { type: 'button', class: 'primary', style: 'min-height:34px;font-size:12.5px' }, '✓ Confirm Present');
+        fixBtn.onclick = () => setSlotTriangulationTag(m, 'reconcile_in');
+        item.append(left, fixBtn);
+        misBox.append(item);
+      });
+    }
+    mount.append(misBox);
+
+    // 2. Recurring Subject / Period Extraction Patterns
+    const extBox = el('div', { class: 'hub-box' });
+    extBox.append(el('h3', { style: 'margin:0 0 4px' }, '🟣 2 · Recurring In-School Subject Extractions (' + pat.recurringExtractions.length + ')'));
+    if (!pat.recurringExtractions.length) {
+      extBox.append(el('p', { class: 'hint', style: 'margin:0' }, '✓ No pupil has missed the same subject 2+ times due to in-school extractions yet.'));
+    } else {
+      pat.recurringExtractions.forEach(ex => {
+        const item = el('div', { class: 'aaa-ev-item', style: 'margin-top:6px' });
+        const left = el('div', {});
+        left.append(
+          el('strong', {}, ex.pupilLabel + ' — Missed ' + ex.subject + ' ' + ex.count + ' times while IN school (' + ex.tagDesc + ')'),
+          el('div', { class: 'hint', style: 'margin:2px 0 0' }, 'Slots: ' + ex.slotsDesc + ' · Action: ' + ex.recommendation)
+        );
+        item.append(left, el('span', { class: 'aaa-tri-verdict v-elsewhere' }, ex.count + 'x clash'));
+        extBox.append(item);
+      });
+    }
+    mount.append(extBox);
+
+    // 3. Chronic Morning Lateness
+    const lateBox = el('div', { class: 'hub-box' });
+    lateBox.append(el('h3', { style: 'margin:0 0 4px' }, '🟠 3 · Morning Lateness & Period 1 Starter Impact (' + pat.chronicLate.length + ')'));
+    if (!pat.chronicLate.length) {
+      lateBox.append(el('p', { class: 'hint', style: 'margin:0' }, '✓ Zero recurring morning late-arrival patterns (2+ late marks) detected.'));
+    } else {
+      pat.chronicLate.forEach(cl => {
+        const item = el('div', { class: 'aaa-ev-item', style: 'margin-top:6px' });
+        const left = el('div', {});
+        left.append(
+          el('strong', {}, cl.pupilLabel + ' — ' + cl.count + ' late arrivals' + (cl.totalMins ? (' (' + cl.totalMins + ' mins total)') : '')),
+          el('div', { class: 'hint', style: 'margin:2px 0 0' }, 'Dates: ' + cl.datesDesc + ' · Keep 5-minute Period 1 arrival slip ready in tray.')
+        );
+        item.append(left, el('span', { class: 'aaa-tri-verdict v-late' }, cl.count + 'x Late'));
+        lateBox.append(item);
+      });
+    }
+    mount.append(lateBox);
+  }
+
+  function renderSetupTab(){
+    const st = readRegAttendanceStore();
+    if ($('aaaTriCloseTimeInp')) $('aaaTriCloseTimeInp').value = st.cfg.closeTime || '09:40';
+    if ($('aaaTriAutoApplyChk')) $('aaaTriAutoApplyChk').checked = st.cfg.autoApplyToday !== false;
+    if ($('aaaTriPortalUrlInp')) $('aaaTriPortalUrlInp').value = readLocalRegisterPortalUrl();
+    updateRegWatchBadge();
+
+    // Populate attached School Cloud attendance sheet dropdown if available
+    const sel = $('aaaTriCloudFileSel'), btn = $('aaaTriLoadCloudFileBtn');
+    if (sel && btn) {
+      const sheetItems = (typeof cloudEntries !== 'undefined' && Array.isArray(cloudEntries))
+        ? cloudEntries.filter(it => it.kind === 'file' && /\.(xlsx|csv|tsv)$/i.test(it.name))
+        : [];
+      sel.hidden = sheetItems.length === 0;
+      btn.hidden = sheetItems.length === 0;
+      if (sheetItems.length) {
+        sel.replaceChildren();
+        sheetItems.forEach((it, idx) => sel.append(el('option', { value: String(idx) }, '☁️ ' + it.name)));
+        btn.onclick = async () => {
+          const chosen = sheetItems[+sel.value || 0];
+          if (!chosen?.handle) return;
+          const f = await chosen.handle.getFile();
+          const res = await ingestRegisterFile(f, { source: 'file' });
+          if ($('aaaTriStatus')) $('aaaTriStatus').textContent = res.msg;
+        };
+      }
+    }
+  }
+
+  function switchTriModalTab(tabId){
+    triModalActiveTab = ['triangulate', 'roll940', 'patterns', 'setup'].includes(tabId) ? tabId : 'triangulate';
+    document.querySelectorAll('#aaaTriangulationDialog [data-tri-tab]').forEach(b => {
+      b.setAttribute('aria-selected', String(b.getAttribute('data-tri-tab') === triModalActiveTab));
+    });
+    ['triangulate', 'roll940', 'patterns', 'setup'].forEach(t => {
+      const pane = $('aaaTriPane_' + t);
+      if (pane) pane.hidden = t !== triModalActiveTab;
+    });
+    renderTriangulationModal();
+  }
+
+  function renderTriangulationModal(){
+    if (triModalActiveTab === 'triangulate') renderTriangulateTab();
+    else if (triModalActiveTab === 'roll940') renderRoll940Tab();
+    else if (triModalActiveTab === 'patterns') renderPatternsTab();
+    else if (triModalActiveTab === 'setup') renderSetupTab();
+  }
+
+  function openTriangulationModal(initialTab = 'triangulate'){
+    const dlg = $('aaaTriangulationDialog');
+    if (!dlg) return;
+    switchTriModalTab(initialTab);
+    if (!dlg.open) dlg.showModal();
+  }
+
+  // --- Event Listeners for 09:40 Strip & Triangulation Modal ---
+  document.querySelectorAll('#aaaTriangulationDialog [data-tri-tab]').forEach(btn => {
+    btn.addEventListener('click', () => switchTriModalTab(btn.getAttribute('data-tri-tab')));
+  });
+  $('aaaTriangulationCloseBtn')?.addEventListener('click', () => $('aaaTriangulationDialog')?.close());
+  $('aaaTriUndoBtn')?.addEventListener('click', restoreTriUndoSnapshot);
+  $('aaaOpenTriangulatorBtn')?.addEventListener('click', () => openTriangulationModal('triangulate'));
+  $('aaaOpenTriangulatorFromMorningBtn')?.addEventListener('click', () => openTriangulationModal('triangulate'));
+  $('aaaAdminTriangulateBtn')?.addEventListener('click', () => openTriangulationModal('triangulate'));
+  $('aaaQuickRoll940Btn')?.addEventListener('click', () => openTriangulationModal('roll940'));
+  $('aaaOpenReturningSlipsBtn')?.addEventListener('click', () => openArrivalCatchupModal({ source: 'returning_today' }));
+  $('aaaTriRollReturningSlipsBtn')?.addEventListener('click', () => {
+    $('aaaTriangulationDialog')?.close();
+    openArrivalCatchupModal({ source: 'returning_today' });
+  });
+  $('aaaOpenRegPortalBtn')?.addEventListener('click', () => {
+    const u = readLocalRegisterPortalUrl();
+    if (u) mbmSafeOpenUrl(u);
+  });
+
+  async function tryPasteRegisterFromClipboard(statusTargetEl, fallbackToInlineBox = true){
+    if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+      try {
+        const clip = await navigator.clipboard.readText();
+        if (clip && clip.trim()) {
+          const parsed = parseSchoolRegisterInput(clip, { source: 'paste' });
+          if (parsed.ok) {
+            const res = mergeParsedRegisterResult(parsed);
+            if (statusTargetEl) statusTargetEl.textContent = res.msg;
+            return true;
+          }
+        }
+      } catch (e) {}
+    }
+    if (fallbackToInlineBox && $('aaaInlineRegPasteWrap')) {
+      $('aaaInlineRegPasteWrap').hidden = false;
+      $('aaaInlineRegPasteBox')?.focus();
+      if (statusTargetEl) statusTargetEl.textContent = 'Paste your copied 09:40 register rows into the box below (Ctrl+V) and press Parse & Sync Roll Now.';
+    }
+    return false;
+  }
+
+  $('aaaPasteReg940Btn')?.addEventListener('click', () => tryPasteRegisterFromClipboard($('aaaPostReg940Status'), true));
+  $('aaaInlineRegCancelBtn')?.addEventListener('click', () => {
+    if ($('aaaInlineRegPasteWrap')) $('aaaInlineRegPasteWrap').hidden = true;
+  });
+  $('aaaInlineRegApplyBtn')?.addEventListener('click', () => {
+    const txt = $('aaaInlineRegPasteBox')?.value || '';
+    const parsed = parseSchoolRegisterInput(txt, { source: 'paste' });
+    const res = mergeParsedRegisterResult(parsed);
+    if ($('aaaPostReg940Status')) $('aaaPostReg940Status').textContent = res.msg;
+    if (res.ok) {
+      if ($('aaaInlineRegPasteBox')) $('aaaInlineRegPasteBox').value = '';
+      if ($('aaaInlineRegPasteWrap')) $('aaaInlineRegPasteWrap').hidden = true;
+    }
+  });
+
+  $('aaaLoadRegFileBtn')?.addEventListener('click', () => $('aaaLoadRegFileInput')?.click());
+  $('aaaTriPickFileBtn')?.addEventListener('click', () => $('aaaLoadRegFileInput')?.click());
+  $('aaaLoadRegFileInput')?.addEventListener('change', async e => {
+    const f = e.target.files?.[0];
+    e.target.value = '';
+    if (!f) return;
+    const res = await ingestRegisterFile(f, { source: 'file' });
+    if ($('aaaPostReg940Status')) $('aaaPostReg940Status').textContent = res.msg;
+    if ($('aaaTriStatus')) $('aaaTriStatus').textContent = res.msg;
+  });
+
+  $('aaaCloudIngestRegBtn')?.addEventListener('click', async () => {
+    if (typeof cloudSelectedFile !== 'undefined' && cloudSelectedFile) {
+      const res = await ingestRegisterFile(cloudSelectedFile, { source: 'file' });
+      openTriangulationModal('triangulate');
+      if ($('aaaTriStatus')) $('aaaTriStatus').textContent = res.msg;
+    }
+  });
+
+  $('aaaWatchRegFolderBtn')?.addEventListener('click', pickWatchedRegFolder);
+  $('aaaTriPickWatchDirBtn')?.addEventListener('click', pickWatchedRegFolder);
+  $('aaaTriPollWatchNowBtn')?.addEventListener('click', () => pollWatchedRegisterFiles({ manual: true, force: true }));
+
+  $('aaaTriPupilFilter')?.addEventListener('change', renderTriangulateTab);
+  $('aaaTriVerdictFilter')?.addEventListener('change', renderTriangulateTab);
+  $('aaaTriAutoWaiveBtn')?.addEventListener('click', bulkWaiveGhostCatchups);
+  $('aaaTriExportCsvBtn')?.addEventListener('click', () => {
+    const m = compileAbsenceTriangulationModel({
+      pupil: +($('aaaTriPupilFilter')?.value || 0),
+      verdict: $('aaaTriVerdictFilter')?.value || 'all',
+      forceAnon: true
+    });
+    const rows = [
+      ['Date', 'Week', 'Day', 'Period', 'Pupil', 'Pathway', 'Subject', 'Lesson', 'Triangulated Verdict', 'Extraction Tag', 'Evidence Trail', 'Open Catch-Up']
+    ];
+    m.rows.forEach(r => {
+      rows.push([
+        r.dateIso, 'W' + r.w, r.day, 'P' + r.p, r.anonLabel, r.publicPath, r.subj, r.lessonTitle,
+        r.verdictLabel.replace(/^[^\w]+/, '').trim(), r.whereTag || '', r.evidenceSummary, r.hasOpenCatchup ? 'Open' : 'Closed/Waived'
+      ]);
+    });
+    const csv = serializeDelimited(rows, ',');
+    const f = new File([csv], 'Absence_Triangulation_Audit_' + dateStamp(new Date()) + '.csv', { type: 'text/csv;charset=utf-8' });
+    downloadFile(f);
+    if ($('aaaTriStatus')) $('aaaTriStatus').textContent = '✓ Exported ' + f.name + ' (strictly Pupil N — zero names).';
+  });
+
+  $('aaaTriRollDateInp')?.addEventListener('change', renderRoll940Tab);
+  $('aaaTriRollAllInBtn')?.addEventListener('click', () => {
+    const selIso = $('aaaTriRollDateInp')?.value || dateISO(new Date());
+    const roster = buildRoster();
+    const st = readRegAttendanceStore();
+    st.days[selIso] = st.days[selIso] || {};
+    roster.allPupils.forEach(n => {
+      if (!st.days[selIso][String(n)]) {
+        st.days[selIso][String(n)] = sanitiseSingleRegRecord({ am: '/', pm: '\\', cat: 'IN', minsLate: 0, whereTag: '', periodsOut: [], source: 'manual' }, roster);
+      }
+    });
+    writeRegAttendanceStore(st);
+    renderRoll940Tab();
+    renderPostReg940Strip(new Date(), roster);
+    if ($('aaaTriStatus')) $('aaaTriStatus').textContent = '✓ Defaulted unmarked pupils to In School (/) for ' + ukDateFormat(selIso) + ' — tap anyone Out, Late, or Elsewhere, then click Save & Sync.';
+  });
+  $('aaaTriRollApplyBtn')?.addEventListener('click', () => {
+    const selIso = $('aaaTriRollDateInp')?.value || dateISO(new Date());
+    const roster = buildRoster();
+    const st = readRegAttendanceStore();
+    st.days[selIso] = st.days[selIso] || {};
+    // Ensure any untouched pupil defaults to IN when explicitly saving the 09:40 roll
+    roster.allPupils.forEach(n => {
+      if (!st.days[selIso][String(n)]) {
+        st.days[selIso][String(n)] = sanitiseSingleRegRecord({ am: '/', pm: '\\', cat: 'IN', minsLate: 0, whereTag: '', periodsOut: [], source: 'manual' }, roster);
+      }
+    });
+    writeRegAttendanceStore(st);
+    const res = applyDayRegisterToRoll(selIso, { fallbackToActiveToday: true });
+    if ($('aaaTriStatus')) $('aaaTriStatus').textContent = res.msg;
+    if ($('aaaPostReg940Status')) $('aaaPostReg940Status').textContent = res.msg;
+  });
+
+  $('aaaTriCloseTimeInp')?.addEventListener('change', e => {
+    const st = readRegAttendanceStore();
+    st.cfg.closeTime = /^\d{2}:\d{2}$/.test(e.target.value) ? e.target.value : '09:40';
+    writeRegAttendanceStore(st);
+    renderPostReg940Strip(new Date(), buildRoster());
+    if ($('aaaTriStatus')) $('aaaTriStatus').textContent = '✓ Registration close time updated to ' + st.cfg.closeTime + '.';
+  });
+  $('aaaTriAutoApplyChk')?.addEventListener('change', e => {
+    const st = readRegAttendanceStore();
+    st.cfg.autoApplyToday = !!e.target.checked;
+    writeRegAttendanceStore(st);
+  });
+  $('aaaTriSavePortalUrlBtn')?.addEventListener('click', () => {
+    const res = saveLocalRegisterPortalUrl($('aaaTriPortalUrlInp')?.value || '');
+    renderPostReg940Strip(new Date(), buildRoster());
+    if ($('aaaTriStatus')) {
+      $('aaaTriStatus').textContent = res.ok
+        ? (res.url ? '✓ Saved local-only Register Tab shortcut (kept strictly on this PC — never exported).' : 'Cleared local Register Tab shortcut.')
+        : res.msg;
+    }
+  });
+  $('aaaTriParsePasteBtn')?.addEventListener('click', () => {
+    const txt = $('aaaTriPasteArea')?.value || '';
+    const parsed = parseSchoolRegisterInput(txt, { source: 'paste', defaultDateIso: $('aaaTriRollDateInp')?.value || dateISO(new Date()) });
+    const res = mergeParsedRegisterResult(parsed);
+    if ($('aaaTriStatus')) $('aaaTriStatus').textContent = res.msg;
+    if (res.ok) switchTriModalTab('triangulate');
+  });
+  $('aaaTriReadClipboardBtn')?.addEventListener('click', async () => {
+    const ok = await tryPasteRegisterFromClipboard($('aaaTriStatus'), false);
+    if (ok) switchTriModalTab('triangulate');
+    else if ($('aaaTriStatus')) $('aaaTriStatus').textContent = 'Clipboard read not permitted or no register rows found — press Ctrl+V into the box above and click Parse.';
+  });
+  $('aaaTriClearPasteBtn')?.addEventListener('click', () => {
+    if ($('aaaTriPasteArea')) $('aaaTriPasteArea').value = '';
+  });
+
+  // --- 20-Second Watched Folder Poller + Exact 09:40 Bell Trigger ---
+  async function tickPostReg940Watcher(){
+    const now = new Date();
+    const st = readRegAttendanceStore();
+    const [ch, cm] = String(st.cfg.closeTime || '09:40').split(':').map(Number);
+    const closeMins = (Number.isFinite(ch) ? ch : 9) * 60 + (Number.isFinite(cm) ? cm : 40);
+    const nowMins = now.getHours() * 60 + now.getMinutes();
+    const todayIso = dateISO(now);
+
+    if (now.getDay() >= 1 && now.getDay() <= 5 && nowMins >= closeMins && reg940BellHandledDate !== todayIso) {
+      reg940BellHandledDate = todayIso;
+      renderPostReg940Strip(now, buildRoster());
+      await pollWatchedRegisterFiles({ reason: '0940_bell' });
+      return;
+    }
+    if (document.visibilityState === 'visible') {
+      await pollWatchedRegisterFiles({ reason: 'interval' });
+      renderPostReg940Strip(now, buildRoster());
+    }
+  }
+
+  setTimeout(() => { tickPostReg940Watcher(); }, 900);
+  setInterval(() => { tickPostReg940Watcher(); }, 20000);
+  window.addEventListener('focus', () => { tickPostReg940Watcher(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') tickPostReg940Watcher();
+  });
+
+  if (location.hash === '#triangulate' || location.hash === '#register-940') {
+    setTimeout(() => openTriangulationModal(location.hash === '#register-940' ? 'roll940' : 'triangulate'), 0);
+  }
+
   window.aaaHooks = {
     applyMorningTuck,
     updateDataHealthUI,
@@ -34771,7 +37118,22 @@ initPaperworkSection();
     buildArrivalCatchupSlipsHtml,
     buildArrivalAssistantPrompt,
     buildArrivalInboxQueuePayload,
-    markArrivalSnapshotDone
+    markArrivalSnapshotDone,
+    readRegAttendanceStore,
+    writeRegAttendanceStore,
+    parseSchoolRegisterInput,
+    parseSchoolRegisterRows,
+    ingestRegisterFile,
+    applyDayRegisterToRoll,
+    compileAbsenceTriangulationModel,
+    compileAttendancePatterns,
+    waiveTriangulatedCatchup,
+    bulkWaiveGhostCatchups,
+    openTriangulationModal,
+    pollWatchedRegisterFiles,
+    attachRegWatchFolderForTest,
+    renderPostReg940Strip,
+    restoreTriUndoSnapshot
   };
   renderMorningDriftRadar(buildRoster(), read(KEYS.tally, {}));
   renderCarbonMeterUi();

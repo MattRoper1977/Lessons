@@ -253,7 +253,9 @@ button:disabled{opacity:.55;cursor:not-allowed}
     bookMarking: 'mbm_book_marking_v1',
     practicalLog: 'mbm_practical_log_v1',
     awardsTracker: 'mbm_awards_tracker_v1',
-    evidenceCounts: 'mbm_evidence_counts_v1'
+    evidenceCounts: 'mbm_evidence_counts_v1',
+    regAttendance: 'mbm_reg_attendance_v1',
+    termConfig: 'mbm_term_config_v1'
   };
 
   const BARRIER_LABELS = {
@@ -551,6 +553,11 @@ button:disabled{opacity:.55;cursor:not-allowed}
     const evCountsRaw = readJson(STORAGE_KEYS.evidenceCounts);
     const evCountsStore = (evCountsRaw && typeof evCountsRaw === 'object' && !Array.isArray(evCountsRaw)) ? evCountsRaw : {};
 
+    const regAttRaw = readJson(STORAGE_KEYS.regAttendance);
+    const regDaysStore = (regAttRaw && typeof regAttRaw === 'object' && regAttRaw.days && typeof regAttRaw.days === 'object') ? regAttRaw.days : {};
+    const termRaw = readJson(STORAGE_KEYS.termConfig);
+    const w1MondayIso = (termRaw && typeof termRaw === 'object' && /^\d{4}-\d{2}-\d{2}$/.test(String(termRaw.w1Monday || ''))) ? String(termRaw.w1Monday) : '2026-11-02';
+
     // Normalised per-pupil profile records
     const profileByNum = {};
     Object.keys(rawPupils).forEach(k => {
@@ -654,6 +661,15 @@ button:disabled{opacity:.55;cursor:not-allowed}
     [awardsStore.elcAttempts, awardsStore.bioPracticals, awardsStore.bioTopicChecks, awardsStore.hospEntries].forEach(map => {
       if (map && typeof map === 'object') {
         Object.keys(map).forEach(k => {
+          const n = normPupilNum(k);
+          if (n !== null) numSet.add(n);
+        });
+      }
+    });
+
+    Object.values(regDaysStore).forEach(dayMap => {
+      if (dayMap && typeof dayMap === 'object') {
+        Object.keys(dayMap).forEach(k => {
           const n = normPupilNum(k);
           if (n !== null) numSet.add(n);
         });
@@ -1056,6 +1072,36 @@ button:disabled{opacity:.55;cursor:not-allowed}
         if (unitDone > 0) awardsParts.push('Unit outcomes: ' + unitDone);
       }
 
+      // Triangulated attendance breakdown (School Register AM/PM + cross-period tallies)
+      const triAtt = { syncedDays: 0, presentDays: 0, trulyAbsentDays: 0, lateDays: 0, minsLate: 0, partTimeOffsiteDays: 0, elsewhereSlots: 0 };
+      Object.keys(regDaysStore).forEach(dIso => {
+        const rr = regDaysStore[dIso] && (regDaysStore[dIso][String(n)] || regDaysStore[dIso][n]);
+        if (!rr || typeof rr !== 'object') return;
+        triAtt.syncedDays += 1;
+        const cat = String(rr.cat || 'IN');
+        if (cat === 'PART_TIME' || cat === 'OFFSITE_TRIP' || cat === 'OFFSITE_AP') triAtt.partTimeOffsiteDays += 1;
+        else if (['ABS_ILL', 'ABS_OUT', 'ABS_AUTH', 'ABS_MED'].includes(cat)) triAtt.trulyAbsentDays += 1;
+        else {
+          triAtt.presentDays += 1;
+          if (cat === 'LATE') { triAtt.lateDays += 1; triAtt.minsLate += (Number(rr.minsLate) || 0); }
+        }
+      });
+      const w1Parts = w1MondayIso.split('-').map(Number);
+      const slotDateIso = (wNum, dRank) => {
+        if (!wNum || !dRank) return '';
+        const dt = new Date(w1Parts[0], w1Parts[1] - 1, w1Parts[2] + (wNum - 1) * 7 + (dRank - 1), 12, 0, 0, 0);
+        return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+      };
+      exitRecords.forEach(er => {
+        if (er.state !== 'absent') return;
+        const dIso = slotDateIso(er.wNum, er.dRank);
+        const rr = dIso && regDaysStore[dIso] ? (regDaysStore[dIso][String(n)] || regDaysStore[dIso][n]) : null;
+        const presSameDay = exitRecords.some(o => o.wNum === er.wNum && o.dRank === er.dRank && o.perNum !== er.perNum && (o.state === 'got' || o.state === 'nearly' || o.state === 'again'));
+        if ((rr && (rr.cat === 'IN' || rr.cat === 'ELSEWHERE' || (rr.cat === 'LATE' && er.perNum >= 2))) || (!rr && presSameDay && !(er.perNum === 1 && exitRecords.every(o => o.wNum !== er.wNum || o.dRank !== er.dRank || o.perNum >= 2)))) {
+          triAtt.elsewhereSlots += 1;
+        }
+      });
+
       const suiteEvidence = {
         iedpSteps: iedpSteps,
         crMoves: crMoves,
@@ -1063,7 +1109,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
         practicalCount: practicalCount,
         practicalDidIt: practicalDidIt,
         evidencePhotos: evidencePhotos,
-        awardsSummary: awardsParts
+        awardsSummary: awardsParts,
+        triAtt: triAtt
       };
 
       // Private note ONLY when printNote === true (never shown on screen overview!)
@@ -1315,6 +1362,18 @@ button:disabled{opacity:.55;cursor:not-allowed}
     if (Array.isArray(se.awardsSummary) && se.awardsSummary.length) {
       lines.push('Awards: ' + se.awardsSummary.join(' · '));
     }
+    const ta = se.triAtt;
+    if (ta && (ta.syncedDays > 0 || ta.elsewhereSlots > 0)) {
+      const taParts = [];
+      if (ta.syncedDays > 0) {
+        taParts.push(ta.presentDays + ' day(s) confirmed IN');
+        taParts.push(ta.trulyAbsentDays + ' truly absent');
+        if (ta.lateDays > 0) taParts.push(ta.lateDays + ' late' + (ta.minsLate ? (' (' + ta.minsLate + 'm)') : ''));
+        if (ta.partTimeOffsiteDays > 0) taParts.push(ta.partTimeOffsiteDays + ' part-time/off-site');
+      }
+      if (ta.elsewhereSlots > 0) taParts.push(ta.elsewhereSlots + ' in-school extraction slot(s)');
+      lines.push('Triangulated attendance: ' + taParts.join(' · '));
+    }
     return lines;
   }
 
@@ -1352,6 +1411,9 @@ button:disabled{opacity:.55;cursor:not-allowed}
       assessBox.appendChild(el('p', null, 'Class record: ' + se.crMoves.secure + ' Secure · ' + se.crMoves.developing + ' Developing · ' + se.crMoves.emerging + ' Emerging'));
     }
     assessBox.appendChild(el('p', null, 'Catch-up: ' + pupil.catchupDoneCount + ' done · ' + pupil.catchupOwed.length + ' owed'));
+    if (se.triAtt && (se.triAtt.syncedDays > 0 || se.triAtt.elsewhereSlots > 0)) {
+      assessBox.appendChild(el('p', null, 'Triangulated attendance: ' + se.triAtt.presentDays + ' IN · ' + se.triAtt.trulyAbsentDays + ' truly absent · ' + se.triAtt.lateDays + ' late · ' + se.triAtt.elsewhereSlots + ' in-school extraction slot(s)'));
+    }
     gridTop.appendChild(assessBox);
 
     // PLAN
@@ -1829,7 +1891,7 @@ html[data-theme="dark"] #mbmAutoSyncPill.is-synced{border-color:#a8edb9;color:#a
   const IGNORED_KEYS = new Set([
     PREF_KEY, PASS_DEVICE_KEY, 'mbm_security_prefs_v1', 'mbm_vault_last_ts_v1',
     'mbm_last_mutation_ts_v1', 'mbm_tour_seen_v1', 'mbm_pupil_key_v1',
-    'mbm_class_names_v1', 'mbm_names_list_v1'
+    'mbm_class_names_v1', 'mbm_names_list_v1', 'mbm_register_portal_url_v1'
   ]);
 
   const origProtoSet = Storage.prototype.setItem;
@@ -2193,6 +2255,19 @@ html[data-theme="dark"] #mbmAutoSyncPill.is-synced{border-color:#a8edb9;color:#a
     if (d.targets && typeof d.targets === 'object') rawWriteLS('mbm_iedp_targets_v1', d.targets);
     if (d.paperwork && typeof d.paperwork === 'object') rawWriteLS('mbm_paperwork_v1', d.paperwork);
     if (d.covAbs && typeof d.covAbs === 'object') rawWriteLS('mbm_coverage_absences_v1', d.covAbs);
+    const incRegAtt = (data.aaaExtra && data.aaaExtra.regAttendance && typeof data.aaaExtra.regAttendance === 'object') ? data.aaaExtra.regAttendance : d.regAttendance;
+    if (incRegAtt && typeof incRegAtt === 'object' && incRegAtt.days && typeof incRegAtt.days === 'object') {
+      const locRa = readLS('mbm_reg_attendance_v1', null) || { version: 1, cfg: { closeTime: '09:40', autoApplyToday: true }, days: {} };
+      const outDays = { ...(incRegAtt.days || {}) };
+      Object.keys(locRa.days || {}).forEach(dIso => {
+        outDays[dIso] = { ...(outDays[dIso] || {}) };
+        Object.keys(locRa.days[dIso] || {}).forEach(pn => {
+          const lr = locRa.days[dIso][pn], ir = outDays[dIso][pn];
+          if (!ir || tsMs(lr) > tsMs(ir)) outDays[dIso][pn] = lr;
+        });
+      });
+      rawWriteLS('mbm_reg_attendance_v1', { version: 1, cfg: { ...(incRegAtt.cfg || {}), ...(locRa.cfg || {}) }, days: outDays });
+    }
 
     return true;
   }
@@ -2329,6 +2404,14 @@ html[data-theme="dark"] #mbmAutoSyncPill.is-synced{border-color:#a8edb9;color:#a
 
       const aw = readLS('mbm_awards_tracker_v1', null);
       if (aw && typeof aw === 'object') bd.awards = redact(aw, 0);
+
+      const ra = readLS('mbm_reg_attendance_v1', null);
+      if (ra && typeof ra === 'object' && ra.days && typeof ra.days === 'object') {
+        const cleanRa = redact({ version: 1, cfg: { closeTime: String(ra.cfg?.closeTime || '09:40').slice(0, 5), autoApplyToday: ra.cfg?.autoApplyToday !== false }, days: ra.days }, 0);
+        bd.regAttendance = cleanRa;
+        basePayload.aaaExtra = basePayload.aaaExtra && typeof basePayload.aaaExtra === 'object' ? basePayload.aaaExtra : {};
+        basePayload.aaaExtra.regAttendance = cleanRa;
+      }
 
       const outText = await wrapPayload(basePayload);
       const outFile = new File([outText], 'MY_TOOLS_LIVE_SYNC.json', { type: 'application/json;charset=utf-8' });
