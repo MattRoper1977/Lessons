@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; frame-src 'none'; media-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; frame-src 'none'; media-src 'none'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="author" content="Lesson resource">
 <meta name="creator" content="Lesson resource">
@@ -38230,6 +38230,17 @@ initPaperworkSection();
   if (initCtx?.slot && $('briefBeforeBar')) {
     renderBriefTaClusterAndNudge(buildBriefModel(initCtx.slot, buildRoster()), $('briefBeforeBar'));
   }
+})();
+</script>
+<script id="myToolsQuickOpen">
+/* Quick open: keeps the last good copy of this page on this device so the app opens even when the network is slow. Page only; no pupil data. */
+(function(){
+  try {
+    if (!('serviceWorker' in navigator) || location.protocol !== 'https:') return;
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('my_tools_sw.js', { scope: './My_tools.html' }).catch(function(){});
+    });
+  } catch (e) { /* older browser: page works as before */ }
 })();
 </script>
 </body>
