@@ -808,29 +808,42 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
   <div id="aaaPostReg940Strip" class="aaa-reg940-strip noprint" role="region" aria-labelledby="aaaPostReg940Heading">
     <div class="aaa-reg940-head">
       <div>
-        <strong id="aaaPostReg940Heading" style="font-size:14.5px">🕘 09:40 Post-Registration Live Link &amp; Date Triangulator</strong>
-        <div id="aaaPostReg940Summary" class="c2-small" style="margin-top:2px">Ready for 09:40 morning registration close — paste, drop, or auto-watch your attendance sheet to update who is in, out, late, or elsewhere in school.</div>
+        <strong id="aaaPostReg940Heading" style="font-size:14.5px">🕘 Live Registers-By-Date Bridge &amp; Intraday Verifier (No Report Download Needed)</strong>
+        <div id="aaaPostReg940Summary" class="c2-small" style="margin-top:2px">Open your Registers By Date tab on this PC, press <b>Ctrl+A, Ctrl+C</b> anytime during the day (09:40, Lunch PM, EOD), and switch back here — My tools reads the live grid (or <b>Ctrl+S</b> saved <code>.html</code>) to keep Morning Roll, Afternoon Changes &amp; Catch-Ups verified.</div>
       </div>
       <span id="aaaPostReg940Badge" class="pill">Closes 09:40</span>
     </div>
     <div class="aaa-reg940-acts">
-      <button type="button" class="primary" id="aaaPasteReg940Btn" title="Paste copied rows or text straight from your open school register browser tab">📋 Paste 09:40 Register</button>
-      <button type="button" id="aaaQuickRoll940Btn" title="Open 3-second visual 09:40 roll call &amp; period elsewhere tagger">✅ Quick 09:40 Roll</button>
-      <button type="button" id="aaaLoadRegFileBtn" title="Import single-day or multi-date attendance sheet (.csv, .tsv, or .xlsx)">📂 Import Attendance (.csv / .xlsx)</button>
-      <button type="button" id="aaaWatchRegFolderBtn" title="Link Downloads or Attendance folder once so newly saved register exports sync automatically after 09:40">👁️ Watch Register Folder</button>
-      <button type="button" id="aaaOpenTriangulatorBtn" title="Cross-check previous dates across AM/PM marks, period tallies, interventions &amp; pauses to see Truly Absent vs In-School Elsewhere">🕵️ Triangulate Dates &amp; Elsewhere</button>
+      <button type="button" id="aaaOpenRegPortalBtn" hidden title="Focus or open your saved Registers By Date tab on this PC">↗ Open Registers By Date</button>
+      <button type="button" id="aaaSetRegPortalInlineBtn" title="Save your Registers By Date link strictly on this PC (never uploaded or synced)">🔗 Link Registers By Date URL</button>
+      <button type="button" class="primary" id="aaaPasteReg940Btn" title="Read copied Registers By Date screen (HTML grid or text) straight from clipboard — or press Ctrl+V anywhere">📋 Paste &amp; Verify Register (Ctrl+V)</button>
+      <button type="button" id="aaaQuickRoll940Btn" title="Open visual roll call &amp; P1–P6 period elsewhere tagger">✅ Quick Roll / P1–P6</button>
+      <button type="button" id="aaaLoadRegFileBtn" title="Import saved Registers By Date webpage (.html) or attendance sheet (.csv, .tsv, .xlsx)">📂 Load Saved Page (.html / .csv / .xlsx)</button>
+      <button type="button" id="aaaWatchRegFolderBtn" title="Watch Downloads folder so Ctrl+S saved register pages (.html) or exports auto-sync every 20s">👁️ Watch Folder</button>
+      <button type="button" id="aaaOpenTriangulatorBtn" title="Cross-check previous dates across AM/PM/period marks, tallies, interventions &amp; pauses">🕵️ Triangulate Dates</button>
       <button type="button" class="primary" id="aaaOpenReturningSlipsBtn" hidden title="Print 5-minute arrival catch-up slips only for pupils confirmed IN today who missed earlier work">🎒 Returning Today Slips</button>
-      <button type="button" id="aaaOpenRegPortalBtn" hidden title="Open your saved school register browser tab">↗ Open Register Tab</button>
-      <input type="file" id="aaaLoadRegFileInput" accept=".csv,.tsv,.txt,.xlsx,text/csv,text/tab-separated-values,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+      <label class="c2-small" style="display:inline-flex;align-items:center;gap:5px;margin-left:2px;cursor:pointer;font-weight:600" title="When you press Ctrl+A, Ctrl+C on your register tab and click back onto My tools, automatically read and verify new marks">
+        <input type="checkbox" id="aaaAutoCatchFocusChk" checked> ⚡ Auto-catch on tab return
+      </label>
+      <input type="file" id="aaaLoadRegFileInput" accept=".html,.htm,.csv,.tsv,.txt,.xlsx,text/html,text/csv,text/tab-separated-values,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+    </div>
+    <div id="aaaInlinePortalSetupWrap" hidden style="display:grid;gap:6px;margin-top:4px;padding:8px;border:1.5px dashed var(--accent);border-radius:8px;background:var(--soft)">
+      <label for="aaaInlinePortalUrlInp" class="c2-small" style="font-weight:700">Paste your school’s <i>Registers By Date</i> web link (<code>https://...</code>) — saved strictly in this PC’s browser only, never exported or synced:</label>
+      <div class="row" style="margin:0;align-items:center">
+        <input type="url" id="aaaInlinePortalUrlInp" placeholder="https://..." style="flex:1;min-width:220px;min-height:36px;font-size:13.5px">
+        <button type="button" class="primary" id="aaaInlinePortalSaveBtn" style="min-height:36px;font-size:13.5px">✓ Save on This PC</button>
+        <button type="button" id="aaaInlinePortalCancelBtn" style="min-height:36px;font-size:13.5px">Close</button>
+      </div>
     </div>
     <div id="aaaInlineRegPasteWrap" hidden style="display:grid;gap:6px;margin-top:4px">
-      <label for="aaaInlineRegPasteBox" class="c2-small" style="font-weight:700">Paste copied register rows or full register page text (Ctrl+V) — matched locally, stored strictly as Pupil N:</label>
-      <textarea id="aaaInlineRegPasteBox" rows="3" placeholder="Paste rows from your open school register tab (e.g. Surname, Forename  /  or  L  or  I  or multi-date table)..." style="font-size:13.5px"></textarea>
+      <label for="aaaInlineRegPasteBox" class="c2-small" style="font-weight:700">Press Ctrl+V here after pressing Ctrl+A, Ctrl+C on your open Registers By Date tab (reads full HTML grid, split columns &amp; tooltips automatically):</label>
+      <textarea id="aaaInlineRegPasteBox" rows="3" placeholder="Click here and press Ctrl+V (supports live Registers By Date grids, split name/mark columns, single-day &amp; multi-date tables)..." style="font-size:13.5px"></textarea>
       <div class="row" style="margin:0">
-        <button type="button" class="primary" id="aaaInlineRegApplyBtn" style="min-height:36px;font-size:13.5px">✓ Parse &amp; Sync Roll Now</button>
+        <button type="button" class="primary" id="aaaInlineRegApplyBtn" style="min-height:36px;font-size:13.5px">✓ Parse &amp; Verify Now</button>
         <button type="button" id="aaaInlineRegCancelBtn" style="min-height:36px;font-size:13.5px">Cancel</button>
       </div>
     </div>
+    <div id="aaaRegLiveAuditBox" hidden style="display:grid;gap:5px;padding:7px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--soft);font-size:13px"></div>
     <p id="aaaPostReg940Status" class="status c2-small" role="status" aria-live="polite" style="margin:0"></p>
   </div>
   <div id="c2MorningExceptions" class="c2-exc-list" role="region" aria-label="Morning exceptions"></div>
@@ -1299,6 +1312,7 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
     </div>
 
     <div id="aaaCloudSlotsBar" class="aaa-cloud-slots" role="group" aria-label="Choose cloud folder workspace">
+      <button type="button" id="aaaCloudSourceAllBtn" aria-pressed="false" hidden title="Browse and search across every attached folder and drive in one unified view">🌐 All Attached Drives</button>
       <button type="button" id="aaaCloudSourceSchoolBtn" aria-pressed="true">🔵 My School Cloud</button>
       <button type="button" id="aaaCloudSourceSharedBtn" aria-pressed="false">🤝 Shared Cloud folder</button>
       <span id="aaaExtraSharedSlotsMount" style="display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center"></span>
@@ -1473,9 +1487,9 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
       <div class="aaa-cloud-controls" style="margin:8px 0">
         <div>
           <label for="aaaCloudSearchInput" class="sr-only">Filter or search files and folders</label>
-          <input type="search" id="aaaCloudSearchInput" placeholder="Filter this folder (or press Search subfolders)..." autocomplete="off">
+          <input type="search" id="aaaCloudSearchInput" placeholder="Filter folder or type to search all attached drives..." autocomplete="off">
         </div>
-        <button type="button" id="aaaCloudDeepSearchBtn">Search subfolders</button>
+        <button type="button" id="aaaCloudDeepSearchBtn">Search all attached drives</button>
         <button type="button" id="aaaCloudNew1Btn" data-cloud-new="24" title="Files changed in the last 24 hours, in every subfolder">🔔 New: 24 hours</button>
         <button type="button" id="aaaCloudNew7Btn" data-cloud-new="168" title="Files changed in the last 7 days, in every subfolder">🔔 New: 7 days</button>
         <button type="button" id="aaaCloudClearSearchBtn" hidden>Back to folder</button>
@@ -2538,32 +2552,34 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
   <!-- TAB 4: Paste / Import Multi-Date Sheet & Watched Folder Setup -->
   <div id="aaaTriPane_setup" hidden>
     <div class="hub-box" style="margin:6px 0">
-      <h3 style="margin:0 0 4px">1 · Same-PC Auto-Watch &amp; 09:40 Bell Settings</h3>
-      <p class="hint" style="margin:0 0 8px">Link your <b>Downloads</b> or <b>Attendance</b> folder once. Every 20 seconds (and automatically at <b>09:40</b>), <b>My tools</b> checks that folder and your linked School Cloud / Sync folder for any newly saved attendance <code>.csv</code>, <code>.tsv</code>, or <code>.xlsx</code> file — matching names locally in RAM and updating Pupil N marks + phone sync automatically.</p>
+      <h3 style="margin:0 0 4px">1 · Same-PC Live Bridge, Auto-Catch &amp; Watched Folder Settings</h3>
+      <p class="hint" style="margin:0 0 8px">Even when report downloads are disabled in your school register system, you have two zero-download bridges: (A) Press <b>Ctrl+A, Ctrl+C</b> on your open <i>Registers By Date</i> tab and switch back here (auto-reads full HTML grids, split locked columns &amp; intraday periods), or (B) Press <b>Ctrl+S</b> (<i>Save page as .html</i>) into your watched <b>Downloads</b> folder so <b>My tools</b> auto-ingests it every 20 seconds.</p>
       <div class="row" style="margin:0;align-items:center">
-        <button type="button" class="primary" id="aaaTriPickWatchDirBtn">👁️ Link Watched Register Folder</button>
+        <button type="button" class="primary" id="aaaTriPickWatchDirBtn">👁️ Link Watched Folder (Downloads)</button>
         <button type="button" id="aaaTriPollWatchNowBtn">🔄 Scan Watched Folders Now</button>
         <span id="aaaTriWatchBadge" class="pill">No dedicated watch folder yet (scanning Cloud/Sync folders)</span>
       </div>
       <div class="row" style="margin:8px 0 0;align-items:center">
-        <label for="aaaTriCloseTimeInp" style="margin:0;font-size:13.5px">Registration closes at:</label>
+        <label for="aaaTriCloseTimeInp" style="margin:0;font-size:13.5px">Morning reg closes:</label>
         <input type="time" id="aaaTriCloseTimeInp" value="09:40" style="width:auto;min-height:36px;font-size:13.5px">
+        <label for="aaaTriPmCloseTimeInp" style="margin:0;font-size:13.5px">Afternoon PM reg check:</label>
+        <input type="time" id="aaaTriPmCloseTimeInp" value="13:05" style="width:auto;min-height:36px;font-size:13.5px">
         <label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-size:13.5px;cursor:pointer">
-          <input type="checkbox" id="aaaTriAutoApplyChk" checked> Auto-update Morning Roll &amp; Held Packs when today’s register lands
+          <input type="checkbox" id="aaaTriAutoApplyChk" checked> Auto-reconcile day’s roll &amp; afternoon changes
         </label>
       </div>
       <div class="row" style="margin:8px 0 0;align-items:center">
-        <label for="aaaTriPortalUrlInp" style="margin:0;font-size:13.5px">Optional Register Tab Shortcut (<code>https://</code>, kept strictly on this PC):</label>
+        <label for="aaaTriPortalUrlInp" style="margin:0;font-size:13.5px">Registers By Date Tab URL (<code>https://</code>, kept strictly on this PC):</label>
         <input type="url" id="aaaTriPortalUrlInp" placeholder="https://..." style="flex:1;min-width:210px;min-height:36px;font-size:13.5px">
         <button type="button" id="aaaTriSavePortalUrlBtn" style="min-height:36px;font-size:13.5px">Save Shortcut</button>
       </div>
     </div>
 
     <div class="hub-box" style="margin:8px 0">
-      <h3 style="margin:0 0 4px">2 · Import Multi-Date or Single-Day Attendance Sheet (<code>.csv</code> / <code>.tsv</code> / <code>.xlsx</code>)</h3>
-      <p class="hint" style="margin:0 0 6px">Supports statutory UK attendance marks (<code>/</code>, <code>\</code>, <code>L</code>, <code>U</code>, <code>I</code>, <code>M</code>, <code>C</code>, <code>C2</code>, <code>B</code>, <code>V</code>, <code>W</code>, <code>P</code>, <code>E</code>, <code>G</code>, <code>N</code>, <code>O</code>) across single-day exports AND full half-term date-by-date grids (including two-row Date + AM/PM headers).</p>
+      <h3 style="margin:0 0 4px">2 · Load Saved Register Webpage (<code>.html</code>) or Attendance Sheet (<code>.csv</code> / <code>.tsv</code> / <code>.xlsx</code>)</h3>
+      <p class="hint" style="margin:0 0 6px">Can’t export a report? Press <code>Ctrl+S</code> on your open <i>Registers By Date</i> browser tab to save the webpage as <code>.html</code>, then load it here (or let your watched Downloads folder ingest it automatically).</p>
       <div class="row" style="margin:0;align-items:center">
-        <button type="button" class="primary" id="aaaTriPickFileBtn">📂 Choose Attendance Sheet (.csv / .xlsx)</button>
+        <button type="button" class="primary" id="aaaTriPickFileBtn">📂 Choose Saved Register (.html / .csv / .xlsx)</button>
         <select id="aaaTriCloudFileSel" hidden style="width:auto;min-width:220px;min-height:38px;font-size:13.5px" aria-label="Attendance files in attached School Cloud"></select>
         <button type="button" id="aaaTriLoadCloudFileBtn" hidden>☁️ Load from School Cloud</button>
       </div>
@@ -19527,9 +19543,10 @@ initPaperworkSection();
     try {
       if (!linkedDriveHandle) linkedDriveHandle = await idbGet(HANDLE_STORE, 'driveRoot');
     } catch (e) {}
+    const anyFallbackDrive = !!(linkedDriveHandle || (typeof schoolCloudHandle !== 'undefined' && schoolCloudHandle) || (typeof sharedCloudHandle !== 'undefined' && sharedCloudHandle) || (typeof homeRelayHandle !== 'undefined' && homeRelayHandle));
     if (linkBtn) linkBtn.textContent = linkedDriveHandle ? ('Drive linked: ' + linkedDriveHandle.name) : 'Link Drive folder';
-    if (autoBtn) autoBtn.hidden = !linkedDriveHandle;
-    if (saveBtn) saveBtn.hidden = !linkedDriveHandle;
+    if (autoBtn) autoBtn.hidden = !anyFallbackDrive;
+    if (saveBtn) saveBtn.hidden = !anyFallbackDrive;
     if ($('aaaCloudSourceDriveBtn')) $('aaaCloudSourceDriveBtn').hidden = !linkedDriveHandle;
   }
   $('aaaLinkDriveBtn')?.addEventListener('click', async () => {
@@ -19544,17 +19561,27 @@ initPaperworkSection();
     }
   });
   async function findManifestInDir(dirHandle, depth = 0){
-    if (!dirHandle || depth > 2) return { manifest: null, statusText: '' };
+    if (!dirHandle || depth > 4 || typeof dirHandle.entries !== 'function') return { manifest: null, statusText: '' };
     let bestManifest = null, statusText = '';
-    for await (const [name, handle] of dirHandle.entries()) {
+    let it = null;
+    try { it = dirHandle.entries(); } catch (e) { return { manifest: null, statusText: '' }; }
+    let errs = 0;
+    while (errs < 5) {
+      let step;
+      try { step = await it.next(); errs = 0; } catch (e) { errs++; continue; }
+      if (!step || step.done) break;
+      const [name, handle] = step.value || [];
+      if (!name || !handle || name.startsWith('.')) continue;
       if (handle.kind === 'file') {
         if (/manifest.*\.json$/i.test(name)) {
-          const f = await handle.getFile();
-          if (!bestManifest || f.lastModified > bestManifest.lastModified) bestManifest = f;
+          try {
+            const f = await handle.getFile();
+            if (!bestManifest || f.lastModified > bestManifest.lastModified) bestManifest = f;
+          } catch (e) {}
         } else if (/^STATUS.*\.txt$/i.test(name)) {
           try { statusText = (await (await handle.getFile()).text()).split(/\r?\n/)[0].slice(0, 120); } catch (e) {}
         }
-      } else if (handle.kind === 'directory' && depth < 2 && /^(_OUTBOX|_AUTOMATION|Tomorrow|Morning)/i.test(name)) {
+      } else if (handle.kind === 'directory' && depth < 4 && !/^(node_modules|\$recycle\.bin|system volume information)$/i.test(name)) {
         const sub = await findManifestInDir(handle, depth + 1);
         if (sub.manifest && (!bestManifest || sub.manifest.lastModified > bestManifest.lastModified)) bestManifest = sub.manifest;
         if (sub.statusText && !statusText) statusText = sub.statusText;
@@ -19563,23 +19590,28 @@ initPaperworkSection();
     return { manifest: bestManifest, statusText };
   }
   $('aaaAutoManifestBtn')?.addEventListener('click', async () => {
-    if (!linkedDriveHandle) return;
-    if (!(await verifyDirPermission(linkedDriveHandle, 'read'))) {
-      if ($('c2MorningStatus')) $('c2MorningStatus').textContent = 'Permission to read linked Drive folder was not granted.';
+    const roots = [linkedDriveHandle, typeof schoolCloudHandle !== 'undefined' ? schoolCloudHandle : null, typeof sharedCloudHandle !== 'undefined' ? sharedCloudHandle : null, typeof homeRelayHandle !== 'undefined' ? homeRelayHandle : null].filter(Boolean);
+    if (!roots.length) return;
+    let bestManifest = null, statusText = '', checkedNames = [];
+    for (const r of roots) {
+      if (!r.isSnapshot && !(await verifyDirPermission(r, 'read'))) continue;
+      checkedNames.push(r.name || 'Folder');
+      const res = await findManifestInDir(r, 0);
+      if (res.manifest && (!bestManifest || res.manifest.lastModified > bestManifest.lastModified)) bestManifest = res.manifest;
+      if (res.statusText && !statusText) statusText = res.statusText;
+    }
+    if (!bestManifest) {
+      if ($('c2MorningStatus')) $('c2MorningStatus').textContent = 'No manifest JSON found across attached folder(s) (' + (checkedNames.join(', ') || 'permission not granted') + ')' + (statusText ? ' · ' + statusText : '.');
       return;
     }
-    const { manifest, statusText } = await findManifestInDir(linkedDriveHandle, 0);
-    if (!manifest) {
-      if ($('c2MorningStatus')) $('c2MorningStatus').textContent = 'No manifest JSON found in "' + linkedDriveHandle.name + '"' + (statusText ? ' · ' + statusText : '.');
-      return;
-    }
-    await c2LoadManifestFile(manifest);
+    await c2LoadManifestFile(bestManifest);
     if (statusText && $('c2MorningStatus')) $('c2MorningStatus').textContent += ' · ' + statusText;
   });
   $('aaaSavePackToDriveBtn')?.addEventListener('click', async () => {
-    if (!linkedDriveHandle) return;
-    if (!(await verifyDirPermission(linkedDriveHandle, 'readwrite'))) {
-      if ($('eodStatus')) $('eodStatus').textContent = 'Write permission to linked Drive folder was not granted.';
+    const baseDrive = linkedDriveHandle || (typeof preferredWritableCloudRoot === 'function' ? preferredWritableCloudRoot() : null) || (typeof homeRelayHandle !== 'undefined' ? homeRelayHandle : null);
+    if (!baseDrive) return;
+    if (!baseDrive.isSnapshot && !(await verifyDirPermission(baseDrive, 'readwrite'))) {
+      if ($('eodStatus')) $('eodStatus').textContent = 'Write permission to attached Drive folder was not granted.';
       return;
     }
     try {
@@ -19590,8 +19622,8 @@ initPaperworkSection();
     }
     const zf = window.aaaLastDayPackFile;
     if (!zf) return;
-    let targetDir = linkedDriveHandle;
-    try { targetDir = await linkedDriveHandle.getDirectoryHandle('_INBOX'); } catch (e) {}
+    let targetDir = baseDrive;
+    try { targetDir = await baseDrive.getDirectoryHandle('_INBOX'); } catch (e) {}
     const fileHandle = await targetDir.getFileHandle(zf.name, { create: true });
     const writable = await fileHandle.createWritable();
     await writable.write(zf);
@@ -20489,6 +20521,7 @@ initPaperworkSection();
   }
 
   function cloudSlotLabel(src = cloudSource){
+    if (src === 'all') return 'All Attached Drives';
     if (src === 'school') return 'My School Cloud';
     if (src === 'shared') return 'Shared Cloud folder';
     if (src === 'drive') return 'Automation Drive folder';
@@ -20498,6 +20531,191 @@ initPaperworkSection();
       return found ? found.label : 'Shared folder';
     }
     return 'Cloud folder';
+  }
+
+  // Fault-tolerant directory reader: steps iterators manually so a broken cloud shortcut, reparse point, or locked OS handle never aborts scanning!
+  async function safeListDirEntries(dirH){
+    const out = [];
+    if (!dirH) return out;
+    let it = null;
+    let mode = 'entries';
+    try {
+      if (typeof dirH.entries === 'function') { it = dirH.entries(); mode = 'entries'; }
+      else if (typeof dirH.values === 'function') { it = dirH.values(); mode = 'values'; }
+    } catch (e) {
+      return out;
+    }
+    if (!it || typeof it.next !== 'function') return out;
+    let consecutiveErrs = 0;
+    while (consecutiveErrs < 6 && out.length < 5000) {
+      let step;
+      try {
+        step = await it.next();
+        consecutiveErrs = 0;
+      } catch (stepErr) {
+        consecutiveErrs++;
+        continue;
+      }
+      if (!step || step.done) break;
+      const val = step.value;
+      if (!val) continue;
+      if (mode === 'entries' && Array.isArray(val)) {
+        const [nm, h] = val;
+        if (nm && h) out.push([String(nm), h]);
+      } else if (val && val.name) {
+        out.push([String(val.name), val]);
+      }
+    }
+    return out;
+  }
+
+  async function isHandleReadableWithoutPrompt(dirH, allowPrompt = false){
+    if (!dirH) return false;
+    if (dirH.isSnapshot || dirH.isPortableZipDrive || dirH.isMultiDriveHub || typeof dirH.queryPermission !== 'function') return true;
+    try {
+      const q = await dirH.queryPermission({ mode: 'read' });
+      if (q === 'granted') return true;
+      if (allowPrompt && typeof dirH.requestPermission === 'function') {
+        return (await dirH.requestPermission({ mode: 'read' })) === 'granted';
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  async function collectAllAttachedDriveRoots(allowPrompt = false, includeWatchAndRelay = true){
+    try { await hydratePersistedCloudHandles(); } catch (e) {}
+    const roots = [];
+    const seenHandles = new Set();
+    const pushCandidate = async (slotKey, label, handle) => {
+      if (!handle || handle.isMultiDriveHub || seenHandles.has(handle)) return;
+      if (typeof handle.entries !== 'function' && typeof handle.values !== 'function') return;
+      if (!(await isHandleReadableWithoutPrompt(handle, allowPrompt))) return;
+      seenHandles.add(handle);
+      const dispName = handle.name && handle.name !== label ? (label + ' (' + handle.name + ')') : (handle.name || label);
+      roots.push({ slotKey, label, folderName: handle.name || label, displayLabel: dispName, handle });
+    };
+
+    const slotList = ['school', 'shared', ...extraSharedSlots.map(s => 'shared:' + s.id)];
+    for (const sk of slotList) {
+      const h = cloudRootHandles.get(sk) || cloudSnapshotHandles.get(sk);
+      if (h) await pushCandidate(sk, cloudSlotLabel(sk), h);
+    }
+    if (linkedDriveHandle) await pushCandidate('drive', 'Automation Drive', linkedDriveHandle);
+    if (includeWatchAndRelay) {
+      if (homeRelayHandle) await pushCandidate('relay', 'Home Google Drive', homeRelayHandle);
+      if (typeof regWatchDirHandle !== 'undefined' && regWatchDirHandle) {
+        await pushCandidate('watch', 'Watched Folder', regWatchDirHandle);
+      }
+    }
+    return roots;
+  }
+
+  function buildAllDrivesVirtualRoot(){
+    const slotList = ['school', 'shared', ...extraSharedSlots.map(s => 'shared:' + s.id)];
+    const children = new Map();
+    const seen = new Set();
+    const addSlot = (sk, prefixIcon, fallbackLbl, h) => {
+      if (!h || h.isMultiDriveHub || seen.has(h)) return;
+      seen.add(h);
+      const title = prefixIcon + ' ' + fallbackLbl + (h.name && h.name !== fallbackLbl ? (' — ' + h.name) : '');
+      children.set(title, h);
+    };
+    for (const sk of slotList) {
+      const h = cloudRootHandles.get(sk) || cloudSnapshotHandles.get(sk);
+      if (h) addSlot(sk, sk === 'school' ? '🔵' : '🤝', cloudSlotLabel(sk), h);
+    }
+    if (linkedDriveHandle) addSlot('drive', '🟢', 'Automation Drive', linkedDriveHandle);
+    if (homeRelayHandle) addSlot('relay', '🏠', 'Home Google Drive', homeRelayHandle);
+    if (typeof regWatchDirHandle !== 'undefined' && regWatchDirHandle) addSlot('watch', '📂', 'Watched Folder', regWatchDirHandle);
+    if (!children.size) return null;
+
+    return {
+      kind: 'directory',
+      name: 'All Attached Drives (' + children.size + ')',
+      isMultiDriveHub: true,
+      isSnapshot: true,
+      _children: children,
+      async queryPermission(){ return 'granted'; },
+      async requestPermission(){ return 'granted'; },
+      async getDirectoryHandle(subName){
+        const c = children.get(subName);
+        if (!c) throw new Error('Drive not found: ' + subName);
+        return c;
+      },
+      async *entries(){
+        for (const [k, v] of children.entries()) yield [k, v];
+      },
+      async *values(){
+        for (const v of children.values()) yield v;
+      },
+      async *keys(){
+        for (const k of children.keys()) yield k;
+      }
+    };
+  }
+
+  async function scanAllAttachedDrivesForFiles(opts = {}){
+    const exts = Array.isArray(opts.exts) && opts.exts.length ? new Set(opts.exts.map(x => String(x).toLowerCase().replace(/^\./, ''))) : null;
+    const maxDepth = Number.isFinite(opts.maxDepth) ? opts.maxDepth : 6;
+    const maxItems = Number.isFinite(opts.maxItems) ? opts.maxItems : 2500;
+    const allowPrompt = !!opts.allowPrompt;
+    const nameRe = opts.nameRegex instanceof RegExp ? opts.nameRegex : null;
+
+    const roots = await collectAllAttachedDriveRoots(allowPrompt, true);
+    const matches = [];
+    let scanned = 0;
+
+    for (const rt of roots) {
+      const walk = async (dirH, relSegs, depth) => {
+        if (depth > maxDepth || scanned > maxItems) return;
+        const entries = await safeListDirEntries(dirH);
+        for (const [nm, ch] of entries) {
+          if (!nm || !ch || HIDDEN_SYS_RE.test(nm) || nm.endsWith('.stub.txt')) continue;
+          scanned++;
+          if (scanned > maxItems) break;
+          if (ch.kind === 'directory') {
+            if (depth < maxDepth && !nm.startsWith('.') && !/^(node_modules|\$recycle\.bin|system volume information)$/i.test(nm)) {
+              await walk(ch, [...relSegs, nm], depth + 1);
+            }
+          } else if (ch.kind === 'file') {
+            const ext = fileExt(nm);
+            if (exts && !exts.has(ext)) continue;
+            if (nameRe && !nameRe.test(nm)) continue;
+            let sz = ch._quickMeta?.size ?? null;
+            let lm = ch._quickMeta?.lastModified || 0;
+            if (!lm && matches.length < 200 && typeof ch.getFile === 'function') {
+              try {
+                const f = await ch.getFile();
+                sz = f.size;
+                lm = f.lastModified || 0;
+              } catch (e) {}
+            }
+            const relPathStr = relSegs.length ? (relSegs.join(' / ') + ' / ' + nm) : nm;
+            matches.push({
+              key: 'file:' + rt.slotKey + ':' + [...relSegs, nm].join('/'),
+              name: nm,
+              kind: 'file',
+              ext,
+              cat: fileCategory(nm, 'file'),
+              handle: ch,
+              parentDirHandle: dirH,
+              sourceSlotKey: rt.slotKey,
+              sourceLabel: rt.label,
+              folderName: rt.folderName,
+              relSegs,
+              relDir: relSegs.length ? (rt.label + ' / ' + relSegs.join(' / ')) : rt.label,
+              pathDisplay: rt.folderName + ' / ' + relPathStr,
+              size: sz,
+              lastModified: lm
+            });
+          }
+        }
+      };
+      await walk(rt.handle, [], 0);
+    }
+
+    matches.sort((a, b) => ((b.lastModified || 0) - (a.lastModified || 0)) || a.name.localeCompare(b.name, 'en-GB', { numeric: true, sensitivity: 'base' }));
+    return matches;
   }
 
   function idbKeyForSource(src = cloudSource){
@@ -20629,6 +20847,12 @@ initPaperworkSection();
       },
       async *entries(){
         for (const [k, v] of children.entries()) yield [k, v];
+      },
+      async *values(){
+        for (const v of children.values()) yield v;
+      },
+      async *keys(){
+        for (const k of children.keys()) yield k;
       }
     };
     return dirNode;
@@ -21078,9 +21302,8 @@ initPaperworkSection();
       let srcPacked = 0, srcStubs = 0;
       const walkDir = async (dirH, relSegs, depth) => {
         if (depth > 8 || scannedTotal > 3500) return;
-        let iter;
-        try { iter = dirH.entries(); } catch (e) { return; }
-        for await (const [name, childH] of iter) {
+        const entries = await safeListDirEntries(dirH);
+        for (const [name, childH] of entries) {
           if (!name || !childH || HIDDEN_SYS_RE.test(name) || skipPackRe.test(name)) continue;
           scannedTotal++;
           if (scannedTotal > 3500) break;
@@ -21305,43 +21528,73 @@ initPaperworkSection();
   async function scanRelayFolderForIncomingPack(){
     const banner = $('aaaRelayAutoBanner');
     const txtEl = $('aaaRelayAutoText');
-    const dir = preferredRelayFolderHandle();
     detectedRelayPackInfo = null;
-    if (!dir || typeof dir.entries !== 'function') {
+
+    const searchDirs = [];
+    const seen = new Set();
+    const pushDir = (h, isRelayRoot) => {
+      if (!h || h.isMultiDriveHub || h.isPortableZipDrive || seen.has(h)) return;
+      seen.add(h);
+      searchDirs.push({ handle: h, isRelayRoot });
+    };
+    const primaryRelay = preferredRelayFolderHandle();
+    if (primaryRelay) pushDir(primaryRelay, true);
+    for (const sk of ['school', 'shared', ...extraSharedSlots.map(s => 'shared:' + s.id)]) {
+      const ch = cloudRootHandles.get(sk);
+      if (ch && !ch.isPortableZipDrive) pushDir(ch, false);
+    }
+
+    if (!searchDirs.length) {
       if (banner) banner.hidden = true;
       return null;
     }
-    let perm = 'prompt';
-    try { perm = await dir.queryPermission({ mode: 'read' }); } catch (e) { perm = 'prompt'; }
-    if (perm !== 'granted') {
-      if (banner) banner.hidden = true;
-      return null;
-    }
-    let bestZip = null;
-    let syncFile = null;
-    try {
-      for await (const [name, h] of dir.entries()) {
-        if (!name || !h || h.kind !== 'file') continue;
-        if (/^SCHOOL_DRIVE_PORTABLE.*\.zip$/i.test(name)) {
-          try {
-            const f = await h.getFile();
-            if (!bestZip || (f.lastModified || 0) > (bestZip.lastModified || 0)) bestZip = f;
-          } catch (e) {}
-        } else if (name === 'MY_TOOLS_LIVE_SYNC.json') {
-          try { syncFile = await h.getFile(); } catch (e) {}
+
+    let bestZip = null, bestZipFolder = '';
+    let syncFile = null, syncFolder = '';
+    for (const item of searchDirs) {
+      if (!(await isHandleReadableWithoutPrompt(item.handle, false))) continue;
+      const walkRelay = async (dirH, depth) => {
+        if (depth > 3) return;
+        const entries = await safeListDirEntries(dirH);
+        for (const [name, h] of entries) {
+          if (!name || !h || HIDDEN_SYS_RE.test(name)) continue;
+          if (h.kind === 'file') {
+            if (/^SCHOOL_DRIVE_PORTABLE.*\.zip$/i.test(name)) {
+              try {
+                const f = await h.getFile();
+                if (!bestZip || (f.lastModified || 0) > (bestZip.lastModified || 0)) {
+                  bestZip = f;
+                  bestZipFolder = dirH.name || item.handle.name || 'Drive';
+                }
+              } catch (e) {}
+            } else if (item.isRelayRoot && /^MY_TOOLS_LIVE_SYNC(?:\s*\(\d+\))?\.json$/i.test(name)) {
+              try {
+                const sf = await h.getFile();
+                if (!syncFile || (sf.lastModified || 0) > (syncFile.lastModified || 0)) {
+                  syncFile = sf;
+                  syncFolder = dirH.name || item.handle.name || 'Relay';
+                }
+              } catch (e) {}
+            }
+          } else if (h.kind === 'directory' && depth < 3 && !name.startsWith('.')) {
+            await walkRelay(h, depth + 1);
+          }
         }
-      }
-    } catch (e) {}
+      };
+      await walkRelay(item.handle, 0);
+    }
+
     if (!bestZip && !syncFile) {
       if (banner) banner.hidden = true;
       return null;
     }
-    detectedRelayPackInfo = { zipFile: bestZip, syncFile, folderName: dir.name };
+    const foundFolderName = bestZipFolder || syncFolder || primaryRelay?.name || 'Attached Drive';
+    detectedRelayPackInfo = { zipFile: bestZip, syncFile, folderName: foundFolderName };
     if (banner && txtEl) {
       const parts = [];
       if (bestZip) parts.push(bestZip.name + (bestZip.lastModified ? (' · ' + formatUkDateTime(bestZip.lastModified)) : ''));
-      if (syncFile) parts.push('MY_TOOLS_LIVE_SYNC.json');
-      txtEl.textContent = '🚀 Found in Home Relay "' + dir.name + '": ' + parts.join(' + ');
+      if (syncFile) parts.push(syncFile.name || 'MY_TOOLS_LIVE_SYNC.json');
+      txtEl.textContent = '🚀 Found in "' + foundFolderName + '": ' + parts.join(' + ');
       banner.hidden = false;
     }
     return detectedRelayPackInfo;
@@ -21813,7 +22066,14 @@ initPaperworkSection();
     }
   }
 
+  let allDrivesHubHandle = null;
+  function refreshAllDrivesHubHandle(){
+    allDrivesHubHandle = buildAllDrivesVirtualRoot();
+    return allDrivesHubHandle;
+  }
+
   function activeRootHandle(){
+    if (cloudSource === 'all') return allDrivesHubHandle || refreshAllDrivesHubHandle();
     if (cloudSource === 'drive') return linkedDriveHandle || null;
     return cloudRootHandles.get(cloudSource) || cloudSnapshotHandles.get(cloudSource) || null;
   }
@@ -21857,6 +22117,8 @@ initPaperworkSection();
         cloudSource = srcKey;
         cloudPathStack = [];
         cloudSearchMode = false;
+        if ($('aaaCloudSearchInput')) $('aaaCloudSearchInput').value = '';
+        if ($('aaaCloudClearSearchBtn')) $('aaaCloudClearSearchBtn').hidden = true;
         closeCloudPreview();
         await syncCloudState(true);
       };
@@ -21952,7 +22214,12 @@ initPaperworkSection();
     });
   }
 
-  async function navigateToRelPath(segments){
+  async function navigateToRelPath(segments, targetSlotKey = ''){
+    if (targetSlotKey && targetSlotKey !== cloudSource && (['school', 'shared', 'drive'].includes(targetSlotKey) || String(targetSlotKey).startsWith('shared:'))) {
+      cloudSource = targetSlotKey;
+      cloudPathStack = [];
+      await syncCloudState(false);
+    }
     const root = activeRootHandle();
     if (!root) return;
     const nextStack = [{ name: root.name, handle: root }];
@@ -22092,15 +22359,21 @@ initPaperworkSection();
     const dirCount = items.filter(x => x.kind === 'directory').length;
     const fileCount = items.length - dirCount;
     const hiddenSysCount = cloudEntries.filter(x => shouldHideSysEntry(x.name)).length;
+    const totalAttachedSlots = ['school', 'shared', ...extraSharedSlots.map(s => 'shared:' + s.id)].filter(sk => cloudRootHandles.has(sk) || cloudSnapshotHandles.has(sk)).length
+      + (linkedDriveHandle ? 1 : 0) + (homeRelayHandle ? 1 : 0);
     if (countEl) {
-      countEl.textContent = (cloudSearchMode ? 'Subfolder search results: ' : 'Showing: ')
+      const otherHint = (!cloudSearchMode && cloudSource !== 'all' && totalAttachedSlots >= 2)
+        ? ' · (Other attached drives active — tap "🌐 All Attached Drives" above or type below to search all folders)'
+        : '';
+      countEl.textContent = (cloudSearchMode ? 'Cross-drive search results: ' : 'Showing: ')
         + dirCount + ' folder' + (dirCount === 1 ? '' : 's') + ' · '
         + fileCount + ' file' + (fileCount === 1 ? '' : 's')
-        + (hiddenSysCount ? (' · ' + hiddenSysCount + ' system file' + (hiddenSysCount === 1 ? '' : 's') + ' hidden') : '');
+        + (hiddenSysCount ? (' · ' + hiddenSysCount + ' system file' + (hiddenSysCount === 1 ? '' : 's') + ' hidden') : '')
+        + otherHint;
     }
 
     if (!items.length) {
-      listEl.append(el('p', { class: 'empty', style: 'padding:10px;margin:0' }, cloudEntries.length ? 'No items match the current filter (toggle "Show system / hidden files" if needed).' : 'This folder is empty — click "+ New file" or "⬆️ Add files here" above.'));
+      listEl.append(el('p', { class: 'empty', style: 'padding:10px;margin:0' }, cloudEntries.length ? 'No items in this folder match — press "Search all attached drives" above (or tap "🌐 All Attached Drives") to check subfolders & shared drives.' : 'This folder has no visible items — tap "🌐 All Attached Drives" or "🤝 Shared Cloud folder" above if your files are in another attached folder.'));
       return;
     }
 
@@ -22133,7 +22406,7 @@ initPaperworkSection();
       btn.onclick = async () => {
         if (item.kind === 'directory') {
           if (item.pathSegments) {
-            await navigateToRelPath(item.pathSegments);
+            await navigateToRelPath(item.pathSegments, item.sourceSlotKey || '');
           } else {
             cloudPathStack.push({ name: item.name, handle: item.handle });
             cloudSearchMode = false;
@@ -22161,9 +22434,9 @@ initPaperworkSection();
     const curDir = cloudPathStack[cloudPathStack.length - 1].handle;
     const raw = [];
     try {
-      for await (const entryPair of curDir.entries()) {
+      const entries = await safeListDirEntries(curDir);
+      for (const [name, handle] of entries) {
         try {
-          const [name, handle] = entryPair;
           if (!name || !handle) continue;
           raw.push({
             key: handle.kind + ':' + name,
@@ -22177,9 +22450,7 @@ initPaperworkSection();
             lastModified: 0,
             unhydrated: false
           });
-        } catch (innerErr) {
-          // Gracefully skip individual locked OS / system entries so the folder still opens cleanly
-        }
+        } catch (innerErr) {}
       }
       const visibleFiles = raw.filter(x => x.kind === 'file' && !HIDDEN_SYS_RE.test(x.name));
       const needLiveStat = [];
@@ -22193,9 +22464,9 @@ initPaperworkSection();
           needLiveStat.push(it);
         }
       });
-      if (needLiveStat.length <= 120) {
-        for (let i = 0; i < needLiveStat.length; i += 12) {
-          await Promise.all(needLiveStat.slice(i, i + 12).map(async it => {
+      if (needLiveStat.length <= 600) {
+        for (let i = 0; i < needLiveStat.length; i += 16) {
+          await Promise.all(needLiveStat.slice(i, i + 16).map(async it => {
             try {
               const f = await it.handle.getFile();
               it.size = f.size;
@@ -22206,40 +22477,53 @@ initPaperworkSection();
           }));
         }
       }
-      cloudEntries = raw;
-      renderCloudList();
     } catch (e) {
-      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Could not read folder contents — check the computer is on and permission is granted.';
+      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Could not read all folder items — check the computer is connected and permission is granted.';
     }
+    cloudEntries = raw;
+    renderCloudList();
   }
 
   async function runCloudWhatsNew(hours){
-    const root = activeRootHandle();
+    const roots = await collectAllAttachedDriveRoots(false, true);
+    const activeRoot = activeRootHandle();
+    if (!roots.length && activeRoot) {
+      roots.push({ slotKey: cloudSource, label: cloudSlotLabel(cloudSource), folderName: activeRoot.name || 'Folder', handle: activeRoot });
+    }
     const st = $('aaaCloudStatus');
-    if (!root) { if (st) st.textContent = 'Attach a folder first.'; return { ok: false }; }
+    if (!roots.length) { if (st) st.textContent = 'Attach a folder first.'; return { ok: false }; }
     const span = Math.max(1, +hours || 24) * 3600000;
     const since = Date.now() - span;
     const label = hours >= 48 ? Math.round(hours / 24) + ' days' : hours + ' hours';
     const files = [];
     let scanned = 0, capped = false;
-    async function walk(dirH, relSegs, depth){
-      if (depth > 6 || capped) return;
-      try {
-        for await (const [name, h] of dirH.entries()) {
-          if (!name || shouldHideSysEntry(name)) continue;
+
+    if (st) st.textContent = 'Scanning ' + roots.length + ' attached drive(s) for files changed in the last ' + label + '...';
+    for (const rt of roots) {
+      const prefixLbl = roots.length > 1 ? rt.displayLabel : rt.folderName;
+      const walk = async (dirH, relSegs, depth) => {
+        if (depth > 8 || capped) return;
+        const entries = await safeListDirEntries(dirH);
+        for (const [name, h] of entries) {
+          if (!name || !h || shouldHideSysEntry(name)) continue;
           scanned++;
-          if (scanned > 2500) { capped = true; break; }
-          if (h.kind === 'directory') { if (depth < 6) { try { await walk(h, [...relSegs, name], depth + 1); } catch (e) {} } }
-          else files.push({ name, h, dirH, relSegs });
+          if (scanned > 4000) { capped = true; break; }
+          if (h.kind === 'directory') {
+            if (depth < 8 && !name.startsWith('.') && !/^(node_modules|\$recycle\.bin|system volume information)$/i.test(name)) {
+              await walk(h, [...relSegs, name], depth + 1);
+            }
+          } else {
+            files.push({ name, h, dirH, relSegs, slotKey: rt.slotKey, prefixLbl });
+          }
         }
-      } catch (e) {}
+      };
+      await walk(rt.handle, [], 0);
     }
-    if (st) st.textContent = 'Looking for files changed in the last ' + label + '...';
-    await walk(root, [], 0);
+
     const hits = [];
     let unread = 0;
-    for (let i = 0; i < files.length; i += 12) {
-      await Promise.all(files.slice(i, i + 12).map(async f => {
+    for (let i = 0; i < files.length; i += 16) {
+      await Promise.all(files.slice(i, i + 16).map(async f => {
         try {
           let lm = 0, sz = 0, isStub = false, editedAtHome = false;
           if (f.h?._quickMeta) {
@@ -22253,9 +22537,20 @@ initPaperworkSection();
             sz = file.size;
           }
           if (lm >= since) hits.push({
-            key: 'file:' + [...f.relSegs, f.name].join('/'), name: f.name, kind: 'file', handle: f.h, parentDirHandle: f.dirH,
-            ext: fileExt(f.name), cat: fileCategory(f.name, 'file'), relDir: f.relSegs.length ? f.relSegs.join(' / ') : root.name,
-            pathSegments: f.relSegs, size: sz, lastModified: lm, isStub, editedAtHome
+            key: 'file:' + f.slotKey + ':' + [...f.relSegs, f.name].join('/'),
+            name: f.name,
+            kind: 'file',
+            handle: f.h,
+            parentDirHandle: f.dirH,
+            sourceSlotKey: f.slotKey,
+            ext: fileExt(f.name),
+            cat: fileCategory(f.name, 'file'),
+            relDir: f.relSegs.length ? (f.prefixLbl + ' / ' + f.relSegs.join(' / ')) : f.prefixLbl,
+            pathSegments: f.relSegs,
+            size: sz,
+            lastModified: lm,
+            isStub,
+            editedAtHome
           });
         } catch (e) { unread++; }
       }));
@@ -22266,17 +22561,17 @@ initPaperworkSection();
     if ($('aaaCloudSearchInput')) $('aaaCloudSearchInput').value = '';
     if ($('aaaCloudSortSelect')) $('aaaCloudSortSelect').value = 'modified';
     if ($('aaaCloudClearSearchBtn')) $('aaaCloudClearSearchBtn').hidden = false;
-    if (st) st.textContent = hits.length + ' file' + (hits.length === 1 ? '' : 's') + ' changed in the last ' + label + ' (checked ' + files.length + ' file' + (files.length === 1 ? '' : 's') + ')'
-      + (capped ? '. This folder is very large, so only the first 2,500 items were checked: open a subfolder and try again' : '')
-      + (unread ? '. ' + unread + ' could not be read' : '') + '. Dates are when each file last changed on this computer.';
+    if (st) st.textContent = hits.length + ' file' + (hits.length === 1 ? '' : 's') + ' changed in the last ' + label + ' across ' + roots.length + ' attached drive' + (roots.length === 1 ? '' : 's') + ' (checked ' + files.length + ' file' + (files.length === 1 ? '' : 's') + ')'
+      + (capped ? '. Very large tree — first 4,000 items checked.' : '')
+      + (unread ? ' (' + unread + ' cloud-only).' : '.');
     renderCloudList();
     return { ok: true, hits: hits.length, files: files.length, capped };
   }
   document.querySelectorAll('[data-cloud-new]').forEach(b => b.addEventListener('click', () => runCloudWhatsNew(+b.getAttribute('data-cloud-new'))));
 
-  async function runDeepCloudSearch(){
-    const root = activeRootHandle();
-    if (!root) return;
+  let cloudAutoSearchTimer = null;
+  async function runDeepCloudSearch(opts = {}){
+    const autoFromTyping = !!(opts && opts.autoFromTyping === true);
     const q = ($('aaaCloudSearchInput')?.value || '').trim().toLocaleLowerCase('en-GB');
     if (!q) {
       cloudSearchMode = false;
@@ -22284,46 +22579,78 @@ initPaperworkSection();
       await loadCurrentCloudFolder();
       return;
     }
-    const startStack = cloudPathStack.length ? cloudPathStack : [{ name: root.name, handle: root }];
-    const baseDir = startStack[startStack.length - 1].handle;
-    const basePrefix = startStack.slice(1).map(s => s.name);
+
+    // Search BOTH the current open subfolder (if navigated deep) AND every attached drive so no file is ever missed!
+    const roots = await collectAllAttachedDriveRoots(false, true);
+    const activeRoot = activeRootHandle();
+    if (!roots.length && activeRoot && !activeRoot.isMultiDriveHub) {
+      roots.push({ slotKey: cloudSource, label: cloudSlotLabel(cloudSource), folderName: activeRoot.name || 'Folder', displayLabel: activeRoot.name || 'Folder', handle: activeRoot });
+    }
+    if (!roots.length) return;
+
     const hits = [];
+    const seenHitKeys = new Set();
     let scanned = 0;
-    async function walk(dirH, relSegs, depth){
-      if (depth > 6 || scanned > 2500) return;
-      try {
-        for await (const [name, h] of dirH.entries()) {
-          if (!name || shouldHideSysEntry(name)) continue;
+
+    for (const rt of roots) {
+      const prefixLbl = roots.length > 1 ? rt.displayLabel : rt.folderName;
+      const walk = async (dirH, relSegs, depth) => {
+        if (depth > 8 || scanned > 4000) return;
+        const entries = await safeListDirEntries(dirH);
+        for (const [name, h] of entries) {
+          if (!name || !h || shouldHideSysEntry(name)) continue;
           scanned++;
-          if (scanned > 2500) break;
+          if (scanned > 4000) break;
           const nextSegs = [...relSegs, name];
-          if (name.toLocaleLowerCase('en-GB').includes(q)) {
-            hits.push({
-              key: h.kind + ':' + nextSegs.join('/'),
-              name,
-              kind: h.kind,
-              handle: h,
-              parentDirHandle: dirH,
-              ext: h.kind === 'file' ? fileExt(name) : '',
-              cat: fileCategory(name, h.kind),
-              relDir: relSegs.length ? relSegs.join(' / ') : root.name,
-              pathSegments: h.kind === 'directory' ? nextSegs : relSegs,
-              size: null,
-              lastModified: 0
-            });
+          const hay = (name + ' ' + relSegs.join(' ')).toLocaleLowerCase('en-GB');
+          if (hay.includes(q)) {
+            const hitKey = h.kind + ':' + rt.slotKey + ':' + nextSegs.join('/');
+            if (!seenHitKeys.has(hitKey)) {
+              seenHitKeys.add(hitKey);
+              let sz = h._quickMeta?.size ?? null;
+              let lm = h._quickMeta?.lastModified || 0;
+              let unhydrated = false;
+              if (h.kind === 'file' && !lm && hits.length < 150 && typeof h.getFile === 'function') {
+                try {
+                  const f = await h.getFile();
+                  sz = f.size;
+                  lm = f.lastModified || 0;
+                } catch (e) { unhydrated = true; }
+              }
+              hits.push({
+                key: hitKey,
+                name,
+                kind: h.kind,
+                handle: h,
+                parentDirHandle: dirH,
+                sourceSlotKey: rt.slotKey,
+                ext: h.kind === 'file' ? fileExt(name) : '',
+                cat: fileCategory(name, h.kind),
+                relDir: relSegs.length ? (prefixLbl + ' / ' + relSegs.join(' / ')) : prefixLbl,
+                pathSegments: h.kind === 'directory' ? nextSegs : relSegs,
+                size: sz,
+                lastModified: lm,
+                unhydrated
+              });
+            }
           }
-          if (h.kind === 'directory' && depth < 6) {
-            try { await walk(h, nextSegs, depth + 1); } catch (e) {}
+          if (h.kind === 'directory' && depth < 8 && !name.startsWith('.') && !/^(node_modules|\$recycle\.bin|system volume information)$/i.test(name)) {
+            await walk(h, nextSegs, depth + 1);
           }
         }
-      } catch (e) {}
+      };
+      await walk(rt.handle, [], 0);
     }
-    if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Searching subfolders for "' + q + '"...';
-    await walk(baseDir, basePrefix, 0);
+
+    // Abort if user already changed the query while async scan was running
+    if (autoFromTyping && (($('aaaCloudSearchInput')?.value || '').trim().toLocaleLowerCase('en-GB') !== q)) return;
+
     cloudSearchMode = true;
     cloudEntries = hits;
     if ($('aaaCloudClearSearchBtn')) $('aaaCloudClearSearchBtn').hidden = false;
-    if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Found ' + hits.length + ' match(es) across ' + scanned + ' item(s).';
+    if ($('aaaCloudStatus')) {
+      $('aaaCloudStatus').textContent = 'Found ' + hits.length + ' match(es) across ' + roots.length + ' attached drive' + (roots.length === 1 ? '' : 's') + ' (' + scanned + ' item(s) checked).';
+    }
     renderCloudList();
   }
 
@@ -23691,7 +24018,9 @@ initPaperworkSection();
     }
     if (['xlsx', 'csv', 'tsv'].includes(ext) && $('aaaCloudLinkSheetBtn')) {
       $('aaaCloudLinkSheetBtn').hidden = false;
-      if ($('aaaCloudIngestRegBtn')) $('aaaCloudIngestRegBtn').hidden = false;
+    }
+    if (['xlsx', 'csv', 'tsv', 'html', 'htm'].includes(ext) && $('aaaCloudIngestRegBtn')) {
+      $('aaaCloudIngestRegBtn').hidden = false;
     }
     const parentWritable = !!(item.parentDirHandle && typeof item.parentDirHandle.removeEntry === 'function' && !item.parentDirHandle.isDirectFilesBundle);
     if ($('aaaCloudRenameFileBtn')) $('aaaCloudRenameFileBtn').hidden = !parentWritable;
@@ -23824,6 +24153,24 @@ initPaperworkSection();
         } else {
           body.replaceChildren(el('p', { class: 'hint' }, 'PDF ready — click "Open full PDF in browser tab" above.'));
         }
+      } else if (ext === 'url' || ext === 'website') {
+        const txt = await file.text();
+        const mUrl = /^\s*URL\s*=\s*(https:\/\/[^\r\n\s<>"]+)/im.exec(txt);
+        if (mUrl) {
+          if (tabLink) {
+            tabLink.href = mUrl[1];
+            tabLink.textContent = '↗ Open Cloud / SharePoint Shortcut in Browser Tab';
+            tabLink.hidden = false;
+          }
+          const wrap = el('div', { style: 'display:grid;gap:8px' });
+          wrap.append(
+            el('p', { class: 'hint', style: 'margin:0' }, '🔗 This is a cloud web shortcut (.url) pointing to an online document or shared folder. Click "↗ Open Cloud / SharePoint Shortcut in Browser Tab" above to open it directly.'),
+            el('pre', {}, mUrl[1])
+          );
+          body.replaceChildren(wrap);
+        } else {
+          body.replaceChildren(el('pre', {}, txt.slice(0, 8000)));
+        }
       } else {
         body.replaceChildren(el('p', { class: 'hint' }, 'Preview is not built in for .' + (ext || 'bin') + ' files — click "Save / open local copy" above to open in your desktop app.'));
       }
@@ -23899,12 +24246,28 @@ initPaperworkSection();
     const detachBtn = $('aaaDetachCloudBtn');
     const bodyWrap = $('aaaCloudBrowserBody');
     const saveBar = $('aaaCloudDirectSaveBar');
+    const srcAllBtn = $('aaaCloudSourceAllBtn');
     const srcSchoolBtn = $('aaaCloudSourceSchoolBtn');
     const srcSharedBtn = $('aaaCloudSourceSharedBtn');
     const srcDriveBtn = $('aaaCloudSourceDriveBtn');
 
     const schoolAttached = cloudRootHandles.has('school') || cloudSnapshotHandles.has('school');
     const sharedAttached = cloudRootHandles.has('shared') || cloudSnapshotHandles.has('shared');
+    const attachedCount = ['school', 'shared', ...extraSharedSlots.map(s => 'shared:' + s.id)].filter(sk => cloudRootHandles.has(sk) || cloudSnapshotHandles.has(sk)).length
+      + (linkedDriveHandle ? 1 : 0) + (homeRelayHandle ? 1 : 0);
+
+    if (cloudSource === 'all') {
+      if (attachedCount === 0) cloudSource = 'school';
+      else if (cloudPathStack.length <= 1) refreshAllDrivesHubHandle();
+    } else {
+      refreshAllDrivesHubHandle();
+    }
+
+    if (srcAllBtn) {
+      srcAllBtn.hidden = attachedCount < 2;
+      srcAllBtn.setAttribute('aria-pressed', String(cloudSource === 'all'));
+      srcAllBtn.textContent = '🌐 All Attached Drives (' + attachedCount + ')';
+    }
     if (srcSchoolBtn) {
       srcSchoolBtn.setAttribute('aria-pressed', String(cloudSource === 'school'));
       srcSchoolBtn.textContent = '🔵 My School Cloud' + (schoolAttached ? ' ✓' : '');
@@ -23918,7 +24281,7 @@ initPaperworkSection();
       srcDriveBtn.setAttribute('aria-pressed', String(cloudSource === 'drive'));
     }
 
-    const isDrive = cloudSource === 'drive';
+    const isDrive = cloudSource === 'drive' || cloudSource === 'all';
     if (attachBtn) attachBtn.hidden = !hasDirPicker || isDrive;
     if (pickFilesBtn) pickFilesBtn.hidden = !hasFilePicker || isDrive;
     if (fallbackBtn) fallbackBtn.hidden = isDrive;
@@ -24006,8 +24369,9 @@ initPaperworkSection();
         cloudPathStack = [{ name: root.name, handle: root }];
       }
     }
-    if (autoLoad || isPortableZip) await loadCurrentCloudFolder();
+    if (autoLoad || isPortableZip || !cloudEntries.length) await loadCurrentCloudFolder();
     else renderCloudPinsBar();
+    refreshDriveButtons();
   }
 
   function openSchoolCloudViewer(targetSlot){
@@ -24035,26 +24399,35 @@ initPaperworkSection();
     openSchoolCloudViewer();
   });
 
-  $('aaaCloudSourceSchoolBtn')?.addEventListener('click', async () => {
-    cloudSource = 'school';
+  function resetCloudSearchBoxOnSwitch(){
+    clearTimeout(cloudAutoSearchTimer);
     cloudPathStack = [];
     cloudSearchMode = false;
+    if ($('aaaCloudSearchInput')) $('aaaCloudSearchInput').value = '';
+    if ($('aaaCloudClearSearchBtn')) $('aaaCloudClearSearchBtn').hidden = true;
     closeCloudPreview();
+  }
+
+  $('aaaCloudSourceAllBtn')?.addEventListener('click', async () => {
+    cloudSource = 'all';
+    refreshAllDrivesHubHandle();
+    resetCloudSearchBoxOnSwitch();
+    await syncCloudState(true);
+  });
+  $('aaaCloudSourceSchoolBtn')?.addEventListener('click', async () => {
+    cloudSource = 'school';
+    resetCloudSearchBoxOnSwitch();
     await syncCloudState(true);
   });
   $('aaaCloudSourceSharedBtn')?.addEventListener('click', async () => {
     cloudSource = 'shared';
-    cloudPathStack = [];
-    cloudSearchMode = false;
-    closeCloudPreview();
+    resetCloudSearchBoxOnSwitch();
     await syncCloudState(true);
   });
   $('aaaCloudSourceDriveBtn')?.addEventListener('click', async () => {
     if (!linkedDriveHandle) return;
     cloudSource = 'drive';
-    cloudPathStack = [];
-    cloudSearchMode = false;
-    closeCloudPreview();
+    resetCloudSearchBoxOnSwitch();
     await syncCloudState(true);
   });
 
@@ -24945,13 +25318,32 @@ initPaperworkSection();
     }
   });
 
-  $('aaaCloudSearchInput')?.addEventListener('input', () => {
-    if (!cloudSearchMode) renderCloudList();
+  $('aaaCloudSearchInput')?.addEventListener('input', async () => {
+    clearTimeout(cloudAutoSearchTimer);
+    const q = ($('aaaCloudSearchInput')?.value || '').trim();
+    if (!q) {
+      if (cloudSearchMode) {
+        cloudSearchMode = false;
+        if ($('aaaCloudClearSearchBtn')) $('aaaCloudClearSearchBtn').hidden = true;
+        await loadCurrentCloudFolder();
+      } else {
+        renderCloudList();
+      }
+      return;
+    }
+    if (!cloudSearchMode) {
+      renderCloudList();
+      if (q.length >= 2 && getFilteredSortedCloudEntries().length === 0) {
+        cloudAutoSearchTimer = setTimeout(() => { runDeepCloudSearch({ autoFromTyping: true }); }, 220);
+      }
+    } else if (q.length >= 2) {
+      cloudAutoSearchTimer = setTimeout(() => { runDeepCloudSearch({ autoFromTyping: true }); }, 220);
+    }
   });
   $('aaaCloudSearchInput')?.addEventListener('keydown', e => {
-    if (e.key === 'Enter') { e.preventDefault(); runDeepCloudSearch(); }
+    if (e.key === 'Enter') { e.preventDefault(); clearTimeout(cloudAutoSearchTimer); runDeepCloudSearch(); }
   });
-  $('aaaCloudDeepSearchBtn')?.addEventListener('click', runDeepCloudSearch);
+  $('aaaCloudDeepSearchBtn')?.addEventListener('click', () => { clearTimeout(cloudAutoSearchTimer); runDeepCloudSearch(); });
   $('aaaCloudClearSearchBtn')?.addEventListener('click', async () => {
     cloudSearchMode = false;
     if ($('aaaCloudSearchInput')) $('aaaCloudSearchInput').value = '';
@@ -28707,31 +29099,24 @@ initPaperworkSection();
       } catch (e) {}
     }
 
-    const seenDirs = new Set();
-    const dirs = [
-      schoolCloudHandle,
-      sharedCloudHandle,
-      homeRelayHandle,
-      linkedDriveHandle,
-      activeRootHandle()
-    ].filter(Boolean);
-    for (const dir of dirs) {
-      if (!dir || seenDirs.has(dir) || typeof dir.getFileHandle !== 'function') continue;
-      seenDirs.add(dir);
-      try {
-        let canRead = !!(dir.isSnapshot || dir.isPortableZipDrive);
-        if (!canRead && typeof dir.queryPermission === 'function') {
-          const q = await dir.queryPermission({ mode: 'read' });
-          if (q === 'granted') canRead = true;
-          else if (allowPrompt) canRead = await verifyDirPermission(dir, 'read');
+    const roots = await collectAllAttachedDriveRoots(allowPrompt, true);
+    for (const rt of roots) {
+      const walkSync = async (dirH, depth) => {
+        if (depth > 3) return;
+        const entries = await safeListDirEntries(dirH);
+        for (const [nm, ch] of entries) {
+          if (!nm || !ch || HIDDEN_SYS_RE.test(nm)) continue;
+          if (ch.kind === 'file' && /^MY_TOOLS_LIVE_SYNC(?:\s*\(\d+\))?\.json$/i.test(nm)) {
+            try {
+              const sf = await ch.getFile();
+              if (sf && sf.size > 0) out.push({ sourceName: (dirH.name || rt.folderName || 'Cloud folder'), file: sf });
+            } catch (e) {}
+          } else if (ch.kind === 'directory' && depth < 3 && !nm.startsWith('.')) {
+            await walkSync(ch, depth + 1);
+          }
         }
-        if (!canRead) continue;
-        try {
-          const sfh = await dir.getFileHandle('MY_TOOLS_LIVE_SYNC.json');
-          const sf = await sfh.getFile();
-          if (sf && sf.size > 0) out.push({ sourceName: dir.name || 'Cloud folder', file: sf });
-        } catch (innerErr) {}
-      } catch (e) {}
+      };
+      await walkSync(rt.handle, 0);
     }
     return out;
   }
@@ -29308,32 +29693,16 @@ initPaperworkSection();
     e.target.value = '';
   });
   $('aaaPullCloudSyncBtn')?.addEventListener('click', async () => {
-    const root = activeRootHandle();
-    const curDir = cloudPathStack[cloudPathStack.length - 1]?.handle || root;
-    if (!curDir || typeof curDir.getFileHandle !== 'function') return;
-    let syncFile = null;
-    try {
-      const fh = await curDir.getFileHandle('MY_TOOLS_LIVE_SYNC.json');
-      syncFile = await fh.getFile();
-    } catch (e) {}
-    if (!syncFile && root && typeof root.entries === 'function') {
-      try {
-        for await (const [, subH] of root.entries()) {
-          if (subH?.kind === 'directory' && typeof subH.getFileHandle === 'function') {
-            try {
-              const subFh = await subH.getFileHandle('MY_TOOLS_LIVE_SYNC.json');
-              const cand = await subFh.getFile();
-              if (!syncFile || (cand.lastModified || 0) > (syncFile.lastModified || 0)) syncFile = cand;
-            } catch (innerE) {}
-          }
-        }
-      } catch (e) {}
+    const candidates = await collectReadableSyncCandidates(true);
+    let bestFile = null;
+    for (const c of candidates) {
+      if (!bestFile || (c.file.lastModified || 0) > (bestFile.lastModified || 0)) bestFile = c.file;
     }
-    if (syncFile) {
-      await applyPhoneSyncRawText(await syncFile.text(), $('aaaCloudStatus'));
+    if (bestFile) {
+      await applyPhoneSyncRawText(await bestFile.text(), $('aaaCloudStatus'));
       return;
     }
-    if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'No MY_TOOLS_LIVE_SYNC.json found in "' + curDir.name + '" yet — click Sync on your school PC first.';
+    if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'No MY_TOOLS_LIVE_SYNC.json found across attached folder(s) yet — click Sync Now on your school PC first.';
   });
 
   // --- Shared-PC Inactivity Auto-Privacy-Shield & Salted-SHA256 Unlock PIN ---
@@ -33672,7 +34041,10 @@ initPaperworkSection();
   async function populateCloudSheetsInLinkerDropdown(){
     const sel = $('aaaLinkerCloudFileSel'), btn = $('aaaLinkerLoadCloudBtn');
     if (!sel || !btn) return;
-    const sheetItems = (cloudEntries || []).filter(it => it.kind === 'file' && /\.(xlsx|csv|tsv)$/i.test(it.name));
+    let sheetItems = await scanAllAttachedDrivesForFiles({ exts: ['xlsx', 'csv', 'tsv'], maxDepth: 6 });
+    if (!sheetItems.length && Array.isArray(cloudEntries)) {
+      sheetItems = cloudEntries.filter(it => it.kind === 'file' && /\.(xlsx|csv|tsv)$/i.test(it.name));
+    }
     if (!sheetItems.length) {
       sel.hidden = true;
       btn.hidden = true;
@@ -33682,7 +34054,8 @@ initPaperworkSection();
     btn.hidden = false;
     sel.replaceChildren();
     sheetItems.forEach((it, idx) => {
-      sel.append(el('option', { value: String(idx) }, '☁️ ' + it.name));
+      const lbl = it.pathDisplay ? ('☁️ ' + it.pathDisplay) : ('☁️ ' + it.name);
+      sel.append(el('option', { value: String(idx) }, lbl));
     });
     btn.onclick = async () => {
       const chosen = sheetItems[+sel.value || 0];
@@ -34934,6 +35307,8 @@ initPaperworkSection();
   var triModalActiveTab = 'triangulate';
   var triUndoSnap = null;
   var reg940BellHandledDate = '';
+  var regPmBellHandledDate = '';
+  var lastClipboardSyncedSig = '';
 
   var WHERE_TAG_LABELS = {
     '': 'Unspecified extraction',
@@ -34951,7 +35326,7 @@ initPaperworkSection();
   function readRegAttendanceStore(){
     const raw = read(REG_ATTENDANCE_KEY, null);
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
-      return { version: 1, cfg: { closeTime: '09:40', autoApplyToday: true, watchedFileMeta: null }, days: {} };
+      return { version: 1, cfg: { closeTime: '09:40', pmCloseTime: '13:20', autoApplyToday: true, autoCatchFocus: true, lastVerifiedIso: '', watchedFileMeta: null }, days: {} };
     }
     const cfg = raw.cfg && typeof raw.cfg === 'object' ? raw.cfg : {};
     const days = raw.days && typeof raw.days === 'object' && !Array.isArray(raw.days) ? raw.days : {};
@@ -34959,7 +35334,10 @@ initPaperworkSection();
       version: 1,
       cfg: {
         closeTime: /^\d{2}:\d{2}$/.test(String(cfg.closeTime || '')) ? String(cfg.closeTime) : '09:40',
+        pmCloseTime: /^\d{2}:\d{2}$/.test(String(cfg.pmCloseTime || '')) ? String(cfg.pmCloseTime) : '13:20',
         autoApplyToday: cfg.autoApplyToday !== false,
+        autoCatchFocus: cfg.autoCatchFocus !== false,
+        lastVerifiedIso: typeof cfg.lastVerifiedIso === 'string' ? cfg.lastVerifiedIso : '',
         watchedFileMeta: cfg.watchedFileMeta && typeof cfg.watchedFileMeta === 'object' ? cfg.watchedFileMeta : null
       },
       days
@@ -34976,6 +35354,14 @@ initPaperworkSection();
     const periodsOut = Array.isArray(rec.periodsOut)
       ? Array.from(new Set(rec.periodsOut.map(Number).filter(p => Number.isInteger(p) && p >= 1 && p <= 6))).sort((a, b) => a - b)
       : [];
+    const cleanPeriods = {};
+    if (rec.periods && typeof rec.periods === 'object' && !Array.isArray(rec.periods)) {
+      Object.entries(rec.periods).forEach(([pk, pv]) => {
+        const pNum = +pk;
+        const cc = cleanCode(pv);
+        if (Number.isInteger(pNum) && pNum >= 1 && pNum <= 6 && cc) cleanPeriods[String(pNum)] = cc;
+      });
+    }
     return {
       am: cleanCode(rec.am || (cat === 'IN' ? '/' : '')),
       pm: cleanCode(rec.pm || ''),
@@ -34983,6 +35369,7 @@ initPaperworkSection();
       minsLate: Math.max(0, Math.min(300, Math.round(Number(rec.minsLate) || 0))),
       whereTag,
       periodsOut,
+      ...(Object.keys(cleanPeriods).length ? { periods: cleanPeriods } : {}),
       source: ['paste', 'file', 'watched_folder', 'manual', 'sync'].includes(rec.source) ? rec.source : 'manual',
       note: rec.note ? redactPublic(String(rec.note).slice(0, 90), roster) : '',
       updatedAt: typeof rec.updatedAt === 'string' && rec.updatedAt ? rec.updatedAt : new Date().toISOString()
@@ -35007,7 +35394,10 @@ initPaperworkSection();
       version: 1,
       cfg: {
         closeTime: /^\d{2}:\d{2}$/.test(String(store?.cfg?.closeTime || '')) ? String(store.cfg.closeTime) : '09:40',
+        pmCloseTime: /^\d{2}:\d{2}$/.test(String(store?.cfg?.pmCloseTime || '')) ? String(store.cfg.pmCloseTime) : '13:20',
         autoApplyToday: store?.cfg?.autoApplyToday !== false,
+        autoCatchFocus: store?.cfg?.autoCatchFocus !== false,
+        lastVerifiedIso: typeof store?.cfg?.lastVerifiedIso === 'string' ? store.cfg.lastVerifiedIso : '',
         watchedFileMeta: store?.cfg?.watchedFileMeta || null
       },
       days: cleanDays
@@ -35330,6 +35720,223 @@ initPaperworkSection();
     return fallbackDateIso || dateISO(new Date());
   }
 
+  function mapSubHeaderToSessionOrPeriod(rawSub){
+    const s = String(rawSub || '').trim();
+    if (!s) return null;
+    if (/^(?:roll\s*call\s*)?am$|^morning$/i.test(s)) return { kind: 'AM' };
+    if (/^(?:roll\s*call\s*)?pm$|^afternoon$/i.test(s)) return { kind: 'PM' };
+    const mPer = /^(?:p|per|period|lesson|session)\s*([1-6])\b/i.exec(s);
+    if (mPer) return { kind: 'P', p: +mPer[1] };
+    // Match clock time headers like "09:00", "09:30 - 10:10", "12:50", "13:30" against saved SCHOOL_DAY / times!
+    const mTime = /\b(\d{1,2}):(\d{2})\b/.exec(s);
+    if (mTime) {
+      const mins = (+mTime[1]) * 60 + (+mTime[2]);
+      const parseHm = (str, fb) => {
+        const [h, m] = String(str || '').split(':').map(Number);
+        return Number.isFinite(h) && Number.isFinite(m) ? (h * 60 + m) : fb;
+      };
+      const starts = (times?.starts || ['09:30', '10:10', '11:00', '11:40', '12:50', '13:30']).map((t, i) => parseHm(t, 570 + i * 45));
+      const ends = (times?.ends || ['10:10', '10:50', '11:40', '12:20', '13:30', '14:10']).map((t, i) => parseHm(t, starts[i] + 40));
+      if (mins < starts[0] - 5) return { kind: 'AM' };
+      // Exact containment within [start - 5, end)
+      for (let i = 0; i < starts.length; i++) {
+        if (mins >= starts[i] - 5 && mins < ends[i]) return { kind: 'P', p: i + 1 };
+      }
+      if (mins >= (ends[3] || 740) && mins < (starts[4] || 770)) return { kind: 'PM' };
+    }
+    return null;
+  }
+
+  function extractDomCellText(cellEl){
+    if (!cellEl) return '';
+    const vis = String(cellEl.textContent || '').replace(/\s+/g, ' ').trim();
+    const attrs = [];
+    const pushAttr = elNode => {
+      if (!elNode || !elNode.getAttribute) return;
+      ['data-qtip', 'title', 'aria-label', 'data-tooltip', 'data-original-title', 'alt'].forEach(a => {
+        const v = String(elNode.getAttribute(a) || '').replace(/\s+/g, ' ').trim();
+        if (v && v !== vis && !attrs.includes(v)) attrs.push(v);
+      });
+    };
+    pushAttr(cellEl);
+    cellEl.querySelectorAll?.('[data-qtip],[title],[aria-label],[data-tooltip],[data-original-title],img[alt]')?.forEach(pushAttr);
+    if (!attrs.length) return vis;
+    const usefulAttr = attrs.find(a => classifyRegisterMarkCell(a).valid || parseFlexibleRegisterDateHeader(a, inferFallbackYear()));
+    if (!vis || vis === '-' || vis === '–' || vis === '•') return usefulAttr || attrs[0] || vis;
+    if (usefulAttr && !classifyRegisterMarkCell(vis).valid) return (vis + ' (' + usefulAttr + ')').trim();
+    return vis;
+  }
+
+  function expandHtmlTableTo2dRows(tableEl){
+    const grid = [];
+    const trList = Array.from(tableEl.querySelectorAll('tr'));
+    trList.forEach((tr, rIdx) => {
+      if (!grid[rIdx]) grid[rIdx] = [];
+      let cCursor = 0;
+      Array.from(tr.children).filter(ch => ch.tagName === 'TD' || ch.tagName === 'TH').forEach(cell => {
+        while (grid[rIdx][cCursor] !== undefined) cCursor++;
+        const val = extractDomCellText(cell);
+        const colspan = Math.max(1, Math.min(24, parseInt(cell.getAttribute('colspan') || '1', 10) || 1));
+        const rowspan = Math.max(1, Math.min(12, parseInt(cell.getAttribute('rowspan') || '1', 10) || 1));
+        for (let dr = 0; dr < rowspan; dr++) {
+          if (!grid[rIdx + dr]) grid[rIdx + dr] = [];
+          for (let dc = 0; dc < colspan; dc++) {
+            grid[rIdx + dr][cCursor + dc] = (dr === 0 && dc === 0) ? val : (dr === 0 ? val : '');
+          }
+        }
+        cCursor += colspan;
+      });
+    });
+    return grid.map(r => (r || []).map(v => String(v ?? '').trim())).filter(r => r.some(Boolean));
+  }
+
+  function extractRowsFromRegisterHtml(htmlStr, roster = buildRoster()){
+    const raw = String(htmlStr || '').trim();
+    if (!raw || !/<(table|tr|td|th|div|span)\b/i.test(raw) || typeof DOMParser === 'undefined') return [];
+    const doc = new DOMParser().parseFromString(raw, 'text/html');
+    const fbYear = inferFallbackYear();
+
+    // 1. Check standard unified <table> elements first (where a single table holds both pupil names and marks)
+    const allTables = Array.from(doc.querySelectorAll('table')).filter(t => !t.parentElement?.closest('table'));
+    const tableGrids = allTables.map(expandHtmlTableTo2dRows).filter(g => g.length > 0);
+    for (const g of tableGrids) {
+      const hasPupil = g.some(r => r.some(c => matchRegisterPupilText(c, roster) > 0));
+      const hasMark = g.some(r => r.filter(c => classifyRegisterMarkCell(c).valid).length >= 1 && r.length >= 2);
+      if (hasPupil && hasMark) return g;
+    }
+
+    // 2. Split Locked-Column Grid Stitcher (e.g. locked left Student Name column + scrollable right Date/Period Mark grid!)
+    // Collect row arrays from either multiple 1-row tables (classic locked-grid DOM) or separate left/right multi-row tables / role="row" divs
+    let rawRowArrays = [];
+    if (tableGrids.length >= 2) {
+      tableGrids.forEach(g => rawRowArrays.push(...g));
+    } else {
+      Array.from(doc.querySelectorAll('[role="row"], tr')).forEach(rEl => {
+        const cells = Array.from(rEl.querySelectorAll('[role="gridcell"], [role="columnheader"], td, th'));
+        if (cells.length) rawRowArrays.push(cells.map(extractDomCellText));
+      });
+    }
+
+    // Extract any floating column headers (dates & AM/PM/times) from header containers (.x-column-header, th, [role="columnheader"])
+    const hdrDates = [];
+    const hdrSubs = [];
+    Array.from(doc.querySelectorAll('.x-column-header, [role="columnheader"], thead th')).forEach(hEl => {
+      const childHdrs = hEl.querySelectorAll('.x-column-header, [role="columnheader"]');
+      let txt = '';
+      if (childHdrs.length > 0) {
+        const clone = hEl.cloneNode(true);
+        clone.querySelectorAll('.x-column-header, [role="columnheader"]').forEach(ch => ch.remove());
+        txt = extractDomCellText(clone);
+      } else {
+        txt = extractDomCellText(hEl);
+      }
+      if (!txt) return;
+      const dp = parseFlexibleRegisterDateHeader(txt, fbYear);
+      const sp = mapSubHeaderToSessionOrPeriod(txt);
+      if (dp && childHdrs.length === 0) {
+        hdrDates.push(txt);
+      } else if (dp && childHdrs.length > 0) {
+        Array.from(childHdrs).forEach(ch => {
+          hdrDates.push(dp.dateIso);
+          hdrSubs.push(extractDomCellText(ch));
+        });
+      } else if (sp && !hEl.parentElement?.closest('.x-column-header, [role="columnheader"]')) {
+        hdrSubs.push(txt);
+      }
+    });
+
+    const nameBlock = [];
+    const markBlock = [];
+    const inlineHeaderRows = [];
+
+    rawRowArrays.forEach(r => {
+      const nonEmpty = r.filter(Boolean);
+      if (!nonEmpty.length) return;
+      const dateHits = r.filter(c => !!parseFlexibleRegisterDateHeader(c, fbYear)).length;
+      const subHits = r.filter(c => !!mapSubHeaderToSessionOrPeriod(c)).length;
+      if (dateHits >= 1 && !r.some(c => matchRegisterPupilText(c, roster) > 0)) {
+        inlineHeaderRows.push(r);
+        return;
+      }
+      if (subHits >= 2 && !r.some(c => matchRegisterPupilText(c, roster) > 0)) {
+        inlineHeaderRows.push(r);
+        return;
+      }
+      const pMatch = r.find(c => matchRegisterPupilText(c, roster) > 0);
+      const markHits = r.filter(c => classifyRegisterMarkCell(c).valid || c === '-').length;
+      // Left locked pane rows typically have 1-3 cells (student name, maybe reg group/year) and zero attendance marks
+      if (pMatch && markHits === 0) {
+        nameBlock.push(pMatch);
+      } else if (!pMatch && r.length <= 2 && /^[A-Za-z][A-Za-z' -]+,\s*[A-Za-z]/.test(nonEmpty[0]) && markHits === 0) {
+        // Non-class student row in a shared locked left column — preserve index alignment!
+        nameBlock.push(nonEmpty[0]);
+      } else if (!pMatch && markHits >= 1 && markHits >= Math.ceil(nonEmpty.length * 0.5)) {
+        markBlock.push(r);
+      }
+    });
+
+    if (nameBlock.length >= 1 && markBlock.length === nameBlock.length) {
+      const stitched = [];
+      if (inlineHeaderRows.length) {
+        inlineHeaderRows.forEach(hr => stitched.push(['Pupil', ...hr]));
+      } else if (hdrDates.length) {
+        stitched.push(['Pupil', ...hdrDates]);
+        if (hdrSubs.length === hdrDates.length) stitched.push(['', ...hdrSubs]);
+      }
+      for (let i = 0; i < nameBlock.length; i++) {
+        stitched.push([nameBlock[i], ...markBlock[i]]);
+      }
+      return stitched;
+    }
+    return tableGrids[0] || [];
+  }
+
+  function parseSplitBlockPlainText(lines, roster = buildRoster()){
+    // Handles Ctrl+A, Ctrl+C plain-text copies from split locked-column grids where K student lines appear first, followed by headers + K mark lines!
+    const fbYear = inferFallbackYear();
+    const isLikelyStudentLine = ln => {
+      if (matchRegisterPupilText(ln, roster) > 0) return true;
+      if (classifyRegisterMarkCell(ln).valid || parseFlexibleRegisterDateHeader(ln, fbYear)) return false;
+      return /^[A-Z][a-zA-Z' -]+,\s*[A-Z][a-zA-Z' -]+$/.test(ln);
+    };
+    const splitMarkTokens = ln => ln.split(/\t|\s{2,}|\s+/).map(s => s.trim()).filter(Boolean);
+    const isMarkRowLine = ln => {
+      const toks = splitMarkTokens(ln);
+      if (toks.length < 1 || matchRegisterPupilText(ln, roster) > 0) return false;
+      const validCount = toks.filter(t => t === '-' || classifyRegisterMarkCell(t).valid).length;
+      return validCount >= 1 && validCount === toks.length;
+    };
+
+    const names = [];
+    let idx = 0;
+    while (idx < lines.length && !isLikelyStudentLine(lines[idx])) idx++;
+    while (idx < lines.length && isLikelyStudentLine(lines[idx])) {
+      names.push(lines[idx]);
+      idx++;
+    }
+    if (!names.length || !names.some(n => matchRegisterPupilText(n, roster) > 0)) return [];
+
+    const headerRows = [];
+    const markRows = [];
+    for (; idx < lines.length; idx++) {
+      const ln = lines[idx];
+      const toks = ln.includes('\t') ? ln.split('\t').map(s => s.trim()) : ln.split(/\s{2,}|\s+/).map(s => s.trim());
+      if (toks.filter(t => !!parseFlexibleRegisterDateHeader(t, fbYear)).length >= 1) {
+        headerRows.push(['Pupil', ...toks]);
+      } else if (toks.filter(t => !!mapSubHeaderToSessionOrPeriod(t)).length >= 2) {
+        headerRows.push(['', ...toks]);
+      } else if (isMarkRowLine(ln)) {
+        markRows.push(splitMarkTokens(ln));
+      }
+    }
+    if (markRows.length === names.length) {
+      const out = [...headerRows];
+      for (let i = 0; i < names.length; i++) out.push([names[i], ...markRows[i]]);
+      return out;
+    }
+    return [];
+  }
+
   function parseSchoolRegisterRows(rows, opts = {}){
     const roster = opts.roster || buildRoster();
     const fbYear = inferFallbackYear();
@@ -35342,27 +35949,31 @@ initPaperworkSection();
       return { ok: false, datesCount: 0, pupilsCount: 0, recordsCount: 0, byDate };
     }
 
-    // Detect header row & any multi-date columns (supporting 1-row date headers AND 2-row merged Date + AM/PM subheaders!)
+    // Detect header row & multi-date OR intraday multi-period columns (supporting 1-row headers AND 2-row merged Date + AM/PM/Time/P1..P6 subheaders!)
     let headerRowIdx = 0;
-    let dateCols = []; // [{ col, dateIso, session }]
+    let dateCols = []; // [{ col, dateIso, slotInfo: { kind: 'AM'|'PM'|'P'|'', p?: 1..6 } }]
     let subHeaderUsed = false;
 
-    for (let r = 0; r < Math.min(10, rows.length); r++) {
+    for (let r = 0; r < Math.min(12, rows.length); r++) {
       const row = rows[r] || [];
       const nextRow = rows[r + 1] || [];
       const candidateCols = [];
       let lastCarryDate = '';
       for (let c = 0; c < row.length; c++) {
         const parsed = parseFlexibleRegisterDateHeader(row[c], fbYear);
-        const subTxt = String(nextRow[c] || '').trim().toUpperCase();
+        const subSlot = mapSubHeaderToSessionOrPeriod(nextRow[c]);
+        const inlineSlot = mapSubHeaderToSessionOrPeriod(row[c]);
         if (parsed) {
           lastCarryDate = parsed.dateIso;
-          const sess = parsed.session || ((subTxt === 'AM' || subTxt === 'PM') ? subTxt : '');
-          if (subTxt === 'AM' || subTxt === 'PM') subHeaderUsed = true;
-          candidateCols.push({ col: c, dateIso: parsed.dateIso, session: sess });
-        } else if (lastCarryDate && (subTxt === 'AM' || subTxt === 'PM')) {
+          const slotInfo = parsed.session ? { kind: parsed.session } : (subSlot || { kind: '' });
+          if (subSlot) subHeaderUsed = true;
+          candidateCols.push({ col: c, dateIso: parsed.dateIso, slotInfo });
+        } else if (lastCarryDate && subSlot) {
           subHeaderUsed = true;
-          candidateCols.push({ col: c, dateIso: lastCarryDate, session: subTxt });
+          candidateCols.push({ col: c, dateIso: lastCarryDate, slotInfo: subSlot });
+        } else if (!parsed && inlineSlot && !lastCarryDate) {
+          // Single-day intraday period table (e.g. headers: Student | AM | P1 | P2 | P3 | PM | P5)
+          candidateCols.push({ col: c, dateIso: defaultDateIso, slotInfo: inlineSlot });
         } else {
           lastCarryDate = '';
         }
@@ -35415,13 +36026,16 @@ initPaperworkSection();
     };
 
     if (dateCols.length >= 1) {
-      // Group columns by dateIso so AM + PM columns pair cleanly!
+      // Group columns by dateIso across AM, PM, and intraday Period 1..6 columns!
       const groupedByDate = new Map();
       dateCols.forEach(dc => {
-        if (!groupedByDate.has(dc.dateIso)) groupedByDate.set(dc.dateIso, { amCol: -1, pmCol: -1, singleCol: -1 });
+        if (!groupedByDate.has(dc.dateIso)) {
+          groupedByDate.set(dc.dateIso, { amCol: -1, pmCol: -1, singleCol: -1, periodCols: new Map() });
+        }
         const entry = groupedByDate.get(dc.dateIso);
-        if (dc.session === 'AM') entry.amCol = dc.col;
-        else if (dc.session === 'PM') entry.pmCol = dc.col;
+        if (dc.slotInfo?.kind === 'AM') entry.amCol = dc.col;
+        else if (dc.slotInfo?.kind === 'PM') entry.pmCol = dc.col;
+        else if (dc.slotInfo?.kind === 'P' && dc.slotInfo.p >= 1 && dc.slotInfo.p <= 6) entry.periodCols.set(dc.slotInfo.p, dc.col);
         else if (entry.singleCol < 0) entry.singleCol = dc.col;
         else if (entry.pmCol < 0) { entry.amCol = entry.singleCol; entry.pmCol = dc.col; entry.singleCol = -1; }
       });
@@ -35431,12 +36045,76 @@ initPaperworkSection();
         const pn = extractRowPupilNum(row);
         if (!pn) continue;
         groupedByDate.forEach((cols, dIso) => {
-          const rawAm = cols.amCol >= 0 ? row[cols.amCol] : (cols.singleCol >= 0 ? row[cols.singleCol] : '');
-          const rawPm = cols.pmCol >= 0 ? row[cols.pmCol] : '';
-          const cls = classifyRegisterMarkCell(rawAm, rawPm);
+          let rawAm = cols.amCol >= 0 ? row[cols.amCol] : (cols.singleCol >= 0 ? row[cols.singleCol] : '');
+          let rawPm = cols.pmCol >= 0 ? row[cols.pmCol] : '';
+          const periodsObj = {};
+          const pParsedMap = new Map();
+          cols.periodCols.forEach((cIdx, pNum) => {
+            const pCls = classifyRegisterMarkCell(row[cIdx]);
+            if (pCls.valid) {
+              periodsObj[String(pNum)] = pCls.am;
+              pParsedMap.set(pNum, pCls);
+            }
+          });
+          if (!rawAm && pParsedMap.has(1)) rawAm = periodsObj['1'];
+          if (!rawPm && (pParsedMap.has(5) || pParsedMap.has(4))) rawPm = periodsObj['5'] || periodsObj['4'];
+
+          let cls = classifyRegisterMarkCell(rawAm, rawPm);
+          if (!cls.valid && pParsedMap.size > 0) {
+            const firstP = Array.from(pParsedMap.values())[0];
+            cls = { ...firstP, valid: true };
+          }
           if (!cls.valid) return;
+
+          // Refine cat & periodsOut using intraday P1..P6 marks!
+          if (pParsedMap.size > 0) {
+            const inPeriods = [], outPeriods = [];
+            let maxMinsLate = cls.minsLate || 0;
+            let detectedTag = cls.whereTag || '';
+            pParsedMap.forEach((pCls, pNum) => {
+              if (pCls.minsLate > maxMinsLate) maxMinsLate = pCls.minsLate;
+              if (pCls.whereTag && !detectedTag) detectedTag = pCls.whereTag;
+              if (isWholeDayOutCategory(pCls.cat) || pCls.cat === 'PART_TIME') outPeriods.push(pNum);
+              else if (pCls.cat === 'ELSEWHERE') { outPeriods.push(pNum); inPeriods.push(pNum); }
+              else inPeriods.push(pNum);
+            });
+            cls.minsLate = maxMinsLate;
+            if (detectedTag) cls.whereTag = detectedTag;
+            if (inPeriods.length > 0 && outPeriods.length > 0) {
+              // Pupil was IN school for some periods and OUT for others on this date!
+              const hasAmPeriods = [1, 2, 3].some(p => pParsedMap.has(p));
+              const hasPmPeriods = [4, 5, 6].some(p => pParsedMap.has(p));
+              const inheritedCoarse = (cls.periodsOut || []).filter(p => (p <= 3 ? !hasAmPeriods : !hasPmPeriods) && !inPeriods.includes(p));
+              cls.periodsOut = Array.from(new Set([...inheritedCoarse, ...outPeriods.filter(p => !inPeriods.includes(p))])).sort((a, b) => a - b);
+              const firstIn = Math.min(...inPeriods);
+              const allOutBeforeFirstIn = cls.periodsOut.length > 0 && cls.periodsOut.every(op => op < firstIn);
+              if (allOutBeforeFirstIn && firstIn >= 2) {
+                cls.cat = 'LATE';
+                cls.am = cls.am && cls.am !== 'N' && cls.am !== 'I' ? cls.am : 'L';
+              } else if (cls.cat !== 'PART_TIME') {
+                cls.cat = 'ELSEWHERE';
+                cls.whereTag = cls.whereTag || 'medical';
+              }
+            } else if (inPeriods.length > 0 && outPeriods.length === 0) {
+              // Pupil is back IN across all recorded periods (preserve PM coarse out only if PM roll-call was explicitly out with zero PM period columns)!
+              const hasPmPeriods = [4, 5, 6].some(p => pParsedMap.has(p));
+              const pmCoarseOnly = !hasPmPeriods && cols.pmCol >= 0 ? (cls.periodsOut || []).filter(p => p >= 4 && !inPeriods.includes(p)) : [];
+              if (pmCoarseOnly.length > 0) {
+                cls.periodsOut = pmCoarseOnly;
+              } else {
+                if (isWholeDayOutCategory(cls.cat)) { cls.cat = 'LATE'; cls.am = 'L'; }
+                cls.periodsOut = [];
+              }
+            }
+          }
+
           byDate[dIso] = byDate[dIso] || {};
-          byDate[dIso][String(pn)] = sanitiseSingleRegRecord({ ...cls, source, updatedAt: new Date().toISOString() }, roster);
+          byDate[dIso][String(pn)] = sanitiseSingleRegRecord({
+            ...cls,
+            periods: periodsObj,
+            source,
+            updatedAt: new Date().toISOString()
+          }, roster);
           matchedPupils.add(pn);
         });
       }
@@ -35461,7 +36139,6 @@ initPaperworkSection();
         const rawPm = pmCol >= 0 ? row[pmCol] : '';
         const extraNote = noteCol >= 0 ? String(row[noteCol] || '').trim() : '';
         if (!rawAm && amCol < 0) {
-          // Scan remaining cells in the row for the mark token
           for (let c = 1; c < row.length; c++) {
             if (c === surnameCol || c === forenameCol || c === fullNameCol) continue;
             if (classifyRegisterMarkCell(row[c]).valid) { rawAm = row[c]; break; }
@@ -35493,6 +36170,36 @@ initPaperworkSection();
     };
   }
 
+  function parseRegisterClipboardOrHtml(payload = {}){
+    const roster = payload.roster || buildRoster();
+    const defaultDateIso = payload.defaultDateIso || dateISO(new Date());
+    const source = payload.source || 'paste';
+    const htmlStr = String(payload.html || '').trim();
+    const plainStr = String(payload.text || '').trim();
+
+    if (htmlStr) {
+      const htmlRows = extractRowsFromRegisterHtml(htmlStr, roster);
+      if (htmlRows.length >= 1) {
+        const htmlRes = parseSchoolRegisterRows(htmlRows, {
+          roster,
+          defaultDateIso,
+          source,
+          fileName: payload.fileName || ''
+        });
+        if (htmlRes.ok) return htmlRes;
+      }
+      // Fallback: strip tags to plain lines if HTML had non-table layout
+      if (!plainStr && typeof DOMParser !== 'undefined') {
+        const doc = new DOMParser().parseFromString(htmlStr, 'text/html');
+        const extractedTxt = doc.body?.innerText || doc.body?.textContent || '';
+        if (extractedTxt.trim()) {
+          return parseSchoolRegisterInput(extractedTxt, { roster, defaultDateIso, source, fileName: payload.fileName || '' });
+        }
+      }
+    }
+    return parseSchoolRegisterInput(plainStr, { roster, defaultDateIso, source, fileName: payload.fileName || '' });
+  }
+
   function parseSchoolRegisterInput(rawText, opts = {}){
     const txt = String(rawText || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
     if (!txt) return { ok: false, datesCount: 0, pupilsCount: 0, recordsCount: 0, byDate: {} };
@@ -35500,26 +36207,41 @@ initPaperworkSection();
     const defaultDateIso = opts.defaultDateIso || dateISO(new Date());
     const source = opts.source || 'paste';
 
-    // 1. Try TSV / CSV structured parse first
+    // 0. If input is raw HTML (e.g. saved webpage or pasted HTML markup), run DOM grid extractor first!
+    if (/<(table|tr|td|th|html|body)\b/i.test(txt)) {
+      const htmlRows = extractRowsFromRegisterHtml(txt, roster);
+      if (htmlRows.length) {
+        const hRes = parseSchoolRegisterRows(htmlRows, { ...opts, roster, defaultDateIso, source });
+        if (hRes.ok) return hRes;
+      }
+    }
+
+    // 1. Try TSV / CSV / Multi-Space structured table parse
     const hasTabs = txt.includes('\t');
-    const sep = hasTabs ? '\t' : ',';
-    const delimRows = parseDelimited(txt, sep);
+    const delimRows = hasTabs
+      ? parseDelimited(txt, '\t')
+      : (txt.includes(',') ? parseDelimited(txt, ',') : txt.split('\n').map(l => l.trim().split(/\s{2,}/)));
     let tabRes = null;
     if (delimRows.length >= 1 && delimRows.some(r => r.length >= 2)) {
       tabRes = parseSchoolRegisterRows(delimRows, { ...opts, roster, defaultDateIso, source });
-      // Multi-date tables return immediately; single-day pastes also check free-text lines in case of mixed tab/space web copy!
       if (tabRes.ok && tabRes.datesCount > 1) return tabRes;
     }
 
-    // 2. Free-text screen grab parser (Ctrl+A, Ctrl+C from open browser register tab)
+    // 1B. Try Split Locked-Column Plain-Text Stitcher (all Student Names first, then Date/Time headers + Mark rows!)
     const lines = txt.split('\n').map(l => l.trim()).filter(Boolean);
+    const splitStitched = parseSplitBlockPlainText(lines, roster);
+    if (splitStitched.length >= 2) {
+      const spRes = parseSchoolRegisterRows(splitStitched, { ...opts, roster, defaultDateIso, source });
+      if (spRes.ok && (!tabRes || spRes.recordsCount > (tabRes.recordsCount || 0))) return spRes;
+    }
+
+    // 2. Free-text screen grab parser (Ctrl+A, Ctrl+C from open browser register tab)
     const detectedDate = extractDateFromMetadataOrFilename(lines.slice(0, 8).map(l => [l]), '', defaultDateIso);
     const byDate = {};
     const matchedPupils = new Set();
 
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
-      // Split line by multiple spaces, pipe, dash, colon, or tab
       const chunks = line.split(/\s{2,}|\t|\s+[|–—:-]\s+/).map(s => s.trim()).filter(Boolean);
       let pn = 0, restText = '';
       if (chunks.length >= 2) {
@@ -35527,7 +36249,6 @@ initPaperworkSection();
         if (pn) restText = chunks.slice(1).join(' ');
       }
       if (!pn) {
-        // Check if line starts with a matched pupil name or "Pupil N" followed by status
         const mPupilCode = /^(?:pupil\s*|p\s*#?\s*)(\d{1,2})\b[\s:,-]*(.*)$/i.exec(line);
         if (mPupilCode && roster.allPupils.includes(+mPupilCode[1])) {
           pn = +mPupilCode[1];
@@ -35542,7 +36263,7 @@ initPaperworkSection();
             for (const v of variants) {
               if (line.toLocaleLowerCase('en-GB').startsWith(v.toLocaleLowerCase('en-GB'))) {
                 const after = line.slice(v.length).trim();
-                if (!after || /^[\s,:|/\\()-]/.test( line.slice(v.length) )) {
+                if (!after || /^[\s,:|/\\()-]/.test(line.slice(v.length))) {
                   pn = candN;
                   restText = after.replace(/^[,:|()-]+\s*/, '');
                   break;
@@ -35554,7 +36275,6 @@ initPaperworkSection();
         }
       }
       if (!pn) continue;
-      // If mark wasn't on the same line, inspect next 1-2 lines (web register cards often put name on line i, mark on line i+1)
       let cls = classifyRegisterMarkCell(restText);
       if (!cls.valid && i + 1 < lines.length && !matchRegisterPupilText(lines[i + 1], roster)) {
         cls = classifyRegisterMarkCell(lines[i + 1]);
@@ -35734,6 +36454,7 @@ initPaperworkSection();
     Object.entries(parsed.byDate).forEach(([dIso, pMap]) => {
       st.days[dIso] = { ...(st.days[dIso] || {}), ...pMap };
     });
+    st.cfg.lastVerifiedIso = new Date().toISOString();
     if (opts.watchedFileMeta) st.cfg.watchedFileMeta = opts.watchedFileMeta;
     writeRegAttendanceStore(st);
 
@@ -35809,6 +36530,16 @@ initPaperworkSection();
           }
           if (!allRows.length && sh.rows?.length) allRows = sh.rows;
         }
+      } else if (ext === 'html' || ext === 'htm') {
+        const htmlTxt = await file.text();
+        const parsed = parseRegisterClipboardOrHtml({
+          html: htmlTxt,
+          text: '',
+          fileName: file.name,
+          source: opts.source || 'file',
+          defaultDateIso: opts.defaultDateIso
+        });
+        if (parsed.ok) return mergeParsedRegisterResult(parsed, opts);
       } else {
         const txt = await file.text();
         const parsed = parseSchoolRegisterInput(txt, {
@@ -35820,18 +36551,19 @@ initPaperworkSection();
       }
       return { ok: false, msg: 'Could not match attendance rows in "' + file.name + '". Check Privacy Shield is OFF if matching pupil names.' };
     } catch (err) {
-      return { ok: false, msg: 'Could not read attendance sheet: ' + (err?.message || err) };
+      return { ok: false, msg: 'Could not read attendance file: ' + (err?.message || err) };
     }
   }
 
-  // --- Background Watched-Folder Auto-Ingest (Same-PC Sanctioned File Handle Watcher) ---
-  var REG_FILE_NAME_RE = /(?:^|[^a-z0-9])(attendance|register|roll[_ -]?call|marks[_ -]?by[_ -]?date|morning[_ -]?reg|daily[_ -]?reg|session[_ -]?marks)(?:$|[^a-z0-9])/i;
+  // --- Background Watched-Folder Auto-Ingest (Same-PC Sanctioned File Handle Watcher across ALL Attached Drives) ---
+  var REG_FILE_NAME_RE = /(?:^|[^a-z0-9])(attendance|registers?|historic[_ -]?registers?|registers[_ -]?by[_ -]?date|roll[_ -]?call|marks[_ -]?by[_ -]?date|morning[_ -]?reg|daily[_ -]?reg|session[_ -]?marks|lesson[_ -]?dashboard|absence|lateness|daily[_ -]?marks)(?:$|[^a-z0-9])/i;
+  var OWN_EXPORT_SKIP_RE = /^(?:End_of_Day_Pack_|PHONE_LIVE_DASHBOARD|SLT_Cohort_Impact_|TERM_EVIDENCE_ARCHIVE_|COVER_SUPPLY_SHEET_|SCHOOL_BRIEFCASE|Cloud_Evidence_Index_|Register_KPI_Markbook_|Absence_Triangulation_Audit_|Evidence_Log_|Week_\d+_Evidence_Report_|Term_.*_APDR_Review_Pack)/i;
 
   async function restoreWatchedRegDirHandle(){
     if (regWatchDirHandle) return regWatchDirHandle;
     try {
       const saved = await idbGet(HANDLE_STORE, REG_WATCH_DIR_IDB_KEY);
-      if (saved && typeof saved.values === 'function') regWatchDirHandle = saved;
+      if (saved && (typeof saved.entries === 'function' || typeof saved.values === 'function')) regWatchDirHandle = saved;
     } catch (e) {}
     return regWatchDirHandle;
   }
@@ -35859,7 +36591,7 @@ initPaperworkSection();
       const res = await pollWatchedRegisterFiles({ manual: true });
       const msg = res?.ingested
         ? res.msg
-        : ('✓ Watching folder "' + dh.name + '" — any newly saved attendance .csv/.xlsx file will auto-sync at 09:40 and every 20s.');
+        : ('✓ Watching folder "' + dh.name + '" — any newly saved attendance .csv/.xlsx/.html file will auto-sync at 09:40 and every 20s.');
       if ($('aaaPostReg940Status')) $('aaaPostReg940Status').textContent = msg;
       if ($('aaaTriStatus')) $('aaaTriStatus').textContent = msg;
       return true;
@@ -35873,29 +36605,32 @@ initPaperworkSection();
     const name = regWatchDirHandle?.name || '';
     if (b) {
       b.className = name ? 'pill ok' : 'pill';
-      b.textContent = name ? ('👁️ Watching: ' + name + ' (+ Cloud/Sync folders)') : 'Scanning linked Cloud/Sync folders (link Downloads/Attendance to watch)';
+      b.textContent = name ? ('👁️ Watching: ' + name + ' (+ all attached Cloud & Shared folders)') : 'Scanning all attached Cloud & Shared folders (or link Downloads to watch)';
     }
     if (topBtn) {
       topBtn.textContent = name ? ('👁️ Watching: ' + name) : '👁️ Watch Register Folder';
     }
   }
 
-  async function collectCandidateRegisterFilesFromDir(dirH, outList, depth = 0){
-    if (!dirH || typeof dirH.values !== 'function' || depth > 1) return;
+  async function collectCandidateRegisterFilesFromDir(dirH, outList, fallbackList = null, depth = 0, rootName = ''){
+    if (!dirH || depth > 5) return;
     try {
-      if (typeof dirH.queryPermission === 'function') {
-        const perm = await dirH.queryPermission({ mode: 'read' });
-        if (perm !== 'granted') return;
-      }
-      for await (const entry of dirH.values()) {
-        if (!entry) continue;
-        if (entry.kind === 'file' && /\.(csv|tsv|xlsx)$/i.test(entry.name) && REG_FILE_NAME_RE.test(entry.name)) {
-          try {
-            const f = await entry.getFile();
-            outList.push({ file: f, dirName: dirH.name || 'Folder' });
-          } catch (fe) {}
-        } else if (entry.kind === 'directory' && depth === 0 && /^(attendance|registers?|_inbox|exports?)$/i.test(entry.name)) {
-          await collectCandidateRegisterFilesFromDir(entry, outList, depth + 1);
+      if (!(await isHandleReadableWithoutPrompt(dirH, false))) return;
+      const entries = await safeListDirEntries(dirH);
+      for (const [nm, entry] of entries) {
+        if (!nm || !entry || HIDDEN_SYS_RE.test(nm) || nm.endsWith('.stub.txt') || OWN_EXPORT_SKIP_RE.test(nm)) continue;
+        if (entry.kind === 'file' && /\.(csv|tsv|xlsx|html|htm)$/i.test(nm)) {
+          const isNamedMatch = REG_FILE_NAME_RE.test(nm);
+          if (isNamedMatch || fallbackList) {
+            try {
+              const f = await entry.getFile();
+              const labelDir = rootName && dirH.name && dirH.name !== rootName ? (rootName + '/' + dirH.name) : (dirH.name || rootName || 'Folder');
+              if (isNamedMatch) outList.push({ file: f, dirName: labelDir });
+              else if (fallbackList && f.size > 0 && f.size <= 2 * 1048576) fallbackList.push({ file: f, dirName: labelDir });
+            } catch (fe) {}
+          }
+        } else if (entry.kind === 'directory' && depth < 5 && !nm.startsWith('.') && !/^(node_modules|\$recycle\.bin|system volume information)$/i.test(nm)) {
+          await collectCandidateRegisterFilesFromDir(entry, outList, fallbackList, depth + 1, rootName || dirH.name || '');
         }
       }
     } catch (e) {}
@@ -35903,19 +36638,57 @@ initPaperworkSection();
 
   async function pollWatchedRegisterFiles(opts = {}){
     await restoreWatchedRegDirHandle();
+    const attachedRoots = await collectAllAttachedDriveRoots(false, true);
     updateRegWatchBadge();
     const dirs = [];
     const seenDir = new Set();
-    [regWatchDirHandle, typeof schoolCloudHandle !== 'undefined' ? schoolCloudHandle : null, typeof linkedDriveHandle !== 'undefined' ? linkedDriveHandle : null, typeof homeRelayHandle !== 'undefined' ? homeRelayHandle : null].forEach(d => {
-      if (d && !seenDir.has(d)) { seenDir.add(d); dirs.push(d); }
+    if (regWatchDirHandle && !seenDir.has(regWatchDirHandle)) {
+      seenDir.add(regWatchDirHandle);
+      dirs.push(regWatchDirHandle);
+    }
+    attachedRoots.forEach(rt => {
+      if (rt?.handle && !seenDir.has(rt.handle)) {
+        seenDir.add(rt.handle);
+        dirs.push(rt.handle);
+      }
     });
     if (!dirs.length) return { ok: true, ingested: false, reason: 'no_dirs' };
 
     const candidates = [];
-    for (const d of dirs) await collectCandidateRegisterFilesFromDir(d, candidates, 0);
+    const fallbackFiles = opts.manual ? [] : null;
+    for (const d of dirs) await collectCandidateRegisterFilesFromDir(d, candidates, fallbackFiles, 0, d.name || '');
+
+    // If user clicked manual Check Watched Folder and their MIS export has a generic filename (e.g. Report_123.xlsx or Students.csv), sniff recent files by content!
+    if (!candidates.length && fallbackFiles && fallbackFiles.length) {
+      fallbackFiles.sort((a, b) => (b.file.lastModified || 0) - (a.file.lastModified || 0));
+      for (const cand of fallbackFiles.slice(0, 15)) {
+        try {
+          const ext = fileExt(cand.file.name);
+          let parsed = null;
+          if (ext === 'xlsx') {
+            const zm = await readZipEntries(await cand.file.arrayBuffer());
+            const sheets = await extractXlsxSheetsData(zm);
+            for (const sh of sheets) {
+              const tryP = parseSchoolRegisterRows(sh.rows || [], { source: 'watched_folder' });
+              if (tryP.ok && (!parsed || tryP.recordsCount > parsed.recordsCount)) parsed = tryP;
+            }
+          } else if (ext === 'html' || ext === 'htm') {
+            const rawHtml = await cand.file.text();
+            parsed = parseRegisterClipboardOrHtml({ html: rawHtml, text: '', source: 'watched_folder' });
+          } else {
+            parsed = parseSchoolRegisterInput(await cand.file.text(), { source: 'watched_folder' });
+          }
+          if (parsed && parsed.ok && (parsed.pupilsCount >= 2 || (parsed.pupilsCount >= 1 && parsed.datesCount >= 2))) {
+            candidates.push(cand);
+            break;
+          }
+        } catch (e) {}
+      }
+    }
+
     if (!candidates.length) {
       if (opts.manual && $('aaaTriStatus')) {
-        $('aaaTriStatus').textContent = 'Scanned watched folder(s) — no file named Attendance / Register (.csv or .xlsx) found yet.';
+        $('aaaTriStatus').textContent = 'Scanned ' + dirs.length + ' attached folder(s) & subfolders — no attendance/register (.csv, .xlsx, or .html) found yet.';
       }
       return { ok: true, ingested: false, reason: 'no_matching_files' };
     }
@@ -36415,6 +37188,84 @@ initPaperworkSection();
     return { mismatches, recurringExtractions, chronicLate };
   }
 
+  // --- Live Intraday Register vs Lesson Discrepancy Verifier ("Make Sure Things Are Correct") ---
+  function compileIntradayRegisterVerification(dateIso = dateISO(new Date())){
+    const roster = buildRoster();
+    const forceAnon = isPrivacyShieldActive();
+    const lblFor = n => forceAnon ? ('Pupil ' + n) : (localDisplayLabel(n, roster) + ' (P' + n + ')');
+    const st = readRegAttendanceStore();
+    const dayMap = st.days[dateIso] || null;
+    if (!dayMap || !Object.keys(dayMap).length) {
+      return { synced: false, lastVerifiedIso: st.cfg.lastVerifiedIso || '', issues: [], inRoomRegOut: [], regInLessonAbs: [] };
+    }
+
+    let termTarget = resolveTermWeekDayForIso(dateIso);
+    if (!termTarget && dateIso === dateISO(new Date())) {
+      const active = currentActiveSlot(new Date());
+      termTarget = {
+        w: active?.slot?.w || defaultActiveWeekNum(),
+        day: active?.slot?.day || DAYS[Math.max(0, Math.min(4, new Date().getDay() - 1))] || 'Monday'
+      };
+    }
+    const tallies = read(KEYS.tally, {}) || {};
+    const inRoomRegOut = [];
+    const regInLessonAbs = [];
+
+    if (termTarget) {
+      const { w, day } = termTarget;
+      roster.allPupils.forEach(n => {
+        const rec = dayMap[String(n)];
+        if (!rec) return;
+        const pSlots = pupilSlotsForDay(n, w, day, times, roster);
+        pSlots.forEach(s => {
+          if (resolveSlotOverride(w, day, s.p)) return;
+          const tk = [w, day, s.p, n].join('|');
+          const t = tallies[tk];
+          if (!t || !t.state) return;
+
+          // Determine whether the register says this pupil is OUT in period s.p
+          const pMark = rec.periods?.[String(s.p)] || '';
+          const pParsed = pMark ? classifySingleSessionToken(pMark) : null;
+          const regSaysOutForSlot = pParsed
+            ? (isWholeDayOutCategory(pParsed.cat) || pParsed.cat === 'PART_TIME')
+            : (isWholeDayOutCategory(rec.cat)
+              || (rec.cat === 'PART_TIME' && (!rec.periodsOut || !rec.periodsOut.length || rec.periodsOut.includes(s.p)))
+              || (Array.isArray(rec.periodsOut) && rec.periodsOut.includes(s.p) && !!rec.whereTag));
+          const regSaysPresentUnexplained = !regSaysOutForSlot
+            && !isWholeDayOutCategory(rec.cat)
+            && !(Array.isArray(rec.periodsOut) && rec.periodsOut.includes(s.p) && rec.whereTag);
+
+          if (['got', 'nearly', 'again'].includes(t.state) && regSaysOutForSlot) {
+            inRoomRegOut.push({
+              n, w, day, p: s.p, subj: s.subject, dateIso,
+              pupilLabel: lblFor(n),
+              anonLabel: 'Pupil ' + n,
+              regCode: pMark || rec.am || 'Out',
+              tallyState: stateLabel(t.state),
+              detail: lblFor(n) + ' tallied "' + stateLabel(t.state) + '" in P' + s.p + ' ' + s.subject + ', but Register shows ' + (pMark || rec.am || 'Out') + ' — notify Attendance Office!'
+            });
+          } else if (t.state === 'absent' && regSaysPresentUnexplained && !(rec.cat === 'LATE' && s.p === 1)) {
+            regInLessonAbs.push({
+              n, w, day, p: s.p, subj: s.subject, dateIso, uKey: tk,
+              pupilLabel: lblFor(n),
+              anonLabel: 'Pupil ' + n,
+              regCode: pMark || rec.am || '/',
+              detail: lblFor(n) + ' is IN (' + (pMark || rec.am || '/') + ') on Register, but marked Absent in P' + s.p + ' ' + s.subject + ' — tag extraction or check whereabouts.'
+            });
+          }
+        });
+      });
+    }
+
+    return {
+      synced: true,
+      lastVerifiedIso: st.cfg.lastVerifiedIso || '',
+      inRoomRegOut,
+      regInLessonAbs,
+      issues: [...inRoomRegOut.map(x => ({ kind: 'in_room_reg_out', ...x })), ...regInLessonAbs.map(x => ({ kind: 'reg_in_lesson_abs', ...x }))]
+    };
+  }
+
   // --- UI Renderers for #aaaPostReg940Strip & #aaaTriangulationDialog ---
   function renderPostReg940Strip(now = new Date(), roster = buildRoster()){
     const strip = $('aaaPostReg940Strip');
@@ -36424,17 +37275,43 @@ initPaperworkSection();
     const todayMap = st.days[todayIso] || null;
     const syncedCount = todayMap ? Object.keys(todayMap).length : 0;
     const closeTime = st.cfg.closeTime || '09:40';
+    const pmCloseTime = st.cfg.pmCloseTime || '13:20';
     const [ch, cm] = closeTime.split(':').map(Number);
+    const [pch, pcm] = pmCloseTime.split(':').map(Number);
     const isWeekday = now.getDay() >= 1 && now.getDay() <= 5;
     const nowMins = now.getHours() * 60 + now.getMinutes();
     const closeMins = (Number.isFinite(ch) ? ch : 9) * 60 + (Number.isFinite(cm) ? cm : 40);
+    const pmCloseMins = (Number.isFinite(pch) ? pch : 13) * 60 + (Number.isFinite(pcm) ? pcm : 20);
     const isAfterClose = isWeekday && nowMins >= closeMins;
 
-    strip.classList.toggle('is-synced', syncedCount > 0);
-    strip.classList.toggle('is-due', syncedCount === 0 && isAfterClose);
+    // Check if afternoon PM re-verification is due (past 13:20, but lastVerifiedIso was before 13:00 today)
+    let pmReverifyDue = false;
+    if (isWeekday && nowMins >= pmCloseMins && syncedCount > 0) {
+      const lvMs = Date.parse(st.cfg.lastVerifiedIso || '');
+      if (!Number.isFinite(lvMs)) pmReverifyDue = true;
+      else {
+        const lvDt = new Date(lvMs);
+        if (dateISO(lvDt) !== todayIso || (lvDt.getHours() * 60 + lvDt.getMinutes()) < pmCloseMins - 20) pmReverifyDue = true;
+      }
+    }
+
+    const ver = compileIntradayRegisterVerification(todayIso);
+    const hasDiscrepancy = ver.issues.length > 0;
+
+    strip.classList.toggle('is-synced', syncedCount > 0 && !pmReverifyDue && !hasDiscrepancy);
+    strip.classList.toggle('is-due', (syncedCount === 0 && isAfterClose) || pmReverifyDue || hasDiscrepancy);
+
+    if ($('aaaAutoCatchFocusChk')) $('aaaAutoCatchFocusChk').checked = st.cfg.autoCatchFocus !== false;
 
     const badge = $('aaaPostReg940Badge');
     const summary = $('aaaPostReg940Summary');
+    const lvTimeTxt = (() => {
+      const ms = Date.parse(st.cfg.lastVerifiedIso || '');
+      if (!Number.isFinite(ms)) return '';
+      const d = new Date(ms);
+      return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    })();
+
     if (syncedCount > 0) {
       let inC = 0, outC = 0, lateC = 0, elseC = 0;
       Object.values(todayMap).forEach(r => {
@@ -36446,24 +37323,64 @@ initPaperworkSection();
         }
       });
       if (badge) {
-        badge.className = 'pill ok';
-        badge.textContent = '✓ ' + closeTime + ' Synced';
+        badge.className = (hasDiscrepancy || pmReverifyDue) ? 'pill warn' : 'pill ok';
+        badge.textContent = hasDiscrepancy
+          ? ('⚠️ ' + ver.issues.length + ' Check' + (ver.issues.length === 1 ? '' : 's'))
+          : (pmReverifyDue ? ('🔔 PM Check Due (' + pmCloseTime + ')') : ('✓ Verified ' + (lvTimeTxt || closeTime)));
       }
       if (summary) {
-        summary.textContent = 'Today (' + ukDateFormat(todayIso) + '): ' + inC + ' confirmed IN'
+        summary.textContent = 'Today (' + ukDateFormat(todayIso) + '): ' + inC + ' IN'
           + (lateC ? (' (' + lateC + ' late)') : '')
-          + (elseC ? (', ' + elseC + ' with planned extraction') : '')
-          + ', ' + outC + ' out · ' + Object.keys(st.days || {}).length + ' date(s) stored for triangulation.';
+          + (elseC ? (', ' + elseC + ' partial/extraction') : '')
+          + ', ' + outC + ' out · ' + Object.keys(st.days || {}).length + ' date(s) stored'
+          + (pmReverifyDue ? ' · Afternoon PM register is open — press Ctrl+A, Ctrl+C on Registers By Date to verify afternoon marks!' : '.');
       }
     } else {
       if (badge) {
         badge.className = isAfterClose ? 'pill warn' : 'pill';
-        badge.textContent = isAfterClose ? ('🔔 Past ' + closeTime + ' — Sync Roll') : ('Closes ' + closeTime);
+        badge.textContent = isAfterClose ? ('🔔 Past ' + closeTime + ' — Verify Roll') : ('Closes ' + closeTime);
       }
       if (summary) {
         summary.textContent = isAfterClose
-          ? ('Morning registration (' + closeTime + ') has finished — paste from your open register tab, tap Quick 09:40 Roll, or let your watched folder auto-sync.')
-          : ('Ready for ' + closeTime + ' registration close — paste, import, or watch your attendance folder so Morning Roll, Held Packs & Catch-Ups update automatically.');
+          ? ('Morning registration (' + closeTime + ') has finished — click Open Registers By Date, press Ctrl+A then Ctrl+C, and switch back here to verify!')
+          : ('No report download needed: open Registers By Date on this PC, press Ctrl+A then Ctrl+C anytime during the day, and switch back here to auto-verify.');
+      }
+    }
+
+    // Live Intraday Discrepancy & Verification Box
+    const auditBox = $('aaaRegLiveAuditBox');
+    if (auditBox) {
+      if (!syncedCount) {
+        auditBox.hidden = true;
+      } else {
+        auditBox.hidden = false;
+        auditBox.replaceChildren();
+        if (!ver.issues.length) {
+          auditBox.append(el('div', { style: 'color:var(--ok);font-weight:700' },
+            '✓ Live Register Health Check (' + (lvTimeTxt || 'Today') + '): Every tallied lesson in My tools matches your School Register — zero unexplained gaps or register conflicts.'));
+        } else {
+          auditBox.append(el('strong', { style: 'color:var(--warn)' },
+            '⚠️ Live Register vs Classroom Verification (' + ver.issues.length + ' item' + (ver.issues.length === 1 ? '' : 's') + ' to check):'));
+          ver.issues.slice(0, 6).forEach(iss => {
+            const row = el('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-top:3px' });
+            row.append(el('span', {}, (iss.kind === 'in_room_reg_out' ? '🚨 ' : '🟣 ') + iss.detail));
+            const btnWrap = el('div', { class: 'row', style: 'margin:0' });
+            if (iss.kind === 'in_room_reg_out') {
+              const b = el('button', { type: 'button', style: 'min-height:28px;font-size:12px;padding:2px 8px' }, '✓ Update Local Reg to IN');
+              b.onclick = () => setSlotTriangulationTag({ dateIso: iss.dateIso, ukDate: ukDateFormat(iss.dateIso), n: iss.n, p: iss.p, anonLabel: iss.anonLabel }, 'reconcile_in');
+              btnWrap.append(b);
+            } else {
+              ['therapy', 'intervention', 'sensory'].forEach(tg => {
+                const lblMap = { therapy: 'Tag Therapy', intervention: 'Tag 1:1', sensory: 'Tag Sensory' };
+                const b = el('button', { type: 'button', style: 'min-height:28px;font-size:12px;padding:2px 7px' }, lblMap[tg]);
+                b.onclick = () => setSlotTriangulationTag({ dateIso: iss.dateIso, ukDate: ukDateFormat(iss.dateIso), n: iss.n, p: iss.p, anonLabel: iss.anonLabel }, tg);
+                btnWrap.append(b);
+              });
+            }
+            row.append(btnWrap);
+            auditBox.append(row);
+          });
+        }
       }
     }
 
@@ -36477,11 +37394,13 @@ initPaperworkSection();
       }
     }
 
-    // Optional local register tab shortcut
+    // Local register tab shortcut buttons
     const portalUrl = readLocalRegisterPortalUrl();
     const portalBtn = $('aaaOpenRegPortalBtn');
-    if (portalBtn) {
-      portalBtn.hidden = !portalUrl;
+    const setPortalBtn = $('aaaSetRegPortalInlineBtn');
+    if (portalBtn) portalBtn.hidden = !portalUrl;
+    if (setPortalBtn) {
+      setPortalBtn.textContent = portalUrl ? '⚙️ Edit URL' : '🔗 Link Registers By Date URL';
     }
     updateRegWatchBadge();
   }
@@ -36760,24 +37679,27 @@ initPaperworkSection();
     mount.append(lateBox);
   }
 
-  function renderSetupTab(){
+  async function renderSetupTab(){
     const st = readRegAttendanceStore();
     if ($('aaaTriCloseTimeInp')) $('aaaTriCloseTimeInp').value = st.cfg.closeTime || '09:40';
+    if ($('aaaTriPmCloseTimeInp')) $('aaaTriPmCloseTimeInp').value = st.cfg.pmCloseTime || '13:20';
     if ($('aaaTriAutoApplyChk')) $('aaaTriAutoApplyChk').checked = st.cfg.autoApplyToday !== false;
     if ($('aaaTriPortalUrlInp')) $('aaaTriPortalUrlInp').value = readLocalRegisterPortalUrl();
     updateRegWatchBadge();
 
-    // Populate attached School Cloud attendance sheet dropdown if available
+    // Populate attached drives attendance sheet dropdown across ALL attached Cloud, Shared & Watched folders!
     const sel = $('aaaTriCloudFileSel'), btn = $('aaaTriLoadCloudFileBtn');
     if (sel && btn) {
-      const sheetItems = (typeof cloudEntries !== 'undefined' && Array.isArray(cloudEntries))
-        ? cloudEntries.filter(it => it.kind === 'file' && /\.(xlsx|csv|tsv)$/i.test(it.name))
-        : [];
+      const allFound = await scanAllAttachedDrivesForFiles({ exts: ['xlsx', 'csv', 'tsv', 'html', 'htm'], maxDepth: 6 });
+      const sheetItems = allFound.filter(it => !OWN_EXPORT_SKIP_RE.test(it.name));
       sel.hidden = sheetItems.length === 0;
       btn.hidden = sheetItems.length === 0;
       if (sheetItems.length) {
         sel.replaceChildren();
-        sheetItems.forEach((it, idx) => sel.append(el('option', { value: String(idx) }, '☁️ ' + it.name)));
+        sheetItems.forEach((it, idx) => {
+          const lbl = it.pathDisplay ? ('☁️ ' + it.pathDisplay) : ('☁️ ' + it.name);
+          sel.append(el('option', { value: String(idx) }, lbl));
+        });
         btn.onclick = async () => {
           const chosen = sheetItems[+sel.value || 0];
           if (!chosen?.handle) return;
@@ -36830,32 +37752,167 @@ initPaperworkSection();
     $('aaaTriangulationDialog')?.close();
     openArrivalCatchupModal({ source: 'returning_today' });
   });
-  $('aaaOpenRegPortalBtn')?.addEventListener('click', () => {
+  function openSavedRegisterTab(){
     const u = readLocalRegisterPortalUrl();
-    if (u) mbmSafeOpenUrl(u);
+    if (!u) return false;
+    try {
+      const parsed = new URL(u);
+      if (parsed.protocol !== 'https:') return false;
+      const w = window.open(parsed.href, 'mbm_school_register_tab', 'noopener,noreferrer');
+      if (w) { try { w.opener = null; } catch (e) {} }
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  $('aaaOpenRegPortalBtn')?.addEventListener('click', () => {
+    openSavedRegisterTab();
+    if ($('aaaPostReg940Status')) {
+      $('aaaPostReg940Status').textContent = '↗ Opened Registers By Date tab — press Ctrl+A then Ctrl+C on that page, then switch back here!';
+    }
+  });
+  $('aaaSetRegPortalInlineBtn')?.addEventListener('click', () => {
+    const wrap = $('aaaInlinePortalSetupWrap');
+    if (!wrap) return;
+    wrap.hidden = !wrap.hidden;
+    if (!wrap.hidden && $('aaaInlinePortalUrlInp')) {
+      $('aaaInlinePortalUrlInp').value = readLocalRegisterPortalUrl();
+      $('aaaInlinePortalUrlInp').focus();
+    }
+  });
+  $('aaaInlinePortalCancelBtn')?.addEventListener('click', () => {
+    if ($('aaaInlinePortalSetupWrap')) $('aaaInlinePortalSetupWrap').hidden = true;
+  });
+  $('aaaInlinePortalSaveBtn')?.addEventListener('click', () => {
+    const res = saveLocalRegisterPortalUrl($('aaaInlinePortalUrlInp')?.value || '');
+    renderPostReg940Strip(new Date(), buildRoster());
+    if (res.ok) {
+      if ($('aaaInlinePortalSetupWrap')) $('aaaInlinePortalSetupWrap').hidden = true;
+      if ($('aaaPostReg940Status')) {
+        $('aaaPostReg940Status').textContent = res.url
+          ? '✓ Saved Registers By Date shortcut strictly on this PC (never uploaded or synced). Click "↗ Open Registers By Date" anytime!'
+          : 'Cleared local Registers By Date shortcut.';
+      }
+    } else if ($('aaaPostReg940Status')) {
+      $('aaaPostReg940Status').textContent = res.msg;
+    }
+  });
+  $('aaaAutoCatchFocusChk')?.addEventListener('change', e => {
+    const st = readRegAttendanceStore();
+    st.cfg.autoCatchFocus = !!e.target.checked;
+    writeRegAttendanceStore(st);
   });
 
-  async function tryPasteRegisterFromClipboard(statusTargetEl, fallbackToInlineBox = true){
-    if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+  function computeQuickStringSig(str){
+    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (let i = 0; i < str.length; i++) {
+      const ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36) + '_' + str.length;
+  }
+
+  async function readClipboardHtmlAndText(){
+    let html = '', text = '';
+    if (navigator.clipboard && typeof navigator.clipboard.read === 'function') {
       try {
-        const clip = await navigator.clipboard.readText();
-        if (clip && clip.trim()) {
-          const parsed = parseSchoolRegisterInput(clip, { source: 'paste' });
-          if (parsed.ok) {
-            const res = mergeParsedRegisterResult(parsed);
-            if (statusTargetEl) statusTargetEl.textContent = res.msg;
-            return true;
+        const items = await navigator.clipboard.read();
+        for (const it of items) {
+          if (!html && it.types?.includes('text/html')) {
+            const b = await it.getType('text/html');
+            html = await b.text();
+          }
+          if (!text && it.types?.includes('text/plain')) {
+            const b = await it.getType('text/plain');
+            text = await b.text();
           }
         }
       } catch (e) {}
     }
+    if (!text && navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+      try { text = await navigator.clipboard.readText(); } catch (e) {}
+    }
+    return { html, text };
+  }
+
+  async function tryPasteRegisterFromClipboard(statusTargetEl, fallbackToInlineBox = true){
+    const clip = await readClipboardHtmlAndText();
+    if ((clip.html && clip.html.trim()) || (clip.text && clip.text.trim())) {
+      const parsed = parseRegisterClipboardOrHtml({ html: clip.html, text: clip.text, source: 'paste' });
+      if (parsed.ok) {
+        lastClipboardSyncedSig = computeQuickStringSig((clip.html || '') + '\n' + (clip.text || ''));
+        const res = mergeParsedRegisterResult(parsed);
+        if (statusTargetEl) statusTargetEl.textContent = res.msg;
+        return true;
+      }
+    }
     if (fallbackToInlineBox && $('aaaInlineRegPasteWrap')) {
       $('aaaInlineRegPasteWrap').hidden = false;
       $('aaaInlineRegPasteBox')?.focus();
-      if (statusTargetEl) statusTargetEl.textContent = 'Paste your copied 09:40 register rows into the box below (Ctrl+V) and press Parse & Sync Roll Now.';
+      if (statusTargetEl) statusTargetEl.textContent = 'Click inside the box below and press Ctrl+V (after pressing Ctrl+A, Ctrl+C on Registers By Date) — full HTML grid & tooltips will parse automatically!';
     }
     return false;
   }
+
+  async function tryAutoCatchRegisterClipboardOnFocus(){
+    const st = readRegAttendanceStore();
+    if (st.cfg.autoCatchFocus === false || isPrivacyShieldActive()) return { caught: false, reason: 'disabled' };
+    const clip = await readClipboardHtmlAndText();
+    const combined = ((clip.html || '') + '\n' + (clip.text || '')).trim();
+    if (!combined || combined.length < 12) return { caught: false, reason: 'empty' };
+    const sig = computeQuickStringSig(combined);
+    if (sig === lastClipboardSyncedSig) return { caught: false, reason: 'unchanged' };
+
+    // Require strong register signal (either >= 2 matched pupils OR explicit attendance header + >= 1 pupil) so ordinary copied prose never triggers!
+    const parsed = parseRegisterClipboardOrHtml({ html: clip.html, text: clip.text, source: 'paste' });
+    const hasRegKeywords = /\b(registers?\s*by\s*date|historic[\s-]*registers?|attendance|roll\s*call|present|illness|minutes\s*late)\b/i.test(combined);
+    if (parsed.ok && (parsed.pupilsCount >= 2 || (parsed.pupilsCount >= 1 && (parsed.datesCount >= 2 || hasRegKeywords)))) {
+      lastClipboardSyncedSig = sig;
+      const res = mergeParsedRegisterResult(parsed);
+      const autoMsg = '⚡ Auto-verified from copied Registers By Date screen — ' + res.msg.replace(/^✓\s*/, '');
+      if ($('aaaPostReg940Status')) $('aaaPostReg940Status').textContent = autoMsg;
+      if ($('aaaTriStatus')) $('aaaTriStatus').textContent = autoMsg;
+      return { caught: true, msg: autoMsg, details: res };
+    }
+    return { caught: false, reason: 'not_register_data' };
+  }
+
+  // Intercept rich paste (text/html + text/plain) on inline paste boxes AND global Ctrl+V when not typing in another field!
+  function handleRichRegisterPasteEvent(e, statusTargetEl, clearInlineBox = false){
+    const html = e.clipboardData?.getData?.('text/html') || '';
+    const text = e.clipboardData?.getData?.('text/plain') || '';
+    if (!html && !text) return false;
+    const parsed = parseRegisterClipboardOrHtml({ html, text, source: 'paste' });
+    if (!parsed.ok) return false;
+    e.preventDefault();
+    lastClipboardSyncedSig = computeQuickStringSig(html + '\n' + text);
+    const res = mergeParsedRegisterResult(parsed);
+    if (statusTargetEl) statusTargetEl.textContent = res.msg;
+    if (clearInlineBox) {
+      if ($('aaaInlineRegPasteBox')) $('aaaInlineRegPasteBox').value = '';
+      if ($('aaaInlineRegPasteWrap')) $('aaaInlineRegPasteWrap').hidden = true;
+    }
+    if ($('aaaTriangulationDialog')?.open && triModalActiveTab === 'setup') {
+      switchTriModalTab('triangulate');
+    }
+    return true;
+  }
+
+  $('aaaInlineRegPasteBox')?.addEventListener('paste', e => {
+    handleRichRegisterPasteEvent(e, $('aaaPostReg940Status'), true);
+  });
+  $('aaaTriPasteArea')?.addEventListener('paste', e => {
+    handleRichRegisterPasteEvent(e, $('aaaTriStatus'), false);
+  });
+  document.addEventListener('paste', e => {
+    const t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+    handleRichRegisterPasteEvent(e, $('aaaPostReg940Status'), true);
+  });
 
   $('aaaPasteReg940Btn')?.addEventListener('click', () => tryPasteRegisterFromClipboard($('aaaPostReg940Status'), true));
   $('aaaInlineRegCancelBtn')?.addEventListener('click', () => {
@@ -36957,7 +38014,14 @@ initPaperworkSection();
     st.cfg.closeTime = /^\d{2}:\d{2}$/.test(e.target.value) ? e.target.value : '09:40';
     writeRegAttendanceStore(st);
     renderPostReg940Strip(new Date(), buildRoster());
-    if ($('aaaTriStatus')) $('aaaTriStatus').textContent = '✓ Registration close time updated to ' + st.cfg.closeTime + '.';
+    if ($('aaaTriStatus')) $('aaaTriStatus').textContent = '✓ Morning registration close time updated to ' + st.cfg.closeTime + '.';
+  });
+  $('aaaTriPmCloseTimeInp')?.addEventListener('change', e => {
+    const st = readRegAttendanceStore();
+    st.cfg.pmCloseTime = /^\d{2}:\d{2}$/.test(e.target.value) ? e.target.value : '13:20';
+    writeRegAttendanceStore(st);
+    renderPostReg940Strip(new Date(), buildRoster());
+    if ($('aaaTriStatus')) $('aaaTriStatus').textContent = '✓ Afternoon PM check time updated to ' + st.cfg.pmCloseTime + '.';
   });
   $('aaaTriAutoApplyChk')?.addEventListener('change', e => {
     const st = readRegAttendanceStore();
@@ -36989,19 +38053,31 @@ initPaperworkSection();
     if ($('aaaTriPasteArea')) $('aaaTriPasteArea').value = '';
   });
 
-  // --- 20-Second Watched Folder Poller + Exact 09:40 Bell Trigger ---
-  async function tickPostReg940Watcher(){
+  // --- 20-Second Watched Folder Poller + 09:40 AM & 13:20 PM Intraday Checkpoints ---
+  async function tickPostReg940Watcher(opts = {}){
     const now = new Date();
     const st = readRegAttendanceStore();
     const [ch, cm] = String(st.cfg.closeTime || '09:40').split(':').map(Number);
+    const [pch, pcm] = String(st.cfg.pmCloseTime || '13:20').split(':').map(Number);
     const closeMins = (Number.isFinite(ch) ? ch : 9) * 60 + (Number.isFinite(cm) ? cm : 40);
+    const pmCloseMins = (Number.isFinite(pch) ? pch : 13) * 60 + (Number.isFinite(pcm) ? pcm : 20);
     const nowMins = now.getHours() * 60 + now.getMinutes();
     const todayIso = dateISO(now);
+
+    if (opts.fromFocus) {
+      await tryAutoCatchRegisterClipboardOnFocus();
+    }
 
     if (now.getDay() >= 1 && now.getDay() <= 5 && nowMins >= closeMins && reg940BellHandledDate !== todayIso) {
       reg940BellHandledDate = todayIso;
       renderPostReg940Strip(now, buildRoster());
       await pollWatchedRegisterFiles({ reason: '0940_bell' });
+      return;
+    }
+    if (now.getDay() >= 1 && now.getDay() <= 5 && nowMins >= pmCloseMins && regPmBellHandledDate !== todayIso) {
+      regPmBellHandledDate = todayIso;
+      renderPostReg940Strip(now, buildRoster());
+      await pollWatchedRegisterFiles({ reason: '1320_pm_bell' });
       return;
     }
     if (document.visibilityState === 'visible') {
@@ -37012,9 +38088,9 @@ initPaperworkSection();
 
   setTimeout(() => { tickPostReg940Watcher(); }, 900);
   setInterval(() => { tickPostReg940Watcher(); }, 20000);
-  window.addEventListener('focus', () => { tickPostReg940Watcher(); });
+  window.addEventListener('focus', () => { tickPostReg940Watcher({ fromFocus: true }); });
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') tickPostReg940Watcher();
+    if (document.visibilityState === 'visible') tickPostReg940Watcher({ fromFocus: true });
   });
 
   if (location.hash === '#triangulate' || location.hash === '#register-940') {
@@ -37027,6 +38103,8 @@ initPaperworkSection();
     computeCohortStats,
     buildCoverSupplySheetHTML,
     openSchoolCloudViewer,
+    scanAllAttachedDrivesForFiles,
+    runDeepCloudSearch,
     attachCloudHandleForTest,
     attachSharedCloudHandleForTest,
     attachHomeRelayHandleForTest,
@@ -37123,6 +38201,10 @@ initPaperworkSection();
     writeRegAttendanceStore,
     parseSchoolRegisterInput,
     parseSchoolRegisterRows,
+    parseRegisterClipboardOrHtml,
+    extractRowsFromRegisterHtml,
+    compileIntradayRegisterVerification,
+    tryAutoCatchRegisterClipboardOnFocus,
     ingestRegisterFile,
     applyDayRegisterToRoll,
     compileAbsenceTriangulationModel,
