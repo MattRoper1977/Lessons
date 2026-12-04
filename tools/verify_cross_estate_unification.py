@@ -135,7 +135,12 @@ CATALOGUE_PINS = {
         # Site bfe2e1cf admission registry (lessons "" 1612c51d, subject.html 50cff51a, apps "" dc2cb381), each equal to the live page
         # measured the same hour; the live-proof job had been red on every Lessons push since #939 on 23 Nov. Digest taken from the
         # edited file, never typed.
-        "tools/sw2/check_tokens_inert.cjs": "4e52b917e475ff4de2bca91ace010e437f3d1738c86610367dfb4867bbfa90af",
+        # Re-cut 2026-12-04 (ruling thread 4 Dec): PUBLISHED re-derived by tools/sw2/pin_published_digests.py --write from the
+        # Site 8d8602b8 admission registry (lessons "" fa2735a9, subject.html d6ad63b0, apps "" 59e95fad). The Lessons pair equals a
+        # rebuild at builder 8d8602b8 from Lessons 455295ad and the live page measured the same hour. The pages moved with #976
+        # (public words on the hubs), first published by flight 98 (#984, d8467791) under Site #846; live-proof had been red on
+        # every Lessons push since. Digest taken from the edited file, never typed.
+        "tools/sw2/check_tokens_inert.cjs": "014470984b380b797ca9656606e3bf8c9960cc149caee98233b557daf3304cc3",
         # RECONCILE 2026-11-24 (ruling thread 24 Nov): lesson-order.json rebuilt by tools/catalogue/build_lesson_order.py; five
         # stale sourceSha256 values left by b072c487 (#854) now equal their pages. Digest taken from the rebuilt file, never typed.
         "assets/catalogue/lesson-order.json": "7ebbc3007103521bc208a96588e74358140e66be9f11cc2e4796ed962811025b",
