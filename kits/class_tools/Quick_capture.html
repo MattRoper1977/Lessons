@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; frame-src 'none'; media-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex, nofollow">
 <meta name="author" content="Lesson resource">
 <meta name="creator" content="Lesson resource">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self' data:; worker-src 'self'">
 <title>Quick capture</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#142d42"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Quick capture"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23142d42%27/%3E%3Cpath d=%27M16 33l10 10 22-24%27 stroke=%27white%27 stroke-width=%278%27 fill=%27none%27/%3E%3C/svg%3E"><style>:root{--ink:#142d42;--muted:#344b5b;--line:#758692;--bg:#f3f5f4;--build:#214b67;--grow:#215642;--launch:#573977;--navy:#142d42;--focus:#002cac}
@@ -498,7 +498,7 @@ function renderAbsence(){
  for(let week=7;week>=1;week--)for(let pupil=1;pupil<=20;pupil++){
   const lessons=missedLessons(pupil,week);if(!lessons.length)continue;const card=el('article',{class:'panel','data-pupil':pupil,'data-week':week}),heading=el('div',{class:'absence-heading'});heading.append(el('h3',{'aria-label':'Pupil '+pupil+' · '+pupilInitials(pupil)},pupilInitials(pupil)+' · Pupil '+pupil+' · Week '+week));
   const lines=adaptations(pupil);if(lines.length){const list=el('ul',{class:'adapt-lines','aria-label':'Adaptations'});lines.forEach(text=>list.append(el('li',{},text)));heading.append(list);}else heading.append(el('p',{},'No adaptations saved.'));card.append(heading);
-  const list=el('ol');lessons.forEach(r=>{const li=el('li',{},r.day+' P'+r.p+' · '+r.subj+' · '+r.code),url=safeSheetURL(r.url);if(url){const b=el('a',{class:'button',href:url,target:'_blank',rel:'noopener'},'Open sheet');li.append(b,el('span',{},' Open this catch-up sheet.'));}list.append(li);});card.append(list);
+  const list=el('ol');lessons.forEach(r=>{const li=el('li',{},r.day+' P'+r.p+' · '+r.subj+' · '+r.code),url=safeSheetURL(r.url);if(url){const b=el('a',{class:'button',href:url,target:'_blank',rel:'noopener noreferrer'},'Open sheet');li.append(b,el('span',{},' Open this catch-up sheet.'));}list.append(li);});card.append(list);
   const actions=el('div',{class:'absence-actions'}),slip=el('button',{'aria-label':'Catch-up slip · Pupil '+pupil+' · Week '+week},'Catch-up slip'),request=el('button',{'aria-label':'Ask the laptop · Pupil '+pupil+' · Week '+week},'Ask the laptop');slip.onclick=()=>openSlip(pupil,week,lessons);request.onclick=()=>absenceRequest(pupil,week).catch(()=>status('The request could not be saved. Tap Ask the laptop to try again.'));actions.append(slip,request);card.append(actions);box.append(card);
  }
  if(!box.children.length)box.append(el('p',{},'No missed lessons saved here. Mark a pupil absent in Tally, or ask the laptop to check its records.'));
@@ -877,6 +877,632 @@ initToolTour({
   "key": "mbm_tour_seen_v1"
 });
 
+</script>
+<style id="mbmSiblingAutoSyncStyle">
+#mbmAutoSyncPill{display:inline-flex;align-items:center;gap:5px;min-height:38px;padding:4px 10px;border:1.5px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:650 13.5px/1.2 system-ui,sans-serif;cursor:pointer;margin-left:auto}
+#mbmAutoSyncPill.is-synced{border-color:#155724;color:#155724;background:rgba(21,87,36,.09)}
+@media(prefers-color-scheme:dark){html:not([data-theme="light"]) #mbmAutoSyncPill.is-synced{border-color:#a8edb9;color:#a8edb9;background:rgba(168,237,185,.12)}}
+html[data-theme="dark"] #mbmAutoSyncPill.is-synced{border-color:#a8edb9;color:#a8edb9;background:rgba(168,237,185,.12)}
+@media print{#mbmAutoSyncPill{display:none!important}}
+</style>
+<script id="mbmSiblingAutoSyncBridge">
+(function(){
+  'use strict';
+  const IDB_NAME = 'mbm_aaa_store_v1';
+  const HANDLE_STORE = 'handles';
+  const PREF_KEY = 'mbm_phone_sync_pref_v1';
+  const PASS_SESSION_KEY = 'mbm_sync_pass_session_v1';
+  const PASS_DEVICE_KEY = 'mbm_sync_pass_device_v1';
+  const PBKDF2_ITERS = 210000;
+  const IGNORED_KEYS = new Set([
+    PREF_KEY, PASS_DEVICE_KEY, 'mbm_security_prefs_v1', 'mbm_vault_last_ts_v1',
+    'mbm_last_mutation_ts_v1', 'mbm_tour_seen_v1', 'mbm_pupil_key_v1',
+    'mbm_class_names_v1', 'mbm_names_list_v1'
+  ]);
+
+  const origProtoSet = Storage.prototype.setItem;
+  let suppressHookUntil = 0;
+  let pushTimer = null;
+  let busy = false;
+  let testFileHandle = null;
+  let lastAppliedSha = '';
+  let lastEventMs = 0;
+  let bc = null;
+
+  function stripProto(val, depth){
+    const d = depth || 0;
+    if (!val || typeof val !== 'object' || d > 24) return val;
+    if (Array.isArray(val)) {
+      for (let i = 0; i < val.length; i++) val[i] = stripProto(val[i], d + 1);
+      return val;
+    }
+    const own = Object.getOwnPropertyNames(val);
+    for (let i = 0; i < own.length; i++) {
+      const k = own[i];
+      if (k === '__proto__' || k === 'constructor' || k === 'prototype') {
+        try { delete val[k]; } catch (e) {}
+      } else {
+        val[k] = stripProto(val[k], d + 1);
+      }
+    }
+    return val;
+  }
+
+  function safeParse(txt, fallback){
+    try { return stripProto(JSON.parse(String(txt || ''))); } catch (e) { return fallback; }
+  }
+
+  function rawWriteLS(k, obj){
+    try { origProtoSet.call(window.localStorage, k, typeof obj === 'string' ? obj : JSON.stringify(obj)); } catch (e) {}
+  }
+
+  function readLS(k, fallback){
+    try {
+      const v = window.localStorage.getItem(k);
+      return v === null ? fallback : safeParse(v, fallback);
+    } catch (e) { return fallback; }
+  }
+
+  function constEq(a, b){
+    const sa = String(a || ''), sb = String(b || '');
+    const m = Math.max(sa.length, sb.length);
+    let diff = sa.length ^ sb.length;
+    for (let i = 0; i < m; i++) diff |= (sa.charCodeAt(i) || 0) ^ (sb.charCodeAt(i) || 0);
+    return diff === 0;
+  }
+
+  function b64uFromBytes(bytes){
+    const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    const parts = [];
+    for (let i = 0; i < u8.length; i += 0x8000) parts.push(String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)));
+    return btoa(parts.join('')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function bytesFromB64u(s){
+    const norm = String(s || '').trim().replace(/-/g, '+').replace(/_/g, '/');
+    const pad = (4 - (norm.length % 4)) % 4;
+    const bin = atob(norm + '='.repeat(pad));
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  async function sha256Hex(str){
+    const u8 = new TextEncoder().encode(String(str || ''));
+    if (window.crypto && window.crypto.subtle) {
+      const buf = await window.crypto.subtle.digest('SHA-256', u8);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < u8.length; i++) { h ^= u8[i]; h = Math.imul(h, 16777619) >>> 0; }
+    return h.toString(16).padStart(8, '0');
+  }
+
+  function getPassphrase(){
+    try { const s = sessionStorage.getItem(PASS_SESSION_KEY); if (s) return s; } catch (e) {}
+    try { const d = localStorage.getItem(PASS_DEVICE_KEY); if (d) return d; } catch (e) {}
+    return '';
+  }
+
+  async function deriveKey(pass, salt, iters, usages){
+    const enc = new TextEncoder();
+    const bk = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveKey']);
+    return await crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt, iterations: iters, hash: 'SHA-256' },
+      bk, { name: 'AES-GCM', length: 256 }, false, usages
+    );
+  }
+
+  async function wrapPayload(payloadObj){
+    const pass = getPassphrase();
+    const clone = { ...payloadObj };
+    delete clone.integritySha256;
+    const plainDigest = await sha256Hex(JSON.stringify(clone));
+    if (!pass || !(window.crypto && window.crypto.subtle)) {
+      const signed = { ...clone, integritySha256: plainDigest };
+      return JSON.stringify(signed, null, 2) + '\n';
+    }
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await deriveKey(pass, salt, PBKDF2_ITERS, ['encrypt']);
+    const aad = new TextEncoder().encode('mbm_encrypted_envelope_v1');
+    const innerBytes = new TextEncoder().encode(JSON.stringify({ ...clone, integritySha256: plainDigest }));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: aad }, key, innerBytes));
+    const saltB64 = b64uFromBytes(salt), ivB64 = b64uFromBytes(iv), ctB64 = b64uFromBytes(ct);
+    const envelopeSha256 = await sha256Hex(saltB64 + '.' + ivB64 + '.' + ctB64);
+    return JSON.stringify({
+      schema: 'mbm_encrypted_envelope_v1',
+      kdf: 'PBKDF2-SHA256',
+      iterations: PBKDF2_ITERS,
+      cipher: 'AES-256-GCM',
+      exportedAt: clone.exportedAt || new Date().toISOString(),
+      saltB64, ivB64, ctB64, envelopeSha256
+    }, null, 2) + '\n';
+  }
+
+  async function unwrapPayload(parsed){
+    stripProto(parsed);
+    if (!parsed || typeof parsed !== 'object') return { ok: false };
+    if (parsed.schema === 'mbm_encrypted_envelope_v1') {
+      const pass = getPassphrase();
+      if (!pass || !(window.crypto && window.crypto.subtle)) return { ok: false, needsPassphrase: true };
+      const s = String(parsed.saltB64 || ''), iv = String(parsed.ivB64 || ''), ct = String(parsed.ctB64 || '');
+      if (parsed.envelopeSha256) {
+        const eh = await sha256Hex(s + '.' + iv + '.' + ct);
+        if (!constEq(eh, String(parsed.envelopeSha256))) return { ok: false, tampered: true };
+      }
+      const iters = (Number.isInteger(parsed.iterations) && parsed.iterations >= 100000 && parsed.iterations <= 600000) ? parsed.iterations : PBKDF2_ITERS;
+      try {
+        const key = await deriveKey(pass, bytesFromB64u(s), iters, ['decrypt']);
+        const aad = new TextEncoder().encode('mbm_encrypted_envelope_v1');
+        const ptBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytesFromB64u(iv), additionalData: aad }, key, bytesFromB64u(ct));
+        const inner = safeParse(new TextDecoder('utf-8').decode(ptBuf), null);
+        if (!inner) return { ok: false };
+        if (inner.integritySha256) {
+          const c = { ...inner }, cl = String(c.integritySha256);
+          delete c.integritySha256;
+          if (!constEq(await sha256Hex(JSON.stringify(c)), cl)) return { ok: false, tampered: true };
+        }
+        return { ok: true, payload: inner };
+      } catch (e) { return { ok: false, wrongPassphrase: true }; }
+    }
+    if (parsed.integritySha256) {
+      const c = { ...parsed }, cl = String(c.integritySha256);
+      delete c.integritySha256;
+      if (!constEq(await sha256Hex(JSON.stringify(c)), cl)) return { ok: false, tampered: true };
+    }
+    return { ok: true, payload: parsed };
+  }
+
+  function buildNameRedactor(){
+    const rules = [];
+    const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const pk = readLS('mbm_pupil_key_v1', {}) || {};
+    for (let n = 1; n <= 20; n++) {
+      const raw = String(pk[n] || '').trim();
+      if (!raw) continue;
+      const rep = 'Pupil ' + n;
+      rules.push([new RegExp('(?<![A-Za-z0-9])' + esc(raw) + '(?![A-Za-z0-9])', 'gi'), rep]);
+      raw.split(/\s+/).forEach(tok => {
+        if (tok.length >= 3) rules.push([new RegExp('(?<![A-Za-z0-9])' + esc(tok) + '(?![A-Za-z0-9])', 'gi'), rep]);
+      });
+    }
+    return function redact(val, d){
+      const depth = d || 0;
+      if (depth > 20 || val === null || val === undefined) return val;
+      if (typeof val === 'string') {
+        let out = val;
+        for (let i = 0; i < rules.length; i++) out = out.replace(rules[i][0], rules[i][1]);
+        return out;
+      }
+      if (Array.isArray(val)) return val.map(x => redact(x, depth + 1));
+      if (typeof val === 'object') {
+        const o = {};
+        Object.keys(val).forEach(k => { o[k] = redact(val[k], depth + 1); });
+        return o;
+      }
+      return val;
+    };
+  }
+
+  function openDb(){
+    return new Promise((resolve, reject) => {
+      if (!window.indexedDB) { reject(new Error('no idb')); return; }
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(HANDLE_STORE)) db.createObjectStore(HANDLE_STORE);
+        if (!db.objectStoreNames.contains('vault')) db.createObjectStore('vault');
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function idbGetHandle(key){
+    try {
+      const db = await openDb();
+      return await new Promise((resolve) => {
+        const tx = db.transaction(HANDLE_STORE, 'readonly');
+        const rq = tx.objectStore(HANDLE_STORE).get(key);
+        rq.onsuccess = () => resolve(rq.result || null);
+        rq.onerror = () => resolve(null);
+      });
+    } catch (e) { return null; }
+  }
+
+  async function idbSetHandle(key, val){
+    try {
+      const db = await openDb();
+      return await new Promise((resolve) => {
+        const tx = db.transaction(HANDLE_STORE, 'readwrite');
+        tx.objectStore(HANDLE_STORE).put(val, key);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      });
+    } catch (e) { return false; }
+  }
+
+  async function getHandles(mode, allowPrompt){
+    const fileHandles = [];
+    const dirHandles = [];
+    const fCand = testFileHandle || await idbGetHandle('liveSyncFile');
+    if (fCand && typeof fCand.getFile === 'function') {
+      let ok = fCand.isVirtualTestHandle === true || typeof fCand.queryPermission !== 'function';
+      if (!ok) {
+        try {
+          const q = await fCand.queryPermission({ mode });
+          if (q === 'granted') ok = true;
+          else if (allowPrompt && typeof fCand.requestPermission === 'function') {
+            ok = (await fCand.requestPermission({ mode })) === 'granted';
+          }
+        } catch (e) {}
+      }
+      if (ok) fileHandles.push(fCand);
+    }
+    for (const dk of ['schoolCloudRoot', 'sharedCloudRoot', 'homeGoogleDriveRelayRoot', 'driveRoot']) {
+      const dh = await idbGetHandle(dk);
+      if (!dh || typeof dh.getFileHandle !== 'function') continue;
+      let ok = dh.isVirtualTestHandle === true || typeof dh.queryPermission !== 'function';
+      if (!ok) {
+        try {
+          const q = await dh.queryPermission({ mode });
+          if (q === 'granted') ok = true;
+          else if (allowPrompt && typeof dh.requestPermission === 'function') {
+            ok = (await dh.requestPermission({ mode })) === 'granted';
+          }
+        } catch (e) {}
+      }
+      if (ok) dirHandles.push(dh);
+    }
+    return { fileHandles, dirHandles };
+  }
+
+  function tsMs(obj){
+    const r = obj?.updatedAt || obj?.doneAt || obj?.ts || obj?.savedAt || obj?.date || '';
+    if (typeof r === 'number') return r;
+    const p = Date.parse(String(r));
+    return Number.isFinite(p) ? p : 0;
+  }
+
+  function mergeIncomingPayload(data){
+    const backup = (data.schema === 'mbm_live_phone_sync_v1' && data.backup) ? data.backup : data;
+    const d = backup?.data;
+    if (!d || typeof d !== 'object') return false;
+
+    suppressHookUntil = Date.now() + 3000;
+
+    // 1. Tallies
+    if (d.tally && typeof d.tally === 'object') {
+      const locT = readLS('mbm_exit_tally_v1', {}) || {};
+      const outT = { ...d.tally };
+      Object.keys(locT).forEach(k => {
+        if (!outT[k] || (tsMs(locT[k]) > 0 && tsMs(locT[k]) > tsMs(outT[k]))) outT[k] = locT[k];
+      });
+      rawWriteLS('mbm_exit_tally_v1', outT);
+    }
+
+    // 2. Catch-up tracker marks (strictly preserve local pupil names & private notes!)
+    if (d.tracker && typeof d.tracker === 'object') {
+      const locTr = readLS('mbm_catchup_tracker_v1', null) || {};
+      const incMarks = d.tracker.marks || {};
+      const locMarks = locTr.marks || {};
+      const outMarks = { ...incMarks };
+      Object.keys(locMarks).forEach(mk => {
+        const lm = locMarks[mk], im = outMarks[mk];
+        if (!im) outMarks[mk] = lm;
+        else if ((lm?.done || lm?.state === 'done') && !(im?.done || im?.state === 'done')) outMarks[mk] = { ...im, ...lm, done: true };
+        else if (tsMs(lm) > tsMs(im)) outMarks[mk] = { ...im, ...lm };
+      });
+      rawWriteLS('mbm_catchup_tracker_v1', {
+        ...d.tracker,
+        ...locTr,
+        pupils: locTr.pupils || d.tracker.pupils || [],
+        adapt: locTr.adapt || d.tracker.adapt || {},
+        marks: outMarks,
+        links: { ...(d.tracker.links || {}), ...(locTr.links || {}) }
+      });
+    }
+
+    // 3. Book marking & evidence counts
+    if (d.bookMarking && typeof d.bookMarking === 'object') {
+      const locB = readLS('mbm_book_marking_v1', {}) || {};
+      const outB = { ...d.bookMarking };
+      Object.keys(locB).forEach(sk => {
+        if (!outB[sk]) outB[sk] = locB[sk];
+        else {
+          const bMap = { ...(outB[sk].books || {}) };
+          Object.keys(locB[sk]?.books || {}).forEach(pn => {
+            const lb = locB[sk].books[pn], ib = bMap[pn];
+            if (!ib || tsMs(lb) > tsMs(ib) || (lb?.voice_reply && !ib?.voice_reply)) bMap[pn] = lb;
+          });
+          outB[sk] = { ...outB[sk], books: bMap };
+        }
+      });
+      rawWriteLS('mbm_book_marking_v1', outB);
+    }
+    if (d.evidenceCounts && typeof d.evidenceCounts === 'object') {
+      const locE = readLS('mbm_evidence_counts_v1', {}) || {};
+      const outE = { ...d.evidenceCounts };
+      Object.keys(locE).forEach(ek => {
+        if (outE[ek] === undefined) outE[ek] = locE[ek];
+        else if (typeof locE[ek] === 'number' && typeof outE[ek] === 'number') outE[ek] = Math.max(locE[ek], outE[ek]);
+      });
+      rawWriteLS('mbm_evidence_counts_v1', outE);
+    }
+
+    // 4. Class record, Practical log, Awards tracker, IEDP & Paperwork
+    if (d.classRecord && typeof d.classRecord === 'object') {
+      const locCr = readLS('mbm_class_record_v1', null);
+      if (!locCr) rawWriteLS('mbm_class_record_v1', d.classRecord);
+      else {
+        const rows = { ...(d.classRecord.rows || {}) };
+        Object.keys(locCr.rows || {}).forEach(rk => {
+          if (!rows[rk] || tsMs(locCr.rows[rk]) > tsMs(rows[rk])) rows[rk] = locCr.rows[rk];
+        });
+        rawWriteLS('mbm_class_record_v1', { ...locCr, ...d.classRecord, lessons: { ...(locCr.lessons || {}), ...(d.classRecord.lessons || {}) }, rows });
+      }
+    }
+    if (Array.isArray(d.practical)) {
+      const locP = readLS('mbm_practical_log_v1', []) || [];
+      const pMap = new Map();
+      const pk = r => [r?.id || '', r?.code || r?.exp || r?.practical || '', r?.pupil || '', r?.date || ''].join('|');
+      d.practical.forEach(r => { if (r && typeof r === 'object') pMap.set(pk(r), r); });
+      (Array.isArray(locP) ? locP : []).forEach(r => {
+        if (r && typeof r === 'object' && (!pMap.has(pk(r)) || tsMs(r) > tsMs(pMap.get(pk(r))))) pMap.set(pk(r), r);
+      });
+      rawWriteLS('mbm_practical_log_v1', Array.from(pMap.values()));
+    }
+    if (d.awards && typeof d.awards === 'object') {
+      const locAw = readLS('mbm_awards_tracker_v1', null);
+      rawWriteLS('mbm_awards_tracker_v1', locAw && typeof locAw === 'object' ? { ...locAw, ...d.awards } : d.awards);
+    }
+    if (d.iedpPlan && typeof d.iedpPlan === 'object') rawWriteLS('mbm_iedp_plan_v1', d.iedpPlan);
+    if (d.targets && typeof d.targets === 'object') rawWriteLS('mbm_iedp_targets_v1', d.targets);
+    if (d.paperwork && typeof d.paperwork === 'object') rawWriteLS('mbm_paperwork_v1', d.paperwork);
+    if (d.covAbs && typeof d.covAbs === 'object') rawWriteLS('mbm_coverage_absences_v1', d.covAbs);
+
+    return true;
+  }
+
+  function updatePillUi(isoStr){
+    const pill = document.getElementById('mbmAutoSyncPill');
+    if (!pill) return;
+    const hasPass = !!getPassphrase();
+    if (isoStr) {
+      const dt = new Date(Date.parse(isoStr));
+      const hhmm = Number.isFinite(dt.getTime()) ? (String(dt.getHours()).padStart(2, '0') + ':' + String(dt.getMinutes()).padStart(2, '0')) : 'Synced';
+      pill.classList.add('is-synced');
+      pill.textContent = (hasPass ? '🔐 ' : '✓ ') + hhmm;
+    } else {
+      pill.textContent = hasPass ? '🔐 Sync' : '🔄 Sync';
+    }
+  }
+
+  async function pullNow(manual){
+    const pref = readLS(PREF_KEY, { auto: true, autoPull: true }) || { auto: true, autoPull: true };
+    if (!manual && pref.autoPull === false) return { pulled: false };
+    if (busy) return { pulled: false };
+    busy = true;
+    try {
+      const { fileHandles, dirHandles } = await getHandles('read', !!manual);
+      const files = [];
+      for (const fh of fileHandles) {
+        try { const f = await fh.getFile(); if (f && f.size > 0) files.push({ name: fh.name || 'Sync file', file: f }); } catch (e) {}
+      }
+      for (const dh of dirHandles) {
+        try { const fh = await dh.getFileHandle('MY_TOOLS_LIVE_SYNC.json'); const f = await fh.getFile(); if (f && f.size > 0) files.push({ name: dh.name || 'Cloud folder', file: f }); } catch (e) {}
+      }
+      if (!files.length) return { pulled: false, reason: 'no_source' };
+
+      let best = null;
+      for (const c of files) {
+        let txt = '';
+        try { txt = await c.file.text(); } catch (e) { continue; }
+        const parsed = safeParse(txt, null);
+        if (!parsed) continue;
+        const expMs = Date.parse(String(parsed.exportedAt || '')) || c.file.lastModified || 0;
+        if (!best || expMs > best.expMs) best = { ...c, txt, parsed, expMs };
+      }
+      if (!best) return { pulled: false };
+
+      const sha = await sha256Hex(best.txt.trim());
+      const baseMs = Math.max(Date.parse(String(pref.lastSyncIso || '')) || 0, lastEventMs);
+      if (!manual && (sha === lastAppliedSha || (baseMs > 0 && best.expMs > 0 && best.expMs <= baseMs))) {
+        return { pulled: false, reason: 'up_to_date' };
+      }
+
+      const un = await unwrapPayload(best.parsed);
+      if (!un.ok) return { pulled: false, reason: 'locked_or_invalid' };
+
+      if (mergeIncomingPayload(un.payload)) {
+        lastAppliedSha = sha;
+        lastEventMs = Math.max(Date.now(), best.expMs || 0);
+        const expIso = un.payload?.exportedAt || new Date().toISOString();
+        rawWriteLS(PREF_KEY, { ...pref, lastSyncIso: expIso, lastTargetName: best.name });
+        updatePillUi(expIso);
+        try { window.dispatchEvent(new StorageEvent('storage', { key: 'mbm_exit_tally_v1' })); } catch (e) {}
+        try { bc?.postMessage({ type: 'mbm_store_update', source: 'live_sync_pull', ts: Date.now() }); } catch (e) {}
+        return { pulled: true, source: best.name };
+      }
+      return { pulled: false };
+    } finally {
+      busy = false;
+    }
+  }
+
+  async function pushNow(manual){
+    const pref = readLS(PREF_KEY, { auto: true, autoPull: true }) || { auto: true, autoPull: true };
+    if (!manual && pref.auto === false) return false;
+    if (busy) return false;
+    busy = true;
+    try {
+      const { fileHandles, dirHandles } = await getHandles('readwrite', !!manual);
+      if (!fileHandles.length && !dirHandles.length) return false;
+
+      // Read existing sync envelope if present so we preserve all My_tools-specific sections while updating sibling stores!
+      let basePayload = null;
+      const readCands = [];
+      for (const fh of fileHandles) { try { readCands.push(await fh.getFile()); } catch (e) {} }
+      for (const dh of dirHandles) { try { readCands.push(await (await dh.getFileHandle('MY_TOOLS_LIVE_SYNC.json')).getFile()); } catch (e) {} }
+      for (const f of readCands) {
+        try {
+          const p = safeParse(await f.text(), null);
+          const u = p ? await unwrapPayload(p) : null;
+          if (u?.ok && u.payload) { basePayload = u.payload; break; }
+        } catch (e) {}
+      }
+
+      const redact = buildNameRedactor();
+      const nowIso = new Date().toISOString();
+      if (!basePayload || basePayload.schema !== 'mbm_live_phone_sync_v1') {
+        basePayload = {
+          schema: 'mbm_live_phone_sync_v1',
+          exportedAt: nowIso,
+          backup: { schema: 'mbm_my_tools_safe_backup_v1', exportedAt: nowIso, data: {} },
+          aaaExtra: {}
+        };
+      }
+      basePayload.exportedAt = nowIso;
+      if (!basePayload.backup || typeof basePayload.backup !== 'object') {
+        basePayload.backup = { schema: 'mbm_my_tools_safe_backup_v1', exportedAt: nowIso, data: {} };
+      }
+      basePayload.backup.exportedAt = nowIso;
+      const bd = basePayload.backup.data || (basePayload.backup.data = {});
+
+      const tally = readLS('mbm_exit_tally_v1', null);
+      if (tally && typeof tally === 'object') bd.tally = redact(tally, 0);
+
+      const tr = readLS('mbm_catchup_tracker_v1', null);
+      if (tr && typeof tr === 'object') {
+        bd.tracker = {
+          version: tr.version || 2,
+          pupils: Array.from({ length: 20 }, (_, i) => 'Pupil ' + (i + 1)),
+          marks: redact(tr.marks || {}, 0),
+          links: redact(tr.links || {}, 0)
+        };
+      }
+
+      const bm = readLS('mbm_book_marking_v1', null);
+      if (bm && typeof bm === 'object') bd.bookMarking = redact(bm, 0);
+
+      const ev = readLS('mbm_evidence_counts_v1', null);
+      if (ev && typeof ev === 'object') bd.evidenceCounts = redact(ev, 0);
+
+      const cr = readLS('mbm_class_record_v1', null);
+      if (cr && typeof cr === 'object') bd.classRecord = redact(cr, 0);
+
+      const prac = readLS('mbm_practical_log_v1', null);
+      if (Array.isArray(prac)) bd.practical = redact(prac, 0);
+
+      const aw = readLS('mbm_awards_tracker_v1', null);
+      if (aw && typeof aw === 'object') bd.awards = redact(aw, 0);
+
+      const outText = await wrapPayload(basePayload);
+      const outFile = new File([outText], 'MY_TOOLS_LIVE_SYNC.json', { type: 'application/json;charset=utf-8' });
+      let wrote = '';
+      for (const fh of fileHandles) {
+        try {
+          if (typeof fh.createWritable === 'function') {
+            const wr = await fh.createWritable();
+            await wr.write(outFile);
+            await wr.close();
+            wrote = fh.name || 'Sync file';
+          }
+        } catch (e) {}
+      }
+      for (const dh of dirHandles) {
+        try {
+          const fh = await dh.getFileHandle('MY_TOOLS_LIVE_SYNC.json', { create: true });
+          const wr = await fh.createWritable();
+          await wr.write(outFile);
+          await wr.close();
+          wrote = wrote || dh.name || 'Cloud folder';
+        } catch (e) {}
+      }
+      if (wrote) {
+        lastAppliedSha = await sha256Hex(outText.trim());
+        lastEventMs = Date.now();
+        rawWriteLS(PREF_KEY, { ...pref, lastSyncIso: nowIso, lastTargetName: wrote });
+        updatePillUi(nowIso);
+        return true;
+      }
+      return false;
+    } finally {
+      busy = false;
+    }
+  }
+
+  async function syncNow(manual){
+    await pullNow(manual);
+    const ok = await pushNow(manual);
+    if (!ok && manual && typeof window.showOpenFilePicker === 'function') {
+      try {
+        const picked = await window.showOpenFilePicker({
+          id: 'mbm_live_sync_json',
+          multiple: false,
+          types: [{ description: 'My tools live sync JSON', accept: { 'application/json': ['.json'] } }]
+        });
+        const fh = picked?.[0];
+        if (fh) {
+          await idbSetHandle('liveSyncFile', fh);
+          await pullNow(true);
+          await pushNow(true);
+        }
+      } catch (e) {}
+    }
+  }
+
+  if (typeof BroadcastChannel === 'function') {
+    try {
+      bc = new BroadcastChannel('mbm_sync_v1');
+      bc.onmessage = ev => {
+        if (ev?.data?.type === 'mbm_store_update' && ev.data.source !== location.pathname.split('/').pop()) {
+          try { window.dispatchEvent(new StorageEvent('storage', { key: ev.data.key || 'mbm_exit_tally_v1' })); } catch (e) {}
+        }
+      };
+    } catch (e) {}
+  }
+
+  Storage.prototype.setItem = function(key, val){
+    origProtoSet.call(this, key, val);
+    if (this !== window.localStorage) return;
+    const k = String(key || '');
+    if (!k.startsWith('mbm_') || IGNORED_KEYS.has(k) || Date.now() < suppressHookUntil) return;
+    try { bc?.postMessage({ type: 'mbm_store_update', source: location.pathname.split('/').pop(), key: k, ts: Date.now() }); } catch (e) {}
+    if (pushTimer) clearTimeout(pushTimer);
+    pushTimer = setTimeout(() => { pushNow(false); }, 1600);
+  };
+
+  function mountPill(){
+    if (document.getElementById('mbmAutoSyncPill')) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'mbmAutoSyncPill';
+    btn.className = 'noprint';
+    btn.title = 'Two-way auto-sync with My tools (click to sync or link MY_TOOLS_LIVE_SYNC.json)';
+    btn.setAttribute('aria-label', 'Two-way auto-sync status');
+    btn.textContent = '🔄 Sync';
+    btn.addEventListener('click', () => { syncNow(true); });
+    const hdr = document.querySelector('header .head, header .top-bar, header') || document.querySelector('h1');
+    if (hdr) hdr.appendChild(btn);
+    const pref = readLS(PREF_KEY, null);
+    updatePillUi(pref?.lastSyncIso || '');
+  }
+
+  mountPill();
+  setTimeout(() => { pullNow(false); }, 800);
+  setInterval(() => { if (document.visibilityState !== 'hidden') pullNow(false); }, 25000);
+  window.addEventListener('focus', () => { pullNow(false); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pullNow(false); });
+
+  window.mbmSiblingSync = {
+    pullNow,
+    pushNow,
+    syncNow,
+    attachHandleForTest: fh => { testFileHandle = fh || null; }
+  };
+})();
 </script>
 </body>
 </html>

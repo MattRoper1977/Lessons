@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; frame-src 'none'; media-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="author" content="Lesson resource">
 <meta name="creator" content="Lesson resource">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self'">
 <title>My tools</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#153e64">
 <meta name="mobile-web-app-capable" content="yes">
@@ -196,7 +197,7 @@ body.board-open>main{visibility:hidden}
 @media print{
   body{background:#fff!important;color:#000!important;margin:0;padding:0}
   body>main,#pupilPage{display:none!important}
-  .private-tag,.noprint,#boardDialog,#aaaTargetSuggestDialog,#aaaEodPrintDialog,#aaaWeeklyReportDialog,#aaaTermReviewDialog,#aaaPostcardsDialog,#aaaMatrixDialog,#aaaPupil360Dialog,#aaaQaPackDialog,#aaaGraphsDialog,#aaaSeatingDialog,#aaaPrepSheetDialog,#aaaSheetLinkerDialog,#aaaLearningWalkDialog,#aaaCmdPaletteDialog,#aaaArrivalCatchupDialog{display:none!important}
+  .private-tag,.noprint,#boardDialog,#aaaTargetSuggestDialog,#aaaEodPrintDialog,#aaaWeeklyReportDialog,#aaaTermReviewDialog,#aaaPostcardsDialog,#aaaMatrixDialog,#aaaPupil360Dialog,#aaaQaPackDialog,#aaaGraphsDialog,#aaaSeatingDialog,#aaaPrepSheetDialog,#aaaSheetLinkerDialog,#aaaLearningWalkDialog,#aaaCmdPaletteDialog,#aaaArrivalCatchupDialog,#aaaPinUnlockDialog{display:none!important}
   body.print-observer-sheet #printObserverSheet{display:block!important}
   body.print-private-slip #printPrivateSlip{display:block!important}
   body.print-eod-pack #printEodPackSheet{display:block!important}
@@ -716,6 +717,10 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 .aaa-arrival-slip.is-enlarged{font-size:18px;line-height:1.55;page-break-after:always;break-after:page}
 .aaa-arrival-wordbank{display:flex;flex-wrap:wrap;gap:6px;padding:6px 8px;border:1.5px dashed #153e64;border-radius:8px;background:#f4f7fb;margin:6px 0;font-weight:700}
 .aaa-arrival-stem{padding:8px 10px;border-left:4px solid #153e64;background:#f8fafc;border-radius:6px;margin:6px 0;font-weight:650}
+.aaa-sync-pill-btn{min-height:42px;padding:6px 10px;font-size:15px;border-radius:10px}
+.aaa-sync-pill-btn.is-synced{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+.aaa-shield-btn{min-height:42px;padding:6px 10px;font-size:15px;border-radius:10px}
+.aaa-shield-btn[aria-pressed="true"]{background:var(--warn);border-color:var(--warn);color:var(--bg)}
 @media print{.aaa-arrival-slip{border:1.5pt solid #000!important;padding:4mm!important;margin:0 0 4mm!important;color:#000!important;background:#fff!important}.aaa-arrival-slip.is-enlarged{font-size:15pt!important;line-height:1.5!important}}
 @media(max-width:640px){.aaa-seating-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.aaa-desk-cell.is-aisle{display:none}}
 </style></head>
@@ -728,6 +733,8 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
       <span id="netBadge" class="net-pill" role="status" aria-live="polite">Saved on this device</span>
     </div>
     <div class="top-controls">
+      <button type="button" id="headerLiveSyncBtn" class="aaa-sync-pill-btn" aria-label="Two-way device sync status and instant pull/push" title="Click to pull &amp; push latest sync across linked folder or sync file">🔄 Sync</button>
+      <button type="button" id="headerLockShieldBtn" class="aaa-shield-btn" aria-pressed="false" aria-label="Toggle classroom privacy shield (hides all names as Pupil N)" title="Instant classroom privacy shield: hides all names and cloud files on shared screens">🔒 Shield</button>
       <button type="button" id="openCmdPaletteBtn" aria-label="Open quick jump command palette (Ctrl+K)" title="Quick jump to any tool, pupil or action (Ctrl+K)">🔍 Jump</button>
       <button type="button" id="openBoardBtn" aria-label="Open projector-safe classroom board">Board</button>
       <div class="show-wrap">
@@ -985,7 +992,7 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
     <option value="2">Second 40 min · Session 3 part 2 (W04)</option>
   </select>
 </div>
-<div class="now-actions"><a class="btn primary" id="nowCapture" href="Quick_capture.html?now=1">Quick capture</a><a class="btn" id="nowPromptStudio" href="Requests.html">Prompt studio</a><a class="btn" id="nowExtras" href="Lesson_extras.html">Lesson extras</a><a class="btn" id="nowTracker" href="Catch_up_Tracker.html">Catch-up tracker</a><a class="btn" id="nowPacks" href="#" target="_blank" rel="noopener" hidden>Print pupil packs</a></div>
+<div class="now-actions"><a class="btn primary" id="nowCapture" href="Quick_capture.html?now=1">Quick capture</a><a class="btn" id="nowPromptStudio" href="Requests.html">Prompt studio</a><a class="btn" id="nowExtras" href="Lesson_extras.html">Lesson extras</a><a class="btn" id="nowTracker" href="Catch_up_Tracker.html">Catch-up tracker</a><a class="btn" id="nowPacks" href="#" target="_blank" rel="noopener noreferrer" hidden>Print pupil packs</a></div>
 <p id="nowPacksPrinted" class="hint" hidden></p>
 <p id="nextLesson" class="hint"></p>
 
@@ -1148,7 +1155,7 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
   <div class="row">
     <button type="button" class="primary" id="copyCopierBtn">Copy copier list</button>
     <button type="button" id="aaaOpenPrepSheetBtn">🧪 Next-Week Practical &amp; Prep Sheet</button>
-    <a class="btn" id="tomorrowDrawerFolderLink" href="https://drive.google.com/drive/u/0/search?q=type%3Afolder%20Tomorrow" target="_blank" rel="noopener">Open Tomorrow folder</a>
+    <a class="btn" id="tomorrowDrawerFolderLink" href="https://drive.google.com/drive/u/0/search?q=type%3Afolder%20Tomorrow" target="_blank" rel="noopener noreferrer">Open Tomorrow folder</a>
   </div>
   <p id="copierStatus" class="status" role="status" aria-live="polite"></p>
 </details>
@@ -1290,19 +1297,35 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 
     <div id="aaaPhoneSyncStrip" class="aaa-sync-strip" role="region" aria-label="School PC to Phone and Home Live Sync Bridge">
       <div class="section-head" style="margin:0">
-        <strong>📱 School PC &harr; Phone / Home Live Sync Bridge</strong>
+        <strong>📱 Automated Two-Way School PC &harr; Phone / Home Live Sync</strong>
         <span id="aaaPhoneSyncMeta" class="pill">Ready to sync</span>
       </div>
-      <span style="font-size:13.5px">On your work PC, auto-sync writes a Pupil N-safe <code>MY_TOOLS_LIVE_SYNC.json</code> plus a mobile-ready <code>PHONE_LIVE_DASHBOARD.html</code> straight into your attached cloud folder after every tally or IEDP update. On your phone or at home, tap <b>Load school sync</b> below (zero login needed in this page, zero folder safety blocks).</span>
+      <span style="font-size:13.5px">Two-way background sync keeps every classroom tool in step between your work PC and phone using <b>Pupil N only</b> (private names stay on each device). Link <code>MY_TOOLS_LIVE_SYNC.json</code> or attach your cloud folder once — incoming changes auto-pull every 25 seconds &amp; on tab focus, and edits in any tool auto-push cleanly.</span>
       <div class="row" style="margin:0">
         <label class="check" style="min-height:40px;font-size:14px;font-weight:600">
           <input type="checkbox" id="aaaAutoPhoneSyncChk" checked>
-          <span>Auto-sync to attached cloud folder</span>
+          <span>Auto-push edits</span>
         </label>
-        <button type="button" class="primary" id="aaaPushPhoneSyncBtn">📤 Sync live snapshot &amp; phone dashboard now</button>
+        <label class="check" style="min-height:40px;font-size:14px;font-weight:600">
+          <input type="checkbox" id="aaaAutoPullSyncChk" checked>
+          <span>Auto-pull updates (25s &amp; tab focus)</span>
+        </label>
+      </div>
+      <div class="row" style="margin:0">
+        <button type="button" class="primary" id="aaaLinkSyncFileBtn" title="Bind MY_TOOLS_LIVE_SYNC.json once for zero-click two-way auto-sync across My tools and sibling classroom tools">🔗 Link Sync File Once (Phone / PC)</button>
+        <button type="button" class="primary" id="aaaPushPhoneSyncBtn">📤 Sync Now (Pull &amp; Push)</button>
+        <button type="button" id="aaaSharePhoneSyncBtn" title="1-tap mobile share straight into your cloud drive app">📲 Share Sync to App</button>
         <button type="button" id="aaaPullCloudSyncBtn" hidden>🔄 Pull latest sync from open folder</button>
         <button type="button" id="aaaLoadPhoneSyncBtn">📱 Load school sync (.json)</button>
+        <button type="button" id="aaaCopyFullSyncCapsuleBtn" title="Copies a compressed MBM_SYNC_V2 text capsule carrying all classroom tools">⚡ Copy Sync Capsule</button>
+        <button type="button" id="aaaPasteFullSyncCapsuleBtn" title="Paste an MBM_SYNC_V2 text capsule from your phone or PC">📥 Paste Sync Capsule</button>
         <input type="file" id="aaaLoadPhoneSyncInput" accept=".json,application/json" hidden>
+      </div>
+      <div id="aaaPasteSyncCapsuleWrap" class="row" hidden style="margin:0">
+        <label for="aaaPasteSyncCapsuleInp" class="sr-only">Paste MBM_SYNC_V2 full-suite sync capsule</label>
+        <input type="text" id="aaaPasteSyncCapsuleInp" placeholder="Paste MBM_SYNC_V2:... capsule here" style="flex:1;min-width:180px" autocomplete="off">
+        <button type="button" class="primary" id="aaaConfirmPasteSyncCapsuleBtn">Apply capsule</button>
+        <button type="button" id="aaaCancelPasteSyncCapsuleBtn">Cancel</button>
       </div>
     </div>
 
@@ -1450,7 +1473,7 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
             <button type="button" class="primary" id="aaaCloudSaveEditBtn" hidden>💾 Save changes</button>
             <button type="button" id="aaaCloudSaveAsBtn" hidden>Save as…</button>
             <button type="button" id="aaaCloudCancelEditBtn" hidden>Cancel edit</button>
-            <a class="btn primary" id="aaaCloudOpenTabLink" href="#" target="_blank" rel="noopener" hidden>Open in browser tab</a>
+            <a class="btn primary" id="aaaCloudOpenTabLink" href="#" target="_blank" rel="noopener noreferrer" hidden>Open in browser tab</a>
             <button type="button" id="aaaCloudShareFileBtn" hidden>📤 Share to app</button>
             <button type="button" id="aaaCloudDownloadFileBtn">Save / open local copy</button>
             <button type="button" id="aaaCloudCopyTextBtn" hidden>Copy text</button>
@@ -1682,6 +1705,45 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
       <p id="quickReqStatus" class="status" role="status" aria-live="polite"></p>
       <div id="aaaRequestLedgerBox" class="aaa-req-ledger" hidden role="region" aria-label="Quick request status and receipts"></div>
     </div>
+
+    <div class="hub-box" id="aaaSecurityHubBox" style="grid-column:1 / -1">
+      <div class="section-head" style="margin:0 0 4px">
+        <h3 style="margin:0">🔒 Security, AES-256-GCM Sync Encryption &amp; Shared-PC Idle Shield</h3>
+        <span id="aaaCryptoStatusPill" class="pill">SHA-256 integrity active</span>
+      </div>
+      <p class="hint" style="margin:0 0 8px">Set an optional sync passphrase to encrypt <code>MY_TOOLS_LIVE_SYNC.json</code>, safe backups, and <code>MBM_SYNC_V2</code> capsules with authenticated <b>AES-256-GCM</b> (<code>PBKDF2-SHA256</code>, 210,000 iterations). Passphrases and unlock PINs stay strictly on this device and are never exported.</p>
+      <div class="hub-grid" style="margin:4px 0">
+        <div>
+          <label for="aaaSyncPassphraseInp">Sync &amp; backup encryption passphrase (optional)</label>
+          <input type="password" id="aaaSyncPassphraseInp" autocomplete="new-password" placeholder="Enter passphrase to enable AES-256-GCM encryption">
+          <label class="check" style="min-height:38px;font-size:14px;margin-top:4px">
+            <input type="checkbox" id="aaaRememberPassLocalChk">
+            <span>Remember passphrase on this trusted device (session-only if unticked)</span>
+          </label>
+          <div class="row" style="margin:6px 0 0">
+            <button type="button" class="primary" id="aaaSavePassphraseBtn">Save passphrase</button>
+            <button type="button" id="aaaClearPassphraseBtn">Clear passphrase</button>
+          </div>
+        </div>
+        <div>
+          <label for="aaaIdleShieldSelect">Shared-PC inactivity auto-privacy-shield</label>
+          <select id="aaaIdleShieldSelect" aria-label="Auto-enable privacy shield when idle">
+            <option value="0">Auto-shield when idle: Off</option>
+            <option value="2">Auto-shield after 2 min idle (shared desk)</option>
+            <option value="5">Auto-shield after 5 min idle (recommended at school)</option>
+            <option value="10">Auto-shield after 10 min idle</option>
+            <option value="15">Auto-shield after 15 min idle</option>
+          </select>
+          <label for="aaaShieldPinInp" style="margin-top:6px">Optional 4–8 digit PIN to unshield names</label>
+          <div class="row" style="margin:4px 0 0">
+            <input type="password" id="aaaShieldPinInp" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="4–8 digits (optional)" style="flex:1;min-width:140px">
+            <button type="button" id="aaaSaveShieldPinBtn">Set PIN</button>
+            <button type="button" id="aaaClearShieldPinBtn">Clear PIN</button>
+          </div>
+        </div>
+      </div>
+      <p id="aaaSecurityStatus" class="status" role="status" aria-live="polite" style="margin:4px 0 0"></p>
+    </div>
   </div>
 </details>
 
@@ -1691,22 +1753,22 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 
 <p id="homeStatus" class="status" role="status"></p>
 
-<section class="tool-group"><h2>Today</h2><div class="tiles"><a class="tile" href="Quick_capture.html"><b>Quick capture</b><span>Exit tally, evidence photos and the IEDP helper.</span></a><a class="tile" id="tomorrowTile" href="https://drive.google.com/drive/u/0/search?q=type%3Afolder%20Tomorrow" target="_blank" rel="noopener"><b>Tomorrow pack</b><span id="tomorrowHint">_OUTBOX / Tomorrow. Find the folder in Drive, or save its direct link below.</span></a><a class="tile" href="Lesson_extras.html"><b>Lesson extras</b><span>Visitor sheet and cover pack from a lesson file, made on this device.</span></a><a class="tile" href="Practical_log.html"><b>Practical log</b><span>Tick who did each experiment (pupil codes only).</span></a><a class="tile" href="Requests.html"><b>Request box</b><span>Ask for something; the agents pick it up.</span></a></div></section>
+<section class="tool-group"><h2>Today</h2><div class="tiles"><a class="tile" href="Quick_capture.html"><b>Quick capture</b><span>Exit tally, evidence photos and the IEDP helper.</span></a><a class="tile" id="tomorrowTile" href="https://drive.google.com/drive/u/0/search?q=type%3Afolder%20Tomorrow" target="_blank" rel="noopener noreferrer"><b>Tomorrow pack</b><span id="tomorrowHint">_OUTBOX / Tomorrow. Find the folder in Drive, or save its direct link below.</span></a><a class="tile" href="Lesson_extras.html"><b>Lesson extras</b><span>Visitor sheet and cover pack from a lesson file, made on this device.</span></a><a class="tile" href="Practical_log.html"><b>Practical log</b><span>Tick who did each experiment (pupil codes only).</span></a><a class="tile" href="Requests.html"><b>Request box</b><span>Ask for something; the agents pick it up.</span></a></div></section>
 <details class="note"><summary>Set Tomorrow folder link</summary><p>The direct Tomorrow folder link was not available in the reference. Until set, the tile searches Drive for folders called Tomorrow. Choose the one inside _OUTBOX.</p><form id="tomorrowForm"><label for="tomorrowUrl">Paste the Drive _OUTBOX / Tomorrow folder link</label><input id="tomorrowUrl" type="url" placeholder="https://drive.google.com/drive/folders/…" autocomplete="off"><div class="row"><button type="submit">Save folder link</button></div></form><p id="folderStatus" role="status"></p></details>
 <section class="tool-group"><h2>This week</h2><div class="tiles"><a class="tile" href="#visual-graphs" id="graphsTileLink"><b>Visual graphs &amp; trends</b><span>Print-ready attainment, attendance &amp; effort graphs by pupil, pathway (BASE/TRACK/SUMMIT), class or subject.</span></a><a class="tile" href="#assessment-matrix" id="matrixTileLink"><b>Attainment &amp; effort matrix</b><span>Whole-class RAG mastery heatmap, 1–4 effort log, checkpoint scores &amp; multi-sheet .xlsx markbook.</span></a><a class="tile" href="#pupil-360" id="pupil360TileLink"><b>Pupil 360° IEDP console</b><span>Per-pupil evidence freshness audit, SMART target builder &amp; intervention impact log.</span></a><a class="tile" href="#qa-pack" id="qaPackTileLink"><b>Leadership &amp; QA pack</b><span>Anonymised pathway equity, IEDP currency &amp; barrier audit ready for moderation or SLT review.</span></a><a class="tile" href="#weekly-reports" id="weeklyReportsTileLink"><b>Weekly pupil reports</b><span>One-page pupil reports with graphs, custom timeframes, attainment, effort, IEDP &amp; attendance to print and save.</span></a><a class="tile" href="#term-review" id="termReviewTileLink"><b>Half-term APDR pack</b><span>Weeks 1–7 trajectory bars, IEDP sign-offs &amp; EHCP/review paragraphs per pupil.</span></a><a class="tile" href="#postcards" id="postcardsTileLink"><b>Good news postcards</b><span>4-per-A4 praise slips, parent call scripts &amp; equitable family contact tracker.</span></a><a class="tile" href="Catch_up_Tracker.html"><b>Catch-up tracker</b><span id="c2CatchupTileMeta">Who missed what, and the right catch-up sheet.</span></a><a class="tile" href="Quick_capture.html#absence-panel"><b>Absent catch-up</b><span>Preview missed lessons and save a catch-up request.</span></a><a class="tile" href="Missed_last_week.html"><b>Missed last week</b><span>Catch-up sheets for the lessons that did not run, and when to use them.</span></a><a class="tile" href="Pupil_overview.html"><b>Pupil overview</b><span>Everything saved per pupil, and one-page IEDP review prints.</span></a></div></section>
-<section class="tool-group"><h2>Private</h2><div class="tiles"><a class="tile" href="Class_names.html"><b>Class names</b><span>Your private names list for the laptop.</span></a><a class="tile" href="#school-cloud" id="schoolCloudTileLink"><b>School Cloud folder</b><span>Browse, search &amp; preview your attached folder on this computer.</span></a><a class="tile" href="https://drive.google.com/drive/search?q=MBM%20private%20tracker" target="_blank" rel="noopener"><b>Private folder</b><span>Tracker, targets text, practical record. Never share.</span></a></div></section>
+<section class="tool-group"><h2>Private</h2><div class="tiles"><a class="tile" href="Class_names.html"><b>Class names</b><span>Your private names list for the laptop.</span></a><a class="tile" href="#school-cloud" id="schoolCloudTileLink"><b>School Cloud folder</b><span>Browse, search &amp; preview your attached folder on this computer.</span></a><a class="tile" href="https://drive.google.com/drive/search?q=MBM%20private%20tracker" target="_blank" rel="noopener noreferrer"><b>Private folder</b><span>Tracker, targets text, practical record. Never share.</span></a></div></section>
 
 <section class="tool-group" id="driveChecksSection">
   <details id="driveChecksDrawer" class="note">
     <summary>Drive folders and checks</summary>
     <h2 class="sr-only">Drive folders and checks</h2>
     <div class="tiles">
-      <a class="tile" href="https://drive.google.com/file/d/1kTMwsY6UbhZ9VVeHnc0igVMLYgqKI4Iw/view" target="_blank" rel="noopener"><b>STATUS note</b><span>Is the home laptop on? What ran?</span></a>
-      <a class="tile" href="https://drive.google.com/drive/folders/1pgldy4cT0lPRb_SAU_bniaXwfudyamg5" target="_blank" rel="noopener"><b>Stale files</b><span>Open STALE.txt in _AUTOMATION: all clear, or things to tidy.</span></a>
-      <a class="tile" href="https://drive.google.com/drive/folders/1fJ6_MWEbk_d-8jhmquDG5IGoUU1YjIRd" target="_blank" rel="noopener"><b>_INBOX</b><span>Drop Slides, plans, exports here.</span></a>
-      <a class="tile" href="https://drive.google.com/drive/folders/1fFDSTdnqlVkJD6EupgrjTq6YBkuIRMro" target="_blank" rel="noopener"><b>_OUTBOX</b><span>Copies come back here.</span></a>
-      <a class="tile" href="https://drive.google.com/drive/folders/1pgldy4cT0lPRb_SAU_bniaXwfudyamg5" target="_blank" rel="noopener"><b>_AUTOMATION</b><span>STATUS, Sunday checks, what changed, requests.</span></a>
-      <a class="tile" href="https://drive.google.com/drive/folders/1qdF0cYMipiMnMon_63NYTalz-WhlDaVE" target="_blank" rel="noopener"><b>All lessons</b><span>Your lessons folder.</span></a>
+      <a class="tile" href="https://drive.google.com/file/d/1kTMwsY6UbhZ9VVeHnc0igVMLYgqKI4Iw/view" target="_blank" rel="noopener noreferrer"><b>STATUS note</b><span>Is the home laptop on? What ran?</span></a>
+      <a class="tile" href="https://drive.google.com/drive/folders/1pgldy4cT0lPRb_SAU_bniaXwfudyamg5" target="_blank" rel="noopener noreferrer"><b>Stale files</b><span>Open STALE.txt in _AUTOMATION: all clear, or things to tidy.</span></a>
+      <a class="tile" href="https://drive.google.com/drive/folders/1fJ6_MWEbk_d-8jhmquDG5IGoUU1YjIRd" target="_blank" rel="noopener noreferrer"><b>_INBOX</b><span>Drop Slides, plans, exports here.</span></a>
+      <a class="tile" href="https://drive.google.com/drive/folders/1fFDSTdnqlVkJD6EupgrjTq6YBkuIRMro" target="_blank" rel="noopener noreferrer"><b>_OUTBOX</b><span>Copies come back here.</span></a>
+      <a class="tile" href="https://drive.google.com/drive/folders/1pgldy4cT0lPRb_SAU_bniaXwfudyamg5" target="_blank" rel="noopener noreferrer"><b>_AUTOMATION</b><span>STATUS, Sunday checks, what changed, requests.</span></a>
+      <a class="tile" href="https://drive.google.com/drive/folders/1qdF0cYMipiMnMon_63NYTalz-WhlDaVE" target="_blank" rel="noopener noreferrer"><b>All lessons</b><span>Your lessons folder.</span></a>
     </div>
   </details>
 </section>
@@ -2342,6 +2404,19 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 
   <p id="aaaArrivalStatus" class="status" role="status" aria-live="polite" style="margin:4px 0"></p>
   <div id="aaaArrivalPreviewMount" style="display:grid;gap:10px;margin-top:6px"></div>
+</dialog>
+<dialog id="aaaPinUnlockDialog" class="aaa-modal-dialog noprint" aria-labelledby="aaaPinUnlockTitle" style="max-width:420px">
+  <div class="section-head">
+    <h2 id="aaaPinUnlockTitle" style="margin:0">🔓 Unlock Privacy Shield</h2>
+    <button type="button" id="aaaPinUnlockCancelBtn" style="min-height:40px">Keep Shield ON</button>
+  </div>
+  <p class="hint" style="margin:6px 0">Enter your local 4–8 digit device PIN to reveal pupil names and attached cloud files on this screen.</p>
+  <label for="aaaPinUnlockInput">Device unlock PIN</label>
+  <input type="password" id="aaaPinUnlockInput" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="Enter PIN">
+  <p id="aaaPinUnlockStatus" class="status" role="status" aria-live="polite" style="margin:6px 0"></p>
+  <div class="row" style="margin:6px 0 0">
+    <button type="button" class="primary" id="aaaPinUnlockConfirmBtn">Unlock screen</button>
+  </div>
 </dialog>
 <dialog id="boardDialog" class="board-dialog noprint" aria-labelledby="boardHeading">
   <div class="board-shell">
@@ -2986,7 +3061,43 @@ function buildRoster(override = null){
   return { keyByNum, profile, tracker, classLines, extraNames, groups, groupByNum, trackerRefByNum, initialsByNum, show, allPupils };
 }
 
+function mbmStripProto(val, depth = 0){
+  if (!val || typeof val !== 'object' || depth > 24) return val;
+  if (Array.isArray(val)) {
+    for (let i = 0; i < val.length; i++) val[i] = mbmStripProto(val[i], depth + 1);
+    return val;
+  }
+  const own = Object.getOwnPropertyNames(val);
+  for (let i = 0; i < own.length; i++) {
+    const k = own[i];
+    if (k === '__proto__' || k === 'constructor' || k === 'prototype') {
+      try { delete val[k]; } catch (e) {}
+    } else {
+      val[k] = mbmStripProto(val[k], depth + 1);
+    }
+  }
+  return val;
+}
+window.mbmStripProto = mbmStripProto;
+
+function mbmSafeJsonParse(txt){
+  return mbmStripProto(JSON.parse(String(txt ?? '')));
+}
+window.mbmSafeJsonParse = mbmSafeJsonParse;
+
+function mbmSafeOpenUrl(rawUrl){
+  try {
+    const u = new URL(String(rawUrl || '').trim(), window.location.href);
+    if (u.protocol !== 'https:' && u.protocol !== 'http:' && u.protocol !== 'mailto:') return false;
+    if (u.protocol === 'mailto:') { location.href = u.href; return true; }
+    window.open(u.href, '_blank', 'noopener,noreferrer');
+    return true;
+  } catch (e) { return false; }
+}
+window.mbmSafeOpenUrl = mbmSafeOpenUrl;
+
 function pupilTag(n, roster = buildRoster()){
+  if (document.documentElement.dataset.privacyShield === 'on') return 'P' + n;
   const label = String(roster.keyByNum[n] || '').trim();
   if (!label || roster.show === 'number') return 'P' + n;
   if (roster.show === 'first') return label.split(/\s+/)[0];
@@ -5734,7 +5845,7 @@ function c2RenderMorningList(now = new Date(), roster = buildRoster()){
       textWrap.append(el('span', { class: 'c2-exc-tag' }, exc.tag), document.createTextNode(' ' + exc.text));
       let actNode;
       if (exc.actionKind === 'open_link' && exc.href) {
-        actNode = el('a', { class: 'c2-exc-act', href: exc.href, target: '_blank', rel: 'noopener', 'data-exc-action': exc.kind }, exc.actionLabel);
+        actNode = el('a', { class: 'c2-exc-act', href: exc.href, target: '_blank', rel: 'noopener noreferrer', 'data-exc-action': exc.kind }, exc.actionLabel);
       } else {
         const btnCls = 'c2-exc-act' + (exc.actionKind === 'release_hold' ? ' is-release' : '');
         const attrs = { type: 'button', class: btnCls, 'data-exc-action': exc.kind };
@@ -5824,7 +5935,7 @@ function c2RenderMorningList(now = new Date(), roster = buildRoster()){
         const desc = c2MorningPupilLabel(it.n, roster) + ' · P' + it.period + ' ' + it.path + ' ' + it.subj + (it.code ? (' (' + it.code + ')') : '') + ' — ' + it.sheets + ' sheet' + (it.sheets === 1 ? '' : 's') + ' · ' + it.reason;
         r.append(el('span', {}, desc));
         if (it.packHref) {
-          r.append(el('a', { class: 'c2-reprint-link', href: it.packHref, target: '_blank', rel: 'noopener' }, 'Print pack'));
+          r.append(el('a', { class: 'c2-reprint-link', href: it.packHref, target: '_blank', rel: 'noopener noreferrer' }, 'Print pack'));
         }
         grpEl.append(r);
       });
@@ -5838,7 +5949,7 @@ function c2RenderMorningList(now = new Date(), roster = buildRoster()){
         const desc = c2MorningPupilLabel(it.n, roster) + ' · P' + it.period + ' ' + it.path + ' ' + it.subj + ' (' + it.paperColour + ') — ' + it.reason;
         pr.append(el('span', {}, desc));
         if (it.packHref) {
-          pr.append(el('a', { class: 'c2-reprint-link', href: it.packHref, target: '_blank', rel: 'noopener' }, 'Open P' + it.period + ' packs'));
+          pr.append(el('a', { class: 'c2-reprint-link', href: it.packHref, target: '_blank', rel: 'noopener noreferrer' }, 'Open P' + it.period + ' packs'));
         }
         pullBox.append(pr);
       });
@@ -6930,7 +7041,7 @@ document.addEventListener('keydown', e => {
 // --- Room Brief Actions & Preview Picker ---
 function standaloneObserverHTML(m){
   const body = buildObserverHTMLFragment(m);
-  return '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="author" content="Lesson resource"><meta name="creator" content="Lesson resource"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'"><title>Observer brief · ' + escapeHTML(m.code) + '</title><style>body{margin:0;padding:18px;background:#fff;color:#14243a;font:15px/1.45 system-ui,sans-serif}.sheet-doc{max-width:190mm;margin:auto}.sheet-doc h2{color:#0f2a4d;font-size:22px;margin:0 0 6px;border-bottom:2px solid #0f2a4d;padding-bottom:6px}.sheet-doc p{margin:6px 0}.sheet-doc table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}.sheet-doc th,.sheet-doc td{border:1px solid #52677c;padding:6px 8px;text-align:left;vertical-align:top}.sheet-doc th{background:#edf3f7;color:#0f2a4d}.hint{font-size:13px;color:#41536a}@page{size:A4;margin:12mm}</style></head><body>' + body + '</body></html>';
+  return '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer"><meta name="author" content="Lesson resource"><meta name="creator" content="Lesson resource"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; connect-src \'none\'; object-src \'none\'; frame-src \'none\'; base-uri \'none\'; form-action \'none\'"><title>Observer brief · ' + escapeHTML(m.code) + '</title><style>body{margin:0;padding:18px;background:#fff;color:#14243a;font:15px/1.45 system-ui,sans-serif}.sheet-doc{max-width:190mm;margin:auto}.sheet-doc h2{color:#0f2a4d;font-size:22px;margin:0 0 6px;border-bottom:2px solid #0f2a4d;padding-bottom:6px}.sheet-doc p{margin:6px 0}.sheet-doc table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}.sheet-doc th,.sheet-doc td{border:1px solid #52677c;padding:6px 8px;text-align:left;vertical-align:top}.sheet-doc th{background:#edf3f7;color:#0f2a4d}.hint{font-size:13px;color:#41536a}@page{size:A4;margin:12mm}</style></head><body>' + body + '</body></html>';
 }
 
 $('suggestTaBtn').onclick = () => {
@@ -7451,7 +7562,7 @@ function renderMorningCheckin(now = new Date(), roster = buildRoster()){
 
     const acts = el('div', { class: 'c2-cu-acts', role: 'group', 'aria-label': 'Catch-up actions for Pupil ' + item.n });
     const url = safeCatchupSheetUrl(item.w, item.path, item.subj, item.lesson, tracker);
-    if (url) acts.append(el('a', { class: 'btn', href: url, target: '_blank', rel: 'noopener' }, 'Open sheet'));
+    if (url) acts.append(el('a', { class: 'btn', href: url, target: '_blank', rel: 'noopener noreferrer' }, 'Open sheet'));
     const givenBtn = el('button', { type: 'button', 'data-cu-act': 'given', 'data-cu-key': item.key, 'aria-pressed': String(item.given > 0) }, 'Given');
     givenBtn.onclick = () => c2UpdateCatchupMark(item.key, item, 'given');
     const doneBtn = el('button', { type: 'button', class: 'primary', 'data-cu-act': 'done', 'data-cu-key': item.key, 'data-ready-done': item.key, 'aria-pressed': String(item.done) }, 'Done');
@@ -9570,8 +9681,13 @@ $('toggleSyncQrBtn').onclick = () => {
   renderOfflineHub(new Date());
 };
 
-$('applySyncCodeBtn').onclick = () => {
+$('applySyncCodeBtn').onclick = async () => {
   const raw = $('pasteSyncInput').value.trim();
+  if (/^MBM_SYNC_V2:/i.test(raw) && typeof window.aaaHooks?.applyFullSuiteSyncCapsule === 'function') {
+    const ok = await window.aaaHooks.applyFullSuiteSyncCapsule(raw, $('syncStatus'));
+    if (ok) $('pasteSyncInput').value = '';
+    return;
+  }
   const force = pendingForceSyncCode && pendingForceSyncCode === raw;
   pendingConflictDecisions = {};
   const res = applyTodaySyncCode(raw, force);
@@ -9748,16 +9864,25 @@ function buildFullSafeBackup(roster = buildRoster()){
   };
 }
 
-$('exportSafeBackupBtn').onclick = () => {
+$('exportSafeBackupBtn').onclick = async () => {
   const roster = buildRoster();
   const payload = buildFullSafeBackup(roster);
-  const file = new File([JSON.stringify(payload, null, 2) + '\n'], 'MY_TOOLS_SAFE_BACKUP_' + dateStamp(new Date()) + '.json', { type: 'application/json;charset=utf-8' });
+  let outText = '';
+  let encTag = '';
+  if (typeof window.aaaHooks?.wrapSecurePayloadText === 'function') {
+    const wrapped = await window.aaaHooks.wrapSecurePayloadText(payload);
+    outText = wrapped.jsonText;
+    if (wrapped.encrypted) encTag = ' [AES-256-GCM encrypted]';
+  } else {
+    outText = JSON.stringify(payload, null, 2) + '\n';
+  }
+  const file = new File([outText], 'MY_TOOLS_SAFE_BACKUP_' + dateStamp(new Date()) + '.json', { type: 'application/json;charset=utf-8' });
   downloadFile(file);
   const tr = ensureTrackerState(roster);
   tr.dirtySinceBackup = false;
   tr.lastBackup = dateISO(new Date());
   write(KEYS.tracker, tr);
-  $('backupStatus').textContent = 'Saved ' + file.name + ' (Pupil N codes only; private names kept off file).';
+  $('backupStatus').textContent = 'Saved ' + file.name + ' (Pupil N codes only; private names kept off file).' + encTag;
   renderAll();
 };
 
@@ -9766,6 +9891,7 @@ $('importSafeBackupLabel').addEventListener('keydown', e => {
 });
 
 window.aaaRestoreSafeBackupObject = function(parsed, statusEl = $('backupStatus')){
+  mbmStripProto(parsed);
   if (parsed?.schema !== 'mbm_my_tools_safe_backup_v1' || !parsed.data) {
     if (statusEl) statusEl.textContent = 'That file is not a My tools safe backup.';
     return false;
@@ -9870,9 +9996,18 @@ $('importSafeBackupFile').onchange = e => {
   e.target.value = '';
   if (!f) return;
   const reader = new FileReader();
-  reader.onload = () => {
+  reader.onload = async () => {
     try {
-      const parsed = JSON.parse(String(reader.result || ''));
+      const rawTxt = String(reader.result || '');
+      let parsed = mbmSafeJsonParse(rawTxt);
+      if (typeof window.aaaHooks?.unwrapSecurePayloadObject === 'function') {
+        const res = await window.aaaHooks.unwrapSecurePayloadObject(parsed);
+        if (!res.ok) {
+          $('backupStatus').textContent = res.msg;
+          return;
+        }
+        parsed = res.payload;
+      }
       window.aaaRestoreSafeBackupObject(parsed, $('backupStatus'));
     } catch (err) {
       $('backupStatus').textContent = 'Could not read that JSON file.';
@@ -11945,8 +12080,8 @@ function initDayLauncher() {
           const cuList = owesOrMissed ? [n] : [];
           const acts = el('div', { class: 'pp-actions' });
           acts.append(
-            el('a', { href: href + packHash({ cu: cuList, only: n }), target: '_blank', rel: 'noopener' }, 'Print this pupil’s pack'),
-            el('a', { href: href + packHash({ cu: cuList, only: n, view: true }), target: '_blank', rel: 'noopener' }, 'View pack on screen')
+            el('a', { href: href + packHash({ cu: cuList, only: n }), target: '_blank', rel: 'noopener noreferrer' }, 'Print this pupil’s pack'),
+            el('a', { href: href + packHash({ cu: cuList, only: n, view: true }), target: '_blank', rel: 'noopener noreferrer' }, 'View pack on screen')
           );
           card.append(acts);
         } else {
@@ -12674,8 +12809,8 @@ function initDayLauncher() {
       });
       strip.append(el('a',{href:'Quick_capture.html?'+params},'Quick capture'));
       card.append(strip);
-      if (href) card.append(el('a',{class:'launch-link',href,target:'_blank',rel:'noopener'},'Open lesson'),
-        el('a',{class:'launch-link',href:packHref,target:'_blank',rel:'noopener'},'Print pupil packs'));
+      if (href) card.append(el('a',{class:'launch-link',href,target:'_blank',rel:'noopener noreferrer'},'Open lesson'),
+        el('a',{class:'launch-link',href:packHref,target:'_blank',rel:'noopener noreferrer'},'Print pupil packs'));
       else card.append(el('strong',{},'No linked lesson'),el('p',{},'Check the pathway code for this group in Class names.'));
       // Item 6: Lesson card bridge & kit/demo alert line directly under Print pupil packs (both Start my day & See next school day)
       const bridgeSummary = c1ResolveLessonBridgeSummary(slot, path, code, roster, tallies, roster.tracker || tracker);
@@ -12756,7 +12891,7 @@ function initDayLauncher() {
   $('launchStart').addEventListener('click', () => {
     setViewNext(false);
     details.hidden = false; renderDay();
-    if (openHref) window.open(openHref,'_blank','noopener');
+    if (openHref) mbmSafeOpenUrl(openHref);
     panel.dispatchEvent(new Event('launcheropened'));
   });
   $('launchShow').addEventListener('click', () => {
@@ -19119,8 +19254,9 @@ initPaperworkSection();
 
   // 3. Offline service worker stays unregistered pending the website's offline cache boundary review.
 
-  // 4. Cross-tab BroadcastChannel sync
+  // 4. Cross-tab BroadcastChannel & storage auto-sync
   let syncChan = null;
+  let suppressStorageAutoPushUntil = 0;
   if (typeof BroadcastChannel === 'function') {
     try {
       syncChan = new BroadcastChannel('mbm_sync_v1');
@@ -19129,10 +19265,21 @@ initPaperworkSection();
           renderAll();
           window.mbmRefreshPacks?.();
           updateDataHealthUI();
+          if (ev.data.source !== 'live_sync_pull' && Date.now() > suppressStorageAutoPushUntil && typeof scheduleAutoPhoneSync === 'function') {
+            scheduleAutoPhoneSync();
+          }
         }
       };
     } catch (e) {}
   }
+  window.addEventListener('storage', ev => {
+    const k = String(ev?.key || '');
+    if (!k || !k.startsWith('mbm_')) return;
+    if (k === 'mbm_phone_sync_pref_v1' || k === 'mbm_security_prefs_v1' || k === 'mbm_sync_pass_device_v1' || k === 'mbm_vault_last_ts_v1' || k === 'mbm_last_mutation_ts_v1') return;
+    if (Date.now() > suppressStorageAutoPushUntil && typeof scheduleAutoPhoneSync === 'function') {
+      scheduleAutoPhoneSync();
+    }
+  });
   let origSetItem = null;
   try {
     origSetItem = localStorage.setItem.bind(localStorage);
@@ -19980,8 +20127,8 @@ initPaperworkSection();
 
   function buildStandaloneHtmlDoc(titleText, innerHtml){
     return '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
-      + '<meta name="robots" content="noindex, nofollow"><meta name="author" content="Lesson resource"><meta name="creator" content="Lesson resource">'
-      + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">'
+      + '<meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer"><meta name="author" content="Lesson resource"><meta name="creator" content="Lesson resource">'
+      + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; connect-src \'none\'; object-src \'none\'; frame-src \'none\'; base-uri \'none\'; form-action \'none\'">'
       + '<title>' + escapeHTML(titleText) + ' · Made by Matt</title>'
       + '<style>body{font:16px/1.45 system-ui,sans-serif;max-width:960px;margin:24px auto;padding:0 16px;color:#18283b;background:#fff}h1,h2,h3{color:#153e64}table{width:100%;border-collapse:collapse;margin:12px 0}th,td{border:1px solid #52677c;padding:6px 8px;text-align:left}th{background:#edf3f7}.aaa-svg-row{display:grid;grid-template-columns:180px 1fr 90px;gap:10px;align-items:center;margin:6px 0}.aaa-bar-bg{height:16px;background:#edf3f7;border-radius:999px;overflow:hidden;border:1px solid #52677c}.aaa-bar-fill{height:100%;background:#153e64}.hint{color:#41536a;font-size:14px}</style>'
       + '</head><body><header><h1>' + escapeHTML(titleText) + '</h1><p class="hint">Made by Matt · Read-only offline evidence snapshot</p></header>'
@@ -21166,8 +21313,8 @@ initPaperworkSection();
       : '<p class="card">No folder documents attached when this Briefcase was exported — attach or mount a folder in My tools first to embed recent documents and spreadsheets here.</p>';
 
     const html = '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-      + '<meta name="robots" content="noindex,nofollow"><meta name="author" content="Lesson resource"><meta name="creator" content="Lesson resource">'
-      + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'; form-action \'none\'">'
+      + '<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="author" content="Lesson resource"><meta name="creator" content="Lesson resource">'
+      + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data:; connect-src \'none\'; object-src \'none\'; frame-src \'none\'; base-uri \'none\'; form-action \'none\'">'
       + '<title>Made by Matt · Cross-Platform School Briefcase</title>'
       + '<style>body{margin:0;padding:12px;font:16px/1.45 system-ui,-apple-system,sans-serif;background:#f4f7fb;color:#18283b;max-width:920px;margin:auto}'
       + 'header{background:#153e64;color:#fff;padding:14px 16px;border-radius:12px;margin-bottom:12px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;font-size:13.5px;opacity:.92}'
@@ -22013,6 +22160,17 @@ initPaperworkSection();
   }
 
   // --- Minimal Zero-Dependency ZIP Reader & Writer + Office XML / CSV / HTML / PDF / Image Preview & Edit Engine ---
+  const ZIP_MAX_ENTRIES = 4000;
+  const ZIP_MAX_ENTRY_BYTES = 64 * 1048576;
+  const ZIP_MAX_ARCHIVE_BYTES = 250 * 1048576;
+  function isUnsafeZipEntryName(rawName){
+    const s = String(rawName || '');
+    if (!s || s.indexOf('\0') !== -1) return true;
+    const norm = s.replace(/\\/g, '/');
+    if (norm.startsWith('/') || /^[a-zA-Z]:/.test(norm)) return true;
+    const segs = norm.split('/');
+    return segs.some(seg => seg === '..');
+  }
   async function readZipEntries(arrayBuf){
     const bytes = new Uint8Array(arrayBuf);
     const view = new DataView(arrayBuf);
@@ -22025,9 +22183,11 @@ initPaperworkSection();
     }
     if (eocd < 0) throw new Error('ZIP central directory not found.');
     const totalEntries = view.getUint16(eocd + 10, true);
+    if (totalEntries > ZIP_MAX_ENTRIES) throw new Error('Archive exceeds maximum safe entry count (' + ZIP_MAX_ENTRIES + ').');
     const cdOffset = view.getUint32(eocd + 16, true);
     const dec = new TextDecoder('utf-8');
     const out = new Map();
+    let archiveExtractedBytes = 0;
     let ptr = cdOffset;
     for (let i = 0; i < totalEntries && ptr + 46 <= len; i++) {
       if (view.getUint32(ptr, true) !== 0x02014b50) break;
@@ -22040,7 +22200,14 @@ initPaperworkSection();
       const extraLen = view.getUint16(ptr + 30, true);
       const commentLen = view.getUint16(ptr + 32, true);
       const localOff = view.getUint32(ptr + 42, true);
-      const entryName = dec.decode(bytes.subarray(ptr + 46, ptr + 46 + nameLen));
+      const rawEntryName = dec.decode(bytes.subarray(ptr + 46, ptr + 46 + nameLen));
+      if (isUnsafeZipEntryName(rawEntryName)) {
+        throw new Error('Unsafe path traversal entry blocked in ZIP archive.');
+      }
+      if (uncompSize > ZIP_MAX_ENTRY_BYTES) {
+        throw new Error('ZIP entry exceeds maximum safe uncompressed size (64 MB).');
+      }
+      const entryName = rawEntryName.replace(/\\/g, '/');
       let mtimeMs = 0;
       if (dosDate > 0) {
         const yr = ((dosDate >> 9) & 0x7f) + 1980;
@@ -22081,12 +22248,37 @@ initPaperworkSection();
           const lNameLen = view.getUint16(localOff + 26, true);
           const lExtraLen = view.getUint16(localOff + 28, true);
           const dataStart = localOff + 30 + lNameLen + lExtraLen;
+          if (dataStart + compSize > len) throw new Error('Truncated ZIP entry data for ' + entryName);
           const slice = bytes.subarray(dataStart, dataStart + compSize);
-          if (method === 0) return slice;
+          if (method === 0) {
+            if (slice.length > ZIP_MAX_ENTRY_BYTES) throw new Error('ZIP entry exceeds maximum safe size.');
+            archiveExtractedBytes += slice.length;
+            if (archiveExtractedBytes > ZIP_MAX_ARCHIVE_BYTES) throw new Error('Archive decompression limit exceeded.');
+            return slice;
+          }
           if (method === 8 && typeof DecompressionStream === 'function') {
             const ds = new DecompressionStream('deflate-raw');
             const stream = new Blob([slice]).stream().pipeThrough(ds);
-            return new Uint8Array(await new Response(stream).arrayBuffer());
+            const reader = stream.getReader();
+            const chunks = [];
+            let entryBytes = 0;
+            while (true) {
+              const { value, done } = await reader.read();
+              if (done) break;
+              if (value && value.byteLength) {
+                entryBytes += value.byteLength;
+                archiveExtractedBytes += value.byteLength;
+                if (entryBytes > ZIP_MAX_ENTRY_BYTES || archiveExtractedBytes > ZIP_MAX_ARCHIVE_BYTES) {
+                  try { await reader.cancel(); } catch (ce) {}
+                  throw new Error('ZIP decompression limit exceeded (potential ZIP bomb blocked).');
+                }
+                chunks.push(value);
+              }
+            }
+            const merged = new Uint8Array(entryBytes);
+            let off = 0;
+            for (const c of chunks) { merged.set(c, off); off += c.byteLength; }
+            return merged;
           }
           throw new Error('Unsupported compression method (' + method + ')');
         },
@@ -23340,12 +23532,12 @@ initPaperworkSection();
       $('aaaCloudShareFileBtn').hidden = !canSh;
     }
 
-    if (ext === 'pdf' || ext === 'html' || ext === 'htm') {
-      const mime = ext === 'pdf' ? 'application/pdf' : 'text/html;charset=utf-8';
-      cloudBlobUrl = URL.createObjectURL(new Blob([file], { type: mime }));
+    // Never open untrusted HTML in a same-origin blob: tab (prevents script execution in origin); only PDF uses blob: tab preview.
+    if (ext === 'pdf') {
+      cloudBlobUrl = URL.createObjectURL(new Blob([file], { type: 'application/pdf' }));
       if (tabLink) {
         tabLink.href = cloudBlobUrl;
-        tabLink.textContent = ext === 'pdf' ? 'Open full PDF in browser tab' : 'Open page in browser tab';
+        tabLink.textContent = 'Open full PDF in browser tab';
         tabLink.hidden = false;
       }
     }
@@ -23961,7 +24153,7 @@ initPaperworkSection();
         await mountPortableZipAsVirtualDrive(info.zipFile, cloudSource, true);
       }
       if (info.syncFile) {
-        applyPhoneSyncPayload(JSON.parse(await info.syncFile.text()), null);
+        await applyPhoneSyncRawText(await info.syncFile.text(), null);
       } else {
         // Check nested MY_TOOLS_LIVE_SYNC.json inside mounted zip
         const root = activeRootHandle();
@@ -23971,7 +24163,7 @@ initPaperworkSection();
               try {
                 const sfh = await subH.getFileHandle('MY_TOOLS_LIVE_SYNC.json');
                 const sf = await sfh.getFile();
-                applyPhoneSyncPayload(JSON.parse(await sf.text()), null);
+                await applyPhoneSyncRawText(await sf.text(), null);
                 break;
               } catch (e) {}
             }
@@ -25629,7 +25821,7 @@ initPaperworkSection();
   }
 
   function anyBlockingModalOpen(){
-    return ['boardDialog', 'aaaTargetSuggestDialog', 'aaaWeeklyReportDialog', 'aaaGraphsDialog', 'aaaMatrixDialog', 'aaaPupil360Dialog', 'aaaQaPackDialog', 'aaaTermReviewDialog', 'aaaPostcardsDialog', 'aaaEodPrintDialog', 'aaaSeatingDialog', 'aaaPrepSheetDialog', 'aaaSheetLinkerDialog', 'aaaLearningWalkDialog', 'aaaCmdPaletteDialog', 'aaaArrivalCatchupDialog']
+    return ['boardDialog', 'aaaTargetSuggestDialog', 'aaaWeeklyReportDialog', 'aaaGraphsDialog', 'aaaMatrixDialog', 'aaaPupil360Dialog', 'aaaQaPackDialog', 'aaaTermReviewDialog', 'aaaPostcardsDialog', 'aaaEodPrintDialog', 'aaaSeatingDialog', 'aaaPrepSheetDialog', 'aaaSheetLinkerDialog', 'aaaLearningWalkDialog', 'aaaCmdPaletteDialog', 'aaaArrivalCatchupDialog', 'aaaPinUnlockDialog']
       .some(id => !!$(id)?.open);
   }
 
@@ -27767,6 +27959,11 @@ initPaperworkSection();
   const ASSESSMENTS_KEY = 'mbm_assessments_v1';
   const INTERVENTIONS_KEY = 'mbm_interventions_v1';
   const PHONE_SYNC_PREF_KEY = 'mbm_phone_sync_pref_v1';
+  const LIVE_SYNC_FILE_HANDLE_KEY = 'liveSyncFile';
+  const SYNC_PASS_SESSION_KEY = 'mbm_sync_pass_session_v1';
+  const SYNC_PASS_DEVICE_KEY = 'mbm_sync_pass_device_v1';
+  const SECURITY_PREFS_KEY = 'mbm_security_prefs_v1';
+  const PBKDF2_ITERATIONS = 210000;
   const EFFORT_BAND_NAMES = {
     1: '1 · Outstanding',
     2: '2 · Good',
@@ -27774,6 +27971,294 @@ initPaperworkSection();
     4: '4 · Support needed'
   };
   let phoneSyncDebounceTimer = null;
+  let liveSyncFileHandle = null;
+  let syncEngineBusy = false;
+  let lastSyncContentSha = '';
+  let lastSyncEventMs = 0;
+
+  function constantTimeEqualStr(a, b){
+    const sa = String(a || ''), sb = String(b || '');
+    const maxLen = Math.max(sa.length, sb.length);
+    let diff = sa.length ^ sb.length;
+    for (let i = 0; i < maxLen; i++) {
+      diff |= (sa.charCodeAt(i) || 0) ^ (sb.charCodeAt(i) || 0);
+    }
+    return diff === 0;
+  }
+
+  function bytesToBase64Url(bytes){
+    const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    const parts = [];
+    for (let i = 0; i < u8.length; i += 0x8000) {
+      parts.push(String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)));
+    }
+    return btoa(parts.join('')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function base64UrlToBytes(b64u){
+    const norm = String(b64u || '').trim().replace(/-/g, '+').replace(/_/g, '/');
+    const padLen = (4 - (norm.length % 4)) % 4;
+    const bin = atob(norm + '='.repeat(padLen));
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  async function sha256Hex(input){
+    const bytes = typeof input === 'string' ? new TextEncoder().encode(input) : (input instanceof Uint8Array ? input : new Uint8Array(input));
+    if (window.crypto?.subtle?.digest) {
+      const buf = await window.crypto.subtle.digest('SHA-256', bytes);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    return (crc32(bytes) >>> 0).toString(16).padStart(8, '0');
+  }
+
+  function getSyncPassphrase(){
+    try {
+      const s = sessionStorage.getItem(SYNC_PASS_SESSION_KEY);
+      if (s) return s;
+    } catch (e) {}
+    try {
+      const d = localStorage.getItem(SYNC_PASS_DEVICE_KEY);
+      if (d) return d;
+    } catch (e) {}
+    return '';
+  }
+
+  function isPassphraseRememberedLocally(){
+    try { return !!localStorage.getItem(SYNC_PASS_DEVICE_KEY); } catch (e) { return false; }
+  }
+
+  function setSyncPassphrase(rawPass, rememberOnDevice = false){
+    const pass = String(rawPass || '');
+    try {
+      if (pass) sessionStorage.setItem(SYNC_PASS_SESSION_KEY, pass);
+      else sessionStorage.removeItem(SYNC_PASS_SESSION_KEY);
+    } catch (e) {}
+    try {
+      if (pass && rememberOnDevice) {
+        (origSetItem || localStorage.setItem.bind(localStorage))(SYNC_PASS_DEVICE_KEY, pass);
+      } else {
+        localStorage.removeItem(SYNC_PASS_DEVICE_KEY);
+      }
+    } catch (e) {}
+    renderSecurityStatusUi();
+    renderPhoneSyncStatus();
+    return !!pass;
+  }
+
+  function clearSyncPassphrase(){
+    try { sessionStorage.removeItem(SYNC_PASS_SESSION_KEY); } catch (e) {}
+    try { localStorage.removeItem(SYNC_PASS_DEVICE_KEY); } catch (e) {}
+    if ($('aaaSyncPassphraseInp')) $('aaaSyncPassphraseInp').value = '';
+    if ($('aaaRememberPassLocalChk')) $('aaaRememberPassLocalChk').checked = false;
+    renderSecurityStatusUi();
+    renderPhoneSyncStatus();
+  }
+
+  async function deriveAesGcmKey(passphrase, saltBytes, iterations, usages){
+    if (!window.crypto?.subtle) throw new Error('WebCrypto SubtleCrypto is required for AES-256-GCM.');
+    const enc = new TextEncoder();
+    const baseKey = await window.crypto.subtle.importKey('raw', enc.encode(passphrase), 'PBKDF2', false, ['deriveKey']);
+    return await window.crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: saltBytes, iterations, hash: 'SHA-256' },
+      baseKey,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      usages
+    );
+  }
+
+  async function wrapSecurePayloadText(payloadObj, explicitPass = null){
+    const pass = explicitPass !== null ? String(explicitPass || '') : getSyncPassphrase();
+    const clone = { ...payloadObj };
+    delete clone.integritySha256;
+    const canonicalJson = JSON.stringify(clone);
+    const plainDigest = await sha256Hex(canonicalJson);
+
+    if (!pass) {
+      const signed = { ...clone, integritySha256: plainDigest };
+      return {
+        encrypted: false,
+        object: signed,
+        jsonText: JSON.stringify(signed, null, 2) + '\n'
+      };
+    }
+
+    const salt = window.crypto.getRandomValues(new Uint8Array(16));
+    const iv = window.crypto.getRandomValues(new Uint8Array(12));
+    const key = await deriveAesGcmKey(pass, salt, PBKDF2_ITERATIONS, ['encrypt']);
+    const enc = new TextEncoder();
+    const aad = enc.encode('mbm_encrypted_envelope_v1');
+    const signedInnerJson = JSON.stringify({ ...clone, integritySha256: plainDigest });
+    const ctBuf = await window.crypto.subtle.encrypt(
+      { name: 'AES-GCM', iv, additionalData: aad },
+      key,
+      enc.encode(signedInnerJson)
+    );
+    const saltB64 = bytesToBase64Url(salt);
+    const ivB64 = bytesToBase64Url(iv);
+    const ctB64 = bytesToBase64Url(new Uint8Array(ctBuf));
+    const envelopeSha256 = await sha256Hex(saltB64 + '.' + ivB64 + '.' + ctB64);
+    const env = {
+      schema: 'mbm_encrypted_envelope_v1',
+      kdf: 'PBKDF2-SHA256',
+      iterations: PBKDF2_ITERATIONS,
+      cipher: 'AES-256-GCM',
+      exportedAt: clone.exportedAt || new Date().toISOString(),
+      saltB64,
+      ivB64,
+      ctB64,
+      envelopeSha256
+    };
+    return {
+      encrypted: true,
+      object: env,
+      jsonText: JSON.stringify(env, null, 2) + '\n'
+    };
+  }
+
+  async function unwrapSecurePayloadObject(parsedObj, explicitPass = null){
+    mbmStripProto(parsedObj);
+    if (!parsedObj || typeof parsedObj !== 'object') {
+      return { ok: false, msg: 'Invalid sync or backup JSON structure.' };
+    }
+
+    if (parsedObj.schema === 'mbm_encrypted_envelope_v1') {
+      const saltB64 = String(parsedObj.saltB64 || '');
+      const ivB64 = String(parsedObj.ivB64 || '');
+      const ctB64 = String(parsedObj.ctB64 || '');
+      if (!saltB64 || !ivB64 || !ctB64) {
+        return { ok: false, tampered: true, msg: 'Encrypted file is missing required cipher fields.' };
+      }
+      if (parsedObj.envelopeSha256) {
+        const expectedEnvHash = await sha256Hex(saltB64 + '.' + ivB64 + '.' + ctB64);
+        if (!constantTimeEqualStr(expectedEnvHash, String(parsedObj.envelopeSha256))) {
+          return { ok: false, tampered: true, msg: '⚠️ Security check failed: encrypted envelope integrity mismatch (file was altered).' };
+        }
+      }
+      const pass = explicitPass !== null ? String(explicitPass || '') : getSyncPassphrase();
+      if (!pass) {
+        return { ok: false, needsPassphrase: true, msg: '🔐 Encrypted file — enter your Sync Passphrase in All tools → Offline hub → Security first.' };
+      }
+      const iters = Number.isInteger(parsedObj.iterations) && parsedObj.iterations >= 100000 && parsedObj.iterations <= 600000
+        ? parsedObj.iterations
+        : PBKDF2_ITERATIONS;
+      try {
+        const salt = base64UrlToBytes(saltB64);
+        const iv = base64UrlToBytes(ivB64);
+        const ct = base64UrlToBytes(ctB64);
+        const key = await deriveAesGcmKey(pass, salt, iters, ['decrypt']);
+        const aad = new TextEncoder().encode('mbm_encrypted_envelope_v1');
+        const plainBuf = await window.crypto.subtle.decrypt({ name: 'AES-GCM', iv, additionalData: aad }, key, ct);
+        const innerTxt = new TextDecoder('utf-8').decode(plainBuf);
+        const innerObj = mbmSafeJsonParse(innerTxt);
+        if (innerObj?.integritySha256) {
+          const checkClone = { ...innerObj };
+          const claimed = String(checkClone.integritySha256);
+          delete checkClone.integritySha256;
+          const calc = await sha256Hex(JSON.stringify(checkClone));
+          if (!constantTimeEqualStr(calc, claimed)) {
+            return { ok: false, tampered: true, msg: '⚠️ Security check failed: decrypted payload integrity mismatch.' };
+          }
+        }
+        return { ok: true, encrypted: true, payload: innerObj };
+      } catch (e) {
+        return { ok: false, wrongPassphrase: true, msg: '🔐 Decryption failed — wrong passphrase or altered ciphertext.' };
+      }
+    }
+
+    if (parsedObj.integritySha256) {
+      const checkClone = { ...parsedObj };
+      const claimed = String(checkClone.integritySha256);
+      delete checkClone.integritySha256;
+      const calc = await sha256Hex(JSON.stringify(checkClone));
+      if (!constantTimeEqualStr(calc, claimed)) {
+        return { ok: false, tampered: true, msg: '⚠️ Security check failed: file integrity hash mismatch (file was altered or corrupted).' };
+      }
+    }
+    return { ok: true, encrypted: false, payload: parsedObj };
+  }
+
+  async function buildFullSuiteSyncCapsule(explicitPass = null){
+    const payload = buildPhoneLiveSyncPayload();
+    const wrapped = await wrapSecurePayloadText(payload, explicitPass);
+    const rawBytes = new TextEncoder().encode(JSON.stringify(wrapped.object));
+    if (typeof CompressionStream === 'function') {
+      try {
+        const cs = new CompressionStream('deflate-raw');
+        const stream = new Blob([rawBytes]).stream().pipeThrough(cs);
+        const deflated = new Uint8Array(await new Response(stream).arrayBuffer());
+        return 'MBM_SYNC_V2:Z.' + bytesToBase64Url(deflated);
+      } catch (e) {}
+    }
+    return 'MBM_SYNC_V2:R.' + bytesToBase64Url(rawBytes);
+  }
+
+  async function applyFullSuiteSyncCapsule(rawCode, statusEl, explicitPass = null){
+    const clean = String(rawCode || '').trim();
+    const m = /^MBM_SYNC_V2:([ZR])\.([A-Za-z0-9_-]+)$/i.exec(clean);
+    if (!m) {
+      if (statusEl) statusEl.textContent = 'Invalid MBM_SYNC_V2 sync capsule format.';
+      return false;
+    }
+    try {
+      const mode = m[1].toUpperCase();
+      const rawBytes = base64UrlToBytes(m[2]);
+      let jsonBytes = rawBytes;
+      if (mode === 'Z') {
+        if (typeof DecompressionStream !== 'function') throw new Error('Browser decompression unavailable.');
+        const ds = new DecompressionStream('deflate-raw');
+        const reader = new Blob([rawBytes]).stream().pipeThrough(ds).getReader();
+        const chunks = [];
+        let total = 0;
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          if (value && value.byteLength) {
+            total += value.byteLength;
+            if (total > 16 * 1048576) {
+              try { await reader.cancel(); } catch (ce) {}
+              throw new Error('Capsule decompression size limit exceeded.');
+            }
+            chunks.push(value);
+          }
+        }
+        jsonBytes = new Uint8Array(total);
+        let off = 0;
+        for (const c of chunks) { jsonBytes.set(c, off); off += c.byteLength; }
+      }
+      const parsed = mbmSafeJsonParse(new TextDecoder('utf-8').decode(jsonBytes));
+      const unwrapped = await unwrapSecurePayloadObject(parsed, explicitPass);
+      if (!unwrapped.ok) {
+        if (statusEl) statusEl.textContent = unwrapped.msg;
+        return false;
+      }
+      return applyPhoneSyncPayload(unwrapped.payload, statusEl);
+    } catch (err) {
+      if (statusEl) statusEl.textContent = err?.message || 'Could not unpack sync capsule.';
+      return false;
+    }
+  }
+
+  async function applyPhoneSyncRawText(rawText, statusEl, explicitPass = null){
+    const trimmed = String(rawText || '').trim();
+    if (/^MBM_SYNC_V2:/i.test(trimmed)) {
+      return await applyFullSuiteSyncCapsule(trimmed, statusEl, explicitPass);
+    }
+    try {
+      const parsed = mbmSafeJsonParse(trimmed);
+      const res = await unwrapSecurePayloadObject(parsed, explicitPass);
+      if (!res.ok) {
+        if (statusEl) statusEl.textContent = res.msg;
+        return false;
+      }
+      return applyPhoneSyncPayload(res.payload, statusEl);
+    } catch (err) {
+      if (statusEl) statusEl.textContent = 'Could not read sync JSON file.';
+      return false;
+    }
+  }
 
   function readEffortLog(){
     const raw = read(EFFORT_LOG_KEY, {});
@@ -27795,12 +28280,18 @@ initPaperworkSection();
 
   function readPhoneSyncPref(){
     const raw = read(PHONE_SYNC_PREF_KEY, null);
-    return (raw && typeof raw === 'object') ? { auto: raw.auto !== false, lastSyncIso: raw.lastSyncIso || '', lastTargetName: raw.lastTargetName || '' } : { auto: true, lastSyncIso: '', lastTargetName: '' };
+    return (raw && typeof raw === 'object') ? {
+      auto: raw.auto !== false,
+      autoPull: raw.autoPull !== false,
+      lastSyncIso: raw.lastSyncIso || '',
+      lastTargetName: raw.lastTargetName || '',
+      linkedFileName: raw.linkedFileName || ''
+    } : { auto: true, autoPull: true, lastSyncIso: '', lastTargetName: '', linkedFileName: '' };
   }
   function savePhoneSyncPref(patch){
     const cur = readPhoneSyncPref();
     const next = { ...cur, ...patch };
-    write(PHONE_SYNC_PREF_KEY, next);
+    (origSetItem || localStorage.setItem.bind(localStorage))(PHONE_SYNC_PREF_KEY, JSON.stringify(next));
     renderPhoneSyncStatus();
     return next;
   }
@@ -27809,14 +28300,35 @@ initPaperworkSection();
     const pref = readPhoneSyncPref();
     const chk = $('aaaAutoPhoneSyncChk');
     if (chk) chk.checked = pref.auto;
+    const pullChk = $('aaaAutoPullSyncChk');
+    if (pullChk) pullChk.checked = pref.autoPull;
+    const hasEnc = !!getSyncPassphrase();
+    const linkBtn = $('aaaLinkSyncFileBtn');
+    if (linkBtn) {
+      linkBtn.textContent = (liveSyncFileHandle || pref.linkedFileName)
+        ? ('🔗 Linked: ' + (liveSyncFileHandle?.name || pref.linkedFileName))
+        : '🔗 Link Sync File Once (Phone / PC)';
+    }
     const badge = $('aaaPhoneSyncMeta');
     if (badge) {
       if (pref.lastSyncIso) {
         badge.className = 'pill ok';
-        badge.textContent = 'Synced ' + formatUkDateTime(Date.parse(pref.lastSyncIso)) + (pref.lastTargetName ? (' · ' + pref.lastTargetName) : '');
+        badge.textContent = (hasEnc ? '🔐 ' : '✓ ') + 'Synced ' + formatUkDateTime(Date.parse(pref.lastSyncIso)) + (pref.lastTargetName ? (' · ' + pref.lastTargetName) : '');
       } else {
         badge.className = 'pill';
-        badge.textContent = 'Ready to sync';
+        badge.textContent = hasEnc ? '🔐 AES-256-GCM ready' : 'Ready to sync';
+      }
+    }
+    const hdrBtn = $('headerLiveSyncBtn');
+    if (hdrBtn) {
+      if (pref.lastSyncIso) {
+        const d = new Date(Date.parse(pref.lastSyncIso));
+        const hhmm = Number.isFinite(d.getTime()) ? (String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0')) : '';
+        hdrBtn.classList.add('is-synced');
+        hdrBtn.textContent = (hasEnc ? '🔐 ' : '🔄 ') + (hhmm || 'Synced');
+      } else {
+        hdrBtn.classList.remove('is-synced');
+        hdrBtn.textContent = (hasEnc ? '🔐 Sync' : '🔄 Sync');
       }
     }
   }
@@ -27871,6 +28383,10 @@ initPaperworkSection();
       ? readCommsLog().map(c => ({ ...c, note: redactPublic(c.note || '', roster) }))
       : [];
     const schoolTargetsOut = typeof readSchoolTargets === 'function' ? readSchoolTargets() : {};
+    const wkNotesRaw = read('mbm_weekly_report_notes_v1', null);
+    const walkNotesRaw = read('mbm_learning_walk_notes_v1', null);
+    const missedRaw = read('mbm_missed_last_week_v1', null);
+    const savedSlipsRaw = read('mbm_saved_slips_v1', null);
     return {
       effortLog: effOut,
       assessments: cpOut,
@@ -27879,7 +28395,11 @@ initPaperworkSection();
       seatingPlan: seatingOut,
       regPauses: regPausesOut,
       commsLog: commsOut,
-      schoolTargets: schoolTargetsOut
+      schoolTargets: schoolTargetsOut,
+      weeklyReportNotes: wkNotesRaw && typeof wkNotesRaw === 'object' ? deepRedactObjectPublic(wkNotesRaw, roster) : null,
+      learningWalkNotes: walkNotesRaw && typeof walkNotesRaw === 'object' ? deepRedactObjectPublic(walkNotesRaw, roster) : null,
+      missedLastWeek: missedRaw && typeof missedRaw === 'object' ? deepRedactObjectPublic(missedRaw, roster) : null,
+      savedSlips: savedSlipsRaw && typeof savedSlipsRaw === 'object' ? deepRedactObjectPublic(savedSlipsRaw, roster) : null
     };
   }
 
@@ -27899,9 +28419,19 @@ initPaperworkSection();
   }
 
   function buildPhoneLiveDashboardHtml(){
+    const nowTxt = formatUkDateTime(Date.now());
+    if (getSyncPassphrase()) {
+      return '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+        + '<meta name="robots" content="noindex,nofollow"><meta name="author" content="Lesson resource"><meta name="creator" content="Lesson resource">'
+        + '<title>Made by Matt · Encrypted Live Sync Active</title>'
+        + '<style>body{margin:0;padding:18px;font:16px/1.5 system-ui,sans-serif;background:#f4f7fb;color:#18283b;max-width:640px;margin:auto}'
+        + '.box{background:#fff;border:2px solid #153e64;border-radius:12px;padding:16px;margin-top:16px}</style></head><body>'
+        + '<div class="box"><h1>🔐 Encrypted Classroom Sync Active</h1>'
+        + '<p>Made by Matt · Synced ' + escapeHTML(nowTxt) + ' · AES-256-GCM passphrase protection is enabled, so unencrypted dashboard cards are omitted from this file.</p>'
+        + '<p>Open <b>My tools</b> on your phone or laptop, enter your local Sync Passphrase, and MY_TOOLS_LIVE_SYNC.json will unlock automatically.</p></div></body></html>';
+    }
     const model = computeAttainmentMatrixModel('ALL', 'term', true);
     const qa = compileLeadershipQaModel();
-    const nowTxt = formatUkDateTime(Date.now());
     const cardsHtml = model.rows.map(r => {
       const ragCls = r.mastPct === null ? 'n' : (r.mastPct >= 80 ? 'g' : (r.mastPct >= 50 ? 'a' : 'r'));
       const deltaTxt = r.cpDeltaText || 'No checkpoint yet';
@@ -27951,52 +28481,247 @@ initPaperworkSection();
       + '<div class="kpi"><b>' + qa.readyCount + ' / ' + qa.activeTargets + '</b><span>IEDP Ready / Active</span></div>'
       + '</div>'
       + cardsHtml
-      + '<footer>To load full interactive data on your phone, open My tools &rarr; School Cloud &rarr; Load school sync (.json) and select MY_TOOLS_LIVE_SYNC.json.</footer>'
+      + '<footer>To load full interactive data on your phone, open My tools &rarr; School Cloud &rarr; Link Sync File Once or Load school sync (.json).</footer>'
       + '</body></html>';
   }
 
-  async function pushPhoneSyncSnapshot(manual = false){
-    const targetDir = preferredWritableCloudRoot() || linkedDriveHandle || null;
-    const payload = buildPhoneLiveSyncPayload();
-    const jsonFile = new File([JSON.stringify(payload, null, 2)], 'MY_TOOLS_LIVE_SYNC.json', { type: 'application/json;charset=utf-8' });
-    const htmlFile = new File([buildPhoneLiveDashboardHtml()], 'PHONE_LIVE_DASHBOARD.html', { type: 'text/html;charset=utf-8' });
+  async function ensureLiveSyncFileHandleLoaded(){
+    if (liveSyncFileHandle) return liveSyncFileHandle;
+    try {
+      const saved = await idbGet(HANDLE_STORE, LIVE_SYNC_FILE_HANDLE_KEY);
+      if (saved && typeof saved.getFile === 'function') {
+        liveSyncFileHandle = saved;
+        renderPhoneSyncStatus();
+      }
+    } catch (e) {}
+    return liveSyncFileHandle;
+  }
 
-    if (targetDir && typeof targetDir.getFileHandle === 'function') {
-      let permitted = false;
+  async function attachLiveSyncFileHandleForTest(fh, persist = false){
+    liveSyncFileHandle = fh || null;
+    if (persist && fh) {
+      try { await idbSet(HANDLE_STORE, LIVE_SYNC_FILE_HANDLE_KEY, fh); } catch (e) {}
+    } else if (persist && !fh) {
+      try { await idbDelete(HANDLE_STORE, LIVE_SYNC_FILE_HANDLE_KEY); } catch (e) {}
+    }
+    savePhoneSyncPref({ linkedFileName: fh?.name || '' });
+    return liveSyncFileHandle;
+  }
+
+  async function collectReadableSyncCandidates(allowPrompt = false){
+    const out = [];
+    const fh = await ensureLiveSyncFileHandleLoaded();
+    if (fh && typeof fh.getFile === 'function') {
       try {
-        const q = await targetDir.queryPermission({ mode: 'readwrite' });
-        if (q === 'granted') permitted = true;
-        else if (manual) permitted = await verifyDirPermission(targetDir, 'readwrite');
+        let ok = fh.isVirtualTestHandle === true;
+        if (!ok && typeof fh.queryPermission === 'function') {
+          const q = await fh.queryPermission({ mode: 'read' });
+          if (q === 'granted') ok = true;
+          else if (allowPrompt && typeof fh.requestPermission === 'function') {
+            ok = (await fh.requestPermission({ mode: 'read' })) === 'granted';
+          }
+        } else if (!ok && typeof fh.queryPermission !== 'function') {
+          ok = true;
+        }
+        if (ok) {
+          const file = await fh.getFile();
+          if (file && file.size > 0) out.push({ sourceName: fh.name || 'Linked sync file', file });
+        }
       } catch (e) {}
+    }
 
-      if (permitted) {
+    const seenDirs = new Set();
+    const dirs = [
+      schoolCloudHandle,
+      sharedCloudHandle,
+      homeRelayHandle,
+      linkedDriveHandle,
+      activeRootHandle()
+    ].filter(Boolean);
+    for (const dir of dirs) {
+      if (!dir || seenDirs.has(dir) || typeof dir.getFileHandle !== 'function') continue;
+      seenDirs.add(dir);
+      try {
+        let canRead = !!(dir.isSnapshot || dir.isPortableZipDrive);
+        if (!canRead && typeof dir.queryPermission === 'function') {
+          const q = await dir.queryPermission({ mode: 'read' });
+          if (q === 'granted') canRead = true;
+          else if (allowPrompt) canRead = await verifyDirPermission(dir, 'read');
+        }
+        if (!canRead) continue;
         try {
-          for (const f of [jsonFile, htmlFile]) {
-            const fh = await targetDir.getFileHandle(f.name, { create: true });
-            const wr = await fh.createWritable();
-            await wr.write(f);
-            await wr.close();
-          }
-          savePhoneSyncPref({ lastSyncIso: payload.exportedAt, lastTargetName: targetDir.name });
-          if (manual) {
-            if (!$('aaaCloudBrowserBody')?.hidden) await loadCurrentCloudFolder();
-            if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = '✓ Synced MY_TOOLS_LIVE_SYNC.json & PHONE_LIVE_DASHBOARD.html straight into "' + targetDir.name + '" (ready for your phone!).';
-          }
-          return true;
-        } catch (e) {
-          if (!manual) return false;
+          const sfh = await dir.getFileHandle('MY_TOOLS_LIVE_SYNC.json');
+          const sf = await sfh.getFile();
+          if (sf && sf.size > 0) out.push({ sourceName: dir.name || 'Cloud folder', file: sf });
+        } catch (innerErr) {}
+      } catch (e) {}
+    }
+    return out;
+  }
+
+  async function pollLinkedSyncSources(opts = {}){
+    const manual = !!opts.manual;
+    const fromPush = !!opts.fromPush;
+    if (!manual && !readPhoneSyncPref().autoPull) return { pulled: false, reason: 'disabled' };
+    if (syncEngineBusy && !fromPush) return { pulled: false, reason: 'busy' };
+
+    const wasBusy = syncEngineBusy;
+    if (!fromPush) syncEngineBusy = true;
+    try {
+      const candidates = await collectReadableSyncCandidates(manual);
+      if (!candidates.length) return { pulled: false, reason: 'no_source' };
+
+      let best = null;
+      for (const c of candidates) {
+        let txt = '';
+        try { txt = await c.file.text(); } catch (e) { continue; }
+        if (!txt || !txt.trim()) continue;
+        let parsed = null;
+        try { parsed = mbmSafeJsonParse(txt); } catch (e) { continue; }
+        const expMs = Date.parse(String(parsed?.exportedAt || '')) || c.file.lastModified || 0;
+        if (!best || expMs > best.expMs) {
+          best = { ...c, txt, parsed, expMs };
         }
       }
-    }
+      if (!best) return { pulled: false, reason: 'no_valid_file' };
 
-    if (manual) {
-      downloadFile(jsonFile);
-      setTimeout(() => downloadFile(htmlFile), 250);
-      savePhoneSyncPref({ lastSyncIso: payload.exportedAt, lastTargetName: 'Downloaded' });
-      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = '✓ Saved MY_TOOLS_LIVE_SYNC.json & PHONE_LIVE_DASHBOARD.html — place in your synced cloud folder to view on your phone.';
-      return true;
+      const rawSha = await sha256Hex(best.txt.trim());
+      const pref = readPhoneSyncPref();
+      const baselineMs = Math.max(Date.parse(pref.lastSyncIso || '') || 0, lastSyncEventMs);
+      if (!manual) {
+        if (rawSha === lastSyncContentSha) return { pulled: false, reason: 'same_hash' };
+        if (baselineMs > 0 && best.expMs > 0 && best.expMs <= baselineMs) {
+          return { pulled: false, reason: 'not_newer' };
+        }
+      } else if (fromPush && rawSha === lastSyncContentSha) {
+        return { pulled: false, reason: 'same_hash' };
+      }
+
+      const unwrapped = await unwrapSecurePayloadObject(best.parsed);
+      if (!unwrapped.ok) {
+        if (unwrapped.needsPassphrase) {
+          const hdrBtn = $('headerLiveSyncBtn');
+          if (hdrBtn) hdrBtn.textContent = '🔐 Unlock Sync';
+        }
+        if (manual && ($('aaaCloudStatus') || $('syncStatus'))) {
+          ($('aaaCloudStatus') || $('syncStatus')).textContent = unwrapped.msg;
+        }
+        return { pulled: false, reason: unwrapped.needsPassphrase ? 'needs_passphrase' : 'unwrap_failed', msg: unwrapped.msg };
+      }
+
+      await saveRollingVaultSnapshot(false);
+      suppressStorageAutoPushUntil = Date.now() + 3500;
+      const statusTarget = manual && !fromPush ? ($('aaaCloudStatus') || $('syncStatus')) : null;
+      const ok = applyPhoneSyncPayload(unwrapped.payload, statusTarget);
+      if (ok) {
+        lastSyncContentSha = rawSha;
+        lastSyncEventMs = Math.max(Date.now(), best.expMs || 0);
+        savePhoneSyncPref({
+          lastSyncIso: unwrapped.payload?.exportedAt || new Date().toISOString(),
+          lastTargetName: 'Auto-pulled · ' + best.sourceName
+        });
+        try { syncChan?.postMessage({ type: 'mbm_store_update', source: 'live_sync_pull', ts: Date.now() }); } catch (e) {}
+        return { pulled: true, sourceName: best.sourceName };
+      }
+      return { pulled: false, reason: 'apply_failed' };
+    } finally {
+      if (!fromPush) syncEngineBusy = wasBusy;
     }
-    return false;
+  }
+
+  async function pushPhoneSyncSnapshot(manual = false){
+    if (syncEngineBusy) return false;
+    syncEngineBusy = true;
+    try {
+      // Always pull & smart-merge any newer incoming sync first so phone & PC never overwrite each other!
+      if (readPhoneSyncPref().autoPull) {
+        try { await pollLinkedSyncSources({ manual: false, fromPush: true }); } catch (e) {}
+      }
+
+      const payload = buildPhoneLiveSyncPayload();
+      const wrapped = await wrapSecurePayloadText(payload);
+      const jsonFile = new File([wrapped.jsonText], 'MY_TOOLS_LIVE_SYNC.json', { type: 'application/json;charset=utf-8' });
+      const htmlFile = new File([buildPhoneLiveDashboardHtml()], 'PHONE_LIVE_DASHBOARD.html', { type: 'text/html;charset=utf-8' });
+
+      let wroteWhere = '';
+      const fh = await ensureLiveSyncFileHandleLoaded();
+      if (fh && typeof fh.createWritable === 'function') {
+        try {
+          let filePerm = fh.isVirtualTestHandle === true;
+          if (!filePerm && typeof fh.queryPermission === 'function') {
+            const q = await fh.queryPermission({ mode: 'readwrite' });
+            if (q === 'granted') filePerm = true;
+            else if (manual && typeof fh.requestPermission === 'function') {
+              filePerm = (await fh.requestPermission({ mode: 'readwrite' })) === 'granted';
+            }
+          } else if (!filePerm && typeof fh.queryPermission !== 'function') {
+            filePerm = true;
+          }
+          if (filePerm) {
+            const wr = await fh.createWritable();
+            await wr.write(jsonFile);
+            await wr.close();
+            wroteWhere = fh.name || 'Linked sync file';
+          }
+        } catch (e) {}
+      }
+
+      const targetDir = preferredWritableCloudRoot() || homeRelayHandle || linkedDriveHandle || null;
+      if (targetDir && typeof targetDir.getFileHandle === 'function' && !targetDir.isSnapshot && !targetDir.isPortableZipDrive) {
+        let permitted = false;
+        try {
+          const q = await targetDir.queryPermission({ mode: 'readwrite' });
+          if (q === 'granted') permitted = true;
+          else if (manual) permitted = await verifyDirPermission(targetDir, 'readwrite');
+        } catch (e) {}
+
+        if (permitted) {
+          try {
+            for (const f of [jsonFile, htmlFile]) {
+              const dfh = await targetDir.getFileHandle(f.name, { create: true });
+              const wr = await dfh.createWritable();
+              await wr.write(f);
+              await wr.close();
+            }
+            wroteWhere = wroteWhere ? (wroteWhere + ' + ' + targetDir.name) : targetDir.name;
+          } catch (e) {
+            if (!manual && !wroteWhere) return false;
+          }
+        }
+      }
+
+      if (wroteWhere) {
+        lastSyncContentSha = await sha256Hex(wrapped.jsonText.trim());
+        lastSyncEventMs = Math.max(Date.now(), Date.parse(payload.exportedAt) || 0);
+        savePhoneSyncPref({ lastSyncIso: payload.exportedAt, lastTargetName: wroteWhere });
+        if (manual) {
+          if (!$('aaaCloudBrowserBody')?.hidden) await loadCurrentCloudFolder();
+          if ($('aaaCloudStatus')) {
+            $('aaaCloudStatus').textContent = '✓ Two-way synced MY_TOOLS_LIVE_SYNC.json'
+              + (wrapped.encrypted ? ' [AES-256-GCM encrypted]' : '')
+              + ' straight into "' + wroteWhere + '".';
+          }
+        }
+        return true;
+      }
+
+      if (manual) {
+        downloadFile(jsonFile);
+        setTimeout(() => downloadFile(htmlFile), 250);
+        lastSyncContentSha = await sha256Hex(wrapped.jsonText.trim());
+        lastSyncEventMs = Math.max(Date.now(), Date.parse(payload.exportedAt) || 0);
+        savePhoneSyncPref({ lastSyncIso: payload.exportedAt, lastTargetName: 'Downloaded' });
+        if ($('aaaCloudStatus')) {
+          $('aaaCloudStatus').textContent = '✓ Saved MY_TOOLS_LIVE_SYNC.json'
+            + (wrapped.encrypted ? ' [AES-256-GCM encrypted]' : '')
+            + ' & PHONE_LIVE_DASHBOARD.html — place in your synced cloud folder or link once for automatic sync.';
+        }
+        return true;
+      }
+      return false;
+    } finally {
+      syncEngineBusy = false;
+    }
   }
 
   function scheduleAutoPhoneSync(){
@@ -28006,22 +28731,41 @@ initPaperworkSection();
   }
 
   function applyPhoneSyncPayload(data, statusEl){
+    mbmStripProto(data);
     if (!data || typeof data !== 'object') {
       if (statusEl) statusEl.textContent = 'Not a valid school sync JSON file.';
       return false;
     }
+    if (data.schema === 'mbm_encrypted_envelope_v1') {
+      applyPhoneSyncRawText(JSON.stringify(data), statusEl);
+      return false;
+    }
     const tsMs = obj => {
-      const raw = obj?.updatedAt || obj?.ts || obj?.savedAt || '';
+      const raw = obj?.updatedAt || obj?.doneAt || obj?.ts || obj?.savedAt || obj?.date || '';
       if (typeof raw === 'number') return raw;
       const p = Date.parse(String(raw));
       return Number.isFinite(p) ? p : 0;
     };
-    const localTalliesBefore = read(KEYS.tally, {}) || {};
-    const backupObj = data.schema === 'mbm_live_phone_sync_v1' && data.backup ? data.backup : data;
-    const ok = window.aaaRestoreSafeBackupObject(backupObj, statusEl);
-    if (!ok) return false;
 
-    // Smart timestamp-aware merge for tallies so newer local marks are never overwritten by older sync snapshots
+    // Snapshot multi-tool stores BEFORE base restore so local edits in any sibling tool merge non-destructively!
+    const localTalliesBefore = read(KEYS.tally, {}) || {};
+    const localTrackerBefore = ensureTrackerState(buildRoster());
+    const localMarksBefore = { ...(localTrackerBefore.marks || {}) };
+    const localBooksBefore = read('mbm_book_marking_v1', {}) || {};
+    const localEvBefore = read('mbm_evidence_counts_v1', {}) || {};
+    const localCrBefore = read('mbm_class_record_v1', null);
+    const localPracBefore = read(KEYS.practical, []) || [];
+    const localAwardsBefore = read(KEYS.awards, null);
+    const localFollowUpsBefore = read('mbm_followups_v1', null);
+
+    const backupObj = data.schema === 'mbm_live_phone_sync_v1' && data.backup ? data.backup : data;
+    const ok = window.aaaRestoreSafeBackupObject(backupObj, null);
+    if (!ok) {
+      if (statusEl) statusEl.textContent = 'Not a valid school sync JSON file.';
+      return false;
+    }
+
+    // 1. Smart timestamp-aware merge for tallies (Quick_capture & My_tools)
     const incomingTallies = read(KEYS.tally, {}) || {};
     const mergedTallies = { ...incomingTallies };
     let keptNewerLocal = 0;
@@ -28034,6 +28778,112 @@ initPaperworkSection();
       }
     });
     write(KEYS.tally, mergedTallies);
+
+    // 2. Non-destructive merge for Catch_up_Tracker marks (preserve done:true or newer timestamp on either device)
+    const curTracker = ensureTrackerState(buildRoster());
+    const incMarks = curTracker.marks || {};
+    const mergedMarks = { ...incMarks };
+    Object.entries(localMarksBefore).forEach(([mk, locM]) => {
+      if (!locM || typeof locM !== 'object') return;
+      const incM = mergedMarks[mk];
+      if (!incM) {
+        mergedMarks[mk] = locM;
+      } else {
+        const locDone = !!(locM.done || locM.state === 'done');
+        const incDone = !!(incM.done || incM.state === 'done');
+        if (locDone && !incDone) mergedMarks[mk] = { ...incM, ...locM, done: true };
+        else if (!locDone && incDone) mergedMarks[mk] = { ...locM, ...incM, done: true };
+        else if (tsMs(locM) > tsMs(incM)) mergedMarks[mk] = { ...incM, ...locM };
+      }
+    });
+    curTracker.marks = mergedMarks;
+    write(KEYS.tracker, curTracker);
+
+    // 3. Non-destructive merge for Quick_capture book marking & evidence counts
+    const incBooks = read('mbm_book_marking_v1', {}) || {};
+    const mergedBooks = { ...incBooks };
+    Object.entries(localBooksBefore).forEach(([slotK, locSlot]) => {
+      if (!locSlot || typeof locSlot !== 'object') return;
+      if (!mergedBooks[slotK]) {
+        mergedBooks[slotK] = locSlot;
+      } else {
+        const outBooks = { ...(mergedBooks[slotK].books || {}) };
+        Object.entries(locSlot.books || {}).forEach(([pn, lb]) => {
+          const ib = outBooks[pn];
+          if (!ib || tsMs(lb) > tsMs(ib) || (lb?.voice_reply && !ib?.voice_reply)) outBooks[pn] = lb;
+        });
+        mergedBooks[slotK] = { ...mergedBooks[slotK], books: outBooks };
+      }
+    });
+    if (Object.keys(mergedBooks).length) write('mbm_book_marking_v1', mergedBooks);
+
+    const incEv = read('mbm_evidence_counts_v1', {}) || {};
+    const mergedEv = { ...incEv };
+    Object.entries(localEvBefore).forEach(([ek, evVal]) => {
+      if (mergedEv[ek] === undefined) mergedEv[ek] = evVal;
+      else if (typeof evVal === 'number' && typeof mergedEv[ek] === 'number') mergedEv[ek] = Math.max(evVal, mergedEv[ek]);
+      else if (evVal && typeof evVal === 'object' && tsMs(evVal) > tsMs(mergedEv[ek])) mergedEv[ek] = evVal;
+    });
+    if (Object.keys(mergedEv).length) write('mbm_evidence_counts_v1', mergedEv);
+
+    // 4. Non-destructive merge for Class_record.html
+    const incCr = read('mbm_class_record_v1', null);
+    if (localCrBefore && typeof localCrBefore === 'object') {
+      const baseCr = (incCr && typeof incCr === 'object') ? incCr : { version: 2, lessons: {}, rows: {} };
+      const mergedLessons = { ...(localCrBefore.lessons || {}), ...(baseCr.lessons || {}) };
+      const mergedRows = { ...(baseCr.rows || {}) };
+      Object.entries(localCrBefore.rows || {}).forEach(([rk, lr]) => {
+        const ir = mergedRows[rk];
+        if (!ir || tsMs(lr) > tsMs(ir)) mergedRows[rk] = lr;
+      });
+      write('mbm_class_record_v1', { ...localCrBefore, ...baseCr, lessons: mergedLessons, rows: mergedRows });
+    }
+
+    // 5. Non-destructive union for Practical_log.html & Award_tracker.html & FollowUps
+    const incPrac = read(KEYS.practical, []) || [];
+    if (Array.isArray(localPracBefore) && localPracBefore.length) {
+      const pMap = new Map();
+      const pKey = r => [r?.id || '', r?.code || r?.exp || r?.practical || '', r?.pupil || '', r?.date || ''].join('|');
+      incPrac.forEach(r => { if (r && typeof r === 'object') pMap.set(pKey(r), r); });
+      localPracBefore.forEach(r => {
+        if (!r || typeof r !== 'object') return;
+        const k = pKey(r);
+        if (!pMap.has(k) || tsMs(r) > tsMs(pMap.get(k))) pMap.set(k, r);
+      });
+      write(KEYS.practical, Array.from(pMap.values()));
+    }
+
+    const incAwards = read(KEYS.awards, null);
+    if (localAwardsBefore && typeof localAwardsBefore === 'object' && !Array.isArray(localAwardsBefore)) {
+      const baseAw = (incAwards && typeof incAwards === 'object' && !Array.isArray(incAwards)) ? incAwards : {};
+      const mergedAw = { ...localAwardsBefore, ...baseAw };
+      ['pupils', 'units', 'credits', 'marks', 'records'].forEach(subK => {
+        if (localAwardsBefore[subK] && typeof localAwardsBefore[subK] === 'object' && !Array.isArray(localAwardsBefore[subK])) {
+          mergedAw[subK] = { ...localAwardsBefore[subK], ...(baseAw[subK] || {}) };
+          Object.keys(localAwardsBefore[subK]).forEach(pk => {
+            const lv = localAwardsBefore[subK][pk], iv = baseAw[subK]?.[pk];
+            if (lv && typeof lv === 'object' && !Array.isArray(lv) && iv && typeof iv === 'object' && !Array.isArray(iv)) {
+              mergedAw[subK][pk] = { ...lv, ...iv };
+            }
+          });
+        }
+      });
+      write(KEYS.awards, mergedAw);
+    }
+
+    const incFu = read('mbm_followups_v1', null);
+    if (localFollowUpsBefore && Array.isArray(localFollowUpsBefore.items)) {
+      const fuMap = new Map();
+      (Array.isArray(incFu?.items) ? incFu.items : []).forEach(it => { if (it && it.text) fuMap.set(it.id || it.text, it); });
+      localFollowUpsBefore.items.forEach(it => {
+        if (!it || !it.text) return;
+        const k = it.id || it.text;
+        const ex = fuMap.get(k);
+        if (!ex) fuMap.set(k, it);
+        else if (it.done && !ex.done) fuMap.set(k, { ...ex, done: true });
+      });
+      write('mbm_followups_v1', { v: 1, items: Array.from(fuMap.values()).slice(0, 200) });
+    }
 
     if (data.aaaExtra && typeof data.aaaExtra === 'object') {
       if (data.aaaExtra.effortLog && typeof data.aaaExtra.effortLog === 'object') {
@@ -28090,6 +28940,18 @@ initPaperworkSection();
         });
         writeSchoolTargets(curSt);
       }
+      const mergeMapStore = (storeKey, incomingMap) => {
+        if (!incomingMap || typeof incomingMap !== 'object' || Array.isArray(incomingMap)) return;
+        const curMap = read(storeKey, {}) || {};
+        Object.entries(incomingMap).forEach(([k, v]) => {
+          if (!curMap[k] || tsMs(v) >= tsMs(curMap[k])) curMap[k] = v;
+        });
+        write(storeKey, curMap);
+      };
+      mergeMapStore('mbm_weekly_report_notes_v1', data.aaaExtra.weeklyReportNotes);
+      mergeMapStore('mbm_learning_walk_notes_v1', data.aaaExtra.learningWalkNotes);
+      mergeMapStore('mbm_missed_last_week_v1', data.aaaExtra.missedLastWeek);
+      mergeMapStore('mbm_saved_slips_v1', data.aaaExtra.savedSlips);
     }
 
     savePhoneSyncPref({ lastSyncIso: data.exportedAt || new Date().toISOString(), lastTargetName: 'Loaded on device' });
@@ -28104,17 +28966,124 @@ initPaperworkSection();
     return true;
   }
 
+  async function linkSyncFileOnce(){
+    if (typeof window.showOpenFilePicker !== 'function' && typeof window.showSaveFilePicker !== 'function') {
+      $('aaaLoadPhoneSyncInput')?.click();
+      return;
+    }
+    try {
+      let fh = null;
+      if (typeof window.showOpenFilePicker === 'function') {
+        try {
+          const picked = await window.showOpenFilePicker({
+            id: 'mbm_live_sync_json',
+            multiple: false,
+            types: [{ description: 'My tools live sync JSON', accept: { 'application/json': ['.json'] } }]
+          });
+          fh = picked?.[0] || null;
+        } catch (openErr) {
+          if (openErr?.name === 'AbortError' && typeof window.showSaveFilePicker === 'function') {
+            return;
+          }
+          throw openErr;
+        }
+      } else if (typeof window.showSaveFilePicker === 'function') {
+        fh = await window.showSaveFilePicker({
+          id: 'mbm_live_sync_json',
+          suggestedName: 'MY_TOOLS_LIVE_SYNC.json',
+          types: [{ description: 'My tools live sync JSON', accept: { 'application/json': ['.json'] } }]
+        });
+      }
+      if (!fh) return;
+      liveSyncFileHandle = fh;
+      try { await idbSet(HANDLE_STORE, LIVE_SYNC_FILE_HANDLE_KEY, fh); } catch (e) {}
+      savePhoneSyncPref({ linkedFileName: fh.name || 'MY_TOOLS_LIVE_SYNC.json' });
+      await pollLinkedSyncSources({ manual: true });
+      await pushPhoneSyncSnapshot(true);
+      if ($('aaaCloudStatus')) {
+        $('aaaCloudStatus').textContent = '✓ Linked "' + fh.name + '" for automatic two-way sync across My tools & sibling classroom tools!';
+      }
+    } catch (err) {
+      if (err?.name !== 'AbortError' && $('aaaCloudStatus')) {
+        $('aaaCloudStatus').textContent = 'Could not link sync file — use Load school sync (.json) or Sync Now.';
+      }
+    }
+  }
+
   $('aaaAutoPhoneSyncChk')?.addEventListener('change', e => {
     savePhoneSyncPref({ auto: !!e.target.checked });
   });
+  $('aaaAutoPullSyncChk')?.addEventListener('change', e => {
+    savePhoneSyncPref({ autoPull: !!e.target.checked });
+  });
+  $('aaaLinkSyncFileBtn')?.addEventListener('click', linkSyncFileOnce);
   $('aaaPushPhoneSyncBtn')?.addEventListener('click', () => pushPhoneSyncSnapshot(true));
+  $('headerLiveSyncBtn')?.addEventListener('click', async () => {
+    const pullRes = await pollLinkedSyncSources({ manual: true });
+    const pushed = await pushPhoneSyncSnapshot(false);
+    if (!pushed && !pullRes.pulled) {
+      openSchoolCloudViewer('school');
+      $('aaaPhoneSyncStrip')?.scrollIntoView({ block: 'center', behavior: 'auto' });
+    }
+  });
+  $('aaaSharePhoneSyncBtn')?.addEventListener('click', async () => {
+    try {
+      const payload = buildPhoneLiveSyncPayload();
+      const wrapped = await wrapSecurePayloadText(payload);
+      const jsonFile = new File([wrapped.jsonText], 'MY_TOOLS_LIVE_SYNC.json', { type: 'application/json;charset=utf-8' });
+      if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [jsonFile] }))) {
+        await navigator.share({ title: 'MY_TOOLS_LIVE_SYNC.json', files: [jsonFile] });
+        savePhoneSyncPref({ lastSyncIso: payload.exportedAt, lastTargetName: 'Shared to app' });
+        if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = '✓ Shared MY_TOOLS_LIVE_SYNC.json to your cloud app — your school PC will auto-pull it within 25s.';
+      } else {
+        downloadFile(jsonFile);
+        if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = '✓ Saved MY_TOOLS_LIVE_SYNC.json (device share sheet unavailable on this browser).';
+      }
+    } catch (err) {
+      if (err?.name !== 'AbortError' && $('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Could not share sync file.';
+    }
+  });
+  $('aaaCopyFullSyncCapsuleBtn')?.addEventListener('click', async () => {
+    try {
+      const code = await buildFullSuiteSyncCapsule();
+      copyText(code, $('aaaCloudStatus'), '✓ Copied MBM_SYNC_V2 full-suite sync capsule' + (getSyncPassphrase() ? ' [AES-256-GCM encrypted]' : '') + ' — paste on your phone or PC to merge all tools.');
+    } catch (err) {
+      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Could not build sync capsule.';
+    }
+  });
+  $('aaaPasteFullSyncCapsuleBtn')?.addEventListener('click', async () => {
+    if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+      try {
+        const clip = (await navigator.clipboard.readText() || '').trim();
+        if (/^MBM_SYNC_V2:/i.test(clip)) {
+          await applyFullSuiteSyncCapsule(clip, $('aaaCloudStatus'));
+          return;
+        }
+      } catch (e) {}
+    }
+    const wrap = $('aaaPasteSyncCapsuleWrap');
+    if (wrap) {
+      wrap.hidden = !wrap.hidden;
+      if (!wrap.hidden) $('aaaPasteSyncCapsuleInp')?.focus();
+    }
+  });
+  $('aaaCancelPasteSyncCapsuleBtn')?.addEventListener('click', () => {
+    if ($('aaaPasteSyncCapsuleWrap')) $('aaaPasteSyncCapsuleWrap').hidden = true;
+  });
+  $('aaaConfirmPasteSyncCapsuleBtn')?.addEventListener('click', async () => {
+    const raw = $('aaaPasteSyncCapsuleInp')?.value || '';
+    const ok = await applyFullSuiteSyncCapsule(raw, $('aaaCloudStatus'));
+    if (ok) {
+      if ($('aaaPasteSyncCapsuleInp')) $('aaaPasteSyncCapsuleInp').value = '';
+      if ($('aaaPasteSyncCapsuleWrap')) $('aaaPasteSyncCapsuleWrap').hidden = true;
+    }
+  });
   $('aaaLoadPhoneSyncBtn')?.addEventListener('click', () => $('aaaLoadPhoneSyncInput')?.click());
   $('aaaLoadPhoneSyncInput')?.addEventListener('change', async e => {
     const f = e.target.files?.[0];
     if (!f) return;
     try {
-      const parsed = JSON.parse(await f.text());
-      applyPhoneSyncPayload(parsed, $('aaaCloudStatus'));
+      await applyPhoneSyncRawText(await f.text(), $('aaaCloudStatus'));
     } catch (err) {
       if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Could not read sync file — choose MY_TOOLS_LIVE_SYNC.json.';
     }
@@ -28143,13 +29112,196 @@ initPaperworkSection();
       } catch (e) {}
     }
     if (syncFile) {
-      try {
-        applyPhoneSyncPayload(JSON.parse(await syncFile.text()), $('aaaCloudStatus'));
-        return;
-      } catch (err) {}
+      await applyPhoneSyncRawText(await syncFile.text(), $('aaaCloudStatus'));
+      return;
     }
     if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'No MY_TOOLS_LIVE_SYNC.json found in "' + curDir.name + '" yet — click Sync on your school PC first.';
   });
+
+  // --- Shared-PC Inactivity Auto-Privacy-Shield & Salted-SHA256 Unlock PIN ---
+  let lastUserActivityMs = Date.now();
+  function readSecurityPrefs(){
+    const raw = read(SECURITY_PREFS_KEY, null);
+    return (raw && typeof raw === 'object') ? {
+      idleMinutes: [0, 2, 5, 10, 15].includes(+raw.idleMinutes) ? +raw.idleMinutes : 0,
+      pinSaltHex: typeof raw.pinSaltHex === 'string' ? raw.pinSaltHex : '',
+      pinHashHex: typeof raw.pinHashHex === 'string' ? raw.pinHashHex : ''
+    } : { idleMinutes: 0, pinSaltHex: '', pinHashHex: '' };
+  }
+  function saveSecurityPrefs(patch){
+    const next = { ...readSecurityPrefs(), ...patch };
+    (origSetItem || localStorage.setItem.bind(localStorage))(SECURITY_PREFS_KEY, JSON.stringify(next));
+    renderSecurityStatusUi();
+    return next;
+  }
+
+  function renderSecurityStatusUi(){
+    const sec = readSecurityPrefs();
+    const hasPass = !!getSyncPassphrase();
+    const pill = $('aaaCryptoStatusPill');
+    if (pill) {
+      pill.className = hasPass ? 'pill ok' : 'pill';
+      pill.textContent = hasPass
+        ? ('🔐 AES-256-GCM active' + (sec.pinHashHex ? ' · PIN set' : ''))
+        : ('SHA-256 integrity active' + (sec.pinHashHex ? ' · PIN set' : ''));
+    }
+    if ($('aaaRememberPassLocalChk')) $('aaaRememberPassLocalChk').checked = isPassphraseRememberedLocally();
+    if ($('aaaIdleShieldSelect')) $('aaaIdleShieldSelect').value = String(sec.idleMinutes || 0);
+    const shieldOn = isPrivacyShieldActive();
+    const lockBtn = $('headerLockShieldBtn');
+    if (lockBtn) {
+      lockBtn.setAttribute('aria-pressed', String(shieldOn));
+      lockBtn.textContent = shieldOn ? '🔓 Shield ON' : '🔒 Shield';
+    }
+  }
+
+  function setPrivacyShieldState(on, reason = ''){
+    if (on) {
+      document.documentElement.setAttribute('data-privacy-shield', 'on');
+      closeCloudPreview();
+      renderSecurityStatusUi();
+      renderAll();
+      if (reason === 'idle' && $('netBadge')) {
+        $('netBadge').textContent = '🔒 Auto-shielded (idle)';
+      }
+      return true;
+    }
+    const sec = readSecurityPrefs();
+    if (sec.pinHashHex) {
+      const dlg = $('aaaPinUnlockDialog');
+      if (dlg) {
+        if ($('aaaPinUnlockInput')) $('aaaPinUnlockInput').value = '';
+        if ($('aaaPinUnlockStatus')) $('aaaPinUnlockStatus').textContent = '';
+        if (!dlg.open) dlg.showModal();
+        $('aaaPinUnlockInput')?.focus();
+      }
+      return false;
+    }
+    document.documentElement.removeAttribute('data-privacy-shield');
+    lastUserActivityMs = Date.now();
+    renderSecurityStatusUi();
+    renderAll();
+    if ($('netBadge')) $('netBadge').textContent = navigator.onLine === false ? 'Offline · saved here' : 'Saved on this device';
+    return true;
+  }
+
+  async function setShieldUnlockPin(rawPin){
+    const pin = String(rawPin || '').trim();
+    if (!/^\d{4,8}$/.test(pin)) {
+      if ($('aaaSecurityStatus')) $('aaaSecurityStatus').textContent = 'Enter a 4 to 8 digit numeric PIN.';
+      return false;
+    }
+    const saltBytes = window.crypto.getRandomValues(new Uint8Array(16));
+    const saltHex = Array.from(saltBytes).map(b => b.toString(16).padStart(2, '0')).join('');
+    const hashHex = await sha256Hex(saltHex + ':' + pin);
+    saveSecurityPrefs({ pinSaltHex: saltHex, pinHashHex: hashHex });
+    if ($('aaaShieldPinInp')) $('aaaShieldPinInp').value = '';
+    if ($('aaaSecurityStatus')) $('aaaSecurityStatus').textContent = '✓ Saved salted SHA-256 unlock PIN on this device.';
+    return true;
+  }
+
+  function clearShieldUnlockPin(){
+    saveSecurityPrefs({ pinSaltHex: '', pinHashHex: '' });
+    if ($('aaaShieldPinInp')) $('aaaShieldPinInp').value = '';
+    if ($('aaaSecurityStatus')) $('aaaSecurityStatus').textContent = 'Cleared device unlock PIN.';
+  }
+
+  async function unlockPrivacyShieldWithPin(rawPin){
+    const sec = readSecurityPrefs();
+    if (!sec.pinHashHex) {
+      document.documentElement.removeAttribute('data-privacy-shield');
+      lastUserActivityMs = Date.now();
+      renderSecurityStatusUi();
+      renderAll();
+      return true;
+    }
+    const calc = await sha256Hex(sec.pinSaltHex + ':' + String(rawPin || '').trim());
+    if (!constantTimeEqualStr(calc, sec.pinHashHex)) {
+      if ($('aaaPinUnlockStatus')) $('aaaPinUnlockStatus').textContent = 'Incorrect PIN — Privacy Shield stays ON.';
+      return false;
+    }
+    $('aaaPinUnlockDialog')?.close();
+    document.documentElement.removeAttribute('data-privacy-shield');
+    lastUserActivityMs = Date.now();
+    renderSecurityStatusUi();
+    renderAll();
+    if ($('netBadge')) $('netBadge').textContent = navigator.onLine === false ? 'Offline · saved here' : 'Saved on this device';
+    return true;
+  }
+
+  $('headerLockShieldBtn')?.addEventListener('click', () => {
+    setPrivacyShieldState(!isPrivacyShieldActive(), 'manual');
+  });
+  $('aaaPinUnlockCancelBtn')?.addEventListener('click', () => $('aaaPinUnlockDialog')?.close());
+  $('aaaPinUnlockConfirmBtn')?.addEventListener('click', () => unlockPrivacyShieldWithPin($('aaaPinUnlockInput')?.value || ''));
+  $('aaaPinUnlockInput')?.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); unlockPrivacyShieldWithPin($('aaaPinUnlockInput')?.value || ''); }
+  });
+  $('aaaSavePassphraseBtn')?.addEventListener('click', () => {
+    const val = $('aaaSyncPassphraseInp')?.value || '';
+    const rem = !!$('aaaRememberPassLocalChk')?.checked;
+    if (!val.trim()) {
+      if ($('aaaSecurityStatus')) $('aaaSecurityStatus').textContent = 'Enter a passphrase first, or click Clear passphrase.';
+      return;
+    }
+    setSyncPassphrase(val, rem);
+    if ($('aaaSyncPassphraseInp')) $('aaaSyncPassphraseInp').value = '';
+    if ($('aaaSecurityStatus')) {
+      $('aaaSecurityStatus').textContent = '✓ AES-256-GCM encryption active (' + (rem ? 'saved on this trusted device' : 'session-only until tab closes') + ').';
+    }
+  });
+  $('aaaClearPassphraseBtn')?.addEventListener('click', () => {
+    clearSyncPassphrase();
+    if ($('aaaSecurityStatus')) $('aaaSecurityStatus').textContent = 'Cleared encryption passphrase — exports use SHA-256 integrity verification.';
+  });
+  $('aaaIdleShieldSelect')?.addEventListener('change', e => {
+    const mins = +e.target.value || 0;
+    lastUserActivityMs = Date.now();
+    saveSecurityPrefs({ idleMinutes: mins });
+    if ($('aaaSecurityStatus')) {
+      $('aaaSecurityStatus').textContent = mins > 0
+        ? ('✓ Shared-PC auto-shield will hide names after ' + mins + ' minute(s) of inactivity.')
+        : 'Shared-PC idle auto-shield turned off.';
+    }
+  });
+  $('aaaSaveShieldPinBtn')?.addEventListener('click', () => setShieldUnlockPin($('aaaShieldPinInp')?.value || ''));
+  $('aaaClearShieldPinBtn')?.addEventListener('click', clearShieldUnlockPin);
+
+  let lastActivityBump = 0;
+  const bumpActivity = () => {
+    const nowMs = Date.now();
+    if (nowMs - lastActivityBump > 2000) {
+      lastActivityBump = nowMs;
+      lastUserActivityMs = nowMs;
+    }
+  };
+  ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(evName => {
+    window.addEventListener(evName, bumpActivity, { passive: true });
+  });
+  function checkIdleAutoShield(){
+    const mins = readSecurityPrefs().idleMinutes;
+    if (!mins || isPrivacyShieldActive() || $('boardDialog')?.open) return false;
+    if ((Date.now() - lastUserActivityMs) >= mins * 60000) {
+      setPrivacyShieldState(true, 'idle');
+      return true;
+    }
+    return false;
+  }
+  setInterval(checkIdleAutoShield, 10000);
+
+  // Zero-click background auto-pull every 25s + instant check on window focus / tab visibility
+  ensureLiveSyncFileHandleLoaded().then(() => {
+    setTimeout(() => { pollLinkedSyncSources({ manual: false }); }, 1400);
+  });
+  setInterval(() => {
+    if (document.visibilityState !== 'hidden') pollLinkedSyncSources({ manual: false });
+  }, 25000);
+  window.addEventListener('focus', () => { pollLinkedSyncSources({ manual: false }); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') pollLinkedSyncSources({ manual: false });
+  });
+
+  renderSecurityStatusUi();
   renderPhoneSyncStatus();
 
   // =========================================================================
@@ -29776,7 +30928,7 @@ initPaperworkSection();
     const copied = await wmCopyRich(built.pasteText, built.pasteHtml);
     const url = wmComposeUrl(to, built.subject, built.linkBody);
     if (url.startsWith('mailto:')) location.href = url;
-    else window.open(url, '_blank', 'noopener');
+    else mbmSafeOpenUrl(url);
     if (statusEl) statusEl.textContent = 'Opened a draft' + (to ? ' to ' + to : '') + '. Nothing is sent until you press send.' + (kind === 'cover' ? ' The cover sheet file is in your Downloads: attach it.' : '') + (copied ? ' A table is copied too: paste it into the message if you want it laid out.' : '');
     return { ...built, url, copied };
   }
@@ -32921,7 +34073,9 @@ initPaperworkSection();
       { id: 'arrival_studio', label: '⚡ 5-Minute Tailored Arrival-Replacement Catch-Up Studio & Assistant Link', tag: 'Catch-Up', run: () => openArrivalCatchupModal() },
       { id: 'eod_pack', label: '🖨️ End-of-Day Catch-Up & Tomorrow Print Pack', tag: 'End of Day', run: () => openEodPrintModal({ autoTriggered: false }) },
       { id: 'school_cloud', label: '☁️ Open Attached School Cloud & Portable Drive Viewer', tag: 'Files', run: () => openSchoolCloudViewer() },
-      { id: 'offline_vault', label: '🛡️ Open Offline Hub, Backup & Time-Machine Vault', tag: 'Resilience', run: () => { applyWorkspaceView('tools'); if ($('offlineHubDetails')) { $('offlineHubDetails').open = true; $('offlineHubDetails').scrollIntoView({ block: 'start' }); } } }
+      { id: 'two_way_sync', label: '🔄 Two-Way Sync Now (Pull & Push MY_TOOLS_LIVE_SYNC.json)', tag: 'Sync', run: async () => { await pollLinkedSyncSources({ manual: true }); await pushPhoneSyncSnapshot(true); } },
+      { id: 'privacy_shield', label: '🔒 Toggle Classroom Privacy Shield (Hide Names as Pupil N)', tag: 'Security', run: () => setPrivacyShieldState(!isPrivacyShieldActive(), 'cmd') },
+      { id: 'offline_vault', label: '🛡️ Open Offline Hub, AES-256-GCM Security & Time-Machine Vault', tag: 'Resilience', run: () => { applyWorkspaceView('tools'); if ($('offlineHubDetails')) { $('offlineHubDetails').open = true; $('offlineHubDetails').scrollIntoView({ block: 'start' }); } } }
     ];
     roster.allPupils.forEach(n => {
       const lbl = localDisplayLabel(n, roster);
@@ -33361,7 +34515,7 @@ initPaperworkSection();
         const b = el('button', { type: 'button' }, '🚀 Copy & Open ' + asst.label);
         b.onclick = () => {
           copyText(buildArrivalAssistantPrompt(anonSnaps, arrivalStudioCtx.w || defaultActiveWeekNum(), arrivalStudioCtx.day || 'Today'), $('aaaArrivalStatus'), '✓ Copied Pupil-N prompt & opening ' + asst.label + '...');
-          window.open(asst.url, '_blank', 'noopener');
+          mbmSafeOpenUrl(asst.url);
         };
         asstMount.append(b);
       });
@@ -33556,8 +34710,24 @@ initPaperworkSection();
     nudgeRoomBriefTallyAfterBoard,
     pushPhoneSyncSnapshot,
     applyPhoneSyncPayload,
+    applyPhoneSyncRawText,
     buildPhoneLiveSyncPayload,
     buildPhoneLiveDashboardHtml,
+    pollLinkedSyncSources,
+    attachLiveSyncFileHandleForTest,
+    wrapSecurePayloadText,
+    unwrapSecurePayloadObject,
+    setSyncPassphrase,
+    clearSyncPassphrase,
+    getSyncPassphrase,
+    buildFullSuiteSyncCapsule,
+    applyFullSuiteSyncCapsule,
+    setPrivacyShieldState,
+    setShieldUnlockPin,
+    clearShieldUnlockPin,
+    unlockPrivacyShieldWithPin,
+    checkIdleAutoShield,
+    readZipEntries,
     openMatrixModal,
     webmail: { build: wmBuild, url: wmComposeUrl, read: wmRead, open: wmOpen },
     partSix: { parseIcs: p6ParseIcs, importIcs: p6CalImport, buildIcs: p6BuildIcs, soon: p6SoonModel, renderSoon: p6RenderSoon, pasteClean: p6PasteClean, pasteLog: p6PasteLog, pasteUndo: p6PasteUndoLast, followUps: p6FuRead, whatsNew: runCloudWhatsNew },

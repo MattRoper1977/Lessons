@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="author" content="Lesson resource">
 <meta name="creator" content="Lesson resource">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'none'; worker-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; frame-src 'none'; media-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
 <script>
 window.MBM_SUITE_VERSION = "1.3.1";
 window.MBM_EDITION = "school";
@@ -2063,7 +2064,7 @@ dialog.cms-dialog::backdrop {
       <label class="note" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="qrIncludeAcct"> Include Account label hint</label>
       <div class="chipwrap">
         <button type="button" class="smbtn" id="qrCopyUrlBtn">📋 Copy link</button>
-        <a id="qrOpenUrlBtn" class="btnlink smbtn" target="_blank" rel="noopener" href="#">🔗 Open link</a>
+        <a id="qrOpenUrlBtn" class="btnlink smbtn" target="_blank" rel="noopener noreferrer" href="#">🔗 Open link</a>
       </div>
     </div>
   </div>
@@ -2401,7 +2402,7 @@ function driveButtons(title,lk,query,after){
   var q=new URLSearchParams({week:a[0],path:a[1],subject:a[2],lesson:a[3],view:view});
   wrap.appendChild(el("a",{
    "class":"btnlink noprint",href:"Lesson_extras.html#"+q.toString(),
-   target:"_blank",rel:"noopener",style:"min-height:48px;min-width:48px"
+   target:"_blank",rel:"noopener noreferrer",style:"min-height:48px;min-width:48px"
   },view==="visitor"?"Visitor sheet":"Cover pack"));
  });
  if(a[1]==="ALL"&&!S.links[lk]){
@@ -2409,7 +2410,7 @@ function driveButtons(title,lk,query,after){
    if(pathView&&pathView!==p)return;
    var plk=lkey(a[0],p,a[2],a[3]),u=linkFor(plk);
    if(u){
-    wrap.appendChild(el("a",{"class":"btnlink smbtn",href:withAccount(u),target:"_blank",rel:"noopener"},"📄 "+p));
+    wrap.appendChild(el("a",{"class":"btnlink smbtn",href:withAccount(u),target:"_blank",rel:"noopener noreferrer"},"📄 "+p));
     var qb=el("button",{"class":"smbtn",type:"button","aria-label":"QR code for "+p+" "+a[2]},"📱");
     qb.onclick=function(){openQrModal(p+" › week "+a[0]+" › "+a[2]+" (Lesson "+a[3]+")",u,false);};
     wrap.appendChild(qb);
@@ -2417,7 +2418,7 @@ function driveButtons(title,lk,query,after){
    // Merged sessions (Week 4 Community = Part 1 + Part 2): show the Part 2 sheet too
    var u2=a[3]==="1"?linkFor(lkey(a[0],p,a[2],"2")):"";
    if(u2){
-    wrap.appendChild(el("a",{"class":"btnlink smbtn",href:withAccount(u2),target:"_blank",rel:"noopener"},"📄 "+p+" Part 2"));
+    wrap.appendChild(el("a",{"class":"btnlink smbtn",href:withAccount(u2),target:"_blank",rel:"noopener noreferrer"},"📄 "+p+" Part 2"));
     var qb3=el("button",{"class":"smbtn",type:"button","aria-label":"QR code for "+p+" "+a[2]+" Part 2"},"📱");
     qb3.onclick=function(){openQrModal(p+" › week "+a[0]+" › "+a[2]+" (Part 2)",u2,false);};
     wrap.appendChild(qb3);
@@ -2426,7 +2427,7 @@ function driveButtons(title,lk,query,after){
  }else{
   var saved=linkFor(lk);
   if(saved){
-   wrap.appendChild(el("a",{"class":"btnlink smbtn",href:withAccount(saved),target:"_blank",rel:"noopener"},"📄 Open catch-up"));
+   wrap.appendChild(el("a",{"class":"btnlink smbtn",href:withAccount(saved),target:"_blank",rel:"noopener noreferrer"},"📄 Open catch-up"));
    var qb2=el("button",{"class":"smbtn",type:"button"}, "📱 QR");
    qb2.onclick=function(){openQrModal(title,saved,false);};
    wrap.appendChild(qb2);
@@ -2847,7 +2848,7 @@ function sheetLesson(r,part){
  card.appendChild(el("h3",{},r.subj+" · Lesson "+num));card.appendChild(el("code",{},lessonCodeFor(r,part)));
  card.appendChild(el("p",{"class":"sheet-meta"},r.path+" · "+r.d+" · period "+r.per+" · week "+r.w));
  var url=redacted(linkFor(lkey(r.w,r.path,r.subj,num))),line=el("div",{"class":"sheet-link"});
- if(url){var qr=QR(url);if(qr){qr.setAttribute("role","img");qr.setAttribute("aria-label","Scan to open this lesson");line.appendChild(qr);}line.appendChild(el("a",{href:url,target:"_blank",rel:"noopener",title:url},"Open lesson"));}
+ if(url){var qr=QR(url);if(qr){qr.setAttribute("role","img");qr.setAttribute("aria-label","Scan to open this lesson");line.appendChild(qr);}line.appendChild(el("a",{href:url,target:"_blank",rel:"noopener noreferrer",title:url},"Open lesson"));}
  else line.appendChild(el("p",{},"No lesson link saved. Ask for the sheet."));
  card.appendChild(line);card.appendChild(el("p",{"class":"sheet-check"},"□ Done   □ Checked"));return card;
 }
