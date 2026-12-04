@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'none'; worker-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; frame-src 'none'; media-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Class record</title>
 <style>
 :root{--bg:#f6f4ee;--card:#fff;--ink:#14212b;--soft:#3d4c58;--line:#8a97a1;--accent:#0b4f6c;--accent-ink:#fff;--got:#0f5a2e;--got-bg:#dff3e4;--part:#6b4700;--part-bg:#fff0c7;--not:#8a1c1c;--not-bg:#fde0de;--abs:#3a3f8f;--abs-bg:#e4e6fb}
@@ -2998,7 +2999,7 @@ $('sendCancel').addEventListener('click',function(){sendState=null;$('sendBox').
 var HEAD=['Teacher','Date','Period','Class','Subject','Lesson objective','Skill or content','Pupil','Result','Missed (skill or content)','Catch-up','Adaptive teaching note','Row id'];
 function tsvCell(v){v=String(v==null?'':v).replace(/[\t\r\n]+/g,' ');if(/^[=+\-@]/.test(v))v="'"+v;return v;}
 function rowsTSV(keys){return keys.map(function(k){var i=k.lastIndexOf('|'),id=k.slice(0,i),n=+k.slice(i+1),L=S.lessons[id],r=S.rows[k];return [S.teacher,L.date,L.period||'',L.cls,L.subject,L.objective,L.skill,'Pupil '+n,RESULTS[r.result]||'',r.missed,CATCH[r.catchup]||'',r.note,id+'-'+n].map(tsvCell).join('\t');}).join('\n')+'\n';}
-$('sendSheet').addEventListener('click',function(){var u=okURL(S.sheet);if(!u||!sendState)return;copyText(rowsTSV(sendState.keys),sendState.keys.length+' rows copied. In the sheet, click the first empty box in column A and paste. Then press Done here.');try{window.open(u,'_blank','noopener');}catch(e){}});
+$('sendSheet').addEventListener('click',function(){var u=okURL(S.sheet);if(!u||!sendState)return;copyText(rowsTSV(sendState.keys),sendState.keys.length+' rows copied. In the sheet, click the first empty box in column A and paste. Then press Done here.');try{window.open(u,'_blank','noopener,noreferrer');}catch(e){}});
 $('copyHead').addEventListener('click',function(){copyText(HEAD.join('\t'),'Heading row copied. Click box A1 in your new sheet and paste.');});
 var pasted=[];
 function isoDate(v){v=String(v||'').trim();var m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(v);if(m)return m[1]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[3]).slice(-2);m=/^(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})/.exec(v);if(m)return m[3]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2);return '';}

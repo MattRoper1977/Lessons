@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; frame-src 'none'; media-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="author" content="Lesson resource">
 <meta name="creator" content="Lesson resource">
@@ -93,10 +95,14 @@ const printTags = ['Large print', 'One task at a time', 'Sentence starters', 'Wo
   'Pink background', 'Cream background'];
 function validTags(tags) {
   return tags === undefined || (Array.isArray(tags) && tags.length <= 8 &&
-    new Set(tags).size === tags.length && tags.every(tag => printTags.includes(tag)));
+    tags.every(tag => typeof tag === 'string' && tag.length <= 120));
 }
 function validPrintNote(pupil) {
   return pupil.printNote !== true || (typeof pupil.note === 'string' && pupil.note.length <= 120 && !/[\r\n]/.test(pupil.note));
+}
+// Help lines My tools saved that have no tick box here. They are kept as they are.
+function keptTags(pupil) {
+  return [...new Set((Array.isArray(pupil && pupil.tags) ? pupil.tags : []).filter(tag => !printTags.includes(tag)))];
 }
 function addPrintFields(details, n) {
   const pupil = profile.pupils[n] || {};
@@ -111,14 +117,16 @@ function addPrintFields(details, n) {
     fieldset.append(label);
     return input;
   });
+  const extras = keptTags(pupil);
   function syncChoices() {
-    const total = inputs.filter(input => input.checked).length;
+    const total = inputs.filter(input => input.checked).length + extras.length;
     count.textContent = total + ' of 8 chosen.';
     inputs.forEach(input => { input.disabled = !input.checked && total >= 8; });
   }
   inputs.forEach(input => input.addEventListener('change', () => { syncChoices(); dirty(); }));
   syncChoices();
   fieldset.append(count);
+  if (extras.length) fieldset.append(node('p', {}, 'Also kept from My tools: ' + extras.join(' · ')));
   const noteLabel = node('label', {for:'note-'+n}, "Note for the top of this pupil's print");
   const note = node('input', {type:'text', id:'note-'+n, maxlength:120, 'data-pupil-note':'1'});
   // An older private note is retained verbatim until its owner edits the print note.
@@ -134,12 +142,13 @@ function readPrintFields(n) {
   const note = $('note-'+n);
   const old = profile.pupils[n] || {};
   const changed = note.dataset.edited === 'true';
-  const tags = printTags.filter((tag, index) => $('pick-'+n+'-'+index).checked);
+  const tags = [...printTags.filter((tag, index) => $('pick-'+n+'-'+index).checked), ...keptTags(old)].slice(0, 8);
   return {tags, note:changed ? note.value.trim().slice(0,120) : (old.note || ''),
     printNote:changed ? true : old.printNote === true};
 }
 
 let key=read(KEYS.key,{}), profile=read(KEYS.profile,{version:1,show:'initials',pupils:{}});
+if(profile&&profile.pupils&&typeof profile.pupils==='object'&&!Array.isArray(profile.pupils))Object.values(profile.pupils).forEach(p=>{if(p&&typeof p==='object'&&!Array.isArray(p)&&p.adapt===undefined)p.adapt=[];});
 if(profile.version!==1||!profile.pupils||typeof profile.pupils!=='object'||Array.isArray(profile.pupils)||!['initials','first','number'].includes(profile.show)||Object.values(profile.pupils).some(p=>!p||!Array.isArray(p.adapt)||p.adapt.length>4||!validTags(p.tags)||!validPrintNote(p)||p.adapt.some(s=>typeof s!=='string')||(p.note!==undefined&&typeof p.note!=='string')||(p.group!==undefined&&!['','BUILD','GROW','LAUNCH'].includes(p.group)))){blocked.add(KEYS.profile);warning('The saved help lines have an unknown format. They have been kept.');profile={version:1,show:'initials',pupils:{}};}
 let cardCount=classCardCount();
 const choices=['Enlarged print','Now and next card','Extra time','Reader','Movement break','Word bank','Sit near front'];

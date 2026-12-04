@@ -5763,6 +5763,8 @@ REVIEWED_PATHS += ('kits/class_tools/trial/Award_tracker.html', 'kits/class_tool
 REVIEWED_PATHS += ('kits/class_tools/Class_record.html', 'kits/class_tools/How_to_use.html')
 # 2026-11-17: the class tools launcher return adds a public try page and a guide page beside the class pages (no names, no network; the changed class pages keep their paths).
 REVIEWED_PATHS += ('kits/class_tools/guide/How_it_all_works.html', 'kits/class_tools/try/index.html')
+# 2026-11-30: Pupil overview dossier and Autumn 2 term pack JSON join the unlisted class pages (noindex, no names, no network, no offline cache).
+REVIEWED_PATHS += ('kits/class_tools/Pupil_overview.html', 'kits/class_tools/term_pack_A2.json')
 
 
 # Pathway labels phase 2 (Lessons #824, owner approval 8 Nov 2026 14:34Z): the relabelled lesson pages and the

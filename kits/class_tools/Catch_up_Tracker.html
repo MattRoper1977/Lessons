@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; frame-src 'none'; media-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="author" content="Lesson resource">
 <meta name="creator" content="Lesson resource">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'self' data:; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self' data:; worker-src 'self'">
 <title>Catch-up tracker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <style>
@@ -264,7 +265,7 @@ html,body{overflow-wrap:anywhere}main,section,div,header,nav,.row>*{min-width:0}
       <div class="row">
         <label>Google account <input type="email" id="driveEmail" class="textin" placeholder="name@example.com" autocomplete="off"></label>
         <button type="button" id="saveDrive">Save account</button>
-        <a id="openDriveHome" class="btnlink" target="_blank" rel="noopener" href="https://drive.google.com/drive/my-drive">Open my Drive</a>
+        <a id="openDriveHome" class="btnlink" target="_blank" rel="noopener noreferrer" href="https://drive.google.com/drive/my-drive">Open my Drive</a>
       </div>
       <hr style="border:0;border-top:1px solid var(--line);margin:12px 0">
       <div class="row">
@@ -302,7 +303,7 @@ html,body{overflow-wrap:anywhere}main,section,div,header,nav,.row>*{min-width:0}
       <label class="note" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="qrIncludeAcct"> Include Google account hint</label>
       <div class="chipwrap">
         <button type="button" class="smbtn" id="qrCopyUrlBtn">📋 Copy link</button>
-        <a id="qrOpenUrlBtn" class="btnlink smbtn" target="_blank" rel="noopener" href="#">🔗 Open link</a>
+        <a id="qrOpenUrlBtn" class="btnlink smbtn" target="_blank" rel="noopener noreferrer" href="#">🔗 Open link</a>
       </div>
     </div>
   </div>
@@ -399,7 +400,7 @@ var TT={
  Friday:[[1,"LAUNCH","Careers"],[2,"GROW","Humanities"],[3,"BUILD","Vocational"],[4,"LAUNCH","Science"]]
 };
 // Ready-made catch-up links, filled in as the sheets are filed: "week|PATHWAY|Subject|lesson" -> link
-var PRELOAD={"1|BUILD|Careers|1":"https://drive.google.com/file/d/1PiNei2czWTcaMhM0jOqaJUI7XGf8DfGW/view","1|BUILD|Community Projects|1":"https://drive.google.com/file/d/1jH389gTFiATAgd9GRrzpENyCSPG8J-pI/view","1|BUILD|Creative Arts|2":"https://drive.google.com/file/d/1SydDviWTGOAkK3c-_HuA1alFqNm8PArK/view","1|BUILD|Humanities|1":"https://drive.google.com/file/d/15bvXThlsAkCuGr4c6Z8J6c7Ihn5gyqsp/view","1|BUILD|RE|1":"https://drive.google.com/file/d/1o-RQgyGvEolPu3KJdLsGOewy4BucTCqf/view","1|BUILD|RSHE|1":"https://drive.google.com/file/d/15Rpe_xUsZyglfHzNYvJ9YrgPWE9CP8Hb/view","1|BUILD|Science|2":"https://drive.google.com/file/d/1IrfEAe0DokvhMc2oZCf-hKtTbLVy_kBU/view","1|BUILD|Vocational|1":"https://drive.google.com/file/d/1MJwu6OO7Kxa-yxqOHOKoIMBpBqb8Td6M/view","1|GROW|Community Projects|1":"https://drive.google.com/file/d/1ueUBqf1zdTcMKVgUvvmlxhs-Bc8M0pqf/view","1|GROW|Creative Arts|2":"https://drive.google.com/file/d/1Aj-9poE1MjGBVQ-aQAt9OkG0qzZC8pAs/view","1|GROW|Humanities|1":"https://drive.google.com/file/d/1FPRP8b5HM1Z5C8uCC_ldiYO-yDhWzBkr/view","1|GROW|PSHE|1":"https://drive.google.com/file/d/11EqNfTC3hPiqG7I3NtncdjxLst9J5Rra/view","1|GROW|RE|1":"https://drive.google.com/file/d/1fSGUrPIda1kK1A-rVU9p7o7cScDyBzRN/view","1|GROW|Science|2":"https://drive.google.com/file/d/1eQVazxvzRYI2-0bCkz4nZYfI9apwJHb1/view","1|LAUNCH|Careers|1":"https://drive.google.com/file/d/1-ZqmACOU53jw5aNfX1Uv2XOuoi5oSVJS/view","1|LAUNCH|Community Projects|1":"https://drive.google.com/file/d/1-lvMPvju6JVDYfgYS8iHqgvhHukBDQjZ/view","1|LAUNCH|DT|1":"https://drive.google.com/file/d/1n2_3ZkWSgZc0Xl4gNG0xuoazPjzWDsWp/view","1|LAUNCH|Humanities|1":"https://drive.google.com/file/d/1Bmot9RHihW9fWVoxtl7XKeUlXDSqLKKf/view","1|LAUNCH|ICT|1":"https://drive.google.com/file/d/1fOhmMuQSKrhMyUnVqmvSbv8hMCxeDi18/view","1|LAUNCH|RSE|1":"https://drive.google.com/file/d/1Gv1FOjKQIqzCJ0t2zyRWlKndesqmBrdi/view","1|LAUNCH|Science|2":"https://drive.google.com/file/d/1Jw6Jv_4szTJjhSgfz39g5i3PUDNqaew1/view","1|LAUNCH|Science|3":"https://drive.google.com/file/d/1uhbYMLdeaXqJ0_E9U55e7I5Ab6VmL_eu/view","1|LAUNCH|Vocational|2":"https://drive.google.com/file/d/1vrOSGvIGwkKVy0vFHEAmf6jC_s4QLyhu/view","2|BUILD|Careers|1":"https://drive.google.com/file/d/1i5wgQhVwnvdjWk8TO-5Kb1kOV2OtuZ_i/view","2|BUILD|Community Projects|1":"https://drive.google.com/file/d/1jH389gTFiATAgd9GRrzpENyCSPG8J-pI/view","2|BUILD|Creative Arts|1":"https://drive.google.com/file/d/14BMvx44YdSE9EmQn3B8K4hSXy-iKBRKo/view","2|BUILD|Creative Arts|2":"https://drive.google.com/file/d/1TIS-zVU5Q1F6GneuDIUoyjjpAyyHFxsy/view","2|BUILD|Humanities|1":"https://drive.google.com/file/d/1Eee5jltgbbQOfT3tG9PU6rc7R7A9PKnG/view","2|BUILD|RE|1":"https://drive.google.com/file/d/1BgGKYchb5Xj4nEBgUW-hLiGpgRUE7tst/view","2|BUILD|RSHE|1":"https://drive.google.com/file/d/1H5chTYaGGxTD8ZLvU5WrCt5BnEkmG9Xn/view","2|BUILD|Science|1":"https://drive.google.com/file/d/1dXKlXq2r6bXtYg8bhhj3Xgjd3_-thhRR/view","2|BUILD|Science|2":"https://drive.google.com/file/d/1mKY53oX6OfvQRQuZUaRBt6I-IxV1J8Oy/view","2|BUILD|Vocational|1":"https://drive.google.com/file/d/1aVBzN8Xu3H3PVomzlqDnbdSuPQiIEbVy/view","2|GROW|Community Projects|1":"https://drive.google.com/file/d/1ueUBqf1zdTcMKVgUvvmlxhs-Bc8M0pqf/view","2|GROW|Creative Arts|1":"https://drive.google.com/file/d/1MiytfhVwSmcYqh1fHNlThA8VJjeRiNrF/view","2|GROW|Creative Arts|2":"https://drive.google.com/file/d/19pJIlJKJxwht2-dZUpGVa-68hlsviS6V/view","2|GROW|Humanities|1":"https://drive.google.com/file/d/1hRh3k2_gXnPxcsrfFGm4IoqRywMHQvMw/view","2|GROW|PSHE|1":"https://drive.google.com/file/d/1I3CvaArxSJU3obuOzRtj1fkroqLGqzss/view","2|GROW|RE|1":"https://drive.google.com/file/d/1k2ja_KYCFYhD6WleOhMGNNsvAgZ1sGww/view","2|GROW|Science|1":"https://drive.google.com/file/d/1EGimJLoQD04qe4K04gsv3JTNVz9pnRVf/view","2|GROW|Science|2":"https://drive.google.com/file/d/1jMbdQakiSxJOjcz6o23vAFLNzNUcik-4/view","2|LAUNCH|Careers|1":"https://drive.google.com/file/d/13uE_HpLe_PcRHNmqokRjzo_J2v5ozfdK/view","2|LAUNCH|Community Projects|1":"https://drive.google.com/file/d/1-lvMPvju6JVDYfgYS8iHqgvhHukBDQjZ/view","2|LAUNCH|DT|1":"https://drive.google.com/file/d/1Qsx__vhqUTilRZw-CiDBUfSCz1G9P3RI/view","2|LAUNCH|Humanities|1":"https://drive.google.com/file/d/1tE3xvUa3LHHGxdkv2brH9PEL0BpLxgAe/view","2|LAUNCH|ICT|1":"https://drive.google.com/file/d/1nmbBdsVfO10KDki9Jq0roQeUFbepa1RV/view","2|LAUNCH|RSE|1":"https://drive.google.com/file/d/1pV4g8yeQpVJft8t513yXacq-42CgpfTC/view","2|LAUNCH|Science|1":"https://drive.google.com/file/d/1cC8Vtc5lHn1qwY0APKJo6EvDZqMiXJgC/view","2|LAUNCH|Science|2":"https://drive.google.com/file/d/19QTxa5bsEFz2ovGJGFbboBdVY27sOdHW/view","2|LAUNCH|Science|3":"https://drive.google.com/file/d/18ZVhD-0NsvTwbPWl15pdp3gPWYr42lMK/view","2|LAUNCH|Vocational|1":"https://drive.google.com/file/d/1ZMcel1bK45gX_D-f8KZv5FhhPMZWWD75/view","2|LAUNCH|Vocational|2":"https://drive.google.com/file/d/1Go5lqbnnqgJCxpu0WL9H6qQ4jQvq8bzK/view","3|BUILD|Careers|1":"https://drive.google.com/file/d/1maFx9I3WKu_wktlq7Vn3SBnqCYvzhoQT/view","3|BUILD|Community Projects|1":"https://drive.google.com/file/d/1o1rouS4PRuVRLttVabPtXweQfbWL-YNi/view","3|BUILD|Creative Arts|1":"https://drive.google.com/file/d/1qD2m0tUW3h3Zfwb8DZw74YgtLUT8MG_k/view","3|BUILD|Creative Arts|2":"https://drive.google.com/file/d/1dZ2oscq2hWOdGvA0j8W_Pf9xwrAY1j0U/view","3|BUILD|Humanities|1":"https://drive.google.com/file/d/1b5VE3LOa_Fm05ctyNhqqeJfEWwCk7_86/view","3|BUILD|RE|1":"https://drive.google.com/file/d/1OMdt_QcZNnjjqpkb9lYDvZqH5NwtLSCp/view","3|BUILD|RSHE|1":"https://drive.google.com/file/d/1L3Eq0rhWGm6joDV3oacf6iYTP_TrVeX7/view","3|BUILD|Science|1":"https://drive.google.com/file/d/1bxBg0u7oay9ivlM6FRk6USUpbK1Qinh9/view","3|BUILD|Science|2":"https://drive.google.com/file/d/1Jc8Fl5jAM42i6-Xf6-QPHTiov3vIIvgF/view","3|BUILD|Vocational|1":"https://drive.google.com/file/d/1uaw79HK7Qoa3Wm5hwW4vG0TTlFKgOt0Q/view","3|GROW|Community Projects|1":"https://drive.google.com/file/d/1aCN7oGCrnILLh84NdcMyxpkKnnRTLtbn/view","3|GROW|Creative Arts|1":"https://drive.google.com/file/d/1k96N7A07GpCANKmvOwFRI_LqF0_UKehO/view","3|GROW|Creative Arts|2":"https://drive.google.com/file/d/1rqIU6y-CF7FSkzINAMt9QmczFgzUad4w/view","3|GROW|Humanities|1":"https://drive.google.com/file/d/17z6ZUP2c8gzAnhIKHx_ZhvKT5EEd8T1_/view","3|GROW|PSHE|1":"https://drive.google.com/file/d/1XiJFOCVW4yA-LrmsdO2YkBdoiyKVKXgB/view","3|GROW|RE|1":"https://drive.google.com/file/d/1LpbbUNeMq43g4KaSuCs_KstsJvenQOXn/view","3|GROW|Science|1":"https://drive.google.com/file/d/1qA2W5RRysbRmRb7JqUXBfqhxrHs68HRA/view","3|GROW|Science|2":"https://drive.google.com/file/d/1rw9TakLPtLbs_-5ccPUjmTCqUHT6GSIp/view","3|LAUNCH|Careers|1":"https://drive.google.com/file/d/1z6ql-4drvMZ88xfh-Vr3bgvxnZlXXF8r/view","3|LAUNCH|Community Projects|1":"https://drive.google.com/file/d/148UMdq_tfJ4xi3W2faprgfpJqIXLjJyN/view","3|LAUNCH|DT|1":"https://drive.google.com/file/d/1tt6MZRjQA24L6nghlSPgF1p0tkIJhO6b/view","3|LAUNCH|Humanities|1":"https://drive.google.com/file/d/1OFG75pGK9q_T4km-Xv2Bneu7Up8c1ER2/view","3|LAUNCH|ICT|1":"https://drive.google.com/file/d/1oCTdhhF0a3pDP7nxIxxfVo0r97jIg0Xi/view","3|LAUNCH|RSE|1":"https://drive.google.com/file/d/1Lu-Bbfz-93cgEJaUbrSOhDA0ub9JHlnD/view","3|LAUNCH|Science|1":"https://drive.google.com/file/d/1mVxlthB-6lCleILLrp6awjHA4P-JKev5/view","3|LAUNCH|Science|2":"https://drive.google.com/file/d/11FaMGPcDa582nK8T4nlwk6fLSxLxr2rI/view","3|LAUNCH|Science|3":"https://drive.google.com/file/d/1tATZeeWt_5DzempHqwJ6COfIn3hZqmrA/view","3|LAUNCH|Vocational|1":"https://drive.google.com/file/d/1Y0BVgCyt7AKQErd0k4FQruXWE2_UB8ho/view","3|LAUNCH|Vocational|2":"https://drive.google.com/file/d/1J5a4NQozc0Yx_tCH6PQ-8s-nORzztAA9/view","4|BUILD|Careers|1":"https://drive.google.com/file/d/1UdcU-1i7nKXY8POk4Jg01PGAEbOWRcF0/view","4|BUILD|Community Projects|2":"https://drive.google.com/file/d/1nGGjjuA3kFMsCtYmoLFdlaM8JpWAhLD0/view","4|GROW|Community Projects|2":"https://drive.google.com/file/d/1LB8WpJW7z26EjR7Gacb3sIaEBvXv3fJ-/view","4|LAUNCH|Community Projects|2":"https://drive.google.com/file/d/1gsHvwzz2LRugSb0sb4zKggemJ9RNE4jO/view","4|BUILD|Community Projects|1":"https://drive.google.com/file/d/1KJYfYLD74GlHJLXmn-WuCiKSzM8Pg2R2/view","4|BUILD|Creative Arts|1":"https://drive.google.com/file/d/1fI4hCJhP5Wts_3XhpE7NI2bKW1b0Idml/view","4|BUILD|Creative Arts|2":"https://drive.google.com/file/d/1fw5oStGx9XXHlM_Ii6Cbp5J-yhrXxjE_/view","4|BUILD|Humanities|1":"https://drive.google.com/file/d/1viBOfYQTwSJ00FLazDd39nPPAuOn4leU/view","4|BUILD|RE|1":"https://drive.google.com/file/d/1xPy6sX3vStQKDv3XLyL4ZcrMgWe6FRlr/view","4|BUILD|RSHE|1":"https://drive.google.com/file/d/1B54U-744ddd5BtQTcgBOBy7c3n7TOuas/view","4|BUILD|Science|1":"https://drive.google.com/file/d/1Lm7AGAtELkQHgrccw2an2gOqJb27k5yY/view","4|BUILD|Science|2":"https://drive.google.com/file/d/107NmvDp_uTQ_4sLwsaCzi27T7W7BNGID/view","4|BUILD|Vocational|1":"https://drive.google.com/file/d/1b-N34Kj5RhyV-H-BLE7AoFN3JlTEmtAt/view","4|GROW|Community Projects|1":"https://drive.google.com/file/d/14k_VpZ9sjRZGwUyhTod_DqF08i0qSCss/view","4|GROW|Creative Arts|1":"https://drive.google.com/file/d/1pyJcrCiYmi8H_N6FDat1_1RDe09MRsBm/view","4|GROW|Creative Arts|2":"https://drive.google.com/file/d/1H8iF_6dIdHQ3FJhkzTdsW5QRBtjMzYB1/view","4|GROW|Humanities|1":"https://drive.google.com/file/d/1SXRtMo0h3oh_8ezAsEucWPM3WSxPHWbY/view","4|GROW|PSHE|1":"https://drive.google.com/file/d/1iar_GQ2fLsEELEfiCdyb3T3_pB76KfCo/view","4|GROW|RE|1":"https://drive.google.com/file/d/1TMxpPrAec8QyflDPPm96IGxClD4eftlX/view","4|GROW|Science|1":"https://drive.google.com/file/d/1uYTcnrR7Xd_DC3XeiWYRoZkwqtv6Mgad/view","4|GROW|Science|2":"https://drive.google.com/file/d/1muJ8gbWpjmOof3JMIidOsk6l7QyMlBMf/view","4|LAUNCH|Careers|1":"https://drive.google.com/file/d/1UdFsAbq8RfWGcviwDtDAJvT3yaeZYJKa/view","4|LAUNCH|Community Projects|1":"https://drive.google.com/file/d/13UCD5qFb8LiY70ReeuU8jar0ykLjz9ma/view","4|LAUNCH|DT|1":"https://drive.google.com/file/d/1lDTY9ajkCCqmhYWmn-EmwGpPhIjRDlHh/view","4|LAUNCH|Humanities|1":"https://drive.google.com/file/d/1uLjrSGxGELWZjMmxQZG2anp9c5C3k3Kc/view","4|LAUNCH|ICT|1":"https://drive.google.com/file/d/1QeJTdc9kV4_A32xRbQkj9TLzqtrIKfrS/view","4|LAUNCH|RSE|1":"https://drive.google.com/file/d/1Evsijt6z21KJkuavL_Ri_GVIR4Aw4LFc/view","4|LAUNCH|Science|1":"https://drive.google.com/file/d/1Q-LTuSHxvu2NP3Y55gKI24ixhocO5ezV/view","4|LAUNCH|Science|2":"https://drive.google.com/file/d/1rO1DUUMeDWeJ4E3hLFz-NhPjhLRDEy1t/view","4|LAUNCH|Science|3":"https://drive.google.com/file/d/1Bhpu4nX2ewYzG8bB0T5Uk--kvMWC8T5v/view","4|LAUNCH|Vocational|1":"https://drive.google.com/file/d/1pbd7-_ItqNf7-1L7QlpAMq7PUAa5xgej/view","4|LAUNCH|Vocational|2":"https://drive.google.com/file/d/1rw4kaImUCwHuFNu4IEjiU-sHfWjWsZST/view","5|BUILD|Careers|1":"https://drive.google.com/file/d/1157g_qetY4SjvEJWNeLSsHsJRlOhygbj/view","5|BUILD|Community Projects|1":"https://drive.google.com/file/d/1GIgDVaUPPV2UIjCVRqedrtjhGotfRIVf/view","5|BUILD|Creative Arts|1":"https://drive.google.com/file/d/1PG6_8oaCJhCSgYptg7oA9rmNU4Dvspfq/view","5|BUILD|Creative Arts|2":"https://drive.google.com/file/d/1JQLskjdbcF2AuM9wdk3XA8Oe7eF02SWO/view","5|BUILD|Humanities|1":"https://drive.google.com/file/d/1Ymw2zmTKqQZsMNK5UzEFqOn1XWztA6pb/view","5|BUILD|RE|1":"https://drive.google.com/file/d/16dOFDp4Mz0G9yBuBunQn0Ww7EwJUOlll/view","5|BUILD|RSHE|1":"https://drive.google.com/file/d/16jkeWgZKLRHVHsEPx2rvC9hZDVZ32dDc/view","5|BUILD|Science|1":"https://drive.google.com/file/d/1Zypxn0Z85zBLqsQhnzpn7yjv0XBsbpXy/view","5|BUILD|Science|2":"https://drive.google.com/file/d/1ntonGiXWkHDfYlqbW4ZLZBxn1tiyouw_/view","5|BUILD|Vocational|1":"https://drive.google.com/file/d/1X2-ET7S1GPW0LbZF73jDEdpGzhXdxxiO/view","5|GROW|Community Projects|1":"https://drive.google.com/file/d/1UJqjlxVFPKDUB6eSHSvot3Vx-7NaLhPF/view","5|GROW|Creative Arts|1":"https://drive.google.com/file/d/1jsBT4bSNSXuWIGz2k53U2INLOZxthV-y/view","5|GROW|Creative Arts|2":"https://drive.google.com/file/d/14BiKcesNnxWSEBwhTe3PGk_n4cyzlKFQ/view","5|GROW|Humanities|1":"https://drive.google.com/file/d/1GJBkdxLrBbZu6Rl1yWqOFDowURtEZXko/view","5|GROW|PSHE|1":"https://drive.google.com/file/d/14NKjhXHeoQyINzo9OWrEjayk9waZ8QtK/view","5|GROW|RE|1":"https://drive.google.com/file/d/1H4Ald_LpYUdQRLHpE3_r60naAMwEyAho/view","5|GROW|Science|1":"https://drive.google.com/file/d/1f9TS4YWRkMaP2bpHrteyvyOYdcZZf2Fm/view","5|GROW|Science|2":"https://drive.google.com/file/d/1Z9mtzQ-blz2oyZyqgGOWhsSh6nZJx4MV/view","5|LAUNCH|Careers|1":"https://drive.google.com/file/d/1LjvkvAadA0zOPvDbHj3jBbi8CEmV5fY0/view","5|LAUNCH|Community Projects|1":"https://drive.google.com/file/d/1_58jEIVTUaqFLVLpK2oMJNcQKBMual1H/view","5|LAUNCH|DT|1":"https://drive.google.com/file/d/17do7dzKylvdWZKkVQBn4bOCReYd7n1_M/view","5|LAUNCH|Humanities|1":"https://drive.google.com/file/d/17GvVj3wiElIey7ILDIbS7DtHk386PAvx/view","5|LAUNCH|ICT|1":"https://drive.google.com/file/d/12ODlBsxAo33uSqD6e8otx1PFhAsGpT0d/view","5|LAUNCH|RSE|1":"https://drive.google.com/file/d/19XzDcClO03YnhVTPFL_1_luJgz0jeSwq/view","5|LAUNCH|Science|1":"https://drive.google.com/file/d/1BQnE1XwA57wf_n7Rhczmg-HLcanGjT4O/view","5|LAUNCH|Science|2":"https://drive.google.com/file/d/11AAar565LQvzN0B4jixQdghiee9mZhYp/view","5|LAUNCH|Science|3":"https://drive.google.com/file/d/1XAp_ZWwpDcI2xVjix60Hsfw5p8914Gg6/view","5|LAUNCH|Vocational|1":"https://drive.google.com/file/d/1QX-6qF8NnT1N3Mlq-V8Ht7j9w193HbyI/view","5|LAUNCH|Vocational|2":"https://drive.google.com/file/d/1Xcfo2g4yq8inwmlg3fAFZRT9vl_ujMEV/view","6|BUILD|Careers|1":"https://drive.google.com/file/d/10-OtNKIO4xI_mhLES3pPl9tebIDIkiIL/view","6|BUILD|Community Projects|1":"https://drive.google.com/file/d/10r-PuofzP8ZnlkvWsERBTjqJKK5_jLcT/view","6|BUILD|Creative Arts|1":"https://drive.google.com/file/d/1K-Z7UXW3PR1ZvyGQbLSXHxVugcgbjUlG/view","6|BUILD|Creative Arts|2":"https://drive.google.com/file/d/15kkVDAYt7cDBHbaWTZAs1bhx_oQGHQ-I/view","6|BUILD|Humanities|1":"https://drive.google.com/file/d/1FQCrGNKuvbzLmSjDBOh5BDxnCKF6OwMW/view","6|BUILD|RE|1":"https://drive.google.com/file/d/1bO4idiZOnZzsDgvhUBwkOL7_aQ1mb0PP/view","6|BUILD|RSHE|1":"https://drive.google.com/file/d/1BWlxxA3Zp9cCnMtilbsfg2iJMbeocugF/view","6|BUILD|Science|1":"https://drive.google.com/file/d/169y8M1yU37Sy61mMetc1nr93c7Gy7UK2/view","6|BUILD|Science|2":"https://drive.google.com/file/d/1z_5dTsOQRVhJpUUHGZKDN_CxholcNLYj/view","6|BUILD|Vocational|1":"https://drive.google.com/file/d/1KSPk5lBSQMCOBmKFDyqBiNbjkVpuyX2A/view","6|GROW|Community Projects|1":"https://drive.google.com/file/d/16QAk-1oq2nzG1Y56ErukKUGndmWduJTl/view","6|GROW|Creative Arts|1":"https://drive.google.com/file/d/1JdofsttnxiRCoWtuA3-I0v97Z0A1e2KR/view","6|GROW|Creative Arts|2":"https://drive.google.com/file/d/1pnn1bC0-Y4JZ9frSO__zmEs1n7saGZ4D/view","6|GROW|Humanities|1":"https://drive.google.com/file/d/1c32yZiOAQqRHexZcHtDrtwP3Uu_56R4Q/view","6|GROW|PSHE|1":"https://drive.google.com/file/d/1rqYE2mNefjNRz6FeXGKiO9dJdgZOca9k/view","6|GROW|RE|1":"https://drive.google.com/file/d/1UUp0cvp7vzt2Mo09VkXrS5NPf3WDA3vB/view","6|GROW|Science|1":"https://drive.google.com/file/d/18MnYCbo02xndcfwKKbQcFj1nj8KUMRs_/view","6|GROW|Science|2":"https://drive.google.com/file/d/1FHD4B23HPfl0QVtzXufL-wmrEchXkhL9/view","6|LAUNCH|Careers|1":"https://drive.google.com/file/d/10NOX2vrD67rOO9k2nmF-PVVnnDue2JKD/view","6|LAUNCH|Community Projects|1":"https://drive.google.com/file/d/1BFkREe-I3YejKQEgOo6oNkfewC4jOQRJ/view","6|LAUNCH|DT|1":"https://drive.google.com/file/d/1uLywnPcBQyc_rM7rP_7RVAXfuPyGxZ8o/view","6|LAUNCH|Humanities|1":"https://drive.google.com/file/d/1yhKGtH8XLLQKp9QcDmhRke4FC3qSJWUN/view","6|LAUNCH|ICT|1":"https://drive.google.com/file/d/1k7-MGbC_j6tN8mMeLHltnNVJX3cvOSBG/view","6|LAUNCH|RSE|1":"https://drive.google.com/file/d/1EgYOJZRzkdo13lmIwVZmrQQjlRusd9rg/view","6|LAUNCH|Science|1":"https://drive.google.com/file/d/19512FOpgp7elLuz6z6ZLFzqX0uxId-lI/view","6|LAUNCH|Science|2":"https://drive.google.com/file/d/17E27IlWQUH84HDOxC1JMRHV4eSZizzoy/view","6|LAUNCH|Science|3":"https://drive.google.com/file/d/1k-1QaSS6zO7f8X8YqSQXAhF2sAQqvRO5/view","6|LAUNCH|Vocational|1":"https://drive.google.com/file/d/1rg3FZ0wnmeVB3wQKksMXHmUIxXNexpb0/view","6|LAUNCH|Vocational|2":"https://drive.google.com/file/d/1KjIE4gZ3BGRI6V4AFEWIzcSNUSCzBJjG/view","7|BUILD|Careers|1":"https://drive.google.com/file/d/14raKHWeWcAs8B4Pl3IdqVINPoRujWaM6/view","7|BUILD|Community Projects|1":"https://drive.google.com/file/d/1wtoWcSE93tktDA9opCBFz1GD77prelyt/view","7|BUILD|Creative Arts|1":"https://drive.google.com/file/d/14MuFFCeoHPbKb7PyxBW-5TQ7HUcCZP55/view","7|BUILD|Creative Arts|2":"https://drive.google.com/file/d/13jIjuev5nxA-VCJ0mqsiWn_EaFC0DjRz/view","7|BUILD|Humanities|1":"https://drive.google.com/file/d/1c-J899-8stRTaq4kUrwuPFUSXcxZG4KB/view","7|BUILD|RE|1":"https://drive.google.com/file/d/1Gvdur0QIKgw1ADhbJd4ipr4mVGCYrtOx/view","7|BUILD|RSHE|1":"https://drive.google.com/file/d/1UAL573vfL03LcXGZ8kR3ccMv8-LEsEGd/view","7|BUILD|Science|1":"https://drive.google.com/file/d/1r33yFsj4CvC3OAncVSqhOZVG--K9jd0z/view","7|BUILD|Science|2":"https://drive.google.com/file/d/1c9BcBQSStnR43zLJ0vF4XRVusKp3LS7O/view","7|BUILD|Vocational|1":"https://drive.google.com/file/d/1E1yI8b0ANOgUCQHyeZhhGL0xk0yrV2_Z/view","7|GROW|Community Projects|1":"https://drive.google.com/file/d/1QDyILKTT-MR0UqQ5SSc0lR7rlCpC5aVT/view","7|GROW|Creative Arts|1":"https://drive.google.com/file/d/141Y6-HGdUD2ITmSxSQmBX5-e77n8RwzA/view","7|GROW|Creative Arts|2":"https://drive.google.com/file/d/1ZXduvQDU90tGv9StSVM5o8_Nl5a-e6qD/view","7|GROW|Humanities|1":"https://drive.google.com/file/d/1D_pL3aKG77h0DNwSvR8RbUmpuX0y-h2X/view","7|GROW|PSHE|1":"https://drive.google.com/file/d/18cLgx8euQHfl_qkrIPjvfBM0tx1OJHe-/view","7|GROW|RE|1":"https://drive.google.com/file/d/1_I1H2STAg9mTAeHjnKYVs7ie3ep37uDw/view","7|GROW|Science|1":"https://drive.google.com/file/d/1f-yUIEg4Fges72VqAJKg812uDqBSASRQ/view","7|GROW|Science|2":"https://drive.google.com/file/d/1WH1bIckQb9OO5P0bNn75wjXl8sA8gy-5/view","7|LAUNCH|Careers|1":"https://drive.google.com/file/d/1r-8bJprMQI_ZWlYHTpgg-yMv1f9nEvhA/view","7|LAUNCH|Community Projects|1":"https://drive.google.com/file/d/1RmxvrSMx6t9I1Jjxek5zx36iPmr1KRlB/view","7|LAUNCH|DT|1":"https://drive.google.com/file/d/1CO-UjHierAjcSjU99B3yvOFd6VpC2i3p/view","7|LAUNCH|Humanities|1":"https://drive.google.com/file/d/1A6gn1z4hL5qzkizXLxOe2sdJSgCP2u3G/view","7|LAUNCH|ICT|1":"https://drive.google.com/file/d/1exUfNEGsm53X344LnmWxraxeejJlvavO/view","7|LAUNCH|RSE|1":"https://drive.google.com/file/d/12zNn0UQbn94-Fw6UebSfohlYYvgNkrEe/view","7|LAUNCH|Science|1":"https://drive.google.com/file/d/1LxjpMYd-pFLVqwllg2HR4w05ImUx-2zr/view","7|LAUNCH|Science|2":"https://drive.google.com/file/d/1Z-tu5gK4aNLl7HfjgHK8vkCQNXnyKDM2/view","7|LAUNCH|Science|3":"https://drive.google.com/file/d/1CfJSJTBXh6HJBGfTzX8D-0mJT9xKb3OQ/view","7|LAUNCH|Vocational|1":"https://drive.google.com/file/d/1eVZxTIIj1rF7wPmtk2yt5UDqlPT56uHT/view","7|LAUNCH|Vocational|2":"https://drive.google.com/file/d/1IDnMcG85qiNmWKdzuMKZXYmQI5movvKc/view"};
+var PRELOAD={"1|BUILD|Careers|1":"https://drive.google.com/file/d/1PiNei2czWTcaMhM0jOqaJUI7XGf8DfGW/view","1|BUILD|Community Projects|1":"https://drive.google.com/file/d/1jH389gTFiATAgd9GRrzpENyCSPG8J-pI/view","1|BUILD|Creative Arts|2":"https://drive.google.com/file/d/1SydDviWTGOAkK3c-_HuA1alFqNm8PArK/view","1|BUILD|Humanities|1":"https://drive.google.com/file/d/15bvXThlsAkCuGr4c6Z8J6c7Ihn5gyqsp/view","1|BUILD|RE|1":"https://drive.google.com/file/d/1o-RQgyGvEolPu3KJdLsGOewy4BucTCqf/view","1|BUILD|RSHE|1":"https://drive.google.com/file/d/15Rpe_xUsZyglfHzNYvJ9YrgPWE9CP8Hb/view","1|BUILD|Science|2":"https://drive.google.com/file/d/1IrfEAe0DokvhMc2oZCf-hKtTbLVy_kBU/view","1|BUILD|Vocational|1":"https://drive.google.com/file/d/1MJwu6OO7Kxa-yxqOHOKoIMBpBqb8Td6M/view","1|GROW|Community Projects|1":"https://drive.google.com/file/d/1ueUBqf1zdTcMKVgUvvmlxhs-Bc8M0pqf/view","1|GROW|Creative Arts|2":"https://drive.google.com/file/d/1Aj-9poE1MjGBVQ-aQAt9OkG0qzZC8pAs/view","1|GROW|Humanities|1":"https://drive.google.com/file/d/1FPRP8b5HM1Z5C8uCC_ldiYO-yDhWzBkr/view","1|GROW|PSHE|1":"https://drive.google.com/file/d/11EqNfTC3hPiqG7I3NtncdjxLst9J5Rra/view","1|GROW|RE|1":"https://drive.google.com/file/d/1fSGUrPIda1kK1A-rVU9p7o7cScDyBzRN/view","1|GROW|Science|2":"https://drive.google.com/file/d/1eQVazxvzRYI2-0bCkz4nZYfI9apwJHb1/view","1|LAUNCH|Careers|1":"https://drive.google.com/file/d/1-ZqmACOU53jw5aNfX1Uv2XOuoi5oSVJS/view","1|LAUNCH|Community Projects|1":"https://drive.google.com/file/d/1-lvMPvju6JVDYfgYS8iHqgvhHukBDQjZ/view","1|LAUNCH|DT|1":"https://drive.google.com/file/d/1n2_3ZkWSgZc0Xl4gNG0xuoazPjzWDsWp/view","1|LAUNCH|Humanities|1":"https://drive.google.com/file/d/1Bmot9RHihW9fWVoxtl7XKeUlXDSqLKKf/view","1|LAUNCH|ICT|1":"https://drive.google.com/file/d/1fOhmMuQSKrhMyUnVqmvSbv8hMCxeDi18/view","1|LAUNCH|RSE|1":"https://drive.google.com/file/d/1Gv1FOjKQIqzCJ0t2zyRWlKndesqmBrdi/view","1|LAUNCH|Science|2":"https://drive.google.com/file/d/1Jw6Jv_4szTJjhSgfz39g5i3PUDNqaew1/view","1|LAUNCH|Science|3":"https://drive.google.com/file/d/1uhbYMLdeaXqJ0_E9U55e7I5Ab6VmL_eu/view","1|LAUNCH|Vocational|2":"https://drive.google.com/file/d/1vrOSGvIGwkKVy0vFHEAmf6jC_s4QLyhu/view","2|BUILD|Careers|1":"https://drive.google.com/file/d/1i5wgQhVwnvdjWk8TO-5Kb1kOV2OtuZ_i/view","2|BUILD|Community Projects|1":"https://drive.google.com/file/d/1jH389gTFiATAgd9GRrzpENyCSPG8J-pI/view","2|BUILD|Creative Arts|1":"https://drive.google.com/file/d/14BMvx44YdSE9EmQn3B8K4hSXy-iKBRKo/view","2|BUILD|Creative Arts|2":"https://drive.google.com/file/d/1TIS-zVU5Q1F6GneuDIUoyjjpAyyHFxsy/view","2|BUILD|Humanities|1":"https://drive.google.com/file/d/1Eee5jltgbbQOfT3tG9PU6rc7R7A9PKnG/view","2|BUILD|RE|1":"https://drive.google.com/file/d/1BgGKYchb5Xj4nEBgUW-hLiGpgRUE7tst/view","2|BUILD|RSHE|1":"https://drive.google.com/file/d/1H5chTYaGGxTD8ZLvU5WrCt5BnEkmG9Xn/view","2|BUILD|Science|1":"https://drive.google.com/file/d/1dXKlXq2r6bXtYg8bhhj3Xgjd3_-thhRR/view","2|BUILD|Science|2":"https://drive.google.com/file/d/1mKY53oX6OfvQRQuZUaRBt6I-IxV1J8Oy/view","2|BUILD|Vocational|1":"https://drive.google.com/file/d/1aVBzN8Xu3H3PVomzlqDnbdSuPQiIEbVy/view","2|GROW|Community Projects|1":"https://drive.google.com/file/d/1ueUBqf1zdTcMKVgUvvmlxhs-Bc8M0pqf/view","2|GROW|Creative Arts|1":"https://drive.google.com/file/d/1MiytfhVwSmcYqh1fHNlThA8VJjeRiNrF/view","2|GROW|Creative Arts|2":"https://drive.google.com/file/d/19pJIlJKJxwht2-dZUpGVa-68hlsviS6V/view","2|GROW|Humanities|1":"https://drive.google.com/file/d/1hRh3k2_gXnPxcsrfFGm4IoqRywMHQvMw/view","2|GROW|PSHE|1":"https://drive.google.com/file/d/1I3CvaArxSJU3obuOzRtj1fkroqLGqzss/view","2|GROW|RE|1":"https://drive.google.com/file/d/1k2ja_KYCFYhD6WleOhMGNNsvAgZ1sGww/view","2|GROW|Science|1":"https://drive.google.com/file/d/1EGimJLoQD04qe4K04gsv3JTNVz9pnRVf/view","2|GROW|Science|2":"https://drive.google.com/file/d/1jMbdQakiSxJOjcz6o23vAFLNzNUcik-4/view","2|LAUNCH|Careers|1":"https://drive.google.com/file/d/13uE_HpLe_PcRHNmqokRjzo_J2v5ozfdK/view","2|LAUNCH|Community Projects|1":"https://drive.google.com/file/d/1-lvMPvju6JVDYfgYS8iHqgvhHukBDQjZ/view","2|LAUNCH|DT|1":"https://drive.google.com/file/d/1Qsx__vhqUTilRZw-CiDBUfSCz1G9P3RI/view","2|LAUNCH|Humanities|1":"https://drive.google.com/file/d/1tE3xvUa3LHHGxdkv2brH9PEL0BpLxgAe/view","2|LAUNCH|ICT|1":"https://drive.google.com/file/d/1nmbBdsVfO10KDki9Jq0roQeUFbepa1RV/view","2|LAUNCH|RSE|1":"https://drive.google.com/file/d/1pV4g8yeQpVJft8t513yXacq-42CgpfTC/view","2|LAUNCH|Science|1":"https://drive.google.com/file/d/1cC8Vtc5lHn1qwY0APKJo6EvDZqMiXJgC/view","2|LAUNCH|Science|2":"https://drive.google.com/file/d/19QTxa5bsEFz2ovGJGFbboBdVY27sOdHW/view","2|LAUNCH|Science|3":"https://drive.google.com/file/d/18ZVhD-0NsvTwbPWl15pdp3gPWYr42lMK/view","2|LAUNCH|Vocational|1":"https://drive.google.com/file/d/1ZMcel1bK45gX_D-f8KZv5FhhPMZWWD75/view","2|LAUNCH|Vocational|2":"https://drive.google.com/file/d/1Go5lqbnnqgJCxpu0WL9H6qQ4jQvq8bzK/view","3|BUILD|Careers|1":"https://drive.google.com/file/d/1maFx9I3WKu_wktlq7Vn3SBnqCYvzhoQT/view","3|BUILD|Community Projects|1":"https://drive.google.com/file/d/1o1rouS4PRuVRLttVabPtXweQfbWL-YNi/view","3|BUILD|Creative Arts|1":"https://drive.google.com/file/d/1qD2m0tUW3h3Zfwb8DZw74YgtLUT8MG_k/view","3|BUILD|Creative Arts|2":"https://drive.google.com/file/d/1dZ2oscq2hWOdGvA0j8W_Pf9xwrAY1j0U/view","3|BUILD|Humanities|1":"https://drive.google.com/file/d/1b5VE3LOa_Fm05ctyNhqqeJfEWwCk7_86/view","3|BUILD|RE|1":"https://drive.google.com/file/d/1OMdt_QcZNnjjqpkb9lYDvZqH5NwtLSCp/view","3|BUILD|RSHE|1":"https://drive.google.com/file/d/1L3Eq0rhWGm6joDV3oacf6iYTP_TrVeX7/view","3|BUILD|Science|1":"https://drive.google.com/file/d/1bxBg0u7oay9ivlM6FRk6USUpbK1Qinh9/view","3|BUILD|Science|2":"https://drive.google.com/file/d/1Jc8Fl5jAM42i6-Xf6-QPHTiov3vIIvgF/view","3|BUILD|Vocational|1":"https://drive.google.com/file/d/1uaw79HK7Qoa3Wm5hwW4vG0TTlFKgOt0Q/view","3|GROW|Community Projects|1":"https://drive.google.com/file/d/1aCN7oGCrnILLh84NdcMyxpkKnnRTLtbn/view","3|GROW|Creative Arts|1":"https://drive.google.com/file/d/1k96N7A07GpCANKmvOwFRI_LqF0_UKehO/view","3|GROW|Creative Arts|2":"https://drive.google.com/file/d/1rqIU6y-CF7FSkzINAMt9QmczFgzUad4w/view","3|GROW|Humanities|1":"https://drive.google.com/file/d/17z6ZUP2c8gzAnhIKHx_ZhvKT5EEd8T1_/view","3|GROW|PSHE|1":"https://drive.google.com/file/d/1XiJFOCVW4yA-LrmsdO2YkBdoiyKVKXgB/view","3|GROW|RE|1":"https://drive.google.com/file/d/1LpbbUNeMq43g4KaSuCs_KstsJvenQOXn/view","3|GROW|Science|1":"https://drive.google.com/file/d/1qA2W5RRysbRmRb7JqUXBfqhxrHs68HRA/view","3|GROW|Science|2":"https://drive.google.com/file/d/1rw9TakLPtLbs_-5ccPUjmTCqUHT6GSIp/view","3|LAUNCH|Careers|1":"https://drive.google.com/file/d/1z6ql-4drvMZ88xfh-Vr3bgvxnZlXXF8r/view","3|LAUNCH|Community Projects|1":"https://drive.google.com/file/d/148UMdq_tfJ4xi3W2faprgfpJqIXLjJyN/view","3|LAUNCH|DT|1":"https://drive.google.com/file/d/1tt6MZRjQA24L6nghlSPgF1p0tkIJhO6b/view","3|LAUNCH|Humanities|1":"https://drive.google.com/file/d/1OFG75pGK9q_T4km-Xv2Bneu7Up8c1ER2/view","3|LAUNCH|ICT|1":"https://drive.google.com/file/d/1oCTdhhF0a3pDP7nxIxxfVo0r97jIg0Xi/view","3|LAUNCH|RSE|1":"https://drive.google.com/file/d/1Lu-Bbfz-93cgEJaUbrSOhDA0ub9JHlnD/view","3|LAUNCH|Science|1":"https://drive.google.com/file/d/1mVxlthB-6lCleILLrp6awjHA4P-JKev5/view","3|LAUNCH|Science|2":"https://drive.google.com/file/d/11FaMGPcDa582nK8T4nlwk6fLSxLxr2rI/view","3|LAUNCH|Science|3":"https://drive.google.com/file/d/1tATZeeWt_5DzempHqwJ6COfIn3hZqmrA/view","3|LAUNCH|Vocational|1":"https://drive.google.com/file/d/1Y0BVgCyt7AKQErd0k4FQruXWE2_UB8ho/view","3|LAUNCH|Vocational|2":"https://drive.google.com/file/d/1J5a4NQozc0Yx_tCH6PQ-8s-nORzztAA9/view","4|BUILD|Careers|1":"https://drive.google.com/file/d/1UdcU-1i7nKXY8POk4Jg01PGAEbOWRcF0/view","4|BUILD|Community Projects|2":"https://drive.google.com/file/d/1nGGjjuA3kFMsCtYmoLFdlaM8JpWAhLD0/view","4|GROW|Community Projects|2":"https://drive.google.com/file/d/1LB8WpJW7z26EjR7Gacb3sIaEBvXv3fJ-/view","4|LAUNCH|Community Projects|2":"https://drive.google.com/file/d/1gsHvwzz2LRugSb0sb4zKggemJ9RNE4jO/view","4|BUILD|Community Projects|1":"https://drive.google.com/file/d/1KJYfYLD74GlHJLXmn-WuCiKSzM8Pg2R2/view","4|BUILD|Creative Arts|1":"https://drive.google.com/file/d/1fI4hCJhP5Wts_3XhpE7NI2bKW1b0Idml/view","4|BUILD|Creative Arts|2":"https://drive.google.com/file/d/1fw5oStGx9XXHlM_Ii6Cbp5J-yhrXxjE_/view","4|BUILD|Humanities|1":"https://drive.google.com/file/d/1viBOfYQTwSJ00FLazDd39nPPAuOn4leU/view","4|BUILD|RE|1":"https://drive.google.com/file/d/1xPy6sX3vStQKDv3XLyL4ZcrMgWe6FRlr/view","4|BUILD|RSHE|1":"https://drive.google.com/file/d/1B54U-744ddd5BtQTcgBOBy7c3n7TOuas/view","4|BUILD|Science|1":"https://drive.google.com/file/d/1Lm7AGAtELkQHgrccw2an2gOqJb27k5yY/view","4|BUILD|Science|2":"https://drive.google.com/file/d/107NmvDp_uTQ_4sLwsaCzi27T7W7BNGID/view","4|BUILD|Vocational|1":"https://drive.google.com/file/d/1b-N34Kj5RhyV-H-BLE7AoFN3JlTEmtAt/view","4|GROW|Community Projects|1":"https://drive.google.com/file/d/14k_VpZ9sjRZGwUyhTod_DqF08i0qSCss/view","4|GROW|Creative Arts|1":"https://drive.google.com/file/d/1pyJcrCiYmi8H_N6FDat1_1RDe09MRsBm/view","4|GROW|Creative Arts|2":"https://drive.google.com/file/d/1H8iF_6dIdHQ3FJhkzTdsW5QRBtjMzYB1/view","4|GROW|Humanities|1":"https://drive.google.com/file/d/1SXRtMo0h3oh_8ezAsEucWPM3WSxPHWbY/view","4|GROW|PSHE|1":"https://drive.google.com/file/d/1iar_GQ2fLsEELEfiCdyb3T3_pB76KfCo/view","4|GROW|RE|1":"https://drive.google.com/file/d/1TMxpPrAec8QyflDPPm96IGxClD4eftlX/view","4|GROW|Science|1":"https://drive.google.com/file/d/1uYTcnrR7Xd_DC3XeiWYRoZkwqtv6Mgad/view","4|GROW|Science|2":"https://drive.google.com/file/d/1muJ8gbWpjmOof3JMIidOsk6l7QyMlBMf/view","4|LAUNCH|Careers|1":"https://drive.google.com/file/d/1UdFsAbq8RfWGcviwDtDAJvT3yaeZYJKa/view","4|LAUNCH|Community Projects|1":"https://drive.google.com/file/d/13UCD5qFb8LiY70ReeuU8jar0ykLjz9ma/view","4|LAUNCH|DT|1":"https://drive.google.com/file/d/1lDTY9ajkCCqmhYWmn-EmwGpPhIjRDlHh/view","4|LAUNCH|Humanities|1":"https://drive.google.com/file/d/1uLjrSGxGELWZjMmxQZG2anp9c5C3k3Kc/view","4|LAUNCH|ICT|1":"https://drive.google.com/file/d/1QeJTdc9kV4_A32xRbQkj9TLzqtrIKfrS/view","4|LAUNCH|RSE|1":"https://drive.google.com/file/d/1Evsijt6z21KJkuavL_Ri_GVIR4Aw4LFc/view","4|LAUNCH|Science|1":"https://drive.google.com/file/d/1Q-LTuSHxvu2NP3Y55gKI24ixhocO5ezV/view","4|LAUNCH|Science|2":"https://drive.google.com/file/d/1rO1DUUMeDWeJ4E3hLFz-NhPjhLRDEy1t/view","4|LAUNCH|Science|3":"https://drive.google.com/file/d/1Bhpu4nX2ewYzG8bB0T5Uk--kvMWC8T5v/view","4|LAUNCH|Vocational|1":"https://drive.google.com/file/d/1pbd7-_ItqNf7-1L7QlpAMq7PUAa5xgej/view","4|LAUNCH|Vocational|2":"https://drive.google.com/file/d/1rw4kaImUCwHuFNu4IEjiU-sHfWjWsZST/view","5|BUILD|Careers|1":"https://drive.google.com/file/d/1UdcU-1i7nKXY8POk4Jg01PGAEbOWRcF0/view","5|BUILD|Community Projects|1":"https://drive.google.com/file/d/1GIgDVaUPPV2UIjCVRqedrtjhGotfRIVf/view","5|BUILD|Creative Arts|1":"https://drive.google.com/file/d/1PG6_8oaCJhCSgYptg7oA9rmNU4Dvspfq/view","5|BUILD|Creative Arts|2":"https://drive.google.com/file/d/1PG6_8oaCJhCSgYptg7oA9rmNU4Dvspfq/view","5|BUILD|Humanities|1":"https://drive.google.com/file/d/1Ymw2zmTKqQZsMNK5UzEFqOn1XWztA6pb/view","5|BUILD|RE|1":"https://drive.google.com/file/d/1xPy6sX3vStQKDv3XLyL4ZcrMgWe6FRlr/view","5|BUILD|RSHE|1":"https://drive.google.com/file/d/16jkeWgZKLRHVHsEPx2rvC9hZDVZ32dDc/view","5|BUILD|Science|1":"https://drive.google.com/file/d/1Zypxn0Z85zBLqsQhnzpn7yjv0XBsbpXy/view","5|BUILD|Science|2":"https://drive.google.com/file/d/1Zypxn0Z85zBLqsQhnzpn7yjv0XBsbpXy/view","5|BUILD|Vocational|1":"https://drive.google.com/file/d/1b-N34Kj5RhyV-H-BLE7AoFN3JlTEmtAt/view","5|GROW|Community Projects|1":"https://drive.google.com/file/d/1UJqjlxVFPKDUB6eSHSvot3Vx-7NaLhPF/view","5|GROW|Creative Arts|1":"https://drive.google.com/file/d/1jsBT4bSNSXuWIGz2k53U2INLOZxthV-y/view","5|GROW|Creative Arts|2":"https://drive.google.com/file/d/14BiKcesNnxWSEBwhTe3PGk_n4cyzlKFQ/view","5|GROW|Humanities|1":"https://drive.google.com/file/d/1GJBkdxLrBbZu6Rl1yWqOFDowURtEZXko/view","5|GROW|PSHE|1":"https://drive.google.com/file/d/14NKjhXHeoQyINzo9OWrEjayk9waZ8QtK/view","5|GROW|RE|1":"https://drive.google.com/file/d/1TMxpPrAec8QyflDPPm96IGxClD4eftlX/view","5|GROW|Science|1":"https://drive.google.com/file/d/1muJ8gbWpjmOof3JMIidOsk6l7QyMlBMf/view","5|GROW|Science|2":"https://drive.google.com/file/d/1f9TS4YWRkMaP2bpHrteyvyOYdcZZf2Fm/view","5|LAUNCH|Careers|1":"https://drive.google.com/file/d/1LjvkvAadA0zOPvDbHj3jBbi8CEmV5fY0/view","5|LAUNCH|Community Projects|1":"https://drive.google.com/file/d/1_58jEIVTUaqFLVLpK2oMJNcQKBMual1H/view","5|LAUNCH|DT|1":"https://drive.google.com/file/d/17do7dzKylvdWZKkVQBn4bOCReYd7n1_M/view","5|LAUNCH|Humanities|1":"https://drive.google.com/file/d/17GvVj3wiElIey7ILDIbS7DtHk386PAvx/view","5|LAUNCH|ICT|1":"https://drive.google.com/file/d/12ODlBsxAo33uSqD6e8otx1PFhAsGpT0d/view","5|LAUNCH|RSE|1":"https://drive.google.com/file/d/19XzDcClO03YnhVTPFL_1_luJgz0jeSwq/view","5|LAUNCH|Science|1":"https://drive.google.com/file/d/1Bhpu4nX2ewYzG8bB0T5Uk--kvMWC8T5v/view","5|LAUNCH|Science|2":"https://drive.google.com/file/d/1BQnE1XwA57wf_n7Rhczmg-HLcanGjT4O/view","5|LAUNCH|Science|3":"https://drive.google.com/file/d/1XAp_ZWwpDcI2xVjix60Hsfw5p8914Gg6/view","5|LAUNCH|Vocational|1":"https://drive.google.com/file/d/1rw4kaImUCwHuFNu4IEjiU-sHfWjWsZST/view","5|LAUNCH|Vocational|2":"https://drive.google.com/file/d/1QX-6qF8NnT1N3Mlq-V8Ht7j9w193HbyI/view","6|BUILD|Careers|1":"https://drive.google.com/file/d/10-OtNKIO4xI_mhLES3pPl9tebIDIkiIL/view","6|BUILD|Community Projects|1":"https://drive.google.com/file/d/10r-PuofzP8ZnlkvWsERBTjqJKK5_jLcT/view","6|BUILD|Creative Arts|1":"https://drive.google.com/file/d/1K-Z7UXW3PR1ZvyGQbLSXHxVugcgbjUlG/view","6|BUILD|Creative Arts|2":"https://drive.google.com/file/d/15kkVDAYt7cDBHbaWTZAs1bhx_oQGHQ-I/view","6|BUILD|Humanities|1":"https://drive.google.com/file/d/1FQCrGNKuvbzLmSjDBOh5BDxnCKF6OwMW/view","6|BUILD|RE|1":"https://drive.google.com/file/d/1bO4idiZOnZzsDgvhUBwkOL7_aQ1mb0PP/view","6|BUILD|RSHE|1":"https://drive.google.com/file/d/1BWlxxA3Zp9cCnMtilbsfg2iJMbeocugF/view","6|BUILD|Science|1":"https://drive.google.com/file/d/169y8M1yU37Sy61mMetc1nr93c7Gy7UK2/view","6|BUILD|Science|2":"https://drive.google.com/file/d/1z_5dTsOQRVhJpUUHGZKDN_CxholcNLYj/view","6|BUILD|Vocational|1":"https://drive.google.com/file/d/1X2-ET7S1GPW0LbZF73jDEdpGzhXdxxiO/view","6|GROW|Community Projects|1":"https://drive.google.com/file/d/16QAk-1oq2nzG1Y56ErukKUGndmWduJTl/view","6|GROW|Creative Arts|1":"https://drive.google.com/file/d/1JdofsttnxiRCoWtuA3-I0v97Z0A1e2KR/view","6|GROW|Creative Arts|2":"https://drive.google.com/file/d/1pnn1bC0-Y4JZ9frSO__zmEs1n7saGZ4D/view","6|GROW|Humanities|1":"https://drive.google.com/file/d/1c32yZiOAQqRHexZcHtDrtwP3Uu_56R4Q/view","6|GROW|PSHE|1":"https://drive.google.com/file/d/1rqYE2mNefjNRz6FeXGKiO9dJdgZOca9k/view","6|GROW|RE|1":"https://drive.google.com/file/d/1H4Ald_LpYUdQRLHpE3_r60naAMwEyAho/view","6|GROW|Science|1":"https://drive.google.com/file/d/1Z9mtzQ-blz2oyZyqgGOWhsSh6nZJx4MV/view","6|GROW|Science|2":"https://drive.google.com/file/d/18MnYCbo02xndcfwKKbQcFj1nj8KUMRs_/view","6|LAUNCH|Careers|1":"https://drive.google.com/file/d/10NOX2vrD67rOO9k2nmF-PVVnnDue2JKD/view","6|LAUNCH|Community Projects|1":"https://drive.google.com/file/d/1BFkREe-I3YejKQEgOo6oNkfewC4jOQRJ/view","6|LAUNCH|DT|1":"https://drive.google.com/file/d/1uLywnPcBQyc_rM7rP_7RVAXfuPyGxZ8o/view","6|LAUNCH|Humanities|1":"https://drive.google.com/file/d/1yhKGtH8XLLQKp9QcDmhRke4FC3qSJWUN/view","6|LAUNCH|ICT|1":"https://drive.google.com/file/d/1k7-MGbC_j6tN8mMeLHltnNVJX3cvOSBG/view","6|LAUNCH|RSE|1":"https://drive.google.com/file/d/1EgYOJZRzkdo13lmIwVZmrQQjlRusd9rg/view","6|LAUNCH|Science|1":"https://drive.google.com/file/d/19512FOpgp7elLuz6z6ZLFzqX0uxId-lI/view","6|LAUNCH|Science|2":"https://drive.google.com/file/d/17E27IlWQUH84HDOxC1JMRHV4eSZizzoy/view","6|LAUNCH|Science|3":"https://drive.google.com/file/d/1k-1QaSS6zO7f8X8YqSQXAhF2sAQqvRO5/view","6|LAUNCH|Vocational|1":"https://drive.google.com/file/d/1Xcfo2g4yq8inwmlg3fAFZRT9vl_ujMEV/view","6|LAUNCH|Vocational|2":"https://drive.google.com/file/d/1KjIE4gZ3BGRI6V4AFEWIzcSNUSCzBJjG/view","7|BUILD|Careers|1":"https://drive.google.com/file/d/14raKHWeWcAs8B4Pl3IdqVINPoRujWaM6/view","7|BUILD|Community Projects|1":"https://drive.google.com/file/d/1wtoWcSE93tktDA9opCBFz1GD77prelyt/view","7|BUILD|Creative Arts|1":"https://drive.google.com/file/d/14MuFFCeoHPbKb7PyxBW-5TQ7HUcCZP55/view","7|BUILD|Creative Arts|2":"https://drive.google.com/file/d/13jIjuev5nxA-VCJ0mqsiWn_EaFC0DjRz/view","7|BUILD|Humanities|1":"https://drive.google.com/file/d/1c-J899-8stRTaq4kUrwuPFUSXcxZG4KB/view","7|BUILD|RE|1":"https://drive.google.com/file/d/1Gvdur0QIKgw1ADhbJd4ipr4mVGCYrtOx/view","7|BUILD|RSHE|1":"https://drive.google.com/file/d/1UAL573vfL03LcXGZ8kR3ccMv8-LEsEGd/view","7|BUILD|Science|1":"https://drive.google.com/file/d/1r33yFsj4CvC3OAncVSqhOZVG--K9jd0z/view","7|BUILD|Science|2":"https://drive.google.com/file/d/1c9BcBQSStnR43zLJ0vF4XRVusKp3LS7O/view","7|BUILD|Vocational|1":"https://drive.google.com/file/d/1E1yI8b0ANOgUCQHyeZhhGL0xk0yrV2_Z/view","7|GROW|Community Projects|1":"https://drive.google.com/file/d/1QDyILKTT-MR0UqQ5SSc0lR7rlCpC5aVT/view","7|GROW|Creative Arts|1":"https://drive.google.com/file/d/141Y6-HGdUD2ITmSxSQmBX5-e77n8RwzA/view","7|GROW|Creative Arts|2":"https://drive.google.com/file/d/1ZXduvQDU90tGv9StSVM5o8_Nl5a-e6qD/view","7|GROW|Humanities|1":"https://drive.google.com/file/d/1D_pL3aKG77h0DNwSvR8RbUmpuX0y-h2X/view","7|GROW|PSHE|1":"https://drive.google.com/file/d/18cLgx8euQHfl_qkrIPjvfBM0tx1OJHe-/view","7|GROW|RE|1":"https://drive.google.com/file/d/1UUp0cvp7vzt2Mo09VkXrS5NPf3WDA3vB/view","7|GROW|Science|1":"https://drive.google.com/file/d/1f-yUIEg4Fges72VqAJKg812uDqBSASRQ/view","7|GROW|Science|2":"https://drive.google.com/file/d/1WH1bIckQb9OO5P0bNn75wjXl8sA8gy-5/view","7|LAUNCH|Careers|1":"https://drive.google.com/file/d/1r-8bJprMQI_ZWlYHTpgg-yMv1f9nEvhA/view","7|LAUNCH|Community Projects|1":"https://drive.google.com/file/d/1RmxvrSMx6t9I1Jjxek5zx36iPmr1KRlB/view","7|LAUNCH|DT|1":"https://drive.google.com/file/d/1CO-UjHierAjcSjU99B3yvOFd6VpC2i3p/view","7|LAUNCH|Humanities|1":"https://drive.google.com/file/d/1A6gn1z4hL5qzkizXLxOe2sdJSgCP2u3G/view","7|LAUNCH|ICT|1":"https://drive.google.com/file/d/1exUfNEGsm53X344LnmWxraxeejJlvavO/view","7|LAUNCH|RSE|1":"https://drive.google.com/file/d/12zNn0UQbn94-Fw6UebSfohlYYvgNkrEe/view","7|LAUNCH|Science|1":"https://drive.google.com/file/d/1LxjpMYd-pFLVqwllg2HR4w05ImUx-2zr/view","7|LAUNCH|Science|2":"https://drive.google.com/file/d/1Z-tu5gK4aNLl7HfjgHK8vkCQNXnyKDM2/view","7|LAUNCH|Science|3":"https://drive.google.com/file/d/1CfJSJTBXh6HJBGfTzX8D-0mJT9xKb3OQ/view","7|LAUNCH|Vocational|1":"https://drive.google.com/file/d/1rg3FZ0wnmeVB3wQKksMXHmUIxXNexpb0/view","7|LAUNCH|Vocational|2":"https://drive.google.com/file/d/1IDnMcG85qiNmWKdzuMKZXYmQI5movvKc/view"};
 var LN={};(function(){var c={};DAYS.forEach(function(d){TT[d].forEach(function(l){var k=l[1]+"|"+l[2];c[k]=(c[k]||0)+1;LN[d+"|"+l[0]]=c[k];});});})();
 var STATES=["missed","partial","more","done"];
 var LABEL={missed:"Needs catch-up",partial:"Partly done",more:"More needed",done:"Done"};
@@ -464,7 +465,7 @@ function load(){
 }
 function save(cleanBackup){
  if(!cleanBackup)S.dirtySinceBackup=true;
- try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){alert("This browser would not save. Use Save backup file in Set up.");}
+ try{localStorage.setItem(KEY,JSON.stringify(S));try{if("BroadcastChannel"in window){var bc=new BroadcastChannel("mbm_sync_v1");bc.postMessage({type:"mbm_store_update",key:KEY});bc.close();}}catch(_){}}catch(e){alert("This browser would not save. Use Save backup file in Set up.");}
  syncBadge();if(typeof renderTodayStrip==="function")renderTodayStrip();
 }
 function $(id){return document.getElementById(id);}
@@ -642,7 +643,7 @@ function driveButtons(title,lk,query,after){
   var q=new URLSearchParams({week:a[0],path:a[1],subject:a[2],lesson:a[3],view:view});
   wrap.appendChild(el("a",{
    "class":"btnlink noprint",href:"Lesson_extras.html#"+q.toString(),
-   target:"_blank",rel:"noopener",style:"min-height:48px;min-width:48px"
+   target:"_blank",rel:"noopener noreferrer",style:"min-height:48px;min-width:48px"
   },view==="visitor"?"Visitor sheet":"Cover pack"));
  });
  if(a[1]==="ALL"&&!S.links[lk]){
@@ -650,7 +651,7 @@ function driveButtons(title,lk,query,after){
    if(pathView&&pathView!==p)return;
    var plk=lkey(a[0],p,a[2],a[3]),u=linkFor(plk);
    if(u){
-    wrap.appendChild(el("a",{"class":"btnlink smbtn",href:withAccount(u),target:"_blank",rel:"noopener"},"📄 "+p));
+    wrap.appendChild(el("a",{"class":"btnlink smbtn",href:withAccount(u),target:"_blank",rel:"noopener noreferrer"},"📄 "+p));
     var qb=el("button",{"class":"smbtn",type:"button","aria-label":"QR code for "+p+" "+a[2]},"📱");
     qb.onclick=function(){openQrModal(p+" › week "+a[0]+" › "+a[2]+" (Lesson "+a[3]+")",u,false);};
     wrap.appendChild(qb);
@@ -658,7 +659,7 @@ function driveButtons(title,lk,query,after){
    // Merged sessions (Week 4 Community = Part 1 + Part 2): show the Part 2 sheet too
    var u2=a[3]==="1"?linkFor(lkey(a[0],p,a[2],"2")):"";
    if(u2){
-    wrap.appendChild(el("a",{"class":"btnlink smbtn",href:withAccount(u2),target:"_blank",rel:"noopener"},"📄 "+p+" Part 2"));
+    wrap.appendChild(el("a",{"class":"btnlink smbtn",href:withAccount(u2),target:"_blank",rel:"noopener noreferrer"},"📄 "+p+" Part 2"));
     var qb3=el("button",{"class":"smbtn",type:"button","aria-label":"QR code for "+p+" "+a[2]+" Part 2"},"📱");
     qb3.onclick=function(){openQrModal(p+" › week "+a[0]+" › "+a[2]+" (Part 2)",u2,false);};
     wrap.appendChild(qb3);
@@ -667,13 +668,13 @@ function driveButtons(title,lk,query,after){
  }else{
   var saved=linkFor(lk);
   if(saved){
-   wrap.appendChild(el("a",{"class":"btnlink smbtn",href:withAccount(saved),target:"_blank",rel:"noopener"},"📄 Open catch-up"));
+   wrap.appendChild(el("a",{"class":"btnlink smbtn",href:withAccount(saved),target:"_blank",rel:"noopener noreferrer"},"📄 Open catch-up"));
    var qb2=el("button",{"class":"smbtn",type:"button"}, "📱 QR");
    qb2.onclick=function(){openQrModal(title,saved,false);};
    wrap.appendChild(qb2);
   }
  }
- wrap.appendChild(el("a",{"class":"btnlink smbtn",href:searchUrl(query),target:"_blank",rel:"noopener"},"🔍 Drive"));
+ wrap.appendChild(el("a",{"class":"btnlink smbtn",href:searchUrl(query),target:"_blank",rel:"noopener noreferrer"},"🔍 Drive"));
  var b=el("button",{"class":"smbtn",type:"button"},S.links[lk]?"🔗 Edit link":"🔗 Custom link");
  b.onclick=function(){setLink(title,lk,after);};wrap.appendChild(b);return wrap;
 }
@@ -1037,7 +1038,7 @@ function buildAssessMatrixRows(){
  });
  return out;
 }
-function toCsv(aoa){var q=function(s){return '"'+String(s==null?"":s).replace(/"/g,'""')+'"';};return "\uFEFF"+aoa.map(function(r){return r.map(q).join(",");}).join("\r\n");}
+function toCsv(aoa){var q=function(s){var v=String(s==null?"":s);if(/^[=+\-@\t\r]/.test(v)||/^[\s]*[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};return "\uFEFF"+aoa.map(function(r){return r.map(q).join(",");}).join("\r\n")+"\r\n";}
 function toTsv(aoa){return aoa.map(function(r){return r.map(function(c){return String(c==null?"":c).replace(/[\t\r\n]+/g," ");}).join("\t");}).join("\r\n");}
 
 $("csv").onclick=function(){download("catch_up_list_"+todayIso()+".csv",toCsv(buildListMatrixRows()),"text/csv");};
@@ -1075,7 +1076,7 @@ function publicBackup(){
  b.marks=marks;b.assessMarks=assess;b.adapt={};Object.keys(b.links).forEach(function(k){b.links[k]=redacted(b.links[k]);});b.pins.forEach(function(pin){pin.title=redacted(pin.title);pin.url=redacted(pin.url);});return b;
 }
 /* Weeks 4 to 7 slot codes, from the school by-day folders (19 Nov listing) with the 19 Nov scheme-of-work filing applied. Key: calendar week|group|subject|lesson number in the week. Only slots that differ from the calendar rule are listed. */
-var SLOT_CODES={"4|BUILD|Careers|1":"CAREERS_BUILD_A2_W03","4|BUILD|Creative Arts|1":"ART_BUILD_A2_W03_P2","4|BUILD|Creative Arts|2":"ART_BUILD_A2_W04_P1","4|BUILD|Humanities|1":"HUM_BUILD_A2_W03","4|BUILD|RE|1":"BUILD_RE_A2_W03","4|BUILD|RSHE|1":"RSHE_BUILD_A2_W03","4|BUILD|Science|1":"SCI_BUILD_A2_W03_L2","4|BUILD|Science|2":"SCI_BUILD_A2_W04_L1","4|BUILD|Vocational|1":"VOC_BUILD_A2_W02","4|GROW|Creative Arts|1":"ART_GROW_A2_W03_P2","4|GROW|Creative Arts|2":"ART_GROW_A2_W04_P1","4|GROW|PSHE|1":"PSHE_GROW_A2_W03","4|GROW|RE|1":"GROW_RE_A2_W03","4|GROW|Science|1":"GROW_SCI_A2_W03_P2","4|GROW|Science|2":"GROW_SCI_A2_W04_P1","4|LAUNCH|Science|1":"SCI_LAUNCH_A2_W03_L2","4|LAUNCH|Science|2":"SCI_LAUNCH_A2_W03_L3","4|LAUNCH|Science|3":"SCI_LAUNCH_A2_W04_L1","4|LAUNCH|Vocational|1":"VOC_LAUNCH_A2_W03","5|BUILD|Careers|1":"CAREERS_BUILD_A2_W04","5|BUILD|Creative Arts|1":"ART_BUILD_A2_W04_P2","5|BUILD|Creative Arts|2":"ART_BUILD_A2_W05_P1","5|BUILD|Humanities|1":"HUM_BUILD_A2_W04","5|BUILD|RE|1":"BUILD_RE_A2_W04","5|BUILD|RSHE|1":"RSHE_BUILD_A2_W04","5|BUILD|Science|1":"SCI_BUILD_A2_W04_L2","5|BUILD|Science|2":"SCI_BUILD_A2_W05_L1","5|BUILD|Vocational|1":"VOC_BUILD_A2_W03","5|GROW|Creative Arts|1":"ART_GROW_A2_W04_P2","5|GROW|Creative Arts|2":"ART_GROW_A2_W05_P1","5|GROW|PSHE|1":"PSHE_GROW_A2_W04","5|GROW|RE|1":"GROW_RE_A2_W04","5|GROW|Science|1":"GROW_SCI_A2_W04_P2","5|GROW|Science|2":"GROW_SCI_A2_W05_P1","5|LAUNCH|Science|1":"SCI_LAUNCH_A2_W04_L2","5|LAUNCH|Science|2":"SCI_LAUNCH_A2_W04_L3","5|LAUNCH|Science|3":"SCI_LAUNCH_A2_W05_L1","6|BUILD|Careers|1":"CAREERS_BUILD_A2_W05","6|BUILD|Creative Arts|1":"ART_BUILD_A2_W05_P2","6|BUILD|Creative Arts|2":"ART_BUILD_A2_W06_P1","6|BUILD|Humanities|1":"HUM_BUILD_A2_W05","6|BUILD|RE|1":"BUILD_RE_A2_W05","6|BUILD|RSHE|1":"RSHE_BUILD_A2_W05","6|BUILD|Science|1":"SCI_BUILD_A2_W05_L2","6|BUILD|Science|2":"SCI_BUILD_A2_W06_L1","6|BUILD|Vocational|1":"VOC_BUILD_A2_W04","6|GROW|Creative Arts|1":"ART_GROW_A2_W05_P2","6|GROW|Creative Arts|2":"ART_GROW_A2_W06_P1","6|GROW|PSHE|1":"PSHE_GROW_A2_W05","6|GROW|RE|1":"GROW_RE_A2_W05","6|GROW|Science|1":"GROW_SCI_A2_W05_P2","6|GROW|Science|2":"GROW_SCI_A2_W06_P1","6|LAUNCH|Science|1":"SCI_LAUNCH_A2_W05_L2","6|LAUNCH|Science|2":"SCI_LAUNCH_A2_W05_L3","6|LAUNCH|Science|3":"SCI_LAUNCH_A2_W06_L1","7|BUILD|Creative Arts|1":"ART_BUILD_A2_W06_P2","7|BUILD|Creative Arts|2":"ART_BUILD_A2_W07_P1","7|BUILD|Science|1":"SCI_BUILD_A2_W06_L2","7|BUILD|Science|2":"SCI_BUILD_A2_W07_L1","7|BUILD|Vocational|1":"VOC_BUILD_A2_W07","7|GROW|Creative Arts|1":"ART_GROW_A2_W06_P2","7|GROW|Creative Arts|2":"ART_GROW_A2_W07_P1","7|GROW|Humanities|1":"HUM_GROW_A2_W07","7|GROW|Science|1":"GROW_SCI_A2_W06_P2","7|GROW|Science|2":"GROW_SCI_A2_W07_P1","7|LAUNCH|Careers|1":"CAREERS_LAUNCH_A2_W07","7|LAUNCH|Science|1":"SCI_LAUNCH_A2_W06_L2","7|LAUNCH|Science|2":"SCI_LAUNCH_A2_W06_L3","7|LAUNCH|Science|3":"SCI_LAUNCH_A2_W07_L1"};
+var SLOT_CODES={"4|BUILD|Careers|1":"CAREERS_BUILD_A2_W03","4|BUILD|Creative Arts|1":"ART_BUILD_A2_W03_P2","4|BUILD|Creative Arts|2":"ART_BUILD_A2_W04_P1","4|BUILD|Humanities|1":"HUM_BUILD_A2_W03","4|BUILD|RE|1":"BUILD_RE_A2_W03","4|BUILD|RSHE|1":"RSHE_BUILD_A2_W03","4|BUILD|Science|1":"SCI_BUILD_A2_W03_L2","4|BUILD|Science|2":"SCI_BUILD_A2_W04_L1","4|BUILD|Vocational|1":"VOC_BUILD_A2_W02","4|GROW|Creative Arts|1":"ART_GROW_A2_W03_P2","4|GROW|Creative Arts|2":"ART_GROW_A2_W04_P1","4|GROW|PSHE|1":"PSHE_GROW_A2_W03","4|GROW|RE|1":"GROW_RE_A2_W03","4|GROW|Science|1":"GROW_SCI_A2_W03_P2","4|GROW|Science|2":"GROW_SCI_A2_W04_P1","4|LAUNCH|Science|1":"SCI_LAUNCH_A2_W03_L2","4|LAUNCH|Science|2":"SCI_LAUNCH_A2_W03_L3","4|LAUNCH|Science|3":"SCI_LAUNCH_A2_W04_L1","4|LAUNCH|Vocational|1":"VOC_LAUNCH_HOSP_A2_W04_L1","4|LAUNCH|Vocational|2":"VOC_LAUNCH_HOSP_A2_W04_L2","5|BUILD|Careers|1":"CAREERS_BUILD_A2_W03","5|BUILD|Creative Arts|1":"ART_BUILD_A2_W04_P2","5|BUILD|Creative Arts|2":"ART_BUILD_A2_W04_P2","5|BUILD|Humanities|1":"HUM_BUILD_A2_W04","5|BUILD|RE|1":"BUILD_RE_A2_W03","5|BUILD|RSHE|1":"RSHE_BUILD_A2_W04","5|BUILD|Science|1":"SCI_BUILD_A2_W04_L2","5|BUILD|Science|2":"SCI_BUILD_A2_W04_L2","5|BUILD|Vocational|1":"VOC_BUILD_A2_W02","5|GROW|Creative Arts|1":"ART_GROW_A2_W04_P2","5|GROW|Creative Arts|2":"ART_GROW_A2_W05_P1","5|GROW|PSHE|1":"PSHE_GROW_A2_W04","5|GROW|RE|1":"GROW_RE_A2_W03","5|GROW|Science|1":"GROW_SCI_A2_W04_P1","5|GROW|Science|2":"GROW_SCI_A2_W04_P2","5|LAUNCH|Science|1":"SCI_LAUNCH_A2_W04_L1","5|LAUNCH|Science|2":"SCI_LAUNCH_A2_W04_L2","5|LAUNCH|Science|3":"SCI_LAUNCH_A2_W05_L1","5|LAUNCH|Vocational|1":"VOC_LAUNCH_HOSP_A2_W04_L2","5|LAUNCH|Vocational|2":"VOC_LAUNCH_HOSP_A2_W05_L1","6|BUILD|Careers|1":"CAREERS_BUILD_A2_W05","6|BUILD|Creative Arts|1":"ART_BUILD_A2_W05_P2","6|BUILD|Creative Arts|2":"ART_BUILD_A2_W06_P1","6|BUILD|Humanities|1":"HUM_BUILD_A2_W05","6|BUILD|RE|1":"BUILD_RE_A2_W05","6|BUILD|RSHE|1":"RSHE_BUILD_A2_W05","6|BUILD|Science|1":"SCI_BUILD_A2_W05_L2","6|BUILD|Science|2":"SCI_BUILD_A2_W06_L1","6|BUILD|Vocational|1":"VOC_BUILD_A2_W03","6|GROW|Creative Arts|1":"ART_GROW_A2_W05_P2","6|GROW|Creative Arts|2":"ART_GROW_A2_W06_P1","6|GROW|PSHE|1":"PSHE_GROW_A2_W05","6|GROW|RE|1":"GROW_RE_A2_W04","6|GROW|Science|1":"GROW_SCI_A2_W05_P1","6|GROW|Science|2":"GROW_SCI_A2_W05_P2","6|LAUNCH|Science|1":"SCI_LAUNCH_A2_W05_L2","6|LAUNCH|Science|2":"SCI_LAUNCH_A2_W05_L3","6|LAUNCH|Science|3":"SCI_LAUNCH_A2_W06_L1","6|LAUNCH|Vocational|1":"VOC_LAUNCH_HOSP_A2_W05_L2","6|LAUNCH|Vocational|2":"VOC_LAUNCH_HOSP_A2_W06_L2","7|BUILD|Creative Arts|1":"ART_BUILD_A2_W06_P2","7|BUILD|Creative Arts|2":"ART_BUILD_A2_W07_P1","7|BUILD|Science|1":"SCI_BUILD_A2_W06_L2","7|BUILD|Science|2":"SCI_BUILD_A2_W07_L1","7|BUILD|Vocational|1":"VOC_BUILD_A2_W07","7|GROW|Creative Arts|1":"ART_GROW_A2_W06_P2","7|GROW|Creative Arts|2":"ART_GROW_A2_W07_P1","7|GROW|Humanities|1":"HUM_GROW_A2_W07","7|GROW|Science|1":"GROW_SCI_A2_W06_P2","7|GROW|Science|2":"GROW_SCI_A2_W07_P1","7|LAUNCH|Careers|1":"CAREERS_LAUNCH_A2_W07","7|LAUNCH|Science|1":"SCI_LAUNCH_A2_W06_L2","7|LAUNCH|Science|2":"SCI_LAUNCH_A2_W06_L3","7|LAUNCH|Science|3":"SCI_LAUNCH_A2_W07_L1","7|LAUNCH|Vocational|1":"VOC_LAUNCH_HOSP_A2_W06_L1","7|LAUNCH|Vocational|2":"VOC_LAUNCH_HOSP_A2_W07_L2","7|GROW|RE|1":"GROW_RE_A2_W05"};
 function lessonCodeFor(r,part){
  var fixed=SLOT_CODES[r.w+"|"+r.path+"|"+r.subj+"|"+r.lesson];if(fixed)return fixed;
  var w="A2_W"+String(Math.max(1,+r.w-(({"LAUNCH|Careers":1,"GROW|Humanities":1,"BUILD|Vocational":1})[r.path+"|"+r.subj]||0))).padStart(2,"0"),p=r.path,n=r.lesson;
@@ -1093,7 +1094,7 @@ function sheetLesson(r,part){
  card.appendChild(el("h3",{},r.subj+" · Lesson "+num));card.appendChild(el("code",{},lessonCodeFor(r,part)));
  card.appendChild(el("p",{"class":"sheet-meta"},r.path+" · "+r.d+" · period "+r.per+" · week "+r.w));
  var url=redacted(linkFor(lkey(r.w,r.path,r.subj,num))),line=el("div",{"class":"sheet-link"});
- if(url){var qr=QR(url);if(qr){qr.setAttribute("role","img");qr.setAttribute("aria-label","Scan to open this lesson");line.appendChild(qr);}line.appendChild(el("a",{href:url,target:"_blank",rel:"noopener",title:url},"Open lesson"));}
+ if(url){var qr=QR(url);if(qr){qr.setAttribute("role","img");qr.setAttribute("aria-label","Scan to open this lesson");line.appendChild(qr);}line.appendChild(el("a",{href:url,target:"_blank",rel:"noopener noreferrer",title:url},"Open lesson"));}
  else line.appendChild(el("p",{},"No lesson link saved. Ask for the sheet."));
  card.appendChild(line);card.appendChild(el("p",{"class":"sheet-check"},"□ Done   □ Checked"));return card;
 }
@@ -1309,6 +1310,632 @@ initToolTour({
   "key": "mbm_tour_seen_v1"
 });
 
+</script>
+<style id="mbmSiblingAutoSyncStyle">
+#mbmAutoSyncPill{display:inline-flex;align-items:center;gap:5px;min-height:38px;padding:4px 10px;border:1.5px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:650 13.5px/1.2 system-ui,sans-serif;cursor:pointer;margin-left:auto}
+#mbmAutoSyncPill.is-synced{border-color:#155724;color:#155724;background:rgba(21,87,36,.09)}
+@media(prefers-color-scheme:dark){html:not([data-theme="light"]) #mbmAutoSyncPill.is-synced{border-color:#a8edb9;color:#a8edb9;background:rgba(168,237,185,.12)}}
+html[data-theme="dark"] #mbmAutoSyncPill.is-synced{border-color:#a8edb9;color:#a8edb9;background:rgba(168,237,185,.12)}
+@media print{#mbmAutoSyncPill{display:none!important}}
+</style>
+<script id="mbmSiblingAutoSyncBridge">
+(function(){
+  'use strict';
+  const IDB_NAME = 'mbm_aaa_store_v1';
+  const HANDLE_STORE = 'handles';
+  const PREF_KEY = 'mbm_phone_sync_pref_v1';
+  const PASS_SESSION_KEY = 'mbm_sync_pass_session_v1';
+  const PASS_DEVICE_KEY = 'mbm_sync_pass_device_v1';
+  const PBKDF2_ITERS = 210000;
+  const IGNORED_KEYS = new Set([
+    PREF_KEY, PASS_DEVICE_KEY, 'mbm_security_prefs_v1', 'mbm_vault_last_ts_v1',
+    'mbm_last_mutation_ts_v1', 'mbm_tour_seen_v1', 'mbm_pupil_key_v1',
+    'mbm_class_names_v1', 'mbm_names_list_v1'
+  ]);
+
+  const origProtoSet = Storage.prototype.setItem;
+  let suppressHookUntil = 0;
+  let pushTimer = null;
+  let busy = false;
+  let testFileHandle = null;
+  let lastAppliedSha = '';
+  let lastEventMs = 0;
+  let bc = null;
+
+  function stripProto(val, depth){
+    const d = depth || 0;
+    if (!val || typeof val !== 'object' || d > 24) return val;
+    if (Array.isArray(val)) {
+      for (let i = 0; i < val.length; i++) val[i] = stripProto(val[i], d + 1);
+      return val;
+    }
+    const own = Object.getOwnPropertyNames(val);
+    for (let i = 0; i < own.length; i++) {
+      const k = own[i];
+      if (k === '__proto__' || k === 'constructor' || k === 'prototype') {
+        try { delete val[k]; } catch (e) {}
+      } else {
+        val[k] = stripProto(val[k], d + 1);
+      }
+    }
+    return val;
+  }
+
+  function safeParse(txt, fallback){
+    try { return stripProto(JSON.parse(String(txt || ''))); } catch (e) { return fallback; }
+  }
+
+  function rawWriteLS(k, obj){
+    try { origProtoSet.call(window.localStorage, k, typeof obj === 'string' ? obj : JSON.stringify(obj)); } catch (e) {}
+  }
+
+  function readLS(k, fallback){
+    try {
+      const v = window.localStorage.getItem(k);
+      return v === null ? fallback : safeParse(v, fallback);
+    } catch (e) { return fallback; }
+  }
+
+  function constEq(a, b){
+    const sa = String(a || ''), sb = String(b || '');
+    const m = Math.max(sa.length, sb.length);
+    let diff = sa.length ^ sb.length;
+    for (let i = 0; i < m; i++) diff |= (sa.charCodeAt(i) || 0) ^ (sb.charCodeAt(i) || 0);
+    return diff === 0;
+  }
+
+  function b64uFromBytes(bytes){
+    const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    const parts = [];
+    for (let i = 0; i < u8.length; i += 0x8000) parts.push(String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)));
+    return btoa(parts.join('')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function bytesFromB64u(s){
+    const norm = String(s || '').trim().replace(/-/g, '+').replace(/_/g, '/');
+    const pad = (4 - (norm.length % 4)) % 4;
+    const bin = atob(norm + '='.repeat(pad));
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  async function sha256Hex(str){
+    const u8 = new TextEncoder().encode(String(str || ''));
+    if (window.crypto && window.crypto.subtle) {
+      const buf = await window.crypto.subtle.digest('SHA-256', u8);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < u8.length; i++) { h ^= u8[i]; h = Math.imul(h, 16777619) >>> 0; }
+    return h.toString(16).padStart(8, '0');
+  }
+
+  function getPassphrase(){
+    try { const s = sessionStorage.getItem(PASS_SESSION_KEY); if (s) return s; } catch (e) {}
+    try { const d = localStorage.getItem(PASS_DEVICE_KEY); if (d) return d; } catch (e) {}
+    return '';
+  }
+
+  async function deriveKey(pass, salt, iters, usages){
+    const enc = new TextEncoder();
+    const bk = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveKey']);
+    return await crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt, iterations: iters, hash: 'SHA-256' },
+      bk, { name: 'AES-GCM', length: 256 }, false, usages
+    );
+  }
+
+  async function wrapPayload(payloadObj){
+    const pass = getPassphrase();
+    const clone = { ...payloadObj };
+    delete clone.integritySha256;
+    const plainDigest = await sha256Hex(JSON.stringify(clone));
+    if (!pass || !(window.crypto && window.crypto.subtle)) {
+      const signed = { ...clone, integritySha256: plainDigest };
+      return JSON.stringify(signed, null, 2) + '\n';
+    }
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await deriveKey(pass, salt, PBKDF2_ITERS, ['encrypt']);
+    const aad = new TextEncoder().encode('mbm_encrypted_envelope_v1');
+    const innerBytes = new TextEncoder().encode(JSON.stringify({ ...clone, integritySha256: plainDigest }));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: aad }, key, innerBytes));
+    const saltB64 = b64uFromBytes(salt), ivB64 = b64uFromBytes(iv), ctB64 = b64uFromBytes(ct);
+    const envelopeSha256 = await sha256Hex(saltB64 + '.' + ivB64 + '.' + ctB64);
+    return JSON.stringify({
+      schema: 'mbm_encrypted_envelope_v1',
+      kdf: 'PBKDF2-SHA256',
+      iterations: PBKDF2_ITERS,
+      cipher: 'AES-256-GCM',
+      exportedAt: clone.exportedAt || new Date().toISOString(),
+      saltB64, ivB64, ctB64, envelopeSha256
+    }, null, 2) + '\n';
+  }
+
+  async function unwrapPayload(parsed){
+    stripProto(parsed);
+    if (!parsed || typeof parsed !== 'object') return { ok: false };
+    if (parsed.schema === 'mbm_encrypted_envelope_v1') {
+      const pass = getPassphrase();
+      if (!pass || !(window.crypto && window.crypto.subtle)) return { ok: false, needsPassphrase: true };
+      const s = String(parsed.saltB64 || ''), iv = String(parsed.ivB64 || ''), ct = String(parsed.ctB64 || '');
+      if (parsed.envelopeSha256) {
+        const eh = await sha256Hex(s + '.' + iv + '.' + ct);
+        if (!constEq(eh, String(parsed.envelopeSha256))) return { ok: false, tampered: true };
+      }
+      const iters = (Number.isInteger(parsed.iterations) && parsed.iterations >= 100000 && parsed.iterations <= 600000) ? parsed.iterations : PBKDF2_ITERS;
+      try {
+        const key = await deriveKey(pass, bytesFromB64u(s), iters, ['decrypt']);
+        const aad = new TextEncoder().encode('mbm_encrypted_envelope_v1');
+        const ptBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytesFromB64u(iv), additionalData: aad }, key, bytesFromB64u(ct));
+        const inner = safeParse(new TextDecoder('utf-8').decode(ptBuf), null);
+        if (!inner) return { ok: false };
+        if (inner.integritySha256) {
+          const c = { ...inner }, cl = String(c.integritySha256);
+          delete c.integritySha256;
+          if (!constEq(await sha256Hex(JSON.stringify(c)), cl)) return { ok: false, tampered: true };
+        }
+        return { ok: true, payload: inner };
+      } catch (e) { return { ok: false, wrongPassphrase: true }; }
+    }
+    if (parsed.integritySha256) {
+      const c = { ...parsed }, cl = String(c.integritySha256);
+      delete c.integritySha256;
+      if (!constEq(await sha256Hex(JSON.stringify(c)), cl)) return { ok: false, tampered: true };
+    }
+    return { ok: true, payload: parsed };
+  }
+
+  function buildNameRedactor(){
+    const rules = [];
+    const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const pk = readLS('mbm_pupil_key_v1', {}) || {};
+    for (let n = 1; n <= 20; n++) {
+      const raw = String(pk[n] || '').trim();
+      if (!raw) continue;
+      const rep = 'Pupil ' + n;
+      rules.push([new RegExp('(?<![A-Za-z0-9])' + esc(raw) + '(?![A-Za-z0-9])', 'gi'), rep]);
+      raw.split(/\s+/).forEach(tok => {
+        if (tok.length >= 3) rules.push([new RegExp('(?<![A-Za-z0-9])' + esc(tok) + '(?![A-Za-z0-9])', 'gi'), rep]);
+      });
+    }
+    return function redact(val, d){
+      const depth = d || 0;
+      if (depth > 20 || val === null || val === undefined) return val;
+      if (typeof val === 'string') {
+        let out = val;
+        for (let i = 0; i < rules.length; i++) out = out.replace(rules[i][0], rules[i][1]);
+        return out;
+      }
+      if (Array.isArray(val)) return val.map(x => redact(x, depth + 1));
+      if (typeof val === 'object') {
+        const o = {};
+        Object.keys(val).forEach(k => { o[k] = redact(val[k], depth + 1); });
+        return o;
+      }
+      return val;
+    };
+  }
+
+  function openDb(){
+    return new Promise((resolve, reject) => {
+      if (!window.indexedDB) { reject(new Error('no idb')); return; }
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(HANDLE_STORE)) db.createObjectStore(HANDLE_STORE);
+        if (!db.objectStoreNames.contains('vault')) db.createObjectStore('vault');
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function idbGetHandle(key){
+    try {
+      const db = await openDb();
+      return await new Promise((resolve) => {
+        const tx = db.transaction(HANDLE_STORE, 'readonly');
+        const rq = tx.objectStore(HANDLE_STORE).get(key);
+        rq.onsuccess = () => resolve(rq.result || null);
+        rq.onerror = () => resolve(null);
+      });
+    } catch (e) { return null; }
+  }
+
+  async function idbSetHandle(key, val){
+    try {
+      const db = await openDb();
+      return await new Promise((resolve) => {
+        const tx = db.transaction(HANDLE_STORE, 'readwrite');
+        tx.objectStore(HANDLE_STORE).put(val, key);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      });
+    } catch (e) { return false; }
+  }
+
+  async function getHandles(mode, allowPrompt){
+    const fileHandles = [];
+    const dirHandles = [];
+    const fCand = testFileHandle || await idbGetHandle('liveSyncFile');
+    if (fCand && typeof fCand.getFile === 'function') {
+      let ok = fCand.isVirtualTestHandle === true || typeof fCand.queryPermission !== 'function';
+      if (!ok) {
+        try {
+          const q = await fCand.queryPermission({ mode });
+          if (q === 'granted') ok = true;
+          else if (allowPrompt && typeof fCand.requestPermission === 'function') {
+            ok = (await fCand.requestPermission({ mode })) === 'granted';
+          }
+        } catch (e) {}
+      }
+      if (ok) fileHandles.push(fCand);
+    }
+    for (const dk of ['schoolCloudRoot', 'sharedCloudRoot', 'homeGoogleDriveRelayRoot', 'driveRoot']) {
+      const dh = await idbGetHandle(dk);
+      if (!dh || typeof dh.getFileHandle !== 'function') continue;
+      let ok = dh.isVirtualTestHandle === true || typeof dh.queryPermission !== 'function';
+      if (!ok) {
+        try {
+          const q = await dh.queryPermission({ mode });
+          if (q === 'granted') ok = true;
+          else if (allowPrompt && typeof dh.requestPermission === 'function') {
+            ok = (await dh.requestPermission({ mode })) === 'granted';
+          }
+        } catch (e) {}
+      }
+      if (ok) dirHandles.push(dh);
+    }
+    return { fileHandles, dirHandles };
+  }
+
+  function tsMs(obj){
+    const r = obj?.updatedAt || obj?.doneAt || obj?.ts || obj?.savedAt || obj?.date || '';
+    if (typeof r === 'number') return r;
+    const p = Date.parse(String(r));
+    return Number.isFinite(p) ? p : 0;
+  }
+
+  function mergeIncomingPayload(data){
+    const backup = (data.schema === 'mbm_live_phone_sync_v1' && data.backup) ? data.backup : data;
+    const d = backup?.data;
+    if (!d || typeof d !== 'object') return false;
+
+    suppressHookUntil = Date.now() + 3000;
+
+    // 1. Tallies
+    if (d.tally && typeof d.tally === 'object') {
+      const locT = readLS('mbm_exit_tally_v1', {}) || {};
+      const outT = { ...d.tally };
+      Object.keys(locT).forEach(k => {
+        if (!outT[k] || (tsMs(locT[k]) > 0 && tsMs(locT[k]) > tsMs(outT[k]))) outT[k] = locT[k];
+      });
+      rawWriteLS('mbm_exit_tally_v1', outT);
+    }
+
+    // 2. Catch-up tracker marks (strictly preserve local pupil names & private notes!)
+    if (d.tracker && typeof d.tracker === 'object') {
+      const locTr = readLS('mbm_catchup_tracker_v1', null) || {};
+      const incMarks = d.tracker.marks || {};
+      const locMarks = locTr.marks || {};
+      const outMarks = { ...incMarks };
+      Object.keys(locMarks).forEach(mk => {
+        const lm = locMarks[mk], im = outMarks[mk];
+        if (!im) outMarks[mk] = lm;
+        else if ((lm?.done || lm?.state === 'done') && !(im?.done || im?.state === 'done')) outMarks[mk] = { ...im, ...lm, done: true };
+        else if (tsMs(lm) > tsMs(im)) outMarks[mk] = { ...im, ...lm };
+      });
+      rawWriteLS('mbm_catchup_tracker_v1', {
+        ...d.tracker,
+        ...locTr,
+        pupils: locTr.pupils || d.tracker.pupils || [],
+        adapt: locTr.adapt || d.tracker.adapt || {},
+        marks: outMarks,
+        links: { ...(d.tracker.links || {}), ...(locTr.links || {}) }
+      });
+    }
+
+    // 3. Book marking & evidence counts
+    if (d.bookMarking && typeof d.bookMarking === 'object') {
+      const locB = readLS('mbm_book_marking_v1', {}) || {};
+      const outB = { ...d.bookMarking };
+      Object.keys(locB).forEach(sk => {
+        if (!outB[sk]) outB[sk] = locB[sk];
+        else {
+          const bMap = { ...(outB[sk].books || {}) };
+          Object.keys(locB[sk]?.books || {}).forEach(pn => {
+            const lb = locB[sk].books[pn], ib = bMap[pn];
+            if (!ib || tsMs(lb) > tsMs(ib) || (lb?.voice_reply && !ib?.voice_reply)) bMap[pn] = lb;
+          });
+          outB[sk] = { ...outB[sk], books: bMap };
+        }
+      });
+      rawWriteLS('mbm_book_marking_v1', outB);
+    }
+    if (d.evidenceCounts && typeof d.evidenceCounts === 'object') {
+      const locE = readLS('mbm_evidence_counts_v1', {}) || {};
+      const outE = { ...d.evidenceCounts };
+      Object.keys(locE).forEach(ek => {
+        if (outE[ek] === undefined) outE[ek] = locE[ek];
+        else if (typeof locE[ek] === 'number' && typeof outE[ek] === 'number') outE[ek] = Math.max(locE[ek], outE[ek]);
+      });
+      rawWriteLS('mbm_evidence_counts_v1', outE);
+    }
+
+    // 4. Class record, Practical log, Awards tracker, IEDP & Paperwork
+    if (d.classRecord && typeof d.classRecord === 'object') {
+      const locCr = readLS('mbm_class_record_v1', null);
+      if (!locCr) rawWriteLS('mbm_class_record_v1', d.classRecord);
+      else {
+        const rows = { ...(d.classRecord.rows || {}) };
+        Object.keys(locCr.rows || {}).forEach(rk => {
+          if (!rows[rk] || tsMs(locCr.rows[rk]) > tsMs(rows[rk])) rows[rk] = locCr.rows[rk];
+        });
+        rawWriteLS('mbm_class_record_v1', { ...locCr, ...d.classRecord, lessons: { ...(locCr.lessons || {}), ...(d.classRecord.lessons || {}) }, rows });
+      }
+    }
+    if (Array.isArray(d.practical)) {
+      const locP = readLS('mbm_practical_log_v1', []) || [];
+      const pMap = new Map();
+      const pk = r => [r?.id || '', r?.code || r?.exp || r?.practical || '', r?.pupil || '', r?.date || ''].join('|');
+      d.practical.forEach(r => { if (r && typeof r === 'object') pMap.set(pk(r), r); });
+      (Array.isArray(locP) ? locP : []).forEach(r => {
+        if (r && typeof r === 'object' && (!pMap.has(pk(r)) || tsMs(r) > tsMs(pMap.get(pk(r))))) pMap.set(pk(r), r);
+      });
+      rawWriteLS('mbm_practical_log_v1', Array.from(pMap.values()));
+    }
+    if (d.awards && typeof d.awards === 'object') {
+      const locAw = readLS('mbm_awards_tracker_v1', null);
+      rawWriteLS('mbm_awards_tracker_v1', locAw && typeof locAw === 'object' ? { ...locAw, ...d.awards } : d.awards);
+    }
+    if (d.iedpPlan && typeof d.iedpPlan === 'object') rawWriteLS('mbm_iedp_plan_v1', d.iedpPlan);
+    if (d.targets && typeof d.targets === 'object') rawWriteLS('mbm_iedp_targets_v1', d.targets);
+    if (d.paperwork && typeof d.paperwork === 'object') rawWriteLS('mbm_paperwork_v1', d.paperwork);
+    if (d.covAbs && typeof d.covAbs === 'object') rawWriteLS('mbm_coverage_absences_v1', d.covAbs);
+
+    return true;
+  }
+
+  function updatePillUi(isoStr){
+    const pill = document.getElementById('mbmAutoSyncPill');
+    if (!pill) return;
+    const hasPass = !!getPassphrase();
+    if (isoStr) {
+      const dt = new Date(Date.parse(isoStr));
+      const hhmm = Number.isFinite(dt.getTime()) ? (String(dt.getHours()).padStart(2, '0') + ':' + String(dt.getMinutes()).padStart(2, '0')) : 'Synced';
+      pill.classList.add('is-synced');
+      pill.textContent = (hasPass ? '🔐 ' : '✓ ') + hhmm;
+    } else {
+      pill.textContent = hasPass ? '🔐 Sync' : '🔄 Sync';
+    }
+  }
+
+  async function pullNow(manual){
+    const pref = readLS(PREF_KEY, { auto: true, autoPull: true }) || { auto: true, autoPull: true };
+    if (!manual && pref.autoPull === false) return { pulled: false };
+    if (busy) return { pulled: false };
+    busy = true;
+    try {
+      const { fileHandles, dirHandles } = await getHandles('read', !!manual);
+      const files = [];
+      for (const fh of fileHandles) {
+        try { const f = await fh.getFile(); if (f && f.size > 0) files.push({ name: fh.name || 'Sync file', file: f }); } catch (e) {}
+      }
+      for (const dh of dirHandles) {
+        try { const fh = await dh.getFileHandle('MY_TOOLS_LIVE_SYNC.json'); const f = await fh.getFile(); if (f && f.size > 0) files.push({ name: dh.name || 'Cloud folder', file: f }); } catch (e) {}
+      }
+      if (!files.length) return { pulled: false, reason: 'no_source' };
+
+      let best = null;
+      for (const c of files) {
+        let txt = '';
+        try { txt = await c.file.text(); } catch (e) { continue; }
+        const parsed = safeParse(txt, null);
+        if (!parsed) continue;
+        const expMs = Date.parse(String(parsed.exportedAt || '')) || c.file.lastModified || 0;
+        if (!best || expMs > best.expMs) best = { ...c, txt, parsed, expMs };
+      }
+      if (!best) return { pulled: false };
+
+      const sha = await sha256Hex(best.txt.trim());
+      const baseMs = Math.max(Date.parse(String(pref.lastSyncIso || '')) || 0, lastEventMs);
+      if (!manual && (sha === lastAppliedSha || (baseMs > 0 && best.expMs > 0 && best.expMs <= baseMs))) {
+        return { pulled: false, reason: 'up_to_date' };
+      }
+
+      const un = await unwrapPayload(best.parsed);
+      if (!un.ok) return { pulled: false, reason: 'locked_or_invalid' };
+
+      if (mergeIncomingPayload(un.payload)) {
+        lastAppliedSha = sha;
+        lastEventMs = Math.max(Date.now(), best.expMs || 0);
+        const expIso = un.payload?.exportedAt || new Date().toISOString();
+        rawWriteLS(PREF_KEY, { ...pref, lastSyncIso: expIso, lastTargetName: best.name });
+        updatePillUi(expIso);
+        try { window.dispatchEvent(new StorageEvent('storage', { key: 'mbm_exit_tally_v1' })); } catch (e) {}
+        try { bc?.postMessage({ type: 'mbm_store_update', source: 'live_sync_pull', ts: Date.now() }); } catch (e) {}
+        return { pulled: true, source: best.name };
+      }
+      return { pulled: false };
+    } finally {
+      busy = false;
+    }
+  }
+
+  async function pushNow(manual){
+    const pref = readLS(PREF_KEY, { auto: true, autoPull: true }) || { auto: true, autoPull: true };
+    if (!manual && pref.auto === false) return false;
+    if (busy) return false;
+    busy = true;
+    try {
+      const { fileHandles, dirHandles } = await getHandles('readwrite', !!manual);
+      if (!fileHandles.length && !dirHandles.length) return false;
+
+      // Read existing sync envelope if present so we preserve all My_tools-specific sections while updating sibling stores!
+      let basePayload = null;
+      const readCands = [];
+      for (const fh of fileHandles) { try { readCands.push(await fh.getFile()); } catch (e) {} }
+      for (const dh of dirHandles) { try { readCands.push(await (await dh.getFileHandle('MY_TOOLS_LIVE_SYNC.json')).getFile()); } catch (e) {} }
+      for (const f of readCands) {
+        try {
+          const p = safeParse(await f.text(), null);
+          const u = p ? await unwrapPayload(p) : null;
+          if (u?.ok && u.payload) { basePayload = u.payload; break; }
+        } catch (e) {}
+      }
+
+      const redact = buildNameRedactor();
+      const nowIso = new Date().toISOString();
+      if (!basePayload || basePayload.schema !== 'mbm_live_phone_sync_v1') {
+        basePayload = {
+          schema: 'mbm_live_phone_sync_v1',
+          exportedAt: nowIso,
+          backup: { schema: 'mbm_my_tools_safe_backup_v1', exportedAt: nowIso, data: {} },
+          aaaExtra: {}
+        };
+      }
+      basePayload.exportedAt = nowIso;
+      if (!basePayload.backup || typeof basePayload.backup !== 'object') {
+        basePayload.backup = { schema: 'mbm_my_tools_safe_backup_v1', exportedAt: nowIso, data: {} };
+      }
+      basePayload.backup.exportedAt = nowIso;
+      const bd = basePayload.backup.data || (basePayload.backup.data = {});
+
+      const tally = readLS('mbm_exit_tally_v1', null);
+      if (tally && typeof tally === 'object') bd.tally = redact(tally, 0);
+
+      const tr = readLS('mbm_catchup_tracker_v1', null);
+      if (tr && typeof tr === 'object') {
+        bd.tracker = {
+          version: tr.version || 2,
+          pupils: Array.from({ length: 20 }, (_, i) => 'Pupil ' + (i + 1)),
+          marks: redact(tr.marks || {}, 0),
+          links: redact(tr.links || {}, 0)
+        };
+      }
+
+      const bm = readLS('mbm_book_marking_v1', null);
+      if (bm && typeof bm === 'object') bd.bookMarking = redact(bm, 0);
+
+      const ev = readLS('mbm_evidence_counts_v1', null);
+      if (ev && typeof ev === 'object') bd.evidenceCounts = redact(ev, 0);
+
+      const cr = readLS('mbm_class_record_v1', null);
+      if (cr && typeof cr === 'object') bd.classRecord = redact(cr, 0);
+
+      const prac = readLS('mbm_practical_log_v1', null);
+      if (Array.isArray(prac)) bd.practical = redact(prac, 0);
+
+      const aw = readLS('mbm_awards_tracker_v1', null);
+      if (aw && typeof aw === 'object') bd.awards = redact(aw, 0);
+
+      const outText = await wrapPayload(basePayload);
+      const outFile = new File([outText], 'MY_TOOLS_LIVE_SYNC.json', { type: 'application/json;charset=utf-8' });
+      let wrote = '';
+      for (const fh of fileHandles) {
+        try {
+          if (typeof fh.createWritable === 'function') {
+            const wr = await fh.createWritable();
+            await wr.write(outFile);
+            await wr.close();
+            wrote = fh.name || 'Sync file';
+          }
+        } catch (e) {}
+      }
+      for (const dh of dirHandles) {
+        try {
+          const fh = await dh.getFileHandle('MY_TOOLS_LIVE_SYNC.json', { create: true });
+          const wr = await fh.createWritable();
+          await wr.write(outFile);
+          await wr.close();
+          wrote = wrote || dh.name || 'Cloud folder';
+        } catch (e) {}
+      }
+      if (wrote) {
+        lastAppliedSha = await sha256Hex(outText.trim());
+        lastEventMs = Date.now();
+        rawWriteLS(PREF_KEY, { ...pref, lastSyncIso: nowIso, lastTargetName: wrote });
+        updatePillUi(nowIso);
+        return true;
+      }
+      return false;
+    } finally {
+      busy = false;
+    }
+  }
+
+  async function syncNow(manual){
+    await pullNow(manual);
+    const ok = await pushNow(manual);
+    if (!ok && manual && typeof window.showOpenFilePicker === 'function') {
+      try {
+        const picked = await window.showOpenFilePicker({
+          id: 'mbm_live_sync_json',
+          multiple: false,
+          types: [{ description: 'My tools live sync JSON', accept: { 'application/json': ['.json'] } }]
+        });
+        const fh = picked?.[0];
+        if (fh) {
+          await idbSetHandle('liveSyncFile', fh);
+          await pullNow(true);
+          await pushNow(true);
+        }
+      } catch (e) {}
+    }
+  }
+
+  if (typeof BroadcastChannel === 'function') {
+    try {
+      bc = new BroadcastChannel('mbm_sync_v1');
+      bc.onmessage = ev => {
+        if (ev?.data?.type === 'mbm_store_update' && ev.data.source !== location.pathname.split('/').pop()) {
+          try { window.dispatchEvent(new StorageEvent('storage', { key: ev.data.key || 'mbm_exit_tally_v1' })); } catch (e) {}
+        }
+      };
+    } catch (e) {}
+  }
+
+  Storage.prototype.setItem = function(key, val){
+    origProtoSet.call(this, key, val);
+    if (this !== window.localStorage) return;
+    const k = String(key || '');
+    if (!k.startsWith('mbm_') || IGNORED_KEYS.has(k) || Date.now() < suppressHookUntil) return;
+    try { bc?.postMessage({ type: 'mbm_store_update', source: location.pathname.split('/').pop(), key: k, ts: Date.now() }); } catch (e) {}
+    if (pushTimer) clearTimeout(pushTimer);
+    pushTimer = setTimeout(() => { pushNow(false); }, 1600);
+  };
+
+  function mountPill(){
+    if (document.getElementById('mbmAutoSyncPill')) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'mbmAutoSyncPill';
+    btn.className = 'noprint';
+    btn.title = 'Two-way auto-sync with My tools (click to sync or link MY_TOOLS_LIVE_SYNC.json)';
+    btn.setAttribute('aria-label', 'Two-way auto-sync status');
+    btn.textContent = '🔄 Sync';
+    btn.addEventListener('click', () => { syncNow(true); });
+    const hdr = document.querySelector('header .head, header .top-bar, header') || document.querySelector('h1');
+    if (hdr) hdr.appendChild(btn);
+    const pref = readLS(PREF_KEY, null);
+    updatePillUi(pref?.lastSyncIso || '');
+  }
+
+  mountPill();
+  setTimeout(() => { pullNow(false); }, 800);
+  setInterval(() => { if (document.visibilityState !== 'hidden') pullNow(false); }, 25000);
+  window.addEventListener('focus', () => { pullNow(false); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pullNow(false); });
+
+  window.mbmSiblingSync = {
+    pullNow,
+    pushNow,
+    syncNow,
+    attachHandleForTest: fh => { testFileHandle = fh || null; }
+  };
+})();
 </script>
 </body>
 </html>
