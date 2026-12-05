@@ -669,13 +669,38 @@ function renderBooksPass(){
 
   const replyIn=el('input',{type:'text',maxlength:'140',style:'margin-top:6px',placeholder:'R · Written adult reply to Your voice (optional)…','aria-label':'Your voice reply for Pupil '+n});
   replyIn.value=entry.voice_reply||'';
+  // The adult's reply and what the pupil then did are kept apart: R goes on only for the pupil's response.
   replyIn.oninput=()=>{
    entry.voice_reply=replyIn.value;
-   if(replyIn.value.trim()){entry.reply_owed=false;if(!(entry.tags||[]).includes('R'))entry.tags=[...(entry.tags||[]),'R'];}
+   if(replyIn.value.trim())entry.reply_owed=false;
    saveBookStore();
   };
+  const respIn=el('input',{type:'text',maxlength:'140',style:'margin-top:6px',placeholder:'What the pupil did after the reply (adds R)…','aria-label':'Pupil response for Pupil '+n,'data-book-response':n});
+  respIn.value=entry.pupil_response||'';
+  respIn.oninput=()=>{
+   entry.pupil_response=respIn.value;
+   const has=!!respIn.value.trim(),tags=new Set(entry.tags||[]);
+   if(has)tags.add('R');
+   entry.tags=[...tags];
+   saveBookStore();
+  };
+  const askIn=el('input',{type:'text',maxlength:'100',style:'margin-top:6px',placeholder:'Their ask in a few words, e.g. let me see a finished one first','aria-label':'What Pupil '+n+' asked for','data-book-ask':n});
+  askIn.value=entry.voice_ask||'';
+  askIn.oninput=()=>{entry.voice_ask=askIn.value;saveBookStore();};
+  const carry=el('button',{type:'button','data-book-carry':n},'Use next '+c.subj+' lesson');
+  const carryNote=el('span',{class:'hint',role:'status'});
+  carry.onclick=()=>{
+   const ask=(askIn.value||'').trim();
+   if(!ask){carryNote.textContent=' Type their ask first.';askIn.focus();return;}
+   const store=read('mbm_voice_carry_v1',{});const items=Array.isArray(store.items)?store.items:[];
+   const next=items.filter(x=>!(x&&+x.n===n&&x.subj===c.subj&&x.status==='waiting'));
+   next.push({n,subj:c.subj,path:c.path,ask,reply:(entry.voice_reply||'').trim(),from:{w:c.w,d:c.d,p:c.p,code:c.code},made:new Date().toISOString(),status:'waiting'});
+   write('mbm_voice_carry_v1',{version:1,items:next.slice(-100)});
+   carryNote.textContent=' ✓ It will be first in the next '+c.subj+' lesson, with a private reminder why.';
+  };
+  const carryRow=el('div',{class:'row',style:'margin-top:6px'});carryRow.append(carry,carryNote);
 
-  card.append(editIn,replyIn);
+  card.append(editIn,replyIn,respIn,askIn,carryRow);
   box.append(card);
  });
  renderBooksSummary();

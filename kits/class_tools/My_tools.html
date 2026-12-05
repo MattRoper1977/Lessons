@@ -546,6 +546,7 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 #aaaNextUpStrip .nu-mid-panel .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 #boardHingeBox{border:3px solid #1f4e79;border-radius:12px;padding:12px 14px;margin:10px 0;background:#eef5fb;color:#10273d;font-size:clamp(18px,2.2vw,30px);line-height:1.35}
 #boardHingeBox h3{margin:0 0 6px;font-size:1em}
+#boardVoiceBox{border:3px dashed #1f6b3a;border-radius:12px;padding:10px 14px;margin:10px 0;background:#f1f8f3;color:#123321;font-size:clamp(18px,2vw,28px)}
 .c1-stop{display:flex;flex-direction:column;gap:4px;margin-top:8px}
 .c1-stop input,.c1-stop select{min-height:40px;max-width:100%}
 @media print{body.print-join-slip #printJoinSlip{display:block!important}}
@@ -2788,6 +2789,7 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
       <div id="boardStageTrack" class="stage-track" role="group" aria-label="CALM v4 lesson stage"></div>
     </div>
     <div id="boardHingeBox" hidden aria-live="polite"></div>
+    <div id="boardVoiceBox" hidden></div>
 
     <div class="board-support-grid">
       <div class="board-stem-box">
@@ -3631,7 +3633,7 @@ const ALL_BACKUP_UNDO_KEYS = [
   'mbm_book_marking_v1', 'mbm_evidence_counts_v1', 'mbm_coverage_taught_v1',
   'mbm_coverage_map_v1', 'mbm_owl_aids_v1', PRACTICAL_EXPORTED_KEY, SESSION_OVERRIDES_KEY, APPLIED_SYNC_KEY, REQUEST_LEDGER_KEY,
   'mbm_assessments_v1', 'mbm_effort_log_v1', 'mbm_interventions_v1', 'mbm_subject_queue_v1', 'mbm_next_actions_v1', 'mbm_register_map_v1', 'mbm_followups_v1', 'mbm_observations_v1',
-  'mbm_lesson_stops_v1', 'mbm_kept_wording_v1', 'mbm_hinge_v1', 'mbm_watch_skill_v1', 'mbm_chances_v1'
+  'mbm_lesson_stops_v1', 'mbm_kept_wording_v1', 'mbm_hinge_v1', 'mbm_watch_skill_v1', 'mbm_chances_v1', 'mbm_voice_carry_v1'
 ];
 
 function resolveValidPracticalPupil(rawPupil, roster = buildRoster()){
@@ -10992,6 +10994,7 @@ function buildFullSafeBackup(roster = buildRoster()){
       lessonStops: (() => { const v = read('mbm_lesson_stops_v1', null); return v && v.items && typeof v.items === 'object' ? deepRedactObjectPublic(v, roster) : null; })(),
       keptWording: (() => { const v = read('mbm_kept_wording_v1', null); return v && Array.isArray(v.items) ? deepRedactObjectPublic(v, roster) : null; })(),
       watchSkills: (() => { const v = read('mbm_watch_skill_v1', null); return v && v.codes && typeof v.codes === 'object' ? deepRedactObjectPublic(v, roster) : null; })(),
+      voiceCarry: (() => { const v = read('mbm_voice_carry_v1', null); return v && Array.isArray(v.items) ? deepRedactObjectPublic(v, roster) : null; })(),
       chances: (() => { const v = read('mbm_chances_v1', null); return v && Array.isArray(v.items) ? deepRedactObjectPublic(v, roster) : null; })(),
       hinges: (() => { const v = read('mbm_hinge_v1', null); return v && v.lessons && typeof v.lessons === 'object' ? deepRedactObjectPublic(v, roster) : null; })(),
       followUps: (() => { const v = read('mbm_followups_v1', null); return v && typeof v === 'object' && !Array.isArray(v) && Array.isArray(v.items) ? deepRedactObjectPublic(v, roster) : null; })(),
@@ -11107,6 +11110,7 @@ window.aaaRestoreSafeBackupObject = function(parsed, statusEl = $('backupStatus'
   if (d.lessonStops && typeof d.lessonStops === 'object' && d.lessonStops.items && typeof d.lessonStops.items === 'object' && !Array.isArray(d.lessonStops.items)) write('mbm_lesson_stops_v1', { version: 1, items: d.lessonStops.items });
   if (d.keptWording && typeof d.keptWording === 'object' && Array.isArray(d.keptWording.items)) write('mbm_kept_wording_v1', { version: 1, items: d.keptWording.items.filter(x => x && typeof x.text === 'string').slice(-120) });
   if (d.watchSkills && typeof d.watchSkills === 'object' && d.watchSkills.codes && typeof d.watchSkills.codes === 'object' && !Array.isArray(d.watchSkills.codes)) write('mbm_watch_skill_v1', { version: 1, codes: d.watchSkills.codes });
+  if (d.voiceCarry && typeof d.voiceCarry === 'object' && Array.isArray(d.voiceCarry.items)) write('mbm_voice_carry_v1', { version: 1, items: d.voiceCarry.items.filter(x => x && +x.n >= 1 && typeof x.ask === 'string').slice(-100) });
   if (d.chances && typeof d.chances === 'object' && Array.isArray(d.chances.items)) write('mbm_chances_v1', { version: 1, items: d.chances.items.filter(x => x && +x.n >= 1).slice(-100) });
   if (d.hinges && typeof d.hinges === 'object' && d.hinges.lessons && typeof d.hinges.lessons === 'object' && !Array.isArray(d.hinges.lessons)) write('mbm_hinge_v1', { version: 1, lessons: d.hinges.lessons, log: Array.isArray(d.hinges.log) ? d.hinges.log.slice(-200) : [] });
   if (d.observations && typeof d.observations === 'object' && Array.isArray(d.observations.items)) write('mbm_observations_v1', { v: 1, items: d.observations.items.filter(x => x && typeof x === 'object' && !Array.isArray(x)).slice(-400) });
@@ -11492,6 +11496,7 @@ $('calm60Btn').onclick = () => {
 
 function openBoardDialog(){
   const dlg = $('boardDialog');
+  try { window.aaaHooks?.renderBoardVoice?.(); } catch (e) {}
   syncBoardLessonHeader(new Date());
   if (typeof renderBoardScaffolds === 'function') renderBoardScaffolds();
   renderBoardUI();
@@ -20711,7 +20716,7 @@ initPaperworkSection();
   function sinceLastModel(s, effPath){
     const prev = sinceLastPrevSlot(s, effPath);
     const fromBrief = typeof naForBrief === 'function' ? naForBrief(s, effPath) : null;
-    if (!prev && !fromBrief && !mbmFindStop(effPath, s.subject)) return null;
+    if (!prev && !fromBrief && !mbmFindStop(effPath, s.subject) && !vcFor(effPath, s.subject).length) return null;
     const roster = buildRoster();
     const tag = list => list.slice(0, 4).map(n => pupilTag(n, roster)).join(', ') + (list.length > 4 ? (' +' + (list.length - 4)) : '');
     const items = [];
@@ -20738,6 +20743,7 @@ initPaperworkSection();
         items.push({ rank: 7.5, kind: 'asked', who: [w.n], title: 'Check again: ' + pupilTag(w.n, roster), why: w.reason, act: 'brief', btn: 'Room brief' });
       }
     });
+    vcFor(effPath, s.subject).forEach(v => items.push({ rank: 9.5, kind: 'voice', who: [v.n], voice: v, title: 'First on the board: ' + v.ask, why: pupilTag(v.n, roster) + ' asked for this' + (v.reply ? ('. Your reply: "' + v.reply + '"') : '') + '. Afterwards, ask them:', act: 'voice', btn: '' }));
     const stop = mbmFindStop(effPath, s.subject);
     if (stop) items.push({ rank: 10, kind: 'resume', stage: stop.stage, title: 'Pick up where we stopped' + (stop.stage ? (': start at ' + mbmStageLabel(stop.stage)) : ''), why: stop.line || '', act: 'resume', btn: 'Resume lesson' });
     const kept = midKeptFor(effPath, s.subject, (() => { try { return activeLessonCode(s, effPath); } catch (e) { return ''; } })());
@@ -20760,6 +20766,15 @@ initPaperworkSection();
     model.items.forEach(it => {
       const li = el('li', { 'data-since-kind': it.kind });
       li.append(el('b', {}, it.title), document.createTextNode(' '), el('span', { class: 'nu-why' }, it.why));
+      if (it.act === 'voice') {
+        [['helped', 'Helped'], ['else', 'Try something else'], ['pass', 'Pass']].forEach(([k, label]) => {
+          const vb = el('button', { type: 'button', 'data-voice-outcome': k }, label);
+          vb.onclick = () => { vcSetOutcome(it.voice, k); renderNextUpStrip(); };
+          li.append(document.createTextNode(' '), vb);
+        });
+        list.append(li);
+        return;
+      }
       const b = el('button', { type: 'button', 'data-since-act': it.act }, it.btn);
       b.onclick = () => {
         if (it.act === 'resume') { midResume(it.stage); return; }
@@ -21510,6 +21525,29 @@ initPaperworkSection();
     draw();
   }
   $('midAdultsBtn')?.addEventListener('click', () => midOpen('adults', midAdults));
+
+  // Release 18: a pupil's choice comes back in the lesson where it matters, then they say if it helped.
+  function vcRead(){ const r = read('mbm_voice_carry_v1', null); return (r && Array.isArray(r.items)) ? r : { version: 1, items: [] }; }
+  function vcFor(path, subj){
+    return vcRead().items.filter(x => x && x.status === 'waiting' && x.subj === subj && (!x.path || x.path === path)).slice(0, 2);
+  }
+  function vcSetOutcome(v, outcome){
+    const all = vcRead();
+    const items = all.items.map(x => (x.made === v.made && +x.n === +v.n) ? { ...x, status: outcome === 'else' ? 'retry' : 'done', outcome, outcomeAt: new Date().toISOString() } : x);
+    mbmBatchWrite('Pupil choice: ' + outcome, [{ key: 'mbm_voice_carry_v1', value: { version: 1, items } }]);
+    // Their answer is the pupil's response, kept apart from the adult reply; it also feeds "what helped".
+    if (outcome === 'helped') obsAdd({ n: +v.n, did: 'Used what they asked for: ' + v.ask, skill: '', helped: ['Chose how to answer'], how: 'indep', words: v.ask, next: 'Offer it again.', iso: dateISO(new Date()), subj: v.subj, path: v.path, source: 'pupil' });
+  }
+  function renderBoardVoice(){
+    const box = $('boardVoiceBox'); if (!box) return;
+    let c = null; try { c = currentActiveSlot(new Date()); } catch (e) {}
+    const s = c && c.slot;
+    const list = s ? vcFor(s.path === 'ALL' ? sharedPath : s.path, s.subject) : [];
+    if (!list.length) { box.hidden = true; box.replaceChildren(); return; }
+    box.replaceChildren(el('strong', {}, 'First today: '), document.createTextNode(list.map(v => sanitizeBoardText(v.ask, 'a finished example to look at')).join(' · ')));
+    box.hidden = false;
+  }
+  window.__mbmVoice = { read: vcRead, forLesson: vcFor, setOutcome: vcSetOutcome };
   window.__mbmAdults = arModel;
 
   window.__mbmMid = { ctx: midCtx, join: c => midJoinModel(c || midCtx()), short: (m, c) => midShortRoute(c || midCtx(), m), kept: midKeptFor, resume: midResume };
@@ -40588,6 +40626,7 @@ initPaperworkSection();
     waiveTriangulatedCatchup,
     bulkWaiveGhostCatchups,
     openTriangulationModal,
+    renderBoardVoice: () => renderBoardVoice(),
     pollWatchedRegisterFiles,
     attachRegWatchFolderForTest,
     renderPostReg940Strip,
