@@ -40646,14 +40646,9 @@ initPaperworkSection();
 (function(){
   try {
     if (!('serviceWorker' in navigator) || location.protocol !== 'https:') return;
-    var CACHE = 'mbm-my-tools-page-v1';
     var pill = document.getElementById('offlineReadyPill');
-    var pageUrl = location.href.split('#')[0].split('?')[0];
     function show(text, tip){ if (!pill) return; pill.textContent = text; pill.title = tip || ''; pill.hidden = false; }
-    function hasCopy(){
-      if (!window.caches) return Promise.resolve(false);
-      return caches.open(CACHE).then(function(c){ return c.match(pageUrl); }).then(function(r){ return !!r; }).catch(function(){ return false; });
-    }
+    // Only the helper touches the saved copy. It answers ok:true once the copy is on this device.
     function askSave(reg){
       return new Promise(function(resolve){
         var w = reg.active || reg.waiting || reg.installing;
@@ -40664,18 +40659,14 @@ initPaperworkSection();
         setTimeout(function(){ if (!done) resolve(false); }, 15000);
       });
     }
-    // Says "Ready offline" only once the saved copy is confirmed on this device.
+    // Says "Ready offline" only once the helper confirms the saved copy.
     function confirmOffline(reg){
-      return hasCopy().then(function(ok){
-        if (ok) return true;
-        show('Saving for offline…', 'Saving a copy of this page on this device.');
-        return askSave(reg).then(hasCopy);
-      }).then(function(ok){
+      show('Saving for offline…', 'Saving a copy of this page on this device.');
+      return askSave(reg).then(function(ok){
         if (ok) show('Ready offline', 'A copy of this page is saved on this device. It will reopen with poor or no signal.');
         else show('Not ready offline yet', 'Open My tools once more on Wi-Fi to save a copy for poor signal.');
       });
     }
-    window.__mbmOfflineReady = { hasCopy: hasCopy };
     window.addEventListener('load', function(){
       navigator.serviceWorker.register('my_tools_sw.js', { scope: './My_tools.html' })
         .then(function(){ return navigator.serviceWorker.ready; })
