@@ -531,6 +531,20 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 #aaaNextUpStrip .nu-acts{display:flex;flex-wrap:wrap;gap:8px}
 #aaaNextUpStrip .nu-mid{margin-top:8px}
 .ta-card-pupil{border-top:1px solid #c9d6cf;padding-top:6px;margin-top:6px}
+.nu-open-check{border:2px solid var(--warn);background:var(--warn-bg);color:var(--ink);border-radius:10px;padding:6px 10px;margin:6px 0}
+.nu-open-check p{margin:0 0 4px}.nu-open-check .row{gap:6px}
+.ta-view{position:fixed;inset:0;z-index:9000;overflow:auto;background:var(--bg);color:var(--ink);padding:16px}
+.ta-view-in{max-width:760px;margin:0 auto}
+.ta-view h2{font-size:24px;margin:0 0 8px}
+.ta-view .ta-check{border:2px solid var(--accent);border-radius:12px;padding:10px 12px;margin:10px 0}
+.ta-view .ta-check h3{margin:0 0 6px;font-size:20px}
+.ta-view dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 10px;margin:0}
+.ta-view dt{font-weight:700}.ta-view dd{margin:0}
+.ta-view .ta-v-taps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0}
+.ta-view button{min-height:48px;font-size:16px}
+.ta-view input[type=text]{width:100%;min-height:44px;font-size:16px}
+body.ta-view-on>*:not(#taView):not(script):not(style){visibility:hidden}
+@media(max-width:520px){.ta-view dl{grid-template-columns:1fr}.ta-view .ta-v-taps{grid-template-columns:1fr}}
 .ta-card-pupil .ta-pupil-h{margin:0 0 4px;font-weight:700}
 .ta-card-pupil .ta-card-taps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .ta-card-pupil .ta-card-taps button{min-height:44px;font-size:14px;line-height:1.2;padding:4px 6px;white-space:normal}
@@ -845,6 +859,7 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
 <section id="aaaNextUpStrip" class="noprint" aria-labelledby="aaaNextUpTitle" hidden>
   <p class="nu-kicker" id="aaaNextUpKicker">Next lesson</p>
   <h2 class="nu-title" id="aaaNextUpTitle">No lesson</h2>
+  <div id="aaaOpenCheck" class="nu-open-check" hidden role="status" aria-live="polite"></div>
   <div id="aaaSinceLast" class="nu-since" hidden>
     <p class="nu-since-h" id="aaaSinceLastHead">Since you last taught this group</p>
     <ol id="aaaSinceLastList" class="nu-since-list" aria-labelledby="aaaSinceLastHead"></ol>
@@ -864,6 +879,14 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
   </div>
   <div id="midPanel" class="nu-mid-panel" hidden role="region" aria-live="polite"></div>
   <p class="nu-reg" id="aaaNextUpReg" data-attention="0"><span id="aaaNextUpRegText">Register: checking…</span> <button type="button" id="aaaNextUpRegBtn" aria-controls="dayLauncher" aria-expanded="false">Show</button></p>
+</section>
+<section id="taView" class="ta-view noprint" hidden aria-labelledby="taViewTitle">
+  <div class="ta-view-in">
+    <p class="nu-kicker" id="taViewKicker">TA view</p>
+    <h2 id="taViewTitle">What does the teacher need me to see?</h2>
+    <div id="taViewBody"></div>
+    <div class="row"><button type="button" id="taViewCloseBtn">Back to My tools</button></div>
+  </div>
 </section>
 <section id="dayLauncher" class="panel" aria-labelledby="launchTitle">
 <div class="section-head"><h2 id="launchTitle">Start my day</h2><button type="button" id="aaaTuckMorningBtn" aria-expanded="true" style="min-height:44px;font-size:15px;padding:4px 10px">Tuck morning banner</button></div><p id="launchClock"></p>
@@ -1195,6 +1218,8 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
       <div class="slot-grid">
         <div><label for="taMomentWhen">When</label><select id="taMomentWhen"><option>During modelling</option><option>First independent step</option><option>Exit check</option></select></div>
         <div><label for="taMomentSkill">Skill to watch (from the plan; change it if you like)</label><input type="text" id="taMomentSkill" maxlength="120"></div>
+        <div><label for="taMomentLabel">Name this check (shows on your screen until it's recorded)</label><input type="text" id="taMomentLabel" maxlength="40" placeholder="e.g. Weighing check"></div>
+        <div><label for="taMomentSuccess">What success looks like (you and the TA watch for the same thing)</label><input type="text" id="taMomentSuccess" maxlength="200" placeholder="e.g. Bowl on, then zero, before any food goes in"></div>
         <div><label for="taMomentWho">Who to watch</label><select id="taMomentWho"></select></div>
         <div><label for="taMomentWho2">Second pupil (optional, two at most)</label><select id="taMomentWho2"></select></div>
         <div><label for="taMomentLook">What to look for</label><input type="text" id="taMomentLook" maxlength="160"></div>
@@ -1206,6 +1231,7 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
         <p class="ta-card-who" id="taCardWho"></p>
         <dl class="ta-card-grid">
           <dt id="taCardWhen"></dt><dd id="taCardLook"></dd>
+          <dt>Success looks like</dt><dd id="taCardSuccess"></dd>
           <dt>If they're stuck</dt><dd id="taCardPrompt"></dd>
           <dt>Step back</dt><dd id="taCardBack"></dd>
           <dt>Afterwards</dt><dd>Tap one per pupil. "Didn't get to check" is fine.</dd>
@@ -1215,6 +1241,7 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
         <p id="taCardHelped" class="ta-card-extra" hidden></p>
         <div id="taCardTaps"></div>
         <div class="ta-bell-row"><p id="taCardBell" role="status"></p><span id="taCardAfter" hidden></span></div>
+        <p class="ta-card-extra" id="taCardBookmark">On this laptop the TA can open their own view: bookmark My tools with <b>#ta</b> on the end. <button type="button" id="taOpenViewBtn">Open TA view</button></p>
       </div>
     </section>
     <div>
@@ -20693,6 +20720,7 @@ initPaperworkSection();
       startsBox.hidden = !need.length;
     } catch (e) { startsBox.hidden = true; }
     try { renderSinceLast(s, effPath); } catch (e) { $('aaaSinceLast').hidden = true; }
+    try { renderOpenCheck(); } catch (e) { $('aaaOpenCheck').hidden = true; }
     if ($('midAdultsBtn')) $('midAdultsBtn').hidden = s.path !== 'ALL';
     const counts = ($('morningListCounts')?.textContent || '').trim();
     const attention = nextUpRegisterAttention();
@@ -20727,7 +20755,7 @@ initPaperworkSection();
   function sinceLastModel(s, effPath){
     const prev = sinceLastPrevSlot(s, effPath);
     const fromBrief = typeof naForBrief === 'function' ? naForBrief(s, effPath) : null;
-    if (!prev && !fromBrief && !mbmFindStop(effPath, s.subject) && !vcFor(effPath, s.subject).length) return null;
+    if (!prev && !fromBrief && !mbmFindStop(effPath, s.subject) && !vcFor(effPath, s.subject).length && !obsRead().items.some(x => x.saw && x.path === effPath && x.subj === s.subject)) return null;
     const roster = buildRoster();
     const tag = list => list.slice(0, 4).map(n => pupilTag(n, roster)).join(', ') + (list.length > 4 ? (' +' + (list.length - 4)) : '');
     const items = [];
@@ -20755,6 +20783,12 @@ initPaperworkSection();
       }
     });
     vcFor(effPath, s.subject).forEach(v => items.push({ rank: 9.5, kind: 'voice', who: [v.n], voice: v, title: 'First on the board: ' + v.ask, why: pupilTag(v.n, roster) + ' asked for this' + (v.reply ? ('. Your reply: "' + v.reply + '"') : '') + '. Afterwards, ask them:', act: 'voice', btn: '' }));
+    // Release 25: what the TA saw against the shared success picture becomes the next teaching point.
+    try {
+      const sawList = obsRead().items.filter(x => x.saw && x.path === effPath && x.subj === s.subject && x.iso < dateISO(new Date())).sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
+      const ls = sawList[0];
+      if (ls) items.push({ rank: 7.2, kind: 'saw', who: [+ls.n], title: (ls.check || 'Check') + ': ' + pupilTag(+ls.n, roster), why: (ls.source === 'TA' ? 'The TA saw: "' : 'Seen: "') + ls.saw + '"' + (ls.success ? (' (success looks like: ' + ls.success + ').') : '.'), act: 'brief', btn: 'TA brief' });
+    } catch (e) {}
     const stop = mbmFindStop(effPath, s.subject);
     if (stop) items.push({ rank: 10, kind: 'resume', stage: stop.stage, title: 'Pick up where we stopped' + (stop.stage ? (': start at ' + mbmStageLabel(stop.stage)) : ''), why: stop.line || '', act: 'resume', btn: 'Resume lesson' });
     const kept = midKeptFor(effPath, s.subject, (() => { try { return activeLessonCode(s, effPath); } catch (e) { return ''; } })());
@@ -20977,25 +21011,31 @@ initPaperworkSection();
     const secondWatch = model ? (model.rows || []).filter(r => r.watch && +r.n !== +pick)[0] : null;
     who2.value = saved ? (saved.n2 ? String(saved.n2) : '') : (secondWatch ? String(secondWatch.n) : '');
     $('taMomentSkill').value = saved?.skill || wsSkillFor(ctx.code) || skill;
+    $('taMomentLabel').value = saved?.label || '';
+    $('taMomentSuccess').value = saved?.success || '';
     $('taMomentWhen').value = saved?.when || 'During modelling';
     $('taMomentLook').value = saved?.look || ('Whether they can do the key step of "' + skill + '" on their own.');
     $('taMomentPrompt').value = saved?.prompt || 'Point to the part that matters and ask one question. Then wait.';
     $('taMomentBack').value = saved?.back || 'Let them have the first go. Step back as soon as they have started.';
   }
-  function taMomentSave(){
+  function taMomentSave(pin){
     const ctx = taMomentCtx(); if (!ctx) return null;
     const all = taMomentRead();
     const n2raw = +$('taMomentWho2').value || 0;
     const skillTxt = $('taMomentSkill').value.trim();
     if (skillTxt && ctx.code) wsSkillSave(ctx.code, skillTxt);
-    const rec = { n: +$('taMomentWho').value || 0, n2: n2raw && n2raw !== (+$('taMomentWho').value || 0) ? n2raw : 0, skill: skillTxt, when: $('taMomentWhen').value, look: $('taMomentLook').value.trim(), prompt: $('taMomentPrompt').value.trim(), back: $('taMomentBack').value.trim(), subj: ctx.subj, code: ctx.code, iso: ctx.iso, ts: new Date().toISOString() };
+    const rec = { n: +$('taMomentWho').value || 0, n2: n2raw && n2raw !== (+$('taMomentWho').value || 0) ? n2raw : 0, skill: skillTxt, when: $('taMomentWhen').value, look: $('taMomentLook').value.trim(), prompt: $('taMomentPrompt').value.trim(), back: $('taMomentBack').value.trim(), label: $('taMomentLabel').value.trim(), success: $('taMomentSuccess').value.trim(), subj: ctx.subj, code: ctx.code, iso: ctx.iso, ts: new Date().toISOString() };
+    const prev = all[ctx.sitting] || {};
+    ['pinned', 'state', 'stateAt'].forEach(k => { if (prev[k] !== undefined) rec[k] = prev[k]; });
+    if (pin && rec.n) { rec.pinned = true; if (!rec.state || rec.state === 'closed') { rec.state = 'open'; rec.stateAt = rec.ts; } }
+    rec.path = ctx.eff; rec.p = ctx.s.p;
     all[ctx.sitting] = rec;
     const keys = Object.keys(all).sort(); while (keys.length > 60) delete all[keys.shift()];
     const r = mbmBatchWrite('TA handover moment', [{ key: TA_MOMENT_KEY, value: all }]);
     return r.ok ? rec : null;
   }
   function taMomentShow(){
-    const rec = taMomentSave();
+    const rec = taMomentSave(true);
     if (!rec) { $('taMomentStatus').textContent = 'This device could not save that.'; return; }
     if (!rec.n) { $('taMomentStatus').textContent = 'Choose who to watch first.'; return; }
     const ctx = taMomentCtx(), roster = buildRoster();
@@ -21004,6 +21044,7 @@ initPaperworkSection();
     $('taCardLook').textContent = rec.look;
     $('taCardPrompt').textContent = rec.prompt;
     $('taCardBack').textContent = rec.back;
+    $('taCardSuccess').textContent = rec.success || 'They do the key step on their own.';
     // Quiet way back in for a pupil who missed lessons: same task, their choice of how to answer, nothing announced.
     let missed = 0;
     try { const row = (buildBriefModel(ctx.s, roster).rows || []).find(r => +r.n === +rec.n); missed = row ? row.subjCatchups.length : 0; } catch (e) {}
@@ -21031,6 +21072,160 @@ initPaperworkSection();
   document.querySelectorAll('[data-brief-pane="handover"]').forEach(b => b.addEventListener('click', () => setTimeout(taMomentFill, 0)));
   ['taMomentWho', 'taMomentWho2', 'taMomentWhen'].forEach(id => $(id)?.addEventListener('change', () => { taMomentSave(); if (!$('taMomentCard').hidden) taMomentShow(); }));
   window.__mbmTa = { fill: taMomentFill, show: taMomentShow, read: taMomentRead };
+
+  // Release 19 + 25: a pinned check with one shared picture of success, a TA view (#ta) with
+  // Record what happened and Hand back, and an "X still open" line on your screen until it's recorded.
+  function tcCheckName(rec){ return rec.label || ((rec.skill || rec.subj || 'Lesson') + ' check'); }
+  function tcPupils(rec){ return [rec.n, rec.n2].filter(Boolean).map(Number); }
+  function tcRecordedFor(sitting){
+    const out = new Map();
+    obsRead().items.filter(x => x.sitting === sitting).forEach(x => { out.set(+x.n, x); });
+    return out;
+  }
+  function tcStatus(sitting, rec){
+    const got = tcRecordedFor(sitting);
+    const who = tcPupils(rec);
+    const done = who.filter(n => got.has(n));
+    const recorded = who.length > 0 && done.length === who.length;
+    return { who, done, recorded, open: !!rec.pinned && rec.state !== 'closed' && !recorded, handed: rec.state === 'handed' };
+  }
+  function tcSetState(sitting, state){
+    const all = read('mbm_ta_moment_v1', null) || {};
+    if (!all[sitting]) return false;
+    all[sitting] = { ...all[sitting], state, stateAt: new Date().toISOString() };
+    return mbmBatchWrite(state === 'handed' ? 'TA handed back' : (state === 'closed' ? 'Check closed' : 'Check reopened'), [{ key: 'mbm_ta_moment_v1', value: all }]).ok;
+  }
+  // Today's pinned checks that are still open, newest first.
+  function tcOpenToday(){
+    const all = read('mbm_ta_moment_v1', null) || {};
+    const today = dateISO(new Date());
+    return Object.entries(all).filter(([, r]) => r && r.iso === today && r.pinned)
+      .map(([sitting, rec]) => ({ sitting, rec, st: tcStatus(sitting, rec) }))
+      .filter(x => x.st.open)
+      .sort((a, b) => String(b.rec.ts).localeCompare(String(a.rec.ts)));
+  }
+  function renderOpenCheck(){
+    const box = $('aaaOpenCheck'); if (!box) return;
+    const list = tcOpenToday();
+    box.replaceChildren();
+    if (!list.length) { box.hidden = true; return; }
+    const roster = buildRoster();
+    list.slice(0, 2).forEach(({ sitting, rec, st }) => {
+      const left = st.who.filter(n => !st.done.includes(n));
+      const line = el('p', { 'data-open-check': sitting });
+      line.append(el('b', {}, tcCheckName(rec) + (st.handed ? ' handed back, not recorded yet' : ' still open')),
+        document.createTextNode(' · P' + (rec.p || '') + ' ' + (rec.subj || '') + ' · ' + left.map(n => pupilTag(n, roster)).join(', ')));
+      const row = el('div', { class: 'row' });
+      const rb = el('button', { type: 'button', 'data-open-check-record': sitting }, 'Record it');
+      rb.onclick = () => openTaView(sitting);
+      const nb = el('button', { type: 'button', 'data-open-check-later': sitting }, "Didn't get to see it");
+      nb.onclick = () => {
+        left.forEach(n => {
+          obsAdd({ n, did: rec.skill || rec.subj, skill: rec.skill || rec.subj, helped: [], how: 'notseen', words: '', next: 'Check this next lesson.', iso: rec.iso, path: rec.path, subj: rec.subj, code: rec.code, sitting, source: 'Teacher', check: tcCheckName(rec) });
+          naAskRecheck(n, rec.subj, rec.skill || rec.subj);
+        });
+        renderOpenCheck();
+      };
+      row.append(rb, nb);
+      line.append(row);
+      box.append(line);
+    });
+    box.hidden = false;
+  }
+  // The TA view: one screen, big buttons, nothing else to navigate.
+  var tcViewSitting;
+  function tcViewTarget(){
+    if (tcViewSitting) { const r = (read('mbm_ta_moment_v1', null) || {})[tcViewSitting]; if (r) return { sitting: tcViewSitting, rec: r }; }
+    const ctx = taMomentCtx();
+    const all = read('mbm_ta_moment_v1', null) || {};
+    if (ctx && all[ctx.sitting] && all[ctx.sitting].pinned) return { sitting: ctx.sitting, rec: all[ctx.sitting] };
+    const open = tcOpenToday()[0];
+    return open ? { sitting: open.sitting, rec: open.rec } : null;
+  }
+  function renderTaView(){
+    const body = $('taViewBody'); if (!body) return;
+    body.replaceChildren();
+    const t = tcViewTarget();
+    if (!t) {
+      body.append(el('p', {}, 'Nothing pinned for you right now. The teacher pins a check from Room brief › TA & observer sheets.'));
+      return;
+    }
+    const { sitting, rec } = t, roster = buildRoster(), st = tcStatus(sitting, rec);
+    const card = el('section', { class: 'ta-check', 'data-ta-view-check': sitting });
+    card.append(el('h3', {}, tcCheckName(rec) + ' · P' + (rec.p || '') + ' ' + (rec.subj || '')));
+    const dl = el('dl');
+    const add = (k, v) => { if (v) dl.append(el('dt', {}, k), el('dd', {}, v)); };
+    add('Who', st.who.map(n => pupilTag(n, roster)).join(' and '));
+    add('When', rec.when);
+    add('Watch for', rec.look);
+    add('Success looks like', rec.success || 'They do the key step on their own.');
+    add("If they're stuck", rec.prompt);
+    add('Step back', rec.back);
+    card.append(dl);
+    const recd = tcRecordedFor(sitting);
+    st.who.forEach(n => {
+      const wrap = el('div', { class: 'ta-card-pupil', 'data-ta-view-pupil': String(n) });
+      wrap.append(el('p', { class: 'ta-pupil-h' }, 'Record what happened · ' + pupilTag(n, roster)));
+      const prev = recd.get(n);
+      const saw = el('input', { type: 'text', maxlength: '160', id: 'taViewSaw' + n, 'aria-label': 'What you saw for ' + pupilTag(n, roster) + ' (optional)', placeholder: 'What you saw (optional), e.g. Stopped on cue; restarted during the gap' });
+      const note = el('p', { class: 'hint', role: 'status' });
+      if (prev) note.textContent = '✓ Recorded: ' + (OBS_HOW[prev.how] || prev.how) + (prev.saw ? (' · "' + prev.saw + '"') : '') + '.';
+      const taps = el('div', { class: 'ta-v-taps', role: 'group', 'aria-label': 'What happened for ' + pupilTag(n, roster) });
+      [['indep', 'Did it on their own'], ['prompt', 'Did it after a prompt'], ['notseen', "Didn't get to see"]].forEach(([how, label]) => {
+        const b = el('button', { type: 'button', 'data-ta-view-tap': how, 'data-ta-view-n': String(n), 'aria-pressed': String(!!prev && prev.how === how) }, label);
+        b.onclick = () => {
+          const cur = tcRecordedFor(sitting).get(n);
+          if (cur) wsRemoveObs(cur.id);
+          const item = obsAdd({ n, did: rec.skill || rec.subj, skill: rec.skill || rec.subj, helped: [], how, words: '', saw: saw.value.trim(), next: how === 'notseen' ? 'Check this next lesson.' : (how === 'prompt' ? 'Give them the first go before prompting.' : 'Move on; offer a stretch.'),
+            iso: rec.iso, path: rec.path, subj: rec.subj, code: rec.code, sitting, source: 'TA', moment: rec.when, check: tcCheckName(rec), success: rec.success || '' });
+          if (!item) { note.textContent = 'This laptop could not save that. Nothing changed.'; return; }
+          if (how === 'notseen') naAskRecheck(n, rec.subj, rec.skill || rec.subj);
+          renderTaView(); renderOpenCheck();
+        };
+        taps.append(b);
+      });
+      wrap.append(saw, taps, note);
+      if (prev) {
+        const u = el('button', { type: 'button', 'data-ta-view-undo': String(n) }, 'Undo');
+        u.onclick = () => { wsRemoveObs(prev.id); renderTaView(); renderOpenCheck(); };
+        wrap.append(u);
+      }
+      card.append(wrap);
+    });
+    const after = tcStatus(sitting, rec);
+    const foot = el('div', { class: 'row' });
+    const hb = el('button', { type: 'button', class: after.recorded ? '' : 'primary', id: 'taViewHandBtn' }, after.recorded ? 'Done · back to the teacher' : 'Hand back to the teacher');
+    hb.onclick = () => {
+      if (!after.recorded) tcSetState(sitting, 'handed');
+      closeTaView();
+    };
+    foot.append(hb);
+    card.append(foot, el('p', { class: 'hint' }, after.recorded ? 'All recorded. The teacher sees it with today\'s date.' : 'If you get called away, hand back. The teacher\'s screen keeps showing this check as open.'));
+    body.append(card);
+  }
+  function openTaView(sitting){
+    tcViewSitting = sitting || '';
+    if (location.hash !== '#ta') { try { history.replaceState(null, '', '#ta'); } catch (e) {} }
+    $('taView').hidden = false;
+    document.body.classList.add('ta-view-on');
+    renderTaView();
+    $('taViewTitle')?.focus?.();
+  }
+  function closeTaView(){
+    $('taView').hidden = true;
+    document.body.classList.remove('ta-view-on');
+    tcViewSitting = '';
+    if (location.hash === '#ta') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+    renderOpenCheck();
+  }
+  $('taViewTitle')?.setAttribute('tabindex', '-1');
+  $('taViewCloseBtn')?.addEventListener('click', closeTaView);
+  $('taOpenViewBtn')?.addEventListener('click', () => { const ctx = taMomentCtx(); openTaView(ctx ? ctx.sitting : ''); });
+  $('taView')?.addEventListener('keydown', e => { if (e.key === 'Escape') closeTaView(); });
+  function taViewOnHash(){ if (location.hash === '#ta') openTaView(''); else if (!$('taView').hidden) closeTaView(); }
+  window.addEventListener('hashchange', taViewOnHash);
+  setTimeout(taViewOnHash, 0);
+  window.__mbmTaView = { open: openTaView, close: closeTaView, status: tcStatus, openToday: tcOpenToday, setState: tcSetState };
 
   // Release 16: the skill you're watching for, two taps per pupil, the bell count, next time, another chance.
   function wsSkillRead(){ const r = read('mbm_watch_skill_v1', null); return (r && typeof r === 'object' && r.codes) ? r : { version: 1, codes: {} }; }
