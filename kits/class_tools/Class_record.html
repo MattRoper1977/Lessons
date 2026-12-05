@@ -3544,6 +3544,41 @@ html[data-theme="dark"] #mbmAutoSyncPill.is-synced{border-color:#a8edb9;color:#a
     }, null, 2) + '\n';
   }
 
+  const SIB_SYNC_FILE_RE = /^(?:MY_TOOLS_LIVE_SYNC(?:\s*\(\d+\))?|MY_TOOLS_SAFE_BACKUP(?:_[A-Za-z0-9_-]+)?(?:\s*\(\d+\))?)\.json$/i;
+  async function verifyAnySha(obj, claimedHex){
+    if (!obj || typeof obj !== 'object' || !claimedHex) return true;
+    const cl = String(claimedHex).trim().toLowerCase();
+    const c = { ...obj };
+    delete c.integritySha256;
+    const j = JSON.stringify(c);
+    if (constEq(await sha256Hex(j), cl)) return true;
+    if (constEq(await sha256Hex(j.replace(/\//g, '\\/')), cl)) return true;
+    const d = (c.data && typeof c.data === 'object') ? c.data : (c.backup && c.backup.data && typeof c.backup.data === 'object' ? c.backup.data : null);
+    if (d) {
+      const dj = JSON.stringify(d);
+      if (constEq(await sha256Hex(dj.replace(/\//g, '\\/')), cl)) return true;
+      if (constEq(await sha256Hex(dj), cl)) return true;
+    }
+    return false;
+  }
+  async function listDirSyncFiles(dh){
+    const found = [];
+    if (!dh) return found;
+    if (typeof dh.entries === 'function') {
+      try {
+        for await (const [nm, ch] of dh.entries()) {
+          if (ch && ch.kind === 'file' && SIB_SYNC_FILE_RE.test(String(nm || ''))) {
+            try { const f = await ch.getFile(); if (f && f.size > 0) found.push(f); } catch (e) {}
+          }
+        }
+      } catch (e) {}
+    }
+    if (!found.length && typeof dh.getFileHandle === 'function') {
+      try { const fh = await dh.getFileHandle('MY_TOOLS_LIVE_SYNC.json'); const f = await fh.getFile(); if (f && f.size > 0) found.push(f); } catch (e) {}
+    }
+    return found;
+  }
+
   async function unwrapPayload(parsed){
     stripProto(parsed);
     if (!parsed || typeof parsed !== 'object') return { ok: false };
@@ -3562,18 +3597,14 @@ html[data-theme="dark"] #mbmAutoSyncPill.is-synced{border-color:#a8edb9;color:#a
         const ptBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytesFromB64u(iv), additionalData: aad }, key, bytesFromB64u(ct));
         const inner = safeParse(new TextDecoder('utf-8').decode(ptBuf), null);
         if (!inner) return { ok: false };
-        if (inner.integritySha256) {
-          const c = { ...inner }, cl = String(c.integritySha256);
-          delete c.integritySha256;
-          if (!constEq(await sha256Hex(JSON.stringify(c)), cl)) return { ok: false, tampered: true };
+        if (inner.integritySha256 && !(await verifyAnySha(inner, inner.integritySha256))) {
+          return { ok: false, tampered: true };
         }
         return { ok: true, payload: inner };
       } catch (e) { return { ok: false, wrongPassphrase: true }; }
     }
-    if (parsed.integritySha256) {
-      const c = { ...parsed }, cl = String(c.integritySha256);
-      delete c.integritySha256;
-      if (!constEq(await sha256Hex(JSON.stringify(c)), cl)) return { ok: false, tampered: true };
+    if (parsed.integritySha256 && !(await verifyAnySha(parsed, parsed.integritySha256))) {
+      return { ok: false, tampered: true };
     }
     return { ok: true, payload: parsed };
   }
@@ -3872,7 +3903,8 @@ html[data-theme="dark"] #mbmAutoSyncPill.is-synced{border-color:#a8edb9;color:#a
         try { const f = await fh.getFile(); if (f && f.size > 0) files.push({ name: fh.name || 'Sync file', file: f }); } catch (e) {}
       }
       for (const dh of dirHandles) {
-        try { const fh = await dh.getFileHandle('MY_TOOLS_LIVE_SYNC.json'); const f = await fh.getFile(); if (f && f.size > 0) files.push({ name: dh.name || 'Cloud folder', file: f }); } catch (e) {}
+        const dfs = await listDirSyncFiles(dh);
+        for (const f of dfs) files.push({ name: dh.name || 'Tools folder', file: f });
       }
       if (!files.length) return { pulled: false, reason: 'no_source' };
 
@@ -3925,7 +3957,7 @@ html[data-theme="dark"] #mbmAutoSyncPill.is-synced{border-color:#a8edb9;color:#a
       let basePayload = null, bestExpMs = -1;
       const readCands = [];
       for (const fh of fileHandles) { try { readCands.push(await fh.getFile()); } catch (e) {} }
-      for (const dh of dirHandles) { try { readCands.push(await (await dh.getFileHandle('MY_TOOLS_LIVE_SYNC.json')).getFile()); } catch (e) {} }
+      for (const dh of dirHandles) { const dfs = await listDirSyncFiles(dh); for (const f of dfs) readCands.push(f); }
       for (const f of readCands) {
         try {
           const p = safeParse(await f.text(), null);
@@ -3947,11 +3979,24 @@ html[data-theme="dark"] #mbmAutoSyncPill.is-synced{border-color:#a8edb9;color:#a
           aaaExtra: {}
         };
       }
+      if (basePayload && basePayload.schema === 'mbm_my_tools_safe_backup_v1' && basePayload.data) {
+        basePayload = { schema: 'mbm_live_phone_sync_v1', exportedAt: nowIso, backup: basePayload, aaaExtra: {} };
+      }
       basePayload.exportedAt = nowIso;
       if (!basePayload.backup || typeof basePayload.backup !== 'object') {
         basePayload.backup = { schema: 'mbm_my_tools_safe_backup_v1', exportedAt: nowIso, data: {} };
       }
       basePayload.backup.exportedAt = nowIso;
+      basePayload.aaaExtra = (basePayload.aaaExtra && typeof basePayload.aaaExtra === 'object') ? basePayload.aaaExtra : {};
+      const roleSaved = String(localStorage.getItem('mbm_sync_device_role_v1') || '');
+      const roleLbl = { school_pc: 'School Computer', home_pc: 'Home Computer', phone_web: 'Phone Browser' }[roleSaved] || 'Web Tool';
+      basePayload.aaaExtra.syncMeta = {
+        ...(basePayload.aaaExtra.syncMeta || {}),
+        version: 1,
+        writerRole: roleSaved || 'web',
+        writerLabel: roleLbl + ' (' + (location.pathname.split('/').pop() || 'tool').replace(/\.html$/i, '') + ')',
+        writerExportedAt: nowIso
+      };
       const bd = basePayload.backup.data || (basePayload.backup.data = {});
       const mergeObjByTs = (diskObj, locObj) => {
         const out = { ...(diskObj && typeof diskObj === 'object' ? diskObj : {}) };
