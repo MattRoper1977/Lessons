@@ -531,6 +531,13 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 #aaaNextUpStrip .nu-acts{display:flex;flex-wrap:wrap;gap:8px}
 #aaaNextUpStrip .nu-starts{margin:0 0 10px;padding:8px 10px 8px 28px;border-left:4px solid var(--warn,#9a5b00);background:var(--warn-bg,#fff7e8);border-radius:6px;font-size:15px}
 #aaaNextUpStrip .nu-starts li{margin:2px 0}
+#aaaNextUpStrip .nu-since{margin:0 0 8px;padding:6px 10px;border-left:4px solid var(--accent,#153e64);background:var(--panel-2,#edf3f7);border-radius:6px;font-size:15px}
+#aaaNextUpStrip .nu-since-h{margin:0 0 2px;font-weight:700;font-size:14px}
+#aaaNextUpStrip .nu-since-list{margin:0;padding-left:20px}
+#aaaNextUpStrip .nu-since-list li{margin:3px 0}
+#aaaNextUpStrip .nu-since-list .nu-why{color:var(--muted,#3d5166)}
+#aaaNextUpStrip .nu-since-list button{min-height:36px;padding:2px 10px;margin-left:4px;font-size:14px}
+body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
 #aaaNextUpStrip .nu-acts button{min-height:44px}
 #aaaNextUpStrip .nu-reg{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0;padding-top:8px;border-top:1px solid var(--line,#c8d3df);font-size:15px}
 #aaaNextUpStrip .nu-reg[data-attention="1"]{font-weight:600}
@@ -793,6 +800,10 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 <section id="aaaNextUpStrip" class="noprint" aria-labelledby="aaaNextUpTitle" hidden>
   <p class="nu-kicker" id="aaaNextUpKicker">Next lesson</p>
   <h2 class="nu-title" id="aaaNextUpTitle">No lesson</h2>
+  <div id="aaaSinceLast" class="nu-since" hidden>
+    <p class="nu-since-h" id="aaaSinceLastHead">Since you last taught this group</p>
+    <ol id="aaaSinceLastList" class="nu-since-list" aria-labelledby="aaaSinceLastHead"></ol>
+  </div>
   <ul id="aaaNextUpStarts" class="nu-starts" aria-label="Who needs a different start" hidden></ul>
   <div class="nu-acts">
     <button type="button" class="primary" id="aaaNextUpOpenBtn">Open lesson</button>
@@ -19866,6 +19877,7 @@ initPaperworkSection();
       }
       startsBox.hidden = !need.length;
     } catch (e) { startsBox.hidden = true; }
+    try { renderSinceLast(s, effPath); } catch (e) { $('aaaSinceLast').hidden = true; }
     const counts = ($('morningListCounts')?.textContent || '').trim();
     const attention = nextUpRegisterAttention();
     const tucked = !!$('dayLauncher')?.classList.contains('aaa-tucked');
@@ -19876,6 +19888,76 @@ initPaperworkSection();
     strip.hidden = false;
   }
   window.aaaRenderNextUpStrip = renderNextUpStrip;
+
+  // Release 6: "Since you last taught this group". Up to three decisions from the last time this group
+  // had this subject, each with its reason and a button that opens the thing you need for it.
+  function sinceLastPrevSlot(s, effPath){
+    const tallies = read(KEYS.tally, {}) || {};
+    const subj = s.subject, curKey = s.w * 100 + DAYS.indexOf(s.day) * 10 + s.p;
+    let best = null, bestKey = -1;
+    Object.entries(tallies).forEach(([k, r]) => {
+      const parts = k.split('|');
+      if (parts.length !== 4 || !r || !r.state || r.subj !== subj) return;
+      if (r.path && r.path !== effPath) return;
+      if (r.termCode && r.termCode !== (termCfg.termCode || 'A2')) return;
+      if (!DAYS.includes(parts[1])) return;
+      const key = +parts[0] * 100 + DAYS.indexOf(parts[1]) * 10 + +parts[2];
+      if (key < curKey && key > bestKey) { bestKey = key; best = { w: +parts[0], day: parts[1], p: +parts[2] }; }
+    });
+    if (!best) return null;
+    const row = (TT[best.day] || []).find(x => +x[0] === +best.p);
+    return { w: best.w, day: best.day, p: best.p, path: row ? row[1] : effPath, subject: subj, lesson: (typeof LN !== 'undefined' ? LN[best.day + '|' + best.p] : '') };
+  }
+  function sinceLastModel(s, effPath){
+    const prev = sinceLastPrevSlot(s, effPath);
+    const fromBrief = typeof naForBrief === 'function' ? naForBrief(s, effPath) : null;
+    if (!prev && !fromBrief) return null;
+    const roster = buildRoster();
+    const tag = list => list.slice(0, 4).map(n => pupilTag(n, roster)).join(', ') + (list.length > 4 ? (' +' + (list.length - 4)) : '');
+    const items = [];
+    let whenWords = '';
+    if (prev) {
+      const plan = naBuild(prev, effPath);
+      whenWords = naDateWords(plan.iso) || (prev.day + ' week ' + prev.w);
+      const by = st => Object.entries(plan.pupils).filter(([, v]) => v.state === st).map(([n]) => +n);
+      const worked = Object.entries(plan.pupils).filter(([, v]) => /Worked example/.test(v.action)).map(([n]) => +n);
+      const again = by('again').filter(n => !worked.includes(n)), nearly = by('nearly').filter(n => !worked.includes(n));
+      const absent = by('absent'), unseen = by('unchecked');
+      if (plan.classAction === 'rerun') items.push({ rank: 9, kind: 'rerun', title: 'Run it again', why: (w => w.charAt(0).toUpperCase() + w.slice(1))(String(plan.adjust || '').replace(/^Run this lesson again:\s*/, '')), act: 'open', btn: 'Open lesson' });
+      if (worked.length) items.push({ rank: 8, kind: 'worked', who: worked, title: 'Worked example with the TA first: ' + tag(worked), why: 'Same slip twice in ' + plan.subj + '.', act: 'brief', btn: 'TA brief' });
+      if (again.length || nearly.length) {
+        const both = again.concat(nearly);
+        items.push({ rank: 7, kind: 'recheck', who: both, title: 'Open with a 3-minute re-check: ' + tag(both), why: (again.length ? again.length + ' not yet' : '') + (again.length && nearly.length ? ', ' : '') + (nearly.length ? nearly.length + ' nearly' : '') + ' on "' + plan.skill + '".', act: 'brief', btn: 'Room brief' });
+      }
+      if (absent.length && plan.classAction !== 'rerun') items.push({ rank: 6, kind: 'bridge', who: absent, title: 'Quiet way back in: ' + tag(absent), why: 'Out last time. Same task, their choice of how to answer; nothing announced.', act: 'print', btn: 'Print bridge' });
+      if (unseen.length) items.push({ rank: 5, kind: 'see', who: unseen, title: 'See first: ' + tag(unseen), why: 'Present but not checked last time.', act: 'brief', btn: 'Room brief' });
+      if (!items.length && plan.size && plan.present) items.push({ rank: 1, kind: 'move', title: 'Move on', why: 'Everyone checked last time showed it.', act: 'open', btn: 'Open lesson' });
+    }
+    (fromBrief?.watch || []).forEach(w => {
+      if (/asked to check again/i.test(w.reason || '') && !items.some(x => (x.who || []).includes(w.n))) {
+        items.push({ rank: 7.5, kind: 'asked', who: [w.n], title: 'Check again: ' + pupilTag(w.n, roster), why: w.reason, act: 'brief', btn: 'Room brief' });
+      }
+    });
+    items.sort((a, b) => b.rank - a.rank);
+    return { when: whenWords, items: items.slice(0, 3) };
+  }
+  function renderSinceLast(s, effPath){
+    const box = $('aaaSinceLast'), list = $('aaaSinceLastList');
+    const model = sinceLastModel(s, effPath);
+    if (!model || !model.items.length) { box.hidden = true; list.replaceChildren(); return; }
+    $('aaaSinceLastHead').textContent = 'Since you last taught this group' + (model.when ? (' (' + model.when + ')') : '') + ':';
+    list.replaceChildren();
+    model.items.forEach(it => {
+      const li = el('li', { 'data-since-kind': it.kind });
+      li.append(el('b', {}, it.title), document.createTextNode(' '), el('span', { class: 'nu-why' }, it.why));
+      const b = el('button', { type: 'button', 'data-since-act': it.act }, it.btn);
+      b.onclick = () => ({ open: 'aaaNextUpOpenBtn', brief: 'aaaNextUpBriefBtn', print: 'aaaNextUpPrintBtn' }[it.act] && $({ open: 'aaaNextUpOpenBtn', brief: 'aaaNextUpBriefBtn', print: 'aaaNextUpPrintBtn' }[it.act])?.click());
+      li.append(b);
+      list.append(li);
+    });
+    box.hidden = false;
+  }
+  window.__mbmSinceLast = (s, p) => sinceLastModel(s, p);
 
   $('aaaNextUpOpenBtn')?.addEventListener('click', () => { if (typeof openBoardDialog === 'function') openBoardDialog(); });
   $('aaaNextUpPrintBtn')?.addEventListener('click', () => {
