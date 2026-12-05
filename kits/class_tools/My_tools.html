@@ -2440,6 +2440,7 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
     <button type="button" data-seat-overlay="ta" aria-pressed="false">🤝 TA &amp; IEDP Focus</button>
   </div>
   <p id="aaaSeatingStatus" class="status" role="status" aria-live="polite" style="margin:4px 0"></p>
+  <div id="aaaSeatTallyPick" class="row" role="group" aria-label="Choose a result" hidden style="margin:6px 0;gap:6px;flex-wrap:wrap"></div>
   <div id="aaaSeatingBenchMount" class="row" style="margin:6px 0"></div>
   <div style="text-align:center;padding:4px 8px;border-radius:6px;background:var(--soft);font-size:13px;font-weight:700;border:1px solid var(--line)">▲ FRONT OF ROOM / BOARD ▲</div>
   <div id="aaaSeatingGridMount" class="aaa-seating-grid"></div>
@@ -6801,7 +6802,7 @@ $('c2PickFolderBtn')?.addEventListener('click', async () => {
   }
 });
 
-function setBriefPupilTally(slot, effPath, n, nextState, nextNote, skipUndo = false, reRender = true){
+function setBriefPupilTally(slot, effPath, n, nextState, nextNote, skipUndo = false, reRender = true, opts = {}){
   const roster = buildRoster();
   const sendQueue = read(KEYS.qcQueue, {}) || {};
   const tallies = read(KEYS.tally, {}) || {};
@@ -6831,7 +6832,8 @@ function setBriefPupilTally(slot, effPath, n, nextState, nextNote, skipUndo = fa
     if (nextState) rec.state = nextState;
     else delete rec.state;
     if (nextState === 'got') {
-      if (!rec.support && !rec.scribed) rec.support = 'I';
+      if (opts && (opts.support === 'I' || opts.support === 'WS')) { rec.support = opts.support; delete rec.scribed; }
+      else if (!rec.support && !rec.scribed) rec.support = 'I';
       delete rec.barrier;
     } else if (nextState === 'nearly' || nextState === 'again') {
       delete rec.support;
@@ -34265,42 +34267,50 @@ initPaperworkSection();
     if ($('aaaSeatingStatus')) $('aaaSeatingStatus').textContent = '✓ Placed ' + Math.min(ordered.length, seatCount) + ' pupil(s) with higher-support adaptations prioritized near the front.';
   }
 
+  // Desk tally: the same direct choices as Room brief, saved through the same path
+  // (catch-up rows, queue and Undo included). Nothing is added that was not chosen.
+  const DESK_CHOICES = [
+    ['got', 'I', '✓ Got it'],
+    ['got', 'WS', '✓ Got it with support'],
+    ['nearly', '', '◐ Partly'],
+    ['again', '', '↻ Not yet'],
+    ['absent', '', 'A Absent'],
+    ['', '', '○ Clear']
+  ];
   function cycleLiveDeskTally(n){
     const active = currentActiveSlot(new Date());
     const slot = active?.slot;
+    const box = $('aaaSeatTallyPick');
     if (!slot) {
       if ($('aaaSeatingStatus')) $('aaaSeatingStatus').textContent = 'Select or preview an active lesson slot first to tally from desks.';
       return;
     }
+    if (!box) return;
     const roster = buildRoster();
     const pth = slot.path === 'ALL' ? (roster.groupByNum[n] || sharedPath) : slot.path;
-    const tInfo = c1SlotTaughtInfo(slot, pth);
-    const code = tInfo.taughtCode || activeLessonCode(slot, pth);
-    const tallies = read(KEYS.tally, {}) || {};
-    const key = [slot.w, slot.day, slot.p, n].join('|');
-    const cur = tallies[key] || {};
-    const seq = [
-      { state: 'got', support: 'I', label: 'Got it (I)' },
-      { state: 'got', support: 'WS', label: 'Got it (WS)' },
-      { state: 'nearly', support: 'WS', label: 'Partly' },
-      { state: 'again', support: 'WS', label: 'Not yet' },
-      { state: 'absent', support: '', label: 'Absent' }
-    ];
-    const curIdx = seq.findIndex(s => s.state === cur.state && (s.state !== 'got' || (cur.support || 'I') === s.support));
-    const next = seq[(curIdx + 1) % seq.length];
-    tallies[key] = {
-      ...cur,
-      state: next.state,
-      support: next.support,
-      code,
-      subj: tInfo.taughtSubj || slot.subject,
-      updatedAt: new Date().toISOString()
-    };
-    write(KEYS.tally, tallies);
-    renderAll();
-    onLessonTallied(slot, false);
-    renderSeatingModal();
-    if ($('aaaSeatingStatus')) $('aaaSeatingStatus').textContent = '✓ Desk tally updated for ' + localDisplayLabel(n, roster) + ': ' + next.label + '.';
+    const cur = (read(KEYS.tally, {}) || {})[[slot.w, slot.day, slot.p, n].join('|')] || {};
+    box.replaceChildren(el('strong', {}, localDisplayLabel(n, roster) + ':'));
+    DESK_CHOICES.forEach(([st, sup, label]) => {
+      const on = st ? (cur.state === st && (st !== 'got' || (cur.support || 'I') === sup)) : false;
+      const b = el('button', { type: 'button', 'data-desk-choice': (st || 'clear') + (sup ? ':' + sup : ''), 'aria-pressed': String(on) }, label);
+      b.onclick = () => {
+        box.hidden = true;
+        setBriefPupilTally(slot, pth, n, st, undefined, false, true, sup ? { support: sup } : {});
+        renderSeatingModal();
+        if ($('aaaSeatingStatus')) {
+          $('aaaSeatingStatus').replaceChildren(document.createTextNode('✓ ' + localDisplayLabel(n, roster) + ': ' + label.slice(2) + '. '));
+          const u = el('button', { type: 'button', id: 'aaaSeatUndoBtn' }, 'Undo');
+          u.onclick = () => { runUndo(); renderSeatingModal(); $('aaaSeatingStatus').textContent = 'Undone.'; };
+          $('aaaSeatingStatus').append(u);
+        }
+      };
+      box.append(b);
+    });
+    const cancel = el('button', { type: 'button' }, 'Cancel');
+    cancel.onclick = () => { box.hidden = true; };
+    box.append(cancel);
+    box.hidden = false;
+    box.querySelector('button')?.focus();
   }
 
   function renderSeatingModal(){
@@ -34386,7 +34396,7 @@ initPaperworkSection();
           const slot = active?.slot;
           const rec = slot ? tallies[[slot.w, slot.day, slot.p, pn].join('|')] : null;
           const st = rec?.state || '';
-          cueTxt = st ? ('Tally: ' + stateLabel(st) + (rec?.support ? ' (' + rec.support + ')' : '') + ' · Tap to cycle') : 'Untallied · Tap to mark Got it (I)';
+          cueTxt = st ? ('Tally: ' + stateLabel(st) + (st === 'got' && rec?.support ? ' (' + rec.support + ')' : '') + ' · Tap to change') : 'No result yet · Tap to choose';
         } else if (seatingOverlayMode === 'catchup') {
           let openCu = 0;
           Object.entries(tracker.marks || {}).forEach(([mk, m]) => {
