@@ -209,7 +209,7 @@ body.board-open>main{visibility:hidden}
   body.print-graphs #printGraphsSheet{display:block!important}
   body.print-seating-plan #printSeatingSheet{display:block!important}
   body.print-learning-walk #printLearningWalkSheet{display:block!important}
-  body:not(.print-observer-sheet):not(.print-private-slip):not(.print-desk-cards):not(.print-eod-pack):not(.print-weekly-reports):not(.print-term-review):not(.print-postcards):not(.print-matrix):not(.print-qa-pack):not(.print-graphs):not(.print-seating-plan):not(.print-learning-walk)::before{content:'Private: keep this copy. Print is turned off here to keep pupil labels private.';font:18px/1.5 sans-serif;color:#000}
+  body:not(.print-join-slip):not(.print-observer-sheet):not(.print-private-slip):not(.print-desk-cards):not(.print-eod-pack):not(.print-weekly-reports):not(.print-term-review):not(.print-postcards):not(.print-matrix):not(.print-qa-pack):not(.print-graphs):not(.print-seating-plan):not(.print-learning-walk)::before{content:'Private: keep this copy. Print is turned off here to keep pupil labels private.';font:18px/1.5 sans-serif;color:#000}
   .sheet-doc{color:#000!important;font-size:11pt;line-height:1.35}
   .sheet-doc h2{font-size:18pt;color:#000!important;border-bottom:2px solid #000}
   .sheet-doc h3{font-size:13pt;color:#000!important}
@@ -529,6 +529,20 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 #aaaNextUpStrip .nu-kicker{margin:0;font-size:14px;font-weight:600;color:var(--muted,#4a5a6a)}
 #aaaNextUpStrip .nu-title{margin:2px 0 8px;font-size:22px;line-height:1.25}
 #aaaNextUpStrip .nu-acts{display:flex;flex-wrap:wrap;gap:8px}
+#aaaNextUpStrip .nu-mid{margin-top:8px}
+#aaaNextUpStrip .nu-mid button{min-height:44px;font-size:15px}
+#aaaNextUpStrip .nu-mid-panel{margin-top:8px;border:2px solid #335d50;border-radius:10px;padding:10px 12px;background:#f6fbf8;color:#142d26}
+#aaaNextUpStrip .nu-mid-panel p{margin:4px 0}
+#aaaNextUpStrip .nu-mid-panel .join-line{font-size:19px;line-height:1.4}
+#aaaNextUpStrip .nu-mid-panel label{display:block;margin-top:6px;font-weight:600}
+#aaaNextUpStrip .nu-mid-panel input,#aaaNextUpStrip .nu-mid-panel textarea,#aaaNextUpStrip .nu-mid-panel select{width:100%;max-width:100%;box-sizing:border-box;min-height:40px}
+#aaaNextUpStrip .nu-mid-panel .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#boardHingeBox{border:3px solid #1f4e79;border-radius:12px;padding:12px 14px;margin:10px 0;background:#eef5fb;color:#10273d;font-size:clamp(18px,2.2vw,30px);line-height:1.35}
+#boardHingeBox h3{margin:0 0 6px;font-size:1em}
+.c1-stop{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.c1-stop input,.c1-stop select{min-height:40px;max-width:100%}
+@media print{body.print-join-slip #printJoinSlip{display:block!important}}
+#printJoinSlip{display:none}
 #aaaNextUpStrip .nu-starts{margin:0 0 10px;padding:8px 10px 8px 28px;border-left:4px solid var(--warn,#9a5b00);background:var(--warn-bg,#fff7e8);border-radius:6px;font-size:15px}
 #aaaNextUpStrip .nu-starts li{margin:2px 0}
 #obsDetails .obs-label{margin:8px 0 4px;font-weight:700}
@@ -830,6 +844,13 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
     <button type="button" id="aaaNextUpPrintBtn">Print packs</button>
     <button type="button" id="aaaNextUpBriefBtn">Room brief</button>
   </div>
+  <div class="nu-acts nu-mid" role="group" aria-label="During the lesson">
+    <button type="button" id="midJoinBtn" aria-expanded="false" aria-controls="midPanel">Join us here</button>
+    <button type="button" id="midShortBtn" aria-expanded="false" aria-controls="midPanel">Minutes left</button>
+    <button type="button" id="midWordBtn" aria-expanded="false" aria-controls="midPanel">Keep that wording</button>
+    <button type="button" id="midHingeBtn" aria-expanded="false" aria-controls="midPanel">Hinge question</button>
+  </div>
+  <div id="midPanel" class="nu-mid-panel" hidden role="region" aria-live="polite"></div>
   <p class="nu-reg" id="aaaNextUpReg" data-attention="0"><span id="aaaNextUpRegText">Register: checking…</span> <button type="button" id="aaaNextUpRegBtn" aria-controls="dayLauncher" aria-expanded="false">Show</button></p>
 </section>
 <section id="dayLauncher" class="panel" aria-labelledby="launchTitle">
@@ -1176,6 +1197,7 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
           <dt>Afterwards</dt><dd>Tap one below. "Didn't get to check" is fine: it shows what still needs checking.</dd>
         </dl>
         <p id="taCardWayIn" class="ta-card-extra" hidden></p>
+        <p id="taCardResume" class="ta-card-extra" hidden></p>
         <p id="taCardHelped" class="ta-card-extra" hidden></p>
         <div class="row ta-card-taps" role="group" aria-label="What the TA saw">
           <button type="button" data-ta-tap="indep">Spotted it independently</button>
@@ -1974,6 +1996,7 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
 <section id="printQaPackSheet" class="sheet-doc" aria-hidden="true"></section>
 <section id="printGraphsSheet" class="sheet-doc" aria-hidden="true"></section>
 <section id="printSeatingSheet" class="sheet-doc" aria-hidden="true"></section>
+<section id="printJoinSlip" class="sheet-doc" aria-hidden="true"></section>
 <section id="printLearningWalkSheet" class="sheet-doc" aria-hidden="true"></section>
 
 <dialog id="aaaTargetSuggestDialog" class="aaa-modal-dialog noprint" aria-labelledby="aaaTargetSuggestTitle">
@@ -2753,6 +2776,7 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
       <h3 style="margin:0 0 6px">Lesson stage</h3>
       <div id="boardStageTrack" class="stage-track" role="group" aria-label="CALM v4 lesson stage"></div>
     </div>
+    <div id="boardHingeBox" hidden aria-live="polite"></div>
 
     <div class="board-support-grid">
       <div class="board-stem-box">
@@ -3595,7 +3619,8 @@ const ALL_BACKUP_UNDO_KEYS = [
   'mbm_paperwork_v1', 'mbm_iedp_plan_v1', 'mbm_class_record_v1',
   'mbm_book_marking_v1', 'mbm_evidence_counts_v1', 'mbm_coverage_taught_v1',
   'mbm_coverage_map_v1', 'mbm_owl_aids_v1', PRACTICAL_EXPORTED_KEY, SESSION_OVERRIDES_KEY, APPLIED_SYNC_KEY, REQUEST_LEDGER_KEY,
-  'mbm_assessments_v1', 'mbm_effort_log_v1', 'mbm_interventions_v1', 'mbm_subject_queue_v1', 'mbm_next_actions_v1', 'mbm_register_map_v1', 'mbm_followups_v1', 'mbm_observations_v1'
+  'mbm_assessments_v1', 'mbm_effort_log_v1', 'mbm_interventions_v1', 'mbm_subject_queue_v1', 'mbm_next_actions_v1', 'mbm_register_map_v1', 'mbm_followups_v1', 'mbm_observations_v1',
+  'mbm_lesson_stops_v1', 'mbm_kept_wording_v1', 'mbm_hinge_v1'
 ];
 
 function resolveValidPracticalPupil(rawPupil, roster = buildRoster()){
@@ -4838,6 +4863,23 @@ function c1RenderExitSavePanel(moveFocus = false){
   }
   if (isPartly) {
     secTaught.append(el('p', { class: 'hint', id: 'c1PartlyNote' }, 'Partly taught keeps this lesson open for the class. No absences will be generated from this save.'));
+    if (st.stopLine === undefined) {
+      const sug = mbmSuggestStop();
+      st.stopStage = sug.stage;
+      st.stopLine = sug.line;
+    }
+    const stopBox = el('div', { class: 'c1-stop', id: 'c1StopBox' });
+    stopBox.append(el('label', { for: 'c1StopStage' }, 'Next time, start at'));
+    const sel = el('select', { id: 'c1StopStage' });
+    sel.append(el('option', { value: '' }, 'Choose a stage'));
+    mbmStageChain().forEach(id => sel.append(el('option', { value: id }, mbmStageLabel(id))));
+    sel.value = st.stopStage || '';
+    sel.onchange = () => { st.stopStage = sel.value; };
+    const inp = el('input', { type: 'text', id: 'c1StopLine', maxlength: '220', placeholder: 'e.g. We modelled the first example. Start with the hinge. Independent task still to come.' });
+    inp.value = st.stopLine || '';
+    inp.oninput = () => { st.stopLine = inp.value; };
+    stopBox.append(sel, el('label', { for: 'c1StopLine' }, 'Where we stopped (check or correct it)'), inp);
+    secTaught.append(stopBox);
   }
   panel.append(secTaught);
 
@@ -5103,6 +5145,12 @@ function c1ConfirmExitSave(){
   if (existingQ.sentCSV && taughtCode !== plannedCode) delete sendQueue[qid].sentCSV;
 
   batch.push({ key: KEYS.tracker, value: tracker }, { key: KEYS.tally, value: tallies }, { key: KEYS.qcQueue, value: sendQueue });
+  const stopLine = String(st.stopLine || '').trim().slice(0, 220);
+  if (isPartly && (stopLine || st.stopStage)) {
+    batch.push({ key: 'mbm_lesson_stops_v1', value: mbmStopsWith(effPath, taughtCode, { stage: st.stopStage || '', line: stopLine, subj: effSubj, date: dateISO(lessonDate(slot.w, slot.day)), w: +slot.w, day: slot.day, p: +slot.p }) });
+  } else if (!isPartly && mbmFindStop(effPath, effSubj, taughtCode)?.code === taughtCode) {
+    batch.push({ key: 'mbm_lesson_stops_v1', value: mbmStopsWith(effPath, taughtCode, null) });
+  }
 
   let crWritten = 0;
   if (st.logToClassRecord) {
@@ -10930,6 +10978,9 @@ function buildFullSafeBackup(roster = buildRoster()){
       registerMap: (() => { const m = read('mbm_register_map_v1', null); return m && typeof m === 'object' && Array.isArray(m.headers) ? { v: 1, headers: m.headers.map(h => redactPublic(String(h), roster)), idCol: m.idCol, markCol: m.markCol, gradeCol: m.gradeCol } : null; })(),
       nextActions: (() => { const v = read('mbm_next_actions_v1', null); return v && typeof v === 'object' && !Array.isArray(v) && v.lessons ? deepRedactObjectPublic(v, roster) : null; })(),
       observations: (() => { const v = read('mbm_observations_v1', null); return v && Array.isArray(v.items) ? deepRedactObjectPublic(v, roster) : null; })(),
+      lessonStops: (() => { const v = read('mbm_lesson_stops_v1', null); return v && v.items && typeof v.items === 'object' ? deepRedactObjectPublic(v, roster) : null; })(),
+      keptWording: (() => { const v = read('mbm_kept_wording_v1', null); return v && Array.isArray(v.items) ? deepRedactObjectPublic(v, roster) : null; })(),
+      hinges: (() => { const v = read('mbm_hinge_v1', null); return v && v.lessons && typeof v.lessons === 'object' ? deepRedactObjectPublic(v, roster) : null; })(),
       followUps: (() => { const v = read('mbm_followups_v1', null); return v && typeof v === 'object' && !Array.isArray(v) && Array.isArray(v.items) ? deepRedactObjectPublic(v, roster) : null; })(),
       regAttendance: (() => { const v = read('mbm_reg_attendance_v1', null); return v && typeof v === 'object' && !Array.isArray(v) && v.days && typeof v.days === 'object' ? deepRedactObjectPublic({ version: 1, cfg: { closeTime: String(v.cfg?.closeTime || '09:40').slice(0, 5), autoApplyToday: v.cfg?.autoApplyToday !== false }, days: v.days }, roster) : null; })()
     }
@@ -11040,6 +11091,9 @@ window.aaaRestoreSafeBackupObject = function(parsed, statusEl = $('backupStatus'
   if (d.interventions && typeof d.interventions === 'object' && !Array.isArray(d.interventions)) write('mbm_interventions_v1', d.interventions);
   if (d.subjectQueue && typeof d.subjectQueue === 'object' && d.subjectQueue.slots && typeof d.subjectQueue.slots === 'object' && !Array.isArray(d.subjectQueue.slots)) { write('mbm_subject_queue_v1', d.subjectQueue); qqCache = null; }
   if (d.nextActions && typeof d.nextActions === 'object' && !Array.isArray(d.nextActions) && d.nextActions.lessons && typeof d.nextActions.lessons === 'object') write('mbm_next_actions_v1', d.nextActions);
+  if (d.lessonStops && typeof d.lessonStops === 'object' && d.lessonStops.items && typeof d.lessonStops.items === 'object' && !Array.isArray(d.lessonStops.items)) write('mbm_lesson_stops_v1', { version: 1, items: d.lessonStops.items });
+  if (d.keptWording && typeof d.keptWording === 'object' && Array.isArray(d.keptWording.items)) write('mbm_kept_wording_v1', { version: 1, items: d.keptWording.items.filter(x => x && typeof x.text === 'string').slice(-120) });
+  if (d.hinges && typeof d.hinges === 'object' && d.hinges.lessons && typeof d.hinges.lessons === 'object' && !Array.isArray(d.hinges.lessons)) write('mbm_hinge_v1', { version: 1, lessons: d.hinges.lessons, log: Array.isArray(d.hinges.log) ? d.hinges.log.slice(-200) : [] });
   if (d.observations && typeof d.observations === 'object' && Array.isArray(d.observations.items)) write('mbm_observations_v1', { v: 1, items: d.observations.items.filter(x => x && typeof x === 'object' && !Array.isArray(x)).slice(-400) });
   if (d.registerMap && typeof d.registerMap === 'object' && Array.isArray(d.registerMap.headers) && Number.isInteger(d.registerMap.idCol) && Number.isInteger(d.registerMap.markCol)) write('mbm_register_map_v1', d.registerMap);
   if (d.followUps && typeof d.followUps === 'object' && !Array.isArray(d.followUps) && Array.isArray(d.followUps.items)) write('mbm_followups_v1', { v: 1, items: d.followUps.items.filter(x => x && typeof x === 'object' && typeof x.text === 'string').slice(0, 200) });
@@ -11750,6 +11804,87 @@ function decoratePupilCardsAndRadar(now = new Date(), roster = buildRoster()){
   }
 }
 
+// --- Lesson stages with stable IDs. The board, "pick up where we stopped", "Join us here"
+// and the short route all name a stage by these IDs. A lesson page can open at #stage=<id>.
+function mbmStageList(){
+  return [['arrival', 'Arrival'], ['starter', 'Starter'], ['i-do', 'I do'], ['we-do', 'We do'], ['you-do', 'You do'], ['check', 'Check'], ['exit', 'Exit ticket'], ['voice', 'Your voice'], ['reset', 'Reset']];
+}
+function mbmStageId(labelOrId){ const r = mbmStageList().find(x => x[0] === labelOrId || x[1] === labelOrId); return r ? r[0] : ''; }
+function mbmStageLabel(id){ const r = mbmStageList().find(x => x[0] === id); return r ? r[1] : ''; }
+function mbmStageChain(){ return ['arrival', 'starter', 'i-do', 'we-do', 'you-do', 'check', 'exit']; }
+// The first thing a pupil can do now, when the board has no step written for that stage.
+function mbmStageStart(id){
+  return ({
+    arrival: 'Sit down and start the task on your desk.',
+    starter: 'Try the question on the board. A guess is fine.',
+    'i-do': 'Watch the example on the board, then copy its first line.',
+    'we-do': 'Try the next example with us. Write your answer on your sheet.',
+    'you-do': 'Start the first box of the task on your sheet.',
+    check: 'Answer the check question on the board.',
+    exit: 'Answer the exit question on your sheet.',
+    voice: 'Tell us one thing that helped today.',
+    reset: 'Take a breath. We start again together in a moment.'
+  })[id] || 'Ask the adult nearest you where to start.';
+}
+// Where the board is now: only trusted if the stage was set today.
+function mbmBoardNow(){
+  try {
+    const st = owlState || {};
+    const today = dateISO(new Date());
+    const setToday = !!(st.stageSetAt && String(st.stageSetAt).slice(0, 10) === today);
+    const id = setToday ? mbmStageId(st.stage) : '';
+    const chunks = Array.isArray(st.chunks) ? st.chunks : [];
+    const done = Array.isArray(st.chunkDone) ? st.chunkDone : [];
+    const doneSteps = setToday ? chunks.filter((c, i) => done[i] && String(c || '').trim()) : [];
+    const nextIdx = chunks.findIndex((c, i) => !done[i] && String(c || '').trim());
+    const nextStep = setToday && nextIdx >= 0 ? String(chunks[nextIdx]).trim() : '';
+    return { id, setToday, doneSteps, nextStep, nextIdx };
+  } catch (e) { return { id: '', setToday: false, doneSteps: [], nextStep: '', nextIdx: -1 }; }
+}
+
+// "Pick up where we stopped": one confirmed line per group and lesson, kept until the lesson is finished.
+function mbmReadStops(){
+  const r = read('mbm_lesson_stops_v1', null);
+  return (r && typeof r === 'object' && r.items && typeof r.items === 'object') ? r : { version: 1, items: {} };
+}
+function mbmStopsWith(path, code, rec){
+  const all = mbmReadStops();
+  const items = { ...all.items };
+  const key = path + '|' + code;
+  if (rec) items[key] = { ...rec, path, code, saved: new Date().toISOString() };
+  else if (items[key]) items[key] = { ...items[key], done: true, doneAt: new Date().toISOString() };
+  const keys = Object.keys(items).sort((a, b) => String(items[a].saved || '').localeCompare(String(items[b].saved || '')));
+  while (keys.length > 80) delete items[keys.shift()];
+  return { version: 1, items };
+}
+// Newest open stop for this group and subject (the code can move on when a lesson is re-planned).
+function mbmFindStop(path, subj, code){
+  const items = Object.values(mbmReadStops().items).filter(x => x && !x.done && x.path === path);
+  const exact = code ? items.find(x => x.code === code) : null;
+  if (exact) return exact;
+  return items.filter(x => x.subj === subj).sort((a, b) => String(b.saved || '').localeCompare(String(a.saved || '')))[0] || null;
+}
+function mbmSuggestStop(){
+  const b = mbmBoardNow();
+  if (!b.id) return { stage: '', line: '' };
+  const chain = mbmStageChain(), idx = chain.indexOf(b.id);
+  const later = idx >= 0 ? chain.slice(idx + 1).map(mbmStageLabel) : [];
+  const label = mbmStageLabel(b.id);
+  let line = 'We got to ' + label + (b.doneSteps.length ? (' (' + b.doneSteps.length + ' step' + (b.doneSteps.length === 1 ? '' : 's') + ' done)') : '') + '. Start with ' + label + (b.nextStep ? (': ' + b.nextStep) : '') + '.';
+  if (later.length) line += ' Still to come: ' + later.join(', ') + '.';
+  return { stage: b.id, line };
+}
+
+// Hinge questions: per lesson, a misconception you can tap, what the board shows for it, and a fresh question.
+function mbmReadHinges(){
+  const r = read('mbm_hinge_v1', null);
+  return (r && typeof r === 'object' && r.lessons && typeof r.lessons === 'object') ? r : { version: 1, lessons: {}, log: [] };
+}
+function mbmHingeFor(code){
+  const h = mbmReadHinges().lessons[code];
+  return (h && Array.isArray(h.items) && h.items.length) ? h : null;
+}
+
 // --- Board Scaffolds (Stage Track, 4-Step Chunked Checklist, Key Words & Sentence Stem) ---
 function syncScaffoldInputs(){
   for (let i = 0; i < 4; i++) {
@@ -11783,6 +11918,7 @@ function renderBoardScaffolds(){
       }, st);
       b.onclick = () => {
         owlState.stage = st;
+        owlState.stageSetAt = new Date().toISOString();
         saveOwlState();
         renderBoardScaffolds();
       };
@@ -20559,7 +20695,7 @@ initPaperworkSection();
   function sinceLastModel(s, effPath){
     const prev = sinceLastPrevSlot(s, effPath);
     const fromBrief = typeof naForBrief === 'function' ? naForBrief(s, effPath) : null;
-    if (!prev && !fromBrief) return null;
+    if (!prev && !fromBrief && !mbmFindStop(effPath, s.subject)) return null;
     const roster = buildRoster();
     const tag = list => list.slice(0, 4).map(n => pupilTag(n, roster)).join(', ') + (list.length > 4 ? (' +' + (list.length - 4)) : '');
     const items = [];
@@ -20586,6 +20722,10 @@ initPaperworkSection();
         items.push({ rank: 7.5, kind: 'asked', who: [w.n], title: 'Check again: ' + pupilTag(w.n, roster), why: w.reason, act: 'brief', btn: 'Room brief' });
       }
     });
+    const stop = mbmFindStop(effPath, s.subject);
+    if (stop) items.push({ rank: 10, kind: 'resume', stage: stop.stage, title: 'Pick up where we stopped' + (stop.stage ? (': start at ' + mbmStageLabel(stop.stage)) : ''), why: stop.line || '', act: 'resume', btn: 'Resume lesson' });
+    const kept = midKeptFor(effPath, s.subject, (() => { try { return activeLessonCode(s, effPath); } catch (e) { return ''; } })());
+    if (kept) items.push({ rank: 6.5, kind: 'wording', title: 'Wording that worked' + (kept.stage ? (' at ' + mbmStageLabel(kept.stage)) : ''), why: '"' + kept.text + '"', act: 'open', btn: 'Open lesson' });
     items.sort((a, b) => b.rank - a.rank);
     const top = items.slice(0, 3);
     top.forEach(it => {
@@ -20605,7 +20745,11 @@ initPaperworkSection();
       const li = el('li', { 'data-since-kind': it.kind });
       li.append(el('b', {}, it.title), document.createTextNode(' '), el('span', { class: 'nu-why' }, it.why));
       const b = el('button', { type: 'button', 'data-since-act': it.act }, it.btn);
-      b.onclick = () => ({ open: 'aaaNextUpOpenBtn', brief: 'aaaNextUpBriefBtn', print: 'aaaNextUpPrintBtn' }[it.act] && $({ open: 'aaaNextUpOpenBtn', brief: 'aaaNextUpBriefBtn', print: 'aaaNextUpPrintBtn' }[it.act])?.click());
+      b.onclick = () => {
+        if (it.act === 'resume') { midResume(it.stage); return; }
+        const id = { open: 'aaaNextUpOpenBtn', brief: 'aaaNextUpBriefBtn', print: 'aaaNextUpPrintBtn' }[it.act];
+        if (id) $(id)?.click();
+      };
       li.append(b);
       list.append(li);
     });
@@ -20718,7 +20862,9 @@ initPaperworkSection();
         });
       } catch (e) {}
       const t0 = times.starts[row[0] - 1], t1 = times.ends[row[0] - 1];
-      return { p: row[0], when: t0 + '–' + t1, what: eff + ' ' + row[2], title: (code && c1PlainTitle(code)) || row[2], code, starts };
+      const stop = mbmFindStop(eff, row[2]);
+      const resume = stop ? ('Start at ' + (mbmStageLabel(stop.stage) || 'the start') + (stop.line ? ('. ' + stop.line) : '.')) : '';
+      return { p: row[0], when: t0 + '–' + t1, what: eff + ' ' + row[2], title: (code && c1PlainTitle(code)) || row[2], code, starts, resume };
     });
     return { day, w, dateWords: naDateWords(dateISO(lessonDate(w, day))), lessons };
   }
@@ -20727,6 +20873,7 @@ initPaperworkSection();
     m.lessons.forEach(l => {
       out.push('P' + l.p + ' ' + l.when + ' · ' + l.what + ' · ' + l.title);
       out.push('   Teach: open My tools > Now > Open lesson (lesson ' + (l.code || 'as timetabled') + '). Prepare: print packs from Print packs.');
+      if (l.resume) out.push('   Pick up where we stopped: ' + l.resume);
       out.push(l.starts.length ? '   Different start: ' + l.starts.join('; ') : '   Different start: nobody flagged.');
     });
     return out.join('\n');
@@ -20743,7 +20890,7 @@ initPaperworkSection();
     const html = '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Cover sheet · ' + esc(m.day) + '</title>'
       + '<style>body{font:17px/1.45 system-ui,sans-serif;max-width:760px;margin:16px auto;padding:0 16px;color:#18283b;background:#fff}h1{font-size:22px}section{border:2px solid #153e64;border-radius:10px;padding:10px 12px;margin:10px 0}h2{font-size:18px;margin:0 0 4px}ul{margin:4px 0 0;padding-left:20px}@media print{section{break-inside:avoid}}</style></head><body>'
       + '<h1>Cover sheet · ' + esc(m.dateWords || m.day) + ' (Week ' + m.w + ')</h1><p>What to teach, what to prepare, and who needs a different start. Pupil numbers only.</p>'
-      + m.lessons.map(l => '<section><h2>P' + l.p + ' · ' + esc(l.when) + ' · ' + esc(l.what) + '</h2><p><b>Teach:</b> ' + esc(l.title) + (l.code ? (' (' + esc(l.code) + ')') : '') + '. Open it from My tools &gt; Now &gt; Open lesson.</p><p><b>Prepare:</b> print the packs from Print packs before the lesson.</p>'
+      + m.lessons.map(l => '<section><h2>P' + l.p + ' · ' + esc(l.when) + ' · ' + esc(l.what) + '</h2><p><b>Teach:</b> ' + esc(l.title) + (l.code ? (' (' + esc(l.code) + ')') : '') + '. Open it from My tools &gt; Now &gt; Open lesson.</p><p><b>Prepare:</b> print the packs from Print packs before the lesson.</p>' + (l.resume ? ('<p><b>Pick up where we stopped:</b> ' + esc(l.resume) + '</p>') : '')
         + (l.starts.length ? ('<p><b>Different start:</b></p><ul>' + l.starts.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>') : '<p><b>Different start:</b> nobody flagged.</p>') + '</section>').join('')
       + '<p>Made by Matt</p></body></html>';
     downloadFile(new File([html], 'COVER_SHEET_' + dateISO(lessonDate(m.w, m.day)) + '.html', { type: 'text/html;charset=utf-8' }));
@@ -20801,6 +20948,9 @@ initPaperworkSection();
     // Quiet way back in for a pupil who missed lessons: same task, their choice of how to answer, nothing announced.
     let missed = 0;
     try { const row = (buildBriefModel(ctx.s, roster).rows || []).find(r => +r.n === +rec.n); missed = row ? row.subjCatchups.length : 0; } catch (e) {}
+    const stopRec = mbmFindStop(ctx.eff, ctx.subj);
+    $('taCardResume').hidden = !stopRec;
+    if (stopRec) $('taCardResume').textContent = 'Picking up where we stopped' + (stopRec.stage ? (' (' + mbmStageLabel(stopRec.stage) + ')') : '') + ': ' + (stopRec.line || 'start at ' + mbmStageLabel(stopRec.stage)) ;
     const wayIn = $('taCardWayIn');
     wayIn.hidden = !missed;
     if (missed) wayIn.textContent = 'Back after missing ' + missed + ' lesson' + (missed === 1 ? '' : 's') + '. Don\'t announce it. Offer the same task quietly: "Want to fix it, sketch it, or talk me through it?" They still get the interesting bit.';
@@ -20833,6 +20983,208 @@ initPaperworkSection();
   document.querySelectorAll('[data-brief-pane="handover"]').forEach(b => b.addEventListener('click', () => setTimeout(taMomentFill, 0)));
   ['taMomentWho', 'taMomentWhen'].forEach(id => $(id)?.addEventListener('change', () => { taMomentSave(); if (!$('taMomentCard').hidden) taMomentShow(); }));
   window.__mbmTa = { fill: taMomentFill, show: taMomentShow, read: taMomentRead };
+
+  // Release 15: during the lesson. Stage IDs, "Join us here", minutes left, kept wording, hinge question.
+  function midCtx(){
+    let c = null; try { c = currentActiveSlot(new Date()); } catch (e) {}
+    if (!c || !c.slot) return null;
+    const s = c.slot, eff = s.path === 'ALL' ? sharedPath : s.path;
+    let code = ''; try { code = activeLessonCode(s, eff); } catch (e) {}
+    const stop = mbmFindStop(eff, s.subject, code);
+    const b = mbmBoardNow();
+    // Where we are: the board stage set today, else where we stopped last time, else the start.
+    const stage = b.id || (stop && stop.stage) || 'arrival';
+    return { s, eff, code, subj: s.subject, title: (code && c1PlainTitle(code)) || s.subject, board: b, stage, stop };
+  }
+  function midResume(stageId){
+    if (stageId && mbmStageLabel(stageId)) {
+      owlState.stage = mbmStageLabel(stageId);
+      owlState.stageSetAt = new Date().toISOString();
+      saveOwlState();
+    }
+    if (typeof openBoardDialog === 'function') openBoardDialog();
+  }
+  function midOpen(which, build){
+    const panel = $('midPanel');
+    const btns = { join: 'midJoinBtn', short: 'midShortBtn', word: 'midWordBtn', hinge: 'midHingeBtn' };
+    const already = !panel.hidden && panel.dataset.mode === which;
+    Object.entries(btns).forEach(([k, id]) => $(id)?.setAttribute('aria-expanded', String(!already && k === which)));
+    if (already) { panel.hidden = true; panel.dataset.mode = ''; return; }
+    panel.dataset.mode = which;
+    panel.replaceChildren();
+    const ctx = midCtx();
+    if (!ctx) { panel.append(el('p', {}, 'No lesson in the saved timetable.')); panel.hidden = false; return; }
+    build(panel, ctx);
+    panel.hidden = false;
+  }
+
+  // "Join us here": three lines for a pupil who walks in part-way. No reason asked, no name on it.
+  function midJoinModel(ctx){
+    const chain = mbmStageChain();
+    const idx = Math.max(0, chain.indexOf(ctx.stage));
+    const doneStages = chain.slice(0, idx).filter(id => id !== 'arrival').map(mbmStageLabel);
+    const doing = 'We’re on ' + mbmStageLabel(ctx.stage) + ': ' + ctx.title + '.';
+    const done = ctx.board.doneSteps.length
+      ? ('We’ve already done: ' + ctx.board.doneSteps.map(x => String(x).replace(/[.\s]+$/, '')).join('; ') + '.')
+      : (doneStages.length ? ('We’ve already done: ' + doneStages.join(', ') + '.') : 'We’ve only just started.');
+    const start = 'Start here: ' + (ctx.board.nextStep || mbmStageStart(ctx.stage));
+    return { doing, done, start, stage: ctx.stage };
+  }
+  function midJoin(panel, ctx){
+    const m = midJoinModel(ctx);
+    panel.append(el('h3', { style: 'margin:0' }, 'Join us here'),
+      el('p', { class: 'join-line', 'data-join': 'doing' }, m.doing),
+      el('p', { class: 'join-line', 'data-join': 'done' }, m.done),
+      el('p', { class: 'join-line', 'data-join': 'start' }, m.start));
+    const row = el('div', { class: 'row' });
+    const pr = el('button', { type: 'button', id: 'midJoinPrintBtn' }, 'Print slip');
+    pr.onclick = () => {
+      const sheet = $('printJoinSlip');
+      sheet.replaceChildren(el('h2', {}, 'Join us here'), el('p', { style: 'font-size:16pt' }, m.doing), el('p', { style: 'font-size:16pt' }, m.done), el('p', { style: 'font-size:18pt;font-weight:700' }, m.start));
+      if (typeof clearAllPrintModes === 'function') clearAllPrintModes();
+      document.body.classList.add('print-join-slip');
+      const off = () => { document.body.classList.remove('print-join-slip'); window.removeEventListener('afterprint', off); };
+      window.addEventListener('afterprint', off);
+      window.print();
+    };
+    const board = el('button', { type: 'button' }, 'Open the board at this stage');
+    board.onclick = () => midResume(m.stage);
+    row.append(pr, board);
+    panel.append(row, el('p', { class: 'hint' }, 'Follows the stage on the board. Set the stage on the board to keep it right.'));
+  }
+
+  // "I've got N minutes left": a credible short route from the stage you are at; the rest waits for next time.
+  function midShortRoute(ctx, minutes){
+    const chain = mbmStageChain();
+    const idx = Math.max(chain.indexOf(ctx.stage), chain.indexOf('starter'));
+    const route = [], deferred = [];
+    const has = id => chain.indexOf(id) >= idx;
+    if (has('i-do') && minutes >= 8) route.push(['i-do', 'Model one example', 4]);
+    if ((has('we-do') || has('you-do')) && minutes >= 6) route.push(['you-do', 'Let pupils try the next one on their own', 5]);
+    route.push(['exit', 'Use the exit question', 3]);
+    let used = route.reduce((a, r) => a + r[2], 0);
+    while (used > minutes && route.length > 1) { const r = route.shift(); used -= r[2]; }
+    const kept = new Set(route.map(r => r[0]));
+    // A first try of the independent task is a taste: the full task still waits for next time.
+    const from = Math.max(idx, chain.indexOf(route[0][0]));
+    chain.slice(from).forEach(id => { if (!['arrival', 'starter', 'exit'].includes(id) && !(id === 'i-do' && kept.has('i-do'))) deferred.push(id); });
+    return { route, deferred, used };
+  }
+  function midShort(panel, ctx){
+    panel.append(el('h3', { style: 'margin:0' }, 'Minutes left'));
+    const lab = el('label', { for: 'midMinutes' }, 'How many minutes are left?');
+    const inp = el('input', { type: 'number', id: 'midMinutes', min: '3', max: '40', value: '12', inputmode: 'numeric' });
+    const out = el('div', { id: 'midShortOut' });
+    const draw = () => {
+      const mins = Math.max(3, Math.min(40, +inp.value || 12));
+      const r = midShortRoute(ctx, mins);
+      const p1 = el('p', { 'data-short': 'route' }), p2 = el('p', { 'data-short': 'deferred' });
+      p1.append(el('b', {}, 'Do: '), document.createTextNode(r.route.map(x => x[1]).join(' · ') + ' (about ' + r.used + ' min).'));
+      p2.append(el('b', {}, 'Waits for next time: '), document.createTextNode(r.deferred.length ? r.deferred.map(mbmStageLabel).join(', ') : 'nothing'));
+      out.replaceChildren(p1, p2);
+      const row = el('div', { class: 'row' });
+      const save = el('button', { type: 'button', id: 'midShortSaveBtn' }, 'Keep the rest for next time');
+      save.onclick = () => {
+        const first = r.deferred[0] || '';
+        const line = 'Short lesson: ' + r.route.map(x => x[1].toLowerCase()).join(', ') + '. Still to come: ' + (r.deferred.map(mbmStageLabel).join(', ') || 'nothing') + '.';
+        const w = mbmBatchWrite('Kept for next time', [{ key: 'mbm_lesson_stops_v1', value: mbmStopsWith(ctx.eff, ctx.code, { stage: first, line, subj: ctx.subj, date: dateISO(new Date()), w: +ctx.s.w, day: ctx.s.day, p: +ctx.s.p, short: true }) }]);
+        $('midShortNote').textContent = w.ok ? '✓ Kept. Next time this lesson opens with "Pick up where we stopped".' : 'This device could not save that.';
+        try { renderNextUpStrip(); } catch (e) {}
+      };
+      row.append(save);
+      out.append(row, el('p', { id: 'midShortNote', class: 'hint', role: 'status' }, 'You can change the route: this only suggests it.'));
+    };
+    inp.addEventListener('input', draw);
+    panel.append(lab, inp, out);
+    draw();
+  }
+
+  // "Remember that wording, it worked": private, shown next time this lesson (or this group and subject) comes round.
+  function midKeptRead(){ const r = read('mbm_kept_wording_v1', null); return (r && Array.isArray(r.items)) ? r : { version: 1, items: [] }; }
+  function midKeptFor(path, subj, code){
+    const items = midKeptRead().items.filter(x => x && x.path === path);
+    return items.filter(x => code && x.code === code).slice(-1)[0] || items.filter(x => x.subj === subj).slice(-1)[0] || null;
+  }
+  function midWord(panel, ctx){
+    panel.append(el('h3', { style: 'margin:0' }, 'Keep that wording'),
+      el('label', { for: 'midWordText' }, 'The words that made it click'));
+    const ta = el('textarea', { id: 'midWordText', rows: '2', maxlength: '300', placeholder: 'e.g. Put your finger on the dot. Go straight down. What day have you landed on?' });
+    const row = el('div', { class: 'row' });
+    const save = el('button', { type: 'button', id: 'midWordSaveBtn', class: 'primary' }, 'Keep for next time');
+    const note = el('p', { class: 'hint', role: 'status', id: 'midWordNote' }, 'Private: it shows on this laptop next time, never on the board.');
+    save.onclick = () => {
+      const text = ta.value.trim();
+      if (!text) { note.textContent = 'Type the wording first.'; return; }
+      const all = midKeptRead();
+      const items = all.items.concat([{ path: ctx.eff, subj: ctx.subj, code: ctx.code, stage: ctx.stage, text, saved: new Date().toISOString() }]).slice(-120);
+      const w = mbmBatchWrite('Kept wording', [{ key: 'mbm_kept_wording_v1', value: { version: 1, items } }]);
+      note.textContent = w.ok ? '✓ Kept. It will show in "Since you last taught this group" next time.' : 'This device could not save that.';
+      if (w.ok) ta.value = '';
+    };
+    row.append(save);
+    panel.append(ta, row, note);
+  }
+
+  // Hinge question: tap the slip you heard; the board shows the matching picture and a fresh question.
+  function midHingeShowOnBoard(code, item){
+    const box = $('boardHingeBox');
+    if (!box) return;
+    box.replaceChildren(el('h3', {}, 'Look again'), el('p', {}, item.show || ''), el('p', { style: 'font-weight:700' }, item.ask || ''));
+    box.hidden = false;
+  }
+  function midHinge(panel, ctx){
+    const h = mbmHingeFor(ctx.code);
+    panel.append(el('h3', { style: 'margin:0' }, 'Hinge question · ' + ctx.title));
+    const list = el('div', { class: 'row', role: 'group', 'aria-label': 'What you heard' });
+    if (h) {
+      panel.append(el('p', { class: 'hint' }, 'Tap what you heard. The board shows the matching picture and a fresh question. Pupils can answer by speaking, pointing, sketching or writing.'));
+      h.items.forEach((it, i) => {
+        const b = el('button', { type: 'button', 'data-hinge': String(i) }, it.slip);
+        b.onclick = () => {
+          const all = mbmReadHinges();
+          const log = (all.log || []).concat([{ code: ctx.code, path: ctx.eff, slip: it.slip, at: new Date().toISOString() }]).slice(-200);
+          mbmBatchWrite('Hinge tapped', [{ key: 'mbm_hinge_v1', value: { ...all, log } }]);
+          midHingeShowOnBoard(ctx.code, it);
+          owlState.stage = 'Check'; owlState.stageSetAt = new Date().toISOString(); saveOwlState();
+          if (typeof openBoardDialog === 'function') openBoardDialog();
+        };
+        list.append(b);
+      });
+      panel.append(list);
+      const clr = el('button', { type: 'button' }, 'Clear the board box');
+      clr.onclick = () => { const bx = $('boardHingeBox'); if (bx) { bx.hidden = true; bx.replaceChildren(); } };
+      const clrRow = el('div', { class: 'row' }); clrRow.append(clr); panel.append(clrRow);
+    } else {
+      panel.append(el('p', {}, 'No hinge set up for this lesson yet.'));
+    }
+    const ed = el('details', { id: 'midHingeEdit' });
+    ed.append(el('summary', {}, h ? 'Change this lesson’s hinge' : 'Set up this lesson’s hinge'));
+    const rows = (h ? h.items : []).concat([{}, {}, {}]).slice(0, 3);
+    rows.forEach((it, i) => {
+      ed.append(el('label', { for: 'hgSlip' + i }, 'Slip ' + (i + 1) + ': what a pupil says or does'),
+        Object.assign(el('input', { type: 'text', id: 'hgSlip' + i, maxlength: '80', placeholder: i ? '' : 'e.g. Used one day as evidence' }), { value: it.slip || '' }),
+        el('label', { for: 'hgShow' + i }, 'What the board shows'),
+        Object.assign(el('input', { type: 'text', id: 'hgShow' + i, maxlength: '200', placeholder: i ? '' : 'e.g. That cold day, then thirty years of temperatures on one graph.' }), { value: it.show || '' }),
+        el('label', { for: 'hgAsk' + i }, 'Fresh question'),
+        Object.assign(el('input', { type: 'text', id: 'hgAsk' + i, maxlength: '200', placeholder: i ? '' : 'e.g. On this new graph, is the trend up or down? Point to how you know.' }), { value: it.ask || '' }));
+    });
+    const save = el('button', { type: 'button', id: 'midHingeSaveBtn', class: 'primary' }, 'Save hinge for this lesson');
+    save.onclick = () => {
+      const items = [0, 1, 2].map(i => ({ slip: $('hgSlip' + i).value.trim(), show: $('hgShow' + i).value.trim(), ask: $('hgAsk' + i).value.trim() })).filter(x => x.slip && (x.show || x.ask));
+      const all = mbmReadHinges();
+      const lessons = { ...all.lessons };
+      if (items.length) lessons[ctx.code] = { items, saved: new Date().toISOString() }; else delete lessons[ctx.code];
+      const w = mbmBatchWrite('Hinge saved', [{ key: 'mbm_hinge_v1', value: { ...all, lessons } }]);
+      if (w.ok) { panel.hidden = true; panel.dataset.mode = ''; midOpen('hinge', midHinge); }
+    };
+    const saveRow = el('div', { class: 'row' }); saveRow.append(save); ed.append(saveRow);
+    panel.append(ed);
+  }
+  $('midJoinBtn')?.addEventListener('click', () => midOpen('join', midJoin));
+  $('midShortBtn')?.addEventListener('click', () => midOpen('short', midShort));
+  $('midWordBtn')?.addEventListener('click', () => midOpen('word', midWord));
+  $('midHingeBtn')?.addEventListener('click', () => midOpen('hinge', midHinge));
+  window.__mbmMid = { ctx: midCtx, join: c => midJoinModel(c || midCtx()), short: (m, c) => midShortRoute(c || midCtx(), m), kept: midKeptFor, resume: midResume };
   window.__mbmObs = { read: obsRead, parent: obsParentDraft, friday: obsFridayText, fridayModel: obsFridayModel, cover: obsCoverModel, lastHelped: obsLastHelped };
 
   $('aaaNextUpOpenBtn')?.addEventListener('click', () => { if (typeof openBoardDialog === 'function') openBoardDialog(); });
