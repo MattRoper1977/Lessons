@@ -2911,6 +2911,7 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
       <button type="button" id="aaaRepSavePromptBtn">💾 Save Prompt (.txt)</button>
       <span id="aaaRepScrubBadge" class="pill">✓ 0 local names in prompt</span>
     </div>
+    <label style="display:flex;gap:8px;align-items:center;margin:0 0 6px;font-size:13.5px"><input type="checkbox" id="aaaRepIncludeVoice"> <span>Include the pupil's own words in this prompt. Left off, their words stay on this device and still appear in the offline draft.</span></label>
     <label for="aaaRepPromptBox" class="sr-only">Anonymised report prompt</label>
     <textarea id="aaaRepPromptBox" rows="12" readonly style="width:100%;font:13.5px/1.45 ui-monospace,Consolas,monospace"></textarea>
   </div>
@@ -3006,6 +3007,7 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
     <button type="button" class="primary" id="aaaDownloadCockpitZipBtn">📦 Download MBM_School_Cockpit.zip</button>
     <span class="hint">Includes <code>README_IT_SAFE.txt</code> for school IT teams.</span>
   </div>
+  <p class="hint" id="aaaCockpitBlockedNote" style="margin:0 0 6px">Many school laptops block <code>.bat</code> files. The zip also holds two plain shortcut files (<b>Open My tools</b>, <b>Open TA view</b>) that work anywhere, and the README lists the keyboard shortcuts for the whiteboard (Windows key + P).</p>
   <p id="aaaCockpitStatus" class="status" role="status" aria-live="polite" style="margin:0"></p>
 </dialog>
 
@@ -22237,21 +22239,78 @@ initPaperworkSection();
   function renderTaQrBox(mount){
     if (!mount) return;
     if (!mount.hidden) { mount.hidden = true; return; }
-    const taUrl = 'https://madebymatt.uk/Lessons/kits/class_tools/My_tools.html#ta';
+    const baseUrl = 'https://madebymatt.uk/Lessons/kits/class_tools/My_tools.html#ta';
+    const t = tcViewTarget();
+    const card = t ? taCardToHash(t.rec) : '';
+    const taUrl = baseUrl + (card ? ('=' + card) : '');
     mount.replaceChildren();
-    mount.append(el('p', { style: 'margin:0 0 6px;font-weight:700' }, '📱 Scan on TA tablet/phone to open #ta view (Zero pupil data in QR)'));
+    mount.append(el('p', { style: 'margin:0 0 6px;font-weight:700' }, card
+      ? '📱 Scan on the TA tablet/phone to see this check (what to watch for and the prompt; no pupil names or numbers in the QR)'
+      : '📱 Scan on TA tablet/phone to open #ta view (Zero pupil data in QR)'));
+    mount.append(el('p', { class: 'hint', id: 'taQrNote', style: 'margin:0 0 6px' }, card
+      ? 'Their phone shows the check to read. Tell them who to watch; they tell you what they saw, or record it on this laptop.'
+      : 'Pin a check first and this QR will carry what to watch for. A phone has none of your data, so a plain #ta there shows nothing.'));
+    const sc = card ? taCardFromHash('#ta=' + card) : null;
+    if (sc) mount.append(el('p', { class: 'hint', id: 'taQrPreview', style: 'margin:0 0 6px' }, 'The phone will show: ' + [sc.label + (sc.slot ? (' · ' + sc.slot) : ''), sc.when, sc.look && ('Watch for: ' + sc.look), sc.success && ('Success: ' + sc.success), sc.prompt && ('If stuck: ' + sc.prompt)].filter(Boolean).join(' | ') + ' (long lines are shortened to fit the QR.)'));
     const svgWrap = el('div', { id: 'taQrSvgMount', style: 'display:inline-block;padding:8px;background:#fff;border-radius:10px;border:1px solid #cbd5e1' });
     if (typeof mbmQrSvg === 'function') svgWrap.innerHTML = mbmQrSvg(taUrl, 190);
     mount.append(svgWrap, el('p', { class: 'hint', style: 'margin:6px 0 0;word-break:break-all' }, taUrl));
     mount.hidden = false;
   }
+  // The check card travels in the address fragment (never sent to a server): label, period and
+  // subject, when, watch for, success, prompt. Names are scrubbed and no pupil is listed. It is
+  // shortened to fit the built-in QR (versions 1-9).
+  function taCardEnc(v){ return encodeURIComponent(String(v || '').replace(/[~_]/g, ' ').replace(/\s+/g, ' ').trim()).replace(/%20/g, '_').replace(/%2C/gi, ',').replace(/%3A/gi, ':').replace(/%3B/gi, ';').replace(/%2F/gi, '/'); }
+  function taCardToHash(rec){
+    if (!rec) return '';
+    const roster = buildRoster();
+    const safe = v => (typeof scrubAllLocalNames === 'function' ? scrubAllLocalNames : redactPublic)(String(v || ''), roster).replace(/\[?Pupil\s+\d+\]?/gi, 'the pupil');
+    const f = [tcCheckName(rec), (rec.p ? ('P' + rec.p + ' ') : '') + (rec.subj || ''), rec.when, rec.look, rec.success, rec.prompt].map(safe);
+    const caps = [28, 20, 30, 90, 60, 60];
+    const cut = (v, n) => { if (v.length <= n) return v; if (n < 4) return ''; const c = v.slice(0, n - 3), sp = c.lastIndexOf(' '); return (sp > n * 0.6 ? c.slice(0, sp) : c).replace(/[\s,;:.]+$/, '') + '...'; };
+    const room = 228 - 'https://madebymatt.uk/Lessons/kits/class_tools/My_tools.html#ta='.length;
+    for (let i = 0; i < 80; i++) {
+      const out = f.map((v, k) => taCardEnc(cut(v, caps[k]))).join('~');
+      if (out.length <= room) return out;
+      // Shorten the longest free-text field first; the label goes last.
+      const k = [3, 4, 5, 2, 1, 0].sort((a, b) => Math.min(caps[b], f[b].length) - Math.min(caps[a], f[a].length))[0];
+      caps[k] = Math.max(0, Math.min(caps[k], f[k].length) - 4);
+    }
+    return '';
+  }
+  function taCardFromHash(hash){
+    const m = /^#ta=(.+)$/.exec(String(hash || ''));
+    if (!m) return null;
+    const parts = m[1].split('~').map(x => { try { return decodeURIComponent(x.replace(/_/g, ' ')); } catch (e) { return ''; } }).map(x => x.slice(0, 200));
+    if (!parts.some(Boolean)) return null;
+    return { label: parts[0] || 'Check', slot: parts[1] || '', when: parts[2] || '', look: parts[3] || '', success: parts[4] || '', prompt: parts[5] || '' };
+  }
+  function isTaHash(h){ return h === '#ta' || /^#ta=/.test(String(h || '')); }
   const TA_HELP_CHIPS = ['Worked example', 'Word bank', 'Sentence starter', 'One step at a time', 'Talked it through', 'Drew it / diagram'];
   function renderTaView(){
     const body = $('taViewBody'); if (!body) return;
     body.replaceChildren();
     const t = tcViewTarget();
     if (!t) {
+      const sc = taCardFromHash(location.hash);
+      if (sc) {
+        // Scanned from the teacher's screen: a read-only card on a device that holds none of the data.
+        const card = el('section', { class: 'ta-check', id: 'taScannedCard' });
+        card.append(el('h3', { style: 'margin:0 0 6px' }, sc.label + (sc.slot ? (' · ' + sc.slot) : '')));
+        const dl = el('dl');
+        const add = (k, v) => { if (v) dl.append(el('dt', {}, k), el('dd', {}, v)); };
+        add('Who', 'The teacher will tell you who to watch.');
+        add('When', sc.when);
+        add('Watch for', sc.look);
+        add('Success looks like', sc.success || 'They do the key step on their own.');
+        add("If they're stuck", sc.prompt);
+        card.append(dl);
+        card.append(el('p', { class: 'hint', id: 'taScannedNote' }, 'This phone only shows the check. Tell the teacher what you saw, or record it on the class laptop: on their own, after a prompt, or not seen.'));
+        body.append(card);
+        return;
+      }
       body.append(el('p', {}, 'Nothing pinned for you right now. The teacher pins a check from Room brief › TA & observer sheets.'));
+      body.append(el('p', { class: 'hint', id: 'taEmptyHint' }, 'On a phone or tablet, scan the QR on the teacher\'s screen after they pin a check. My tools keeps its records on the teacher\'s laptop only.'));
       return;
     }
     const { sitting, rec } = t, roster = buildRoster(), st = tcStatus(sitting, rec);
@@ -22349,7 +22408,7 @@ initPaperworkSection();
   if (window.__mbmTa) { window.__mbmTa.buildSlipHtml = buildStandaloneTaSlipHtml; window.__mbmTa.renderTaView = renderTaView; }
   function openTaView(sitting){
     tcViewSitting = sitting || '';
-    if (location.hash !== '#ta') { try { history.replaceState(null, '', '#ta'); } catch (e) {} }
+    if (!isTaHash(location.hash)) { try { history.replaceState(null, '', '#ta'); } catch (e) {} }
     $('taView').hidden = false;
     document.body.classList.add('ta-view-on');
     renderTaView();
@@ -22359,17 +22418,17 @@ initPaperworkSection();
     $('taView').hidden = true;
     document.body.classList.remove('ta-view-on');
     tcViewSitting = '';
-    if (location.hash === '#ta') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+    if (isTaHash(location.hash)) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
     renderOpenCheck();
   }
   $('taViewTitle')?.setAttribute('tabindex', '-1');
   $('taViewCloseBtn')?.addEventListener('click', closeTaView);
   $('taOpenViewBtn')?.addEventListener('click', () => { const ctx = taMomentCtx(); openTaView(ctx ? ctx.sitting : ''); });
   $('taView')?.addEventListener('keydown', e => { if (e.key === 'Escape') closeTaView(); });
-  function taViewOnHash(){ if (location.hash === '#ta') openTaView(''); else if (!$('taView').hidden) closeTaView(); }
+  function taViewOnHash(){ if (isTaHash(location.hash)) openTaView(''); else if (!$('taView').hidden) closeTaView(); }
   window.addEventListener('hashchange', taViewOnHash);
   setTimeout(taViewOnHash, 0);
-  window.__mbmTaView = { open: openTaView, close: closeTaView, status: tcStatus, openToday: tcOpenToday, setState: tcSetState };
+  window.__mbmTaView = { open: openTaView, close: closeTaView, status: tcStatus, openToday: tcOpenToday, setState: tcSetState, cardToHash: taCardToHash, cardFromHash: taCardFromHash };
 
   // Release 21: one task code links the pupil's help page and your evidence screen.
   // The pupil types the help address (pupil laptops can't scan); the QR on the card is a staff extra
@@ -42502,6 +42561,7 @@ initPaperworkSection();
       displayName,
       anonLabel: 'Pupil ' + num,
       publicPath: pubPath,
+      pathLabel: anon ? pubPath : grp,
       progress: { got, gotI, gotWS, nearly, again, absent, unchecked, checked, masteryPct, strongSubjects },
       adapts,
       whatHelped,
@@ -42570,7 +42630,7 @@ initPaperworkSection();
       + 'ul{margin:4px 0 8px;padding-left:20px}li{margin:4px 0}footer{margin-top:18px;font-size:13px;color:#475569;border-top:1px solid #cbd5e1;padding-top:8px}'
       + '@media print{body{background:#fff;padding:0}.sheet{border:none;padding:0}}</style></head><body>'
       + '<article class="sheet"><h1>What Works for ' + esc(st.displayName) + '</h1>'
-      + '<p class="sub">Pathway: ' + esc(st.publicPath) + ' · Annual Review &amp; Parents\' Evening Story Sheet · ' + esc(dateISO(new Date())) + '</p>'
+      + '<p class="sub">Pathway: ' + esc(st.pathLabel) + ' · Annual Review &amp; Parents\' Evening Story Sheet · ' + esc(dateISO(new Date())) + '</p>'
       + secs.map(sec => '<h2>' + esc(sec.heading) + '</h2><ul>' + sec.bullets.map(b => '<li>' + esc(b) + '</li>').join('') + '</ul>').join('')
       + '<footer>Made by Matt · Prepared offline</footer></article></body></html>';
   }
@@ -42596,7 +42656,7 @@ initPaperworkSection();
     const mount = $('aaaStoryPreviewMount');
     if (!mount) return st;
     mount.replaceChildren();
-    mount.append(el('h3', { style: 'margin:0 0 4px' }, 'What Works for ' + st.displayName + ' · ' + st.publicPath));
+    mount.append(el('h3', { style: 'margin:0 0 4px' }, 'What Works for ' + st.displayName + ' · ' + st.pathLabel));
     storyToDocxSections(st).forEach(sec => {
       mount.append(el('h4', { style: 'margin:10px 0 4px;color:var(--accent)' }, sec.heading));
       const ul = el('ul', { style: 'margin:0;padding-left:18px;font-size:14px' });
@@ -42622,7 +42682,7 @@ initPaperworkSection();
   $('aaaStoryDocxBtn')?.addEventListener('click', async () => {
     const st = buildPupilWhatWorksStory(storySheetState.pupil, { anon: storySheetState.anon });
     const f = await makeDocxFile('WHAT_WORKS_P' + st.n + '_' + dateStamp(new Date()) + '.docx', 'What Works for ' + st.displayName, storyToDocxSections(st), {
-      subtitle: 'Pathway: ' + st.publicPath + ' · Annual Review & Parents\' Evening Story Sheet · ' + dateISO(new Date()),
+      subtitle: 'Pathway: ' + st.pathLabel + ' · Annual Review & Parents\' Evening Story Sheet · ' + dateISO(new Date()),
       footer: 'Made by Matt'
     });
     downloadFile(f);
@@ -42636,7 +42696,7 @@ initPaperworkSection();
   });
   $('aaaStoryCopyBtn')?.addEventListener('click', () => {
     const st = buildPupilWhatWorksStory(storySheetState.pupil, { anon: storySheetState.anon });
-    const txt = ['WHAT WORKS FOR ' + st.displayName + ' (' + st.publicPath + ')', ...storyToDocxSections(st).flatMap(sec => ['', sec.heading, ...sec.bullets.map(b => '- ' + b)])].join('\n');
+    const txt = ['WHAT WORKS FOR ' + st.displayName + ' (' + st.pathLabel + ')', ...storyToDocxSections(st).flatMap(sec => ['', sec.heading, ...sec.bullets.map(b => '- ' + b)])].join('\n');
     copyText(txt, $('aaaStoryStatus'), '✓ Copied Story Sheet plain text.');
   });
   $('aaaStoryPrintBtn')?.addEventListener('click', () => {
@@ -42648,7 +42708,7 @@ initPaperworkSection();
   window.__mbmStorySheet = { build: buildPupilWhatWorksStory, open: openStorySheetModal, toSections: storyToDocxSections, toHtml: storyToHtmlDocument };
 
   // --- Magic #6: GDPR-Safe Report Prompt Studio + Instant Offline Draft + Local Name/Pronoun Re-Stitcher ---
-  let repStudioState = { scope: 'single', pupil: 1, preset: 'annual', words: 140, manualEffort: '', tab: 'prompt' };
+  let repStudioState = { scope: 'single', pupil: 1, preset: 'annual', words: 140, manualEffort: '', tab: 'prompt', includeVoice: false };
   const EFFORT_WORDS = { '1': 'Outstanding (Grade 1)', '2': 'Good (Grade 2)', '3': 'Inconsistent (Grade 3)', '4': 'Needs support (Grade 4)' };
 
   function getReportTargetPupils(){
@@ -42664,13 +42724,15 @@ initPaperworkSection();
     const preset = opts.preset || repStudioState.preset || 'annual';
     const words = +(opts.words || repStudioState.words || 140);
     const manualEffort = opts.manualEffort !== undefined ? String(opts.manualEffort) : String(repStudioState.manualEffort || '');
+    // A pupil's own words stay on this device unless the teacher ticks the box for this prompt.
+    const includeVoice = opts.includeVoice !== undefined ? !!opts.includeVoice : !!repStudioState.includeVoice;
     const presetLabel = preset === 'apdr' ? 'Annual Review / SENCO APDR summary'
       : (preset === 'home' ? 'Short positive update for parents/carers' : 'End-of-Term / Annual school report');
 
     const lines = [
       'TASK: Write a warm, honest, plain-English UK ' + presetLabel + ' (~' + words + ' words per pupil) using ONLY the verified evidence below.',
       'STRICT PRIVACY & HONESTY RULES FOR YOUR WRITING ASSISTANT:',
-      '1. Keep EVERY pupil strictly as [Pupil N] and use placeholder pronouns [they] / [them] / [their] / [themselves] and verb tags like [they is/are] or [has/have] so the teacher can re-stitch names and pronouns offline.',
+      '1. Keep EVERY pupil strictly as [Pupil N] and use placeholder pronouns [they] / [them] / [their] / [themselves] and, ONLY straight after a pronoun placeholder, verb tags like [they is/are] or [they] [has/have]. After [Pupil N] or any other noun write the plain singular verb ([Pupil N] has, effort is), so the teacher can re-stitch names and pronouns offline.',
       '2. NEVER invent grades, never guess missing effort, and never count unchecked lessons as secure.',
       '3. If effort is marked "Unstated", do NOT mention an effort grade or claim high/low effort.',
       '4. Highlight specific strengths, proven supports ("what helped"), and one clear, achievable next step.',
@@ -42692,7 +42754,7 @@ initPaperworkSection();
       if (st.whatHelped.length) lines.push('- What helped in lessons: ' + st.whatHelped.slice(0, 5).map(h => h.label + ' (×' + h.count + ')').join(', '));
       if (st.trials.length) lines.push('- Kept / established adjustments: ' + st.trials.map(t => t.what).join('; '));
       if (st.adapts.length) lines.push('- Standing adaptations: ' + st.adapts.join('; '));
-      if (st.approvedVoice.length) lines.push('- Pupil own words (approved for review): ' + st.approvedVoice.slice(0, 2).map(v => '"' + v.text + '"').join(' | '));
+      if (includeVoice && st.approvedVoice.length) lines.push('- Pupil own words (approved for review): ' + st.approvedVoice.slice(0, 2).map(v => '"' + v.text + '"').join(' | '));
       if (st.activeTargets.length) lines.push('- Active IEDP target(s): ' + st.activeTargets.map(t => t.title + (t.nextStep ? (' (Next step: ' + t.nextStep + ')') : '')).join('; '));
       if (idx < pupils.length - 1) lines.push('');
     });
@@ -42712,13 +42774,13 @@ initPaperworkSection();
       const parts = [];
       const topSubj = st.progress.strongSubjects[0];
       if (st.progress.checked > 0) {
-        parts.push('[Pupil ' + n + '] [has/have] shown steady engagement across ' + st.progress.checked + ' checked lesson' + (st.progress.checked === 1 ? '' : 's') + ', securing ' + st.progress.got + ' (' + st.progress.masteryPct + '%)' + (topSubj ? (', with particular strength in ' + topSubj.subj) : '') + '.');
+        parts.push('[Pupil ' + n + '] has shown steady engagement across ' + st.progress.checked + ' checked lesson' + (st.progress.checked === 1 ? '' : 's') + ', securing ' + st.progress.got + ' (' + st.progress.masteryPct + '%)' + (topSubj ? (', with particular strength in ' + topSubj.subj) : '') + '.');
       } else {
-        parts.push('[Pupil ' + n + '] [has/have] been settling into routines on the ' + st.publicPath + ' pathway.');
+        parts.push('[Pupil ' + n + '] has been settling into routines on the ' + st.publicPath + ' pathway.');
       }
       const effGrade = st.effortRecords[0] ? String(st.effortRecords[0].grade) : manualEffort;
       if (effGrade && EFFORT_WORDS[effGrade]) {
-        parts.push('Recorded classroom effort [is/are] ' + EFFORT_WORDS[effGrade].toLowerCase() + '.');
+        parts.push('Recorded classroom effort is ' + EFFORT_WORDS[effGrade].toLowerCase() + '.');
       }
       const supports = [...st.whatHelped.slice(0, 2).map(h => h.label.toLowerCase()), ...st.trials.slice(0, 2).map(t => t.what), ...st.adapts.slice(0, 2)];
       if (supports.length) {
@@ -42738,6 +42800,7 @@ initPaperworkSection();
     }).join('\n\n');
   }
 
+  var SCHOOL_PATH_WORD = { BASE: 'BUILD', TRACK: 'GROW', SUMMIT: 'LAUNCH' };
   function restitchLocalReport(draftText, nameMode = 'first'){
     const roster = buildRoster();
     const pronounsMap = readLocalPronouns();
@@ -42754,7 +42817,18 @@ initPaperworkSection();
       // Handle explicit verb agreement tokens: [they is/are], [is/are], [has/have], [works/work], [shows/show], [verbS/verbP]
       s = s.replace(/\[they\s+([A-Za-z]+)\/([A-Za-z]+)\]/g, (_, sg, pl) => p.subj + ' ' + (p.plural ? pl : sg));
       s = s.replace(/\[They\s+([A-Za-z]+)\/([A-Za-z]+)\]/g, (_, sg, pl) => p.Subj + ' ' + (p.plural ? pl : sg));
-      s = s.replace(/\[([A-Za-z]+)\/([A-Za-z]+)\]/g, (_, sg, pl) => p.plural ? pl : sg);
+      // A bare tag agrees with the nearest subject before it in the same sentence: plural only when that
+      // subject is the pronoun placeholder and this pupil's pronoun is "they". After [Pupil N] or a plain
+      // noun ("effort [is/are]") it is singular, so a stitched name never reads "Name have".
+      s = s.replace(/\[([A-Za-z]+)\/([A-Za-z]+)\]/g, (m0, sg, pl, off, whole) => {
+        const before = whole.slice(0, off);
+        const cut = Math.max(before.lastIndexOf('. '), before.lastIndexOf('! '), before.lastIndexOf('? '), before.lastIndexOf('\n'), before.lastIndexOf(': '));
+        const sent = before.slice(cut + 1);
+        let last = null, mm; const re = /\[they\]|\[?Pupil\s+\d+\]?/gi;
+        while ((mm = re.exec(sent))) last = mm[0];
+        const afterPronoun = !!last && /^\[they\]$/i.test(last);
+        return (afterPronoun && p.plural) ? pl : sg;
+      });
       s = s.replace(/\[They\]/g, p.Subj).replace(/\[they\]/g, p.subj)
            .replace(/\[Them\]/g, p.Obj).replace(/\[them\]/g, p.obj)
            .replace(/\[Their\]/g, p.Poss).replace(/\[their\]/g, p.poss)
@@ -42772,6 +42846,8 @@ initPaperworkSection();
       let out = applyPronouns(para, pronounsMap[String(n)] || 'they');
       out = out.replace(/\[Pupil\s+(\d+)\]/gi, (_, numStr) => resolveLocalName(+numStr));
       out = out.replace(/\bPupil\s+(\d+)\b/g, (_, numStr) => resolveLocalName(+numStr));
+      // The named copy is a school copy: use the school's own pathway words.
+      out = out.replace(/\b(BASE|TRACK|SUMMIT)\b/g, w => SCHOOL_PATH_WORD[w] || w);
       return out;
     }).join('\n\n');
   }
@@ -42791,6 +42867,7 @@ initPaperworkSection();
     if ($('aaaRepScopeSel')) $('aaaRepScopeSel').value = repStudioState.scope;
     if ($('aaaRepPresetSel')) $('aaaRepPresetSel').value = repStudioState.preset;
     if ($('aaaRepLengthSel')) $('aaaRepLengthSel').value = String(repStudioState.words);
+    if ($('aaaRepIncludeVoice')) $('aaaRepIncludeVoice').checked = !!repStudioState.includeVoice;
 
     // Honest effort status & chips
     const targets = getReportTargetPupils();
@@ -42878,6 +42955,7 @@ initPaperworkSection();
   $('aaaRepPupilSel')?.addEventListener('change', e => { repStudioState.pupil = +e.target.value || 1; renderReportStudio(); });
   $('aaaRepPresetSel')?.addEventListener('change', e => { repStudioState.preset = e.target.value; renderReportStudio(); });
   $('aaaRepLengthSel')?.addEventListener('change', e => { repStudioState.words = +e.target.value || 140; renderReportStudio(); });
+  $('aaaRepIncludeVoice')?.addEventListener('change', e => { repStudioState.includeVoice = !!e.target.checked; renderReportStudio(); });
   document.querySelectorAll('#aaaRepEffortChips button[data-rep-effort]').forEach(b => {
     b.addEventListener('click', () => { repStudioState.manualEffort = b.dataset.repEffort || ''; renderReportStudio(); });
   });
@@ -43546,6 +43624,10 @@ initPaperworkSection();
         'goto menu'
       ]);
     }
+    // Internet Shortcut files are not scripts: they open the page in the default browser even where
+    // a school laptop blocks .bat files.
+    if (pick.myTools) addTxt('Open My tools.url', ['[InternetShortcut]', 'URL=' + MY_TOOLS_LIVE_URL]);
+    if (pick.taView) addTxt('Open TA view.url', ['[InternetShortcut]', 'URL=' + MY_TOOLS_LIVE_URL + '#ta']);
     addTxt('README_IT_SAFE.txt', [
       'Made by Matt - Morning Desk Cockpit Launcher Pack (School-IT-Safe)',
       '==================================================================',
@@ -43562,7 +43644,14 @@ initPaperworkSection();
       '- Zero execution-policy changes or policy overrides',
       '- Zero registry modifications or background services',
       '- Zero external downloads or network uploads',
-      '- Every file can be inspected in Notepad before running.'
+      '- Every file can be inspected in Notepad before running.',
+      '',
+      'If the .bat files will not run:',
+      '- Many school laptops block .bat files for staff. That is a school setting, not a fault.',
+      '- Use the two "Open ... .url" shortcut files instead. They are not scripts: they open the page in your usual browser.',
+      '- For the whiteboard, press the Windows key + P to choose Extend or Duplicate.',
+      '- Windows key + Shift + S takes a screen snip.',
+      '- Ask school IT if you would like the .bat files allowed.'
     ]);
     return files;
   }
