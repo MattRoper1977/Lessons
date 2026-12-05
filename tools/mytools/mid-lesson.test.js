@@ -79,6 +79,17 @@ let fails=0; const check=(n,g,w)=>{const ok=JSON.stringify(g)===JSON.stringify(w
     return res;
   });
   check('hinge tap puts the matching picture and fresh question on the board', [r5.open, r5.hidden, /thirty years/.test(r5.text), /trend up or down/.test(r5.text), r5.log], [true, false, true, true, 1]);
+  // the pilot lesson ships with its hinge; a saved one replaces it and keeps the question
+  const r5b = await p.evaluate(() => {
+    const store = localStorage.getItem('mbm_hinge_v1');
+    localStorage.removeItem('mbm_hinge_v1');
+    const b = mbmHingeFor('GROW_SCI_A2_W04_P2');
+    const none = mbmHingeFor('NO_SUCH_LESSON');
+    if (store) localStorage.setItem('mbm_hinge_v1', store);
+    const fit = b && b.items.every(i => i.slip.length <= 80 && i.show.length <= 200 && i.ask.length <= 200);
+    return { n: b ? b.items.length : 0, ask: !!(b && /300 min before, 90 min after/.test(b.ask)), slips: b ? b.items.map(i => i.slip.split(' ')[1]).join(',') : '', fit, none };
+  });
+  check('GROW Science W04_P2 has its % drop hinge built in (fits the editor)', [r5b.n, r5b.ask, r5b.slips, r5b.fit, r5b.none], [3, true, '30%,233%,210%', true, null]);
   // partly taught save keeps the stop line
   const r6 = await p.evaluate(async () => {
     localStorage.removeItem('mbm_lesson_stops_v1');
