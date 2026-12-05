@@ -538,6 +538,8 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 #obsDetails .chip-row button[aria-pressed="true"]::before,#obsDetails .chip-row button[aria-checked="true"]::before{content:"✓ "}
 #obsDetails textarea{width:100%;box-sizing:border-box;font:inherit}
 #obsDetails .obs-uses{margin-top:10px}
+#eodPlainLine{font-size:17px;font-weight:700;margin:8px 0;padding:8px 10px;border-left:5px solid var(--accent,#153e64);background:var(--panel-2,#edf3f7);border-radius:6px}
+#eodPlainLine[data-ready="1"]{border-left-color:var(--ok,#1f6b3a)}
 #taMoment{border:2px solid var(--accent,#153e64);border-radius:10px;padding:8px 12px;margin:0 0 12px}
 #taMoment h3{margin:0 0 4px;font-size:17px}
 #taMoment .ta-card{border-top:2px dashed var(--accent,#153e64);margin-top:8px;padding-top:8px;font-size:17px}
@@ -1306,6 +1308,7 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
   <div id="aaaEodDayModeMount" class="noprint"></div>
   <div id="eodChecklist" class="stack-list" role="region" aria-label="Today's lessons checklist"></div>
   <p id="eodMeta" class="hint"></p>
+  <p id="eodPlainLine" class="eod-plain" role="status" aria-live="polite" hidden></p>
   <div class="row">
     <button type="button" class="primary" id="saveDayPackBtn">Save today's pack</button>
     <button type="button" id="aaaOpenEodPrintModalBtn">🖨️ Print end-of-day &amp; tomorrow packs</button>
@@ -1475,6 +1478,7 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
         <strong>📱 Automated Two-Way School PC &harr; Phone / Home Live Sync</strong>
         <span id="aaaPhoneSyncMeta" class="pill">Ready to sync</span>
       </div>
+      <p id="aaaSyncWhatGoes" class="hint" style="margin:4px 0"></p>
       <div id="aaaSyncSafeBox" role="status" aria-live="polite" hidden style="border:2px solid #8a5a00;background:#fff7e6;border-radius:10px;padding:10px 12px;font-size:14px;margin:6px 0"></div>
       <span style="font-size:13.5px">Two-way background sync keeps every classroom tool in step between your work PC and phone using <b>Pupil N only</b> (private names stay on each device). Link <code>MY_TOOLS_LIVE_SYNC.json</code> or attach your cloud folder once — incoming changes are checked every 25 seconds &amp; on tab focus (the known file first, folders only now and then), and edits in any tool auto-push. Changes merge field by field; you are only asked when both devices changed the same thing, and nothing is sent over a shared file this device could not read.</span>
       <div class="row" style="margin:0">
@@ -2666,8 +2670,10 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
       <div class="row" style="margin:0;align-items:center">
         <button type="button" class="primary" id="aaaTriPickWatchDirBtn">👁️ Link Watched Folder (Downloads)</button>
         <button type="button" id="aaaTriPollWatchNowBtn">🔄 Scan Watched Folders Now</button>
-        <span id="aaaTriWatchBadge" class="pill">No dedicated watch folder yet (scanning Cloud/Sync folders)</span>
+        <span id="aaaTriWatchBadge" class="pill">No Attendance imports folder chosen yet</span>
+        <button type="button" id="aaaFindMovedRegBtn" hidden>🔎 Find moved register</button>
       </div>
+      <p id="aaaFindMovedRegOut" class="hint" role="status" hidden></p>
       <div class="row" style="margin:8px 0 0;align-items:center">
         <label for="aaaTriCloseTimeInp" style="margin:0;font-size:13.5px">Morning reg closes:</label>
         <input type="time" id="aaaTriCloseTimeInp" value="09:40" style="width:auto;min-height:36px;font-size:13.5px">
@@ -8359,6 +8365,64 @@ function buildPublicTrackerBackupObject(tracker, roster){
   return b;
 }
 
+// Release 9: one plain line at the end of the day. Can you shut the laptop?
+var EOD_LAST_SAVE_KEY = 'mbm_eod_last_save_v1';
+function eodPlainModel(now = new Date()){
+  const lessons = todayExpandedLessons(now).filter(c => c.date === dateISO(now));
+  if (!lessons.length) return null;
+  const roster = buildRoster(), tallies = read(KEYS.tally, {}) || {}, sendQueue = read(KEYS.qcQueue, {}) || {};
+  const tracker = ensureTrackerState(roster);
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  const toMin = t => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(t || '')); return m ? (+m[1] * 60 + +m[2]) : 0; };
+  let ended = 0, unsaved = 0, changed = 0;
+  const needExit = new Set();
+  lessons.forEach(c => {
+    if (toMin(times.ends[c.p - 1]) > nowMin) return;
+    ended++;
+    const id = queueIDFor(c.w, c.d, c.p, c.path, c.code);
+    const csv = buildLessonTallyCSV(c, tallies, roster);
+    const hasRows = csv.trim().split(/\r?\n/).length > 1;
+    if (hasRows && !sendQueue[id]?.sentCSV) unsaved++;
+    else if (hasRows && sendQueue[id].sentCSV !== csv) changed++;
+    (roster.groups[c.path] || []).forEach(n => {
+      const rec = tallies[[c.w, c.d, c.p, n].join('|')];
+      if (rec && rec.state && rec.state !== 'unchecked') return;
+      if (isPupilAbsentInSlot(n, c.w, c.d, c.p, tallies, tracker, roster)) return;
+      needExit.add(n);
+    });
+  });
+  if (!ended) return null;
+  const last = read(EOD_LAST_SAVE_KEY, null);
+  const savedToday = !!(last && last.date === dateISO(now));
+  const ready = savedToday && !unsaved && !changed;
+  return { ended, total: lessons.length, unsaved, changed, needExit: [...needExit].sort((a, b) => a - b), savedToday, corrected: savedToday ? (+last.corrected || 0) : 0, ready };
+}
+function eodPlainText(m){
+  if (!m) return '';
+  const pl = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+  const out = [];
+  if (m.ready) {
+    out.push("Tomorrow's packs are ready.");
+    if (m.corrected) out.push(pl(m.corrected, 'pack', 'packs') + ' changed after your correction.');
+  } else if (m.changed) {
+    out.push("Tomorrow's packs need saving again: " + pl(m.changed, 'pack', 'packs') + ' changed after your correction.');
+  } else {
+    out.push("Tomorrow's packs are not saved yet.");
+  }
+  out.push(m.needExit.length ? (pl(m.needExit.length, 'pupil still needs', 'pupils still need') + ' an exit check (' + m.needExit.slice(0, 4).map(n => 'Pupil ' + n).join(', ') + (m.needExit.length > 4 ? '…' : '') + ').') : 'Every pupil has an exit check.');
+  if (m.ready && !m.needExit.length) out.push('You can shut the laptop.');
+  else if (!m.ready) out.push("Press Save today's pack.");
+  return out.join(' ');
+}
+function renderEodPlainLine(now = new Date()){
+  const box = $('eodPlainLine');
+  if (!box) return;
+  let m = null; try { m = eodPlainModel(now); } catch (e) { m = null; }
+  box.hidden = !m;
+  if (!m) return;
+  box.textContent = eodPlainText(m);
+  box.dataset.ready = m.ready && !m.needExit.length ? '1' : '0';
+}
 async function saveTodaysPack(){
   const now = new Date(), roster = buildRoster();
   const tallies = read(KEYS.tally, {}) || {};
@@ -8384,6 +8448,7 @@ async function saveTodaysPack(){
   });
 
   let tallyCount = 0;
+  const correctedCount = [...tallyMap.values()].filter(t => sendQueue[t.id]?.sentCSV).length;
   const usedTallyNames = new Set();
   const orderedTallies = [...tallyMap.values()].sort((a, b) => {
     const sa = String(a.c.date || dateISO(now)).replace(/-/g, '');
@@ -8541,6 +8606,7 @@ async function saveTodaysPack(){
   tracker.lastBackup = dateISO(now);
   write(KEYS.tracker, tracker);
   write(KEYS.qcQueue, sendQueue);
+  write(EOD_LAST_SAVE_KEY, { date: dateISO(now), at: now.toISOString(), corrected: correctedCount, sent: tallyCount });
 
   const pracStatusBit = pracCount ? (', ' + pracCount + ' practical row(s) exported') : '';
   const pracWarnBit = pracUnresolvedCount ? (', ' + pracUnresolvedCount + ' unresolved practical row(s) kept locally for correction') : '';
@@ -9603,6 +9669,7 @@ function renderAllCore(){
   if (typeof decoratePupilCardsAndRadar === 'function') decoratePupilCardsAndRadar(now, roster);
   if (typeof renderDeskCardsPreview === 'function') renderDeskCardsPreview();
   if (typeof refreshPresetBanner === 'function') refreshPresetBanner(now);
+  if (typeof renderEodPlainLine === 'function') renderEodPlainLine(now);
   window.aaaHooks?.onAfterRenderAll?.(now, roster);
 }
 
@@ -27303,7 +27370,7 @@ initPaperworkSection();
       $('aaaModalOpenWeeklyReportsBtn').hidden = !showWkBtn;
       $('aaaModalOpenWeeklyReportsBtn').textContent = '📊 Open Week ' + w + ' Pupil Evidence Reports';
     }
-    if ($('aaaEodModalStatus')) $('aaaEodModalStatus').textContent = opts.autoTriggered ? '✓ Final lesson tallied — ready to print your catch-up & tomorrow packs or save today’s DAY_PACK.' : '';
+    if ($('aaaEodModalStatus')) $('aaaEodModalStatus').textContent = (() => { try { return eodPlainText(eodPlainModel(new Date())); } catch (e) { return ''; } })() || (opts.autoTriggered ? '✓ Final lesson tallied — ready to print your catch-up & tomorrow packs or save today’s DAY_PACK.' : '');
 
     const body = $('aaaEodModalBody');
     if (body) {
@@ -29846,6 +29913,13 @@ initPaperworkSection();
 
   function renderPhoneSyncStatus(){
     const pref = readPhoneSyncPref();
+    const what = $('aaaSyncWhatGoes');
+    if (what) {
+      const dest = (liveSyncFileHandle?.name || pref.linkedFileName) ? ('the linked file "' + (liveSyncFileHandle?.name || pref.linkedFileName) + '"')
+        : ((typeof preferredWritableCloudRoot === 'function' && preferredWritableCloudRoot()?.name) ? ('the folder "' + preferredWritableCloudRoot().name + '"') : 'nowhere yet (link a file or folder once)');
+      what.textContent = 'Goes to ' + dest + '. Phone page: timetable and prep list only. Sync file: Pupil N records, '
+        + (getSyncPassphrase() ? 'encrypted with your passphrase ✓.' : 'NOT encrypted ⚠ (set a sync passphrase to encrypt it).');
+    }
     const chk = $('aaaAutoPhoneSyncChk');
     if (chk) chk.checked = pref.auto;
     const pullChk = $('aaaAutoPullSyncChk');
@@ -29973,73 +30047,36 @@ initPaperworkSection();
     };
   }
 
+  // Release 9: the phone page is a staff timetable and prep list only. Pupil records travel only inside the sync file
+  // (encrypted when a sync passphrase is set) and are read in My tools itself.
   function buildPhoneLiveDashboardHtml(){
     const nowTxt = formatUkDateTime(Date.now());
-    if (getSyncPassphrase()) {
-      return '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-        + '<meta name="robots" content="noindex,nofollow"><meta name="author" content="Lesson resource"><meta name="creator" content="Lesson resource">'
-        + '<title>Made by Matt · Encrypted Live Sync Active</title>'
-        + '<style>body{margin:0;padding:18px;font:16px/1.5 system-ui,sans-serif;background:#f4f7fb;color:#18283b;max-width:640px;margin:auto}'
-        + '.box{background:#fff;border:2px solid #153e64;border-radius:12px;padding:16px;margin-top:16px}</style></head><body>'
-        + '<div class="box"><h1>🔐 Encrypted Classroom Sync Active</h1>'
-        + '<p>Made by Matt · Synced ' + escapeHTML(nowTxt) + ' · AES-256-GCM passphrase protection is enabled, so unencrypted dashboard cards are omitted from this file.</p>'
-        + '<p>Open <b>My tools</b> on your phone or laptop, enter your local Sync Passphrase, and MY_TOOLS_LIVE_SYNC.json will unlock automatically.</p></div></body></html>';
-    }
-    const model = computeAttainmentMatrixModel('ALL', 'term', true);
-    const qa = compileLeadershipQaModel();
-    const cardsHtml = model.rows.map(r => {
-      const ragCls = r.mastPct === null ? 'n' : (r.mastPct >= 80 ? 'g' : (r.mastPct >= 50 ? 'a' : 'r'));
-      const deltaTxt = r.cpDeltaText || 'No checkpoint yet';
-      const iedpTxt = r.readyIedp
-        ? ('🎯 ' + r.readyIedp + ' ready to sign off · ' + r.activeIedp + ' active')
-        : (r.activeIedp + ' active target(s)');
-      const subjBadges = model.subjects.map(s => {
-        const cell = r.bySubject[s];
-        if (!cell || !cell.checked) return '';
-        const sc = cell.rag;
-        return '<span class="chip ' + sc + '">' + escapeHTML(s) + ': ' + cell.pct + '%</span>';
-      }).filter(Boolean).join(' ');
-      return '<article class="card">'
-        + '<div class="head"><strong>' + escapeHTML(r.label) + '</strong><span class="pill">' + escapeHTML(r.publicPath) + '</span></div>'
-        + '<div class="kpis">'
-        + '<span>Att: <b>' + (r.attPct === null ? '—' : (r.attPct + '%')) + '</b></span>'
-        + '<span class="' + ragCls + '">Mastery: <b>' + (r.mastPct === null ? '—' : (r.mastPct + '%')) + '</b></span>'
-        + '<span>Indep: <b>' + (r.indepPct === null ? '—' : (r.indepPct + '%')) + '</b></span>'
-        + '<span>Effort: <b>' + escapeHTML(r.effortShort) + '</b></span>'
-        + '</div>'
-        + '<div class="meta">IEDP: ' + escapeHTML(iedpTxt) + ' · Open catch-ups: ' + r.openCu + ' · Assessments: ' + escapeHTML(deltaTxt) + '</div>'
-        + (subjBadges ? ('<div class="chips">' + subjBadges + '</div>') : '')
-        + '</article>';
-    }).join('\n');
-
+    const esc = escapeHTML;
+    let day = null;
+    try {
+      const now = new Date();
+      const todays = todayExpandedLessons(now).filter(c => c.date === dateISO(now));
+      const toMin = t => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(t || '')); return m ? (+m[1] * 60 + +m[2]) : 0; };
+      const nowMin = now.getHours() * 60 + now.getMinutes();
+      const left = todays.filter(c => toMin(times.ends[c.p - 1]) > nowMin);
+      const nd = left.length ? null : findNextSchoolDaySlots(now);
+      const slots = left.length ? left.map(c => ({ p: c.p, path: c.path, subj: c.subj || c.subject || '', code: c.code })) : (nd?.slots || []).map(sl => { const eff = sl.path === 'ALL' ? sharedPath : sl.path; let code = ''; try { code = activeLessonCode(sl, eff); } catch (e) {} return { p: sl.p, path: eff, subj: sl.subject, code }; });
+      const label = left.length ? ('Today · ' + now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })) : (nd?.date ? ('Next school day · ' + nd.date.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })) : 'No more school days in the saved timetable');
+      day = { label, rows: slots.map(r => ({ when: (times.starts[r.p - 1] || '') + '–' + (times.ends[r.p - 1] || ''), p: r.p, group: r.path, subj: r.subj, title: (r.code && c1PlainTitle(r.code)) || r.subj })) };
+    } catch (e) { day = { label: 'Timetable', rows: [] }; }
+    const encOn = !!getSyncPassphrase();
     return '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
       + '<meta name="robots" content="noindex,nofollow"><meta name="author" content="Lesson resource"><meta name="creator" content="Lesson resource">'
-      + '<title>Made by Matt · Live Mobile Classroom Snapshot</title>'
-      + '<style>body{margin:0;padding:12px;font:16px/1.45 system-ui,sans-serif;background:#f4f7fb;color:#18283b;max-width:760px;margin:auto}'
-      + 'header{background:#153e64;color:#fff;padding:14px;border-radius:12px;margin-bottom:12px}'
-      + 'header h1{margin:0;font-size:20px}header p{margin:4px 0 0;font-size:13.5px;opacity:.92}'
-      + '.grid4{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}'
-      + '.kpi{background:#fff;border:1.5px solid #52677c;border-radius:10px;padding:10px;text-align:center}.kpi b{display:block;font-size:20px;color:#153e64}'
-      + '.card{background:#fff;border:1.5px solid #52677c;border-radius:10px;padding:10px 12px;margin-bottom:10px}'
-      + '.head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}'
-      + '.pill{background:#edf3f7;border:1px solid #153e64;color:#153e64;border-radius:999px;padding:2px 8px;font-size:12.5px;font-weight:700}'
-      + '.kpis{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;margin-bottom:6px}.meta{font-size:13.5px;color:#3d5166}'
-      + '.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.chip{padding:2px 7px;border-radius:999px;font-size:12.5px;font-weight:650}'
-      + '.g{background:#e3f4e8;color:#155724}.a{background:#fff2dc;color:#6b3a00}.r{background:#fdeaea;color:#7a1c1c}.n{background:#edf3f7;color:#18283b}'
-      + 'footer{font-size:13px;color:#3d5166;text-align:center;margin-top:16px}</style></head><body>'
-      + '<header><h1>📱 Live Classroom Snapshot (' + escapeHTML(termCfg.termCode || 'A2') + ' · Week ' + (currentActiveSlot(new Date())?.slot?.w || 1) + ')</h1>'
-      + '<p>Made by Matt · Synced ' + escapeHTML(nowTxt) + ' · Pupil N safe (zero names)</p></header>'
-      + '<div class="grid4">'
-      + '<div class="kpi"><b>' + (qa.attPct === null ? '—' : (qa.attPct + '%')) + '</b><span>Cohort Attendance</span></div>'
-      + '<div class="kpi"><b>' + (qa.mastPct === null ? '—' : (qa.mastPct + '%')) + '</b><span>Lesson Mastery</span></div>'
-      + '<div class="kpi"><b>' + (qa.indepPct === null ? '—' : (qa.indepPct + '%')) + '</b><span>Independent (I)</span></div>'
-      + '<div class="kpi"><b>' + qa.readyCount + ' / ' + qa.activeTargets + '</b><span>IEDP Ready / Active</span></div>'
-      + '</div>'
-      + cardsHtml
-      + '<footer>To load full interactive data on your phone, open My tools &rarr; School Cloud &rarr; Link Sync File Once or Load school sync (.json).</footer>'
+      + '<title>Made by Matt · Timetable and prep</title>'
+      + '<style>body{margin:0;padding:12px;font:16px/1.45 system-ui,sans-serif;background:#f4f7fb;color:#18283b;max-width:640px;margin:auto}'
+      + 'header{background:#153e64;color:#fff;padding:12px 14px;border-radius:12px;margin-bottom:12px}header h1{margin:0;font-size:19px}header p{margin:4px 0 0;font-size:13.5px}'
+      + '.row{background:#fff;border:1.5px solid #52677c;border-radius:10px;padding:9px 12px;margin-bottom:8px}.row b{color:#153e64}.meta{font-size:13.5px;color:#3d5166}'
+      + 'footer{font-size:13px;color:#3d5166;margin-top:14px}</style></head><body>'
+      + '<header><h1>' + esc(day.label) + '</h1><p>Made by Matt · updated ' + esc(nowTxt) + ' · timetable and prep only, no pupil information</p></header>'
+      + (day.rows.length ? day.rows.map(r => '<div class="row"><b>P' + r.p + ' · ' + esc(r.when) + '</b> · ' + esc(r.group) + ' ' + esc(r.subj) + '<div class="meta">' + esc(r.title) + ' · prep: open the lesson and print packs in My tools</div></div>').join('') : '<p>No lessons to show.</p>')
+      + '<footer>' + (encOn ? 'Pupil records are in MY_TOOLS_LIVE_SYNC.json, encrypted with your sync passphrase. Open My tools to unlock them.' : 'Pupil records are not on this page. To read them on your phone, set a sync passphrase in My tools so the sync file is encrypted, then open My tools.') + '</footer>'
       + '</body></html>';
   }
-
   async function ensureLiveSyncFileHandleLoaded(){
     if (liveSyncFileHandle) return liveSyncFileHandle;
     try {
@@ -37832,15 +37869,15 @@ initPaperworkSection();
     const name = regWatchDirHandle?.name || '';
     if (b) {
       b.className = name ? 'pill ok' : 'pill';
-      b.textContent = name ? ('👁️ Watching: ' + name + ' (+ all attached Cloud & Shared folders)') : 'Scanning all attached Cloud & Shared folders (or link Downloads to watch)';
+      b.textContent = name ? ('👁️ Attendance imports folder: ' + name + ' (only this folder is read)') : 'No Attendance imports folder chosen yet';
     }
     if (topBtn) {
       topBtn.textContent = name ? ('👁️ Watching: ' + name) : '👁️ Watch Register Folder';
     }
   }
 
-  async function collectCandidateRegisterFilesFromDir(dirH, outList, fallbackList = null, depth = 0, rootName = ''){
-    if (!dirH || depth > 5) return;
+  async function collectCandidateRegisterFilesFromDir(dirH, outList, fallbackList = null, depth = 0, rootName = '', maxDepth = 5){
+    if (!dirH || depth > maxDepth) return;
     try {
       if (!(await isHandleReadableWithoutPrompt(dirH, false))) return;
       const entries = await safeListDirEntries(dirH);
@@ -37852,38 +37889,48 @@ initPaperworkSection();
             try {
               const f = await entry.getFile();
               const labelDir = rootName && dirH.name && dirH.name !== rootName ? (rootName + '/' + dirH.name) : (dirH.name || rootName || 'Folder');
-              if (isNamedMatch) outList.push({ file: f, dirName: labelDir });
-              else if (fallbackList && f.size > 0 && f.size <= 2 * 1048576) fallbackList.push({ file: f, dirName: labelDir });
+              if (isNamedMatch) outList.push({ file: f, dirName: labelDir, dirHandle: dirH });
+              else if (fallbackList && f.size > 0 && f.size <= 2 * 1048576) fallbackList.push({ file: f, dirName: labelDir, dirHandle: dirH });
             } catch (fe) {}
           }
-        } else if (entry.kind === 'directory' && depth < 5 && !nm.startsWith('.') && !/^(node_modules|\$recycle\.bin|system volume information)$/i.test(nm)) {
-          await collectCandidateRegisterFilesFromDir(entry, outList, fallbackList, depth + 1, rootName || dirH.name || '');
+        } else if (entry.kind === 'directory' && depth < maxDepth && !nm.startsWith('.') && !/^(node_modules|\$recycle\.bin|system volume information)$/i.test(nm)) {
+          await collectCandidateRegisterFilesFromDir(entry, outList, fallbackList, depth + 1, rootName || dirH.name || '', maxDepth);
         }
       }
     } catch (e) {}
   }
 
+  // Release 9: the watcher reads ONE chosen Attendance imports folder (and one level of subfolders), nothing else.
+  // Other attached folders are only searched when you press "Find moved register", or scan by hand with no folder chosen.
+  let regWatchMissing = false;
   async function pollWatchedRegisterFiles(opts = {}){
     await restoreWatchedRegDirHandle();
-    const attachedRoots = await collectAllAttachedDriveRoots(false, true);
     updateRegWatchBadge();
     const dirs = [];
     const seenDir = new Set();
+    const wide = !!opts.findMoved || (!regWatchDirHandle && !!opts.manual);
     if (regWatchDirHandle && !seenDir.has(regWatchDirHandle)) {
       seenDir.add(regWatchDirHandle);
       dirs.push(regWatchDirHandle);
     }
-    attachedRoots.forEach(rt => {
-      if (rt?.handle && !seenDir.has(rt.handle)) {
-        seenDir.add(rt.handle);
-        dirs.push(rt.handle);
-      }
-    });
-    if (!dirs.length) return { ok: true, ingested: false, reason: 'no_dirs' };
+    if (wide) {
+      const attachedRoots = await collectAllAttachedDriveRoots(false, true);
+      attachedRoots.forEach(rt => {
+        if (rt?.handle && !seenDir.has(rt.handle)) {
+          seenDir.add(rt.handle);
+          dirs.push(rt.handle);
+        }
+      });
+    }
+    if (!dirs.length) {
+      if (opts.manual && $('aaaTriStatus')) $('aaaTriStatus').textContent = 'Choose your Attendance imports folder first (Link Watched Folder). The watcher only reads that one folder.';
+      return { ok: true, ingested: false, reason: regWatchDirHandle ? 'no_dirs' : 'no_folder' };
+    }
 
     const candidates = [];
     const fallbackFiles = opts.manual ? [] : null;
-    for (const d of dirs) await collectCandidateRegisterFilesFromDir(d, candidates, fallbackFiles, 0, d.name || '');
+    for (const d of dirs) await collectCandidateRegisterFilesFromDir(d, candidates, fallbackFiles, 0, d.name || '', (wide && d !== regWatchDirHandle) ? 5 : 1);
+    if (opts.findMoved) return { ok: true, ingested: false, reason: 'found', candidates };
 
     // If user clicked manual Check Watched Folder and their MIS export has a generic filename (e.g. Report_123.xlsx or Students.csv), sniff recent files by content!
     if (!candidates.length && fallbackFiles && fallbackFiles.length) {
@@ -37914,11 +37961,17 @@ initPaperworkSection();
     }
 
     if (!candidates.length) {
+      regWatchMissing = !!regWatchDirHandle;
+      if ($('aaaFindMovedRegBtn')) $('aaaFindMovedRegBtn').hidden = !regWatchMissing;
       if (opts.manual && $('aaaTriStatus')) {
-        $('aaaTriStatus').textContent = 'Scanned ' + dirs.length + ' attached folder(s) & subfolders — no attendance/register (.csv, .xlsx, or .html) found yet.';
+        $('aaaTriStatus').textContent = regWatchDirHandle
+          ? ('No register file in "' + regWatchDirHandle.name + '". If it was saved somewhere else, press Find moved register.')
+          : ('Scanned ' + dirs.length + ' attached folder(s) — no attendance/register (.csv, .xlsx, or .html) found yet.');
       }
       return { ok: true, ingested: false, reason: 'no_matching_files' };
     }
+    regWatchMissing = false;
+    if ($('aaaFindMovedRegBtn')) $('aaaFindMovedRegBtn').hidden = true;
 
     candidates.sort((a, b) => (b.file.lastModified || 0) - (a.file.lastModified || 0));
     const newest = candidates[0];
@@ -39178,6 +39231,25 @@ initPaperworkSection();
   $('aaaWatchRegFolderBtn')?.addEventListener('click', pickWatchedRegFolder);
   $('aaaTriPickWatchDirBtn')?.addEventListener('click', pickWatchedRegFolder);
   $('aaaTriPollWatchNowBtn')?.addEventListener('click', () => pollWatchedRegisterFiles({ manual: true, force: true }));
+  $('aaaFindMovedRegBtn')?.addEventListener('click', async () => {
+    const out = $('aaaFindMovedRegOut');
+    out.hidden = false; out.replaceChildren(document.createTextNode('Searching your attached folders once…'));
+    const res = await pollWatchedRegisterFiles({ manual: true, findMoved: true });
+    const list = (res.candidates || []).filter(c => c.dirHandle && c.dirHandle !== regWatchDirHandle).sort((a, b) => (b.file.lastModified || 0) - (a.file.lastModified || 0));
+    out.replaceChildren();
+    if (!list.length) { out.append(document.createTextNode('No register file found in your attached folders. Save the export into your Attendance imports folder.')); return; }
+    const best = list[0];
+    out.append(document.createTextNode('Found "' + best.file.name + '" in ' + best.dirName + '. '));
+    const useBtn = el('button', { type: 'button', id: 'aaaUseMovedRegBtn' }, 'Watch that folder instead');
+    useBtn.onclick = async () => {
+      regWatchDirHandle = best.dirHandle;
+      try { await idbSet(HANDLE_STORE, REG_WATCH_DIR_IDB_KEY, best.dirHandle); } catch (e) {}
+      updateRegWatchBadge();
+      const r = await pollWatchedRegisterFiles({ manual: true, force: true });
+      out.textContent = r?.ingested ? r.msg : ('✓ Now watching "' + (best.dirHandle.name || best.dirName) + '".');
+    };
+    out.append(useBtn);
+  });
 
   $('aaaTriPupilFilter')?.addEventListener('change', renderTriangulateTab);
   $('aaaTriVerdictFilter')?.addEventListener('change', renderTriangulateTab);
