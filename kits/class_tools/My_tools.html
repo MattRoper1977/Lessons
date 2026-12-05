@@ -1596,14 +1596,25 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
       <input type="file" id="aaaUploadToCloudInput" multiple hidden>
     </div>
 
-    <div id="aaaPhoneSyncStrip" class="aaa-sync-strip" role="region" aria-label="School PC to Phone and Home Live Sync Bridge">
+    <div id="aaaPhoneSyncStrip" class="aaa-sync-strip" role="region" aria-label="School PC, Phone Browser and Mobile App Unified Sync Bridge">
       <div class="section-head" style="margin:0">
-        <strong>📱 Automated Two-Way School PC &harr; Phone / Home Live Sync</strong>
+        <strong>📱 Unified 3-Way Sync: School PC &harr; Phone Browser &harr; Mobile App (Tools Folder)</strong>
         <span id="aaaPhoneSyncMeta" class="pill">Ready to sync</span>
       </div>
       <p id="aaaSyncWhatGoes" class="hint" style="margin:4px 0"></p>
+      <div id="aaaThreeWaySyncLedger" class="aaa-cloud-helpbox" role="status" aria-live="polite" style="margin:4px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
+        <span id="aaaSyncReceiptLine" style="font-size:13.5px;font-weight:600">🟢 Single canonical sync file (<code>MY_TOOLS_LIVE_SYNC.json</code>) &middot; Drop any sync or backup <code>.json</code> anywhere on this page to merge.</span>
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;margin:0">
+          <span>This device:</span>
+          <select id="aaaSyncDeviceRoleSel" aria-label="This device sync role" style="width:auto;min-height:36px;padding:4px 8px;font-size:13px">
+            <option value="school_pc">🏫 School Computer</option>
+            <option value="home_pc">🏠 Home Computer (Drive Desktop)</option>
+            <option value="phone_web">🌐 Phone / Tablet Browser</option>
+          </select>
+        </label>
+      </div>
       <div id="aaaSyncSafeBox" role="status" aria-live="polite" hidden style="border:2px solid #8a5a00;background:#fff7e6;border-radius:10px;padding:10px 12px;font-size:14px;margin:6px 0"></div>
-      <span style="font-size:13.5px">Two-way background sync keeps every classroom tool in step between your work PC and phone using <b>Pupil N only</b> (private names stay on each device). Link <code>MY_TOOLS_LIVE_SYNC.json</code> or attach your cloud folder once — incoming changes are checked every 25 seconds &amp; on tab focus (the known file first, folders only now and then), and edits in any tool auto-push. Changes merge field by field; you are only asked when both devices changed the same thing, and nothing is sent over a shared file this device could not read.</span>
+      <span style="font-size:13.5px">Keeps your <b>School Computer</b>, <b>Home Computer</b>, <b>Phone Browser</b>, and <b>Mobile Companion App</b> in step on one shared <code>MY_TOOLS_LIVE_SYNC.json</code> inside your <b>Tools</b> folder using <b>Pupil N only</b> (private names stay on each device). Verifies both web and Android SHA-256 signatures, auto-ingests either <code>MY_TOOLS_LIVE_SYNC.json</code> or <code>MY_TOOLS_SAFE_BACKUP_*.json</code>, and 3-way merges field by field so no device overwrites newer edits made elsewhere.</span>
       <div class="row" style="margin:0">
         <label class="check" style="min-height:40px;font-size:14px;font-weight:600">
           <input type="checkbox" id="aaaAutoPhoneSyncChk" checked>
@@ -1614,12 +1625,35 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
           <span>Auto-pull updates (25s &amp; tab focus)</span>
         </label>
       </div>
-      <div class="row" style="margin:0">
+      <div class="row" id="aaaToolsApkBridgeRow" style="margin:0">
+        <button type="button" class="primary" id="aaaLinkToolsFolderBtn" title="Pick your synced Tools folder once (e.g. Google Drive Desktop Tools folder) for zero-click 25s two-way sync with the Mobile Companion App">📁 Link &ldquo;Tools&rdquo; Folder (Auto-Sync)</button>
         <button type="button" class="primary" id="aaaLinkSyncFileBtn" title="Bind MY_TOOLS_LIVE_SYNC.json once for zero-click two-way auto-sync across My tools and sibling classroom tools">🔗 Link Sync File Once (Phone / PC)</button>
         <button type="button" class="primary" id="aaaPushPhoneSyncBtn">📤 Sync Now (Pull &amp; Push)</button>
-        <button type="button" id="aaaSharePhoneSyncBtn" title="1-tap mobile share straight into your cloud drive app">📲 Share Sync to App</button>
+        <button type="button" id="aaaSaveCleanSyncFileBtn" title="For school computers without personal Drive Desktop: saves a clean MY_TOOLS_LIVE_SYNC.json without (1) duplicates ready to drop into your open Tools Drive tab">💾 Save Sync for Tools Folder (.json)</button>
+        <a class="btn" id="aaaOpenToolsDriveBtn" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener noreferrer" title="Opens your Tools folder in Google Drive (set your exact folder link once via Set Cloud / App Links)">☁️ Open &ldquo;Tools&rdquo; Drive Tab ↗</a>
+        <a class="btn" id="aaaOpenCompanionApkBtn" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener noreferrer" hidden title="Opens your saved Mobile Companion App link on this device">📲 Mobile App (APK) ↗</a>
+        <button type="button" id="aaaConfigToolsLinksBtn" title="Save your Tools Drive folder link and Mobile Companion App link locally on this device (never uploaded)">⚙️ Set Cloud / App Links</button>
+      </div>
+      <div id="aaaToolsLinksDrawer" class="aaa-cloud-helpbox" hidden style="margin:4px 0">
+        <div style="font-size:13px;font-weight:600;margin-bottom:4px">Saved strictly in this browser only (never uploaded or included in sync files):</div>
+        <div class="row" style="margin:4px 0">
+          <label for="aaaToolsDriveUrlInp" style="min-width:175px;font-size:13px;font-weight:600">Tools Drive folder URL:</label>
+          <input type="url" id="aaaToolsDriveUrlInp" placeholder="https://drive.google.com/drive/folders/..." style="flex:1;min-width:200px" autocomplete="off">
+        </div>
+        <div class="row" style="margin:4px 0">
+          <label for="aaaCompanionApkUrlInp" style="min-width:175px;font-size:13px;font-weight:600">Mobile App (APK) URL:</label>
+          <input type="url" id="aaaCompanionApkUrlInp" placeholder="https://drive.google.com/file/d/..." style="flex:1;min-width:200px" autocomplete="off">
+        </div>
+        <div class="row" style="margin:4px 0 0">
+          <button type="button" class="primary" id="aaaSaveToolsLinksBtn">Save links on this device</button>
+          <button type="button" id="aaaClearToolsLinksBtn">Clear links</button>
+          <button type="button" id="aaaCloseToolsLinksBtn">Close</button>
+        </div>
+      </div>
+      <div class="row" style="margin:0">
+        <button type="button" id="aaaSharePhoneSyncBtn" title="1-tap mobile share straight into your cloud drive app or companion app">📲 Share Sync to App</button>
         <button type="button" id="aaaPullCloudSyncBtn" hidden>🔄 Pull latest sync from open folder</button>
-        <button type="button" id="aaaLoadPhoneSyncBtn">📱 Load school sync (.json)</button>
+        <button type="button" id="aaaLoadPhoneSyncBtn">📱 Load school / app sync (.json)</button>
         <button type="button" id="aaaCopyFullSyncCapsuleBtn" title="Copies a compressed MBM_SYNC_V2 text capsule carrying all classroom tools">⚡ Copy Sync Capsule</button>
         <button type="button" id="aaaPasteFullSyncCapsuleBtn" title="Paste an MBM_SYNC_V2 text capsule from your phone or PC">📥 Paste Sync Capsule</button>
         <input type="file" id="aaaLoadPhoneSyncInput" accept=".json,application/json" hidden>
@@ -11977,6 +12011,10 @@ $('importSafeBackupFile').onchange = e => {
           return;
         }
         parsed = res.payload;
+      }
+      if (parsed && parsed.schema === 'mbm_live_phone_sync_v1' && typeof window.aaaHooks?.applyPhoneSyncRawText === 'function') {
+        await window.aaaHooks.applyPhoneSyncRawText(rawTxt, $('backupStatus'));
+        return;
       }
       window.aaaRestoreSafeBackupObject(parsed, $('backupStatus'));
     } catch (err) {
@@ -23406,10 +23444,29 @@ initPaperworkSection();
     }
   });
   let origSetItem = null;
+  const NON_SYNC_TRIGGER_KEYS = new Set([
+    'mbm_phone_sync_pref_v1', 'mbm_security_prefs_v1', 'mbm_sync_pass_device_v1',
+    'mbm_sync_state_v1', 'mbm_txn_journal_v1', 'mbm_vault_last_ts_v1',
+    'mbm_last_mutation_ts_v1', 'mbm_local_pronouns_v1', 'mbm_pupil_key_v1',
+    'mbm_tools_drive_url_v1', 'mbm_companion_apk_url_v1', 'mbm_sync_device_role_v1',
+    'mbm_sync_receipt_v1', 'mbm_register_portal_url_v1'
+  ]);
   try {
-    origSetItem = localStorage.setItem.bind(localStorage);
-    // Assigning to localStorage.setItem only stores a stray "setItem" entry; the browser's own storage event already keeps other tabs in step.
+    const protoSet = Storage.prototype.setItem;
+    origSetItem = protoSet.bind(localStorage);
     if (Object.prototype.hasOwnProperty.call(localStorage, 'setItem')) localStorage.removeItem('setItem');
+    if (!Storage.prototype.__mbmUnifiedSyncHooked) {
+      Object.defineProperty(Storage.prototype, '__mbmUnifiedSyncHooked', { value: true, configurable: true });
+      Storage.prototype.setItem = function(key, val){
+        protoSet.call(this, key, val);
+        if (this !== window.localStorage) return;
+        const k = String(key || '');
+        if (!k.startsWith('mbm_') || NON_SYNC_TRIGGER_KEYS.has(k)) return;
+        if (Date.now() <= suppressStorageAutoPushUntil) return;
+        try { if (typeof noteLocalClassroomEditForSync === 'function') noteLocalClassroomEditForSync(k); } catch (e) {}
+        try { if (typeof scheduleAutoPhoneSync === 'function') scheduleAutoPhoneSync(); } catch (e) {}
+      };
+    }
   } catch (e) {}
 
   // 5. IndexedDB helpers for Local Drive Handle & Rolling 7-Day Safety Vault
@@ -32610,6 +32667,30 @@ initPaperworkSection();
     };
   }
 
+  let lastVerifiedSyncOrigin = 'web_root';
+  async function mbmVerifyAnyCanonicalSha256(targetObj, claimedHex){
+    if (!targetObj || typeof targetObj !== 'object' || !claimedHex) return { ok: true, origin: 'unsigned' };
+    const claimed = String(claimedHex).trim().toLowerCase();
+    const checkClone = { ...targetObj };
+    delete checkClone.integritySha256;
+    const webRootJson = JSON.stringify(checkClone);
+    const webRootHash = await sha256Hex(webRootJson);
+    if (constantTimeEqualStr(webRootHash, claimed)) return { ok: true, origin: 'web_root' };
+    const apkRootHash = await sha256Hex(webRootJson.replace(/\//g, '\\/'));
+    if (constantTimeEqualStr(apkRootHash, claimed)) return { ok: true, origin: 'apk_root' };
+    const innerData = (checkClone.data && typeof checkClone.data === 'object')
+      ? checkClone.data
+      : (checkClone.backup && checkClone.backup.data && typeof checkClone.backup.data === 'object' ? checkClone.backup.data : null);
+    if (innerData) {
+      const dataJson = JSON.stringify(innerData);
+      const apkDataHash = await sha256Hex(dataJson.replace(/\//g, '\\/'));
+      if (constantTimeEqualStr(apkDataHash, claimed)) return { ok: true, origin: 'apk_data' };
+      const webDataHash = await sha256Hex(dataJson);
+      if (constantTimeEqualStr(webDataHash, claimed)) return { ok: true, origin: 'web_data' };
+    }
+    return { ok: false, origin: 'mismatch' };
+  }
+
   async function unwrapSecurePayloadObject(parsedObj, explicitPass = null){
     mbmStripProto(parsedObj);
     if (!parsedObj || typeof parsedObj !== 'object') {
@@ -32645,31 +32726,31 @@ initPaperworkSection();
         const plainBuf = await window.crypto.subtle.decrypt({ name: 'AES-GCM', iv, additionalData: aad }, key, ct);
         const innerTxt = new TextDecoder('utf-8').decode(plainBuf);
         const innerObj = mbmSafeJsonParse(innerTxt);
+        let verifyOrigin = /\\\//.test(innerTxt) ? 'apk_root' : 'web_root';
         if (innerObj?.integritySha256) {
-          const checkClone = { ...innerObj };
-          const claimed = String(checkClone.integritySha256);
-          delete checkClone.integritySha256;
-          const calc = await sha256Hex(JSON.stringify(checkClone));
-          if (!constantTimeEqualStr(calc, claimed)) {
+          const v = await mbmVerifyAnyCanonicalSha256(innerObj, innerObj.integritySha256);
+          if (!v.ok) {
             return { ok: false, tampered: true, msg: '⚠️ Security check failed: decrypted payload integrity mismatch.' };
           }
+          if (v.origin.startsWith('apk_')) verifyOrigin = v.origin;
         }
-        return { ok: true, encrypted: true, payload: innerObj };
+        lastVerifiedSyncOrigin = verifyOrigin;
+        return { ok: true, encrypted: true, origin: verifyOrigin, payload: innerObj };
       } catch (e) {
         return { ok: false, wrongPassphrase: true, msg: '🔐 Decryption failed — wrong passphrase or altered ciphertext.' };
       }
     }
 
+    let outerOrigin = 'web_root';
     if (parsedObj.integritySha256) {
-      const checkClone = { ...parsedObj };
-      const claimed = String(checkClone.integritySha256);
-      delete checkClone.integritySha256;
-      const calc = await sha256Hex(JSON.stringify(checkClone));
-      if (!constantTimeEqualStr(calc, claimed)) {
+      const v = await mbmVerifyAnyCanonicalSha256(parsedObj, parsedObj.integritySha256);
+      if (!v.ok) {
         return { ok: false, tampered: true, msg: '⚠️ Security check failed: file integrity hash mismatch (file was altered or corrupted).' };
       }
+      outerOrigin = v.origin;
     }
-    return { ok: true, encrypted: false, payload: parsedObj };
+    lastVerifiedSyncOrigin = outerOrigin;
+    return { ok: true, encrypted: false, origin: outerOrigin, payload: parsedObj };
   }
 
   async function buildFullSuiteSyncCapsule(explicitPass = null){
@@ -32745,6 +32826,9 @@ initPaperworkSection();
         if (statusEl) statusEl.textContent = res.msg;
         return false;
       }
+      if (/\\\//.test(trimmed) && !String(lastVerifiedSyncOrigin || '').startsWith('apk_')) {
+        lastVerifiedSyncOrigin = 'apk_raw';
+      }
       return await applyPhoneSyncPayloadSafely(res.payload, statusEl);
     } catch (err) {
       if (statusEl) statusEl.textContent = 'Could not read sync JSON file.';
@@ -32770,6 +32854,85 @@ initPaperworkSection();
   }
   function writeInterventions(obj){ write(INTERVENTIONS_KEY, obj || {}); }
 
+  const SYNC_DEVICE_ROLE_KEY = 'mbm_sync_device_role_v1';
+  const SYNC_RECEIPT_KEY = 'mbm_sync_receipt_v1';
+  const TOOLS_DRIVE_URL_KEY = 'mbm_tools_drive_url_v1';
+  const COMPANION_APK_URL_KEY = 'mbm_companion_apk_url_v1';
+  const SYNC_ROLE_LABELS = {
+    school_pc: 'School Computer',
+    home_pc: 'Home Computer',
+    phone_web: 'Phone Browser',
+    mobile_apk: 'Mobile App (APK)'
+  };
+  function detectDefaultDeviceRole(){
+    try {
+      if (/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent || '')) return 'phone_web';
+    } catch (e) {}
+    return (typeof homeRelayHandle !== 'undefined' && homeRelayHandle) ? 'home_pc' : 'school_pc';
+  }
+  function getSyncDeviceRole(){
+    const saved = String(localStorage.getItem(SYNC_DEVICE_ROLE_KEY) || '').trim();
+    return (saved === 'school_pc' || saved === 'home_pc' || saved === 'phone_web') ? saved : detectDefaultDeviceRole();
+  }
+  function getSyncDeviceLabel(role){
+    return SYNC_ROLE_LABELS[role || getSyncDeviceRole()] || 'This Device';
+  }
+  function setSyncDeviceRole(role){
+    if (role !== 'school_pc' && role !== 'home_pc' && role !== 'phone_web') return;
+    (origSetItem || localStorage.setItem.bind(localStorage))(SYNC_DEVICE_ROLE_KEY, role);
+    renderPhoneSyncStatus();
+  }
+  function sanitizeHttpsDeviceLink(rawUrl){
+    const s = String(rawUrl || '').trim();
+    if (!s) return '';
+    try {
+      const u = new URL(s);
+      if (u.protocol === 'https:') return u.href;
+    } catch (e) {}
+    return '';
+  }
+  function getLocalToolsDriveUrl(){ return sanitizeHttpsDeviceLink(localStorage.getItem(TOOLS_DRIVE_URL_KEY) || ''); }
+  function getLocalCompanionApkUrl(){ return sanitizeHttpsDeviceLink(localStorage.getItem(COMPANION_APK_URL_KEY) || ''); }
+  function readSyncReceipt(){
+    const raw = read(SYNC_RECEIPT_KEY, null);
+    return (raw && typeof raw === 'object') ? {
+      lastWriterLabel: String(raw.lastWriterLabel || ''),
+      lastWriterRole: String(raw.lastWriterRole || ''),
+      lastExportedAt: String(raw.lastExportedAt || ''),
+      tallyCount: +raw.tallyCount || 0,
+      termWeek: String(raw.termWeek || ''),
+      unsyncedEdits: Math.max(0, +raw.unsyncedEdits || 0),
+      lastEditKey: String(raw.lastEditKey || ''),
+      pulledTodayIso: String(raw.pulledTodayIso || '')
+    } : { lastWriterLabel: '', lastWriterRole: '', lastExportedAt: '', tallyCount: 0, termWeek: '', unsyncedEdits: 0, lastEditKey: '', pulledTodayIso: '' };
+  }
+  function saveSyncReceipt(patch){
+    const next = { ...readSyncReceipt(), ...(patch || {}) };
+    (origSetItem || localStorage.setItem.bind(localStorage))(SYNC_RECEIPT_KEY, JSON.stringify(next));
+    renderPhoneSyncStatus();
+    return next;
+  }
+  function noteLocalClassroomEditForSync(keyName){
+    const cur = readSyncReceipt();
+    saveSyncReceipt({ unsyncedEdits: (cur.unsyncedEdits || 0) + 1, lastEditKey: String(keyName || '') });
+  }
+  function detectIncomingSyncWriter(data, verifyOrigin){
+    const meta = (data && data.aaaExtra && data.aaaExtra.syncMeta && typeof data.aaaExtra.syncMeta === 'object') ? data.aaaExtra.syncMeta : null;
+    const expIso = String(data?.exportedAt || '');
+    const org = String(verifyOrigin || lastVerifiedSyncOrigin || '');
+    if (org.startsWith('apk_')) return { role: 'mobile_apk', label: 'Mobile App (APK)' };
+    if (meta && meta.writerExportedAt && expIso && meta.writerExportedAt !== expIso) {
+      return { role: 'mobile_apk', label: 'Mobile App (APK)' };
+    }
+    if (meta && meta.writerLabel) {
+      return { role: String(meta.writerRole || 'web'), label: String(meta.writerLabel) };
+    }
+    if (data && data.schema === 'mbm_my_tools_safe_backup_v1' && !meta) {
+      return { role: 'backup', label: 'Safe Backup JSON' };
+    }
+    return { role: 'web', label: 'Synced Device' };
+  }
+
   function readPhoneSyncPref(){
     const raw = read(PHONE_SYNC_PREF_KEY, null);
     return (raw && typeof raw === 'object') ? {
@@ -32790,10 +32953,55 @@ initPaperworkSection();
 
   function renderPhoneSyncStatus(){
     const pref = readPhoneSyncPref();
+    const rec = readSyncReceipt();
+    const role = getSyncDeviceRole();
+    const roleSel = $('aaaSyncDeviceRoleSel');
+    if (roleSel && roleSel.value !== role) roleSel.value = role;
+    const activeDir = (typeof preferredWritableCloudRoot === 'function' && preferredWritableCloudRoot()) || (typeof homeRelayHandle !== 'undefined' ? homeRelayHandle : null) || (typeof linkedDriveHandle !== 'undefined' ? linkedDriveHandle : null);
+    const hasLiveLink = !!(liveSyncFileHandle || pref.linkedFileName || (activeDir && !activeDir.isSnapshot && !activeDir.isPortableZipDrive));
+
+    const toolsUrl = getLocalToolsDriveUrl();
+    const apkUrl = getLocalCompanionApkUrl();
+    const openToolsBtn = $('aaaOpenToolsDriveBtn');
+    if (openToolsBtn) {
+      openToolsBtn.href = toolsUrl || 'https://drive.google.com/drive/my-drive';
+      openToolsBtn.textContent = toolsUrl ? '☁️ Open "Tools" Folder ↗' : '☁️ Open Google Drive ↗';
+    }
+    const openApkBtn = $('aaaOpenCompanionApkBtn');
+    if (openApkBtn) {
+      openApkBtn.hidden = !apkUrl;
+      if (apkUrl) openApkBtn.href = apkUrl;
+    }
+    const toolsFolderBtn = $('aaaLinkToolsFolderBtn');
+    if (toolsFolderBtn) {
+      toolsFolderBtn.textContent = (activeDir && !activeDir.isSnapshot && !activeDir.isPortableZipDrive)
+        ? ('📁 Synced Folder: ' + activeDir.name)
+        : '📁 Link "Tools" Folder (Auto-Sync)';
+    }
+
+    const receiptEl = $('aaaSyncReceiptLine');
+    if (receiptEl) {
+      const tallyTotal = rec.tallyCount || Object.keys(read(KEYS.tally, {}) || {}).length;
+      const writerTxt = rec.lastWriterLabel ? ('from ' + rec.lastWriterLabel) : (pref.lastTargetName ? ('via ' + pref.lastTargetName) : '');
+      const whenTxt = pref.lastSyncIso ? formatUkDateTime(Date.parse(pref.lastSyncIso)) : '';
+      if (rec.unsyncedEdits > 0 && !hasLiveLink) {
+        receiptEl.textContent = '🟠 ' + rec.unsyncedEdits + ' local edit' + (rec.unsyncedEdits === 1 ? '' : 's') + ' on ' + getSyncDeviceLabel(role)
+          + ' waiting to sync — click "Save Sync for Tools Folder (.json)" or link your Tools folder.'
+          + (whenTxt ? (' (Last synced ' + whenTxt + (writerTxt ? ' ' + writerTxt : '') + ')') : '');
+      } else if (whenTxt) {
+        receiptEl.textContent = '🟢 All synced · Last update ' + whenTxt + (writerTxt ? (' ' + writerTxt) : '')
+          + ' · ' + tallyTotal + ' tallies'
+          + (rec.termWeek ? (' · ' + rec.termWeek) : '')
+          + (rec.unsyncedEdits > 0 ? (' · auto-pushing ' + rec.unsyncedEdits + ' edit(s)…') : '');
+      } else {
+        receiptEl.textContent = '🟢 Single canonical sync file (MY_TOOLS_LIVE_SYNC.json) · Link your Tools folder once, or drop any sync/backup .json anywhere on this page.';
+      }
+    }
+
     const what = $('aaaSyncWhatGoes');
     if (what) {
       const dest = (liveSyncFileHandle?.name || pref.linkedFileName) ? ('the linked file "' + (liveSyncFileHandle?.name || pref.linkedFileName) + '"')
-        : ((typeof preferredWritableCloudRoot === 'function' && preferredWritableCloudRoot()?.name) ? ('the folder "' + preferredWritableCloudRoot().name + '"') : 'nowhere yet (link a file or folder once)');
+        : (activeDir?.name ? ('the folder "' + activeDir.name + '" (MY_TOOLS_LIVE_SYNC.json)') : 'nowhere yet (link your Tools folder or sync file once)');
       what.textContent = 'Goes to ' + dest + '. Phone page: timetable and prep list only. Sync file: Pupil N records, '
         + (getSyncPassphrase() ? 'encrypted with your passphrase ✓.' : 'NOT encrypted ⚠ (set a sync passphrase to encrypt it).');
     }
@@ -32810,9 +33018,13 @@ initPaperworkSection();
     }
     const badge = $('aaaPhoneSyncMeta');
     if (badge) {
-      if (pref.lastSyncIso) {
+      if (rec.unsyncedEdits > 0 && !hasLiveLink) {
+        badge.className = 'pill warn';
+        badge.textContent = '🟠 ' + rec.unsyncedEdits + ' unsynced edit' + (rec.unsyncedEdits === 1 ? '' : 's');
+      } else if (pref.lastSyncIso) {
         badge.className = 'pill ok';
-        badge.textContent = (hasEnc ? '🔐 ' : '✓ ') + 'Synced ' + formatUkDateTime(Date.parse(pref.lastSyncIso)) + (pref.lastTargetName ? (' · ' + pref.lastTargetName) : '');
+        badge.textContent = (hasEnc ? '🔐 ' : '✓ ') + 'Synced ' + formatUkDateTime(Date.parse(pref.lastSyncIso))
+          + (rec.lastWriterLabel ? (' · ' + rec.lastWriterLabel) : (pref.lastTargetName ? (' · ' + pref.lastTargetName) : ''));
       } else {
         badge.className = 'pill';
         badge.textContent = hasEnc ? '🔐 AES-256-GCM ready' : 'Ready to sync';
@@ -32820,11 +33032,16 @@ initPaperworkSection();
     }
     const hdrBtn = $('headerLiveSyncBtn');
     if (hdrBtn) {
-      if (pref.lastSyncIso) {
+      if (rec.unsyncedEdits > 0 && !hasLiveLink) {
+        hdrBtn.classList.remove('is-synced');
+        hdrBtn.textContent = '🟠 Sync (' + rec.unsyncedEdits + ')';
+        hdrBtn.title = rec.unsyncedEdits + ' local edit(s) on ' + getSyncDeviceLabel(role) + ' not yet saved to your Tools folder';
+      } else if (pref.lastSyncIso) {
         const d = new Date(Date.parse(pref.lastSyncIso));
         const hhmm = Number.isFinite(d.getTime()) ? (String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0')) : '';
         hdrBtn.classList.add('is-synced');
         hdrBtn.textContent = (hasEnc ? '🔐 ' : '🔄 ') + (hhmm || 'Synced');
+        hdrBtn.title = 'Synced ' + formatUkDateTime(Date.parse(pref.lastSyncIso)) + (rec.lastWriterLabel ? (' (' + rec.lastWriterLabel + ')') : '');
       } else {
         hdrBtn.classList.remove('is-synced');
         hdrBtn.textContent = (hasEnc ? '🔐 Sync' : '🔄 Sync');
@@ -32914,15 +33131,29 @@ initPaperworkSection();
   function buildPhoneLiveSyncPayload(){
     const roster = buildRoster();
     const activeW = currentActiveSlot(new Date())?.slot?.w || 1;
+    const exportedIso = new Date().toISOString();
+    const tc = termCfg.termCode || 'A2';
+    const extra = buildSanitisedExtraSyncData(roster);
+    extra.syncMeta = {
+      version: 1,
+      writerRole: getSyncDeviceRole(),
+      writerLabel: getSyncDeviceLabel(),
+      writerExportedAt: exportedIso,
+      tallyCount: Object.keys(read(KEYS.tally, {}) || {}).length,
+      pupilCount: roster.allPupils.length,
+      termWeek: tc + ' W' + activeW
+    };
+    const bk = buildFullSafeBackup(roster);
+    bk.exportedAt = exportedIso;
     return {
       schema: 'mbm_live_phone_sync_v1',
-      exportedAt: new Date().toISOString(),
-      termCode: termCfg.termCode || 'A2',
+      exportedAt: exportedIso,
+      termCode: tc,
       weeksCount: termCfg.weeksCount || 7,
       currentWeek: activeW,
       pupilCount: roster.allPupils.length,
-      backup: buildFullSafeBackup(roster),
-      aaaExtra: buildSanitisedExtraSyncData(roster)
+      backup: bk,
+      aaaExtra: extra
     };
   }
 
@@ -33001,18 +33232,32 @@ initPaperworkSection();
         } else out.unreadable++;
       } catch (e) { out.unreadable++; }
     }
-    // Release 5: read the file we already know about first. Only search folders when we know of no file,
-    // when it could not be read (it may have moved), on a manual sync, or every 20th check for a newer copy.
+    const SYNC_CANDIDATE_FILE_RE = /^(?:MY_TOOLS_LIVE_SYNC(?:\s*\(\d+\))?|MY_TOOLS_SAFE_BACKUP(?:_[A-Za-z0-9_-]+)?(?:\s*\(\d+\))?)\.json$/i;
+    // Release 5 + Mobile App Tools-Folder Bridge: read the known file first, AND if knownSyncEntry was a SAFE_BACKUP,
+    // also do a 1-call check for canonical MY_TOOLS_LIVE_SYNC.json in the primary folder so APK live pushes appear within 25s!
     let fromKnown = false;
     if (!out.length && knownSyncEntry && knownSyncEntry.handle) {
       try {
         const kf = await knownSyncEntry.handle.getFile();
-        if (kf && kf.size > 0) { out.push({ sourceName: knownSyncEntry.sourceName, file: kf }); fromKnown = true; }
+        if (kf && kf.size > 0) { out.push({ sourceName: knownSyncEntry.sourceName, file: kf, fileName: kf.name || '' }); fromKnown = true; }
       } catch (e) { knownSyncEntry = null; }
+      if (knownSyncEntry && !/^MY_TOOLS_LIVE_SYNC\.json$/i.test(String(knownSyncEntry.handle.name || ''))) {
+        const fastDir = (typeof preferredWritableCloudRoot === 'function' && preferredWritableCloudRoot()) || homeRelayHandle || linkedDriveHandle || null;
+        if (fastDir && typeof fastDir.getFileHandle === 'function') {
+          try {
+            const lfh = await fastDir.getFileHandle('MY_TOOLS_LIVE_SYNC.json');
+            const lf = await lfh.getFile();
+            if (lf && lf.size > 0) {
+              out.push({ sourceName: fastDir.name || 'Tools folder', file: lf, fileName: lf.name });
+              knownSyncEntry = { handle: lfh, sourceName: fastDir.name || 'Tools folder', lastModified: lf.lastModified };
+            }
+          } catch (e) {}
+        }
+      }
     }
     out.fullScan = !!opts.fullScan || allowPrompt || !out.length;
     if (!out.fullScan) return out;
-    if (fromKnown) out.pop(); // the folder search below finds it again, with any newer copy
+    if (fromKnown) out.length = 0; // the folder search below finds every sync & safe-backup candidate fresh
 
     const roots = await collectAllAttachedDriveRoots(allowPrompt, true);
     for (const rt of roots) {
@@ -33021,12 +33266,16 @@ initPaperworkSection();
         const entries = await safeListDirEntries(dirH);
         for (const [nm, ch] of entries) {
           if (!nm || !ch || HIDDEN_SYS_RE.test(nm)) continue;
-          if (ch.kind === 'file' && /^MY_TOOLS_LIVE_SYNC(?:\s*\(\d+\))?\.json$/i.test(nm)) {
+          if (ch.kind === 'file' && SYNC_CANDIDATE_FILE_RE.test(nm)) {
             try {
               const sf = await ch.getFile();
               if (sf && sf.size > 0) {
-                out.push({ sourceName: (dirH.name || rt.folderName || 'Cloud folder'), file: sf });
-                if (!knownSyncEntry || sf.lastModified >= (knownSyncEntry.lastModified || 0)) knownSyncEntry = { handle: ch, sourceName: (dirH.name || rt.folderName || 'Cloud folder'), lastModified: sf.lastModified };
+                const srcLbl = dirH.name || rt.folderName || 'Tools folder';
+                out.push({ sourceName: srcLbl, file: sf, fileName: nm });
+                const isCanonical = /^MY_TOOLS_LIVE_SYNC\.json$/i.test(nm);
+                if (!knownSyncEntry || sf.lastModified > (knownSyncEntry.lastModified || 0) || (isCanonical && sf.lastModified >= (knownSyncEntry.lastModified || 0))) {
+                  knownSyncEntry = { handle: ch, sourceName: srcLbl, lastModified: sf.lastModified };
+                }
               }
             } catch (e) { out.unreadable++; }
           } else if (ch.kind === 'directory' && depth < 3 && !nm.startsWith('.')) {
@@ -33060,8 +33309,9 @@ initPaperworkSection();
         let parsed = null;
         try { parsed = mbmSafeJsonParse(txt); } catch (e) { continue; }
         const expMs = Date.parse(String(parsed?.exportedAt || '')) || c.file.lastModified || 0;
-        if (!best || expMs > best.expMs) {
-          best = { ...c, txt, parsed, expMs };
+        const isCanon = /^MY_TOOLS_LIVE_SYNC\.json$/i.test(String(c.fileName || c.file?.name || ''));
+        if (!best || expMs > best.expMs || (expMs === best.expMs && isCanon && !best.isCanon)) {
+          best = { ...c, txt, parsed, expMs, isCanon };
         }
       }
       if (!best) return { pulled: false, reason: 'no_valid_file' };
@@ -33079,6 +33329,9 @@ initPaperworkSection();
       }
 
       const unwrapped = await unwrapSecurePayloadObject(best.parsed);
+      if (unwrapped.ok && /\\\//.test(best.txt) && !String(lastVerifiedSyncOrigin || '').startsWith('apk_')) {
+        lastVerifiedSyncOrigin = 'apk_raw';
+      }
       if (!unwrapped.ok) {
         if (unwrapped.needsPassphrase) {
           const hdrBtn = $('headerLiveSyncBtn');
@@ -33106,6 +33359,7 @@ initPaperworkSection();
       }
       return { pulled: false, reason: 'apply_failed' };
     } finally {
+      suppressStorageAutoPushUntil = 0;
       if (!fromPush) syncEngineBusy = wasBusy;
     }
   }
@@ -33187,6 +33441,14 @@ initPaperworkSection();
         await syncBaseSave();
         lastSyncContentSha = await sha256Hex(wrapped.jsonText.trim());
         lastSyncEventMs = Math.max(Date.now(), Date.parse(payload.exportedAt) || 0);
+        saveSyncReceipt({
+          lastWriterLabel: getSyncDeviceLabel(),
+          lastWriterRole: getSyncDeviceRole(),
+          lastExportedAt: payload.exportedAt,
+          tallyCount: Object.keys(read(KEYS.tally, {}) || {}).length,
+          termWeek: (payload.termCode || 'A2') + ' W' + (payload.currentWeek || 1),
+          unsyncedEdits: 0
+        });
         savePhoneSyncPref({ lastSyncIso: payload.exportedAt, lastTargetName: wroteWhere });
         if (manual) {
           if (!$('aaaCloudBrowserBody')?.hidden) await loadCurrentCloudFolder();
@@ -33204,6 +33466,14 @@ initPaperworkSection();
         setTimeout(() => downloadFile(htmlFile), 250);
         lastSyncContentSha = await sha256Hex(wrapped.jsonText.trim());
         lastSyncEventMs = Math.max(Date.now(), Date.parse(payload.exportedAt) || 0);
+        saveSyncReceipt({
+          lastWriterLabel: getSyncDeviceLabel(),
+          lastWriterRole: getSyncDeviceRole(),
+          lastExportedAt: payload.exportedAt,
+          tallyCount: Object.keys(read(KEYS.tally, {}) || {}).length,
+          termWeek: (payload.termCode || 'A2') + ' W' + (payload.currentWeek || 1),
+          unsyncedEdits: 0
+        });
         savePhoneSyncPref({ lastSyncIso: payload.exportedAt, lastTargetName: 'Downloaded' });
         if ($('aaaCloudStatus')) {
           $('aaaCloudStatus').textContent = '✓ Saved MY_TOOLS_LIVE_SYNC.json'
@@ -33231,7 +33501,13 @@ initPaperworkSection();
   // file this device could not read first: they wait, marked pending, and go on the next good read.
   const SYNC_BASE_IDB_KEY = 'mbm_sync_base_v1';
   const SYNC_STATE_KEY = 'mbm_sync_state_v1';
-  const SYNC_DEVICE_ONLY = new Set([PHONE_SYNC_PREF_KEY, SYNC_PASS_DEVICE_KEY, SYNC_STATE_KEY, TXN_JOURNAL_KEY, 'mbm_vault_last_ts_v1', 'mbm_local_pronouns_v1']);
+  const SYNC_DEVICE_ONLY = new Set([
+    PHONE_SYNC_PREF_KEY, SYNC_PASS_DEVICE_KEY, SYNC_STATE_KEY, TXN_JOURNAL_KEY,
+    'mbm_vault_last_ts_v1', 'mbm_local_pronouns_v1', 'mbm_pupil_key_v1',
+    'mbm_security_prefs_v1', 'mbm_last_mutation_ts_v1', 'mbm_register_portal_url_v1',
+    'mbm_tools_drive_url_v1', 'mbm_companion_apk_url_v1', 'mbm_sync_device_role_v1',
+    'mbm_sync_receipt_v1'
+  ]);
   const SYNC_STAMP_RE = /^(updatedAt|updated|ts|savedAt|modifiedAt|lastSeen|stamp|at|doneAt|exportedAt)$/i;
   const SYNC_READ_FAIL = new Set(['unreadable', 'needs_passphrase', 'unwrap_failed', 'no_valid_file']);
   let syncPollCount = 0;
@@ -33391,6 +33667,8 @@ initPaperworkSection();
   }
   // Apply an incoming payload, then put back every field only this device changed since the last agreed state.
   async function applyPhoneSyncPayloadSafely(payload, statusEl){
+    suppressStorageAutoPushUntil = Date.now() + 8000;
+    try {
     const base = await syncBaseLoad();
     const mineSnap = snapshotSyncStores();
     const ok = applyPhoneSyncPayload(payload, statusEl);
@@ -33429,6 +33707,9 @@ initPaperworkSection();
       statusEl.textContent = '✓ Merged. Kept ' + entries.length + ' of this device\'s change(s)' + (conflicts.length ? (' · ' + conflicts.length + ' to choose') : '') + '.';
     }
     return true;
+    } finally {
+      suppressStorageAutoPushUntil = 0;
+    }
   }
   window.__mbmSync = { merge3: syncMerge3, readState: readSyncState, baseLoad: syncBaseLoad, baseSave: syncBaseSave, snapshot: snapshotSyncStores };
 
@@ -33460,6 +33741,17 @@ initPaperworkSection();
     const localAwardsBefore = read(KEYS.awards, null);
     const localFollowUpsBefore = read('mbm_followups_v1', null);
     const localRegAttBefore = read('mbm_reg_attendance_v1', null);
+    const localEffortBefore = readEffortLog();
+    const localAssessmentsBefore = readAssessments();
+    const localInterventionsBefore = readInterventions();
+    const localIedpBefore = read('mbm_iedp_plan_v1', null);
+    const localAdaptLogBefore = read(KEYS.adaptLog, null);
+    const localOwlBefore = readOwlState();
+    const localSlotOverridesBefore = typeof readSlotOverrides === 'function' ? readSlotOverrides() : {};
+    const localSeatingBefore = typeof readSeatingPlan === 'function' ? readSeatingPlan() : null;
+    const localRegPausesBefore = typeof readRegPauses === 'function' ? readRegPauses() : null;
+    const localCommsBefore = typeof readCommsLog === 'function' ? readCommsLog() : [];
+    const localWalkNotesBefore = read('mbm_learning_walk_notes_v1', null);
 
     const backupObj = data.schema === 'mbm_live_phone_sync_v1' && data.backup ? data.backup : data;
     const ok = window.aaaRestoreSafeBackupObject(backupObj, null);
@@ -33588,30 +33880,111 @@ initPaperworkSection();
       write('mbm_followups_v1', { v: 1, items: Array.from(fuMap.values()).slice(0, 200) });
     }
 
-    if (data.aaaExtra && typeof data.aaaExtra === 'object') {
-      if (data.aaaExtra.effortLog && typeof data.aaaExtra.effortLog === 'object') {
-        const curEff = readEffortLog();
-        Object.entries(data.aaaExtra.effortLog).forEach(([k, inc]) => {
-          if (!curEff[k] || tsMs(inc) >= tsMs(curEff[k])) curEff[k] = inc;
+    // 5b. Non-destructive merge for APK + Web shared stores (IEDP small steps, AdaptLog postcards, Effort, Checkpoints+Scores, Interventions)
+    if (localIedpBefore && localIedpBefore.pupils && typeof localIedpBefore.pupils === 'object') {
+      const incIedp = read('mbm_iedp_plan_v1', null) || { version: 1, pupils: {} };
+      const mergedPupils = { ...(incIedp.pupils || {}) };
+      Object.entries(localIedpBefore.pupils).forEach(([pn, locP]) => {
+        if (!locP || !Array.isArray(locP.targets)) return;
+        const incP = mergedPupils[pn];
+        if (!incP || !Array.isArray(incP.targets)) {
+          mergedPupils[pn] = locP;
+          return;
+        }
+        const tMap = new Map();
+        incP.targets.forEach((t, idx) => { if (t) tMap.set(String(t.id || ('idx_' + idx)), t); });
+        locP.targets.forEach((lt, idx) => {
+          if (!lt) return;
+          const tk = String(lt.id || ('idx_' + idx));
+          const it = tMap.get(tk);
+          const lMs = Date.parse(String(lt.lastChanged || lt.updatedAt || '')) || 0;
+          const iMs = Date.parse(String(it?.lastChanged || it?.updatedAt || '')) || 0;
+          if (!it || (lMs > 0 && lMs > iMs)) tMap.set(tk, lt);
         });
-        writeEffortLog(curEff);
-      }
-      if (Array.isArray(data.aaaExtra.assessments)) {
-        const byId = new Map(readAssessments().map(a => [a.id, a]));
-        data.aaaExtra.assessments.forEach(a => { if (a && a.id) byId.set(a.id, a); });
-        writeAssessments(Array.from(byId.values()));
-      }
-      if (data.aaaExtra.interventions && typeof data.aaaExtra.interventions === 'object') {
-        const cur = readInterventions();
-        Object.entries(data.aaaExtra.interventions).forEach(([pn, list]) => {
-          const map = new Map((cur[pn] || []).map(x => [x.id, x]));
+        mergedPupils[pn] = { ...incP, ...locP, targets: Array.from(tMap.values()) };
+      });
+      write('mbm_iedp_plan_v1', { version: 1, pupils: mergedPupils });
+    }
+    if (localAdaptLogBefore && Array.isArray(localAdaptLogBefore.rows) && localAdaptLogBefore.rows.length) {
+      const incAl = read(KEYS.adaptLog, null) || { version: 1, rows: [] };
+      const aMap = new Map();
+      const aKey = r => [r?.d || '', r?.n || '', r?.code || '', r?.tier || '', Array.isArray(r?.lines) ? r.lines.join(',') : ''].join('|');
+      (Array.isArray(incAl.rows) ? incAl.rows : []).forEach(r => { if (r) aMap.set(aKey(r), r); });
+      localAdaptLogBefore.rows.forEach(r => { if (r && !aMap.has(aKey(r))) aMap.set(aKey(r), r); });
+      write(KEYS.adaptLog, { version: incAl.version || 1, rows: Array.from(aMap.values()).slice(-500) });
+    }
+    {
+      const mergedEff = { ...(readEffortLog() || {}) };
+      Object.entries(localEffortBefore || {}).forEach(([k, locE]) => {
+        if (!locE || !locE.grade) return;
+        if (!mergedEff[k] || tsMs(locE) > tsMs(mergedEff[k])) mergedEff[k] = locE;
+      });
+      Object.entries((data.aaaExtra && data.aaaExtra.effortLog) || {}).forEach(([k, incE]) => {
+        if (!incE || !incE.grade) return;
+        if (!mergedEff[k] || tsMs(incE) >= tsMs(mergedEff[k])) mergedEff[k] = incE;
+      });
+      if (Object.keys(mergedEff).length) writeEffortLog(mergedEff);
+
+      const cpMap = new Map();
+      const mergeCheckpoint = cp => {
+        if (!cp || !cp.id) return;
+        const ex = cpMap.get(cp.id);
+        if (!ex) { cpMap.set(cp.id, { ...cp, scores: { ...(cp.scores || {}) } }); return; }
+        cpMap.set(cp.id, { ...ex, ...cp, scores: { ...(ex.scores || {}), ...(cp.scores || {}) } });
+      };
+      (localAssessmentsBefore || []).forEach(mergeCheckpoint);
+      (readAssessments() || []).forEach(mergeCheckpoint);
+      (Array.isArray(data.aaaExtra?.assessments) ? data.aaaExtra.assessments : []).forEach(mergeCheckpoint);
+      if (cpMap.size) writeAssessments(Array.from(cpMap.values()));
+
+      const mergedInt = {};
+      const applyIntMap = (srcMap, preferEqual) => {
+        Object.entries(srcMap || {}).forEach(([pn, list]) => {
+          const m = new Map((mergedInt[pn] || []).map(x => [x.id, x]));
           (Array.isArray(list) ? list : []).forEach(x => {
-            if (x && x.id && (!map.has(x.id) || tsMs(x) >= tsMs(map.get(x.id)))) map.set(x.id, x);
+            if (!x || !x.id) return;
+            const ex = m.get(x.id);
+            if (!ex || (preferEqual ? tsMs(x) >= tsMs(ex) : tsMs(x) > tsMs(ex))) m.set(x.id, x);
           });
-          cur[pn] = Array.from(map.values());
+          mergedInt[pn] = Array.from(m.values());
         });
-        writeInterventions(cur);
-      }
+      };
+      applyIntMap(readInterventions(), true);
+      applyIntMap(localInterventionsBefore, false);
+      applyIntMap(data.aaaExtra?.interventions, true);
+      if (Object.keys(mergedInt).length) writeInterventions(mergedInt);
+    }
+    if (localCommsBefore && localCommsBefore.length && typeof writeCommsLog === 'function') {
+      const cMap = new Map(localCommsBefore.filter(x => x && x.id).map(x => [x.id, x]));
+      (typeof readCommsLog === 'function' ? readCommsLog() : []).forEach(x => { if (x && x.id) cMap.set(x.id, x); });
+      writeCommsLog(Array.from(cMap.values()));
+    }
+    if (localRegPausesBefore && typeof writeRegPauses === 'function') {
+      const curRp = readRegPauses();
+      const rMap = new Map((localRegPausesBefore.log || []).filter(x => x && x.id).map(x => [x.id, x]));
+      (curRp.log || []).forEach(x => { if (x && x.id) rMap.set(x.id, x); });
+      writeRegPauses({ active: { ...(localRegPausesBefore.active || {}), ...(curRp.active || {}) }, log: Array.from(rMap.values()) });
+    }
+    if (localSlotOverridesBefore && Object.keys(localSlotOverridesBefore).length && typeof writeSlotOverrides === 'function') {
+      const curOv = readSlotOverrides();
+      Object.entries(localSlotOverridesBefore).forEach(([k, v]) => {
+        if (!curOv[k] || tsMs(v) > tsMs(curOv[k])) curOv[k] = v;
+      });
+      writeSlotOverrides(curOv);
+    }
+    if (localSeatingBefore && localSeatingBefore.updatedAt && typeof readSeatingPlan === 'function') {
+      const curSp = readSeatingPlan();
+      if (!curSp.updatedAt || tsMs(localSeatingBefore) > tsMs(curSp)) write(SEATING_PLAN_KEY, localSeatingBefore);
+    }
+    if (localWalkNotesBefore && typeof localWalkNotesBefore === 'object') {
+      const curWn = read('mbm_learning_walk_notes_v1', {}) || {};
+      Object.entries(localWalkNotesBefore).forEach(([k, v]) => {
+        if (!curWn[k] || tsMs(v) > tsMs(curWn[k])) curWn[k] = v;
+      });
+      write('mbm_learning_walk_notes_v1', curWn);
+    }
+
+    if (data.aaaExtra && typeof data.aaaExtra === 'object') {
       if (data.aaaExtra.slotOverrides && typeof data.aaaExtra.slotOverrides === 'object' && typeof readSlotOverrides === 'function') {
         const curOv = readSlotOverrides();
         Object.entries(data.aaaExtra.slotOverrides).forEach(([k, inc]) => {
@@ -33706,13 +34079,27 @@ initPaperworkSection();
       write('mbm_reg_attendance_v1', { version: 1, cfg: nextCfg, days: mergedDays });
     }
 
-    savePhoneSyncPref({ lastSyncIso: data.exportedAt || new Date().toISOString(), lastTargetName: 'Loaded on device' });
+    const writerInfo = detectIncomingSyncWriter(data, lastVerifiedSyncOrigin);
+    const totalTalliesNow = Object.keys(read(KEYS.tally, {}) || {}).length;
+    const tcNow = data.termCode || backupObj?.data?.term?.termCode || termCfg.termCode || 'A2';
+    const wkNow = data.currentWeek || currentActiveSlot(new Date())?.slot?.w || 1;
+    saveSyncReceipt({
+      lastWriterLabel: writerInfo.label,
+      lastWriterRole: writerInfo.role,
+      lastExportedAt: data.exportedAt || backupObj?.exportedAt || new Date().toISOString(),
+      tallyCount: totalTalliesNow,
+      termWeek: tcNow + ' W' + wkNow,
+      unsyncedEdits: keptNewerLocal > 0 ? 1 : 0,
+      pulledTodayIso: dateISO(new Date())
+    });
+    savePhoneSyncPref({ lastSyncIso: data.exportedAt || backupObj?.exportedAt || new Date().toISOString(), lastTargetName: writerInfo.label });
     renderAll();
     updateDataHealthUI();
     renderMorningDriftRadar(buildRoster(), read(KEYS.tally, {}));
     renderCarbonMeterUi();
     if (statusEl) {
-      statusEl.textContent = '✓ Smart-merged school sync (' + formatUkDateTime(Date.parse(data.exportedAt || new Date().toISOString())) + ') — local pupil names'
+      statusEl.textContent = '✓ Smart-merged sync from ' + writerInfo.label + ' (' + formatUkDateTime(Date.parse(data.exportedAt || backupObj?.exportedAt || new Date().toISOString())) + ') — '
+        + totalTalliesNow + ' tallies in step; local pupil names'
         + (keptNewerLocal ? (' & ' + keptNewerLocal + ' newer local mark(s)') : '') + ' preserved.';
     }
     return true;
@@ -33851,7 +34238,212 @@ initPaperworkSection();
       await applyPhoneSyncRawText(await bestFile.text(), $('aaaCloudStatus'));
       return;
     }
-    if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'No MY_TOOLS_LIVE_SYNC.json found across attached folder(s) yet — click Sync Now on your school PC first.';
+    if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'No MY_TOOLS_LIVE_SYNC.json or MY_TOOLS_SAFE_BACKUP_*.json found across attached folder(s) yet — click Sync Now first.';
+  });
+
+  // --- 3-Device Tools Folder Bridge, School-PC Clean Overwrite Saver, Global JSON Drop & Companion APK Hook ---
+  $('aaaSyncDeviceRoleSel')?.addEventListener('change', e => {
+    setSyncDeviceRole(e.target.value);
+    if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = '✓ Device sync role set to ' + getSyncDeviceLabel() + ' (stored on this device only).';
+  });
+
+  $('aaaLinkToolsFolderBtn')?.addEventListener('click', async () => {
+    if (typeof window.showDirectoryPicker !== 'function') {
+      await linkSyncFileOnce();
+      return;
+    }
+    try {
+      const dh = await window.showDirectoryPicker({ id: 'mbm_tools_sync_dir', mode: 'readwrite' });
+      if (!dh) return;
+      homeRelayHandle = dh;
+      linkedDriveHandle = dh;
+      try {
+        await idbSet(HANDLE_STORE, 'homeGoogleDriveRelayRoot', dh);
+        await idbSet(HANDLE_STORE, 'driveRoot', dh);
+      } catch (e) {}
+      if (!localStorage.getItem(SYNC_DEVICE_ROLE_KEY)) setSyncDeviceRole('home_pc');
+      await refreshDriveButtons();
+      const pr = await pollLinkedSyncSources({ manual: true });
+      await pushPhoneSyncSnapshot(true);
+      renderPhoneSyncStatus();
+      if ($('aaaCloudStatus')) {
+        $('aaaCloudStatus').textContent = '✓ Linked folder "' + dh.name + '" for automatic 25-second two-way sync with MY_TOOLS_LIVE_SYNC.json'
+          + (pr?.pulled ? ' (existing folder data merged first)!' : '!');
+      }
+    } catch (err) {
+      if (err?.name !== 'AbortError' && $('aaaCloudStatus')) {
+        if (/system/i.test(String(err?.message || ''))) {
+          if ($('aaaSystemFolderHelpBar')) $('aaaSystemFolderHelpBar').hidden = false;
+        }
+        $('aaaCloudStatus').textContent = 'Could not link folder directly — double-click inside your "Tools" subfolder or click Link Sync File Once.';
+      }
+    }
+  });
+
+  async function saveCleanSyncForToolsFolder(forceOverwrite = false){
+    const role = getSyncDeviceRole();
+    const rec = readSyncReceipt();
+    const pref = readPhoneSyncPref();
+    const todayStr = dateISO(new Date());
+    const activeDir = (typeof preferredWritableCloudRoot === 'function' && preferredWritableCloudRoot()) || homeRelayHandle || linkedDriveHandle || null;
+    const hasLiveFolder = !!(activeDir && !activeDir.isSnapshot && !activeDir.isPortableZipDrive);
+    if (!forceOverwrite && role === 'school_pc' && !hasLiveFolder && rec.pulledTodayIso !== todayStr && pref.lastSyncIso && !pref.lastSyncIso.startsWith(todayStr)) {
+      const box = $('aaaSyncSafeBox');
+      if (box) {
+        box.hidden = false;
+        box.replaceChildren();
+        box.append(
+          el('strong', {}, '⚠️ Quick check before saving from this School Computer'),
+          el('p', { style: 'margin:4px 0' }, 'You have not loaded or dropped today\u2019s MY_TOOLS_LIVE_SYNC.json from your Tools folder on this browser yet. If you made edits on your Mobile App or Home PC since your last school session, drop MY_TOOLS_LIVE_SYNC.json onto this page first so both merge cleanly.'),
+          (() => {
+            const row = el('div', { class: 'row', style: 'margin:4px 0 0;gap:8px' });
+            const loadFirst = el('button', { type: 'button', class: 'mini primary' }, '📥 Load Tools file first (Recommended)');
+            const saveAnyway = el('button', { type: 'button', class: 'mini' }, '💾 Save anyway (this PC has the latest)');
+            loadFirst.onclick = () => { box.hidden = true; $('aaaLoadPhoneSyncInput')?.click(); };
+            saveAnyway.onclick = () => { box.hidden = true; saveCleanSyncForToolsFolder(true); };
+            row.append(loadFirst, saveAnyway);
+            return row;
+          })()
+        );
+      }
+      return false;
+    }
+    if (hasLiveFolder) {
+      return await pushPhoneSyncSnapshot(true);
+    }
+    const payload = buildPhoneLiveSyncPayload();
+    const wrapped = await wrapSecurePayloadText(payload);
+    const jsonFile = new File([wrapped.jsonText], 'MY_TOOLS_LIVE_SYNC.json', { type: 'application/json;charset=utf-8' });
+    let savedCleanly = false;
+    if (typeof window.showSaveFilePicker === 'function') {
+      try {
+        const fh = await window.showSaveFilePicker({
+          id: 'mbm_clean_sync_save',
+          suggestedName: 'MY_TOOLS_LIVE_SYNC.json',
+          types: [{ description: 'My tools canonical live sync JSON', accept: { 'application/json': ['.json'] } }]
+        });
+        if (fh) {
+          const wr = await fh.createWritable();
+          await wr.write(jsonFile);
+          await wr.close();
+          liveSyncFileHandle = fh;
+          try { await idbSet(HANDLE_STORE, LIVE_SYNC_FILE_HANDLE_KEY, fh); } catch (e) {}
+          savePhoneSyncPref({ linkedFileName: fh.name || 'MY_TOOLS_LIVE_SYNC.json' });
+          savedCleanly = true;
+        }
+      } catch (err) {
+        if (err?.name === 'AbortError') return false;
+      }
+    }
+    if (!savedCleanly) downloadFile(jsonFile);
+    await syncBaseSave();
+    lastSyncContentSha = await sha256Hex(wrapped.jsonText.trim());
+    lastSyncEventMs = Math.max(Date.now(), Date.parse(payload.exportedAt) || 0);
+    saveSyncReceipt({
+      lastWriterLabel: getSyncDeviceLabel(),
+      lastWriterRole: getSyncDeviceRole(),
+      lastExportedAt: payload.exportedAt,
+      tallyCount: Object.keys(read(KEYS.tally, {}) || {}).length,
+      termWeek: (payload.termCode || 'A2') + ' W' + (payload.currentWeek || 1),
+      unsyncedEdits: 0
+    });
+    savePhoneSyncPref({ lastSyncIso: payload.exportedAt, lastTargetName: getSyncDeviceLabel() + ' → MY_TOOLS_LIVE_SYNC.json' });
+    if ($('aaaCloudStatus')) {
+      $('aaaCloudStatus').textContent = '✓ Saved clean MY_TOOLS_LIVE_SYNC.json'
+        + (wrapped.encrypted ? ' [AES-256-GCM encrypted]' : '')
+        + ' — drag it straight into your open "Tools" Drive tab so your Mobile App & Home PC pick it up automatically.';
+    }
+    return true;
+  }
+  $('aaaSaveCleanSyncFileBtn')?.addEventListener('click', () => saveCleanSyncForToolsFolder(false));
+
+  $('aaaConfigToolsLinksBtn')?.addEventListener('click', () => {
+    const dr = $('aaaToolsLinksDrawer');
+    if (!dr) return;
+    dr.hidden = !dr.hidden;
+    if (!dr.hidden) {
+      if ($('aaaToolsDriveUrlInp')) $('aaaToolsDriveUrlInp').value = getLocalToolsDriveUrl();
+      if ($('aaaCompanionApkUrlInp')) $('aaaCompanionApkUrlInp').value = getLocalCompanionApkUrl();
+      $('aaaToolsDriveUrlInp')?.focus();
+    }
+  });
+  $('aaaCloseToolsLinksBtn')?.addEventListener('click', () => {
+    if ($('aaaToolsLinksDrawer')) $('aaaToolsLinksDrawer').hidden = true;
+  });
+  $('aaaSaveToolsLinksBtn')?.addEventListener('click', () => {
+    const rawDrive = $('aaaToolsDriveUrlInp')?.value || '';
+    const rawApk = $('aaaCompanionApkUrlInp')?.value || '';
+    const cleanDrive = sanitizeHttpsDeviceLink(rawDrive);
+    const cleanApk = sanitizeHttpsDeviceLink(rawApk);
+    if ((rawDrive.trim() && !cleanDrive) || (rawApk.trim() && !cleanApk)) {
+      if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Please paste valid https:// links only.';
+      return;
+    }
+    const setRaw = origSetItem || localStorage.setItem.bind(localStorage);
+    if (cleanDrive) setRaw(TOOLS_DRIVE_URL_KEY, cleanDrive); else localStorage.removeItem(TOOLS_DRIVE_URL_KEY);
+    if (cleanApk) setRaw(COMPANION_APK_URL_KEY, cleanApk); else localStorage.removeItem(COMPANION_APK_URL_KEY);
+    if ($('aaaToolsLinksDrawer')) $('aaaToolsLinksDrawer').hidden = true;
+    renderPhoneSyncStatus();
+    if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = '✓ Saved shortcut link(s) locally on this device (never uploaded or synced).';
+  });
+  $('aaaClearToolsLinksBtn')?.addEventListener('click', () => {
+    localStorage.removeItem(TOOLS_DRIVE_URL_KEY);
+    localStorage.removeItem(COMPANION_APK_URL_KEY);
+    if ($('aaaToolsDriveUrlInp')) $('aaaToolsDriveUrlInp').value = '';
+    if ($('aaaCompanionApkUrlInp')) $('aaaCompanionApkUrlInp').value = '';
+    renderPhoneSyncStatus();
+    if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Cleared local shortcut links on this device.';
+  });
+
+  // Global Drag-and-Drop anywhere on My_tools.html for MY_TOOLS_LIVE_SYNC*.json or MY_TOOLS_SAFE_BACKUP*.json
+  window.addEventListener('dragover', ev => {
+    if (ev.target && ev.target.closest && ev.target.closest('#aaaCloudDropZone')) return;
+    const types = Array.from(ev.dataTransfer?.types || []);
+    if (types.includes('Files')) ev.preventDefault();
+  });
+  window.addEventListener('drop', async ev => {
+    if (ev.target && ev.target.closest && ev.target.closest('#aaaCloudDropZone')) return;
+    const files = Array.from(ev.dataTransfer?.files || []);
+    if (!files.length) return;
+    const syncCandidate = files.find(f => /^(?:MY_TOOLS_LIVE_SYNC|MY_TOOLS_SAFE_BACKUP)/i.test(String(f.name || '')) || (/\.json$/i.test(String(f.name || '')) && f.size > 20 && f.size < 16 * 1048576));
+    if (!syncCandidate) return;
+    try {
+      const txt = await syncCandidate.text();
+      const parsed = mbmSafeJsonParse(txt);
+      if (!parsed || !['mbm_live_phone_sync_v1', 'mbm_my_tools_safe_backup_v1', 'mbm_encrypted_envelope_v1'].includes(String(parsed.schema || ''))) return;
+      ev.preventDefault();
+      const ok = await applyPhoneSyncRawText(txt, $('aaaCloudStatus') || $('backupStatus'));
+      if (ok && typeof notice === 'function') {
+        const rec = readSyncReceipt();
+        notice('✓ Merged "' + syncCandidate.name + '" (' + (rec.lastWriterLabel || 'sync file') + ') — local pupil names & newer edits preserved.');
+      }
+    } catch (e) {}
+  });
+
+  // Native / WebView Companion APK In-Memory Bridge (window.__mbmApkBridge + postMessage)
+  window.__mbmApkBridge = {
+    version: 1,
+    exportLiveJson: async (explicitPass = null) => {
+      const payload = buildPhoneLiveSyncPayload();
+      const wrapped = await wrapSecurePayloadText(payload, explicitPass);
+      return wrapped.jsonText;
+    },
+    importLiveJson: async (rawJsonText, explicitPass = null) => {
+      return await applyPhoneSyncRawText(String(rawJsonText || ''), $('aaaCloudStatus'), explicitPass);
+    },
+    getReceipt: () => ({ ...readSyncReceipt(), pref: readPhoneSyncPref(), deviceRole: getSyncDeviceRole() })
+  };
+  window.addEventListener('message', async ev => {
+    if (ev.origin && ev.origin !== window.location.origin && ev.origin !== 'null') return;
+    const msg = ev.data;
+    if (!msg || typeof msg !== 'object') return;
+    if (msg.type === 'mbm_apk_sync_in' && typeof msg.rawJson === 'string') {
+      const ok = await applyPhoneSyncRawText(msg.rawJson, $('aaaCloudStatus'));
+      try { ev.source?.postMessage?.({ type: 'mbm_apk_sync_ack', ok, receipt: window.__mbmApkBridge.getReceipt() }, ev.origin === 'null' ? '*' : ev.origin); } catch (e) {}
+    } else if (msg.type === 'mbm_apk_sync_request') {
+      const jsonText = await window.__mbmApkBridge.exportLiveJson();
+      try { ev.source?.postMessage?.({ type: 'mbm_apk_sync_out', rawJson: jsonText, receipt: window.__mbmApkBridge.getReceipt() }, ev.origin === 'null' ? '*' : ev.origin); } catch (e) {}
+    }
   });
 
   // --- Shared-PC Inactivity Auto-Privacy-Shield & Salted-SHA256 Unlock PIN ---
@@ -43628,6 +44220,8 @@ initPaperworkSection();
     // a school laptop blocks .bat files.
     if (pick.myTools) addTxt('Open My tools.url', ['[InternetShortcut]', 'URL=' + MY_TOOLS_LIVE_URL]);
     if (pick.taView) addTxt('Open TA view.url', ['[InternetShortcut]', 'URL=' + MY_TOOLS_LIVE_URL + '#ta']);
+    const localToolsCloudUrl = typeof getLocalToolsDriveUrl === 'function' ? getLocalToolsDriveUrl() : '';
+    if (localToolsCloudUrl) addTxt('Open Cloud Sync Folder.url', ['[InternetShortcut]', 'URL=' + localToolsCloudUrl]);
     addTxt('README_IT_SAFE.txt', [
       'Made by Matt - Morning Desk Cockpit Launcher Pack (School-IT-Safe)',
       '==================================================================',
@@ -43722,6 +44316,12 @@ initPaperworkSection();
     attachLiveSyncFileHandleForTest,
     wrapSecurePayloadText,
     unwrapSecurePayloadObject,
+    mbmVerifyAnyCanonicalSha256,
+    readSyncReceipt,
+    saveSyncReceipt,
+    getSyncDeviceRole,
+    setSyncDeviceRole,
+    saveCleanSyncForToolsFolder,
     setSyncPassphrase,
     clearSyncPassphrase,
     getSyncPassphrase,
