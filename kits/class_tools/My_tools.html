@@ -2842,6 +2842,17 @@ const LEGACY_ADAPT = {
   extra_space:'Extra time and space', visual_steps:'Visual steps'
 };
 
+// Release 4: a cheap "has saved data changed?" counter, so the dashboard only rebuilds when something changed.
+var mbmDataVer = 0;
+(function(){
+  try {
+    const SP = Storage.prototype, oSet = SP.setItem, oRem = SP.removeItem, oClr = SP.clear;
+    SP.setItem = function(k, v){ let same = false; try { same = this.getItem(k) === String(v); } catch(e) {} const r = oSet.call(this, k, v); if (!same) mbmDataVer++; return r; };
+    SP.removeItem = function(k){ let had = true; try { had = this.getItem(k) !== null; } catch(e) {} const r = oRem.call(this, k); if (had) mbmDataVer++; return r; };
+    SP.clear = function(){ mbmDataVer++; return oClr.call(this); };
+    window.addEventListener('storage', () => { mbmDataVer++; });
+  } catch(e) {}
+})();
 function notice(text){ $('homeStatus').textContent = text; }
 function read(key, fallback){ try{ const raw = localStorage.getItem(key); return raw === null ? fallback : JSON.parse(raw); }catch(e){ notice('This device could not read saved settings. They have been kept.'); return fallback; } }
 function write(key, value){ try{ localStorage.setItem(key, JSON.stringify(value)); return true; }catch(e){ notice('Your change works for this visit. This device could not save it.'); return false; } }
@@ -9390,7 +9401,7 @@ function renderNow(now = new Date(), roster = buildRoster()){
   renderRoomBrief(active, roster);
 }
 
-function renderAll(){
+function renderAllCore(){
   const now = new Date(), roster = buildRoster();
   renderNow(now, roster);
   if (nowPacksHook) nowPacksHook();
@@ -13381,7 +13392,153 @@ function initDayLauncher() {
 }
 initDayLauncher();
 
-setInterval(() => { if (!document.activeElement?.dataset?.briefNoteInput && !document.activeElement?.dataset?.stepNoteInput && !document.activeElement?.dataset?.pastAmend) renderAll(); }, 30000);
+// Release 4: lighter refresh.
+// The clock updates on its own every 15 seconds. The whole dashboard is only rebuilt when saved data
+// changed, the lesson or period changed, or ten minutes have passed. It never rebuilds while you are
+// typing, and a timed rebuild puts back half-typed text, the cursor, open sections and your place.
+// No initial values here on purpose: renderAll() already runs higher up the page during start-up,
+// and an initialiser on this line would wipe what that first render recorded.
+var mbmTickRender, mbmRenderedVer, mbmRenderedKey, mbmPendingTick, mbmRenderCount;
+var mbmTypedFields;
+if (!mbmTypedFields) mbmTypedFields = new Map();
+function renderAll(){
+  const fields = mbmSnapshotFields();
+  const snap = mbmTickRender ? mbmSnapshotView() : null;
+  renderAllCore();
+  mbmRenderCount = (mbmRenderCount || 0) + 1;
+  mbmRestoreFields(fields);
+  if (snap) mbmRestoreView(snap);
+  mbmRenderedVer = mbmDataVer;
+  try { mbmRenderedKey = mbmViewKey(new Date()); } catch (e) {}
+}
+function mbmIsTextEntry(el){
+  if (!el || el.nodeType !== 1) return false;
+  if (el.isContentEditable) return true;
+  if (el.tagName === 'TEXTAREA') return !el.readOnly && !el.disabled;
+  if (el.tagName !== 'INPUT') return false;
+  const t = (el.getAttribute('type') || 'text').toLowerCase();
+  return ['text','search','number','email','tel','url','date','time'].includes(t) && !el.readOnly && !el.disabled;
+}
+function mbmFieldKey(el){
+  const esc = v => (window.CSS && CSS.escape) ? CSS.escape(v) : String(v).replace(/["\\]/g, '\\$&');
+  if (el.id) return '#' + esc(el.id);
+  const parts = [el.tagName.toLowerCase()];
+  Array.from(el.attributes).map(a => a.name).sort().forEach(n => {
+    if (n.startsWith('data-') || n === 'name' || n === 'aria-label' || n === 'type') parts.push('[' + n + '="' + esc(el.getAttribute(n)) + '"]');
+  });
+  const scope = el.parentElement && el.parentElement.closest('[id]');
+  return (scope ? '#' + esc(scope.id) + ' ' : '') + parts.join('');
+}
+function mbmFindOne(key){
+  try { const list = document.querySelectorAll(key); return list.length === 1 ? list[0] : null; } catch (e) { return null; }
+}
+// Half-typed text: any box you typed in and have not acted on yet is put back if a rebuild replaces it.
+// "Acted on" means pressing Enter in it, or pressing a button in the same card, row or form
+// (that is how notes are saved or cleared), so a saved note is never put back twice.
+function mbmSnapshotFields(){
+  const fields = [];
+  if (!mbmTypedFields || !mbmTypedFields.size) return fields;
+  mbmTypedFields.forEach((v, k) => {
+    if (v.el && v.el.isConnected) fields.push({ k, el: v.el, value: v.el.value });
+    else mbmTypedFields.delete(k);
+  });
+  return fields;
+}
+function mbmRestoreFields(fields){
+  fields.forEach(f => {
+    if (f.el.isConnected) return;
+    mbmTypedFields.delete(f.k);
+    const n = mbmFindOne(f.k);
+    if (!n || !mbmIsTextEntry(n) || n.isContentEditable) return;
+    if (n.value !== f.value) n.value = f.value;
+    mbmTypedFields.set(f.k, { el: n });
+  });
+}
+function mbmForgetActedOn(target){
+  if (!mbmTypedFields || !mbmTypedFields.size || !target || !target.closest) return;
+  const box = target.closest('form, tr, li, fieldset, .brief-card, [data-pupil], .card, details, section, dialog');
+  if (!box) return;
+  mbmTypedFields.forEach((v, k) => { if (v.el && box.contains(v.el)) mbmTypedFields.delete(k); });
+}
+function mbmSnapshotView(){
+  const ae = document.activeElement;
+  let focus = null;
+  if (ae && ae !== document.body && ae !== document.documentElement && ae.isConnected) {
+    focus = { k: mbmFieldKey(ae), el: ae, s: null, e: null };
+    try { if (typeof ae.selectionStart === 'number') { focus.s = ae.selectionStart; focus.e = ae.selectionEnd; } } catch (e) {}
+  }
+  const open = [];
+  document.querySelectorAll('details[open]').forEach(d => open.push({ k: mbmFieldKey(d), el: d }));
+  const scrolls = [];
+  document.querySelectorAll('[id]').forEach(n => { if (n.scrollTop > 0) scrolls.push({ id: n.id, top: n.scrollTop }); });
+  return { focus, open, sx: window.scrollX, sy: window.scrollY, scrolls };
+}
+function mbmRestoreView(snap){
+  snap.open.forEach(o => {
+    if (o.el.isConnected) return;
+    const d = mbmFindOne(o.k);
+    if (d && !d.open) d.open = true;
+  });
+  snap.scrolls.forEach(sc => { const n = document.getElementById(sc.id); if (n && n.scrollTop !== sc.top) n.scrollTop = sc.top; });
+  if (snap.focus && document.activeElement !== snap.focus.el) {
+    const n = snap.focus.el.isConnected ? snap.focus.el : mbmFindOne(snap.focus.k);
+    if (n && typeof n.focus === 'function') {
+      try { n.focus({ preventScroll: true }); } catch (e) {}
+      if (snap.focus.s !== null && typeof n.setSelectionRange === 'function') { try { n.setSelectionRange(snap.focus.s, snap.focus.e); } catch (e) {} }
+    }
+  }
+  if (window.scrollX !== snap.sx || window.scrollY !== snap.sy) window.scrollTo(snap.sx, snap.sy);
+}
+function mbmViewKey(now){
+  const a = currentActiveSlot(now), c = nowContext(now);
+  const id = s => s ? [s.w, s.day, s.p].join('.') : '-';
+  return [dateISO(now), id(a.slot), a.isPreview ? 1 : 0, id(c.current), id(c.next), Math.floor((now.getHours() * 60 + now.getMinutes()) / 10)].join('|');
+}
+function mbmTypingNow(){ return mbmIsTextEntry(document.activeElement); }
+function mbmClockOnly(now){
+  try {
+    const active = currentActiveSlot(now);
+    if (!active.slot) return;
+    const c = active.isPreview ? active : nowContext(now);
+    $('nowState').textContent = computeLiveTimingBadge(now, active, c);
+    $('nowWhen').textContent = (active.isPreview ? ('Preview: ' + schoolSlotText(active.slot, times)) : schoolNowText(c, times, now)) + ' · Week ' + active.slot.w;
+  } catch (e) {}
+}
+function mbmLightTick(force){
+  const now = new Date();
+  mbmClockOnly(now);
+  if (document.hidden && !force) return;
+  let key = '';
+  try { key = mbmViewKey(now); } catch (e) {}
+  if (!force && key === mbmRenderedKey && mbmDataVer === mbmRenderedVer) return;
+  if (mbmTypingNow()) { mbmPendingTick = true; return; }
+  mbmPendingTick = false;
+  mbmTickRender = true;
+  try { renderAll(); } finally { mbmTickRender = false; }
+}
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (!mbmIsTextEntry(t) || t.isContentEditable) return;
+  const k = mbmFieldKey(t);
+  mbmTypedFields.delete(k);
+  mbmTypedFields.set(k, { el: t });
+  if (mbmTypedFields.size > 200) mbmTypedFields.delete(mbmTypedFields.keys().next().value);
+}, true);
+document.addEventListener('click', e => {
+  const btn = e.target && e.target.closest && e.target.closest('button, [role="button"], input[type="button"], input[type="submit"], input[type="checkbox"], input[type="radio"], select');
+  if (btn) mbmForgetActedOn(btn);
+}, true);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && mbmIsTextEntry(e.target)) mbmTypedFields.delete(mbmFieldKey(e.target));
+}, true);
+document.addEventListener('focusout', () => {
+  if (mbmPendingTick) setTimeout(() => { if (!mbmTypingNow()) mbmLightTick(); }, 400);
+});
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-ws-tab]')) setTimeout(() => mbmLightTick(), 0); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) mbmLightTick(); });
+setInterval(() => mbmLightTick(), 15000);
+window.__mbmLightTick = mbmLightTick;
+window.__mbmRenderCount = () => mbmRenderCount || 0;
 
 const icon = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="38" fill="#153e64"/><g fill="#fff"><rect x="40" y="40" width="48" height="48" rx="10"/><rect x="104" y="40" width="48" height="48" rx="10"/><rect x="40" y="104" width="48" height="48" rx="10"/><rect x="104" y="104" width="48" height="48" rx="10"/></g></svg>');
 const start = new URL('My_tools.html', location.href).href;
