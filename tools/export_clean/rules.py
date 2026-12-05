@@ -32,6 +32,19 @@ _WORKBOOK = (
 # A quoted or bare sheet locator such as 'GROW Weekly - Autumn'!C143
 _LOC = r"'?(?:BUILD|GROW|LAUNCH) Weekly - (?:Autumn|Spring|Summer)'?![A-Z]{1,2}\d{1,4}"
 
+_OLD_SCI = r"Science_(?!(?:Build|Grow|Launch|BUILD|GROW|LAUNCH)/)[A-Z][a-z]+/\s*"
+_OLD_SCI_BLOB = re.compile(r"https://github\.com/MattRoper1977/Lessons/blob/[0-9A-Za-z._-]+/\s*" + _OLD_SCI)
+_OLD_SCI_DIR = re.compile(_OLD_SCI)
+URI_RULES = [(_OLD_SCI_BLOB, "https://madebymatt.uk/Lessons/Science/"), (_OLD_SCI_DIR, "Science/")]
+
+
+def clean_uri(uri):
+    """Link targets get only the folder rules, never the wording rules."""
+    for rx, repl in URI_RULES:
+        uri = rx.sub(repl, uri)
+    return uri
+
+
 RULES = [
     # --- B: spreadsheet locators, git revisions, authoring paths -------------
     (re.compile(r"Source:\s*\S+?\.html;\s*revision\s+[0-9a-f]{7,40}\.\s*"), "", ALL),
@@ -51,6 +64,22 @@ RULES = [
     (re.compile(r"Inherited source: [^@]{0,160}@ [0-9a-f]{40}\.\s*"), "", ALL),
     (re.compile(r"Earlier W1 snapshot/W2\S{1,3}3 returned-pack limitation is preserved in "
                 r"LESSON_SOURCE\.json; no later main-tree verification is asserted\.\s*"), "", ALL),
+
+    # an old place-named Science folder: the files now live under Science/ and
+    # are served at madebymatt.uk/Lessons/Science/... (the name itself is not
+    # written here; any Science_<Word>/ that is not a pathway folder matches)
+    (_OLD_SCI_BLOB, "https://madebymatt.uk/Lessons/Science/", ALL),
+    (_OLD_SCI_DIR, "Science/", ALL),
+    # a served URL that the generator wrapped after a slash
+    (re.compile(r"(https://madebymatt\.uk/Lessons/Science/[A-Za-z]+/)\s+(?=\S+\.html)"), r"\1", ALL),
+    # conversion records in the older Autumn 1 teaching packs
+    (re.compile(r"(?:Source file|Historical conversion source) Git blob:\s*[0-9a-f]{40}\.?\s*"), "", ALL),
+    (re.compile(r"Historical conversion source:\s*[0-9a-f]{40}\.\s*"), "", ALL),
+    (re.compile(r"Current source link \(mutable\):\s*"), "Lesson link: ", ALL),
+    # a clock slot given as the day a lesson is taught
+    (re.compile(r"\b(?:Mon|Tues|Wednes|Thurs|Fri)day P[1-7], \d{1,2}:\d{2}\s*[-\u2013]\s*\d{1,2}:\d{2}\.\s*"), "", ALL),
+    (re.compile(r"(Lesson [AB]) on (?:Mon|Tues|Wednes|Thurs|Fri)day\s+\d{1,2}:\d{2}\s*[-\u2013]\s*\d{1,2}:\d{2}"),
+     r"\1 in its usual slot", ALL),
 
     # school timetable slots (period number and clock time) -------------------
     (re.compile(r"\s*\u00b7\s*P[1-7] \d{1,2}:\d{2}\s*[\u2013-]\s*\d{1,2}:\d{2}"
