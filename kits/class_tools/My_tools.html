@@ -530,6 +530,13 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 #aaaNextUpStrip .nu-title{margin:2px 0 8px;font-size:22px;line-height:1.25}
 #aaaNextUpStrip .nu-acts{display:flex;flex-wrap:wrap;gap:8px}
 #aaaNextUpStrip .nu-mid{margin-top:8px}
+.ta-card-pupil{border-top:1px solid #c9d6cf;padding-top:6px;margin-top:6px}
+.ta-card-pupil .ta-pupil-h{margin:0 0 4px;font-weight:700}
+.ta-card-pupil .ta-card-taps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.ta-card-pupil .ta-card-taps button{min-height:44px;font-size:14px;line-height:1.2;padding:4px 6px;white-space:normal}
+.ta-card-pupil .row{gap:6px;margin-top:6px}
+.ta-card-pupil .row button{min-height:40px;font-size:14px;padding:4px 8px}
+.ta-card-pupil .hint{margin:4px 0 0}
 #aaaNextUpStrip .nu-mid button{min-height:44px;font-size:15px}
 #aaaNextUpStrip .nu-mid-panel{margin-top:8px;border:2px solid #335d50;border-radius:10px;padding:10px 12px;background:#f6fbf8;color:#142d26}
 #aaaNextUpStrip .nu-mid-panel p{margin:4px 0}
@@ -563,7 +570,10 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 #taMoment .ta-card-grid dd{margin:0}
 #taMoment .ta-card-extra{margin:6px 0 0;padding:6px 8px;border-left:4px solid var(--ok,#1f6b3a);background:var(--panel-2,#edf3f7)}
 #taMoment .ta-card-taps button{min-height:48px;font-weight:700}
-@media (max-width:520px){#taMoment .ta-card-grid{grid-template-columns:1fr}}
+@media (max-width:520px){#taMoment .ta-card{font-size:15px}#taMoment .ta-card-grid{grid-template-columns:84px 1fr;gap:3px 8px}#taMoment .ta-card-extra{padding:4px 6px}}
+#taMoment .ta-bell-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px}
+#taMoment .ta-bell-row p{margin:0;font-weight:700}
+#taMoment .ta-bell-row button{min-height:40px;font-size:14px;padding:4px 8px}
 #aaaNextUpStrip .nu-since{margin:0 0 8px;padding:6px 10px;border-left:4px solid var(--accent,#153e64);background:var(--panel-2,#edf3f7);border-radius:6px;font-size:15px}
 #aaaNextUpStrip .nu-since-h{margin:0 0 2px;font-weight:700;font-size:14px}
 #aaaNextUpStrip .nu-since-list{margin:0;padding-left:20px}
@@ -1182,7 +1192,9 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
       <p class="hint">Pick one learning moment. The TA reads this before pupils arrive, helps while you keep teaching, and taps one result at the end (or tells you and you tap it).</p>
       <div class="slot-grid">
         <div><label for="taMomentWhen">When</label><select id="taMomentWhen"><option>During modelling</option><option>First independent step</option><option>Exit check</option></select></div>
+        <div><label for="taMomentSkill">Skill to watch (from the plan; change it if you like)</label><input type="text" id="taMomentSkill" maxlength="120"></div>
         <div><label for="taMomentWho">Who to watch</label><select id="taMomentWho"></select></div>
+        <div><label for="taMomentWho2">Second pupil (optional, two at most)</label><select id="taMomentWho2"></select></div>
         <div><label for="taMomentLook">What to look for</label><input type="text" id="taMomentLook" maxlength="160"></div>
         <div><label for="taMomentPrompt">If they're stuck, one prompt</label><input type="text" id="taMomentPrompt" maxlength="160"></div>
         <div><label for="taMomentBack">When to step back</label><input type="text" id="taMomentBack" maxlength="160"></div>
@@ -1194,16 +1206,13 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
           <dt id="taCardWhen"></dt><dd id="taCardLook"></dd>
           <dt>If they're stuck</dt><dd id="taCardPrompt"></dd>
           <dt>Step back</dt><dd id="taCardBack"></dd>
-          <dt>Afterwards</dt><dd>Tap one below. "Didn't get to check" is fine: it shows what still needs checking.</dd>
+          <dt>Afterwards</dt><dd>Tap one per pupil. "Didn't get to check" is fine.</dd>
         </dl>
         <p id="taCardWayIn" class="ta-card-extra" hidden></p>
         <p id="taCardResume" class="ta-card-extra" hidden></p>
         <p id="taCardHelped" class="ta-card-extra" hidden></p>
-        <div class="row ta-card-taps" role="group" aria-label="What the TA saw">
-          <button type="button" data-ta-tap="indep">Spotted it independently</button>
-          <button type="button" data-ta-tap="prompt">Spotted it after the prompt</button>
-          <button type="button" data-ta-tap="notseen">Didn't get to check</button>
-        </div>
+        <div id="taCardTaps"></div>
+        <div class="ta-bell-row"><p id="taCardBell" role="status"></p><span id="taCardAfter" hidden></span></div>
       </div>
     </section>
     <div>
@@ -1266,6 +1275,7 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
   </div>
   <div class="row obs-uses" role="group" aria-label="Use what you recorded">
     <button type="button" id="obsFridayBtn">Friday follow-up</button>
+    <button type="button" id="obsMondayBtn">What to do Monday</button>
     <button type="button" id="obsCoverBtn">Cover sheet</button>
     <button type="button" id="obsParentBtn">Parent update draft</button>
   </div>
@@ -3620,7 +3630,7 @@ const ALL_BACKUP_UNDO_KEYS = [
   'mbm_book_marking_v1', 'mbm_evidence_counts_v1', 'mbm_coverage_taught_v1',
   'mbm_coverage_map_v1', 'mbm_owl_aids_v1', PRACTICAL_EXPORTED_KEY, SESSION_OVERRIDES_KEY, APPLIED_SYNC_KEY, REQUEST_LEDGER_KEY,
   'mbm_assessments_v1', 'mbm_effort_log_v1', 'mbm_interventions_v1', 'mbm_subject_queue_v1', 'mbm_next_actions_v1', 'mbm_register_map_v1', 'mbm_followups_v1', 'mbm_observations_v1',
-  'mbm_lesson_stops_v1', 'mbm_kept_wording_v1', 'mbm_hinge_v1'
+  'mbm_lesson_stops_v1', 'mbm_kept_wording_v1', 'mbm_hinge_v1', 'mbm_watch_skill_v1', 'mbm_chances_v1'
 ];
 
 function resolveValidPracticalPupil(rawPupil, roster = buildRoster()){
@@ -10980,6 +10990,8 @@ function buildFullSafeBackup(roster = buildRoster()){
       observations: (() => { const v = read('mbm_observations_v1', null); return v && Array.isArray(v.items) ? deepRedactObjectPublic(v, roster) : null; })(),
       lessonStops: (() => { const v = read('mbm_lesson_stops_v1', null); return v && v.items && typeof v.items === 'object' ? deepRedactObjectPublic(v, roster) : null; })(),
       keptWording: (() => { const v = read('mbm_kept_wording_v1', null); return v && Array.isArray(v.items) ? deepRedactObjectPublic(v, roster) : null; })(),
+      watchSkills: (() => { const v = read('mbm_watch_skill_v1', null); return v && v.codes && typeof v.codes === 'object' ? deepRedactObjectPublic(v, roster) : null; })(),
+      chances: (() => { const v = read('mbm_chances_v1', null); return v && Array.isArray(v.items) ? deepRedactObjectPublic(v, roster) : null; })(),
       hinges: (() => { const v = read('mbm_hinge_v1', null); return v && v.lessons && typeof v.lessons === 'object' ? deepRedactObjectPublic(v, roster) : null; })(),
       followUps: (() => { const v = read('mbm_followups_v1', null); return v && typeof v === 'object' && !Array.isArray(v) && Array.isArray(v.items) ? deepRedactObjectPublic(v, roster) : null; })(),
       regAttendance: (() => { const v = read('mbm_reg_attendance_v1', null); return v && typeof v === 'object' && !Array.isArray(v) && v.days && typeof v.days === 'object' ? deepRedactObjectPublic({ version: 1, cfg: { closeTime: String(v.cfg?.closeTime || '09:40').slice(0, 5), autoApplyToday: v.cfg?.autoApplyToday !== false }, days: v.days }, roster) : null; })()
@@ -11093,6 +11105,8 @@ window.aaaRestoreSafeBackupObject = function(parsed, statusEl = $('backupStatus'
   if (d.nextActions && typeof d.nextActions === 'object' && !Array.isArray(d.nextActions) && d.nextActions.lessons && typeof d.nextActions.lessons === 'object') write('mbm_next_actions_v1', d.nextActions);
   if (d.lessonStops && typeof d.lessonStops === 'object' && d.lessonStops.items && typeof d.lessonStops.items === 'object' && !Array.isArray(d.lessonStops.items)) write('mbm_lesson_stops_v1', { version: 1, items: d.lessonStops.items });
   if (d.keptWording && typeof d.keptWording === 'object' && Array.isArray(d.keptWording.items)) write('mbm_kept_wording_v1', { version: 1, items: d.keptWording.items.filter(x => x && typeof x.text === 'string').slice(-120) });
+  if (d.watchSkills && typeof d.watchSkills === 'object' && d.watchSkills.codes && typeof d.watchSkills.codes === 'object' && !Array.isArray(d.watchSkills.codes)) write('mbm_watch_skill_v1', { version: 1, codes: d.watchSkills.codes });
+  if (d.chances && typeof d.chances === 'object' && Array.isArray(d.chances.items)) write('mbm_chances_v1', { version: 1, items: d.chances.items.filter(x => x && +x.n >= 1).slice(-100) });
   if (d.hinges && typeof d.hinges === 'object' && d.hinges.lessons && typeof d.hinges.lessons === 'object' && !Array.isArray(d.hinges.lessons)) write('mbm_hinge_v1', { version: 1, lessons: d.hinges.lessons, log: Array.isArray(d.hinges.log) ? d.hinges.log.slice(-200) : [] });
   if (d.observations && typeof d.observations === 'object' && Array.isArray(d.observations.items)) write('mbm_observations_v1', { v: 1, items: d.observations.items.filter(x => x && typeof x === 'object' && !Array.isArray(x)).slice(-400) });
   if (d.registerMap && typeof d.registerMap === 'object' && Array.isArray(d.registerMap.headers) && Number.isInteger(d.registerMap.idCol) && Number.isInteger(d.registerMap.markCol)) write('mbm_register_map_v1', d.registerMap);
@@ -20921,6 +20935,12 @@ initPaperworkSection();
     const skill = (ctx.code && c1PlainTitle(ctx.code)) || ctx.subj;
     const pick = saved?.n || firstWatch?.n || '';
     who.value = pick ? String(pick) : '';
+    const who2 = $('taMomentWho2');
+    who2.replaceChildren(el('option', { value: '' }, 'Nobody else'));
+    (roster.groups[ctx.eff] || []).forEach(n => who2.append(el('option', { value: String(n) }, pupilTag(n, roster))));
+    const secondWatch = model ? (model.rows || []).filter(r => r.watch && +r.n !== +pick)[0] : null;
+    who2.value = saved ? (saved.n2 ? String(saved.n2) : '') : (secondWatch ? String(secondWatch.n) : '');
+    $('taMomentSkill').value = saved?.skill || wsSkillFor(ctx.code) || skill;
     $('taMomentWhen').value = saved?.when || 'During modelling';
     $('taMomentLook').value = saved?.look || ('Whether they can do the key step of "' + skill + '" on their own.');
     $('taMomentPrompt').value = saved?.prompt || 'Point to the part that matters and ask one question. Then wait.';
@@ -20929,7 +20949,10 @@ initPaperworkSection();
   function taMomentSave(){
     const ctx = taMomentCtx(); if (!ctx) return null;
     const all = taMomentRead();
-    const rec = { n: +$('taMomentWho').value || 0, when: $('taMomentWhen').value, look: $('taMomentLook').value.trim(), prompt: $('taMomentPrompt').value.trim(), back: $('taMomentBack').value.trim(), subj: ctx.subj, code: ctx.code, iso: ctx.iso, ts: new Date().toISOString() };
+    const n2raw = +$('taMomentWho2').value || 0;
+    const skillTxt = $('taMomentSkill').value.trim();
+    if (skillTxt && ctx.code) wsSkillSave(ctx.code, skillTxt);
+    const rec = { n: +$('taMomentWho').value || 0, n2: n2raw && n2raw !== (+$('taMomentWho').value || 0) ? n2raw : 0, skill: skillTxt, when: $('taMomentWhen').value, look: $('taMomentLook').value.trim(), prompt: $('taMomentPrompt').value.trim(), back: $('taMomentBack').value.trim(), subj: ctx.subj, code: ctx.code, iso: ctx.iso, ts: new Date().toISOString() };
     all[ctx.sitting] = rec;
     const keys = Object.keys(all).sort(); while (keys.length > 60) delete all[keys.shift()];
     const r = mbmBatchWrite('TA handover moment', [{ key: TA_MOMENT_KEY, value: all }]);
@@ -20940,7 +20963,7 @@ initPaperworkSection();
     if (!rec) { $('taMomentStatus').textContent = 'This device could not save that.'; return; }
     if (!rec.n) { $('taMomentStatus').textContent = 'Choose who to watch first.'; return; }
     const ctx = taMomentCtx(), roster = buildRoster();
-    $('taCardWho').textContent = 'Watch: ' + pupilTag(rec.n, roster) + ' · ' + ctx.eff + ' ' + ctx.subj;
+    $('taCardWho').textContent = 'Watch: ' + pupilTag(rec.n, roster) + (rec.n2 ? (' and ' + pupilTag(rec.n2, roster)) : '') + ' · ' + ctx.eff + ' ' + ctx.subj + (rec.skill ? (' · ' + rec.skill) : '');
     $('taCardWhen').textContent = rec.when;
     $('taCardLook').textContent = rec.look;
     $('taCardPrompt').textContent = rec.prompt;
@@ -20960,29 +20983,261 @@ initPaperworkSection();
     if (last) helpedBox.textContent = last.words
       ? ('Last time they said "' + last.words + '". Offer that again (' + obsPlainHelped(last.helped) + ') and say so: "You said that helped, so it\'s here again."')
       : ('Last time it helped when they ' + obsPlainHelped(last.helped) + '. Offer that again.');
+    wsRenderTaps(ctx, rec, roster);
     $('taMomentCard').hidden = false;
     $('taMomentShowBtn').setAttribute('aria-expanded', 'true');
     $('taMomentStatus').textContent = '';
-    document.querySelectorAll('[data-ta-tap]').forEach(b => b.setAttribute('aria-pressed', 'false'));
   }
   $('taMomentShowBtn')?.addEventListener('click', () => {
     if (!$('taMomentCard').hidden) { $('taMomentCard').hidden = true; $('taMomentShowBtn').setAttribute('aria-expanded', 'false'); return; }
     taMomentShow();
   });
-  document.querySelectorAll('[data-ta-tap]').forEach(btn => btn.addEventListener('click', () => {
-    const ctx = taMomentCtx(); const rec = ctx ? taMomentRead()[ctx.sitting] : null;
-    if (!ctx || !rec || !rec.n) return;
-    const how = btn.dataset.taTap;
-    const saved = obsAdd({ n: rec.n, did: rec.look, helped: how === 'prompt' ? ['Talked it through'] : [], how, words: '', next: how === 'notseen' ? 'Check this next lesson.' : (how === 'prompt' ? 'Use the same prompt, then fade it.' : 'Move on; offer a stretch.'),
-      iso: ctx.iso, w: ctx.s.w, day: ctx.s.day, p: ctx.s.p, path: ctx.eff, subj: ctx.subj, code: ctx.code, sitting: ctx.sitting, source: 'TA', moment: rec.when });
-    if (!saved) { $('taMomentStatus').textContent = 'This device could not save that. Nothing changed.'; return; }
-    if (how === 'notseen') naAskRecheck(rec.n, ctx.subj, ctx.code ? c1PlainTitle(ctx.code) : ctx.subj);
-    document.querySelectorAll('[data-ta-tap]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
-    $('taMomentStatus').textContent = '✓ Recorded: ' + OBS_HOW[how] + (how === 'notseen' ? '. On next lesson\'s check list.' : '.');
-  }));
   document.querySelectorAll('[data-brief-pane="handover"]').forEach(b => b.addEventListener('click', () => setTimeout(taMomentFill, 0)));
-  ['taMomentWho', 'taMomentWhen'].forEach(id => $(id)?.addEventListener('change', () => { taMomentSave(); if (!$('taMomentCard').hidden) taMomentShow(); }));
+  ['taMomentWho', 'taMomentWho2', 'taMomentWhen'].forEach(id => $(id)?.addEventListener('change', () => { taMomentSave(); if (!$('taMomentCard').hidden) taMomentShow(); }));
   window.__mbmTa = { fill: taMomentFill, show: taMomentShow, read: taMomentRead };
+
+  // Release 16: the skill you're watching for, two taps per pupil, the bell count, next time, another chance.
+  function wsSkillRead(){ const r = read('mbm_watch_skill_v1', null); return (r && typeof r === 'object' && r.codes) ? r : { version: 1, codes: {} }; }
+  function wsSkillFor(code){ return code ? (wsSkillRead().codes[code] || '') : ''; }
+  function wsSkillSave(code, text){
+    const all = wsSkillRead();
+    if (all.codes[code] === text) return;
+    const codes = { ...all.codes, [code]: text };
+    mbmBatchWrite('Skill to watch', [{ key: 'mbm_watch_skill_v1', value: { version: 1, codes } }]);
+  }
+  const WS_HOW = { indep: 'Did it independently', prompt: 'Did it after a prompt', notseen: "Didn't get to check" };
+  const WS_EXTRA = ['Pointed to display', 'Talked it through', 'Worked example'];
+  function wsLastFor(n, skill, subj){
+    const items = obsRead().items.filter(x => +x.n === +n && (x.skill ? x.skill === skill : x.subj === subj) && x.how !== 'notseen');
+    items.sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
+    return items[0] || null;
+  }
+  function wsNextTimeLine(n, skill, subj, roster){
+    const last = wsLastFor(n, skill, subj);
+    if (!last) return '';
+    if (last.how === 'prompt') return 'Last time ' + pupilTag(n, roster) + ' did it after a prompt' + (last.helped && last.helped.length ? (' (' + last.helped.join(', ').toLowerCase() + ')') : '') + '. Give them the first go before prompting.';
+    if (last.how === 'indep') return pupilTag(n, roster) + ' did it independently last time. Offer the stretch.';
+    return '';
+  }
+  // Who is present, who has been checked (a result or an observation this lesson), who is still to observe.
+  function wsBellModel(ctx){
+    const roster = buildRoster(), tallies = read(KEYS.tally, {}) || {};
+    const tracker = ensureTrackerState(roster);
+    const group = roster.groups[ctx.eff] || [];
+    const present = group.filter(n => !isPupilAbsentInSlot(n, ctx.s.w, ctx.s.day, ctx.s.p, tallies, tracker, roster) && tallies[[ctx.s.w, ctx.s.day, ctx.s.p, n].join('|')]?.state !== 'absent');
+    const seen = new Set(obsRead().items.filter(x => x.sitting === ctx.sitting && x.how !== 'notseen').map(x => +x.n));
+    const checked = present.filter(n => seen.has(n) || ['got', 'nearly', 'again'].includes(tallies[[ctx.s.w, ctx.s.day, ctx.s.p, n].join('|')]?.state));
+    const still = present.filter(n => !checked.includes(n));
+    return { present, checked, still };
+  }
+  function wsRenderBell(ctx){
+    const m = wsBellModel(ctx), roster = buildRoster();
+    $('taCardBell').textContent = m.present.length + ' present · ' + m.checked.length + ' checked · ' + m.still.length + ' still to observe';
+    const after = $('taCardAfter');
+    after.replaceChildren();
+    if (m.still.length) {
+      const b = el('button', { type: 'button', id: 'wsRemindBtn' }, 'Remind me next time for ' + m.still.length);
+      b.onclick = () => {
+        const skill = $('taMomentSkill').value.trim() || ctx.subj;
+        m.still.forEach(n => naAskRecheck(n, ctx.subj, skill));
+        $('taMomentStatus').textContent = '✓ ' + m.still.map(n => pupilTag(n, roster)).join(', ') + ' on next lesson\'s check list.';
+        b.disabled = true;
+      };
+      after.append(b);
+    }
+    after.hidden = !m.still.length;
+    return m;
+  }
+  function wsTargetsFor(n){
+    try { return ((window.mbmStep2?.getDisplayPlan?.(n)?.record || {}).targets || []).filter(t => t && t.status === 'active' && t.title).slice(0, 2); } catch (e) { return []; }
+  }
+  function wsUpdateObs(id, patch){
+    const store = obsRead();
+    const i = store.items.findIndex(x => x.id === id);
+    if (i < 0) return false;
+    store.items[i] = { ...store.items[i], ...patch };
+    return mbmBatchWrite('Updated observation', [{ key: OBS_KEY, value: store }]).ok;
+  }
+  function wsRemoveObs(id){
+    const store = obsRead();
+    store.items = store.items.filter(x => x.id !== id);
+    return mbmBatchWrite('Removed observation', [{ key: OBS_KEY, value: store }]).ok;
+  }
+  function wsRenderTaps(ctx, rec, roster){
+    const box = $('taCardTaps');
+    box.replaceChildren();
+    const skill = rec.skill || ctx.subj;
+    [rec.n, rec.n2].filter(Boolean).forEach(n => {
+      const wrap = el('div', { class: 'ta-card-pupil', 'data-ta-pupil': String(n) });
+      // A waiting "another chance" for this pupil brings its own skill with it.
+      const chance = wsChanceFor(n, ctx);
+      const pSkill = chance ? chance.skill : skill;
+      wrap.append(el('p', { class: 'ta-pupil-h' }, pupilTag(n, roster) + (chance ? (' · ' + pSkill) : '')));
+      if (chance) wrap.append(el('p', { class: 'ta-card-extra', 'data-ta-chance': String(n) }, 'Another chance: ' + chance.prompt));
+      const nextLine = wsNextTimeLine(n, pSkill, ctx.subj, roster);
+      if (nextLine) wrap.append(el('p', { class: 'ta-card-extra', 'data-ta-next': String(n) }, nextLine));
+      const taps = el('div', { class: 'row ta-card-taps', role: 'group', 'aria-label': 'What the TA saw for ' + pupilTag(n, roster) });
+      const extras = el('div', { class: 'row', role: 'group', 'aria-label': 'Optional: what helped', hidden: '' });
+      const follow = el('div', { class: 'row', hidden: '' });
+      const note = el('p', { class: 'hint', role: 'status' });
+      let lastId = '';
+      Object.entries(WS_HOW).forEach(([how, label]) => {
+        const b = el('button', { type: 'button', 'data-ta-tap': how, 'data-ta-n': String(n), 'aria-pressed': 'false' }, label);
+        b.onclick = () => {
+          if (lastId) wsRemoveObs(lastId);
+          const saved = obsAdd({ n, did: pSkill, skill: pSkill, helped: [], how, words: '', next: how === 'notseen' ? 'Check this next lesson.' : (how === 'prompt' ? 'Give them the first go before prompting.' : 'Move on; offer a stretch.'),
+            iso: ctx.iso, w: ctx.s.w, day: ctx.s.day, p: ctx.s.p, path: ctx.eff, subj: ctx.subj, code: ctx.code, sitting: ctx.sitting, source: 'TA', moment: rec.when });
+          if (!saved) { note.textContent = 'This device could not save that. Nothing changed.'; return; }
+          lastId = saved.id;
+          if (how === 'notseen') naAskRecheck(n, ctx.subj, pSkill);
+          wsResolveChances(n, pSkill, how, ctx.sitting);
+          taps.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+          extras.hidden = how === 'notseen';
+          extras.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', 'false'));
+          note.replaceChildren(document.createTextNode('✓ ' + label + (how === 'notseen' ? '. On next lesson\'s check list. ' : '. ')));
+          const u = el('button', { type: 'button', 'data-ta-undo': String(n) }, 'Undo');
+          u.onclick = () => {
+            if (lastId && wsRemoveObs(lastId)) { lastId = ''; taps.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', 'false')); extras.hidden = true; follow.hidden = true; note.textContent = 'Undone.'; wsRenderBell(ctx); }
+          };
+          note.append(u);
+          // Optional: link to a live target, or find another chance to see it.
+          follow.replaceChildren();
+          wsTargetsFor(n).forEach(t => {
+            const lb = el('button', { type: 'button', 'data-ta-target': String(n) }, 'Link to this target: ' + t.title);
+            lb.onclick = () => { if (wsUpdateObs(lastId, { target: t.title })) { lb.disabled = true; lb.textContent = '✓ Linked: ' + t.title; } };
+            follow.append(lb);
+          });
+          if (how !== 'indep') {
+            const fb = el('button', { type: 'button', 'data-ta-find': String(n) }, 'Find another chance');
+            fb.onclick = () => wsFindChance(n, pSkill, ctx, follow, roster);
+            follow.append(fb);
+          }
+          follow.hidden = !follow.children.length;
+          wsRenderBell(ctx);
+        };
+        taps.append(b);
+      });
+      WS_EXTRA.forEach(h => {
+        const xb = el('button', { type: 'button', 'aria-pressed': 'false', 'data-ta-extra': h }, h);
+        xb.onclick = () => {
+          if (!lastId) return;
+          const cur = obsRead().items.find(x => x.id === lastId);
+          const helped = new Set(cur?.helped || []);
+          if (helped.has(h)) helped.delete(h); else helped.add(h);
+          if (wsUpdateObs(lastId, { helped: [...helped] })) xb.setAttribute('aria-pressed', String(helped.has(h)));
+        };
+        extras.append(xb);
+      });
+      wrap.append(taps, extras, follow, note);
+      box.append(wrap);
+    });
+    wsRenderBell(ctx);
+  }
+
+  // "Find me another chance to see that": the next lessons this pupil is in, best match on the skill's words first.
+  function wsChancesRead(){ const r = read('mbm_chances_v1', null); return (r && Array.isArray(r.items)) ? r : { version: 1, items: [] }; }
+  function wsWords(t){ return String(t || '').toLowerCase().match(/[a-z]{4,}/g)?.filter(w => !['with', 'they', 'their', 'what', 'when', 'that', 'this', 'from', 'your', 'have', 'show', 'whether', 'step', 'lesson', 'key'].includes(w)) || []; }
+  function wsCandidates(n, skill, ctx){
+    const roster = buildRoster(), want = new Set(wsWords(skill));
+    const out = [];
+    const today = new Date();
+    for (let off = 0; off <= 14 && out.length < 12; off++) {
+      const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + off, 12);
+      schoolSlots(d, times).forEach(sl => {
+        const eff = sl.path === 'ALL' ? (roster.groupByNum[n] || sharedPath) : sl.path;
+        if (!(roster.groups[eff] || []).includes(n)) return;
+        if (off === 0 && (+sl.p <= +ctx.s.p)) return;
+        let code = ''; try { code = activeLessonCode(sl, eff); } catch (e) {}
+        const title = (code && c1PlainTitle(code)) || sl.subject;
+        const hits = wsWords(title + ' ' + sl.subject).filter(w => want.has(w)).length;
+        out.push({ iso: dateISO(d), w: sl.w, day: sl.day, p: sl.p, path: eff, subj: sl.subject, code, title, hits, sameSubj: sl.subject === ctx.subj });
+      });
+    }
+    out.sort((a, b) => (b.hits - a.hits) || (Number(b.sameSubj) - Number(a.sameSubj)) || a.iso.localeCompare(b.iso) || a.p - b.p);
+    return out;
+  }
+  function wsFindChance(n, skill, ctx, box, roster){
+    const c = wsCandidates(n, skill, ctx)[0];
+    const old = box.querySelector('[data-ta-chance-offer]'); if (old) old.remove();
+    const offer = el('div', { 'data-ta-chance-offer': String(n), style: 'width:100%' });
+    if (!c) { offer.append(el('p', { class: 'hint' }, 'No later lesson with this pupil in the saved timetable.')); box.append(offer); return; }
+    const prompt = c.day + ' P' + c.p + ' ' + c.subj + ' (' + c.title + '): ask Pupil ' + n + ' to show you ' + skill.replace(/^[A-Z]/, m => m.toLowerCase()) + '.';
+    offer.append(el('p', {}, prompt));
+    const acc = el('button', { type: 'button', class: 'primary', 'data-ta-chance-accept': String(n) }, 'Add to that TA brief');
+    acc.onclick = () => {
+      const all = wsChancesRead();
+      const items = all.items.filter(x => !(x.n === n && x.skill === skill && !x.done)).concat([{ n, skill, subj: ctx.subj, prompt, from: ctx.sitting, at: { iso: c.iso, p: c.p, path: c.path }, added: new Date().toISOString(), done: false }]).slice(-100);
+      if (mbmBatchWrite('Another chance', [{ key: 'mbm_chances_v1', value: { version: 1, items } }]).ok) { acc.disabled = true; acc.textContent = '✓ Added. If they are away, it waits for the next suitable lesson.'; }
+    };
+    offer.append(acc);
+    box.append(offer);
+    box.hidden = false;
+  }
+  // A waiting chance shows in the first lesson on or after its suggested day where the pupil is in and not marked out.
+  function wsChanceFor(n, ctx){
+    const pend = wsChancesRead().items.filter(x => x.n === n && !x.done);
+    if (!pend.length) return null;
+    const roster = buildRoster(), tallies = read(KEYS.tally, {}) || {};
+    const tracker = ensureTrackerState(roster);
+    if (isPupilAbsentInSlot(n, ctx.s.w, ctx.s.day, ctx.s.p, tallies, tracker, roster)) return null;
+    return pend.find(x => x.at && (ctx.iso > x.at.iso || (ctx.iso === x.at.iso && +ctx.s.p >= +x.at.p))) || null;
+  }
+  // A chance is used up only by an observation in a later lesson than the one it came from.
+  function wsResolveChances(n, skill, how, sitting){
+    if (how === 'notseen') return;
+    const all = wsChancesRead();
+    let changed = false;
+    const items = all.items.map(x => { if (x.n === n && x.skill === skill && !x.done && x.from !== sitting) { changed = true; return { ...x, done: true, doneAt: new Date().toISOString() }; } return x; });
+    if (changed) mbmBatchWrite('Chance used', [{ key: 'mbm_chances_v1', value: { version: 1, items } }]);
+  }
+
+  // "What to do Monday": this week's observations in three plain lists, each line opens the observation behind it.
+  function wsWeekModel(week){
+    const obs = obsRead().items.filter(x => +x.w === +week);
+    const byKey = new Map();
+    obs.forEach(o => { const k = o.n + '|' + (o.skill || o.subj); if (!byKey.has(k)) byKey.set(k, []); byKey.get(k).push(o); });
+    const dayName = iso => { try { const p = String(iso).split('-').map(Number); return new Date(p[0], p[1] - 1, p[2], 12).toLocaleDateString('en-GB', { weekday: 'long' }); } catch (e) { return ''; } };
+    const can = [], again = [], fair = [];
+    byKey.forEach(list => {
+      list.sort((a, b) => String(a.ts).localeCompare(String(b.ts)));
+      const last = list[list.length - 1];
+      const skill = last.skill || last.did || last.subj;
+      const chain = list.filter(o => o.how !== 'notseen').map(o => ({ indep: 'independently', prompt: 'after a prompt' + (o.helped && o.helped.length ? (' (' + o.helped.join(', ').toLowerCase() + ')') : ''), adult: 'with an adult going first' }[o.how] || '') + ' on ' + dayName(o.iso)).filter(Boolean);
+      const line = { n: +last.n, skill, story: chain.length ? (skill.charAt(0).toUpperCase() + skill.slice(1) + ' ' + chain.join(' and ') + '.') : '', obs: list, target: last.target || '' };
+      if (last.how === 'indep') can.push(line);
+      else if (last.how === 'notseen') fair.push(line);
+      else again.push({ ...line, support: (last.helped || []).join(', ') });
+    });
+    return { can, again, fair };
+  }
+  function wsRenderWeek(){
+    const ctx = obsSlotNow();
+    const week = ctx ? ctx.s.w : schoolWeek(new Date());
+    const m = wsWeekModel(week), roster = buildRoster();
+    let box = $('wsWeek');
+    if (!box) { box = el('div', { id: 'wsWeek' }); $('obsOut')?.before(box); }
+    box.replaceChildren(el('h3', {}, 'What to do Monday · Week ' + week));
+    const sec = (title, list, how) => {
+      box.append(el('h4', {}, title + ' (' + list.length + ')'));
+      if (!list.length) { box.append(el('p', { class: 'hint' }, 'Nobody yet.')); return; }
+      const ul = el('ul', { 'data-ws-sec': how });
+      list.forEach(r => {
+        const li = el('li', {});
+        const d = el('details', {});
+        d.append(el('summary', {}, pupilTag(r.n, roster) + ': ' + (r.story || r.skill) + (how === 'again' && r.support ? (' Try again with: ' + r.support.toLowerCase() + '.') : '') + (how === 'fair' ? ' Give a fair chance to show it.' : '') + (r.target ? (' (Target: ' + r.target + ')') : '')));
+        r.obs.forEach(o => d.append(el('p', { class: 'hint' }, (o.iso || '') + ' P' + (o.p || '') + ' ' + (o.subj || '') + ' · ' + (OBS_HOW[o.how] || o.how) + (o.helped && o.helped.length ? (' · helped: ' + o.helped.join(', ')) : '') + (o.words ? (' · "' + o.words + '"') : '') + (o.source ? (' · by ' + o.source) : ''))));
+        li.append(d);
+        ul.append(li);
+      });
+      box.append(ul);
+    };
+    sec('Can now do independently', m.can, 'can');
+    sec('Try again with this support', m.again, 'again');
+    sec('Still needs a fair chance to show it', m.fair, 'fair');
+    return m;
+  }
+  $('obsMondayBtn')?.addEventListener('click', wsRenderWeek);
+  window.__mbmWatch = { bell: c => wsBellModel(c || taMomentCtx()), week: wsWeekModel, candidates: wsCandidates, chanceFor: wsChanceFor, nextLine: wsNextTimeLine };
 
   // Release 15: during the lesson. Stage IDs, "Join us here", minutes left, kept wording, hinge question.
   function midCtx(){
