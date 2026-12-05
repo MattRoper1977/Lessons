@@ -1389,7 +1389,8 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
         <strong>📱 Automated Two-Way School PC &harr; Phone / Home Live Sync</strong>
         <span id="aaaPhoneSyncMeta" class="pill">Ready to sync</span>
       </div>
-      <span style="font-size:13.5px">Two-way background sync keeps every classroom tool in step between your work PC and phone using <b>Pupil N only</b> (private names stay on each device). Link <code>MY_TOOLS_LIVE_SYNC.json</code> or attach your cloud folder once — incoming changes auto-pull every 25 seconds &amp; on tab focus, and edits in any tool auto-push cleanly.</span>
+      <div id="aaaSyncSafeBox" role="status" aria-live="polite" hidden style="border:2px solid #8a5a00;background:#fff7e6;border-radius:10px;padding:10px 12px;font-size:14px;margin:6px 0"></div>
+      <span style="font-size:13.5px">Two-way background sync keeps every classroom tool in step between your work PC and phone using <b>Pupil N only</b> (private names stay on each device). Link <code>MY_TOOLS_LIVE_SYNC.json</code> or attach your cloud folder once — incoming changes are checked every 25 seconds &amp; on tab focus (the known file first, folders only now and then), and edits in any tool auto-push. Changes merge field by field; you are only asked when both devices changed the same thing, and nothing is sent over a shared file this device could not read.</span>
       <div class="row" style="margin:0">
         <label class="check" style="min-height:40px;font-size:14px;font-weight:600">
           <input type="checkbox" id="aaaAutoPhoneSyncChk" checked>
@@ -29294,7 +29295,7 @@ initPaperworkSection();
         if (statusEl) statusEl.textContent = unwrapped.msg;
         return false;
       }
-      return applyPhoneSyncPayload(unwrapped.payload, statusEl);
+      return await applyPhoneSyncPayloadSafely(unwrapped.payload, statusEl);
     } catch (err) {
       if (statusEl) statusEl.textContent = err?.message || 'Could not unpack sync capsule.';
       return false;
@@ -29313,7 +29314,7 @@ initPaperworkSection();
         if (statusEl) statusEl.textContent = res.msg;
         return false;
       }
-      return applyPhoneSyncPayload(res.payload, statusEl);
+      return await applyPhoneSyncPayloadSafely(res.payload, statusEl);
     } catch (err) {
       if (statusEl) statusEl.textContent = 'Could not read sync JSON file.';
       return false;
@@ -29575,8 +29576,9 @@ initPaperworkSection();
     return liveSyncFileHandle;
   }
 
-  async function collectReadableSyncCandidates(allowPrompt = false){
+  async function collectReadableSyncCandidates(allowPrompt = false, opts = {}){
     const out = [];
+    out.unreadable = 0;
     const fh = await ensureLiveSyncFileHandleLoaded();
     if (fh && typeof fh.getFile === 'function') {
       try {
@@ -29593,9 +29595,21 @@ initPaperworkSection();
         if (ok) {
           const file = await fh.getFile();
           if (file && file.size > 0) out.push({ sourceName: fh.name || 'Linked sync file', file });
-        }
-      } catch (e) {}
+        } else out.unreadable++;
+      } catch (e) { out.unreadable++; }
     }
+    // Release 5: read the file we already know about first. Only search folders when we know of no file,
+    // when it could not be read (it may have moved), on a manual sync, or every 20th check for a newer copy.
+    let fromKnown = false;
+    if (!out.length && knownSyncEntry && knownSyncEntry.handle) {
+      try {
+        const kf = await knownSyncEntry.handle.getFile();
+        if (kf && kf.size > 0) { out.push({ sourceName: knownSyncEntry.sourceName, file: kf }); fromKnown = true; }
+      } catch (e) { knownSyncEntry = null; }
+    }
+    out.fullScan = !!opts.fullScan || allowPrompt || !out.length;
+    if (!out.fullScan) return out;
+    if (fromKnown) out.pop(); // the folder search below finds it again, with any newer copy
 
     const roots = await collectAllAttachedDriveRoots(allowPrompt, true);
     for (const rt of roots) {
@@ -29607,8 +29621,11 @@ initPaperworkSection();
           if (ch.kind === 'file' && /^MY_TOOLS_LIVE_SYNC(?:\s*\(\d+\))?\.json$/i.test(nm)) {
             try {
               const sf = await ch.getFile();
-              if (sf && sf.size > 0) out.push({ sourceName: (dirH.name || rt.folderName || 'Cloud folder'), file: sf });
-            } catch (e) {}
+              if (sf && sf.size > 0) {
+                out.push({ sourceName: (dirH.name || rt.folderName || 'Cloud folder'), file: sf });
+                if (!knownSyncEntry || sf.lastModified >= (knownSyncEntry.lastModified || 0)) knownSyncEntry = { handle: ch, sourceName: (dirH.name || rt.folderName || 'Cloud folder'), lastModified: sf.lastModified };
+              }
+            } catch (e) { out.unreadable++; }
           } else if (ch.kind === 'directory' && depth < 3 && !nm.startsWith('.')) {
             await walkSync(ch, depth + 1);
           }
@@ -29628,8 +29645,9 @@ initPaperworkSection();
     const wasBusy = syncEngineBusy;
     if (!fromPush) syncEngineBusy = true;
     try {
-      const candidates = await collectReadableSyncCandidates(manual);
-      if (!candidates.length) return { pulled: false, reason: 'no_source' };
+      syncPollCount++;
+      const candidates = await collectReadableSyncCandidates(manual, { fullScan: manual || (syncPollCount % 20 === 1) });
+      if (!candidates.length) return { pulled: false, reason: candidates.unreadable ? 'unreadable' : 'no_source' };
 
       let best = null;
       for (const c of candidates) {
@@ -29672,7 +29690,7 @@ initPaperworkSection();
       await saveRollingVaultSnapshot(false);
       suppressStorageAutoPushUntil = Date.now() + 3500;
       const statusTarget = manual && !fromPush ? ($('aaaCloudStatus') || $('syncStatus')) : null;
-      const ok = applyPhoneSyncPayload(unwrapped.payload, statusTarget);
+      const ok = await applyPhoneSyncPayloadSafely(unwrapped.payload, statusTarget);
       if (ok) {
         lastSyncContentSha = rawSha;
         lastSyncEventMs = Math.max(Date.now(), best.expMs || 0);
@@ -29695,7 +29713,18 @@ initPaperworkSection();
     try {
       // Always pull & smart-merge any newer incoming sync first so phone & PC never overwrite each other!
       if (readPhoneSyncPref().autoPull) {
-        try { await pollLinkedSyncSources({ manual: false, fromPush: true }); } catch (e) {}
+        let pr = null;
+        try { pr = await pollLinkedSyncSources({ manual: false, fromPush: true }); } catch (e) { pr = { pulled: false, reason: 'unreadable' }; }
+        if (pr && SYNC_READ_FAIL.has(pr.reason)) {
+          saveSyncState({ pending: true, reason: pr.reason });
+          if (manual && $('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Nothing sent: the shared sync file could not be read first, so sending could overwrite the other device. Your changes are kept here and will go once it can be read.';
+          return false;
+        }
+      }
+      if (readSyncState().conflicts.length) {
+        saveSyncState({ pending: true });
+        if (manual && $('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Nothing sent yet: choose which value to keep for the things both devices changed (box above).';
+        return false;
       }
 
       const payload = buildPhoneLiveSyncPayload();
@@ -29751,6 +29780,8 @@ initPaperworkSection();
       }
 
       if (wroteWhere) {
+        saveSyncState({ pending: false });
+        await syncBaseSave();
         lastSyncContentSha = await sha256Hex(wrapped.jsonText.trim());
         lastSyncEventMs = Math.max(Date.now(), Date.parse(payload.exportedAt) || 0);
         savePhoneSyncPref({ lastSyncIso: payload.exportedAt, lastTargetName: wroteWhere });
@@ -29789,6 +29820,213 @@ initPaperworkSection();
     if (phoneSyncDebounceTimer) clearTimeout(phoneSyncDebounceTimer);
     phoneSyncDebounceTimer = setTimeout(() => { pushPhoneSyncSnapshot(false); }, 1800);
   }
+
+  // ===== Release 5: safer phone/PC sync =====
+  // Three-way merge against the last state both devices agreed on ("base"). A field only one device
+  // changed is taken from that device. Only a field BOTH devices changed differently is a conflict,
+  // and then this device keeps its value until you choose. Local edits are never pushed over a shared
+  // file this device could not read first: they wait, marked pending, and go on the next good read.
+  const SYNC_BASE_IDB_KEY = 'mbm_sync_base_v1';
+  const SYNC_STATE_KEY = 'mbm_sync_state_v1';
+  const SYNC_DEVICE_ONLY = new Set([PHONE_SYNC_PREF_KEY, SYNC_PASS_DEVICE_KEY, SYNC_STATE_KEY, TXN_JOURNAL_KEY, 'mbm_vault_last_ts_v1']);
+  const SYNC_STAMP_RE = /^(updatedAt|updated|ts|savedAt|modifiedAt|lastSeen|stamp|at|doneAt|exportedAt)$/i;
+  const SYNC_READ_FAIL = new Set(['unreadable', 'needs_passphrase', 'unwrap_failed', 'no_valid_file']);
+  let syncPollCount = 0;
+  let knownSyncEntry = null; // { handle, sourceName } found by a folder search, read directly after that
+  function readSyncState(){
+    const raw = read(SYNC_STATE_KEY, null);
+    return (raw && typeof raw === 'object') ? { pending: !!raw.pending, reason: raw.reason || '', since: raw.since || '', conflicts: Array.isArray(raw.conflicts) ? raw.conflicts : [] }
+      : { pending: false, reason: '', since: '', conflicts: [] };
+  }
+  function saveSyncState(patch){
+    const next = { ...readSyncState(), ...patch };
+    if (next.pending && !next.since) next.since = new Date().toISOString();
+    if (!next.pending) { next.since = ''; next.reason = ''; }
+    (origSetItem || localStorage.setItem.bind(localStorage))(SYNC_STATE_KEY, JSON.stringify(next));
+    renderSyncSafeBox();
+    return next;
+  }
+  function snapshotSyncStores(){
+    const o = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && !SYNC_DEVICE_ONLY.has(k)) o[k] = localStorage.getItem(k);
+    }
+    return o;
+  }
+  async function syncBaseLoad(){ try { const b = await idbGet(HANDLE_STORE, SYNC_BASE_IDB_KEY); return (b && typeof b === 'object') ? b : null; } catch (e) { return null; } }
+  async function syncBaseSave(snap){ try { await idbSet(HANDLE_STORE, SYNC_BASE_IDB_KEY, snap || snapshotSyncStores()); return true; } catch (e) { return false; } }
+  function syncParseRaw(raw){ if (raw === null || raw === undefined) return undefined; try { return JSON.parse(raw); } catch (e) { return raw; } }
+  const syncSame = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const syncHasIds = arr => Array.isArray(arr) && arr.length > 0 && arr.every(x => mbmIsPlainObj(x) && (typeof x.id === 'string' || typeof x.id === 'number'));
+  function syncMerge3(base, mine, theirs, path, conflicts){
+    if (syncSame(mine, theirs)) return mine;
+    if (syncSame(mine, base)) return theirs;
+    if (syncSame(theirs, base)) return mine;
+    // both changed, differently
+    if (mbmIsPlainObj(mine) && mbmIsPlainObj(theirs)) {
+      const b = mbmIsPlainObj(base) ? base : {};
+      const out = {};
+      new Set([...Object.keys(theirs), ...Object.keys(mine)]).forEach(k => {
+        const v = SYNC_STAMP_RE.test(k) && mine[k] !== undefined && theirs[k] !== undefined
+          ? (String(mine[k]) > String(theirs[k]) ? mine[k] : theirs[k])
+          : syncMerge3(b[k], mine[k], theirs[k], path.concat(k), conflicts);
+        if (v !== undefined) out[k] = v;
+      });
+      return out;
+    }
+    if (Array.isArray(mine) && Array.isArray(theirs)) {
+      const b = Array.isArray(base) ? base : [];
+      if ((syncHasIds(mine) || !mine.length) && (syncHasIds(theirs) || !theirs.length) && (syncHasIds(b) || !b.length)) {
+        const byId = a => new Map(a.map(x => [String(x.id), x]));
+        const bm = byId(b), mm = byId(mine), tm = byId(theirs);
+        const order = [...tm.keys(), ...[...mm.keys()].filter(id => !tm.has(id))];
+        const out = [];
+        order.forEach(id => { const v = syncMerge3(bm.get(id), mm.get(id), tm.get(id), path.concat('#' + id), conflicts); if (v !== undefined) out.push(v); });
+        return out;
+      }
+      // plain lists: keep everything either device added, drop what either removed
+      const key = x => JSON.stringify(x);
+      const bs = new Set(b.map(key)), ms = new Set(mine.map(key));
+      const removedHere = new Set(b.map(key).filter(k => !ms.has(k)));
+      const out = theirs.filter(x => !removedHere.has(key(x)));
+      const have = new Set(out.map(key));
+      mine.forEach(x => { const k = key(x); if (!bs.has(k) && !have.has(k)) { out.push(x); have.add(k); } });
+      return out;
+    }
+    conflicts.push({ path, mine, theirs });
+    return mine;
+  }
+  const SYNC_STORE_LABELS = {};
+  SYNC_STORE_LABELS[KEYS.tally] = 'Lesson tally';
+  SYNC_STORE_LABELS[KEYS.tracker] = 'Catch-up tracker';
+  SYNC_STORE_LABELS['mbm_class_record_v1'] = 'Class record';
+  SYNC_STORE_LABELS['mbm_effort_log_v1'] = 'Effort grades';
+  SYNC_STORE_LABELS['mbm_book_marking_v1'] = 'Book marking';
+  SYNC_STORE_LABELS['mbm_paperwork_v1'] = 'Weekly paperwork';
+  SYNC_STORE_LABELS['mbm_iedp_plan_v1'] = 'Targets plan';
+  function syncConflictLabel(c){
+    const store = SYNC_STORE_LABELS[c.key] || String(c.key).replace(/^mbm_|_v\d+$/g, '').replace(/_/g, ' ');
+    const parts = (c.path || []).map(seg => {
+      const m = /^(\d+)\|(\w+)\|(\d+)\|(\d+)$/.exec(String(seg));
+      return m ? ('Week ' + m[1] + ' ' + m[2] + ' P' + m[3] + ' · Pupil ' + m[4]) : String(seg);
+    });
+    return store + (parts.length ? ' › ' + parts.join(' › ') : '');
+  }
+  function syncShowValue(v){
+    if (v === undefined || v === null || v === '') return '(empty)';
+    if (typeof v === 'object') { const t = JSON.stringify(v); return t.length > 80 ? t.slice(0, 77) + '…' : t; }
+    const t = String(v); return t.length > 80 ? t.slice(0, 77) + '…' : t;
+  }
+  function renderSyncSafeBox(){
+    const box = $('aaaSyncSafeBox');
+    if (!box) return;
+    const st = readSyncState();
+    box.replaceChildren();
+    if (!st.pending && !st.conflicts.length) { box.hidden = true; return; }
+    box.hidden = false;
+    if (st.conflicts.length) {
+      box.append(el('strong', {}, '⚠ Both devices changed ' + st.conflicts.length + ' thing' + (st.conflicts.length === 1 ? '' : 's') + '. Choose which to keep.'));
+      box.append(el('p', { style: 'margin:4px 0' }, 'Everything else has merged. This device keeps its own value until you choose, and nothing is sent until then.'));
+      st.conflicts.slice(0, 12).forEach(c => {
+        const row = el('div', { 'data-sync-conflict': c.id, style: 'border-top:1px solid #d9b26b;padding:6px 0' });
+        row.append(el('div', { style: 'font-weight:700' }, syncConflictLabel(c)));
+        row.append(el('div', {}, 'This device: ' + syncShowValue(c.mine)));
+        row.append(el('div', {}, 'Other device: ' + syncShowValue(c.theirs)));
+        const keep = el('button', { type: 'button', class: 'mini', 'data-sync-keep': 'mine' }, 'Keep this device');
+        const use = el('button', { type: 'button', class: 'mini', 'data-sync-keep': 'theirs' }, 'Use other device');
+        keep.onclick = () => resolveSyncConflict(c.id, 'mine');
+        use.onclick = () => resolveSyncConflict(c.id, 'theirs');
+        const r = el('div', { class: 'row', style: 'margin:4px 0 0;gap:6px' }); r.append(keep, use); row.append(r);
+        box.append(row);
+      });
+      if (st.conflicts.length > 12) box.append(el('p', {}, '…and ' + (st.conflicts.length - 12) + ' more after these.'));
+      const all = el('button', { type: 'button', class: 'mini', 'data-sync-keep-all': 'mine' }, 'Keep this device for all');
+      all.onclick = () => { readSyncState().conflicts.forEach(c => resolveSyncConflict(c.id, 'mine', true)); finishSyncConflicts(); };
+      box.append(all);
+      return;
+    }
+    const why = { unreadable: 'this device could not open the shared sync file', needs_passphrase: 'the shared sync file needs your sync passphrase', unwrap_failed: 'the shared sync file could not be unlocked', no_valid_file: 'the shared sync file could not be read' }[st.reason] || 'the shared sync file was not checked yet';
+    box.append(el('strong', {}, '⏳ Your changes are safe on this device and waiting to sync.'));
+    box.append(el('p', { style: 'margin:4px 0 0' }, 'Nothing was sent because ' + why + '. Sending it now could overwrite the other device. It will go automatically once the file can be read.'));
+  }
+  function resolveSyncConflict(id, which, quiet){
+    const st = readSyncState();
+    const c = st.conflicts.find(x => x.id === id);
+    if (!c) return;
+    if (which === 'theirs') {
+      let cur = syncParseRaw(localStorage.getItem(c.key));
+      if (!c.path.length) cur = c.theirs;
+      else {
+        cur = mbmIsPlainObj(cur) ? cur : {};
+        // array members are addressed '#id'
+        let o = cur;
+        for (let i = 0; i < c.path.length - 1; i++) {
+          const seg = c.path[i];
+          if (Array.isArray(o) && String(seg).startsWith('#')) o = o.find(x => String(x?.id) === String(seg).slice(1));
+          else { if (!mbmIsPlainObj(o[seg])) o[seg] = {}; o = o[seg]; }
+          if (!o) break;
+        }
+        const last = c.path[c.path.length - 1];
+        if (o && !Array.isArray(o)) { if (c.theirs === undefined) delete o[last]; else o[last] = c.theirs; }
+        else if (Array.isArray(o) && String(last).startsWith('#')) {
+          const idx = o.findIndex(x => String(x?.id) === String(last).slice(1));
+          if (idx >= 0) { if (c.theirs === undefined) o.splice(idx, 1); else o[idx] = c.theirs; } else if (c.theirs !== undefined) o.push(c.theirs);
+        }
+      }
+      const r = mbmBatchWrite('Use other device value after sync', [{ key: c.key, value: cur }]);
+      if (!r.ok) { notice('That choice could not be saved on this device. Nothing changed.'); return; }
+    }
+    saveSyncState({ conflicts: st.conflicts.filter(x => x.id !== id), pending: true, reason: '' });
+    if (!quiet) finishSyncConflicts();
+  }
+  function finishSyncConflicts(){
+    if (readSyncState().conflicts.length) return;
+    try { renderAll(); } catch (e) {}
+    if (readPhoneSyncPref().auto) setTimeout(() => { pushPhoneSyncSnapshot(false); }, 300);
+  }
+  // Apply an incoming payload, then put back every field only this device changed since the last agreed state.
+  async function applyPhoneSyncPayloadSafely(payload, statusEl){
+    const base = await syncBaseLoad();
+    const mineSnap = snapshotSyncStores();
+    const ok = applyPhoneSyncPayload(payload, statusEl);
+    if (!ok) return false;
+    const theirsSnap = snapshotSyncStores();
+    await syncBaseSave(theirsSnap);
+    if (!base) return true;
+    const conflicts = [], entries = [], rawKeep = [];
+    new Set([...Object.keys(mineSnap), ...Object.keys(theirsSnap)]).forEach(k => {
+      if (SYNC_DEVICE_ONLY.has(k) || mineSnap[k] === theirsSnap[k]) return;
+      const isJson = raw => { if (raw === undefined || raw === null) return true; try { JSON.parse(raw); return true; } catch (e) { return false; } };
+      if (!isJson(base[k]) || !isJson(mineSnap[k]) || !isJson(theirsSnap[k])) {
+        // plain-text setting: whole value only; keep this device's when only it changed
+        if (mineSnap[k] !== base[k] && theirsSnap[k] === base[k]) rawKeep.push(k);
+        return;
+      }
+      const found = [];
+      const merged = syncMerge3(syncParseRaw(base[k]), syncParseRaw(mineSnap[k]), syncParseRaw(theirsSnap[k]), [], found);
+      found.forEach(c => conflicts.push({ ...c, key: k, id: k + '::' + c.path.join('/') }));
+      if (!syncSame(merged, syncParseRaw(theirsSnap[k]))) entries.push({ key: k, value: merged });
+    });
+    if (entries.length) {
+      const r = mbmBatchWrite('Keep this device\'s changes after sync', entries);
+      if (!r.ok) {
+        // could not put local edits back: restore exactly what this device had and wait
+        mbmBatchWrite('Undo sync that could not merge', Object.keys(mineSnap).filter(k => mineSnap[k] !== theirsSnap[k]).map(k => ({ key: k, value: syncParseRaw(mineSnap[k]) })));
+        saveSyncState({ pending: true, reason: 'no_valid_file' });
+        return false;
+      }
+    }
+    rawKeep.forEach(k => { try { if (mineSnap[k] === undefined) localStorage.removeItem(k); else localStorage.setItem(k, mineSnap[k]); entries.push({ key: k }); } catch (e) {} });
+    const prevConf = readSyncState().conflicts.filter(c => !conflicts.some(n => n.id === c.id));
+    if (entries.length || conflicts.length) saveSyncState({ pending: true, reason: '', conflicts: prevConf.concat(conflicts).slice(0, 200) });
+    if (entries.length) { try { renderAll(); } catch (e) {} }
+    if (statusEl && (entries.length || conflicts.length)) {
+      statusEl.textContent = '✓ Merged. Kept ' + entries.length + ' of this device\'s change(s)' + (conflicts.length ? (' · ' + conflicts.length + ' to choose') : '') + '.';
+    }
+    return true;
+  }
+  window.__mbmSync = { merge3: syncMerge3, readState: readSyncState, baseLoad: syncBaseLoad, baseSave: syncBaseSave, snapshot: snapshotSyncStores };
 
   function applyPhoneSyncPayload(data, statusEl){
     mbmStripProto(data);
@@ -30378,9 +30616,13 @@ initPaperworkSection();
   ensureLiveSyncFileHandleLoaded().then(() => {
     setTimeout(() => { pollLinkedSyncSources({ manual: false }); }, 1400);
   });
-  setInterval(() => {
-    if (document.visibilityState !== 'hidden') pollLinkedSyncSources({ manual: false });
+  setInterval(async () => {
+    if (document.visibilityState === 'hidden') return;
+    const pr = await pollLinkedSyncSources({ manual: false }).catch(() => null);
+    const st = readSyncState();
+    if (st.pending && !st.conflicts.length && readPhoneSyncPref().auto && pr && !SYNC_READ_FAIL.has(pr.reason) && pr.reason !== 'busy') pushPhoneSyncSnapshot(false);
   }, 25000);
+  renderSyncSafeBox();
   window.addEventListener('focus', () => { pollLinkedSyncSources({ manual: false }); });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') pollLinkedSyncSources({ manual: false });
