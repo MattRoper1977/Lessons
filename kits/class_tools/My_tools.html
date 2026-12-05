@@ -11900,9 +11900,20 @@ function mbmReadHinges(){
   const r = read('mbm_hinge_v1', null);
   return (r && typeof r === 'object' && r.lessons && typeof r.lessons === 'object') ? r : { version: 1, lessons: {}, log: [] };
 }
+// Built-in hinges ship with the page; a saved hinge for the same lesson replaces them.
+function mbmBuiltInHinges(){
+  return {
+    GROW_SCI_A2_W04_P2: { builtIn: true, ask: 'Unused lights: 300 min before, 90 min after. What is the % drop? A 70%  B 30%  C 233%  D 210%', items: [
+      { slip: 'Said 30% (did after ÷ before)', show: 'Both bars from zero. 90 min is what is LEFT (30%). The fall is the gap: 300 − 90 = 210 min. Find the % of the gap.', ask: 'Heating left on: 200 min before, 50 after. What % is left? What % fell?' },
+      { slip: 'Said 233% (divided by the after value)', show: 'Divide by where you STARTED. The before bar is 100%. 210 ÷ 300 × 100 = 70%.', ask: 'Taps running: 400 min before, 100 after. The fall is 300. Which number do you divide by? What % drop?' },
+      { slip: 'Said 210% (called the minutes a %)', show: '210 is minutes, not a %. Minutes fell ÷ before × 100 turns minutes into a %.', ask: 'A fall of 60 min from 120 min before. Is 60 minutes or %? Now turn it into a %.' }
+    ] }
+  };
+}
 function mbmHingeFor(code){
   const h = mbmReadHinges().lessons[code];
-  return (h && Array.isArray(h.items) && h.items.length) ? h : null;
+  if (h && Array.isArray(h.items) && h.items.length) return h;
+  return mbmBuiltInHinges()[code] || null;
 }
 
 // --- Board Scaffolds (Stage Track, 4-Step Chunked Checklist, Key Words & Sentence Stem) ---
@@ -21417,6 +21428,7 @@ initPaperworkSection();
     panel.append(el('h3', { style: 'margin:0' }, 'Hinge question · ' + ctx.title));
     const list = el('div', { class: 'row', role: 'group', 'aria-label': 'What you heard' });
     if (h) {
+      if (h.ask) panel.append(el('p', { style: 'font-weight:700' }, 'Ask: ' + h.ask));
       panel.append(el('p', { class: 'hint' }, 'Tap what you heard. The board shows the matching picture and a fresh question. Pupils can answer by speaking, pointing, sketching or writing.'));
       h.items.forEach((it, i) => {
         const b = el('button', { type: 'button', 'data-hinge': String(i) }, it.slip);
@@ -21453,7 +21465,7 @@ initPaperworkSection();
       const items = [0, 1, 2].map(i => ({ slip: $('hgSlip' + i).value.trim(), show: $('hgShow' + i).value.trim(), ask: $('hgAsk' + i).value.trim() })).filter(x => x.slip && (x.show || x.ask));
       const all = mbmReadHinges();
       const lessons = { ...all.lessons };
-      if (items.length) lessons[ctx.code] = { items, saved: new Date().toISOString() }; else delete lessons[ctx.code];
+      if (items.length) lessons[ctx.code] = { items, ask: (h && h.ask) || '', saved: new Date().toISOString() }; else delete lessons[ctx.code];
       const w = mbmBatchWrite('Hinge saved', [{ key: 'mbm_hinge_v1', value: { ...all, lessons } }]);
       if (w.ok) { panel.hidden = true; panel.dataset.mode = ''; midOpen('hinge', midHinge); }
     };
