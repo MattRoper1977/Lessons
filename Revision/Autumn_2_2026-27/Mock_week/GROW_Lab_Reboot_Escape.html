@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lab Reboot</title>
+<style>
+:root{--ink:#e8edf5;--soft:#a9b4c4;--panel:#16213a;--line:#2e3d5c;--go:#3ddc84;--warn:#ffb020;--acc:#5aa9ff;--fs:19px}
+*{box-sizing:border-box}
+body{margin:0;font:var(--fs)/1.45 Verdana,Tahoma,Arial,sans-serif;color:var(--ink);background:#0b1222}
+body.big{--fs:23px}
+body.light{--ink:#1d2430;--soft:#56606e;--panel:#fffdf8;--line:#cfd5dc;--go:#1f6f4a;--warn:#8a4b00;--acc:#1c4f8f;background:#f3ecd6}
+header{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 16px;background:#060b16;color:#fff}
+header h1{font-size:1.05em;margin:0 auto 0 0}
+header button{font:inherit;font-size:.8em;padding:6px 12px;border-radius:8px;border:2px solid #fff;background:transparent;color:#fff;cursor:pointer;min-height:40px}
+.pill{font-size:.8em;padding:5px 12px;border-radius:20px;background:#22304f;color:#fff}
+#locks{display:flex;gap:8px;flex-wrap:wrap;padding:8px 16px;background:#0f1930}
+#locks span{padding:5px 12px;border-radius:8px;border:2px solid var(--line);color:#a9b4c4;font-size:.8em;background:#16213a}
+#locks span.open{border-color:#3ddc84;color:#3ddc84}
+#locks span.now{border-color:#5aa9ff;color:#fff;background:#1d3a66;font-weight:bold}
+main{max-width:1000px;margin:0 auto;padding:14px 16px 100px}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:16px 20px}
+h2{margin:0 0 6px;font-size:1.3em}
+.story{color:var(--soft);font-style:italic}
+.q{font-weight:bold;margin:12px 0 8px}
+.ctx{border:2px dashed var(--line);border-radius:10px;padding:8px 12px;margin:8px 0}
+.opts{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+button.opt{font:inherit;text-align:left;padding:10px 14px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;min-height:50px}
+button.opt:hover:not(:disabled){border-color:var(--acc)}
+button.opt.right{border-color:var(--go);color:var(--go);font-weight:bold}
+button.opt.wrong{opacity:.45;text-decoration:line-through}
+.fb{border-radius:10px;padding:8px 12px;margin:10px 0;font-weight:bold;border:2px solid var(--line)}
+.fb.ok{border-color:var(--go);color:var(--go)}
+.fb.no{border-color:var(--warn);color:var(--warn)}
+.digit{display:inline-block;font-size:2em;font-weight:bold;border:3px solid var(--go);color:var(--go);border-radius:12px;padding:4px 18px;margin:6px 0}
+input.code{font:inherit;font-size:1.6em;letter-spacing:.4em;width:6.5em;padding:6px 12px;border-radius:10px;border:3px solid var(--acc);background:transparent;color:var(--ink);text-align:center}
+footer{position:fixed;left:0;right:0;bottom:0;background:#060b16;padding:8px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+footer button{font:inherit;padding:10px 18px;border-radius:10px;border:2px solid #5aa9ff;background:transparent;color:#5aa9ff;cursor:pointer;min-height:48px;font-weight:bold}
+footer button.main{background:#5aa9ff;color:#06101f}
+footer button:disabled{opacity:.4;cursor:default}
+footer .spacer{flex:1}
+.cert{border:6px double var(--go);border-radius:16px;padding:20px;text-align:center}
+.hide{display:none!important}
+@media print{header,footer,#locks{display:none!important}body{background:#fff;color:#000}.card{background:#fff;border:0}.cert{border-color:#000}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="ttl"></h1>
+  <span class="pill" id="codePill"></span>
+  <span class="pill" id="hintPill"></span>
+  <button type="button" id="aaBtn">Aa bigger</button>
+  <button type="button" id="lightBtn">Light page</button>
+  <button type="button" id="readBtn">🔊 Read it</button>
+</header>
+<div id="locks"></div>
+<main><section class="card" id="stage"></section></main>
+<footer>
+  <button type="button" id="hintBtn">💡 Use a hint</button>
+  <span class="spacer"></span>
+  <button type="button" id="nextBtn" class="main">Start</button>
+</footer>
+<script id="esc-cfg" type="application/json">{"title":"Lab Reboot","hints":3,"rules":["Work on your own or with a partner on one screen.","Each lock has a few steps. A wrong answer just buzzes, so try again.","You have 3 hints for the whole challenge. Use them wisely.","Each lock you open gives you one number. Write it down!","Put all the numbers together to open the final door."],"story":"It's the last week before the holidays. The science lab's computer has crashed and the festive treats are stuck inside. Four control systems need a reboot. Fix each one with your science to get a code number, then open the door.","vaultName":"The lab door","vaultText":"Type your four code numbers in lock order to open the lab door.","winTitle":"Lab Reboot: complete!","winText":"You fixed the ramp lab, the sky display, the night camera and the power room using your science.","bonus":"Bonus while others finish: which lock was hardest, and what fact would you tell a friend to help them?","locks":[{"name":"Ramp lab","digit":1,"story":"The ramp robot is testing which surface lets a toy car roll furthest. Its settings are scrambled.","done":"The ramp robot runs a fair test again. Code number: 1 (you only change ONE thing).","tasks":[{"q":"In a fair test, how many things do you change?","opts":["One","Two","Everything"],"a":0,"why":"Change one thing and keep everything else the same.","hint":"Fair means only one difference between the tests."},{"q":"The robot is testing surfaces. What should it change?","opts":["The surface on the ramp","The height of the ramp","The toy car"],"a":0,"why":"The surface is the one thing it changes.","hint":"What is the test about?"},{"q":"The car rolled 25 cm on sandpaper and 150 cm on plastic. Which has more friction?","opts":["Sandpaper","Plastic","They are the same"],"a":0,"why":"More friction slows the car sooner, so it stops after a shorter distance.","hint":"Friction slows things down. Which car stopped sooner?"}]},{"name":"Sky display","digit":5,"story":"The planetarium screen has shuffled the planets. Put the sky back together.","done":"The sky display is back. Code number: 5 (Jupiter is the 5th planet from the Sun).","tasks":[{"q":"Which planet is nearest the Sun?","opts":["Mercury","Mars","Jupiter"],"a":0,"why":"Mercury is closest.","hint":"It is also the smallest of these."},{"q":"Which planet comes straight after Earth?","opts":["Mars","Venus","Jupiter"],"a":0,"why":"Mercury, Venus, Earth, Mars, Jupiter.","hint":"It's called the red planet."},{"q":"Counting from the Sun, which number planet is Jupiter?","opts":["5th","3rd","8th"],"a":0,"why":"Mercury 1, Venus 2, Earth 3, Mars 4, Jupiter 5.","hint":"Count along: Mercury, Venus, Earth, Mars…"}]},{"name":"Night camera","digit":2,"story":"The night camera thinks the Sun switches off at night. Teach it the real science.","done":"The night camera is fixed. Code number: 2 (Earth has 2 halves: day and night).","tasks":[{"q":"Why do we have day and night?","opts":["The Earth spins","The Sun switches off","The Moon covers the Sun"],"a":0,"why":"The Earth spins once every 24 hours.","hint":"Something is turning round."},{"q":"Which side of the Earth has night?","opts":["The side facing away from the Sun","The side facing the Sun","The top"],"a":0,"why":"Sunlight can't reach the side facing away.","hint":"Where is it dark?"},{"q":"Why can the camera see the Moon at night?","opts":["It reflects light from the Sun","It makes its own light","Street lights shine on it"],"a":0,"why":"The Moon has no light of its own.","hint":"Think of a mirror."}]},{"name":"Power room","digit":8,"story":"The lab's power is off. Choose clean switches to bring it back without adding greenhouse gases.","done":"Power is back on. Code number: 8.","tasks":[{"q":"Which switch makes electricity without burning anything?","opts":["Wind power","Coal power","Gas power"],"a":0,"why":"Wind turbines don't burn fuel, so they don't make greenhouse gases.","hint":"Which one uses moving air?"},{"q":"Which action adds greenhouse gases?","opts":["Cutting down forests","Planting trees","Cycling to school"],"a":0,"why":"Trees take in carbon dioxide. Cutting them down removes that help.","hint":"Trees take in carbon dioxide."},{"q":"Which trip to school adds the least greenhouse gas?","opts":["Walking","A car for one person","A taxi"],"a":0,"why":"Walking burns no fuel.","hint":"Which one has no engine?"}]}]}</script>
+<script>
+(function(){
+'use strict';
+var C = JSON.parse(document.getElementById('esc-cfg').textContent);
+var $ = function(id){ return document.getElementById(id); };
+function el(t, a, k){ var e = document.createElement(t); for (var x in (a || {})) { if (x === 'text') e.textContent = a[x]; else if (x === 'html') e.innerHTML = a[x]; else e.setAttribute(x, a[x]); } (k || []).forEach(function(c){ if (c) e.append(c); }); return e; }
+var lock = -1, task = 0, opened = {}, hints = C.hints || 3, hintShown = {};
+function hash(s){ var h = 2166136261; for (var i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function order(n, key){ var idx = []; for (var i = 0; i < n; i++) idx.push(i); var x = hash(key) || 1; for (var j = n - 1; j > 0; j--){ x = Math.imul(x ^ (x >>> 15), 2246822507) >>> 0; var r = x % (j + 1); var t = idx[j]; idx[j] = idx[r]; idx[r] = t; } return idx; }
+function paint(){
+  var L = $('locks'); L.replaceChildren();
+  C.locks.forEach(function(l, i){ L.append(el('span', { class: opened[i] ? 'open' : (i === lock ? 'now' : ''), text: (opened[i] ? '🔓 ' : '🔒 ') + l.name })); });
+  L.append(el('span', { class: lock === C.locks.length ? 'now' : '', text: '🚪 ' + C.vaultName }));
+  $('codePill').textContent = 'Code: ' + C.locks.map(function(l, i){ return opened[i] ? l.digit : '_'; }).join(' ');
+  $('hintPill').textContent = '💡 Hints left: ' + hints;
+  $('hintBtn').classList.toggle('hide', !(lock >= 0 && lock < C.locks.length));
+  $('hintBtn').disabled = hints <= 0;
+}
+function intro(){
+  $('stage').replaceChildren(el('h2', { text: C.title }), el('p', { class: 'story', text: C.story }),
+    el('ul', {}, C.rules.map(function(r){ return el('li', { text: r }); })));
+  $('nextBtn').textContent = 'Start the first lock'; $('nextBtn').disabled = false;
+  $('nextBtn').onclick = function(){ lock = 0; task = 0; showTask(); };
+  paint();
+}
+function showTask(){
+  if (lock >= C.locks.length) return vault();
+  var l = C.locks[lock], t = l.tasks[task], key = lock + ':' + task;
+  var box = el('div');
+  box.append(el('p', { class: 'story', text: task === 0 ? l.story : 'Lock ' + (lock + 1) + ' · step ' + (task + 1) + ' of ' + l.tasks.length }));
+  if (task === 0) box.prepend(el('h2', { text: '🔒 Lock ' + (lock + 1) + ': ' + l.name }));
+  if (t.ctx) box.append(el('div', { class: 'ctx', html: t.ctx }));
+  box.append(el('p', { class: 'q', text: t.q }));
+  var fb = el('div'), grid = el('div', { class: 'opts' });
+  order(t.opts.length, t.q).forEach(function(k){
+    var b = el('button', { type: 'button', class: 'opt', text: t.opts[k] });
+    b.addEventListener('click', function(){
+      if (k === t.a) {
+        grid.querySelectorAll('button').forEach(function(x){ x.disabled = true; }); b.classList.add('right');
+        fb.replaceChildren(el('p', { class: 'fb ok', text: '✓ ' + (t.why || 'Correct!') }));
+        $('nextBtn').disabled = false;
+      } else { b.classList.add('wrong'); b.disabled = true; fb.replaceChildren(el('p', { class: 'fb no', text: 'The lock buzzes. ' + (t.nudge || 'Try another option.') })); }
+    });
+    grid.append(b);
+  });
+  box.append(grid, fb);
+  if (hintShown[key]) box.append(el('p', { class: 'fb no', text: '💡 ' + t.hint }));
+  $('stage').replaceChildren(box);
+  $('nextBtn').textContent = task + 1 < l.tasks.length ? 'Next step' : 'Open the lock'; $('nextBtn').disabled = true;
+  $('nextBtn').onclick = function(){
+    if (task + 1 < l.tasks.length) { task++; showTask(); }
+    else { opened[lock] = true; openMsg(); }
+  };
+  $('hintBtn').onclick = function(){ if (hints > 0 && !hintShown[key]) { hints--; hintShown[key] = true; showTask(); } };
+  paint(); window.scrollTo(0, 0);
+}
+function openMsg(){
+  var l = C.locks[lock];
+  $('stage').replaceChildren(el('h2', { text: '🔓 ' + l.name + ' is open!' }), el('p', { text: 'Your code number for this lock is:' }), el('div', { class: 'digit', text: String(l.digit) }), el('p', { class: 'story', text: l.done || 'Write it down. You will need it for the final door.' }));
+  $('nextBtn').textContent = lock + 1 < C.locks.length ? 'Go to the next lock' : 'Go to the final door'; $('nextBtn').disabled = false;
+  $('nextBtn').onclick = function(){ lock++; task = 0; showTask(); };
+  paint();
+}
+function vault(){
+  lock = C.locks.length;
+  var inp = el('input', { class: 'code', inputmode: 'numeric', maxlength: String(C.locks.length), 'aria-label': 'Door code' });
+  var fb = el('div');
+  var go = el('button', { type: 'button', class: 'opt', text: 'Try the code' });
+  go.addEventListener('click', function(){
+    if (inp.value.replace(/\D/g, '') === C.locks.map(function(l){ return l.digit; }).join('')) cert();
+    else fb.replaceChildren(el('p', { class: 'fb no', text: 'Not yet. Put the digits in lock order: lock 1 first.' }));
+  });
+  $('stage').replaceChildren(el('h2', { text: '🚪 ' + C.vaultName }), el('p', { text: C.vaultText }), inp, document.createTextNode(' '), go, fb);
+  $('nextBtn').textContent = 'Type the code above'; $('nextBtn').disabled = true;
+  paint();
+}
+function cert(){
+  $('stage').replaceChildren(el('div', { class: 'cert' }, [el('h2', { text: '🎉 ' + C.winTitle }), el('p', { text: C.winText }),
+    el('p', { text: 'Escaped by: ______________________   Date: ' + new Date().toLocaleDateString('en-GB') }),
+    el('p', { text: 'Hints used: ' + ((C.hints || 3) - hints) + ' of ' + (C.hints || 3) })]),
+    el('p', { class: 'story', text: C.bonus || '' }));
+  $('nextBtn').textContent = '🖨 Print my certificate'; $('nextBtn').disabled = false;
+  $('nextBtn').onclick = function(){ window.print(); };
+  window.__esc.escaped = true; paint();
+}
+$('ttl').textContent = C.title; document.title = C.title;
+$('aaBtn').onclick = function(){ document.body.classList.toggle('big'); };
+$('lightBtn').onclick = function(){ document.body.classList.toggle('light'); };
+$('readBtn').onclick = function(){ if (!('speechSynthesis' in window)) return; speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance($('stage').innerText); u.lang = 'en-GB'; u.rate = .9; speechSynthesis.speak(u); };
+window.__esc = { cfg: C };
+intro();
+})();
+</script>
+</body>
+</html>

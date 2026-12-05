@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<meta name="robots" content="noindex, nofollow">
+<meta name="author" content="Lesson resource">
+<meta name="creator" content="Lesson resource">
+<title>Christmas Cracker Science Quiz · Made by Matt</title>
+<style>
+:root{
+  --ink:#1e1c24;--soft:#57505c;--line:#d9cfd2;--red:#8f1528;--green:#186646;
+  --gold:#c98d24;--gold-bright:#f4cc6c;--card:#fffdf8;--surface:#faf3ea;
+  --fs:23px;--lh:1.44;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100vh}
+body{
+  font:var(--fs)/var(--lh) "Segoe UI",system-ui,-apple-system,Verdana,Arial,sans-serif;
+  color:var(--ink);
+  background:radial-gradient(ellipse at 50% 0%,#631727 0%,#3c0c17 55%,#21060c 100%);
+  display:flex;flex-direction:column;
+}
+body.big{--fs:28px}
+body.tint-white{--card:#ffffff;--surface:#f4f5f7}
+body.tint-cream{--card:#fdf8e8;--surface:#f4ebd0}
+body.tint-sage{--card:#f3faf4;--surface:#e4f0e6}
+body.tint-blue{--card:#f3f8fd;--surface:#e2ecf7}
+body.calm *,body.calm *::before,body.calm *::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
+[hidden]{display:none!important}
+.hide{display:none!important}
+
+/* Festive Burgundy Studio Header */
+header.arenaBar{
+  position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px 10px;padding:9px 18px;flex-wrap:wrap;
+  background:linear-gradient(135deg,#2a0810 0%,#4d1120 100%);color:#fff;
+  border-bottom:3px solid var(--gold);box-shadow:0 6px 22px rgba(0,0,0,.4);
+}
+.brandWrap{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}
+.brandEmblem{width:38px;height:38px;border-radius:11px;background:rgba(244,204,108,.18);border:1.5px solid rgba(244,204,108,.6);display:grid;place-items:center;flex:0 0 auto}
+.brandEmblem svg{width:24px;height:24px;display:block}
+.brandKicker{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.54em;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-bright);font-weight:800}
+.pathChip{background:var(--gold-bright);color:#26080f;padding:1px 8px;border-radius:999px;font-weight:900}
+.mbmBadge{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;padding:1px 8px;border-radius:999px;font-weight:700;text-transform:none}
+header.arenaBar h1{font-size:.82em;margin:2px 0 0;line-height:1.18;font-weight:850}
+.hdrTools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+header.arenaBar select,header.arenaBar button{
+  font:inherit;font-size:.6em;font-weight:700;padding:6px 10px;border-radius:9px;
+  border:1.5px solid rgba(255,255,255,.42);background:rgba(255,255,255,.11);color:#fff;cursor:pointer;min-height:38px;
+}
+header.arenaBar select option{color:#111;background:#fff}
+header.arenaBar button:hover{background:rgba(255,255,255,.24);border-color:#fff}
+header.arenaBar button[aria-pressed="true"],header.arenaBar button[aria-expanded="true"]{background:var(--gold-bright);color:#26080f;border-color:var(--gold-bright)}
+
+#qProg{height:5px;background:rgba(255,255,255,.14);width:100%}
+#qProgFill{height:100%;width:0%;background:linear-gradient(90deg,#f4cc6c,#fde68a);transition:width .25s ease}
+#thinkBar{height:4px;background:transparent;width:100%}
+#thinkFill{height:100%;width:0%;background:#3ddc84;transition:width .95s linear}
+
+.popWrap{position:relative}
+.popover{position:absolute;right:0;top:calc(100% + 8px);width:min(320px,92vw);background:#fff;color:var(--ink);border:2px solid var(--gold);border-radius:14px;padding:14px;box-shadow:0 16px 40px rgba(0,0,0,.4);z-index:60;font-size:17px}
+.popover h3{margin:0 0 7px;font-size:.82em;text-transform:uppercase;color:var(--soft)}
+.popGroup{margin-bottom:9px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.popGroup:last-child{margin-bottom:0;padding-bottom:0;border-bottom:0}
+.popRow{display:flex;flex-wrap:wrap;gap:6px}
+.popBtn{font:inherit;font-size:.8em;font-weight:700;padding:6px 10px;border-radius:9px;border:2px solid var(--line);background:#f9f5f0;color:var(--ink);cursor:pointer;min-height:36px}
+.popBtn[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+
+.drawerBack{position:fixed;inset:0;background:rgba(15,4,7,.72);z-index:70;display:flex;justify-content:flex-end;font-size:18px}
+.drawerPanel{width:min(520px,96vw);height:100%;overflow:auto;background:#fffdf8;color:var(--ink);padding:20px 22px 34px;border-left:5px solid var(--gold)}
+.drawerHead{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:2px solid var(--line);padding-bottom:10px;margin-bottom:14px}
+.drawerHead h2{margin:0;font-size:1.15em;color:#4a1019}
+.tBlock{background:#faf4ea;border:1.5px solid #dfd1be;border-left:5px solid var(--red);border-radius:10px;padding:10px 13px;margin:10px 0}
+.tBlock h4{margin:0 0 4px;font-size:.85em;text-transform:uppercase;color:var(--red)}
+.tBlock p,.tBlock li{font-size:.88em;margin:4px 0}
+
+#board{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:20px 18px 26px}
+.slide{
+  background:var(--card);border-radius:22px;border:4px solid var(--gold);
+  padding:24px 32px;max-width:1140px;width:100%;margin:auto;min-width:0;
+  box-shadow:0 20px 50px rgba(0,0,0,.48), inset 0 1px 0 rgba(255,255,255,.95);
+}
+.kicker{color:var(--red);font-weight:900;text-transform:uppercase;letter-spacing:.08em;font-size:.66em;margin:0 0 5px}
+.slide h2{margin:0 0 10px;font-size:1.42em;color:#380b14}
+.qtext{font-size:1.2em;font-weight:850;margin:6px 0 14px;line-height:1.32}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:11px}
+.opt{border:2.5px solid var(--line);border-radius:14px;padding:11px 16px;background:#fff;font-size:.96em;box-shadow:0 2px 6px rgba(0,0,0,.05)}
+.opt b{color:var(--red);margin-right:8px}
+.opt.right{border-color:var(--green);background:#e2f5eb;font-weight:850;color:#114e34}
+
+/* Mixed-Room 3-Tier Cards (Round 1!) */
+.tierGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:10px 0}
+@media(max-width:860px){.tierGrid{grid-template-columns:1fr}}
+.tierCard{background:#fff;border:2.5px solid var(--line);border-radius:15px;padding:13px 15px;display:flex;flex-direction:column;gap:8px}
+.tierCard.t-d{border-top:6px solid #186646}.tierCard.t-t{border-top:6px solid #1d4ed8}.tierCard.t-s{border-top:6px solid #7c3aed}
+.tierBadge{font-size:.64em;font-weight:900;text-transform:uppercase;letter-spacing:.07em;padding:2px 9px;border-radius:999px;width:fit-content}
+.t-d .tierBadge{background:#e2f5eb;color:#14532d}
+.t-t .tierBadge{background:#dbeafe;color:#1e3a8a}
+.t-s .tierBadge{background:#ede9fe;color:#5b21b6}
+.tierQ{font-weight:800;font-size:.86em;line-height:1.3}
+.tierOpts{display:grid;gap:5px;font-size:.74em}
+.tierOpt{padding:5px 9px;border:1.5px solid var(--line);border-radius:8px;background:var(--surface)}
+.tierOpt.right{background:#e2f5eb;border-color:var(--green);font-weight:800;color:#114e34}
+.tierWhy{font-size:.7em;color:var(--green);font-weight:700;border-top:1px solid var(--line);padding-top:6px}
+
+/* Animated Science Reveal Demos */
+.sciDemo{background:var(--surface);border:2px solid #decbb3;border-radius:14px;padding:12px 16px;margin:12px 0;text-align:center}
+.sciDemo svg{max-width:520px;width:100%;height:auto;display:block;margin:0 auto}
+.sciDemo p{margin:6px 0 0;font-size:.74em;font-weight:700;color:var(--soft)}
+@keyframes sparkPop{0%{transform:scale(.5);opacity:0}50%{transform:scale(1.18);opacity:1}100%{transform:scale(1);opacity:1}}
+.sparkAnim{transform-box:fill-box;transform-origin:center;animation:sparkPop .6s ease-out both}
+.gaugeWrap{background:#fff;border:2px solid #d5c5af;border-radius:12px;padding:11px 14px;margin:12px 0}
+.gaugeTrack{position:relative;height:28px;background:#ece6dc;border-radius:999px;overflow:hidden;margin:8px 0}
+.gaugeFill{height:100%;width:0%;background:linear-gradient(90deg,var(--red),var(--gold));border-radius:999px;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.gaugeMark{position:absolute;top:0;bottom:0;width:4px;background:#1e1c24;z-index:2}
+.gaugeLbl{font-size:.76em;font-weight:800;color:#380b14;margin:0}
+
+/* Answer, Clue, Bonus Probe, Scoreboard & Pull-Crackers */
+.ans{margin-top:14px;padding:12px 16px;border-radius:13px;background:#e2f5eb;border:2.5px solid var(--green);font-weight:800;color:#114e34}
+.ans .why{font-size:.8em;font-weight:600;margin-top:5px;color:#1b3b2c}
+.clueBox{margin-top:10px;padding:9px 14px;border-radius:11px;background:#fff4d4;border-left:5px solid var(--gold);font-size:.82em;font-weight:700;color:#5c3a04}
+.probeBox{margin-top:10px;padding:9px 14px;border-radius:11px;background:#eef2ff;border-left:5px solid #4f46e5;font-size:.78em;font-weight:700;color:#312e81}
+.teams{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px;align-items:center}
+.teams .lbl{font-size:.7em;color:var(--soft);font-weight:800}
+button.team{font:inherit;font-size:.72em;font-weight:750;padding:8px 14px;border-radius:11px;border:2.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;min-height:46px}
+button.team:hover:not(:disabled){border-color:var(--gold);background:#fffaf0}
+button.team.on{border-color:var(--green);background:#e2f5eb;color:#114e34;font-weight:850}
+button.team.starOn{border-color:#d97706;background:#fef3c7;color:#78350f}
+button.team.joker::after{content:" 🃏×2"}
+input.tname{font:inherit;font-size:.76em;padding:6px 10px;border-radius:9px;border:2px solid var(--line);width:11em}
+table.scores{border-collapse:collapse;width:100%;margin:10px 0;font-size:.82em;background:#fff}
+table.scores td,table.scores th{border:1.5px solid var(--line);padding:8px 12px;text-align:left}
+table.scores th{background:#f5ece1;color:#380b14;font-weight:800}
+.honours{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:12px 0}
+.honCard{background:linear-gradient(135deg,#fffbf0,#fef3d6);border:2px solid var(--gold);border-radius:14px;padding:11px 14px}
+.honCard small{display:block;font-size:.66em;text-transform:uppercase;letter-spacing:.07em;font-weight:800;color:var(--red)}
+.honCard b{font-size:.98em;color:#2b0910}
+
+/* Pull-a-Cracker Jokes */
+.crackerGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:12px}
+.crackerBtn{
+  font:inherit;font-size:.74em;font-weight:800;padding:12px 14px;border-radius:14px;
+  border:2.5px solid var(--gold);background:linear-gradient(135deg,#8f1528,#63111f);color:#fff;cursor:pointer;
+  text-align:center;transition:transform .15s;
+}
+.crackerBtn:hover{transform:scale(1.02)}
+.crackerPopped{background:#fff8e6;border:2px dashed var(--gold);border-radius:14px;padding:11px 14px;font-size:.76em;animation:sparkPop .35s ease-out both}
+.crackerPopped b{display:block;color:var(--red);margin-bottom:3px}
+
+.note{font-size:.7em;color:var(--soft)}
+footer{
+  position:sticky;bottom:0;z-index:20;display:flex;gap:10px;padding:10px 18px;
+  background:linear-gradient(180deg,#3b0d17,#24060d);border-top:2px solid var(--gold);align-items:center;flex-wrap:wrap;
+}
+footer button{font:inherit;font-size:.68em;padding:9px 18px;border-radius:10px;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.08);color:#fff;cursor:pointer;min-height:48px;font-weight:800}
+footer button:hover:not(:disabled){background:rgba(255,255,255,.2)}
+footer button.main{background:var(--gold-bright);border-color:var(--gold-bright);color:#26080f}
+footer button:disabled{opacity:.42;cursor:default}
+footer .spacer{flex:1}
+footer .tally{color:#fde6b8;font-size:.62em;font-weight:700}
+@media(max-width:710px){body{--fs:19px}#board{padding:9px}.slide{padding:14px}.opts{grid-template-columns:1fr}}
+</style>
+<style>#teachBtn,#teachDrawer{display:none!important}</style>
+</head>
+<body>
+<header class="arenaBar">
+  <div class="brandWrap">
+    <div class="brandEmblem"><svg viewBox="0 0 24 24" fill="none" stroke="#f4cc6c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9l4 3-4 3 2-3-2-3Z"/><path d="M20 9l-4 3 4 3-2-3 2-3Z"/><rect x="8" y="8" width="8" height="8" rx="2"/><path d="M12 4v2M12 18v2"/></svg></div>
+    <div class="brandTitles">
+      <div class="brandKicker"><span class="pathChip">CLASS QUIZ · FESTIVE SCIENCE</span><span class="mbmBadge">Made by Matt</span></div>
+      <h1 id="ttl">Christmas Cracker Science Quiz</h1>
+    </div>
+  </div>
+  <div class="hdrTools">
+    <select id="level" aria-label="Round 1 question tier"></select>
+    <button type="button" id="thinkBtn" aria-pressed="false" title="15-second Whiteboard Think Timer">⏳ 15s Boards</button>
+    <button type="button" id="readBtn" aria-pressed="false">🔊 Read</button>
+    <div class="popWrap">
+      <button type="button" id="dispBtn" aria-expanded="false" aria-controls="dispPop">⚙ Display</button>
+      <div class="popover" id="dispPop" hidden>
+        <div class="popGroup">
+          <h3>Card tint</h3>
+          <div class="popRow">
+            <button type="button" class="popBtn" data-tint="default" aria-pressed="true">Festive Ivory</button>
+            <button type="button" class="popBtn" data-tint="white" aria-pressed="false">White</button>
+            <button type="button" class="popBtn" data-tint="sage" aria-pressed="false">Sage</button>
+            <button type="button" class="popBtn" data-tint="blue" aria-pressed="false">Blue</button>
+          </div>
+        </div>
+        <div class="popGroup">
+          <h3>Accessibility</h3>
+          <div class="popRow">
+            <button type="button" class="popBtn" id="bigBtn" aria-pressed="false">Aa Bigger</button>
+            <button type="button" class="popBtn" id="calmBtn" aria-pressed="false">Calm motion</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <button type="button" id="teachBtn" aria-expanded="false" aria-controls="teachDrawer">👩‍🏫 Teacher</button>
+  </div>
+</header>
+<div id="qProg" aria-hidden="true"><div id="qProgFill"></div></div>
+<div id="thinkBar" aria-hidden="true"><div id="thinkFill"></div></div>
+
+<div id="board"><div class="slide" id="slide"></div></div>
+
+<footer>
+  <button type="button" id="backBtn">◀ Back</button>
+  <span class="tally" id="tally"></span>
+  <span class="spacer"></span>
+  <button type="button" id="clueBtn" class="hide">💡 Clue</button>
+  <button type="button" id="revealBtn">Reveal answer</button>
+  <button type="button" id="nextBtn" class="main">Next ▶</button>
+</footer>
+
+<div class="drawerBack" id="teachDrawer" hidden role="dialog" aria-modal="true" aria-labelledby="teachTitle">
+  <div class="drawerPanel">
+    <div class="drawerHead">
+      <h2 id="teachTitle">Teacher Quiz Host Notes &amp; Evidence</h2>
+      <button type="button" class="team" id="teachClose">Close ✕</button>
+    </div>
+    <div class="tBlock"><h4>Fun + Adaptive Inclusion</h4><p>In <b>🎄 Mixed Room</b> mode, Round 1 puts ◆, ▲ and ★ cards side by side so every table joins in at the right level of challenge, and switching the dropdown NEVER wipes team scores!</p></div>
+    <div class="tBlock"><h4>Anti-Shoutout Rhythm</h4><p>Hit <b>⏳ 15s Boards</b> so every pair talks quietly before holding whiteboards up together. Use <b>💡 Clue</b> if more than half the room looks stuck. After Reveal, award optional <b>★ Bonus Explain (+1)</b> stars for sharp verbal reasoning!</p></div>
+    <div class="tBlock"><h4>Live Class Evidence Snapshot</h4><div id="teachSnap"><p>Scores and Round 1 curriculum hit-rates will update here as you go.</p></div></div>
+  </div>
+</div>
+
+<script id="quiz-cfg" type="application/json">{"title": "Christmas Cracker Science Quiz", "kicker": "Class quiz · whiteboards ready", "levels": ["mixed", "diamond", "triangle", "star"], "levelNames": {"mixed": "🎄 Mixed room (◆ ▲ ★ together)", "diamond": "◆ questions", "triangle": "▲ questions", "star": "★ questions"}, "rules": ["Teams of two or three. Agree an answer during the 15-second Whiteboard Timer, write it down, and hold it up on the signal.", "Each team has one Joker (🃏×2) for the whole quiz. Use it at the start of a round to double that round.", "Use 🎄 Mixed room mode in Round 1 so ◆, ▲ and ★ teams can all join in together. Changing it never wipes the scores.", "The board tracks Total, Best Round, Best Comeback and optional ★ Bonus Science Explain stars."], "jokes": [["What do Christmas trees and bad knitters have in common?", "They both drop their needles."], ["What do you get if you cross a bell with a skunk?", "Jingle smells."], ["Why was the snowman looking through the carrots?", "He was picking his nose."], ["What is every elf's favourite music?", "Wrap."]], "rounds": [{"title": "Our science this term", "blurb": "Five questions on what we have learned. Pick one symbol or Mixed Room at the top, switching NEVER wipes scores!", "byLevel": {"diamond": [{"q": "Which animal has a backbone?", "opts": ["Worm", "Dog", "Snail"], "a": 1, "clue": "Think about bones inside the back, a shell sits outside.", "why": "Dogs have a backbone. Worms and snails do not.", "probe": "Does a snail’s hard shell count as a backbone? Why not?"}, {"q": "Muscles move bones by…", "opts": ["pulling", "pushing", "melting"], "a": 0, "clue": "Think of a rope or cord getting shorter.", "why": "Muscles pull on bones. They work in pairs.", "probe": "If one muscle pulls to bend your elbow, how does your arm straighten again?"}, {"q": "Which food helps you grow and repair?", "opts": ["Bread", "Chicken", "An apple"], "a": 1, "clue": "Look for the food rich in protein.", "why": "Chicken has protein, which helps the body grow and repair.", "probe": "Name one plant food (like beans or nuts) that also supplies protein."}, {"q": "A food chain starts with…", "opts": ["the fox", "a plant", "the rabbit"], "a": 1, "clue": "Which living thing makes its own food using sunlight?", "why": "A food chain starts with a plant, like grass. Then grass → rabbit → fox.", "probe": "What does the arrow in Grass → Rabbit show?"}, {"q": "Refilling a water bottle is…", "opts": ["Use again", "Recycle", "Use less"], "a": 0, "clue": "Is it still the exact same bottle?", "why": "You use the same bottle again.", "probe": "How is recycling a plastic bottle different from refilling it?"}], "triangle": [{"q": "Why do we have day and night?", "opts": ["The Earth spins", "The Sun goes round us", "The Moon covers the Sun"], "a": 0, "clue": "Does the Sun move across space, or does Earth turn?", "why": "The Earth spins once every 24 hours. The side facing the Sun has day.", "probe": "If it is midday here, what is happening on the opposite side of Earth?"}, {"q": "Which planet is nearest the Sun?", "opts": ["Venus", "Mercury", "Mars"], "a": 1, "clue": "It has the shortest orbit, only 88 Earth days.", "why": "Mercury, then Venus, Earth and Mars.", "probe": "Does a planet further from the Sun take longer or less time to orbit?"}, {"q": "Why can we see the Moon?", "opts": ["It makes its own light", "It reflects light from the Sun", "It is on fire"], "a": 1, "clue": "Only stars like the Sun make their own light.", "why": "The Moon reflects sunlight.", "probe": "What shiny Christmas decoration also reflects light instead of making it?"}, {"q": "Which surface has the lowest friction?", "opts": ["Sandpaper", "Carpet", "Ice"], "a": 2, "clue": "Which surface is easiest to slide on?", "why": "Ice is smooth and slippery, so things slide on it.", "probe": "Would a toy car stop in a SHORTER or LONGER distance on sandpaper?"}, {"q": "In a fair test you change…", "opts": ["one thing", "two things", "everything"], "a": 0, "clue": "Keep all control variables identical so you know what caused the result.", "why": "Change one thing and keep everything else the same.", "probe": "In a car-ramp test, name two things you must keep the same."}], "star": [{"q": "Which part of a cell contains the genetic material?", "opts": ["Nucleus", "Cell membrane", "Cytoplasm", "Cell wall"], "a": 0, "clue": "It controls the cell’s activities and holds DNA.", "why": "The nucleus holds the genetic material (DNA).", "probe": "Where is DNA found in a bacterial cell that has NO nucleus?"}, {"q": "Where in a cell does most aerobic respiration happen?", "opts": ["Ribosomes", "Mitochondria", "Chloroplasts", "Vacuole"], "a": 1, "clue": "They release energy from glucose for active transport and movement.", "why": "Mitochondria release energy by aerobic respiration.", "probe": "Why do muscle cells and root hair cells contain lots of mitochondria?"}, {"q": "Diffusion is the net movement of particles from…", "opts": ["low to high concentration", "high to low concentration", "cold to hot", "small to big cells"], "a": 1, "clue": "Particles spread down a concentration gradient passively.", "why": "Particles spread from where there are many to where there are few.", "probe": "Which transport process moves particles LOW → HIGH using energy?"}, {"q": "Enzymes are biological…", "opts": ["catalysts", "hormones", "cells", "minerals"], "a": 0, "clue": "They speed up reactions without being used up.", "why": "Enzymes speed up reactions without being used up.", "probe": "Why is it wrong to say extreme pH ‘kills’ an enzyme?"}, {"q": "Mitosis makes…", "opts": ["two identical cells", "four different cells", "one bigger cell", "sex cells only"], "a": 0, "clue": "Used for growth and repair of body tissues.", "why": "Mitosis makes two genetically identical cells for growth and repair.", "probe": "What must happen to DNA inside the cell BEFORE mitosis splits it?"}]}}, {"title": "The science of Christmas", "blurb": "Festive physics, chemistry & biology, watch the animated science demo on every reveal!", "qs": [{"q": "Tinsel and baubles shine because they ___ light.", "opts": ["reflect", "make", "eat", "freeze"], "a": 0, "clue": "Are shiny baubles glowing in pitch darkness with no light source?", "why": "Shiny surfaces reflect light, just like the Moon reflects sunlight.", "probe": "What would a bauble look like inside a completely dark box?"}, {"q": "Some old fairy lights all go out when one bulb breaks. Why?", "opts": ["The circuit is broken, so the current stops", "The other bulbs get sad", "The plug gets too cold", "The tree soaks up the power"], "a": 0, "clue": "In a single loop, electric current needs an unbroken path.", "why": "In a series circuit there is one path. Break it and nothing lights.", "probe": "What type of circuit lets modern fairy lights stay on if one bulb fails? ", "viz": "lights"}, {"q": "Which gas do we breathe out that a Christmas tree takes in?", "opts": ["Oxygen", "Carbon dioxide", "Helium", "Steam"], "a": 1, "clue": "Plants use this gas in photosynthesis.", "why": "Plants take in carbon dioxide to make food.", "probe": "Which useful gas do trees release back into the air during daylight?"}, {"q": "A cracker bangs when you pull it. What makes the snap strip go off?", "opts": ["Friction as the strip is pulled", "Magnets", "Sound from your hands", "The paper hat"], "a": 0, "clue": "Two rough coated strips rub sharply past each other.", "why": "Rubbing the strip makes friction, which sets off a tiny amount of chemical.", "probe": "Why does rubbing your hands together on a frosty day warm them up?", "viz": "cracker"}, {"q": "Why do woolly hats keep you warm?", "opts": ["They trap air, which keeps heat in", "Wool makes its own heat", "They block the wind only", "They pull heat from the Sun"], "a": 0, "clue": "Look closely at the tiny gaps between wool fibres.", "why": "Trapped air is a good insulator, so less heat escapes.", "probe": "Why does wearing two thin jumpers often keep you warmer than one tight thin layer?", "viz": "hat"}]}, {"title": "Higher or lower?", "blurb": "Write HIGHER or LOWER on your whiteboard, then watch the live comparison bar sweep to the true science figure!", "qs": [{"q": "Sunlight takes time to reach Earth. Is it higher or lower than 1 hour?", "opts": ["Higher", "Lower"], "a": 1, "clue": "Light travels at 300,000 km every second!", "why": "Lower. It takes about 8 minutes.", "gauge": {"val": 8, "mark": 60, "max": 75, "unit": "min", "lbl": "Sunlight journey (~8 min) vs 60 min mark"}}, {"q": "The Moon takes days to go round the Earth. Higher or lower than 20 days?", "opts": ["Higher", "Lower"], "a": 0, "clue": "Think of roughly how long one month is.", "why": "Higher. About 27 days, roughly a month.", "gauge": {"val": 27, "mark": 20, "max": 35, "unit": "days", "lbl": "Moon orbit (~27 days) vs 20 day mark"}}, {"q": "The North Pole in winter: is the temperature higher or lower than minus 10 °C?", "opts": ["Higher", "Lower"], "a": 1, "clue": "In polar winter there is zero sunlight for months!", "why": "Lower. It is often colder than minus 30 °C.", "gauge": {"val": 30, "mark": 10, "max": 40, "unit": "°C below 0", "lbl": "Polar winter (~ -30 °C) is MUCH colder than -10 °C"}}, {"q": "A reindeer can sprint. Higher or lower than 30 km per hour?", "opts": ["Higher", "Lower"], "a": 0, "clue": "Reindeer are built to outrun Arctic wolves!", "why": "Higher. Reindeer can sprint at about 60 to 80 km per hour.", "gauge": {"val": 70, "mark": 30, "max": 90, "unit": "km/h", "lbl": "Reindeer sprint (~70 km/h) vs 30 km/h mark"}}, {"q": "Earth takes days to go round the Sun. Higher or lower than 300 days?", "opts": ["Higher", "Lower"], "a": 0, "clue": "How many days make one full year?", "why": "Higher. 365 days, which is one year.", "gauge": {"val": 365, "mark": 300, "max": 420, "unit": "days", "lbl": "Earth orbit (365 days) vs 300 day mark"}}]}, {"title": "Odd one out", "blurb": "Which one does not belong, AND earn a ★ Bonus Star by explaining WHY in one crisp sentence!", "qs": [{"q": "Mercury · Venus · the Moon · Mars", "opts": ["Mercury", "Venus", "The Moon", "Mars"], "a": 2, "clue": "Check what each one orbits.", "why": "The Moon is not a planet. It goes round the Earth.", "probe": "What do Mercury, Venus and Mars all orbit?"}, {"q": "Fish · frog · worm · dog", "opts": ["Fish", "Frog", "Worm", "Dog"], "a": 2, "clue": "Check inside their bodies for a row of bones.", "why": "The worm has no backbone.", "probe": "Name one more invertebrate (animal without a backbone)."}, {"q": "Sandpaper · carpet · ice · rubber sole", "opts": ["Sandpaper", "Carpet", "Ice", "Rubber sole"], "a": 2, "clue": "Think about high friction vs low friction.", "why": "Ice has low friction. The others grip.", "probe": "Why do winter boots have deep rubber tread?"}, {"q": "Bread · rice · pasta · chicken", "opts": ["Bread", "Rice", "Pasta", "Chicken"], "a": 3, "clue": "Think starch for energy vs protein for growth and repair.", "why": "Chicken is mainly protein. The others mainly give energy.", "probe": "Which nutrient is high in bread, rice and pasta?"}, {"q": "Wind power · solar power · burning coal · planting trees", "opts": ["Wind power", "Solar power", "Burning coal", "Planting trees"], "a": 2, "clue": "Which one ADDS greenhouse gases instead of cutting them?", "why": "Burning coal adds greenhouse gases. The others help cut them.", "probe": "How does planting trees help cut carbon dioxide in the air?"}]}, {"title": "Winter wonders", "blurb": "Final festive round, watch out for the snowflake crystal reveal at the end!", "qs": [{"q": "Which plant with white berries do people hang up at Christmas?", "opts": ["Holly", "Mistletoe", "Ivy", "Fern"], "a": 1, "clue": "Holly has red berries, look for the white-berry plant.", "why": "Mistletoe has white berries. Holly has red berries.", "probe": "Why do plants grow bright berries? (Seed dispersal by birds!)"}, {"q": "Why do you see a little cloud when you breathe out on a frosty morning?", "opts": ["Water vapour in your breath cools and turns into tiny droplets", "Your breath freezes into snow", "Dust comes out of your lungs", "The cold air catches fire"], "a": 0, "clue": "Think of the change of state from gas (vapour) to liquid droplets.", "why": "Warm water vapour condenses into tiny water droplets in the cold air.", "probe": "What is the scientific name for gas cooling into liquid? (Condensation!)"}, {"q": "Why do we grit icy roads with salt?", "opts": ["Salt helps ice melt and adds grip", "Salt makes roads warmer than the Sun", "Salt is cheaper than snow", "Salt stops rain"], "a": 0, "clue": "Think about melting point AND friction.", "why": "Salt lowers the freezing point, and grit adds friction.", "probe": "Why does grit make tyres stop in a shorter distance on icy tarmac?"}, {"q": "On the shortest day of the year, we get…", "opts": ["the fewest hours of daylight", "the most hours of daylight", "no night at all", "two sunrises"], "a": 0, "clue": "Think of late December afternoons in the UK.", "why": "In December our half of the Earth leans away from the Sun.", "probe": "What season is happening in Australia during December? (Summer!)"}, {"q": "How many points does a snowflake crystal have?", "opts": ["Four", "Five", "Six", "Eight"], "a": 2, "clue": "Water molecules lock together in hexagons when they freeze!", "why": "Water freezes into six-sided ice crystals, so snowflakes have six points.", "probe": "What 2D shape has six sides?", "viz": "snowflake"}]}]}</script>
+<script>
+(function(){
+'use strict';
+var CFG = JSON.parse(document.getElementById('quiz-cfg').textContent);
+var $ = function(id){ return document.getElementById(id); };
+function el(tag, a, kids){
+  var e = document.createElement(tag);
+  for(var k in (a||{})){
+    if(k==='text') e.textContent=a[k];
+    else if(k==='html') e.innerHTML=a[k];
+    else e.setAttribute(k,a[k]);
+  }
+  (kids||[]).forEach(function(c){ if(c) e.append(c); });
+  return e;
+}
+
+var level = 'mixed';
+var teams = ['Team Star', 'Team Bell', 'Team Holly', 'Team Frost'].map(function(n){ return { name:n, on:true, joker:null, pts:{}, bonus:{} }; });
+var steps = [], at = 0, revealed = {}, clued = {}, poppedJokes = {};
+var thinkT = null, thinkLeft = 0, speaking = false;
+
+function stopThink(){
+  if(thinkT){ clearInterval(thinkT); thinkT=null; }
+  thinkLeft=0; $('thinkBtn').textContent='⏳ 15s Boards'; $('thinkBtn').setAttribute('aria-pressed','false'); $('thinkFill').style.width='0%';
+}
+function stopSpeak(){
+  if('speechSynthesis' in window) speechSynthesis.cancel();
+  speaking=false; $('readBtn').textContent='🔊 Read'; $('readBtn').setAttribute('aria-pressed','false');
+}
+
+function plan(){
+  steps = [{ k:'setup' }];
+  CFG.rounds.forEach(function(r, ri){
+    steps.push({ k:'round', r:ri });
+    var count = r.byLevel ? r.byLevel.diamond.length : r.qs.length;
+    for(var qi=0; qi<count; qi++) steps.push({ k:'q', r:ri, q:qi });
+    steps.push({ k:'roundEnd', r:ri });
+  });
+  steps.push({ k:'final' });
+}
+function live(){ return teams.filter(function(t){ return t.on; }); }
+function pts(t){ var s=0; for(var k in t.pts) s+=t.pts[k]; for(var b in t.bonus) s+=t.bonus[b]; return s; }
+function roundPts(t, ri){ var s=0; for(var k in t.pts) if(+k.split(':')[0]===ri) s+=t.pts[k]; for(var b in t.bonus) if(+b.split(':')[0]===ri) s+=t.bonus[b]; return s; }
+function secondHalfPts(t){ return roundPts(t,3) + roundPts(t,4); }
+function award(t, ri, qi, on){ var key=ri+':'+qi; if(on) t.pts[key]=(t.joker===ri?2:1); else delete t.pts[key]; }
+function awardBonus(t, ri, qi, on){ var key=ri+':'+qi; if(on) t.bonus[key]=1; else delete t.bonus[key]; }
+function tally(){ $('tally').textContent = live().map(function(t){ return t.name + ' ' + pts(t); }).join('   ·   '); }
+
+function renderScienceDemo(kind, isRevealed){
+  var box = el('div', { class:'sciDemo' });
+  if(kind === 'lights'){
+    var lit = !isRevealed;
+    var cols = ['#ef4444','#f59e0b','#3b82f6','#22c55e','#a855f7'];
+    var bulbs = '';
+    for(var i=0;i<5;i++){
+      var x = 70 + i*95, broken = isRevealed && i===2;
+      bulbs += '<line x1="'+x+'" y1="30" x2="'+x+'" y2="48" stroke="#334155" stroke-width="3"/>';
+      bulbs += '<circle cx="'+x+'" cy="64" r="18" fill="'+(lit?cols[i]:'#cbd5e1')+'" stroke="'+(broken?'#dc2626':'#334155')+'" stroke-width="3"/>';
+      if(broken) bulbs += '<path d="M'+(x-10)+' 54 L'+(x+10)+' 74 M'+(x+10)+' 54 L'+(x-10)+' 74" stroke="#dc2626" stroke-width="4" class="sparkAnim"/>';
+    }
+    box.innerHTML = '<svg viewBox="0 0 520 105" role="img" aria-label="'+(lit?'Five glowing series fairy lights':'Bulb 3 broke, breaking the circuit so all five lights went out')+'"><path d="M30 30 Q260 15 490 30" fill="none" stroke="#334155" stroke-width="4"/>'+bulbs+'</svg><p>'+(isRevealed?'⚡ Bulb 3 broke → single loop broken → current stops everywhere!':'Series string: one continuous path through all 5 bulbs.')+'</p>';
+  } else if(kind === 'cracker'){
+    box.innerHTML = '<svg viewBox="0 0 520 100" role="img" aria-label="Christmas cracker snap strip rubbing with friction"><rect x="40" y="38" width="190" height="24" rx="5" fill="#b91c1c"/><rect x="290" y="38" width="190" height="24" rx="5" fill="#15803d"/><rect x="195" y="45" width="130" height="10" fill="#d97706"/>'+(isRevealed?'<polygon class="sparkAnim" points="260,12 270,36 296,34 274,50 286,76 260,60 234,76 246,50 224,34 250,36" fill="#facc15" stroke="#dc2626" stroke-width="2.5"/>':'<text x="260" y="84" text-anchor="middle" font-size="15" font-weight="bold" fill="#57505c">← Pull strips apart →</text>')+'</svg><p>'+(isRevealed?'💥 Friction between the rubbing strips heats and triggers the tiny snap!':'Pulling drags two rough coated strips across each other.')+'</p>';
+  } else if(kind === 'hat'){
+    box.innerHTML = '<svg viewBox="0 0 520 105" role="img" aria-label="Woolly hat trapping pockets of still warm air"><path d="M160 85 Q165 20 260 20 Q355 20 360 85 Z" fill="#991b1b" stroke="#450a0a" stroke-width="3"/><circle cx="260" cy="14" r="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/><rect x="152" y="74" width="216" height="18" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>'+(isRevealed?'<g class="sparkAnim" fill="#fde047" stroke="#ca8a04" stroke-width="1.5"><circle cx="205" cy="58" r="9"/><circle cx="240" cy="46" r="9"/><circle cx="280" cy="46" r="9"/><circle cx="315" cy="58" r="9"/><text x="260" y="68" text-anchor="middle" font-size="12" font-weight="bold" fill="#fff">Trapped Air Pockets</text></g>':'')+'</svg><p>'+(isRevealed?'🧣 Trapped still air is an insulator, it slows heat escaping from your head!':'Zoom inside knitted wool fibres…')+'</p>';
+  } else if(kind === 'snowflake'){
+    var arms = '';
+    for(var a=0;a<6;a++){
+      arms += '<g transform="rotate('+(a*60)+' 260 55)"><line x1="260" y1="55" x2="260" y2="12" stroke="#0284c7" stroke-width="4" stroke-linecap="round"/><line x1="260" y1="28" x2="248" y2="18" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/><line x1="260" y1="28" x2="272" y2="18" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/></g>';
+    }
+    box.innerHTML = '<svg viewBox="0 0 520 110" role="img" aria-label="Six-pointed hexagonal ice crystal snowflake">'+(isRevealed?'<g class="sparkAnim">'+arms+'<circle cx="260" cy="55" r="7" fill="#0369a1"/></g>':'<circle cx="260" cy="55" r="14" fill="none" stroke="#94a3b8" stroke-dasharray="4 4" stroke-width="2"/><text x="260" y="96" text-anchor="middle" font-size="14" fill="#57505c">Crystal reveals on answer…</text>')+'</svg><p>'+(isRevealed?'❄️ Hexagonal water-molecule bonding gives every snowflake crystal 6 points!':'Water molecules freeze into a repeating crystal shape.')+'</p>';
+  }
+  return box;
+}
+
+function renderGauge(g, isRevealed){
+  var wrap = el('div', { class:'gaugeWrap' });
+  var markPct = Math.min(95, Math.max(5, Math.round(g.mark / g.max * 100)));
+  var valPct = Math.min(98, Math.max(4, Math.round(g.val / g.max * 100)));
+  var tr = el('div', { class:'gaugeTrack' }, [
+    el('div', { class:'gaugeFill', style:'width:' + (isRevealed ? valPct : 0) + '%' }),
+    el('div', { class:'gaugeMark', style:'left:' + markPct + '%', title:'Benchmark: ' + g.mark })
+  ]);
+  wrap.append(el('p', { class:'gaugeLbl', text: isRevealed ? g.lbl : 'Benchmark mark: ' + g.mark + ' ' + g.unit + ', will the true bar land higher or lower?' }), tr);
+  return wrap;
+}
+
+function updateTeacherSnap(){
+  var snap = $('teachSnap');
+  var r1Rev = 0;
+  for(var i=0;i<5;i++) if(revealed['0:'+i]) r1Rev++;
+  var rows = live().map(function(t){ return '<li><b>'+t.name+':</b> '+pts(t)+' pts (R1: '+roundPts(t,0)+', Bonus ★: '+Object.keys(t.bonus).length+')</li>'; }).join('');
+  snap.innerHTML = '<p>Round 1 cards completed: <b>'+r1Rev+' / 5</b> · Current set: <b>'+CFG.levelNames[level]+'</b></p><ul>'+rows+'</ul>';
+}
+
+function show(){
+  stopThink(); stopSpeak();
+  var s = steps[at], slide = $('slide');
+  slide.replaceChildren();
+  $('revealBtn').classList.add('hide');
+  $('clueBtn').classList.add('hide');
+  $('backBtn').disabled = at === 0;
+  $('nextBtn').textContent = 'Next ▶';
+  $('nextBtn').disabled = false;
+  $('qProgFill').style.width = Math.round(at / Math.max(1, steps.length - 1) * 100) + '%';
+
+  if(s.k === 'setup'){
+    slide.append(el('p', { class:'kicker', text:CFG.kicker }), el('h2', { text:CFG.title }));
+    CFG.rules.forEach(function(r){ slide.append(el('p', { text:'• ' + r })); });
+    var box = el('div', { class:'teams' }, [el('span', { class:'lbl', text:'Teams (rename or toggle on/off):' })]);
+    teams.forEach(function(t){
+      var inp = el('input', { class:'tname', value:t.name, 'aria-label':'Team name' });
+      inp.oninput = function(){ t.name = inp.value || 'Team'; tally(); };
+      var tog = el('button', { type:'button', class:'team' + (t.on?' on':''), text:t.on?'In':'Off' });
+      tog.onclick = function(){ if(t.on && live().length<=1)return; t.on=!t.on; show(); };
+      box.append(el('span', {}, [inp, document.createTextNode(' '), tog]));
+    });
+    slide.append(box);
+    $('nextBtn').textContent = 'Start the quiz ▶';
+  }
+
+  if(s.k === 'round'){
+    var r = CFG.rounds[s.r];
+    slide.append(el('p', { class:'kicker', text:'Round ' + (s.r+1) + ' of ' + CFG.rounds.length }), el('h2', { text:r.title }));
+    if(r.blurb) slide.append(el('p', { text:r.blurb }));
+    var jb = el('div', { class:'teams' }, [el('span', { class:'lbl', text:'Use your Joker (🃏×2 doubles this round, once per quiz):' })]);
+    live().forEach(function(t){
+      var used = t.joker !== null && t.joker !== s.r;
+      var b = el('button', { type:'button', class:'team' + (t.joker===s.r?' on joker':''), text:t.name + (used?' (used)':'') });
+      if(used) b.disabled = true;
+      b.onclick = function(){ t.joker = t.joker===s.r ? null : s.r; show(); };
+      jb.append(b);
+    });
+    slide.append(jb);
+  }
+
+  if(s.k === 'q'){
+    var rq = CFG.rounds[s.r], key = s.r + ':' + s.q, isRev = !!revealed[key];
+    var isMixedR1 = rq.byLevel && level === 'mixed';
+    var qCount = rq.byLevel ? rq.byLevel.diamond.length : rq.qs.length;
+    slide.append(el('p', { class:'kicker', text:rq.title + ' · question ' + (s.q+1) + ' of ' + qCount }));
+
+    if(isMixedR1){
+      slide.append(el('p', { class:'qtext', text:'Mixed-Room Tiered Question ' + (s.q+1) + ', each team answers the card with their symbol!' }));
+      var tg = el('div', { class:'tierGrid' });
+      [['diamond','◆ card','t-d'],['triangle','▲ card','t-t'],['star','★ card','t-s']].forEach(function(meta){
+        var item = rq.byLevel[meta[0]][s.q];
+        var tc = el('div', { class:'tierCard ' + meta[2] }, [
+          el('span', { class:'tierBadge', text:meta[1] }),
+          el('div', { class:'tierQ', text:item.q })
+        ]);
+        var to = el('div', { class:'tierOpts' });
+        item.opts.forEach(function(op, oi){
+          to.append(el('div', { class:'tierOpt' + (isRev && oi===item.a ? ' right' : ''), text:'ABCD'[oi] + ' · ' + op }));
+        });
+        tc.append(to);
+        if(clued[key] && !isRev) tc.append(el('div', { class:'clueBox', style:'margin:4px 0 0;font-size:.68em', text:'💡 ' + item.clue }));
+        if(isRev) tc.append(el('div', { class:'tierWhy', text:'✓ ' + item.why }));
+        tg.append(tc);
+      });
+      slide.append(tg);
+    } else {
+      var q = rq.byLevel ? rq.byLevel[level][s.q] : rq.qs[s.q];
+      slide.append(el('p', { class:'qtext', text:q.q }));
+      if(q.viz) slide.append(renderScienceDemo(q.viz, isRev));
+      if(q.gauge) slide.append(renderGauge(q.gauge, isRev));
+      var g = el('div', { class:'opts' });
+      q.opts.forEach(function(o, i){
+        g.append(el('div', { class:'opt' + (isRev && i===q.a ? ' right' : '') }, [el('b', { text:'ABCD'[i] }), document.createTextNode(o)]));
+      });
+      slide.append(g);
+      if(clued[key] && !isRev && q.clue) slide.append(el('div', { class:'clueBox', text:'💡 Clue: ' + q.clue }));
+      if(isRev){
+        slide.append(el('div', { class:'ans' }, [
+          el('div', { text:'✓ Answer: ' + 'ABCD'[q.a] + ' · ' + q.opts[q.a] }),
+          el('div', { class:'why', text:q.why })
+        ]));
+        if(q.probe) slide.append(el('div', { class:'probeBox', text:'★ Bonus Science Probe (+1 star for a sharp explanation): ' + q.probe }));
+      }
+    }
+
+    if(!isRev){
+      slide.append(el('p', { class:'note', text:'Tap ⏳ 15s Boards for quiet team thinking. Hold whiteboards up together before pressing Reveal answer!' }));
+      $('revealBtn').classList.remove('hide');
+      $('clueBtn').classList.remove('hide');
+      $('clueBtn').disabled = !!clued[key];
+      $('nextBtn').disabled = true; // Deliberate Reveal Lock: no accidental Spacebar skips!
+    } else {
+      var tb = el('div', { class:'teams' }, [el('span', { class:'lbl', text:'Correct answer points:' })]);
+      live().forEach(function(t){
+        var on = !!t.pts[key];
+        var b = el('button', { type:'button', class:'team' + (on?' on':'') + (t.joker===s.r?' joker':''), text:t.name + (on?' +'+(t.joker===s.r?2:1):'') });
+        b.onclick = function(){ award(t, s.r, s.q, !t.pts[key]); show(); };
+        tb.append(b);
+      });
+      var bb = el('div', { class:'teams' }, [el('span', { class:'lbl', text:'★ Bonus Explain star (+1):' })]);
+      live().forEach(function(t){
+        var on = !!t.bonus[key];
+        var b = el('button', { type:'button', class:'team' + (on?' starOn':''), text:t.name + (on?' ★ +1':' ★') });
+        b.onclick = function(){ awardBonus(t, s.r, s.q, !t.bonus[key]); show(); };
+        bb.append(b);
+      });
+      slide.append(tb, bb);
+    }
+  }
+
+  if(s.k === 'roundEnd'){
+    var re = CFG.rounds[s.r];
+    slide.append(el('p', { class:'kicker', text:'End of round ' + (s.r+1) }), el('h2', { text:re.title + ' · Standings' }));
+    var t = el('table', { class:'scores' }, [el('tr', {}, [el('th', { text:'Team' }), el('th', { text:'This round' }), el('th', { text:'Total' })])]);
+    live().slice().sort(function(a,b){return pts(b)-pts(a);}).forEach(function(tm){
+      t.append(el('tr', {}, [el('td', { text:tm.name + (tm.joker===s.r?' 🃏':'') }), el('td', { text:String(roundPts(tm, s.r)) }), el('td', { text:String(pts(tm)) })]));
+    });
+    slide.append(t);
+  }
+
+  if(s.k === 'final'){
+    var L = live().slice().sort(function(a,b){ return pts(b) - pts(a); });
+    var topPts = L.length ? pts(L[0]) : 0;
+    var winners = L.filter(function(x){ return pts(x) === topPts; });
+    slide.append(
+      el('p', { class:'kicker', text:'Final Podium' }),
+      el('h2', { text:'🏆 ' + (winners.length > 1 ? 'Joint Champions: ' + winners.map(function(w){return w.name;}).join(' & ') + '!' : (L[0] ? L[0].name + ' win the Science Cracker Trophy!' : '')) })
+    );
+    // Calculate Best Round & Best Comeback
+    var bestR = { team:'—', val:0, r:'' };
+    live().forEach(function(tm){ CFG.rounds.forEach(function(rm, ri){ var v=roundPts(tm,ri); if(v>bestR.val){bestR={team:tm.name,val:v,r:rm.title};} }); });
+    var comeback = live().slice().sort(function(a,b){ return secondHalfPts(b) - secondHalfPts(a); })[0];
+    slide.append(el('div', { class:'honours' }, [
+      el('div', { class:'honCard' }, [el('small', { text:'🔥 Best Single Round' }), el('b', { text:bestR.val ? bestR.team + ' (' + bestR.val + ' pts · ' + bestR.r + ')' : '—' })]),
+      el('div', { class:'honCard' }, [el('small', { text:'🚀 Best Comeback (Rounds 4–5)' }), el('b', { text:comeback ? comeback.name + ' (' + secondHalfPts(comeback) + ' pts)' : '—' })])
+    ]));
+    var ft = el('table', { class:'scores' }, [el('tr', {}, [el('th', { text:'Team' }), el('th', { text:'Total' }), el('th', { text:'Bonus ★' })])]);
+    L.forEach(function(tm){ ft.append(el('tr', {}, [el('td', { text:tm.name }), el('td', { text:String(pts(tm)) }), el('td', { text:String(Object.keys(tm.bonus).length) })])); });
+    slide.append(ft);
+
+    // Pull-a-Cracker Interactive Jokes!
+    slide.append(el('p', { class:'note', style:'margin-top:14px;font-weight:800', text:'🎁 Pull a Christmas Cracker for each team!' }));
+    var cg = el('div', { class:'crackerGrid' });
+    CFG.jokes.forEach(function(j, i){
+      if(poppedJokes[i]){
+        cg.append(el('div', { class:'crackerPopped' }, [el('b', { text:'💥 ' + j[0] }), document.createTextNode(j[1])]));
+      } else {
+        var cb = el('button', { type:'button', class:'crackerBtn', text:'🎉 Pull Cracker ' + (i+1) + ' ◄══►' });
+        cb.onclick = function(){ poppedJokes[i] = true; show(); };
+        cg.append(cb);
+      }
+    });
+    slide.append(cg);
+    $('nextBtn').textContent = 'Start again';
+  }
+  tally(); updateTeacherSnap();
+  window.__quiz.step = s;
+}
+
+$('clueBtn').onclick = function(){ var s=steps[at]; clued[s.r+':'+s.q]=true; show(); };
+$('revealBtn').onclick = function(){ var s=steps[at]; revealed[s.r+':'+s.q]=true; show(); };
+$('nextBtn').onclick = function(){
+  if(steps[at].k==='final'){ teams.forEach(function(t){t.pts={};t.bonus={};t.joker=null;}); revealed={}; clued={}; poppedJokes={}; at=0; show(); return; }
+  if(steps[at].k==='q' && !revealed[steps[at].r+':'+steps[at].q]) return;
+  at = Math.min(at+1, steps.length-1); show();
+};
+$('backBtn').onclick = function(){ at = Math.max(0, at-1); show(); };
+
+$('thinkBtn').onclick = function(){
+  if(thinkT){ stopThink(); return; }
+  thinkLeft=15; this.setAttribute('aria-pressed','true'); this.textContent='⏳ 15s…'; $('thinkFill').style.width='100%';
+  thinkT = setInterval(function(){
+    thinkLeft--;
+    if(thinkLeft<=0){ clearInterval(thinkT); thinkT=null; $('thinkBtn').textContent='✓ Boards UP!'; $('thinkBtn').setAttribute('aria-pressed','false'); $('thinkFill').style.width='0%'; return; }
+    $('thinkBtn').textContent='⏳ '+thinkLeft+'s…'; $('thinkFill').style.width=Math.round((thinkLeft/15)*100)+'%';
+  }, 1000);
+};
+$('readBtn').onclick = function(){
+  if(!('speechSynthesis' in window)) return;
+  if(speaking){ stopSpeak(); return; }
+  speechSynthesis.cancel();
+  var bits=[];
+  $('slide').querySelectorAll('h2,.qtext,.opt,.tierQ,.ans,.clueBox,.probeBox').forEach(function(n){ var t=n.textContent.trim(); if(t) bits.push(t); });
+  if(!bits.length) return;
+  var u=new SpeechSynthesisUtterance(bits.join('. ')); u.lang='en-GB'; u.rate=0.92; u.onend=u.onerror=stopSpeak;
+  speaking=true; this.textContent='⏹ Stop'; this.setAttribute('aria-pressed','true'); speechSynthesis.speak(u);
+};
+
+// Display & Teacher Drawer
+$('dispBtn').onclick = function(e){ e.stopPropagation(); var o=$('dispPop').hidden; $('dispPop').hidden=!o; this.setAttribute('aria-expanded',String(o)); };
+document.addEventListener('click', function(e){ if(!$('dispPop').hidden && !$('dispPop').contains(e.target) && e.target!==$('dispBtn')){ $('dispPop').hidden=true; $('dispBtn').setAttribute('aria-expanded','false'); } });
+$('dispPop').querySelectorAll('[data-tint]').forEach(function(b){
+  b.onclick=function(){ document.body.classList.remove('tint-white','tint-cream','tint-sage','tint-blue'); if(b.dataset.tint!=='default') document.body.classList.add('tint-'+b.dataset.tint); $('dispPop').querySelectorAll('[data-tint]').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));}); };
+});
+$('bigBtn').onclick=function(){ this.setAttribute('aria-pressed',String(document.body.classList.toggle('big'))); };
+$('calmBtn').onclick=function(){ this.setAttribute('aria-pressed',String(document.body.classList.toggle('calm'))); };
+$('teachBtn').onclick=function(){ var o=$('teachDrawer').hidden; $('teachDrawer').hidden=!o; this.setAttribute('aria-expanded',String(o)); if(o){updateTeacherSnap();$('teachClose').focus();} };
+$('teachClose').onclick=function(){ $('teachDrawer').hidden=true; $('teachBtn').setAttribute('aria-expanded','false'); $('teachBtn').focus(); };
+$('teachDrawer').onclick=function(e){ if(e.target===$('teachDrawer')){$('teachDrawer').hidden=true;$('teachBtn').setAttribute('aria-expanded','false');} };
+document.addEventListener('keydown', function(e){
+  if(e.target.tagName==='INPUT' || e.target.tagName==='SELECT') return;
+  if(e.key==='Escape'){ $('dispPop').hidden=true; $('teachDrawer').hidden=true; return; }
+  if(e.key==='ArrowLeft' && !$('backBtn').disabled) $('backBtn').click();
+  if(e.key==='ArrowRight' && !$('nextBtn').disabled) $('nextBtn').click();
+});
+
+// Level dropdown, NEVER wipes scores!
+var sel = $('level');
+CFG.levels.forEach(function(l){ sel.append(el('option', { value:l, text:CFG.levelNames[l] })); });
+sel.value = level;
+sel.onchange = function(){ level = sel.value; show(); };
+
+window.__quiz = { cfg:CFG, teams:teams, steps:function(){return steps;} };
+plan(); show();
+})();
+</script>
+</body>
+</html>
