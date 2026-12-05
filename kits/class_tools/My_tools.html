@@ -12000,9 +12000,12 @@ function mbmReadHinges(){
 function mbmBuiltInHinges(){
   return {
     GROW_SCI_A2_W04_P2: { builtIn: true, ask: 'Unused lights: 300 min before, 90 min after. What is the % drop? A 70%  B 30%  C 233%  D 210%', items: [
-      { slip: 'Said 30% (did after ÷ before)', show: 'Both bars from zero. 90 min is what is LEFT (30%). The fall is the gap: 300 − 90 = 210 min. Find the % of the gap.', ask: 'Heating left on: 200 min before, 50 after. What % is left? What % fell?' },
-      { slip: 'Said 233% (divided by the after value)', show: 'Divide by where you STARTED. The before bar is 100%. 210 ÷ 300 × 100 = 70%.', ask: 'Taps running: 400 min before, 100 after. The fall is 300. Which number do you divide by? What % drop?' },
-      { slip: 'Said 210% (called the minutes a %)', show: '210 is minutes, not a %. Minutes fell ÷ before × 100 turns minutes into a %.', ask: 'A fall of 60 min from 120 min before. Is 60 minutes or %? Now turn it into a %.' }
+      { slip: 'Said 30% (did after ÷ before)', show: 'Both bars from zero. 90 min is what is LEFT (30%). The fall is the gap: 300 − 90 = 210 min. Find the % of the gap.', ask: 'Heating left on: 200 min before, 50 after. What % is left? What % fell?',
+        recap: { claim: '300 minutes down to 90 minutes is a 30% drop.', fix: 'It is a 70% drop.', wrong: ['It is a 233% drop.', 'It is a 210% drop.'], point: 'Find the fall first: 300 − 90 = 210. Then 210 ÷ 300 × 100 = 70%.', hint: 'Is 90 what fell, or what is left?', why: 'Why is 30% what is left, not what fell?' } },
+      { slip: 'Said 233% (divided by the after value)', show: 'Divide by where you STARTED. The before bar is 100%. 210 ÷ 300 × 100 = 70%.', ask: 'Taps running: 400 min before, 100 after. The fall is 300. Which number do you divide by? What % drop?',
+        recap: { claim: 'To find the % drop from 300 to 90, divide the fall by 90.', fix: 'Divide the fall by 300.', wrong: ['Divide the fall by 210.', 'Divide 90 by 300.'], point: 'A % change always compares with where you started: fall ÷ before × 100.', hint: 'Which number was there first?', why: 'Why does dividing by the after value give more than 100%?' } },
+      { slip: 'Said 210% (called the minutes a %)', show: '210 is minutes, not a %. Minutes fell ÷ before × 100 turns minutes into a %.', ask: 'A fall of 60 min from 120 min before. Is 60 minutes or %? Now turn it into a %.',
+        recap: { claim: 'Unused lighting fell by 210%.', fix: 'It fell by 210 minutes, which is 70%.', wrong: ['It fell by 30%.', 'It fell by 210 minutes, which is 210%.'], point: '210 is minutes. Divide by the before value and × 100 to turn it into a %.', hint: 'What unit is 210 in?', why: 'Why does a % need a before value?' } }
     ] }
   };
 }
@@ -21906,6 +21909,73 @@ initPaperworkSection();
     panel.append(ta, row, note);
   }
 
+
+  // Release 20: "Use in recap". Today's slip becomes a Keep It or Fix It? card for tutor time.
+  // Only the statement, the fix, the wrong fixes and the teaching point travel: no names, no answers.
+  function rcRead(){ const r = read('mbm_recap_queue_v1', null); return (r && Array.isArray(r.items)) ? r : { version: 1, items: [] }; }
+  function rcWrite(items, label){ return mbmBatchWrite(label, [{ key: 'mbm_recap_queue_v1', value: { version: 1, items: items.slice(-30) } }]).ok; }
+  function rcWaiting(){ return rcRead().items.filter(x => !x.saved); }
+  function rcFile(){
+    const roster = buildRoster();
+    const clean = t => redactPublic(String(t || '').trim(), roster).replace(/\b(?:pupil\s*\d+|P\d{2})\b/gi, 'someone').slice(0, 200);
+    const cards = rcWaiting().map(x => ({ claim: clean(x.claim), fix: clean(x.fix), wrong: (x.wrong || []).map(clean).filter(Boolean).slice(0, 2), point: clean(x.point), hint: clean(x.hint), why: clean(x.why), subject: clean(x.subj) }));
+    return { format: 'mbm-recap-cards', version: 1, made: dateISO(new Date()), cards };
+  }
+  function midRecapRow(ctx, h){
+    const wrap = el('div', { id: 'midRecap', class: 'nu-recap' });
+    wrap.append(el('p', { class: 'obs-label' }, 'Use in recap (Keep It or Fix It? at tutor time)'));
+    const row = el('div', { class: 'row', role: 'group', 'aria-label': 'Use a slip in recap' });
+    const form = el('div', { id: 'midRecapForm', hidden: '' });
+    const status = el('p', { class: 'hint', role: 'status', id: 'midRecapStatus' });
+    const drawStatus = () => {
+      const n = rcWaiting().length;
+      status.replaceChildren(document.createTextNode(n ? (n + ' recap card' + (n === 1 ? '' : 's') + ' waiting. ') : 'No recap cards waiting. '));
+      if (n) {
+        const sb = el('button', { type: 'button', id: 'midRecapSaveFile' }, 'Save recap file');
+        sb.onclick = () => {
+          const f = rcFile();
+          downloadFile(new File([JSON.stringify(f, null, 1)], 'RECAP_CARDS_' + f.made + '.json', { type: 'application/json' }));
+          rcWrite(rcRead().items.map(x => x.saved ? x : { ...x, saved: new Date().toISOString() }), 'Recap file saved');
+          status.textContent = '✓ Saved. In Keep It or Fix It?, tap Add recap cards and choose this file.';
+        };
+        status.append(sb);
+      }
+    };
+    h.items.forEach((it, i) => {
+      const b = el('button', { type: 'button', 'data-recap-slip': String(i) }, 'Use in recap: ' + it.slip);
+      b.onclick = () => {
+        const r = it.recap || {};
+        form.replaceChildren();
+        const f = (id, label, val, max) => { const d = el('div'); const inp = el('input', { type: 'text', id, maxlength: String(max || 160) }); inp.value = val || ''; d.append(el('label', { for: id }, label), inp); return d; };
+        const g = el('div', { class: 'slot-grid' });
+        g.append(f('rcClaim', 'The wrong idea, said as a claim', r.claim || it.slip),
+          f('rcFix', 'The fix', r.fix || ''),
+          f('rcWrong1', 'A wrong fix', (r.wrong || [])[0] || ''),
+          f('rcWrong2', 'Another wrong fix (needed for Levels 2 and 3)', (r.wrong || [])[1] || ''),
+          f('rcPoint', 'Teaching point (Remember this)', r.point || it.show || '', 200),
+          f('rcHint', 'Hint if the room is stuck', r.hint || 'Look at the claim again.'),
+          f('rcWhy', 'Level 3 question', r.why || 'Why is the fix right?'));
+        const add = el('button', { type: 'button', class: 'primary', id: 'rcAddBtn' }, 'Add to recap');
+        add.onclick = () => {
+          const v = id => $(id).value.trim();
+          if (!v('rcClaim') || !v('rcFix') || !v('rcWrong1')) { status.textContent = 'Add the claim, the fix and one wrong fix.'; return; }
+          const item = { id: 'rc_' + Date.now().toString(36), claim: v('rcClaim'), fix: v('rcFix'), wrong: [v('rcWrong1'), v('rcWrong2')].filter(Boolean), point: v('rcPoint'), hint: v('rcHint'), why: v('rcWhy'), subj: ctx.subj, code: ctx.code, added: new Date().toISOString() };
+          if (rcWrite(rcRead().items.concat([item]), 'Added recap card')) { form.hidden = true; drawStatus(); }
+          else status.textContent = 'This device could not save that.';
+        };
+        const cancel = el('button', { type: 'button' }, 'Cancel');
+        cancel.onclick = () => { form.hidden = true; };
+        const ar = el('div', { class: 'row' }); ar.append(add, cancel);
+        form.append(g, ar, el('p', { class: 'hint' }, 'No names or pupil answers: the card is the idea, not who said it. Keep the fix about as long as the wrong fixes, so its length does not give it away.'));
+        form.hidden = false;
+      };
+      row.append(b);
+    });
+    wrap.append(row, form, status);
+    drawStatus();
+    return wrap;
+  }
+  window.__mbmRecap = { read: rcRead, file: rcFile };
   // Hinge question: tap the slip you heard; the board shows the matching picture and a fresh question.
   function midHingeShowOnBoard(code, item){
     const box = $('boardHingeBox');
@@ -21933,6 +22003,7 @@ initPaperworkSection();
         list.append(b);
       });
       panel.append(list);
+      panel.append(midRecapRow(ctx, h));
       const clr = el('button', { type: 'button' }, 'Clear the board box');
       clr.onclick = () => { const bx = $('boardHingeBox'); if (bx) { bx.hidden = true; bx.replaceChildren(); } };
       const clrRow = el('div', { class: 'row' }); clrRow.append(clr); panel.append(clrRow);
@@ -21952,7 +22023,7 @@ initPaperworkSection();
     });
     const save = el('button', { type: 'button', id: 'midHingeSaveBtn', class: 'primary' }, 'Save hinge for this lesson');
     save.onclick = () => {
-      const items = [0, 1, 2].map(i => ({ slip: $('hgSlip' + i).value.trim(), show: $('hgShow' + i).value.trim(), ask: $('hgAsk' + i).value.trim() })).filter(x => x.slip && (x.show || x.ask));
+      const items = [0, 1, 2].map(i => ({ slip: $('hgSlip' + i).value.trim(), show: $('hgShow' + i).value.trim(), ask: $('hgAsk' + i).value.trim(), ...(rows[i] && rows[i].recap && rows[i].slip === $('hgSlip' + i).value.trim() ? { recap: rows[i].recap } : {}) })).filter(x => x.slip && (x.show || x.ask));
       const all = mbmReadHinges();
       const lessons = { ...all.lessons };
       if (items.length) lessons[ctx.code] = { items, ask: (h && h.ask) || '', saved: new Date().toISOString() }; else delete lessons[ctx.code];
