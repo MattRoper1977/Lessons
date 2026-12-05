@@ -525,6 +525,41 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 .aaa-nav-jump+.aaa-nav-jump{margin-left:0}
 #dayLauncher.aaa-tucked #dayLauncherBody,#dayLauncher.aaa-tucked #launchClock{display:none}
 #dayLauncher.aaa-tucked{padding:8px 14px}
+#aaaNextUpStrip{border:2px solid var(--accent,#153e64);border-radius:12px;padding:12px 14px;margin:0 0 12px;background:var(--panel,#fff)}
+#aaaNextUpStrip .nu-kicker{margin:0;font-size:14px;font-weight:600;color:var(--muted,#4a5a6a)}
+#aaaNextUpStrip .nu-title{margin:2px 0 8px;font-size:22px;line-height:1.25}
+#aaaNextUpStrip .nu-acts{display:flex;flex-wrap:wrap;gap:8px}
+#aaaNextUpStrip .nu-starts{margin:0 0 10px;padding:8px 10px 8px 28px;border-left:4px solid var(--warn,#9a5b00);background:var(--warn-bg,#fff7e8);border-radius:6px;font-size:15px}
+#aaaNextUpStrip .nu-starts li{margin:2px 0}
+#obsDetails .obs-label{margin:8px 0 4px;font-weight:700}
+#obsDetails .chip-row{display:flex;flex-wrap:wrap;gap:6px}
+#obsDetails .chip-row button{min-height:40px}
+#obsDetails .chip-row button[aria-pressed="true"],#obsDetails .chip-row button[aria-checked="true"]{outline:3px solid var(--accent,#153e64);font-weight:700}
+#obsDetails .chip-row button[aria-pressed="true"]::before,#obsDetails .chip-row button[aria-checked="true"]::before{content:"✓ "}
+#obsDetails textarea{width:100%;box-sizing:border-box;font:inherit}
+#obsDetails .obs-uses{margin-top:10px}
+#eodPlainLine{font-size:17px;font-weight:700;margin:8px 0;padding:8px 10px;border-left:5px solid var(--accent,#153e64);background:var(--panel-2,#edf3f7);border-radius:6px}
+#eodPlainLine[data-ready="1"]{border-left-color:var(--ok,#1f6b3a)}
+#taMoment{border:2px solid var(--accent,#153e64);border-radius:10px;padding:8px 12px;margin:0 0 12px}
+#taMoment h3{margin:0 0 4px;font-size:17px}
+#taMoment .ta-card{border-top:2px dashed var(--accent,#153e64);margin-top:8px;padding-top:8px;font-size:17px}
+#taMoment .ta-card-who{font-size:19px;font-weight:800;margin:0 0 6px}
+#taMoment .ta-card-grid{display:grid;grid-template-columns:minmax(110px,max-content) 1fr;gap:4px 12px;margin:0}
+#taMoment .ta-card-grid dt{font-weight:700}
+#taMoment .ta-card-grid dd{margin:0}
+#taMoment .ta-card-extra{margin:6px 0 0;padding:6px 8px;border-left:4px solid var(--ok,#1f6b3a);background:var(--panel-2,#edf3f7)}
+#taMoment .ta-card-taps button{min-height:48px;font-weight:700}
+@media (max-width:520px){#taMoment .ta-card-grid{grid-template-columns:1fr}}
+#aaaNextUpStrip .nu-since{margin:0 0 8px;padding:6px 10px;border-left:4px solid var(--accent,#153e64);background:var(--panel-2,#edf3f7);border-radius:6px;font-size:15px}
+#aaaNextUpStrip .nu-since-h{margin:0 0 2px;font-weight:700;font-size:14px}
+#aaaNextUpStrip .nu-since-list{margin:0;padding-left:20px}
+#aaaNextUpStrip .nu-since-list li{margin:3px 0}
+#aaaNextUpStrip .nu-since-list .nu-why{color:var(--muted,#3d5166)}
+#aaaNextUpStrip .nu-since-list button{min-height:36px;padding:2px 10px;margin-left:4px;font-size:14px}
+body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
+#aaaNextUpStrip .nu-acts button{min-height:44px}
+#aaaNextUpStrip .nu-reg{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0;padding-top:8px;border-top:1px solid var(--line,#c8d3df);font-size:15px}
+#aaaNextUpStrip .nu-reg[data-attention="1"]{font-weight:600}
 .aaa-meta-bar{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px;align-items:center}
 .aaa-meta-bar button{min-height:44px;font-size:14.5px;padding:4px 10px;border-radius:8px}
 .aaa-meta-lbl{font-size:13.5px;font-weight:700;color:var(--line);margin-right:2px}
@@ -781,6 +816,21 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
   </nav>
 </header>
 
+<section id="aaaNextUpStrip" class="noprint" aria-labelledby="aaaNextUpTitle" hidden>
+  <p class="nu-kicker" id="aaaNextUpKicker">Next lesson</p>
+  <h2 class="nu-title" id="aaaNextUpTitle">No lesson</h2>
+  <div id="aaaSinceLast" class="nu-since" hidden>
+    <p class="nu-since-h" id="aaaSinceLastHead">Since you last taught this group</p>
+    <ol id="aaaSinceLastList" class="nu-since-list" aria-labelledby="aaaSinceLastHead"></ol>
+  </div>
+  <ul id="aaaNextUpStarts" class="nu-starts" aria-label="Who needs a different start" hidden></ul>
+  <div class="nu-acts">
+    <button type="button" class="primary" id="aaaNextUpOpenBtn">Open lesson</button>
+    <button type="button" id="aaaNextUpPrintBtn">Print packs</button>
+    <button type="button" id="aaaNextUpBriefBtn">Room brief</button>
+  </div>
+  <p class="nu-reg" id="aaaNextUpReg" data-attention="0"><span id="aaaNextUpRegText">Register: checking…</span> <button type="button" id="aaaNextUpRegBtn" aria-controls="dayLauncher" aria-expanded="false">Show</button></p>
+</section>
 <section id="dayLauncher" class="panel" aria-labelledby="launchTitle">
 <div class="section-head"><h2 id="launchTitle">Start my day</h2><button type="button" id="aaaTuckMorningBtn" aria-expanded="true" style="min-height:44px;font-size:15px;padding:4px 10px">Tuck morning banner</button></div><p id="launchClock"></p>
 <div id="dayLauncherBody">
@@ -1086,7 +1136,8 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
     </div>
     <div class="row">
       <button type="button" class="primary" id="saveExitResultsBtn">Save exit results</button>
-      <button type="button" class="primary" id="briefAllGotBtn">✓ Fill unmarked got it</button>
+      <button type="button" class="primary" id="briefAllGotBtn">○ Save remaining as not checked</button>
+      <button type="button" id="briefChosenGotBtn" aria-expanded="false" aria-controls="briefChosenGotPanel">✓ Got it for chosen pupils…</button>
       <button type="button" class="primary" id="finishLessonBtn" aria-expanded="false">Finish lesson</button>
       <button type="button" id="suggestTaBtn">Suggest TA focus</button>
       <button type="button" id="clearTaBtn">Clear TA focus</button>
@@ -1095,6 +1146,7 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
       <a class="btn" id="briefPracticalLink" href="Practical_log.html" hidden>Log practical</a>
     </div>
     <div id="aaaTaHuddleMount" hidden role="region" aria-label="30-second TA doorway huddle card"></div>
+    <div id="briefChosenGotPanel" class="na-panel" hidden role="region" aria-label="Mark chosen pupils as Got it"></div>
     <div id="exitSavePanel" class="c1-save-panel" hidden role="region" aria-labelledby="exitSaveHeading"></div>
     <div id="finishLessonPanel" class="na-panel" hidden role="region" aria-label="Finish lesson: next steps"></div>
     <div id="briefNextBox" class="na-next" hidden role="region" aria-label="From the last lesson in this subject"></div>
@@ -1102,6 +1154,34 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
   </div>
 
   <div id="briefPaneHandover" hidden>
+    <section id="taMoment" class="ta-moment" aria-labelledby="taMomentTitle">
+      <h3 id="taMomentTitle">TA handover · one moment, one prompt, one tap</h3>
+      <p class="hint">Pick one learning moment. The TA reads this before pupils arrive, helps while you keep teaching, and taps one result at the end (or tells you and you tap it).</p>
+      <div class="slot-grid">
+        <div><label for="taMomentWhen">When</label><select id="taMomentWhen"><option>During modelling</option><option>First independent step</option><option>Exit check</option></select></div>
+        <div><label for="taMomentWho">Who to watch</label><select id="taMomentWho"></select></div>
+        <div><label for="taMomentLook">What to look for</label><input type="text" id="taMomentLook" maxlength="160"></div>
+        <div><label for="taMomentPrompt">If they're stuck, one prompt</label><input type="text" id="taMomentPrompt" maxlength="160"></div>
+        <div><label for="taMomentBack">When to step back</label><input type="text" id="taMomentBack" maxlength="160"></div>
+      </div>
+      <div class="row"><button type="button" class="primary" id="taMomentShowBtn" aria-expanded="false">Show TA card</button><span id="taMomentStatus" class="hint" role="status"></span></div>
+      <div id="taMomentCard" class="ta-card" hidden>
+        <p class="ta-card-who" id="taCardWho"></p>
+        <dl class="ta-card-grid">
+          <dt id="taCardWhen"></dt><dd id="taCardLook"></dd>
+          <dt>If they're stuck</dt><dd id="taCardPrompt"></dd>
+          <dt>Step back</dt><dd id="taCardBack"></dd>
+          <dt>Afterwards</dt><dd>Tap one below. "Didn't get to check" is fine: it shows what still needs checking.</dd>
+        </dl>
+        <p id="taCardWayIn" class="ta-card-extra" hidden></p>
+        <p id="taCardHelped" class="ta-card-extra" hidden></p>
+        <div class="row ta-card-taps" role="group" aria-label="What the TA saw">
+          <button type="button" data-ta-tap="indep">Spotted it independently</button>
+          <button type="button" data-ta-tap="prompt">Spotted it after the prompt</button>
+          <button type="button" data-ta-tap="notseen">Didn't get to check</button>
+        </div>
+      </div>
+    </section>
     <div>
       <label for="briefFocusNote">Supporting adult / lesson focus note (optional)</label>
       <input type="text" id="briefFocusNote" maxlength="220" autocomplete="off" placeholder="e.g. Prompt verbal rehearsal before writing">
@@ -1141,6 +1221,36 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
   <p id="briefStatus" class="status" role="status" aria-live="polite"></p>
 </details>
 
+<details id="obsDetails" class="noprint-off">
+  <summary id="obsSummary">One good observation · record once, use three ways</summary>
+  <p class="hint">Capture one real moment in the room. It feeds the Friday follow-up for leaders, a cover sheet another teacher can open in ten seconds, and a parent update draft you read before sharing. Pupil N only in anything that leaves this device; nothing is sent.</p>
+  <div class="obs-form" id="obsForm">
+    <div class="slot-grid">
+      <div><label for="obsPupil">Pupil</label><select id="obsPupil"></select></div>
+      <div><label for="obsDid">What they did (one line)</label><input type="text" id="obsDid" maxlength="160" placeholder="spotted the wrong label on the cell diagram and explained the fix"></div>
+    </div>
+    <p class="obs-label" id="obsHelpedLabel">What helped (tap any)</p>
+    <div class="chip-row" id="obsHelped" role="group" aria-labelledby="obsHelpedLabel"></div>
+    <p class="obs-label" id="obsHowLabel">How it went</p>
+    <div class="chip-row" id="obsHow" role="radiogroup" aria-labelledby="obsHowLabel"></div>
+    <div class="slot-grid">
+      <div><label for="obsWords">Their own words (optional)</label><input type="text" id="obsWords" maxlength="160" placeholder="drawing it first helped"></div>
+      <div><label for="obsNext">Next step</label><input type="text" id="obsNext" maxlength="160"></div>
+    </div>
+    <div class="row"><button type="button" class="primary" id="obsSaveBtn">Save observation</button><span id="obsStatus" role="status" class="hint"></span></div>
+    <p id="obsCarry" class="hint" hidden></p>
+  </div>
+  <div class="row obs-uses" role="group" aria-label="Use what you recorded">
+    <button type="button" id="obsFridayBtn">Friday follow-up</button>
+    <button type="button" id="obsCoverBtn">Cover sheet</button>
+    <button type="button" id="obsParentBtn">Parent update draft</button>
+  </div>
+  <div id="obsOut" hidden>
+    <h3 id="obsOutTitle"></h3>
+    <textarea id="obsOutText" rows="9" readonly aria-labelledby="obsOutTitle"></textarea>
+    <div class="row"><button type="button" id="obsCopyBtn">Copy</button><button type="button" id="obsDownloadBtn" hidden>Download cover page</button><span id="obsOutNote" class="hint"></span></div>
+  </div>
+</details>
 <details id="periodTimesDetails"><summary id="period-times">Check period times, term dates &amp; theme</summary><p class="hint">Start and end times use this device's clock. Break and lunch are not lessons.</p><form id="timesForm"><div id="timesInputs" class="time-grid"></div><div class="slot-grid" style="margin-top:10px"><div><label for="termStartInput">Week 1 Monday</label><input type="date" id="termStartInput" value="2026-11-02"></div><div><label for="themeSelect">Screen theme</label><select id="themeSelect"><option value="auto">System auto</option><option value="light">Calm light</option><option value="dark">Calm dark</option></select></div><div class="check"><input type="checkbox" id="skipW1MonCheck" checked><label for="skipW1MonCheck" style="margin:0">Week 1 Mon non-teaching</label></div><div><label for="termCodeSelect">Half-term code</label><select id="termCodeSelect"><option value="A1">Autumn 1 (A1)</option><option value="A2" selected>Autumn 2 (A2)</option><option value="S1">Spring 1 (S1)</option><option value="S2">Spring 2 (S2)</option><option value="SU1">Summer 1 (SU1)</option><option value="SU2">Summer 2 (SU2)</option></select></div><div><label for="weeksCountSelect">Weeks in half-term</label><select id="weeksCountSelect"><option value="5">5 weeks</option><option value="6">6 weeks</option><option value="7" selected>7 weeks</option><option value="8">8 weeks</option></select></div></div><div class="row"><button type="submit" class="primary">Save settings</button><button id="resetSchoolTimes" type="button">Reset to school defaults</button><button type="button" id="loadTermPackBtn">Load term pack (.json)</button><button type="button" id="clearTermPackBtn" hidden>Clear term pack</button><input type="file" id="termPackFileInput" accept=".json,application/json" hidden></div><p id="termPackStatus" class="hint" role="status"></p></form><p id="timeStatus" role="status"></p></details>
 </section>
 
@@ -1190,7 +1300,7 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 
 <details id="endOfDayDetails" class="panel">
   <summary id="eodSummary">End-of-day pack · 0 of 0 lessons tallied</summary>
-  <p class="hint">Check today's lessons, tap All got it on any routine lesson not tallied yet (absent pupils are never overwritten), then save one pack for Drive. No photos are included in this pack.</p>
+  <p class="hint">Check today's lessons, tap Save remaining as not checked on any lesson not fully tallied (marks you gave and absent pupils are never overwritten), then save one pack for Drive. No photos are included in this pack.</p>
   <div id="eodUndoBar" class="undo-bar" hidden role="status">
     <span id="eodUndoText">Updated</span>
     <button type="button" id="eodUndoBtn">Undo</button>
@@ -1198,6 +1308,7 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
   <div id="aaaEodDayModeMount" class="noprint"></div>
   <div id="eodChecklist" class="stack-list" role="region" aria-label="Today's lessons checklist"></div>
   <p id="eodMeta" class="hint"></p>
+  <p id="eodPlainLine" class="eod-plain" role="status" aria-live="polite" hidden></p>
   <div class="row">
     <button type="button" class="primary" id="saveDayPackBtn">Save today's pack</button>
     <button type="button" id="aaaOpenEodPrintModalBtn">🖨️ Print end-of-day &amp; tomorrow packs</button>
@@ -1367,7 +1478,9 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
         <strong>📱 Automated Two-Way School PC &harr; Phone / Home Live Sync</strong>
         <span id="aaaPhoneSyncMeta" class="pill">Ready to sync</span>
       </div>
-      <span style="font-size:13.5px">Two-way background sync keeps every classroom tool in step between your work PC and phone using <b>Pupil N only</b> (private names stay on each device). Link <code>MY_TOOLS_LIVE_SYNC.json</code> or attach your cloud folder once — incoming changes auto-pull every 25 seconds &amp; on tab focus, and edits in any tool auto-push cleanly.</span>
+      <p id="aaaSyncWhatGoes" class="hint" style="margin:4px 0"></p>
+      <div id="aaaSyncSafeBox" role="status" aria-live="polite" hidden style="border:2px solid #8a5a00;background:#fff7e6;border-radius:10px;padding:10px 12px;font-size:14px;margin:6px 0"></div>
+      <span style="font-size:13.5px">Two-way background sync keeps every classroom tool in step between your work PC and phone using <b>Pupil N only</b> (private names stay on each device). Link <code>MY_TOOLS_LIVE_SYNC.json</code> or attach your cloud folder once — incoming changes are checked every 25 seconds &amp; on tab focus (the known file first, folders only now and then), and edits in any tool auto-push. Changes merge field by field; you are only asked when both devices changed the same thing, and nothing is sent over a shared file this device could not read.</span>
       <div class="row" style="margin:0">
         <label class="check" style="min-height:40px;font-size:14px;font-weight:600">
           <input type="checkbox" id="aaaAutoPhoneSyncChk" checked>
@@ -2557,8 +2670,10 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
       <div class="row" style="margin:0;align-items:center">
         <button type="button" class="primary" id="aaaTriPickWatchDirBtn">👁️ Link Watched Folder (Downloads)</button>
         <button type="button" id="aaaTriPollWatchNowBtn">🔄 Scan Watched Folders Now</button>
-        <span id="aaaTriWatchBadge" class="pill">No dedicated watch folder yet (scanning Cloud/Sync folders)</span>
+        <span id="aaaTriWatchBadge" class="pill">No Attendance imports folder chosen yet</span>
+        <button type="button" id="aaaFindMovedRegBtn" hidden>🔎 Find moved register</button>
       </div>
+      <p id="aaaFindMovedRegOut" class="hint" role="status" hidden></p>
       <div class="row" style="margin:8px 0 0;align-items:center">
         <label for="aaaTriCloseTimeInp" style="margin:0;font-size:13.5px">Morning reg closes:</label>
         <input type="time" id="aaaTriCloseTimeInp" value="09:40" style="width:auto;min-height:36px;font-size:13.5px">
@@ -2820,6 +2935,17 @@ const LEGACY_ADAPT = {
   extra_space:'Extra time and space', visual_steps:'Visual steps'
 };
 
+// Release 4: a cheap "has saved data changed?" counter, so the dashboard only rebuilds when something changed.
+var mbmDataVer = 0;
+(function(){
+  try {
+    const SP = Storage.prototype, oSet = SP.setItem, oRem = SP.removeItem, oClr = SP.clear;
+    SP.setItem = function(k, v){ let same = false; try { same = this.getItem(k) === String(v); } catch(e) {} const r = oSet.call(this, k, v); if (!same) mbmDataVer++; return r; };
+    SP.removeItem = function(k){ let had = true; try { had = this.getItem(k) !== null; } catch(e) {} const r = oRem.call(this, k); if (had) mbmDataVer++; return r; };
+    SP.clear = function(){ mbmDataVer++; return oClr.call(this); };
+    window.addEventListener('storage', () => { mbmDataVer++; });
+  } catch(e) {}
+})();
 function notice(text){ $('homeStatus').textContent = text; }
 function read(key, fallback){ try{ const raw = localStorage.getItem(key); return raw === null ? fallback : JSON.parse(raw); }catch(e){ notice('This device could not read saved settings. They have been kept.'); return fallback; } }
 function write(key, value){ try{ localStorage.setItem(key, JSON.stringify(value)); return true; }catch(e){ notice('Your change works for this visit. This device could not save it.'); return false; } }
@@ -3466,7 +3592,7 @@ const ALL_BACKUP_UNDO_KEYS = [
   'mbm_paperwork_v1', 'mbm_iedp_plan_v1', 'mbm_class_record_v1',
   'mbm_book_marking_v1', 'mbm_evidence_counts_v1', 'mbm_coverage_taught_v1',
   'mbm_coverage_map_v1', 'mbm_owl_aids_v1', PRACTICAL_EXPORTED_KEY, SESSION_OVERRIDES_KEY, APPLIED_SYNC_KEY, REQUEST_LEDGER_KEY,
-  'mbm_assessments_v1', 'mbm_effort_log_v1', 'mbm_interventions_v1', 'mbm_subject_queue_v1', 'mbm_next_actions_v1', 'mbm_register_map_v1', 'mbm_followups_v1'
+  'mbm_assessments_v1', 'mbm_effort_log_v1', 'mbm_interventions_v1', 'mbm_subject_queue_v1', 'mbm_next_actions_v1', 'mbm_register_map_v1', 'mbm_followups_v1', 'mbm_observations_v1'
 ];
 
 function resolveValidPracticalPupil(rawPupil, roster = buildRoster()){
@@ -3499,6 +3625,8 @@ function writeTallyEntrySafe(tallies, w, day, p, n, nextRec, slotDateISO){
   tallies[tk] = {
     ...nextRec,
     lessonDate: slotDateISO || nextRec.lessonDate || '',
+    // This result belongs to one sitting (date, period, group), not just to a lesson code.
+    sitting: [slotDateISO || nextRec.lessonDate || '', w, day, p, nextRec.path || ''].join('|'),
     termCode: termCfg.termCode || 'A2',
     editedAt: nextRec.editedAt || nowIso,
     ts: nextRec.ts || nowIso
@@ -3603,13 +3731,110 @@ function saveUndoSnapshot(kind, labelText){
   if (undoStack.length > 5) undoStack.shift();
   refreshUndoBars();
 }
+// ---- All-or-nothing saves ----
+// A lesson save touches several stores (tallies, tracker, queue, class record...). mbmBatchWrite writes
+// them as one unit: every value is prepared first, the old values are kept in memory and in a small
+// journal, each write is read back, and any failure puts every key back as it was. If the page is
+// closed part-way, the journal is found on the next open and the half-save is rolled back.
+const TXN_JOURNAL_KEY = 'mbm_txn_journal_v1';
+let mbmBatchFailForTest = null; // test seam: (key, index) => true makes that write throw
+function mbmBatchWrite(label, entries, draft){
+  let next;
+  try {
+    next = entries.map(e => ({ key: e.key, raw: e.value === undefined ? null : JSON.stringify(e.value) }));
+  } catch (err) { return { ok: false, stage: 'prepare', error: err }; }
+  const prev = {};
+  next.forEach(e => { prev[e.key] = localStorage.getItem(e.key); });
+  const id = 'tx_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+  let journalled = false;
+  try {
+    localStorage.setItem(TXN_JOURNAL_KEY, JSON.stringify({ v: 1, id, label: String(label || ''), startedAt: new Date().toISOString(), prev, draft: draft || null }));
+    journalled = true;
+  } catch (e) { /* storage nearly full: still all-or-nothing within this visit, using the copy in memory */ }
+  const rollback = () => { Object.entries(prev).forEach(([k, raw]) => { try { if (raw === null) localStorage.removeItem(k); else localStorage.setItem(k, raw); } catch (e) {} }); };
+  try {
+    next.forEach((e, i) => {
+      if (mbmBatchFailForTest && mbmBatchFailForTest(e.key, i)) throw new Error('Simulated write failure on ' + e.key);
+      if (e.raw === null) localStorage.removeItem(e.key); else localStorage.setItem(e.key, e.raw);
+      if (localStorage.getItem(e.key) !== e.raw) throw new Error('Read-back mismatch on ' + e.key);
+    });
+  } catch (err) {
+    rollback();
+    try { localStorage.removeItem(TXN_JOURNAL_KEY); } catch (e) {}
+    return { ok: false, stage: 'write', error: err };
+  }
+  if (journalled) { try { localStorage.removeItem(TXN_JOURNAL_KEY); } catch (e) {} }
+  const changes = [];
+  next.forEach(e => {
+    let before, after;
+    try { before = prev[e.key] === null ? undefined : JSON.parse(prev[e.key]); } catch (x) { before = undefined; }
+    try { after = e.raw === null ? undefined : JSON.parse(e.raw); } catch (x) { after = undefined; }
+    mbmDiffPaths(before, after, 2, []).forEach(d => changes.push({ key: e.key, path: d.path, before: d.before, after: d.after }));
+  });
+  return { ok: true, id, changes };
+}
+function mbmIsPlainObj(x){ return !!x && typeof x === 'object' && !Array.isArray(x); }
+function mbmDiffPaths(a, b, depth, path){
+  if (depth > 0 && mbmIsPlainObj(a) && mbmIsPlainObj(b)) {
+    const out = [];
+    new Set([...Object.keys(a), ...Object.keys(b)]).forEach(k => { out.push(...mbmDiffPaths(a[k], b[k], depth - 1, path.concat(k))); });
+    return out;
+  }
+  return JSON.stringify(a) === JSON.stringify(b) ? [] : [{ path, before: a, after: b }];
+}
+function mbmGetPath(obj, path){ return path.reduce((o, k) => (mbmIsPlainObj(o) ? o[k] : undefined), obj); }
+function mbmSetPath(obj, path, val){
+  if (!path.length) return val;
+  const root = mbmIsPlainObj(obj) ? obj : {};
+  let o = root;
+  for (let i = 0; i < path.length - 1; i++) { if (!mbmIsPlainObj(o[path[i]])) o[path[i]] = {}; o = o[path[i]]; }
+  const last = path[path.length - 1];
+  if (val === undefined) delete o[last]; else o[last] = val;
+  return root;
+}
+// Undo that reverses only what one save changed. A record edited again since that save is left alone.
+function mbmUndoScoped(changes){
+  const byKey = new Map();
+  changes.forEach(c => { if (!byKey.has(c.key)) byKey.set(c.key, []); byKey.get(c.key).push(c); });
+  let undone = 0, kept = 0;
+  const entries = [];
+  byKey.forEach((list, key) => {
+    let cur; try { const raw = localStorage.getItem(key); cur = raw === null ? undefined : JSON.parse(raw); } catch (e) { cur = undefined; }
+    list.forEach(c => {
+      const now = c.path.length ? mbmGetPath(cur, c.path) : cur;
+      if (JSON.stringify(now) !== JSON.stringify(c.after)) { kept++; return; }
+      cur = mbmSetPath(cur, c.path, c.before);
+      undone++;
+    });
+    entries.push({ key, value: cur });
+  });
+  const res = mbmBatchWrite('Undo', entries);
+  return { ok: res.ok, undone: res.ok ? undone : 0, kept };
+}
+// A save that was cut off part-way (tab closed, device off) is rolled back on the next open.
+function mbmRecoverInterruptedSave(){
+  let j = null;
+  try { j = JSON.parse(localStorage.getItem(TXN_JOURNAL_KEY) || 'null'); } catch (e) { j = null; }
+  if (!j || !mbmIsPlainObj(j.prev)) { try { localStorage.removeItem(TXN_JOURNAL_KEY); } catch (e) {} return null; }
+  Object.entries(j.prev).forEach(([k, raw]) => { try { if (raw === null) localStorage.removeItem(k); else localStorage.setItem(k, raw); } catch (e) {} });
+  try { localStorage.removeItem(TXN_JOURNAL_KEY); } catch (e) {}
+  return { label: j.label || 'a save', startedAt: j.startedAt || '', draft: j.draft || null };
+}
+const mbmRecoveredSave = mbmRecoverInterruptedSave();
+
 function restoreRawKey(key, raw){
   try { if (raw === null) localStorage.removeItem(key); else localStorage.setItem(key, raw); } catch(e){}
 }
 function runUndo(){
   if (!undoStack.length) return;
   const u = undoStack.pop();
-  if (u.fullKeys && typeof u.fullKeys === 'object') {
+  if (Array.isArray(u.scoped)) {
+    const r = mbmUndoScoped(u.scoped);
+    const msg = !r.ok ? 'Could not undo: this device could not save. Nothing was changed.'
+      : ('Undid ' + u.labelText.replace(/^Saved /, '') + (r.kept ? (' · ' + r.kept + ' record(s) changed since were kept') : '') + '.');
+    if ($('briefStatus')) $('briefStatus').textContent = msg;
+    if (typeof naClosePanel === 'function') naClosePanel();
+  } else if (u.fullKeys && typeof u.fullKeys === 'object') {
     Object.entries(u.fullKeys).forEach(([k, raw]) => restoreRawKey(k, raw));
     if (typeof schoolTimes === 'function') times = read(TIMES, schoolTimes());
     termCfg = readTermConfig();
@@ -4141,6 +4366,17 @@ function c1ParseCuCodes(row){
   return out;
 }
 
+// One sitting = one actual lesson: its date, period and group. Reruns of the same lesson code are
+// different sittings, so a pack made for an earlier sitting never decides anything about this one.
+function c1SittingId(slot, effPath){
+  return [dateISO(lessonDate(slot.w, slot.day)), slot.w, slot.day, slot.p, effPath].join('|');
+}
+// The pack record for this sitting only (same pupil, same code, same date). No fallback to an older pack.
+function c1SittingAdaptLogFor(adaptLogStore, n, lessonCode, sittingDateISO){
+  const r = c1LatestAdaptLogFor(adaptLogStore, n, lessonCode, sittingDateISO);
+  return (r && sittingDateISO && String(r.d || '').trim() === sittingDateISO) ? r : null;
+}
+
 function c1LatestAdaptLogFor(adaptLogStore, n, lessonCode, preferDateISO){
   const rows = (adaptLogStore && Array.isArray(adaptLogStore.rows)) ? adaptLogStore.rows : [];
   let best = null;
@@ -4272,8 +4508,8 @@ function c1RecordBridgeStatus(slot, effPath, n, bridgeState){
   const tallies = read(KEYS.tally, {}) || {};
   const todayCode = c1EffectiveLessonCode(slot, effPath, sendQueue, tallies);
   const adaptLog = read(KEYS.adaptLog, null);
-  const logRow = c1LatestAdaptLogFor(adaptLog, n, todayCode, dateISO(lessonDate(slot.w, slot.day)))
-    || c1LatestAdaptLogFor(adaptLog, n, activeLessonCode(slot, effPath), dateISO(lessonDate(slot.w, slot.day)));
+  const logRow = c1SittingAdaptLogFor(adaptLog, n, todayCode, dateISO(lessonDate(slot.w, slot.day)))
+    || c1SittingAdaptLogFor(adaptLog, n, activeLessonCode(slot, effPath), dateISO(lessonDate(slot.w, slot.day)));
   const cuItems = c1ParseCuCodes(logRow);
   if (!cuItems.length) return;
 
@@ -4384,9 +4620,12 @@ function c1RunAutoCloseForPupil(slot, effPath, n, exitState, taughtCode, tallies
   const adaptLog = read(KEYS.adaptLog, null);
   const todayStore = read(KEYS.lessonToday, null);
   const dateStr = dateISO(lessonDate(slot.w, slot.day));
-  const logRow = c1LatestAdaptLogFor(adaptLog, n, taughtCode, dateStr)
-    || (plannedCode !== taughtCode ? c1LatestAdaptLogFor(adaptLog, n, plannedCode, dateStr) : null);
+  // Only the pack made for this sitting can close a gap. With no pack for today (a rerun with no new
+  // pack, say), today's Got it is recorded and every earlier gap stays open until it is checked.
+  const logRow = c1SittingAdaptLogFor(adaptLog, n, taughtCode, dateStr)
+    || (plannedCode !== taughtCode ? c1SittingAdaptLogFor(adaptLog, n, plannedCode, dateStr) : null);
   const tallyRec = tallies[[slot.w, slot.day, slot.p, n].join('|')] || null;
+  const sittingId = c1SittingId(slot, effPath);
   const candidates = c1CandidateMissedMarksForRow(slot, effPath, n, taughtCode, exitState, tracker, roster, logRow);
   const closed = [];
   const nowIso = new Date().toISOString();
@@ -4404,7 +4643,9 @@ function c1RunAutoCloseForPupil(slot, effPath, n, exitState, taughtCode, tallies
         done: true,
         doneAt: nowIso,
         doneBy: 'auto_got',
-        doneFrom: taughtCode
+        doneFrom: taughtCode,
+        doneSitting: sittingId,
+        donePackDate: String(logRow?.d || '')
       };
       tracker.dirtySinceBackup = true;
       syncCoverageDone(n, entry.w, entry.day, entry.p, entry.mark.path || effPath, entry.mark.subj || slot.subject, entry.mark.lesson || 1, true);
@@ -4487,6 +4728,7 @@ function c1OpenExitSavePanel(){
   const pn = c1PrevNextInSequence(tInfo.plannedCode, effPath, slot.subject);
   const cardOnly = c1CardOnlyForSlot(slot, effPath);
   c1ExitSaveState = {
+    slot: { w: slot.w, day: slot.day, p: slot.p, path: slot.path, subject: slot.subject, lesson: slot.lesson },
     slotKey,
     plannedCode: tInfo.plannedCode,
     taughtMode: tInfo.taughtMode || 'as_planned',
@@ -4510,7 +4752,8 @@ function c1RenderExitSavePanel(moveFocus = false){
   const panel = $('exitSavePanel');
   if (!panel) return;
   if (!c1ExitSaveState) { panel.hidden = true; panel.replaceChildren(); return; }
-  const active = currentActiveSlot(new Date());
+  // The panel stays on the lesson it was opened for, even if the period changes while it is open.
+  const active = c1ExitSaveState.slot ? { slot: c1ExitSaveState.slot } : currentActiveSlot(new Date());
   if (!active.slot) { c1CloseExitSavePanel(false); return; }
   const roster = buildRoster();
   const m = buildBriefModel(active.slot, roster);
@@ -4680,8 +4923,10 @@ function c1RenderExitSavePanel(moveFocus = false){
   saveBtn.onclick = () => c1ConfirmExitSave();
   const closeBtn = el('button', { type: 'button', id: 'c1CloseExitSaveBtn' }, 'Close');
   closeBtn.onclick = () => c1CloseExitSavePanel(true);
+  if (st.saveError) saveBtn.textContent = 'Retry save';
   foot.append(saveBtn, closeBtn);
   panel.append(foot);
+  if (st.saveError) panel.append(el('p', { class: 'warn', role: 'alert', id: 'c1ExitSaveError', style: 'margin:6px 0 0;font-weight:600' }, st.saveError));
 
   panel.hidden = false;
   if (moveFocus) heading.focus({ preventScroll: true });
@@ -4690,7 +4935,7 @@ function c1RenderExitSavePanel(moveFocus = false){
 
 function c1ConfirmExitSave(){
   if (!c1ExitSaveState) return;
-  const active = currentActiveSlot(new Date());
+  const active = c1ExitSaveState.slot ? { slot: c1ExitSaveState.slot } : currentActiveSlot(new Date());
   if (!active.slot) { c1CloseExitSavePanel(false); return; }
   const roster = buildRoster();
   const slot = active.slot;
@@ -4703,7 +4948,7 @@ function c1ConfirmExitSave(){
     : (taughtMode === 'card_only' ? (st.cardOnlyCode || plannedCode) : plannedCode);
   const isPartly = taughtMode === 'partly';
 
-  saveUndoSnapshot('brief', 'Saved exit results (' + taughtCode + ')');
+  const batch = []; // every store this save touches, written together at the end
   const tallies = read(KEYS.tally, {}) || {};
   const tracker = ensureTrackerState(roster);
   const sendQueue = read(KEYS.qcQueue, {}) || {};
@@ -4737,7 +4982,7 @@ function c1ConfirmExitSave(){
     } else {
       delete ovStore[ovKey];
     }
-    write(SESSION_OVERRIDES_KEY, ovStore);
+    batch.push({ key: SESSION_OVERRIDES_KEY, value: ovStore });
   } catch (e) {}
 
   // 1. Update existing tally rows in this slot to carry the code and subject actually taught
@@ -4854,9 +5099,7 @@ function c1ConfirmExitSave(){
   };
   if (existingQ.sentCSV && taughtCode !== plannedCode) delete sendQueue[qid].sentCSV;
 
-  write(KEYS.tracker, tracker);
-  write(KEYS.tally, tallies);
-  write(KEYS.qcQueue, sendQueue);
+  batch.push({ key: KEYS.tracker, value: tracker }, { key: KEYS.tally, value: tallies }, { key: KEYS.qcQueue, value: sendQueue });
 
   let crWritten = 0;
   if (st.logToClassRecord) {
@@ -4894,8 +5137,22 @@ function c1ConfirmExitSave(){
       };
       crWritten++;
     });
-    if (crWritten > 0) write('mbm_class_record_v1', cr);
+    if (crWritten > 0) batch.push({ key: 'mbm_class_record_v1', value: cr });
   }
+
+  const draft = { kind: 'exit', slot: st.slot || { w: slot.w, day: slot.day, p: slot.p, path: slot.path, subject: slot.subject, lesson: slot.lesson }, state: { ...st, saveError: '' } };
+  const res = mbmBatchWrite('Saved exit results (' + taughtCode + ')', batch, draft);
+  if (!res.ok) {
+    // Nothing was saved and nothing was half-saved. Keep every choice on screen and offer Retry.
+    st.saveError = 'Not saved: this device could not save the lesson, so nothing was changed. Your choices are still here. Free some space or close other tabs, then tap Retry save.';
+    c1RenderExitSavePanel(false);
+    $('c1ConfirmExitSaveBtn')?.focus({ preventScroll: true });
+    return;
+  }
+  st.saveError = '';
+  undoStack.push({ kind: 'brief', labelText: 'Saved exit results (' + taughtCode + ')', scoped: res.changes });
+  if (undoStack.length > 5) undoStack.shift();
+  refreshUndoBars();
 
   const summaryBits = ['Saved ' + taughtCode];
   if (isPartly) summaryBits.push('partly taught (kept open, no absences generated)');
@@ -6206,12 +6463,9 @@ function setBriefPupilTally(slot, effPath, n, nextState, nextNote, skipUndo = fa
   const tInfo = c1SlotTaughtInfo(slot, effPath, sendQueue, tallies);
   const code = tInfo.taughtCode;
   const effSubj = tInfo.taughtSubj || slot.subject;
-  if (!skipUndo) {
-    const lbl = nextState !== undefined
-      ? (nextState ? (pupilTag(n, roster) + ' → ' + stateLabel(nextState)) : ('Cleared tally for ' + pupilTag(n, roster)))
-      : ('Saved note for ' + pupilTag(n, roster));
-    saveUndoSnapshot('brief', lbl);
-  }
+  const tapUndoLabel = skipUndo ? '' : (nextState !== undefined
+    ? (nextState ? (pupilTag(n, roster) + ' → ' + stateLabel(nextState)) : ('Cleared tally for ' + pupilTag(n, roster)))
+    : ('Saved note for ' + pupilTag(n, roster)));
   const tracker = ensureTrackerState(roster);
   const tk = [slot.w, slot.day, slot.p, n].join('|');
   const slotDateStr = dateISO(lessonDate(slot.w, slot.day));
@@ -6297,9 +6551,19 @@ function setBriefPupilTally(slot, effPath, n, nextState, nextNote, skipUndo = fa
   }
 
   enqueueLessonInQC(sendQueue, slot.w, slot.day, slot.p, effPath, effSubj, slot.lesson, code);
-  write(KEYS.tracker, tracker);
-  write(KEYS.tally, tallies);
-  write(KEYS.qcQueue, sendQueue);
+  // Tally, tracker and queue are saved together or not at all.
+  const tapRes = mbmBatchWrite(tapUndoLabel || 'Tally', [{ key: KEYS.tracker, value: tracker }, { key: KEYS.tally, value: tallies }, { key: KEYS.qcQueue, value: sendQueue }]);
+  if (!tapRes.ok) {
+    if ($('briefStatus')) $('briefStatus').textContent = 'Not saved: this device could not save ' + pupilTag(n, roster) + "'s mark, so nothing was changed. Tap the mark again to retry.";
+    notice('This device could not save that mark. Nothing was changed; tap it again to retry.');
+    renderAll();
+    return;
+  }
+  if (!skipUndo) {
+    undoStack.push({ kind: 'brief', labelText: tapUndoLabel, scoped: tapRes.changes });
+    if (undoStack.length > 5) undoStack.shift();
+    refreshUndoBars();
+  }
   // Look-back amends (Past days) must not nudge today's Room brief or pop today's print sheet
   const lookBack = !!window.__mbmPastAmending;
   if (nextState !== undefined && !lookBack) window.mbmStep2?.onTally?.(slot, effPath, n, nextState);
@@ -6508,6 +6772,106 @@ function naAskRecheck(n, subj, skill){
   if (store.recheck.some(x => +x.n === pn && x.subj === subj)) return { ok: true, already: true };
   store.recheck.push({ n: pn, subj, skill: String(skill || '').slice(0, 120), addedISO: dateISO(new Date()) });
   return { ok: naWrite(store) !== false, already: false };
+}
+// --- Release 7: one good observation, recorded once, reused three ways ---
+var OBS_KEY = 'mbm_observations_v1';
+var OBS_HELPED = ['Drew it / diagram', 'Talked it through', 'Worked example', 'Word bank', 'Sentence starter', 'One step at a time', 'Chose how to answer', 'Movement break', 'Worked with a peer'];
+var OBS_HOW = { indep: 'Showed it independently', prompt: 'Showed it after a prompt', adult: 'Adult gave the first answer', notseen: "Didn't get to check" };
+function obsRead(){
+  const raw = read(OBS_KEY, null);
+  return { v: 1, items: (raw && Array.isArray(raw.items)) ? raw.items.filter(x => x && typeof x === 'object' && +x.n >= 1) : [] };
+}
+function obsAdd(rec){
+  const store = obsRead();
+  const item = { id: 'ob_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ts: new Date().toISOString(), ...rec };
+  store.items.push(item);
+  store.items = store.items.slice(-400);
+  const r = mbmBatchWrite('Saved observation for Pupil ' + item.n, [{ key: OBS_KEY, value: store }]);
+  return r.ok ? item : null;
+}
+// The most recent thing that helped this pupil in this subject (what to offer again).
+function obsLastHelped(n, subj){
+  const items = obsRead().items.filter(x => +x.n === +n && (!subj || x.subj === subj) && Array.isArray(x.helped) && x.helped.length);
+  items.sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
+  return items[0] || null;
+}
+function obsPlainHelped(list){
+  const map = { 'Drew it / diagram': 'drew it first', 'Talked it through': 'talked it through', 'Worked example': 'used a worked example', 'Word bank': 'used the word bank', 'Sentence starter': 'used a sentence starter', 'One step at a time': 'took it one step at a time', 'Chose how to answer': 'chose how to answer', 'Movement break': 'had a movement break first', 'Worked with a peer': 'worked it out with a partner' };
+  const parts = (list || []).map(h => map[h] || String(h).toLowerCase());
+  return parts.length <= 1 ? (parts[0] || '') : parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1];
+}
+function obsSuggestNext(helped, subj){
+  if (!helped || !helped.length) return 'Check the same skill again next ' + (subj || '') + ' lesson.';
+  return 'Offer the same choice (' + obsPlainHelped(helped) + ') again next ' + (subj || '') + ' lesson.';
+}
+// Parent update draft: one real moment, their words if offered, one next step. No name; you read it first.
+function obsParentDraft(ob){
+  if (!ob) return '';
+  const did = String(ob.did || '').trim().replace(/[.!]+$/, '');
+  const how = ob.how === 'indep' ? ' on their own' : (ob.how === 'prompt' ? ' after a small prompt' : '');
+  const lines = [];
+  lines.push('Today in ' + (ob.subj || 'class') + ' your child ' + (did || 'did some good work') + how + '.');
+  if (ob.helped && ob.helped.length) lines.push('They ' + obsPlainHelped(ob.helped) + ', and it worked for them.');
+  if (ob.words) lines.push('In their words: "' + String(ob.words).trim().replace(/"/g, "'").replace(/[.!?]+$/, '') + '."');
+  const nx = String(ob.next || '').trim().replace(/[.!]+$/, '');
+  if (nx) lines.push('Next: ' + nx.charAt(0).toLowerCase() + nx.slice(1) + '.');
+  return lines.join(' ');
+}
+// Friday follow-up for leaders: who was due a recheck this week and what happened next.
+function obsFridayModel(week){
+  const tallies = read(KEYS.tally, {}) || {};
+  const due = new Map(); // n|subj -> {n, subj, iso, why}
+  const tc = termCfg.termCode || 'A2';
+  const keyOf = (w, d, p) => +w * 100 + DAYS.indexOf(d) * 10 + +p;
+  Object.entries(tallies).forEach(([k, r]) => {
+    const parts = k.split('|');
+    if (parts.length !== 4 || !r || !r.state || +parts[0] !== +week || !DAYS.includes(parts[1])) return;
+    if (r.termCode && r.termCode !== tc) return;
+    if (!['again', 'nearly', 'absent', 'unchecked'].includes(r.state)) return;
+    const id = parts[3] + '|' + r.subj;
+    const at = keyOf(parts[0], parts[1], parts[2]);
+    const cur = due.get(id);
+    if (!cur || at < cur.at) due.set(id, { n: +parts[3], subj: r.subj, at, state: r.state });
+  });
+  (naRead().recheck || []).forEach(x => { const id = x.n + '|' + x.subj; if (!due.has(id)) due.set(id, { n: +x.n, subj: x.subj, at: -1, state: 'asked' }); });
+  const out = [];
+  due.forEach(d => {
+    let next = null, nextAt = Infinity;
+    Object.entries(tallies).forEach(([k, r]) => {
+      const parts = k.split('|');
+      if (parts.length !== 4 || +parts[3] !== d.n || !r || r.subj !== d.subj || !r.state || !DAYS.includes(parts[1])) return;
+      const at = keyOf(parts[0], parts[1], parts[2]);
+      if (at > d.at && at < nextAt) { nextAt = at; next = r; }
+    });
+    const ob = obsRead().items.filter(x => +x.n === d.n && x.subj === d.subj).sort((a, b) => String(b.ts).localeCompare(String(a.ts)))[0];
+    let result;
+    if (ob && ob.how === 'indep' && (!next || String(ob.ts) >= String(next.ts || ''))) result = 'indep';
+    else if (!next) result = 'pending';
+    else if (next.state === 'got') result = next.support === 'I' ? 'indep' : 'support';
+    else if (next.state === 'absent') result = 'absent';
+    else if (next.state === 'unchecked') result = 'pending';
+    else result = 'again';
+    out.push({ ...d, result });
+  });
+  out.sort((a, b) => a.n - b.n);
+  return out;
+}
+function obsFridayText(week){
+  const rows = obsFridayModel(week);
+  if (!rows.length) return 'Week ' + week + ': nobody was due a recheck.';
+  const c = k => rows.filter(r => r.result === k);
+  const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+  const parts = [];
+  if (c('indep').length) parts.push(plural(c('indep').length, 'showed the skill independently', 'showed the skill independently'));
+  if (c('support').length) parts.push(plural(c('support').length, 'showed it with support', 'showed it with support'));
+  if (c('again').length) parts.push(plural(c('again').length, 'needs another worked example', 'need another worked example'));
+  if (c('absent').length) parts.push(plural(c('absent').length, 'was absent and still needs their turn', 'were absent and still need their turn'));
+  if (c('pending').length) parts.push(plural(c('pending').length, 'has not been rechecked yet', 'have not been rechecked yet'));
+  const lead = 'Week ' + week + ': ' + plural(rows.length, 'pupil was', 'pupils were') + ' due a recheck. ' + parts.join(', ').replace(/^./, m => m.toUpperCase()) + '.';
+  const label = { indep: 'independently', support: 'with support', again: 'another worked example', absent: 'absent, still to do', pending: 'not rechecked yet' };
+  const detail = rows.map(r => '· Pupil ' + r.n + ' · ' + r.subj + ' · ' + label[r.result]);
+  const adult = c('again').length + c('absent').length + c('pending').length;
+  return lead + '\n' + detail.join('\n') + '\n\nAdult time next week: ' + (adult ? plural(adult, 'pupil', 'pupils') + ' (re-check or catch-up first).' : 'none needed for rechecks.');
 }
 // Dated records for one pupil in one subject, newest first (for the matrix cell tap and the Friday review).
 function naEvidenceFor(n, subj){
@@ -7018,8 +7382,8 @@ function renderRoomBrief(activeCtx, roster = buildRoster()){
     // Item 3: Bridge done / partly / not when adapt log shows this pupil's pack carried a bridge
     const slotDateStr = dateISO(lessonDate(slot.w, slot.day));
     const plannedCode = m.taughtInfo?.plannedCode || activeLessonCode(slot, m.effPath);
-    const pupilLogRow = c1LatestAdaptLogFor(m.adaptLog, r.n, m.code, slotDateStr)
-      || (plannedCode !== m.code ? c1LatestAdaptLogFor(m.adaptLog, r.n, plannedCode, slotDateStr) : null);
+    const pupilLogRow = c1SittingAdaptLogFor(m.adaptLog, r.n, m.code, slotDateStr)
+      || (plannedCode !== m.code ? c1SittingAdaptLogFor(m.adaptLog, r.n, plannedCode, slotDateStr) : null);
     if (c1HasBridgeInLog(pupilLogRow)) {
       const cuItems = c1ParseCuCodes(pupilLogRow);
       const firstCode = cuItems[0]?.code || '';
@@ -7267,8 +7631,58 @@ $('briefAllGotBtn').onclick = () => {
   if (!c.slot) return;
   const s = c.slot, effPath = s.path === 'ALL' ? sharedPath : s.path;
   const code = c1EffectiveLessonCode(s, effPath);
-  markLessonSafeAllGotIt({ w: s.w, d: s.day, p: s.p, path: effPath, subj: s.subject, lesson: s.lesson, code, date: dateISO(lessonDate(s.w, s.day)) }, 'brief');
-  $('briefStatus').textContent = 'Filled unmarked present pupils as Got it for ' + effPath + ' ' + s.subject + ' (existing judgements and absences kept).';
+  markLessonSafeRemaining({ w: s.w, d: s.day, p: s.p, path: effPath, subj: s.subject, lesson: s.lesson, code, date: dateISO(lessonDate(s.w, s.day)) }, 'brief');
+  $('briefStatus').textContent = 'Saved unmarked pupils as present, not checked for ' + effPath + ' ' + s.subject + '. Marks you gave and absences are kept; no catch-up is closed.';
+  if ($('briefChosenGotPanel')) { $('briefChosenGotPanel').hidden = true; $('briefChosenGotBtn')?.setAttribute('aria-expanded', 'false'); }
+};
+
+// Got it for chosen pupils: lists present pupils with no mark yet; nothing is ticked to start.
+function renderBriefChosenGotPanel(){
+  const panel = $('briefChosenGotPanel');
+  const c = currentActiveSlot(new Date());
+  if (!panel || !c.slot) return;
+  const s = c.slot, effPath = s.path === 'ALL' ? sharedPath : s.path;
+  const roster = buildRoster();
+  const tallies = read(KEYS.tally, {}) || {};
+  const tracker = ensureTrackerState(roster);
+  const open = (roster.groups[effPath] || []).filter(n => {
+    if (isPupilAbsentInSlot(n, s.w, s.day, s.p, tallies, tracker, roster)) return false;
+    const prev = tallies[[s.w, s.day, s.p, n].join('|')];
+    return !(prev && ['got', 'nearly', 'again', 'absent', 'unchecked'].includes(prev.state));
+  });
+  panel.replaceChildren();
+  panel.append(el('strong', {}, 'Got it for chosen pupils · ' + effPath + ' ' + s.subject + ' P' + s.p));
+  if (!open.length) {
+    panel.append(el('p', { class: 'hint', style: 'margin:4px 0 0' }, 'Every present pupil already has a mark.'));
+    return;
+  }
+  panel.append(el('p', { class: 'hint', style: 'margin:4px 0' }, 'Tick only the pupils whose work you have seen. Nothing is ticked to start.'));
+  const list = el('div', { class: 'row', role: 'group', 'aria-label': 'Pupils with no mark yet' });
+  open.forEach(n => {
+    const id = 'briefChosen_' + String(n).replace(/[^A-Za-z0-9_-]/g, '_');
+    const lab = el('label', { for: id, style: 'display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 8px;border:1px solid var(--line,#c8d3df);border-radius:8px' });
+    const cb = el('input', { type: 'checkbox', id, 'data-chosen-pupil': String(n) });
+    lab.append(cb, document.createTextNode(pupilTag(n, roster)));
+    list.append(lab);
+  });
+  const go = el('button', { type: 'button', class: 'primary', id: 'briefChosenGotConfirm' }, '✓ Mark ticked pupils Got it');
+  go.onclick = () => {
+    const chosen = [...panel.querySelectorAll('[data-chosen-pupil]:checked')].map(x => x.getAttribute('data-chosen-pupil'));
+    if (!chosen.length) { $('briefStatus').textContent = 'Tick at least one pupil first.'; return; }
+    const code = c1EffectiveLessonCode(s, effPath);
+    markLessonSafeAllGotIt({ w: s.w, d: s.day, p: s.p, path: effPath, subj: s.subject, lesson: s.lesson, code, date: dateISO(lessonDate(s.w, s.day)) }, 'brief', { only: chosen });
+    $('briefStatus').textContent = 'Marked ' + chosen.length + ' chosen pupil(s) Got it for ' + effPath + ' ' + s.subject + '.';
+    panel.hidden = true; $('briefChosenGotBtn')?.setAttribute('aria-expanded', 'false');
+  };
+  const goRow = el('div', { class: 'row' }); goRow.append(go);
+  panel.append(list, goRow);
+}
+$('briefChosenGotBtn').onclick = () => {
+  const panel = $('briefChosenGotPanel');
+  const show = panel.hidden;
+  panel.hidden = !show;
+  $('briefChosenGotBtn').setAttribute('aria-expanded', String(show));
+  if (show) { renderBriefChosenGotPanel(); panel.querySelector('input,button')?.focus({ preventScroll: true }); }
 };
 
 $('briefFocusNote').oninput = () => {
@@ -7823,11 +8237,22 @@ function todayExpandedLessons(now = new Date()){
   return out;
 }
 
-function markLessonSafeAllGotIt(c, undoTarget = 'eod'){
+// Exit check, quickest honest finish: pupils with no mark are saved as "Present, not checked".
+// That never closes a catch-up or counts towards mastery. Got it in bulk is only for pupils the adult has chosen.
+function markLessonSafeRemaining(c, undoTarget = 'eod'){
+  return markLessonSafeAllGotIt(c, undoTarget, { state: 'unchecked' });
+}
+
+function markLessonSafeAllGotIt(c, undoTarget = 'eod', opts = {}){
   const roster = buildRoster();
-  const pupils = roster.groups[c.path] || [];
+  const fillState = opts.state === 'unchecked' ? 'unchecked' : 'got';
+  const only = Array.isArray(opts.only) ? new Set(opts.only.map(String)) : null;
+  if (fillState === 'got' && !only) return; // bulk Got it needs pupils the adult has chosen
+  const pupils = (roster.groups[c.path] || []).filter(n => !only || only.has(String(n)));
   if (!pupils.length) return;
-  saveUndoSnapshot(undoTarget, 'Filled unmarked ' + c.d.slice(0, 3) + ' P' + c.p + ' ' + c.path + ' as Got it (existing & absent kept)');
+  saveUndoSnapshot(undoTarget, fillState === 'got'
+    ? ('Marked ' + pupils.length + ' chosen pupil(s) Got it · ' + c.d.slice(0, 3) + ' P' + c.p + ' ' + c.path)
+    : ('Saved unmarked ' + c.d.slice(0, 3) + ' P' + c.p + ' ' + c.path + ' as not checked (existing & absent kept)'));
   const tallies = read(KEYS.tally, {}) || {};
   const tracker = ensureTrackerState(roster);
   const sendQueue = read(KEYS.qcQueue, {}) || {};
@@ -7840,6 +8265,7 @@ function markLessonSafeAllGotIt(c, undoTarget = 'eod'){
     const tk = [c.w, c.d, c.p, n].join('|');
     const absent = isPupilAbsentInSlot(n, c.w, c.d, c.p, tallies, tracker, roster);
     if (absent) {
+      if (only) return; // chosen-pupil Got it only touches the chosen, present pupils
       // NEVER overwrite an absent pupil! Ensure tally reflects absent so CSV is complete.
       writeTallyEntrySafe(tallies, c.w, c.d, c.p, n, { ...(tallies[tk] || {}), code: effCode, path: c.path, subj: c.subj, state: 'absent', note: tallies[tk]?.note || '', ts: nowIso }, slotDateStr);
     } else {
@@ -7848,10 +8274,10 @@ function markLessonSafeAllGotIt(c, undoTarget = 'eod'){
       if (prev && ['got', 'nearly', 'again', 'absent', 'unchecked'].includes(prev.state)) {
         return;
       }
-      // Bulk fill records Got it but not how: support stays unrecorded until the teacher marks I or WS.
-      const nextRec = { ...(prev || {}), code: effCode, path: c.path, subj: c.subj, state: 'got', bulk: true, note: prev?.note || '', ts: nowIso };
+      // Bulk fill records the result but not how: support stays unrecorded until the teacher marks I or WS.
+      const nextRec = { ...(prev || {}), code: effCode, path: c.path, subj: c.subj, state: fillState, bulk: true, note: prev?.note || '', ts: nowIso };
       writeTallyEntrySafe(tallies, c.w, c.d, c.p, n, nextRec, slotDateStr);
-      c1RunAutoCloseForPupil(slotObj, c.path, n, 'got', effCode, tallies, tracker, roster);
+      if (fillState === 'got') c1RunAutoCloseForPupil(slotObj, c.path, n, 'got', effCode, tallies, tracker, roster);
     }
   });
 
@@ -7939,6 +8365,64 @@ function buildPublicTrackerBackupObject(tracker, roster){
   return b;
 }
 
+// Release 9: one plain line at the end of the day. Can you shut the laptop?
+var EOD_LAST_SAVE_KEY = 'mbm_eod_last_save_v1';
+function eodPlainModel(now = new Date()){
+  const lessons = todayExpandedLessons(now).filter(c => c.date === dateISO(now));
+  if (!lessons.length) return null;
+  const roster = buildRoster(), tallies = read(KEYS.tally, {}) || {}, sendQueue = read(KEYS.qcQueue, {}) || {};
+  const tracker = ensureTrackerState(roster);
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  const toMin = t => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(t || '')); return m ? (+m[1] * 60 + +m[2]) : 0; };
+  let ended = 0, unsaved = 0, changed = 0;
+  const needExit = new Set();
+  lessons.forEach(c => {
+    if (toMin(times.ends[c.p - 1]) > nowMin) return;
+    ended++;
+    const id = queueIDFor(c.w, c.d, c.p, c.path, c.code);
+    const csv = buildLessonTallyCSV(c, tallies, roster);
+    const hasRows = csv.trim().split(/\r?\n/).length > 1;
+    if (hasRows && !sendQueue[id]?.sentCSV) unsaved++;
+    else if (hasRows && sendQueue[id].sentCSV !== csv) changed++;
+    (roster.groups[c.path] || []).forEach(n => {
+      const rec = tallies[[c.w, c.d, c.p, n].join('|')];
+      if (rec && rec.state && rec.state !== 'unchecked') return;
+      if (isPupilAbsentInSlot(n, c.w, c.d, c.p, tallies, tracker, roster)) return;
+      needExit.add(n);
+    });
+  });
+  if (!ended) return null;
+  const last = read(EOD_LAST_SAVE_KEY, null);
+  const savedToday = !!(last && last.date === dateISO(now));
+  const ready = savedToday && !unsaved && !changed;
+  return { ended, total: lessons.length, unsaved, changed, needExit: [...needExit].sort((a, b) => a - b), savedToday, corrected: savedToday ? (+last.corrected || 0) : 0, ready };
+}
+function eodPlainText(m){
+  if (!m) return '';
+  const pl = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+  const out = [];
+  if (m.ready) {
+    out.push("Tomorrow's packs are ready.");
+    if (m.corrected) out.push(pl(m.corrected, 'pack', 'packs') + ' changed after your correction.');
+  } else if (m.changed) {
+    out.push("Tomorrow's packs need saving again: " + pl(m.changed, 'pack', 'packs') + ' changed after your correction.');
+  } else {
+    out.push("Tomorrow's packs are not saved yet.");
+  }
+  out.push(m.needExit.length ? (pl(m.needExit.length, 'pupil still needs', 'pupils still need') + ' an exit check (' + m.needExit.slice(0, 4).map(n => 'Pupil ' + n).join(', ') + (m.needExit.length > 4 ? '…' : '') + ').') : 'Every pupil has an exit check.');
+  if (m.ready && !m.needExit.length) out.push('You can shut the laptop.');
+  else if (!m.ready) out.push("Press Save today's pack.");
+  return out.join(' ');
+}
+function renderEodPlainLine(now = new Date()){
+  const box = $('eodPlainLine');
+  if (!box) return;
+  let m = null; try { m = eodPlainModel(now); } catch (e) { m = null; }
+  box.hidden = !m;
+  if (!m) return;
+  box.textContent = eodPlainText(m);
+  box.dataset.ready = m.ready && !m.needExit.length ? '1' : '0';
+}
 async function saveTodaysPack(){
   const now = new Date(), roster = buildRoster();
   const tallies = read(KEYS.tally, {}) || {};
@@ -7964,6 +8448,7 @@ async function saveTodaysPack(){
   });
 
   let tallyCount = 0;
+  const correctedCount = [...tallyMap.values()].filter(t => sendQueue[t.id]?.sentCSV).length;
   const usedTallyNames = new Set();
   const orderedTallies = [...tallyMap.values()].sort((a, b) => {
     const sa = String(a.c.date || dateISO(now)).replace(/-/g, '');
@@ -8121,6 +8606,7 @@ async function saveTodaysPack(){
   tracker.lastBackup = dateISO(now);
   write(KEYS.tracker, tracker);
   write(KEYS.qcQueue, sendQueue);
+  write(EOD_LAST_SAVE_KEY, { date: dateISO(now), at: now.toISOString(), corrected: correctedCount, sent: tallyCount });
 
   const pracStatusBit = pracCount ? (', ' + pracCount + ' practical row(s) exported') : '';
   const pracWarnBit = pracUnresolvedCount ? (', ' + pracUnresolvedCount + ' unresolved practical row(s) kept locally for correction') : '';
@@ -8177,9 +8663,9 @@ function renderEndOfDayPack(now = new Date(), roster = buildRoster()){
     const allGotBtn = el('button', {
       type: 'button',
       'data-eod-allgot': [c.w, c.d, c.p, c.path].join('|'),
-      'aria-label': 'Fill remaining got it for Period ' + c.p + ' ' + c.path + ' ' + c.subj
-    }, 'Fill remaining got it');
-    allGotBtn.onclick = () => markLessonSafeAllGotIt(c);
+      'aria-label': 'Save remaining as not checked for Period ' + c.p + ' ' + c.path + ' ' + c.subj
+    }, 'Save remaining as not checked');
+    allGotBtn.onclick = () => markLessonSafeRemaining(c);
     acts.append(allGotBtn);
     row.append(meta, acts);
     box.append(row);
@@ -9168,7 +9654,7 @@ function renderNow(now = new Date(), roster = buildRoster()){
   renderRoomBrief(active, roster);
 }
 
-function renderAll(){
+function renderAllCore(){
   const now = new Date(), roster = buildRoster();
   renderNow(now, roster);
   if (nowPacksHook) nowPacksHook();
@@ -9183,6 +9669,7 @@ function renderAll(){
   if (typeof decoratePupilCardsAndRadar === 'function') decoratePupilCardsAndRadar(now, roster);
   if (typeof renderDeskCardsPreview === 'function') renderDeskCardsPreview();
   if (typeof refreshPresetBanner === 'function') refreshPresetBanner(now);
+  if (typeof renderEodPlainLine === 'function') renderEodPlainLine(now);
   window.aaaHooks?.onAfterRenderAll?.(now, roster);
 }
 
@@ -10038,6 +10525,7 @@ function buildFullSafeBackup(roster = buildRoster()){
       // Column names and three column numbers only: no identifiers from the marksheet are ever kept
       registerMap: (() => { const m = read('mbm_register_map_v1', null); return m && typeof m === 'object' && Array.isArray(m.headers) ? { v: 1, headers: m.headers.map(h => redactPublic(String(h), roster)), idCol: m.idCol, markCol: m.markCol, gradeCol: m.gradeCol } : null; })(),
       nextActions: (() => { const v = read('mbm_next_actions_v1', null); return v && typeof v === 'object' && !Array.isArray(v) && v.lessons ? deepRedactObjectPublic(v, roster) : null; })(),
+      observations: (() => { const v = read('mbm_observations_v1', null); return v && Array.isArray(v.items) ? deepRedactObjectPublic(v, roster) : null; })(),
       followUps: (() => { const v = read('mbm_followups_v1', null); return v && typeof v === 'object' && !Array.isArray(v) && Array.isArray(v.items) ? deepRedactObjectPublic(v, roster) : null; })(),
       regAttendance: (() => { const v = read('mbm_reg_attendance_v1', null); return v && typeof v === 'object' && !Array.isArray(v) && v.days && typeof v.days === 'object' ? deepRedactObjectPublic({ version: 1, cfg: { closeTime: String(v.cfg?.closeTime || '09:40').slice(0, 5), autoApplyToday: v.cfg?.autoApplyToday !== false }, days: v.days }, roster) : null; })()
     }
@@ -10148,6 +10636,7 @@ window.aaaRestoreSafeBackupObject = function(parsed, statusEl = $('backupStatus'
   if (d.interventions && typeof d.interventions === 'object' && !Array.isArray(d.interventions)) write('mbm_interventions_v1', d.interventions);
   if (d.subjectQueue && typeof d.subjectQueue === 'object' && d.subjectQueue.slots && typeof d.subjectQueue.slots === 'object' && !Array.isArray(d.subjectQueue.slots)) { write('mbm_subject_queue_v1', d.subjectQueue); qqCache = null; }
   if (d.nextActions && typeof d.nextActions === 'object' && !Array.isArray(d.nextActions) && d.nextActions.lessons && typeof d.nextActions.lessons === 'object') write('mbm_next_actions_v1', d.nextActions);
+  if (d.observations && typeof d.observations === 'object' && Array.isArray(d.observations.items)) write('mbm_observations_v1', { v: 1, items: d.observations.items.filter(x => x && typeof x === 'object' && !Array.isArray(x)).slice(-400) });
   if (d.registerMap && typeof d.registerMap === 'object' && Array.isArray(d.registerMap.headers) && Number.isInteger(d.registerMap.idCol) && Number.isInteger(d.registerMap.markCol)) write('mbm_register_map_v1', d.registerMap);
   if (d.followUps && typeof d.followUps === 'object' && !Array.isArray(d.followUps) && Array.isArray(d.followUps.items)) write('mbm_followups_v1', { v: 1, items: d.followUps.items.filter(x => x && typeof x === 'object' && typeof x.text === 'string').slice(0, 200) });
   if (d.regAttendance && typeof d.regAttendance === 'object' && !Array.isArray(d.regAttendance) && d.regAttendance.days && typeof d.regAttendance.days === 'object') {
@@ -11167,6 +11656,40 @@ $('importBoardPresetsFile').onchange = e => {
 
 renderBoardScaffolds();
 refreshPresetBanner(new Date());
+if (mbmRecoveredSave) {
+  // A save was cut off last time. It was rolled back whole; offer to finish it.
+  setTimeout(() => {
+    const d = mbmRecoveredSave.draft;
+    const box = el('div', { class: 'undo-bar', role: 'alert', id: 'mbmRecoveredSaveBar', style: 'margin:0 0 12px' });
+    box.append(el('span', {}, 'A save did not finish last time (' + mbmRecoveredSave.label + '). Nothing half-saved was kept. '));
+    if (d && d.kind === 'exit' && d.slot) {
+      const retry = el('button', { type: 'button', class: 'primary', id: 'mbmRecoveredRetryBtn' }, 'Reopen and retry');
+      retry.onclick = () => {
+        c1ExitSaveState = { ...d.state, slot: d.slot };
+        $('roomBriefDetails') && ($('roomBriefDetails').open = true);
+        c1RenderExitSavePanel(true);
+        box.remove();
+      };
+      box.append(retry);
+    }
+    const dismiss = el('button', { type: 'button', id: 'mbmRecoveredDismissBtn' }, 'Dismiss');
+    dismiss.onclick = () => box.remove();
+    box.append(dismiss);
+    const anchor = $('aaaNextUpStrip') || $('dayLauncher');
+    anchor?.parentNode?.insertBefore(box, anchor);
+  }, 0);
+}
+// Opening the page during the school day lands on Now, so the next lesson is the first thing seen.
+// Outside lesson time it reopens on the tab used last, as before.
+(function(){
+  try {
+    const nowD = new Date();
+    const slots = schoolSlots(nowD, times);
+    if (!slots.length || owlState.allInOne) return;
+    const first = slots[0]?.start, last = slots[slots.length - 1]?.end;
+    if (first && last && nowD >= new Date(first.getTime() - 30 * 60000) && nowD < last) owlState.tab = 'now';
+  } catch (e) {}
+})();
 applyWorkspaceView(owlState.tab);
 refreshRows();
 renderAll();
@@ -13125,7 +13648,153 @@ function initDayLauncher() {
 }
 initDayLauncher();
 
-setInterval(() => { if (!document.activeElement?.dataset?.briefNoteInput && !document.activeElement?.dataset?.stepNoteInput && !document.activeElement?.dataset?.pastAmend) renderAll(); }, 30000);
+// Release 4: lighter refresh.
+// The clock updates on its own every 15 seconds. The whole dashboard is only rebuilt when saved data
+// changed, the lesson or period changed, or ten minutes have passed. It never rebuilds while you are
+// typing, and a timed rebuild puts back half-typed text, the cursor, open sections and your place.
+// No initial values here on purpose: renderAll() already runs higher up the page during start-up,
+// and an initialiser on this line would wipe what that first render recorded.
+var mbmTickRender, mbmRenderedVer, mbmRenderedKey, mbmPendingTick, mbmRenderCount;
+var mbmTypedFields;
+if (!mbmTypedFields) mbmTypedFields = new Map();
+function renderAll(){
+  const fields = mbmSnapshotFields();
+  const snap = mbmTickRender ? mbmSnapshotView() : null;
+  renderAllCore();
+  mbmRenderCount = (mbmRenderCount || 0) + 1;
+  mbmRestoreFields(fields);
+  if (snap) mbmRestoreView(snap);
+  mbmRenderedVer = mbmDataVer;
+  try { mbmRenderedKey = mbmViewKey(new Date()); } catch (e) {}
+}
+function mbmIsTextEntry(el){
+  if (!el || el.nodeType !== 1) return false;
+  if (el.isContentEditable) return true;
+  if (el.tagName === 'TEXTAREA') return !el.readOnly && !el.disabled;
+  if (el.tagName !== 'INPUT') return false;
+  const t = (el.getAttribute('type') || 'text').toLowerCase();
+  return ['text','search','number','email','tel','url','date','time'].includes(t) && !el.readOnly && !el.disabled;
+}
+function mbmFieldKey(el){
+  const esc = v => (window.CSS && CSS.escape) ? CSS.escape(v) : String(v).replace(/["\\]/g, '\\$&');
+  if (el.id) return '#' + esc(el.id);
+  const parts = [el.tagName.toLowerCase()];
+  Array.from(el.attributes).map(a => a.name).sort().forEach(n => {
+    if (n.startsWith('data-') || n === 'name' || n === 'aria-label' || n === 'type') parts.push('[' + n + '="' + esc(el.getAttribute(n)) + '"]');
+  });
+  const scope = el.parentElement && el.parentElement.closest('[id]');
+  return (scope ? '#' + esc(scope.id) + ' ' : '') + parts.join('');
+}
+function mbmFindOne(key){
+  try { const list = document.querySelectorAll(key); return list.length === 1 ? list[0] : null; } catch (e) { return null; }
+}
+// Half-typed text: any box you typed in and have not acted on yet is put back if a rebuild replaces it.
+// "Acted on" means pressing Enter in it, or pressing a button in the same card, row or form
+// (that is how notes are saved or cleared), so a saved note is never put back twice.
+function mbmSnapshotFields(){
+  const fields = [];
+  if (!mbmTypedFields || !mbmTypedFields.size) return fields;
+  mbmTypedFields.forEach((v, k) => {
+    if (v.el && v.el.isConnected) fields.push({ k, el: v.el, value: v.el.value });
+    else mbmTypedFields.delete(k);
+  });
+  return fields;
+}
+function mbmRestoreFields(fields){
+  fields.forEach(f => {
+    if (f.el.isConnected) return;
+    mbmTypedFields.delete(f.k);
+    const n = mbmFindOne(f.k);
+    if (!n || !mbmIsTextEntry(n) || n.isContentEditable) return;
+    if (n.value !== f.value) n.value = f.value;
+    mbmTypedFields.set(f.k, { el: n });
+  });
+}
+function mbmForgetActedOn(target){
+  if (!mbmTypedFields || !mbmTypedFields.size || !target || !target.closest) return;
+  const box = target.closest('form, tr, li, fieldset, .brief-card, [data-pupil], .card, details, section, dialog');
+  if (!box) return;
+  mbmTypedFields.forEach((v, k) => { if (v.el && box.contains(v.el)) mbmTypedFields.delete(k); });
+}
+function mbmSnapshotView(){
+  const ae = document.activeElement;
+  let focus = null;
+  if (ae && ae !== document.body && ae !== document.documentElement && ae.isConnected) {
+    focus = { k: mbmFieldKey(ae), el: ae, s: null, e: null };
+    try { if (typeof ae.selectionStart === 'number') { focus.s = ae.selectionStart; focus.e = ae.selectionEnd; } } catch (e) {}
+  }
+  const open = [];
+  document.querySelectorAll('details[open]').forEach(d => open.push({ k: mbmFieldKey(d), el: d }));
+  const scrolls = [];
+  document.querySelectorAll('[id]').forEach(n => { if (n.scrollTop > 0) scrolls.push({ id: n.id, top: n.scrollTop }); });
+  return { focus, open, sx: window.scrollX, sy: window.scrollY, scrolls };
+}
+function mbmRestoreView(snap){
+  snap.open.forEach(o => {
+    if (o.el.isConnected) return;
+    const d = mbmFindOne(o.k);
+    if (d && !d.open) d.open = true;
+  });
+  snap.scrolls.forEach(sc => { const n = document.getElementById(sc.id); if (n && n.scrollTop !== sc.top) n.scrollTop = sc.top; });
+  if (snap.focus && document.activeElement !== snap.focus.el) {
+    const n = snap.focus.el.isConnected ? snap.focus.el : mbmFindOne(snap.focus.k);
+    if (n && typeof n.focus === 'function') {
+      try { n.focus({ preventScroll: true }); } catch (e) {}
+      if (snap.focus.s !== null && typeof n.setSelectionRange === 'function') { try { n.setSelectionRange(snap.focus.s, snap.focus.e); } catch (e) {} }
+    }
+  }
+  if (window.scrollX !== snap.sx || window.scrollY !== snap.sy) window.scrollTo(snap.sx, snap.sy);
+}
+function mbmViewKey(now){
+  const a = currentActiveSlot(now), c = nowContext(now);
+  const id = s => s ? [s.w, s.day, s.p].join('.') : '-';
+  return [dateISO(now), id(a.slot), a.isPreview ? 1 : 0, id(c.current), id(c.next), Math.floor((now.getHours() * 60 + now.getMinutes()) / 10)].join('|');
+}
+function mbmTypingNow(){ return mbmIsTextEntry(document.activeElement); }
+function mbmClockOnly(now){
+  try {
+    const active = currentActiveSlot(now);
+    if (!active.slot) return;
+    const c = active.isPreview ? active : nowContext(now);
+    $('nowState').textContent = computeLiveTimingBadge(now, active, c);
+    $('nowWhen').textContent = (active.isPreview ? ('Preview: ' + schoolSlotText(active.slot, times)) : schoolNowText(c, times, now)) + ' · Week ' + active.slot.w;
+  } catch (e) {}
+}
+function mbmLightTick(force){
+  const now = new Date();
+  mbmClockOnly(now);
+  if (document.hidden && !force) return;
+  let key = '';
+  try { key = mbmViewKey(now); } catch (e) {}
+  if (!force && key === mbmRenderedKey && mbmDataVer === mbmRenderedVer) return;
+  if (mbmTypingNow()) { mbmPendingTick = true; return; }
+  mbmPendingTick = false;
+  mbmTickRender = true;
+  try { renderAll(); } finally { mbmTickRender = false; }
+}
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (!mbmIsTextEntry(t) || t.isContentEditable) return;
+  const k = mbmFieldKey(t);
+  mbmTypedFields.delete(k);
+  mbmTypedFields.set(k, { el: t });
+  if (mbmTypedFields.size > 200) mbmTypedFields.delete(mbmTypedFields.keys().next().value);
+}, true);
+document.addEventListener('click', e => {
+  const btn = e.target && e.target.closest && e.target.closest('button, [role="button"], input[type="button"], input[type="submit"], input[type="checkbox"], input[type="radio"], select');
+  if (btn) mbmForgetActedOn(btn);
+}, true);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && mbmIsTextEntry(e.target)) mbmTypedFields.delete(mbmFieldKey(e.target));
+}, true);
+document.addEventListener('focusout', () => {
+  if (mbmPendingTick) setTimeout(() => { if (!mbmTypingNow()) mbmLightTick(); }, 400);
+});
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-ws-tab]')) setTimeout(() => mbmLightTick(), 0); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) mbmLightTick(); });
+setInterval(() => mbmLightTick(), 15000);
+window.__mbmLightTick = mbmLightTick;
+window.__mbmRenderCount = () => mbmRenderCount || 0;
 
 const icon = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="38" fill="#153e64"/><g fill="#fff"><rect x="40" y="40" width="48" height="48" rx="10"/><rect x="104" y="40" width="48" height="48" rx="10"/><rect x="40" y="104" width="48" height="48" rx="10"/><rect x="104" y="104" width="48" height="48" rx="10"/></g></svg>');
 const start = new URL('My_tools.html', location.href).href;
@@ -19401,11 +20070,390 @@ initPaperworkSection();
     const now = new Date();
     const min = now.getHours() * 60 + now.getMinutes();
     const hasSchool = schoolSlots(now, times).length > 0;
-    const autoTuck = owlState.morningTucked === null ? (hasSchool && min >= 570) : !!owlState.morningTucked;
+    // The next lesson leads (strip above). On school days the morning banner folds into the strip's
+    // one-line register status, which turns to a warning when something needs a look. Show opens it.
+    // An adult's own choice still wins.
+    const autoTuck = owlState.morningTucked === null ? hasSchool : !!owlState.morningTucked;
     launcher.classList.toggle('aaa-tucked', autoTuck);
     btn.setAttribute('aria-expanded', String(!autoTuck));
     btn.textContent = autoTuck ? 'Show morning banner' : 'Tuck morning banner';
+    renderNextUpStrip();
   }
+  window.aaaApplyMorningTuck = applyMorningTuck;
+
+  function nextUpRegisterAttention(){
+    const m = /(\d+) need a look, (\d+) held/.exec($('morningListCounts')?.textContent || '');
+    return !!(m && (+m[1] > 0 || +m[2] > 0));
+  }
+
+  // "Next lesson first": one strip at the top of Now with the lesson and three actions.
+  function renderNextUpStrip(){
+    const strip = $('aaaNextUpStrip');
+    if (!strip) return;
+    let c = null;
+    try { c = currentActiveSlot(new Date()); } catch (e) { c = null; }
+    const nowHidden = !!$('nowCard')?.hidden;
+    if (!c || !c.slot || nowHidden) { strip.hidden = true; return; }
+    const s = c.slot, effPath = s.path === 'ALL' ? sharedPath : s.path;
+    const today = new Date();
+    const sameDay = s.start && s.start.toDateString() === today.toDateString();
+    const hhmm = d => d ? (String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0')) : '';
+    const live = s.start && s.end && today >= s.start && today < s.end;
+    $('aaaNextUpKicker').textContent = live ? ('On now · until ' + hhmm(s.end))
+      : ((sameDay ? 'Next lesson · ' : 'Next school day · ') + (s.start ? ('starts ' + hhmm(s.start)) : ''));
+    $('aaaNextUpTitle').textContent = s.day + ' P' + s.p + ' · ' + effPath + ' ' + s.subject;
+    // Who needs a different start: same rule as the Room brief's "to watch".
+    const startsBox = $('aaaNextUpStarts');
+    try {
+      const m = buildBriefModel(s);
+      const need = (m?.rows || []).filter(r => r.watch);
+      startsBox.replaceChildren();
+      if (need.length) {
+        startsBox.append(el('li', { style: 'list-style:none;margin-left:-18px;font-weight:600' }, 'Different start for ' + need.length + ':'));
+        need.slice(0, 4).forEach(r => {
+          const why = r.subjCatchups.length
+            ? ('missed ' + r.subjCatchups.length + ' ' + s.subject + ' lesson' + (r.subjCatchups.length === 1 ? '' : 's') + ' · bridge first')
+            : (r.last && r.last.state === 'again' ? 'Not yet last time · recap first'
+              : (r.last && r.last.state === 'nearly' ? 'Partly last time · recap first' : 'TA focus'));
+          startsBox.append(el('li', { 'data-nextup-start': String(r.n) }, pupilTag(r.n, m.roster) + ': ' + why));
+        });
+        if (need.length > 4) startsBox.append(el('li', {}, 'and ' + (need.length - 4) + ' more in Room brief'));
+      }
+      startsBox.hidden = !need.length;
+    } catch (e) { startsBox.hidden = true; }
+    try { renderSinceLast(s, effPath); } catch (e) { $('aaaSinceLast').hidden = true; }
+    const counts = ($('morningListCounts')?.textContent || '').trim();
+    const attention = nextUpRegisterAttention();
+    const tucked = !!$('dayLauncher')?.classList.contains('aaa-tucked');
+    $('aaaNextUpReg').dataset.attention = attention ? '1' : '0';
+    $('aaaNextUpRegText').textContent = (attention ? '⚠ Register needs a look: ' : 'Register: ') + (counts || 'nothing to check yet');
+    $('aaaNextUpRegBtn').textContent = tucked ? 'Show' : 'Hide';
+    $('aaaNextUpRegBtn').setAttribute('aria-expanded', String(!tucked));
+    strip.hidden = false;
+  }
+  window.aaaRenderNextUpStrip = renderNextUpStrip;
+
+  // Release 6: "Since you last taught this group". Up to three decisions from the last time this group
+  // had this subject, each with its reason and a button that opens the thing you need for it.
+  function sinceLastPrevSlot(s, effPath){
+    const tallies = read(KEYS.tally, {}) || {};
+    const subj = s.subject, curKey = s.w * 100 + DAYS.indexOf(s.day) * 10 + s.p;
+    let best = null, bestKey = -1;
+    Object.entries(tallies).forEach(([k, r]) => {
+      const parts = k.split('|');
+      if (parts.length !== 4 || !r || !r.state || r.subj !== subj) return;
+      if (r.path && r.path !== effPath) return;
+      if (r.termCode && r.termCode !== (termCfg.termCode || 'A2')) return;
+      if (!DAYS.includes(parts[1])) return;
+      const key = +parts[0] * 100 + DAYS.indexOf(parts[1]) * 10 + +parts[2];
+      if (key < curKey && key > bestKey) { bestKey = key; best = { w: +parts[0], day: parts[1], p: +parts[2] }; }
+    });
+    if (!best) return null;
+    const row = (TT[best.day] || []).find(x => +x[0] === +best.p);
+    return { w: best.w, day: best.day, p: best.p, path: row ? row[1] : effPath, subject: subj, lesson: (typeof LN !== 'undefined' ? LN[best.day + '|' + best.p] : '') };
+  }
+  function sinceLastModel(s, effPath){
+    const prev = sinceLastPrevSlot(s, effPath);
+    const fromBrief = typeof naForBrief === 'function' ? naForBrief(s, effPath) : null;
+    if (!prev && !fromBrief) return null;
+    const roster = buildRoster();
+    const tag = list => list.slice(0, 4).map(n => pupilTag(n, roster)).join(', ') + (list.length > 4 ? (' +' + (list.length - 4)) : '');
+    const items = [];
+    let whenWords = '';
+    if (prev) {
+      const plan = naBuild(prev, effPath);
+      whenWords = naDateWords(plan.iso) || (prev.day + ' week ' + prev.w);
+      const by = st => Object.entries(plan.pupils).filter(([, v]) => v.state === st).map(([n]) => +n);
+      const worked = Object.entries(plan.pupils).filter(([, v]) => /Worked example/.test(v.action)).map(([n]) => +n);
+      const again = by('again').filter(n => !worked.includes(n)), nearly = by('nearly').filter(n => !worked.includes(n));
+      const absent = by('absent'), unseen = by('unchecked');
+      if (plan.classAction === 'rerun') items.push({ rank: 9, kind: 'rerun', title: 'Run it again', why: (w => w.charAt(0).toUpperCase() + w.slice(1))(String(plan.adjust || '').replace(/^Run this lesson again:\s*/, '')), act: 'open', btn: 'Open lesson' });
+      if (worked.length) items.push({ rank: 8, kind: 'worked', who: worked, title: 'Worked example with the TA first: ' + tag(worked), why: 'Same slip twice in ' + plan.subj + '.', act: 'brief', btn: 'TA brief' });
+      if (again.length || nearly.length) {
+        const both = again.concat(nearly);
+        items.push({ rank: 7, kind: 'recheck', who: both, title: 'Open with a 3-minute re-check: ' + tag(both), why: (again.length ? again.length + ' not yet' : '') + (again.length && nearly.length ? ', ' : '') + (nearly.length ? nearly.length + ' nearly' : '') + ' on "' + plan.skill + '".', act: 'brief', btn: 'Room brief' });
+      }
+      if (absent.length && plan.classAction !== 'rerun') items.push({ rank: 6, kind: 'bridge', who: absent, title: 'Quiet way back in: ' + tag(absent), why: 'Out last time. Same task, their choice of how to answer; nothing announced.', act: 'print', btn: 'Print bridge' });
+      if (unseen.length) items.push({ rank: 5, kind: 'see', who: unseen, title: 'See first: ' + tag(unseen), why: 'Present but not checked last time.', act: 'brief', btn: 'Room brief' });
+      if (!items.length && plan.size && plan.present) items.push({ rank: 1, kind: 'move', title: 'Move on', why: 'Everyone checked last time showed it.', act: 'open', btn: 'Open lesson' });
+    }
+    (fromBrief?.watch || []).forEach(w => {
+      if (/asked to check again/i.test(w.reason || '') && !items.some(x => (x.who || []).includes(w.n))) {
+        items.push({ rank: 7.5, kind: 'asked', who: [w.n], title: 'Check again: ' + pupilTag(w.n, roster), why: w.reason, act: 'brief', btn: 'Room brief' });
+      }
+    });
+    items.sort((a, b) => b.rank - a.rank);
+    const top = items.slice(0, 3);
+    top.forEach(it => {
+      const n = (it.who || [])[0];
+      const h = n && typeof obsLastHelped === 'function' ? obsLastHelped(n, s.subject) : null;
+      if (h && it.who.length === 1) it.why += ' ' + (h.words ? ('They said "' + h.words + '": ') : 'What helped: ') + 'offer ' + obsPlainHelped(h.helped) + ' again.';
+    });
+    return { when: whenWords, items: top };
+  }
+  function renderSinceLast(s, effPath){
+    const box = $('aaaSinceLast'), list = $('aaaSinceLastList');
+    const model = sinceLastModel(s, effPath);
+    if (!model || !model.items.length) { box.hidden = true; list.replaceChildren(); return; }
+    $('aaaSinceLastHead').textContent = 'Since you last taught this group' + (model.when ? (' (' + model.when + ')') : '') + ':';
+    list.replaceChildren();
+    model.items.forEach(it => {
+      const li = el('li', { 'data-since-kind': it.kind });
+      li.append(el('b', {}, it.title), document.createTextNode(' '), el('span', { class: 'nu-why' }, it.why));
+      const b = el('button', { type: 'button', 'data-since-act': it.act }, it.btn);
+      b.onclick = () => ({ open: 'aaaNextUpOpenBtn', brief: 'aaaNextUpBriefBtn', print: 'aaaNextUpPrintBtn' }[it.act] && $({ open: 'aaaNextUpOpenBtn', brief: 'aaaNextUpBriefBtn', print: 'aaaNextUpPrintBtn' }[it.act])?.click());
+      li.append(b);
+      list.append(li);
+    });
+    box.hidden = false;
+  }
+  window.__mbmSinceLast = (s, p) => sinceLastModel(s, p);
+
+  // Release 7 UI: one good observation
+  const obsState = { helped: new Set(), how: '' };
+  function obsSlotNow(){
+    let c = null; try { c = currentActiveSlot(new Date()); } catch (e) {}
+    if (!c || !c.slot) return null;
+    const s = c.slot, eff = s.path === 'ALL' ? sharedPath : s.path;
+    let code = ''; try { code = activeLessonCode(s, eff); } catch (e) {}
+    return { s, eff, code, subj: s.subject, iso: dateISO(lessonDate(s.w, s.day)) };
+  }
+  function obsRenderForm(){
+    const ctx = obsSlotNow();
+    const sel = $('obsPupil'); if (!sel) return;
+    const roster = buildRoster();
+    const keep = sel.value;
+    const group = ctx ? (roster.groups[ctx.eff] || []) : roster.allPupils || [];
+    sel.replaceChildren(el('option', { value: '' }, 'Choose a pupil'));
+    group.forEach(n => sel.append(el('option', { value: String(n) }, pupilTag(n, roster))));
+    if (keep && group.map(String).includes(keep)) sel.value = keep;
+    const hb = $('obsHelped');
+    if (!hb.children.length) OBS_HELPED.forEach(h => {
+      const b = el('button', { type: 'button', 'aria-pressed': 'false', 'data-obs-helped': h }, h);
+      b.onclick = () => { if (obsState.helped.has(h)) obsState.helped.delete(h); else obsState.helped.add(h); b.setAttribute('aria-pressed', String(obsState.helped.has(h))); obsAutoNext(); };
+      hb.append(b);
+    });
+    const hw = $('obsHow');
+    if (!hw.children.length) Object.entries(OBS_HOW).forEach(([k, label]) => {
+      const b = el('button', { type: 'button', role: 'radio', 'aria-checked': 'false', 'data-obs-how': k }, label);
+      b.onclick = () => { obsState.how = k; hw.querySelectorAll('button').forEach(x => x.setAttribute('aria-checked', String(x === b))); };
+      hw.append(b);
+    });
+    $('obsSummary').textContent = 'One good observation' + (ctx ? (' · ' + ctx.s.day + ' P' + ctx.s.p + ' ' + ctx.eff + ' ' + ctx.subj) : '') + ' · record once, use three ways';
+  }
+  let obsNextTouched = false;
+  function obsAutoNext(){
+    if (obsNextTouched) return;
+    const ctx = obsSlotNow();
+    $('obsNext').value = obsSuggestNext(Array.from(obsState.helped), ctx?.subj || '');
+  }
+  function obsShowCarry(){
+    const ctx = obsSlotNow(), n = +$('obsPupil').value, box = $('obsCarry');
+    const last = n ? obsLastHelped(n, ctx?.subj) : null;
+    if (!last) { box.hidden = true; return; }
+    box.hidden = false;
+    box.textContent = 'Last time (' + (naDateWords(last.iso) || last.iso) + '): ' + obsPlainHelped(last.helped) + ' → ' + (OBS_HOW[last.how] || 'recorded').toLowerCase() + (last.words ? (' · they said "' + last.words + '"') : '') + '. Offer the same choice again.';
+  }
+  function obsShowOut(title, text, note, cover){
+    $('obsOut').hidden = false;
+    $('obsOutTitle').textContent = title;
+    $('obsOutText').value = text;
+    $('obsOutNote').textContent = note || '';
+    $('obsDownloadBtn').hidden = !cover;
+  }
+  $('obsPupil')?.addEventListener('change', obsShowCarry);
+  $('obsNext')?.addEventListener('input', () => { obsNextTouched = !!$('obsNext').value.trim(); });
+  $('obsSaveBtn')?.addEventListener('click', () => {
+    const ctx = obsSlotNow(), n = +$('obsPupil').value;
+    if (!n) { $('obsStatus').textContent = 'Choose a pupil first.'; return; }
+    if (!$('obsDid').value.trim() && !obsState.helped.size) { $('obsStatus').textContent = 'Add what they did or what helped.'; return; }
+    const rec = {
+      n, did: $('obsDid').value.trim(), helped: Array.from(obsState.helped), how: obsState.how || '', words: $('obsWords').value.trim(), next: $('obsNext').value.trim(),
+      iso: ctx ? ctx.iso : dateISO(new Date()), w: ctx?.s.w, day: ctx?.s.day, p: ctx?.s.p, path: ctx?.eff, subj: ctx?.subj || '', code: ctx?.code || '',
+      sitting: (ctx && typeof c1SittingId === 'function') ? c1SittingId(ctx.s, ctx.eff) : ''
+    };
+    const saved = obsAdd(rec);
+    if (!saved) { $('obsStatus').textContent = 'This device could not save that. Nothing changed.'; return; }
+    if (saved.how === 'notseen' && saved.subj) naAskRecheck(saved.n, saved.subj, saved.code ? c1PlainTitle(saved.code) : saved.subj);
+    $('obsStatus').textContent = '✓ Saved for Pupil ' + n + '.' + (saved.how === 'notseen' ? ' Added to next lesson\'s check list.' : '');
+    window.__obsLast = saved.id;
+    $('obsDid').value = ''; $('obsWords').value = ''; obsNextTouched = false; obsState.helped.clear(); obsState.how = '';
+    document.querySelectorAll('#obsHelped button').forEach(b => b.setAttribute('aria-pressed', 'false'));
+    document.querySelectorAll('#obsHow button').forEach(b => b.setAttribute('aria-checked', 'false'));
+    obsAutoNext(); obsShowCarry();
+  });
+  $('obsParentBtn')?.addEventListener('click', () => {
+    const items = obsRead().items.filter(x => x.did || (x.helped && x.helped.length));
+    const n = +$('obsPupil').value;
+    const pick = items.filter(x => !n || +x.n === n).sort((a, b) => String(b.ts).localeCompare(String(a.ts)))[0];
+    if (!pick) { obsShowOut('Parent update draft', '', 'Save an observation first (choose the pupil to draft for them).'); return; }
+    obsShowOut('Parent update draft · Pupil ' + pick.n, obsParentDraft(pick), 'A draft only. Read it, change anything, and decide whether to share. Nothing is sent from here.');
+  });
+  $('obsFridayBtn')?.addEventListener('click', () => {
+    const ctx = obsSlotNow();
+    const w = ctx ? ctx.s.w : 1;
+    obsShowOut('Friday follow-up · Week ' + w, obsFridayText(w), 'Pupil N only, ready to paste for leaders.');
+  });
+  function obsCoverModel(){
+    const ctx = obsSlotNow();
+    if (!ctx) return null;
+    const { s } = ctx, roster = buildRoster();
+    const day = s.day, w = s.w;
+    const lessons = (TT[day] || []).map(row => {
+      const slot = { w, day, p: row[0], path: row[1], subject: row[2], lesson: LN[day + '|' + row[0]] };
+      const eff = row[1] === 'ALL' ? sharedPath : row[1];
+      let code = ''; try { code = activeLessonCode(slot, eff); } catch (e) {}
+      let starts = [];
+      try {
+        const m = buildBriefModel(slot, roster);
+        starts = (m.rows || []).filter(r => r.watch).slice(0, 6).map(r => {
+          const why = r.subjCatchups.length ? ('missed ' + r.subjCatchups.length + ' lesson' + (r.subjCatchups.length === 1 ? '' : 's') + ': give the bridge task first, quietly')
+            : (r.last && r.last.state === 'again' ? 'not yet last time: recap the key step first' : (r.last && r.last.state === 'nearly' ? 'nearly last time: quick recap first' : 'TA focus'));
+          const helped = obsLastHelped(r.n, row[2]);
+          return 'Pupil ' + r.n + ': ' + why + (helped ? ('. What helped before: ' + obsPlainHelped(helped.helped)) : '');
+        });
+      } catch (e) {}
+      const t0 = times.starts[row[0] - 1], t1 = times.ends[row[0] - 1];
+      return { p: row[0], when: t0 + '–' + t1, what: eff + ' ' + row[2], title: (code && c1PlainTitle(code)) || row[2], code, starts };
+    });
+    return { day, w, dateWords: naDateWords(dateISO(lessonDate(w, day))), lessons };
+  }
+  function obsCoverText(m){
+    const out = ['Cover sheet · ' + (m.dateWords || m.day) + ' (Week ' + m.w + ')', ''];
+    m.lessons.forEach(l => {
+      out.push('P' + l.p + ' ' + l.when + ' · ' + l.what + ' · ' + l.title);
+      out.push('   Teach: open My tools > Now > Open lesson (lesson ' + (l.code || 'as timetabled') + '). Prepare: print packs from Print packs.');
+      out.push(l.starts.length ? '   Different start: ' + l.starts.join('; ') : '   Different start: nobody flagged.');
+    });
+    return out.join('\n');
+  }
+  $('obsCoverBtn')?.addEventListener('click', () => {
+    const m = obsCoverModel();
+    if (!m) { obsShowOut('Cover sheet', '', 'No lesson found in the saved timetable.'); return; }
+    window.__obsCover = m;
+    obsShowOut('Cover sheet · ' + m.day, obsCoverText(m), 'Pupil N only. Download it as a page another teacher can open.', true);
+  });
+  $('obsDownloadBtn')?.addEventListener('click', () => {
+    const m = window.__obsCover || obsCoverModel(); if (!m) return;
+    const esc = escapeHTML;
+    const html = '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Cover sheet · ' + esc(m.day) + '</title>'
+      + '<style>body{font:17px/1.45 system-ui,sans-serif;max-width:760px;margin:16px auto;padding:0 16px;color:#18283b;background:#fff}h1{font-size:22px}section{border:2px solid #153e64;border-radius:10px;padding:10px 12px;margin:10px 0}h2{font-size:18px;margin:0 0 4px}ul{margin:4px 0 0;padding-left:20px}@media print{section{break-inside:avoid}}</style></head><body>'
+      + '<h1>Cover sheet · ' + esc(m.dateWords || m.day) + ' (Week ' + m.w + ')</h1><p>What to teach, what to prepare, and who needs a different start. Pupil numbers only.</p>'
+      + m.lessons.map(l => '<section><h2>P' + l.p + ' · ' + esc(l.when) + ' · ' + esc(l.what) + '</h2><p><b>Teach:</b> ' + esc(l.title) + (l.code ? (' (' + esc(l.code) + ')') : '') + '. Open it from My tools &gt; Now &gt; Open lesson.</p><p><b>Prepare:</b> print the packs from Print packs before the lesson.</p>'
+        + (l.starts.length ? ('<p><b>Different start:</b></p><ul>' + l.starts.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>') : '<p><b>Different start:</b> nobody flagged.</p>') + '</section>').join('')
+      + '<p>Made by Matt</p></body></html>';
+    downloadFile(new File([html], 'COVER_SHEET_' + dateISO(lessonDate(m.w, m.day)) + '.html', { type: 'text/html;charset=utf-8' }));
+  });
+  $('obsCopyBtn')?.addEventListener('click', async () => {
+    const t = $('obsOutText').value;
+    try { await navigator.clipboard.writeText(t); $('obsOutNote').textContent = '✓ Copied.'; }
+    catch (e) { $('obsOutText').select(); $('obsOutNote').textContent = 'Selected: press Ctrl+C to copy.'; }
+  });
+  $('obsDetails')?.addEventListener('toggle', () => { if ($('obsDetails').open) { obsRenderForm(); obsAutoNext(); obsShowCarry(); } });
+  // Release 8: one-screen TA handover inside Room brief
+  const TA_MOMENT_KEY = 'mbm_ta_moment_v1';
+  function taMomentCtx(){
+    const ctx = obsSlotNow(); if (!ctx) return null;
+    const sitting = typeof c1SittingId === 'function' ? c1SittingId(ctx.s, ctx.eff) : (ctx.iso + '|' + ctx.s.p);
+    return { ...ctx, sitting };
+  }
+  function taMomentRead(){ const r = read(TA_MOMENT_KEY, null); return (r && typeof r === 'object' && !Array.isArray(r)) ? r : {}; }
+  function taMomentFill(){
+    const ctx = taMomentCtx(); const who = $('taMomentWho'); if (!who) return;
+    const roster = buildRoster();
+    who.replaceChildren(el('option', { value: '' }, 'Choose a pupil'));
+    if (!ctx) { $('taMomentStatus').textContent = 'No lesson in the saved timetable.'; return; }
+    (roster.groups[ctx.eff] || []).forEach(n => who.append(el('option', { value: String(n) }, pupilTag(n, roster))));
+    const saved = taMomentRead()[ctx.sitting];
+    let model = null; try { model = buildBriefModel(ctx.s, roster); } catch (e) {}
+    const firstWatch = model ? (model.rows || []).find(r => r.watch) : null;
+    const skill = (ctx.code && c1PlainTitle(ctx.code)) || ctx.subj;
+    const pick = saved?.n || firstWatch?.n || '';
+    who.value = pick ? String(pick) : '';
+    $('taMomentWhen').value = saved?.when || 'During modelling';
+    $('taMomentLook').value = saved?.look || ('Whether they can do the key step of "' + skill + '" on their own.');
+    $('taMomentPrompt').value = saved?.prompt || 'Point to the part that matters and ask one question. Then wait.';
+    $('taMomentBack').value = saved?.back || 'Let them have the first go. Step back as soon as they have started.';
+  }
+  function taMomentSave(){
+    const ctx = taMomentCtx(); if (!ctx) return null;
+    const all = taMomentRead();
+    const rec = { n: +$('taMomentWho').value || 0, when: $('taMomentWhen').value, look: $('taMomentLook').value.trim(), prompt: $('taMomentPrompt').value.trim(), back: $('taMomentBack').value.trim(), subj: ctx.subj, code: ctx.code, iso: ctx.iso, ts: new Date().toISOString() };
+    all[ctx.sitting] = rec;
+    const keys = Object.keys(all).sort(); while (keys.length > 60) delete all[keys.shift()];
+    const r = mbmBatchWrite('TA handover moment', [{ key: TA_MOMENT_KEY, value: all }]);
+    return r.ok ? rec : null;
+  }
+  function taMomentShow(){
+    const rec = taMomentSave();
+    if (!rec) { $('taMomentStatus').textContent = 'This device could not save that.'; return; }
+    if (!rec.n) { $('taMomentStatus').textContent = 'Choose who to watch first.'; return; }
+    const ctx = taMomentCtx(), roster = buildRoster();
+    $('taCardWho').textContent = 'Watch: ' + pupilTag(rec.n, roster) + ' · ' + ctx.eff + ' ' + ctx.subj;
+    $('taCardWhen').textContent = rec.when;
+    $('taCardLook').textContent = rec.look;
+    $('taCardPrompt').textContent = rec.prompt;
+    $('taCardBack').textContent = rec.back;
+    // Quiet way back in for a pupil who missed lessons: same task, their choice of how to answer, nothing announced.
+    let missed = 0;
+    try { const row = (buildBriefModel(ctx.s, roster).rows || []).find(r => +r.n === +rec.n); missed = row ? row.subjCatchups.length : 0; } catch (e) {}
+    const wayIn = $('taCardWayIn');
+    wayIn.hidden = !missed;
+    if (missed) wayIn.textContent = 'Back after missing ' + missed + ' lesson' + (missed === 1 ? '' : 's') + '. Don\'t announce it. Offer the same task quietly: "Want to fix it, sketch it, or talk me through it?" They still get the interesting bit.';
+    const last = obsLastHelped(rec.n, ctx.subj);
+    const helpedBox = $('taCardHelped');
+    helpedBox.hidden = !last;
+    if (last) helpedBox.textContent = last.words
+      ? ('Last time they said "' + last.words + '". Offer that again (' + obsPlainHelped(last.helped) + ') and say so: "You said that helped, so it\'s here again."')
+      : ('Last time it helped when they ' + obsPlainHelped(last.helped) + '. Offer that again.');
+    $('taMomentCard').hidden = false;
+    $('taMomentShowBtn').setAttribute('aria-expanded', 'true');
+    $('taMomentStatus').textContent = '';
+    document.querySelectorAll('[data-ta-tap]').forEach(b => b.setAttribute('aria-pressed', 'false'));
+  }
+  $('taMomentShowBtn')?.addEventListener('click', () => {
+    if (!$('taMomentCard').hidden) { $('taMomentCard').hidden = true; $('taMomentShowBtn').setAttribute('aria-expanded', 'false'); return; }
+    taMomentShow();
+  });
+  document.querySelectorAll('[data-ta-tap]').forEach(btn => btn.addEventListener('click', () => {
+    const ctx = taMomentCtx(); const rec = ctx ? taMomentRead()[ctx.sitting] : null;
+    if (!ctx || !rec || !rec.n) return;
+    const how = btn.dataset.taTap;
+    const saved = obsAdd({ n: rec.n, did: rec.look, helped: how === 'prompt' ? ['Talked it through'] : [], how, words: '', next: how === 'notseen' ? 'Check this next lesson.' : (how === 'prompt' ? 'Use the same prompt, then fade it.' : 'Move on; offer a stretch.'),
+      iso: ctx.iso, w: ctx.s.w, day: ctx.s.day, p: ctx.s.p, path: ctx.eff, subj: ctx.subj, code: ctx.code, sitting: ctx.sitting, source: 'TA', moment: rec.when });
+    if (!saved) { $('taMomentStatus').textContent = 'This device could not save that. Nothing changed.'; return; }
+    if (how === 'notseen') naAskRecheck(rec.n, ctx.subj, ctx.code ? c1PlainTitle(ctx.code) : ctx.subj);
+    document.querySelectorAll('[data-ta-tap]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    $('taMomentStatus').textContent = '✓ Recorded: ' + OBS_HOW[how] + (how === 'notseen' ? '. On next lesson\'s check list.' : '.');
+  }));
+  document.querySelectorAll('[data-brief-pane="handover"]').forEach(b => b.addEventListener('click', () => setTimeout(taMomentFill, 0)));
+  ['taMomentWho', 'taMomentWhen'].forEach(id => $(id)?.addEventListener('change', () => { taMomentSave(); if (!$('taMomentCard').hidden) taMomentShow(); }));
+  window.__mbmTa = { fill: taMomentFill, show: taMomentShow, read: taMomentRead };
+  window.__mbmObs = { read: obsRead, parent: obsParentDraft, friday: obsFridayText, fridayModel: obsFridayModel, cover: obsCoverModel, lastHelped: obsLastHelped };
+
+  $('aaaNextUpOpenBtn')?.addEventListener('click', () => { if (typeof openBoardDialog === 'function') openBoardDialog(); });
+  $('aaaNextUpPrintBtn')?.addEventListener('click', () => {
+    const packs = $('nowPacks');
+    if (packs && !packs.hidden && packs.getAttribute('href') && packs.getAttribute('href') !== '#') { packs.click(); return; }
+    $('aaaOpenEodPrintModalBtn')?.click();
+  });
+  $('aaaNextUpBriefBtn')?.addEventListener('click', () => {
+    const d = $('roomBriefDetails');
+    if (!d) return;
+    d.open = true;
+    d.scrollIntoView({ block: 'start', behavior: 'auto' });
+    $('roomBriefSummary')?.focus({ preventScroll: true });
+  });
+  $('aaaNextUpRegBtn')?.addEventListener('click', () => {
+    $('aaaTuckMorningBtn')?.click();
+    if (!$('dayLauncher')?.classList.contains('aaa-tucked')) $('dayLauncher')?.scrollIntoView({ block: 'start', behavior: 'auto' });
+  });
+  try {
+    const mo = new MutationObserver(() => applyMorningTuck());
+    ['morningListCounts', 'nowLesson', 'nowWhen'].forEach(id => { if ($(id)) mo.observe($(id), { childList: true, characterData: true, subtree: true }); });
+    if ($('nowCard')) mo.observe($('nowCard'), { attributes: true, attributeFilter: ['hidden'] });
+  } catch (e) {}
+  setInterval(renderNextUpStrip, 30000);
   $('aaaTuckMorningBtn')?.addEventListener('click', () => {
     const currentlyTucked = $('dayLauncher')?.classList.contains('aaa-tucked');
     owlState.morningTucked = !currentlyTucked;
@@ -26322,7 +27370,7 @@ initPaperworkSection();
       $('aaaModalOpenWeeklyReportsBtn').hidden = !showWkBtn;
       $('aaaModalOpenWeeklyReportsBtn').textContent = '📊 Open Week ' + w + ' Pupil Evidence Reports';
     }
-    if ($('aaaEodModalStatus')) $('aaaEodModalStatus').textContent = opts.autoTriggered ? '✓ Final lesson tallied — ready to print your catch-up & tomorrow packs or save today’s DAY_PACK.' : '';
+    if ($('aaaEodModalStatus')) $('aaaEodModalStatus').textContent = (() => { try { return eodPlainText(eodPlainModel(new Date())); } catch (e) { return ''; } })() || (opts.autoTriggered ? '✓ Final lesson tallied — ready to print your catch-up & tomorrow packs or save today’s DAY_PACK.' : '');
 
     const body = $('aaaEodModalBody');
     if (body) {
@@ -27270,10 +28318,9 @@ initPaperworkSection();
       if (effRec && EFFORT_LABELS[+effRec.grade]) {
         effortBand = 'Effort ' + EFFORT_LABELS[+effRec.grade] + (effRec.note ? (' — ' + (anon ? redactPublic(effRec.note, roster) : effRec.note)) : '');
       } else if (wkRecorded > 0) {
+        // Effort is an adult's judgement, never inferred from results: a pupil can persist and still get it wrong.
         if (wkPresent === 0) effortBand = 'Absent for recorded sessions — catch-up pack ready';
-        else if (wkGot >= 1 && (indepPct !== null && indepPct >= 65)) effortBand = 'Strong independent effort (' + indepPct + '% I)';
-        else if (wkGot >= 1 || wkPartly >= 1) effortBand = 'Consistent effort with scaffolded support';
-        else effortBand = 'Building task stamina & guided engagement';
+        else effortBand = 'Effort not recorded (add an effort grade to record what you saw)';
       }
 
       // Auto-draft factual teacher summary for the chosen timeframe
@@ -27537,7 +28584,7 @@ initPaperworkSection();
       };
       addKpi('Attendance', r.wkAttPct !== null ? (r.wkAttPct + '% (' + r.wkPresent + '/' + r.wkRecorded + ')') : '0 logged', 'AM ' + r.amPres + '/' + r.amTot + ' · PM ' + r.pmPres + '/' + r.pmTot + (r.termAttPct !== null ? (' · Term ' + r.termAttPct + '%') : ''));
       addKpi('Attainment', r.wkMastPct !== null ? (r.wkMastPct + '% Got it (' + r.wkGot + '/' + r.wkChecked + ')') : 'No checks yet', r.wkPartly + ' Partly · ' + r.wkNotYet + ' Not yet');
-      addKpi('Effort & Independence', r.indepPct !== null ? (r.indepPct + '% Independent') : r.effortBand, r.effortBand + ' · Praise: ' + r.praiseCnt);
+      addKpi('Effort & Independence', r.indepPct !== null ? (r.indepPct + '% Got it independently') : r.effortBand, r.effortBand + ' · Praise: ' + r.praiseCnt);
       addKpi('IEDP Targets', r.activeTargets.length + ' active · ' + r.metTargetsThisWeek.length + ' met', 'Steps met: ' + stepsMetAll + '/' + stepsTotAll + ' · Open catch-ups: ' + r.cuOpen);
       card.append(kpis);
 
@@ -28439,7 +29486,7 @@ initPaperworkSection();
     if (boardTallyNudgeSlotKey && boardTallyNudgeSlotKey === m.slotKey && m.talliedCount < m.rows.length) {
       const nudge = el('div', { id: 'aaaBoardTallyNudgeBar', class: 'aaa-tally-nudge-banner' });
       nudge.append(
-        el('span', {}, '⏱️ Pack-away finished (' + m.talliedCount + '/' + m.rows.length + ' tallied) — tap "✓ Fill unmarked got it" or mark exceptions while fresh.'),
+        el('span', {}, '⏱️ Pack-away finished (' + m.talliedCount + '/' + m.rows.length + ' tallied) — mark what you saw while fresh, then tap "○ Save remaining as not checked".'),
         el('button', { type: 'button', style: 'min-height:38px;font-size:13.5px;padding:4px 10px' }, 'Dismiss')
       );
       nudge.querySelector('button').onclick = () => { boardTallyNudgeSlotKey = ''; nudge.remove(); };
@@ -28802,7 +29849,7 @@ initPaperworkSection();
         if (statusEl) statusEl.textContent = unwrapped.msg;
         return false;
       }
-      return applyPhoneSyncPayload(unwrapped.payload, statusEl);
+      return await applyPhoneSyncPayloadSafely(unwrapped.payload, statusEl);
     } catch (err) {
       if (statusEl) statusEl.textContent = err?.message || 'Could not unpack sync capsule.';
       return false;
@@ -28821,7 +29868,7 @@ initPaperworkSection();
         if (statusEl) statusEl.textContent = res.msg;
         return false;
       }
-      return applyPhoneSyncPayload(res.payload, statusEl);
+      return await applyPhoneSyncPayloadSafely(res.payload, statusEl);
     } catch (err) {
       if (statusEl) statusEl.textContent = 'Could not read sync JSON file.';
       return false;
@@ -28866,6 +29913,13 @@ initPaperworkSection();
 
   function renderPhoneSyncStatus(){
     const pref = readPhoneSyncPref();
+    const what = $('aaaSyncWhatGoes');
+    if (what) {
+      const dest = (liveSyncFileHandle?.name || pref.linkedFileName) ? ('the linked file "' + (liveSyncFileHandle?.name || pref.linkedFileName) + '"')
+        : ((typeof preferredWritableCloudRoot === 'function' && preferredWritableCloudRoot()?.name) ? ('the folder "' + preferredWritableCloudRoot().name + '"') : 'nowhere yet (link a file or folder once)');
+      what.textContent = 'Goes to ' + dest + '. Phone page: timetable and prep list only. Sync file: Pupil N records, '
+        + (getSyncPassphrase() ? 'encrypted with your passphrase ✓.' : 'NOT encrypted ⚠ (set a sync passphrase to encrypt it).');
+    }
     const chk = $('aaaAutoPhoneSyncChk');
     if (chk) chk.checked = pref.auto;
     const pullChk = $('aaaAutoPullSyncChk');
@@ -28993,73 +30047,36 @@ initPaperworkSection();
     };
   }
 
+  // Release 9: the phone page is a staff timetable and prep list only. Pupil records travel only inside the sync file
+  // (encrypted when a sync passphrase is set) and are read in My tools itself.
   function buildPhoneLiveDashboardHtml(){
     const nowTxt = formatUkDateTime(Date.now());
-    if (getSyncPassphrase()) {
-      return '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-        + '<meta name="robots" content="noindex,nofollow"><meta name="author" content="Lesson resource"><meta name="creator" content="Lesson resource">'
-        + '<title>Made by Matt · Encrypted Live Sync Active</title>'
-        + '<style>body{margin:0;padding:18px;font:16px/1.5 system-ui,sans-serif;background:#f4f7fb;color:#18283b;max-width:640px;margin:auto}'
-        + '.box{background:#fff;border:2px solid #153e64;border-radius:12px;padding:16px;margin-top:16px}</style></head><body>'
-        + '<div class="box"><h1>🔐 Encrypted Classroom Sync Active</h1>'
-        + '<p>Made by Matt · Synced ' + escapeHTML(nowTxt) + ' · AES-256-GCM passphrase protection is enabled, so unencrypted dashboard cards are omitted from this file.</p>'
-        + '<p>Open <b>My tools</b> on your phone or laptop, enter your local Sync Passphrase, and MY_TOOLS_LIVE_SYNC.json will unlock automatically.</p></div></body></html>';
-    }
-    const model = computeAttainmentMatrixModel('ALL', 'term', true);
-    const qa = compileLeadershipQaModel();
-    const cardsHtml = model.rows.map(r => {
-      const ragCls = r.mastPct === null ? 'n' : (r.mastPct >= 80 ? 'g' : (r.mastPct >= 50 ? 'a' : 'r'));
-      const deltaTxt = r.cpDeltaText || 'No checkpoint yet';
-      const iedpTxt = r.readyIedp
-        ? ('🎯 ' + r.readyIedp + ' ready to sign off · ' + r.activeIedp + ' active')
-        : (r.activeIedp + ' active target(s)');
-      const subjBadges = model.subjects.map(s => {
-        const cell = r.bySubject[s];
-        if (!cell || !cell.checked) return '';
-        const sc = cell.rag;
-        return '<span class="chip ' + sc + '">' + escapeHTML(s) + ': ' + cell.pct + '%</span>';
-      }).filter(Boolean).join(' ');
-      return '<article class="card">'
-        + '<div class="head"><strong>' + escapeHTML(r.label) + '</strong><span class="pill">' + escapeHTML(r.publicPath) + '</span></div>'
-        + '<div class="kpis">'
-        + '<span>Att: <b>' + (r.attPct === null ? '—' : (r.attPct + '%')) + '</b></span>'
-        + '<span class="' + ragCls + '">Mastery: <b>' + (r.mastPct === null ? '—' : (r.mastPct + '%')) + '</b></span>'
-        + '<span>Indep: <b>' + (r.indepPct === null ? '—' : (r.indepPct + '%')) + '</b></span>'
-        + '<span>Effort: <b>' + escapeHTML(r.effortShort) + '</b></span>'
-        + '</div>'
-        + '<div class="meta">IEDP: ' + escapeHTML(iedpTxt) + ' · Open catch-ups: ' + r.openCu + ' · Assessments: ' + escapeHTML(deltaTxt) + '</div>'
-        + (subjBadges ? ('<div class="chips">' + subjBadges + '</div>') : '')
-        + '</article>';
-    }).join('\n');
-
+    const esc = escapeHTML;
+    let day = null;
+    try {
+      const now = new Date();
+      const todays = todayExpandedLessons(now).filter(c => c.date === dateISO(now));
+      const toMin = t => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(t || '')); return m ? (+m[1] * 60 + +m[2]) : 0; };
+      const nowMin = now.getHours() * 60 + now.getMinutes();
+      const left = todays.filter(c => toMin(times.ends[c.p - 1]) > nowMin);
+      const nd = left.length ? null : findNextSchoolDaySlots(now);
+      const slots = left.length ? left.map(c => ({ p: c.p, path: c.path, subj: c.subj || c.subject || '', code: c.code })) : (nd?.slots || []).map(sl => { const eff = sl.path === 'ALL' ? sharedPath : sl.path; let code = ''; try { code = activeLessonCode(sl, eff); } catch (e) {} return { p: sl.p, path: eff, subj: sl.subject, code }; });
+      const label = left.length ? ('Today · ' + now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })) : (nd?.date ? ('Next school day · ' + nd.date.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })) : 'No more school days in the saved timetable');
+      day = { label, rows: slots.map(r => ({ when: (times.starts[r.p - 1] || '') + '–' + (times.ends[r.p - 1] || ''), p: r.p, group: r.path, subj: r.subj, title: (r.code && c1PlainTitle(r.code)) || r.subj })) };
+    } catch (e) { day = { label: 'Timetable', rows: [] }; }
+    const encOn = !!getSyncPassphrase();
     return '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
       + '<meta name="robots" content="noindex,nofollow"><meta name="author" content="Lesson resource"><meta name="creator" content="Lesson resource">'
-      + '<title>Made by Matt · Live Mobile Classroom Snapshot</title>'
-      + '<style>body{margin:0;padding:12px;font:16px/1.45 system-ui,sans-serif;background:#f4f7fb;color:#18283b;max-width:760px;margin:auto}'
-      + 'header{background:#153e64;color:#fff;padding:14px;border-radius:12px;margin-bottom:12px}'
-      + 'header h1{margin:0;font-size:20px}header p{margin:4px 0 0;font-size:13.5px;opacity:.92}'
-      + '.grid4{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}'
-      + '.kpi{background:#fff;border:1.5px solid #52677c;border-radius:10px;padding:10px;text-align:center}.kpi b{display:block;font-size:20px;color:#153e64}'
-      + '.card{background:#fff;border:1.5px solid #52677c;border-radius:10px;padding:10px 12px;margin-bottom:10px}'
-      + '.head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}'
-      + '.pill{background:#edf3f7;border:1px solid #153e64;color:#153e64;border-radius:999px;padding:2px 8px;font-size:12.5px;font-weight:700}'
-      + '.kpis{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;margin-bottom:6px}.meta{font-size:13.5px;color:#3d5166}'
-      + '.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.chip{padding:2px 7px;border-radius:999px;font-size:12.5px;font-weight:650}'
-      + '.g{background:#e3f4e8;color:#155724}.a{background:#fff2dc;color:#6b3a00}.r{background:#fdeaea;color:#7a1c1c}.n{background:#edf3f7;color:#18283b}'
-      + 'footer{font-size:13px;color:#3d5166;text-align:center;margin-top:16px}</style></head><body>'
-      + '<header><h1>📱 Live Classroom Snapshot (' + escapeHTML(termCfg.termCode || 'A2') + ' · Week ' + (currentActiveSlot(new Date())?.slot?.w || 1) + ')</h1>'
-      + '<p>Made by Matt · Synced ' + escapeHTML(nowTxt) + ' · Pupil N safe (zero names)</p></header>'
-      + '<div class="grid4">'
-      + '<div class="kpi"><b>' + (qa.attPct === null ? '—' : (qa.attPct + '%')) + '</b><span>Cohort Attendance</span></div>'
-      + '<div class="kpi"><b>' + (qa.mastPct === null ? '—' : (qa.mastPct + '%')) + '</b><span>Lesson Mastery</span></div>'
-      + '<div class="kpi"><b>' + (qa.indepPct === null ? '—' : (qa.indepPct + '%')) + '</b><span>Independent (I)</span></div>'
-      + '<div class="kpi"><b>' + qa.readyCount + ' / ' + qa.activeTargets + '</b><span>IEDP Ready / Active</span></div>'
-      + '</div>'
-      + cardsHtml
-      + '<footer>To load full interactive data on your phone, open My tools &rarr; School Cloud &rarr; Link Sync File Once or Load school sync (.json).</footer>'
+      + '<title>Made by Matt · Timetable and prep</title>'
+      + '<style>body{margin:0;padding:12px;font:16px/1.45 system-ui,sans-serif;background:#f4f7fb;color:#18283b;max-width:640px;margin:auto}'
+      + 'header{background:#153e64;color:#fff;padding:12px 14px;border-radius:12px;margin-bottom:12px}header h1{margin:0;font-size:19px}header p{margin:4px 0 0;font-size:13.5px}'
+      + '.row{background:#fff;border:1.5px solid #52677c;border-radius:10px;padding:9px 12px;margin-bottom:8px}.row b{color:#153e64}.meta{font-size:13.5px;color:#3d5166}'
+      + 'footer{font-size:13px;color:#3d5166;margin-top:14px}</style></head><body>'
+      + '<header><h1>' + esc(day.label) + '</h1><p>Made by Matt · updated ' + esc(nowTxt) + ' · timetable and prep only, no pupil information</p></header>'
+      + (day.rows.length ? day.rows.map(r => '<div class="row"><b>P' + r.p + ' · ' + esc(r.when) + '</b> · ' + esc(r.group) + ' ' + esc(r.subj) + '<div class="meta">' + esc(r.title) + ' · prep: open the lesson and print packs in My tools</div></div>').join('') : '<p>No lessons to show.</p>')
+      + '<footer>' + (encOn ? 'Pupil records are in MY_TOOLS_LIVE_SYNC.json, encrypted with your sync passphrase. Open My tools to unlock them.' : 'Pupil records are not on this page. To read them on your phone, set a sync passphrase in My tools so the sync file is encrypted, then open My tools.') + '</footer>'
       + '</body></html>';
   }
-
   async function ensureLiveSyncFileHandleLoaded(){
     if (liveSyncFileHandle) return liveSyncFileHandle;
     try {
@@ -29083,8 +30100,9 @@ initPaperworkSection();
     return liveSyncFileHandle;
   }
 
-  async function collectReadableSyncCandidates(allowPrompt = false){
+  async function collectReadableSyncCandidates(allowPrompt = false, opts = {}){
     const out = [];
+    out.unreadable = 0;
     const fh = await ensureLiveSyncFileHandleLoaded();
     if (fh && typeof fh.getFile === 'function') {
       try {
@@ -29101,9 +30119,21 @@ initPaperworkSection();
         if (ok) {
           const file = await fh.getFile();
           if (file && file.size > 0) out.push({ sourceName: fh.name || 'Linked sync file', file });
-        }
-      } catch (e) {}
+        } else out.unreadable++;
+      } catch (e) { out.unreadable++; }
     }
+    // Release 5: read the file we already know about first. Only search folders when we know of no file,
+    // when it could not be read (it may have moved), on a manual sync, or every 20th check for a newer copy.
+    let fromKnown = false;
+    if (!out.length && knownSyncEntry && knownSyncEntry.handle) {
+      try {
+        const kf = await knownSyncEntry.handle.getFile();
+        if (kf && kf.size > 0) { out.push({ sourceName: knownSyncEntry.sourceName, file: kf }); fromKnown = true; }
+      } catch (e) { knownSyncEntry = null; }
+    }
+    out.fullScan = !!opts.fullScan || allowPrompt || !out.length;
+    if (!out.fullScan) return out;
+    if (fromKnown) out.pop(); // the folder search below finds it again, with any newer copy
 
     const roots = await collectAllAttachedDriveRoots(allowPrompt, true);
     for (const rt of roots) {
@@ -29115,8 +30145,11 @@ initPaperworkSection();
           if (ch.kind === 'file' && /^MY_TOOLS_LIVE_SYNC(?:\s*\(\d+\))?\.json$/i.test(nm)) {
             try {
               const sf = await ch.getFile();
-              if (sf && sf.size > 0) out.push({ sourceName: (dirH.name || rt.folderName || 'Cloud folder'), file: sf });
-            } catch (e) {}
+              if (sf && sf.size > 0) {
+                out.push({ sourceName: (dirH.name || rt.folderName || 'Cloud folder'), file: sf });
+                if (!knownSyncEntry || sf.lastModified >= (knownSyncEntry.lastModified || 0)) knownSyncEntry = { handle: ch, sourceName: (dirH.name || rt.folderName || 'Cloud folder'), lastModified: sf.lastModified };
+              }
+            } catch (e) { out.unreadable++; }
           } else if (ch.kind === 'directory' && depth < 3 && !nm.startsWith('.')) {
             await walkSync(ch, depth + 1);
           }
@@ -29136,8 +30169,9 @@ initPaperworkSection();
     const wasBusy = syncEngineBusy;
     if (!fromPush) syncEngineBusy = true;
     try {
-      const candidates = await collectReadableSyncCandidates(manual);
-      if (!candidates.length) return { pulled: false, reason: 'no_source' };
+      syncPollCount++;
+      const candidates = await collectReadableSyncCandidates(manual, { fullScan: manual || (syncPollCount % 20 === 1) });
+      if (!candidates.length) return { pulled: false, reason: candidates.unreadable ? 'unreadable' : 'no_source' };
 
       let best = null;
       for (const c of candidates) {
@@ -29180,7 +30214,7 @@ initPaperworkSection();
       await saveRollingVaultSnapshot(false);
       suppressStorageAutoPushUntil = Date.now() + 3500;
       const statusTarget = manual && !fromPush ? ($('aaaCloudStatus') || $('syncStatus')) : null;
-      const ok = applyPhoneSyncPayload(unwrapped.payload, statusTarget);
+      const ok = await applyPhoneSyncPayloadSafely(unwrapped.payload, statusTarget);
       if (ok) {
         lastSyncContentSha = rawSha;
         lastSyncEventMs = Math.max(Date.now(), best.expMs || 0);
@@ -29203,7 +30237,18 @@ initPaperworkSection();
     try {
       // Always pull & smart-merge any newer incoming sync first so phone & PC never overwrite each other!
       if (readPhoneSyncPref().autoPull) {
-        try { await pollLinkedSyncSources({ manual: false, fromPush: true }); } catch (e) {}
+        let pr = null;
+        try { pr = await pollLinkedSyncSources({ manual: false, fromPush: true }); } catch (e) { pr = { pulled: false, reason: 'unreadable' }; }
+        if (pr && SYNC_READ_FAIL.has(pr.reason)) {
+          saveSyncState({ pending: true, reason: pr.reason });
+          if (manual && $('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Nothing sent: the shared sync file could not be read first, so sending could overwrite the other device. Your changes are kept here and will go once it can be read.';
+          return false;
+        }
+      }
+      if (readSyncState().conflicts.length) {
+        saveSyncState({ pending: true });
+        if (manual && $('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Nothing sent yet: choose which value to keep for the things both devices changed (box above).';
+        return false;
       }
 
       const payload = buildPhoneLiveSyncPayload();
@@ -29259,6 +30304,8 @@ initPaperworkSection();
       }
 
       if (wroteWhere) {
+        saveSyncState({ pending: false });
+        await syncBaseSave();
         lastSyncContentSha = await sha256Hex(wrapped.jsonText.trim());
         lastSyncEventMs = Math.max(Date.now(), Date.parse(payload.exportedAt) || 0);
         savePhoneSyncPref({ lastSyncIso: payload.exportedAt, lastTargetName: wroteWhere });
@@ -29297,6 +30344,213 @@ initPaperworkSection();
     if (phoneSyncDebounceTimer) clearTimeout(phoneSyncDebounceTimer);
     phoneSyncDebounceTimer = setTimeout(() => { pushPhoneSyncSnapshot(false); }, 1800);
   }
+
+  // ===== Release 5: safer phone/PC sync =====
+  // Three-way merge against the last state both devices agreed on ("base"). A field only one device
+  // changed is taken from that device. Only a field BOTH devices changed differently is a conflict,
+  // and then this device keeps its value until you choose. Local edits are never pushed over a shared
+  // file this device could not read first: they wait, marked pending, and go on the next good read.
+  const SYNC_BASE_IDB_KEY = 'mbm_sync_base_v1';
+  const SYNC_STATE_KEY = 'mbm_sync_state_v1';
+  const SYNC_DEVICE_ONLY = new Set([PHONE_SYNC_PREF_KEY, SYNC_PASS_DEVICE_KEY, SYNC_STATE_KEY, TXN_JOURNAL_KEY, 'mbm_vault_last_ts_v1']);
+  const SYNC_STAMP_RE = /^(updatedAt|updated|ts|savedAt|modifiedAt|lastSeen|stamp|at|doneAt|exportedAt)$/i;
+  const SYNC_READ_FAIL = new Set(['unreadable', 'needs_passphrase', 'unwrap_failed', 'no_valid_file']);
+  let syncPollCount = 0;
+  let knownSyncEntry = null; // { handle, sourceName } found by a folder search, read directly after that
+  function readSyncState(){
+    const raw = read(SYNC_STATE_KEY, null);
+    return (raw && typeof raw === 'object') ? { pending: !!raw.pending, reason: raw.reason || '', since: raw.since || '', conflicts: Array.isArray(raw.conflicts) ? raw.conflicts : [] }
+      : { pending: false, reason: '', since: '', conflicts: [] };
+  }
+  function saveSyncState(patch){
+    const next = { ...readSyncState(), ...patch };
+    if (next.pending && !next.since) next.since = new Date().toISOString();
+    if (!next.pending) { next.since = ''; next.reason = ''; }
+    (origSetItem || localStorage.setItem.bind(localStorage))(SYNC_STATE_KEY, JSON.stringify(next));
+    renderSyncSafeBox();
+    return next;
+  }
+  function snapshotSyncStores(){
+    const o = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && !SYNC_DEVICE_ONLY.has(k)) o[k] = localStorage.getItem(k);
+    }
+    return o;
+  }
+  async function syncBaseLoad(){ try { const b = await idbGet(HANDLE_STORE, SYNC_BASE_IDB_KEY); return (b && typeof b === 'object') ? b : null; } catch (e) { return null; } }
+  async function syncBaseSave(snap){ try { await idbSet(HANDLE_STORE, SYNC_BASE_IDB_KEY, snap || snapshotSyncStores()); return true; } catch (e) { return false; } }
+  function syncParseRaw(raw){ if (raw === null || raw === undefined) return undefined; try { return JSON.parse(raw); } catch (e) { return raw; } }
+  const syncSame = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const syncHasIds = arr => Array.isArray(arr) && arr.length > 0 && arr.every(x => mbmIsPlainObj(x) && (typeof x.id === 'string' || typeof x.id === 'number'));
+  function syncMerge3(base, mine, theirs, path, conflicts){
+    if (syncSame(mine, theirs)) return mine;
+    if (syncSame(mine, base)) return theirs;
+    if (syncSame(theirs, base)) return mine;
+    // both changed, differently
+    if (mbmIsPlainObj(mine) && mbmIsPlainObj(theirs)) {
+      const b = mbmIsPlainObj(base) ? base : {};
+      const out = {};
+      new Set([...Object.keys(theirs), ...Object.keys(mine)]).forEach(k => {
+        const v = SYNC_STAMP_RE.test(k) && mine[k] !== undefined && theirs[k] !== undefined
+          ? (String(mine[k]) > String(theirs[k]) ? mine[k] : theirs[k])
+          : syncMerge3(b[k], mine[k], theirs[k], path.concat(k), conflicts);
+        if (v !== undefined) out[k] = v;
+      });
+      return out;
+    }
+    if (Array.isArray(mine) && Array.isArray(theirs)) {
+      const b = Array.isArray(base) ? base : [];
+      if ((syncHasIds(mine) || !mine.length) && (syncHasIds(theirs) || !theirs.length) && (syncHasIds(b) || !b.length)) {
+        const byId = a => new Map(a.map(x => [String(x.id), x]));
+        const bm = byId(b), mm = byId(mine), tm = byId(theirs);
+        const order = [...tm.keys(), ...[...mm.keys()].filter(id => !tm.has(id))];
+        const out = [];
+        order.forEach(id => { const v = syncMerge3(bm.get(id), mm.get(id), tm.get(id), path.concat('#' + id), conflicts); if (v !== undefined) out.push(v); });
+        return out;
+      }
+      // plain lists: keep everything either device added, drop what either removed
+      const key = x => JSON.stringify(x);
+      const bs = new Set(b.map(key)), ms = new Set(mine.map(key));
+      const removedHere = new Set(b.map(key).filter(k => !ms.has(k)));
+      const out = theirs.filter(x => !removedHere.has(key(x)));
+      const have = new Set(out.map(key));
+      mine.forEach(x => { const k = key(x); if (!bs.has(k) && !have.has(k)) { out.push(x); have.add(k); } });
+      return out;
+    }
+    conflicts.push({ path, mine, theirs });
+    return mine;
+  }
+  const SYNC_STORE_LABELS = {};
+  SYNC_STORE_LABELS[KEYS.tally] = 'Lesson tally';
+  SYNC_STORE_LABELS[KEYS.tracker] = 'Catch-up tracker';
+  SYNC_STORE_LABELS['mbm_class_record_v1'] = 'Class record';
+  SYNC_STORE_LABELS['mbm_effort_log_v1'] = 'Effort grades';
+  SYNC_STORE_LABELS['mbm_book_marking_v1'] = 'Book marking';
+  SYNC_STORE_LABELS['mbm_paperwork_v1'] = 'Weekly paperwork';
+  SYNC_STORE_LABELS['mbm_iedp_plan_v1'] = 'Targets plan';
+  function syncConflictLabel(c){
+    const store = SYNC_STORE_LABELS[c.key] || String(c.key).replace(/^mbm_|_v\d+$/g, '').replace(/_/g, ' ');
+    const parts = (c.path || []).map(seg => {
+      const m = /^(\d+)\|(\w+)\|(\d+)\|(\d+)$/.exec(String(seg));
+      return m ? ('Week ' + m[1] + ' ' + m[2] + ' P' + m[3] + ' · Pupil ' + m[4]) : String(seg);
+    });
+    return store + (parts.length ? ' › ' + parts.join(' › ') : '');
+  }
+  function syncShowValue(v){
+    if (v === undefined || v === null || v === '') return '(empty)';
+    if (typeof v === 'object') { const t = JSON.stringify(v); return t.length > 80 ? t.slice(0, 77) + '…' : t; }
+    const t = String(v); return t.length > 80 ? t.slice(0, 77) + '…' : t;
+  }
+  function renderSyncSafeBox(){
+    const box = $('aaaSyncSafeBox');
+    if (!box) return;
+    const st = readSyncState();
+    box.replaceChildren();
+    if (!st.pending && !st.conflicts.length) { box.hidden = true; return; }
+    box.hidden = false;
+    if (st.conflicts.length) {
+      box.append(el('strong', {}, '⚠ Both devices changed ' + st.conflicts.length + ' thing' + (st.conflicts.length === 1 ? '' : 's') + '. Choose which to keep.'));
+      box.append(el('p', { style: 'margin:4px 0' }, 'Everything else has merged. This device keeps its own value until you choose, and nothing is sent until then.'));
+      st.conflicts.slice(0, 12).forEach(c => {
+        const row = el('div', { 'data-sync-conflict': c.id, style: 'border-top:1px solid #d9b26b;padding:6px 0' });
+        row.append(el('div', { style: 'font-weight:700' }, syncConflictLabel(c)));
+        row.append(el('div', {}, 'This device: ' + syncShowValue(c.mine)));
+        row.append(el('div', {}, 'Other device: ' + syncShowValue(c.theirs)));
+        const keep = el('button', { type: 'button', class: 'mini', 'data-sync-keep': 'mine' }, 'Keep this device');
+        const use = el('button', { type: 'button', class: 'mini', 'data-sync-keep': 'theirs' }, 'Use other device');
+        keep.onclick = () => resolveSyncConflict(c.id, 'mine');
+        use.onclick = () => resolveSyncConflict(c.id, 'theirs');
+        const r = el('div', { class: 'row', style: 'margin:4px 0 0;gap:6px' }); r.append(keep, use); row.append(r);
+        box.append(row);
+      });
+      if (st.conflicts.length > 12) box.append(el('p', {}, '…and ' + (st.conflicts.length - 12) + ' more after these.'));
+      const all = el('button', { type: 'button', class: 'mini', 'data-sync-keep-all': 'mine' }, 'Keep this device for all');
+      all.onclick = () => { readSyncState().conflicts.forEach(c => resolveSyncConflict(c.id, 'mine', true)); finishSyncConflicts(); };
+      box.append(all);
+      return;
+    }
+    const why = { unreadable: 'this device could not open the shared sync file', needs_passphrase: 'the shared sync file needs your sync passphrase', unwrap_failed: 'the shared sync file could not be unlocked', no_valid_file: 'the shared sync file could not be read' }[st.reason] || 'the shared sync file was not checked yet';
+    box.append(el('strong', {}, '⏳ Your changes are safe on this device and waiting to sync.'));
+    box.append(el('p', { style: 'margin:4px 0 0' }, 'Nothing was sent because ' + why + '. Sending it now could overwrite the other device. It will go automatically once the file can be read.'));
+  }
+  function resolveSyncConflict(id, which, quiet){
+    const st = readSyncState();
+    const c = st.conflicts.find(x => x.id === id);
+    if (!c) return;
+    if (which === 'theirs') {
+      let cur = syncParseRaw(localStorage.getItem(c.key));
+      if (!c.path.length) cur = c.theirs;
+      else {
+        cur = mbmIsPlainObj(cur) ? cur : {};
+        // array members are addressed '#id'
+        let o = cur;
+        for (let i = 0; i < c.path.length - 1; i++) {
+          const seg = c.path[i];
+          if (Array.isArray(o) && String(seg).startsWith('#')) o = o.find(x => String(x?.id) === String(seg).slice(1));
+          else { if (!mbmIsPlainObj(o[seg])) o[seg] = {}; o = o[seg]; }
+          if (!o) break;
+        }
+        const last = c.path[c.path.length - 1];
+        if (o && !Array.isArray(o)) { if (c.theirs === undefined) delete o[last]; else o[last] = c.theirs; }
+        else if (Array.isArray(o) && String(last).startsWith('#')) {
+          const idx = o.findIndex(x => String(x?.id) === String(last).slice(1));
+          if (idx >= 0) { if (c.theirs === undefined) o.splice(idx, 1); else o[idx] = c.theirs; } else if (c.theirs !== undefined) o.push(c.theirs);
+        }
+      }
+      const r = mbmBatchWrite('Use other device value after sync', [{ key: c.key, value: cur }]);
+      if (!r.ok) { notice('That choice could not be saved on this device. Nothing changed.'); return; }
+    }
+    saveSyncState({ conflicts: st.conflicts.filter(x => x.id !== id), pending: true, reason: '' });
+    if (!quiet) finishSyncConflicts();
+  }
+  function finishSyncConflicts(){
+    if (readSyncState().conflicts.length) return;
+    try { renderAll(); } catch (e) {}
+    if (readPhoneSyncPref().auto) setTimeout(() => { pushPhoneSyncSnapshot(false); }, 300);
+  }
+  // Apply an incoming payload, then put back every field only this device changed since the last agreed state.
+  async function applyPhoneSyncPayloadSafely(payload, statusEl){
+    const base = await syncBaseLoad();
+    const mineSnap = snapshotSyncStores();
+    const ok = applyPhoneSyncPayload(payload, statusEl);
+    if (!ok) return false;
+    const theirsSnap = snapshotSyncStores();
+    await syncBaseSave(theirsSnap);
+    if (!base) return true;
+    const conflicts = [], entries = [], rawKeep = [];
+    new Set([...Object.keys(mineSnap), ...Object.keys(theirsSnap)]).forEach(k => {
+      if (SYNC_DEVICE_ONLY.has(k) || mineSnap[k] === theirsSnap[k]) return;
+      const isJson = raw => { if (raw === undefined || raw === null) return true; try { JSON.parse(raw); return true; } catch (e) { return false; } };
+      if (!isJson(base[k]) || !isJson(mineSnap[k]) || !isJson(theirsSnap[k])) {
+        // plain-text setting: whole value only; keep this device's when only it changed
+        if (mineSnap[k] !== base[k] && theirsSnap[k] === base[k]) rawKeep.push(k);
+        return;
+      }
+      const found = [];
+      const merged = syncMerge3(syncParseRaw(base[k]), syncParseRaw(mineSnap[k]), syncParseRaw(theirsSnap[k]), [], found);
+      found.forEach(c => conflicts.push({ ...c, key: k, id: k + '::' + c.path.join('/') }));
+      if (!syncSame(merged, syncParseRaw(theirsSnap[k]))) entries.push({ key: k, value: merged });
+    });
+    if (entries.length) {
+      const r = mbmBatchWrite('Keep this device\'s changes after sync', entries);
+      if (!r.ok) {
+        // could not put local edits back: restore exactly what this device had and wait
+        mbmBatchWrite('Undo sync that could not merge', Object.keys(mineSnap).filter(k => mineSnap[k] !== theirsSnap[k]).map(k => ({ key: k, value: syncParseRaw(mineSnap[k]) })));
+        saveSyncState({ pending: true, reason: 'no_valid_file' });
+        return false;
+      }
+    }
+    rawKeep.forEach(k => { try { if (mineSnap[k] === undefined) localStorage.removeItem(k); else localStorage.setItem(k, mineSnap[k]); entries.push({ key: k }); } catch (e) {} });
+    const prevConf = readSyncState().conflicts.filter(c => !conflicts.some(n => n.id === c.id));
+    if (entries.length || conflicts.length) saveSyncState({ pending: true, reason: '', conflicts: prevConf.concat(conflicts).slice(0, 200) });
+    if (entries.length) { try { renderAll(); } catch (e) {} }
+    if (statusEl && (entries.length || conflicts.length)) {
+      statusEl.textContent = '✓ Merged. Kept ' + entries.length + ' of this device\'s change(s)' + (conflicts.length ? (' · ' + conflicts.length + ' to choose') : '') + '.';
+    }
+    return true;
+  }
+  window.__mbmSync = { merge3: syncMerge3, readState: readSyncState, baseLoad: syncBaseLoad, baseSave: syncBaseSave, snapshot: snapshotSyncStores };
 
   function applyPhoneSyncPayload(data, statusEl){
     mbmStripProto(data);
@@ -29886,9 +31140,13 @@ initPaperworkSection();
   ensureLiveSyncFileHandleLoaded().then(() => {
     setTimeout(() => { pollLinkedSyncSources({ manual: false }); }, 1400);
   });
-  setInterval(() => {
-    if (document.visibilityState !== 'hidden') pollLinkedSyncSources({ manual: false });
+  setInterval(async () => {
+    if (document.visibilityState === 'hidden') return;
+    const pr = await pollLinkedSyncSources({ manual: false }).catch(() => null);
+    const st = readSyncState();
+    if (st.pending && !st.conflicts.length && readPhoneSyncPref().auto && pr && !SYNC_READ_FAIL.has(pr.reason) && pr.reason !== 'busy') pushPhoneSyncSnapshot(false);
   }, 25000);
+  renderSyncSafeBox();
   window.addEventListener('focus', () => { pollLinkedSyncSources({ manual: false }); });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') pollLinkedSyncSources({ manual: false });
@@ -36611,15 +37869,15 @@ initPaperworkSection();
     const name = regWatchDirHandle?.name || '';
     if (b) {
       b.className = name ? 'pill ok' : 'pill';
-      b.textContent = name ? ('👁️ Watching: ' + name + ' (+ all attached Cloud & Shared folders)') : 'Scanning all attached Cloud & Shared folders (or link Downloads to watch)';
+      b.textContent = name ? ('👁️ Attendance imports folder: ' + name + ' (only this folder is read)') : '⚠ No Attendance imports folder chosen: searching all attached folders until you choose one';
     }
     if (topBtn) {
       topBtn.textContent = name ? ('👁️ Watching: ' + name) : '👁️ Watch Register Folder';
     }
   }
 
-  async function collectCandidateRegisterFilesFromDir(dirH, outList, fallbackList = null, depth = 0, rootName = ''){
-    if (!dirH || depth > 5) return;
+  async function collectCandidateRegisterFilesFromDir(dirH, outList, fallbackList = null, depth = 0, rootName = '', maxDepth = 5){
+    if (!dirH || depth > maxDepth) return;
     try {
       if (!(await isHandleReadableWithoutPrompt(dirH, false))) return;
       const entries = await safeListDirEntries(dirH);
@@ -36631,38 +37889,49 @@ initPaperworkSection();
             try {
               const f = await entry.getFile();
               const labelDir = rootName && dirH.name && dirH.name !== rootName ? (rootName + '/' + dirH.name) : (dirH.name || rootName || 'Folder');
-              if (isNamedMatch) outList.push({ file: f, dirName: labelDir });
-              else if (fallbackList && f.size > 0 && f.size <= 2 * 1048576) fallbackList.push({ file: f, dirName: labelDir });
+              if (isNamedMatch) outList.push({ file: f, dirName: labelDir, dirHandle: dirH });
+              else if (fallbackList && f.size > 0 && f.size <= 2 * 1048576) fallbackList.push({ file: f, dirName: labelDir, dirHandle: dirH });
             } catch (fe) {}
           }
-        } else if (entry.kind === 'directory' && depth < 5 && !nm.startsWith('.') && !/^(node_modules|\$recycle\.bin|system volume information)$/i.test(nm)) {
-          await collectCandidateRegisterFilesFromDir(entry, outList, fallbackList, depth + 1, rootName || dirH.name || '');
+        } else if (entry.kind === 'directory' && depth < maxDepth && !nm.startsWith('.') && !/^(node_modules|\$recycle\.bin|system volume information)$/i.test(nm)) {
+          await collectCandidateRegisterFilesFromDir(entry, outList, fallbackList, depth + 1, rootName || dirH.name || '', maxDepth);
         }
       }
     } catch (e) {}
   }
 
+  // Release 9: the watcher reads ONE chosen Attendance imports folder (and one level of subfolders), nothing else.
+  // Other attached folders are only searched when you press "Find moved register", or scan by hand with no folder chosen.
+  let regWatchMissing = false;
   async function pollWatchedRegisterFiles(opts = {}){
     await restoreWatchedRegDirHandle();
-    const attachedRoots = await collectAllAttachedDriveRoots(false, true);
     updateRegWatchBadge();
     const dirs = [];
     const seenDir = new Set();
+    // No folder chosen yet: keep the old wide scan so the 09:40 import never silently stops, and say so on the badge.
+    const wide = !!opts.findMoved || !regWatchDirHandle;
     if (regWatchDirHandle && !seenDir.has(regWatchDirHandle)) {
       seenDir.add(regWatchDirHandle);
       dirs.push(regWatchDirHandle);
     }
-    attachedRoots.forEach(rt => {
-      if (rt?.handle && !seenDir.has(rt.handle)) {
-        seenDir.add(rt.handle);
-        dirs.push(rt.handle);
-      }
-    });
-    if (!dirs.length) return { ok: true, ingested: false, reason: 'no_dirs' };
+    if (wide) {
+      const attachedRoots = await collectAllAttachedDriveRoots(false, true);
+      attachedRoots.forEach(rt => {
+        if (rt?.handle && !seenDir.has(rt.handle)) {
+          seenDir.add(rt.handle);
+          dirs.push(rt.handle);
+        }
+      });
+    }
+    if (!dirs.length) {
+      if (opts.manual && $('aaaTriStatus')) $('aaaTriStatus').textContent = 'Choose your Attendance imports folder (Link Watched Folder). Once chosen, the watcher only reads that one folder.';
+      return { ok: true, ingested: false, reason: regWatchDirHandle ? 'no_dirs' : 'no_folder' };
+    }
 
     const candidates = [];
     const fallbackFiles = opts.manual ? [] : null;
-    for (const d of dirs) await collectCandidateRegisterFilesFromDir(d, candidates, fallbackFiles, 0, d.name || '');
+    for (const d of dirs) await collectCandidateRegisterFilesFromDir(d, candidates, fallbackFiles, 0, d.name || '', (wide && d !== regWatchDirHandle) ? 5 : 1);
+    if (opts.findMoved) return { ok: true, ingested: false, reason: 'found', candidates };
 
     // If user clicked manual Check Watched Folder and their MIS export has a generic filename (e.g. Report_123.xlsx or Students.csv), sniff recent files by content!
     if (!candidates.length && fallbackFiles && fallbackFiles.length) {
@@ -36693,11 +37962,17 @@ initPaperworkSection();
     }
 
     if (!candidates.length) {
+      regWatchMissing = !!regWatchDirHandle;
+      if ($('aaaFindMovedRegBtn')) $('aaaFindMovedRegBtn').hidden = !regWatchMissing;
       if (opts.manual && $('aaaTriStatus')) {
-        $('aaaTriStatus').textContent = 'Scanned ' + dirs.length + ' attached folder(s) & subfolders — no attendance/register (.csv, .xlsx, or .html) found yet.';
+        $('aaaTriStatus').textContent = regWatchDirHandle
+          ? ('No register file in "' + regWatchDirHandle.name + '". If it was saved somewhere else, press Find moved register.')
+          : ('Scanned ' + dirs.length + ' attached folder(s) — no attendance/register (.csv, .xlsx, or .html) found yet.');
       }
       return { ok: true, ingested: false, reason: 'no_matching_files' };
     }
+    regWatchMissing = false;
+    if ($('aaaFindMovedRegBtn')) $('aaaFindMovedRegBtn').hidden = true;
 
     candidates.sort((a, b) => (b.file.lastModified || 0) - (a.file.lastModified || 0));
     const newest = candidates[0];
@@ -37957,6 +39232,25 @@ initPaperworkSection();
   $('aaaWatchRegFolderBtn')?.addEventListener('click', pickWatchedRegFolder);
   $('aaaTriPickWatchDirBtn')?.addEventListener('click', pickWatchedRegFolder);
   $('aaaTriPollWatchNowBtn')?.addEventListener('click', () => pollWatchedRegisterFiles({ manual: true, force: true }));
+  $('aaaFindMovedRegBtn')?.addEventListener('click', async () => {
+    const out = $('aaaFindMovedRegOut');
+    out.hidden = false; out.replaceChildren(document.createTextNode('Searching your attached folders once…'));
+    const res = await pollWatchedRegisterFiles({ manual: true, findMoved: true });
+    const list = (res.candidates || []).filter(c => c.dirHandle && c.dirHandle !== regWatchDirHandle).sort((a, b) => (b.file.lastModified || 0) - (a.file.lastModified || 0));
+    out.replaceChildren();
+    if (!list.length) { out.append(document.createTextNode('No register file found in your attached folders. Save the export into your Attendance imports folder.')); return; }
+    const best = list[0];
+    out.append(document.createTextNode('Found "' + best.file.name + '" in ' + best.dirName + '. '));
+    const useBtn = el('button', { type: 'button', id: 'aaaUseMovedRegBtn' }, 'Watch that folder instead');
+    useBtn.onclick = async () => {
+      regWatchDirHandle = best.dirHandle;
+      try { await idbSet(HANDLE_STORE, REG_WATCH_DIR_IDB_KEY, best.dirHandle); } catch (e) {}
+      updateRegWatchBadge();
+      const r = await pollWatchedRegisterFiles({ manual: true, force: true });
+      out.textContent = r?.ingested ? r.msg : ('✓ Now watching "' + (best.dirHandle.name || best.dirName) + '".');
+    };
+    out.append(useBtn);
+  });
 
   $('aaaTriPupilFilter')?.addEventListener('change', renderTriangulateTab);
   $('aaaTriVerdictFilter')?.addEventListener('change', renderTriangulateTab);
