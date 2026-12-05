@@ -851,7 +851,7 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
       <button type="button" id="aaaLinkDriveBtn" hidden>Link Drive folder</button>
       <button type="button" id="aaaAutoManifestBtn" hidden>Auto-load manifest</button>
       <button type="button" id="c2ClearManifestBtn" hidden>Clear</button>
-      <input type="file" id="c2ManifestFileInput" accept=".json,application/json" hidden>
+      <input type="file" id="c2ManifestFileInput" accept=".json,application/json" multiple hidden>
     </div>
   </div>
   <p id="c2MorningStatus" class="status c2-small" role="status" aria-live="polite"></p>
@@ -5568,6 +5568,9 @@ function c1ResolveLessonBridgeSummary(slot, effPath, code, roster, tallies, trac
 // Zero new localStorage keys: item 10 & item 9 release state live inside existing KEYS.lessonToday (mbm_lesson_today_v1); evening manifest is held in memory.
 let c2LoadedManifest = null;
 let c2LoadedManifestName = '';
+// Print sets loaded this visit, one per teaching date. A set is used only for the
+// day written inside it: never chosen by file time, never carried to another day.
+var c2SetStore; // Map key -> { manifest, name, dir }; created on first use
 let c2CatchupFilter = 'open'; // 'open' | 'evidence' | 'given' | 'more' | 'done'
 const C2_PAPER_ORDER = ['Blue', 'Cream', 'Green', 'Pink', 'White'];
 const C2_TINT_RE = /overlays?|tints?|colou?red\s+(?:paper|backgrounds?)|cream|buff|(?:blue|green|pink|yellow)\s+(?:paper|background)|background\s+colou?r/i;
@@ -5769,7 +5772,9 @@ function c2ParseEveningManifest(raw){
     const sheets = (Number.isFinite(sheetsRaw) && sheetsRaw > 0) ? Math.round(sheetsRaw)
       : ((Number.isFinite(sidesRaw) && sidesRaw > 0) ? Math.ceil(sidesRaw / 2) : 0);
     const held = p.held === true || p.print === false || p.forPrinting === false || String(p.status || '').toLowerCase() === 'held';
+    const file = String(p.file || p.pdf || p.pdfFile || '').replace(/\\/g, '/').trim().slice(0, 200);
     packs.push({
+      file,
       pupil: n,
       code,
       period,
@@ -5791,9 +5796,13 @@ function c2ParseEveningManifest(raw){
   const verifiedRaw = raw.verifiedCount ?? raw.verified_count;
   const verifiedCount = (verifiedRaw !== undefined && verifiedRaw !== null && Number.isInteger(+verifiedRaw)) ? +verifiedRaw : null;
   if (!marksSavedTs && !packs.length && !heldPupils.size && !missing.length) return null;
+  const schoolDayRaw = String(raw.schoolDay || raw.teachingDate || raw.date || '').trim();
+  const dateMatch = /^(\d{4})-(\d{2})-(\d{2})/.exec(schoolDayRaw);
   return {
     format: String(raw.format || 'mbm-evening-manifest-1'),
-    schoolDay: String(raw.schoolDay || raw.date || '').trim(),
+    schoolDay: schoolDayRaw,
+    dateISO: dateMatch ? dateMatch[0] : '',
+    builtTs: c1Ts(raw.builtAt) || marksSavedTs,
     week: Number(raw.week) || 0,
     day: String(raw.day || '').trim(),
     builtAt: String(raw.builtAt || '').trim(),
@@ -5806,33 +5815,114 @@ function c2ParseEveningManifest(raw){
   };
 }
 
-function c2GetActiveManifest(){
-  if (c2LoadedManifest) return c2LoadedManifest;
-  if (window.mbmEveningManifest && typeof window.mbmEveningManifest === 'object') {
-    const parsed = c2ParseEveningManifest(window.mbmEveningManifest);
-    if (parsed) return parsed;
+function c2SetKey(m){
+  if (!m) return '';
+  if (m.dateISO) return m.dateISO;
+  return (m.week && m.day) ? ('W' + m.week + '|' + m.day) : '';
+}
+
+function c2SetDayWords(m){
+  if (!m) return '';
+  if (m.dateISO) {
+    const p = m.dateISO.split('-').map(Number);
+    return new Date(p[0], p[1] - 1, p[2], 12).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
   }
-  const elScript = document.getElementById('mbm-evening-manifest');
-  if (elScript && elScript.textContent.trim()) {
-    try {
-      const parsed = c2ParseEveningManifest(JSON.parse(elScript.textContent));
-      if (parsed) return parsed;
-    } catch (e) {}
+  return (m.week && m.day) ? (m.day + ' Week ' + m.week) : 'no date';
+}
+
+// Every set this page knows about: ones loaded this visit plus any set embedded in the page.
+function c2KnownSets(){
+  const out = [];
+  if (c2SetStore) c2SetStore.forEach(v => out.push(v));
+  let inline = null;
+  if (window.mbmEveningManifest && typeof window.mbmEveningManifest === 'object') inline = c2ParseEveningManifest(window.mbmEveningManifest);
+  if (!inline) {
+    const elScript = document.getElementById('mbm-evening-manifest');
+    if (elScript && elScript.textContent.trim()) {
+      try { inline = c2ParseEveningManifest(JSON.parse(elScript.textContent)); } catch (e) {}
+    }
   }
-  return null;
+  if (inline) out.push({ manifest: inline, name: '', dir: null, inline: true });
+  return out;
+}
+
+// The set for one teaching day. The date written inside the set decides; a set with no
+// date is used only when its week and day name match. Newest build inside wins a tie.
+function c2SetForDate(d = new Date()){
+  const iso = dateISO(d);
+  const slots = schoolSlots(d, times);
+  const w = slots[0]?.w, day = slots[0]?.day;
+  const sets = c2KnownSets();
+  let pool = sets.filter(x => x.manifest.dateISO === iso);
+  if (!pool.length && w && day) pool = sets.filter(x => !x.manifest.dateISO && +x.manifest.week === +w && x.manifest.day === day);
+  if (!pool.length) return null;
+  pool.sort((a, b) => (b.manifest.builtTs || 0) - (a.manifest.builtTs || 0));
+  return pool[0];
+}
+
+function c2GetActiveManifest(now = new Date()){
+  const hit = c2SetForDate(now);
+  return hit ? hit.manifest : null;
+}
+
+// Today's lessons, one row per group, with the lesson code that will actually be taught.
+function c2ExpandedForDate(d, sendQueue, tallies){
+  const out = [];
+  schoolSlots(d, times).sort((a, b) => a.p - b.p).forEach(s => {
+    (s.path === 'ALL' ? PATHWAYS : [s.path]).forEach(path => {
+      const tInfo = c1SlotTaughtInfo(s, path, sendQueue, tallies);
+      out.push({ slot: s, path, code: tInfo.taughtCode, plannedCode: tInfo.plannedCode, taughtMode: tInfo.taughtMode, subj: tInfo.taughtSubj || s.subject });
+    });
+  });
+  return out;
+}
+
+// A pack belongs to a lesson only when pupil, period, group and lesson code all agree.
+function c2PackMatchesItem(pack, item, roster){
+  if (!pack || !item) return false;
+  if (+pack.period !== +item.slot.p) return false;
+  if (pack.pathway && pack.pathway !== item.path) return false;
+  if (!pack.pathway && !(roster.groups[item.path] || []).includes(pack.pupil)) return false;
+  if (pack.code && item.code && pack.code !== item.code) return false;
+  return true;
+}
+
+// Packs in a set that were built for a lesson that is no longer the one being taught.
+function c2ChangedLessons(manifest, items, roster, heldSet){
+  const out = [];
+  if (!manifest) return out;
+  items.forEach(item => {
+    const old = manifest.packs.filter(pk => +pk.period === +item.slot.p
+      && (pk.pathway ? pk.pathway === item.path : (roster.groups[item.path] || []).includes(pk.pupil))
+      && pk.code && item.code && pk.code !== item.code);
+    if (!old.length) return;
+    const live = old.filter(pk => !pk.held && !(heldSet && heldSet.has(pk.pupil)));
+    const fromSubj = old[0].subject || c1SubjectForCode(old[0].code, '') || old[0].code;
+    out.push({ item, packs: old, rebuild: live.length, fromSubj, fromCode: old[0].code, pupils: [...new Set(live.map(pk => pk.pupil))] });
+  });
+  return out;
+}
+
+function c2PresentOn(n, d, tallies, roster){
+  const slots = schoolSlots(d, times);
+  if (!slots.length) return false;
+  return pupilSlotsForDay(n, slots[0].w, slots[0].day, times, roster).some(s => {
+    const st = tallies[[s.w, s.day, s.p, n].join('|')]?.state;
+    return st === 'got' || st === 'nearly' || st === 'again';
+  });
 }
 
 function c2HeldPupilsInfo(now, tallies, tracker, roster, manifest){
   const held = new Map();
   const releasedToday = new Set();
-  const m = manifest !== undefined ? manifest : c2GetActiveManifest();
+  const m = manifest !== undefined ? manifest : c2GetActiveManifest(now);
   const manifestHeldSet = new Set(m ? m.heldPupils : []);
   const allNums = new Set([...(roster.allPupils || []), ...manifestHeldSet]);
   allNums.forEach(n => {
     const streak = c2ConsecutiveAbsentSchoolDays(n, now, tallies, tracker, roster);
     const inManifestHold = manifestHeldSet.has(n);
     if (streak >= 3 || inManifestHold) {
-      if (c2IsHoldReleasedToday(n, now)) {
+      if (c2IsHoldReleasedToday(n, now) || c2PresentOn(n, now, tallies, roster)) {
         releasedToday.add(n);
       } else {
         held.set(n, { n, streak, inManifestHold });
@@ -5864,7 +5954,9 @@ function c2BuildMorningListModel(now = new Date(), roster = buildRoster()){
   const tracker = ensureTrackerState(roster);
   const sendQueue = read(KEYS.qcQueue, {}) || {};
   const subjStore = read(KEYS.subjectSettings, null);
-  const manifest = c2GetActiveManifest();
+  const setEntry = c2SetForDate(now);
+  const manifest = setEntry ? setEntry.manifest : null;
+  const otherSets = c2KnownSets().filter(x => x !== setEntry && c2SetKey(x.manifest) !== c2SetKey(manifest));
   const noSecondAdult = c2IsNoSecondAdult(now);
 
   let todaySlots = schoolSlots(now, times).sort((a, b) => a.p - b.p);
@@ -5886,14 +5978,14 @@ function c2BuildMorningListModel(now = new Date(), roster = buildRoster()){
   const reprintMap = new Map(); // key -> { n, period, path, subj, code, paperColour, sheets, reason, packHref }
   const stalePackKeys = new Set();
 
-  const manifestPackFor = (n, period, code) => {
+  const manifestPackFor = (n, item) => {
     if (!manifest) return null;
-    return manifest.packs.find(p => p.pupil === +n && ((code && p.code === code) || (period && p.period === +period))) || null;
+    return manifest.packs.find(p => p.pupil === +n && c2PackMatchesItem(p, item, roster)) || null;
   };
   const addReprint = (n, item, reason, packOpts = {}) => {
     const key = [item.slot.p, item.path, n, packOpts.pullOnly ? 'pull' : 'print'].join('|');
     if (reprintMap.has(key)) return;
-    const mp = manifestPackFor(n, item.slot.p, item.code);
+    const mp = manifestPackFor(n, item);
     const paperColour = (mp && mp.paperColour) || c2PaperColourForPupil(n, item.subj, roster, subjStore);
     const sheets = (mp && mp.sheets) || c2EstimateSheetsForPupil(n, item.subj, roster, subjStore);
     const href = c2SlotPackHrefHook ? c2SlotPackHrefHook(item.slot, item.path, packOpts) : '';
@@ -6098,6 +6190,26 @@ function c2BuildMorningListModel(now = new Date(), roster = buildRoster()){
     });
   });
 
+  // --- Lesson changed since the set was built: those packs are for the old lesson ---
+  const changedLessons = c2ChangedLessons(manifest, todayExpanded, roster, heldSet);
+  let changedPackCount = 0;
+  changedLessons.forEach(ch => {
+    changedPackCount += ch.rebuild;
+    const dayWord = ch.item.slot.day;
+    const toSubj = ch.item.subj;
+    const what = (ch.fromSubj && ch.fromSubj !== toSubj) ? ('changed from ' + ch.fromSubj + ' to ' + toSubj) : ('changed lesson (' + ch.fromCode + ' to ' + ch.item.code + ')');
+    const href = c2SlotPackHrefHook ? c2SlotPackHrefHook(ch.item.slot, ch.item.path, {}) : '';
+    exceptions.push({
+      kind: 'changed_lesson',
+      tag: 'Lesson changed',
+      text: dayWord + ' P' + ch.item.slot.p + ' ' + what + '. Rebuild ' + ch.rebuild + ' pack' + (ch.rebuild === 1 ? '' : 's') + '.',
+      actionLabel: 'Print P' + ch.item.slot.p + ' ' + toSubj + ' packs',
+      actionKind: href ? 'open_link' : 'open_slot',
+      href,
+      slot: { w: ch.item.slot.w, day: ch.item.slot.day, p: ch.item.slot.p, path: ch.item.path }
+    });
+  });
+
   // --- Exception 6 & Item 9: Held packs (out 3 school days running or manifest-held) ---
   let heldPackCount = 0;
   [...heldInfo.held.values()].sort((a, b) => a.n - b.n).forEach(h => {
@@ -6118,18 +6230,11 @@ function c2BuildMorningListModel(now = new Date(), roster = buildRoster()){
 
   // --- Released print holds today -> add to Reprints / Print now grouped by paper colour ---
   [...heldInfo.releasedToday].sort((a, b) => a - b).forEach(n => {
-    const mPacks = manifest ? manifest.packs.filter(p => p.pupil === n) : [];
-    if (mPacks.length) {
-      mPacks.forEach(mp => {
-        const matchItem = todayExpanded.find(it => (mp.code && it.code === mp.code) || (mp.period && it.slot.p === mp.period && (roster.groups[it.path] || []).includes(n)));
-        const fallbackItem = matchItem || { slot: { w: manifest.week || 5, day: manifest.day || 'Thursday', p: mp.period || 1, path: mp.pathway || roster.groupByNum[n] || 'LAUNCH', subject: mp.subject || c1SubjectForCode(mp.code, '') }, path: mp.pathway || roster.groupByNum[n] || 'LAUNCH', subj: mp.subject || c1SubjectForCode(mp.code, ''), code: mp.code };
-        addReprint(n, fallbackItem, 'Released from print hold — print now', { only: n });
-      });
-    } else {
-      todayExpanded.filter(it => (roster.groups[it.path] || []).includes(n)).forEach(item => {
-        addReprint(n, item, 'Released from print hold — print now', { only: n });
-      });
-    }
+    // Print today's lessons for this pupil. A pack in the set is reused only when it
+    // matches today's lesson exactly; a pack for any other day or lesson is never offered.
+    todayExpanded.filter(it => (roster.groups[it.path] || []).includes(n)).forEach(item => {
+      addReprint(n, item, 'Released from print hold — print now', { only: n });
+    });
   });
 
   // --- Exception 4: Missing PDF packs flagged by verified evening manifest ---
@@ -6152,7 +6257,7 @@ function c2BuildMorningListModel(now = new Date(), roster = buildRoster()){
   // --- Compute headline counts: "N expected (unchecked)" vs "X verified · Y missing" ---
   let nonHeldTotalPacks = 0;
   if (manifest && manifest.packs.length) {
-    nonHeldTotalPacks = manifest.packs.filter(p => !heldSet.has(p.pupil)).length;
+    nonHeldTotalPacks = manifest.packs.filter(p => !p.held && !heldSet.has(p.pupil) && todayExpanded.some(it => c2PackMatchesItem(p, it, roster))).length;
   } else {
     todayExpanded.forEach(item => {
       (roster.groups[item.path] || []).forEach(n => {
@@ -6185,8 +6290,11 @@ function c2BuildMorningListModel(now = new Date(), roster = buildRoster()){
     packsReady,
     needLookCount,
     heldPackCount,
+    changedPackCount,
     noSecondAdult,
     manifest,
+    setEntry,
+    otherSets,
     manifestIsStale,
     newestTallyTs,
     exceptions,
@@ -6235,7 +6343,7 @@ function c2RenderMorningList(now = new Date(), roster = buildRoster()){
     const missCount = Array.isArray(model.manifest.missing) ? model.manifest.missing.length : 0;
     headlineLead = model.manifest.verifiedCount + ' verified' + (missCount ? (' · ' + missCount + ' missing') : '');
   } else {
-    headlineLead = model.packsReady + (model.packsReady === 1 ? ' pack ready (verified)' : ' packs verified');
+    headlineLead = model.packsReady + (model.packsReady === 1 ? ' pack listed' : ' packs listed') + ' (PDFs not checked)';
   }
   $('morningListCounts').textContent = headlineLead + ', ' + model.needLookCount + ' need a look, ' + model.heldPackCount + ' held';
 
@@ -6261,8 +6369,13 @@ function c2RenderMorningList(now = new Date(), roster = buildRoster()){
     const builtStr = model.manifest.marksSavedTs ? c2FormatShortDateTime(model.manifest.marksSavedTs) : (model.manifest.builtFromMarksSaved || 'unknown time');
     const newestStr = model.newestTallyTs ? c2FormatShortDateTime(model.newestTallyTs) : 'none';
     const stateStr = model.manifestIsStale ? 'STALE (newer marks saved)' : 'Up to date';
-    mStatus.textContent = 'Evening set built from marks saved ' + builtStr + ' · Newest tally ' + newestStr + ' · ' + stateStr + (c2LoadedManifestName ? (' (' + c2LoadedManifestName + ')') : '');
-    if (mClear) mClear.hidden = !c2LoadedManifest;
+    const setName = model.setEntry && model.setEntry.name ? model.setEntry.name : '';
+    mStatus.textContent = 'Print set for ' + c2SetDayWords(model.manifest) + ' · built from marks saved ' + builtStr + ' · Newest tally ' + newestStr + ' · ' + stateStr + (setName ? (' (' + setName + ')') : '');
+    if (mClear) mClear.hidden = !(c2SetStore && c2SetStore.size);
+  } else if (model.otherSets.length) {
+    const words = model.otherSets.map(x => c2SetDayWords(x.manifest)).join(', ');
+    mStatus.textContent = 'No print set for today. Loaded: ' + words + ' (not used today). Today uses the timetable.';
+    if (mClear) mClear.hidden = !(c2SetStore && c2SetStore.size);
   } else {
     mStatus.textContent = 'Evening set manifest: not loaded (optional — load from set folder to check stale packs).';
     if (mClear) mClear.hidden = true;
@@ -6394,29 +6507,86 @@ function c2RenderMorningList(now = new Date(), roster = buildRoster()){
   }
 }
 
-async function c2LoadManifestFile(file){
+async function c2ReadManifestFile(file){
+  if (!file) return { error: 'none' };
+  if (file.size > 500 * 1024) return { error: 'Manifest not loaded: file is over 500 KB.' };
+  let raw;
+  try { raw = JSON.parse(await file.text()); } catch (e) { return { error: 'Manifest not loaded: file is not valid JSON.' }; }
+  const parsed = c2ParseEveningManifest(raw);
+  if (!parsed) {
+    return { error: (raw && raw.schema === 'mbm_my_tools_safe_backup_v1')
+      ? 'This is a My tools backup, not a print manifest. Nothing was changed. To put it back: All tools > Offline hub > Restore backup (.json).'
+      : 'This file is not an evening print manifest. Nothing was changed.' };
+  }
+  return { parsed };
+}
+
+function c2StoreSet(parsed, name, dir){
+  if (!c2SetStore) c2SetStore = new Map();
+  const key = c2SetKey(parsed);
+  const prev = c2SetStore.get(key);
+  // Same day loaded twice: keep the one built later (time written inside the set, not the file time).
+  if (prev && (prev.manifest.builtTs || 0) > (parsed.builtTs || 0)) return prev;
+  const entry = { manifest: parsed, name: String(name || '').slice(0, 60), dir: dir || null };
+  c2SetStore.set(key, entry);
+  c2LoadedManifest = parsed;
+  c2LoadedManifestName = entry.name;
+  return entry;
+}
+
+// Load several candidate sets at once (a folder, or several files). Each is kept for the day
+// written inside it. Returns plain words saying which day each set is for.
+async function c2LoadManifestCandidates(cands, now = new Date()){
+  const loaded = [], undated = [], bad = [];
+  for (const c of cands || []) {
+    const r = await c2ReadManifestFile(c.file);
+    if (r.error) { bad.push(r.error); continue; }
+    if (!c2SetKey(r.parsed)) { undated.push(c.file.name || 'set'); continue; }
+    const entry = c2StoreSet(r.parsed, c.file.name, c.dir);
+    if (!loaded.includes(entry)) loaded.push(entry);
+  }
+  const todayHit = c2SetForDate(now);
+  const next = findNextSchoolDaySlots(now);
+  const nextHit = next ? c2SetForDate(next.date) : null;
+  const bits = [];
+  if (todayHit) bits.push('Today: set for ' + c2SetDayWords(todayHit.manifest) + ' (' + todayHit.manifest.packs.length + ' packs).');
+  else if (schoolSlots(now, times).length) bits.push('No set for today found.');
+  if (nextHit && nextHit !== todayHit) bits.push('Next school day: set for ' + c2SetDayWords(nextHit.manifest) + ' (' + nextHit.manifest.packs.length + ' packs).');
+  const unused = loaded.filter(x => x !== todayHit && x !== nextHit);
+  if (unused.length) bits.push('Not used: ' + unused.map(x => c2SetDayWords(x.manifest)).join(', ') + ' (different day).');
+  if (undated.length) bits.push(undated.length + ' set' + (undated.length === 1 ? ' has' : 's have') + ' no teaching date inside, so ' + (undated.length === 1 ? 'it was' : 'they were') + ' not used.');
+  if (!loaded.length && !undated.length && bad.length) bits.push(bad[0]);
+  const msg = bits.join(' ') || 'No print set found.';
+  if ($('c2MorningStatus')) $('c2MorningStatus').textContent = msg;
+  renderAll();
+  window.mbmRefreshPacks?.();
+  const toCheck = [todayHit, nextHit].filter((x, i, arr) => x && x.dir && arr.indexOf(x) === i);
+  for (const entry of toCheck) {
+    if (typeof c2CheckSetPdfs === 'function') await c2CheckSetPdfs(entry);
+  }
+  return { loaded, undated, bad, todayHit, nextHit, msg };
+}
+
+async function c2LoadManifestFile(file, dir = null){
   if (!file) return;
-  if (file.size > 500 * 1024) {
-    $('c2MorningStatus').textContent = 'Manifest not loaded: file is over 500 KB.';
-    return;
-  }
+  return c2LoadManifestCandidates([{ file, dir }]);
+}
+
+// Every manifest*.json in a folder tree (two levels down), with the folder it sits in.
+async function c2CollectManifestFiles(dir, depth = 0, out = [], maxDepth = 2){
+  if (!dir || depth > maxDepth || typeof dir.entries !== 'function' || out.length >= 40) return out;
   try {
-    const raw = JSON.parse(await file.text());
-    const parsed = c2ParseEveningManifest(raw);
-    if (!parsed) {
-      $('c2MorningStatus').textContent = (raw && raw.schema === 'mbm_my_tools_safe_backup_v1')
-        ? 'This is a My tools backup, not a print manifest. Nothing was changed. To put it back: All tools > Offline hub > Restore backup (.json).'
-        : 'This file is not an evening print manifest. Nothing was changed.';
-      return;
+    for await (const [name, handle] of dir.entries()) {
+      if (!name || name.startsWith('.')) continue;
+      if (handle.kind === 'file' && /manifest.*\.json$/i.test(name)) {
+        try { out.push({ file: await handle.getFile(), dir }); } catch (e) {}
+      } else if (handle.kind === 'directory' && depth < maxDepth && !/^(node_modules|\$recycle\.bin|system volume information)$/i.test(name)) {
+        await c2CollectManifestFiles(handle, depth + 1, out, maxDepth);
+      }
+      if (out.length >= 40) break;
     }
-    c2LoadedManifest = parsed;
-    c2LoadedManifestName = String(file.name || '').slice(0, 60);
-    $('c2MorningStatus').textContent = 'Loaded evening manifest (' + parsed.packs.length + ' packs listed).';
-    renderAll();
-    window.mbmRefreshPacks?.();
-  } catch (err) {
-    $('c2MorningStatus').textContent = 'Manifest not loaded: file is not valid JSON.';
-  }
+  } catch (e) {}
+  return out;
 }
 
 $('c2NoSecondAdultBtn')?.addEventListener('click', () => {
@@ -6424,13 +6594,14 @@ $('c2NoSecondAdultBtn')?.addEventListener('click', () => {
 });
 $('c2LoadManifestBtn')?.addEventListener('click', () => $('c2ManifestFileInput')?.click());
 $('c2ManifestFileInput')?.addEventListener('change', e => {
-  const f = e.target.files?.[0];
+  const files = [...(e.target.files || [])];
   e.target.value = '';
-  if (f) c2LoadManifestFile(f);
+  if (files.length) c2LoadManifestCandidates(files.map(file => ({ file, dir: null })));
 });
 $('c2ClearManifestBtn')?.addEventListener('click', () => {
   c2LoadedManifest = null;
   c2LoadedManifestName = '';
+  if (c2SetStore) c2SetStore.clear();
   $('c2MorningStatus').textContent = 'Cleared loaded evening manifest.';
   renderAll();
   window.mbmRefreshPacks?.();
@@ -6439,18 +6610,12 @@ $('c2PickFolderBtn')?.addEventListener('click', async () => {
   if (typeof window.showDirectoryPicker !== 'function') return;
   try {
     const dir = await window.showDirectoryPicker({ mode: 'read' });
-    let picked = null;
-    for await (const [name, handle] of dir.entries()) {
-      if (handle.kind === 'file' && /manifest.*\.json$/i.test(name)) {
-        picked = await handle.getFile();
-        break;
-      }
-    }
-    if (!picked) {
+    const cands = await c2CollectManifestFiles(dir);
+    if (!cands.length) {
       $('c2MorningStatus').textContent = 'No manifest JSON file found in that folder.';
       return;
     }
-    await c2LoadManifestFile(picked);
+    await c2LoadManifestCandidates(cands);
   } catch (err) {
     if (err?.name !== 'AbortError') $('c2MorningStatus').textContent = 'Could not read set folder.';
   }
@@ -20608,51 +20773,35 @@ initPaperworkSection();
       if (e?.name !== 'AbortError' && $('c2MorningStatus')) $('c2MorningStatus').textContent = 'Could not link folder.';
     }
   });
-  async function findManifestInDir(dirHandle, depth = 0){
-    if (!dirHandle || depth > 4 || typeof dirHandle.entries !== 'function') return { manifest: null, statusText: '' };
-    let bestManifest = null, statusText = '';
-    let it = null;
-    try { it = dirHandle.entries(); } catch (e) { return { manifest: null, statusText: '' }; }
-    let errs = 0;
-    while (errs < 5) {
-      let step;
-      try { step = await it.next(); errs = 0; } catch (e) { errs++; continue; }
-      if (!step || step.done) break;
-      const [name, handle] = step.value || [];
-      if (!name || !handle || name.startsWith('.')) continue;
-      if (handle.kind === 'file') {
-        if (/manifest.*\.json$/i.test(name)) {
-          try {
-            const f = await handle.getFile();
-            if (!bestManifest || f.lastModified > bestManifest.lastModified) bestManifest = f;
-          } catch (e) {}
-        } else if (/^STATUS.*\.txt$/i.test(name)) {
-          try { statusText = (await (await handle.getFile()).text()).split(/\r?\n/)[0].slice(0, 120); } catch (e) {}
+  async function findStatusLine(dirHandle, depth = 0){
+    if (!dirHandle || depth > 2 || typeof dirHandle.entries !== 'function') return '';
+    try {
+      for await (const [name, handle] of dirHandle.entries()) {
+        if (handle.kind === 'file' && /^STATUS.*\.txt$/i.test(name)) {
+          try { return (await (await handle.getFile()).text()).split(/\r?\n/)[0].slice(0, 120); } catch (e) {}
         }
-      } else if (handle.kind === 'directory' && depth < 4 && !/^(node_modules|\$recycle\.bin|system volume information)$/i.test(name)) {
-        const sub = await findManifestInDir(handle, depth + 1);
-        if (sub.manifest && (!bestManifest || sub.manifest.lastModified > bestManifest.lastModified)) bestManifest = sub.manifest;
-        if (sub.statusText && !statusText) statusText = sub.statusText;
       }
-    }
-    return { manifest: bestManifest, statusText };
+    } catch (e) {}
+    return '';
   }
+  // Collect every print set in the attached folders, then keep each one for the teaching
+  // date written inside it. File times are never used to choose (a copied old set looks newest).
   $('aaaAutoManifestBtn')?.addEventListener('click', async () => {
     const roots = [linkedDriveHandle, typeof schoolCloudHandle !== 'undefined' ? schoolCloudHandle : null, typeof sharedCloudHandle !== 'undefined' ? sharedCloudHandle : null, typeof homeRelayHandle !== 'undefined' ? homeRelayHandle : null].filter(Boolean);
     if (!roots.length) return;
-    let bestManifest = null, statusText = '', checkedNames = [];
+    const cands = [], checkedNames = [];
+    let statusText = '';
     for (const r of roots) {
       if (!r.isSnapshot && !(await verifyDirPermission(r, 'read'))) continue;
       checkedNames.push(r.name || 'Folder');
-      const res = await findManifestInDir(r, 0);
-      if (res.manifest && (!bestManifest || res.manifest.lastModified > bestManifest.lastModified)) bestManifest = res.manifest;
-      if (res.statusText && !statusText) statusText = res.statusText;
+      await c2CollectManifestFiles(r, 0, cands, 4);
+      if (!statusText) statusText = await findStatusLine(r);
     }
-    if (!bestManifest) {
+    if (!cands.length) {
       if ($('c2MorningStatus')) $('c2MorningStatus').textContent = 'No manifest JSON found across attached folder(s) (' + (checkedNames.join(', ') || 'permission not granted') + ')' + (statusText ? ' · ' + statusText : '.');
       return;
     }
-    await c2LoadManifestFile(bestManifest);
+    await c2LoadManifestCandidates(cands);
     if (statusText && $('c2MorningStatus')) $('c2MorningStatus').textContent += ' · ' + statusText;
   });
   $('aaaSavePackToDriveBtn')?.addEventListener('click', async () => {
