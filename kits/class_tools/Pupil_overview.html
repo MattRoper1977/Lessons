@@ -224,6 +224,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
     <button type="button" id="printAllBtn">Print every IEDP review</button>
     <button type="button" id="printAllApdrBtn" class="ghost">Print all APDR sheets</button>
     <button type="button" id="printAllParentBtn" class="ghost">Print parent strengths</button>
+    <button type="button" id="poOpenStorySheetBtn" class="ghost">📋 Story Sheet (.docx)</button>
+    <button type="button" id="poOpenReportStudioBtn">📝 Report Prompt Studio</button>
   </section>
 
   <p id="summary" aria-live="polite"></p>
@@ -255,7 +257,13 @@ button:disabled{opacity:.55;cursor:not-allowed}
     awardsTracker: 'mbm_awards_tracker_v1',
     evidenceCounts: 'mbm_evidence_counts_v1',
     regAttendance: 'mbm_reg_attendance_v1',
-    termConfig: 'mbm_term_config_v1'
+    termConfig: 'mbm_term_config_v1',
+    observations: 'mbm_observations_v1',
+    voiceCarry: 'mbm_voice_carry_v1',
+    bookVoice: 'mbm_book_voice_v1',
+    trials: 'mbm_trials_v1',
+    effortLog: 'mbm_effort_log_v1',
+    taMoment: 'mbm_ta_moment_v1'
   };
 
   const BARRIER_LABELS = {
@@ -558,6 +566,18 @@ button:disabled{opacity:.55;cursor:not-allowed}
     const termRaw = readJson(STORAGE_KEYS.termConfig);
     const w1MondayIso = (termRaw && typeof termRaw === 'object' && /^\d{4}-\d{2}-\d{2}$/.test(String(termRaw.w1Monday || ''))) ? String(termRaw.w1Monday) : '2026-11-02';
 
+    const obsRaw = readJson(STORAGE_KEYS.observations);
+    const obsItems = (obsRaw && Array.isArray(obsRaw.items)) ? obsRaw.items.filter(x => x && typeof x === 'object') : [];
+    const vcRaw = readJson(STORAGE_KEYS.voiceCarry);
+    const vcItems = (vcRaw && Array.isArray(vcRaw.items)) ? vcRaw.items.filter(x => x && typeof x === 'object') : [];
+    const bvRaw = readJson(STORAGE_KEYS.bookVoice);
+    // Privacy gate: ONLY pupil-approved review === true entries may surface in reviews/stories/prompts
+    const bvApprovedItems = (bvRaw && Array.isArray(bvRaw.items)) ? bvRaw.items.filter(x => x && x.review === true && typeof x.text === 'string' && x.text.trim()) : [];
+    const trRaw = readJson(STORAGE_KEYS.trials);
+    const trItems = (trRaw && Array.isArray(trRaw.items)) ? trRaw.items.filter(x => x && typeof x === 'object' && x.what) : [];
+    const effRaw = readJson(STORAGE_KEYS.effortLog);
+    const effStore = (effRaw && typeof effRaw === 'object' && !Array.isArray(effRaw)) ? effRaw : {};
+
     // Normalised per-pupil profile records
     const profileByNum = {};
     Object.keys(rawPupils).forEach(k => {
@@ -675,6 +695,11 @@ button:disabled{opacity:.55;cursor:not-allowed}
         });
       }
     });
+
+    obsItems.forEach(x => { const n = normPupilNum(x.n); if (n !== null) numSet.add(n); });
+    bvApprovedItems.forEach(x => { const n = normPupilNum(x.n); if (n !== null) numSet.add(n); });
+    trItems.forEach(x => { const n = normPupilNum(x.n); if (n !== null) numSet.add(n); });
+    Object.keys(effStore).forEach(k => { const n = normPupilNum(k.split('|')[0]); if (n !== null) numSet.add(n); });
 
     const pupilNums = [...numSet].filter(n => Number.isFinite(n) && n >= 1).sort((a, b) => a - b);
     const initialsByNum = buildInitialsMap(keyByNum);
@@ -1118,8 +1143,26 @@ button:disabled{opacity:.55;cursor:not-allowed}
         ? rec.note.trim()
         : '';
 
+      const pObs = obsItems.filter(x => normPupilNum(x.n) === n).sort((a, b) => String(b.ts || b.iso || '').localeCompare(String(a.ts || a.iso || '')));
+      const pHelpedMap = {};
+      pObs.forEach(x => { (Array.isArray(x.helped) ? x.helped : []).forEach(h => { const t = String(h || '').trim(); if (t) pHelpedMap[t] = (pHelpedMap[t] || 0) + 1; }); });
+      const pWhatHelped = Object.entries(pHelpedMap).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([k, c]) => ({ label: k, count: c }));
+      const pVoiceCarry = vcItems.filter(x => normPupilNum(x.n) === n);
+      const pApprovedVoice = bvApprovedItems.filter(x => normPupilNum(x.n) === n).sort((a, b) => String(b.iso || '').localeCompare(String(a.iso || '')));
+      const pTrials = trItems.filter(x => normPupilNum(x.n) === n);
+      const pEffortEntries = Object.entries(effStore)
+        .filter(([k, v]) => normPupilNum(k.split('|')[0]) === n && v && v.grade)
+        .map(([k, v]) => ({ key: k, week: k.split('|')[1] || '', grade: +v.grade, note: String(v.note || '').trim(), updatedAt: v.updatedAt || '' }))
+        .sort((a, b) => String(b.updatedAt || b.week).localeCompare(String(a.updatedAt || a.week)));
+
       return {
         n: n,
+        observations: pObs,
+        whatHelped: pWhatHelped,
+        voiceCarry: pVoiceCarry,
+        approvedVoice: pApprovedVoice,
+        trials: pTrials,
+        effortEntries: pEffortEntries,
         group: group,
         tier: tier,
         helpLines: helpLines,
@@ -1697,9 +1740,17 @@ button:disabled{opacity:.55;cursor:not-allowed}
       const parBtn = el('button', 'ghost', 'Print strengths');
       parBtn.type = 'button';
       parBtn.addEventListener('click', () => triggerSheetPrint([p], 'parent'));
+      const storyBtn = el('button', 'ghost', 'Story sheet');
+      storyBtn.type = 'button';
+      storyBtn.addEventListener('click', () => window.__mbmPoStory?.open(p.n));
+      const repBtn = el('button', 'ghost', 'Report prompt');
+      repBtn.type = 'button';
+      repBtn.addEventListener('click', () => window.__mbmPoReportStudio?.open(p.n));
       actions.appendChild(printBtn);
       actions.appendChild(apdrBtn);
       actions.appendChild(parBtn);
+      actions.appendChild(storyBtn);
+      actions.appendChild(repBtn);
       head.appendChild(actions);
       card.appendChild(head);
 
@@ -1837,6 +1888,41 @@ button:disabled{opacity:.55;cursor:not-allowed}
       }
       grid.appendChild(evSec);
 
+      // What works, observations, trials, approved pupil voice & explicit effort (Seam 5)
+      const wvSec = el('div', 'ov-sec full');
+      wvSec.appendChild(el('div', 'ov-label', 'What works, observations, trials & approved pupil voice'));
+      const hasWv = (p.whatHelped && p.whatHelped.length) || (p.observations && p.observations.length) || (p.trials && p.trials.length) || (p.approvedVoice && p.approvedVoice.length) || (p.voiceCarry && p.voiceCarry.length) || (p.effortEntries && p.effortEntries.length);
+      if (!hasWv) {
+        wvSec.appendChild(el('p', 'ov-empty', 'No observations, trials, approved own words or effort grades logged yet'));
+      } else {
+        if (p.whatHelped && p.whatHelped.length) {
+          const hc = el('div', 'chips');
+          p.whatHelped.slice(0, 8).forEach(h => hc.appendChild(el('span', 'chip chip-got', h.label + ' ×' + h.count)));
+          wvSec.appendChild(hc);
+        }
+        const ul = el('ul', 'ov-list');
+        (p.trials || []).slice(0, 6).forEach(t => {
+          const stWord = t.status === 'established' ? 'Established' : (t.status === 'kept' ? 'Kept' : (t.status === 'stopped' ? 'Stopped' : 'Trial'));
+          ul.appendChild(el('li', null, '[' + stWord + '] ' + t.what + (t.subj ? (' (' + t.subj + ')') : '')));
+        });
+        (p.observations || []).slice(0, 5).forEach(o => {
+          const bits = [o.iso || String(o.ts || '').slice(0, 10), o.subj || '', o.source === 'TA' ? 'TA' : 'Teacher', o.saw || o.did || ''].filter(Boolean);
+          ul.appendChild(el('li', null, 'Observation: ' + bits.join(' · ')));
+        });
+        (p.approvedVoice || []).slice(0, 4).forEach(v => {
+          ul.appendChild(el('li', null, 'Pupil own words (approved for review' + (v.subj ? (', ' + v.subj) : '') + '): "' + v.text + '"'));
+        });
+        (p.voiceCarry || []).slice(0, 3).forEach(v => {
+          ul.appendChild(el('li', null, 'Pupil asked: "' + (v.ask || '') + '"' + (v.reply ? (' → Reply: "' + v.reply + '"') : '')));
+        });
+        if (p.effortEntries && p.effortEntries.length) {
+          const eStr = p.effortEntries.slice(0, 4).map(e => (e.week ? (e.week + ': ') : '') + 'Grade ' + e.grade + (e.note ? (' (' + e.note + ')') : '')).join(' · ');
+          ul.appendChild(el('li', null, 'Recorded effort grades: ' + eStr));
+        }
+        if (ul.children.length) wvSec.appendChild(ul);
+      }
+      grid.appendChild(wvSec);
+
       card.appendChild(grid);
       listEl.appendChild(card);
     });
@@ -1872,6 +1958,391 @@ button:disabled{opacity:.55;cursor:not-allowed}
   render();
 })();
 </script>
+
+<style id="poMagicStudioStyle">
+dialog.po-dlg{max-width:860px;width:calc(100% - 24px);border:2px solid #153e64;border-radius:14px;padding:16px 18px;background:#fff;color:#14212b;box-shadow:0 18px 48px rgba(0,0,0,.22)}
+dialog.po-dlg::backdrop{background:rgba(15,23,42,.55)}
+dialog.po-dlg .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+dialog.po-dlg textarea{width:100%;box-sizing:border-box;border:1.5px solid #94a3b8;border-radius:8px;padding:8px 10px;font:14px/1.45 system-ui,sans-serif}
+dialog.po-dlg button,dialog.po-dlg select{min-height:38px;padding:5px 11px;border-radius:8px;border:1.5px solid #153e64;background:#fff;color:#153e64;font:600 13.5px/1.2 system-ui,sans-serif;cursor:pointer}
+dialog.po-dlg button.primary{background:#153e64;color:#fff}
+@media print{dialog.po-dlg{display:none!important}}
+</style>
+
+<dialog id="poStorySheetDialog" class="po-dlg noprint" aria-labelledby="poStoryTitle">
+  <div class="row" style="justify-content:space-between;margin-top:0">
+    <h2 id="poStoryTitle" style="margin:0;font-size:1.2rem">📋 "What Works" Story Sheet</h2>
+    <button type="button" id="poStoryCloseBtn">Close</button>
+  </div>
+  <div class="row">
+    <select id="poStoryPupilSel" aria-label="Choose pupil for story sheet"></select>
+    <button type="button" id="poStoryAnonBtn" aria-pressed="false">Labels: Local display</button>
+    <button type="button" class="primary" id="poStoryDocxBtn">📄 Download Word (.docx)</button>
+    <button type="button" id="poStoryHtmlBtn">💾 Save HTML</button>
+    <button type="button" id="poStoryCopyBtn">📋 Copy Plain Text</button>
+  </div>
+  <p id="poStoryStatus" role="status" aria-live="polite" style="margin:4px 0;font-size:13.5px;color:#155724"></p>
+  <div id="poStoryPreview" style="border:1.5px solid #cbd5e1;border-radius:10px;padding:12px 14px;max-height:55vh;overflow:auto"></div>
+</dialog>
+
+<dialog id="poReportPromptDialog" class="po-dlg noprint" aria-labelledby="poRepTitle">
+  <div class="row" style="justify-content:space-between;margin-top:0">
+    <h2 id="poRepTitle" style="margin:0;font-size:1.2rem">📝 GDPR-Safe Report Prompt Studio &amp; Local Re-Stitcher</h2>
+    <button type="button" id="poRepCloseBtn">Close</button>
+  </div>
+  <div class="row">
+    <select id="poRepScopeSel" aria-label="Report scope">
+      <option value="single">Single pupil</option>
+      <option value="BUILD">Batch: BUILD</option>
+      <option value="GROW">Batch: GROW</option>
+      <option value="LAUNCH">Batch: LAUNCH</option>
+      <option value="ALL">Batch: Whole class</option>
+    </select>
+    <select id="poRepPupilSel" aria-label="Select pupil"></select>
+    <select id="poRepPresetSel" aria-label="Report preset">
+      <option value="annual">End-of-Term / Annual Report</option>
+      <option value="apdr">Annual Review / SENCO APDR</option>
+      <option value="home">Short Positive Home Update</option>
+    </select>
+    <select id="poRepLengthSel" aria-label="Word length">
+      <option value="80">~80 words</option>
+      <option value="140" selected>~140 words</option>
+      <option value="220">~220 words</option>
+    </select>
+  </div>
+  <div class="row" id="poRepEffortRow" style="background:#f1f5f9;padding:8px 10px;border-radius:8px">
+    <span id="poRepEffortMeta" style="font-size:13.5px;font-weight:600;width:100%"></span>
+    <button type="button" data-po-eff="">Leave unstated</button>
+    <button type="button" data-po-eff="1">1 · Outstanding</button>
+    <button type="button" data-po-eff="2">2 · Good</button>
+    <button type="button" data-po-eff="3">3 · Inconsistent</button>
+    <button type="button" data-po-eff="4">4 · Needs support</button>
+  </div>
+  <div class="row">
+    <button type="button" id="poRepTabPrompt" class="primary">📋 1. Safe Prompt</button>
+    <button type="button" id="poRepTabOffline">⚡ 2. Offline Draft</button>
+    <button type="button" id="poRepTabStitch">🧵 3. Local Re-Stitcher</button>
+  </div>
+  <p id="poRepStatus" role="status" aria-live="polite" style="margin:4px 0;font-size:13.5px;color:#155724"></p>
+  <div id="poRepPanePrompt">
+    <div class="row">
+      <button type="button" class="primary" id="poRepCopyPromptBtn">📋 Copy Safe Prompt</button>
+      <button type="button" id="poRepSavePromptBtn">💾 Save (.txt)</button>
+    </div>
+    <textarea id="poRepPromptBox" rows="10" readonly style="font-family:ui-monospace,Consolas,monospace;font-size:13px"></textarea>
+  </div>
+  <div id="poRepPaneOffline" hidden>
+    <div class="row">
+      <button type="button" class="primary" id="poRepSendStitchBtn">🧵 Send to Local Re-Stitcher</button>
+      <button type="button" id="poRepOfflineDocxBtn">📄 Download Pupil-N Word (.docx)</button>
+    </div>
+    <textarea id="poRepOfflineBox" rows="10"></textarea>
+  </div>
+  <div id="poRepPaneStitch" hidden>
+    <div class="row">
+      <label for="poRepNameMode" style="font-size:13px;font-weight:600">Name style:</label>
+      <select id="poRepNameMode"><option value="first">First name (local)</option><option value="full">Full label (local)</option><option value="initials">Initials (local)</option></select>
+      <span id="poRepPronounBar" class="row" style="margin:0"></span>
+    </div>
+    <textarea id="poRepStitchIn" rows="5" placeholder="Paste your writing assistant's [Pupil N] draft here..."></textarea>
+    <div class="row">
+      <button type="button" class="primary" id="poRepDoStitchBtn">🧵 Re-Stitch Locally</button>
+      <button type="button" class="primary" id="poRepStitchDocxBtn">📄 Download Word (.docx)</button>
+      <button type="button" id="poRepStitchCopyBtn">📋 Copy Re-Stitched</button>
+    </div>
+    <textarea id="poRepStitchOut" rows="7"></textarea>
+  </div>
+</dialog>
+
+<script id="poMagicStoryAndReportScript">
+(function(){
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const xmlEsc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+  const readJ = (k, fb) => { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (e) { return fb; } };
+  const dateISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const dlFile = f => { const u = URL.createObjectURL(f), a = document.createElement('a'); a.href = u; a.download = f.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000); };
+
+  // Store-only ZIP + native OpenXML Word (.docx) generator
+  const CRC = Uint32Array.from({ length: 256 }, (_, n) => { for (let j = 0; j < 8; j++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+  const crc32 = bytes => { let n = 0xffffffff; for (const b of bytes) n = CRC[(n ^ b) & 255] ^ (n >>> 8); return (n ^ 0xffffffff) >>> 0; };
+  async function makeZip(files, name){
+    const chunks = [], central = [];
+    let offset = 0;
+    for (const file of files) {
+      const data = new Uint8Array(await file.arrayBuffer());
+      const fn = new TextEncoder().encode(file.name);
+      const c = crc32(data);
+      const h = new Uint8Array(30), hv = new DataView(h.buffer);
+      hv.setUint32(0, 0x04034b50, true); hv.setUint16(4, 20, true); hv.setUint16(6, 0x800, true); hv.setUint32(14, c, true); hv.setUint32(18, data.length, true); hv.setUint32(22, data.length, true); hv.setUint16(26, fn.length, true);
+      const cd = new Uint8Array(46), cv = new DataView(cd.buffer);
+      cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(8, 0x800, true); cv.setUint32(16, c, true); cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true); cv.setUint16(28, fn.length, true); cv.setUint32(42, offset, true);
+      chunks.push(h, fn, data); central.push(cd, fn); offset += 30 + fn.length + data.length;
+    }
+    const sz = central.reduce((a, b) => a + b.length, 0);
+    const end = new Uint8Array(22), ev = new DataView(end.buffer);
+    ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true); ev.setUint32(12, sz, true); ev.setUint32(16, offset, true);
+    return new File([...chunks, ...central, end], name, { type: 'application/zip' });
+  }
+  async function makeDocxFile(filename, title, sections, opts = {}){
+    const finalName = /\.docx$/i.test(filename) ? filename : (filename + '.docx');
+    const nowIso = new Date().toISOString();
+    const footerText = opts.footer || 'Made by Matt';
+    const wP = (t, style) => '<w:p>' + (style ? ('<w:pPr><w:pStyle w:val="' + style + '"/></w:pPr>') : '<w:pPr><w:spacing w:after="120"/></w:pPr>') + '<w:r><w:t xml:space="preserve">' + xmlEsc(t) + '</w:t></w:r></w:p>';
+    const body = [wP(title, 'Title')];
+    if (opts.subtitle) body.push(wP(opts.subtitle, 'Subtitle'));
+    (sections || []).forEach(sec => {
+      if (sec.heading) body.push(wP(sec.heading, 'Heading1'));
+      (sec.paragraphs || []).forEach(p => body.push(wP(p, '')));
+      (sec.bullets || []).forEach(b => body.push(wP('• ' + b, '')));
+    });
+    const mk = (n, x) => new File([x], n, { type: 'application/xml;charset=utf-8' });
+    const zf = await makeZip([
+      mk('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>'),
+      mk('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>'),
+      mk('docProps/core.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>' + xmlEsc(title) + '</dc:title><dc:creator>Lesson resource</dc:creator><cp:lastModifiedBy>Lesson resource</cp:lastModifiedBy><dcterms:created xsi:type="dcterms:W3CDTF">' + nowIso + '</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">' + nowIso + '</dcterms:modified></cp:coreProperties>'),
+      mk('word/_rels/document.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/></Relationships>'),
+      mk('word/styles.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style><w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:rPr><w:b/><w:color w:val="153E64"/><w:sz w:val="34"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Subtitle"><w:name w:val="Subtitle"/><w:rPr><w:i/><w:color w:val="475569"/><w:sz w:val="20"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:rPr><w:b/><w:color w:val="153E64"/><w:sz w:val="26"/></w:rPr></w:style></w:styles>'),
+      mk('word/footer1.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p><w:r><w:t xml:space="preserve">' + xmlEsc(footerText) + '</w:t></w:r></w:p></w:ftr>'),
+      mk('word/document.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>' + body.join('') + '<w:sectPr><w:footerReference w:type="default" r:id="rId2"/></w:sectPr></w:body></w:document>')
+    ], finalName);
+    return new File([await zf.arrayBuffer()], finalName, { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+  }
+  window.__mbmDocx = { makeDocxFile };
+
+  const PATH_PUBLIC = { BUILD: 'BASE', GROW: 'TRACK', LAUNCH: 'SUMMIT' };
+  const PRONOUNS_KEY = 'mbm_local_pronouns_v1';
+  const PRONOUN_SETS = {
+    they: { subj: 'they', Subj: 'They', obj: 'them', Obj: 'Them', poss: 'their', Poss: 'Their', possP: 'theirs', refl: 'themselves', plural: true },
+    she:  { subj: 'she',  Subj: 'She',  obj: 'her',  Obj: 'Her',  poss: 'her',   Poss: 'Her',   possP: 'hers',   refl: 'herself',    plural: false },
+    he:   { subj: 'he',   Subj: 'He',   obj: 'him',  Obj: 'Him',  poss: 'his',   Poss: 'His',   possP: 'his',    refl: 'himself',    plural: false }
+  };
+  const EFF_WORDS = { '1': 'Outstanding (1)', '2': 'Good (2)', '3': 'Inconsistent (3)', '4': 'Needs support (4)' };
+
+  function loadRosterLocal(){
+    const keyRaw = readJ('mbm_pupil_key_v1', {}) || {};
+    const prof = readJ('mbm_pupil_profile_v1', {}) || {};
+    const namesByNum = {};
+    Object.entries(keyRaw).forEach(([k, v]) => { const m = /^(\d+)$/.exec(k); if (m && typeof v === 'string' && v.trim()) namesByNum[+m[1]] = v.trim(); });
+    const cnRaw = localStorage.getItem('mbm_class_names_v1') || '';
+    if (cnRaw) {
+      let parsed = cnRaw; try { parsed = JSON.parse(cnRaw); } catch (e) {}
+      if (typeof parsed === 'string') parsed.split(/\r?\n/).forEach((l, i) => { const s = l.trim(); if (s && !s.startsWith('#') && !namesByNum[i + 1]) namesByNum[i + 1] = s; });
+    }
+    const nums = new Set();
+    Object.keys(namesByNum).forEach(k => nums.add(+k));
+    Object.keys(prof.pupils || {}).forEach(k => { if (/^\d+$/.test(k)) nums.add(+k); });
+    Object.keys(readJ('mbm_exit_tally_v1', {}) || {}).forEach(k => { const p = k.split('|'); if (p.length >= 4 && +p[3] >= 1) nums.add(+p[3]); });
+    const all = nums.size ? [...nums].sort((a, b) => a - b) : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+    const groupByNum = {};
+    all.forEach(n => { groupByNum[n] = prof.pupils?.[n]?.group || 'GROW'; });
+    return { all, namesByNum, groupByNum, prof };
+  }
+
+  function scrubLocalNames(text){
+    let out = String(text || '');
+    const r = loadRosterLocal();
+    const entries = [];
+    Object.entries(r.namesByNum).forEach(([n, full]) => {
+      if (!full || /^(?:pupil\s*|p)?\d+$/i.test(full)) return;
+      entries.push([full, '[Pupil ' + n + ']']);
+      full.split(/[\s\-']+/).filter(w => w.length >= 2).forEach(w => entries.push([w, '[Pupil ' + n + ']']));
+    });
+    const extra = readJ('mbm_names_list_v1', []);
+    (Array.isArray(extra) ? extra : []).forEach(w => { if (typeof w === 'string' && w.trim().length >= 2) entries.push([w.trim(), '[name]']); });
+    entries.sort((a, b) => b[0].length - a[0].length);
+    entries.forEach(([term, repl]) => {
+      const re = new RegExp('(^|[^A-Za-z0-9_])' + term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?=$|[^A-Za-z0-9_])', 'gi');
+      out = out.replace(re, '$1' + repl);
+    });
+    return out;
+  }
+
+  function buildStory(n, anon){
+    const r = loadRosterLocal();
+    const num = +n || r.all[0] || 1;
+    const grp = r.groupByNum[num] || 'GROW';
+    const pubPath = PATH_PUBLIC[grp] || 'TRACK';
+    const disp = anon ? ('Pupil ' + num) : (r.namesByNum[num] ? (r.namesByNum[num] + ' (P' + num + ')') : ('Pupil ' + num));
+    const clean = s => anon ? scrubLocalNames(s) : String(s || '').trim();
+    const tallies = readJ('mbm_exit_tally_v1', {}) || {};
+    let got = 0, nearly = 0, again = 0, absent = 0, unchecked = 0;
+    Object.entries(tallies).forEach(([k, v]) => {
+      const p = k.split('|'); if (p.length < 4 || +p[3] !== num || !v || !v.state) return;
+      if (v.state === 'got') got++; else if (v.state === 'nearly') nearly++; else if (v.state === 'again') again++; else if (v.state === 'absent') absent++; else if (v.state === 'unchecked') unchecked++;
+    });
+    const checked = got + nearly + again;
+    const pct = checked ? Math.round((got / checked) * 100) : null;
+    const adapts = (Array.isArray(r.prof.pupils?.[num]?.adapt) ? r.prof.pupils[num].adapt : []).map(clean).filter(Boolean);
+    const obs = (readJ('mbm_observations_v1', {})?.items || []).filter(x => +x.n === num);
+    const helpC = {};
+    obs.forEach(o => (Array.isArray(o.helped) ? o.helped : []).forEach(h => { if (h) helpC[h] = (helpC[h] || 0) + 1; }));
+    const helped = Object.entries(helpC).sort((a, b) => b[1] - a[1]).map(([l, c]) => ({ l: clean(l), c }));
+    const trials = (readJ('mbm_trials_v1', {})?.items || []).filter(x => +x.n === num && (x.status === 'kept' || x.status === 'established')).map(x => clean(x.what));
+    const voice = (readJ('mbm_book_voice_v1', {})?.items || []).filter(x => +x.n === num && x.review === true && x.text).map(x => clean(x.text));
+    const effMap = readJ('mbm_effort_log_v1', {}) || {};
+    const effs = Object.entries(effMap).filter(([k, v]) => +k.split('|')[0] === num && v && v.grade).map(([k, v]) => ({ w: k.split('|')[1] || '', g: +v.grade, note: clean(v.note || '') }));
+    return { n: num, disp, pubPath, got, nearly, again, absent, unchecked, checked, pct, adapts, helped, trials, voice, effs };
+  }
+
+  function storySections(st){
+    const prog = st.checked ? [st.got + ' of ' + st.checked + ' checked lessons secure (' + st.pct + '%).' + (st.unchecked ? (' ' + st.unchecked + ' unchecked slot(s) excluded.') : '')] : ['No exit-checked lessons yet.'];
+    const works = [...st.helped.map(h => 'What helped: ' + h.l + ' (×' + h.c + ')'), ...st.trials.map(t => 'Kept/established adjustment: ' + t), ...st.adapts.map(a => 'Standing adaptation: ' + a)];
+    if (!works.length) works.push('Calm chunked steps and clear visual cues.');
+    const secs = [
+      { heading: '1. Honest Progress Summary', bullets: prog },
+      { heading: '2. What Works Best', bullets: works },
+      { heading: '3. Recorded Effort', bullets: [st.effs.length ? st.effs.map(e => (e.w ? (e.w + ': ') : '') + (EFF_WORDS[String(e.g)] || ('Grade ' + e.g)) + (e.note ? (' — ' + e.note) : '')).join('; ') : 'No effort grade recorded yet (not inferred).'] }
+    ];
+    if (st.voice.length) secs.push({ heading: '4. Pupil Own Words (Approved for Review)', bullets: st.voice.map(v => '"' + v + '"') });
+    return secs;
+  }
+
+  let poStory = { n: 1, anon: false };
+  function renderPoStory(){
+    const r = loadRosterLocal();
+    const sel = $('poStoryPupilSel');
+    if (sel) { sel.replaceChildren(); r.all.forEach(n => { const o = document.createElement('option'); o.value = String(n); o.textContent = poStory.anon ? ('Pupil ' + n) : (r.namesByNum[n] || ('Pupil ' + n)); if (n === poStory.n) o.selected = true; sel.append(o); }); }
+    $('poStoryAnonBtn').textContent = poStory.anon ? 'Labels: Pupil N only' : 'Labels: Local display';
+    const st = buildStory(poStory.n, poStory.anon);
+    const prev = $('poStoryPreview');
+    prev.innerHTML = '<h3>What Works for ' + esc(st.disp) + ' (' + esc(st.pubPath) + ')</h3>' + storySections(st).map(s => '<h4>' + esc(s.heading) + '</h4><ul>' + s.bullets.map(b => '<li>' + esc(b) + '</li>').join('') + '</ul>').join('');
+  }
+  function openPoStory(n){ const r = loadRosterLocal(); poStory.n = +n || r.all[0] || 1; renderPoStory(); $('poStorySheetDialog')?.showModal(); }
+  $('poOpenStorySheetBtn')?.addEventListener('click', () => openPoStory());
+  $('poStoryCloseBtn')?.addEventListener('click', () => $('poStorySheetDialog')?.close());
+  $('poStoryPupilSel')?.addEventListener('change', e => { poStory.n = +e.target.value || 1; renderPoStory(); });
+  $('poStoryAnonBtn')?.addEventListener('click', () => { poStory.anon = !poStory.anon; renderPoStory(); });
+  $('poStoryDocxBtn')?.addEventListener('click', async () => {
+    const st = buildStory(poStory.n, poStory.anon);
+    const f = await makeDocxFile('WHAT_WORKS_P' + st.n + '_' + dateISO().replace(/-/g, '') + '.docx', 'What Works for ' + st.disp, storySections(st), { subtitle: 'Pathway: ' + st.pubPath + ' · ' + dateISO(), footer: 'Made by Matt' });
+    dlFile(f); $('poStoryStatus').textContent = '✓ Downloaded ' + f.name;
+  });
+  $('poStoryHtmlBtn')?.addEventListener('click', () => {
+    const st = buildStory(poStory.n, poStory.anon);
+    const html = '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="author" content="Lesson resource"><meta name="creator" content="Lesson resource"><title>What Works · ' + esc(st.disp) + '</title><style>body{font:16px/1.55 system-ui,sans-serif;max-width:740px;margin:20px auto;padding:0 16px}</style></head><body><h1>What Works for ' + esc(st.disp) + '</h1>' + storySections(st).map(s => '<h2>' + esc(s.heading) + '</h2><ul>' + s.bullets.map(b => '<li>' + esc(b) + '</li>').join('') + '</ul>').join('') + '<footer>Made by Matt</footer></body></html>';
+    dlFile(new File([html], 'WHAT_WORKS_P' + st.n + '.html', { type: 'text/html;charset=utf-8' }));
+    $('poStoryStatus').textContent = '✓ Saved HTML Story Sheet.';
+  });
+  $('poStoryCopyBtn')?.addEventListener('click', async () => {
+    const st = buildStory(poStory.n, poStory.anon);
+    const txt = ['WHAT WORKS FOR ' + st.disp, ...storySections(st).flatMap(s => ['', s.heading, ...s.bullets.map(b => '- ' + b)])].join('\n');
+    try { await navigator.clipboard.writeText(txt); $('poStoryStatus').textContent = '✓ Copied plain text.'; } catch (e) {}
+  });
+  window.__mbmPoStory = { open: openPoStory, build: buildStory };
+
+  let poRep = { scope: 'single', n: 1, preset: 'annual', words: 140, eff: '', tab: 'prompt' };
+  const getPoTargets = () => {
+    const r = loadRosterLocal();
+    if (poRep.scope === 'single') return [poRep.n];
+    if (poRep.scope === 'ALL') return r.all;
+    return r.all.filter(n => r.groupByNum[n] === poRep.scope);
+  };
+  function buildPoPrompt(){
+    const targets = getPoTargets();
+    const lines = [
+      'TASK: Write a plain-English UK ' + (poRep.preset === 'apdr' ? 'Annual Review / SENCO APDR summary' : (poRep.preset === 'home' ? 'short positive home update' : 'end-of-term school report')) + ' (~' + poRep.words + ' words per pupil) using ONLY the facts below.',
+      'RULES FOR YOUR WRITING ASSISTANT: Keep every pupil as [Pupil N] and use [they]/[them]/[their]/[they is/are]/[has/have]. Never guess unstated effort or count unchecked lessons.',
+      ''
+    ];
+    targets.forEach(n => {
+      const st = buildStory(n, true);
+      const eff = st.effs[0] ? EFF_WORDS[String(st.effs[0].g)] : (poRep.eff ? EFF_WORDS[poRep.eff] : 'Unstated (do not guess)');
+      lines.push('=== [Pupil ' + n + '] (' + st.pubPath + ') ===');
+      lines.push('- Progress: ' + (st.checked ? (st.got + '/' + st.checked + ' secure (' + st.pct + '%)') : 'No checked exit tallies yet'));
+      lines.push('- Effort: ' + eff);
+      if (st.helped.length) lines.push('- What helped: ' + st.helped.map(h => h.l).join(', '));
+      if (st.trials.length) lines.push('- Kept adjustments: ' + st.trials.join('; '));
+      if (st.adapts.length) lines.push('- Adaptations: ' + st.adapts.join('; '));
+      if (st.voice.length) lines.push('- Approved own words: "' + st.voice[0] + '"');
+      lines.push('');
+    });
+    return scrubLocalNames(lines.join('\n'));
+  }
+  function buildPoOfflineDraft(){
+    return getPoTargets().map(n => {
+      const st = buildStory(n, true);
+      const bits = [st.checked ? ('[Pupil ' + n + '] [has/have] secured ' + st.got + ' of ' + st.checked + ' checked lessons (' + st.pct + '%).') : ('[Pupil ' + n + '] [has/have] been engaging on the ' + st.pubPath + ' pathway.')];
+      const eff = st.effs[0] ? String(st.effs[0].g) : poRep.eff;
+      if (eff && EFF_WORDS[eff]) bits.push('Recorded effort [is/are] ' + EFF_WORDS[eff].toLowerCase() + '.');
+      if (st.helped.length || st.adapts.length) bits.push('[They] [works/work] best with ' + [...st.helped.map(h => h.l.toLowerCase()), ...st.adapts].slice(0, 3).join(', ') + '.');
+      if (st.voice.length) bits.push('In [their] own words: "' + st.voice[0] + '".');
+      return scrubLocalNames('[Pupil ' + n + '] — Report Draft\n' + bits.join(' '));
+    }).join('\n\n');
+  }
+  function restitchPo(text, mode){
+    const r = loadRosterLocal();
+    const pMap = readJ(PRONOUNS_KEY, {}) || {};
+    const nameOf = n => { const f = r.namesByNum[n] || ''; if (!f) return 'Pupil ' + n; return mode === 'full' ? f : (mode === 'initials' ? f.split(/\s+/).map(w => w[0]).join('').toUpperCase() : f.split(/\s+/)[0]); };
+    let lastN = poRep.n;
+    return String(text || '').split(/\n{2,}/).map(para => {
+      const m = para.match(/\[?Pupil\s+(\d+)\]?/i);
+      const n = m ? +m[1] : lastN; lastN = n;
+      const p = PRONOUN_SETS[pMap[String(n)] || 'they'] || PRONOUN_SETS.they;
+      return para
+        .replace(/\[they\s+([A-Za-z]+)\/([A-Za-z]+)\]/g, (_, sg, pl) => p.subj + ' ' + (p.plural ? pl : sg))
+        .replace(/\[They\s+([A-Za-z]+)\/([A-Za-z]+)\]/g, (_, sg, pl) => p.Subj + ' ' + (p.plural ? pl : sg))
+        .replace(/\[([A-Za-z]+)\/([A-Za-z]+)\]/g, (_, sg, pl) => p.plural ? pl : sg)
+        .replace(/\[They\]/g, p.Subj).replace(/\[they\]/g, p.subj)
+        .replace(/\[Them\]/g, p.Obj).replace(/\[them\]/g, p.obj)
+        .replace(/\[Their\]/g, p.Poss).replace(/\[their\]/g, p.poss)
+        .replace(/\[theirs\]/gi, p.possP).replace(/\[themselves\]/gi, p.refl)
+        .replace(/\[Pupil\s+(\d+)\]/gi, (_, x) => nameOf(+x))
+        .replace(/\bPupil\s+(\d+)\b/g, (_, x) => nameOf(+x));
+    }).join('\n\n');
+  }
+  function renderPoRep(){
+    const r = loadRosterLocal();
+    const pSel = $('poRepPupilSel');
+    if (pSel) { pSel.replaceChildren(); r.all.forEach(n => { const o = document.createElement('option'); o.value = String(n); o.textContent = r.namesByNum[n] || ('Pupil ' + n); if (n === poRep.n) o.selected = true; pSel.append(o); }); pSel.hidden = poRep.scope !== 'single'; }
+    const st = buildStory(poRep.n, true);
+    $('poRepEffortMeta').textContent = st.effs.length ? ('✓ Recorded effort: ' + EFF_WORDS[String(st.effs[0].g)]) : 'No recorded effort — choose honestly below or leave unstated:';
+    document.querySelectorAll('#poRepEffortRow button[data-po-eff]').forEach(b => b.classList.toggle('primary', b.dataset.poEff === poRep.eff));
+    $('poRepPromptBox').value = buildPoPrompt();
+    $('poRepOfflineBox').value = buildPoOfflineDraft();
+    const pBar = $('poRepPronounBar');
+    const pMap = readJ(PRONOUNS_KEY, {}) || {};
+    pBar.replaceChildren();
+    getPoTargets().slice(0, 8).forEach(n => {
+      const sel = document.createElement('select');
+      sel.setAttribute('aria-label', 'Pronouns for Pupil ' + n);
+      [['they', 'P' + n + ': they/them'], ['she', 'P' + n + ': she/her'], ['he', 'P' + n + ': he/him']].forEach(([v, l]) => { const o = document.createElement('option'); o.value = v; o.textContent = l; if ((pMap[String(n)] || 'they') === v) o.selected = true; sel.append(o); });
+      sel.onchange = () => { const cur = readJ(PRONOUNS_KEY, {}) || {}; cur[String(n)] = sel.value; try { localStorage.setItem(PRONOUNS_KEY, JSON.stringify(cur)); } catch (e) {} if ($('poRepStitchIn').value.trim()) $('poRepStitchOut').value = restitchPo($('poRepStitchIn').value, $('poRepNameMode').value); };
+      pBar.append(sel);
+    });
+    ['prompt', 'offline', 'stitch'].forEach(t => {
+      $('poRepPane' + t[0].toUpperCase() + t.slice(1)).hidden = poRep.tab !== t;
+      $('poRepTab' + t[0].toUpperCase() + t.slice(1)).classList.toggle('primary', poRep.tab === t);
+    });
+  }
+  function openPoRep(n){ const r = loadRosterLocal(); if (n) { poRep.scope = 'single'; poRep.n = +n; } else poRep.n = r.all[0] || 1; renderPoRep(); $('poReportPromptDialog')?.showModal(); }
+  $('poOpenReportStudioBtn')?.addEventListener('click', () => openPoRep());
+  $('poRepCloseBtn')?.addEventListener('click', () => $('poReportPromptDialog')?.close());
+  $('poRepScopeSel')?.addEventListener('change', e => { poRep.scope = e.target.value; renderPoRep(); });
+  $('poRepPupilSel')?.addEventListener('change', e => { poRep.n = +e.target.value || 1; renderPoRep(); });
+  $('poRepPresetSel')?.addEventListener('change', e => { poRep.preset = e.target.value; renderPoRep(); });
+  $('poRepLengthSel')?.addEventListener('change', e => { poRep.words = +e.target.value || 140; renderPoRep(); });
+  document.querySelectorAll('#poRepEffortRow button[data-po-eff]').forEach(b => b.addEventListener('click', () => { poRep.eff = b.dataset.poEff || ''; renderPoRep(); }));
+  $('poRepTabPrompt')?.addEventListener('click', () => { poRep.tab = 'prompt'; renderPoRep(); });
+  $('poRepTabOffline')?.addEventListener('click', () => { poRep.tab = 'offline'; renderPoRep(); });
+  $('poRepTabStitch')?.addEventListener('click', () => { poRep.tab = 'stitch'; renderPoRep(); });
+  $('poRepCopyPromptBtn')?.addEventListener('click', async () => { try { await navigator.clipboard.writeText($('poRepPromptBox').value); $('poRepStatus').textContent = '✓ Copied zero-PII prompt.'; } catch (e) {} });
+  $('poRepSavePromptBtn')?.addEventListener('click', () => { dlFile(new File([$('poRepPromptBox').value + '\n'], 'SAFE_REPORT_PROMPT_' + dateISO().replace(/-/g, '') + '.txt', { type: 'text/plain;charset=utf-8' })); $('poRepStatus').textContent = '✓ Saved prompt file.'; });
+  $('poRepSendStitchBtn')?.addEventListener('click', () => { $('poRepStitchIn').value = $('poRepOfflineBox').value; $('poRepStitchOut').value = restitchPo($('poRepStitchIn').value, $('poRepNameMode').value); poRep.tab = 'stitch'; renderPoRep(); });
+  $('poRepDoStitchBtn')?.addEventListener('click', () => { $('poRepStitchOut').value = restitchPo($('poRepStitchIn').value, $('poRepNameMode').value); $('poRepStatus').textContent = '✓ Re-stitched locally.'; });
+  $('poRepStitchCopyBtn')?.addEventListener('click', async () => { try { await navigator.clipboard.writeText($('poRepStitchOut').value); $('poRepStatus').textContent = '✓ Copied re-stitched report.'; } catch (e) {} });
+  const dlReportDocx = async (text, fn, title) => {
+    const secs = String(text || '').trim().split(/\n{2,}/).filter(Boolean).map(b => { const l = b.split(/\n/); return l.length > 1 ? { heading: l[0], paragraphs: l.slice(1) } : { paragraphs: [b] }; });
+    const f = await makeDocxFile(fn, title, secs, { subtitle: 'Prepared offline · ' + dateISO(), footer: 'Made by Matt' });
+    dlFile(f); $('poRepStatus').textContent = '✓ Downloaded ' + f.name;
+  };
+  $('poRepOfflineDocxBtn')?.addEventListener('click', () => dlReportDocx($('poRepOfflineBox').value, 'PUPIL_REPORT_DRAFT.docx', 'Pupil Report Draft'));
+  $('poRepStitchDocxBtn')?.addEventListener('click', () => dlReportDocx($('poRepStitchOut').value, 'PUPIL_REPORT.docx', 'Pupil Report'));
+  window.__mbmPoReportStudio = { open: openPoRep, buildPrompt: buildPoPrompt, buildOffline: buildPoOfflineDraft, restitch: restitchPo, scrubLocalNames };
+})();
+</script>
+
 <style id="mbmSiblingAutoSyncStyle">
 #mbmAutoSyncPill{display:inline-flex;align-items:center;gap:5px;min-height:38px;padding:4px 10px;border:1.5px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:650 13.5px/1.2 system-ui,sans-serif;cursor:pointer;margin-left:auto}
 #mbmAutoSyncPill.is-synced{border-color:#155724;color:#155724;background:rgba(21,87,36,.09)}
@@ -1891,7 +2362,7 @@ html[data-theme="dark"] #mbmAutoSyncPill.is-synced{border-color:#a8edb9;color:#a
   const IGNORED_KEYS = new Set([
     PREF_KEY, PASS_DEVICE_KEY, 'mbm_security_prefs_v1', 'mbm_vault_last_ts_v1',
     'mbm_last_mutation_ts_v1', 'mbm_tour_seen_v1', 'mbm_pupil_key_v1',
-    'mbm_class_names_v1', 'mbm_names_list_v1', 'mbm_register_portal_url_v1'
+    'mbm_class_names_v1', 'mbm_names_list_v1', 'mbm_register_portal_url_v1', 'mbm_local_pronouns_v1', 'mbm_txn_journal_v1', 'mbm_sync_state_v1'
   ]);
 
   const origProtoSet = Storage.prototype.setItem;
@@ -2269,6 +2740,50 @@ html[data-theme="dark"] #mbmAutoSyncPill.is-synced{border-color:#a8edb9;color:#a
       rawWriteLS('mbm_reg_attendance_v1', { version: 1, cfg: { ...(incRegAtt.cfg || {}), ...(locRa.cfg || {}) }, days: outDays });
     }
 
+    // 5. Merge Round-2 & Round-3 classroom stores (observations, voice, trials, effort, taMoment, packCheck, etc.)
+    const mergeItemsById = (lsKey, incObj, maxLen, verField) => {
+      if (!incObj || !Array.isArray(incObj.items)) return;
+      const locObj = readLS(lsKey, null);
+      const map = new Map();
+      const keyOf = it => String(it?.id || JSON.stringify(it));
+      incObj.items.forEach(it => { if (it && typeof it === 'object') map.set(keyOf(it), it); });
+      (Array.isArray(locObj?.items) ? locObj.items : []).forEach(it => {
+        if (!it || typeof it !== 'object') return;
+        const k = keyOf(it);
+        if (!map.has(k) || tsMs(it) > tsMs(map.get(k))) map.set(k, it);
+      });
+      const out = { [verField || 'version']: 1, items: Array.from(map.values()).slice(-(maxLen || 300)) };
+      rawWriteLS(lsKey, out);
+    };
+    const mergeMapByTs = (lsKey, incMap) => {
+      if (!incMap || typeof incMap !== 'object' || Array.isArray(incMap)) return;
+      const locMap = readLS(lsKey, {}) || {};
+      const out = { ...incMap };
+      Object.keys(locMap).forEach(k => {
+        if (!out[k] || tsMs(locMap[k]) > tsMs(out[k])) out[k] = locMap[k];
+      });
+      rawWriteLS(lsKey, out);
+    };
+    mergeItemsById('mbm_observations_v1', d.observations, 400, 'v');
+    mergeItemsById('mbm_voice_carry_v1', d.voiceCarry, 100, 'version');
+    mergeItemsById('mbm_book_voice_v1', d.ownWords, 300, 'version');
+    mergeItemsById('mbm_trials_v1', d.trials, 200, 'version');
+    mergeItemsById('mbm_kept_wording_v1', d.keptWording, 120, 'version');
+    mergeItemsById('mbm_chances_v1', d.chances, 100, 'version');
+    mergeItemsById('mbm_deferred_steps_v1', d.deferredSteps, 80, 'version');
+    mergeItemsById('mbm_followups_v1', d.followUps, 200, 'v');
+    mergeMapByTs('mbm_effort_log_v1', (data.aaaExtra && data.aaaExtra.effortLog) || d.effortLog);
+    mergeMapByTs('mbm_ta_moment_v1', (data.aaaExtra && data.aaaExtra.taMoment) || d.taMoment);
+    const incPc = (data.aaaExtra && data.aaaExtra.packCheck) || d.packCheck;
+    if (incPc && typeof incPc === 'object' && incPc.sets && typeof incPc.sets === 'object') {
+      const locPc = readLS('mbm_pack_check_v1', { version: 1, sets: {} }) || { version: 1, sets: {} };
+      const sets = { ...(incPc.sets || {}) };
+      Object.keys(locPc.sets || {}).forEach(k => {
+        if (!sets[k] || tsMs(locPc.sets[k]) > tsMs(sets[k])) sets[k] = locPc.sets[k];
+      });
+      rawWriteLS('mbm_pack_check_v1', { version: 1, sets });
+    }
+
     return true;
   }
 
@@ -2347,8 +2862,8 @@ html[data-theme="dark"] #mbmAutoSyncPill.is-synced{border-color:#a8edb9;color:#a
       const { fileHandles, dirHandles } = await getHandles('readwrite', !!manual);
       if (!fileHandles.length && !dirHandles.length) return false;
 
-      // Read existing sync envelope if present so we preserve all My_tools-specific sections while updating sibling stores!
-      let basePayload = null;
+      // Read-before-write: pick the newest valid envelope on disk and 3-way timestamp-merge so sibling pushes NEVER clobber My_tools or other devices!
+      let basePayload = null, bestExpMs = -1;
       const readCands = [];
       for (const fh of fileHandles) { try { readCands.push(await fh.getFile()); } catch (e) {} }
       for (const dh of dirHandles) { try { readCands.push(await (await dh.getFileHandle('MY_TOOLS_LIVE_SYNC.json')).getFile()); } catch (e) {} }
@@ -2356,7 +2871,10 @@ html[data-theme="dark"] #mbmAutoSyncPill.is-synced{border-color:#a8edb9;color:#a
         try {
           const p = safeParse(await f.text(), null);
           const u = p ? await unwrapPayload(p) : null;
-          if (u?.ok && u.payload) { basePayload = u.payload; break; }
+          if (u?.ok && u.payload) {
+            const em = Date.parse(String(u.payload.exportedAt || '')) || f.lastModified || 0;
+            if (!basePayload || em > bestExpMs) { basePayload = u.payload; bestExpMs = em; }
+          }
         } catch (e) {}
       }
 
@@ -2376,41 +2894,105 @@ html[data-theme="dark"] #mbmAutoSyncPill.is-synced{border-color:#a8edb9;color:#a
       }
       basePayload.backup.exportedAt = nowIso;
       const bd = basePayload.backup.data || (basePayload.backup.data = {});
+      const mergeObjByTs = (diskObj, locObj) => {
+        const out = { ...(diskObj && typeof diskObj === 'object' ? diskObj : {}) };
+        Object.keys(locObj || {}).forEach(k => {
+          const lv = locObj[k], dv = out[k];
+          if (!dv || tsMs(lv) >= tsMs(dv)) out[k] = lv;
+        });
+        return out;
+      };
 
       const tally = readLS('mbm_exit_tally_v1', null);
-      if (tally && typeof tally === 'object') bd.tally = redact(tally, 0);
+      if (tally && typeof tally === 'object') bd.tally = mergeObjByTs(bd.tally, redact(tally, 0));
 
       const tr = readLS('mbm_catchup_tracker_v1', null);
       if (tr && typeof tr === 'object') {
+        const diskMarks = (bd.tracker && bd.tracker.marks && typeof bd.tracker.marks === 'object') ? bd.tracker.marks : {};
+        const locMarks = redact(tr.marks || {}, 0);
+        const outMarks = { ...diskMarks };
+        Object.keys(locMarks).forEach(mk => {
+          const lm = locMarks[mk], dm = outMarks[mk];
+          if (!dm) outMarks[mk] = lm;
+          else if ((lm?.done || lm?.state === 'done') && !(dm?.done || dm?.state === 'done')) outMarks[mk] = { ...dm, ...lm, done: true };
+          else if (!(lm?.done || lm?.state === 'done') && (dm?.done || dm?.state === 'done')) outMarks[mk] = dm;
+          else if (tsMs(lm) >= tsMs(dm)) outMarks[mk] = { ...dm, ...lm };
+        });
         bd.tracker = {
-          version: tr.version || 2,
+          ...(bd.tracker || {}),
+          version: tr.version || bd.tracker?.version || 2,
           pupils: Array.from({ length: 20 }, (_, i) => 'Pupil ' + (i + 1)),
-          marks: redact(tr.marks || {}, 0),
-          links: redact(tr.links || {}, 0)
+          marks: outMarks,
+          links: { ...(bd.tracker?.links || {}), ...redact(tr.links || {}, 0) }
         };
       }
 
       const bm = readLS('mbm_book_marking_v1', null);
-      if (bm && typeof bm === 'object') bd.bookMarking = redact(bm, 0);
+      if (bm && typeof bm === 'object') {
+        const cleanBm = redact(bm, 0);
+        const outBm = { ...(bd.bookMarking || {}) };
+        Object.keys(cleanBm).forEach(sk => {
+          if (!outBm[sk]) outBm[sk] = cleanBm[sk];
+          else {
+            const books = { ...(outBm[sk].books || {}) };
+            Object.keys(cleanBm[sk]?.books || {}).forEach(pn => {
+              const lb = cleanBm[sk].books[pn], db = books[pn];
+              if (!db || tsMs(lb) >= tsMs(db) || (lb?.voice_reply && !db?.voice_reply)) books[pn] = lb;
+            });
+            outBm[sk] = { ...outBm[sk], books };
+          }
+        });
+        bd.bookMarking = outBm;
+      }
 
       const ev = readLS('mbm_evidence_counts_v1', null);
-      if (ev && typeof ev === 'object') bd.evidenceCounts = redact(ev, 0);
+      if (ev && typeof ev === 'object') {
+        const cleanEv = redact(ev, 0);
+        const outEv = { ...(bd.evidenceCounts || {}) };
+        Object.keys(cleanEv).forEach(ek => {
+          if (outEv[ek] === undefined) outEv[ek] = cleanEv[ek];
+          else if (typeof cleanEv[ek] === 'number' && typeof outEv[ek] === 'number') outEv[ek] = Math.max(cleanEv[ek], outEv[ek]);
+          else outEv[ek] = cleanEv[ek];
+        });
+        bd.evidenceCounts = outEv;
+      }
 
       const cr = readLS('mbm_class_record_v1', null);
-      if (cr && typeof cr === 'object') bd.classRecord = redact(cr, 0);
+      if (cr && typeof cr === 'object') {
+        const cleanCr = redact(cr, 0);
+        const diskCr = (bd.classRecord && typeof bd.classRecord === 'object') ? bd.classRecord : null;
+        if (!diskCr) bd.classRecord = cleanCr;
+        else {
+          const rows = mergeObjByTs(diskCr.rows, cleanCr.rows);
+          bd.classRecord = { ...diskCr, ...cleanCr, lessons: { ...(diskCr.lessons || {}), ...(cleanCr.lessons || {}) }, rows };
+        }
+      }
 
       const prac = readLS('mbm_practical_log_v1', null);
-      if (Array.isArray(prac)) bd.practical = redact(prac, 0);
+      if (Array.isArray(prac)) {
+        const cleanP = redact(prac, 0);
+        const pMap = new Map();
+        const pk = r => [r?.id || '', r?.code || r?.exp || r?.practical || '', r?.pupil || '', r?.date || ''].join('|');
+        (Array.isArray(bd.practical) ? bd.practical : []).forEach(r => { if (r && typeof r === 'object') pMap.set(pk(r), r); });
+        cleanP.forEach(r => { if (r && typeof r === 'object' && (!pMap.has(pk(r)) || tsMs(r) >= tsMs(pMap.get(pk(r))))) pMap.set(pk(r), r); });
+        bd.practical = Array.from(pMap.values());
+      }
 
       const aw = readLS('mbm_awards_tracker_v1', null);
-      if (aw && typeof aw === 'object') bd.awards = redact(aw, 0);
+      if (aw && typeof aw === 'object') bd.awards = { ...(bd.awards || {}), ...redact(aw, 0) };
 
       const ra = readLS('mbm_reg_attendance_v1', null);
       if (ra && typeof ra === 'object' && ra.days && typeof ra.days === 'object') {
+        const diskRa = (basePayload.aaaExtra && basePayload.aaaExtra.regAttendance) || bd.regAttendance || { version: 1, cfg: {}, days: {} };
         const cleanRa = redact({ version: 1, cfg: { closeTime: String(ra.cfg?.closeTime || '09:40').slice(0, 5), autoApplyToday: ra.cfg?.autoApplyToday !== false }, days: ra.days }, 0);
-        bd.regAttendance = cleanRa;
+        const outDays = { ...(diskRa.days || {}) };
+        Object.keys(cleanRa.days || {}).forEach(dIso => {
+          outDays[dIso] = mergeObjByTs(outDays[dIso], cleanRa.days[dIso]);
+        });
+        const mergedRa = { version: 1, cfg: { ...(diskRa.cfg || {}), ...(cleanRa.cfg || {}) }, days: outDays };
+        bd.regAttendance = mergedRa;
         basePayload.aaaExtra = basePayload.aaaExtra && typeof basePayload.aaaExtra === 'object' ? basePayload.aaaExtra : {};
-        basePayload.aaaExtra.regAttendance = cleanRa;
+        basePayload.aaaExtra.regAttendance = mergedRa;
       }
 
       const outText = await wrapPayload(basePayload);

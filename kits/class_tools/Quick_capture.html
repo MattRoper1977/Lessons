@@ -41,7 +41,7 @@
 <div class="row actions lesson-actions"><button id="today" aria-label="Today / latest lesson">Today</button><a class="button" href="Catch_up_Tracker.html">Open tracker</a></div></div>
 </section></dialog>
 <section id="tally" role="tabpanel" aria-labelledby="tab-tally">
-<div class="batch row"><button id="allGot" class="primary">All got it</button><button id="allHere">All here</button><span id="saved" role="status">✓ Saved</span></div><p id="tallySummary" role="status"></p><p id="lastTime" hidden></p><div id="tallyRows"></div><div id="tallySendPanel"><button class="primary" id="finishLesson">Finish lesson</button><button id="sendToday">Send today <span id="queueCount">0</span></button></div><aside id="firstHelp" class="panel" hidden><p id="stepClass">1. Add your class</p><p id="stepTally">2. Tally a lesson</p><p id="stepSend">3. Send today</p><button id="dismissHelp">Got it</button></aside><p id="homeTip" class="callout" hidden>Add to Home screen for one-tap opening. <button id="dismissHome">Got it</button></p><div id="finishResult" class="panel" hidden><h2>Who needs catch-up</h2><p id="catchupTags"></p><div class="row actions"><button id="sendTally">Send this tally</button><a class="button" id="logPractical" href="Practical_log.html">Log as practical</a></div><p>Files say Pupil N. Save in _INBOX / Tally.</p></div><details id="sendHistory"><summary>Sent lessons / re-send</summary><div id="sentLessons"></div></details>
+<div class="batch row"><button id="allGot" class="primary" title="Saves blank pupils as Not checked — never assumes Got it">Save remaining as not checked</button><button id="chosenGotBtn" type="button">Got it for chosen…</button><button id="allHere">All present</button><span id="saved" role="status">✓ Saved</span></div><div id="qcChosenGotPanel" class="panel" hidden aria-label="Choose pupils who got it"></div><p id="tallySummary" role="status"></p><p id="lastTime" hidden></p><div id="tallyRows"></div><div id="tallySendPanel"><button class="primary" id="finishLesson">Finish lesson</button><button id="sendToday">Send today <span id="queueCount">0</span></button></div><aside id="firstHelp" class="panel" hidden><p id="stepClass">1. Add your class</p><p id="stepTally">2. Tally a lesson</p><p id="stepSend">3. Send today</p><button id="dismissHelp">Got it</button></aside><p id="homeTip" class="callout" hidden>Add to Home screen for one-tap opening. <button id="dismissHome">Got it</button></p><div id="finishResult" class="panel" hidden><h2>Who needs catch-up</h2><p id="catchupTags"></p><div class="row actions"><button id="sendTally">Send this tally</button><a class="button" id="logPractical" href="Practical_log.html">Log as practical</a></div><p>Files say Pupil N. Save in _INBOX / Tally.</p></div><details id="sendHistory"><summary>Sent lessons / re-send</summary><div id="sentLessons"></div></details>
 <section class="panel" aria-labelledby="weeklyTitle"><h2 id="weeklyTitle">This week</h2><p class="hint">All subjects in the selected week. Counts are Got it / Partly / Not yet.</p><div id="weekCounts" class="counts"></div></section>
 </section>
 <section id="books" role="tabpanel" aria-labelledby="tab-books" hidden>
@@ -165,6 +165,63 @@ function el(tag,attrs={},text){const node=document.createElement(tag);Object.ent
 function warn(){ $('storageWarning').hidden=false;$('storageWarning').textContent='Some browser storage is unavailable or unreadable. Changes may not survive closing this page. Existing unreadable data has been kept. Use exports, and check the browser’s storage settings.'; }
 function read(name,fallback){try{const raw=localStorage.getItem(name);if(raw===null)return fallback;const v=JSON.parse(raw);if(name===KEYS.times&&Array.isArray(v))return v;if(!v||typeof v!=='object'||Array.isArray(v)!==Array.isArray(fallback))throw Error('Invalid storage');return v;}catch(e){blocked.add(name);warn();return fallback;}}
 function write(name,value){if(name===KEYS.tally)tallyMemberIndex=null;if(blocked.has(name)){warn();return false;}try{localStorage.setItem(name,JSON.stringify(value));try{if('BroadcastChannel'in window&&String(name).startsWith('mbm_')){const bc=new BroadcastChannel('mbm_sync_v1');bc.postMessage({type:'mbm_store_update',key:String(name)});bc.close();}}catch(_){}return true;}catch(e){warn();return false;}}
+// Crash-safe atomic localStorage transaction helper (shared journal schema mbm_txn_journal_v1)
+const MBM_TXN_KEY = 'mbm_txn_journal_v1';
+let mbmTxnFailForTest = null;
+(function recoverSiblingTxnJournal(){
+  try {
+    const raw = localStorage.getItem(MBM_TXN_KEY);
+    if (!raw) return;
+    const j = JSON.parse(raw);
+    if (j && j.prev && typeof j.prev === 'object') {
+      Object.entries(j.prev).forEach(([k, v]) => {
+        try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {}
+      });
+    }
+    localStorage.removeItem(MBM_TXN_KEY);
+  } catch (e) {}
+})();
+function mbmBatchWrite(label, entries){
+  let next;
+  try {
+    next = entries.map(e => ({ key: e.key, raw: e.value === undefined ? null : JSON.stringify(e.value) }));
+  } catch (err) { return { ok: false, stage: 'prepare', error: err }; }
+  const prev = {};
+  next.forEach(e => { prev[e.key] = localStorage.getItem(e.key); });
+  let journalled = false;
+  try {
+    localStorage.setItem(MBM_TXN_KEY, JSON.stringify({ v: 1, label: String(label || ''), startedAt: new Date().toISOString(), prev }));
+    journalled = true;
+  } catch (e) {}
+  const rollback = () => {
+    Object.entries(prev).forEach(([k, raw]) => {
+      try { if (raw === null) localStorage.removeItem(k); else localStorage.setItem(k, raw); } catch (e) {}
+    });
+  };
+  try {
+    next.forEach((e, i) => {
+      if (mbmTxnFailForTest && mbmTxnFailForTest(e.key, i)) throw new Error('Simulated write failure on ' + e.key);
+      if (e.raw === null) localStorage.removeItem(e.key);
+      else localStorage.setItem(e.key, e.raw);
+      if (localStorage.getItem(e.key) !== e.raw) throw new Error('Read-back mismatch on ' + e.key);
+    });
+  } catch (err) {
+    rollback();
+    try { localStorage.removeItem(MBM_TXN_KEY); } catch (e) {}
+    return { ok: false, stage: 'write', error: err };
+  }
+  if (journalled) { try { localStorage.removeItem(MBM_TXN_KEY); } catch (e) {} }
+  try {
+    if ('BroadcastChannel' in window) {
+      const bc = new BroadcastChannel('mbm_sync_v1');
+      next.forEach(e => { if (String(e.key).startsWith('mbm_')) bc.postMessage({ type: 'mbm_store_update', key: String(e.key) }); });
+      bc.close();
+    }
+  } catch (_) {}
+  return { ok: true };
+}
+window.__mbmTxn = { batchWrite: mbmBatchWrite, setFailForTest: fn => { mbmTxnFailForTest = fn || null; } };
+
 function status(text){$('status').textContent=text;if(/^(Tally handed off|All marked Got it)/.test(text))setTimeout(()=>{if($('status').textContent===text)$('status').textContent='';},5000);}
 let pupilKey=read(KEYS.key,{}),tallies=read(KEYS.tally,{}),counts=read(KEYS.counts,{}),targets=read(KEYS.targets,{}),names=read(KEYS.names,[]),times=read(KEYS.times,{});
 applyPupilCapacity();
@@ -214,7 +271,7 @@ let evidencePupil=2,iedpPupil=1,queue=[],photoInFlight=false,sending=false,evide
 const V2={profile:'mbm_pupil_profile_v1',show:'mbm_qc_show_as_v1',queue:'mbm_qc_queue_v1',prefs:'mbm_qc_settings_v1',help:'mbm_qc_help_v1',view:'mbm_qc_view_v1'};
 let sendQueue=read(V2.queue,{}),prefs=read(V2.prefs,{}),help=read(V2.help,{}),view=read(V2.view,{});
 let undoAction=null,undoTimer=null,choicePupil=0,proposal=null,activePhoto=null,dayBatch=null,clearStep=false,clearTimer=null;
-const STATES=[['','○','Blank'],['got','✓','Got it'],['nearly','~','Partly'],['again','×','Not yet'],['absent','A','Absent']];
+const STATES=[['','○','Blank'],['got','✓','Got it'],['nearly','~','Partly'],['again','×','Not yet'],['absent','A','Absent'],['unchecked','○','Not checked']];
 const ADAPT={large_print:'Large print',chunked:'One task at a time',sentence_starters:'Sentence starters',word_bank:'Word bank',fewer_questions:'Fewer questions',read_aloud:'Read aloud',extra_space:'Extra time and space',visual_steps:'Visual steps'};
 function pupilTag(n){
  let key={},profile={},legacy='';try{key=JSON.parse(localStorage.getItem('mbm_pupil_key_v1')||'{}')||{};profile=JSON.parse(localStorage.getItem('mbm_pupil_profile_v1')||'{}')||{};legacy=JSON.parse(localStorage.getItem('mbm_qc_show_as_v1')||'"initials"');}catch(e){}
@@ -322,27 +379,41 @@ function uncertainWords(raw,result){const found=new Set();for(const m of raw.mat
 function csvCell(s){s=String(s??'');if(/^[=+\-@\t\r]/.test(s)||/^[\s]*[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
 function tallyCSV(c){const rows=[['date','week','day','period','pathway','subject','code','pupil','state','note']];tallyPupils(c).forEach(n=>{const r=tallies[tallyKey(c,n)];if(r&&['got','nearly','again','absent'].includes(r.state))rows.push([dateISO(c.date),c.w,c.d,c.p,c.path,c.subj,c.code,'Pupil '+n,r.state,redact(r.note||'')]);});return '\uFEFF'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n')+'\r\n';}
 function same(a,b){return JSON.stringify(a)===JSON.stringify(b);}
-function syncTracker(c,n,record){
- let s;try{const raw=localStorage.getItem(KEYS.tracker);if(!raw)return; s=JSON.parse(raw);if(!s||!s.pupils||!s.marks||typeof s.marks!=='object'||Array.isArray(s.marks))return;}catch(e){return;}
+function computeTrackerPatch(c,n,record){
+ let s;try{const raw=localStorage.getItem(KEYS.tracker);if(!raw)return null; s=JSON.parse(raw);if(!s||!s.pupils||!s.marks||typeof s.marks!=='object'||Array.isArray(s.marks))return null;}catch(e){return null;}
  const ownership=record.tracker;
- if(ownership&&(!record.state||record.state==='got')){
-  if(same(s.marks[ownership.key],ownership.written)){if(ownership.before===null)delete s.marks[ownership.key];else s.marks[ownership.key]=ownership.before;if(!write(KEYS.tracker,s))return;}
-  delete record.tracker;return;
+ if(ownership&&(!record.state||record.state==='got'||record.state==='unchecked')){
+  if(same(s.marks[ownership.key],ownership.written)){if(ownership.before===null)delete s.marks[ownership.key];else s.marks[ownership.key]=ownership.before;}
+  delete record.tracker;return s;
  }
- const state={absent:'missed',again:'more',nearly:'partial'}[record.state];if(!state)return;
- const pupilLabel=trackerPupilLabel(s,n,c.path),knownGroup=read(V2.profile,{}).pupils?.[n]?.group;if(!pupilLabel&&knownGroup!==c.path)return;
+ const state={absent:'missed',again:'more',nearly:'partial'}[record.state];if(!state)return null;
+ const pupilLabel=trackerPupilLabel(s,n,c.path),knownGroup=read(V2.profile,{}).pupils?.[n]?.group;if(!pupilLabel&&knownGroup!==c.path)return null;
  const key=trackerRowKey(s,c,n,pupilLabel||'Pupil '+n),existing=s.marks[key],owned=ownership&&ownership.key===key&&same(existing,ownership.written);
  const before=owned?ownership.before:(existing===undefined?null:structuredClone(existing));
- const mark={...(existing||{}),path:c.path,subj:c.subj,lesson:c.lesson,state,done:false,note:record.note||''};
- s.marks[key]=mark;if(write(KEYS.tracker,s))record.tracker={key,before,written:structuredClone(mark)};
+ const mark={...(existing||{}),path:c.path,subj:c.subj,lesson:c.lesson,state,done:false,note:record.note||'',updatedAt:new Date().toISOString()};
+ s.marks[key]=mark;record.tracker={key,before,written:structuredClone(mark)};
+ return s;
 }
 function setTally(n,state,note){
  const c=context(),k=tallyKey(c,n),slotDateStr=dateISO(c.date),nowIso=new Date().toISOString(),existing=tallies[k];
- if(existing&&existing.lessonDate&&existing.lessonDate!==slotDateStr){const arch=k+'|'+existing.lessonDate;if(!tallies[arch])tallies[arch]={...existing,archivedAt:nowIso};}
- const r={...(existing||{}),code:c.code,path:c.path,subj:c.subj,lessonDate:existing?.lessonDate||slotDateStr,editedAt:nowIso,note:note??existing?.note??'',ts:nowIso};
- if(state!==undefined){if(state)r.state=state;else delete r.state;}tallies[k]=r;
- let ok=write(KEYS.tally,tallies);if(ok){if(r.state!=='absent'||$('autoCatchup').checked)syncTracker(c,n,r);else if(r.tracker){const cleared={...r,state:'got'};syncTracker(c,n,cleared);if(!cleared.tracker)delete r.tracker;}ok=write(KEYS.tally,tallies);}
- enqueue(c);syncPracticalLink(c);$('saved').textContent=ok?'✓ Saved':'! Not saved';renderWeekCounts();renderSummary();renderAbsence();help.tally=true;write(V2.help,help);renderHelp();return ok;
+ const nextTallies=clone(tallies);
+ if(existing&&existing.lessonDate&&existing.lessonDate!==slotDateStr){const arch=k+'|'+existing.lessonDate;if(!nextTallies[arch])nextTallies[arch]={...existing,archivedAt:nowIso};}
+ const sitting=[slotDateStr,c.w,c.d,c.p,c.path].join('|');
+ const r={...(existing||{}),code:c.code,path:c.path,subj:c.subj,date:slotDateStr,sitting,lessonDate:existing?.lessonDate||slotDateStr,editedAt:nowIso,note:note??existing?.note??'',ts:nowIso};
+ if(state!==undefined){if(state)r.state=state;else delete r.state;}
+ nextTallies[k]=r;
+ let nextTracker=null;
+ if(r.state!=='absent'||$('autoCatchup').checked)nextTracker=computeTrackerPatch(c,n,r);
+ else if(r.tracker){const cleared={...r,state:'unchecked'};nextTracker=computeTrackerPatch(c,n,cleared);if(!cleared.tracker)delete r.tracker;}
+ const nextQueue=clone(sendQueue),qid=queueID(c);
+ nextQueue[qid]={...(nextQueue[qid]||{}),c:storedContext(c),changed:nowIso};
+ const batch=[{key:KEYS.tally,value:nextTallies},{key:V2.queue,value:nextQueue}];
+ if(nextTracker)batch.push({key:KEYS.tracker,value:nextTracker});
+ const res=blocked.has(KEYS.tally)?{ok:false}:mbmBatchWrite('Save tally Pupil '+n,batch);
+ const ok=!!res.ok;
+ if(ok){tallies=nextTallies;tallyMemberIndex=null;sendQueue=nextQueue;}
+ else{warn();}
+ renderSendQueue();syncPracticalLink(c);$('saved').textContent=ok?'✓ Saved':'! Not saved';renderWeekCounts();renderSummary();renderAbsence();if(ok){help.tally=true;write(V2.help,help);renderHelp();}return ok;
 }
 
 function renderTallies(){
@@ -454,8 +525,54 @@ function undoLast(){
  const id=queueID(a.c);if(a.queueBefore)sendQueue[id]=a.queueBefore;else delete sendQueue[id];write(V2.queue,sendQueue);clearTimeout(undoTimer);$('undoBar').hidden=true;syncPracticalLink(context());renderTallies();renderAbsence();renderSendQueue();status('Undone.');
 }
 function changeResult(n,state){rememberUndo([n],'Result saved');setTally(n,state);sealUndo();feedback();renderTallies();if(state==='absent')$('undoText').textContent=$('autoCatchup').checked?'Absent · Added to catch-up':'Absent · Catch-up is off';}
-function batchResults(kind){const ns=GROUPS[context().path];rememberUndo(ns,kind==='got'?'All marked got it':'All marked here');ns.forEach(n=>{const r=tallies[tallyKey(context(),n)];if(kind==='got'||!r?.state||r.state==='absent')setTally(n,'got');});sealUndo();feedback();renderTallies();}
-function renderSummary(){const c=context(),sum={got:0,nearly:0,again:0,absent:0};GROUPS[c.path].forEach(n=>{const s=tallies[tallyKey(c,n)]?.state;if(Object.hasOwn(sum,s))sum[s]++;});$('tallySummary').textContent=sum.got+' got it, '+sum.nearly+' partly, '+sum.again+' not yet, '+sum.absent+' absent';}
+function batchResults(kind){
+ const c=context(),ns=GROUPS[c.path];
+ if(kind==='unchecked'){
+  const blank=ns.filter(n=>!tallies[tallyKey(c,n)]?.state);
+  if(!blank.length){status('Every pupil already has a saved result.');return;}
+  rememberUndo(blank,'Saved remaining as not checked');
+  blank.forEach(n=>setTally(n,'unchecked'));
+  sealUndo();feedback();renderTallies();status('Saved '+blank.length+' blank pupil(s) as not checked.');
+  return;
+ }
+ if(kind==='here'){
+  const targets=ns.filter(n=>{const st=tallies[tallyKey(c,n)]?.state;return !st||st==='absent';});
+  if(!targets.length){status('All pupils are already marked present.');return;}
+  rememberUndo(targets,'Marked remaining present (not checked)');
+  targets.forEach(n=>setTally(n,'unchecked'));
+  sealUndo();feedback();renderTallies();status('Marked '+targets.length+' pupil(s) present (not checked).');
+ }
+}
+function openQcChosenGotPanel(){
+ const panel=$('qcChosenGotPanel');if(!panel)return;
+ if(!panel.hidden){panel.hidden=true;return;}
+ const c=context(),ns=GROUPS[c.path];
+ panel.replaceChildren();
+ panel.append(el('p',{class:'hint',style:'margin:0 0 8px'},'Tick only the pupils who showed it (all boxes start unticked):'));
+ const grid=el('div',{class:'row',style:'gap:8px;flex-wrap:wrap;margin-bottom:10px'});
+ ns.forEach(n=>{
+  const lbl=el('label',{class:'check',style:'border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px'});
+  const cb=el('input',{type:'checkbox',value:String(n),'data-qc-chosen':String(n)});
+  cb.checked=false;
+  lbl.append(cb,document.createTextNode(' '+pupilTag(n)+' (P'+n+')'));
+  grid.append(lbl);
+ });
+ const acts=el('div',{class:'row'});
+ const apply=el('button',{type:'button',class:'primary',id:'qcApplyChosenGotBtn'},'Mark chosen Got it');
+ apply.onclick=()=>{
+  const picked=[...panel.querySelectorAll('input[data-qc-chosen]:checked')].map(i=>+i.value);
+  if(!picked.length){status('Tick at least one pupil first.');return;}
+  rememberUndo(picked,'Marked '+picked.length+' chosen pupil(s) Got it');
+  picked.forEach(n=>setTally(n,'got'));
+  sealUndo();feedback();renderTallies();panel.hidden=true;status('Marked '+picked.length+' chosen pupil(s) Got it.');
+ };
+ const cancel=el('button',{type:'button',id:'qcCancelChosenGotBtn'},'Cancel');
+ cancel.onclick=()=>{panel.hidden=true;};
+ acts.append(apply,cancel);
+ panel.append(grid,acts);
+ panel.hidden=false;
+}
+function renderSummary(){const c=context(),sum={got:0,nearly:0,again:0,absent:0,unchecked:0};GROUPS[c.path].forEach(n=>{const s=tallies[tallyKey(c,n)]?.state;if(Object.hasOwn(sum,s))sum[s]++;});$('tallySummary').textContent=sum.got+' got it, '+sum.nearly+' partly, '+sum.again+' not yet, '+sum.absent+' absent'+(sum.unchecked?(', '+sum.unchecked+' not checked'):'');}
 function renderLastTime(){const c=context(),previous=Object.entries(tallies).map(([k,r])=>({bits:k.split('|'),r})).filter(x=>x.r&&x.r.path===c.path&&x.r.subj===c.subj&&(Number(x.bits[0])<c.w||(+x.bits[0]===c.w&&(DAYS.indexOf(x.bits[1])<DAYS.indexOf(c.d)||(x.bits[1]===c.d&&+x.bits[2]<c.p)))));previous.sort((a,b)=>+b.bits[0]-a.bits[0]||DAYS.indexOf(b.bits[1])-DAYS.indexOf(a.bits[1])||+b.bits[2]-a.bits[2]);const last=previous[0],pupils=last?previous.filter(x=>x.bits.slice(0,3).join('|')===last.bits.slice(0,3).join('|')&&['again','nearly'].includes(x.r.state)).map(x=>pupilTag(+x.bits[3])):[];$('lastTime').hidden=!pupils.length;$('lastTime').textContent='Last time · '+pupils.join(', ');}
 function openChoices(n){choicePupil=n;$('choiceTitle').textContent=pupilTag(n)+' · choose result';const box=$('directChoices');box.replaceChildren();STATES.slice(1).forEach(([state,shape,word])=>{const b=el('button',{},shape+' '+word);b.onclick=()=>{changeResult(n,state);$('choiceDialog').close();};box.append(b);});const clear=el('button',{},'○ Clear result');clear.onclick=()=>{changeResult(n,'');$('choiceDialog').close();};box.append(clear);const adapt=pupilAdapt(n);if(adapt.length){const a=el('button',{class:'adapt-choice'},'A+ Adaptations');a.onclick=()=>{$('choiceDialog').close();showAdapt(n,adapt);};box.append(a);}if(!$('choiceDialog').open)$('choiceDialog').showModal();}
 function showAdapt(n,lines){$('adaptTitle').textContent=pupilTag(n)+' · adaptations';$('adaptLines').replaceChildren(...lines.map(s=>el('li',{},s)));$('adaptDialog').showModal();}
@@ -481,7 +598,7 @@ async function sendToday(){
  // The existing tally reader consumes CSV files, so the fallback never makes a tally ZIP.
  dayBatch=entries.slice();status('This device sends one tally at a time. Tap Send today for each of '+dayBatch.length+' files.');
 }
-function finishLesson(){const c=context();if(!currentHasResults(c)){status('Tap All got it or choose a pupil result first.');return;}const ok=write(KEYS.tally,tallies);$('saved').textContent=ok?'✓ Saved':'! Not saved';enqueue(c);syncPracticalLink(c);$('finishResult').hidden=false;const tags=GROUPS[c.path].filter(n=>['again','nearly','absent'].includes(tallies[tallyKey(c,n)]?.state)).map(pupilTag);const blank=GROUPS[c.path].filter(n=>!tallies[tallyKey(c,n)]?.state).map(pupilTag);const parts=[];if(tags.length)parts.push(tags.join(', '));if(blank.length)parts.push('Still to check: '+blank.join(', ')+' (no result yet, so no catch-up decided).');$('catchupTags').textContent=parts.length?parts.join(' · '):'Everyone got it. No catch-up needed.';$('sendTally').focus();}
+function finishLesson(){const c=context();if(!currentHasResults(c)){status('Choose a pupil result or tap Save remaining as not checked first.');return;}const ok=write(KEYS.tally,tallies);$('saved').textContent=ok?'✓ Saved':'! Not saved';enqueue(c);syncPracticalLink(c);$('finishResult').hidden=false;const tags=GROUPS[c.path].filter(n=>['again','nearly','absent'].includes(tallies[tallyKey(c,n)]?.state)).map(pupilTag);const blank=GROUPS[c.path].filter(n=>{const st=tallies[tallyKey(c,n)]?.state;return !st||st==='unchecked';}).map(pupilTag);const parts=[];if(tags.length)parts.push(tags.join(', '));if(blank.length)parts.push('Still to check: '+blank.join(', ')+' (no result yet, so no catch-up decided).');$('catchupTags').textContent=parts.length?parts.join(' · '):'Everyone got it. No catch-up needed.';$('sendTally').focus();}
 function trackerData(){return read(KEYS.tracker,{});}
 function adaptations(n){const s=trackerData(),a=s.adapt?.[label(n)]||{},legacy=Array.isArray(a.t)?a.t.map(k=>ADAPT[k]||k):[];if(typeof a.note==='string'&&a.note.trim())legacy.push(a.note.trim());return [...new Set([...pupilAdapt(n),...legacy])];}
 var PRELOAD={"1|BUILD|Careers|1":"https://drive.google.com/file/d/1PiNei2czWTcaMhM0jOqaJUI7XGf8DfGW/view","1|BUILD|Community Projects|1":"https://drive.google.com/file/d/1jH389gTFiATAgd9GRrzpENyCSPG8J-pI/view","1|BUILD|Creative Arts|2":"https://drive.google.com/file/d/1SydDviWTGOAkK3c-_HuA1alFqNm8PArK/view","1|BUILD|Humanities|1":"https://drive.google.com/file/d/15bvXThlsAkCuGr4c6Z8J6c7Ihn5gyqsp/view","1|BUILD|RE|1":"https://drive.google.com/file/d/1o-RQgyGvEolPu3KJdLsGOewy4BucTCqf/view","1|BUILD|RSHE|1":"https://drive.google.com/file/d/15Rpe_xUsZyglfHzNYvJ9YrgPWE9CP8Hb/view","1|BUILD|Science|2":"https://drive.google.com/file/d/1IrfEAe0DokvhMc2oZCf-hKtTbLVy_kBU/view","1|BUILD|Vocational|1":"https://drive.google.com/file/d/1MJwu6OO7Kxa-yxqOHOKoIMBpBqb8Td6M/view","1|GROW|Community Projects|1":"https://drive.google.com/file/d/1ueUBqf1zdTcMKVgUvvmlxhs-Bc8M0pqf/view","1|GROW|Creative Arts|2":"https://drive.google.com/file/d/1Aj-9poE1MjGBVQ-aQAt9OkG0qzZC8pAs/view","1|GROW|Humanities|1":"https://drive.google.com/file/d/1FPRP8b5HM1Z5C8uCC_ldiYO-yDhWzBkr/view","1|GROW|PSHE|1":"https://drive.google.com/file/d/11EqNfTC3hPiqG7I3NtncdjxLst9J5Rra/view","1|GROW|RE|1":"https://drive.google.com/file/d/1fSGUrPIda1kK1A-rVU9p7o7cScDyBzRN/view","1|GROW|Science|2":"https://drive.google.com/file/d/1eQVazxvzRYI2-0bCkz4nZYfI9apwJHb1/view","1|LAUNCH|Careers|1":"https://drive.google.com/file/d/1-ZqmACOU53jw5aNfX1Uv2XOuoi5oSVJS/view","1|LAUNCH|Community Projects|1":"https://drive.google.com/file/d/1-lvMPvju6JVDYfgYS8iHqgvhHukBDQjZ/view","1|LAUNCH|DT|1":"https://drive.google.com/file/d/1n2_3ZkWSgZc0Xl4gNG0xuoazPjzWDsWp/view","1|LAUNCH|Humanities|1":"https://drive.google.com/file/d/1Bmot9RHihW9fWVoxtl7XKeUlXDSqLKKf/view","1|LAUNCH|ICT|1":"https://drive.google.com/file/d/1fOhmMuQSKrhMyUnVqmvSbv8hMCxeDi18/view","1|LAUNCH|RSE|1":"https://drive.google.com/file/d/1Gv1FOjKQIqzCJ0t2zyRWlKndesqmBrdi/view","1|LAUNCH|Science|2":"https://drive.google.com/file/d/1Jw6Jv_4szTJjhSgfz39g5i3PUDNqaew1/view","1|LAUNCH|Science|3":"https://drive.google.com/file/d/1uhbYMLdeaXqJ0_E9U55e7I5Ab6VmL_eu/view","1|LAUNCH|Vocational|2":"https://drive.google.com/file/d/1vrOSGvIGwkKVy0vFHEAmf6jC_s4QLyhu/view","2|BUILD|Careers|1":"https://drive.google.com/file/d/1i5wgQhVwnvdjWk8TO-5Kb1kOV2OtuZ_i/view","2|BUILD|Community Projects|1":"https://drive.google.com/file/d/1jH389gTFiATAgd9GRrzpENyCSPG8J-pI/view","2|BUILD|Creative Arts|1":"https://drive.google.com/file/d/14BMvx44YdSE9EmQn3B8K4hSXy-iKBRKo/view","2|BUILD|Creative Arts|2":"https://drive.google.com/file/d/1TIS-zVU5Q1F6GneuDIUoyjjpAyyHFxsy/view","2|BUILD|Humanities|1":"https://drive.google.com/file/d/1Eee5jltgbbQOfT3tG9PU6rc7R7A9PKnG/view","2|BUILD|RE|1":"https://drive.google.com/file/d/1BgGKYchb5Xj4nEBgUW-hLiGpgRUE7tst/view","2|BUILD|RSHE|1":"https://drive.google.com/file/d/1H5chTYaGGxTD8ZLvU5WrCt5BnEkmG9Xn/view","2|BUILD|Science|1":"https://drive.google.com/file/d/1dXKlXq2r6bXtYg8bhhj3Xgjd3_-thhRR/view","2|BUILD|Science|2":"https://drive.google.com/file/d/1mKY53oX6OfvQRQuZUaRBt6I-IxV1J8Oy/view","2|BUILD|Vocational|1":"https://drive.google.com/file/d/1aVBzN8Xu3H3PVomzlqDnbdSuPQiIEbVy/view","2|GROW|Community Projects|1":"https://drive.google.com/file/d/1ueUBqf1zdTcMKVgUvvmlxhs-Bc8M0pqf/view","2|GROW|Creative Arts|1":"https://drive.google.com/file/d/1MiytfhVwSmcYqh1fHNlThA8VJjeRiNrF/view","2|GROW|Creative Arts|2":"https://drive.google.com/file/d/19pJIlJKJxwht2-dZUpGVa-68hlsviS6V/view","2|GROW|Humanities|1":"https://drive.google.com/file/d/1hRh3k2_gXnPxcsrfFGm4IoqRywMHQvMw/view","2|GROW|PSHE|1":"https://drive.google.com/file/d/1I3CvaArxSJU3obuOzRtj1fkroqLGqzss/view","2|GROW|RE|1":"https://drive.google.com/file/d/1k2ja_KYCFYhD6WleOhMGNNsvAgZ1sGww/view","2|GROW|Science|1":"https://drive.google.com/file/d/1EGimJLoQD04qe4K04gsv3JTNVz9pnRVf/view","2|GROW|Science|2":"https://drive.google.com/file/d/1jMbdQakiSxJOjcz6o23vAFLNzNUcik-4/view","2|LAUNCH|Careers|1":"https://drive.google.com/file/d/13uE_HpLe_PcRHNmqokRjzo_J2v5ozfdK/view","2|LAUNCH|Community Projects|1":"https://drive.google.com/file/d/1-lvMPvju6JVDYfgYS8iHqgvhHukBDQjZ/view","2|LAUNCH|DT|1":"https://drive.google.com/file/d/1Qsx__vhqUTilRZw-CiDBUfSCz1G9P3RI/view","2|LAUNCH|Humanities|1":"https://drive.google.com/file/d/1tE3xvUa3LHHGxdkv2brH9PEL0BpLxgAe/view","2|LAUNCH|ICT|1":"https://drive.google.com/file/d/1nmbBdsVfO10KDki9Jq0roQeUFbepa1RV/view","2|LAUNCH|RSE|1":"https://drive.google.com/file/d/1pV4g8yeQpVJft8t513yXacq-42CgpfTC/view","2|LAUNCH|Science|1":"https://drive.google.com/file/d/1cC8Vtc5lHn1qwY0APKJo6EvDZqMiXJgC/view","2|LAUNCH|Science|2":"https://drive.google.com/file/d/19QTxa5bsEFz2ovGJGFbboBdVY27sOdHW/view","2|LAUNCH|Science|3":"https://drive.google.com/file/d/18ZVhD-0NsvTwbPWl15pdp3gPWYr42lMK/view","2|LAUNCH|Vocational|1":"https://drive.google.com/file/d/1ZMcel1bK45gX_D-f8KZv5FhhPMZWWD75/view","2|LAUNCH|Vocational|2":"https://drive.google.com/file/d/1Go5lqbnnqgJCxpu0WL9H6qQ4jQvq8bzK/view","3|BUILD|Careers|1":"https://drive.google.com/file/d/1maFx9I3WKu_wktlq7Vn3SBnqCYvzhoQT/view","3|BUILD|Community Projects|1":"https://drive.google.com/file/d/1o1rouS4PRuVRLttVabPtXweQfbWL-YNi/view","3|BUILD|Creative Arts|1":"https://drive.google.com/file/d/1qD2m0tUW3h3Zfwb8DZw74YgtLUT8MG_k/view","3|BUILD|Creative Arts|2":"https://drive.google.com/file/d/1dZ2oscq2hWOdGvA0j8W_Pf9xwrAY1j0U/view","3|BUILD|Humanities|1":"https://drive.google.com/file/d/1b5VE3LOa_Fm05ctyNhqqeJfEWwCk7_86/view","3|BUILD|RE|1":"https://drive.google.com/file/d/1OMdt_QcZNnjjqpkb9lYDvZqH5NwtLSCp/view","3|BUILD|RSHE|1":"https://drive.google.com/file/d/1L3Eq0rhWGm6joDV3oacf6iYTP_TrVeX7/view","3|BUILD|Science|1":"https://drive.google.com/file/d/1bxBg0u7oay9ivlM6FRk6USUpbK1Qinh9/view","3|BUILD|Science|2":"https://drive.google.com/file/d/1Jc8Fl5jAM42i6-Xf6-QPHTiov3vIIvgF/view","3|BUILD|Vocational|1":"https://drive.google.com/file/d/1uaw79HK7Qoa3Wm5hwW4vG0TTlFKgOt0Q/view","3|GROW|Community Projects|1":"https://drive.google.com/file/d/1aCN7oGCrnILLh84NdcMyxpkKnnRTLtbn/view","3|GROW|Creative Arts|1":"https://drive.google.com/file/d/1k96N7A07GpCANKmvOwFRI_LqF0_UKehO/view","3|GROW|Creative Arts|2":"https://drive.google.com/file/d/1rqIU6y-CF7FSkzINAMt9QmczFgzUad4w/view","3|GROW|Humanities|1":"https://drive.google.com/file/d/17z6ZUP2c8gzAnhIKHx_ZhvKT5EEd8T1_/view","3|GROW|PSHE|1":"https://drive.google.com/file/d/1XiJFOCVW4yA-LrmsdO2YkBdoiyKVKXgB/view","3|GROW|RE|1":"https://drive.google.com/file/d/1LpbbUNeMq43g4KaSuCs_KstsJvenQOXn/view","3|GROW|Science|1":"https://drive.google.com/file/d/1qA2W5RRysbRmRb7JqUXBfqhxrHs68HRA/view","3|GROW|Science|2":"https://drive.google.com/file/d/1rw9TakLPtLbs_-5ccPUjmTCqUHT6GSIp/view","3|LAUNCH|Careers|1":"https://drive.google.com/file/d/1z6ql-4drvMZ88xfh-Vr3bgvxnZlXXF8r/view","3|LAUNCH|Community Projects|1":"https://drive.google.com/file/d/148UMdq_tfJ4xi3W2faprgfpJqIXLjJyN/view","3|LAUNCH|DT|1":"https://drive.google.com/file/d/1tt6MZRjQA24L6nghlSPgF1p0tkIJhO6b/view","3|LAUNCH|Humanities|1":"https://drive.google.com/file/d/1OFG75pGK9q_T4km-Xv2Bneu7Up8c1ER2/view","3|LAUNCH|ICT|1":"https://drive.google.com/file/d/1oCTdhhF0a3pDP7nxIxxfVo0r97jIg0Xi/view","3|LAUNCH|RSE|1":"https://drive.google.com/file/d/1Lu-Bbfz-93cgEJaUbrSOhDA0ub9JHlnD/view","3|LAUNCH|Science|1":"https://drive.google.com/file/d/1mVxlthB-6lCleILLrp6awjHA4P-JKev5/view","3|LAUNCH|Science|2":"https://drive.google.com/file/d/11FaMGPcDa582nK8T4nlwk6fLSxLxr2rI/view","3|LAUNCH|Science|3":"https://drive.google.com/file/d/1tATZeeWt_5DzempHqwJ6COfIn3hZqmrA/view","3|LAUNCH|Vocational|1":"https://drive.google.com/file/d/1Y0BVgCyt7AKQErd0k4FQruXWE2_UB8ho/view","3|LAUNCH|Vocational|2":"https://drive.google.com/file/d/1J5a4NQozc0Yx_tCH6PQ-8s-nORzztAA9/view","4|BUILD|Careers|1":"https://drive.google.com/file/d/1UdcU-1i7nKXY8POk4Jg01PGAEbOWRcF0/view","4|BUILD|Community Projects|2":"https://drive.google.com/file/d/1nGGjjuA3kFMsCtYmoLFdlaM8JpWAhLD0/view","4|GROW|Community Projects|2":"https://drive.google.com/file/d/1LB8WpJW7z26EjR7Gacb3sIaEBvXv3fJ-/view","4|LAUNCH|Community Projects|2":"https://drive.google.com/file/d/1gsHvwzz2LRugSb0sb4zKggemJ9RNE4jO/view","4|BUILD|Community Projects|1":"https://drive.google.com/file/d/1KJYfYLD74GlHJLXmn-WuCiKSzM8Pg2R2/view","4|BUILD|Creative Arts|1":"https://drive.google.com/file/d/1fI4hCJhP5Wts_3XhpE7NI2bKW1b0Idml/view","4|BUILD|Creative Arts|2":"https://drive.google.com/file/d/1fw5oStGx9XXHlM_Ii6Cbp5J-yhrXxjE_/view","4|BUILD|Humanities|1":"https://drive.google.com/file/d/1viBOfYQTwSJ00FLazDd39nPPAuOn4leU/view","4|BUILD|RE|1":"https://drive.google.com/file/d/1xPy6sX3vStQKDv3XLyL4ZcrMgWe6FRlr/view","4|BUILD|RSHE|1":"https://drive.google.com/file/d/1B54U-744ddd5BtQTcgBOBy7c3n7TOuas/view","4|BUILD|Science|1":"https://drive.google.com/file/d/1Lm7AGAtELkQHgrccw2an2gOqJb27k5yY/view","4|BUILD|Science|2":"https://drive.google.com/file/d/107NmvDp_uTQ_4sLwsaCzi27T7W7BNGID/view","4|BUILD|Vocational|1":"https://drive.google.com/file/d/1b-N34Kj5RhyV-H-BLE7AoFN3JlTEmtAt/view","4|GROW|Community Projects|1":"https://drive.google.com/file/d/14k_VpZ9sjRZGwUyhTod_DqF08i0qSCss/view","4|GROW|Creative Arts|1":"https://drive.google.com/file/d/1pyJcrCiYmi8H_N6FDat1_1RDe09MRsBm/view","4|GROW|Creative Arts|2":"https://drive.google.com/file/d/1H8iF_6dIdHQ3FJhkzTdsW5QRBtjMzYB1/view","4|GROW|Humanities|1":"https://drive.google.com/file/d/1SXRtMo0h3oh_8ezAsEucWPM3WSxPHWbY/view","4|GROW|PSHE|1":"https://drive.google.com/file/d/1iar_GQ2fLsEELEfiCdyb3T3_pB76KfCo/view","4|GROW|RE|1":"https://drive.google.com/file/d/1TMxpPrAec8QyflDPPm96IGxClD4eftlX/view","4|GROW|Science|1":"https://drive.google.com/file/d/1uYTcnrR7Xd_DC3XeiWYRoZkwqtv6Mgad/view","4|GROW|Science|2":"https://drive.google.com/file/d/1muJ8gbWpjmOof3JMIidOsk6l7QyMlBMf/view","4|LAUNCH|Careers|1":"https://drive.google.com/file/d/1UdFsAbq8RfWGcviwDtDAJvT3yaeZYJKa/view","4|LAUNCH|Community Projects|1":"https://drive.google.com/file/d/13UCD5qFb8LiY70ReeuU8jar0ykLjz9ma/view","4|LAUNCH|DT|1":"https://drive.google.com/file/d/1lDTY9ajkCCqmhYWmn-EmwGpPhIjRDlHh/view","4|LAUNCH|Humanities|1":"https://drive.google.com/file/d/1uLjrSGxGELWZjMmxQZG2anp9c5C3k3Kc/view","4|LAUNCH|ICT|1":"https://drive.google.com/file/d/1QeJTdc9kV4_A32xRbQkj9TLzqtrIKfrS/view","4|LAUNCH|RSE|1":"https://drive.google.com/file/d/1Evsijt6z21KJkuavL_Ri_GVIR4Aw4LFc/view","4|LAUNCH|Science|1":"https://drive.google.com/file/d/1Q-LTuSHxvu2NP3Y55gKI24ixhocO5ezV/view","4|LAUNCH|Science|2":"https://drive.google.com/file/d/1rO1DUUMeDWeJ4E3hLFz-NhPjhLRDEy1t/view","4|LAUNCH|Science|3":"https://drive.google.com/file/d/1Bhpu4nX2ewYzG8bB0T5Uk--kvMWC8T5v/view","4|LAUNCH|Vocational|1":"https://drive.google.com/file/d/1pbd7-_ItqNf7-1L7QlpAMq7PUAa5xgej/view","4|LAUNCH|Vocational|2":"https://drive.google.com/file/d/1rw4kaImUCwHuFNu4IEjiU-sHfWjWsZST/view","5|BUILD|Careers|1":"https://drive.google.com/file/d/1UdcU-1i7nKXY8POk4Jg01PGAEbOWRcF0/view","5|BUILD|Community Projects|1":"https://drive.google.com/file/d/1GIgDVaUPPV2UIjCVRqedrtjhGotfRIVf/view","5|BUILD|Creative Arts|1":"https://drive.google.com/file/d/1PG6_8oaCJhCSgYptg7oA9rmNU4Dvspfq/view","5|BUILD|Creative Arts|2":"https://drive.google.com/file/d/1PG6_8oaCJhCSgYptg7oA9rmNU4Dvspfq/view","5|BUILD|Humanities|1":"https://drive.google.com/file/d/1Ymw2zmTKqQZsMNK5UzEFqOn1XWztA6pb/view","5|BUILD|RE|1":"https://drive.google.com/file/d/1xPy6sX3vStQKDv3XLyL4ZcrMgWe6FRlr/view","5|BUILD|RSHE|1":"https://drive.google.com/file/d/16jkeWgZKLRHVHsEPx2rvC9hZDVZ32dDc/view","5|BUILD|Science|1":"https://drive.google.com/file/d/1Zypxn0Z85zBLqsQhnzpn7yjv0XBsbpXy/view","5|BUILD|Science|2":"https://drive.google.com/file/d/1Zypxn0Z85zBLqsQhnzpn7yjv0XBsbpXy/view","5|BUILD|Vocational|1":"https://drive.google.com/file/d/1b-N34Kj5RhyV-H-BLE7AoFN3JlTEmtAt/view","5|GROW|Community Projects|1":"https://drive.google.com/file/d/1UJqjlxVFPKDUB6eSHSvot3Vx-7NaLhPF/view","5|GROW|Creative Arts|1":"https://drive.google.com/file/d/1jsBT4bSNSXuWIGz2k53U2INLOZxthV-y/view","5|GROW|Creative Arts|2":"https://drive.google.com/file/d/14BiKcesNnxWSEBwhTe3PGk_n4cyzlKFQ/view","5|GROW|Humanities|1":"https://drive.google.com/file/d/1GJBkdxLrBbZu6Rl1yWqOFDowURtEZXko/view","5|GROW|PSHE|1":"https://drive.google.com/file/d/14NKjhXHeoQyINzo9OWrEjayk9waZ8QtK/view","5|GROW|RE|1":"https://drive.google.com/file/d/1TMxpPrAec8QyflDPPm96IGxClD4eftlX/view","5|GROW|Science|1":"https://drive.google.com/file/d/1muJ8gbWpjmOof3JMIidOsk6l7QyMlBMf/view","5|GROW|Science|2":"https://drive.google.com/file/d/1f9TS4YWRkMaP2bpHrteyvyOYdcZZf2Fm/view","5|LAUNCH|Careers|1":"https://drive.google.com/file/d/1LjvkvAadA0zOPvDbHj3jBbi8CEmV5fY0/view","5|LAUNCH|Community Projects|1":"https://drive.google.com/file/d/1_58jEIVTUaqFLVLpK2oMJNcQKBMual1H/view","5|LAUNCH|DT|1":"https://drive.google.com/file/d/17do7dzKylvdWZKkVQBn4bOCReYd7n1_M/view","5|LAUNCH|Humanities|1":"https://drive.google.com/file/d/17GvVj3wiElIey7ILDIbS7DtHk386PAvx/view","5|LAUNCH|ICT|1":"https://drive.google.com/file/d/12ODlBsxAo33uSqD6e8otx1PFhAsGpT0d/view","5|LAUNCH|RSE|1":"https://drive.google.com/file/d/19XzDcClO03YnhVTPFL_1_luJgz0jeSwq/view","5|LAUNCH|Science|1":"https://drive.google.com/file/d/1Bhpu4nX2ewYzG8bB0T5Uk--kvMWC8T5v/view","5|LAUNCH|Science|2":"https://drive.google.com/file/d/1BQnE1XwA57wf_n7Rhczmg-HLcanGjT4O/view","5|LAUNCH|Science|3":"https://drive.google.com/file/d/1XAp_ZWwpDcI2xVjix60Hsfw5p8914Gg6/view","5|LAUNCH|Vocational|1":"https://drive.google.com/file/d/1rw4kaImUCwHuFNu4IEjiU-sHfWjWsZST/view","5|LAUNCH|Vocational|2":"https://drive.google.com/file/d/1QX-6qF8NnT1N3Mlq-V8Ht7j9w193HbyI/view","6|BUILD|Careers|1":"https://drive.google.com/file/d/10-OtNKIO4xI_mhLES3pPl9tebIDIkiIL/view","6|BUILD|Community Projects|1":"https://drive.google.com/file/d/10r-PuofzP8ZnlkvWsERBTjqJKK5_jLcT/view","6|BUILD|Creative Arts|1":"https://drive.google.com/file/d/1K-Z7UXW3PR1ZvyGQbLSXHxVugcgbjUlG/view","6|BUILD|Creative Arts|2":"https://drive.google.com/file/d/15kkVDAYt7cDBHbaWTZAs1bhx_oQGHQ-I/view","6|BUILD|Humanities|1":"https://drive.google.com/file/d/1FQCrGNKuvbzLmSjDBOh5BDxnCKF6OwMW/view","6|BUILD|RE|1":"https://drive.google.com/file/d/1bO4idiZOnZzsDgvhUBwkOL7_aQ1mb0PP/view","6|BUILD|RSHE|1":"https://drive.google.com/file/d/1BWlxxA3Zp9cCnMtilbsfg2iJMbeocugF/view","6|BUILD|Science|1":"https://drive.google.com/file/d/169y8M1yU37Sy61mMetc1nr93c7Gy7UK2/view","6|BUILD|Science|2":"https://drive.google.com/file/d/1z_5dTsOQRVhJpUUHGZKDN_CxholcNLYj/view","6|BUILD|Vocational|1":"https://drive.google.com/file/d/1X2-ET7S1GPW0LbZF73jDEdpGzhXdxxiO/view","6|GROW|Community Projects|1":"https://drive.google.com/file/d/16QAk-1oq2nzG1Y56ErukKUGndmWduJTl/view","6|GROW|Creative Arts|1":"https://drive.google.com/file/d/1JdofsttnxiRCoWtuA3-I0v97Z0A1e2KR/view","6|GROW|Creative Arts|2":"https://drive.google.com/file/d/1pnn1bC0-Y4JZ9frSO__zmEs1n7saGZ4D/view","6|GROW|Humanities|1":"https://drive.google.com/file/d/1c32yZiOAQqRHexZcHtDrtwP3Uu_56R4Q/view","6|GROW|PSHE|1":"https://drive.google.com/file/d/1rqYE2mNefjNRz6FeXGKiO9dJdgZOca9k/view","6|GROW|RE|1":"https://drive.google.com/file/d/1H4Ald_LpYUdQRLHpE3_r60naAMwEyAho/view","6|GROW|Science|1":"https://drive.google.com/file/d/1Z9mtzQ-blz2oyZyqgGOWhsSh6nZJx4MV/view","6|GROW|Science|2":"https://drive.google.com/file/d/18MnYCbo02xndcfwKKbQcFj1nj8KUMRs_/view","6|LAUNCH|Careers|1":"https://drive.google.com/file/d/10NOX2vrD67rOO9k2nmF-PVVnnDue2JKD/view","6|LAUNCH|Community Projects|1":"https://drive.google.com/file/d/1BFkREe-I3YejKQEgOo6oNkfewC4jOQRJ/view","6|LAUNCH|DT|1":"https://drive.google.com/file/d/1uLywnPcBQyc_rM7rP_7RVAXfuPyGxZ8o/view","6|LAUNCH|Humanities|1":"https://drive.google.com/file/d/1yhKGtH8XLLQKp9QcDmhRke4FC3qSJWUN/view","6|LAUNCH|ICT|1":"https://drive.google.com/file/d/1k7-MGbC_j6tN8mMeLHltnNVJX3cvOSBG/view","6|LAUNCH|RSE|1":"https://drive.google.com/file/d/1EgYOJZRzkdo13lmIwVZmrQQjlRusd9rg/view","6|LAUNCH|Science|1":"https://drive.google.com/file/d/19512FOpgp7elLuz6z6ZLFzqX0uxId-lI/view","6|LAUNCH|Science|2":"https://drive.google.com/file/d/17E27IlWQUH84HDOxC1JMRHV4eSZizzoy/view","6|LAUNCH|Science|3":"https://drive.google.com/file/d/1k-1QaSS6zO7f8X8YqSQXAhF2sAQqvRO5/view","6|LAUNCH|Vocational|1":"https://drive.google.com/file/d/1Xcfo2g4yq8inwmlg3fAFZRT9vl_ujMEV/view","6|LAUNCH|Vocational|2":"https://drive.google.com/file/d/1KjIE4gZ3BGRI6V4AFEWIzcSNUSCzBJjG/view","7|BUILD|Careers|1":"https://drive.google.com/file/d/14raKHWeWcAs8B4Pl3IdqVINPoRujWaM6/view","7|BUILD|Community Projects|1":"https://drive.google.com/file/d/1wtoWcSE93tktDA9opCBFz1GD77prelyt/view","7|BUILD|Creative Arts|1":"https://drive.google.com/file/d/14MuFFCeoHPbKb7PyxBW-5TQ7HUcCZP55/view","7|BUILD|Creative Arts|2":"https://drive.google.com/file/d/13jIjuev5nxA-VCJ0mqsiWn_EaFC0DjRz/view","7|BUILD|Humanities|1":"https://drive.google.com/file/d/1c-J899-8stRTaq4kUrwuPFUSXcxZG4KB/view","7|BUILD|RE|1":"https://drive.google.com/file/d/1Gvdur0QIKgw1ADhbJd4ipr4mVGCYrtOx/view","7|BUILD|RSHE|1":"https://drive.google.com/file/d/1UAL573vfL03LcXGZ8kR3ccMv8-LEsEGd/view","7|BUILD|Science|1":"https://drive.google.com/file/d/1r33yFsj4CvC3OAncVSqhOZVG--K9jd0z/view","7|BUILD|Science|2":"https://drive.google.com/file/d/1c9BcBQSStnR43zLJ0vF4XRVusKp3LS7O/view","7|BUILD|Vocational|1":"https://drive.google.com/file/d/1E1yI8b0ANOgUCQHyeZhhGL0xk0yrV2_Z/view","7|GROW|Community Projects|1":"https://drive.google.com/file/d/1QDyILKTT-MR0UqQ5SSc0lR7rlCpC5aVT/view","7|GROW|Creative Arts|1":"https://drive.google.com/file/d/141Y6-HGdUD2ITmSxSQmBX5-e77n8RwzA/view","7|GROW|Creative Arts|2":"https://drive.google.com/file/d/1ZXduvQDU90tGv9StSVM5o8_Nl5a-e6qD/view","7|GROW|Humanities|1":"https://drive.google.com/file/d/1D_pL3aKG77h0DNwSvR8RbUmpuX0y-h2X/view","7|GROW|PSHE|1":"https://drive.google.com/file/d/18cLgx8euQHfl_qkrIPjvfBM0tx1OJHe-/view","7|GROW|RE|1":"https://drive.google.com/file/d/1UUp0cvp7vzt2Mo09VkXrS5NPf3WDA3vB/view","7|GROW|Science|1":"https://drive.google.com/file/d/1f-yUIEg4Fges72VqAJKg812uDqBSASRQ/view","7|GROW|Science|2":"https://drive.google.com/file/d/1WH1bIckQb9OO5P0bNn75wjXl8sA8gy-5/view","7|LAUNCH|Careers|1":"https://drive.google.com/file/d/1r-8bJprMQI_ZWlYHTpgg-yMv1f9nEvhA/view","7|LAUNCH|Community Projects|1":"https://drive.google.com/file/d/1RmxvrSMx6t9I1Jjxek5zx36iPmr1KRlB/view","7|LAUNCH|DT|1":"https://drive.google.com/file/d/1CO-UjHierAjcSjU99B3yvOFd6VpC2i3p/view","7|LAUNCH|Humanities|1":"https://drive.google.com/file/d/1A6gn1z4hL5qzkizXLxOe2sdJSgCP2u3G/view","7|LAUNCH|ICT|1":"https://drive.google.com/file/d/1exUfNEGsm53X344LnmWxraxeejJlvavO/view","7|LAUNCH|RSE|1":"https://drive.google.com/file/d/12zNn0UQbn94-Fw6UebSfohlYYvgNkrEe/view","7|LAUNCH|Science|1":"https://drive.google.com/file/d/1LxjpMYd-pFLVqwllg2HR4w05ImUx-2zr/view","7|LAUNCH|Science|2":"https://drive.google.com/file/d/1Z-tu5gK4aNLl7HfjgHK8vkCQNXnyKDM2/view","7|LAUNCH|Science|3":"https://drive.google.com/file/d/1CfJSJTBXh6HJBGfTzX8D-0mJT9xKb3OQ/view","7|LAUNCH|Vocational|1":"https://drive.google.com/file/d/1rg3FZ0wnmeVB3wQKksMXHmUIxXNexpb0/view","7|LAUNCH|Vocational|2":"https://drive.google.com/file/d/1IDnMcG85qiNmWKdzuMKZXYmQI5movvKc/view"};
@@ -526,7 +643,7 @@ Object.entries(GROUPS).forEach(([path,ns])=>{const set=el('fieldset');set.append
 ['VF','WS','I','NS+','E','R'].forEach(tag=>{const b=el('button',{'aria-pressed':'false','data-tag':tag},tag);b.onclick=()=>b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));$('evidenceTags').append(b);});
 document.querySelectorAll('[role=tab]').forEach((b,i)=>{b.onclick=()=>showTab(b.dataset.tab);b.onkeydown=e=>{let j;if(e.key==='ArrowRight')j=(i+1)%3;else if(e.key==='ArrowLeft')j=(i+2)%3;else if(e.key==='Home')j=0;else if(e.key==='End')j=2;else return;e.preventDefault();const next=document.querySelectorAll('[role=tab]')[j];showTab(next.dataset.tab);next.focus();};});
 $('week').onchange=()=>{selectDays($('day').value);selectPeriods(+$('period').value);$('communityPart').value='1';renderLesson();};$('day').onchange=()=>{selectPeriods(+$('period').value);$('communityPart').value='1';renderLesson();};$('period').onchange=()=>{$('communityPart').value='1';renderLesson();};$('pathway').onchange=renderLesson;$('communityPart').onchange=renderLesson;$('prevPeriod').onclick=()=>movePeriod(-1);$('nextPeriod').onclick=()=>movePeriod(1);$('today').onclick=()=>today();
-$('allGot').onclick=()=>{GROUPS[context().path].forEach(n=>setTally(n,'got'));renderTallies();status('All marked Got it. Adjust any exceptions below.');};
+$('allGot').onclick=()=>batchResults('unchecked');
 $('sendTally').onclick=async()=>{const c=context();if(!GROUPS[c.path].some(n=>tallies[tallyKey(c,n)]?.state)){status('Choose at least one result before sending.');return;}$('sendTally').disabled=true;try{const ok=await handOff([new File([tallyCSV(c)],'TALLY_'+dateStamp(c.date)+'_'+fileCode(c.code)+'.csv',{type:'text/csv'})],'_INBOX / Tally');if(ok){const moved=movePeriod(1,c),next=context();status('Tally handed off · '+(moved?'Next: '+next.d+' P'+next.p:'Last timetable period.'));}}catch(e){status('Could not prepare the tally. Your saved results are still on this device.');}finally{$('sendTally').disabled=false;}};
 $('openKey').onclick=()=>{$('keyDialog').showModal();$('namesStatus').textContent=names.length+' extra words loaded on this device.';};$('closeKey').onclick=()=>$('keyDialog').close();$('keyForm').onsubmit=e=>{e.preventDefault();saveKey();};
 $('namesFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const raw=await f.text();names=[...new Set(raw.split(/\r?\n/).filter(s=>!s.trim().startsWith('#')).flatMap(s=>s.trim().split(/\s+/)).filter(Boolean))];const saved=write(KEYS.names,names);$('namesStatus').textContent=names.length+' extra words loaded'+(saved?' on this device.':' in memory only.');invalidateSafe();}catch(err){$('namesStatus').textContent='The names file could not be read.';}e.target.value='';};
@@ -543,7 +660,7 @@ $('sendIedpPhoto').onclick=async()=>{if(!iedpPhoto)return;const snapshot=iedpPho
 window.addEventListener('storage',e=>{if(e.key===KEYS.tally){tallies=read(KEYS.tally,{});renderTallies();}if(e.key===KEYS.counts){counts=read(KEYS.counts,{});renderEvidenceCounts();}if(e.key===KEYS.key){pupilKey=read(KEYS.key,{});for(let n=1;n<=20;n++)$('key-'+n).value=String(pupilKey[n]||'');refreshLabels();}if(e.key===KEYS.names){names=read(KEYS.names,[]);invalidateSafe();}if(e.key===KEYS.classNames){classNames=readClassNames();invalidateSafe();}if(e.key===KEYS.targets){targets=read(KEYS.targets,{});renderTargets();}if(e.key===KEYS.times){const v=read(KEYS.times,{});if(validSchoolTimes(v)){times=v;timesMigrated=false;today();}}});
 window.addEventListener('beforeunload',e=>{if(queue.length||iedpPhoto||photoInFlight){e.preventDefault();e.returnValue='';}});
 // Exposes pure helpers for the supplied same-origin fixture checks; no network calls.
-$('allGot').onclick=()=>batchResults('got');$('allHere').onclick=()=>batchResults('here');$('undo').onclick=undoLast;
+$('allGot').onclick=()=>batchResults('unchecked');$('chosenGotBtn').onclick=openQcChosenGotPanel;$('allHere').onclick=()=>batchResults('here');$('undo').onclick=undoLast;
 $('finishLesson').onclick=finishLesson;$('sendToday').onclick=()=>sendToday().catch(()=>status('Sending failed. Tallies are still saved. Tap Send today to try again.'));
 $('sendTally').onclick=()=>{enqueue(context());sendOne(queueID(context())).catch(()=>status('Could not send. Your tally is still saved.'));};
 $('showAs').onchange=e=>chooseMode(e.target.value);$('showAs').onchange=e=>chooseMode(e.target.value);
@@ -922,7 +1039,7 @@ html[data-theme="dark"] #mbmAutoSyncPill.is-synced{border-color:#a8edb9;color:#a
   const IGNORED_KEYS = new Set([
     PREF_KEY, PASS_DEVICE_KEY, 'mbm_security_prefs_v1', 'mbm_vault_last_ts_v1',
     'mbm_last_mutation_ts_v1', 'mbm_tour_seen_v1', 'mbm_pupil_key_v1',
-    'mbm_class_names_v1', 'mbm_names_list_v1', 'mbm_register_portal_url_v1'
+    'mbm_class_names_v1', 'mbm_names_list_v1', 'mbm_register_portal_url_v1', 'mbm_local_pronouns_v1', 'mbm_txn_journal_v1', 'mbm_sync_state_v1'
   ]);
 
   const origProtoSet = Storage.prototype.setItem;
@@ -1300,6 +1417,50 @@ html[data-theme="dark"] #mbmAutoSyncPill.is-synced{border-color:#a8edb9;color:#a
       rawWriteLS('mbm_reg_attendance_v1', { version: 1, cfg: { ...(incRegAtt.cfg || {}), ...(locRa.cfg || {}) }, days: outDays });
     }
 
+    // 5. Merge Round-2 & Round-3 classroom stores (observations, voice, trials, effort, taMoment, packCheck, etc.)
+    const mergeItemsById = (lsKey, incObj, maxLen, verField) => {
+      if (!incObj || !Array.isArray(incObj.items)) return;
+      const locObj = readLS(lsKey, null);
+      const map = new Map();
+      const keyOf = it => String(it?.id || JSON.stringify(it));
+      incObj.items.forEach(it => { if (it && typeof it === 'object') map.set(keyOf(it), it); });
+      (Array.isArray(locObj?.items) ? locObj.items : []).forEach(it => {
+        if (!it || typeof it !== 'object') return;
+        const k = keyOf(it);
+        if (!map.has(k) || tsMs(it) > tsMs(map.get(k))) map.set(k, it);
+      });
+      const out = { [verField || 'version']: 1, items: Array.from(map.values()).slice(-(maxLen || 300)) };
+      rawWriteLS(lsKey, out);
+    };
+    const mergeMapByTs = (lsKey, incMap) => {
+      if (!incMap || typeof incMap !== 'object' || Array.isArray(incMap)) return;
+      const locMap = readLS(lsKey, {}) || {};
+      const out = { ...incMap };
+      Object.keys(locMap).forEach(k => {
+        if (!out[k] || tsMs(locMap[k]) > tsMs(out[k])) out[k] = locMap[k];
+      });
+      rawWriteLS(lsKey, out);
+    };
+    mergeItemsById('mbm_observations_v1', d.observations, 400, 'v');
+    mergeItemsById('mbm_voice_carry_v1', d.voiceCarry, 100, 'version');
+    mergeItemsById('mbm_book_voice_v1', d.ownWords, 300, 'version');
+    mergeItemsById('mbm_trials_v1', d.trials, 200, 'version');
+    mergeItemsById('mbm_kept_wording_v1', d.keptWording, 120, 'version');
+    mergeItemsById('mbm_chances_v1', d.chances, 100, 'version');
+    mergeItemsById('mbm_deferred_steps_v1', d.deferredSteps, 80, 'version');
+    mergeItemsById('mbm_followups_v1', d.followUps, 200, 'v');
+    mergeMapByTs('mbm_effort_log_v1', (data.aaaExtra && data.aaaExtra.effortLog) || d.effortLog);
+    mergeMapByTs('mbm_ta_moment_v1', (data.aaaExtra && data.aaaExtra.taMoment) || d.taMoment);
+    const incPc = (data.aaaExtra && data.aaaExtra.packCheck) || d.packCheck;
+    if (incPc && typeof incPc === 'object' && incPc.sets && typeof incPc.sets === 'object') {
+      const locPc = readLS('mbm_pack_check_v1', { version: 1, sets: {} }) || { version: 1, sets: {} };
+      const sets = { ...(incPc.sets || {}) };
+      Object.keys(locPc.sets || {}).forEach(k => {
+        if (!sets[k] || tsMs(locPc.sets[k]) > tsMs(sets[k])) sets[k] = locPc.sets[k];
+      });
+      rawWriteLS('mbm_pack_check_v1', { version: 1, sets });
+    }
+
     return true;
   }
 
@@ -1378,8 +1539,8 @@ html[data-theme="dark"] #mbmAutoSyncPill.is-synced{border-color:#a8edb9;color:#a
       const { fileHandles, dirHandles } = await getHandles('readwrite', !!manual);
       if (!fileHandles.length && !dirHandles.length) return false;
 
-      // Read existing sync envelope if present so we preserve all My_tools-specific sections while updating sibling stores!
-      let basePayload = null;
+      // Read-before-write: pick the newest valid envelope on disk and 3-way timestamp-merge so sibling pushes NEVER clobber My_tools or other devices!
+      let basePayload = null, bestExpMs = -1;
       const readCands = [];
       for (const fh of fileHandles) { try { readCands.push(await fh.getFile()); } catch (e) {} }
       for (const dh of dirHandles) { try { readCands.push(await (await dh.getFileHandle('MY_TOOLS_LIVE_SYNC.json')).getFile()); } catch (e) {} }
@@ -1387,7 +1548,10 @@ html[data-theme="dark"] #mbmAutoSyncPill.is-synced{border-color:#a8edb9;color:#a
         try {
           const p = safeParse(await f.text(), null);
           const u = p ? await unwrapPayload(p) : null;
-          if (u?.ok && u.payload) { basePayload = u.payload; break; }
+          if (u?.ok && u.payload) {
+            const em = Date.parse(String(u.payload.exportedAt || '')) || f.lastModified || 0;
+            if (!basePayload || em > bestExpMs) { basePayload = u.payload; bestExpMs = em; }
+          }
         } catch (e) {}
       }
 
@@ -1407,41 +1571,105 @@ html[data-theme="dark"] #mbmAutoSyncPill.is-synced{border-color:#a8edb9;color:#a
       }
       basePayload.backup.exportedAt = nowIso;
       const bd = basePayload.backup.data || (basePayload.backup.data = {});
+      const mergeObjByTs = (diskObj, locObj) => {
+        const out = { ...(diskObj && typeof diskObj === 'object' ? diskObj : {}) };
+        Object.keys(locObj || {}).forEach(k => {
+          const lv = locObj[k], dv = out[k];
+          if (!dv || tsMs(lv) >= tsMs(dv)) out[k] = lv;
+        });
+        return out;
+      };
 
       const tally = readLS('mbm_exit_tally_v1', null);
-      if (tally && typeof tally === 'object') bd.tally = redact(tally, 0);
+      if (tally && typeof tally === 'object') bd.tally = mergeObjByTs(bd.tally, redact(tally, 0));
 
       const tr = readLS('mbm_catchup_tracker_v1', null);
       if (tr && typeof tr === 'object') {
+        const diskMarks = (bd.tracker && bd.tracker.marks && typeof bd.tracker.marks === 'object') ? bd.tracker.marks : {};
+        const locMarks = redact(tr.marks || {}, 0);
+        const outMarks = { ...diskMarks };
+        Object.keys(locMarks).forEach(mk => {
+          const lm = locMarks[mk], dm = outMarks[mk];
+          if (!dm) outMarks[mk] = lm;
+          else if ((lm?.done || lm?.state === 'done') && !(dm?.done || dm?.state === 'done')) outMarks[mk] = { ...dm, ...lm, done: true };
+          else if (!(lm?.done || lm?.state === 'done') && (dm?.done || dm?.state === 'done')) outMarks[mk] = dm;
+          else if (tsMs(lm) >= tsMs(dm)) outMarks[mk] = { ...dm, ...lm };
+        });
         bd.tracker = {
-          version: tr.version || 2,
+          ...(bd.tracker || {}),
+          version: tr.version || bd.tracker?.version || 2,
           pupils: Array.from({ length: 20 }, (_, i) => 'Pupil ' + (i + 1)),
-          marks: redact(tr.marks || {}, 0),
-          links: redact(tr.links || {}, 0)
+          marks: outMarks,
+          links: { ...(bd.tracker?.links || {}), ...redact(tr.links || {}, 0) }
         };
       }
 
       const bm = readLS('mbm_book_marking_v1', null);
-      if (bm && typeof bm === 'object') bd.bookMarking = redact(bm, 0);
+      if (bm && typeof bm === 'object') {
+        const cleanBm = redact(bm, 0);
+        const outBm = { ...(bd.bookMarking || {}) };
+        Object.keys(cleanBm).forEach(sk => {
+          if (!outBm[sk]) outBm[sk] = cleanBm[sk];
+          else {
+            const books = { ...(outBm[sk].books || {}) };
+            Object.keys(cleanBm[sk]?.books || {}).forEach(pn => {
+              const lb = cleanBm[sk].books[pn], db = books[pn];
+              if (!db || tsMs(lb) >= tsMs(db) || (lb?.voice_reply && !db?.voice_reply)) books[pn] = lb;
+            });
+            outBm[sk] = { ...outBm[sk], books };
+          }
+        });
+        bd.bookMarking = outBm;
+      }
 
       const ev = readLS('mbm_evidence_counts_v1', null);
-      if (ev && typeof ev === 'object') bd.evidenceCounts = redact(ev, 0);
+      if (ev && typeof ev === 'object') {
+        const cleanEv = redact(ev, 0);
+        const outEv = { ...(bd.evidenceCounts || {}) };
+        Object.keys(cleanEv).forEach(ek => {
+          if (outEv[ek] === undefined) outEv[ek] = cleanEv[ek];
+          else if (typeof cleanEv[ek] === 'number' && typeof outEv[ek] === 'number') outEv[ek] = Math.max(cleanEv[ek], outEv[ek]);
+          else outEv[ek] = cleanEv[ek];
+        });
+        bd.evidenceCounts = outEv;
+      }
 
       const cr = readLS('mbm_class_record_v1', null);
-      if (cr && typeof cr === 'object') bd.classRecord = redact(cr, 0);
+      if (cr && typeof cr === 'object') {
+        const cleanCr = redact(cr, 0);
+        const diskCr = (bd.classRecord && typeof bd.classRecord === 'object') ? bd.classRecord : null;
+        if (!diskCr) bd.classRecord = cleanCr;
+        else {
+          const rows = mergeObjByTs(diskCr.rows, cleanCr.rows);
+          bd.classRecord = { ...diskCr, ...cleanCr, lessons: { ...(diskCr.lessons || {}), ...(cleanCr.lessons || {}) }, rows };
+        }
+      }
 
       const prac = readLS('mbm_practical_log_v1', null);
-      if (Array.isArray(prac)) bd.practical = redact(prac, 0);
+      if (Array.isArray(prac)) {
+        const cleanP = redact(prac, 0);
+        const pMap = new Map();
+        const pk = r => [r?.id || '', r?.code || r?.exp || r?.practical || '', r?.pupil || '', r?.date || ''].join('|');
+        (Array.isArray(bd.practical) ? bd.practical : []).forEach(r => { if (r && typeof r === 'object') pMap.set(pk(r), r); });
+        cleanP.forEach(r => { if (r && typeof r === 'object' && (!pMap.has(pk(r)) || tsMs(r) >= tsMs(pMap.get(pk(r))))) pMap.set(pk(r), r); });
+        bd.practical = Array.from(pMap.values());
+      }
 
       const aw = readLS('mbm_awards_tracker_v1', null);
-      if (aw && typeof aw === 'object') bd.awards = redact(aw, 0);
+      if (aw && typeof aw === 'object') bd.awards = { ...(bd.awards || {}), ...redact(aw, 0) };
 
       const ra = readLS('mbm_reg_attendance_v1', null);
       if (ra && typeof ra === 'object' && ra.days && typeof ra.days === 'object') {
+        const diskRa = (basePayload.aaaExtra && basePayload.aaaExtra.regAttendance) || bd.regAttendance || { version: 1, cfg: {}, days: {} };
         const cleanRa = redact({ version: 1, cfg: { closeTime: String(ra.cfg?.closeTime || '09:40').slice(0, 5), autoApplyToday: ra.cfg?.autoApplyToday !== false }, days: ra.days }, 0);
-        bd.regAttendance = cleanRa;
+        const outDays = { ...(diskRa.days || {}) };
+        Object.keys(cleanRa.days || {}).forEach(dIso => {
+          outDays[dIso] = mergeObjByTs(outDays[dIso], cleanRa.days[dIso]);
+        });
+        const mergedRa = { version: 1, cfg: { ...(diskRa.cfg || {}), ...(cleanRa.cfg || {}) }, days: outDays };
+        bd.regAttendance = mergedRa;
         basePayload.aaaExtra = basePayload.aaaExtra && typeof basePayload.aaaExtra === 'object' ? basePayload.aaaExtra : {};
-        basePayload.aaaExtra.regAttendance = cleanRa;
+        basePayload.aaaExtra.regAttendance = mergedRa;
       }
 
       const outText = await wrapPayload(basePayload);
