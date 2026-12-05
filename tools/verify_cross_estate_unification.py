@@ -3584,7 +3584,7 @@ CATALOGUE_PINS = {
         "kits/help/gridmap.html": "f9bc09e9fe5630a7e05b12291a22a3335503a2a2e5cf772d8d6eafc4760191f3",
         "kits/help/snack.html": "87e46772c1ccd03b133083aa268dfd9ad6e98e92b3c05a66e95fb7faccac3ab3",
         "kits/help/weigh.html": "d0c5fbce6960648e37ab21ec4e843da6f1249d3c88da0fd8456bd6dfcd17dea7",
-        "kits/help/index.html": "6e895c97eabec7fc24e5d4c0d7c574a3a5879c5bc8d6a740f1876115fda925bc",
+        "kits/help/index.html": "7418d99ef67d6d9e25ce266f678e2edf737b48bc169825ed30a9aeb0faf4c2b0",
         "help/index.html": "d67c8e340d39335e71de9684a75490c7819db9636fa13190416bdd0a2a6f4b92",
         "help/answer/index.html": "57c8960f569e197d5b8cf88debc4ea068fcfd1a1193a527c84e73e5c698a207e",
         "help/bridge/index.html": "9719f004337e5903101ac6f3e300348732077f9c530c0526f22b97dd10d51687",
@@ -3595,6 +3595,9 @@ CATALOGUE_PINS = {
         "help/follow/index.html": "ed28b55d070c0fae0d3e8a57021093d7d26f162a0ac84d5f02dbf8bc78d24c70",
         "help/toptip/index.html": "7c9c1592ed8272e43f14a7787428b888bb91a7306aa4d2ce7d03755ed51573ae",
         "help/roleplay/index.html": "007e47d9538ed0d33eb60d791d8285205f3fefbf58bb0b4fceebc785f4c4c619",
+        "help/scales/index.html": "83286ac4ca4aa3b0f3ed7762646d3fc8dbb604b2b9ca96f30dd041abe4e4b182",
+        "help/measure/index.html": "98cd55277a70a16bb2b16c39899c6d02a1d5903f84e606b25b939329beb2827d",
+        "help/setup/index.html": "7cb7aa19b139184a1e26b822a7445340867845aad02b50177c1f68cf42f313ae",
         "help/gridmap/index.html": "55883c94d61fcd6821fcf9f3ac5ab7dbea12a619c17f2633dbd3b79b54d1de89",
         "help/kitchen/index.html": "9d026258373852884c41163358944b51dbe1b0f8b77dec4cced3e2a5a4f22a20",
         "help/model/index.html": "7a93916dbb9c64d439faf1b089c8d081a4fe244ce6b54be595a7502f28ed9d19",
@@ -3611,6 +3614,9 @@ CATALOGUE_PINS = {
         "kits/help/follow.html": "a61af395a26099e4d2c2d6e4f695ed6ceca5cf8530b645807360b4e246167d21",
         "kits/help/toptip.html": "b119aa313a7141e7eab169b38d8369c77b67085a9fc794d86e11c4f77ec471ee",
         "kits/help/roleplay.html": "a0ec875f032dc9c72f4c27f9f5e4a42d370b5024cabd9049ff79594705ce8b0f",
+        "kits/help/scales.html": "9bb068b0310141e83c4fd053dff9515581067acf6e06be77b7a625e283559d5b",
+        "kits/help/measure.html": "e60dfb7099619ab8b9cf4075f2eb94d40137c89d8a27a7d1d3e7ab875f787aa3",
+        "kits/help/setup.html": "eeb99ba9a477077c4eb087d213170536b2fc9ddbb37b6ea53c581f578e019c5c",
         "kits/help/model.html": "07ab98301aac18a2f1e8f3534a13c040198af9cdca40fc97dec6afcd9e8dc3b9",
         "kits/help/private.html": "d672375e7bf85dbe74fb055d17f962c67179d0cf88254a0c1146abc4f6c628fb",
         "kits/help/record.html": "59930189850d7ab90c5cd250fd1ec13b15495759393355fc4106367ae6d4a114",
@@ -3620,7 +3626,7 @@ CATALOGUE_PINS = {
         "kits/class_tools/Class_names.html": "cfa0c8754c8f46168afa85e575ed21720f3131b5f99fcbf75a84c7e49fe7e071",
         "kits/class_tools/Class_record.html": "8884a5050fb035ea9e2edc653cd0c3ebcd820e6cdf848401e1d3b7f2595b8148",
         "kits/class_tools/How_to_use.html": "d556f53584f37c93d4a804ebcf3383accaa992bda35ed916192383725d44d730",
-        "kits/class_tools/My_tools.html": "f9a02dacd2a7273cb069448a502d629ae84921b1f72a686cb1be0b989f8209ae",
+        "kits/class_tools/My_tools.html": "2f431842318852c483bc0836729839b37c2317e56da5fd8527bb8238e4d19528",
         "kits/class_tools/Practical_log.html": "c952b6ded26d91bcfd99ae2cde9d86744c085861e7650f47beb04e348a39bcbd",
         "kits/class_tools/Requests.html": "bc6a096e1655d020b6cf45d420569422a5cf84b284d25c6f7f3814850bdd9a92",
         "kits/class_tools/Missed_last_week.html": "62ca8849c70812dbf66b6017076b496664f3f89181df2eaeb2ec960b783334a3",
@@ -4460,7 +4466,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # Re-cut 2026-11-13 (pin edit on this branch, made by the ruling side at the owner's word): the carrier moves to Site main 80069b0f, the merge of Site #639 (admission of the class tools tabs and books update with a home-screen manifest and three icons); no other line of the caller file changes.
 # Re-cut 2026-11-13 (second pin edit of the day, made by the ruling side at the owner's word): the carrier moves to Site main db52baa4, the merge of Site #641 (admission of the class tools prompt studio on three unlisted staff pages), carrying Site #640; no other line of the caller file changes.
 # Re-cut 2026-11-14 (pin edit on this branch, made at the owner's word): the carrier moves to Site main 2f12d3cf, the merge of Site #642 (security hardening and transition admission pairs); no other line of the caller file changes.
-    "lessons": "d5756762014273b54fa176e5ee0fe957d1cd32bb45da1afa265590dc959754f0",
+    "lessons": "bae2376e80c08707e916bad5b2f887d0524a4bad9fb6d27590940a4acfa8b9b8",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
