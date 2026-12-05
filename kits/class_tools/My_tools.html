@@ -3625,13 +3625,110 @@ function saveUndoSnapshot(kind, labelText){
   if (undoStack.length > 5) undoStack.shift();
   refreshUndoBars();
 }
+// ---- All-or-nothing saves ----
+// A lesson save touches several stores (tallies, tracker, queue, class record...). mbmBatchWrite writes
+// them as one unit: every value is prepared first, the old values are kept in memory and in a small
+// journal, each write is read back, and any failure puts every key back as it was. If the page is
+// closed part-way, the journal is found on the next open and the half-save is rolled back.
+const TXN_JOURNAL_KEY = 'mbm_txn_journal_v1';
+let mbmBatchFailForTest = null; // test seam: (key, index) => true makes that write throw
+function mbmBatchWrite(label, entries, draft){
+  let next;
+  try {
+    next = entries.map(e => ({ key: e.key, raw: e.value === undefined ? null : JSON.stringify(e.value) }));
+  } catch (err) { return { ok: false, stage: 'prepare', error: err }; }
+  const prev = {};
+  next.forEach(e => { prev[e.key] = localStorage.getItem(e.key); });
+  const id = 'tx_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+  let journalled = false;
+  try {
+    localStorage.setItem(TXN_JOURNAL_KEY, JSON.stringify({ v: 1, id, label: String(label || ''), startedAt: new Date().toISOString(), prev, draft: draft || null }));
+    journalled = true;
+  } catch (e) { /* storage nearly full: still all-or-nothing within this visit, using the copy in memory */ }
+  const rollback = () => { Object.entries(prev).forEach(([k, raw]) => { try { if (raw === null) localStorage.removeItem(k); else localStorage.setItem(k, raw); } catch (e) {} }); };
+  try {
+    next.forEach((e, i) => {
+      if (mbmBatchFailForTest && mbmBatchFailForTest(e.key, i)) throw new Error('Simulated write failure on ' + e.key);
+      if (e.raw === null) localStorage.removeItem(e.key); else localStorage.setItem(e.key, e.raw);
+      if (localStorage.getItem(e.key) !== e.raw) throw new Error('Read-back mismatch on ' + e.key);
+    });
+  } catch (err) {
+    rollback();
+    try { localStorage.removeItem(TXN_JOURNAL_KEY); } catch (e) {}
+    return { ok: false, stage: 'write', error: err };
+  }
+  if (journalled) { try { localStorage.removeItem(TXN_JOURNAL_KEY); } catch (e) {} }
+  const changes = [];
+  next.forEach(e => {
+    let before, after;
+    try { before = prev[e.key] === null ? undefined : JSON.parse(prev[e.key]); } catch (x) { before = undefined; }
+    try { after = e.raw === null ? undefined : JSON.parse(e.raw); } catch (x) { after = undefined; }
+    mbmDiffPaths(before, after, 2, []).forEach(d => changes.push({ key: e.key, path: d.path, before: d.before, after: d.after }));
+  });
+  return { ok: true, id, changes };
+}
+function mbmIsPlainObj(x){ return !!x && typeof x === 'object' && !Array.isArray(x); }
+function mbmDiffPaths(a, b, depth, path){
+  if (depth > 0 && mbmIsPlainObj(a) && mbmIsPlainObj(b)) {
+    const out = [];
+    new Set([...Object.keys(a), ...Object.keys(b)]).forEach(k => { out.push(...mbmDiffPaths(a[k], b[k], depth - 1, path.concat(k))); });
+    return out;
+  }
+  return JSON.stringify(a) === JSON.stringify(b) ? [] : [{ path, before: a, after: b }];
+}
+function mbmGetPath(obj, path){ return path.reduce((o, k) => (mbmIsPlainObj(o) ? o[k] : undefined), obj); }
+function mbmSetPath(obj, path, val){
+  if (!path.length) return val;
+  const root = mbmIsPlainObj(obj) ? obj : {};
+  let o = root;
+  for (let i = 0; i < path.length - 1; i++) { if (!mbmIsPlainObj(o[path[i]])) o[path[i]] = {}; o = o[path[i]]; }
+  const last = path[path.length - 1];
+  if (val === undefined) delete o[last]; else o[last] = val;
+  return root;
+}
+// Undo that reverses only what one save changed. A record edited again since that save is left alone.
+function mbmUndoScoped(changes){
+  const byKey = new Map();
+  changes.forEach(c => { if (!byKey.has(c.key)) byKey.set(c.key, []); byKey.get(c.key).push(c); });
+  let undone = 0, kept = 0;
+  const entries = [];
+  byKey.forEach((list, key) => {
+    let cur; try { const raw = localStorage.getItem(key); cur = raw === null ? undefined : JSON.parse(raw); } catch (e) { cur = undefined; }
+    list.forEach(c => {
+      const now = c.path.length ? mbmGetPath(cur, c.path) : cur;
+      if (JSON.stringify(now) !== JSON.stringify(c.after)) { kept++; return; }
+      cur = mbmSetPath(cur, c.path, c.before);
+      undone++;
+    });
+    entries.push({ key, value: cur });
+  });
+  const res = mbmBatchWrite('Undo', entries);
+  return { ok: res.ok, undone: res.ok ? undone : 0, kept };
+}
+// A save that was cut off part-way (tab closed, device off) is rolled back on the next open.
+function mbmRecoverInterruptedSave(){
+  let j = null;
+  try { j = JSON.parse(localStorage.getItem(TXN_JOURNAL_KEY) || 'null'); } catch (e) { j = null; }
+  if (!j || !mbmIsPlainObj(j.prev)) { try { localStorage.removeItem(TXN_JOURNAL_KEY); } catch (e) {} return null; }
+  Object.entries(j.prev).forEach(([k, raw]) => { try { if (raw === null) localStorage.removeItem(k); else localStorage.setItem(k, raw); } catch (e) {} });
+  try { localStorage.removeItem(TXN_JOURNAL_KEY); } catch (e) {}
+  return { label: j.label || 'a save', startedAt: j.startedAt || '', draft: j.draft || null };
+}
+const mbmRecoveredSave = mbmRecoverInterruptedSave();
+
 function restoreRawKey(key, raw){
   try { if (raw === null) localStorage.removeItem(key); else localStorage.setItem(key, raw); } catch(e){}
 }
 function runUndo(){
   if (!undoStack.length) return;
   const u = undoStack.pop();
-  if (u.fullKeys && typeof u.fullKeys === 'object') {
+  if (Array.isArray(u.scoped)) {
+    const r = mbmUndoScoped(u.scoped);
+    const msg = !r.ok ? 'Could not undo: this device could not save. Nothing was changed.'
+      : ('Undid ' + u.labelText.replace(/^Saved /, '') + (r.kept ? (' · ' + r.kept + ' record(s) changed since were kept') : '') + '.');
+    if ($('briefStatus')) $('briefStatus').textContent = msg;
+    if (typeof naClosePanel === 'function') naClosePanel();
+  } else if (u.fullKeys && typeof u.fullKeys === 'object') {
     Object.entries(u.fullKeys).forEach(([k, raw]) => restoreRawKey(k, raw));
     if (typeof schoolTimes === 'function') times = read(TIMES, schoolTimes());
     termCfg = readTermConfig();
@@ -4509,6 +4606,7 @@ function c1OpenExitSavePanel(){
   const pn = c1PrevNextInSequence(tInfo.plannedCode, effPath, slot.subject);
   const cardOnly = c1CardOnlyForSlot(slot, effPath);
   c1ExitSaveState = {
+    slot: { w: slot.w, day: slot.day, p: slot.p, path: slot.path, subject: slot.subject, lesson: slot.lesson },
     slotKey,
     plannedCode: tInfo.plannedCode,
     taughtMode: tInfo.taughtMode || 'as_planned',
@@ -4532,7 +4630,8 @@ function c1RenderExitSavePanel(moveFocus = false){
   const panel = $('exitSavePanel');
   if (!panel) return;
   if (!c1ExitSaveState) { panel.hidden = true; panel.replaceChildren(); return; }
-  const active = currentActiveSlot(new Date());
+  // The panel stays on the lesson it was opened for, even if the period changes while it is open.
+  const active = c1ExitSaveState.slot ? { slot: c1ExitSaveState.slot } : currentActiveSlot(new Date());
   if (!active.slot) { c1CloseExitSavePanel(false); return; }
   const roster = buildRoster();
   const m = buildBriefModel(active.slot, roster);
@@ -4702,8 +4801,10 @@ function c1RenderExitSavePanel(moveFocus = false){
   saveBtn.onclick = () => c1ConfirmExitSave();
   const closeBtn = el('button', { type: 'button', id: 'c1CloseExitSaveBtn' }, 'Close');
   closeBtn.onclick = () => c1CloseExitSavePanel(true);
+  if (st.saveError) saveBtn.textContent = 'Retry save';
   foot.append(saveBtn, closeBtn);
   panel.append(foot);
+  if (st.saveError) panel.append(el('p', { class: 'warn', role: 'alert', id: 'c1ExitSaveError', style: 'margin:6px 0 0;font-weight:600' }, st.saveError));
 
   panel.hidden = false;
   if (moveFocus) heading.focus({ preventScroll: true });
@@ -4712,7 +4813,7 @@ function c1RenderExitSavePanel(moveFocus = false){
 
 function c1ConfirmExitSave(){
   if (!c1ExitSaveState) return;
-  const active = currentActiveSlot(new Date());
+  const active = c1ExitSaveState.slot ? { slot: c1ExitSaveState.slot } : currentActiveSlot(new Date());
   if (!active.slot) { c1CloseExitSavePanel(false); return; }
   const roster = buildRoster();
   const slot = active.slot;
@@ -4725,7 +4826,7 @@ function c1ConfirmExitSave(){
     : (taughtMode === 'card_only' ? (st.cardOnlyCode || plannedCode) : plannedCode);
   const isPartly = taughtMode === 'partly';
 
-  saveUndoSnapshot('brief', 'Saved exit results (' + taughtCode + ')');
+  const batch = []; // every store this save touches, written together at the end
   const tallies = read(KEYS.tally, {}) || {};
   const tracker = ensureTrackerState(roster);
   const sendQueue = read(KEYS.qcQueue, {}) || {};
@@ -4759,7 +4860,7 @@ function c1ConfirmExitSave(){
     } else {
       delete ovStore[ovKey];
     }
-    write(SESSION_OVERRIDES_KEY, ovStore);
+    batch.push({ key: SESSION_OVERRIDES_KEY, value: ovStore });
   } catch (e) {}
 
   // 1. Update existing tally rows in this slot to carry the code and subject actually taught
@@ -4876,9 +4977,7 @@ function c1ConfirmExitSave(){
   };
   if (existingQ.sentCSV && taughtCode !== plannedCode) delete sendQueue[qid].sentCSV;
 
-  write(KEYS.tracker, tracker);
-  write(KEYS.tally, tallies);
-  write(KEYS.qcQueue, sendQueue);
+  batch.push({ key: KEYS.tracker, value: tracker }, { key: KEYS.tally, value: tallies }, { key: KEYS.qcQueue, value: sendQueue });
 
   let crWritten = 0;
   if (st.logToClassRecord) {
@@ -4916,8 +5015,22 @@ function c1ConfirmExitSave(){
       };
       crWritten++;
     });
-    if (crWritten > 0) write('mbm_class_record_v1', cr);
+    if (crWritten > 0) batch.push({ key: 'mbm_class_record_v1', value: cr });
   }
+
+  const draft = { kind: 'exit', slot: st.slot || { w: slot.w, day: slot.day, p: slot.p, path: slot.path, subject: slot.subject, lesson: slot.lesson }, state: { ...st, saveError: '' } };
+  const res = mbmBatchWrite('Saved exit results (' + taughtCode + ')', batch, draft);
+  if (!res.ok) {
+    // Nothing was saved and nothing was half-saved. Keep every choice on screen and offer Retry.
+    st.saveError = 'Not saved: this device could not save the lesson, so nothing was changed. Your choices are still here. Free some space or close other tabs, then tap Retry save.';
+    c1RenderExitSavePanel(false);
+    $('c1ConfirmExitSaveBtn')?.focus({ preventScroll: true });
+    return;
+  }
+  st.saveError = '';
+  undoStack.push({ kind: 'brief', labelText: 'Saved exit results (' + taughtCode + ')', scoped: res.changes });
+  if (undoStack.length > 5) undoStack.shift();
+  refreshUndoBars();
 
   const summaryBits = ['Saved ' + taughtCode];
   if (isPartly) summaryBits.push('partly taught (kept open, no absences generated)');
@@ -6228,12 +6341,9 @@ function setBriefPupilTally(slot, effPath, n, nextState, nextNote, skipUndo = fa
   const tInfo = c1SlotTaughtInfo(slot, effPath, sendQueue, tallies);
   const code = tInfo.taughtCode;
   const effSubj = tInfo.taughtSubj || slot.subject;
-  if (!skipUndo) {
-    const lbl = nextState !== undefined
-      ? (nextState ? (pupilTag(n, roster) + ' → ' + stateLabel(nextState)) : ('Cleared tally for ' + pupilTag(n, roster)))
-      : ('Saved note for ' + pupilTag(n, roster));
-    saveUndoSnapshot('brief', lbl);
-  }
+  const tapUndoLabel = skipUndo ? '' : (nextState !== undefined
+    ? (nextState ? (pupilTag(n, roster) + ' → ' + stateLabel(nextState)) : ('Cleared tally for ' + pupilTag(n, roster)))
+    : ('Saved note for ' + pupilTag(n, roster)));
   const tracker = ensureTrackerState(roster);
   const tk = [slot.w, slot.day, slot.p, n].join('|');
   const slotDateStr = dateISO(lessonDate(slot.w, slot.day));
@@ -6319,9 +6429,19 @@ function setBriefPupilTally(slot, effPath, n, nextState, nextNote, skipUndo = fa
   }
 
   enqueueLessonInQC(sendQueue, slot.w, slot.day, slot.p, effPath, effSubj, slot.lesson, code);
-  write(KEYS.tracker, tracker);
-  write(KEYS.tally, tallies);
-  write(KEYS.qcQueue, sendQueue);
+  // Tally, tracker and queue are saved together or not at all.
+  const tapRes = mbmBatchWrite(tapUndoLabel || 'Tally', [{ key: KEYS.tracker, value: tracker }, { key: KEYS.tally, value: tallies }, { key: KEYS.qcQueue, value: sendQueue }]);
+  if (!tapRes.ok) {
+    if ($('briefStatus')) $('briefStatus').textContent = 'Not saved: this device could not save ' + pupilTag(n, roster) + "'s mark, so nothing was changed. Tap the mark again to retry.";
+    notice('This device could not save that mark. Nothing was changed; tap it again to retry.');
+    renderAll();
+    return;
+  }
+  if (!skipUndo) {
+    undoStack.push({ kind: 'brief', labelText: tapUndoLabel, scoped: tapRes.changes });
+    if (undoStack.length > 5) undoStack.shift();
+    refreshUndoBars();
+  }
   // Look-back amends (Past days) must not nudge today's Room brief or pop today's print sheet
   const lookBack = !!window.__mbmPastAmending;
   if (nextState !== undefined && !lookBack) window.mbmStep2?.onTally?.(slot, effPath, n, nextState);
@@ -11251,6 +11371,29 @@ $('importBoardPresetsFile').onchange = e => {
 
 renderBoardScaffolds();
 refreshPresetBanner(new Date());
+if (mbmRecoveredSave) {
+  // A save was cut off last time. It was rolled back whole; offer to finish it.
+  setTimeout(() => {
+    const d = mbmRecoveredSave.draft;
+    const box = el('div', { class: 'undo-bar', role: 'alert', id: 'mbmRecoveredSaveBar', style: 'margin:0 0 12px' });
+    box.append(el('span', {}, 'A save did not finish last time (' + mbmRecoveredSave.label + '). Nothing half-saved was kept. '));
+    if (d && d.kind === 'exit' && d.slot) {
+      const retry = el('button', { type: 'button', class: 'primary', id: 'mbmRecoveredRetryBtn' }, 'Reopen and retry');
+      retry.onclick = () => {
+        c1ExitSaveState = { ...d.state, slot: d.slot };
+        $('roomBriefDetails') && ($('roomBriefDetails').open = true);
+        c1RenderExitSavePanel(true);
+        box.remove();
+      };
+      box.append(retry);
+    }
+    const dismiss = el('button', { type: 'button', id: 'mbmRecoveredDismissBtn' }, 'Dismiss');
+    dismiss.onclick = () => box.remove();
+    box.append(dismiss);
+    const anchor = $('aaaNextUpStrip') || $('dayLauncher');
+    anchor?.parentNode?.insertBefore(box, anchor);
+  }, 0);
+}
 // Opening the page during the school day lands on Now, so the next lesson is the first thing seen.
 // Outside lesson time it reopens on the tab used last, as before.
 (function(){
