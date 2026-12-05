@@ -531,6 +531,29 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 #aaaNextUpStrip .nu-acts{display:flex;flex-wrap:wrap;gap:8px}
 #aaaNextUpStrip .nu-mid{margin-top:8px}
 .ta-card-pupil{border-top:1px solid #c9d6cf;padding-top:6px;margin-top:6px}
+.tc-evidence{border:2px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0}
+.tc-evidence input[type=text]{min-height:44px;font-size:16px;flex:1 1 220px}
+.tc-evidence .tc-pupils{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.tc-evidence .tc-pupils button{min-height:44px;min-width:64px}
+.tc-evidence .tc-how{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:6px 0}
+.tc-evidence .tc-how button{min-height:44px;white-space:normal}
+.tc-task{border-top:1px solid var(--line);padding:6px 0}
+.tc-task .slot-grid{margin:4px 0}
+#tcScanBox video{max-width:100%;border:2px solid var(--line);border-radius:8px;display:block;margin:6px 0}
+.nu-open-check{border:2px solid var(--warn);background:var(--warn-bg);color:var(--ink);border-radius:10px;padding:6px 10px;margin:6px 0}
+.nu-open-check p{margin:0 0 4px}.nu-open-check .row{gap:6px}
+.ta-view{position:fixed;inset:0;z-index:9000;overflow:auto;background:var(--bg);color:var(--ink);padding:16px}
+.ta-view-in{max-width:760px;margin:0 auto}
+.ta-view h2{font-size:24px;margin:0 0 8px}
+.ta-view .ta-check{border:2px solid var(--accent);border-radius:12px;padding:10px 12px;margin:10px 0}
+.ta-view .ta-check h3{margin:0 0 6px;font-size:20px}
+.ta-view dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 10px;margin:0}
+.ta-view dt{font-weight:700}.ta-view dd{margin:0}
+.ta-view .ta-v-taps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0}
+.ta-view button{min-height:48px;font-size:16px}
+.ta-view input[type=text]{width:100%;min-height:44px;font-size:16px}
+body.ta-view-on>*:not(#taView):not(script):not(style){visibility:hidden}
+@media(max-width:520px){.ta-view dl{grid-template-columns:1fr}.ta-view .ta-v-taps{grid-template-columns:1fr}}
 .ta-card-pupil .ta-pupil-h{margin:0 0 4px;font-weight:700}
 .ta-card-pupil .ta-card-taps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .ta-card-pupil .ta-card-taps button{min-height:44px;font-size:14px;line-height:1.2;padding:4px 6px;white-space:normal}
@@ -560,6 +583,12 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 #obsDetails .chip-row button[aria-pressed="true"]::before,#obsDetails .chip-row button[aria-checked="true"]::before{content:"✓ "}
 #obsDetails textarea{width:100%;box-sizing:border-box;font:inherit}
 #obsDetails .obs-uses{margin-top:10px}
+.kit-clash{margin:0 0 8px}.kit-clash .warn{font-weight:600;margin:4px 0}
+#obsDetails .obs-sub{margin-top:10px;border-top:1px solid var(--line,#c9d3de);padding-top:6px}
+.bv-quote{font-size:1.35em;font-weight:600;line-height:1.4;margin:8px 0;padding:10px 12px;border-left:4px solid currentColor}
+.bv-list li,.tr-item{margin:4px 0}
+.tr-item{border:1px solid var(--line,#c9d3de);border-radius:8px;padding:8px 10px}
+.tr-item ul{margin:4px 0 6px 18px;padding:0}
 #eodPlainLine{font-size:17px;font-weight:700;margin:8px 0;padding:8px 10px;border-left:5px solid var(--accent,#153e64);background:var(--panel-2,#edf3f7);border-radius:6px}
 #eodPlainLine[data-ready="1"]{border-left-color:var(--ok,#1f6b3a)}
 #taMoment{border:2px solid var(--accent,#153e64);border-radius:10px;padding:8px 12px;margin:0 0 12px}
@@ -845,6 +874,7 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
 <section id="aaaNextUpStrip" class="noprint" aria-labelledby="aaaNextUpTitle" hidden>
   <p class="nu-kicker" id="aaaNextUpKicker">Next lesson</p>
   <h2 class="nu-title" id="aaaNextUpTitle">No lesson</h2>
+  <div id="aaaOpenCheck" class="nu-open-check" hidden role="status" aria-live="polite"></div>
   <div id="aaaSinceLast" class="nu-since" hidden>
     <p class="nu-since-h" id="aaaSinceLastHead">Since you last taught this group</p>
     <ol id="aaaSinceLastList" class="nu-since-list" aria-labelledby="aaaSinceLastHead"></ol>
@@ -864,6 +894,14 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
   </div>
   <div id="midPanel" class="nu-mid-panel" hidden role="region" aria-live="polite"></div>
   <p class="nu-reg" id="aaaNextUpReg" data-attention="0"><span id="aaaNextUpRegText">Register: checking…</span> <button type="button" id="aaaNextUpRegBtn" aria-controls="dayLauncher" aria-expanded="false">Show</button></p>
+</section>
+<section id="taView" class="ta-view noprint" hidden aria-labelledby="taViewTitle">
+  <div class="ta-view-in">
+    <p class="nu-kicker" id="taViewKicker">TA view</p>
+    <h2 id="taViewTitle">What does the teacher need me to see?</h2>
+    <div id="taViewBody"></div>
+    <div class="row"><button type="button" id="taViewCloseBtn">Back to My tools</button></div>
+  </div>
 </section>
 <section id="dayLauncher" class="panel" aria-labelledby="launchTitle">
 <div class="section-head"><h2 id="launchTitle">Start my day</h2><button type="button" id="aaaTuckMorningBtn" aria-expanded="true" style="min-height:44px;font-size:15px;padding:4px 10px">Tuck morning banner</button></div><p id="launchClock"></p>
@@ -1195,6 +1233,8 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
       <div class="slot-grid">
         <div><label for="taMomentWhen">When</label><select id="taMomentWhen"><option>During modelling</option><option>First independent step</option><option>Exit check</option></select></div>
         <div><label for="taMomentSkill">Skill to watch (from the plan; change it if you like)</label><input type="text" id="taMomentSkill" maxlength="120"></div>
+        <div><label for="taMomentLabel">Name this check (shows on your screen until it's recorded)</label><input type="text" id="taMomentLabel" maxlength="40" placeholder="e.g. Weighing check"></div>
+        <div><label for="taMomentSuccess">What success looks like (you and the TA watch for the same thing)</label><input type="text" id="taMomentSuccess" maxlength="200" placeholder="e.g. Bowl on, then zero, before any food goes in"></div>
         <div><label for="taMomentWho">Who to watch</label><select id="taMomentWho"></select></div>
         <div><label for="taMomentWho2">Second pupil (optional, two at most)</label><select id="taMomentWho2"></select></div>
         <div><label for="taMomentLook">What to look for</label><input type="text" id="taMomentLook" maxlength="160"></div>
@@ -1206,15 +1246,18 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
         <p class="ta-card-who" id="taCardWho"></p>
         <dl class="ta-card-grid">
           <dt id="taCardWhen"></dt><dd id="taCardLook"></dd>
+          <dt>Success looks like</dt><dd id="taCardSuccess"></dd>
           <dt>If they're stuck</dt><dd id="taCardPrompt"></dd>
           <dt>Step back</dt><dd id="taCardBack"></dd>
           <dt>Afterwards</dt><dd>Tap one per pupil. "Didn't get to check" is fine.</dd>
         </dl>
         <p id="taCardWayIn" class="ta-card-extra" hidden></p>
+        <p id="taCardDefer" class="ta-card-extra" hidden></p>
         <p id="taCardResume" class="ta-card-extra" hidden></p>
         <p id="taCardHelped" class="ta-card-extra" hidden></p>
         <div id="taCardTaps"></div>
         <div class="ta-bell-row"><p id="taCardBell" role="status"></p><span id="taCardAfter" hidden></span></div>
+        <p class="ta-card-extra" id="taCardBookmark">On this laptop the TA can open their own view: bookmark My tools with <b>#ta</b> on the end. <button type="button" id="taOpenViewBtn">Open TA view</button></p>
       </div>
     </section>
     <div>
@@ -1259,6 +1302,17 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
 <details id="obsDetails" class="noprint-off">
   <summary id="obsSummary">One good observation · record once, use three ways</summary>
   <p class="hint">Capture one real moment in the room. It feeds the Friday follow-up for leaders, a cover sheet another teacher can open in ten seconds, and a parent update draft you read before sharing. Pupil N only in anything that leaves this device; nothing is sent.</p>
+  <div id="tcEvidence" class="tc-evidence" role="region" aria-label="Record against a task code">
+    <label for="tcCodeInput">Task code on the pupil's sheet (type it, or scan the help code)</label>
+    <div class="row"><input type="text" id="tcCodeInput" maxlength="160" autocomplete="off" spellcheck="false" placeholder="e.g. G-SCI-W4P2-T1"><button type="button" id="tcCodeGo">Open</button><button type="button" id="tcScanBtn" hidden>Scan</button></div>
+    <div id="tcScanBox" hidden><video id="tcScanVideo" playsinline muted width="320" height="240" aria-label="Camera view for scanning"></video><button type="button" id="tcScanStop">Stop scanning</button></div>
+    <p id="tcCodeNote" class="hint" role="status"></p>
+    <div id="tcEvidenceBody"></div>
+    <details id="tcCodesEdit">
+      <summary>Task codes and help addresses for this lesson</summary>
+      <div id="tcEditBody"></div>
+    </details>
+  </div>
   <div class="obs-form" id="obsForm">
     <div class="slot-grid">
       <div><label for="obsPupil">Pupil</label><select id="obsPupil"></select></div>
@@ -1275,6 +1329,36 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
     <div class="row"><button type="button" class="primary" id="obsSaveBtn">Save observation</button><span id="obsStatus" role="status" class="hint"></span></div>
     <p id="obsCarry" class="hint" hidden></p>
   </div>
+  <details id="bvBox" class="obs-sub">
+    <summary>What my book doesn't show (the pupil's own line)</summary>
+    <p class="hint">The pupil types it, says it for an adult to scribe word for word, or passes. They see the exact wording and choose whether it goes into their review. It stays on this device.</p>
+    <div class="slot-grid">
+      <div><label for="bvPupil">Pupil</label><select id="bvPupil"></select></div>
+      <div><p class="obs-label" id="bvHowLabel">How</p><div class="chip-row" id="bvHow" role="radiogroup" aria-labelledby="bvHowLabel"><button type="button" role="radio" aria-checked="true" data-bv-how="typed">Typed it</button><button type="button" role="radio" aria-checked="false" data-bv-how="scribed">Said it, adult scribes</button><button type="button" role="radio" aria-checked="false" data-bv-how="pass">Pass</button></div></div>
+    </div>
+    <label for="bvText">What my book doesn't show is…</label>
+    <input type="text" id="bvText" maxlength="200" autocomplete="off" placeholder="…I can explain it out loud even when I can't write it down">
+    <div class="row"><button type="button" id="bvShowBtn">Show them the wording</button></div>
+    <div id="bvReadBack" hidden role="region" aria-label="Wording for the pupil to check">
+      <p class="bv-quote" id="bvQuote"></p>
+      <p>Is that what you meant? Do you want it in your review?</p>
+      <div class="row"><button type="button" class="primary" id="bvYesBtn">Yes, put it in my review</button><button type="button" id="bvKeepBtn">Keep it, not in my review</button><button type="button" id="bvChangeBtn">Change the words</button></div>
+    </div>
+    <p id="bvStatus" class="hint" role="status"></p>
+    <ul id="bvList" class="bv-list"></ul>
+  </details>
+  <details id="trialBox" class="obs-sub">
+    <summary>Trial adjustments (looked at again after three lessons)</summary>
+    <p class="hint">Try one adjustment for a pupil. After three lessons they attend, you are asked "Did this help enough to keep?" with the dated observations. Established access arrangements are recorded as established and stay as they are.</p>
+    <div class="slot-grid">
+      <div><label for="trPupil">Pupil</label><select id="trPupil"></select></div>
+      <div><label for="trWhat">Adjustment</label><input type="text" id="trWhat" list="trWhatList" maxlength="120" autocomplete="off" placeholder="e.g. draw it first, then label"><datalist id="trWhatList"></datalist></div>
+      <div><label for="trSubj">Where</label><select id="trSubj"></select></div>
+    </div>
+    <div class="row"><button type="button" class="primary" id="trStartBtn">Start trial</button><button type="button" id="trEstBtn">Record as established (stays)</button></div>
+    <p id="trStatus" class="hint" role="status"></p>
+    <div id="trList"></div>
+  </details>
   <div class="row obs-uses" role="group" aria-label="Use what you recorded">
     <button type="button" id="obsFridayBtn">Friday follow-up</button>
     <button type="button" id="obsMondayBtn">What to do Monday</button>
@@ -2994,6 +3078,55 @@ function dateISO(d = new Date()){ return d.getFullYear() + '-' + pad(d.getMonth(
 function dateStamp(d = new Date()){ return dateISO(d).replace(/-/g, ''); }
 function lessonDate(w, d){ return new Date(termCfg.y, termCfg.m - 1, termCfg.d + (+w - 1) * 7 + DAYS.indexOf(d), 12); }
 function escapeHTML(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+// Offline QR (byte mode, level L, versions 1-9): same encoder as the catch-up tracker. Returns SVG markup or ''.
+function mbmQrMatrix(text){
+  const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+  for (let i = 0, p = 1; i < 255; i++) { EXP[i] = EXP[i + 255] = p; LOG[p] = i; p = (p << 1) ^ (p & 128 ? 285 : 0); }
+  const rs = (data, ecLen) => {
+    let g = [1];
+    for (let i = 0; i < ecLen; i++) { const ng = new Array(g.length + 1).fill(0); for (let j = 0; j < g.length; j++) { ng[j] ^= g[j]; ng[j + 1] ^= g[j] ? EXP[LOG[g[j]] + i] : 0; } g = ng; }
+    const rem = new Array(ecLen).fill(0);
+    for (let i = 0; i < data.length; i++) { const f = data[i] ^ rem.shift(); rem.push(0); if (f) for (let j = 0; j < ecLen; j++) rem[j] ^= g[j + 1] ? EXP[LOG[g[j + 1]] + LOG[f]] : 0; }
+    return rem;
+  };
+  const VCFG = [[0], [19, 7, 1, []], [34, 10, 1, [6, 18]], [55, 15, 1, [6, 22]], [80, 20, 1, [6, 26]], [108, 26, 1, [6, 30]], [136, 18, 2, [6, 34]], [156, 20, 2, [6, 22, 38], 0x07C94], [194, 24, 2, [6, 24, 42], 0x085BC], [232, 30, 2, [6, 26, 46], 0x09A99]];
+  const bytes = new TextEncoder().encode(String(text || ''));
+  let ver = 1;
+  while (ver <= 9 && bytes.length > VCFG[ver][0] - 2) ver++;
+  if (ver > 9) return null;
+  const [dc, ec, blks, al, vinfo] = VCFG[ver], sz = ver * 4 + 17;
+  const bits = []; const push = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push((v >> i) & 1); };
+  push(4, 4); push(bytes.length, 8); for (const b of bytes) push(b, 8);
+  for (let i = 0; i < 4 && bits.length < dc * 8; i++) bits.push(0);
+  while (bits.length % 8) bits.push(0);
+  const cw = []; for (let i = 0; i < bits.length; i += 8) { let b = 0; for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j]; cw.push(b); }
+  for (let p = 0; cw.length < dc; p++) cw.push(p & 1 ? 17 : 236);
+  const dB = [], eB = [], bLen = dc / blks;
+  for (let b = 0; b < blks; b++) { const sl = cw.slice(b * bLen, (b + 1) * bLen); dB.push(sl); eB.push(rs(sl, ec)); }
+  const out = []; for (let i = 0; i < bLen; i++) for (let b = 0; b < blks; b++) out.push(dB[b][i]);
+  for (let i = 0; i < ec; i++) for (let b = 0; b < blks; b++) out.push(eB[b][i]);
+  const M = Array.from({ length: sz }, () => new Array(sz).fill(null));
+  const finder = (r, c) => { for (let y = -1; y <= 7; y++) for (let x = -1; x <= 7; x++) if (r + y >= 0 && r + y < sz && c + x >= 0 && c + x < sz) M[r + y][c + x] = (y >= 0 && y <= 6 && (x === 0 || x === 6)) || (x >= 0 && x <= 6 && (y === 0 || y === 6)) || (y >= 2 && y <= 4 && x >= 2 && x <= 4) ? 1 : 0; };
+  finder(0, 0); finder(0, sz - 7); finder(sz - 7, 0);
+  for (let i = 8; i < sz - 8; i++) M[6][i] = M[i][6] = (i % 2 === 0) ? 1 : 0;
+  const aL = al[al.length - 1];
+  al.forEach(r => al.forEach(c => { if ((r === 6 && c === 6) || (r === 6 && c === aL) || (r === aL && c === 6)) return; for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) M[r + y][c + x] = (Math.abs(y) === 2 || Math.abs(x) === 2 || (y === 0 && x === 0)) ? 1 : 0; }));
+  for (let i = 0; i < 9; i++) { if (M[8][i] === null) M[8][i] = 0; if (M[i][8] === null) M[i][8] = 0; }
+  for (let i = 0; i < 8; i++) { if (M[8][sz - 1 - i] === null) M[8][sz - 1 - i] = 0; if (M[sz - 1 - i][8] === null) M[sz - 1 - i][8] = 0; }
+  M[sz - 8][8] = 1;
+  if (vinfo) for (let i = 0; i < 18; i++) { const bit = (vinfo >> i) & 1, r = Math.floor(i / 3), c = sz - 11 + i % 3; M[r][c] = M[c][r] = bit; }
+  let bi = 0, up = true;
+  for (let c = sz - 1; c > 0; c -= 2) { if (c === 6) c--; for (let s = 0; s < sz; s++) { const r = up ? sz - 1 - s : s; for (let dx = 0; dx < 2; dx++) { const x = c - dx; if (M[r][x] === null) { let v = bi < out.length * 8 ? ((out[bi >> 3] >> (7 - (bi & 7))) & 1) : 0; bi++; if ((r + x) % 2 === 0) v ^= 1; M[r][x] = v; } } } up = !up; }
+  const fmt = 0x77C4;
+  for (let i = 0; i < 15; i++) { const bit = (fmt >> i) & 1; if (i < 6) M[i][8] = bit; else if (i < 8) M[i + 1][8] = bit; else M[sz - 15 + i][8] = bit; if (i < 8) M[8][sz - 1 - i] = bit; else if (i < 9) M[8][15 - i] = bit; else M[8][14 - i] = bit; }
+  return { ver, M };
+}
+function mbmQrSvg(text){
+  const q = mbmQrMatrix(text); if (!q) return '';
+  const sz = q.M.length; let d = '';
+  for (let r = 0; r < sz; r++) for (let c = 0; c < sz; c++) if (q.M[r][c]) d += 'M' + (c + 4) + ',' + (r + 4) + 'h1v1h-1z';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (sz + 8) + ' ' + (sz + 8) + '" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect width="' + (sz + 8) + '" height="' + (sz + 8) + '" fill="#fff"/><path d="' + d + '" fill="#000"/></svg>';
+}
 function escapeRE(s){ return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 function el(tag, attrs = {}, text){
   const node = document.createElement(tag);
@@ -3633,7 +3766,8 @@ const ALL_BACKUP_UNDO_KEYS = [
   'mbm_book_marking_v1', 'mbm_evidence_counts_v1', 'mbm_coverage_taught_v1',
   'mbm_coverage_map_v1', 'mbm_owl_aids_v1', PRACTICAL_EXPORTED_KEY, SESSION_OVERRIDES_KEY, APPLIED_SYNC_KEY, REQUEST_LEDGER_KEY,
   'mbm_assessments_v1', 'mbm_effort_log_v1', 'mbm_interventions_v1', 'mbm_subject_queue_v1', 'mbm_next_actions_v1', 'mbm_register_map_v1', 'mbm_followups_v1', 'mbm_observations_v1',
-  'mbm_lesson_stops_v1', 'mbm_kept_wording_v1', 'mbm_hinge_v1', 'mbm_watch_skill_v1', 'mbm_chances_v1', 'mbm_voice_carry_v1'
+  'mbm_lesson_stops_v1', 'mbm_kept_wording_v1', 'mbm_hinge_v1', 'mbm_watch_skill_v1', 'mbm_chances_v1', 'mbm_voice_carry_v1',
+  'mbm_deferred_steps_v1', 'mbm_task_codes_v1', 'mbm_recap_queue_v1', 'mbm_book_voice_v1', 'mbm_trials_v1', 'mbm_kit_v1'
 ];
 
 function resolveValidPracticalPupil(rawPupil, roster = buildRoster()){
@@ -4782,6 +4916,34 @@ function c1OpenExitSavePanel(){
   c1RenderExitSavePanel(true);
 }
 
+// Release 23: a practical step that ran out of time for some pupils. Everyone keeps the evidence they made;
+// the pupils still waiting go first at the start of the next lesson in that subject.
+function dfRead(){ const r = read('mbm_deferred_steps_v1', null); return (r && Array.isArray(r.items)) ? r : { version: 1, items: [] }; }
+function dfNum(n){ const w = ['nobody', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve']; return w[n] || String(n); }
+function dfLine(x){
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const step = String(x.step || 'test').toLowerCase(), every = String(x.everyone || 'the design').toLowerCase();
+  const done = (x.done || []).length;
+  return cap(dfNum(+x.present || 0)) + ' did ' + every + '; ' + dfNum(done) + ' had the chance to ' + step + '.';
+}
+function dfOpenFor(path, subj, notSitting){
+  return dfRead().items.filter(x => x && x.path === path && x.subj === subj && !x.cleared && (x.waiting || []).length
+    && !(notSitting && +x.w === +notSitting.w && x.day === notSitting.day && +x.p === +notSitting.p))
+    .sort((a, b) => String(b.made).localeCompare(String(a.made)));
+}
+function dfMarkDone(id, n){
+  const all = dfRead();
+  const x = all.items.find(i => i.id === id); if (!x) return false;
+  x.waiting = (x.waiting || []).filter(v => +v !== +n);
+  x.later = (x.later || []).concat([+n]);
+  if (!x.waiting.length) x.cleared = new Date().toISOString();
+  return mbmBatchWrite('Deferred step done', [{ key: 'mbm_deferred_steps_v1', value: all }]).ok;
+}
+function dfWeekLines(week){
+  return dfRead().items.filter(x => x && +x.w === +week).map(x => '· ' + x.path + ' ' + x.subj + ' ' + x.day + ' P' + x.p + ': ' + dfLine(x)
+    + ((x.waiting || []).length ? (' ' + dfNum(x.waiting.length).replace(/^./, m => m.toUpperCase()) + ' still to ' + String(x.step || 'test').toLowerCase() + ' (first thing next practical).') : (' Everyone has now had the chance to ' + String(x.step || 'test').toLowerCase() + '.')));
+}
+
 function c1CloseExitSavePanel(restoreFocus = false){
   c1ExitSaveState = null;
   const panel = $('exitSavePanel');
@@ -4807,6 +4969,7 @@ function c1RenderExitSavePanel(moveFocus = false){
     : prevFocus.dataset?.cardOnlyCode ? ('button[data-card-only-code="' + prevFocus.dataset.cardOnlyCode + '"]')
     : prevFocus.dataset?.taughtMode ? ('button[data-taught-mode="' + prevFocus.dataset.taughtMode + '"]')
     : prevFocus.dataset?.diffDir ? ('button[data-diff-dir="' + prevFocus.dataset.diffDir + '"]')
+    : prevFocus.dataset?.deferN ? ('button[data-defer-n="' + prevFocus.dataset.deferN + '"]')
     : (prevFocus.dataset?.unmarkedN && prevFocus.dataset?.unmarkedAct) ? ('button[data-unmarked-n="' + prevFocus.dataset.unmarkedN + '"][data-unmarked-act="' + prevFocus.dataset.unmarkedAct + '"]')
     : ''
   ) : '';
@@ -4895,6 +5058,41 @@ function c1RenderExitSavePanel(moveFocus = false){
     secTaught.append(stopBox);
   }
   panel.append(secTaught);
+
+  // Release 23: a practical step ran out of time for some. Evidence stays for everyone; the rest go first next time.
+  if (!st.defer) st.defer = { on: false, step: 'test', everyone: 'the design', done: [] };
+  const df = st.defer;
+  const secDf = el('div', { class: 'c1-save-sec', id: 'c1DeferSec' });
+  const dfToggle = el('button', { type: 'button', id: 'c1DeferToggle', 'aria-expanded': String(!!df.on) }, df.on ? 'Practical step deferred for some pupils (tap to remove)' : 'Practical step ran out of time for some pupils?');
+  dfToggle.onclick = () => { df.on = !df.on; c1RenderExitSavePanel(false); };
+  secDf.append(dfToggle);
+  if (df.on) {
+    const present = m.rows.filter(r => !r.out && st.unmarkedChoices[r.n] !== 'out').map(r => +r.n);
+    df.done = (df.done || []).filter(n => present.includes(+n));
+    const lineEl = el('p', { id: 'c1DeferLine', class: 'hint', role: 'status' });
+    const upd = () => {
+      const waiting = present.filter(n => !df.done.includes(n)).length;
+      lineEl.textContent = dfLine({ present: present.length, done: df.done, step: df.step, everyone: df.everyone })
+        + (waiting ? (' The other ' + dfNum(waiting) + (waiting === 1 ? ' goes' : ' go') + ' first next ' + (st.slot?.subject || '') + ' lesson. Everyone\'s ' + String(df.everyone || 'work').toLowerCase().replace(/^the /, '') + ' still counts.') : ' Nobody is waiting.');
+    };
+    const grid = el('div', { class: 'c1-defer-fields' });
+    const stepIn = el('input', { type: 'text', id: 'c1DeferStep', maxlength: '40', value: df.step });
+    stepIn.oninput = () => { df.step = stepIn.value.trim() || 'test'; upd(); };
+    const evIn = el('input', { type: 'text', id: 'c1DeferEveryone', maxlength: '40', value: df.everyone });
+    evIn.oninput = () => { df.everyone = evIn.value.trim() || 'the design'; upd(); };
+    grid.append(el('label', { for: 'c1DeferEveryone' }, 'Everyone did'), evIn, el('label', { for: 'c1DeferStep' }, 'Step that ran out of time'), stepIn);
+    secDf.append(grid, el('p', { class: 'hint' }, 'Tap who did get to do it. Everyone else is kept for the start of the next practical.'));
+    const chips = el('div', { class: 'chip-row', role: 'group', 'aria-label': 'Who did the step' });
+    present.forEach(n => {
+      const on = df.done.includes(n);
+      const b = el('button', { type: 'button', 'data-defer-n': String(n), 'aria-pressed': String(on) }, (on ? '✓ ' : '') + pupilTag(n, roster));
+      b.onclick = () => { df.done = on ? df.done.filter(v => v !== n) : df.done.concat([n]); c1RenderExitSavePanel(false); };
+      chips.append(b);
+    });
+    secDf.append(chips, lineEl);
+    upd();
+  }
+  panel.append(secDf);
 
   // Section 2: Out, or not marked?
   const secUnm = el('div', { class: 'c1-save-sec' });
@@ -5165,6 +5363,23 @@ function c1ConfirmExitSave(){
     batch.push({ key: 'mbm_lesson_stops_v1', value: mbmStopsWith(effPath, taughtCode, null) });
   }
 
+  let dfItem = null;
+  if (st.defer && st.defer.on) {
+    const present = groupNums.filter(n => { const r = tallies[[slot.w, slot.day, slot.p, n].join('|')]; return !(r && r.state === 'absent'); }).map(Number);
+    const done = (st.defer.done || []).map(Number).filter(n => present.includes(n));
+    const waiting = present.filter(n => !done.includes(n));
+    const all = dfRead();
+    all.items = all.items.filter(x => !(x.path === effPath && +x.w === +slot.w && x.day === slot.day && +x.p === +slot.p));
+    if (waiting.length) {
+      dfItem = { id: 'df_' + Date.now().toString(36), path: effPath, subj: effSubj, code: taughtCode, iso: slotDateStr, w: +slot.w, day: slot.day, p: +slot.p,
+        step: redactPublic(String(st.defer.step || 'test'), roster).slice(0, 40), everyone: redactPublic(String(st.defer.everyone || 'the design'), roster).slice(0, 40),
+        present: present.length, done, waiting, later: [], made: nowIso };
+      all.items.push(dfItem);
+    }
+    while (all.items.length > 80) all.items.shift();
+    batch.push({ key: 'mbm_deferred_steps_v1', value: all });
+  }
+
   let crWritten = 0;
   if (st.logToClassRecord) {
     const rawCr = read('mbm_class_record_v1', null);
@@ -5227,6 +5442,7 @@ function c1ConfirmExitSave(){
   }
   if (autoClosedCount) summaryBits.push(autoClosedCount + ' catch-up auto-closed');
   if (crWritten) summaryBits.push(crWritten + ' logged to Class record');
+  if (dfItem) summaryBits.push(dfLine(dfItem).replace(/\.$/, '') + ' (the rest go first next time)');
   c1CloseExitSavePanel(true);
   $('briefStatus').textContent = summaryBits.join(' · ') + '.';
   renderAll();
@@ -7197,6 +7413,40 @@ function obsAdd(rec){
   const r = mbmBatchWrite('Saved observation for Pupil ' + item.n, [{ key: OBS_KEY, value: store }]);
   return r.ok ? item : null;
 }
+// Release 24: the pupil's own line, "What my book doesn't show...". They type it, say it for an adult
+// to scribe, or pass. They see the exact wording and choose whether it goes into their review.
+function bvRead(){ const r = read('mbm_book_voice_v1', null); return (r && Array.isArray(r.items)) ? { version: 1, items: r.items.filter(x => x && +x.n >= 1 && typeof x.text === 'string') } : { version: 1, items: [] }; }
+function bvHowWords(h){ return h === 'scribed' ? 'said it, an adult scribed their words' : 'typed it themselves'; }
+function bvForReview(n, startISO, endISO){
+  return bvRead().items.filter(x => +x.n === +n && x.review && (!startISO || x.iso >= startISO) && (!endISO || x.iso <= endISO))
+    .sort((a, b) => String(a.iso).localeCompare(String(b.iso)))
+    .map(x => naDateWords(x.iso).replace(/^./, m => m.toUpperCase()) + (x.subj ? (', ' + x.subj) : '') + ' (' + bvHowWords(x.how) + '): "' + x.text + '"');
+}
+// Release 26: a trial adjustment is reviewed after three lessons the pupil attends. Established access
+// arrangements are recorded as such and never put up for review.
+function trRead(){ const r = read('mbm_trials_v1', null); return (r && Array.isArray(r.items)) ? { version: 1, items: r.items.filter(x => x && +x.n >= 1 && x.what) } : { version: 1, items: [] }; }
+function trAttended(x){
+  return naEvidenceFor(x.n, x.subj || '').filter(e => e.iso >= x.started && e.state !== 'absent').length;
+}
+function trNeeded(x){ return 3 + (+x.extra || 0); }
+function trDue(x){ return x.status === 'trial' && trAttended(x) >= trNeeded(x); }
+function trEvidence(x){
+  const obs = obsRead().items.filter(o => +o.n === +x.n && (!x.subj || o.subj === x.subj) && (o.iso || '') >= x.started)
+    .map(o => ({ iso: o.iso || String(o.ts).slice(0, 10), text: (OBS_HOW[o.how] || o.how || 'Seen') + (o.saw ? (': "' + o.saw + '"') : (o.did ? (': ' + o.did) : '')) + (o.source === 'TA' ? ' (TA)' : '') }));
+  const ev = naEvidenceFor(x.n, x.subj || '').filter(e => e.iso >= x.started)
+    .map(e => ({ iso: e.iso, text: (e.subj ? e.subj + ': ' : '') + naHowText(e) }));
+  return obs.concat(ev).sort((a, b) => a.iso.localeCompare(b.iso)).slice(-8)
+    .map(r => naDateWords(r.iso).replace(/^./, m => m.toUpperCase()) + ' · ' + r.text);
+}
+function trDueFor(path, subj){
+  const roster = buildRoster(); const group = (roster.groups[path] || []).map(Number);
+  return trRead().items.filter(x => group.includes(+x.n) && (!x.subj || x.subj === subj) && trDue(x));
+}
+function trSet(id, patch){
+  const all = trRead(); const x = all.items.find(i => i.id === id); if (!x) return false;
+  Object.assign(x, patch, { changed: new Date().toISOString() });
+  return mbmBatchWrite('Trial adjustment: ' + (patch.status || 'updated'), [{ key: 'mbm_trials_v1', value: all }]).ok;
+}
 // The most recent thing that helped this pupil in this subject (what to offer again).
 function obsLastHelped(n, subj){
   const items = obsRead().items.filter(x => +x.n === +n && (!subj || x.subj === subj) && Array.isArray(x.helped) && x.helped.length);
@@ -7266,7 +7516,7 @@ function obsFridayModel(week){
 }
 function obsFridayText(week){
   const rows = obsFridayModel(week);
-  if (!rows.length) return 'Week ' + week + ': nobody was due a recheck.';
+  if (!rows.length) { const dl0 = dfWeekLines(week); return 'Week ' + week + ': nobody was due a recheck.' + (dl0.length ? ('\n\nPractical steps that ran out of time:\n' + dl0.join('\n')) : ''); }
   const c = k => rows.filter(r => r.result === k);
   const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
   const parts = [];
@@ -7279,7 +7529,9 @@ function obsFridayText(week){
   const label = { indep: 'independently', support: 'with support', again: 'another worked example', absent: 'absent, still to do', pending: 'not rechecked yet' };
   const detail = rows.map(r => '· Pupil ' + r.n + ' · ' + r.subj + ' · ' + label[r.result]);
   const adult = c('again').length + c('absent').length + c('pending').length;
-  return lead + '\n' + detail.join('\n') + '\n\nAdult time next week: ' + (adult ? plural(adult, 'pupil', 'pupils') + ' (re-check or catch-up first).' : 'none needed for rechecks.');
+  const dfl = dfWeekLines(week);
+  const dfText = dfl.length ? ('\n\nPractical steps that ran out of time:\n' + dfl.join('\n')) : '';
+  return lead + '\n' + detail.join('\n') + '\n\nAdult time next week: ' + (adult ? plural(adult, 'pupil', 'pupils') + ' (re-check or catch-up first).' : 'none needed for rechecks.') + dfText;
 }
 // Dated records for one pupil in one subject, newest first (for the matrix cell tap and the Friday review).
 function naEvidenceFor(n, subj){
@@ -9109,6 +9361,85 @@ function findNextSchoolDaySlots(now = new Date()){
   return null;
 }
 
+// Release 27: kit clash on tomorrow's prep list. A few contested items, how many you have, and the
+// groups that need them at the same time. "Two tape measures short at 1:05. BUILD and GROW measure first while LAUNCH sketches, then swap."
+function kcKits(){
+  return {
+    tape: { label: 'tape measures', one: 'tape measure', use: ['measures', 'measure'], meanwhile: ['sketches', 'sketch'], words: /\b(tape measures?|measur(e|es|ing|ement)|metre stick|ruler)\b/i },
+    scales: { label: 'sets of scales', one: 'set of scales', use: ['weighs', 'weigh'], meanwhile: ['plans the method', 'plan the method'], words: /\b(scales|weigh(s|ing)?)\b/i },
+    glue: { label: 'glue guns', one: 'glue gun', use: ['glues', 'glue'], meanwhile: ['cuts and marks out', 'cut and mark out'], words: /\bglue[\s-]?guns?\b/i }
+  };
+}
+function kcRead(){ const r = read('mbm_kit_v1', null); return { version: 1, have: (r && r.have && typeof r.have === 'object') ? r.have : {}, need: (r && r.need && typeof r.need === 'object') ? r.need : {} }; }
+function kcTime(p){ const t = String((times.starts || [])[p - 1] || ''); const m = /^(\d{1,2}):(\d{2})$/.exec(t); if (!m) return t; const h = +m[1] % 12 || 12; return h + ':' + m[2]; }
+function kcJoin(a){ return a.length <= 1 ? (a[0] || '') : (a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]); }
+function kcModel(nextDay, roster){
+  const kits = kcKits(), store = kcRead(), presets = (typeof readBoardPresets === 'function' ? readBoardPresets() : null) || {};
+  const units = [];
+  (nextDay && nextDay.slots || []).forEach(s => {
+    const eff = s.path === 'ALL' ? sharedPath : s.path;
+    let code = ''; try { code = activeLessonCode(s, eff); } catch (e) {}
+    const pre = presets[code] || {};
+    const text = [c1PlainTitle(code) || '', pre.keyWords || '', ...(pre.chunks || [])].join(' ');
+    const groups = s.path === 'ALL' ? PATHWAYS.map(pw => ({ g: pw, size: (roster.groups[pw] || []).length })) : [{ g: s.path, size: (roster.groups[s.path] || []).length }];
+    groups.filter(x => x.size).forEach(x => {
+      Object.keys(kits).forEach(k => {
+        const set = store.need[code] ? store.need[code][k] : undefined;
+        const auto = kits[k].words.test(text);
+        const count = set === 0 ? 0 : (+set > 0 ? Math.ceil(+set * (s.path === 'ALL' ? x.size / Math.max(1, groups.reduce((a, y) => a + y.size, 0)) : 1)) : (auto ? Math.ceil(x.size / 2) : 0));
+        if (count > 0) units.push({ p: +s.p, group: x.g, subj: s.subject, code, kit: k, count, auto: set === undefined });
+      });
+    });
+  });
+  const clashes = [];
+  const byKey = new Map();
+  units.forEach(u => { const key = u.p + '|' + u.kit; if (!byKey.has(key)) byKey.set(key, []); byKey.get(key).push(u); });
+  byKey.forEach((list, key) => {
+    const [p, k] = key.split('|'); const have = +store.have[k];
+    if (!(have >= 0) || store.have[k] === '' || store.have[k] == null) return;
+    const total = list.reduce((a, u) => a + u.count, 0);
+    if (total <= have) return;
+    const kit = kits[k], short = total - have;
+    const first = [], later = []; let used = 0;
+    list.forEach(u => { if (used + u.count <= have) { first.push(u.group); used += u.count; } else later.push(u.group); });
+    let line = dfNum(short).replace(/^./, m => m.toUpperCase()) + ' ' + (short === 1 ? kit.one : kit.label) + ' short at ' + kcTime(+p) + '.';
+    if (first.length && later.length) line += ' ' + kcJoin(first) + ' ' + kit.use[first.length > 1 ? 1 : 0] + ' first while ' + kcJoin(later) + ' ' + kit.meanwhile[later.length > 1 ? 1 : 0] + ', then swap.';
+    else line += ' Share in threes, or ' + kit.use[1] + ' in turns while the rest ' + kit.meanwhile[1] + '.';
+    clashes.push({ p: +p, kit: k, have, total, short, first, later, line });
+  });
+  clashes.sort((a, b) => a.p - b.p);
+  return { units, clashes, kits, store };
+}
+function kcRenderInto(box, nextDay, roster, copierLines){
+  let m; try { m = kcModel(nextDay, roster); } catch (e) { return; }
+  if (!m.units.length) return;
+  const wrap = el('div', { id: 'kitClashBox', class: 'kit-clash' });
+  m.clashes.forEach(c => wrap.append(el('p', { class: 'warn', 'data-kit-clash': c.kit + '|' + c.p }, '⚠ ' + c.line)));
+  if (copierLines && m.clashes.length) copierLines.splice(1, 0, ...m.clashes.map(c => 'Kit clash: ' + c.line));
+  const det = el('details', { id: 'kitCountsDetails' });
+  const unset = [...new Set(m.units.map(u => u.kit))].filter(k => m.store.have[k] == null || m.store.have[k] === '');
+  det.append(el('summary', {}, 'Shared kit tomorrow' + (unset.length ? (' · how many ' + unset.map(k => m.kits[k].label).join(' / ') + ' do you have?') : (m.clashes.length ? '' : ' · enough for everyone'))));
+  const kitsUsed = [...new Set(m.units.map(u => u.kit))];
+  kitsUsed.forEach(k => {
+    const row = el('div', { class: 'row' });
+    const id = 'kcHave_' + k;
+    const inp = el('input', { type: 'number', id, min: '0', max: '99', inputmode: 'numeric', style: 'width:5em', value: m.store.have[k] == null ? '' : String(m.store.have[k]) });
+    inp.onchange = () => { const st = kcRead(); const v = inp.value.trim(); if (v === '') delete st.have[k]; else st.have[k] = Math.max(0, Math.min(99, Math.round(+v) || 0)); mbmBatchWrite('Kit count', [{ key: 'mbm_kit_v1', value: st }]); renderTomorrowDrawer(); const d = $('kitCountsDetails'); if (d) d.open = true; $(id)?.focus(); };
+    row.append(el('label', { for: id }, 'How many ' + m.kits[k].label + ' you have'), inp);
+    det.append(row);
+    m.units.filter(u => u.kit === k).forEach(u => {
+      const line = el('div', { class: 'hint', 'data-kit-need': u.code + '|' + k + '|' + u.group });
+      line.append(document.createTextNode('P' + u.p + ' (' + kcTime(u.p) + ') ' + u.group + ' ' + u.subj + ': about ' + u.count + ' ' + (u.count === 1 ? m.kits[k].one : m.kits[k].label) + (u.auto ? ' (guessed from the lesson)' : '') + ' '));
+      const no = el('button', { type: 'button', 'data-kit-not-needed': u.code + '|' + k }, 'Not needed');
+      no.onclick = () => { const st = kcRead(); st.need[u.code] = { ...(st.need[u.code] || {}), [k]: 0 }; mbmBatchWrite('Kit not needed', [{ key: 'mbm_kit_v1', value: st }]); renderTomorrowDrawer(); const d = $('kitCountsDetails'); if (d) d.open = true; };
+      line.append(no);
+      det.append(line);
+    });
+  });
+  wrap.append(det);
+  box.append(wrap);
+}
+
 function renderTomorrowDrawer(now = new Date(), roster = buildRoster()){
   const nextDay = findNextSchoolDaySlots(now);
   const box = $('tomorrowList');
@@ -9133,6 +9464,7 @@ function renderTomorrowDrawer(now = new Date(), roster = buildRoster()){
   if (setM) return renderTomorrowDrawerFromSet(nextDay, setM, roster, tallies, box);
   let totalCopies = 0, totalEnlarged = 0, totalWordBank = 0;
   const copierLines = ['Copier list for ' + dayName + ' · Week ' + w + ' (' + slots.length + ' lessons) · estimated from the class list, no print set loaded'];
+  kcRenderInto(box, nextDay, roster, copierLines);
 
   slots.forEach(s => {
     const pupils = s.path === 'ALL' ? PATHWAYS.flatMap(p => roster.groups[p] || []) : (roster.groups[s.path] || []);
@@ -9200,6 +9532,7 @@ function renderTomorrowDrawerFromSet(nextDay, setM, roster, tallies, box){
   const badKeys = new Set((check ? check.problems : []).map(pr => pr.p + '|' + pr.n));
   const source = check ? 'from the checked set' : 'from the print set, PDFs not checked yet';
   const copierLines = ['Copier list for ' + dayName + ' · Week ' + w + ' (' + slots.length + ' lessons) · ' + source];
+  kcRenderInto(box, nextDay, roster, copierLines);
   let totPrint = 0, totHeld = 0, totSheets = 0, totRebuild = 0;
   items.forEach(item => {
     const s = item.slot;
@@ -10996,6 +11329,11 @@ function buildFullSafeBackup(roster = buildRoster()){
       watchSkills: (() => { const v = read('mbm_watch_skill_v1', null); return v && v.codes && typeof v.codes === 'object' ? deepRedactObjectPublic(v, roster) : null; })(),
       voiceCarry: (() => { const v = read('mbm_voice_carry_v1', null); return v && Array.isArray(v.items) ? deepRedactObjectPublic(v, roster) : null; })(),
       chances: (() => { const v = read('mbm_chances_v1', null); return v && Array.isArray(v.items) ? deepRedactObjectPublic(v, roster) : null; })(),
+      deferredSteps: (() => { const v = read('mbm_deferred_steps_v1', null); return v && Array.isArray(v.items) ? deepRedactObjectPublic(v, roster) : null; })(),
+      ownWords: (() => { const v = read('mbm_book_voice_v1', null); return v && Array.isArray(v.items) ? deepRedactObjectPublic(v, roster) : null; })(),
+      trials: (() => { const v = read('mbm_trials_v1', null); return v && Array.isArray(v.items) ? deepRedactObjectPublic(v, roster) : null; })(),
+      kit: (() => { const v = read('mbm_kit_v1', null); return v && typeof v === 'object' ? deepRedactObjectPublic(v, roster) : null; })(),
+      taskCodes: (() => { const v = read('mbm_task_codes_v1', null); return v && v.lessons && typeof v.lessons === 'object' ? deepRedactObjectPublic(v, roster) : null; })(),
       hinges: (() => { const v = read('mbm_hinge_v1', null); return v && v.lessons && typeof v.lessons === 'object' ? deepRedactObjectPublic(v, roster) : null; })(),
       followUps: (() => { const v = read('mbm_followups_v1', null); return v && typeof v === 'object' && !Array.isArray(v) && Array.isArray(v.items) ? deepRedactObjectPublic(v, roster) : null; })(),
       regAttendance: (() => { const v = read('mbm_reg_attendance_v1', null); return v && typeof v === 'object' && !Array.isArray(v) && v.days && typeof v.days === 'object' ? deepRedactObjectPublic({ version: 1, cfg: { closeTime: String(v.cfg?.closeTime || '09:40').slice(0, 5), autoApplyToday: v.cfg?.autoApplyToday !== false }, days: v.days }, roster) : null; })()
@@ -11112,6 +11450,11 @@ window.aaaRestoreSafeBackupObject = function(parsed, statusEl = $('backupStatus'
   if (d.watchSkills && typeof d.watchSkills === 'object' && d.watchSkills.codes && typeof d.watchSkills.codes === 'object' && !Array.isArray(d.watchSkills.codes)) write('mbm_watch_skill_v1', { version: 1, codes: d.watchSkills.codes });
   if (d.voiceCarry && typeof d.voiceCarry === 'object' && Array.isArray(d.voiceCarry.items)) write('mbm_voice_carry_v1', { version: 1, items: d.voiceCarry.items.filter(x => x && +x.n >= 1 && typeof x.ask === 'string').slice(-100) });
   if (d.chances && typeof d.chances === 'object' && Array.isArray(d.chances.items)) write('mbm_chances_v1', { version: 1, items: d.chances.items.filter(x => x && +x.n >= 1).slice(-100) });
+  if (d.deferredSteps && typeof d.deferredSteps === 'object' && Array.isArray(d.deferredSteps.items)) write('mbm_deferred_steps_v1', { version: 1, items: d.deferredSteps.items.filter(x => x && typeof x === 'object' && x.path && Array.isArray(x.waiting)).slice(-80) });
+  if (d.ownWords && typeof d.ownWords === 'object' && Array.isArray(d.ownWords.items)) write('mbm_book_voice_v1', { version: 1, items: d.ownWords.items.filter(x => x && +x.n >= 1 && typeof x.text === 'string').slice(-300) });
+  if (d.trials && typeof d.trials === 'object' && Array.isArray(d.trials.items)) write('mbm_trials_v1', { version: 1, items: d.trials.items.filter(x => x && +x.n >= 1 && typeof x.what === 'string').slice(-200) });
+  if (d.kit && typeof d.kit === 'object' && d.kit.have && typeof d.kit.have === 'object') write('mbm_kit_v1', { version: 1, have: d.kit.have, need: (d.kit.need && typeof d.kit.need === 'object') ? d.kit.need : {} });
+  if (d.taskCodes && typeof d.taskCodes === 'object' && d.taskCodes.lessons && typeof d.taskCodes.lessons === 'object' && !Array.isArray(d.taskCodes.lessons)) write('mbm_task_codes_v1', { version: 1, lessons: d.taskCodes.lessons });
   if (d.hinges && typeof d.hinges === 'object' && d.hinges.lessons && typeof d.hinges.lessons === 'object' && !Array.isArray(d.hinges.lessons)) write('mbm_hinge_v1', { version: 1, lessons: d.hinges.lessons, log: Array.isArray(d.hinges.log) ? d.hinges.log.slice(-200) : [] });
   if (d.observations && typeof d.observations === 'object' && Array.isArray(d.observations.items)) write('mbm_observations_v1', { v: 1, items: d.observations.items.filter(x => x && typeof x === 'object' && !Array.isArray(x)).slice(-400) });
   if (d.registerMap && typeof d.registerMap === 'object' && Array.isArray(d.registerMap.headers) && Number.isInteger(d.registerMap.idCol) && Number.isInteger(d.registerMap.markCol)) write('mbm_register_map_v1', d.registerMap);
@@ -11904,9 +12247,12 @@ function mbmReadHinges(){
 function mbmBuiltInHinges(){
   return {
     GROW_SCI_A2_W04_P2: { builtIn: true, ask: 'Unused lights: 300 min before, 90 min after. What is the % drop? A 70%  B 30%  C 233%  D 210%', items: [
-      { slip: 'Said 30% (did after ÷ before)', show: 'Both bars from zero. 90 min is what is LEFT (30%). The fall is the gap: 300 − 90 = 210 min. Find the % of the gap.', ask: 'Heating left on: 200 min before, 50 after. What % is left? What % fell?' },
-      { slip: 'Said 233% (divided by the after value)', show: 'Divide by where you STARTED. The before bar is 100%. 210 ÷ 300 × 100 = 70%.', ask: 'Taps running: 400 min before, 100 after. The fall is 300. Which number do you divide by? What % drop?' },
-      { slip: 'Said 210% (called the minutes a %)', show: '210 is minutes, not a %. Minutes fell ÷ before × 100 turns minutes into a %.', ask: 'A fall of 60 min from 120 min before. Is 60 minutes or %? Now turn it into a %.' }
+      { slip: 'Said 30% (did after ÷ before)', show: 'Both bars from zero. 90 min is what is LEFT (30%). The fall is the gap: 300 − 90 = 210 min. Find the % of the gap.', ask: 'Heating left on: 200 min before, 50 after. What % is left? What % fell?',
+        recap: { claim: '300 minutes down to 90 minutes is a 30% drop.', fix: 'It is a 70% drop.', wrong: ['It is a 233% drop.', 'It is a 210% drop.'], point: 'Find the fall first: 300 − 90 = 210. Then 210 ÷ 300 × 100 = 70%.', hint: 'Is 90 what fell, or what is left?', why: 'Why is 30% what is left, not what fell?' } },
+      { slip: 'Said 233% (divided by the after value)', show: 'Divide by where you STARTED. The before bar is 100%. 210 ÷ 300 × 100 = 70%.', ask: 'Taps running: 400 min before, 100 after. The fall is 300. Which number do you divide by? What % drop?',
+        recap: { claim: 'To find the % drop from 300 to 90, divide the fall by 90.', fix: 'Divide the fall by 300.', wrong: ['Divide the fall by 210.', 'Divide 90 by 300.'], point: 'A % change always compares with where you started: fall ÷ before × 100.', hint: 'Which number was there first?', why: 'Why does dividing by the after value give more than 100%?' } },
+      { slip: 'Said 210% (called the minutes a %)', show: '210 is minutes, not a %. Minutes fell ÷ before × 100 turns minutes into a %.', ask: 'A fall of 60 min from 120 min before. Is 60 minutes or %? Now turn it into a %.',
+        recap: { claim: 'Unused lighting fell by 210%.', fix: 'It fell by 210 minutes, which is 70%.', wrong: ['It fell by 30%.', 'It fell by 210 minutes, which is 210%.'], point: '210 is minutes. Divide by the before value and × 100 to turn it into a %.', hint: 'What unit is 210 in?', why: 'Why does a % need a before value?' } }
     ] }
   };
 }
@@ -18421,6 +18767,14 @@ function initPaperworkSection() {
     // Show unmatched Class record skill moves ONCE in an "Other progress" line (never repeated under targets)
     const otherCard = pwRenderOtherProgressCard(assignedCr.otherProgress, pupilLbl, roster);
     if (otherCard) frag.append(otherCard);
+    // Release 24: lines the pupil chose to put in their review, in their own words.
+    const bvLines = bvForReview(n, startISO, endISO);
+    if (bvLines.length) {
+      const vc = el('article', { class: 'pw-card', 'data-pw-own-words': '1' });
+      vc.append(el('h4', {}, pupilLbl + ' · In their own words'));
+      const ul = el('ul'); bvLines.forEach(t => ul.append(el('li', {}, pwIsShieldOn() ? redactPublic(t, roster) : t)));
+      vc.append(ul); frag.append(vc);
+    }
 
     // Collapsed past targets (changed / retired) with read-only auto Review & Evidence
     if (inactivePlanTargets.length) {
@@ -20693,6 +21047,7 @@ initPaperworkSection();
       startsBox.hidden = !need.length;
     } catch (e) { startsBox.hidden = true; }
     try { renderSinceLast(s, effPath); } catch (e) { $('aaaSinceLast').hidden = true; }
+    try { renderOpenCheck(); } catch (e) { $('aaaOpenCheck').hidden = true; }
     if ($('midAdultsBtn')) $('midAdultsBtn').hidden = s.path !== 'ALL';
     const counts = ($('morningListCounts')?.textContent || '').trim();
     const attention = nextUpRegisterAttention();
@@ -20727,7 +21082,7 @@ initPaperworkSection();
   function sinceLastModel(s, effPath){
     const prev = sinceLastPrevSlot(s, effPath);
     const fromBrief = typeof naForBrief === 'function' ? naForBrief(s, effPath) : null;
-    if (!prev && !fromBrief && !mbmFindStop(effPath, s.subject) && !vcFor(effPath, s.subject).length) return null;
+    if (!prev && !fromBrief && !mbmFindStop(effPath, s.subject) && !vcFor(effPath, s.subject).length && !obsRead().items.some(x => x.saw && x.path === effPath && x.subj === s.subject) && !dfOpenFor(effPath, s.subject, s).length && !trDueFor(effPath, s.subject).length) return null;
     const roster = buildRoster();
     const tag = list => list.slice(0, 4).map(n => pupilTag(n, roster)).join(', ') + (list.length > 4 ? (' +' + (list.length - 4)) : '');
     const items = [];
@@ -20755,6 +21110,16 @@ initPaperworkSection();
       }
     });
     vcFor(effPath, s.subject).forEach(v => items.push({ rank: 9.5, kind: 'voice', who: [v.n], voice: v, title: 'First on the board: ' + v.ask, why: pupilTag(v.n, roster) + ' asked for this' + (v.reply ? ('. Your reply: "' + v.reply + '"') : '') + '. Afterwards, ask them:', act: 'voice', btn: '' }));
+    // Release 25: what the TA saw against the shared success picture becomes the next teaching point.
+    try {
+      const sawList = obsRead().items.filter(x => x.saw && x.path === effPath && x.subj === s.subject && x.iso < dateISO(new Date())).sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
+      const ls = sawList[0];
+      if (ls) items.push({ rank: 7.2, kind: 'saw', who: [+ls.n], title: (ls.check || 'Check') + ': ' + pupilTag(+ls.n, roster), why: (ls.source === 'TA' ? 'The TA saw: "' : 'Seen: "') + ls.saw + '"' + (ls.success ? (' (success looks like: ' + ls.success + ').') : '.'), act: 'brief', btn: 'TA brief' });
+    } catch (e) {}
+    // Release 26: a trial adjustment that has had three attended lessons.
+    trDueFor(effPath, s.subject).slice(0, 1).forEach(x => items.push({ rank: 8.6, kind: 'trial', who: [+x.n], trial: x, title: 'Did this help enough to keep? ' + pupilTag(+x.n, roster) + ': ' + x.what, why: trEvidence(x).slice(-3).join('; ') || 'No dated observations yet.', act: 'trial', btn: '' }));
+    // Release 23: pupils whose practical step ran out of time go first.
+    dfOpenFor(effPath, s.subject, s).slice(0, 1).forEach(x => items.push({ rank: 9.7, kind: 'defer', who: x.waiting.slice(), defer: x, title: 'Set out first: ' + x.step + ' for ' + tag(x.waiting), why: dfLine(x) + ' Start with these, then carry on. Tap each one when done:', act: 'defer', btn: '' }));
     const stop = mbmFindStop(effPath, s.subject);
     if (stop) items.push({ rank: 10, kind: 'resume', stage: stop.stage, title: 'Pick up where we stopped' + (stop.stage ? (': start at ' + mbmStageLabel(stop.stage)) : ''), why: stop.line || '', act: 'resume', btn: 'Resume lesson' });
     const kept = midKeptFor(effPath, s.subject, (() => { try { return activeLessonCode(s, effPath); } catch (e) { return ''; } })());
@@ -20777,6 +21142,20 @@ initPaperworkSection();
     model.items.forEach(it => {
       const li = el('li', { 'data-since-kind': it.kind });
       li.append(el('b', {}, it.title), document.createTextNode(' '), el('span', { class: 'nu-why' }, it.why));
+      if (it.act === 'trial') {
+        li.append(document.createTextNode(' '), trDecisionButtons(it.trial, () => renderNextUpStrip()));
+        list.append(li);
+        return;
+      }
+      if (it.act === 'defer') {
+        it.who.forEach(n => {
+          const db = el('button', { type: 'button', 'data-defer-done': String(n) }, pupilTag(n, buildRoster()) + ' done');
+          db.onclick = () => { dfMarkDone(it.defer.id, n); renderNextUpStrip(); };
+          li.append(document.createTextNode(' '), db);
+        });
+        list.append(li);
+        return;
+      }
       if (it.act === 'voice') {
         [['helped', 'Helped'], ['else', 'Try something else'], ['pass', 'Pass']].forEach(([k, label]) => {
           const vb = el('button', { type: 'button', 'data-voice-outcome': k }, label);
@@ -20951,6 +21330,149 @@ initPaperworkSection();
     catch (e) { $('obsOutText').select(); $('obsOutNote').textContent = 'Selected: press Ctrl+C to copy.'; }
   });
   $('obsDetails')?.addEventListener('toggle', () => { if ($('obsDetails').open) { obsRenderForm(); obsAutoNext(); obsShowCarry(); } });
+  // Release 24 UI: the pupil's own line
+  const bvState = { how: 'typed', pending: null };
+  function bvFill(){
+    const ctx = obsSlotNow(), roster = buildRoster();
+    const group = ctx ? (roster.groups[ctx.eff] || []) : (roster.allPupils || []);
+    [['bvPupil'], ['trPupil']].forEach(([id]) => {
+      const sel = $(id); if (!sel) return;
+      const keep = sel.value || $('obsPupil')?.value || '';
+      sel.replaceChildren(el('option', { value: '' }, 'Choose a pupil'));
+      group.forEach(n => sel.append(el('option', { value: String(n) }, pupilTag(n, roster))));
+      if (keep && group.map(String).includes(keep)) sel.value = keep;
+    });
+    const subjSel = $('trSubj');
+    if (subjSel) {
+      const keep = subjSel.value || (ctx ? ctx.subj : '');
+      const subs = new Set();
+      try { DAYS.forEach(d => slotsOnDay(1, d, times).forEach(x => x.subject && subs.add(x.subject))); } catch (e) {}
+      if (ctx && ctx.subj) subs.add(ctx.subj);
+      subjSel.replaceChildren(el('option', { value: '' }, 'All lessons'));
+      [...subs].sort().forEach(sj => subjSel.append(el('option', { value: sj }, sj)));
+      subjSel.value = [...subs].includes(keep) ? keep : '';
+    }
+    const dl = $('trWhatList');
+    if (dl && !dl.children.length) OBS_HELPED.forEach(h => dl.append(el('option', { value: h })));
+    bvRenderList(); trRenderList();
+  }
+  function bvSetHow(h){
+    bvState.how = h;
+    document.querySelectorAll('#bvHow [data-bv-how]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.bvHow === h)));
+    const pass = h === 'pass';
+    $('bvText').disabled = pass;
+    $('bvShowBtn').textContent = pass ? 'Pass (nothing saved)' : 'Show them the wording';
+  }
+  function bvWording(){
+    let t = String($('bvText').value || '').trim().replace(/^what my book doesn'?t show is[:,\s…]*/i, '').replace(/^\.\.\.|^…/, '').trim();
+    return t ? ('What my book doesn\'t show is ' + (/^[A-Z][a-z]/.test(t) && !/^I\b/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t).replace(/[.!?]*$/, '.')) : '';
+  }
+  function bvShow(){
+    const n = +$('bvPupil').value;
+    if (bvState.how === 'pass') {
+      $('bvReadBack').hidden = true; bvState.pending = null; $('bvText').value = '';
+      $('bvStatus').textContent = 'Passed. Nothing saved, and that is fine.';
+      return;
+    }
+    if (!n) { $('bvStatus').textContent = 'Choose the pupil first.'; $('bvPupil').focus(); return; }
+    const w = bvWording();
+    if (!w) { $('bvStatus').textContent = 'Type their words first (or choose Pass).'; $('bvText').focus(); return; }
+    bvState.pending = { n, text: w, how: bvState.how };
+    $('bvQuote').textContent = '"' + w + '"';
+    $('bvReadBack').hidden = false; $('bvStatus').textContent = '';
+    $('bvYesBtn').focus({ preventScroll: true });
+  }
+  function bvSave(review){
+    const pd = bvState.pending; if (!pd) return;
+    const ctx = obsSlotNow();
+    const all = bvRead();
+    all.items.push({ id: 'bv_' + Date.now().toString(36), n: pd.n, text: pd.text, how: pd.how, review: !!review,
+      iso: ctx ? ctx.iso : dateISO(new Date()), path: ctx ? ctx.eff : '', subj: ctx ? ctx.subj : '', code: ctx ? ctx.code : '', ts: new Date().toISOString() });
+    all.items = all.items.slice(-300);
+    const r = mbmBatchWrite('Pupil\'s own line (' + (review ? 'in review' : 'kept here') + ')', [{ key: 'mbm_book_voice_v1', value: all }]);
+    if (!r.ok) { $('bvStatus').textContent = 'This device could not save that. Nothing changed.'; return; }
+    bvState.pending = null; $('bvReadBack').hidden = true; $('bvText').value = '';
+    $('bvStatus').textContent = review ? '✓ Saved in their words. It will show in their review.' : '✓ Saved in their words. Not in their review.';
+    bvRenderList();
+  }
+  function bvRenderList(){
+    const list = $('bvList'); if (!list) return;
+    const n = +$('bvPupil').value; list.replaceChildren();
+    if (!n) return;
+    bvRead().items.filter(x => +x.n === n).slice(-5).reverse().forEach(x => {
+      const li = el('li', { 'data-bv-id': x.id });
+      li.append(el('span', {}, naDateWords(x.iso) + ': "' + x.text + '" · ' + (x.review ? 'in their review' : 'not in their review') + ' '));
+      const t = el('button', { type: 'button', 'data-bv-toggle': x.id }, x.review ? 'Take out of review' : 'Put in review');
+      t.onclick = () => { const all = bvRead(); const it = all.items.find(i => i.id === x.id); if (!it) return; it.review = !it.review; mbmBatchWrite('Pupil\'s own line', [{ key: 'mbm_book_voice_v1', value: all }]); bvRenderList(); };
+      const d = el('button', { type: 'button', 'data-bv-del': x.id }, 'Remove');
+      d.onclick = () => { const all = bvRead(); all.items = all.items.filter(i => i.id !== x.id); mbmBatchWrite('Removed pupil\'s line', [{ key: 'mbm_book_voice_v1', value: all }]); bvRenderList(); };
+      li.append(t, document.createTextNode(' '), d);
+      list.append(li);
+    });
+  }
+  document.querySelectorAll('#bvHow [data-bv-how]').forEach(b => b.addEventListener('click', () => bvSetHow(b.dataset.bvHow)));
+  $('bvShowBtn')?.addEventListener('click', bvShow);
+  $('bvYesBtn')?.addEventListener('click', () => bvSave(true));
+  $('bvKeepBtn')?.addEventListener('click', () => bvSave(false));
+  $('bvChangeBtn')?.addEventListener('click', () => { $('bvReadBack').hidden = true; $('bvText').focus(); });
+  $('bvPupil')?.addEventListener('change', bvRenderList);
+
+  // Release 26 UI: trial adjustments
+  function trStart(status){
+    const n = +$('trPupil').value, what = String($('trWhat').value || '').trim().slice(0, 120);
+    if (!n) { $('trStatus').textContent = 'Choose the pupil first.'; $('trPupil').focus(); return; }
+    if (!what) { $('trStatus').textContent = 'Say what the adjustment is.'; $('trWhat').focus(); return; }
+    const ctx = obsSlotNow();
+    const all = trRead();
+    if (all.items.some(x => +x.n === n && x.what.toLowerCase() === what.toLowerCase() && (x.status === 'trial' || x.status === 'established' || x.status === 'kept'))) { $('trStatus').textContent = 'That is already recorded for this pupil.'; return; }
+    all.items.push({ id: 'tr_' + Date.now().toString(36), n, what: redactPublic(what, buildRoster()), subj: $('trSubj').value || '', started: ctx ? ctx.iso : dateISO(new Date()), status, extra: 0, made: new Date().toISOString() });
+    all.items = all.items.slice(-200);
+    if (!mbmBatchWrite(status === 'trial' ? 'Started a trial adjustment' : 'Recorded an established arrangement', [{ key: 'mbm_trials_v1', value: all }]).ok) { $('trStatus').textContent = 'This device could not save that.'; return; }
+    $('trWhat').value = '';
+    $('trStatus').textContent = status === 'trial' ? '✓ Trial started. You will be asked after three lessons they attend.' : '✓ Recorded as established. It stays and is not put up for review.';
+    trRenderList(); renderNextUpStrip();
+  }
+  function trDecisionButtons(x, after){
+    const wrap = el('span', { class: 'tr-acts' });
+    [['kept', 'Keep it'], ['dropped', 'Try something else'], ['more', 'Not sure: three more lessons']].forEach(([k, label]) => {
+      const b = el('button', { type: 'button', 'data-trial-act': k, 'data-trial-id': x.id }, label);
+      b.onclick = () => {
+        if (k === 'more') trSet(x.id, { extra: (+x.extra || 0) + 3 });
+        else trSet(x.id, { status: k, reviewed: dateISO(new Date()) });
+        if (k === 'dropped') { const d = $('obsDetails'); if (d) d.open = true; const tb = $('trialBox'); if (tb) tb.open = true; bvFill(); $('trPupil').value = String(x.n); $('trSubj').value = x.subj || ''; $('trWhat').focus({ preventScroll: true }); }
+        trRenderList(); if (after) after();
+      };
+      wrap.append(b, document.createTextNode(' '));
+    });
+    return wrap;
+  }
+  function trRenderList(){
+    const box = $('trList'); if (!box) return;
+    const roster = buildRoster(); box.replaceChildren();
+    const items = trRead().items.filter(x => x.status === 'trial' || x.status === 'established' || x.status === 'kept');
+    if (!items.length) { box.append(el('p', { class: 'hint' }, 'No adjustments recorded yet.')); return; }
+    items.forEach(x => {
+      const div = el('div', { class: 'tr-item', 'data-trial': x.id });
+      const where = x.subj || 'all lessons';
+      if (x.status === 'established') { div.append(el('b', {}, pupilTag(x.n, roster) + ' · ' + x.what), document.createTextNode(' · ' + where + ' · established, stays')); box.append(div); return; }
+      if (x.status === 'kept') { div.append(el('b', {}, pupilTag(x.n, roster) + ' · ' + x.what), document.createTextNode(' · ' + where + ' · kept after review (' + naDateWords(x.reviewed || x.started) + ')')); box.append(div); return; }
+      const att = trAttended(x), need = trNeeded(x);
+      div.append(el('b', {}, pupilTag(x.n, roster) + ' · ' + x.what), document.createTextNode(' · ' + where + ' · trial since ' + naDateWords(x.started) + ' · ' + Math.min(att, need) + ' of ' + need + ' lessons attended'));
+      if (att >= need) {
+        div.append(el('p', { class: 'tr-q' }, 'Did this help enough to keep?'));
+        const ev = trEvidence(x); const ul = el('ul');
+        (ev.length ? ev : ['No dated observations yet.']).forEach(t => ul.append(el('li', {}, t)));
+        div.append(ul, trDecisionButtons(x));
+      }
+      box.append(div);
+    });
+  }
+  $('trStartBtn')?.addEventListener('click', () => trStart('trial'));
+  $('trEstBtn')?.addEventListener('click', () => trStart('established'));
+  $('obsDetails')?.addEventListener('toggle', () => { if ($('obsDetails').open) bvFill(); });
+  window.__mbmVoiceLine = { read: bvRead, review: bvForReview, fill: bvFill };
+  window.__mbmTrial = { read: trRead, due: trDue, evidence: trEvidence, fill: bvFill };
+
   // Release 8: one-screen TA handover inside Room brief
   const TA_MOMENT_KEY = 'mbm_ta_moment_v1';
   function taMomentCtx(){
@@ -20977,25 +21499,31 @@ initPaperworkSection();
     const secondWatch = model ? (model.rows || []).filter(r => r.watch && +r.n !== +pick)[0] : null;
     who2.value = saved ? (saved.n2 ? String(saved.n2) : '') : (secondWatch ? String(secondWatch.n) : '');
     $('taMomentSkill').value = saved?.skill || wsSkillFor(ctx.code) || skill;
+    $('taMomentLabel').value = saved?.label || '';
+    $('taMomentSuccess').value = saved?.success || '';
     $('taMomentWhen').value = saved?.when || 'During modelling';
     $('taMomentLook').value = saved?.look || ('Whether they can do the key step of "' + skill + '" on their own.');
     $('taMomentPrompt').value = saved?.prompt || 'Point to the part that matters and ask one question. Then wait.';
     $('taMomentBack').value = saved?.back || 'Let them have the first go. Step back as soon as they have started.';
   }
-  function taMomentSave(){
+  function taMomentSave(pin){
     const ctx = taMomentCtx(); if (!ctx) return null;
     const all = taMomentRead();
     const n2raw = +$('taMomentWho2').value || 0;
     const skillTxt = $('taMomentSkill').value.trim();
     if (skillTxt && ctx.code) wsSkillSave(ctx.code, skillTxt);
-    const rec = { n: +$('taMomentWho').value || 0, n2: n2raw && n2raw !== (+$('taMomentWho').value || 0) ? n2raw : 0, skill: skillTxt, when: $('taMomentWhen').value, look: $('taMomentLook').value.trim(), prompt: $('taMomentPrompt').value.trim(), back: $('taMomentBack').value.trim(), subj: ctx.subj, code: ctx.code, iso: ctx.iso, ts: new Date().toISOString() };
+    const rec = { n: +$('taMomentWho').value || 0, n2: n2raw && n2raw !== (+$('taMomentWho').value || 0) ? n2raw : 0, skill: skillTxt, when: $('taMomentWhen').value, look: $('taMomentLook').value.trim(), prompt: $('taMomentPrompt').value.trim(), back: $('taMomentBack').value.trim(), label: $('taMomentLabel').value.trim(), success: $('taMomentSuccess').value.trim(), subj: ctx.subj, code: ctx.code, iso: ctx.iso, ts: new Date().toISOString() };
+    const prev = all[ctx.sitting] || {};
+    ['pinned', 'state', 'stateAt'].forEach(k => { if (prev[k] !== undefined) rec[k] = prev[k]; });
+    if (pin && rec.n) { rec.pinned = true; if (!rec.state || rec.state === 'closed') { rec.state = 'open'; rec.stateAt = rec.ts; } }
+    rec.path = ctx.eff; rec.p = ctx.s.p;
     all[ctx.sitting] = rec;
     const keys = Object.keys(all).sort(); while (keys.length > 60) delete all[keys.shift()];
     const r = mbmBatchWrite('TA handover moment', [{ key: TA_MOMENT_KEY, value: all }]);
     return r.ok ? rec : null;
   }
   function taMomentShow(){
-    const rec = taMomentSave();
+    const rec = taMomentSave(true);
     if (!rec) { $('taMomentStatus').textContent = 'This device could not save that.'; return; }
     if (!rec.n) { $('taMomentStatus').textContent = 'Choose who to watch first.'; return; }
     const ctx = taMomentCtx(), roster = buildRoster();
@@ -21004,12 +21532,16 @@ initPaperworkSection();
     $('taCardLook').textContent = rec.look;
     $('taCardPrompt').textContent = rec.prompt;
     $('taCardBack').textContent = rec.back;
+    $('taCardSuccess').textContent = rec.success || 'They do the key step on their own.';
     // Quiet way back in for a pupil who missed lessons: same task, their choice of how to answer, nothing announced.
     let missed = 0;
     try { const row = (buildBriefModel(ctx.s, roster).rows || []).find(r => +r.n === +rec.n); missed = row ? row.subjCatchups.length : 0; } catch (e) {}
     const stopRec = mbmFindStop(ctx.eff, ctx.subj);
     $('taCardResume').hidden = !stopRec;
     if (stopRec) $('taCardResume').textContent = 'Picking up where we stopped' + (stopRec.stage ? (' (' + mbmStageLabel(stopRec.stage) + ')') : '') + ': ' + (stopRec.line || 'start at ' + mbmStageLabel(stopRec.stage)) ;
+    const dfx = dfOpenFor(ctx.eff, ctx.subj, ctx.s)[0];
+    $('taCardDefer').hidden = !dfx;
+    if (dfx) $('taCardDefer').textContent = 'Set out first: ' + dfx.waiting.map(n => pupilTag(n, roster) + "'s").join(', ') + ' ' + String(dfx.everyone || 'work').replace(/^the /i, '') + ' for the ' + dfx.step + '. ' + dfLine(dfx);
     const wayIn = $('taCardWayIn');
     wayIn.hidden = !missed;
     if (missed) wayIn.textContent = 'Back after missing ' + missed + ' lesson' + (missed === 1 ? '' : 's') + '. Don\'t announce it. Offer the same task quietly: "Want to fix it, sketch it, or talk me through it?" They still get the interesting bit.';
@@ -21031,6 +21563,388 @@ initPaperworkSection();
   document.querySelectorAll('[data-brief-pane="handover"]').forEach(b => b.addEventListener('click', () => setTimeout(taMomentFill, 0)));
   ['taMomentWho', 'taMomentWho2', 'taMomentWhen'].forEach(id => $(id)?.addEventListener('change', () => { taMomentSave(); if (!$('taMomentCard').hidden) taMomentShow(); }));
   window.__mbmTa = { fill: taMomentFill, show: taMomentShow, read: taMomentRead };
+
+  // Release 19 + 25: a pinned check with one shared picture of success, a TA view (#ta) with
+  // Record what happened and Hand back, and an "X still open" line on your screen until it's recorded.
+  function tcCheckName(rec){ return rec.label || ((rec.skill || rec.subj || 'Lesson') + ' check'); }
+  function tcPupils(rec){ return [rec.n, rec.n2].filter(Boolean).map(Number); }
+  function tcRecordedFor(sitting){
+    const out = new Map();
+    obsRead().items.filter(x => x.sitting === sitting).forEach(x => { out.set(+x.n, x); });
+    return out;
+  }
+  function tcStatus(sitting, rec){
+    const got = tcRecordedFor(sitting);
+    const who = tcPupils(rec);
+    const done = who.filter(n => got.has(n));
+    const recorded = who.length > 0 && done.length === who.length;
+    return { who, done, recorded, open: !!rec.pinned && rec.state !== 'closed' && !recorded, handed: rec.state === 'handed' };
+  }
+  function tcSetState(sitting, state){
+    const all = read('mbm_ta_moment_v1', null) || {};
+    if (!all[sitting]) return false;
+    all[sitting] = { ...all[sitting], state, stateAt: new Date().toISOString() };
+    return mbmBatchWrite(state === 'handed' ? 'TA handed back' : (state === 'closed' ? 'Check closed' : 'Check reopened'), [{ key: 'mbm_ta_moment_v1', value: all }]).ok;
+  }
+  // Today's pinned checks that are still open, newest first.
+  function tcOpenToday(){
+    const all = read('mbm_ta_moment_v1', null) || {};
+    const today = dateISO(new Date());
+    return Object.entries(all).filter(([, r]) => r && r.iso === today && r.pinned)
+      .map(([sitting, rec]) => ({ sitting, rec, st: tcStatus(sitting, rec) }))
+      .filter(x => x.st.open)
+      .sort((a, b) => String(b.rec.ts).localeCompare(String(a.rec.ts)));
+  }
+  function renderOpenCheck(){
+    const box = $('aaaOpenCheck'); if (!box) return;
+    const list = tcOpenToday();
+    box.replaceChildren();
+    if (!list.length) { box.hidden = true; return; }
+    const roster = buildRoster();
+    list.slice(0, 2).forEach(({ sitting, rec, st }) => {
+      const left = st.who.filter(n => !st.done.includes(n));
+      const line = el('p', { 'data-open-check': sitting });
+      line.append(el('b', {}, tcCheckName(rec) + (st.handed ? ' handed back, not recorded yet' : ' still open')),
+        document.createTextNode(' · P' + (rec.p || '') + ' ' + (rec.subj || '') + ' · ' + left.map(n => pupilTag(n, roster)).join(', ')));
+      const row = el('div', { class: 'row' });
+      const rb = el('button', { type: 'button', 'data-open-check-record': sitting }, 'Record it');
+      rb.onclick = () => openTaView(sitting);
+      const nb = el('button', { type: 'button', 'data-open-check-later': sitting }, "Didn't get to see it");
+      nb.onclick = () => {
+        left.forEach(n => {
+          obsAdd({ n, did: rec.skill || rec.subj, skill: rec.skill || rec.subj, helped: [], how: 'notseen', words: '', next: 'Check this next lesson.', iso: rec.iso, path: rec.path, subj: rec.subj, code: rec.code, sitting, source: 'Teacher', check: tcCheckName(rec) });
+          naAskRecheck(n, rec.subj, rec.skill || rec.subj);
+        });
+        renderOpenCheck();
+      };
+      row.append(rb, nb);
+      line.append(row);
+      box.append(line);
+    });
+    box.hidden = false;
+  }
+  // The TA view: one screen, big buttons, nothing else to navigate.
+  var tcViewSitting;
+  function tcViewTarget(){
+    if (tcViewSitting) { const r = (read('mbm_ta_moment_v1', null) || {})[tcViewSitting]; if (r) return { sitting: tcViewSitting, rec: r }; }
+    const ctx = taMomentCtx();
+    const all = read('mbm_ta_moment_v1', null) || {};
+    if (ctx && all[ctx.sitting] && all[ctx.sitting].pinned) return { sitting: ctx.sitting, rec: all[ctx.sitting] };
+    const open = tcOpenToday()[0];
+    return open ? { sitting: open.sitting, rec: open.rec } : null;
+  }
+  function renderTaView(){
+    const body = $('taViewBody'); if (!body) return;
+    body.replaceChildren();
+    const t = tcViewTarget();
+    if (!t) {
+      body.append(el('p', {}, 'Nothing pinned for you right now. The teacher pins a check from Room brief › TA & observer sheets.'));
+      return;
+    }
+    const { sitting, rec } = t, roster = buildRoster(), st = tcStatus(sitting, rec);
+    const card = el('section', { class: 'ta-check', 'data-ta-view-check': sitting });
+    card.append(el('h3', {}, tcCheckName(rec) + ' · P' + (rec.p || '') + ' ' + (rec.subj || '')));
+    const dl = el('dl');
+    const add = (k, v) => { if (v) dl.append(el('dt', {}, k), el('dd', {}, v)); };
+    add('Who', st.who.map(n => pupilTag(n, roster)).join(' and '));
+    add('When', rec.when);
+    add('Watch for', rec.look);
+    add('Success looks like', rec.success || 'They do the key step on their own.');
+    add("If they're stuck", rec.prompt);
+    add('Step back', rec.back);
+    const dfv = dfOpenFor(rec.path, rec.subj, null).filter(x => x.iso < (rec.iso || dateISO(new Date())))[0];
+    if (dfv) add('Set out first', dfv.waiting.map(n => pupilTag(n, roster)).join(', ') + ': ' + dfv.step + ' (ran out of time last practical)');
+    card.append(dl);
+    const recd = tcRecordedFor(sitting);
+    st.who.forEach(n => {
+      const wrap = el('div', { class: 'ta-card-pupil', 'data-ta-view-pupil': String(n) });
+      wrap.append(el('p', { class: 'ta-pupil-h' }, 'Record what happened · ' + pupilTag(n, roster)));
+      const prev = recd.get(n);
+      const saw = el('input', { type: 'text', maxlength: '160', id: 'taViewSaw' + n, 'aria-label': 'What you saw for ' + pupilTag(n, roster) + ' (optional)', placeholder: 'What you saw (optional), e.g. Stopped on cue; restarted during the gap' });
+      const note = el('p', { class: 'hint', role: 'status' });
+      if (prev) note.textContent = '✓ Recorded: ' + (OBS_HOW[prev.how] || prev.how) + (prev.saw ? (' · "' + prev.saw + '"') : '') + '.';
+      const taps = el('div', { class: 'ta-v-taps', role: 'group', 'aria-label': 'What happened for ' + pupilTag(n, roster) });
+      [['indep', 'Did it on their own'], ['prompt', 'Did it after a prompt'], ['notseen', "Didn't get to see"]].forEach(([how, label]) => {
+        const b = el('button', { type: 'button', 'data-ta-view-tap': how, 'data-ta-view-n': String(n), 'aria-pressed': String(!!prev && prev.how === how) }, label);
+        b.onclick = () => {
+          const cur = tcRecordedFor(sitting).get(n);
+          if (cur) wsRemoveObs(cur.id);
+          const item = obsAdd({ n, did: rec.skill || rec.subj, skill: rec.skill || rec.subj, helped: [], how, words: '', saw: saw.value.trim(), next: how === 'notseen' ? 'Check this next lesson.' : (how === 'prompt' ? 'Give them the first go before prompting.' : 'Move on; offer a stretch.'),
+            iso: rec.iso, path: rec.path, subj: rec.subj, code: rec.code, sitting, source: 'TA', moment: rec.when, check: tcCheckName(rec), success: rec.success || '' });
+          if (!item) { note.textContent = 'This laptop could not save that. Nothing changed.'; return; }
+          if (how === 'notseen') naAskRecheck(n, rec.subj, rec.skill || rec.subj);
+          renderTaView(); renderOpenCheck();
+        };
+        taps.append(b);
+      });
+      wrap.append(saw, taps, note);
+      if (prev) {
+        const u = el('button', { type: 'button', 'data-ta-view-undo': String(n) }, 'Undo');
+        u.onclick = () => { wsRemoveObs(prev.id); renderTaView(); renderOpenCheck(); };
+        wrap.append(u);
+      }
+      card.append(wrap);
+    });
+    const after = tcStatus(sitting, rec);
+    const foot = el('div', { class: 'row' });
+    const hb = el('button', { type: 'button', class: after.recorded ? '' : 'primary', id: 'taViewHandBtn' }, after.recorded ? 'Done · back to the teacher' : 'Hand back to the teacher');
+    hb.onclick = () => {
+      if (!after.recorded) tcSetState(sitting, 'handed');
+      closeTaView();
+    };
+    foot.append(hb);
+    card.append(foot, el('p', { class: 'hint' }, after.recorded ? 'All recorded. The teacher sees it with today\'s date.' : 'If you get called away, hand back. The teacher\'s screen keeps showing this check as open.'));
+    body.append(card);
+  }
+  function openTaView(sitting){
+    tcViewSitting = sitting || '';
+    if (location.hash !== '#ta') { try { history.replaceState(null, '', '#ta'); } catch (e) {} }
+    $('taView').hidden = false;
+    document.body.classList.add('ta-view-on');
+    renderTaView();
+    $('taViewTitle')?.focus?.();
+  }
+  function closeTaView(){
+    $('taView').hidden = true;
+    document.body.classList.remove('ta-view-on');
+    tcViewSitting = '';
+    if (location.hash === '#ta') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+    renderOpenCheck();
+  }
+  $('taViewTitle')?.setAttribute('tabindex', '-1');
+  $('taViewCloseBtn')?.addEventListener('click', closeTaView);
+  $('taOpenViewBtn')?.addEventListener('click', () => { const ctx = taMomentCtx(); openTaView(ctx ? ctx.sitting : ''); });
+  $('taView')?.addEventListener('keydown', e => { if (e.key === 'Escape') closeTaView(); });
+  function taViewOnHash(){ if (location.hash === '#ta') openTaView(''); else if (!$('taView').hidden) closeTaView(); }
+  window.addEventListener('hashchange', taViewOnHash);
+  setTimeout(taViewOnHash, 0);
+  window.__mbmTaView = { open: openTaView, close: closeTaView, status: tcStatus, openToday: tcOpenToday, setState: tcSetState };
+
+  // Release 21: one task code links the pupil's help page and your evidence screen.
+  // The pupil types the help address (pupil laptops can't scan); the QR on the card is a staff extra
+  // that opens the same help page and carries the task code. Typing or scanning it here opens
+  // "record against this task" with the lesson and task already chosen. No pupil data in any code.
+  const TC_HELP = { answer: 'Write your answer', bridge: 'Build a card bridge', calm: 'Two minute reset', change: 'Try one change', check: 'Check my work', cue: 'Follow a start and stop cue', follow: 'Follow a guide in order', gridmap: 'Read a grid map', kitchen: 'Get ready to cook safely', model: 'Label a model', pace: 'One bit at a time', private: 'Ask for help in private', record: 'Record what happened', roleplay: 'Quiet-station role plays', safer: 'Plan a safer step', snack: 'Plan a healthy snack', source: 'What does my source show?', testclue: 'Choose using a test clue', toptip: 'Write a top tip with a reason', weigh: 'Weigh up a science question', scales: 'Kit: use the scales', measure: 'Kit: measure accurately', setup: 'Kit: set up my tray' };
+  const TC_KITS = ['scales', 'measure', 'setup'];
+  const TC_SITE = 'madebymatt.uk/Lessons/help/';
+  function tcRegRead(){ const r = read('mbm_task_codes_v1', null); return (r && r.lessons && typeof r.lessons === 'object') ? r : { version: 1, lessons: {} }; }
+  function tcTasksFor(code){
+    const saved = tcRegRead().lessons[code];
+    if (saved && Array.isArray(saved.tasks) && saved.tasks.length) return saved.tasks;
+    return [{ t: 1, label: 'Independent task', help: 'answer', step: 0, kits: [] }];
+  }
+  function tcPathOf(code){ const m = String(code).match(/(?:^|_)(BUILD|GROW|LAUNCH)(?:_|$)/); return m ? m[1] : ''; }
+  // Deterministic, readable short code: G-SCI-W4P2-T1. Same lesson code, same short code on any device.
+  function tcShort(code, t){
+    const parts = String(code || '').toUpperCase().split('_');
+    const path = tcPathOf(code);
+    let wk = '', lp = '';
+    const subj = [];
+    parts.forEach(x => {
+      if (x === path || /^A\d$/.test(x)) return;
+      if (/^W\d+$/.test(x)) { wk = 'W' + (+x.slice(1)); return; }
+      if (/^[PL]\d+$/.test(x)) { lp = x[0] + (+x.slice(1)); return; }
+      subj.push(x);
+    });
+    return [path ? path[0] : 'C', subj.join('').slice(0, 6), wk + lp, 'T' + (+t || 1)].filter(Boolean).join('-');
+  }
+  function tcKnownCodes(){
+    const set = new Set(Object.keys(typeof C1_CARD_META === 'object' ? C1_CARD_META : {}));
+    Object.keys(tcRegRead().lessons).forEach(k => set.add(k));
+    try { const ctx = obsSlotNow(); if (ctx && ctx.code) set.add(ctx.code); } catch (e) {}
+    return [...set];
+  }
+  // Accepts a short code, a full code with .T1, or a help address carrying ?t=.
+  function tcResolve(raw){
+    let txt = String(raw || '').trim();
+    if (!txt) return null;
+    const um = txt.match(/[?&]t=([^&#\s]+)/i);
+    if (um) { try { txt = decodeURIComponent(um[1]); } catch (e) { txt = um[1]; } }
+    const norm = txt.toUpperCase().replace(/\s+/g, '').replace(/[–—]/g, '-');
+    const full = norm.match(/^([A-Z0-9_]+?)[.\-]T(\d+)$/);
+    const codes = tcKnownCodes();
+    if (full && codes.includes(full[1])) return tcTaskRec(full[1], +full[2]);
+    for (const code of codes) {
+      const tasks = tcTasksFor(code);
+      for (const tk of tasks) if (tcShort(code, tk.t).replace(/-/g, '') === norm.replace(/-/g, '')) return tcTaskRec(code, tk.t);
+    }
+    return null;
+  }
+  function tcTaskRec(code, t){
+    const task = tcTasksFor(code).find(x => +x.t === +t) || { t, label: 'Task ' + t, help: 'answer', step: 0, kits: [] };
+    return { code, t: +t, task, short: tcShort(code, t), title: c1PlainTitle(code) || code, path: tcPathOf(code) };
+  }
+  function tcHelpUrl(rec, withScheme){
+    const step = +rec.task.step || 0;
+    return (withScheme ? 'https://' : '') + TC_SITE + (rec.task.help || 'answer') + '/' + (withScheme ? ('?t=' + encodeURIComponent(rec.short) + (step ? ('#tw-' + step) : '')) : '');
+  }
+  function tcGroupFor(rec){
+    const roster = buildRoster();
+    if (rec.path && roster.groups[rec.path]) return roster.groups[rec.path];
+    return roster.allPupils || [].concat(...Object.values(roster.groups || {}));
+  }
+  var tcPick;
+  function renderTcEvidence(rec){
+    const body = $('tcEvidenceBody'); if (!body) return;
+    body.replaceChildren();
+    if (!rec) return;
+    const roster = buildRoster();
+    const head = el('p', { 'data-tc-open': rec.short });
+    head.append(el('b', {}, rec.short), document.createTextNode(' · ' + (rec.path ? rec.path + ' ' : '') + rec.title + ' · ' + rec.task.label));
+    body.append(head, el('p', { class: 'hint' }, 'Tap the pupil, then what you saw. It saves straight away with today\'s date.'));
+    const pupils = el('div', { class: 'tc-pupils', role: 'group', 'aria-label': 'Pupil' });
+    const recDiv = el('div', { id: 'tcRecordBox' });
+    tcGroupFor(rec).forEach(n => {
+      const b = el('button', { type: 'button', 'data-tc-pupil': String(n), 'aria-pressed': String(tcPick === n) }, pupilTag(n, roster));
+      b.onclick = () => { tcPick = n; pupils.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderTcRecord(rec, n, recDiv); };
+      pupils.append(b);
+    });
+    body.append(pupils, recDiv);
+    if (tcPick && tcGroupFor(rec).includes(tcPick)) renderTcRecord(rec, tcPick, recDiv);
+  }
+  function renderTcRecord(rec, n, box){
+    box.replaceChildren();
+    const roster = buildRoster();
+    const iso = dateISO(new Date());
+    const prev = obsRead().items.filter(x => +x.n === +n && x.taskCode === rec.short && x.iso === iso).slice(-1)[0];
+    const saw = el('input', { type: 'text', id: 'tcSaw', maxlength: '160', 'aria-label': 'What you saw (optional)', placeholder: 'What you saw (optional)' });
+    const how = el('div', { class: 'tc-how', role: 'group', 'aria-label': 'What you saw for ' + pupilTag(n, roster) });
+    const note = el('p', { class: 'hint', role: 'status' });
+    if (prev) note.textContent = '✓ Already recorded today: ' + (OBS_HOW[prev.how] || prev.how) + (prev.saw ? (' · "' + prev.saw + '"') : '') + '. Tap again to change it.';
+    Object.entries(OBS_HOW).forEach(([k, label]) => {
+      const b = el('button', { type: 'button', 'data-tc-how': k, 'aria-pressed': String(!!prev && prev.how === k) }, label);
+      b.onclick = () => {
+        const cur = obsRead().items.filter(x => +x.n === +n && x.taskCode === rec.short && x.iso === iso).slice(-1)[0];
+        if (cur) wsRemoveObs(cur.id);
+        const ctx = obsSlotNow();
+        const item = obsAdd({ n, did: rec.task.label + ' (' + rec.title + ')', skill: rec.task.label, helped: [], how: k, words: '', saw: saw.value.trim(),
+          next: k === 'notseen' ? 'Check this next lesson.' : (k === 'indep' ? 'Move on; offer a stretch.' : 'Give them the first go before prompting.'),
+          iso, path: rec.path || (ctx ? ctx.eff : ''), subj: ctx && ctx.code === rec.code ? ctx.subj : (rec.title), code: rec.code, task: rec.t, taskCode: rec.short,
+          sitting: ctx && ctx.code === rec.code ? (typeof c1SittingId === 'function' ? c1SittingId(ctx.s, ctx.eff) : '') : '', source: 'Teacher' });
+        if (!item) { note.textContent = 'This device could not save that. Nothing changed.'; return; }
+        renderTcRecord(rec, n, box);
+        const u = el('button', { type: 'button', id: 'tcUndoBtn' }, 'Undo');
+        u.onclick = () => { if (wsRemoveObs(item.id)) renderTcRecord(rec, n, box); };
+        box.querySelector('[role=status]').append(document.createTextNode(' '), u);
+      };
+      how.append(b);
+    });
+    box.append(saw, how, note);
+  }
+  function tcOpen(raw){
+    const rec = tcResolve(raw);
+    const note = $('tcCodeNote');
+    if (!rec) { note.textContent = 'No lesson task matches "' + String(raw || '').trim() + '". Check the code on the sheet.'; renderTcEvidence(null); return null; }
+    note.textContent = '';
+    $('tcCodeInput').value = rec.short;
+    renderTcEvidence(rec);
+    return rec;
+  }
+  $('tcCodeGo')?.addEventListener('click', () => tcOpen($('tcCodeInput').value));
+  $('tcCodeInput')?.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); tcOpen($('tcCodeInput').value); } });
+  // Scanning needs a camera and a browser that reads QR codes; otherwise the typed code does the same job.
+  var tcStream;
+  if ('BarcodeDetector' in window && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) $('tcScanBtn').hidden = false;
+  function tcStopScan(){ try { (tcStream?.getTracks() || []).forEach(t => t.stop()); } catch (e) {} tcStream = null; $('tcScanBox').hidden = true; }
+  $('tcScanStop')?.addEventListener('click', tcStopScan);
+  $('tcScanBtn')?.addEventListener('click', async () => {
+    try {
+      const det = new BarcodeDetector({ formats: ['qr_code'] });
+      tcStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      const v = $('tcScanVideo'); v.srcObject = tcStream; $('tcScanBox').hidden = false; await v.play();
+      const tick = async () => {
+        if (!tcStream) return;
+        try { const found = await det.detect(v); if (found && found[0]) { const raw = found[0].rawValue; tcStopScan(); tcOpen(raw); return; } } catch (e) {}
+        setTimeout(tick, 250);
+      };
+      tick();
+    } catch (e) { tcStopScan(); $('tcCodeNote').textContent = 'The camera could not start here. Type the code from the sheet instead.'; }
+  });
+  // Editor: the tasks for the lesson on now (or the one you opened), each with its help page, step and kit.
+  function tcEditCode(){ const ctx = obsSlotNow(); return ctx && ctx.code ? ctx.code : ''; }
+  function renderTcEdit(){
+    const box = $('tcEditBody'); if (!box) return;
+    box.replaceChildren();
+    const code = tcEditCode();
+    if (!code) { box.append(el('p', { class: 'hint' }, 'No lesson code for the lesson on now.')); return; }
+    box.append(el('p', { class: 'hint' }, c1PlainTitle(code) || code));
+    const tasks = tcTasksFor(code).map(x => ({ ...x, kits: Array.isArray(x.kits) ? x.kits.slice() : [] }));
+    const list = el('div');
+    const draw = () => {
+      list.replaceChildren();
+      tasks.forEach((tk, i) => {
+        const row = el('div', { class: 'tc-task', 'data-tc-task': String(tk.t) });
+        row.append(el('p', { style: 'margin:0;font-weight:700' }, tcShort(code, tk.t)));
+        const g = el('div', { class: 'slot-grid' });
+        const lab = el('input', { type: 'text', maxlength: '60', id: 'tcLabel' + i }); lab.value = tk.label || ''; lab.oninput = () => { tk.label = lab.value; };
+        const sel = el('select', { id: 'tcHelp' + i }); Object.entries(TC_HELP).forEach(([k, v]) => sel.append(el('option', { value: k }, v + ' (' + k + ')'))); sel.value = tk.help || 'answer'; sel.onchange = () => { tk.help = sel.value; };
+        const st = el('input', { type: 'number', min: '0', max: '12', id: 'tcStep' + i }); st.value = String(+tk.step || 0); st.oninput = () => { tk.step = Math.max(0, Math.min(12, +st.value || 0)); };
+        const d1 = el('div'); d1.append(el('label', { for: 'tcLabel' + i }, 'Task'), lab);
+        const d2 = el('div'); d2.append(el('label', { for: 'tcHelp' + i }, 'Help page'), sel);
+        const d3 = el('div'); d3.append(el('label', { for: 'tcStep' + i }, 'Open at step (0 = start)'), st);
+        g.append(d1, d2, d3);
+        const kits = el('div', { class: 'row', role: 'group', 'aria-label': 'Kit this task uses' });
+        TC_KITS.forEach(k => {
+          const kb = el('button', { type: 'button', 'aria-pressed': String(tk.kits.includes(k)), 'data-tc-kit': k }, TC_HELP[k].replace(/^Kit: /, ''));
+          kb.onclick = () => { const on = tk.kits.includes(k); tk.kits = on ? tk.kits.filter(x => x !== k) : tk.kits.concat([k]); kb.setAttribute('aria-pressed', String(!on)); };
+          kits.append(kb);
+        });
+        const rm = el('button', { type: 'button' }, 'Remove task');
+        rm.onclick = () => { if (tasks.length > 1) { tasks.splice(i, 1); draw(); } };
+        row.append(g, el('p', { class: 'obs-label' }, 'Kit it uses (its help address goes on the card)'), kits, rm);
+        list.append(row);
+      });
+    };
+    draw();
+    const addB = el('button', { type: 'button', id: 'tcAddTask' }, 'Add a task');
+    addB.onclick = () => { const t = Math.max(0, ...tasks.map(x => +x.t)) + 1; tasks.push({ t, label: 'Task ' + t, help: 'answer', step: 0, kits: [] }); draw(); };
+    const saveB = el('button', { type: 'button', class: 'primary', id: 'tcSaveTasks' }, 'Save task codes');
+    const note = el('p', { class: 'hint', role: 'status' });
+    saveB.onclick = () => {
+      const all = tcRegRead();
+      const lessons = { ...all.lessons, [code]: { tasks: tasks.map(x => ({ t: +x.t, label: String(x.label || '').trim() || ('Task ' + x.t), help: TC_HELP[x.help] ? x.help : 'answer', step: +x.step || 0, kits: x.kits.filter(k => TC_KITS.includes(k)) })), saved: new Date().toISOString() } };
+      note.textContent = mbmBatchWrite('Task codes', [{ key: 'mbm_task_codes_v1', value: { version: 1, lessons } }]).ok ? '✓ Saved.' : 'This device could not save that.';
+    };
+    const cardsB = el('button', { type: 'button', id: 'tcPrintCards' }, 'Save task code cards to print');
+    cardsB.onclick = () => { saveB.click(); tcDownloadCards(code); };
+    const kitB = el('button', { type: 'button', id: 'tcPrintKit' }, 'Save kit labels to print');
+    kitB.onclick = () => tcDownloadKitLabels();
+    const row = el('div', { class: 'row' }); row.append(addB, saveB, cardsB, kitB);
+    box.append(list, row, note);
+  }
+  $('tcCodesEdit')?.addEventListener('toggle', () => { if ($('tcCodesEdit').open) renderTcEdit(); });
+  // Cards: big short code, the help address to type, the step, any kit address, and the QR as a staff extra.
+  function tcCardsHtml(code){
+    const tasks = tcTasksFor(code);
+    const title = c1PlainTitle(code) || code;
+    const cards = tasks.map(tk => {
+      const rec = tcTaskRec(code, tk.t);
+      const kitLines = (tk.kits || []).filter(k => TC_KITS.includes(k)).map(k => '<p class="kit">Kit help: <b>' + escapeHTML(TC_SITE + k) + '</b></p>').join('');
+      const qr = mbmQrSvg(tcHelpUrl(rec, true));
+      return '<section class="card"><div class="txt"><p class="code">' + escapeHTML(rec.short) + '</p><p>' + escapeHTML(rec.task.label) + '</p><p>Stuck? Type <b>' + escapeHTML(tcHelpUrl(rec, false)) + '</b>' + (+tk.step ? (' and go to step ' + (+tk.step)) : '') + '</p>' + kitLines + '</div>' + (qr ? ('<div class="qr" aria-label="Help code">' + qr + '<p>Scan for help</p></div>') : '') + '</section>';
+    }).join('');
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Task code cards</title>'
+      + '<style>html{background:#fff}body{font:17px/1.4 system-ui,sans-serif;color:#18283b;margin:12mm}h1{font-size:18px}.card{display:flex;gap:12px;justify-content:space-between;align-items:center;border:2px solid #153e64;border-radius:10px;padding:10px 12px;margin:0 0 10px;break-inside:avoid}.code{font:700 28px/1.1 ui-monospace,monospace;letter-spacing:1px;margin:0 0 4px}.card p{margin:2px 0}.kit{font-size:15px}.qr{text-align:center;width:34mm}.qr svg{width:32mm;height:32mm}.qr p{font-size:12px}</style></head><body>'
+      + '<h1>' + escapeHTML(title) + ' · task codes</h1>' + cards + '<p style="font-size:12px">Made by Matt · no pupil names or answers on these cards.</p></body></html>';
+  }
+  function tcDownloadCards(code){ downloadFile(new File([tcCardsHtml(code)], 'TASK_CODES_' + code + '.html', { type: 'text/html;charset=utf-8' })); }
+  function tcKitLabelsHtml(){
+    const labs = TC_KITS.map(k => { const url = 'https://' + TC_SITE + k + '/'; const qr = mbmQrSvg(url); return '<section class="lab"><p class="name">' + escapeHTML(TC_HELP[k].replace(/^Kit: /, '')) + '</p><p>Type <b>' + escapeHTML(TC_SITE + k) + '</b></p>' + (qr ? ('<div class="qr">' + qr + '</div>') : '') + '</section>'; }).join('');
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kit help labels</title>'
+      + '<style>html{background:#fff}body{font:16px/1.35 system-ui,sans-serif;color:#18283b;margin:12mm}.lab{display:inline-block;vertical-align:top;width:58mm;border:2px solid #153e64;border-radius:10px;padding:8px;margin:0 6px 8px 0;text-align:center;break-inside:avoid}.name{font:700 22px/1.1 system-ui,sans-serif;margin:0 0 4px}.qr svg{width:30mm;height:30mm}</style></head><body>'
+      + '<h1 style="font-size:18px">Kit help labels · stick one on each tray</h1>' + labs + '<p style="font-size:12px">Made by Matt</p></body></html>';
+  }
+  function tcDownloadKitLabels(){ downloadFile(new File([tcKitLabelsHtml()], 'KIT_HELP_LABELS.html', { type: 'text/html;charset=utf-8' })); }
+  function tcOnHash(){
+    const m = location.hash.match(/^#task=(.+)$/);
+    if (!m) return;
+    const d = $('obsDetails'); if (d) d.open = true;
+    let raw = m[1]; try { raw = decodeURIComponent(raw); } catch (e) {}
+    setTimeout(() => { tcOpen(raw); $('tcCodeInput')?.scrollIntoView?.({ block: 'center' }); }, 0);
+  }
+  window.addEventListener('hashchange', tcOnHash);
+  setTimeout(tcOnHash, 0);
+  window.__mbmTask = { short: tcShort, resolve: tcResolve, open: tcOpen, cardsHtml: tcCardsHtml, kitLabelsHtml: tcKitLabelsHtml, helpUrl: tcHelpUrl, tasks: tcTasksFor };
 
   // Release 16: the skill you're watching for, two taps per pupil, the bell count, next time, another chance.
   function wsSkillRead(){ const r = read('mbm_watch_skill_v1', null); return (r && typeof r === 'object' && r.codes) ? r : { version: 1, codes: {} }; }
@@ -21416,6 +22330,73 @@ initPaperworkSection();
     panel.append(ta, row, note);
   }
 
+
+  // Release 20: "Use in recap". Today's slip becomes a Keep It or Fix It? card for tutor time.
+  // Only the statement, the fix, the wrong fixes and the teaching point travel: no names, no answers.
+  function rcRead(){ const r = read('mbm_recap_queue_v1', null); return (r && Array.isArray(r.items)) ? r : { version: 1, items: [] }; }
+  function rcWrite(items, label){ return mbmBatchWrite(label, [{ key: 'mbm_recap_queue_v1', value: { version: 1, items: items.slice(-30) } }]).ok; }
+  function rcWaiting(){ return rcRead().items.filter(x => !x.saved); }
+  function rcFile(){
+    const roster = buildRoster();
+    const clean = t => redactPublic(String(t || '').trim(), roster).replace(/\b(?:pupil\s*\d+|P\d{2})\b/gi, 'someone').slice(0, 200);
+    const cards = rcWaiting().map(x => ({ claim: clean(x.claim), fix: clean(x.fix), wrong: (x.wrong || []).map(clean).filter(Boolean).slice(0, 2), point: clean(x.point), hint: clean(x.hint), why: clean(x.why), subject: clean(x.subj) }));
+    return { format: 'mbm-recap-cards', version: 1, made: dateISO(new Date()), cards };
+  }
+  function midRecapRow(ctx, h){
+    const wrap = el('div', { id: 'midRecap', class: 'nu-recap' });
+    wrap.append(el('p', { class: 'obs-label' }, 'Use in recap (Keep It or Fix It? at tutor time)'));
+    const row = el('div', { class: 'row', role: 'group', 'aria-label': 'Use a slip in recap' });
+    const form = el('div', { id: 'midRecapForm', hidden: '' });
+    const status = el('p', { class: 'hint', role: 'status', id: 'midRecapStatus' });
+    const drawStatus = () => {
+      const n = rcWaiting().length;
+      status.replaceChildren(document.createTextNode(n ? (n + ' recap card' + (n === 1 ? '' : 's') + ' waiting. ') : 'No recap cards waiting. '));
+      if (n) {
+        const sb = el('button', { type: 'button', id: 'midRecapSaveFile' }, 'Save recap file');
+        sb.onclick = () => {
+          const f = rcFile();
+          downloadFile(new File([JSON.stringify(f, null, 1)], 'RECAP_CARDS_' + f.made + '.json', { type: 'application/json' }));
+          rcWrite(rcRead().items.map(x => x.saved ? x : { ...x, saved: new Date().toISOString() }), 'Recap file saved');
+          status.textContent = '✓ Saved. In Keep It or Fix It?, tap Add recap cards and choose this file.';
+        };
+        status.append(sb);
+      }
+    };
+    h.items.forEach((it, i) => {
+      const b = el('button', { type: 'button', 'data-recap-slip': String(i) }, 'Use in recap: ' + it.slip);
+      b.onclick = () => {
+        const r = it.recap || {};
+        form.replaceChildren();
+        const f = (id, label, val, max) => { const d = el('div'); const inp = el('input', { type: 'text', id, maxlength: String(max || 160) }); inp.value = val || ''; d.append(el('label', { for: id }, label), inp); return d; };
+        const g = el('div', { class: 'slot-grid' });
+        g.append(f('rcClaim', 'The wrong idea, said as a claim', r.claim || it.slip),
+          f('rcFix', 'The fix', r.fix || ''),
+          f('rcWrong1', 'A wrong fix', (r.wrong || [])[0] || ''),
+          f('rcWrong2', 'Another wrong fix (needed for Levels 2 and 3)', (r.wrong || [])[1] || ''),
+          f('rcPoint', 'Teaching point (Remember this)', r.point || it.show || '', 200),
+          f('rcHint', 'Hint if the room is stuck', r.hint || 'Look at the claim again.'),
+          f('rcWhy', 'Level 3 question', r.why || 'Why is the fix right?'));
+        const add = el('button', { type: 'button', class: 'primary', id: 'rcAddBtn' }, 'Add to recap');
+        add.onclick = () => {
+          const v = id => $(id).value.trim();
+          if (!v('rcClaim') || !v('rcFix') || !v('rcWrong1')) { status.textContent = 'Add the claim, the fix and one wrong fix.'; return; }
+          const item = { id: 'rc_' + Date.now().toString(36), claim: v('rcClaim'), fix: v('rcFix'), wrong: [v('rcWrong1'), v('rcWrong2')].filter(Boolean), point: v('rcPoint'), hint: v('rcHint'), why: v('rcWhy'), subj: ctx.subj, code: ctx.code, added: new Date().toISOString() };
+          if (rcWrite(rcRead().items.concat([item]), 'Added recap card')) { form.hidden = true; drawStatus(); }
+          else status.textContent = 'This device could not save that.';
+        };
+        const cancel = el('button', { type: 'button' }, 'Cancel');
+        cancel.onclick = () => { form.hidden = true; };
+        const ar = el('div', { class: 'row' }); ar.append(add, cancel);
+        form.append(g, ar, el('p', { class: 'hint' }, 'No names or pupil answers: the card is the idea, not who said it. Keep the fix about as long as the wrong fixes, so its length does not give it away.'));
+        form.hidden = false;
+      };
+      row.append(b);
+    });
+    wrap.append(row, form, status);
+    drawStatus();
+    return wrap;
+  }
+  window.__mbmRecap = { read: rcRead, file: rcFile };
   // Hinge question: tap the slip you heard; the board shows the matching picture and a fresh question.
   function midHingeShowOnBoard(code, item){
     const box = $('boardHingeBox');
@@ -21443,6 +22424,7 @@ initPaperworkSection();
         list.append(b);
       });
       panel.append(list);
+      panel.append(midRecapRow(ctx, h));
       const clr = el('button', { type: 'button' }, 'Clear the board box');
       clr.onclick = () => { const bx = $('boardHingeBox'); if (bx) { bx.hidden = true; bx.replaceChildren(); } };
       const clrRow = el('div', { class: 'row' }); clrRow.append(clr); panel.append(clrRow);
@@ -21462,7 +22444,7 @@ initPaperworkSection();
     });
     const save = el('button', { type: 'button', id: 'midHingeSaveBtn', class: 'primary' }, 'Save hinge for this lesson');
     save.onclick = () => {
-      const items = [0, 1, 2].map(i => ({ slip: $('hgSlip' + i).value.trim(), show: $('hgShow' + i).value.trim(), ask: $('hgAsk' + i).value.trim() })).filter(x => x.slip && (x.show || x.ask));
+      const items = [0, 1, 2].map(i => ({ slip: $('hgSlip' + i).value.trim(), show: $('hgShow' + i).value.trim(), ask: $('hgAsk' + i).value.trim(), ...(rows[i] && rows[i].recap && rows[i].slip === $('hgSlip' + i).value.trim() ? { recap: rows[i].recap } : {}) })).filter(x => x.slip && (x.show || x.ask));
       const all = mbmReadHinges();
       const lessons = { ...all.lessons };
       if (items.length) lessons[ctx.code] = { items, ask: (h && h.ask) || '', saved: new Date().toISOString() }; else delete lessons[ctx.code];
