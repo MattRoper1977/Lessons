@@ -525,6 +525,15 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 .aaa-nav-jump+.aaa-nav-jump{margin-left:0}
 #dayLauncher.aaa-tucked #dayLauncherBody,#dayLauncher.aaa-tucked #launchClock{display:none}
 #dayLauncher.aaa-tucked{padding:8px 14px}
+#aaaNextUpStrip{border:2px solid var(--accent,#153e64);border-radius:12px;padding:12px 14px;margin:0 0 12px;background:var(--panel,#fff)}
+#aaaNextUpStrip .nu-kicker{margin:0;font-size:14px;font-weight:600;color:var(--muted,#4a5a6a)}
+#aaaNextUpStrip .nu-title{margin:2px 0 8px;font-size:22px;line-height:1.25}
+#aaaNextUpStrip .nu-acts{display:flex;flex-wrap:wrap;gap:8px}
+#aaaNextUpStrip .nu-starts{margin:0 0 10px;padding:8px 10px 8px 28px;border-left:4px solid var(--warn,#9a5b00);background:var(--warn-bg,#fff7e8);border-radius:6px;font-size:15px}
+#aaaNextUpStrip .nu-starts li{margin:2px 0}
+#aaaNextUpStrip .nu-acts button{min-height:44px}
+#aaaNextUpStrip .nu-reg{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0;padding-top:8px;border-top:1px solid var(--line,#c8d3df);font-size:15px}
+#aaaNextUpStrip .nu-reg[data-attention="1"]{font-weight:600}
 .aaa-meta-bar{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px;align-items:center}
 .aaa-meta-bar button{min-height:44px;font-size:14.5px;padding:4px 10px;border-radius:8px}
 .aaa-meta-lbl{font-size:13.5px;font-weight:700;color:var(--line);margin-right:2px}
@@ -781,6 +790,17 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
   </nav>
 </header>
 
+<section id="aaaNextUpStrip" class="noprint" aria-labelledby="aaaNextUpTitle" hidden>
+  <p class="nu-kicker" id="aaaNextUpKicker">Next lesson</p>
+  <h2 class="nu-title" id="aaaNextUpTitle">No lesson</h2>
+  <ul id="aaaNextUpStarts" class="nu-starts" aria-label="Who needs a different start" hidden></ul>
+  <div class="nu-acts">
+    <button type="button" class="primary" id="aaaNextUpOpenBtn">Open lesson</button>
+    <button type="button" id="aaaNextUpPrintBtn">Print packs</button>
+    <button type="button" id="aaaNextUpBriefBtn">Room brief</button>
+  </div>
+  <p class="nu-reg" id="aaaNextUpReg" data-attention="0"><span id="aaaNextUpRegText">Register: checking…</span> <button type="button" id="aaaNextUpRegBtn" aria-controls="dayLauncher" aria-expanded="false">Show</button></p>
+</section>
 <section id="dayLauncher" class="panel" aria-labelledby="launchTitle">
 <div class="section-head"><h2 id="launchTitle">Start my day</h2><button type="button" id="aaaTuckMorningBtn" aria-expanded="true" style="min-height:44px;font-size:15px;padding:4px 10px">Tuck morning banner</button></div><p id="launchClock"></p>
 <div id="dayLauncherBody">
@@ -1086,7 +1106,8 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
     </div>
     <div class="row">
       <button type="button" class="primary" id="saveExitResultsBtn">Save exit results</button>
-      <button type="button" class="primary" id="briefAllGotBtn">✓ Fill unmarked got it</button>
+      <button type="button" class="primary" id="briefAllGotBtn">○ Save remaining as not checked</button>
+      <button type="button" id="briefChosenGotBtn" aria-expanded="false" aria-controls="briefChosenGotPanel">✓ Got it for chosen pupils…</button>
       <button type="button" class="primary" id="finishLessonBtn" aria-expanded="false">Finish lesson</button>
       <button type="button" id="suggestTaBtn">Suggest TA focus</button>
       <button type="button" id="clearTaBtn">Clear TA focus</button>
@@ -1095,6 +1116,7 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
       <a class="btn" id="briefPracticalLink" href="Practical_log.html" hidden>Log practical</a>
     </div>
     <div id="aaaTaHuddleMount" hidden role="region" aria-label="30-second TA doorway huddle card"></div>
+    <div id="briefChosenGotPanel" class="na-panel" hidden role="region" aria-label="Mark chosen pupils as Got it"></div>
     <div id="exitSavePanel" class="c1-save-panel" hidden role="region" aria-labelledby="exitSaveHeading"></div>
     <div id="finishLessonPanel" class="na-panel" hidden role="region" aria-label="Finish lesson: next steps"></div>
     <div id="briefNextBox" class="na-next" hidden role="region" aria-label="From the last lesson in this subject"></div>
@@ -1190,7 +1212,7 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 
 <details id="endOfDayDetails" class="panel">
   <summary id="eodSummary">End-of-day pack · 0 of 0 lessons tallied</summary>
-  <p class="hint">Check today's lessons, tap All got it on any routine lesson not tallied yet (absent pupils are never overwritten), then save one pack for Drive. No photos are included in this pack.</p>
+  <p class="hint">Check today's lessons, tap Save remaining as not checked on any lesson not fully tallied (marks you gave and absent pupils are never overwritten), then save one pack for Drive. No photos are included in this pack.</p>
   <div id="eodUndoBar" class="undo-bar" hidden role="status">
     <span id="eodUndoText">Updated</span>
     <button type="button" id="eodUndoBtn">Undo</button>
@@ -7267,8 +7289,58 @@ $('briefAllGotBtn').onclick = () => {
   if (!c.slot) return;
   const s = c.slot, effPath = s.path === 'ALL' ? sharedPath : s.path;
   const code = c1EffectiveLessonCode(s, effPath);
-  markLessonSafeAllGotIt({ w: s.w, d: s.day, p: s.p, path: effPath, subj: s.subject, lesson: s.lesson, code, date: dateISO(lessonDate(s.w, s.day)) }, 'brief');
-  $('briefStatus').textContent = 'Filled unmarked present pupils as Got it for ' + effPath + ' ' + s.subject + ' (existing judgements and absences kept).';
+  markLessonSafeRemaining({ w: s.w, d: s.day, p: s.p, path: effPath, subj: s.subject, lesson: s.lesson, code, date: dateISO(lessonDate(s.w, s.day)) }, 'brief');
+  $('briefStatus').textContent = 'Saved unmarked pupils as present, not checked for ' + effPath + ' ' + s.subject + '. Marks you gave and absences are kept; no catch-up is closed.';
+  if ($('briefChosenGotPanel')) { $('briefChosenGotPanel').hidden = true; $('briefChosenGotBtn')?.setAttribute('aria-expanded', 'false'); }
+};
+
+// Got it for chosen pupils: lists present pupils with no mark yet; nothing is ticked to start.
+function renderBriefChosenGotPanel(){
+  const panel = $('briefChosenGotPanel');
+  const c = currentActiveSlot(new Date());
+  if (!panel || !c.slot) return;
+  const s = c.slot, effPath = s.path === 'ALL' ? sharedPath : s.path;
+  const roster = buildRoster();
+  const tallies = read(KEYS.tally, {}) || {};
+  const tracker = ensureTrackerState(roster);
+  const open = (roster.groups[effPath] || []).filter(n => {
+    if (isPupilAbsentInSlot(n, s.w, s.day, s.p, tallies, tracker, roster)) return false;
+    const prev = tallies[[s.w, s.day, s.p, n].join('|')];
+    return !(prev && ['got', 'nearly', 'again', 'absent', 'unchecked'].includes(prev.state));
+  });
+  panel.replaceChildren();
+  panel.append(el('strong', {}, 'Got it for chosen pupils · ' + effPath + ' ' + s.subject + ' P' + s.p));
+  if (!open.length) {
+    panel.append(el('p', { class: 'hint', style: 'margin:4px 0 0' }, 'Every present pupil already has a mark.'));
+    return;
+  }
+  panel.append(el('p', { class: 'hint', style: 'margin:4px 0' }, 'Tick only the pupils whose work you have seen. Nothing is ticked to start.'));
+  const list = el('div', { class: 'row', role: 'group', 'aria-label': 'Pupils with no mark yet' });
+  open.forEach(n => {
+    const id = 'briefChosen_' + String(n).replace(/[^A-Za-z0-9_-]/g, '_');
+    const lab = el('label', { for: id, style: 'display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 8px;border:1px solid var(--line,#c8d3df);border-radius:8px' });
+    const cb = el('input', { type: 'checkbox', id, 'data-chosen-pupil': String(n) });
+    lab.append(cb, document.createTextNode(pupilTag(n, roster)));
+    list.append(lab);
+  });
+  const go = el('button', { type: 'button', class: 'primary', id: 'briefChosenGotConfirm' }, '✓ Mark ticked pupils Got it');
+  go.onclick = () => {
+    const chosen = [...panel.querySelectorAll('[data-chosen-pupil]:checked')].map(x => x.getAttribute('data-chosen-pupil'));
+    if (!chosen.length) { $('briefStatus').textContent = 'Tick at least one pupil first.'; return; }
+    const code = c1EffectiveLessonCode(s, effPath);
+    markLessonSafeAllGotIt({ w: s.w, d: s.day, p: s.p, path: effPath, subj: s.subject, lesson: s.lesson, code, date: dateISO(lessonDate(s.w, s.day)) }, 'brief', { only: chosen });
+    $('briefStatus').textContent = 'Marked ' + chosen.length + ' chosen pupil(s) Got it for ' + effPath + ' ' + s.subject + '.';
+    panel.hidden = true; $('briefChosenGotBtn')?.setAttribute('aria-expanded', 'false');
+  };
+  const goRow = el('div', { class: 'row' }); goRow.append(go);
+  panel.append(list, goRow);
+}
+$('briefChosenGotBtn').onclick = () => {
+  const panel = $('briefChosenGotPanel');
+  const show = panel.hidden;
+  panel.hidden = !show;
+  $('briefChosenGotBtn').setAttribute('aria-expanded', String(show));
+  if (show) { renderBriefChosenGotPanel(); panel.querySelector('input,button')?.focus({ preventScroll: true }); }
 };
 
 $('briefFocusNote').oninput = () => {
@@ -7823,11 +7895,22 @@ function todayExpandedLessons(now = new Date()){
   return out;
 }
 
-function markLessonSafeAllGotIt(c, undoTarget = 'eod'){
+// Exit check, quickest honest finish: pupils with no mark are saved as "Present, not checked".
+// That never closes a catch-up or counts towards mastery. Got it in bulk is only for pupils the adult has chosen.
+function markLessonSafeRemaining(c, undoTarget = 'eod'){
+  return markLessonSafeAllGotIt(c, undoTarget, { state: 'unchecked' });
+}
+
+function markLessonSafeAllGotIt(c, undoTarget = 'eod', opts = {}){
   const roster = buildRoster();
-  const pupils = roster.groups[c.path] || [];
+  const fillState = opts.state === 'unchecked' ? 'unchecked' : 'got';
+  const only = Array.isArray(opts.only) ? new Set(opts.only.map(String)) : null;
+  if (fillState === 'got' && !only) return; // bulk Got it needs pupils the adult has chosen
+  const pupils = (roster.groups[c.path] || []).filter(n => !only || only.has(String(n)));
   if (!pupils.length) return;
-  saveUndoSnapshot(undoTarget, 'Filled unmarked ' + c.d.slice(0, 3) + ' P' + c.p + ' ' + c.path + ' as Got it (existing & absent kept)');
+  saveUndoSnapshot(undoTarget, fillState === 'got'
+    ? ('Marked ' + pupils.length + ' chosen pupil(s) Got it · ' + c.d.slice(0, 3) + ' P' + c.p + ' ' + c.path)
+    : ('Saved unmarked ' + c.d.slice(0, 3) + ' P' + c.p + ' ' + c.path + ' as not checked (existing & absent kept)'));
   const tallies = read(KEYS.tally, {}) || {};
   const tracker = ensureTrackerState(roster);
   const sendQueue = read(KEYS.qcQueue, {}) || {};
@@ -7840,6 +7923,7 @@ function markLessonSafeAllGotIt(c, undoTarget = 'eod'){
     const tk = [c.w, c.d, c.p, n].join('|');
     const absent = isPupilAbsentInSlot(n, c.w, c.d, c.p, tallies, tracker, roster);
     if (absent) {
+      if (only) return; // chosen-pupil Got it only touches the chosen, present pupils
       // NEVER overwrite an absent pupil! Ensure tally reflects absent so CSV is complete.
       writeTallyEntrySafe(tallies, c.w, c.d, c.p, n, { ...(tallies[tk] || {}), code: effCode, path: c.path, subj: c.subj, state: 'absent', note: tallies[tk]?.note || '', ts: nowIso }, slotDateStr);
     } else {
@@ -7848,10 +7932,10 @@ function markLessonSafeAllGotIt(c, undoTarget = 'eod'){
       if (prev && ['got', 'nearly', 'again', 'absent', 'unchecked'].includes(prev.state)) {
         return;
       }
-      // Bulk fill records Got it but not how: support stays unrecorded until the teacher marks I or WS.
-      const nextRec = { ...(prev || {}), code: effCode, path: c.path, subj: c.subj, state: 'got', bulk: true, note: prev?.note || '', ts: nowIso };
+      // Bulk fill records the result but not how: support stays unrecorded until the teacher marks I or WS.
+      const nextRec = { ...(prev || {}), code: effCode, path: c.path, subj: c.subj, state: fillState, bulk: true, note: prev?.note || '', ts: nowIso };
       writeTallyEntrySafe(tallies, c.w, c.d, c.p, n, nextRec, slotDateStr);
-      c1RunAutoCloseForPupil(slotObj, c.path, n, 'got', effCode, tallies, tracker, roster);
+      if (fillState === 'got') c1RunAutoCloseForPupil(slotObj, c.path, n, 'got', effCode, tallies, tracker, roster);
     }
   });
 
@@ -8177,9 +8261,9 @@ function renderEndOfDayPack(now = new Date(), roster = buildRoster()){
     const allGotBtn = el('button', {
       type: 'button',
       'data-eod-allgot': [c.w, c.d, c.p, c.path].join('|'),
-      'aria-label': 'Fill remaining got it for Period ' + c.p + ' ' + c.path + ' ' + c.subj
-    }, 'Fill remaining got it');
-    allGotBtn.onclick = () => markLessonSafeAllGotIt(c);
+      'aria-label': 'Save remaining as not checked for Period ' + c.p + ' ' + c.path + ' ' + c.subj
+    }, 'Save remaining as not checked');
+    allGotBtn.onclick = () => markLessonSafeRemaining(c);
     acts.append(allGotBtn);
     row.append(meta, acts);
     box.append(row);
@@ -11167,6 +11251,17 @@ $('importBoardPresetsFile').onchange = e => {
 
 renderBoardScaffolds();
 refreshPresetBanner(new Date());
+// Opening the page during the school day lands on Now, so the next lesson is the first thing seen.
+// Outside lesson time it reopens on the tab used last, as before.
+(function(){
+  try {
+    const nowD = new Date();
+    const slots = schoolSlots(nowD, times);
+    if (!slots.length || owlState.allInOne) return;
+    const first = slots[0]?.start, last = slots[slots.length - 1]?.end;
+    if (first && last && nowD >= new Date(first.getTime() - 30 * 60000) && nowD < last) owlState.tab = 'now';
+  } catch (e) {}
+})();
 applyWorkspaceView(owlState.tab);
 refreshRows();
 renderAll();
@@ -19401,11 +19496,91 @@ initPaperworkSection();
     const now = new Date();
     const min = now.getHours() * 60 + now.getMinutes();
     const hasSchool = schoolSlots(now, times).length > 0;
-    const autoTuck = owlState.morningTucked === null ? (hasSchool && min >= 570) : !!owlState.morningTucked;
+    // The next lesson leads (strip above). On school days the morning banner folds into the strip's
+    // one-line register status, which turns to a warning when something needs a look. Show opens it.
+    // An adult's own choice still wins.
+    const autoTuck = owlState.morningTucked === null ? hasSchool : !!owlState.morningTucked;
     launcher.classList.toggle('aaa-tucked', autoTuck);
     btn.setAttribute('aria-expanded', String(!autoTuck));
     btn.textContent = autoTuck ? 'Show morning banner' : 'Tuck morning banner';
+    renderNextUpStrip();
   }
+  window.aaaApplyMorningTuck = applyMorningTuck;
+
+  function nextUpRegisterAttention(){
+    const m = /(\d+) need a look, (\d+) held/.exec($('morningListCounts')?.textContent || '');
+    return !!(m && (+m[1] > 0 || +m[2] > 0));
+  }
+
+  // "Next lesson first": one strip at the top of Now with the lesson and three actions.
+  function renderNextUpStrip(){
+    const strip = $('aaaNextUpStrip');
+    if (!strip) return;
+    let c = null;
+    try { c = currentActiveSlot(new Date()); } catch (e) { c = null; }
+    const nowHidden = !!$('nowCard')?.hidden;
+    if (!c || !c.slot || nowHidden) { strip.hidden = true; return; }
+    const s = c.slot, effPath = s.path === 'ALL' ? sharedPath : s.path;
+    const today = new Date();
+    const sameDay = s.start && s.start.toDateString() === today.toDateString();
+    const hhmm = d => d ? (String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0')) : '';
+    const live = s.start && s.end && today >= s.start && today < s.end;
+    $('aaaNextUpKicker').textContent = live ? ('On now · until ' + hhmm(s.end))
+      : ((sameDay ? 'Next lesson · ' : 'Next school day · ') + (s.start ? ('starts ' + hhmm(s.start)) : ''));
+    $('aaaNextUpTitle').textContent = s.day + ' P' + s.p + ' · ' + effPath + ' ' + s.subject;
+    // Who needs a different start: same rule as the Room brief's "to watch".
+    const startsBox = $('aaaNextUpStarts');
+    try {
+      const m = buildBriefModel(s);
+      const need = (m?.rows || []).filter(r => r.watch);
+      startsBox.replaceChildren();
+      if (need.length) {
+        startsBox.append(el('li', { style: 'list-style:none;margin-left:-18px;font-weight:600' }, 'Different start for ' + need.length + ':'));
+        need.slice(0, 4).forEach(r => {
+          const why = r.subjCatchups.length
+            ? ('missed ' + r.subjCatchups.length + ' ' + s.subject + ' lesson' + (r.subjCatchups.length === 1 ? '' : 's') + ' · bridge first')
+            : (r.last && r.last.state === 'again' ? 'Not yet last time · recap first'
+              : (r.last && r.last.state === 'nearly' ? 'Partly last time · recap first' : 'TA focus'));
+          startsBox.append(el('li', { 'data-nextup-start': String(r.n) }, pupilTag(r.n, m.roster) + ': ' + why));
+        });
+        if (need.length > 4) startsBox.append(el('li', {}, 'and ' + (need.length - 4) + ' more in Room brief'));
+      }
+      startsBox.hidden = !need.length;
+    } catch (e) { startsBox.hidden = true; }
+    const counts = ($('morningListCounts')?.textContent || '').trim();
+    const attention = nextUpRegisterAttention();
+    const tucked = !!$('dayLauncher')?.classList.contains('aaa-tucked');
+    $('aaaNextUpReg').dataset.attention = attention ? '1' : '0';
+    $('aaaNextUpRegText').textContent = (attention ? '⚠ Register needs a look: ' : 'Register: ') + (counts || 'nothing to check yet');
+    $('aaaNextUpRegBtn').textContent = tucked ? 'Show' : 'Hide';
+    $('aaaNextUpRegBtn').setAttribute('aria-expanded', String(!tucked));
+    strip.hidden = false;
+  }
+  window.aaaRenderNextUpStrip = renderNextUpStrip;
+
+  $('aaaNextUpOpenBtn')?.addEventListener('click', () => { if (typeof openBoardDialog === 'function') openBoardDialog(); });
+  $('aaaNextUpPrintBtn')?.addEventListener('click', () => {
+    const packs = $('nowPacks');
+    if (packs && !packs.hidden && packs.getAttribute('href') && packs.getAttribute('href') !== '#') { packs.click(); return; }
+    $('aaaOpenEodPrintModalBtn')?.click();
+  });
+  $('aaaNextUpBriefBtn')?.addEventListener('click', () => {
+    const d = $('roomBriefDetails');
+    if (!d) return;
+    d.open = true;
+    d.scrollIntoView({ block: 'start', behavior: 'auto' });
+    $('roomBriefSummary')?.focus({ preventScroll: true });
+  });
+  $('aaaNextUpRegBtn')?.addEventListener('click', () => {
+    $('aaaTuckMorningBtn')?.click();
+    if (!$('dayLauncher')?.classList.contains('aaa-tucked')) $('dayLauncher')?.scrollIntoView({ block: 'start', behavior: 'auto' });
+  });
+  try {
+    const mo = new MutationObserver(() => applyMorningTuck());
+    ['morningListCounts', 'nowLesson', 'nowWhen'].forEach(id => { if ($(id)) mo.observe($(id), { childList: true, characterData: true, subtree: true }); });
+    if ($('nowCard')) mo.observe($('nowCard'), { attributes: true, attributeFilter: ['hidden'] });
+  } catch (e) {}
+  setInterval(renderNextUpStrip, 30000);
   $('aaaTuckMorningBtn')?.addEventListener('click', () => {
     const currentlyTucked = $('dayLauncher')?.classList.contains('aaa-tucked');
     owlState.morningTucked = !currentlyTucked;
@@ -27270,10 +27445,9 @@ initPaperworkSection();
       if (effRec && EFFORT_LABELS[+effRec.grade]) {
         effortBand = 'Effort ' + EFFORT_LABELS[+effRec.grade] + (effRec.note ? (' — ' + (anon ? redactPublic(effRec.note, roster) : effRec.note)) : '');
       } else if (wkRecorded > 0) {
+        // Effort is an adult's judgement, never inferred from results: a pupil can persist and still get it wrong.
         if (wkPresent === 0) effortBand = 'Absent for recorded sessions — catch-up pack ready';
-        else if (wkGot >= 1 && (indepPct !== null && indepPct >= 65)) effortBand = 'Strong independent effort (' + indepPct + '% I)';
-        else if (wkGot >= 1 || wkPartly >= 1) effortBand = 'Consistent effort with scaffolded support';
-        else effortBand = 'Building task stamina & guided engagement';
+        else effortBand = 'Effort not recorded (add an effort grade to record what you saw)';
       }
 
       // Auto-draft factual teacher summary for the chosen timeframe
@@ -27537,7 +27711,7 @@ initPaperworkSection();
       };
       addKpi('Attendance', r.wkAttPct !== null ? (r.wkAttPct + '% (' + r.wkPresent + '/' + r.wkRecorded + ')') : '0 logged', 'AM ' + r.amPres + '/' + r.amTot + ' · PM ' + r.pmPres + '/' + r.pmTot + (r.termAttPct !== null ? (' · Term ' + r.termAttPct + '%') : ''));
       addKpi('Attainment', r.wkMastPct !== null ? (r.wkMastPct + '% Got it (' + r.wkGot + '/' + r.wkChecked + ')') : 'No checks yet', r.wkPartly + ' Partly · ' + r.wkNotYet + ' Not yet');
-      addKpi('Effort & Independence', r.indepPct !== null ? (r.indepPct + '% Independent') : r.effortBand, r.effortBand + ' · Praise: ' + r.praiseCnt);
+      addKpi('Effort & Independence', r.indepPct !== null ? (r.indepPct + '% Got it independently') : r.effortBand, r.effortBand + ' · Praise: ' + r.praiseCnt);
       addKpi('IEDP Targets', r.activeTargets.length + ' active · ' + r.metTargetsThisWeek.length + ' met', 'Steps met: ' + stepsMetAll + '/' + stepsTotAll + ' · Open catch-ups: ' + r.cuOpen);
       card.append(kpis);
 
@@ -28439,7 +28613,7 @@ initPaperworkSection();
     if (boardTallyNudgeSlotKey && boardTallyNudgeSlotKey === m.slotKey && m.talliedCount < m.rows.length) {
       const nudge = el('div', { id: 'aaaBoardTallyNudgeBar', class: 'aaa-tally-nudge-banner' });
       nudge.append(
-        el('span', {}, '⏱️ Pack-away finished (' + m.talliedCount + '/' + m.rows.length + ' tallied) — tap "✓ Fill unmarked got it" or mark exceptions while fresh.'),
+        el('span', {}, '⏱️ Pack-away finished (' + m.talliedCount + '/' + m.rows.length + ' tallied) — mark what you saw while fresh, then tap "○ Save remaining as not checked".'),
         el('button', { type: 'button', style: 'min-height:38px;font-size:13.5px;padding:4px 10px' }, 'Dismiss')
       );
       nudge.querySelector('button').onclick = () => { boardTallyNudgeSlotKey = ''; nudge.remove(); };
