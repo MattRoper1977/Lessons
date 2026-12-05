@@ -859,6 +859,7 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
     <button type="button" id="midShortBtn" aria-expanded="false" aria-controls="midPanel">Minutes left</button>
     <button type="button" id="midWordBtn" aria-expanded="false" aria-controls="midPanel">Keep that wording</button>
     <button type="button" id="midHingeBtn" aria-expanded="false" aria-controls="midPanel">Hinge question</button>
+    <button type="button" id="midAdultsBtn" aria-expanded="false" aria-controls="midPanel" hidden>Adults in the room</button>
   </div>
   <div id="midPanel" class="nu-mid-panel" hidden role="region" aria-live="polite"></div>
   <p class="nu-reg" id="aaaNextUpReg" data-attention="0"><span id="aaaNextUpRegText">Register: checking…</span> <button type="button" id="aaaNextUpRegBtn" aria-controls="dayLauncher" aria-expanded="false">Show</button></p>
@@ -20676,6 +20677,7 @@ initPaperworkSection();
       startsBox.hidden = !need.length;
     } catch (e) { startsBox.hidden = true; }
     try { renderSinceLast(s, effPath); } catch (e) { $('aaaSinceLast').hidden = true; }
+    if ($('midAdultsBtn')) $('midAdultsBtn').hidden = s.path !== 'ALL';
     const counts = ($('morningListCounts')?.textContent || '').trim();
     const attention = nextUpRegisterAttention();
     const tucked = !!$('dayLauncher')?.classList.contains('aaa-tucked');
@@ -20878,7 +20880,10 @@ initPaperworkSection();
       const t0 = times.starts[row[0] - 1], t1 = times.ends[row[0] - 1];
       const stop = mbmFindStop(eff, row[2]);
       const resume = stop ? ('Start at ' + (mbmStageLabel(stop.stage) || 'the start') + (stop.line ? ('. ' + stop.line) : '.')) : '';
-      return { p: row[0], when: t0 + '–' + t1, what: eff + ' ' + row[2], title: (code && c1PlainTitle(code)) || row[2], code, starts, resume };
+      // A shared lesson gets a row for every group, not just the group last picked on this device.
+      const groups = row[1] === 'ALL' ? arModel(slot, 'ta').groups.map(g => ({ path: g.path, first: g.first, alone: g.alone, adult: g.adultLine })) : null;
+      const shared = row[1] === 'ALL' ? arModel(slot, 'ta') : null;
+      return { p: row[0], when: t0 + '–' + t1, what: (row[1] === 'ALL' ? 'All groups' : eff) + ' ' + row[2], title: (code && c1PlainTitle(code)) || row[2], code, starts: row[1] === 'ALL' ? [] : starts, resume, groups, clash: shared ? shared.clash : '' };
     });
     return { day, w, dateWords: naDateWords(dateISO(lessonDate(w, day))), lessons };
   }
@@ -20888,7 +20893,11 @@ initPaperworkSection();
       out.push('P' + l.p + ' ' + l.when + ' · ' + l.what + ' · ' + l.title);
       out.push('   Teach: open My tools > Now > Open lesson (lesson ' + (l.code || 'as timetabled') + '). Prepare: print packs from Print packs.');
       if (l.resume) out.push('   Pick up where we stopped: ' + l.resume);
-      out.push(l.starts.length ? '   Different start: ' + l.starts.join('; ') : '   Different start: nobody flagged.');
+      if (l.groups) {
+        out.push('   One shared opening, then each group:');
+        l.groups.forEach(g => out.push('   ' + g.path + ': ' + g.first + ' ' + g.alone + ' ' + g.adult));
+        if (l.clash) out.push('   Watch for: ' + l.clash);
+      } else out.push(l.starts.length ? '   Different start: ' + l.starts.join('; ') : '   Different start: nobody flagged.');
     });
     return out.join('\n');
   }
@@ -20905,7 +20914,8 @@ initPaperworkSection();
       + '<style>body{font:17px/1.45 system-ui,sans-serif;max-width:760px;margin:16px auto;padding:0 16px;color:#18283b;background:#fff}h1{font-size:22px}section{border:2px solid #153e64;border-radius:10px;padding:10px 12px;margin:10px 0}h2{font-size:18px;margin:0 0 4px}ul{margin:4px 0 0;padding-left:20px}@media print{section{break-inside:avoid}}</style></head><body>'
       + '<h1>Cover sheet · ' + esc(m.dateWords || m.day) + ' (Week ' + m.w + ')</h1><p>What to teach, what to prepare, and who needs a different start. Pupil numbers only.</p>'
       + m.lessons.map(l => '<section><h2>P' + l.p + ' · ' + esc(l.when) + ' · ' + esc(l.what) + '</h2><p><b>Teach:</b> ' + esc(l.title) + (l.code ? (' (' + esc(l.code) + ')') : '') + '. Open it from My tools &gt; Now &gt; Open lesson.</p><p><b>Prepare:</b> print the packs from Print packs before the lesson.</p>' + (l.resume ? ('<p><b>Pick up where we stopped:</b> ' + esc(l.resume) + '</p>') : '')
-        + (l.starts.length ? ('<p><b>Different start:</b></p><ul>' + l.starts.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>') : '<p><b>Different start:</b> nobody flagged.</p>') + '</section>').join('')
+        + (l.groups ? ('<p><b>One shared opening, then each group:</b></p><ul>' + l.groups.map(g => '<li><b>' + esc(g.path) + ':</b> ' + esc(g.first + ' ' + g.alone + ' ' + g.adult) + '</li>').join('') + '</ul>' + (l.clash ? ('<p><b>Watch for:</b> ' + esc(l.clash) + '</p>') : '')) : '')
+        + (l.groups ? '' : l.starts.length ? ('<p><b>Different start:</b></p><ul>' + l.starts.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>') : '<p><b>Different start:</b> nobody flagged.</p>') + '</section>').join('')
       + '<p>Made by Matt</p></body></html>';
     downloadFile(new File([html], 'COVER_SHEET_' + dateISO(lessonDate(m.w, m.day)) + '.html', { type: 'text/html;charset=utf-8' }));
   });
@@ -21261,7 +21271,7 @@ initPaperworkSection();
   }
   function midOpen(which, build){
     const panel = $('midPanel');
-    const btns = { join: 'midJoinBtn', short: 'midShortBtn', word: 'midWordBtn', hinge: 'midHingeBtn' };
+    const btns = { join: 'midJoinBtn', short: 'midShortBtn', word: 'midWordBtn', hinge: 'midHingeBtn', adults: 'midAdultsBtn' };
     const already = !panel.hidden && panel.dataset.mode === which;
     Object.entries(btns).forEach(([k, id]) => $(id)?.setAttribute('aria-expanded', String(!already && k === which)));
     if (already) { panel.hidden = true; panel.dataset.mode = ''; return; }
@@ -21439,6 +21449,69 @@ initPaperworkSection();
   $('midShortBtn')?.addEventListener('click', () => midOpen('short', midShort));
   $('midWordBtn')?.addEventListener('click', () => midOpen('word', midWord));
   $('midHingeBtn')?.addEventListener('click', () => midOpen('hinge', midHinge));
+  // Release 17: a plan for the adults actually in the room, for a lesson all three groups share.
+  // Each group: first task, who can start alone, where an adult is needed. Clash and "Just me" come from that.
+  function arModel(slot, mode){
+    const roster = buildRoster(), tallies = read(KEYS.tally, {}) || {};
+    const tracker = ensureTrackerState(roster);
+    const groups = PATHWAYS.map(path => {
+      const sl = { ...slot, path };
+      let code = ''; try { code = activeLessonCode(sl, path); } catch (e) {}
+      let rows = [];
+      try { rows = (buildBriefModel(sl, roster)?.rows || []); } catch (e) {}
+      const present = (roster.groups[path] || []).filter(n => !isPupilAbsentInSlot(n, slot.w, slot.day, slot.p, tallies, tracker, roster));
+      const need = rows.filter(r => r.watch && present.includes(+r.n)).map(r => +r.n);
+      const title = (code && c1PlainTitle(code)) || slot.subject;
+      const first = 'First task: ' + title + '.';
+      const aloneN = present.length - need.length;
+      const alone = aloneN ? (aloneN + ' can start on their own.') : 'Nobody can start alone yet.';
+      const adultLine = need.length ? ('Adult needed for the first step: ' + need.map(n => 'Pupil ' + n).join(', ') + '.') : 'No adult needed to start.';
+      return { path, code, title, present, need, first, alone, adultLine };
+    }).filter(g => g.present.length);
+    const needing = groups.filter(g => g.need.length).sort((a, b) => b.need.length - a.need.length);
+    const clash = needing.length >= 2 ? (needing.slice(0, -1).map(g => g.path).join(', ') + ' and ' + needing[needing.length - 1].path + ' all need an adult for their first step.').replace(/^(\w+) and (\w+) all/, '$1 and $2 both') : '';
+    let plan = [];
+    if (mode === 'solo') {
+      const calm = groups.filter(g => !g.need.length);
+      calm.forEach(g => plan.push(g.path + ' starts a familiar paired task (a sort or recall quiz on ' + g.title + ') while you work with another group.'));
+      needing.forEach((g, i) => {
+        if (i === 0) plan.push('You model the first ' + g.path + ' step at their table (about 6 minutes).');
+        else plan.push(g.path + ' starts from a worked example on paper until you reach them (about minute ' + (6 * i + 1) + ').');
+      });
+      if (!needing.length) plan.push('Everyone can start alone: open together, then circulate.');
+    } else if (needing.length) {
+      plan.push('TA starts with ' + needing[0].path + ' (' + needing[0].need.length + ' need' + (needing[0].need.length === 1 ? 's' : '') + ' help to start).');
+      if (needing[1]) plan.push('You take the first ' + needing[1].path + ' step' + (needing[2] ? ', then ' + needing[2].path : '') + '.');
+      groups.filter(g => !g.need.length).forEach(g => plan.push(g.path + ' starts on their own.'));
+    } else plan.push('Everyone can start alone: the TA circulates.');
+    return { groups, clash, plan, mode };
+  }
+  function midAdults(panel, ctx){
+    if (ctx.s.path !== 'ALL') { panel.append(el('p', {}, 'This is for lessons all three groups share.')); return; }
+    let mode = 'ta';
+    const draw = () => {
+      const m = arModel(ctx.s, mode);
+      panel.replaceChildren(el('h3', { style: 'margin:0' }, 'Adults in the room · ' + ctx.s.subject));
+      const sw = el('div', { class: 'row', role: 'radiogroup', 'aria-label': 'Who is in the room' });
+      [['ta', 'Me and the TA'], ['solo', 'Just me']].forEach(([k, label]) => {
+        const b = el('button', { type: 'button', role: 'radio', 'aria-checked': String(mode === k), 'data-adults-mode': k }, label);
+        b.onclick = () => { mode = k; draw(); };
+        sw.append(b);
+      });
+      panel.append(sw, el('p', {}, 'One shared opening, then:'));
+      const ul = el('ul', { 'data-adults-groups': '' });
+      m.groups.forEach(g => { const li = el('li', { 'data-adults-path': g.path }); li.append(el('b', {}, g.path + ': '), document.createTextNode(g.first + ' ' + g.alone + ' ' + g.adultLine)); ul.append(li); });
+      panel.append(ul);
+      if (m.clash && mode === 'ta') panel.append(el('p', { 'data-adults-clash': '', style: 'font-weight:700' }, 'Clash: ' + m.clash));
+      const ol = el('ol', { 'data-adults-plan': '' });
+      m.plan.forEach(x => ol.append(el('li', {}, x)));
+      panel.append(el('p', { style: 'margin-top:6px' }, mode === 'solo' ? 'A workable order with just you (you decide if it fits today):' : 'Suggested start:'), ol);
+    };
+    draw();
+  }
+  $('midAdultsBtn')?.addEventListener('click', () => midOpen('adults', midAdults));
+  window.__mbmAdults = arModel;
+
   window.__mbmMid = { ctx: midCtx, join: c => midJoinModel(c || midCtx()), short: (m, c) => midShortRoute(c || midCtx(), m), kept: midKeptFor, resume: midResume };
   window.__mbmObs = { read: obsRead, parent: obsParentDraft, friday: obsFridayText, fridayModel: obsFridayModel, cover: obsCoverModel, lastHelped: obsLastHelped };
 
