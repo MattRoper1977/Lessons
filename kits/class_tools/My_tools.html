@@ -531,6 +531,15 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 #aaaNextUpStrip .nu-acts{display:flex;flex-wrap:wrap;gap:8px}
 #aaaNextUpStrip .nu-mid{margin-top:8px}
 .ta-card-pupil{border-top:1px solid #c9d6cf;padding-top:6px;margin-top:6px}
+.tc-evidence{border:2px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0}
+.tc-evidence input[type=text]{min-height:44px;font-size:16px;flex:1 1 220px}
+.tc-evidence .tc-pupils{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.tc-evidence .tc-pupils button{min-height:44px;min-width:64px}
+.tc-evidence .tc-how{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:6px 0}
+.tc-evidence .tc-how button{min-height:44px;white-space:normal}
+.tc-task{border-top:1px solid var(--line);padding:6px 0}
+.tc-task .slot-grid{margin:4px 0}
+#tcScanBox video{max-width:100%;border:2px solid var(--line);border-radius:8px;display:block;margin:6px 0}
 .nu-open-check{border:2px solid var(--warn);background:var(--warn-bg);color:var(--ink);border-radius:10px;padding:6px 10px;margin:6px 0}
 .nu-open-check p{margin:0 0 4px}.nu-open-check .row{gap:6px}
 .ta-view{position:fixed;inset:0;z-index:9000;overflow:auto;background:var(--bg);color:var(--ink);padding:16px}
@@ -1286,6 +1295,17 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
 <details id="obsDetails" class="noprint-off">
   <summary id="obsSummary">One good observation · record once, use three ways</summary>
   <p class="hint">Capture one real moment in the room. It feeds the Friday follow-up for leaders, a cover sheet another teacher can open in ten seconds, and a parent update draft you read before sharing. Pupil N only in anything that leaves this device; nothing is sent.</p>
+  <div id="tcEvidence" class="tc-evidence" role="region" aria-label="Record against a task code">
+    <label for="tcCodeInput">Task code on the pupil's sheet (type it, or scan the help code)</label>
+    <div class="row"><input type="text" id="tcCodeInput" maxlength="160" autocomplete="off" spellcheck="false" placeholder="e.g. G-SCI-W4P2-T1"><button type="button" id="tcCodeGo">Open</button><button type="button" id="tcScanBtn" hidden>Scan</button></div>
+    <div id="tcScanBox" hidden><video id="tcScanVideo" playsinline muted width="320" height="240" aria-label="Camera view for scanning"></video><button type="button" id="tcScanStop">Stop scanning</button></div>
+    <p id="tcCodeNote" class="hint" role="status"></p>
+    <div id="tcEvidenceBody"></div>
+    <details id="tcCodesEdit">
+      <summary>Task codes and help addresses for this lesson</summary>
+      <div id="tcEditBody"></div>
+    </details>
+  </div>
   <div class="obs-form" id="obsForm">
     <div class="slot-grid">
       <div><label for="obsPupil">Pupil</label><select id="obsPupil"></select></div>
@@ -3021,6 +3041,55 @@ function dateISO(d = new Date()){ return d.getFullYear() + '-' + pad(d.getMonth(
 function dateStamp(d = new Date()){ return dateISO(d).replace(/-/g, ''); }
 function lessonDate(w, d){ return new Date(termCfg.y, termCfg.m - 1, termCfg.d + (+w - 1) * 7 + DAYS.indexOf(d), 12); }
 function escapeHTML(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+// Offline QR (byte mode, level L, versions 1-9): same encoder as the catch-up tracker. Returns SVG markup or ''.
+function mbmQrMatrix(text){
+  const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+  for (let i = 0, p = 1; i < 255; i++) { EXP[i] = EXP[i + 255] = p; LOG[p] = i; p = (p << 1) ^ (p & 128 ? 285 : 0); }
+  const rs = (data, ecLen) => {
+    let g = [1];
+    for (let i = 0; i < ecLen; i++) { const ng = new Array(g.length + 1).fill(0); for (let j = 0; j < g.length; j++) { ng[j] ^= g[j]; ng[j + 1] ^= g[j] ? EXP[LOG[g[j]] + i] : 0; } g = ng; }
+    const rem = new Array(ecLen).fill(0);
+    for (let i = 0; i < data.length; i++) { const f = data[i] ^ rem.shift(); rem.push(0); if (f) for (let j = 0; j < ecLen; j++) rem[j] ^= g[j + 1] ? EXP[LOG[g[j + 1]] + LOG[f]] : 0; }
+    return rem;
+  };
+  const VCFG = [[0], [19, 7, 1, []], [34, 10, 1, [6, 18]], [55, 15, 1, [6, 22]], [80, 20, 1, [6, 26]], [108, 26, 1, [6, 30]], [136, 18, 2, [6, 34]], [156, 20, 2, [6, 22, 38], 0x07C94], [194, 24, 2, [6, 24, 42], 0x085BC], [232, 30, 2, [6, 26, 46], 0x09A99]];
+  const bytes = new TextEncoder().encode(String(text || ''));
+  let ver = 1;
+  while (ver <= 9 && bytes.length > VCFG[ver][0] - 2) ver++;
+  if (ver > 9) return null;
+  const [dc, ec, blks, al, vinfo] = VCFG[ver], sz = ver * 4 + 17;
+  const bits = []; const push = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push((v >> i) & 1); };
+  push(4, 4); push(bytes.length, 8); for (const b of bytes) push(b, 8);
+  for (let i = 0; i < 4 && bits.length < dc * 8; i++) bits.push(0);
+  while (bits.length % 8) bits.push(0);
+  const cw = []; for (let i = 0; i < bits.length; i += 8) { let b = 0; for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j]; cw.push(b); }
+  for (let p = 0; cw.length < dc; p++) cw.push(p & 1 ? 17 : 236);
+  const dB = [], eB = [], bLen = dc / blks;
+  for (let b = 0; b < blks; b++) { const sl = cw.slice(b * bLen, (b + 1) * bLen); dB.push(sl); eB.push(rs(sl, ec)); }
+  const out = []; for (let i = 0; i < bLen; i++) for (let b = 0; b < blks; b++) out.push(dB[b][i]);
+  for (let i = 0; i < ec; i++) for (let b = 0; b < blks; b++) out.push(eB[b][i]);
+  const M = Array.from({ length: sz }, () => new Array(sz).fill(null));
+  const finder = (r, c) => { for (let y = -1; y <= 7; y++) for (let x = -1; x <= 7; x++) if (r + y >= 0 && r + y < sz && c + x >= 0 && c + x < sz) M[r + y][c + x] = (y >= 0 && y <= 6 && (x === 0 || x === 6)) || (x >= 0 && x <= 6 && (y === 0 || y === 6)) || (y >= 2 && y <= 4 && x >= 2 && x <= 4) ? 1 : 0; };
+  finder(0, 0); finder(0, sz - 7); finder(sz - 7, 0);
+  for (let i = 8; i < sz - 8; i++) M[6][i] = M[i][6] = (i % 2 === 0) ? 1 : 0;
+  const aL = al[al.length - 1];
+  al.forEach(r => al.forEach(c => { if ((r === 6 && c === 6) || (r === 6 && c === aL) || (r === aL && c === 6)) return; for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) M[r + y][c + x] = (Math.abs(y) === 2 || Math.abs(x) === 2 || (y === 0 && x === 0)) ? 1 : 0; }));
+  for (let i = 0; i < 9; i++) { if (M[8][i] === null) M[8][i] = 0; if (M[i][8] === null) M[i][8] = 0; }
+  for (let i = 0; i < 8; i++) { if (M[8][sz - 1 - i] === null) M[8][sz - 1 - i] = 0; if (M[sz - 1 - i][8] === null) M[sz - 1 - i][8] = 0; }
+  M[sz - 8][8] = 1;
+  if (vinfo) for (let i = 0; i < 18; i++) { const bit = (vinfo >> i) & 1, r = Math.floor(i / 3), c = sz - 11 + i % 3; M[r][c] = M[c][r] = bit; }
+  let bi = 0, up = true;
+  for (let c = sz - 1; c > 0; c -= 2) { if (c === 6) c--; for (let s = 0; s < sz; s++) { const r = up ? sz - 1 - s : s; for (let dx = 0; dx < 2; dx++) { const x = c - dx; if (M[r][x] === null) { let v = bi < out.length * 8 ? ((out[bi >> 3] >> (7 - (bi & 7))) & 1) : 0; bi++; if ((r + x) % 2 === 0) v ^= 1; M[r][x] = v; } } } up = !up; }
+  const fmt = 0x77C4;
+  for (let i = 0; i < 15; i++) { const bit = (fmt >> i) & 1; if (i < 6) M[i][8] = bit; else if (i < 8) M[i + 1][8] = bit; else M[sz - 15 + i][8] = bit; if (i < 8) M[8][sz - 1 - i] = bit; else if (i < 9) M[8][15 - i] = bit; else M[8][14 - i] = bit; }
+  return { ver, M };
+}
+function mbmQrSvg(text){
+  const q = mbmQrMatrix(text); if (!q) return '';
+  const sz = q.M.length; let d = '';
+  for (let r = 0; r < sz; r++) for (let c = 0; c < sz; c++) if (q.M[r][c]) d += 'M' + (c + 4) + ',' + (r + 4) + 'h1v1h-1z';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (sz + 8) + ' ' + (sz + 8) + '" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect width="' + (sz + 8) + '" height="' + (sz + 8) + '" fill="#fff"/><path d="' + d + '" fill="#000"/></svg>';
+}
 function escapeRE(s){ return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 function el(tag, attrs = {}, text){
   const node = document.createElement(tag);
@@ -21226,6 +21295,232 @@ initPaperworkSection();
   window.addEventListener('hashchange', taViewOnHash);
   setTimeout(taViewOnHash, 0);
   window.__mbmTaView = { open: openTaView, close: closeTaView, status: tcStatus, openToday: tcOpenToday, setState: tcSetState };
+
+  // Release 21: one task code links the pupil's help page and your evidence screen.
+  // The pupil types the help address (pupil laptops can't scan); the QR on the card is a staff extra
+  // that opens the same help page and carries the task code. Typing or scanning it here opens
+  // "record against this task" with the lesson and task already chosen. No pupil data in any code.
+  const TC_HELP = { answer: 'Write your answer', bridge: 'Build a card bridge', calm: 'Two minute reset', change: 'Try one change', check: 'Check my work', cue: 'Follow a start and stop cue', follow: 'Follow a guide in order', gridmap: 'Read a grid map', kitchen: 'Get ready to cook safely', model: 'Label a model', pace: 'One bit at a time', private: 'Ask for help in private', record: 'Record what happened', roleplay: 'Quiet-station role plays', safer: 'Plan a safer step', snack: 'Plan a healthy snack', source: 'What does my source show?', testclue: 'Choose using a test clue', toptip: 'Write a top tip with a reason', weigh: 'Weigh up a science question', scales: 'Kit: use the scales', measure: 'Kit: measure accurately', setup: 'Kit: set up my tray' };
+  const TC_KITS = ['scales', 'measure', 'setup'];
+  const TC_SITE = 'madebymatt.uk/Lessons/help/';
+  function tcRegRead(){ const r = read('mbm_task_codes_v1', null); return (r && r.lessons && typeof r.lessons === 'object') ? r : { version: 1, lessons: {} }; }
+  function tcTasksFor(code){
+    const saved = tcRegRead().lessons[code];
+    if (saved && Array.isArray(saved.tasks) && saved.tasks.length) return saved.tasks;
+    return [{ t: 1, label: 'Independent task', help: 'answer', step: 0, kits: [] }];
+  }
+  function tcPathOf(code){ const m = String(code).match(/(?:^|_)(BUILD|GROW|LAUNCH)(?:_|$)/); return m ? m[1] : ''; }
+  // Deterministic, readable short code: G-SCI-W4P2-T1. Same lesson code, same short code on any device.
+  function tcShort(code, t){
+    const parts = String(code || '').toUpperCase().split('_');
+    const path = tcPathOf(code);
+    let wk = '', lp = '';
+    const subj = [];
+    parts.forEach(x => {
+      if (x === path || /^A\d$/.test(x)) return;
+      if (/^W\d+$/.test(x)) { wk = 'W' + (+x.slice(1)); return; }
+      if (/^[PL]\d+$/.test(x)) { lp = x[0] + (+x.slice(1)); return; }
+      subj.push(x);
+    });
+    return [path ? path[0] : 'C', subj.join('').slice(0, 6), wk + lp, 'T' + (+t || 1)].filter(Boolean).join('-');
+  }
+  function tcKnownCodes(){
+    const set = new Set(Object.keys(typeof C1_CARD_META === 'object' ? C1_CARD_META : {}));
+    Object.keys(tcRegRead().lessons).forEach(k => set.add(k));
+    try { const ctx = obsSlotNow(); if (ctx && ctx.code) set.add(ctx.code); } catch (e) {}
+    return [...set];
+  }
+  // Accepts a short code, a full code with .T1, or a help address carrying ?t=.
+  function tcResolve(raw){
+    let txt = String(raw || '').trim();
+    if (!txt) return null;
+    const um = txt.match(/[?&]t=([^&#\s]+)/i);
+    if (um) { try { txt = decodeURIComponent(um[1]); } catch (e) { txt = um[1]; } }
+    const norm = txt.toUpperCase().replace(/\s+/g, '').replace(/[–—]/g, '-');
+    const full = norm.match(/^([A-Z0-9_]+?)[.\-]T(\d+)$/);
+    const codes = tcKnownCodes();
+    if (full && codes.includes(full[1])) return tcTaskRec(full[1], +full[2]);
+    for (const code of codes) {
+      const tasks = tcTasksFor(code);
+      for (const tk of tasks) if (tcShort(code, tk.t).replace(/-/g, '') === norm.replace(/-/g, '')) return tcTaskRec(code, tk.t);
+    }
+    return null;
+  }
+  function tcTaskRec(code, t){
+    const task = tcTasksFor(code).find(x => +x.t === +t) || { t, label: 'Task ' + t, help: 'answer', step: 0, kits: [] };
+    return { code, t: +t, task, short: tcShort(code, t), title: c1PlainTitle(code) || code, path: tcPathOf(code) };
+  }
+  function tcHelpUrl(rec, withScheme){
+    const step = +rec.task.step || 0;
+    return (withScheme ? 'https://' : '') + TC_SITE + (rec.task.help || 'answer') + '/' + (withScheme ? ('?t=' + encodeURIComponent(rec.short) + (step ? ('#tw-' + step) : '')) : '');
+  }
+  function tcGroupFor(rec){
+    const roster = buildRoster();
+    if (rec.path && roster.groups[rec.path]) return roster.groups[rec.path];
+    return roster.allPupils || [].concat(...Object.values(roster.groups || {}));
+  }
+  var tcPick;
+  function renderTcEvidence(rec){
+    const body = $('tcEvidenceBody'); if (!body) return;
+    body.replaceChildren();
+    if (!rec) return;
+    const roster = buildRoster();
+    const head = el('p', { 'data-tc-open': rec.short });
+    head.append(el('b', {}, rec.short), document.createTextNode(' · ' + (rec.path ? rec.path + ' ' : '') + rec.title + ' · ' + rec.task.label));
+    body.append(head, el('p', { class: 'hint' }, 'Tap the pupil, then what you saw. It saves straight away with today\'s date.'));
+    const pupils = el('div', { class: 'tc-pupils', role: 'group', 'aria-label': 'Pupil' });
+    const recDiv = el('div', { id: 'tcRecordBox' });
+    tcGroupFor(rec).forEach(n => {
+      const b = el('button', { type: 'button', 'data-tc-pupil': String(n), 'aria-pressed': String(tcPick === n) }, pupilTag(n, roster));
+      b.onclick = () => { tcPick = n; pupils.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderTcRecord(rec, n, recDiv); };
+      pupils.append(b);
+    });
+    body.append(pupils, recDiv);
+    if (tcPick && tcGroupFor(rec).includes(tcPick)) renderTcRecord(rec, tcPick, recDiv);
+  }
+  function renderTcRecord(rec, n, box){
+    box.replaceChildren();
+    const roster = buildRoster();
+    const iso = dateISO(new Date());
+    const prev = obsRead().items.filter(x => +x.n === +n && x.taskCode === rec.short && x.iso === iso).slice(-1)[0];
+    const saw = el('input', { type: 'text', id: 'tcSaw', maxlength: '160', 'aria-label': 'What you saw (optional)', placeholder: 'What you saw (optional)' });
+    const how = el('div', { class: 'tc-how', role: 'group', 'aria-label': 'What you saw for ' + pupilTag(n, roster) });
+    const note = el('p', { class: 'hint', role: 'status' });
+    if (prev) note.textContent = '✓ Already recorded today: ' + (OBS_HOW[prev.how] || prev.how) + (prev.saw ? (' · "' + prev.saw + '"') : '') + '. Tap again to change it.';
+    Object.entries(OBS_HOW).forEach(([k, label]) => {
+      const b = el('button', { type: 'button', 'data-tc-how': k, 'aria-pressed': String(!!prev && prev.how === k) }, label);
+      b.onclick = () => {
+        const cur = obsRead().items.filter(x => +x.n === +n && x.taskCode === rec.short && x.iso === iso).slice(-1)[0];
+        if (cur) wsRemoveObs(cur.id);
+        const ctx = obsSlotNow();
+        const item = obsAdd({ n, did: rec.task.label + ' (' + rec.title + ')', skill: rec.task.label, helped: [], how: k, words: '', saw: saw.value.trim(),
+          next: k === 'notseen' ? 'Check this next lesson.' : (k === 'indep' ? 'Move on; offer a stretch.' : 'Give them the first go before prompting.'),
+          iso, path: rec.path || (ctx ? ctx.eff : ''), subj: ctx && ctx.code === rec.code ? ctx.subj : (rec.title), code: rec.code, task: rec.t, taskCode: rec.short,
+          sitting: ctx && ctx.code === rec.code ? (typeof c1SittingId === 'function' ? c1SittingId(ctx.s, ctx.eff) : '') : '', source: 'Teacher' });
+        if (!item) { note.textContent = 'This device could not save that. Nothing changed.'; return; }
+        renderTcRecord(rec, n, box);
+        const u = el('button', { type: 'button', id: 'tcUndoBtn' }, 'Undo');
+        u.onclick = () => { if (wsRemoveObs(item.id)) renderTcRecord(rec, n, box); };
+        box.querySelector('[role=status]').append(document.createTextNode(' '), u);
+      };
+      how.append(b);
+    });
+    box.append(saw, how, note);
+  }
+  function tcOpen(raw){
+    const rec = tcResolve(raw);
+    const note = $('tcCodeNote');
+    if (!rec) { note.textContent = 'No lesson task matches "' + String(raw || '').trim() + '". Check the code on the sheet.'; renderTcEvidence(null); return null; }
+    note.textContent = '';
+    $('tcCodeInput').value = rec.short;
+    renderTcEvidence(rec);
+    return rec;
+  }
+  $('tcCodeGo')?.addEventListener('click', () => tcOpen($('tcCodeInput').value));
+  $('tcCodeInput')?.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); tcOpen($('tcCodeInput').value); } });
+  // Scanning needs a camera and a browser that reads QR codes; otherwise the typed code does the same job.
+  var tcStream;
+  if ('BarcodeDetector' in window && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) $('tcScanBtn').hidden = false;
+  function tcStopScan(){ try { (tcStream?.getTracks() || []).forEach(t => t.stop()); } catch (e) {} tcStream = null; $('tcScanBox').hidden = true; }
+  $('tcScanStop')?.addEventListener('click', tcStopScan);
+  $('tcScanBtn')?.addEventListener('click', async () => {
+    try {
+      const det = new BarcodeDetector({ formats: ['qr_code'] });
+      tcStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      const v = $('tcScanVideo'); v.srcObject = tcStream; $('tcScanBox').hidden = false; await v.play();
+      const tick = async () => {
+        if (!tcStream) return;
+        try { const found = await det.detect(v); if (found && found[0]) { const raw = found[0].rawValue; tcStopScan(); tcOpen(raw); return; } } catch (e) {}
+        setTimeout(tick, 250);
+      };
+      tick();
+    } catch (e) { tcStopScan(); $('tcCodeNote').textContent = 'The camera could not start here. Type the code from the sheet instead.'; }
+  });
+  // Editor: the tasks for the lesson on now (or the one you opened), each with its help page, step and kit.
+  function tcEditCode(){ const ctx = obsSlotNow(); return ctx && ctx.code ? ctx.code : ''; }
+  function renderTcEdit(){
+    const box = $('tcEditBody'); if (!box) return;
+    box.replaceChildren();
+    const code = tcEditCode();
+    if (!code) { box.append(el('p', { class: 'hint' }, 'No lesson code for the lesson on now.')); return; }
+    box.append(el('p', { class: 'hint' }, c1PlainTitle(code) || code));
+    const tasks = tcTasksFor(code).map(x => ({ ...x, kits: Array.isArray(x.kits) ? x.kits.slice() : [] }));
+    const list = el('div');
+    const draw = () => {
+      list.replaceChildren();
+      tasks.forEach((tk, i) => {
+        const row = el('div', { class: 'tc-task', 'data-tc-task': String(tk.t) });
+        row.append(el('p', { style: 'margin:0;font-weight:700' }, tcShort(code, tk.t)));
+        const g = el('div', { class: 'slot-grid' });
+        const lab = el('input', { type: 'text', maxlength: '60', id: 'tcLabel' + i }); lab.value = tk.label || ''; lab.oninput = () => { tk.label = lab.value; };
+        const sel = el('select', { id: 'tcHelp' + i }); Object.entries(TC_HELP).forEach(([k, v]) => sel.append(el('option', { value: k }, v + ' (' + k + ')'))); sel.value = tk.help || 'answer'; sel.onchange = () => { tk.help = sel.value; };
+        const st = el('input', { type: 'number', min: '0', max: '12', id: 'tcStep' + i }); st.value = String(+tk.step || 0); st.oninput = () => { tk.step = Math.max(0, Math.min(12, +st.value || 0)); };
+        const d1 = el('div'); d1.append(el('label', { for: 'tcLabel' + i }, 'Task'), lab);
+        const d2 = el('div'); d2.append(el('label', { for: 'tcHelp' + i }, 'Help page'), sel);
+        const d3 = el('div'); d3.append(el('label', { for: 'tcStep' + i }, 'Open at step (0 = start)'), st);
+        g.append(d1, d2, d3);
+        const kits = el('div', { class: 'row', role: 'group', 'aria-label': 'Kit this task uses' });
+        TC_KITS.forEach(k => {
+          const kb = el('button', { type: 'button', 'aria-pressed': String(tk.kits.includes(k)), 'data-tc-kit': k }, TC_HELP[k].replace(/^Kit: /, ''));
+          kb.onclick = () => { const on = tk.kits.includes(k); tk.kits = on ? tk.kits.filter(x => x !== k) : tk.kits.concat([k]); kb.setAttribute('aria-pressed', String(!on)); };
+          kits.append(kb);
+        });
+        const rm = el('button', { type: 'button' }, 'Remove task');
+        rm.onclick = () => { if (tasks.length > 1) { tasks.splice(i, 1); draw(); } };
+        row.append(g, el('p', { class: 'obs-label' }, 'Kit it uses (its help address goes on the card)'), kits, rm);
+        list.append(row);
+      });
+    };
+    draw();
+    const addB = el('button', { type: 'button', id: 'tcAddTask' }, 'Add a task');
+    addB.onclick = () => { const t = Math.max(0, ...tasks.map(x => +x.t)) + 1; tasks.push({ t, label: 'Task ' + t, help: 'answer', step: 0, kits: [] }); draw(); };
+    const saveB = el('button', { type: 'button', class: 'primary', id: 'tcSaveTasks' }, 'Save task codes');
+    const note = el('p', { class: 'hint', role: 'status' });
+    saveB.onclick = () => {
+      const all = tcRegRead();
+      const lessons = { ...all.lessons, [code]: { tasks: tasks.map(x => ({ t: +x.t, label: String(x.label || '').trim() || ('Task ' + x.t), help: TC_HELP[x.help] ? x.help : 'answer', step: +x.step || 0, kits: x.kits.filter(k => TC_KITS.includes(k)) })), saved: new Date().toISOString() } };
+      note.textContent = mbmBatchWrite('Task codes', [{ key: 'mbm_task_codes_v1', value: { version: 1, lessons } }]).ok ? '✓ Saved.' : 'This device could not save that.';
+    };
+    const cardsB = el('button', { type: 'button', id: 'tcPrintCards' }, 'Save task code cards to print');
+    cardsB.onclick = () => { saveB.click(); tcDownloadCards(code); };
+    const kitB = el('button', { type: 'button', id: 'tcPrintKit' }, 'Save kit labels to print');
+    kitB.onclick = () => tcDownloadKitLabels();
+    const row = el('div', { class: 'row' }); row.append(addB, saveB, cardsB, kitB);
+    box.append(list, row, note);
+  }
+  $('tcCodesEdit')?.addEventListener('toggle', () => { if ($('tcCodesEdit').open) renderTcEdit(); });
+  // Cards: big short code, the help address to type, the step, any kit address, and the QR as a staff extra.
+  function tcCardsHtml(code){
+    const tasks = tcTasksFor(code);
+    const title = c1PlainTitle(code) || code;
+    const cards = tasks.map(tk => {
+      const rec = tcTaskRec(code, tk.t);
+      const kitLines = (tk.kits || []).filter(k => TC_KITS.includes(k)).map(k => '<p class="kit">Kit help: <b>' + escapeHTML(TC_SITE + k) + '</b></p>').join('');
+      const qr = mbmQrSvg(tcHelpUrl(rec, true));
+      return '<section class="card"><div class="txt"><p class="code">' + escapeHTML(rec.short) + '</p><p>' + escapeHTML(rec.task.label) + '</p><p>Stuck? Type <b>' + escapeHTML(tcHelpUrl(rec, false)) + '</b>' + (+tk.step ? (' and go to step ' + (+tk.step)) : '') + '</p>' + kitLines + '</div>' + (qr ? ('<div class="qr" aria-label="Help code">' + qr + '<p>Scan for help</p></div>') : '') + '</section>';
+    }).join('');
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Task code cards</title>'
+      + '<style>html{background:#fff}body{font:17px/1.4 system-ui,sans-serif;color:#18283b;margin:12mm}h1{font-size:18px}.card{display:flex;gap:12px;justify-content:space-between;align-items:center;border:2px solid #153e64;border-radius:10px;padding:10px 12px;margin:0 0 10px;break-inside:avoid}.code{font:700 28px/1.1 ui-monospace,monospace;letter-spacing:1px;margin:0 0 4px}.card p{margin:2px 0}.kit{font-size:15px}.qr{text-align:center;width:34mm}.qr svg{width:32mm;height:32mm}.qr p{font-size:12px}</style></head><body>'
+      + '<h1>' + escapeHTML(title) + ' · task codes</h1>' + cards + '<p style="font-size:12px">Made by Matt · no pupil names or answers on these cards.</p></body></html>';
+  }
+  function tcDownloadCards(code){ downloadFile(new File([tcCardsHtml(code)], 'TASK_CODES_' + code + '.html', { type: 'text/html;charset=utf-8' })); }
+  function tcKitLabelsHtml(){
+    const labs = TC_KITS.map(k => { const url = 'https://' + TC_SITE + k + '/'; const qr = mbmQrSvg(url); return '<section class="lab"><p class="name">' + escapeHTML(TC_HELP[k].replace(/^Kit: /, '')) + '</p><p>Type <b>' + escapeHTML(TC_SITE + k) + '</b></p>' + (qr ? ('<div class="qr">' + qr + '</div>') : '') + '</section>'; }).join('');
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kit help labels</title>'
+      + '<style>html{background:#fff}body{font:16px/1.35 system-ui,sans-serif;color:#18283b;margin:12mm}.lab{display:inline-block;vertical-align:top;width:58mm;border:2px solid #153e64;border-radius:10px;padding:8px;margin:0 6px 8px 0;text-align:center;break-inside:avoid}.name{font:700 22px/1.1 system-ui,sans-serif;margin:0 0 4px}.qr svg{width:30mm;height:30mm}</style></head><body>'
+      + '<h1 style="font-size:18px">Kit help labels · stick one on each tray</h1>' + labs + '<p style="font-size:12px">Made by Matt</p></body></html>';
+  }
+  function tcDownloadKitLabels(){ downloadFile(new File([tcKitLabelsHtml()], 'KIT_HELP_LABELS.html', { type: 'text/html;charset=utf-8' })); }
+  function tcOnHash(){
+    const m = location.hash.match(/^#task=(.+)$/);
+    if (!m) return;
+    const d = $('obsDetails'); if (d) d.open = true;
+    let raw = m[1]; try { raw = decodeURIComponent(raw); } catch (e) {}
+    setTimeout(() => { tcOpen(raw); $('tcCodeInput')?.scrollIntoView?.({ block: 'center' }); }, 0);
+  }
+  window.addEventListener('hashchange', tcOnHash);
+  setTimeout(tcOnHash, 0);
+  window.__mbmTask = { short: tcShort, resolve: tcResolve, open: tcOpen, cardsHtml: tcCardsHtml, kitLabelsHtml: tcKitLabelsHtml, helpUrl: tcHelpUrl, tasks: tcTasksFor };
 
   // Release 16: the skill you're watching for, two taps per pupil, the bell count, next time, another chance.
   function wsSkillRead(){ const r = read('mbm_watch_skill_v1', null); return (r && typeof r === 'object' && r.codes) ? r : { version: 1, codes: {} }; }
