@@ -790,6 +790,7 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
     <div class="title-cluster">
       <h1>My tools</h1>
       <span id="netBadge" class="net-pill" role="status" aria-live="polite">Saved on this device</span>
+      <span id="offlineReadyPill" class="net-pill" role="status" aria-live="polite" hidden></span>
     </div>
     <div class="top-controls">
       <button type="button" id="headerLiveSyncBtn" class="aaa-sync-pill-btn" aria-label="Two-way device sync status and instant pull/push" title="Click to pull &amp; push latest sync across linked folder or sync file">🔄 Sync</button>
@@ -848,6 +849,7 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
     <div class="c2-manifest-acts">
       <button type="button" id="c2LoadManifestBtn">Load manifest (.json)</button>
       <button type="button" id="c2PickFolderBtn" hidden>Open set folder</button>
+      <button type="button" id="c2CheckPdfsBtn" hidden>Check PDFs</button>
       <button type="button" id="aaaLinkDriveBtn" hidden>Link Drive folder</button>
       <button type="button" id="aaaAutoManifestBtn" hidden>Auto-load manifest</button>
       <button type="button" id="c2ClearManifestBtn" hidden>Clear</button>
@@ -6237,8 +6239,27 @@ function c2BuildMorningListModel(now = new Date(), roster = buildRoster()){
     });
   });
 
+  // --- PDF check results for this exact set ---
+  const packCheck = c2PackCheckFor(manifest);
+  if (packCheck) {
+    packCheck.problems.forEach(pr => {
+      const item = todayExpanded.find(it => +it.slot.p === +pr.p && (!pr.path || it.path === pr.path));
+      const href = (item && c2SlotPackHrefHook) ? c2SlotPackHrefHook(item.slot, item.path, { only: pr.n }) : '';
+      exceptions.push({
+        kind: 'pdf_problem',
+        tag: 'PDF',
+        pupil: pr.n,
+        text: 'Rebuild P' + pr.p + ' ' + pr.subj + ' for ' + c2MorningPupilLabel(pr.n, roster) + ' (' + pr.why + ').',
+        actionLabel: 'Print Pupil ' + pr.n + ' pack',
+        actionKind: href ? 'open_link' : 'open_slot',
+        href,
+        slot: item ? { w: item.slot.w, day: item.slot.day, p: item.slot.p, path: item.path } : null
+      });
+    });
+  }
+
   // --- Exception 4: Missing PDF packs flagged by verified evening manifest ---
-  if (manifest && Array.isArray(manifest.missing) && manifest.missing.length) {
+  if (!packCheck && manifest && Array.isArray(manifest.missing) && manifest.missing.length) {
     manifest.missing.forEach(miss => {
       const mTxt = typeof miss === 'string'
         ? miss
@@ -6291,6 +6312,7 @@ function c2BuildMorningListModel(now = new Date(), roster = buildRoster()){
     needLookCount,
     heldPackCount,
     changedPackCount,
+    packCheck,
     noSecondAdult,
     manifest,
     setEntry,
@@ -6339,6 +6361,8 @@ function c2RenderMorningList(now = new Date(), roster = buildRoster()){
   let headlineLead = '';
   if (!model.manifest) {
     headlineLead = model.packsReady + ' expected (unchecked)';
+  } else if (model.packCheck) {
+    headlineLead = model.packCheck.ok + ' of ' + model.packCheck.expected + ' PDFs checked';
   } else if (model.manifest.verifiedCount !== null && model.manifest.verifiedCount !== undefined) {
     const missCount = Array.isArray(model.manifest.missing) ? model.manifest.missing.length : 0;
     headlineLead = model.manifest.verifiedCount + ' verified' + (missCount ? (' · ' + missCount + ' missing') : '');
@@ -6365,6 +6389,8 @@ function c2RenderMorningList(now = new Date(), roster = buildRoster()){
   const mClear = $('c2ClearManifestBtn');
   const pickBtn = $('c2PickFolderBtn');
   if (pickBtn) pickBtn.hidden = typeof window.showDirectoryPicker !== 'function';
+  const chkBtn = $('c2CheckPdfsBtn');
+  if (chkBtn) chkBtn.hidden = !(model.setEntry && model.setEntry.dir);
   if (model.manifest) {
     const builtStr = model.manifest.marksSavedTs ? c2FormatShortDateTime(model.manifest.marksSavedTs) : (model.manifest.builtFromMarksSaved || 'unknown time');
     const newestStr = model.newestTallyTs ? c2FormatShortDateTime(model.newestTallyTs) : 'none';
@@ -6372,6 +6398,11 @@ function c2RenderMorningList(now = new Date(), roster = buildRoster()){
     const setName = model.setEntry && model.setEntry.name ? model.setEntry.name : '';
     mStatus.textContent = 'Print set for ' + c2SetDayWords(model.manifest) + ' · built from marks saved ' + builtStr + ' · Newest tally ' + newestStr + ' · ' + stateStr + (setName ? (' (' + setName + ')') : '');
     if (mClear) mClear.hidden = !(c2SetStore && c2SetStore.size);
+    if (model.packCheck) {
+      mStatus.textContent += ' · PDFs: ' + model.packCheck.ok + ' of ' + model.packCheck.expected + ' checked ' + c2FormatShortDateTime(Date.parse(model.packCheck.checkedAt));
+    } else {
+      mStatus.textContent += model.setEntry && model.setEntry.dir ? ' · PDFs not checked yet' : ' · PDFs not checked (open the set folder to check them)';
+    }
   } else if (model.otherSets.length) {
     const words = model.otherSets.map(x => c2SetDayWords(x.manifest)).join(', ');
     mStatus.textContent = 'No print set for today. Loaded: ' + words + ' (not used today). Today uses the timetable.';
@@ -6572,6 +6603,151 @@ async function c2LoadManifestFile(file, dir = null){
   return c2LoadManifestCandidates([{ file, dir }]);
 }
 
+// --- PDF check for a print set. Opens each expected PDF from the set folder and checks it is
+// a readable PDF with pages that carries the intended lesson code and pupil code.
+// Results are kept per set on this device (pupil numbers only, no file names).
+const C2_PACK_CHECK_KEY = 'mbm_pack_check_v1';
+
+function c2SetStamp(m){
+  return m ? [m.builtAt || '', m.builtFromMarksSaved || '', m.packs.length].join('|') : '';
+}
+
+function c2ReadPackChecks(){
+  const raw = read(C2_PACK_CHECK_KEY, null);
+  return (raw && typeof raw === 'object' && raw.sets && typeof raw.sets === 'object') ? raw : { version: 1, sets: {} };
+}
+
+// The saved check for this exact set, or null when the set was rebuilt since.
+function c2PackCheckFor(m){
+  if (!m) return null;
+  const rec = c2ReadPackChecks().sets[c2SetKey(m)];
+  return (rec && rec.stamp === c2SetStamp(m)) ? rec : null;
+}
+
+async function c2PdfFacts(file){
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const head = new TextDecoder('latin1').decode(bytes.subarray(0, 1024));
+  const tail = new TextDecoder('latin1').decode(bytes.subarray(Math.max(0, bytes.length - 2048)));
+  const isPdf = /%PDF-\d/.test(head);
+  const complete = /%%EOF/.test(tail);
+  if (!isPdf) return { isPdf, complete, pages: 0, text: '' };
+  const latin = new TextDecoder('latin1').decode(bytes);
+  let pages = (latin.match(/\/Type\s*\/Page(?!s)\b/g) || []).length;
+  const texts = [];
+  const titleM = /\/Title\s*\(([^)]{1,200})\)/.exec(latin);
+  if (titleM) texts.push(titleM[1]);
+  const harvest = str => {
+    const re = /\(([^()\\]{1,200})\)\s*T[jJ]/g; let m;
+    while ((m = re.exec(str)) && texts.length < 200) texts.push(m[1]);
+    const arr = /\[([^\]]{2,600})\]\s*TJ/g;
+    while ((m = arr.exec(str)) && texts.length < 200) texts.push((m[1].match(/\(([^()\\]*)\)/g) || []).map(x => x.slice(1, -1)).join(''));
+  };
+  harvest(latin.slice(0, 300000));
+  if (typeof DecompressionStream === 'function') {
+    const streamRe = /FlateDecode[\s\S]{0,200}?stream\r?\n/g; let sm, count = 0;
+    while ((sm = streamRe.exec(latin)) && count < 24) {
+      count++;
+      const start = sm.index + sm[0].length, end = latin.indexOf('endstream', start);
+      if (end <= start || end - start > 400000) continue;
+      try {
+        const out = new TextDecoder('latin1').decode(new Uint8Array(await new Response(new Blob([bytes.subarray(start, end)]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()));
+        if (!pages) pages += (out.match(/\/Type\s*\/Page(?!s)\b/g) || []).length;
+        harvest(out);
+      } catch (e) {}
+    }
+  }
+  if (!pages) {
+    const cm = /\/Type\s*\/Pages[\s\S]{0,200}?\/Count\s+(\d+)|\/Count\s+(\d+)[\s\S]{0,200}?\/Type\s*\/Pages/.exec(latin);
+    if (cm) pages = +(cm[1] || cm[2]) || 0;
+  }
+  return { isPdf, complete, pages, text: texts.join(' ').slice(0, 20000) };
+}
+
+function c2NormCode(x){ return String(x || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+
+// Does this text name the pupil? The lesson code is removed first, because codes end in
+// part numbers such as _P1 that look like a pupil code.
+function c2TextNamesPupil(text, n, codes){
+  let t = String(text || '');
+  (codes || []).filter(Boolean).forEach(c => { t = t.split(c).join(' '); t = t.split(String(c).toLowerCase()).join(' '); });
+  return new RegExp('(^|[^a-z0-9])(p|pupil[ _-]?)0*' + (+n) + '(?![0-9])', 'i').test(t);
+}
+
+function c2TextHasCode(text, code){
+  return !!code && c2NormCode(text).includes(c2NormCode(code));
+}
+
+async function c2ListPdfs(dir, depth = 0, out = [], prefix = ''){
+  if (!dir || depth > 2 || typeof dir.entries !== 'function' || out.length > 400) return out;
+  try {
+    for await (const [name, handle] of dir.entries()) {
+      if (!name || name.startsWith('.')) continue;
+      if (handle.kind === 'file' && /\.pdf$/i.test(name)) out.push({ name, rel: prefix + name, handle });
+      else if (handle.kind === 'directory' && depth < 2) await c2ListPdfs(handle, depth + 1, out, prefix + name + '/');
+    }
+  } catch (e) {}
+  return out;
+}
+
+async function c2FileAt(dir, rel){
+  const parts = String(rel || '').split('/').filter(x => x && x !== '.' && x !== '..');
+  if (!parts.length) return null;
+  let cur = dir;
+  try {
+    for (let i = 0; i < parts.length - 1; i++) cur = await cur.getDirectoryHandle(parts[i]);
+    return await (await cur.getFileHandle(parts[parts.length - 1])).getFile();
+  } catch (e) { return null; }
+}
+
+async function c2CheckSetPdfs(entry){
+  const m = entry && entry.manifest;
+  if (!m || !entry.dir) return null;
+  const status = $('c2MorningStatus');
+  let setDate = null;
+  if (m.dateISO) { const p = m.dateISO.split('-').map(Number); setDate = new Date(p[0], p[1] - 1, p[2], 12); }
+  const roster = buildRoster();
+  const items = setDate ? c2ExpandedForDate(setDate, read(KEYS.qcQueue, {}) || {}, read(KEYS.tally, {}) || {}) : [];
+  const expected = m.packs.filter(pk => !pk.held && !m.heldPupils.includes(pk.pupil));
+  if (status) status.textContent = 'Checking ' + expected.length + ' PDFs in the set folder…';
+  const pdfs = await c2ListPdfs(entry.dir);
+  const problems = [];
+  let ok = 0;
+  for (const pk of expected) {
+    const item = items.find(it => +it.slot.p === +pk.period && (pk.pathway ? pk.pathway === it.path : (roster.groups[it.path] || []).includes(pk.pupil)));
+    const intended = (item && item.code) || pk.code;
+    const subj = (item && item.subj) || pk.subject || c1SubjectForCode(intended, '') || intended;
+    const where = { n: pk.pupil, p: pk.period, path: pk.pathway || (item && item.path) || '', subj, code: intended };
+    let file = null, name = '';
+    if (pk.file) { file = await c2FileAt(entry.dir, pk.file); name = pk.file; }
+    if (!file) {
+      const codes = [intended, pk.code].filter(Boolean);
+      const hit = pdfs.find(x => codes.some(c => c2TextHasCode(x.name, c)) && c2TextNamesPupil(x.name, pk.pupil, codes));
+      if (hit) { try { file = await hit.handle.getFile(); name = hit.rel; } catch (e) {} }
+    }
+    if (!file) { problems.push({ ...where, why: 'file missing' }); continue; }
+    let facts;
+    try { facts = await c2PdfFacts(file); } catch (e) { facts = { isPdf: false }; }
+    if (!facts.isPdf || !facts.complete) { problems.push({ ...where, why: 'file will not open' }); continue; }
+    if (!facts.pages) { problems.push({ ...where, why: 'no pages' }); continue; }
+    const hay = name + ' ' + facts.text;
+    if (!c2TextHasCode(hay, intended)) {
+      problems.push({ ...where, why: (pk.code && pk.code !== intended && c2TextHasCode(hay, pk.code)) ? 'built for the old lesson' : 'lesson code not found' });
+      continue;
+    }
+    if (!c2TextNamesPupil(hay, pk.pupil, [intended, pk.code])) { problems.push({ ...where, why: 'pupil code not found' }); continue; }
+    ok++;
+  }
+  const rec = { stamp: c2SetStamp(m), checkedAt: new Date().toISOString(), expected: expected.length, ok, problems };
+  const all = c2ReadPackChecks();
+  all.sets[c2SetKey(m)] = rec;
+  const keys = Object.keys(all.sets).sort();
+  while (keys.length > 10) delete all.sets[keys.shift()];
+  write(C2_PACK_CHECK_KEY, all);
+  if (status) status.textContent = 'PDF check for ' + c2SetDayWords(m) + ': ' + ok + ' of ' + expected.length + ' PDFs checked' + (problems.length ? (', ' + problems.length + ' need rebuilding.') : '. All good.');
+  renderAll();
+  return rec;
+}
+
 // Every manifest*.json in a folder tree (two levels down), with the folder it sits in.
 async function c2CollectManifestFiles(dir, depth = 0, out = [], maxDepth = 2){
   if (!dir || depth > maxDepth || typeof dir.entries !== 'function' || out.length >= 40) return out;
@@ -6589,6 +6765,10 @@ async function c2CollectManifestFiles(dir, depth = 0, out = [], maxDepth = 2){
   return out;
 }
 
+$('c2CheckPdfsBtn')?.addEventListener('click', () => {
+  const entry = c2SetForDate(new Date());
+  if (entry && entry.dir) c2CheckSetPdfs(entry);
+});
 $('c2NoSecondAdultBtn')?.addEventListener('click', () => {
   c2SetNoSecondAdult(!c2IsNoSecondAdult(new Date()), new Date());
 });
@@ -8883,8 +9063,13 @@ function renderTomorrowDrawer(now = new Date(), roster = buildRoster()){
   const { slots } = nextDay;
   const dayName = slots[0].day, w = slots[0].w;
   const tallies = read(KEYS.tally, {}) || {};
+  // Once that day's print set is loaded, count its real packs, holds and sheets.
+  // Before then the class list gives an estimate, and it says so.
+  const setEntry = c2SetForDate(nextDay.date);
+  const setM = setEntry ? setEntry.manifest : null;
+  if (setM) return renderTomorrowDrawerFromSet(nextDay, setM, roster, tallies, box);
   let totalCopies = 0, totalEnlarged = 0, totalWordBank = 0;
-  const copierLines = ['Copier list for ' + dayName + ' · Week ' + w + ' (' + slots.length + ' lessons)'];
+  const copierLines = ['Copier list for ' + dayName + ' · Week ' + w + ' (' + slots.length + ' lessons) · estimated from the class list, no print set loaded'];
 
   slots.forEach(s => {
     const pupils = s.path === 'ALL' ? PATHWAYS.flatMap(p => roster.groups[p] || []) : (roster.groups[s.path] || []);
@@ -8915,7 +9100,7 @@ function renderTomorrowDrawer(now = new Date(), roster = buildRoster()){
     const printParts = [];
     if (enlarged) printParts.push(enlarged + ' enlarged print');
     if (wordBank) printParts.push(wordBank + ' word bank');
-    const copyDesc = copies + ' cop' + (copies === 1 ? 'y' : 'ies') + (printParts.length ? ' (' + printParts.join(', ') + ')' : ' (standard print)');
+    const copyDesc = copies + ' cop' + (copies === 1 ? 'y' : 'ies') + ' estimated' + (printParts.length ? ' (' + printParts.join(', ') + ')' : ' (standard print)');
     const reteachDesc = hasPrior ? (reteachCount + ' reteach from last tally') : '0 prior tallies';
 
     copierLines.push('- Period ' + s.p + ' (' + timeRange + ') · ' + (s.path === 'ALL' ? 'All groups' : s.path) + ' ' + s.subject + ' · ' + code + ' · ' + copyDesc + ' · ' + reteachDesc);
@@ -8935,11 +9120,63 @@ function renderTomorrowDrawer(now = new Date(), roster = buildRoster()){
     box.append(row);
   });
 
-  copierLines.push('Total copies: ' + totalCopies + ' (including ' + totalEnlarged + ' enlarged print, ' + totalWordBank + ' word bank)');
+  copierLines.push('Total copies (estimated): ' + totalCopies + ' (including ' + totalEnlarged + ' enlarged print, ' + totalWordBank + ' word bank)');
   latestCopierText = copierLines.join('\n') + '\n';
 
-  $('tomorrowSummary').textContent = "Tomorrow's copier and reteach · " + dayName + ' (' + slots.length + ' lessons, ' + totalCopies + ' copies)';
-  $('tomorrowSubhead').textContent = dayName + ' · Week ' + w + ' · ' + totalCopies + ' total copies (' + totalEnlarged + ' enlarged print, ' + totalWordBank + ' word bank).';
+  $('tomorrowSummary').textContent = "Tomorrow's copier and reteach · " + dayName + ' (' + slots.length + ' lessons, about ' + totalCopies + ' copies, estimated)';
+  $('tomorrowSubhead').textContent = dayName + ' · Week ' + w + ' · about ' + totalCopies + ' copies (' + totalEnlarged + ' enlarged print, ' + totalWordBank + ' word bank). Estimated from the class list: load that day\'s print set for exact counts.';
+}
+
+function renderTomorrowDrawerFromSet(nextDay, setM, roster, tallies, box){
+  const { slots, date } = nextDay;
+  const dayName = slots[0].day, w = slots[0].w;
+  const check = c2PackCheckFor(setM);
+  const items = c2ExpandedForDate(date, read(KEYS.qcQueue, {}) || {}, tallies);
+  const heldInfo = c2HeldPupilsInfo(date, tallies, ensureTrackerState(roster), roster, setM);
+  const heldSet = new Set(heldInfo.held.keys());
+  const badKeys = new Set((check ? check.problems : []).map(pr => pr.p + '|' + pr.n));
+  const source = check ? 'from the checked set' : 'from the print set, PDFs not checked yet';
+  const copierLines = ['Copier list for ' + dayName + ' · Week ' + w + ' (' + slots.length + ' lessons) · ' + source];
+  let totPrint = 0, totHeld = 0, totSheets = 0, totRebuild = 0;
+  items.forEach(item => {
+    const s = item.slot;
+    const packs = setM.packs.filter(pk => +pk.period === +s.p && (pk.pathway ? pk.pathway === item.path : (roster.groups[item.path] || []).includes(pk.pupil)));
+    if (!packs.length && s.path === 'ALL') return;
+    const isHeld = pk => pk.held || heldSet.has(pk.pupil);
+    const held = packs.filter(isHeld);
+    const live = packs.filter(pk => !isHeld(pk));
+    const oldLesson = live.filter(pk => pk.code && item.code && pk.code !== item.code);
+    const broken = live.filter(pk => !oldLesson.includes(pk) && badKeys.has(pk.period + '|' + pk.pupil));
+    const printable = live.filter(pk => !oldLesson.includes(pk) && !broken.includes(pk));
+    const sheets = printable.reduce((a, pk) => a + (Number(pk.sheets) || 0), 0);
+    const rebuild = oldLesson.length + broken.length;
+    totPrint += printable.length; totHeld += held.length; totSheets += sheets; totRebuild += rebuild;
+    let reteach = 0;
+    (roster.groups[item.path] || []).forEach(n => {
+      const last = lastSubjectTallyForPupil(n, item.path, s.subject, w, dayName, s.p, tallies);
+      if (last && ['again', 'nearly'].includes(last.state)) reteach++;
+    });
+    const timeRange = times.starts[s.p - 1] + '–' + times.ends[s.p - 1];
+    const desc = printable.length + ' pack' + (printable.length === 1 ? '' : 's') + ' to print · ' + held.length + ' held · ' + sheets + ' sheet' + (sheets === 1 ? '' : 's')
+      + (oldLesson.length ? (' · lesson changed, rebuild ' + oldLesson.length) : '')
+      + (broken.length ? (' · ' + broken.length + ' PDF' + (broken.length === 1 ? '' : 's') + ' to rebuild') : '');
+    copierLines.push('- Period ' + s.p + ' (' + timeRange + ') · ' + item.path + ' ' + item.subj + ' · ' + item.code + ' · ' + desc + ' · ' + reteach + ' reteach from last tally');
+    const row = el('div', { class: 'stack-row' });
+    const meta = el('div', { class: 'stack-meta' });
+    meta.append(el('strong', {}, 'Period ' + s.p + ' (' + timeRange + ') · ' + item.path + ' ' + item.subj + ' '), el('span', { class: 'pill' }, desc));
+    if (rebuild) meta.append(document.createTextNode(' '), el('span', { class: 'pill warn' }, rebuild + ' to rebuild'));
+    if (reteach) meta.append(document.createTextNode(' '), el('span', { class: 'pill warn' }, reteach + ' reteach'));
+    meta.append(el('div', { class: 'hint' }, item.code));
+    const acts = el('div', { class: 'stack-actions' });
+    acts.append(el('a', { class: 'btn', href: extrasLink(s, s.path === 'ALL' ? 'ALL' : s.path) }, 'Lesson extras'));
+    row.append(meta, acts);
+    box.append(row);
+  });
+  const total = totPrint + ' pack' + (totPrint === 1 ? '' : 's') + ' to print · ' + totHeld + ' held · ' + totSheets + ' sheet' + (totSheets === 1 ? '' : 's') + (totRebuild ? (' · ' + totRebuild + ' to rebuild') : '');
+  copierLines.push('Total: ' + total);
+  latestCopierText = copierLines.join('\n') + '\n';
+  $('tomorrowSummary').textContent = "Tomorrow's copier and reteach · " + dayName + ' (' + total + ')';
+  $('tomorrowSubhead').textContent = dayName + ' · Week ' + w + ' · ' + total + '. Counted ' + source + '.';
 }
 
 $('copyCopierBtn').onclick = () => {
@@ -39680,8 +39917,41 @@ initPaperworkSection();
 (function(){
   try {
     if (!('serviceWorker' in navigator) || location.protocol !== 'https:') return;
+    var CACHE = 'mbm-my-tools-page-v1';
+    var pill = document.getElementById('offlineReadyPill');
+    var pageUrl = location.href.split('#')[0].split('?')[0];
+    function show(text, tip){ if (!pill) return; pill.textContent = text; pill.title = tip || ''; pill.hidden = false; }
+    function hasCopy(){
+      if (!window.caches) return Promise.resolve(false);
+      return caches.open(CACHE).then(function(c){ return c.match(pageUrl); }).then(function(r){ return !!r; }).catch(function(){ return false; });
+    }
+    function askSave(reg){
+      return new Promise(function(resolve){
+        var w = reg.active || reg.waiting || reg.installing;
+        if (!w || !window.MessageChannel) return resolve(false);
+        var ch = new MessageChannel(), done = false;
+        ch.port1.onmessage = function(e){ done = true; resolve(!!(e.data && e.data.ok)); };
+        try { w.postMessage({ type: 'save-page' }, [ch.port2]); } catch (e) { return resolve(false); }
+        setTimeout(function(){ if (!done) resolve(false); }, 15000);
+      });
+    }
+    // Says "Ready offline" only once the saved copy is confirmed on this device.
+    function confirmOffline(reg){
+      return hasCopy().then(function(ok){
+        if (ok) return true;
+        show('Saving for offline…', 'Saving a copy of this page on this device.');
+        return askSave(reg).then(hasCopy);
+      }).then(function(ok){
+        if (ok) show('Ready offline', 'A copy of this page is saved on this device. It will reopen with poor or no signal.');
+        else show('Not ready offline yet', 'Open My tools once more on Wi-Fi to save a copy for poor signal.');
+      });
+    }
+    window.__mbmOfflineReady = { hasCopy: hasCopy };
     window.addEventListener('load', function(){
-      navigator.serviceWorker.register('my_tools_sw.js', { scope: './My_tools.html' }).catch(function(){});
+      navigator.serviceWorker.register('my_tools_sw.js', { scope: './My_tools.html' })
+        .then(function(){ return navigator.serviceWorker.ready; })
+        .then(confirmOffline)
+        .catch(function(){ show('Not ready offline yet', 'This browser could not save a copy of the page.'); });
     });
   } catch (e) { /* older browser: page works as before */ }
 })();
