@@ -531,6 +531,13 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 #aaaNextUpStrip .nu-acts{display:flex;flex-wrap:wrap;gap:8px}
 #aaaNextUpStrip .nu-starts{margin:0 0 10px;padding:8px 10px 8px 28px;border-left:4px solid var(--warn,#9a5b00);background:var(--warn-bg,#fff7e8);border-radius:6px;font-size:15px}
 #aaaNextUpStrip .nu-starts li{margin:2px 0}
+#obsDetails .obs-label{margin:8px 0 4px;font-weight:700}
+#obsDetails .chip-row{display:flex;flex-wrap:wrap;gap:6px}
+#obsDetails .chip-row button{min-height:40px}
+#obsDetails .chip-row button[aria-pressed="true"],#obsDetails .chip-row button[aria-checked="true"]{outline:3px solid var(--accent,#153e64);font-weight:700}
+#obsDetails .chip-row button[aria-pressed="true"]::before,#obsDetails .chip-row button[aria-checked="true"]::before{content:"✓ "}
+#obsDetails textarea{width:100%;box-sizing:border-box;font:inherit}
+#obsDetails .obs-uses{margin-top:10px}
 #aaaNextUpStrip .nu-since{margin:0 0 8px;padding:6px 10px;border-left:4px solid var(--accent,#153e64);background:var(--panel-2,#edf3f7);border-radius:6px;font-size:15px}
 #aaaNextUpStrip .nu-since-h{margin:0 0 2px;font-weight:700;font-size:14px}
 #aaaNextUpStrip .nu-since-list{margin:0;padding-left:20px}
@@ -1174,6 +1181,36 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
   <p id="briefStatus" class="status" role="status" aria-live="polite"></p>
 </details>
 
+<details id="obsDetails" class="noprint-off">
+  <summary id="obsSummary">One good observation · record once, use three ways</summary>
+  <p class="hint">Capture one real moment in the room. It feeds the Friday follow-up for leaders, a cover sheet another teacher can open in ten seconds, and a parent update draft you read before sharing. Pupil N only in anything that leaves this device; nothing is sent.</p>
+  <div class="obs-form" id="obsForm">
+    <div class="slot-grid">
+      <div><label for="obsPupil">Pupil</label><select id="obsPupil"></select></div>
+      <div><label for="obsDid">What they did (one line)</label><input type="text" id="obsDid" maxlength="160" placeholder="spotted the wrong label on the cell diagram and explained the fix"></div>
+    </div>
+    <p class="obs-label" id="obsHelpedLabel">What helped (tap any)</p>
+    <div class="chip-row" id="obsHelped" role="group" aria-labelledby="obsHelpedLabel"></div>
+    <p class="obs-label" id="obsHowLabel">How it went</p>
+    <div class="chip-row" id="obsHow" role="radiogroup" aria-labelledby="obsHowLabel"></div>
+    <div class="slot-grid">
+      <div><label for="obsWords">Their own words (optional)</label><input type="text" id="obsWords" maxlength="160" placeholder="drawing it first helped"></div>
+      <div><label for="obsNext">Next step</label><input type="text" id="obsNext" maxlength="160"></div>
+    </div>
+    <div class="row"><button type="button" class="primary" id="obsSaveBtn">Save observation</button><span id="obsStatus" role="status" class="hint"></span></div>
+    <p id="obsCarry" class="hint" hidden></p>
+  </div>
+  <div class="row obs-uses" role="group" aria-label="Use what you recorded">
+    <button type="button" id="obsFridayBtn">Friday follow-up</button>
+    <button type="button" id="obsCoverBtn">Cover sheet</button>
+    <button type="button" id="obsParentBtn">Parent update draft</button>
+  </div>
+  <div id="obsOut" hidden>
+    <h3 id="obsOutTitle"></h3>
+    <textarea id="obsOutText" rows="9" readonly aria-labelledby="obsOutTitle"></textarea>
+    <div class="row"><button type="button" id="obsCopyBtn">Copy</button><button type="button" id="obsDownloadBtn" hidden>Download cover page</button><span id="obsOutNote" class="hint"></span></div>
+  </div>
+</details>
 <details id="periodTimesDetails"><summary id="period-times">Check period times, term dates &amp; theme</summary><p class="hint">Start and end times use this device's clock. Break and lunch are not lessons.</p><form id="timesForm"><div id="timesInputs" class="time-grid"></div><div class="slot-grid" style="margin-top:10px"><div><label for="termStartInput">Week 1 Monday</label><input type="date" id="termStartInput" value="2026-11-02"></div><div><label for="themeSelect">Screen theme</label><select id="themeSelect"><option value="auto">System auto</option><option value="light">Calm light</option><option value="dark">Calm dark</option></select></div><div class="check"><input type="checkbox" id="skipW1MonCheck" checked><label for="skipW1MonCheck" style="margin:0">Week 1 Mon non-teaching</label></div><div><label for="termCodeSelect">Half-term code</label><select id="termCodeSelect"><option value="A1">Autumn 1 (A1)</option><option value="A2" selected>Autumn 2 (A2)</option><option value="S1">Spring 1 (S1)</option><option value="S2">Spring 2 (S2)</option><option value="SU1">Summer 1 (SU1)</option><option value="SU2">Summer 2 (SU2)</option></select></div><div><label for="weeksCountSelect">Weeks in half-term</label><select id="weeksCountSelect"><option value="5">5 weeks</option><option value="6">6 weeks</option><option value="7" selected>7 weeks</option><option value="8">8 weeks</option></select></div></div><div class="row"><button type="submit" class="primary">Save settings</button><button id="resetSchoolTimes" type="button">Reset to school defaults</button><button type="button" id="loadTermPackBtn">Load term pack (.json)</button><button type="button" id="clearTermPackBtn" hidden>Clear term pack</button><input type="file" id="termPackFileInput" accept=".json,application/json" hidden></div><p id="termPackStatus" class="hint" role="status"></p></form><p id="timeStatus" role="status"></p></details>
 </section>
 
@@ -3511,7 +3548,7 @@ const ALL_BACKUP_UNDO_KEYS = [
   'mbm_paperwork_v1', 'mbm_iedp_plan_v1', 'mbm_class_record_v1',
   'mbm_book_marking_v1', 'mbm_evidence_counts_v1', 'mbm_coverage_taught_v1',
   'mbm_coverage_map_v1', 'mbm_owl_aids_v1', PRACTICAL_EXPORTED_KEY, SESSION_OVERRIDES_KEY, APPLIED_SYNC_KEY, REQUEST_LEDGER_KEY,
-  'mbm_assessments_v1', 'mbm_effort_log_v1', 'mbm_interventions_v1', 'mbm_subject_queue_v1', 'mbm_next_actions_v1', 'mbm_register_map_v1', 'mbm_followups_v1'
+  'mbm_assessments_v1', 'mbm_effort_log_v1', 'mbm_interventions_v1', 'mbm_subject_queue_v1', 'mbm_next_actions_v1', 'mbm_register_map_v1', 'mbm_followups_v1', 'mbm_observations_v1'
 ];
 
 function resolveValidPracticalPupil(rawPupil, roster = buildRoster()){
@@ -6691,6 +6728,106 @@ function naAskRecheck(n, subj, skill){
   if (store.recheck.some(x => +x.n === pn && x.subj === subj)) return { ok: true, already: true };
   store.recheck.push({ n: pn, subj, skill: String(skill || '').slice(0, 120), addedISO: dateISO(new Date()) });
   return { ok: naWrite(store) !== false, already: false };
+}
+// --- Release 7: one good observation, recorded once, reused three ways ---
+var OBS_KEY = 'mbm_observations_v1';
+var OBS_HELPED = ['Drew it / diagram', 'Talked it through', 'Worked example', 'Word bank', 'Sentence starter', 'One step at a time', 'Chose how to answer', 'Movement break', 'Worked with a peer'];
+var OBS_HOW = { indep: 'Showed it independently', prompt: 'Showed it after a prompt', adult: 'Adult gave the first answer', notseen: "Didn't get to check" };
+function obsRead(){
+  const raw = read(OBS_KEY, null);
+  return { v: 1, items: (raw && Array.isArray(raw.items)) ? raw.items.filter(x => x && typeof x === 'object' && +x.n >= 1) : [] };
+}
+function obsAdd(rec){
+  const store = obsRead();
+  const item = { id: 'ob_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ts: new Date().toISOString(), ...rec };
+  store.items.push(item);
+  store.items = store.items.slice(-400);
+  const r = mbmBatchWrite('Saved observation for Pupil ' + item.n, [{ key: OBS_KEY, value: store }]);
+  return r.ok ? item : null;
+}
+// The most recent thing that helped this pupil in this subject (what to offer again).
+function obsLastHelped(n, subj){
+  const items = obsRead().items.filter(x => +x.n === +n && (!subj || x.subj === subj) && Array.isArray(x.helped) && x.helped.length);
+  items.sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
+  return items[0] || null;
+}
+function obsPlainHelped(list){
+  const map = { 'Drew it / diagram': 'drew it first', 'Talked it through': 'talked it through', 'Worked example': 'used a worked example', 'Word bank': 'used the word bank', 'Sentence starter': 'used a sentence starter', 'One step at a time': 'took it one step at a time', 'Chose how to answer': 'chose how to answer', 'Movement break': 'had a movement break first', 'Worked with a peer': 'worked it out with a partner' };
+  const parts = (list || []).map(h => map[h] || String(h).toLowerCase());
+  return parts.length <= 1 ? (parts[0] || '') : parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1];
+}
+function obsSuggestNext(helped, subj){
+  if (!helped || !helped.length) return 'Check the same skill again next ' + (subj || '') + ' lesson.';
+  return 'Offer the same choice (' + obsPlainHelped(helped) + ') again next ' + (subj || '') + ' lesson.';
+}
+// Parent update draft: one real moment, their words if offered, one next step. No name; you read it first.
+function obsParentDraft(ob){
+  if (!ob) return '';
+  const did = String(ob.did || '').trim().replace(/[.!]+$/, '');
+  const how = ob.how === 'indep' ? ' on their own' : (ob.how === 'prompt' ? ' after a small prompt' : '');
+  const lines = [];
+  lines.push('Today in ' + (ob.subj || 'class') + ' your child ' + (did || 'did some good work') + how + '.');
+  if (ob.helped && ob.helped.length) lines.push('They ' + obsPlainHelped(ob.helped) + ', and it worked for them.');
+  if (ob.words) lines.push('In their words: "' + String(ob.words).trim().replace(/"/g, "'").replace(/[.!?]+$/, '') + '."');
+  const nx = String(ob.next || '').trim().replace(/[.!]+$/, '');
+  if (nx) lines.push('Next: ' + nx.charAt(0).toLowerCase() + nx.slice(1) + '.');
+  return lines.join(' ');
+}
+// Friday follow-up for leaders: who was due a recheck this week and what happened next.
+function obsFridayModel(week){
+  const tallies = read(KEYS.tally, {}) || {};
+  const due = new Map(); // n|subj -> {n, subj, iso, why}
+  const tc = termCfg.termCode || 'A2';
+  const keyOf = (w, d, p) => +w * 100 + DAYS.indexOf(d) * 10 + +p;
+  Object.entries(tallies).forEach(([k, r]) => {
+    const parts = k.split('|');
+    if (parts.length !== 4 || !r || !r.state || +parts[0] !== +week || !DAYS.includes(parts[1])) return;
+    if (r.termCode && r.termCode !== tc) return;
+    if (!['again', 'nearly', 'absent', 'unchecked'].includes(r.state)) return;
+    const id = parts[3] + '|' + r.subj;
+    const at = keyOf(parts[0], parts[1], parts[2]);
+    const cur = due.get(id);
+    if (!cur || at < cur.at) due.set(id, { n: +parts[3], subj: r.subj, at, state: r.state });
+  });
+  (naRead().recheck || []).forEach(x => { const id = x.n + '|' + x.subj; if (!due.has(id)) due.set(id, { n: +x.n, subj: x.subj, at: -1, state: 'asked' }); });
+  const out = [];
+  due.forEach(d => {
+    let next = null, nextAt = Infinity;
+    Object.entries(tallies).forEach(([k, r]) => {
+      const parts = k.split('|');
+      if (parts.length !== 4 || +parts[3] !== d.n || !r || r.subj !== d.subj || !r.state || !DAYS.includes(parts[1])) return;
+      const at = keyOf(parts[0], parts[1], parts[2]);
+      if (at > d.at && at < nextAt) { nextAt = at; next = r; }
+    });
+    const ob = obsRead().items.filter(x => +x.n === d.n && x.subj === d.subj).sort((a, b) => String(b.ts).localeCompare(String(a.ts)))[0];
+    let result;
+    if (ob && ob.how === 'indep' && (!next || String(ob.ts) >= String(next.ts || ''))) result = 'indep';
+    else if (!next) result = 'pending';
+    else if (next.state === 'got') result = next.support === 'I' ? 'indep' : 'support';
+    else if (next.state === 'absent') result = 'absent';
+    else if (next.state === 'unchecked') result = 'pending';
+    else result = 'again';
+    out.push({ ...d, result });
+  });
+  out.sort((a, b) => a.n - b.n);
+  return out;
+}
+function obsFridayText(week){
+  const rows = obsFridayModel(week);
+  if (!rows.length) return 'Week ' + week + ': nobody was due a recheck.';
+  const c = k => rows.filter(r => r.result === k);
+  const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+  const parts = [];
+  if (c('indep').length) parts.push(plural(c('indep').length, 'showed the skill independently', 'showed the skill independently'));
+  if (c('support').length) parts.push(plural(c('support').length, 'showed it with support', 'showed it with support'));
+  if (c('again').length) parts.push(plural(c('again').length, 'needs another worked example', 'need another worked example'));
+  if (c('absent').length) parts.push(plural(c('absent').length, 'was absent and still needs their turn', 'were absent and still need their turn'));
+  if (c('pending').length) parts.push(plural(c('pending').length, 'has not been rechecked yet', 'have not been rechecked yet'));
+  const lead = 'Week ' + week + ': ' + plural(rows.length, 'pupil was', 'pupils were') + ' due a recheck. ' + parts.join(', ').replace(/^./, m => m.toUpperCase()) + '.';
+  const label = { indep: 'independently', support: 'with support', again: 'another worked example', absent: 'absent, still to do', pending: 'not rechecked yet' };
+  const detail = rows.map(r => '· Pupil ' + r.n + ' · ' + r.subj + ' · ' + label[r.result]);
+  const adult = c('again').length + c('absent').length + c('pending').length;
+  return lead + '\n' + detail.join('\n') + '\n\nAdult time next week: ' + (adult ? plural(adult, 'pupil', 'pupils') + ' (re-check or catch-up first).' : 'none needed for rechecks.');
 }
 // Dated records for one pupil in one subject, newest first (for the matrix cell tap and the Friday review).
 function naEvidenceFor(n, subj){
@@ -10283,6 +10420,7 @@ function buildFullSafeBackup(roster = buildRoster()){
       // Column names and three column numbers only: no identifiers from the marksheet are ever kept
       registerMap: (() => { const m = read('mbm_register_map_v1', null); return m && typeof m === 'object' && Array.isArray(m.headers) ? { v: 1, headers: m.headers.map(h => redactPublic(String(h), roster)), idCol: m.idCol, markCol: m.markCol, gradeCol: m.gradeCol } : null; })(),
       nextActions: (() => { const v = read('mbm_next_actions_v1', null); return v && typeof v === 'object' && !Array.isArray(v) && v.lessons ? deepRedactObjectPublic(v, roster) : null; })(),
+      observations: (() => { const v = read('mbm_observations_v1', null); return v && Array.isArray(v.items) ? deepRedactObjectPublic(v, roster) : null; })(),
       followUps: (() => { const v = read('mbm_followups_v1', null); return v && typeof v === 'object' && !Array.isArray(v) && Array.isArray(v.items) ? deepRedactObjectPublic(v, roster) : null; })(),
       regAttendance: (() => { const v = read('mbm_reg_attendance_v1', null); return v && typeof v === 'object' && !Array.isArray(v) && v.days && typeof v.days === 'object' ? deepRedactObjectPublic({ version: 1, cfg: { closeTime: String(v.cfg?.closeTime || '09:40').slice(0, 5), autoApplyToday: v.cfg?.autoApplyToday !== false }, days: v.days }, roster) : null; })()
     }
@@ -10393,6 +10531,7 @@ window.aaaRestoreSafeBackupObject = function(parsed, statusEl = $('backupStatus'
   if (d.interventions && typeof d.interventions === 'object' && !Array.isArray(d.interventions)) write('mbm_interventions_v1', d.interventions);
   if (d.subjectQueue && typeof d.subjectQueue === 'object' && d.subjectQueue.slots && typeof d.subjectQueue.slots === 'object' && !Array.isArray(d.subjectQueue.slots)) { write('mbm_subject_queue_v1', d.subjectQueue); qqCache = null; }
   if (d.nextActions && typeof d.nextActions === 'object' && !Array.isArray(d.nextActions) && d.nextActions.lessons && typeof d.nextActions.lessons === 'object') write('mbm_next_actions_v1', d.nextActions);
+  if (d.observations && typeof d.observations === 'object' && Array.isArray(d.observations.items)) write('mbm_observations_v1', { v: 1, items: d.observations.items.filter(x => x && typeof x === 'object' && !Array.isArray(x)).slice(-400) });
   if (d.registerMap && typeof d.registerMap === 'object' && Array.isArray(d.registerMap.headers) && Number.isInteger(d.registerMap.idCol) && Number.isInteger(d.registerMap.markCol)) write('mbm_register_map_v1', d.registerMap);
   if (d.followUps && typeof d.followUps === 'object' && !Array.isArray(d.followUps) && Array.isArray(d.followUps.items)) write('mbm_followups_v1', { v: 1, items: d.followUps.items.filter(x => x && typeof x === 'object' && typeof x.text === 'string').slice(0, 200) });
   if (d.regAttendance && typeof d.regAttendance === 'object' && !Array.isArray(d.regAttendance) && d.regAttendance.days && typeof d.regAttendance.days === 'object') {
@@ -19958,6 +20097,149 @@ initPaperworkSection();
     box.hidden = false;
   }
   window.__mbmSinceLast = (s, p) => sinceLastModel(s, p);
+
+  // Release 7 UI: one good observation
+  const obsState = { helped: new Set(), how: '' };
+  function obsSlotNow(){
+    let c = null; try { c = currentActiveSlot(new Date()); } catch (e) {}
+    if (!c || !c.slot) return null;
+    const s = c.slot, eff = s.path === 'ALL' ? sharedPath : s.path;
+    let code = ''; try { code = activeLessonCode(s, eff); } catch (e) {}
+    return { s, eff, code, subj: s.subject, iso: dateISO(lessonDate(s.w, s.day)) };
+  }
+  function obsRenderForm(){
+    const ctx = obsSlotNow();
+    const sel = $('obsPupil'); if (!sel) return;
+    const roster = buildRoster();
+    const keep = sel.value;
+    const group = ctx ? (roster.groups[ctx.eff] || []) : roster.allPupils || [];
+    sel.replaceChildren(el('option', { value: '' }, 'Choose a pupil'));
+    group.forEach(n => sel.append(el('option', { value: String(n) }, pupilTag(n, roster))));
+    if (keep && group.map(String).includes(keep)) sel.value = keep;
+    const hb = $('obsHelped');
+    if (!hb.children.length) OBS_HELPED.forEach(h => {
+      const b = el('button', { type: 'button', 'aria-pressed': 'false', 'data-obs-helped': h }, h);
+      b.onclick = () => { if (obsState.helped.has(h)) obsState.helped.delete(h); else obsState.helped.add(h); b.setAttribute('aria-pressed', String(obsState.helped.has(h))); obsAutoNext(); };
+      hb.append(b);
+    });
+    const hw = $('obsHow');
+    if (!hw.children.length) Object.entries(OBS_HOW).forEach(([k, label]) => {
+      const b = el('button', { type: 'button', role: 'radio', 'aria-checked': 'false', 'data-obs-how': k }, label);
+      b.onclick = () => { obsState.how = k; hw.querySelectorAll('button').forEach(x => x.setAttribute('aria-checked', String(x === b))); };
+      hw.append(b);
+    });
+    $('obsSummary').textContent = 'One good observation' + (ctx ? (' · ' + ctx.s.day + ' P' + ctx.s.p + ' ' + ctx.eff + ' ' + ctx.subj) : '') + ' · record once, use three ways';
+  }
+  let obsNextTouched = false;
+  function obsAutoNext(){
+    if (obsNextTouched) return;
+    const ctx = obsSlotNow();
+    $('obsNext').value = obsSuggestNext(Array.from(obsState.helped), ctx?.subj || '');
+  }
+  function obsShowCarry(){
+    const ctx = obsSlotNow(), n = +$('obsPupil').value, box = $('obsCarry');
+    const last = n ? obsLastHelped(n, ctx?.subj) : null;
+    if (!last) { box.hidden = true; return; }
+    box.hidden = false;
+    box.textContent = 'Last time (' + (naDateWords(last.iso) || last.iso) + '): ' + obsPlainHelped(last.helped) + ' → ' + (OBS_HOW[last.how] || 'recorded').toLowerCase() + (last.words ? (' · they said "' + last.words + '"') : '') + '. Offer the same choice again.';
+  }
+  function obsShowOut(title, text, note, cover){
+    $('obsOut').hidden = false;
+    $('obsOutTitle').textContent = title;
+    $('obsOutText').value = text;
+    $('obsOutNote').textContent = note || '';
+    $('obsDownloadBtn').hidden = !cover;
+  }
+  $('obsPupil')?.addEventListener('change', obsShowCarry);
+  $('obsNext')?.addEventListener('input', () => { obsNextTouched = !!$('obsNext').value.trim(); });
+  $('obsSaveBtn')?.addEventListener('click', () => {
+    const ctx = obsSlotNow(), n = +$('obsPupil').value;
+    if (!n) { $('obsStatus').textContent = 'Choose a pupil first.'; return; }
+    if (!$('obsDid').value.trim() && !obsState.helped.size) { $('obsStatus').textContent = 'Add what they did or what helped.'; return; }
+    const rec = {
+      n, did: $('obsDid').value.trim(), helped: Array.from(obsState.helped), how: obsState.how || '', words: $('obsWords').value.trim(), next: $('obsNext').value.trim(),
+      iso: ctx ? ctx.iso : dateISO(new Date()), w: ctx?.s.w, day: ctx?.s.day, p: ctx?.s.p, path: ctx?.eff, subj: ctx?.subj || '', code: ctx?.code || '',
+      sitting: (ctx && typeof c1SittingId === 'function') ? c1SittingId(ctx.s, ctx.eff) : ''
+    };
+    const saved = obsAdd(rec);
+    if (!saved) { $('obsStatus').textContent = 'This device could not save that. Nothing changed.'; return; }
+    if (saved.how === 'notseen' && saved.subj) naAskRecheck(saved.n, saved.subj, saved.code ? c1PlainTitle(saved.code) : saved.subj);
+    $('obsStatus').textContent = '✓ Saved for Pupil ' + n + '.' + (saved.how === 'notseen' ? ' Added to next lesson\'s check list.' : '');
+    window.__obsLast = saved.id;
+    $('obsDid').value = ''; $('obsWords').value = ''; obsNextTouched = false; obsState.helped.clear(); obsState.how = '';
+    document.querySelectorAll('#obsHelped button').forEach(b => b.setAttribute('aria-pressed', 'false'));
+    document.querySelectorAll('#obsHow button').forEach(b => b.setAttribute('aria-checked', 'false'));
+    obsAutoNext(); obsShowCarry();
+  });
+  $('obsParentBtn')?.addEventListener('click', () => {
+    const items = obsRead().items.filter(x => x.did || (x.helped && x.helped.length));
+    const n = +$('obsPupil').value;
+    const pick = items.filter(x => !n || +x.n === n).sort((a, b) => String(b.ts).localeCompare(String(a.ts)))[0];
+    if (!pick) { obsShowOut('Parent update draft', '', 'Save an observation first (choose the pupil to draft for them).'); return; }
+    obsShowOut('Parent update draft · Pupil ' + pick.n, obsParentDraft(pick), 'A draft only. Read it, change anything, and decide whether to share. Nothing is sent from here.');
+  });
+  $('obsFridayBtn')?.addEventListener('click', () => {
+    const ctx = obsSlotNow();
+    const w = ctx ? ctx.s.w : 1;
+    obsShowOut('Friday follow-up · Week ' + w, obsFridayText(w), 'Pupil N only, ready to paste for leaders.');
+  });
+  function obsCoverModel(){
+    const ctx = obsSlotNow();
+    if (!ctx) return null;
+    const { s } = ctx, roster = buildRoster();
+    const day = s.day, w = s.w;
+    const lessons = (TT[day] || []).map(row => {
+      const slot = { w, day, p: row[0], path: row[1], subject: row[2], lesson: LN[day + '|' + row[0]] };
+      const eff = row[1] === 'ALL' ? sharedPath : row[1];
+      let code = ''; try { code = activeLessonCode(slot, eff); } catch (e) {}
+      let starts = [];
+      try {
+        const m = buildBriefModel(slot, roster);
+        starts = (m.rows || []).filter(r => r.watch).slice(0, 6).map(r => {
+          const why = r.subjCatchups.length ? ('missed ' + r.subjCatchups.length + ' lesson' + (r.subjCatchups.length === 1 ? '' : 's') + ': give the bridge task first, quietly')
+            : (r.last && r.last.state === 'again' ? 'not yet last time: recap the key step first' : (r.last && r.last.state === 'nearly' ? 'nearly last time: quick recap first' : 'TA focus'));
+          const helped = obsLastHelped(r.n, row[2]);
+          return 'Pupil ' + r.n + ': ' + why + (helped ? ('. What helped before: ' + obsPlainHelped(helped.helped)) : '');
+        });
+      } catch (e) {}
+      const t0 = times.starts[row[0] - 1], t1 = times.ends[row[0] - 1];
+      return { p: row[0], when: t0 + '–' + t1, what: eff + ' ' + row[2], title: (code && c1PlainTitle(code)) || row[2], code, starts };
+    });
+    return { day, w, dateWords: naDateWords(dateISO(lessonDate(w, day))), lessons };
+  }
+  function obsCoverText(m){
+    const out = ['Cover sheet · ' + (m.dateWords || m.day) + ' (Week ' + m.w + ')', ''];
+    m.lessons.forEach(l => {
+      out.push('P' + l.p + ' ' + l.when + ' · ' + l.what + ' · ' + l.title);
+      out.push('   Teach: open My tools > Now > Open lesson (lesson ' + (l.code || 'as timetabled') + '). Prepare: print packs from Print packs.');
+      out.push(l.starts.length ? '   Different start: ' + l.starts.join('; ') : '   Different start: nobody flagged.');
+    });
+    return out.join('\n');
+  }
+  $('obsCoverBtn')?.addEventListener('click', () => {
+    const m = obsCoverModel();
+    if (!m) { obsShowOut('Cover sheet', '', 'No lesson found in the saved timetable.'); return; }
+    window.__obsCover = m;
+    obsShowOut('Cover sheet · ' + m.day, obsCoverText(m), 'Pupil N only. Download it as a page another teacher can open.', true);
+  });
+  $('obsDownloadBtn')?.addEventListener('click', () => {
+    const m = window.__obsCover || obsCoverModel(); if (!m) return;
+    const esc = escapeHTML;
+    const html = '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Cover sheet · ' + esc(m.day) + '</title>'
+      + '<style>body{font:17px/1.45 system-ui,sans-serif;max-width:760px;margin:16px auto;padding:0 16px;color:#18283b;background:#fff}h1{font-size:22px}section{border:2px solid #153e64;border-radius:10px;padding:10px 12px;margin:10px 0}h2{font-size:18px;margin:0 0 4px}ul{margin:4px 0 0;padding-left:20px}@media print{section{break-inside:avoid}}</style></head><body>'
+      + '<h1>Cover sheet · ' + esc(m.dateWords || m.day) + ' (Week ' + m.w + ')</h1><p>What to teach, what to prepare, and who needs a different start. Pupil numbers only.</p>'
+      + m.lessons.map(l => '<section><h2>P' + l.p + ' · ' + esc(l.when) + ' · ' + esc(l.what) + '</h2><p><b>Teach:</b> ' + esc(l.title) + (l.code ? (' (' + esc(l.code) + ')') : '') + '. Open it from My tools &gt; Now &gt; Open lesson.</p><p><b>Prepare:</b> print the packs from Print packs before the lesson.</p>'
+        + (l.starts.length ? ('<p><b>Different start:</b></p><ul>' + l.starts.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>') : '<p><b>Different start:</b> nobody flagged.</p>') + '</section>').join('')
+      + '<p>Made by Matt</p></body></html>';
+    downloadFile(new File([html], 'COVER_SHEET_' + dateISO(lessonDate(m.w, m.day)) + '.html', { type: 'text/html;charset=utf-8' }));
+  });
+  $('obsCopyBtn')?.addEventListener('click', async () => {
+    const t = $('obsOutText').value;
+    try { await navigator.clipboard.writeText(t); $('obsOutNote').textContent = '✓ Copied.'; }
+    catch (e) { $('obsOutText').select(); $('obsOutNote').textContent = 'Selected: press Ctrl+C to copy.'; }
+  });
+  $('obsDetails')?.addEventListener('toggle', () => { if ($('obsDetails').open) { obsRenderForm(); obsAutoNext(); obsShowCarry(); } });
+  window.__mbmObs = { read: obsRead, parent: obsParentDraft, friday: obsFridayText, fridayModel: obsFridayModel, cover: obsCoverModel, lastHelped: obsLastHelped };
 
   $('aaaNextUpOpenBtn')?.addEventListener('click', () => { if (typeof openBoardDialog === 'function') openBoardDialog(); });
   $('aaaNextUpPrintBtn')?.addEventListener('click', () => {
