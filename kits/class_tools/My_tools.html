@@ -37869,7 +37869,7 @@ initPaperworkSection();
     const name = regWatchDirHandle?.name || '';
     if (b) {
       b.className = name ? 'pill ok' : 'pill';
-      b.textContent = name ? ('👁️ Attendance imports folder: ' + name + ' (only this folder is read)') : 'No Attendance imports folder chosen yet';
+      b.textContent = name ? ('👁️ Attendance imports folder: ' + name + ' (only this folder is read)') : '⚠ No Attendance imports folder chosen: searching all attached folders until you choose one';
     }
     if (topBtn) {
       topBtn.textContent = name ? ('👁️ Watching: ' + name) : '👁️ Watch Register Folder';
@@ -37908,7 +37908,8 @@ initPaperworkSection();
     updateRegWatchBadge();
     const dirs = [];
     const seenDir = new Set();
-    const wide = !!opts.findMoved || (!regWatchDirHandle && !!opts.manual);
+    // No folder chosen yet: keep the old wide scan so the 09:40 import never silently stops, and say so on the badge.
+    const wide = !!opts.findMoved || !regWatchDirHandle;
     if (regWatchDirHandle && !seenDir.has(regWatchDirHandle)) {
       seenDir.add(regWatchDirHandle);
       dirs.push(regWatchDirHandle);
@@ -37923,7 +37924,7 @@ initPaperworkSection();
       });
     }
     if (!dirs.length) {
-      if (opts.manual && $('aaaTriStatus')) $('aaaTriStatus').textContent = 'Choose your Attendance imports folder first (Link Watched Folder). The watcher only reads that one folder.';
+      if (opts.manual && $('aaaTriStatus')) $('aaaTriStatus').textContent = 'Choose your Attendance imports folder (Link Watched Folder). Once chosen, the watcher only reads that one folder.';
       return { ok: true, ingested: false, reason: regWatchDirHandle ? 'no_dirs' : 'no_folder' };
     }
 
