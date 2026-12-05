@@ -871,6 +871,13 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
     <button type="button" class="nav-tab aaa-nav-jump" id="jumpSchoolCloudBtn" aria-label="Open attached School Cloud folder viewer">School Cloud <span id="schoolCloudNavDot" class="nav-dot" hidden aria-hidden="true">✓</span></button>
   </nav>
 </header>
+<div id="mbmAutoResumeSyncBar" class="noprint" hidden style="margin:8px 0 10px;padding:10px 14px;border-radius:12px;background:#fef3c7;border:1.5px solid #d97706;color:#78350f;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-size:14px">
+  <span id="mbmAutoResumeSyncText"><b>Resume live sync:</b> click once to unlock your linked folder and load whichever backup is newest.</span>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button type="button" id="mbmAutoResumeSyncBtn" class="primary" style="padding:7px 14px;font-weight:700">🔄 Load Latest Backup &amp; Resume Sync</button>
+    <button type="button" id="mbmAutoResumeDismissBtn" style="padding:7px 10px">Later</button>
+  </div>
+</div>
 
 <section id="aaaNextUpStrip" class="noprint" aria-labelledby="aaaNextUpTitle" hidden>
   <p class="nu-kicker" id="aaaNextUpKicker">Next lesson</p>
@@ -34629,8 +34636,56 @@ initPaperworkSection();
   setInterval(checkIdleAutoShield, 10000);
 
   // Zero-click background auto-pull every 25s + instant check on window focus / tab visibility
+  async function mbmCheckAutoResumeSyncBanner(){
+    const bar = $('mbmAutoResumeSyncBar');
+    if (!bar) return;
+    try {
+      const handles = [];
+      const fh = await ensureLiveSyncFileHandleLoaded();
+      if (fh) handles.push({ h: fh, label: fh.name || 'MY_TOOLS_LIVE_SYNC.json' });
+      if (!linkedDriveHandle && typeof idbGet === 'function') { try { linkedDriveHandle = await idbGet(HANDLE_STORE, 'driveRoot'); } catch(e){} }
+      if (linkedDriveHandle) handles.push({ h: linkedDriveHandle, label: linkedDriveHandle.name || 'Linked Drive folder' });
+      if (typeof schoolCloudHandle !== 'undefined' && !schoolCloudHandle && typeof idbGet === 'function') { try { schoolCloudHandle = await idbGet(HANDLE_STORE, 'schoolCloud'); } catch(e){} }
+      if (typeof schoolCloudHandle !== 'undefined' && schoolCloudHandle) handles.push({ h: schoolCloudHandle, label: schoolCloudHandle.name || 'School folder' });
+      let needsClick = null;
+      for (const item of handles) {
+        if (item.h && typeof item.h.queryPermission === 'function') {
+          const q = await item.h.queryPermission({ mode: 'read' }).catch(() => 'prompt');
+          if (q === 'granted') { bar.hidden = true; return; }
+          if (!needsClick) needsClick = item;
+        }
+      }
+      if (needsClick && !bar.dataset.dismissed) {
+        const txtEl = $('mbmAutoResumeSyncText');
+        if (txtEl) txtEl.innerHTML = '<b>Resume live sync (' + esc(needsClick.label) + '):</b> click once to unlock and auto-load whichever backup is newest.';
+        bar.hidden = false;
+      } else {
+        bar.hidden = true;
+      }
+    } catch (e) {}
+  }
+  $('mbmAutoResumeDismissBtn')?.addEventListener('click', () => {
+    const bar = $('mbmAutoResumeSyncBar');
+    if (bar) { bar.dataset.dismissed = '1'; bar.hidden = true; }
+  });
+  $('mbmAutoResumeSyncBtn')?.addEventListener('click', async () => {
+    const bar = $('mbmAutoResumeSyncBar');
+    const btn = $('mbmAutoResumeSyncBtn');
+    if (btn) btn.disabled = true;
+    try {
+      const pullRes = await pollLinkedSyncSources({ manual: true });
+      await pushPhoneSyncSnapshot(false);
+      if (bar) bar.hidden = true;
+      renderPhoneSyncStatus();
+      if (typeof showToast === 'function') showToast(pullRes?.pulled ? '✓ Loaded newest backup & resumed live sync' : '✓ Folder unlocked — already on newest backup');
+    } finally { if (btn) btn.disabled = false; }
+  });
   ensureLiveSyncFileHandleLoaded().then(() => {
-    setTimeout(() => { pollLinkedSyncSources({ manual: false }); }, 1400);
+    setTimeout(async () => {
+      await mbmCheckAutoResumeSyncBanner();
+      const pr = await pollLinkedSyncSources({ manual: false });
+      if (pr && pr.pulled && $('mbmAutoResumeSyncBar')) $('mbmAutoResumeSyncBar').hidden = true;
+    }, 450);
   });
   setInterval(async () => {
     if (document.visibilityState === 'hidden') return;

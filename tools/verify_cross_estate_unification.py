@@ -3626,7 +3626,7 @@ CATALOGUE_PINS = {
         "kits/class_tools/Class_names.html": "cfa0c8754c8f46168afa85e575ed21720f3131b5f99fcbf75a84c7e49fe7e071",
         "kits/class_tools/Class_record.html": "d9041669189fd6e6d4d491d493d1b85a98573f5659a2e0be27cf3e2e8c859408",
         "kits/class_tools/How_to_use.html": "d7752357380c632a86fb194ee24b46e39fb827daffbd433dbe733b1cca2f795f",
-        "kits/class_tools/My_tools.html": "8b382cde45db21b4e8020146175d16c1961297f170bd2685a52bb157769f53c8",
+        "kits/class_tools/My_tools.html": "18cc28a3b55be51589e1af9b99b30394ad511c2b71a0d3f1b453f4a98847a2e6",
         "kits/class_tools/Practical_log.html": "7e357aaa4e4014301435bc0c730c95357bda7036a66233f5e48fa3b2f91201a4",
         "kits/class_tools/Requests.html": "bc6a096e1655d020b6cf45d420569422a5cf84b284d25c6f7f3814850bdd9a92",
         "kits/class_tools/Missed_last_week.html": "e855bcb4e41082039731fc6d79a04390139a354463477fa14cf88ab0eea68743",
