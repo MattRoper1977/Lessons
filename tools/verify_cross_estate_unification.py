@@ -3620,11 +3620,11 @@ CATALOGUE_PINS = {
         "kits/class_tools/Class_names.html": "cfa0c8754c8f46168afa85e575ed21720f3131b5f99fcbf75a84c7e49fe7e071",
         "kits/class_tools/Class_record.html": "8884a5050fb035ea9e2edc653cd0c3ebcd820e6cdf848401e1d3b7f2595b8148",
         "kits/class_tools/How_to_use.html": "d556f53584f37c93d4a804ebcf3383accaa992bda35ed916192383725d44d730",
-        "kits/class_tools/My_tools.html": "12b83f457a3ce16fcf3a0385736db29e6b373502bd68517bce759e0138aab94c",
+        "kits/class_tools/My_tools.html": "f9a02dacd2a7273cb069448a502d629ae84921b1f72a686cb1be0b989f8209ae",
         "kits/class_tools/Practical_log.html": "c952b6ded26d91bcfd99ae2cde9d86744c085861e7650f47beb04e348a39bcbd",
         "kits/class_tools/Requests.html": "bc6a096e1655d020b6cf45d420569422a5cf84b284d25c6f7f3814850bdd9a92",
         "kits/class_tools/Missed_last_week.html": "62ca8849c70812dbf66b6017076b496664f3f89181df2eaeb2ec960b783334a3",
-        "kits/class_tools/Quick_capture.html": "2486cef23e2f8a92396d7ebbf84aa23a921cc18bcd3f0ca2fe8ab69443642d75",
+        "kits/class_tools/Quick_capture.html": "1596c5bad7c405d9ed4e0e2eacfbed16cf14855d573064916b31869582bf3aa0",
         "kits/class_tools/Lesson_extras.html": "464473a25a3b3d26ec347059170efb2eab20aa1719ef736c03ca8d381137f2ed",
         "kits/class_tools/Retrieval_builder.html": "8c2de25bc47786dfded46edbb8c8175ef24a0856e6312fe355d90fde69a6eab5",
         "kits/class_tools/Coverage_map.html": "60000a3db64c623624a3b39d49bbddcdf92691d4ac586d093bd8e31e7f734295",
@@ -3669,6 +3669,7 @@ CATALOGUE_PINS = {
         "kits/class_tools/try/index.html": "c61109252fdd2a6a8017d92e42abf71e3c2e38564ba407485e81950ff8fc72fd",
         "kits/class_tools/Pupil_overview.html": "ac540410d374acddc64313f6cac9db9975bbcd8c1f1efa5d5380d843dbdd1934",
         "kits/class_tools/term_pack_A2.json": "b1921aede3971a8541fa30de9a181509596fa78021fb96f378ada72c4e3aa250",
+        "kits/class_tools/my_tools_sw.js": "4e67e10cfe76f7f333d50ffddb3ef9f04962f24eb762ba45d9d158560130d392",
         "2 Physics 10/L2c_Ohms_Law_PhET_Take2 (1).html": "48e12e89b4377bae06c64543bc687068c9c9fab44aeb8df5ad5492237aa63098",
         "5_6 Local Choice/Rivers/L1b_Your_River_Your_Home.html": "0214768965079f1687ab605f90f41489223201cea3d79b5301ecf99f1641c573",
         "Art/BUILD_BRONZE_W1-W7_2026-27/BUILD_Art_Bronze_W1_What_Getting_Better_Would_Look_Like.html": "b6d37613e4ec6e4f5a763b19a3038624cb704a91f24c444c6a790b83de7230a6",
@@ -4459,7 +4460,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # Re-cut 2026-11-13 (pin edit on this branch, made by the ruling side at the owner's word): the carrier moves to Site main 80069b0f, the merge of Site #639 (admission of the class tools tabs and books update with a home-screen manifest and three icons); no other line of the caller file changes.
 # Re-cut 2026-11-13 (second pin edit of the day, made by the ruling side at the owner's word): the carrier moves to Site main db52baa4, the merge of Site #641 (admission of the class tools prompt studio on three unlisted staff pages), carrying Site #640; no other line of the caller file changes.
 # Re-cut 2026-11-14 (pin edit on this branch, made at the owner's word): the carrier moves to Site main 2f12d3cf, the merge of Site #642 (security hardening and transition admission pairs); no other line of the caller file changes.
-    "lessons": "369bb2f10aa2e3ccccb84ca42f3ee6a6278997f791e380a80c1fb11af697ba6f",
+    "lessons": "d5756762014273b54fa176e5ee0fe957d1cd32bb45da1afa265590dc959754f0",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.

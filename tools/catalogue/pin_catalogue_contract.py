@@ -5765,6 +5765,10 @@ REVIEWED_PATHS += ('kits/class_tools/Class_record.html', 'kits/class_tools/How_t
 REVIEWED_PATHS += ('kits/class_tools/guide/How_it_all_works.html', 'kits/class_tools/try/index.html')
 # 2026-11-30: Pupil overview dossier and Autumn 2 term pack JSON join the unlisted class pages (noindex, no names, no network, no offline cache).
 REVIEWED_PATHS += ('kits/class_tools/Pupil_overview.html', 'kits/class_tools/term_pack_A2.json')
+# 2026-12-05: the My tools offline helper joins the reviewed class pages at its exact bytes (owner's typed ruling on Site #895, which
+# re-reviewed it: saves the page copy on the first visit and answers the page's 'save-page' ask; one page copy, no pupil data, no network
+# beyond its own page). Added on 4 Dec under Site #877; a later byte change needs a new Site boundary review as well as this pin.
+REVIEWED_PATHS += ('kits/class_tools/my_tools_sw.js',)
 
 
 # Pathway labels phase 2 (Lessons #824, owner approval 8 Nov 2026 14:34Z): the relabelled lesson pages and the
