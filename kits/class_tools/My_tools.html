@@ -34647,6 +34647,11 @@ initPaperworkSection();
       if (linkedDriveHandle) handles.push({ h: linkedDriveHandle, label: linkedDriveHandle.name || 'Linked Drive folder' });
       if (typeof schoolCloudHandle !== 'undefined' && !schoolCloudHandle && typeof idbGet === 'function') { try { schoolCloudHandle = await idbGet(HANDLE_STORE, 'schoolCloud'); } catch(e){} }
       if (typeof schoolCloudHandle !== 'undefined' && schoolCloudHandle) handles.push({ h: schoolCloudHandle, label: schoolCloudHandle.name || 'School folder' });
+      if (typeof hydratePersistedCloudHandles === 'function') { try { await hydratePersistedCloudHandles(); } catch(e){} }
+      if (typeof homeRelayHandle !== 'undefined' && homeRelayHandle) handles.push({ h: homeRelayHandle, label: homeRelayHandle.name || 'Home folder' });
+      if (typeof cloudRootHandles !== 'undefined' && cloudRootHandles && typeof cloudRootHandles.values === 'function') {
+        for (const ch of cloudRootHandles.values()) { if (ch) handles.push({ h: ch, label: ch.name || 'Linked folder' }); }
+      }
       let needsClick = null;
       for (const item of handles) {
         if (item.h && typeof item.h.queryPermission === 'function') {
@@ -34673,6 +34678,16 @@ initPaperworkSection();
     const btn = $('mbmAutoResumeSyncBtn');
     if (btn) btn.disabled = true;
     try {
+      const clickHandles = [liveSyncFileHandle, linkedDriveHandle, typeof schoolCloudHandle !== 'undefined' ? schoolCloudHandle : null, typeof homeRelayHandle !== 'undefined' ? homeRelayHandle : null];
+      if (typeof cloudRootHandles !== 'undefined' && cloudRootHandles && typeof cloudRootHandles.values === 'function') {
+        for (const ch of cloudRootHandles.values()) clickHandles.push(ch);
+      }
+      for (const h of new Set(clickHandles)) {
+        if (h && typeof h.queryPermission === 'function' && typeof h.requestPermission === 'function') {
+          const qw = await h.queryPermission({ mode: 'readwrite' }).catch(() => 'prompt');
+          if (qw !== 'granted') await h.requestPermission({ mode: 'readwrite' }).catch(() => null);
+        }
+      }
       const pullRes = await pollLinkedSyncSources({ manual: true });
       await pushPhoneSyncSnapshot(false);
       if (bar) bar.hidden = true;
