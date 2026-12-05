@@ -538,6 +538,16 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 #obsDetails .chip-row button[aria-pressed="true"]::before,#obsDetails .chip-row button[aria-checked="true"]::before{content:"✓ "}
 #obsDetails textarea{width:100%;box-sizing:border-box;font:inherit}
 #obsDetails .obs-uses{margin-top:10px}
+#taMoment{border:2px solid var(--accent,#153e64);border-radius:10px;padding:8px 12px;margin:0 0 12px}
+#taMoment h3{margin:0 0 4px;font-size:17px}
+#taMoment .ta-card{border-top:2px dashed var(--accent,#153e64);margin-top:8px;padding-top:8px;font-size:17px}
+#taMoment .ta-card-who{font-size:19px;font-weight:800;margin:0 0 6px}
+#taMoment .ta-card-grid{display:grid;grid-template-columns:minmax(110px,max-content) 1fr;gap:4px 12px;margin:0}
+#taMoment .ta-card-grid dt{font-weight:700}
+#taMoment .ta-card-grid dd{margin:0}
+#taMoment .ta-card-extra{margin:6px 0 0;padding:6px 8px;border-left:4px solid var(--ok,#1f6b3a);background:var(--panel-2,#edf3f7)}
+#taMoment .ta-card-taps button{min-height:48px;font-weight:700}
+@media (max-width:520px){#taMoment .ta-card-grid{grid-template-columns:1fr}}
 #aaaNextUpStrip .nu-since{margin:0 0 8px;padding:6px 10px;border-left:4px solid var(--accent,#153e64);background:var(--panel-2,#edf3f7);border-radius:6px;font-size:15px}
 #aaaNextUpStrip .nu-since-h{margin:0 0 2px;font-weight:700;font-size:14px}
 #aaaNextUpStrip .nu-since-list{margin:0;padding-left:20px}
@@ -1142,6 +1152,34 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
   </div>
 
   <div id="briefPaneHandover" hidden>
+    <section id="taMoment" class="ta-moment" aria-labelledby="taMomentTitle">
+      <h3 id="taMomentTitle">TA handover · one moment, one prompt, one tap</h3>
+      <p class="hint">Pick one learning moment. The TA reads this before pupils arrive, helps while you keep teaching, and taps one result at the end (or tells you and you tap it).</p>
+      <div class="slot-grid">
+        <div><label for="taMomentWhen">When</label><select id="taMomentWhen"><option>During modelling</option><option>First independent step</option><option>Exit check</option></select></div>
+        <div><label for="taMomentWho">Who to watch</label><select id="taMomentWho"></select></div>
+        <div><label for="taMomentLook">What to look for</label><input type="text" id="taMomentLook" maxlength="160"></div>
+        <div><label for="taMomentPrompt">If they're stuck, one prompt</label><input type="text" id="taMomentPrompt" maxlength="160"></div>
+        <div><label for="taMomentBack">When to step back</label><input type="text" id="taMomentBack" maxlength="160"></div>
+      </div>
+      <div class="row"><button type="button" class="primary" id="taMomentShowBtn" aria-expanded="false">Show TA card</button><span id="taMomentStatus" class="hint" role="status"></span></div>
+      <div id="taMomentCard" class="ta-card" hidden>
+        <p class="ta-card-who" id="taCardWho"></p>
+        <dl class="ta-card-grid">
+          <dt id="taCardWhen"></dt><dd id="taCardLook"></dd>
+          <dt>If they're stuck</dt><dd id="taCardPrompt"></dd>
+          <dt>Step back</dt><dd id="taCardBack"></dd>
+          <dt>Afterwards</dt><dd>Tap one below. "Didn't get to check" is fine: it shows what still needs checking.</dd>
+        </dl>
+        <p id="taCardWayIn" class="ta-card-extra" hidden></p>
+        <p id="taCardHelped" class="ta-card-extra" hidden></p>
+        <div class="row ta-card-taps" role="group" aria-label="What the TA saw">
+          <button type="button" data-ta-tap="indep">Spotted it independently</button>
+          <button type="button" data-ta-tap="prompt">Spotted it after the prompt</button>
+          <button type="button" data-ta-tap="notseen">Didn't get to check</button>
+        </div>
+      </div>
+    </section>
     <div>
       <label for="briefFocusNote">Supporting adult / lesson focus note (optional)</label>
       <input type="text" id="briefFocusNote" maxlength="220" autocomplete="off" placeholder="e.g. Prompt verbal rehearsal before writing">
@@ -20078,7 +20116,13 @@ initPaperworkSection();
       }
     });
     items.sort((a, b) => b.rank - a.rank);
-    return { when: whenWords, items: items.slice(0, 3) };
+    const top = items.slice(0, 3);
+    top.forEach(it => {
+      const n = (it.who || [])[0];
+      const h = n && typeof obsLastHelped === 'function' ? obsLastHelped(n, s.subject) : null;
+      if (h && it.who.length === 1) it.why += ' ' + (h.words ? ('They said "' + h.words + '": ') : 'What helped: ') + 'offer ' + obsPlainHelped(h.helped) + ' again.';
+    });
+    return { when: whenWords, items: top };
   }
   function renderSinceLast(s, effPath){
     const box = $('aaaSinceLast'), list = $('aaaSinceLastList');
@@ -20239,6 +20283,85 @@ initPaperworkSection();
     catch (e) { $('obsOutText').select(); $('obsOutNote').textContent = 'Selected: press Ctrl+C to copy.'; }
   });
   $('obsDetails')?.addEventListener('toggle', () => { if ($('obsDetails').open) { obsRenderForm(); obsAutoNext(); obsShowCarry(); } });
+  // Release 8: one-screen TA handover inside Room brief
+  const TA_MOMENT_KEY = 'mbm_ta_moment_v1';
+  function taMomentCtx(){
+    const ctx = obsSlotNow(); if (!ctx) return null;
+    const sitting = typeof c1SittingId === 'function' ? c1SittingId(ctx.s, ctx.eff) : (ctx.iso + '|' + ctx.s.p);
+    return { ...ctx, sitting };
+  }
+  function taMomentRead(){ const r = read(TA_MOMENT_KEY, null); return (r && typeof r === 'object' && !Array.isArray(r)) ? r : {}; }
+  function taMomentFill(){
+    const ctx = taMomentCtx(); const who = $('taMomentWho'); if (!who) return;
+    const roster = buildRoster();
+    who.replaceChildren(el('option', { value: '' }, 'Choose a pupil'));
+    if (!ctx) { $('taMomentStatus').textContent = 'No lesson in the saved timetable.'; return; }
+    (roster.groups[ctx.eff] || []).forEach(n => who.append(el('option', { value: String(n) }, pupilTag(n, roster))));
+    const saved = taMomentRead()[ctx.sitting];
+    let model = null; try { model = buildBriefModel(ctx.s, roster); } catch (e) {}
+    const firstWatch = model ? (model.rows || []).find(r => r.watch) : null;
+    const skill = (ctx.code && c1PlainTitle(ctx.code)) || ctx.subj;
+    const pick = saved?.n || firstWatch?.n || '';
+    who.value = pick ? String(pick) : '';
+    $('taMomentWhen').value = saved?.when || 'During modelling';
+    $('taMomentLook').value = saved?.look || ('Whether they can do the key step of "' + skill + '" on their own.');
+    $('taMomentPrompt').value = saved?.prompt || 'Point to the part that matters and ask one question. Then wait.';
+    $('taMomentBack').value = saved?.back || 'Let them have the first go. Step back as soon as they have started.';
+  }
+  function taMomentSave(){
+    const ctx = taMomentCtx(); if (!ctx) return null;
+    const all = taMomentRead();
+    const rec = { n: +$('taMomentWho').value || 0, when: $('taMomentWhen').value, look: $('taMomentLook').value.trim(), prompt: $('taMomentPrompt').value.trim(), back: $('taMomentBack').value.trim(), subj: ctx.subj, code: ctx.code, iso: ctx.iso, ts: new Date().toISOString() };
+    all[ctx.sitting] = rec;
+    const keys = Object.keys(all).sort(); while (keys.length > 60) delete all[keys.shift()];
+    const r = mbmBatchWrite('TA handover moment', [{ key: TA_MOMENT_KEY, value: all }]);
+    return r.ok ? rec : null;
+  }
+  function taMomentShow(){
+    const rec = taMomentSave();
+    if (!rec) { $('taMomentStatus').textContent = 'This device could not save that.'; return; }
+    if (!rec.n) { $('taMomentStatus').textContent = 'Choose who to watch first.'; return; }
+    const ctx = taMomentCtx(), roster = buildRoster();
+    $('taCardWho').textContent = 'Watch: ' + pupilTag(rec.n, roster) + ' · ' + ctx.eff + ' ' + ctx.subj;
+    $('taCardWhen').textContent = rec.when;
+    $('taCardLook').textContent = rec.look;
+    $('taCardPrompt').textContent = rec.prompt;
+    $('taCardBack').textContent = rec.back;
+    // Quiet way back in for a pupil who missed lessons: same task, their choice of how to answer, nothing announced.
+    let missed = 0;
+    try { const row = (buildBriefModel(ctx.s, roster).rows || []).find(r => +r.n === +rec.n); missed = row ? row.subjCatchups.length : 0; } catch (e) {}
+    const wayIn = $('taCardWayIn');
+    wayIn.hidden = !missed;
+    if (missed) wayIn.textContent = 'Back after missing ' + missed + ' lesson' + (missed === 1 ? '' : 's') + '. Don\'t announce it. Offer the same task quietly: "Want to fix it, sketch it, or talk me through it?" They still get the interesting bit.';
+    const last = obsLastHelped(rec.n, ctx.subj);
+    const helpedBox = $('taCardHelped');
+    helpedBox.hidden = !last;
+    if (last) helpedBox.textContent = last.words
+      ? ('Last time they said "' + last.words + '". Offer that again (' + obsPlainHelped(last.helped) + ') and say so: "You said that helped, so it\'s here again."')
+      : ('Last time it helped when they ' + obsPlainHelped(last.helped) + '. Offer that again.');
+    $('taMomentCard').hidden = false;
+    $('taMomentShowBtn').setAttribute('aria-expanded', 'true');
+    $('taMomentStatus').textContent = '';
+    document.querySelectorAll('[data-ta-tap]').forEach(b => b.setAttribute('aria-pressed', 'false'));
+  }
+  $('taMomentShowBtn')?.addEventListener('click', () => {
+    if (!$('taMomentCard').hidden) { $('taMomentCard').hidden = true; $('taMomentShowBtn').setAttribute('aria-expanded', 'false'); return; }
+    taMomentShow();
+  });
+  document.querySelectorAll('[data-ta-tap]').forEach(btn => btn.addEventListener('click', () => {
+    const ctx = taMomentCtx(); const rec = ctx ? taMomentRead()[ctx.sitting] : null;
+    if (!ctx || !rec || !rec.n) return;
+    const how = btn.dataset.taTap;
+    const saved = obsAdd({ n: rec.n, did: rec.look, helped: how === 'prompt' ? ['Talked it through'] : [], how, words: '', next: how === 'notseen' ? 'Check this next lesson.' : (how === 'prompt' ? 'Use the same prompt, then fade it.' : 'Move on; offer a stretch.'),
+      iso: ctx.iso, w: ctx.s.w, day: ctx.s.day, p: ctx.s.p, path: ctx.eff, subj: ctx.subj, code: ctx.code, sitting: ctx.sitting, source: 'TA', moment: rec.when });
+    if (!saved) { $('taMomentStatus').textContent = 'This device could not save that. Nothing changed.'; return; }
+    if (how === 'notseen') naAskRecheck(rec.n, ctx.subj, ctx.code ? c1PlainTitle(ctx.code) : ctx.subj);
+    document.querySelectorAll('[data-ta-tap]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    $('taMomentStatus').textContent = '✓ Recorded: ' + OBS_HOW[how] + (how === 'notseen' ? '. On next lesson\'s check list.' : '.');
+  }));
+  document.querySelectorAll('[data-brief-pane="handover"]').forEach(b => b.addEventListener('click', () => setTimeout(taMomentFill, 0)));
+  ['taMomentWho', 'taMomentWhen'].forEach(id => $(id)?.addEventListener('change', () => { taMomentSave(); if (!$('taMomentCard').hidden) taMomentShow(); }));
+  window.__mbmTa = { fill: taMomentFill, show: taMomentShow, read: taMomentRead };
   window.__mbmObs = { read: obsRead, parent: obsParentDraft, friday: obsFridayText, fridayModel: obsFridayModel, cover: obsCoverModel, lastHelped: obsLastHelped };
 
   $('aaaNextUpOpenBtn')?.addEventListener('click', () => { if (typeof openBoardDialog === 'function') openBoardDialog(); });
