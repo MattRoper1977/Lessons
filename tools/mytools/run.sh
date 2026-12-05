@@ -18,7 +18,7 @@ if ! node -e "require.resolve('playwright')" 2>/dev/null; then
   fi
 fi
 fail=0
-for t in messy-friday direct-choices mid-lesson watch-skill adults voice ta-view task-code recap; do
+for t in messy-friday direct-choices mid-lesson watch-skill adults voice ta-view task-code recap fair-chance; do
   printf '%-22s\n' "$t"
   node "$t.test.js" ${TARGET:+"$TARGET"} || fail=1
 done

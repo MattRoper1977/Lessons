@@ -583,6 +583,12 @@ body.ta-view-on>*:not(#taView):not(script):not(style){visibility:hidden}
 #obsDetails .chip-row button[aria-pressed="true"]::before,#obsDetails .chip-row button[aria-checked="true"]::before{content:"✓ "}
 #obsDetails textarea{width:100%;box-sizing:border-box;font:inherit}
 #obsDetails .obs-uses{margin-top:10px}
+.kit-clash{margin:0 0 8px}.kit-clash .warn{font-weight:600;margin:4px 0}
+#obsDetails .obs-sub{margin-top:10px;border-top:1px solid var(--line,#c9d3de);padding-top:6px}
+.bv-quote{font-size:1.35em;font-weight:600;line-height:1.4;margin:8px 0;padding:10px 12px;border-left:4px solid currentColor}
+.bv-list li,.tr-item{margin:4px 0}
+.tr-item{border:1px solid var(--line,#c9d3de);border-radius:8px;padding:8px 10px}
+.tr-item ul{margin:4px 0 6px 18px;padding:0}
 #eodPlainLine{font-size:17px;font-weight:700;margin:8px 0;padding:8px 10px;border-left:5px solid var(--accent,#153e64);background:var(--panel-2,#edf3f7);border-radius:6px}
 #eodPlainLine[data-ready="1"]{border-left-color:var(--ok,#1f6b3a)}
 #taMoment{border:2px solid var(--accent,#153e64);border-radius:10px;padding:8px 12px;margin:0 0 12px}
@@ -1246,6 +1252,7 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
           <dt>Afterwards</dt><dd>Tap one per pupil. "Didn't get to check" is fine.</dd>
         </dl>
         <p id="taCardWayIn" class="ta-card-extra" hidden></p>
+        <p id="taCardDefer" class="ta-card-extra" hidden></p>
         <p id="taCardResume" class="ta-card-extra" hidden></p>
         <p id="taCardHelped" class="ta-card-extra" hidden></p>
         <div id="taCardTaps"></div>
@@ -1322,6 +1329,36 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
     <div class="row"><button type="button" class="primary" id="obsSaveBtn">Save observation</button><span id="obsStatus" role="status" class="hint"></span></div>
     <p id="obsCarry" class="hint" hidden></p>
   </div>
+  <details id="bvBox" class="obs-sub">
+    <summary>What my book doesn't show (the pupil's own line)</summary>
+    <p class="hint">The pupil types it, says it for an adult to scribe word for word, or passes. They see the exact wording and choose whether it goes into their review. It stays on this device.</p>
+    <div class="slot-grid">
+      <div><label for="bvPupil">Pupil</label><select id="bvPupil"></select></div>
+      <div><p class="obs-label" id="bvHowLabel">How</p><div class="chip-row" id="bvHow" role="radiogroup" aria-labelledby="bvHowLabel"><button type="button" role="radio" aria-checked="true" data-bv-how="typed">Typed it</button><button type="button" role="radio" aria-checked="false" data-bv-how="scribed">Said it, adult scribes</button><button type="button" role="radio" aria-checked="false" data-bv-how="pass">Pass</button></div></div>
+    </div>
+    <label for="bvText">What my book doesn't show is…</label>
+    <input type="text" id="bvText" maxlength="200" autocomplete="off" placeholder="…I can explain it out loud even when I can't write it down">
+    <div class="row"><button type="button" id="bvShowBtn">Show them the wording</button></div>
+    <div id="bvReadBack" hidden role="region" aria-label="Wording for the pupil to check">
+      <p class="bv-quote" id="bvQuote"></p>
+      <p>Is that what you meant? Do you want it in your review?</p>
+      <div class="row"><button type="button" class="primary" id="bvYesBtn">Yes, put it in my review</button><button type="button" id="bvKeepBtn">Keep it, not in my review</button><button type="button" id="bvChangeBtn">Change the words</button></div>
+    </div>
+    <p id="bvStatus" class="hint" role="status"></p>
+    <ul id="bvList" class="bv-list"></ul>
+  </details>
+  <details id="trialBox" class="obs-sub">
+    <summary>Trial adjustments (looked at again after three lessons)</summary>
+    <p class="hint">Try one adjustment for a pupil. After three lessons they attend, you are asked "Did this help enough to keep?" with the dated observations. Established access arrangements are recorded as established and stay as they are.</p>
+    <div class="slot-grid">
+      <div><label for="trPupil">Pupil</label><select id="trPupil"></select></div>
+      <div><label for="trWhat">Adjustment</label><input type="text" id="trWhat" list="trWhatList" maxlength="120" autocomplete="off" placeholder="e.g. draw it first, then label"><datalist id="trWhatList"></datalist></div>
+      <div><label for="trSubj">Where</label><select id="trSubj"></select></div>
+    </div>
+    <div class="row"><button type="button" class="primary" id="trStartBtn">Start trial</button><button type="button" id="trEstBtn">Record as established (stays)</button></div>
+    <p id="trStatus" class="hint" role="status"></p>
+    <div id="trList"></div>
+  </details>
   <div class="row obs-uses" role="group" aria-label="Use what you recorded">
     <button type="button" id="obsFridayBtn">Friday follow-up</button>
     <button type="button" id="obsMondayBtn">What to do Monday</button>
@@ -3729,7 +3766,8 @@ const ALL_BACKUP_UNDO_KEYS = [
   'mbm_book_marking_v1', 'mbm_evidence_counts_v1', 'mbm_coverage_taught_v1',
   'mbm_coverage_map_v1', 'mbm_owl_aids_v1', PRACTICAL_EXPORTED_KEY, SESSION_OVERRIDES_KEY, APPLIED_SYNC_KEY, REQUEST_LEDGER_KEY,
   'mbm_assessments_v1', 'mbm_effort_log_v1', 'mbm_interventions_v1', 'mbm_subject_queue_v1', 'mbm_next_actions_v1', 'mbm_register_map_v1', 'mbm_followups_v1', 'mbm_observations_v1',
-  'mbm_lesson_stops_v1', 'mbm_kept_wording_v1', 'mbm_hinge_v1', 'mbm_watch_skill_v1', 'mbm_chances_v1', 'mbm_voice_carry_v1'
+  'mbm_lesson_stops_v1', 'mbm_kept_wording_v1', 'mbm_hinge_v1', 'mbm_watch_skill_v1', 'mbm_chances_v1', 'mbm_voice_carry_v1',
+  'mbm_deferred_steps_v1', 'mbm_task_codes_v1', 'mbm_recap_queue_v1', 'mbm_book_voice_v1', 'mbm_trials_v1', 'mbm_kit_v1'
 ];
 
 function resolveValidPracticalPupil(rawPupil, roster = buildRoster()){
@@ -4878,6 +4916,34 @@ function c1OpenExitSavePanel(){
   c1RenderExitSavePanel(true);
 }
 
+// Release 23: a practical step that ran out of time for some pupils. Everyone keeps the evidence they made;
+// the pupils still waiting go first at the start of the next lesson in that subject.
+function dfRead(){ const r = read('mbm_deferred_steps_v1', null); return (r && Array.isArray(r.items)) ? r : { version: 1, items: [] }; }
+function dfNum(n){ const w = ['nobody', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve']; return w[n] || String(n); }
+function dfLine(x){
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const step = String(x.step || 'test').toLowerCase(), every = String(x.everyone || 'the design').toLowerCase();
+  const done = (x.done || []).length;
+  return cap(dfNum(+x.present || 0)) + ' did ' + every + '; ' + dfNum(done) + ' had the chance to ' + step + '.';
+}
+function dfOpenFor(path, subj, notSitting){
+  return dfRead().items.filter(x => x && x.path === path && x.subj === subj && !x.cleared && (x.waiting || []).length
+    && !(notSitting && +x.w === +notSitting.w && x.day === notSitting.day && +x.p === +notSitting.p))
+    .sort((a, b) => String(b.made).localeCompare(String(a.made)));
+}
+function dfMarkDone(id, n){
+  const all = dfRead();
+  const x = all.items.find(i => i.id === id); if (!x) return false;
+  x.waiting = (x.waiting || []).filter(v => +v !== +n);
+  x.later = (x.later || []).concat([+n]);
+  if (!x.waiting.length) x.cleared = new Date().toISOString();
+  return mbmBatchWrite('Deferred step done', [{ key: 'mbm_deferred_steps_v1', value: all }]).ok;
+}
+function dfWeekLines(week){
+  return dfRead().items.filter(x => x && +x.w === +week).map(x => '· ' + x.path + ' ' + x.subj + ' ' + x.day + ' P' + x.p + ': ' + dfLine(x)
+    + ((x.waiting || []).length ? (' ' + dfNum(x.waiting.length).replace(/^./, m => m.toUpperCase()) + ' still to ' + String(x.step || 'test').toLowerCase() + ' (first thing next practical).') : (' Everyone has now had the chance to ' + String(x.step || 'test').toLowerCase() + '.')));
+}
+
 function c1CloseExitSavePanel(restoreFocus = false){
   c1ExitSaveState = null;
   const panel = $('exitSavePanel');
@@ -4903,6 +4969,7 @@ function c1RenderExitSavePanel(moveFocus = false){
     : prevFocus.dataset?.cardOnlyCode ? ('button[data-card-only-code="' + prevFocus.dataset.cardOnlyCode + '"]')
     : prevFocus.dataset?.taughtMode ? ('button[data-taught-mode="' + prevFocus.dataset.taughtMode + '"]')
     : prevFocus.dataset?.diffDir ? ('button[data-diff-dir="' + prevFocus.dataset.diffDir + '"]')
+    : prevFocus.dataset?.deferN ? ('button[data-defer-n="' + prevFocus.dataset.deferN + '"]')
     : (prevFocus.dataset?.unmarkedN && prevFocus.dataset?.unmarkedAct) ? ('button[data-unmarked-n="' + prevFocus.dataset.unmarkedN + '"][data-unmarked-act="' + prevFocus.dataset.unmarkedAct + '"]')
     : ''
   ) : '';
@@ -4991,6 +5058,41 @@ function c1RenderExitSavePanel(moveFocus = false){
     secTaught.append(stopBox);
   }
   panel.append(secTaught);
+
+  // Release 23: a practical step ran out of time for some. Evidence stays for everyone; the rest go first next time.
+  if (!st.defer) st.defer = { on: false, step: 'test', everyone: 'the design', done: [] };
+  const df = st.defer;
+  const secDf = el('div', { class: 'c1-save-sec', id: 'c1DeferSec' });
+  const dfToggle = el('button', { type: 'button', id: 'c1DeferToggle', 'aria-expanded': String(!!df.on) }, df.on ? 'Practical step deferred for some pupils (tap to remove)' : 'Practical step ran out of time for some pupils?');
+  dfToggle.onclick = () => { df.on = !df.on; c1RenderExitSavePanel(false); };
+  secDf.append(dfToggle);
+  if (df.on) {
+    const present = m.rows.filter(r => !r.out && st.unmarkedChoices[r.n] !== 'out').map(r => +r.n);
+    df.done = (df.done || []).filter(n => present.includes(+n));
+    const lineEl = el('p', { id: 'c1DeferLine', class: 'hint', role: 'status' });
+    const upd = () => {
+      const waiting = present.filter(n => !df.done.includes(n)).length;
+      lineEl.textContent = dfLine({ present: present.length, done: df.done, step: df.step, everyone: df.everyone })
+        + (waiting ? (' The other ' + dfNum(waiting) + (waiting === 1 ? ' goes' : ' go') + ' first next ' + (st.slot?.subject || '') + ' lesson. Everyone\'s ' + String(df.everyone || 'work').toLowerCase().replace(/^the /, '') + ' still counts.') : ' Nobody is waiting.');
+    };
+    const grid = el('div', { class: 'c1-defer-fields' });
+    const stepIn = el('input', { type: 'text', id: 'c1DeferStep', maxlength: '40', value: df.step });
+    stepIn.oninput = () => { df.step = stepIn.value.trim() || 'test'; upd(); };
+    const evIn = el('input', { type: 'text', id: 'c1DeferEveryone', maxlength: '40', value: df.everyone });
+    evIn.oninput = () => { df.everyone = evIn.value.trim() || 'the design'; upd(); };
+    grid.append(el('label', { for: 'c1DeferEveryone' }, 'Everyone did'), evIn, el('label', { for: 'c1DeferStep' }, 'Step that ran out of time'), stepIn);
+    secDf.append(grid, el('p', { class: 'hint' }, 'Tap who did get to do it. Everyone else is kept for the start of the next practical.'));
+    const chips = el('div', { class: 'chip-row', role: 'group', 'aria-label': 'Who did the step' });
+    present.forEach(n => {
+      const on = df.done.includes(n);
+      const b = el('button', { type: 'button', 'data-defer-n': String(n), 'aria-pressed': String(on) }, (on ? '✓ ' : '') + pupilTag(n, roster));
+      b.onclick = () => { df.done = on ? df.done.filter(v => v !== n) : df.done.concat([n]); c1RenderExitSavePanel(false); };
+      chips.append(b);
+    });
+    secDf.append(chips, lineEl);
+    upd();
+  }
+  panel.append(secDf);
 
   // Section 2: Out, or not marked?
   const secUnm = el('div', { class: 'c1-save-sec' });
@@ -5261,6 +5363,23 @@ function c1ConfirmExitSave(){
     batch.push({ key: 'mbm_lesson_stops_v1', value: mbmStopsWith(effPath, taughtCode, null) });
   }
 
+  let dfItem = null;
+  if (st.defer && st.defer.on) {
+    const present = groupNums.filter(n => { const r = tallies[[slot.w, slot.day, slot.p, n].join('|')]; return !(r && r.state === 'absent'); }).map(Number);
+    const done = (st.defer.done || []).map(Number).filter(n => present.includes(n));
+    const waiting = present.filter(n => !done.includes(n));
+    const all = dfRead();
+    all.items = all.items.filter(x => !(x.path === effPath && +x.w === +slot.w && x.day === slot.day && +x.p === +slot.p));
+    if (waiting.length) {
+      dfItem = { id: 'df_' + Date.now().toString(36), path: effPath, subj: effSubj, code: taughtCode, iso: slotDateStr, w: +slot.w, day: slot.day, p: +slot.p,
+        step: redactPublic(String(st.defer.step || 'test'), roster).slice(0, 40), everyone: redactPublic(String(st.defer.everyone || 'the design'), roster).slice(0, 40),
+        present: present.length, done, waiting, later: [], made: nowIso };
+      all.items.push(dfItem);
+    }
+    while (all.items.length > 80) all.items.shift();
+    batch.push({ key: 'mbm_deferred_steps_v1', value: all });
+  }
+
   let crWritten = 0;
   if (st.logToClassRecord) {
     const rawCr = read('mbm_class_record_v1', null);
@@ -5323,6 +5442,7 @@ function c1ConfirmExitSave(){
   }
   if (autoClosedCount) summaryBits.push(autoClosedCount + ' catch-up auto-closed');
   if (crWritten) summaryBits.push(crWritten + ' logged to Class record');
+  if (dfItem) summaryBits.push(dfLine(dfItem).replace(/\.$/, '') + ' (the rest go first next time)');
   c1CloseExitSavePanel(true);
   $('briefStatus').textContent = summaryBits.join(' · ') + '.';
   renderAll();
@@ -7293,6 +7413,40 @@ function obsAdd(rec){
   const r = mbmBatchWrite('Saved observation for Pupil ' + item.n, [{ key: OBS_KEY, value: store }]);
   return r.ok ? item : null;
 }
+// Release 24: the pupil's own line, "What my book doesn't show...". They type it, say it for an adult
+// to scribe, or pass. They see the exact wording and choose whether it goes into their review.
+function bvRead(){ const r = read('mbm_book_voice_v1', null); return (r && Array.isArray(r.items)) ? { version: 1, items: r.items.filter(x => x && +x.n >= 1 && typeof x.text === 'string') } : { version: 1, items: [] }; }
+function bvHowWords(h){ return h === 'scribed' ? 'said it, an adult scribed their words' : 'typed it themselves'; }
+function bvForReview(n, startISO, endISO){
+  return bvRead().items.filter(x => +x.n === +n && x.review && (!startISO || x.iso >= startISO) && (!endISO || x.iso <= endISO))
+    .sort((a, b) => String(a.iso).localeCompare(String(b.iso)))
+    .map(x => naDateWords(x.iso).replace(/^./, m => m.toUpperCase()) + (x.subj ? (', ' + x.subj) : '') + ' (' + bvHowWords(x.how) + '): "' + x.text + '"');
+}
+// Release 26: a trial adjustment is reviewed after three lessons the pupil attends. Established access
+// arrangements are recorded as such and never put up for review.
+function trRead(){ const r = read('mbm_trials_v1', null); return (r && Array.isArray(r.items)) ? { version: 1, items: r.items.filter(x => x && +x.n >= 1 && x.what) } : { version: 1, items: [] }; }
+function trAttended(x){
+  return naEvidenceFor(x.n, x.subj || '').filter(e => e.iso >= x.started && e.state !== 'absent').length;
+}
+function trNeeded(x){ return 3 + (+x.extra || 0); }
+function trDue(x){ return x.status === 'trial' && trAttended(x) >= trNeeded(x); }
+function trEvidence(x){
+  const obs = obsRead().items.filter(o => +o.n === +x.n && (!x.subj || o.subj === x.subj) && (o.iso || '') >= x.started)
+    .map(o => ({ iso: o.iso || String(o.ts).slice(0, 10), text: (OBS_HOW[o.how] || o.how || 'Seen') + (o.saw ? (': "' + o.saw + '"') : (o.did ? (': ' + o.did) : '')) + (o.source === 'TA' ? ' (TA)' : '') }));
+  const ev = naEvidenceFor(x.n, x.subj || '').filter(e => e.iso >= x.started)
+    .map(e => ({ iso: e.iso, text: (e.subj ? e.subj + ': ' : '') + naHowText(e) }));
+  return obs.concat(ev).sort((a, b) => a.iso.localeCompare(b.iso)).slice(-8)
+    .map(r => naDateWords(r.iso).replace(/^./, m => m.toUpperCase()) + ' · ' + r.text);
+}
+function trDueFor(path, subj){
+  const roster = buildRoster(); const group = (roster.groups[path] || []).map(Number);
+  return trRead().items.filter(x => group.includes(+x.n) && (!x.subj || x.subj === subj) && trDue(x));
+}
+function trSet(id, patch){
+  const all = trRead(); const x = all.items.find(i => i.id === id); if (!x) return false;
+  Object.assign(x, patch, { changed: new Date().toISOString() });
+  return mbmBatchWrite('Trial adjustment: ' + (patch.status || 'updated'), [{ key: 'mbm_trials_v1', value: all }]).ok;
+}
 // The most recent thing that helped this pupil in this subject (what to offer again).
 function obsLastHelped(n, subj){
   const items = obsRead().items.filter(x => +x.n === +n && (!subj || x.subj === subj) && Array.isArray(x.helped) && x.helped.length);
@@ -7362,7 +7516,7 @@ function obsFridayModel(week){
 }
 function obsFridayText(week){
   const rows = obsFridayModel(week);
-  if (!rows.length) return 'Week ' + week + ': nobody was due a recheck.';
+  if (!rows.length) { const dl0 = dfWeekLines(week); return 'Week ' + week + ': nobody was due a recheck.' + (dl0.length ? ('\n\nPractical steps that ran out of time:\n' + dl0.join('\n')) : ''); }
   const c = k => rows.filter(r => r.result === k);
   const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
   const parts = [];
@@ -7375,7 +7529,9 @@ function obsFridayText(week){
   const label = { indep: 'independently', support: 'with support', again: 'another worked example', absent: 'absent, still to do', pending: 'not rechecked yet' };
   const detail = rows.map(r => '· Pupil ' + r.n + ' · ' + r.subj + ' · ' + label[r.result]);
   const adult = c('again').length + c('absent').length + c('pending').length;
-  return lead + '\n' + detail.join('\n') + '\n\nAdult time next week: ' + (adult ? plural(adult, 'pupil', 'pupils') + ' (re-check or catch-up first).' : 'none needed for rechecks.');
+  const dfl = dfWeekLines(week);
+  const dfText = dfl.length ? ('\n\nPractical steps that ran out of time:\n' + dfl.join('\n')) : '';
+  return lead + '\n' + detail.join('\n') + '\n\nAdult time next week: ' + (adult ? plural(adult, 'pupil', 'pupils') + ' (re-check or catch-up first).' : 'none needed for rechecks.') + dfText;
 }
 // Dated records for one pupil in one subject, newest first (for the matrix cell tap and the Friday review).
 function naEvidenceFor(n, subj){
@@ -9205,6 +9361,85 @@ function findNextSchoolDaySlots(now = new Date()){
   return null;
 }
 
+// Release 27: kit clash on tomorrow's prep list. A few contested items, how many you have, and the
+// groups that need them at the same time. "Two tape measures short at 1:05. BUILD and GROW measure first while LAUNCH sketches, then swap."
+function kcKits(){
+  return {
+    tape: { label: 'tape measures', one: 'tape measure', use: ['measures', 'measure'], meanwhile: ['sketches', 'sketch'], words: /\b(tape measures?|measur(e|es|ing|ement)|metre stick|ruler)\b/i },
+    scales: { label: 'sets of scales', one: 'set of scales', use: ['weighs', 'weigh'], meanwhile: ['plans the method', 'plan the method'], words: /\b(scales|weigh(s|ing)?)\b/i },
+    glue: { label: 'glue guns', one: 'glue gun', use: ['glues', 'glue'], meanwhile: ['cuts and marks out', 'cut and mark out'], words: /\bglue[\s-]?guns?\b/i }
+  };
+}
+function kcRead(){ const r = read('mbm_kit_v1', null); return { version: 1, have: (r && r.have && typeof r.have === 'object') ? r.have : {}, need: (r && r.need && typeof r.need === 'object') ? r.need : {} }; }
+function kcTime(p){ const t = String((times.starts || [])[p - 1] || ''); const m = /^(\d{1,2}):(\d{2})$/.exec(t); if (!m) return t; const h = +m[1] % 12 || 12; return h + ':' + m[2]; }
+function kcJoin(a){ return a.length <= 1 ? (a[0] || '') : (a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]); }
+function kcModel(nextDay, roster){
+  const kits = kcKits(), store = kcRead(), presets = (typeof readBoardPresets === 'function' ? readBoardPresets() : null) || {};
+  const units = [];
+  (nextDay && nextDay.slots || []).forEach(s => {
+    const eff = s.path === 'ALL' ? sharedPath : s.path;
+    let code = ''; try { code = activeLessonCode(s, eff); } catch (e) {}
+    const pre = presets[code] || {};
+    const text = [c1PlainTitle(code) || '', pre.keyWords || '', ...(pre.chunks || [])].join(' ');
+    const groups = s.path === 'ALL' ? PATHWAYS.map(pw => ({ g: pw, size: (roster.groups[pw] || []).length })) : [{ g: s.path, size: (roster.groups[s.path] || []).length }];
+    groups.filter(x => x.size).forEach(x => {
+      Object.keys(kits).forEach(k => {
+        const set = store.need[code] ? store.need[code][k] : undefined;
+        const auto = kits[k].words.test(text);
+        const count = set === 0 ? 0 : (+set > 0 ? Math.ceil(+set * (s.path === 'ALL' ? x.size / Math.max(1, groups.reduce((a, y) => a + y.size, 0)) : 1)) : (auto ? Math.ceil(x.size / 2) : 0));
+        if (count > 0) units.push({ p: +s.p, group: x.g, subj: s.subject, code, kit: k, count, auto: set === undefined });
+      });
+    });
+  });
+  const clashes = [];
+  const byKey = new Map();
+  units.forEach(u => { const key = u.p + '|' + u.kit; if (!byKey.has(key)) byKey.set(key, []); byKey.get(key).push(u); });
+  byKey.forEach((list, key) => {
+    const [p, k] = key.split('|'); const have = +store.have[k];
+    if (!(have >= 0) || store.have[k] === '' || store.have[k] == null) return;
+    const total = list.reduce((a, u) => a + u.count, 0);
+    if (total <= have) return;
+    const kit = kits[k], short = total - have;
+    const first = [], later = []; let used = 0;
+    list.forEach(u => { if (used + u.count <= have) { first.push(u.group); used += u.count; } else later.push(u.group); });
+    let line = dfNum(short).replace(/^./, m => m.toUpperCase()) + ' ' + (short === 1 ? kit.one : kit.label) + ' short at ' + kcTime(+p) + '.';
+    if (first.length && later.length) line += ' ' + kcJoin(first) + ' ' + kit.use[first.length > 1 ? 1 : 0] + ' first while ' + kcJoin(later) + ' ' + kit.meanwhile[later.length > 1 ? 1 : 0] + ', then swap.';
+    else line += ' Share in threes, or ' + kit.use[1] + ' in turns while the rest ' + kit.meanwhile[1] + '.';
+    clashes.push({ p: +p, kit: k, have, total, short, first, later, line });
+  });
+  clashes.sort((a, b) => a.p - b.p);
+  return { units, clashes, kits, store };
+}
+function kcRenderInto(box, nextDay, roster, copierLines){
+  let m; try { m = kcModel(nextDay, roster); } catch (e) { return; }
+  if (!m.units.length) return;
+  const wrap = el('div', { id: 'kitClashBox', class: 'kit-clash' });
+  m.clashes.forEach(c => wrap.append(el('p', { class: 'warn', 'data-kit-clash': c.kit + '|' + c.p }, '⚠ ' + c.line)));
+  if (copierLines && m.clashes.length) copierLines.splice(1, 0, ...m.clashes.map(c => 'Kit clash: ' + c.line));
+  const det = el('details', { id: 'kitCountsDetails' });
+  const unset = [...new Set(m.units.map(u => u.kit))].filter(k => m.store.have[k] == null || m.store.have[k] === '');
+  det.append(el('summary', {}, 'Shared kit tomorrow' + (unset.length ? (' · how many ' + unset.map(k => m.kits[k].label).join(' / ') + ' do you have?') : (m.clashes.length ? '' : ' · enough for everyone'))));
+  const kitsUsed = [...new Set(m.units.map(u => u.kit))];
+  kitsUsed.forEach(k => {
+    const row = el('div', { class: 'row' });
+    const id = 'kcHave_' + k;
+    const inp = el('input', { type: 'number', id, min: '0', max: '99', inputmode: 'numeric', style: 'width:5em', value: m.store.have[k] == null ? '' : String(m.store.have[k]) });
+    inp.onchange = () => { const st = kcRead(); const v = inp.value.trim(); if (v === '') delete st.have[k]; else st.have[k] = Math.max(0, Math.min(99, Math.round(+v) || 0)); mbmBatchWrite('Kit count', [{ key: 'mbm_kit_v1', value: st }]); renderTomorrowDrawer(); const d = $('kitCountsDetails'); if (d) d.open = true; $(id)?.focus(); };
+    row.append(el('label', { for: id }, 'How many ' + m.kits[k].label + ' you have'), inp);
+    det.append(row);
+    m.units.filter(u => u.kit === k).forEach(u => {
+      const line = el('div', { class: 'hint', 'data-kit-need': u.code + '|' + k + '|' + u.group });
+      line.append(document.createTextNode('P' + u.p + ' (' + kcTime(u.p) + ') ' + u.group + ' ' + u.subj + ': about ' + u.count + ' ' + (u.count === 1 ? m.kits[k].one : m.kits[k].label) + (u.auto ? ' (guessed from the lesson)' : '') + ' '));
+      const no = el('button', { type: 'button', 'data-kit-not-needed': u.code + '|' + k }, 'Not needed');
+      no.onclick = () => { const st = kcRead(); st.need[u.code] = { ...(st.need[u.code] || {}), [k]: 0 }; mbmBatchWrite('Kit not needed', [{ key: 'mbm_kit_v1', value: st }]); renderTomorrowDrawer(); const d = $('kitCountsDetails'); if (d) d.open = true; };
+      line.append(no);
+      det.append(line);
+    });
+  });
+  wrap.append(det);
+  box.append(wrap);
+}
+
 function renderTomorrowDrawer(now = new Date(), roster = buildRoster()){
   const nextDay = findNextSchoolDaySlots(now);
   const box = $('tomorrowList');
@@ -9229,6 +9464,7 @@ function renderTomorrowDrawer(now = new Date(), roster = buildRoster()){
   if (setM) return renderTomorrowDrawerFromSet(nextDay, setM, roster, tallies, box);
   let totalCopies = 0, totalEnlarged = 0, totalWordBank = 0;
   const copierLines = ['Copier list for ' + dayName + ' · Week ' + w + ' (' + slots.length + ' lessons) · estimated from the class list, no print set loaded'];
+  kcRenderInto(box, nextDay, roster, copierLines);
 
   slots.forEach(s => {
     const pupils = s.path === 'ALL' ? PATHWAYS.flatMap(p => roster.groups[p] || []) : (roster.groups[s.path] || []);
@@ -9296,6 +9532,7 @@ function renderTomorrowDrawerFromSet(nextDay, setM, roster, tallies, box){
   const badKeys = new Set((check ? check.problems : []).map(pr => pr.p + '|' + pr.n));
   const source = check ? 'from the checked set' : 'from the print set, PDFs not checked yet';
   const copierLines = ['Copier list for ' + dayName + ' · Week ' + w + ' (' + slots.length + ' lessons) · ' + source];
+  kcRenderInto(box, nextDay, roster, copierLines);
   let totPrint = 0, totHeld = 0, totSheets = 0, totRebuild = 0;
   items.forEach(item => {
     const s = item.slot;
@@ -11092,6 +11329,11 @@ function buildFullSafeBackup(roster = buildRoster()){
       watchSkills: (() => { const v = read('mbm_watch_skill_v1', null); return v && v.codes && typeof v.codes === 'object' ? deepRedactObjectPublic(v, roster) : null; })(),
       voiceCarry: (() => { const v = read('mbm_voice_carry_v1', null); return v && Array.isArray(v.items) ? deepRedactObjectPublic(v, roster) : null; })(),
       chances: (() => { const v = read('mbm_chances_v1', null); return v && Array.isArray(v.items) ? deepRedactObjectPublic(v, roster) : null; })(),
+      deferredSteps: (() => { const v = read('mbm_deferred_steps_v1', null); return v && Array.isArray(v.items) ? deepRedactObjectPublic(v, roster) : null; })(),
+      ownWords: (() => { const v = read('mbm_book_voice_v1', null); return v && Array.isArray(v.items) ? deepRedactObjectPublic(v, roster) : null; })(),
+      trials: (() => { const v = read('mbm_trials_v1', null); return v && Array.isArray(v.items) ? deepRedactObjectPublic(v, roster) : null; })(),
+      kit: (() => { const v = read('mbm_kit_v1', null); return v && typeof v === 'object' ? deepRedactObjectPublic(v, roster) : null; })(),
+      taskCodes: (() => { const v = read('mbm_task_codes_v1', null); return v && v.lessons && typeof v.lessons === 'object' ? deepRedactObjectPublic(v, roster) : null; })(),
       hinges: (() => { const v = read('mbm_hinge_v1', null); return v && v.lessons && typeof v.lessons === 'object' ? deepRedactObjectPublic(v, roster) : null; })(),
       followUps: (() => { const v = read('mbm_followups_v1', null); return v && typeof v === 'object' && !Array.isArray(v) && Array.isArray(v.items) ? deepRedactObjectPublic(v, roster) : null; })(),
       regAttendance: (() => { const v = read('mbm_reg_attendance_v1', null); return v && typeof v === 'object' && !Array.isArray(v) && v.days && typeof v.days === 'object' ? deepRedactObjectPublic({ version: 1, cfg: { closeTime: String(v.cfg?.closeTime || '09:40').slice(0, 5), autoApplyToday: v.cfg?.autoApplyToday !== false }, days: v.days }, roster) : null; })()
@@ -11208,6 +11450,11 @@ window.aaaRestoreSafeBackupObject = function(parsed, statusEl = $('backupStatus'
   if (d.watchSkills && typeof d.watchSkills === 'object' && d.watchSkills.codes && typeof d.watchSkills.codes === 'object' && !Array.isArray(d.watchSkills.codes)) write('mbm_watch_skill_v1', { version: 1, codes: d.watchSkills.codes });
   if (d.voiceCarry && typeof d.voiceCarry === 'object' && Array.isArray(d.voiceCarry.items)) write('mbm_voice_carry_v1', { version: 1, items: d.voiceCarry.items.filter(x => x && +x.n >= 1 && typeof x.ask === 'string').slice(-100) });
   if (d.chances && typeof d.chances === 'object' && Array.isArray(d.chances.items)) write('mbm_chances_v1', { version: 1, items: d.chances.items.filter(x => x && +x.n >= 1).slice(-100) });
+  if (d.deferredSteps && typeof d.deferredSteps === 'object' && Array.isArray(d.deferredSteps.items)) write('mbm_deferred_steps_v1', { version: 1, items: d.deferredSteps.items.filter(x => x && typeof x === 'object' && x.path && Array.isArray(x.waiting)).slice(-80) });
+  if (d.ownWords && typeof d.ownWords === 'object' && Array.isArray(d.ownWords.items)) write('mbm_book_voice_v1', { version: 1, items: d.ownWords.items.filter(x => x && +x.n >= 1 && typeof x.text === 'string').slice(-300) });
+  if (d.trials && typeof d.trials === 'object' && Array.isArray(d.trials.items)) write('mbm_trials_v1', { version: 1, items: d.trials.items.filter(x => x && +x.n >= 1 && typeof x.what === 'string').slice(-200) });
+  if (d.kit && typeof d.kit === 'object' && d.kit.have && typeof d.kit.have === 'object') write('mbm_kit_v1', { version: 1, have: d.kit.have, need: (d.kit.need && typeof d.kit.need === 'object') ? d.kit.need : {} });
+  if (d.taskCodes && typeof d.taskCodes === 'object' && d.taskCodes.lessons && typeof d.taskCodes.lessons === 'object' && !Array.isArray(d.taskCodes.lessons)) write('mbm_task_codes_v1', { version: 1, lessons: d.taskCodes.lessons });
   if (d.hinges && typeof d.hinges === 'object' && d.hinges.lessons && typeof d.hinges.lessons === 'object' && !Array.isArray(d.hinges.lessons)) write('mbm_hinge_v1', { version: 1, lessons: d.hinges.lessons, log: Array.isArray(d.hinges.log) ? d.hinges.log.slice(-200) : [] });
   if (d.observations && typeof d.observations === 'object' && Array.isArray(d.observations.items)) write('mbm_observations_v1', { v: 1, items: d.observations.items.filter(x => x && typeof x === 'object' && !Array.isArray(x)).slice(-400) });
   if (d.registerMap && typeof d.registerMap === 'object' && Array.isArray(d.registerMap.headers) && Number.isInteger(d.registerMap.idCol) && Number.isInteger(d.registerMap.markCol)) write('mbm_register_map_v1', d.registerMap);
@@ -18520,6 +18767,14 @@ function initPaperworkSection() {
     // Show unmatched Class record skill moves ONCE in an "Other progress" line (never repeated under targets)
     const otherCard = pwRenderOtherProgressCard(assignedCr.otherProgress, pupilLbl, roster);
     if (otherCard) frag.append(otherCard);
+    // Release 24: lines the pupil chose to put in their review, in their own words.
+    const bvLines = bvForReview(n, startISO, endISO);
+    if (bvLines.length) {
+      const vc = el('article', { class: 'pw-card', 'data-pw-own-words': '1' });
+      vc.append(el('h4', {}, pupilLbl + ' · In their own words'));
+      const ul = el('ul'); bvLines.forEach(t => ul.append(el('li', {}, pwIsShieldOn() ? redactPublic(t, roster) : t)));
+      vc.append(ul); frag.append(vc);
+    }
 
     // Collapsed past targets (changed / retired) with read-only auto Review & Evidence
     if (inactivePlanTargets.length) {
@@ -20827,7 +21082,7 @@ initPaperworkSection();
   function sinceLastModel(s, effPath){
     const prev = sinceLastPrevSlot(s, effPath);
     const fromBrief = typeof naForBrief === 'function' ? naForBrief(s, effPath) : null;
-    if (!prev && !fromBrief && !mbmFindStop(effPath, s.subject) && !vcFor(effPath, s.subject).length && !obsRead().items.some(x => x.saw && x.path === effPath && x.subj === s.subject)) return null;
+    if (!prev && !fromBrief && !mbmFindStop(effPath, s.subject) && !vcFor(effPath, s.subject).length && !obsRead().items.some(x => x.saw && x.path === effPath && x.subj === s.subject) && !dfOpenFor(effPath, s.subject, s).length && !trDueFor(effPath, s.subject).length) return null;
     const roster = buildRoster();
     const tag = list => list.slice(0, 4).map(n => pupilTag(n, roster)).join(', ') + (list.length > 4 ? (' +' + (list.length - 4)) : '');
     const items = [];
@@ -20861,6 +21116,10 @@ initPaperworkSection();
       const ls = sawList[0];
       if (ls) items.push({ rank: 7.2, kind: 'saw', who: [+ls.n], title: (ls.check || 'Check') + ': ' + pupilTag(+ls.n, roster), why: (ls.source === 'TA' ? 'The TA saw: "' : 'Seen: "') + ls.saw + '"' + (ls.success ? (' (success looks like: ' + ls.success + ').') : '.'), act: 'brief', btn: 'TA brief' });
     } catch (e) {}
+    // Release 26: a trial adjustment that has had three attended lessons.
+    trDueFor(effPath, s.subject).slice(0, 1).forEach(x => items.push({ rank: 8.6, kind: 'trial', who: [+x.n], trial: x, title: 'Did this help enough to keep? ' + pupilTag(+x.n, roster) + ': ' + x.what, why: trEvidence(x).slice(-3).join('; ') || 'No dated observations yet.', act: 'trial', btn: '' }));
+    // Release 23: pupils whose practical step ran out of time go first.
+    dfOpenFor(effPath, s.subject, s).slice(0, 1).forEach(x => items.push({ rank: 9.7, kind: 'defer', who: x.waiting.slice(), defer: x, title: 'Set out first: ' + x.step + ' for ' + tag(x.waiting), why: dfLine(x) + ' Start with these, then carry on. Tap each one when done:', act: 'defer', btn: '' }));
     const stop = mbmFindStop(effPath, s.subject);
     if (stop) items.push({ rank: 10, kind: 'resume', stage: stop.stage, title: 'Pick up where we stopped' + (stop.stage ? (': start at ' + mbmStageLabel(stop.stage)) : ''), why: stop.line || '', act: 'resume', btn: 'Resume lesson' });
     const kept = midKeptFor(effPath, s.subject, (() => { try { return activeLessonCode(s, effPath); } catch (e) { return ''; } })());
@@ -20883,6 +21142,20 @@ initPaperworkSection();
     model.items.forEach(it => {
       const li = el('li', { 'data-since-kind': it.kind });
       li.append(el('b', {}, it.title), document.createTextNode(' '), el('span', { class: 'nu-why' }, it.why));
+      if (it.act === 'trial') {
+        li.append(document.createTextNode(' '), trDecisionButtons(it.trial, () => renderNextUpStrip()));
+        list.append(li);
+        return;
+      }
+      if (it.act === 'defer') {
+        it.who.forEach(n => {
+          const db = el('button', { type: 'button', 'data-defer-done': String(n) }, pupilTag(n, buildRoster()) + ' done');
+          db.onclick = () => { dfMarkDone(it.defer.id, n); renderNextUpStrip(); };
+          li.append(document.createTextNode(' '), db);
+        });
+        list.append(li);
+        return;
+      }
       if (it.act === 'voice') {
         [['helped', 'Helped'], ['else', 'Try something else'], ['pass', 'Pass']].forEach(([k, label]) => {
           const vb = el('button', { type: 'button', 'data-voice-outcome': k }, label);
@@ -21057,6 +21330,149 @@ initPaperworkSection();
     catch (e) { $('obsOutText').select(); $('obsOutNote').textContent = 'Selected: press Ctrl+C to copy.'; }
   });
   $('obsDetails')?.addEventListener('toggle', () => { if ($('obsDetails').open) { obsRenderForm(); obsAutoNext(); obsShowCarry(); } });
+  // Release 24 UI: the pupil's own line
+  const bvState = { how: 'typed', pending: null };
+  function bvFill(){
+    const ctx = obsSlotNow(), roster = buildRoster();
+    const group = ctx ? (roster.groups[ctx.eff] || []) : (roster.allPupils || []);
+    [['bvPupil'], ['trPupil']].forEach(([id]) => {
+      const sel = $(id); if (!sel) return;
+      const keep = sel.value || $('obsPupil')?.value || '';
+      sel.replaceChildren(el('option', { value: '' }, 'Choose a pupil'));
+      group.forEach(n => sel.append(el('option', { value: String(n) }, pupilTag(n, roster))));
+      if (keep && group.map(String).includes(keep)) sel.value = keep;
+    });
+    const subjSel = $('trSubj');
+    if (subjSel) {
+      const keep = subjSel.value || (ctx ? ctx.subj : '');
+      const subs = new Set();
+      try { DAYS.forEach(d => slotsOnDay(1, d, times).forEach(x => x.subject && subs.add(x.subject))); } catch (e) {}
+      if (ctx && ctx.subj) subs.add(ctx.subj);
+      subjSel.replaceChildren(el('option', { value: '' }, 'All lessons'));
+      [...subs].sort().forEach(sj => subjSel.append(el('option', { value: sj }, sj)));
+      subjSel.value = [...subs].includes(keep) ? keep : '';
+    }
+    const dl = $('trWhatList');
+    if (dl && !dl.children.length) OBS_HELPED.forEach(h => dl.append(el('option', { value: h })));
+    bvRenderList(); trRenderList();
+  }
+  function bvSetHow(h){
+    bvState.how = h;
+    document.querySelectorAll('#bvHow [data-bv-how]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.bvHow === h)));
+    const pass = h === 'pass';
+    $('bvText').disabled = pass;
+    $('bvShowBtn').textContent = pass ? 'Pass (nothing saved)' : 'Show them the wording';
+  }
+  function bvWording(){
+    let t = String($('bvText').value || '').trim().replace(/^what my book doesn'?t show is[:,\s…]*/i, '').replace(/^\.\.\.|^…/, '').trim();
+    return t ? ('What my book doesn\'t show is ' + (/^[A-Z][a-z]/.test(t) && !/^I\b/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t).replace(/[.!?]*$/, '.')) : '';
+  }
+  function bvShow(){
+    const n = +$('bvPupil').value;
+    if (bvState.how === 'pass') {
+      $('bvReadBack').hidden = true; bvState.pending = null; $('bvText').value = '';
+      $('bvStatus').textContent = 'Passed. Nothing saved, and that is fine.';
+      return;
+    }
+    if (!n) { $('bvStatus').textContent = 'Choose the pupil first.'; $('bvPupil').focus(); return; }
+    const w = bvWording();
+    if (!w) { $('bvStatus').textContent = 'Type their words first (or choose Pass).'; $('bvText').focus(); return; }
+    bvState.pending = { n, text: w, how: bvState.how };
+    $('bvQuote').textContent = '"' + w + '"';
+    $('bvReadBack').hidden = false; $('bvStatus').textContent = '';
+    $('bvYesBtn').focus({ preventScroll: true });
+  }
+  function bvSave(review){
+    const pd = bvState.pending; if (!pd) return;
+    const ctx = obsSlotNow();
+    const all = bvRead();
+    all.items.push({ id: 'bv_' + Date.now().toString(36), n: pd.n, text: pd.text, how: pd.how, review: !!review,
+      iso: ctx ? ctx.iso : dateISO(new Date()), path: ctx ? ctx.eff : '', subj: ctx ? ctx.subj : '', code: ctx ? ctx.code : '', ts: new Date().toISOString() });
+    all.items = all.items.slice(-300);
+    const r = mbmBatchWrite('Pupil\'s own line (' + (review ? 'in review' : 'kept here') + ')', [{ key: 'mbm_book_voice_v1', value: all }]);
+    if (!r.ok) { $('bvStatus').textContent = 'This device could not save that. Nothing changed.'; return; }
+    bvState.pending = null; $('bvReadBack').hidden = true; $('bvText').value = '';
+    $('bvStatus').textContent = review ? '✓ Saved in their words. It will show in their review.' : '✓ Saved in their words. Not in their review.';
+    bvRenderList();
+  }
+  function bvRenderList(){
+    const list = $('bvList'); if (!list) return;
+    const n = +$('bvPupil').value; list.replaceChildren();
+    if (!n) return;
+    bvRead().items.filter(x => +x.n === n).slice(-5).reverse().forEach(x => {
+      const li = el('li', { 'data-bv-id': x.id });
+      li.append(el('span', {}, naDateWords(x.iso) + ': "' + x.text + '" · ' + (x.review ? 'in their review' : 'not in their review') + ' '));
+      const t = el('button', { type: 'button', 'data-bv-toggle': x.id }, x.review ? 'Take out of review' : 'Put in review');
+      t.onclick = () => { const all = bvRead(); const it = all.items.find(i => i.id === x.id); if (!it) return; it.review = !it.review; mbmBatchWrite('Pupil\'s own line', [{ key: 'mbm_book_voice_v1', value: all }]); bvRenderList(); };
+      const d = el('button', { type: 'button', 'data-bv-del': x.id }, 'Remove');
+      d.onclick = () => { const all = bvRead(); all.items = all.items.filter(i => i.id !== x.id); mbmBatchWrite('Removed pupil\'s line', [{ key: 'mbm_book_voice_v1', value: all }]); bvRenderList(); };
+      li.append(t, document.createTextNode(' '), d);
+      list.append(li);
+    });
+  }
+  document.querySelectorAll('#bvHow [data-bv-how]').forEach(b => b.addEventListener('click', () => bvSetHow(b.dataset.bvHow)));
+  $('bvShowBtn')?.addEventListener('click', bvShow);
+  $('bvYesBtn')?.addEventListener('click', () => bvSave(true));
+  $('bvKeepBtn')?.addEventListener('click', () => bvSave(false));
+  $('bvChangeBtn')?.addEventListener('click', () => { $('bvReadBack').hidden = true; $('bvText').focus(); });
+  $('bvPupil')?.addEventListener('change', bvRenderList);
+
+  // Release 26 UI: trial adjustments
+  function trStart(status){
+    const n = +$('trPupil').value, what = String($('trWhat').value || '').trim().slice(0, 120);
+    if (!n) { $('trStatus').textContent = 'Choose the pupil first.'; $('trPupil').focus(); return; }
+    if (!what) { $('trStatus').textContent = 'Say what the adjustment is.'; $('trWhat').focus(); return; }
+    const ctx = obsSlotNow();
+    const all = trRead();
+    if (all.items.some(x => +x.n === n && x.what.toLowerCase() === what.toLowerCase() && (x.status === 'trial' || x.status === 'established' || x.status === 'kept'))) { $('trStatus').textContent = 'That is already recorded for this pupil.'; return; }
+    all.items.push({ id: 'tr_' + Date.now().toString(36), n, what: redactPublic(what, buildRoster()), subj: $('trSubj').value || '', started: ctx ? ctx.iso : dateISO(new Date()), status, extra: 0, made: new Date().toISOString() });
+    all.items = all.items.slice(-200);
+    if (!mbmBatchWrite(status === 'trial' ? 'Started a trial adjustment' : 'Recorded an established arrangement', [{ key: 'mbm_trials_v1', value: all }]).ok) { $('trStatus').textContent = 'This device could not save that.'; return; }
+    $('trWhat').value = '';
+    $('trStatus').textContent = status === 'trial' ? '✓ Trial started. You will be asked after three lessons they attend.' : '✓ Recorded as established. It stays and is not put up for review.';
+    trRenderList(); renderNextUpStrip();
+  }
+  function trDecisionButtons(x, after){
+    const wrap = el('span', { class: 'tr-acts' });
+    [['kept', 'Keep it'], ['dropped', 'Try something else'], ['more', 'Not sure: three more lessons']].forEach(([k, label]) => {
+      const b = el('button', { type: 'button', 'data-trial-act': k, 'data-trial-id': x.id }, label);
+      b.onclick = () => {
+        if (k === 'more') trSet(x.id, { extra: (+x.extra || 0) + 3 });
+        else trSet(x.id, { status: k, reviewed: dateISO(new Date()) });
+        if (k === 'dropped') { const d = $('obsDetails'); if (d) d.open = true; const tb = $('trialBox'); if (tb) tb.open = true; bvFill(); $('trPupil').value = String(x.n); $('trSubj').value = x.subj || ''; $('trWhat').focus({ preventScroll: true }); }
+        trRenderList(); if (after) after();
+      };
+      wrap.append(b, document.createTextNode(' '));
+    });
+    return wrap;
+  }
+  function trRenderList(){
+    const box = $('trList'); if (!box) return;
+    const roster = buildRoster(); box.replaceChildren();
+    const items = trRead().items.filter(x => x.status === 'trial' || x.status === 'established' || x.status === 'kept');
+    if (!items.length) { box.append(el('p', { class: 'hint' }, 'No adjustments recorded yet.')); return; }
+    items.forEach(x => {
+      const div = el('div', { class: 'tr-item', 'data-trial': x.id });
+      const where = x.subj || 'all lessons';
+      if (x.status === 'established') { div.append(el('b', {}, pupilTag(x.n, roster) + ' · ' + x.what), document.createTextNode(' · ' + where + ' · established, stays')); box.append(div); return; }
+      if (x.status === 'kept') { div.append(el('b', {}, pupilTag(x.n, roster) + ' · ' + x.what), document.createTextNode(' · ' + where + ' · kept after review (' + naDateWords(x.reviewed || x.started) + ')')); box.append(div); return; }
+      const att = trAttended(x), need = trNeeded(x);
+      div.append(el('b', {}, pupilTag(x.n, roster) + ' · ' + x.what), document.createTextNode(' · ' + where + ' · trial since ' + naDateWords(x.started) + ' · ' + Math.min(att, need) + ' of ' + need + ' lessons attended'));
+      if (att >= need) {
+        div.append(el('p', { class: 'tr-q' }, 'Did this help enough to keep?'));
+        const ev = trEvidence(x); const ul = el('ul');
+        (ev.length ? ev : ['No dated observations yet.']).forEach(t => ul.append(el('li', {}, t)));
+        div.append(ul, trDecisionButtons(x));
+      }
+      box.append(div);
+    });
+  }
+  $('trStartBtn')?.addEventListener('click', () => trStart('trial'));
+  $('trEstBtn')?.addEventListener('click', () => trStart('established'));
+  $('obsDetails')?.addEventListener('toggle', () => { if ($('obsDetails').open) bvFill(); });
+  window.__mbmVoiceLine = { read: bvRead, review: bvForReview, fill: bvFill };
+  window.__mbmTrial = { read: trRead, due: trDue, evidence: trEvidence, fill: bvFill };
+
   // Release 8: one-screen TA handover inside Room brief
   const TA_MOMENT_KEY = 'mbm_ta_moment_v1';
   function taMomentCtx(){
@@ -21123,6 +21539,9 @@ initPaperworkSection();
     const stopRec = mbmFindStop(ctx.eff, ctx.subj);
     $('taCardResume').hidden = !stopRec;
     if (stopRec) $('taCardResume').textContent = 'Picking up where we stopped' + (stopRec.stage ? (' (' + mbmStageLabel(stopRec.stage) + ')') : '') + ': ' + (stopRec.line || 'start at ' + mbmStageLabel(stopRec.stage)) ;
+    const dfx = dfOpenFor(ctx.eff, ctx.subj, ctx.s)[0];
+    $('taCardDefer').hidden = !dfx;
+    if (dfx) $('taCardDefer').textContent = 'Set out first: ' + dfx.waiting.map(n => pupilTag(n, roster) + "'s").join(', ') + ' ' + String(dfx.everyone || 'work').replace(/^the /i, '') + ' for the ' + dfx.step + '. ' + dfLine(dfx);
     const wayIn = $('taCardWayIn');
     wayIn.hidden = !missed;
     if (missed) wayIn.textContent = 'Back after missing ' + missed + ' lesson' + (missed === 1 ? '' : 's') + '. Don\'t announce it. Offer the same task quietly: "Want to fix it, sketch it, or talk me through it?" They still get the interesting bit.';
@@ -21233,6 +21652,8 @@ initPaperworkSection();
     add('Success looks like', rec.success || 'They do the key step on their own.');
     add("If they're stuck", rec.prompt);
     add('Step back', rec.back);
+    const dfv = dfOpenFor(rec.path, rec.subj, null).filter(x => x.iso < (rec.iso || dateISO(new Date())))[0];
+    if (dfv) add('Set out first', dfv.waiting.map(n => pupilTag(n, roster)).join(', ') + ': ' + dfv.step + ' (ran out of time last practical)');
     card.append(dl);
     const recd = tcRecordedFor(sitting);
     st.who.forEach(n => {
