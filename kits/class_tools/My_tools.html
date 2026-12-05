@@ -3521,6 +3521,8 @@ function writeTallyEntrySafe(tallies, w, day, p, n, nextRec, slotDateISO){
   tallies[tk] = {
     ...nextRec,
     lessonDate: slotDateISO || nextRec.lessonDate || '',
+    // This result belongs to one sitting (date, period, group), not just to a lesson code.
+    sitting: [slotDateISO || nextRec.lessonDate || '', w, day, p, nextRec.path || ''].join('|'),
     termCode: termCfg.termCode || 'A2',
     editedAt: nextRec.editedAt || nowIso,
     ts: nextRec.ts || nowIso
@@ -4260,6 +4262,17 @@ function c1ParseCuCodes(row){
   return out;
 }
 
+// One sitting = one actual lesson: its date, period and group. Reruns of the same lesson code are
+// different sittings, so a pack made for an earlier sitting never decides anything about this one.
+function c1SittingId(slot, effPath){
+  return [dateISO(lessonDate(slot.w, slot.day)), slot.w, slot.day, slot.p, effPath].join('|');
+}
+// The pack record for this sitting only (same pupil, same code, same date). No fallback to an older pack.
+function c1SittingAdaptLogFor(adaptLogStore, n, lessonCode, sittingDateISO){
+  const r = c1LatestAdaptLogFor(adaptLogStore, n, lessonCode, sittingDateISO);
+  return (r && sittingDateISO && String(r.d || '').trim() === sittingDateISO) ? r : null;
+}
+
 function c1LatestAdaptLogFor(adaptLogStore, n, lessonCode, preferDateISO){
   const rows = (adaptLogStore && Array.isArray(adaptLogStore.rows)) ? adaptLogStore.rows : [];
   let best = null;
@@ -4391,8 +4404,8 @@ function c1RecordBridgeStatus(slot, effPath, n, bridgeState){
   const tallies = read(KEYS.tally, {}) || {};
   const todayCode = c1EffectiveLessonCode(slot, effPath, sendQueue, tallies);
   const adaptLog = read(KEYS.adaptLog, null);
-  const logRow = c1LatestAdaptLogFor(adaptLog, n, todayCode, dateISO(lessonDate(slot.w, slot.day)))
-    || c1LatestAdaptLogFor(adaptLog, n, activeLessonCode(slot, effPath), dateISO(lessonDate(slot.w, slot.day)));
+  const logRow = c1SittingAdaptLogFor(adaptLog, n, todayCode, dateISO(lessonDate(slot.w, slot.day)))
+    || c1SittingAdaptLogFor(adaptLog, n, activeLessonCode(slot, effPath), dateISO(lessonDate(slot.w, slot.day)));
   const cuItems = c1ParseCuCodes(logRow);
   if (!cuItems.length) return;
 
@@ -4503,9 +4516,12 @@ function c1RunAutoCloseForPupil(slot, effPath, n, exitState, taughtCode, tallies
   const adaptLog = read(KEYS.adaptLog, null);
   const todayStore = read(KEYS.lessonToday, null);
   const dateStr = dateISO(lessonDate(slot.w, slot.day));
-  const logRow = c1LatestAdaptLogFor(adaptLog, n, taughtCode, dateStr)
-    || (plannedCode !== taughtCode ? c1LatestAdaptLogFor(adaptLog, n, plannedCode, dateStr) : null);
+  // Only the pack made for this sitting can close a gap. With no pack for today (a rerun with no new
+  // pack, say), today's Got it is recorded and every earlier gap stays open until it is checked.
+  const logRow = c1SittingAdaptLogFor(adaptLog, n, taughtCode, dateStr)
+    || (plannedCode !== taughtCode ? c1SittingAdaptLogFor(adaptLog, n, plannedCode, dateStr) : null);
   const tallyRec = tallies[[slot.w, slot.day, slot.p, n].join('|')] || null;
+  const sittingId = c1SittingId(slot, effPath);
   const candidates = c1CandidateMissedMarksForRow(slot, effPath, n, taughtCode, exitState, tracker, roster, logRow);
   const closed = [];
   const nowIso = new Date().toISOString();
@@ -4523,7 +4539,9 @@ function c1RunAutoCloseForPupil(slot, effPath, n, exitState, taughtCode, tallies
         done: true,
         doneAt: nowIso,
         doneBy: 'auto_got',
-        doneFrom: taughtCode
+        doneFrom: taughtCode,
+        doneSitting: sittingId,
+        donePackDate: String(logRow?.d || '')
       };
       tracker.dirtySinceBackup = true;
       syncCoverageDone(n, entry.w, entry.day, entry.p, entry.mark.path || effPath, entry.mark.subj || slot.subject, entry.mark.lesson || 1, true);
@@ -7160,8 +7178,8 @@ function renderRoomBrief(activeCtx, roster = buildRoster()){
     // Item 3: Bridge done / partly / not when adapt log shows this pupil's pack carried a bridge
     const slotDateStr = dateISO(lessonDate(slot.w, slot.day));
     const plannedCode = m.taughtInfo?.plannedCode || activeLessonCode(slot, m.effPath);
-    const pupilLogRow = c1LatestAdaptLogFor(m.adaptLog, r.n, m.code, slotDateStr)
-      || (plannedCode !== m.code ? c1LatestAdaptLogFor(m.adaptLog, r.n, plannedCode, slotDateStr) : null);
+    const pupilLogRow = c1SittingAdaptLogFor(m.adaptLog, r.n, m.code, slotDateStr)
+      || (plannedCode !== m.code ? c1SittingAdaptLogFor(m.adaptLog, r.n, plannedCode, slotDateStr) : null);
     if (c1HasBridgeInLog(pupilLogRow)) {
       const cuItems = c1ParseCuCodes(pupilLogRow);
       const firstCode = cuItems[0]?.code || '';
