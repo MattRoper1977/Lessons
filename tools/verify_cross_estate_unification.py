@@ -3622,15 +3622,15 @@ CATALOGUE_PINS = {
         "kits/help/record.html": "59930189850d7ab90c5cd250fd1ec13b15495759393355fc4106367ae6d4a114",
         "kits/help/source.html": "1e2e3af88c619f6f7472b7a13972dba8bef2e825b2ea6c519a142db2853dbc8c",
         "kits/help/testclue.html": "40840aef0b895bbc51eff41a1496d2406069967e6ed0cdd70cff75abd40c41f4",
-        "kits/class_tools/Catch_up_Tracker.html": "8493c13d92897366d2a5a2418f1b3f67feceda2c67b57d240d56db8a66886a75",
+        "kits/class_tools/Catch_up_Tracker.html": "0c608f90026e1cbb530367dd2785637668f587c3917b886b16e3dbaf9ebe4b9b",
         "kits/class_tools/Class_names.html": "cfa0c8754c8f46168afa85e575ed21720f3131b5f99fcbf75a84c7e49fe7e071",
-        "kits/class_tools/Class_record.html": "8884a5050fb035ea9e2edc653cd0c3ebcd820e6cdf848401e1d3b7f2595b8148",
-        "kits/class_tools/How_to_use.html": "d556f53584f37c93d4a804ebcf3383accaa992bda35ed916192383725d44d730",
-        "kits/class_tools/My_tools.html": "2f431842318852c483bc0836729839b37c2317e56da5fd8527bb8238e4d19528",
+        "kits/class_tools/Class_record.html": "3b99d155335773fbfe4cc91f77550eaf5887bd45075b76c94d6a0dc60e4b7789",
+        "kits/class_tools/How_to_use.html": "4ac4e0d44d149a28d31ea307f424e2fa111046064deb9dc364e1100ac809af2a",
+        "kits/class_tools/My_tools.html": "b1c62e0d9220b194abf0ca909fbface6864df3b004dfbded1a35b81de8785330",
         "kits/class_tools/Practical_log.html": "c952b6ded26d91bcfd99ae2cde9d86744c085861e7650f47beb04e348a39bcbd",
         "kits/class_tools/Requests.html": "bc6a096e1655d020b6cf45d420569422a5cf84b284d25c6f7f3814850bdd9a92",
         "kits/class_tools/Missed_last_week.html": "62ca8849c70812dbf66b6017076b496664f3f89181df2eaeb2ec960b783334a3",
-        "kits/class_tools/Quick_capture.html": "1596c5bad7c405d9ed4e0e2eacfbed16cf14855d573064916b31869582bf3aa0",
+        "kits/class_tools/Quick_capture.html": "6640213fd9a743c7bc927541a503e232d233f28605c1b4f6d12f3d2cd65c4ed5",
         "kits/class_tools/Lesson_extras.html": "464473a25a3b3d26ec347059170efb2eab20aa1719ef736c03ca8d381137f2ed",
         "kits/class_tools/Retrieval_builder.html": "8c2de25bc47786dfded46edbb8c8175ef24a0856e6312fe355d90fde69a6eab5",
         "kits/class_tools/Coverage_map.html": "60000a3db64c623624a3b39d49bbddcdf92691d4ac586d093bd8e31e7f734295",
@@ -3673,7 +3673,7 @@ CATALOGUE_PINS = {
         "kits/class_tools/trial/Retrieval_builder.html": "bdca38fc6968c08c0a9b106ba82c81db178415e7b64352dfaad1c32b4ac5a517",
         "kits/class_tools/guide/How_it_all_works.html": "39be1e4e9650a0a57b80b0178bf0851892c97956962cd1ea9063b7e4989dbc5e",
         "kits/class_tools/try/index.html": "c61109252fdd2a6a8017d92e42abf71e3c2e38564ba407485e81950ff8fc72fd",
-        "kits/class_tools/Pupil_overview.html": "ac540410d374acddc64313f6cac9db9975bbcd8c1f1efa5d5380d843dbdd1934",
+        "kits/class_tools/Pupil_overview.html": "f3ebe42232f5b51c7e895d37bea4e221d3d65a91b4c6704f8054b1672d25c016",
         "kits/class_tools/term_pack_A2.json": "b1921aede3971a8541fa30de9a181509596fa78021fb96f378ada72c4e3aa250",
         "kits/class_tools/my_tools_sw.js": "4e67e10cfe76f7f333d50ffddb3ef9f04962f24eb762ba45d9d158560130d392",
         "2 Physics 10/L2c_Ohms_Law_PhET_Take2 (1).html": "48e12e89b4377bae06c64543bc687068c9c9fab44aeb8df5ad5492237aa63098",
@@ -4466,7 +4466,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # Re-cut 2026-11-13 (pin edit on this branch, made by the ruling side at the owner's word): the carrier moves to Site main 80069b0f, the merge of Site #639 (admission of the class tools tabs and books update with a home-screen manifest and three icons); no other line of the caller file changes.
 # Re-cut 2026-11-13 (second pin edit of the day, made by the ruling side at the owner's word): the carrier moves to Site main db52baa4, the merge of Site #641 (admission of the class tools prompt studio on three unlisted staff pages), carrying Site #640; no other line of the caller file changes.
 # Re-cut 2026-11-14 (pin edit on this branch, made at the owner's word): the carrier moves to Site main 2f12d3cf, the merge of Site #642 (security hardening and transition admission pairs); no other line of the caller file changes.
-    "lessons": "bae2376e80c08707e916bad5b2f887d0524a4bad9fb6d27590940a4acfa8b9b8",
+    "lessons": "6cda09f3fae0bdc1e6df8c0b6679745f671bb7198dec57635126c8618fbc64c8",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.

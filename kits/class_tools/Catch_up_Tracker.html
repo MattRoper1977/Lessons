@@ -463,9 +463,68 @@ function load(){
  for(var k in s.marks){var m=s.marks[k];if(!m.state)m.state=m.done?"done":"missed";m.done=m.state==="done";if(m.note==null)m.note="";}
  return s;
 }
+
+// Crash-safe atomic localStorage transaction helper (shared journal schema mbm_txn_journal_v1)
+const MBM_TXN_KEY = 'mbm_txn_journal_v1';
+let mbmTxnFailForTest = null;
+(function recoverSiblingTxnJournal(){
+  try {
+    const raw = localStorage.getItem(MBM_TXN_KEY);
+    if (!raw) return;
+    const j = JSON.parse(raw);
+    if (j && j.prev && typeof j.prev === 'object') {
+      Object.entries(j.prev).forEach(([k, v]) => {
+        try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {}
+      });
+    }
+    localStorage.removeItem(MBM_TXN_KEY);
+  } catch (e) {}
+})();
+function mbmBatchWrite(label, entries){
+  let next;
+  try {
+    next = entries.map(e => ({ key: e.key, raw: e.value === undefined ? null : JSON.stringify(e.value) }));
+  } catch (err) { return { ok: false, stage: 'prepare', error: err }; }
+  const prev = {};
+  next.forEach(e => { prev[e.key] = localStorage.getItem(e.key); });
+  let journalled = false;
+  try {
+    localStorage.setItem(MBM_TXN_KEY, JSON.stringify({ v: 1, label: String(label || ''), startedAt: new Date().toISOString(), prev }));
+    journalled = true;
+  } catch (e) {}
+  const rollback = () => {
+    Object.entries(prev).forEach(([k, raw]) => {
+      try { if (raw === null) localStorage.removeItem(k); else localStorage.setItem(k, raw); } catch (e) {}
+    });
+  };
+  try {
+    next.forEach((e, i) => {
+      if (mbmTxnFailForTest && mbmTxnFailForTest(e.key, i)) throw new Error('Simulated write failure on ' + e.key);
+      if (e.raw === null) localStorage.removeItem(e.key);
+      else localStorage.setItem(e.key, e.raw);
+      if (localStorage.getItem(e.key) !== e.raw) throw new Error('Read-back mismatch on ' + e.key);
+    });
+  } catch (err) {
+    rollback();
+    try { localStorage.removeItem(MBM_TXN_KEY); } catch (e) {}
+    return { ok: false, stage: 'write', error: err };
+  }
+  if (journalled) { try { localStorage.removeItem(MBM_TXN_KEY); } catch (e) {} }
+  try {
+    if ('BroadcastChannel' in window) {
+      const bc = new BroadcastChannel('mbm_sync_v1');
+      next.forEach(e => { if (String(e.key).startsWith('mbm_')) bc.postMessage({ type: 'mbm_store_update', key: String(e.key) }); });
+      bc.close();
+    }
+  } catch (_) {}
+  return { ok: true };
+}
+window.__mbmTxn = { batchWrite: mbmBatchWrite, setFailForTest: fn => { mbmTxnFailForTest = fn || null; } };
+
 function save(cleanBackup){
  if(!cleanBackup)S.dirtySinceBackup=true;
- try{localStorage.setItem(KEY,JSON.stringify(S));try{if("BroadcastChannel"in window){var bc=new BroadcastChannel("mbm_sync_v1");bc.postMessage({type:"mbm_store_update",key:KEY});bc.close();}}catch(_){}}catch(e){alert("This browser would not save. Use Save backup file in Set up.");}
+ var res=mbmBatchWrite("Save Catch-up Tracker",[{key:KEY,value:S}]);
+ if(!res.ok){alert("This browser would not save. Use Save backup file in Set up.");}
  syncBadge();if(typeof renderTodayStrip==="function")renderTodayStrip();
 }
 function $(id){return document.getElementById(id);}
@@ -1370,7 +1429,7 @@ html[data-theme="dark"] #mbmAutoSyncPill.is-synced{border-color:#a8edb9;color:#a
   const IGNORED_KEYS = new Set([
     PREF_KEY, PASS_DEVICE_KEY, 'mbm_security_prefs_v1', 'mbm_vault_last_ts_v1',
     'mbm_last_mutation_ts_v1', 'mbm_tour_seen_v1', 'mbm_pupil_key_v1',
-    'mbm_class_names_v1', 'mbm_names_list_v1', 'mbm_register_portal_url_v1'
+    'mbm_class_names_v1', 'mbm_names_list_v1', 'mbm_register_portal_url_v1', 'mbm_local_pronouns_v1', 'mbm_txn_journal_v1', 'mbm_sync_state_v1'
   ]);
 
   const origProtoSet = Storage.prototype.setItem;
@@ -1748,6 +1807,50 @@ html[data-theme="dark"] #mbmAutoSyncPill.is-synced{border-color:#a8edb9;color:#a
       rawWriteLS('mbm_reg_attendance_v1', { version: 1, cfg: { ...(incRegAtt.cfg || {}), ...(locRa.cfg || {}) }, days: outDays });
     }
 
+    // 5. Merge Round-2 & Round-3 classroom stores (observations, voice, trials, effort, taMoment, packCheck, etc.)
+    const mergeItemsById = (lsKey, incObj, maxLen, verField) => {
+      if (!incObj || !Array.isArray(incObj.items)) return;
+      const locObj = readLS(lsKey, null);
+      const map = new Map();
+      const keyOf = it => String(it?.id || JSON.stringify(it));
+      incObj.items.forEach(it => { if (it && typeof it === 'object') map.set(keyOf(it), it); });
+      (Array.isArray(locObj?.items) ? locObj.items : []).forEach(it => {
+        if (!it || typeof it !== 'object') return;
+        const k = keyOf(it);
+        if (!map.has(k) || tsMs(it) > tsMs(map.get(k))) map.set(k, it);
+      });
+      const out = { [verField || 'version']: 1, items: Array.from(map.values()).slice(-(maxLen || 300)) };
+      rawWriteLS(lsKey, out);
+    };
+    const mergeMapByTs = (lsKey, incMap) => {
+      if (!incMap || typeof incMap !== 'object' || Array.isArray(incMap)) return;
+      const locMap = readLS(lsKey, {}) || {};
+      const out = { ...incMap };
+      Object.keys(locMap).forEach(k => {
+        if (!out[k] || tsMs(locMap[k]) > tsMs(out[k])) out[k] = locMap[k];
+      });
+      rawWriteLS(lsKey, out);
+    };
+    mergeItemsById('mbm_observations_v1', d.observations, 400, 'v');
+    mergeItemsById('mbm_voice_carry_v1', d.voiceCarry, 100, 'version');
+    mergeItemsById('mbm_book_voice_v1', d.ownWords, 300, 'version');
+    mergeItemsById('mbm_trials_v1', d.trials, 200, 'version');
+    mergeItemsById('mbm_kept_wording_v1', d.keptWording, 120, 'version');
+    mergeItemsById('mbm_chances_v1', d.chances, 100, 'version');
+    mergeItemsById('mbm_deferred_steps_v1', d.deferredSteps, 80, 'version');
+    mergeItemsById('mbm_followups_v1', d.followUps, 200, 'v');
+    mergeMapByTs('mbm_effort_log_v1', (data.aaaExtra && data.aaaExtra.effortLog) || d.effortLog);
+    mergeMapByTs('mbm_ta_moment_v1', (data.aaaExtra && data.aaaExtra.taMoment) || d.taMoment);
+    const incPc = (data.aaaExtra && data.aaaExtra.packCheck) || d.packCheck;
+    if (incPc && typeof incPc === 'object' && incPc.sets && typeof incPc.sets === 'object') {
+      const locPc = readLS('mbm_pack_check_v1', { version: 1, sets: {} }) || { version: 1, sets: {} };
+      const sets = { ...(incPc.sets || {}) };
+      Object.keys(locPc.sets || {}).forEach(k => {
+        if (!sets[k] || tsMs(locPc.sets[k]) > tsMs(sets[k])) sets[k] = locPc.sets[k];
+      });
+      rawWriteLS('mbm_pack_check_v1', { version: 1, sets });
+    }
+
     return true;
   }
 
@@ -1826,8 +1929,8 @@ html[data-theme="dark"] #mbmAutoSyncPill.is-synced{border-color:#a8edb9;color:#a
       const { fileHandles, dirHandles } = await getHandles('readwrite', !!manual);
       if (!fileHandles.length && !dirHandles.length) return false;
 
-      // Read existing sync envelope if present so we preserve all My_tools-specific sections while updating sibling stores!
-      let basePayload = null;
+      // Read-before-write: pick the newest valid envelope on disk and 3-way timestamp-merge so sibling pushes NEVER clobber My_tools or other devices!
+      let basePayload = null, bestExpMs = -1;
       const readCands = [];
       for (const fh of fileHandles) { try { readCands.push(await fh.getFile()); } catch (e) {} }
       for (const dh of dirHandles) { try { readCands.push(await (await dh.getFileHandle('MY_TOOLS_LIVE_SYNC.json')).getFile()); } catch (e) {} }
@@ -1835,7 +1938,10 @@ html[data-theme="dark"] #mbmAutoSyncPill.is-synced{border-color:#a8edb9;color:#a
         try {
           const p = safeParse(await f.text(), null);
           const u = p ? await unwrapPayload(p) : null;
-          if (u?.ok && u.payload) { basePayload = u.payload; break; }
+          if (u?.ok && u.payload) {
+            const em = Date.parse(String(u.payload.exportedAt || '')) || f.lastModified || 0;
+            if (!basePayload || em > bestExpMs) { basePayload = u.payload; bestExpMs = em; }
+          }
         } catch (e) {}
       }
 
@@ -1855,41 +1961,105 @@ html[data-theme="dark"] #mbmAutoSyncPill.is-synced{border-color:#a8edb9;color:#a
       }
       basePayload.backup.exportedAt = nowIso;
       const bd = basePayload.backup.data || (basePayload.backup.data = {});
+      const mergeObjByTs = (diskObj, locObj) => {
+        const out = { ...(diskObj && typeof diskObj === 'object' ? diskObj : {}) };
+        Object.keys(locObj || {}).forEach(k => {
+          const lv = locObj[k], dv = out[k];
+          if (!dv || tsMs(lv) >= tsMs(dv)) out[k] = lv;
+        });
+        return out;
+      };
 
       const tally = readLS('mbm_exit_tally_v1', null);
-      if (tally && typeof tally === 'object') bd.tally = redact(tally, 0);
+      if (tally && typeof tally === 'object') bd.tally = mergeObjByTs(bd.tally, redact(tally, 0));
 
       const tr = readLS('mbm_catchup_tracker_v1', null);
       if (tr && typeof tr === 'object') {
+        const diskMarks = (bd.tracker && bd.tracker.marks && typeof bd.tracker.marks === 'object') ? bd.tracker.marks : {};
+        const locMarks = redact(tr.marks || {}, 0);
+        const outMarks = { ...diskMarks };
+        Object.keys(locMarks).forEach(mk => {
+          const lm = locMarks[mk], dm = outMarks[mk];
+          if (!dm) outMarks[mk] = lm;
+          else if ((lm?.done || lm?.state === 'done') && !(dm?.done || dm?.state === 'done')) outMarks[mk] = { ...dm, ...lm, done: true };
+          else if (!(lm?.done || lm?.state === 'done') && (dm?.done || dm?.state === 'done')) outMarks[mk] = dm;
+          else if (tsMs(lm) >= tsMs(dm)) outMarks[mk] = { ...dm, ...lm };
+        });
         bd.tracker = {
-          version: tr.version || 2,
+          ...(bd.tracker || {}),
+          version: tr.version || bd.tracker?.version || 2,
           pupils: Array.from({ length: 20 }, (_, i) => 'Pupil ' + (i + 1)),
-          marks: redact(tr.marks || {}, 0),
-          links: redact(tr.links || {}, 0)
+          marks: outMarks,
+          links: { ...(bd.tracker?.links || {}), ...redact(tr.links || {}, 0) }
         };
       }
 
       const bm = readLS('mbm_book_marking_v1', null);
-      if (bm && typeof bm === 'object') bd.bookMarking = redact(bm, 0);
+      if (bm && typeof bm === 'object') {
+        const cleanBm = redact(bm, 0);
+        const outBm = { ...(bd.bookMarking || {}) };
+        Object.keys(cleanBm).forEach(sk => {
+          if (!outBm[sk]) outBm[sk] = cleanBm[sk];
+          else {
+            const books = { ...(outBm[sk].books || {}) };
+            Object.keys(cleanBm[sk]?.books || {}).forEach(pn => {
+              const lb = cleanBm[sk].books[pn], db = books[pn];
+              if (!db || tsMs(lb) >= tsMs(db) || (lb?.voice_reply && !db?.voice_reply)) books[pn] = lb;
+            });
+            outBm[sk] = { ...outBm[sk], books };
+          }
+        });
+        bd.bookMarking = outBm;
+      }
 
       const ev = readLS('mbm_evidence_counts_v1', null);
-      if (ev && typeof ev === 'object') bd.evidenceCounts = redact(ev, 0);
+      if (ev && typeof ev === 'object') {
+        const cleanEv = redact(ev, 0);
+        const outEv = { ...(bd.evidenceCounts || {}) };
+        Object.keys(cleanEv).forEach(ek => {
+          if (outEv[ek] === undefined) outEv[ek] = cleanEv[ek];
+          else if (typeof cleanEv[ek] === 'number' && typeof outEv[ek] === 'number') outEv[ek] = Math.max(cleanEv[ek], outEv[ek]);
+          else outEv[ek] = cleanEv[ek];
+        });
+        bd.evidenceCounts = outEv;
+      }
 
       const cr = readLS('mbm_class_record_v1', null);
-      if (cr && typeof cr === 'object') bd.classRecord = redact(cr, 0);
+      if (cr && typeof cr === 'object') {
+        const cleanCr = redact(cr, 0);
+        const diskCr = (bd.classRecord && typeof bd.classRecord === 'object') ? bd.classRecord : null;
+        if (!diskCr) bd.classRecord = cleanCr;
+        else {
+          const rows = mergeObjByTs(diskCr.rows, cleanCr.rows);
+          bd.classRecord = { ...diskCr, ...cleanCr, lessons: { ...(diskCr.lessons || {}), ...(cleanCr.lessons || {}) }, rows };
+        }
+      }
 
       const prac = readLS('mbm_practical_log_v1', null);
-      if (Array.isArray(prac)) bd.practical = redact(prac, 0);
+      if (Array.isArray(prac)) {
+        const cleanP = redact(prac, 0);
+        const pMap = new Map();
+        const pk = r => [r?.id || '', r?.code || r?.exp || r?.practical || '', r?.pupil || '', r?.date || ''].join('|');
+        (Array.isArray(bd.practical) ? bd.practical : []).forEach(r => { if (r && typeof r === 'object') pMap.set(pk(r), r); });
+        cleanP.forEach(r => { if (r && typeof r === 'object' && (!pMap.has(pk(r)) || tsMs(r) >= tsMs(pMap.get(pk(r))))) pMap.set(pk(r), r); });
+        bd.practical = Array.from(pMap.values());
+      }
 
       const aw = readLS('mbm_awards_tracker_v1', null);
-      if (aw && typeof aw === 'object') bd.awards = redact(aw, 0);
+      if (aw && typeof aw === 'object') bd.awards = { ...(bd.awards || {}), ...redact(aw, 0) };
 
       const ra = readLS('mbm_reg_attendance_v1', null);
       if (ra && typeof ra === 'object' && ra.days && typeof ra.days === 'object') {
+        const diskRa = (basePayload.aaaExtra && basePayload.aaaExtra.regAttendance) || bd.regAttendance || { version: 1, cfg: {}, days: {} };
         const cleanRa = redact({ version: 1, cfg: { closeTime: String(ra.cfg?.closeTime || '09:40').slice(0, 5), autoApplyToday: ra.cfg?.autoApplyToday !== false }, days: ra.days }, 0);
-        bd.regAttendance = cleanRa;
+        const outDays = { ...(diskRa.days || {}) };
+        Object.keys(cleanRa.days || {}).forEach(dIso => {
+          outDays[dIso] = mergeObjByTs(outDays[dIso], cleanRa.days[dIso]);
+        });
+        const mergedRa = { version: 1, cfg: { ...(diskRa.cfg || {}), ...(cleanRa.cfg || {}) }, days: outDays };
+        bd.regAttendance = mergedRa;
         basePayload.aaaExtra = basePayload.aaaExtra && typeof basePayload.aaaExtra === 'object' ? basePayload.aaaExtra : {};
-        basePayload.aaaExtra.regAttendance = cleanRa;
+        basePayload.aaaExtra.regAttendance = mergedRa;
       }
 
       const outText = await wrapPayload(basePayload);

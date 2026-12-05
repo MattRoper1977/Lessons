@@ -891,6 +891,7 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
     <button type="button" id="midWordBtn" aria-expanded="false" aria-controls="midPanel">Keep that wording</button>
     <button type="button" id="midHingeBtn" aria-expanded="false" aria-controls="midPanel">Hinge question</button>
     <button type="button" id="midAdultsBtn" aria-expanded="false" aria-controls="midPanel" hidden>Adults in the room</button>
+    <button type="button" id="midTallyBtn" aria-expanded="false" aria-controls="midPanel">Quick tally</button>
   </div>
   <div id="midPanel" class="nu-mid-panel" hidden role="region" aria-live="polite"></div>
   <p class="nu-reg" id="aaaNextUpReg" data-attention="0"><span id="aaaNextUpRegText">Register: checking…</span> <button type="button" id="aaaNextUpRegBtn" aria-controls="dayLauncher" aria-expanded="false">Show</button></p>
@@ -969,6 +970,7 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
     <div id="aaaRegLiveAuditBox" hidden style="display:grid;gap:5px;padding:7px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--soft);font-size:13px"></div>
     <p id="aaaPostReg940Status" class="status c2-small" role="status" aria-live="polite" style="margin:0"></p>
   </div>
+  <div id="c2RebuildQueueBox" class="hub-box" hidden role="region" aria-labelledby="c2RebuildQueueTitle" style="margin:6px 0;padding:8px 10px"></div>
   <div id="c2MorningExceptions" class="c2-exc-list" role="region" aria-label="Morning exceptions"></div>
   <div id="c2ReprintPanel" class="c2-reprint-panel" hidden role="region" aria-labelledby="c2ReprintHeading">
     <h4 id="c2ReprintHeading">Reprints by paper colour</h4>
@@ -1257,7 +1259,7 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
         <p id="taCardHelped" class="ta-card-extra" hidden></p>
         <div id="taCardTaps"></div>
         <div class="ta-bell-row"><p id="taCardBell" role="status"></p><span id="taCardAfter" hidden></span></div>
-        <p class="ta-card-extra" id="taCardBookmark">On this laptop the TA can open their own view: bookmark My tools with <b>#ta</b> on the end. <button type="button" id="taOpenViewBtn">Open TA view</button></p>
+        <p class="ta-card-extra" id="taCardBookmark">On this laptop the TA can open their own view: bookmark My tools with <b>#ta</b> on the end. <button type="button" id="taOpenViewBtn">Open TA view</button> <button type="button" id="taSaveHtmlBtn">💾 Save 1-card TA slip (.html)</button> <button type="button" id="taShowQrBtn">📱 Show #ta QR</button></p><div id="taQrBox" class="hub-box" hidden style="margin-top:8px;padding:10px;text-align:center"></div>
       </div>
     </section>
     <div>
@@ -1671,6 +1673,7 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
         <a class="btn" id="aaaOpenGoogleDriveWebBtn" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener noreferrer" title="Opens your Home Drive in a browser tab so you can drag SCHOOL_DRIVE_PORTABLE.zip or SCHOOL_BRIEFCASE.html straight in at work">☁️ Open Google Drive Tab ↗</a>
         <button type="button" id="aaaExportBriefcaseBtn" title="Exports a single offline HTML file with live pupil charts, KPIs, and readable recent folder documents for phone, tablet, Mac or PC">💼 Export 1-File Briefcase (.html)</button>
         <button type="button" id="aaaDownloadDriveBridgeBtn" title="Downloads a zero-install Windows launcher, zipped so your browser does not block it. Open the zip and double-click the .bat inside on your school PC.">⚡ Download School PC Bridge (.zip)</button>
+        <button type="button" class="primary" id="aaaOpenCockpitModalBtn" title="Build a custom school-IT-safe zip of built-in Windows .bat desk launchers (Edge App Mode, DisplaySwitch extend/clone, Desk folders, Equipment menu)">🖥️ Morning Desk Cockpit (.bat .zip)</button>
       </div>
     </div>
 
@@ -1855,6 +1858,8 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
         <button type="button" class="primary" id="aaaOpenWeeklyReportsBtn">📊 Weekly Pupil Reports (Print &amp; Save)</button>
         <button type="button" id="aaaOpenTermReviewBtn">📑 Half-Term Trajectory &amp; APDR Pack</button>
         <button type="button" id="aaaOpenPostcardsBtn">🏡 Good News Postcards &amp; Calls</button>
+        <button type="button" class="primary" id="aaaOpenReportStudioBtn">📝 Report Prompt Studio &amp; Re-Stitcher</button>
+        <button type="button" id="aaaOpenStorySheetBtn">📋 What Works Story Sheet (.docx)</button>
       </div>
       <div class="row">
         <button type="button" id="aaaOpenCohortDashBtn">Show SLT Cohort Impact Dashboard</button>
@@ -1886,6 +1891,7 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
         <button type="button" id="applyLessonPresetBtn" hidden>Load lesson preset</button>
         <input type="file" id="importBoardPresetsFile" class="file" accept=".json,application/json">
         <label for="importBoardPresetsFile" class="btn" role="button" tabindex="0">Import board_presets.json</label>
+        <button type="button" id="aidOpenVisualiserBtn">📷 USB Visualiser</button>
         <button type="button" class="primary" id="openBoardFromAidBtn">Launch full-screen board</button>
       </div>
     </div>
@@ -2057,7 +2063,7 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
 
 <section class="tool-group"><h2>Today</h2><div class="tiles"><a class="tile" href="Quick_capture.html"><b>Quick capture</b><span>Exit tally, evidence photos and the IEDP helper.</span></a><a class="tile" id="tomorrowTile" href="https://drive.google.com/drive/u/0/search?q=type%3Afolder%20Tomorrow" target="_blank" rel="noopener noreferrer"><b>Tomorrow pack</b><span id="tomorrowHint">_OUTBOX / Tomorrow. Find the folder in Drive, or save its direct link below.</span></a><a class="tile" href="Lesson_extras.html"><b>Lesson extras</b><span>Visitor sheet and cover pack from a lesson file, made on this device.</span></a><a class="tile" href="Practical_log.html"><b>Practical log</b><span>Tick who did each experiment (pupil codes only).</span></a><a class="tile" href="Requests.html"><b>Request box</b><span>Ask for something; the agents pick it up.</span></a></div></section>
 <details class="note"><summary>Set Tomorrow folder link</summary><p>The direct Tomorrow folder link was not available in the reference. Until set, the tile searches Drive for folders called Tomorrow. Choose the one inside _OUTBOX.</p><form id="tomorrowForm"><label for="tomorrowUrl">Paste the Drive _OUTBOX / Tomorrow folder link</label><input id="tomorrowUrl" type="url" placeholder="https://drive.google.com/drive/folders/…" autocomplete="off"><div class="row"><button type="submit">Save folder link</button></div></form><p id="folderStatus" role="status"></p></details>
-<section class="tool-group"><h2>This week</h2><div class="tiles"><a class="tile" href="#visual-graphs" id="graphsTileLink"><b>Visual graphs &amp; trends</b><span>Print-ready attainment, attendance &amp; effort graphs by pupil, pathway (BASE/TRACK/SUMMIT), class or subject.</span></a><a class="tile" href="#assessment-matrix" id="matrixTileLink"><b>Attainment &amp; effort matrix</b><span>Whole-class RAG mastery heatmap, 1–4 effort log, checkpoint scores &amp; multi-sheet .xlsx markbook.</span></a><a class="tile" href="#pupil-360" id="pupil360TileLink"><b>Pupil 360° IEDP console</b><span>Per-pupil evidence freshness audit, SMART target builder &amp; intervention impact log.</span></a><a class="tile" href="#qa-pack" id="qaPackTileLink"><b>Leadership &amp; QA pack</b><span>Anonymised pathway equity, IEDP currency &amp; barrier audit ready for moderation or SLT review.</span></a><a class="tile" href="#weekly-reports" id="weeklyReportsTileLink"><b>Weekly pupil reports</b><span>One-page pupil reports with graphs, custom timeframes, attainment, effort, IEDP &amp; attendance to print and save.</span></a><a class="tile" href="#term-review" id="termReviewTileLink"><b>Half-term APDR pack</b><span>Weeks 1–7 trajectory bars, IEDP sign-offs &amp; EHCP/review paragraphs per pupil.</span></a><a class="tile" href="#postcards" id="postcardsTileLink"><b>Good news postcards</b><span>4-per-A4 praise slips, parent call scripts &amp; equitable family contact tracker.</span></a><a class="tile" href="Catch_up_Tracker.html"><b>Catch-up tracker</b><span id="c2CatchupTileMeta">Who missed what, and the right catch-up sheet.</span></a><a class="tile" href="Quick_capture.html#absence-panel"><b>Absent catch-up</b><span>Preview missed lessons and save a catch-up request.</span></a><a class="tile" href="Missed_last_week.html"><b>Missed last week</b><span>Catch-up sheets for the lessons that did not run, and when to use them.</span></a><a class="tile" href="Pupil_overview.html"><b>Pupil overview</b><span>Everything saved per pupil, and one-page IEDP review prints.</span></a></div></section>
+<section class="tool-group"><h2>This week</h2><div class="tiles"><a class="tile" href="#visual-graphs" id="graphsTileLink"><b>Visual graphs &amp; trends</b><span>Print-ready attainment, attendance &amp; effort graphs by pupil, pathway (BASE/TRACK/SUMMIT), class or subject.</span></a><a class="tile" href="#assessment-matrix" id="matrixTileLink"><b>Attainment &amp; effort matrix</b><span>Whole-class RAG mastery heatmap, 1–4 effort log, checkpoint scores &amp; multi-sheet .xlsx markbook.</span></a><a class="tile" href="#pupil-360" id="pupil360TileLink"><b>Pupil 360° IEDP console</b><span>Per-pupil evidence freshness audit, SMART target builder &amp; intervention impact log.</span></a><a class="tile" href="#qa-pack" id="qaPackTileLink"><b>Leadership &amp; QA pack</b><span>Anonymised pathway equity, IEDP currency &amp; barrier audit ready for moderation or SLT review.</span></a><a class="tile" href="#weekly-reports" id="weeklyReportsTileLink"><b>Weekly pupil reports</b><span>One-page pupil reports with graphs, custom timeframes, attainment, effort, IEDP &amp; attendance to print and save.</span></a><a class="tile" href="#term-review" id="termReviewTileLink"><b>Half-term APDR pack</b><span>Weeks 1–7 trajectory bars, IEDP sign-offs &amp; EHCP/review paragraphs per pupil.</span></a><a class="tile" href="#postcards" id="postcardsTileLink"><b>Good news postcards</b><span>4-per-A4 praise slips, parent call scripts &amp; equitable family contact tracker.</span></a><a class="tile" href="#report-studio" id="reportStudioTileLink"><b>Report Prompt Studio</b><span>GDPR-safe Pupil N prompts, instant offline draft &amp; local Name/Pronoun Re-Stitcher (.docx).</span></a><a class="tile" href="#story-sheet" id="storySheetTileLink"><b>What Works Story Sheet</b><span>1-click Annual Review / Parents' Evening story sheet with approved voice &amp; Word (.docx) export.</span></a><a class="tile" href="#visualiser" id="visualiserTileLink"><b>USB Visualiser &amp; Doc Cam</b><span>Zero-driver camera viewer with rotate, zoom, high-contrast worksheet mode, freeze-frame &amp; live ink drawing.</span></a><a class="tile" href="#school-cockpit" id="cockpitTileLink"><b>Morning Desk Cockpit (.bat)</b><span>School-IT-safe Windows desk launchers (Edge App Mode, DisplaySwitch extend/clone, folders &amp; equipment menu).</span></a><a class="tile" href="Catch_up_Tracker.html"><b>Catch-up tracker</b><span id="c2CatchupTileMeta">Who missed what, and the right catch-up sheet.</span></a><a class="tile" href="Quick_capture.html#absence-panel"><b>Absent catch-up</b><span>Preview missed lessons and save a catch-up request.</span></a><a class="tile" href="Missed_last_week.html"><b>Missed last week</b><span>Catch-up sheets for the lessons that did not run, and when to use them.</span></a><a class="tile" href="Pupil_overview.html"><b>Pupil overview</b><span>Everything saved per pupil, and one-page IEDP review prints.</span></a></div></section>
 <section class="tool-group"><h2>Private</h2><div class="tiles"><a class="tile" href="Class_names.html"><b>Class names</b><span>Your private names list for the laptop.</span></a><a class="tile" href="#school-cloud" id="schoolCloudTileLink"><b>School Cloud folder</b><span>Browse, search &amp; preview your attached folder on this computer.</span></a><a class="tile" href="https://drive.google.com/drive/search?q=MBM%20private%20tracker" target="_blank" rel="noopener noreferrer"><b>Private folder</b><span>Tracker, targets text, practical record. Never share.</span></a></div></section>
 
 <section class="tool-group" id="driveChecksSection">
@@ -2398,6 +2404,8 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
     <button type="button" id="aaa360JumpWeeklyBtn" style="min-height:42px">📋 1-Page Report</button>
     <button type="button" id="aaa360JumpApdrBtn" style="min-height:42px">📑 APDR Review</button>
     <button type="button" id="aaa360JumpPostcardBtn" style="min-height:42px">🏡 Good News Card</button>
+    <button type="button" id="aaa360StorySheetBtn" style="min-height:42px">📋 Story Sheet</button>
+    <button type="button" id="aaa360ReportPromptBtn" style="min-height:42px">📝 Report Prompt</button>
   </div>
   <div id="aaa360TimeframeMount" aria-label="Choose Pupil 360 timeframe"></div>
   <p id="aaa360Status" class="status" role="status" aria-live="polite" style="margin:0 0 6px"></p>
@@ -2834,6 +2842,172 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
     </div>
   </div>
 </dialog>
+<dialog id="aaaStorySheetDialog" class="aaa-modal-dialog noprint" aria-labelledby="aaaStorySheetTitle">
+  <div class="section-head">
+    <h2 id="aaaStorySheetTitle" style="margin:0">📋 "What Works" Story Sheet (Annual Review &amp; Parents' Evening)</h2>
+    <button type="button" id="aaaStorySheetCloseBtn" style="min-height:42px">Close</button>
+  </div>
+  <p class="hint" style="margin:4px 0 8px">Pulls honest progress (excluding unchecked slots), what helped, kept/established adjustments, pupil-approved own words, triangulated attendance, and recorded effort — ready for print, HTML, or Microsoft Word (<code>.docx</code>).</p>
+  <div class="row" style="margin:6px 0;flex-wrap:wrap;gap:6px">
+    <label for="aaaStoryPupilSel" class="sr-only">Choose pupil</label>
+    <select id="aaaStoryPupilSel" aria-label="Choose pupil for Story Sheet" style="width:auto;min-width:190px"></select>
+    <button type="button" id="aaaStoryAnonBtn" aria-pressed="false">Labels: Local display</button>
+    <button type="button" class="primary" id="aaaStoryDocxBtn">📄 Download Word (.docx)</button>
+    <button type="button" id="aaaStoryHtmlBtn">💾 Save HTML</button>
+    <button type="button" id="aaaStoryCopyBtn">📋 Copy Plain Text</button>
+    <button type="button" id="aaaStoryPrintBtn">🖨️ Print A4</button>
+  </div>
+  <p id="aaaStoryStatus" class="status" role="status" aria-live="polite" style="margin:0 0 8px"></p>
+  <div id="aaaStoryPreviewMount" class="hub-box" style="padding:12px 14px"></div>
+</dialog>
+
+<dialog id="aaaReportPromptDialog" class="aaa-modal-dialog noprint" aria-labelledby="aaaReportPromptTitle">
+  <div class="section-head">
+    <h2 id="aaaReportPromptTitle" style="margin:0">📝 GDPR-Safe Report Prompt Studio &amp; Offline Re-Stitcher</h2>
+    <button type="button" id="aaaReportPromptCloseBtn" style="min-height:42px">Close</button>
+  </div>
+  <p class="hint" style="margin:4px 0 8px">Builds strictly <b>Pupil N</b> prompts scrubbed of every saved local name for your school-approved writing assistant — OR drafts instantly offline — then re-stitches real names &amp; pronouns locally on this device only and exports straight to Word (<code>.docx</code>).</p>
+  <div class="row" style="margin:6px 0;flex-wrap:wrap;gap:6px">
+    <select id="aaaRepScopeSel" aria-label="Report scope" style="width:auto;min-width:170px">
+      <option value="single">Single pupil</option>
+      <option value="BUILD">Batch: BUILD group</option>
+      <option value="GROW">Batch: GROW group</option>
+      <option value="LAUNCH">Batch: LAUNCH group</option>
+      <option value="ALL">Batch: Whole class</option>
+    </select>
+    <select id="aaaRepPupilSel" aria-label="Select pupil for report" style="width:auto;min-width:175px"></select>
+    <select id="aaaRepPresetSel" aria-label="Report preset" style="width:auto;min-width:210px">
+      <option value="annual">End-of-Term / Annual Report</option>
+      <option value="apdr">Annual Review / SENCO APDR</option>
+      <option value="home">Short Positive Home Update</option>
+    </select>
+    <select id="aaaRepLengthSel" aria-label="Target word length" style="width:auto;min-width:120px">
+      <option value="80">~80 words</option>
+      <option value="140" selected>~140 words</option>
+      <option value="220">~220 words</option>
+    </select>
+  </div>
+  <div id="aaaRepEffortWrap" class="hub-box" style="padding:8px 10px;margin:6px 0">
+    <div id="aaaRepEffortMeta" style="font-size:13.5px;font-weight:600;margin-bottom:4px"></div>
+    <div class="row" id="aaaRepEffortChips" style="margin:0;gap:5px;flex-wrap:wrap" role="group" aria-label="Honest effort selector">
+      <button type="button" data-rep-effort="">Leave unstated (do not guess)</button>
+      <button type="button" data-rep-effort="1">1 · Outstanding</button>
+      <button type="button" data-rep-effort="2">2 · Good</button>
+      <button type="button" data-rep-effort="3">3 · Inconsistent</button>
+      <button type="button" data-rep-effort="4">4 · Needs support</button>
+    </div>
+  </div>
+  <div class="aaa-cloud-chips" role="tablist" aria-label="Report Studio tabs" style="margin:8px 0">
+    <button type="button" id="aaaRepTabPrompt" data-rep-tab="prompt" aria-pressed="true">📋 1. Safe Prompt (Zero PII)</button>
+    <button type="button" id="aaaRepTabOffline" data-rep-tab="offline" aria-pressed="false">⚡ 2. Instant Offline Draft</button>
+    <button type="button" id="aaaRepTabStitch" data-rep-tab="stitch" aria-pressed="false">🧵 3. Local Name &amp; Pronoun Re-Stitcher</button>
+  </div>
+  <p id="aaaRepStatus" class="status" role="status" aria-live="polite" style="margin:0 0 6px"></p>
+
+  <div id="aaaRepPanePrompt">
+    <div class="row" style="margin:0 0 6px;gap:6px">
+      <button type="button" class="primary" id="aaaRepCopyPromptBtn">📋 Copy Safe Prompt</button>
+      <button type="button" id="aaaRepSavePromptBtn">💾 Save Prompt (.txt)</button>
+      <span id="aaaRepScrubBadge" class="pill">✓ 0 local names in prompt</span>
+    </div>
+    <label for="aaaRepPromptBox" class="sr-only">Anonymised report prompt</label>
+    <textarea id="aaaRepPromptBox" rows="12" readonly style="width:100%;font:13.5px/1.45 ui-monospace,Consolas,monospace"></textarea>
+  </div>
+
+  <div id="aaaRepPaneOffline" hidden>
+    <div class="row" style="margin:0 0 6px;gap:6px">
+      <button type="button" class="primary" id="aaaRepSendToStitchBtn">🧵 Send to Local Re-Stitcher</button>
+      <button type="button" id="aaaRepCopyOfflineBtn">📋 Copy Pupil-N Draft</button>
+      <button type="button" id="aaaRepOfflineDocxBtn">📄 Download Pupil-N Word (.docx)</button>
+    </div>
+    <label for="aaaRepOfflineBox" class="sr-only">Instant offline Pupil-N draft</label>
+    <textarea id="aaaRepOfflineBox" rows="11" style="width:100%;font:14.5px/1.5 system-ui,sans-serif"></textarea>
+  </div>
+
+  <div id="aaaRepPaneStitch" hidden>
+    <p class="hint" style="margin:0 0 6px">100% local on this device only: pronoun preferences (<code>mbm_local_pronouns_v1</code>) are NEVER backed up or synced. Paste your writing assistant's <code>[Pupil N]</code> response below.</p>
+    <div class="row" style="margin:0 0 6px;gap:8px;flex-wrap:wrap;align-items:center">
+      <label for="aaaRepNameModeSel" style="font-size:13.5px;font-weight:600">Replace [Pupil N] with:</label>
+      <select id="aaaRepNameModeSel" style="width:auto">
+        <option value="first">First name (local)</option>
+        <option value="full">Full saved label (local)</option>
+        <option value="initials">Initials (local)</option>
+      </select>
+      <span style="font-size:13.5px;font-weight:600">Pronouns (local only):</span>
+      <div id="aaaRepPronounMount" class="row" style="margin:0;gap:6px;flex-wrap:wrap"></div>
+    </div>
+    <label for="aaaRepStitchInput" style="font-weight:600;font-size:13.5px">Paste [Pupil N] draft here:</label>
+    <textarea id="aaaRepStitchInput" rows="6" placeholder="Paste your writing assistant's anonymised [Pupil 1] text here (supports [they], [them], [their], [theirs], [themselves], [they is/are], [has/have])..." style="width:100%;margin:4px 0 8px;font:14px/1.45 system-ui,sans-serif"></textarea>
+    <div class="row" style="margin:0 0 6px;gap:6px;flex-wrap:wrap">
+      <button type="button" class="primary" id="aaaRepDoStitchBtn">🧵 Re-Stitch Locally</button>
+      <button type="button" class="primary" id="aaaRepStitchDocxBtn">📄 Download Word (.docx)</button>
+      <button type="button" id="aaaRepStitchHtmlBtn">💾 Save HTML</button>
+      <button type="button" id="aaaRepStitchCopyBtn">📋 Copy Re-Stitched Text</button>
+    </div>
+    <label for="aaaRepStitchOutput" style="font-weight:600;font-size:13.5px">Re-stitched local report (review before using):</label>
+    <textarea id="aaaRepStitchOutput" rows="8" style="width:100%;margin-top:4px;font:14.5px/1.5 system-ui,sans-serif"></textarea>
+  </div>
+</dialog>
+
+<dialog id="aaaVisualiserDialog" class="aaa-modal-dialog noprint" aria-labelledby="aaaVisualiserTitle" style="max-width:980px">
+  <div class="section-head">
+    <h2 id="aaaVisualiserTitle" style="margin:0">📷 USB Visualiser / Document Camera (Zero-Driver)</h2>
+    <button type="button" id="aaaVisualiserCloseBtn" style="min-height:42px">Close &amp; stop camera</button>
+  </div>
+  <div class="row" style="margin:6px 0;flex-wrap:wrap;gap:6px;align-items:center">
+    <label for="visCameraSel" class="sr-only">Choose camera</label>
+    <select id="visCameraSel" aria-label="Choose USB visualiser or webcam" style="width:auto;min-width:210px"><option value="">Default camera</option></select>
+    <button type="button" class="primary" id="visStartBtn">▶ Start camera</button>
+    <button type="button" id="visRotateBtn">↻ Rotate (0°)</button>
+    <label style="font-size:13px;display:inline-flex;align-items:center;gap:5px;font-weight:600">Zoom <span id="visZoomVal">1.0×</span> <input type="range" id="visZoomRange" min="10" max="30" value="10" style="width:90px"></label>
+    <button type="button" id="visMirrorBtn" aria-pressed="false">⇆ Mirror: Off</button>
+    <button type="button" id="visContrastBtn" aria-pressed="false">◐ Worksheet Contrast: Off</button>
+    <button type="button" id="visFreezeBtn" aria-pressed="false">❄️ Freeze Frame</button>
+  </div>
+  <div class="row" style="margin:4px 0 8px;flex-wrap:wrap;gap:6px;align-items:center" role="group" aria-label="Live annotation ink controls">
+    <span style="font-size:13px;font-weight:700">Live Ink:</span>
+    <button type="button" data-vis-ink="navy" aria-pressed="true" style="background:#153e64;color:#fff;border-color:#153e64">Navy Ink</button>
+    <button type="button" data-vis-ink="teal" aria-pressed="false">Teal Ink</button>
+    <button type="button" data-vis-ink="amber" aria-pressed="false">Amber Highlight</button>
+    <button type="button" data-vis-ink="black" aria-pressed="false">Black Ink</button>
+    <button type="button" id="visUndoBtn">↶ Undo stroke</button>
+    <button type="button" id="visClearBtn">Clear ink</button>
+    <button type="button" class="primary" id="visSnapBtn">📸 Save Snapshot (.png)</button>
+  </div>
+  <p id="visStatus" class="status" role="status" aria-live="polite" style="margin:0 0 6px"></p>
+  <div id="visStageWrap" style="position:relative;width:100%;aspect-ratio:16/9;background:#0f172a;border-radius:12px;overflow:hidden;border:2px solid #153e64;touch-action:none">
+    <video id="visVideo" autoplay playsinline muted style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform-origin:center center"></video>
+    <canvas id="visFrozenCanvas" hidden style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain"></canvas>
+    <canvas id="visDrawCanvas" style="position:absolute;inset:0;width:100%;height:100%;cursor:crosshair"></canvas>
+  </div>
+</dialog>
+
+<dialog id="aaaCockpitDialog" class="aaa-modal-dialog noprint" aria-labelledby="aaaCockpitTitle">
+  <div class="section-head">
+    <h2 id="aaaCockpitTitle" style="margin:0">⚡ School-IT-Safe "Morning Desk Cockpit" (.bat Launcher Pack)</h2>
+    <button type="button" id="aaaCockpitCloseBtn" style="min-height:42px">Close</button>
+  </div>
+  <p class="hint" style="margin:4px 0 8px">Generates readable Windows <code>.bat</code> desk launchers packaged cleanly inside <code>MBM_School_Cockpit.zip</code>. Uses <b>ONLY signed built-in Windows tools</b> (<code>msedge</code>, <code>DisplaySwitch.exe</code>, <code>explorer.exe</code>, <code>sndvol.exe</code>, <code>calc.exe</code>) — zero admin rights, zero policy bypasses, zero external downloads.</p>
+  <div class="hub-box" style="display:grid;gap:6px;padding:10px 12px;margin:8px 0">
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="ckOptMyTools" checked> <span><b>01_Launch_My_Tools_AppMode.bat</b> — Opens My tools in clean distraction-free Edge App Mode</span></label>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="ckOptTaView" checked> <span><b>02_Launch_TA_View_AppMode.bat</b> — Opens TA View (<code>#ta</code>) in full-screen App Mode</span></label>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="ckOptExtend" checked> <span><b>03_Whiteboard_Extend_Screens.bat</b> — Instant dual-screen whiteboard mode (<code>DisplaySwitch.exe /extend</code>)</span></label>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="ckOptClone" checked> <span><b>04_Whiteboard_Duplicate_Screens.bat</b> — Instant mirror mode (<code>DisplaySwitch.exe /clone</code>)</span></label>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="ckOptFolders" checked> <span><b>05_Open_Morning_Desk_Folders.bat</b> — Opens Downloads &amp; optional local lesson folder in Explorer</span></label>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="ckOptPdfSafe" checked> <span><b>06_Open_PDF_Set_Safe.bat</b> — Lists today's PDFs and ALWAYS confirms <code>[Y/N]</code> before opening</span></label>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="ckOptEquip" checked> <span><b>07_Classroom_Equipment_Menu.bat</b> — 1-key hardware menu (Volume Mixer, Calculator, Screen Snip, Display Switch)</span></label>
+    <div style="margin-top:4px">
+      <label for="ckCustomFolderInp" style="font-size:13px;font-weight:600">Optional local folder path for 05 &amp; 06 (e.g. <code>%USERPROFILE%\Documents\Lessons</code>):</label>
+      <input type="text" id="ckCustomFolderInp" maxlength="180" value="%USERPROFILE%\Downloads" style="margin-top:3px" autocomplete="off">
+    </div>
+  </div>
+  <div class="row" style="margin:6px 0">
+    <button type="button" class="primary" id="aaaDownloadCockpitZipBtn">📦 Download MBM_School_Cockpit.zip</button>
+    <span class="hint">Includes <code>README_IT_SAFE.txt</code> for school IT teams.</span>
+  </div>
+  <p id="aaaCockpitStatus" class="status" role="status" aria-live="polite" style="margin:0"></p>
+</dialog>
+
 <dialog id="boardDialog" class="board-dialog noprint" aria-labelledby="boardHeading">
   <div class="board-shell">
     <div class="board-top">
@@ -2841,8 +3015,12 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
         <span class="pill" id="boardPathBadge">Projector safe · Zero pupil data</span>
         <h2 id="boardHeading" style="margin:4px 0 0">Classroom board</h2>
       </div>
-      <div class="row" style="margin:0">
+      <div class="row" style="margin:0;flex-wrap:wrap;gap:6px">
         <span id="boardLiveClock" class="badge" aria-live="off">--:--</span>
+        <span id="boardWakeBadge" class="pill" hidden>☀️ Screen awake</span>
+        <button type="button" id="boardPopoutBtn" title="Opens a pupil-safe 2nd-screen board auto-placed on your interactive whiteboard / extended monitor">🖥️ Pop out to 2nd screen</button>
+        <button type="button" id="boardOpenVisualiserBtn" title="Opens zero-driver USB visualiser / document camera with freeze-frame &amp; ink">📷 Visualiser</button>
+        <button type="button" id="boardSoundMeterBtn" aria-pressed="false" title="In-memory calm 3-zone classroom sound bar (zero recording)">🎚️ Sound meter: Off</button>
         <button type="button" id="boardLockBtn" aria-pressed="false">Auto-preset: On</button>
         <button type="button" id="boardChimeBtn" aria-pressed="false">Chime: Off</button>
         <button type="button" id="closeBoardAndTallyBtn">Exit &amp; tally</button>
@@ -2868,8 +3046,25 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
       </div>
     </div>
 
+    <div id="boardVisualPauseOverlay" hidden style="background:#0f2942;color:#f8fafc;border:2px solid #8fd3f0;border-radius:14px;padding:18px 20px;text-align:center;margin:6px 0" role="status" aria-live="polite">
+      <div style="font-size:26px;font-weight:800;letter-spacing:.02em">🫧 Calm Visual Pause</div>
+      <p style="margin:6px 0 10px;font-size:17px;color:#dbeafe">Pens resting · Eyes steady · Breathe in slowly for 4, hold 2, breathe out for 6.</p>
+      <button type="button" id="boardResumeFromPauseBtn" style="background:#fff;color:#0f2942;border:none;font-weight:700;padding:8px 16px;border-radius:10px;cursor:pointer">Resume board (B or .)</button>
+    </div>
+
+    <div id="boardSoundMeterBox" class="calm-box" hidden style="flex-direction:column;align-items:stretch;gap:6px;margin:4px 0" role="region" aria-label="Calm classroom sound meter">
+      <div class="section-head" style="margin:0">
+        <strong>🎚️ Calm Classroom Sound Meter <span id="boardSoundZoneLabel" class="pill" style="margin-left:6px">Calm &amp; Quiet</span></strong>
+        <label style="font-size:13px;display:inline-flex;align-items:center;gap:6px">Sensitivity <input type="range" id="boardSoundSensSlider" min="50" max="200" value="100" style="width:110px"></label>
+      </div>
+      <div style="height:18px;border-radius:999px;background:#e2e8f0;overflow:hidden;border:1px solid #94a3b8" aria-hidden="true">
+        <div id="boardSoundBarFill" style="height:100%;width:12%;background:#0f766e;transition:width .12s linear,background .2s ease"></div>
+      </div>
+      <div id="boardSoundStatus" class="hint" style="margin:0;font-size:12.5px">Live in-memory room check only — zero audio is ever recorded or stored.</div>
+    </div>
+
     <div>
-      <h3 style="margin:0 0 6px">Lesson stage</h3>
+      <div class="section-head" style="margin:0 0 6px"><h3 style="margin:0">Lesson stage</h3><span class="hint" style="font-size:12.5px">Clicker: ←/→ or PgUp/PgDn = stage · B or . = Calm pause</span></div>
       <div id="boardStageTrack" class="stage-track" role="group" aria-label="CALM v4 lesson stage"></div>
     </div>
     <div id="boardHingeBox" hidden aria-live="polite"></div>
@@ -3691,6 +3886,145 @@ function downloadFile(file){
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 40000);
 }
+
+// =========================================================================
+// Pure-JS Native Microsoft Word (.docx) Binary Generator (OpenXML via makeZip)
+// =========================================================================
+function xmlEscDocx(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+async function makeDocxFile(filename, docTitle, sections, opts = {}){
+  const safeName = String(filename || 'Document.docx').replace(/[^\w.\-() ]+/g, '_');
+  const finalName = /\.docx$/i.test(safeName) ? safeName : (safeName + '.docx');
+  const titleText = String(docTitle || 'Lesson resource').trim();
+  const subtitleText = String(opts.subtitle || '').trim();
+  const footerText = String(opts.footer || 'Made by Matt').trim();
+  const nowIso = new Date().toISOString();
+
+  const wP = (text, styleId, bold) => {
+    const pPr = styleId ? ('<w:pPr><w:pStyle w:val="' + styleId + '"/></w:pPr>') : '<w:pPr><w:spacing w:after="120" w:line="276" w:lineRule="auto"/></w:pPr>';
+    const rPr = bold ? '<w:rPr><w:b/></w:rPr>' : '';
+    const runs = String(text || '').split(/\r?\n/).map((line, i) =>
+      (i > 0 ? '<w:br/>' : '') + '<w:t xml:space="preserve">' + xmlEscDocx(line) + '</w:t>'
+    ).join('');
+    return '<w:p>' + pPr + '<w:r>' + rPr + runs + '</w:r></w:p>';
+  };
+
+  const bodyParts = [];
+  bodyParts.push(wP(titleText, 'Title', false));
+  if (subtitleText) bodyParts.push(wP(subtitleText, 'Subtitle', false));
+
+  (Array.isArray(sections) ? sections : []).forEach(sec => {
+    if (!sec) return;
+    if (sec.heading) bodyParts.push(wP(sec.heading, 'Heading1', false));
+    if (sec.lead) bodyParts.push(wP(sec.lead, '', true));
+    (Array.isArray(sec.paragraphs) ? sec.paragraphs : []).forEach(p => {
+      if (String(p || '').trim()) bodyParts.push(wP(String(p), '', false));
+    });
+    (Array.isArray(sec.bullets) ? sec.bullets : []).forEach(b => {
+      if (String(b || '').trim()) bodyParts.push(wP('• ' + String(b), 'BulletPara', false));
+    });
+  });
+
+  const contentTypesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+    + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+    + '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+    + '<Default Extension="xml" ContentType="application/xml"/>'
+    + '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
+    + '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>'
+    + '<Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>'
+    + '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>'
+    + '<Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>'
+    + '</Types>';
+
+  const rootRelsXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+    + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+    + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>'
+    + '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>'
+    + '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/>'
+    + '</Relationships>';
+
+  const coreXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+    + '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" '
+    + 'xmlns:dc="http://purl.org/dc/elements/1.1/" '
+    + 'xmlns:dcterms="http://purl.org/dc/terms/" '
+    + 'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">'
+    + '<dc:title>' + xmlEscDocx(titleText) + '</dc:title>'
+    + '<dc:creator>Lesson resource</dc:creator>'
+    + '<cp:lastModifiedBy>Lesson resource</cp:lastModifiedBy>'
+    + '<dcterms:created xsi:type="dcterms:W3CDTF">' + nowIso + '</dcterms:created>'
+    + '<dcterms:modified xsi:type="dcterms:W3CDTF">' + nowIso + '</dcterms:modified>'
+    + '</cp:coreProperties>';
+
+  const appXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+    + '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties">'
+    + '<Application>Lesson resource</Application>'
+    + '</Properties>';
+
+  const docRelsXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+    + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+    + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
+    + '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>'
+    + '</Relationships>';
+
+  const stylesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+    + '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+    + '<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/><w:sz w:val="22"/><w:color w:val="18283B"/></w:rPr></w:rPrDefault></w:docDefaults>'
+    + '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:pPr><w:spacing w:after="120" w:line="276" w:lineRule="auto"/></w:pPr></w:style>'
+    + '<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:pPr><w:spacing w:after="100"/></w:pPr><w:rPr><w:b/><w:color w:val="153E64"/><w:sz w:val="36"/></w:rPr></w:style>'
+    + '<w:style w:type="paragraph" w:styleId="Subtitle"><w:name w:val="Subtitle"/><w:pPr><w:spacing w:after="200"/></w:pPr><w:rPr><w:i/><w:color w:val="475569"/><w:sz w:val="20"/></w:rPr></w:style>'
+    + '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:pPr><w:keepNext/><w:spacing w:before="220" w:after="80"/><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="4" w:color="CBD5E1"/></w:pBdr></w:pPr><w:rPr><w:b/><w:color w:val="153E64"/><w:sz w:val="26"/></w:rPr></w:style>'
+    + '<w:style w:type="paragraph" w:styleId="BulletPara"><w:name w:val="Bullet Paragraph"/><w:pPr><w:ind w:left="360" w:hanging="180"/><w:spacing w:after="80" w:line="264" w:lineRule="auto"/></w:pPr></w:style>'
+    + '</w:styles>';
+
+  const footerXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+    + '<w:ftr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+    + '<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:color w:val="475569"/><w:sz w:val="18"/></w:rPr>'
+    + '<w:t xml:space="preserve">' + xmlEscDocx(footerText) + '</w:t></w:r></w:p>'
+    + '</w:ftr>';
+
+  const documentXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+    + '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" '
+    + 'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+    + '<w:body>'
+    + bodyParts.join('')
+    + '<w:sectPr>'
+    + '<w:footerReference w:type="default" r:id="rId2"/>'
+    + '<w:pgSz w:w="11906" w:h="16838"/>'
+    + '<w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/>'
+    + '</w:sectPr>'
+    + '</w:body></w:document>';
+
+  const mk = (name, xml) => new File([xml], name, { type: 'application/xml;charset=utf-8' });
+  const zipFile = await makeZip([
+    mk('[Content_Types].xml', contentTypesXml),
+    mk('_rels/.rels', rootRelsXml),
+    mk('docProps/core.xml', coreXml),
+    mk('docProps/app.xml', appXml),
+    mk('word/_rels/document.xml.rels', docRelsXml),
+    mk('word/styles.xml', stylesXml),
+    mk('word/footer1.xml', footerXml),
+    mk('word/document.xml', documentXml)
+  ], finalName);
+  return new File([await zipFile.arrayBuffer()], finalName, {
+    type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+  });
+}
+window.__mbmDocx = {
+  makeDocxFile,
+  downloadDocx: async (filename, title, sections, opts) => {
+    const f = await makeDocxFile(filename, title, sections, opts);
+    downloadFile(f);
+    return f;
+  }
+};
+
 async function copyText(text, statusEl, msg = 'Copied to clipboard.'){
   try {
     if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(text); if (statusEl) statusEl.textContent = msg; return true; }
@@ -3767,7 +4101,8 @@ const ALL_BACKUP_UNDO_KEYS = [
   'mbm_coverage_map_v1', 'mbm_owl_aids_v1', PRACTICAL_EXPORTED_KEY, SESSION_OVERRIDES_KEY, APPLIED_SYNC_KEY, REQUEST_LEDGER_KEY,
   'mbm_assessments_v1', 'mbm_effort_log_v1', 'mbm_interventions_v1', 'mbm_subject_queue_v1', 'mbm_next_actions_v1', 'mbm_register_map_v1', 'mbm_followups_v1', 'mbm_observations_v1',
   'mbm_lesson_stops_v1', 'mbm_kept_wording_v1', 'mbm_hinge_v1', 'mbm_watch_skill_v1', 'mbm_chances_v1', 'mbm_voice_carry_v1',
-  'mbm_deferred_steps_v1', 'mbm_task_codes_v1', 'mbm_recap_queue_v1', 'mbm_book_voice_v1', 'mbm_trials_v1', 'mbm_kit_v1'
+  'mbm_deferred_steps_v1', 'mbm_task_codes_v1', 'mbm_recap_queue_v1', 'mbm_book_voice_v1', 'mbm_trials_v1', 'mbm_kit_v1',
+  'mbm_ta_moment_v1', 'mbm_pack_check_v1'
 ];
 
 function resolveValidPracticalPupil(rawPupil, roster = buildRoster()){
@@ -5962,10 +6297,7 @@ function c2ConsecutiveAbsentSchoolDays(n, now, tallies, tracker, roster){
   for (const d of prevDays) {
     const pSlots = pupilSlotsForDay(n, d.w, d.day, times, roster);
     if (!pSlots.length) break;
-    const hasPresent = pSlots.some(s => {
-      const st = tallies[[s.w, s.day, s.p, n].join('|')]?.state;
-      return st === 'got' || st === 'nearly' || st === 'again';
-    });
+    const hasPresent = c2PresentOn(n, d.date, tallies, roster);
     if (hasPresent) break;
     const hasAbsent = pSlots.some(s => isPupilAbsentInSlot(n, s.w, s.day, s.p, tallies, tracker, roster));
     // Missing marks = unknown (never absent), so streak stops immediately
@@ -6184,11 +6516,27 @@ function c2ChangedLessons(manifest, items, roster, heldSet){
 }
 
 function c2PresentOn(n, d, tallies, roster){
+  const iso = dateISO(d);
+  try {
+    const regRaw = read('mbm_reg_attendance_v1', null);
+    const regRec = regRaw?.days?.[iso]?.[String(n)];
+    if (regRec && typeof regRec === 'object') {
+      const cat = String(regRec.cat || '').toUpperCase();
+      if (cat === 'IN' || cat === 'ELSEWHERE' || cat === 'PRESENT' || cat === 'LATE' || cat === 'IN_SCHOOL_ELSEWHERE') return true;
+      const am = String(regRec.am || '').trim(), pm = String(regRec.pm || '').trim();
+      if (am === '/' || am === '\\' || am === 'L' || pm === '/' || pm === '\\' || pm === 'L') return true;
+    }
+  } catch (e) {}
   const slots = schoolSlots(d, times);
   if (!slots.length) return false;
   return pupilSlotsForDay(n, slots[0].w, slots[0].day, times, roster).some(s => {
-    const st = tallies[[s.w, s.day, s.p, n].join('|')]?.state;
-    return st === 'got' || st === 'nearly' || st === 'again';
+    const rec = tallies[[s.w, s.day, s.p, n].join('|')];
+    if (!rec) return false;
+    const st = rec.state;
+    if (st !== 'got' && st !== 'nearly' && st !== 'again' && st !== 'unchecked') return false;
+    const recIso = String(rec.date || rec.lessonDate || (rec.ts ? String(rec.ts).slice(0, 10) : '')).slice(0, 10);
+    if (recIso && /^\d{4}-\d{2}-\d{2}$/.test(recIso) && recIso !== iso) return false;
+    return true;
   });
 }
 
@@ -6690,6 +7038,86 @@ function c2RenderMorningList(now = new Date(), roster = buildRoster()){
     if (mClear) mClear.hidden = true;
   }
 
+  // Magic #3: One-Click "Rebuild Only Broken/Changed Packs" Batch Queue grouped by paper tint colour
+  const rqBox = $('c2RebuildQueueBox');
+  if (rqBox) {
+    const subjStore = read(KEYS.subjectSettings, null);
+    const rqMap = new Map();
+    const addRq = (n, p, path, subj, code, why, slotRef) => {
+      const num = +n || 0;
+      const key = [p || 0, num, code || subj || ''].join('|');
+      if (rqMap.has(key)) return;
+      const colRaw = num ? c2PaperColourForPupil(num, subj || '', roster, subjStore) : 'White';
+      const colour = C2_PAPER_ORDER.includes(colRaw) ? colRaw : 'White';
+      rqMap.set(key, {
+        key, n: num, p: +p || 0, path: path || (num ? roster.groupByNum[num] : '') || '',
+        subj: subj || '', code: code || '', why: why || 'needs rebuild', colour, slot: slotRef || null
+      });
+    };
+    const todaySlotsNow = schoolSlots(now, times);
+    const slotFor = (p, path) => {
+      const hit = todaySlotsNow.find(s => +s.p === +p) || null;
+      return hit ? { w: hit.w, day: hit.day, p: hit.p, path: path || hit.path } : (p ? { w: defaultActiveWeekNum(), day: DAYS[Math.max(0, Math.min(4, now.getDay() - 1))] || 'Monday', p: +p, path: path || 'BUILD' } : null);
+    };
+    (model.packCheck?.problems || []).forEach(pr => addRq(pr.n, pr.p, pr.path, pr.subj, pr.code, pr.why || 'PDF problem', slotFor(pr.p, pr.path)));
+    (model.reprintsByColour || []).forEach(g => {
+      (g.items || []).filter(it => !it.pullOnly).forEach(it => addRq(it.n, it.period, it.path, it.subj, it.code, it.reason || 'changed / stale pack', slotFor(it.period, it.path)));
+    });
+    const rqItems = Array.from(rqMap.values()).sort((a, b) => C2_PAPER_ORDER.indexOf(a.colour) - C2_PAPER_ORDER.indexOf(b.colour) || a.p - b.p || a.n - b.n);
+    rqBox.replaceChildren();
+    if (!rqItems.length) {
+      rqBox.hidden = true;
+    } else {
+      rqBox.hidden = false;
+      const head = el('div', { class: 'section-head', style: 'margin-bottom:6px' });
+      head.append(el('h4', { id: 'c2RebuildQueueTitle', style: 'margin:0' }, '🖨️ Rebuild Queue · ' + rqItems.length + ' broken/changed pack' + (rqItems.length === 1 ? '' : 's')));
+      const acts = el('div', { class: 'row', style: 'margin:0;gap:6px' });
+      window.__mbmRebuildQueueCursor = Math.min(window.__mbmRebuildQueueCursor || 0, rqItems.length - 1);
+      const stepBtn = el('button', { type: 'button', id: 'c2StepRebuildBtn', class: 'primary', style: 'min-height:38px;font-size:13.5px' }, '▶ Open next pack (' + (window.__mbmRebuildQueueCursor + 1) + '/' + rqItems.length + ')');
+      stepBtn.onclick = () => {
+        const idx = (window.__mbmRebuildQueueCursor || 0) % rqItems.length;
+        const target = rqItems[idx];
+        window.__mbmRebuildQueueCursor = (idx + 1) % rqItems.length;
+        if (target.slot) c2OpenSlotInRoomBrief(target.slot, false);
+        const stEl = $('c2RebuildQueueStatus');
+        if (stEl) stEl.textContent = 'Opened P' + target.p + ' ' + target.subj + ' for ' + (target.n ? c2MorningPupilLabel(target.n, roster) : 'group') + ' (' + target.colour + ' paper · ' + target.why + ').';
+      };
+      const copyBtn = el('button', { type: 'button', id: 'c2CopyRebuildListBtn', style: 'min-height:38px;font-size:13.5px' }, '📋 Copy rebuild list');
+      copyBtn.onclick = () => {
+        const lines = ['REBUILD ONLY BROKEN/CHANGED PACKS (' + dateISO(now) + '):'];
+        C2_PAPER_ORDER.forEach(col => {
+          const grpItems = rqItems.filter(x => x.colour === col);
+          if (!grpItems.length) return;
+          lines.push('', col.toUpperCase() + ' PAPER (' + grpItems.length + '):');
+          grpItems.forEach(x => lines.push('- P' + x.p + ' · Pupil ' + x.n + ' · ' + x.subj + (x.code ? (' [' + x.code + ']') : '') + ' — ' + x.why));
+        });
+        copyText(lines.join('\n'), $('c2RebuildQueueStatus'), '✓ Copied Pupil-N rebuild list grouped by paper colour.');
+      };
+      acts.append(stepBtn, copyBtn);
+      if (model.setEntry && model.setEntry.dir) {
+        const recBtn = el('button', { type: 'button', id: 'c2RecheckQueueBtn', style: 'min-height:38px;font-size:13.5px' }, '🔄 Re-check folder PDFs');
+        recBtn.onclick = () => c2CheckSetPdfs(model.setEntry);
+        acts.append(recBtn);
+      }
+      head.append(acts);
+      rqBox.append(head);
+      const colsWrap = el('div', { style: 'display:grid;gap:6px' });
+      C2_PAPER_ORDER.forEach(col => {
+        const grpItems = rqItems.filter(x => x.colour === col);
+        if (!grpItems.length) return;
+        const sec = el('div', { 'data-rebuild-colour': col, style: 'border-left:4px solid #153e64;padding:4px 8px;background:var(--soft);border-radius:6px' });
+        sec.append(el('strong', { style: 'font-size:13.5px' }, col + ' paper (' + grpItems.length + ')'));
+        const ul = el('ul', { style: 'margin:3px 0 0;padding-left:18px;font-size:13px' });
+        grpItems.forEach(x => {
+          ul.append(el('li', {}, 'P' + x.p + ' · ' + (x.n ? c2MorningPupilLabel(x.n, roster) : 'Group') + ' · ' + x.subj + (x.code ? (' (' + x.code + ')') : '') + ' — ' + x.why));
+        });
+        sec.append(ul);
+        colsWrap.append(sec);
+      });
+      rqBox.append(colsWrap, el('p', { id: 'c2RebuildQueueStatus', class: 'c2-small', role: 'status', style: 'margin:5px 0 0' }, 'Only broken, missing or changed packs are listed here — working packs stay untouched.'));
+    }
+  }
+
   // 4. Exceptions list (exceptions ONLY — one line + one suggested action per exception)
   const excBox = $('c2MorningExceptions');
   excBox.replaceChildren();
@@ -6955,15 +7383,38 @@ function c2TextHasCode(text, code){
   return !!code && c2NormCode(text).includes(c2NormCode(code));
 }
 
+async function c2SafeDirEntries(dir){
+  const out = [];
+  if (!dir || typeof dir.entries !== 'function') return out;
+  let it;
+  try { it = dir.entries(); } catch (e) { return out; }
+  if (!it || typeof it.next !== 'function') return out;
+  let errs = 0;
+  for (let guard = 0; guard < 2500; guard++) {
+    try {
+      const step = await it.next();
+      if (!step || step.done) break;
+      errs = 0;
+      if (Array.isArray(step.value) && step.value.length >= 2) out.push([step.value[0], step.value[1]]);
+    } catch (e) {
+      errs++;
+      if (errs >= 3) break;
+    }
+  }
+  return out;
+}
+
 async function c2ListPdfs(dir, depth = 0, out = [], prefix = ''){
   if (!dir || depth > 2 || typeof dir.entries !== 'function' || out.length > 400) return out;
-  try {
-    for await (const [name, handle] of dir.entries()) {
-      if (!name || name.startsWith('.')) continue;
-      if (handle.kind === 'file' && /\.pdf$/i.test(name)) out.push({ name, rel: prefix + name, handle });
-      else if (handle.kind === 'directory' && depth < 2) await c2ListPdfs(handle, depth + 1, out, prefix + name + '/');
-    }
-  } catch (e) {}
+  const entries = await c2SafeDirEntries(dir);
+  for (const [name, handle] of entries) {
+    if (!name || String(name).startsWith('.')) continue;
+    try {
+      if (handle?.kind === 'file' && /\.pdf$/i.test(name)) out.push({ name, rel: prefix + name, handle });
+      else if (handle?.kind === 'directory' && depth < 2) await c2ListPdfs(handle, depth + 1, out, prefix + name + '/');
+    } catch (e) {}
+    if (out.length > 400) break;
+  }
   return out;
 }
 
@@ -7029,19 +7480,21 @@ async function c2CheckSetPdfs(entry){
 // Every manifest*.json in a folder tree (two levels down), with the folder it sits in.
 async function c2CollectManifestFiles(dir, depth = 0, out = [], maxDepth = 2){
   if (!dir || depth > maxDepth || typeof dir.entries !== 'function' || out.length >= 40) return out;
-  try {
-    for await (const [name, handle] of dir.entries()) {
-      if (!name || name.startsWith('.')) continue;
-      if (handle.kind === 'file' && /manifest.*\.json$/i.test(name)) {
+  const entries = await c2SafeDirEntries(dir);
+  for (const [name, handle] of entries) {
+    if (!name || String(name).startsWith('.')) continue;
+    try {
+      if (handle?.kind === 'file' && /manifest.*\.json$/i.test(name)) {
         try { out.push({ file: await handle.getFile(), dir }); } catch (e) {}
-      } else if (handle.kind === 'directory' && depth < maxDepth && !/^(node_modules|\$recycle\.bin|system volume information)$/i.test(name)) {
+      } else if (handle?.kind === 'directory' && depth < maxDepth && !/^(node_modules|\$recycle\.bin|system volume information)$/i.test(name)) {
         await c2CollectManifestFiles(handle, depth + 1, out, maxDepth);
       }
-      if (out.length >= 40) break;
-    }
-  } catch (e) {}
+    } catch (e) {}
+    if (out.length >= 40) break;
+  }
   return out;
 }
+window.__mbmDirSafe = { entries: c2SafeDirEntries, listPdfs: c2ListPdfs, collectManifests: c2CollectManifestFiles };
 
 $('c2CheckPdfsBtn')?.addEventListener('click', () => {
   const entry = c2SetForDate(new Date());
@@ -9055,7 +9508,20 @@ function eodPlainModel(now = new Date()){
   const last = read(EOD_LAST_SAVE_KEY, null);
   const savedToday = !!(last && last.date === dateISO(now));
   const ready = savedToday && !unsaved && !changed;
-  return { ended, total: lessons.length, unsaved, changed, needExit: [...needExit].sort((a, b) => a - b), savedToday, corrected: savedToday ? (+last.corrected || 0) : 0, ready };
+  let syncPending = false, syncConflicts = 0, regMismatches = 0;
+  try {
+    const ss = window.__mbmSync?.readState?.();
+    if (ss) {
+      syncPending = !!ss.pending;
+      syncConflicts = Array.isArray(ss.conflicts) ? ss.conflicts.length : 0;
+    }
+  } catch (e) {}
+  try {
+    const rv = window.aaaHooks?.compileIntradayRegisterVerification?.(dateISO(now));
+    if (rv) regMismatches = (rv.inRoomRegOut?.length || 0) + (rv.regInLessonAbs?.length || 0);
+  } catch (e) {}
+  const canShut = ready && !needExit.size && !syncPending && !syncConflicts && !regMismatches;
+  return { ended, total: lessons.length, unsaved, changed, needExit: [...needExit].sort((a, b) => a - b), savedToday, corrected: savedToday ? (+last.corrected || 0) : 0, ready, syncPending, syncConflicts, regMismatches, canShut };
 }
 function eodPlainText(m){
   if (!m) return '';
@@ -9070,7 +9536,10 @@ function eodPlainText(m){
     out.push("Tomorrow's packs are not saved yet.");
   }
   out.push(m.needExit.length ? (pl(m.needExit.length, 'pupil still needs', 'pupils still need') + ' an exit check (' + m.needExit.slice(0, 4).map(n => 'Pupil ' + n).join(', ') + (m.needExit.length > 4 ? '…' : '') + ').') : 'Every pupil has an exit check.');
-  if (m.ready && !m.needExit.length) out.push('You can shut the laptop.');
+  if (m.syncConflicts) out.push('Hold on before closing: ' + pl(m.syncConflicts, 'sync conflict needs', 'sync conflicts need') + ' your choice.');
+  else if (m.syncPending) out.push('Hold on before closing: local changes are still waiting to sync.');
+  if (m.regMismatches) out.push('Hold on before closing: ' + pl(m.regMismatches, 'register mismatch needs', 'register mismatches need') + ' a quick check.');
+  if (m.canShut) out.push('You can shut the laptop.');
   else if (!m.ready) out.push("Press Save today's pack.");
   return out.join(' ');
 }
@@ -9081,8 +9550,9 @@ function renderEodPlainLine(now = new Date()){
   box.hidden = !m;
   if (!m) return;
   box.textContent = eodPlainText(m);
-  box.dataset.ready = m.ready && !m.needExit.length ? '1' : '0';
+  box.dataset.ready = m.canShut ? '1' : '0';
 }
+window.__mbmSyncHealth = { eodModel: eodPlainModel, eodText: eodPlainText, renderEod: renderEodPlainLine };
 async function saveTodaysPack(){
   const now = new Date(), roster = buildRoster();
   const tallies = read(KEYS.tally, {}) || {};
@@ -11336,7 +11806,9 @@ function buildFullSafeBackup(roster = buildRoster()){
       taskCodes: (() => { const v = read('mbm_task_codes_v1', null); return v && v.lessons && typeof v.lessons === 'object' ? deepRedactObjectPublic(v, roster) : null; })(),
       hinges: (() => { const v = read('mbm_hinge_v1', null); return v && v.lessons && typeof v.lessons === 'object' ? deepRedactObjectPublic(v, roster) : null; })(),
       followUps: (() => { const v = read('mbm_followups_v1', null); return v && typeof v === 'object' && !Array.isArray(v) && Array.isArray(v.items) ? deepRedactObjectPublic(v, roster) : null; })(),
-      regAttendance: (() => { const v = read('mbm_reg_attendance_v1', null); return v && typeof v === 'object' && !Array.isArray(v) && v.days && typeof v.days === 'object' ? deepRedactObjectPublic({ version: 1, cfg: { closeTime: String(v.cfg?.closeTime || '09:40').slice(0, 5), autoApplyToday: v.cfg?.autoApplyToday !== false }, days: v.days }, roster) : null; })()
+      regAttendance: (() => { const v = read('mbm_reg_attendance_v1', null); return v && typeof v === 'object' && !Array.isArray(v) && v.days && typeof v.days === 'object' ? deepRedactObjectPublic({ version: 1, cfg: { closeTime: String(v.cfg?.closeTime || '09:40').slice(0, 5), autoApplyToday: v.cfg?.autoApplyToday !== false }, days: v.days }, roster) : null; })(),
+      taMoment: (() => { const v = read('mbm_ta_moment_v1', null); return v && typeof v === 'object' && !Array.isArray(v) ? deepRedactObjectPublic(v, roster) : null; })(),
+      packCheck: (() => { const v = read('mbm_pack_check_v1', null); return v && typeof v === 'object' && !Array.isArray(v) && v.sets ? deepRedactObjectPublic(v, roster) : null; })()
     }
   };
 }
@@ -11463,6 +11935,8 @@ window.aaaRestoreSafeBackupObject = function(parsed, statusEl = $('backupStatus'
     const curRa = read('mbm_reg_attendance_v1', null) || { version: 1, cfg: { closeTime: '09:40', autoApplyToday: true }, days: {} };
     write('mbm_reg_attendance_v1', { version: 1, cfg: { ...(curRa.cfg || {}), ...(d.regAttendance.cfg || {}) }, days: d.regAttendance.days });
   }
+  if (d.taMoment && typeof d.taMoment === 'object' && !Array.isArray(d.taMoment)) write('mbm_ta_moment_v1', d.taMoment);
+  if (d.packCheck && typeof d.packCheck === 'object' && !Array.isArray(d.packCheck) && d.packCheck.sets && typeof d.packCheck.sets === 'object') write('mbm_pack_check_v1', { version: 1, sets: d.packCheck.sets });
   // Merge public group & adapt into local profile while preserving any local private .note!
   if (d.profilePublic?.pupils) {
     const curProf = read(KEYS.profile, {}) || {};
@@ -11846,12 +12320,14 @@ function openBoardDialog(){
   document.body.classList.add('board-open');
   if (typeof dlg.showModal === 'function' && !dlg.open) dlg.showModal();
   else dlg.setAttribute('open', '');
+  try { window.__mbmBoardPopout?.requestWakeLock?.(); window.__mbmBoardPopout?.broadcast?.(); } catch (e) {}
   $('closeBoardBtn').focus();
 }
 function closeBoardDialog(forceTallyJump = false){
   const dlg = $('boardDialog');
   clearInterval(boardTickId); boardRunning = false;
   if (calmTickId) { clearInterval(calmTickId); calmTickId = null; $('calm60Btn').textContent = 'Start Calm 60'; }
+  try { window.__mbmSoundMeter?.stop?.(); window.__mbmBoardPopout?.releaseWakeLock?.(); } catch (e) {}
   document.body.classList.remove('board-open');
   if (typeof dlg.close === 'function' && dlg.open) dlg.close();
   else dlg.removeAttribute('open');
@@ -11873,6 +12349,26 @@ document.addEventListener('keydown', e => {
     e.preventDefault();
     closeBoardDialog();
     return;
+  }
+  if ($('boardDialog')?.open && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    const tag = (document.activeElement?.tagName || '').toLowerCase();
+    if (!['input', 'textarea', 'select'].includes(tag)) {
+      if (e.key === 'PageDown' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        window.__mbmBoardClicker?.nextStage?.();
+        return;
+      }
+      if (e.key === 'PageUp' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        window.__mbmBoardClicker?.prevStage?.();
+        return;
+      }
+      if (e.key === 'b' || e.key === 'B' || e.key === '.') {
+        e.preventDefault();
+        window.__mbmBoardClicker?.togglePause?.();
+        return;
+      }
+    }
   }
   if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
     const tag = (document.activeElement?.tagName || '').toLowerCase();
@@ -12328,6 +12824,7 @@ function renderBoardScaffolds(){
   if ($('boardStemBox')) {
     $('boardStemBox').textContent = sanitizeBoardText(owlState.stem, 'Check your answer in the same colour, on the same page.');
   }
+  try { window.__mbmBoardPopout?.broadcast?.(); } catch (e) {}
 }
 
 $('saveBoardScaffoldsBtn').onclick = () => {
@@ -21006,9 +21503,23 @@ initPaperworkSection();
   }
   window.aaaApplyMorningTuck = applyMorningTuck;
 
+  function nextUpLiveRegSignals(){
+    let mismatches = 0, returning = 0;
+    try {
+      const ver = window.aaaHooks?.compileIntradayRegisterVerification?.(dateISO(new Date()));
+      if (ver) mismatches = (ver.inRoomRegOut?.length || 0) + (ver.regInLessonAbs?.length || 0);
+    } catch (e) {}
+    try {
+      const snaps = window.aaaHooks?.compileArrivalCatchupSnapshots?.({ source: 'returning_today' });
+      if (Array.isArray(snaps)) returning = snaps.length;
+    } catch (e) {}
+    return { mismatches, returning };
+  }
   function nextUpRegisterAttention(){
     const m = /(\d+) need a look, (\d+) held/.exec($('morningListCounts')?.textContent || '');
-    return !!(m && (+m[1] > 0 || +m[2] > 0));
+    if (m && (+m[1] > 0 || +m[2] > 0)) return true;
+    const sig = nextUpLiveRegSignals();
+    return sig.mismatches > 0 || sig.returning > 0;
   }
 
   // "Next lesson first": one strip at the top of Now with the lesson and three actions.
@@ -21050,10 +21561,16 @@ initPaperworkSection();
     try { renderOpenCheck(); } catch (e) { $('aaaOpenCheck').hidden = true; }
     if ($('midAdultsBtn')) $('midAdultsBtn').hidden = s.path !== 'ALL';
     const counts = ($('morningListCounts')?.textContent || '').trim();
+    const sig = nextUpLiveRegSignals();
     const attention = nextUpRegisterAttention();
     const tucked = !!$('dayLauncher')?.classList.contains('aaa-tucked');
+    const extras = [];
+    if (sig.mismatches > 0) extras.push('⚠ ' + sig.mismatches + ' register mismatch' + (sig.mismatches === 1 ? '' : 'es'));
+    if (sig.returning > 0) extras.push('🎒 ' + sig.returning + ' returning slip' + (sig.returning === 1 ? '' : 's'));
     $('aaaNextUpReg').dataset.attention = attention ? '1' : '0';
-    $('aaaNextUpRegText').textContent = (attention ? '⚠ Register needs a look: ' : 'Register: ') + (counts || 'nothing to check yet');
+    $('aaaNextUpReg').dataset.mismatches = String(sig.mismatches);
+    $('aaaNextUpReg').dataset.returning = String(sig.returning);
+    $('aaaNextUpRegText').textContent = (attention ? '⚠ Register needs a look: ' : 'Register: ') + (counts || 'nothing to check yet') + (extras.length ? (' · ' + extras.join(' · ')) : '');
     $('aaaNextUpRegBtn').textContent = tucked ? 'Show' : 'Hide';
     $('aaaNextUpRegBtn').setAttribute('aria-expanded', String(!tucked));
     strip.hidden = false;
@@ -21633,6 +22150,101 @@ initPaperworkSection();
     const open = tcOpenToday()[0];
     return open ? { sitting: open.sitting, rec: open.rec } : null;
   }
+  function taBellSummaryFor(pNum){
+    try {
+      const idx = (+pNum || 0) - 1;
+      const endStr = (times && Array.isArray(times.ends) && times.ends[idx]) ? String(times.ends[idx]) : '';
+      const m = /^(\d{1,2}):(\d{2})$/.exec(endStr);
+      if (!m) return '';
+      const now = new Date();
+      const minsLeft = (+m[1] * 60 + +m[2]) - (now.getHours() * 60 + now.getMinutes());
+      if (minsLeft > 0 && minsLeft <= 90) return '🔔 Bell at ' + endStr + ' (' + minsLeft + ' min left)';
+      if (minsLeft <= 0 && minsLeft > -20) return '🔔 Period ' + pNum + ' ending (' + endStr + ')';
+      return '🔔 Period ' + pNum + ' ends ' + endStr;
+    } catch (e) { return ''; }
+  }
+  function taWhatHelpedSummaryFor(whoList, subj, roster){
+    const bits = [];
+    (whoList || []).forEach(n => {
+      const tag = pupilTag(n, roster);
+      const last = typeof obsLastHelped === 'function' ? obsLastHelped(n, subj) : null;
+      const kept = (typeof trRead === 'function' ? trRead().items : [])
+        .filter(x => +x.n === +n && (x.status === 'kept' || x.status === 'established') && (!x.subj || x.subj === subj))
+        .map(x => x.what);
+      const parts = [];
+      if (last) parts.push('what helped: ' + obsPlainHelped(last.helped));
+      if (kept.length) parts.push('kept adjustment: ' + kept.slice(0, 2).join('; '));
+      if (parts.length) bits.push(tag + ' — ' + parts.join(' · '));
+    });
+    return bits.join(' | ');
+  }
+  function taQuietWayInFor(whoList, subj, roster){
+    try {
+      const tr = ensureTrackerState(roster);
+      const returning = [];
+      (whoList || []).forEach(n => {
+        const openCount = Object.entries(tr.marks || {}).filter(([mk, m]) => {
+          if (!m || m.done || m.state === 'done' || m.waived) return false;
+          if (subj && m.subj && m.subj !== subj) return false;
+          return matchTrackerPupilNumber(mk.split('|').slice(3).join('|'), tr, roster) === +n;
+        }).length;
+        if (openCount > 0) returning.push(pupilTag(n, roster) + ' (' + openCount + ' missed)');
+      });
+      if (!returning.length) return '';
+      return returning.join(', ') + ' — offer quietly (nothing announced): "Fix the example, sketch & label, or 30-sec quiet chat?"';
+    } catch (e) { return ''; }
+  }
+  function buildStandaloneTaSlipHtml(sitting, rec){
+    const roster = buildRoster();
+    const st = tcStatus(sitting, rec);
+    const anon = document.documentElement.dataset.privacyShield === 'on';
+    const whoStr = st.who.map(n => anon ? ('Pupil ' + n) : (pupilTag(n, roster) + ' (Pupil ' + n + ')')).join(' and ');
+    const helpedTxt = taWhatHelpedSummaryFor(st.who, rec.subj, roster);
+    const quietTxt = taQuietWayInFor(st.who, rec.subj, roster);
+    const esc = escapeHTML;
+    return '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+      + '<meta name="referrer" content="no-referrer">'
+      + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'self\' data:; connect-src \'none\'; font-src \'none\'; object-src \'none\'; frame-src \'none\'; media-src \'none\'; worker-src \'none\'; base-uri \'none\'; form-action \'none\'">'
+      + '<meta name="robots" content="noindex,nofollow"><meta name="author" content="Lesson resource"><meta name="creator" content="Lesson resource">'
+      + '<title>TA 1-Card Slip · ' + esc(tcCheckName(rec)) + '</title>'
+      + '<style>body{margin:0;padding:16px;font:17px/1.5 system-ui,sans-serif;background:#f7f5ef;color:#14212b;max-width:680px;margin:auto}'
+      + '.card{background:#fff;border:2.5px solid #153e64;border-radius:14px;padding:16px 18px}'
+      + 'h1{margin:0 0 4px;font-size:21px;color:#153e64}.sub{margin:0 0 12px;font-size:14px;color:#3d5166}'
+      + 'dl{display:grid;grid-template-columns:145px 1fr;gap:8px 12px;margin:0}dt{font-weight:700;color:#153e64}dd{margin:0}'
+      + '.box{margin-top:12px;padding:10px 12px;border-radius:10px;background:#eef5fa;border:1.5px solid #7aa6c8}'
+      + '.ticks{margin-top:14px;border-top:1.5px dashed #94a3b8;padding-top:10px;display:grid;gap:8px}'
+      + 'footer{margin-top:14px;font-size:13px;color:#3d5166}@media print{body{background:#fff;padding:0}.card{border-width:2px}}</style></head><body>'
+      + '<article class="card">'
+      + '<h1>' + esc(tcCheckName(rec)) + ' · P' + esc(rec.p || '') + ' ' + esc(rec.subj || '') + '</h1>'
+      + '<p class="sub">Made by Matt · Offline 1-Card TA Slip · Keep private (zero network calls)</p>'
+      + '<dl>'
+      + '<dt>Who to watch</dt><dd>' + esc(whoStr) + '</dd>'
+      + '<dt>When</dt><dd>' + esc(rec.when || '') + '</dd>'
+      + '<dt>Watch for</dt><dd>' + esc(rec.look || '') + '</dd>'
+      + '<dt>Success looks like</dt><dd>' + esc(rec.success || 'They do the key step on their own.') + '</dd>'
+      + '<dt>If stuck</dt><dd>' + esc(rec.prompt || '') + '</dd>'
+      + '<dt>Step back</dt><dd>' + esc(rec.back || '') + '</dd>'
+      + '</dl>'
+      + (helpedTxt ? ('<div class="box"><b>What helped last time:</b> ' + esc(helpedTxt) + '</div>') : '')
+      + (quietTxt ? ('<div class="box"><b>Quiet way back in:</b> ' + esc(quietTxt) + '</div>') : '')
+      + '<div class="ticks"><b>Quick tick-off:</b>'
+      + st.who.map(n => '<div><b>' + esc(anon ? ('Pupil ' + n) : pupilTag(n, roster)) + ':</b> ☐ Did it on their own &nbsp; ☐ After 1 prompt &nbsp; ☐ Didn\'t get to see<br><span style="font-size:14px">What helped / note: ______________________________________</span></div>').join('')
+      + '</div>'
+      + '<footer>Made by Matt · ' + esc(rec.iso || dateISO(new Date())) + '</footer>'
+      + '</article></body></html>';
+  }
+  function renderTaQrBox(mount){
+    if (!mount) return;
+    if (!mount.hidden) { mount.hidden = true; return; }
+    const taUrl = 'https://madebymatt.uk/Lessons/kits/class_tools/My_tools.html#ta';
+    mount.replaceChildren();
+    mount.append(el('p', { style: 'margin:0 0 6px;font-weight:700' }, '📱 Scan on TA tablet/phone to open #ta view (Zero pupil data in QR)'));
+    const svgWrap = el('div', { id: 'taQrSvgMount', style: 'display:inline-block;padding:8px;background:#fff;border-radius:10px;border:1px solid #cbd5e1' });
+    if (typeof mbmQrSvg === 'function') svgWrap.innerHTML = mbmQrSvg(taUrl, 190);
+    mount.append(svgWrap, el('p', { class: 'hint', style: 'margin:6px 0 0;word-break:break-all' }, taUrl));
+    mount.hidden = false;
+  }
+  const TA_HELP_CHIPS = ['Worked example', 'Word bank', 'Sentence starter', 'One step at a time', 'Talked it through', 'Drew it / diagram'];
   function renderTaView(){
     const body = $('taViewBody'); if (!body) return;
     body.replaceChildren();
@@ -21643,7 +22255,11 @@ initPaperworkSection();
     }
     const { sitting, rec } = t, roster = buildRoster(), st = tcStatus(sitting, rec);
     const card = el('section', { class: 'ta-check', 'data-ta-view-check': sitting });
-    card.append(el('h3', {}, tcCheckName(rec) + ' · P' + (rec.p || '') + ' ' + (rec.subj || '')));
+    const hdrRow = el('div', { class: 'section-head', style: 'margin-bottom:6px' });
+    hdrRow.append(el('h3', { style: 'margin:0' }, tcCheckName(rec) + ' · P' + (rec.p || '') + ' ' + (rec.subj || '')));
+    const bellTxt = taBellSummaryFor(rec.p);
+    if (bellTxt) hdrRow.append(el('span', { class: 'pill', id: 'taViewBellLine' }, bellTxt));
+    card.append(hdrRow);
     const dl = el('dl');
     const add = (k, v) => { if (v) dl.append(el('dt', {}, k), el('dd', {}, v)); };
     add('Who', st.who.map(n => pupilTag(n, roster)).join(' and '));
@@ -21652,6 +22268,10 @@ initPaperworkSection();
     add('Success looks like', rec.success || 'They do the key step on their own.');
     add("If they're stuck", rec.prompt);
     add('Step back', rec.back);
+    const helpedTxt = taWhatHelpedSummaryFor(st.who, rec.subj, roster);
+    if (helpedTxt) add('What helped last time', helpedTxt);
+    const quietTxt = taQuietWayInFor(st.who, rec.subj, roster);
+    if (quietTxt) add('Quiet way back in', quietTxt);
     const dfv = dfOpenFor(rec.path, rec.subj, null).filter(x => x.iso < (rec.iso || dateISO(new Date())))[0];
     if (dfv) add('Set out first', dfv.waiting.map(n => pupilTag(n, roster)).join(', ') + ': ' + dfv.step + ' (ran out of time last practical)');
     card.append(dl);
@@ -21660,16 +22280,28 @@ initPaperworkSection();
       const wrap = el('div', { class: 'ta-card-pupil', 'data-ta-view-pupil': String(n) });
       wrap.append(el('p', { class: 'ta-pupil-h' }, 'Record what happened · ' + pupilTag(n, roster)));
       const prev = recd.get(n);
+      const selectedHelp = new Set(Array.isArray(prev?.helped) ? prev.helped : []);
+      const chipBar = el('div', { class: 'row', style: 'margin:0 0 6px;gap:5px;flex-wrap:wrap', role: 'group', 'aria-label': 'Optional what helped chips' });
+      TA_HELP_CHIPS.forEach(h => {
+        const ch = el('button', { type: 'button', 'data-ta-help-chip': h, 'aria-pressed': String(selectedHelp.has(h)), style: 'min-height:36px;padding:3px 9px;font-size:13px;' + (selectedHelp.has(h) ? 'background:#153e64;color:#fff;border-color:#153e64' : '') }, h);
+        ch.onclick = () => {
+          if (selectedHelp.has(h)) selectedHelp.delete(h); else selectedHelp.add(h);
+          ch.setAttribute('aria-pressed', String(selectedHelp.has(h)));
+          ch.style.background = selectedHelp.has(h) ? '#153e64' : '';
+          ch.style.color = selectedHelp.has(h) ? '#fff' : '';
+        };
+        chipBar.append(ch);
+      });
       const saw = el('input', { type: 'text', maxlength: '160', id: 'taViewSaw' + n, 'aria-label': 'What you saw for ' + pupilTag(n, roster) + ' (optional)', placeholder: 'What you saw (optional), e.g. Stopped on cue; restarted during the gap' });
       const note = el('p', { class: 'hint', role: 'status' });
-      if (prev) note.textContent = '✓ Recorded: ' + (OBS_HOW[prev.how] || prev.how) + (prev.saw ? (' · "' + prev.saw + '"') : '') + '.';
+      if (prev) note.textContent = '✓ Recorded: ' + (OBS_HOW[prev.how] || prev.how) + (prev.saw ? (' · "' + prev.saw + '"') : '') + (prev.helped?.length ? (' · Helped: ' + prev.helped.join(', ')) : '') + '.';
       const taps = el('div', { class: 'ta-v-taps', role: 'group', 'aria-label': 'What happened for ' + pupilTag(n, roster) });
       [['indep', 'Did it on their own'], ['prompt', 'Did it after a prompt'], ['notseen', "Didn't get to see"]].forEach(([how, label]) => {
         const b = el('button', { type: 'button', 'data-ta-view-tap': how, 'data-ta-view-n': String(n), 'aria-pressed': String(!!prev && prev.how === how) }, label);
         b.onclick = () => {
           const cur = tcRecordedFor(sitting).get(n);
           if (cur) wsRemoveObs(cur.id);
-          const item = obsAdd({ n, did: rec.skill || rec.subj, skill: rec.skill || rec.subj, helped: [], how, words: '', saw: saw.value.trim(), next: how === 'notseen' ? 'Check this next lesson.' : (how === 'prompt' ? 'Give them the first go before prompting.' : 'Move on; offer a stretch.'),
+          const item = obsAdd({ n, did: rec.skill || rec.subj, skill: rec.skill || rec.subj, helped: Array.from(selectedHelp), how, words: '', saw: saw.value.trim(), next: how === 'notseen' ? 'Check this next lesson.' : (how === 'prompt' ? 'Give them the first go before prompting.' : 'Move on; offer a stretch.'),
             iso: rec.iso, path: rec.path, subj: rec.subj, code: rec.code, sitting, source: 'TA', moment: rec.when, check: tcCheckName(rec), success: rec.success || '' });
           if (!item) { note.textContent = 'This laptop could not save that. Nothing changed.'; return; }
           if (how === 'notseen') naAskRecheck(n, rec.subj, rec.skill || rec.subj);
@@ -21677,7 +22309,7 @@ initPaperworkSection();
         };
         taps.append(b);
       });
-      wrap.append(saw, taps, note);
+      wrap.append(el('p', { class: 'hint', style: 'margin:0 0 4px;font-size:13px' }, 'What helped (optional):'), chipBar, saw, taps, note);
       if (prev) {
         const u = el('button', { type: 'button', 'data-ta-view-undo': String(n) }, 'Undo');
         u.onclick = () => { wsRemoveObs(prev.id); renderTaView(); renderOpenCheck(); };
@@ -21686,16 +22318,34 @@ initPaperworkSection();
       card.append(wrap);
     });
     const after = tcStatus(sitting, rec);
-    const foot = el('div', { class: 'row' });
+    const foot = el('div', { class: 'row', style: 'flex-wrap:wrap;gap:6px' });
     const hb = el('button', { type: 'button', class: after.recorded ? '' : 'primary', id: 'taViewHandBtn' }, after.recorded ? 'Done · back to the teacher' : 'Hand back to the teacher');
     hb.onclick = () => {
       if (!after.recorded) tcSetState(sitting, 'handed');
       closeTaView();
     };
-    foot.append(hb);
-    card.append(foot, el('p', { class: 'hint' }, after.recorded ? 'All recorded. The teacher sees it with today\'s date.' : 'If you get called away, hand back. The teacher\'s screen keeps showing this check as open.'));
+    const saveSlipBtn = el('button', { type: 'button', id: 'taViewSaveHtmlBtn' }, '💾 Save 1-card TA slip (.html)');
+    saveSlipBtn.onclick = () => {
+      const html = buildStandaloneTaSlipHtml(sitting, rec);
+      downloadFile(new File([html], 'TA_1CARD_SLIP_' + dateStamp(new Date()) + '_P' + (rec.p || '1') + '.html', { type: 'text/html;charset=utf-8' }));
+    };
+    const qrMount = el('div', { id: 'taViewQrBox', class: 'hub-box', hidden: true, style: 'margin-top:8px;padding:10px;text-align:center' });
+    const qrBtn = el('button', { type: 'button', id: 'taViewQrBtn' }, '📱 Show #ta QR');
+    qrBtn.onclick = () => renderTaQrBox(qrMount);
+    foot.append(hb, saveSlipBtn, qrBtn);
+    card.append(foot, qrMount, el('p', { class: 'hint' }, after.recorded ? 'All recorded. The teacher sees it with today\'s date.' : 'If you get called away, hand back. The teacher\'s screen keeps showing this check as open.'));
     body.append(card);
   }
+  $('taSaveHtmlBtn')?.addEventListener('click', () => {
+    const rec = taMomentSave(true);
+    const ctx = taMomentCtx();
+    if (!rec || !ctx) return;
+    const html = buildStandaloneTaSlipHtml(ctx.sitting, rec);
+    downloadFile(new File([html], 'TA_1CARD_SLIP_' + dateStamp(new Date()) + '_P' + (rec.p || '1') + '.html', { type: 'text/html;charset=utf-8' }));
+    if ($('taMomentStatus')) $('taMomentStatus').textContent = '✓ Saved standalone offline 1-card TA slip (.html).';
+  });
+  $('taShowQrBtn')?.addEventListener('click', () => renderTaQrBox($('taQrBox')));
+  if (window.__mbmTa) { window.__mbmTa.buildSlipHtml = buildStandaloneTaSlipHtml; window.__mbmTa.renderTaView = renderTaView; }
   function openTaView(sitting){
     tcViewSitting = sitting || '';
     if (location.hash !== '#ta') { try { history.replaceState(null, '', '#ta'); } catch (e) {} }
@@ -22211,7 +22861,7 @@ initPaperworkSection();
   }
   function midOpen(which, build){
     const panel = $('midPanel');
-    const btns = { join: 'midJoinBtn', short: 'midShortBtn', word: 'midWordBtn', hinge: 'midHingeBtn', adults: 'midAdultsBtn' };
+    const btns = { join: 'midJoinBtn', short: 'midShortBtn', word: 'midWordBtn', hinge: 'midHingeBtn', adults: 'midAdultsBtn', tally: 'midTallyBtn' };
     const already = !panel.hidden && panel.dataset.mode === which;
     Object.entries(btns).forEach(([k, id]) => $(id)?.setAttribute('aria-expanded', String(!already && k === which)));
     if (already) { panel.hidden = true; panel.dataset.mode = ''; return; }
@@ -22458,6 +23108,73 @@ initPaperworkSection();
   $('midShortBtn')?.addEventListener('click', () => midOpen('short', midShort));
   $('midWordBtn')?.addEventListener('click', () => midOpen('word', midWord));
   $('midHingeBtn')?.addEventListener('click', () => midOpen('hinge', midHinge));
+
+  // Magic #5: 1-Thumb Offline Walk-Around Quick Tally Drawer inside #midPanel
+  function midQuickTally(panel, ctx){
+    const draw = () => {
+      panel.replaceChildren();
+      const roster = buildRoster();
+      const tallies = read(KEYS.tally, {}) || {};
+      const grp = roster.groups[ctx.eff] || [];
+      const sum = { got: 0, nearly: 0, again: 0, absent: 0, unchecked: 0 };
+      grp.forEach(n => {
+        const st = tallies[[ctx.s.w, ctx.s.day, ctx.s.p, n].join('|')]?.state || '';
+        if (Object.hasOwn(sum, st)) sum[st]++;
+      });
+      const head = el('div', { class: 'section-head', style: 'margin-bottom:6px' });
+      head.append(el('h3', { style: 'margin:0' }, 'Quick tally · P' + ctx.s.p + ' ' + ctx.eff + ' ' + ctx.subj));
+      const topActs = el('div', { class: 'row', style: 'margin:0;gap:6px' });
+      const saveRest = el('button', { type: 'button', id: 'midTallySaveRestBtn', class: 'primary', style: 'min-height:42px;font-size:13.5px' }, 'Save remaining as not checked');
+      saveRest.onclick = () => {
+        const curT = read(KEYS.tally, {}) || {};
+        const blanks = grp.filter(n => !curT[[ctx.s.w, ctx.s.day, ctx.s.p, n].join('|')]?.state);
+        if (!blanks.length) { $('midTallyStatus').textContent = 'Every pupil already has a saved result.'; return; }
+        saveUndoSnapshot('brief', 'Saved ' + blanks.length + ' blank pupil(s) as not checked');
+        blanks.forEach((n, idx) => setBriefPupilTally(ctx.s, ctx.eff, n, 'unchecked', undefined, true, idx === blanks.length - 1));
+        draw();
+        $('midTallyStatus').textContent = '✓ Saved ' + blanks.length + ' blank pupil(s) as not checked.';
+      };
+      const undoBtn = el('button', { type: 'button', id: 'midTallyUndoBtn', style: 'min-height:42px;font-size:13.5px' }, '↶ Undo');
+      undoBtn.onclick = () => {
+        if (typeof runUndoSnapshot === 'function') runUndoSnapshot();
+        else if ($('briefUndoBtn') && !$('briefUndoBtn').hidden) $('briefUndoBtn').click();
+        draw();
+        $('midTallyStatus').textContent = 'Undid last tally action.';
+      };
+      topActs.append(saveRest, undoBtn);
+      head.append(topActs);
+      panel.append(head);
+      panel.append(el('p', { id: 'midTallySummary', class: 'hint', style: 'margin:0 0 6px;font-weight:600' },
+        sum.got + ' got it · ' + sum.nearly + ' partly · ' + sum.again + ' not yet · ' + sum.absent + ' absent · ' + sum.unchecked + ' not checked'
+      ));
+      const list = el('div', { style: 'display:grid;gap:6px' });
+      const choices = [['got', '✓ Got it'], ['nearly', '~ Partly'], ['again', '× Not yet'], ['absent', 'A Absent'], ['unchecked', '○ Not checked']];
+      grp.forEach(n => {
+        const st = tallies[[ctx.s.w, ctx.s.day, ctx.s.p, n].join('|')]?.state || '';
+        const row = el('div', { class: 'roll-row', 'data-mid-tally-pupil': String(n), style: 'flex-wrap:wrap;gap:6px;padding:6px 8px' });
+        row.append(el('strong', { style: 'min-width:90px' }, pupilTag(n, roster) + ' (P' + n + ')'));
+        const btnsWrap = el('div', { class: 'row', style: 'margin:0;gap:5px;flex-wrap:wrap', role: 'group', 'aria-label': 'Tally for ' + pupilTag(n, roster) });
+        choices.forEach(([val, lbl]) => {
+          const b = el('button', {
+            type: 'button',
+            'data-mid-state': val,
+            'aria-pressed': String(st === val),
+            style: 'min-height:42px;padding:4px 9px;font-size:13.5px;' + (st === val ? 'background:#153e64;color:#fff;border-color:#153e64;font-weight:700' : '')
+          }, lbl);
+          b.onclick = () => {
+            setBriefPupilTally(ctx.s, ctx.eff, n, st === val ? '' : val, undefined, false, true);
+            draw();
+          };
+          btnsWrap.append(b);
+        });
+        row.append(btnsWrap);
+        list.append(row);
+      });
+      panel.append(list, el('p', { id: 'midTallyStatus', class: 'hint', role: 'status', style: 'margin:6px 0 0' }, '1-thumb offline walk-around tally. Tap any state to save immediately.'));
+    };
+    draw();
+  }
+  $('midTallyBtn')?.addEventListener('click', () => midOpen('tally', midQuickTally));
   // Release 17: a plan for the adults actually in the room, for a lesson all three groups share.
   // Each group: first task, who can start alone, where an adult is needed. Clash and "Just me" come from that.
   function arModel(slot, mode){
@@ -32128,7 +32845,9 @@ initPaperworkSection();
       weeklyReportNotes: wkNotesRaw && typeof wkNotesRaw === 'object' ? deepRedactObjectPublic(wkNotesRaw, roster) : null,
       learningWalkNotes: walkNotesRaw && typeof walkNotesRaw === 'object' ? deepRedactObjectPublic(walkNotesRaw, roster) : null,
       missedLastWeek: missedRaw && typeof missedRaw === 'object' ? deepRedactObjectPublic(missedRaw, roster) : null,
-      savedSlips: savedSlipsRaw && typeof savedSlipsRaw === 'object' ? deepRedactObjectPublic(savedSlipsRaw, roster) : null
+      savedSlips: savedSlipsRaw && typeof savedSlipsRaw === 'object' ? deepRedactObjectPublic(savedSlipsRaw, roster) : null,
+      taMoment: (() => { const v = read('mbm_ta_moment_v1', null); return v && typeof v === 'object' && !Array.isArray(v) ? deepRedactObjectPublic(v, roster) : null; })(),
+      packCheck: (() => { const v = read('mbm_pack_check_v1', null); return v && typeof v === 'object' && !Array.isArray(v) && v.sets ? deepRedactObjectPublic(v, roster) : null; })()
     };
   }
 
@@ -32452,7 +33171,7 @@ initPaperworkSection();
   // file this device could not read first: they wait, marked pending, and go on the next good read.
   const SYNC_BASE_IDB_KEY = 'mbm_sync_base_v1';
   const SYNC_STATE_KEY = 'mbm_sync_state_v1';
-  const SYNC_DEVICE_ONLY = new Set([PHONE_SYNC_PREF_KEY, SYNC_PASS_DEVICE_KEY, SYNC_STATE_KEY, TXN_JOURNAL_KEY, 'mbm_vault_last_ts_v1']);
+  const SYNC_DEVICE_ONLY = new Set([PHONE_SYNC_PREF_KEY, SYNC_PASS_DEVICE_KEY, SYNC_STATE_KEY, TXN_JOURNAL_KEY, 'mbm_vault_last_ts_v1', 'mbm_local_pronouns_v1']);
   const SYNC_STAMP_RE = /^(updatedAt|updated|ts|savedAt|modifiedAt|lastSeen|stamp|at|doneAt|exportedAt)$/i;
   const SYNC_READ_FAIL = new Set(['unreadable', 'needs_passphrase', 'unwrap_failed', 'no_valid_file']);
   let syncPollCount = 0;
@@ -32468,6 +33187,7 @@ initPaperworkSection();
     if (!next.pending) { next.since = ''; next.reason = ''; }
     (origSetItem || localStorage.setItem.bind(localStorage))(SYNC_STATE_KEY, JSON.stringify(next));
     renderSyncSafeBox();
+    try { renderEodPlainLine(); } catch (e) {}
     return next;
   }
   function snapshotSyncStores(){
@@ -32875,6 +33595,15 @@ initPaperworkSection();
       mergeMapStore('mbm_learning_walk_notes_v1', data.aaaExtra.learningWalkNotes);
       mergeMapStore('mbm_missed_last_week_v1', data.aaaExtra.missedLastWeek);
       mergeMapStore('mbm_saved_slips_v1', data.aaaExtra.savedSlips);
+      mergeMapStore('mbm_ta_moment_v1', data.aaaExtra.taMoment);
+      if (data.aaaExtra.packCheck && typeof data.aaaExtra.packCheck === 'object' && data.aaaExtra.packCheck.sets) {
+        const curPc = read('mbm_pack_check_v1', { version: 1, sets: {} }) || { version: 1, sets: {} };
+        const nextSets = { ...(curPc.sets || {}) };
+        Object.entries(data.aaaExtra.packCheck.sets).forEach(([k, v]) => {
+          if (!nextSets[k] || tsMs(v) >= tsMs(nextSets[k])) nextSets[k] = v;
+        });
+        write('mbm_pack_check_v1', { version: 1, sets: nextSets });
+      }
     }
 
     // Smart per-date, per-pupil timestamp merge for mbm_reg_attendance_v1 across backup & aaaExtra
@@ -34417,6 +35146,44 @@ initPaperworkSection();
           auditMount.append(card);
         });
       }
+    }
+
+    // Seam 5: What Helps, Observations, Trials & Pupil-Approved Own Words in Pupil 360°
+    if (auditMount) {
+      const wvCard = el('div', { class: 'hub-box', id: 'aaa360VoiceTrialsMount', style: 'padding:8px 10px;margin-top:4px' });
+      wvCard.append(el('h3', { style: 'margin:0 0 6px' }, 'What Works · Observations, Trials & Approved Pupil Voice'));
+      const pObs = (typeof obsRead === 'function' ? obsRead().items : []).filter(x => +x.n === +row.n).sort((a, b) => String(b.ts || b.iso || '').localeCompare(String(a.ts || a.iso || '')));
+      const pTrials = (typeof trRead === 'function' ? trRead().items : []).filter(x => +x.n === +row.n);
+      const pApprovedBv = (typeof bvRead === 'function' ? bvRead().items : []).filter(x => +x.n === +row.n && x.review === true);
+      const pVc = (read('mbm_voice_carry_v1', null)?.items || []).filter(x => +x.n === +row.n);
+      const helpedCounts = {};
+      pObs.forEach(o => (Array.isArray(o.helped) ? o.helped : []).forEach(h => { if (h) helpedCounts[h] = (helpedCounts[h] || 0) + 1; }));
+      const helpedSorted = Object.entries(helpedCounts).sort((a, b) => b[1] - a[1]);
+      if (!pObs.length && !pTrials.length && !pApprovedBv.length && !pVc.length) {
+        wvCard.append(el('p', { class: 'hint', style: 'margin:0' }, 'No observations, trial adjustments or review-approved pupil voice saved yet.'));
+      } else {
+        if (helpedSorted.length) {
+          const hRow = el('div', { class: 'row', style: 'margin:0 0 6px;gap:5px;flex-wrap:wrap' });
+          helpedSorted.slice(0, 6).forEach(([k, c]) => hRow.append(el('span', { class: 'pill' }, '✓ ' + k + ' ×' + c)));
+          wvCard.append(hRow);
+        }
+        const ul = el('ul', { style: 'margin:0;padding-left:18px;font-size:13.5px;display:grid;gap:3px' });
+        pTrials.slice(0, 5).forEach(t => {
+          const stW = t.status === 'established' ? 'Established' : (t.status === 'kept' ? 'Kept' : (t.status === 'stopped' ? 'Stopped' : 'Trial'));
+          ul.append(el('li', {}, '[' + stW + '] ' + t.what + (t.subj ? (' (' + t.subj + ')') : '')));
+        });
+        pObs.slice(0, 4).forEach(o => {
+          ul.append(el('li', {}, (o.iso || String(o.ts || '').slice(0, 10)) + ' · ' + (o.source === 'TA' ? 'TA' : 'Teacher') + (o.subj ? (' · ' + o.subj) : '') + ': ' + (o.saw || o.did || 'Observation')));
+        });
+        pApprovedBv.slice(0, 4).forEach(v => {
+          ul.append(el('li', {}, 'Own words (approved for review' + (v.subj ? (', ' + v.subj) : '') + '): "' + v.text + '"'));
+        });
+        pVc.slice(0, 3).forEach(v => {
+          ul.append(el('li', {}, 'Pupil asked: "' + (v.ask || '') + '"' + (v.reply ? (' → "' + v.reply + '"') : '')));
+        });
+        wvCard.append(ul);
+      }
+      auditMount.append(wvCard);
     }
 
     // Interventions list
@@ -38332,6 +39099,24 @@ initPaperworkSection();
         : (item.state === 'again' ? 'Reteach bridge (Not yet secure)' : 'Quick consolidation (Partly secure)');
 
       const customTaskOverride = String(customTweaks[item.uKey] || '').trim();
+      const lastHelpedObs = typeof obsLastHelped === 'function' ? obsLastHelped(item.n, item.subj) : null;
+      const keptTrials = (typeof trRead === 'function' ? trRead().items : [])
+        .filter(x => +x.n === +item.n && (x.status === 'kept' || x.status === 'established') && (!x.subj || x.subj === item.subj))
+        .map(x => redactPublic(x.what, roster));
+      const vcMatches = (read('mbm_voice_carry_v1', null)?.items || [])
+        .filter(x => +x.n === +item.n && (!x.subj || x.subj === item.subj) && x.ask)
+        .slice(-1)
+        .map(x => redactPublic(x.ask, roster));
+      const bvApproved = (typeof bvRead === 'function' ? bvRead().items : [])
+        .filter(x => +x.n === +item.n && x.review === true && (!x.subj || x.subj === item.subj))
+        .slice(-1)
+        .map(x => redactPublic(x.text, roster));
+      const helpedParts = [];
+      if (lastHelpedObs) helpedParts.push('Offer ' + obsPlainHelped(lastHelpedObs.helped) + ' again');
+      if (keptTrials.length) helpedParts.push('Kept adjustment: ' + keptTrials.slice(0, 2).join('; '));
+      const whatHelpedLine = helpedParts.join(' · ');
+      const pupilVoiceLine = vcMatches[0] ? ('They asked for: "' + vcMatches[0] + '"') : (bvApproved[0] ? ('Their own words: "' + bvApproved[0] + '"') : '');
+      const dignifiedChoices = ['Fix the worked example', 'Sketch & label the key idea', '30-second quiet chat with an adult'];
 
       return {
         ...item,
@@ -38353,7 +39138,11 @@ initPaperworkSection();
         needsEnlarged,
         needsWordBank,
         needsOralOrScribe,
-        iedpStep
+        iedpStep,
+        whatHelpedLine,
+        keptTrials,
+        pupilVoiceLine,
+        dignifiedChoices
       };
     });
   }
@@ -38372,6 +39161,13 @@ initPaperworkSection();
       const iedpHtml = s.iedpStep
         ? ('<div style="font-size:13px;margin-top:6px;padding-top:4px;border-top:1px dashed #64748b"><b>🎯 My personal step while doing this:</b> ' + escapeHTML(s.iedpStep) + '</div>')
         : '';
+      const quietBackHtml = '<div style="font-size:13px;margin:6px 0;padding:6px 8px;border-radius:8px;background:#f0f7fc;border:1px solid #8bb5d6">'
+        + '<b>⚡ Quiet way back in (nothing announced):</b> '
+        + (s.whatHelpedLine ? ('<span><b>What helped last time:</b> ' + escapeHTML(s.whatHelpedLine) + '. </span>') : '')
+        + (s.pupilVoiceLine ? ('<span>' + escapeHTML(s.pupilVoiceLine) + '. </span>') : '')
+        + '<div style="margin-top:4px"><b>Pick how you want to start:</b> '
+        + (s.dignifiedChoices || ['Fix the worked example', 'Sketch & label', '30-sec quiet chat']).map(c => '☐ ' + escapeHTML(c)).join(' &nbsp; ')
+        + '</div></div>';
 
       return '<article class="aaa-arrival-slip' + (s.needsEnlarged ? ' is-enlarged' : '') + '">'
         + '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;border-bottom:1.5px solid #153e64;padding-bottom:4px;margin-bottom:6px">'
@@ -38382,6 +39178,7 @@ initPaperworkSection();
         + '<div style="margin:4px 0"><b>1 · What we covered (1 min read):</b><ul style="margin:3px 0;padding-left:18px">' + ptsHtml + '</ul></div>'
         + wbHtml
         + barHtml
+        + quietBackHtml
         + '<div style="margin:6px 0 3px"><b>2 · Your 4-minute snapshot check:</b> ' + escapeHTML(s.microTaskInstruction) + '</div>'
         + '<div class="aaa-arrival-stem">' + escapeHTML(s.stem) + '<div style="margin-top:10px;border-bottom:1px dotted #334155;height:18px"></div><div style="margin-top:8px;border-bottom:1px dotted #334155;height:18px"></div></div>'
         + iedpHtml
@@ -38422,6 +39219,9 @@ initPaperworkSection();
         + '\n   - Lesson key vocabulary: ' + s.kwTokens.join(', ')
         + '\n   - Lesson sentence stem: "' + s.stem + '"'
         + '\n   - Classroom adaptations: ' + (s.adapts.length ? s.adapts.join('; ') : 'Chunked steps & calm check-in')
+        + (s.whatHelpedLine ? ('\n   - What helped last time / kept adjustments: ' + s.whatHelpedLine) : '')
+        + (s.pupilVoiceLine ? ('\n   - Approved pupil voice cue: ' + s.pupilVoiceLine) : '')
+        + '\n   - Quiet way back in (dignified 3-way start choice, nothing announced): Fix the worked example / Sketch & label / 30-sec quiet chat'
         + (s.iedpStep ? ('\n   - Active IEDP step to weave in: "' + s.iedpStep + '"') : '')
       );
     });
@@ -38438,6 +39238,10 @@ initPaperworkSection();
       count: snaps.length,
       items: snaps.map(s => ({
         uKey: s.uKey,
+        whatHelpedLine: s.whatHelpedLine || '',
+        keptTrials: s.keptTrials || [],
+        pupilVoiceLine: s.pupilVoiceLine || '',
+        dignifiedChoices: s.dignifiedChoices || [],
         pupil: s.anonLabel,
         pupilNum: s.pupilNum,
         pathway: s.publicPath,
@@ -41505,8 +42309,1286 @@ initPaperworkSection();
     setTimeout(() => openTriangulationModal(location.hash === '#register-940' ? 'roll940' : 'triangulate'), 0);
   }
 
+
+  // =========================================================================
+  // Magic #4: "What Works for Pupil N" Story Sheet + Magic #6: Report Prompt Studio & Local Re-Stitcher
+  // =========================================================================
+  const LOCAL_PRONOUNS_KEY = 'mbm_local_pronouns_v1'; // STRICTLY device-local; never synced or backed up!
+  const PRONOUN_SETS = {
+    they: { subj: 'they', Subj: 'They', obj: 'them', Obj: 'Them', poss: 'their', Poss: 'Their', possP: 'theirs', refl: 'themselves', plural: true },
+    she:  { subj: 'she',  Subj: 'She',  obj: 'her',  Obj: 'Her',  poss: 'her',   Poss: 'Her',   possP: 'hers',   refl: 'herself',    plural: false },
+    he:   { subj: 'he',   Subj: 'He',   obj: 'him',  Obj: 'Him',  poss: 'his',   Poss: 'His',   possP: 'his',    refl: 'himself',    plural: false }
+  };
+  function readLocalPronouns(){
+    try { const raw = JSON.parse(localStorage.getItem(LOCAL_PRONOUNS_KEY) || '{}'); return (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {}; } catch (e) { return {}; }
+  }
+  function saveLocalPronoun(n, val){
+    const map = readLocalPronouns();
+    if (PRONOUN_SETS[val]) map[String(n)] = val; else delete map[String(n)];
+    try { localStorage.setItem(LOCAL_PRONOUNS_KEY, JSON.stringify(map)); } catch (e) {}
+  }
+
+  // Aggressive zero-PII local name scrubber: strips EVERY saved name/token from key, class_names, names_list, tracker & profile
+  function scrubAllLocalNames(rawText, roster = buildRoster()){
+    let out = String(rawText == null ? '' : rawText);
+    if (!out) return '';
+    const STOP = new Set(['pupil', 'class', 'group', 'base', 'track', 'summit', 'build', 'grow', 'launch', 'the', 'and', 'for', 'with', 'from', 'that', 'this', 'have', 'been', 'will', 'work', 'step', 'well', 'good', 'needs', 'help', 'lesson', 'week', 'term', 'time', 'check', 'book', 'read', 'write', 'talk', 'show', 'task', 'plan', 'word', 'bank', 'note', 'home', 'days', 'late']);
+    const entries = [];
+    const seen = new Set();
+    const pushTerm = (term, repl, caseSensitive) => {
+      const t = String(term || '').trim();
+      if (!t || t.length < 2) return;
+      if (!caseSensitive && STOP.has(t.toLowerCase())) return;
+      const k = (caseSensitive ? 'CS:' : 'CI:') + t.toLowerCase();
+      if (seen.has(k)) return;
+      seen.add(k);
+      entries.push({ t, repl, cs: !!caseSensitive });
+    };
+    Object.entries(roster.keyByNum || {}).forEach(([n, full]) => {
+      const lbl = String(full || '').trim();
+      if (!lbl || /^(?:pupil\s*|p)?\d+$/i.test(lbl)) return;
+      pushTerm(lbl, '[Pupil ' + n + ']', false);
+      lbl.split(/[\s\-']+/).forEach(tok => { if (tok.length >= 2) pushTerm(tok, '[Pupil ' + n + ']', false); });
+      const ini = roster.initialsByNum?.[n];
+      if (ini && ini.length >= 2 && !/^P\d+$/i.test(ini)) pushTerm(ini, '[Pupil ' + n + ']', true);
+    });
+    // Also read mbm_class_names_v1, mbm_names_list_v1, mbm_catchup_tracker_v1.pupils, mbm_pupil_profile_v1
+    const collectExtraStrings = (val, numHint) => {
+      if (typeof val === 'string') {
+        val.split(/[\r\n,]+/).forEach((line, idx) => {
+          const s = line.trim();
+          if (!s || s.startsWith('#') || /^(?:pupil\s*|p)?\d+$/i.test(s)) return;
+          const repl = numHint ? ('[Pupil ' + numHint + ']') : '[name]';
+          pushTerm(s, repl, false);
+          s.split(/[\s\-']+/).forEach(tok => { if (tok.length >= 2) pushTerm(tok, repl, false); });
+        });
+      } else if (Array.isArray(val)) {
+        val.forEach(x => collectExtraStrings(x, numHint));
+      } else if (val && typeof val === 'object') {
+        Object.entries(val).forEach(([k, v]) => {
+          const nm = /^\d+$/.test(k) ? +k : numHint;
+          if (/^(version|show|adapt|tags|group|tier|route|updatedAt|date|ts)$/i.test(k)) return;
+          collectExtraStrings(v, nm);
+        });
+      }
+    };
+    try {
+      const cnRaw = localStorage.getItem(KEYS.classNames);
+      if (cnRaw) {
+        let parsed = cnRaw;
+        try { parsed = JSON.parse(cnRaw); } catch (e) {}
+        if (typeof parsed === 'string') {
+          parsed.split(/\r?\n/).forEach((line, idx) => {
+            const s = line.trim();
+            if (!s || s.startsWith('#') || /^(?:pupil\s*|p)?\d+$/i.test(s)) return;
+            const n = idx + 1;
+            pushTerm(s, '[Pupil ' + n + ']', false);
+            s.split(/[\s\-']+/).forEach(tok => { if (tok.length >= 2) pushTerm(tok, '[Pupil ' + n + ']', false); });
+          });
+        } else {
+          collectExtraStrings(parsed, 0);
+        }
+      }
+    } catch (e) {}
+    try { collectExtraStrings(read(KEYS.extraNames, []), 0); } catch (e) {}
+    try {
+      const tr = read(KEYS.tracker, null);
+      if (tr && tr.pupils) collectExtraStrings(tr.pupils, 0);
+    } catch (e) {}
+    try {
+      const pr = read(KEYS.profile, null);
+      if (pr && pr.pupils) {
+        Object.entries(pr.pupils).forEach(([n, rec]) => {
+          if (rec && typeof rec.label === 'string') collectExtraStrings(rec.label, +n || 0);
+        });
+      }
+    } catch (e) {}
+
+    // Sort longest first so full names replace before single words
+    entries.sort((a, b) => b.t.length - a.t.length);
+    entries.forEach(({ t, repl, cs }) => {
+      const escRe = t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const re = new RegExp('(^|[^A-Za-z0-9_])' + escRe + '(?=$|[^A-Za-z0-9_])', cs ? 'g' : 'gi');
+      out = out.replace(re, '$1' + repl);
+    });
+    // Final pass through redactPublic
+    out = redactPublic(out, roster);
+    return out;
+  }
+
+  function buildPupilWhatWorksStory(n, opts = {}){
+    const roster = buildRoster();
+    const num = +n || roster.allPupils[0] || 1;
+    const anon = opts.anon !== undefined ? !!opts.anon : isPrivacyShieldActive();
+    const grp = roster.groupByNum[num] || 'GROW';
+    const pubPath = PUBLIC_PATH_MAP[grp] || 'TRACK';
+    const displayName = anon ? ('Pupil ' + num) : localDisplayLabel(num, roster);
+    const clean = txt => anon ? scrubAllLocalNames(txt, roster) : String(txt || '').trim();
+
+    // 1. Honest progress (STRICTLY exclude 'unchecked' from mastery denominator!)
+    const tallies = read(KEYS.tally, {}) || {};
+    let got = 0, gotI = 0, gotWS = 0, nearly = 0, again = 0, absent = 0, unchecked = 0;
+    const bySubj = {};
+    Object.entries(tallies).forEach(([k, r]) => {
+      const parts = k.split('|');
+      if (parts.length < 4 || +parts[3] !== num || !r || !r.state) return;
+      const st = r.state;
+      const subj = r.subj || 'General';
+      if (!bySubj[subj]) bySubj[subj] = { got: 0, checked: 0 };
+      if (st === 'got') {
+        got++; bySubj[subj].got++; bySubj[subj].checked++;
+        if (r.support === 'I') gotI++; else if (r.support === 'WS') gotWS++;
+      } else if (st === 'nearly') { nearly++; bySubj[subj].checked++; }
+      else if (st === 'again') { again++; bySubj[subj].checked++; }
+      else if (st === 'absent') { absent++; }
+      else if (st === 'unchecked') { unchecked++; }
+    });
+    const checked = got + nearly + again;
+    const masteryPct = checked ? Math.round((got / checked) * 100) : null;
+    const strongSubjects = Object.entries(bySubj)
+      .filter(([, c]) => c.checked > 0)
+      .map(([subj, c]) => ({ subj, got: c.got, checked: c.checked, pct: Math.round((c.got / c.checked) * 100) }))
+      .sort((a, b) => b.pct - a.pct || b.checked - a.checked);
+
+    // 2. What helped + standing adaptations + kept/established trials
+    const adapts = pupilAdapt(num, roster).map(a => clean(a));
+    const pObs = (typeof obsRead === 'function' ? obsRead().items : [])
+      .filter(x => +x.n === num)
+      .sort((a, b) => String(b.ts || b.iso || '').localeCompare(String(a.ts || a.iso || '')));
+    const helpMap = {};
+    pObs.forEach(o => (Array.isArray(o.helped) ? o.helped : []).forEach(h => { if (h) helpMap[h] = (helpMap[h] || 0) + 1; }));
+    const whatHelped = Object.entries(helpMap).sort((a, b) => b[1] - a[1]).map(([label, count]) => ({ label: clean(label), count }));
+    const trials = (typeof trRead === 'function' ? trRead().items : [])
+      .filter(x => +x.n === num && (x.status === 'kept' || x.status === 'established'))
+      .map(x => ({ status: x.status, what: clean(x.what), subj: x.subj || '' }));
+
+    // 3. Pupil-approved own words ONLY (review === true strictly enforced!)
+    const approvedVoice = (typeof bvRead === 'function' ? bvRead().items : [])
+      .filter(x => +x.n === num && x.review === true && typeof x.text === 'string' && x.text.trim())
+      .map(x => ({ iso: x.iso || '', subj: x.subj || '', how: x.how || 'typed', text: clean(x.text) }));
+
+    // 4. Triangulated attendance summary
+    const regRaw = read('mbm_reg_attendance_v1', null);
+    let regPresent = 0, regAbsent = 0, regLate = 0, regElsewhere = 0;
+    Object.values(regRaw?.days || {}).forEach(dayMap => {
+      const rr = dayMap && dayMap[String(num)];
+      if (!rr || typeof rr !== 'object') return;
+      const cat = String(rr.cat || '').toUpperCase();
+      if (cat === 'IN' || cat === 'PRESENT') regPresent++;
+      else if (cat === 'LATE') { regPresent++; regLate++; }
+      else if (cat === 'ELSEWHERE' || cat === 'IN_SCHOOL_ELSEWHERE') { regPresent++; regElsewhere++; }
+      else if (cat.startsWith('ABS')) regAbsent++;
+    });
+
+    // 5. Explicit recorded effort ONLY (never inferred!)
+    const effRaw = readEffortLog();
+    const effortRecords = Object.entries(effRaw)
+      .filter(([k, v]) => +k.split('|')[0] === num && v && v.grade)
+      .map(([k, v]) => ({ week: k.split('|')[1] || '', grade: +v.grade, note: clean(v.note || ''), updatedAt: v.updatedAt || '' }))
+      .sort((a, b) => String(b.updatedAt || b.week).localeCompare(String(a.updatedAt || a.week)));
+
+    // 6. Active IEDP targets
+    const plan = window.mbmStep2?.getDisplayPlan?.(num)?.record || { targets: [] };
+    const activeTargets = (plan.targets || []).filter(t => t && t.status === 'active').map(t => ({
+      title: clean(t.title),
+      need: clean(t.need || ''),
+      nextStep: clean((t.steps || []).find(s => s && s.state === 'notyet')?.text || '')
+    }));
+
+    return {
+      n: num,
+      anon,
+      displayName,
+      anonLabel: 'Pupil ' + num,
+      publicPath: pubPath,
+      progress: { got, gotI, gotWS, nearly, again, absent, unchecked, checked, masteryPct, strongSubjects },
+      adapts,
+      whatHelped,
+      trials,
+      recentObs: pObs.slice(0, 4).map(o => ({ iso: o.iso || '', subj: o.subj || '', text: clean(o.saw || o.did || '') })),
+      approvedVoice,
+      attendance: { regPresent, regAbsent, regLate, regElsewhere, talliedAbsent: absent },
+      effortRecords,
+      activeTargets
+    };
+  }
+
+  function storyToDocxSections(st){
+    const effLabels = { 1: 'Outstanding (1)', 2: 'Good (2)', 3: 'Inconsistent (3)', 4: 'Needs support (4)' };
+    const progBullets = [];
+    if (st.progress.checked > 0) {
+      progBullets.push('Checked lessons: ' + st.progress.got + ' of ' + st.progress.checked + ' secure (' + st.progress.masteryPct + '%)' + (st.progress.gotI || st.progress.gotWS ? (' — ' + st.progress.gotI + ' Independent, ' + st.progress.gotWS + ' With support') : '') + '.');
+      if (st.progress.nearly || st.progress.again) progBullets.push('Developing / building: ' + st.progress.nearly + ' partly secure, ' + st.progress.again + ' not yet secure.');
+    } else {
+      progBullets.push('No exit-checked lessons recorded yet.');
+    }
+    if (st.progress.unchecked > 0) progBullets.push('Not checked in room: ' + st.progress.unchecked + ' slot(s) (excluded from progress percentage).');
+    st.progress.strongSubjects.slice(0, 4).forEach(s => progBullets.push(s.subj + ': ' + s.got + '/' + s.checked + ' secure (' + s.pct + '%).'));
+
+    const worksBullets = [];
+    st.whatHelped.slice(0, 6).forEach(h => worksBullets.push('Proven in lessons: ' + h.label + ' (logged ' + h.count + ' time' + (h.count === 1 ? '' : 's') + ').'));
+    st.trials.forEach(t => worksBullets.push((t.status === 'established' ? 'Established access arrangement: ' : 'Kept adjustment: ') + t.what + (t.subj ? (' (' + t.subj + ')') : '') + '.'));
+    st.adapts.forEach(a => worksBullets.push('Standing classroom adaptation: ' + a + '.'));
+    if (!worksBullets.length) worksBullets.push('Calm chunked routines and clear visual steps.');
+
+    const voiceBullets = st.approvedVoice.map(v => (v.iso ? (v.iso + (v.subj ? (' · ' + v.subj) : '') + ': ') : '') + '"' + v.text + '"');
+    const attStr = (st.attendance.regPresent + st.attendance.regAbsent) > 0
+      ? ('Synced register: ' + st.attendance.regPresent + ' present day(s)' + (st.attendance.regLate ? (', ' + st.attendance.regLate + ' late') : '') + (st.attendance.regElsewhere ? (', ' + st.attendance.regElsewhere + ' in-school elsewhere') : '') + ', ' + st.attendance.regAbsent + ' absent day(s).')
+      : ('Lesson attendance: ' + st.attendance.talliedAbsent + ' absent lesson mark(s) recorded.');
+    const effStr = st.effortRecords.length
+      ? st.effortRecords.slice(0, 3).map(e => (e.week ? (e.week + ': ') : '') + (effLabels[e.grade] || ('Grade ' + e.grade)) + (e.note ? (' — ' + e.note) : '')).join('; ')
+      : 'No formal effort grade recorded yet (not inferred).';
+
+    const sections = [
+      { heading: '1. Honest Progress Summary', bullets: progBullets },
+      { heading: '2. What Works Best (Adaptations & Proven Supports)', bullets: worksBullets },
+      { heading: '3. Attendance & Recorded Effort', bullets: [attStr, 'Effort: ' + effStr] }
+    ];
+    if (voiceBullets.length) sections.push({ heading: '4. Pupil\'s Own Words (Approved for Review)', bullets: voiceBullets });
+    if (st.activeTargets.length) {
+      sections.push({
+        heading: (voiceBullets.length ? '5' : '4') + '. Current IEDP Targets & Next Steps',
+        bullets: st.activeTargets.map(t => t.title + (t.nextStep ? (' — Next step: ' + t.nextStep) : ''))
+      });
+    }
+    return sections;
+  }
+
+  function storyToHtmlDocument(st){
+    const esc = escapeHTML;
+    const secs = storyToDocxSections(st);
+    return '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+      + '<meta name="referrer" content="no-referrer">'
+      + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'self\' data:; connect-src \'none\'; font-src \'none\'; object-src \'none\'; frame-src \'none\'; media-src \'none\'; worker-src \'none\'; base-uri \'none\'; form-action \'none\'">'
+      + '<meta name="robots" content="noindex,nofollow"><meta name="author" content="Lesson resource"><meta name="creator" content="Lesson resource">'
+      + '<title>What Works Story Sheet · ' + esc(st.displayName) + '</title>'
+      + '<style>body{margin:0;padding:24px;font:16px/1.55 system-ui,sans-serif;color:#14212b;background:#f8fafc;max-width:780px;margin:auto}'
+      + '.sheet{background:#fff;border:2px solid #153e64;border-radius:12px;padding:22px 26px}'
+      + 'h1{margin:0 0 4px;font-size:24px;color:#153e64}.sub{margin:0 0 14px;color:#475569;font-size:14px}'
+      + 'h2{margin:16px 0 6px;font-size:17px;color:#153e64;border-bottom:1.5px solid #cbd5e1;padding-bottom:3px}'
+      + 'ul{margin:4px 0 8px;padding-left:20px}li{margin:4px 0}footer{margin-top:18px;font-size:13px;color:#475569;border-top:1px solid #cbd5e1;padding-top:8px}'
+      + '@media print{body{background:#fff;padding:0}.sheet{border:none;padding:0}}</style></head><body>'
+      + '<article class="sheet"><h1>What Works for ' + esc(st.displayName) + '</h1>'
+      + '<p class="sub">Pathway: ' + esc(st.publicPath) + ' · Annual Review &amp; Parents\' Evening Story Sheet · ' + esc(dateISO(new Date())) + '</p>'
+      + secs.map(sec => '<h2>' + esc(sec.heading) + '</h2><ul>' + sec.bullets.map(b => '<li>' + esc(b) + '</li>').join('') + '</ul>').join('')
+      + '<footer>Made by Matt · Prepared offline</footer></article></body></html>';
+  }
+
+  let storySheetState = { pupil: 1, anon: false };
+  function renderStorySheetModal(){
+    const roster = buildRoster();
+    const sel = $('aaaStoryPupilSel');
+    if (sel) {
+      sel.replaceChildren();
+      roster.allPupils.forEach(n => {
+        const opt = el('option', { value: String(n) }, (storySheetState.anon ? ('Pupil ' + n) : localDisplayLabel(n, roster)) + ' (' + (PUBLIC_PATH_MAP[roster.groupByNum[n] || 'GROW'] || 'TRACK') + ')');
+        if (n === storySheetState.pupil) opt.selected = true;
+        sel.append(opt);
+      });
+    }
+    const anonBtn = $('aaaStoryAnonBtn');
+    if (anonBtn) {
+      anonBtn.setAttribute('aria-pressed', String(storySheetState.anon));
+      anonBtn.textContent = storySheetState.anon ? 'Labels: Pupil N only' : 'Labels: Local display';
+    }
+    const st = buildPupilWhatWorksStory(storySheetState.pupil, { anon: storySheetState.anon });
+    const mount = $('aaaStoryPreviewMount');
+    if (!mount) return st;
+    mount.replaceChildren();
+    mount.append(el('h3', { style: 'margin:0 0 4px' }, 'What Works for ' + st.displayName + ' · ' + st.publicPath));
+    storyToDocxSections(st).forEach(sec => {
+      mount.append(el('h4', { style: 'margin:10px 0 4px;color:var(--accent)' }, sec.heading));
+      const ul = el('ul', { style: 'margin:0;padding-left:18px;font-size:14px' });
+      sec.bullets.forEach(b => ul.append(el('li', {}, b)));
+      mount.append(ul);
+    });
+    return st;
+  }
+  function openStorySheetModal(pupilNum){
+    const roster = buildRoster();
+    storySheetState.pupil = +pupilNum || roster.allPupils[0] || 1;
+    storySheetState.anon = isPrivacyShieldActive();
+    renderStorySheetModal();
+    const dlg = $('aaaStorySheetDialog');
+    if (dlg && !dlg.open) dlg.showModal();
+  }
+  $('aaaOpenStorySheetBtn')?.addEventListener('click', () => openStorySheetModal());
+  $('storySheetTileLink')?.addEventListener('click', e => { e.preventDefault(); openStorySheetModal(); });
+  $('aaa360StorySheetBtn')?.addEventListener('click', () => { $('aaaPupil360Dialog')?.close(); openStorySheetModal(active360Pupil); });
+  $('aaaStorySheetCloseBtn')?.addEventListener('click', () => $('aaaStorySheetDialog')?.close());
+  $('aaaStoryPupilSel')?.addEventListener('change', e => { storySheetState.pupil = +e.target.value || 1; renderStorySheetModal(); });
+  $('aaaStoryAnonBtn')?.addEventListener('click', () => { storySheetState.anon = !storySheetState.anon; renderStorySheetModal(); });
+  $('aaaStoryDocxBtn')?.addEventListener('click', async () => {
+    const st = buildPupilWhatWorksStory(storySheetState.pupil, { anon: storySheetState.anon });
+    const f = await makeDocxFile('WHAT_WORKS_P' + st.n + '_' + dateStamp(new Date()) + '.docx', 'What Works for ' + st.displayName, storyToDocxSections(st), {
+      subtitle: 'Pathway: ' + st.publicPath + ' · Annual Review & Parents\' Evening Story Sheet · ' + dateISO(new Date()),
+      footer: 'Made by Matt'
+    });
+    downloadFile(f);
+    if ($('aaaStoryStatus')) $('aaaStoryStatus').textContent = '✓ Downloaded Microsoft Word file ' + f.name + '.';
+  });
+  $('aaaStoryHtmlBtn')?.addEventListener('click', () => {
+    const st = buildPupilWhatWorksStory(storySheetState.pupil, { anon: storySheetState.anon });
+    const f = new File([storyToHtmlDocument(st)], 'WHAT_WORKS_P' + st.n + '_' + dateStamp(new Date()) + '.html', { type: 'text/html;charset=utf-8' });
+    downloadFile(f);
+    if ($('aaaStoryStatus')) $('aaaStoryStatus').textContent = '✓ Saved standalone Story Sheet ' + f.name + '.';
+  });
+  $('aaaStoryCopyBtn')?.addEventListener('click', () => {
+    const st = buildPupilWhatWorksStory(storySheetState.pupil, { anon: storySheetState.anon });
+    const txt = ['WHAT WORKS FOR ' + st.displayName + ' (' + st.publicPath + ')', ...storyToDocxSections(st).flatMap(sec => ['', sec.heading, ...sec.bullets.map(b => '- ' + b)])].join('\n');
+    copyText(txt, $('aaaStoryStatus'), '✓ Copied Story Sheet plain text.');
+  });
+  $('aaaStoryPrintBtn')?.addEventListener('click', () => {
+    const st = buildPupilWhatWorksStory(storySheetState.pupil, { anon: storySheetState.anon });
+    const w = window.open('', '_blank', 'noopener,noreferrer');
+    if (w) { w.document.write(storyToHtmlDocument(st)); w.document.close(); setTimeout(() => w.print(), 250); }
+    else { downloadFile(new File([storyToHtmlDocument(st)], 'WHAT_WORKS_P' + st.n + '.html', { type: 'text/html;charset=utf-8' })); }
+  });
+  window.__mbmStorySheet = { build: buildPupilWhatWorksStory, open: openStorySheetModal, toSections: storyToDocxSections, toHtml: storyToHtmlDocument };
+
+  // --- Magic #6: GDPR-Safe Report Prompt Studio + Instant Offline Draft + Local Name/Pronoun Re-Stitcher ---
+  let repStudioState = { scope: 'single', pupil: 1, preset: 'annual', words: 140, manualEffort: '', tab: 'prompt' };
+  const EFFORT_WORDS = { '1': 'Outstanding (Grade 1)', '2': 'Good (Grade 2)', '3': 'Inconsistent (Grade 3)', '4': 'Needs support (Grade 4)' };
+
+  function getReportTargetPupils(){
+    const roster = buildRoster();
+    if (repStudioState.scope === 'single') return [repStudioState.pupil || roster.allPupils[0] || 1];
+    if (repStudioState.scope === 'ALL') return roster.allPupils.slice();
+    return (roster.groups[repStudioState.scope] || []).slice();
+  }
+
+  function buildSafeReportPrompt(opts = {}){
+    const roster = buildRoster();
+    const pupils = opts.pupils || getReportTargetPupils();
+    const preset = opts.preset || repStudioState.preset || 'annual';
+    const words = +(opts.words || repStudioState.words || 140);
+    const manualEffort = opts.manualEffort !== undefined ? String(opts.manualEffort) : String(repStudioState.manualEffort || '');
+    const presetLabel = preset === 'apdr' ? 'Annual Review / SENCO APDR summary'
+      : (preset === 'home' ? 'Short positive update for parents/carers' : 'End-of-Term / Annual school report');
+
+    const lines = [
+      'TASK: Write a warm, honest, plain-English UK ' + presetLabel + ' (~' + words + ' words per pupil) using ONLY the verified evidence below.',
+      'STRICT PRIVACY & HONESTY RULES FOR YOUR WRITING ASSISTANT:',
+      '1. Keep EVERY pupil strictly as [Pupil N] and use placeholder pronouns [they] / [them] / [their] / [themselves] and verb tags like [they is/are] or [has/have] so the teacher can re-stitch names and pronouns offline.',
+      '2. NEVER invent grades, never guess missing effort, and never count unchecked lessons as secure.',
+      '3. If effort is marked "Unstated", do NOT mention an effort grade or claim high/low effort.',
+      '4. Highlight specific strengths, proven supports ("what helped"), and one clear, achievable next step.',
+      '5. Avoid jargon, acronyms, or generic filler.',
+      ''
+    ];
+
+    pupils.forEach((n, idx) => {
+      const st = buildPupilWhatWorksStory(n, { anon: true });
+      const recEff = st.effortRecords[0] ? (EFFORT_WORDS[String(st.effortRecords[0].grade)] + (st.effortRecords[0].note ? (' — ' + st.effortRecords[0].note) : '')) : '';
+      const effLine = recEff || (manualEffort && EFFORT_WORDS[manualEffort] ? (EFFORT_WORDS[manualEffort] + ' (teacher selected)') : 'Unstated (DO NOT invent or guess effort)');
+      lines.push('=== [Pupil ' + n + '] | Pathway: ' + st.publicPath + ' ===');
+      lines.push('- Checked progress: ' + (st.progress.checked ? (st.progress.got + '/' + st.progress.checked + ' secure (' + st.progress.masteryPct + '%) · ' + st.progress.gotI + ' independent, ' + st.progress.gotWS + ' with support' + (st.progress.unchecked ? (' · ' + st.progress.unchecked + ' unchecked excluded') : '')) : 'No checked exit tallies yet'));
+      if (st.progress.strongSubjects.length) {
+        lines.push('- Subject highlights: ' + st.progress.strongSubjects.slice(0, 4).map(s => s.subj + ' ' + s.got + '/' + s.checked + ' (' + s.pct + '%)').join(', '));
+      }
+      lines.push('- Effort: ' + effLine);
+      lines.push('- Attendance: ' + ((st.attendance.regPresent + st.attendance.regAbsent) > 0 ? (st.attendance.regPresent + ' present, ' + st.attendance.regAbsent + ' absent, ' + st.attendance.regLate + ' late, ' + st.attendance.regElsewhere + ' in-school elsewhere') : (st.attendance.talliedAbsent + ' absent lesson mark(s)')));
+      if (st.whatHelped.length) lines.push('- What helped in lessons: ' + st.whatHelped.slice(0, 5).map(h => h.label + ' (×' + h.count + ')').join(', '));
+      if (st.trials.length) lines.push('- Kept / established adjustments: ' + st.trials.map(t => t.what).join('; '));
+      if (st.adapts.length) lines.push('- Standing adaptations: ' + st.adapts.join('; '));
+      if (st.approvedVoice.length) lines.push('- Pupil own words (approved for review): ' + st.approvedVoice.slice(0, 2).map(v => '"' + v.text + '"').join(' | '));
+      if (st.activeTargets.length) lines.push('- Active IEDP target(s): ' + st.activeTargets.map(t => t.title + (t.nextStep ? (' (Next step: ' + t.nextStep + ')') : '')).join('; '));
+      if (idx < pupils.length - 1) lines.push('');
+    });
+
+    // Final guaranteed zero-PII sweep across the entire prompt
+    return scrubAllLocalNames(lines.join('\n'), roster);
+  }
+
+  function buildInstantOfflineDraft(opts = {}){
+    const roster = buildRoster();
+    const pupils = opts.pupils || getReportTargetPupils();
+    const preset = opts.preset || repStudioState.preset || 'annual';
+    const manualEffort = opts.manualEffort !== undefined ? String(opts.manualEffort) : String(repStudioState.manualEffort || '');
+
+    return pupils.map(n => {
+      const st = buildPupilWhatWorksStory(n, { anon: true });
+      const parts = [];
+      const topSubj = st.progress.strongSubjects[0];
+      if (st.progress.checked > 0) {
+        parts.push('[Pupil ' + n + '] [has/have] shown steady engagement across ' + st.progress.checked + ' checked lesson' + (st.progress.checked === 1 ? '' : 's') + ', securing ' + st.progress.got + ' (' + st.progress.masteryPct + '%)' + (topSubj ? (', with particular strength in ' + topSubj.subj) : '') + '.');
+      } else {
+        parts.push('[Pupil ' + n + '] [has/have] been settling into routines on the ' + st.publicPath + ' pathway.');
+      }
+      const effGrade = st.effortRecords[0] ? String(st.effortRecords[0].grade) : manualEffort;
+      if (effGrade && EFFORT_WORDS[effGrade]) {
+        parts.push('Recorded classroom effort [is/are] ' + EFFORT_WORDS[effGrade].toLowerCase() + '.');
+      }
+      const supports = [...st.whatHelped.slice(0, 2).map(h => h.label.toLowerCase()), ...st.trials.slice(0, 2).map(t => t.what), ...st.adapts.slice(0, 2)];
+      if (supports.length) {
+        parts.push('[They] [works/work] most confidently when supported with ' + supports.slice(0, 3).join(', ') + '.');
+      }
+      if (st.approvedVoice.length) {
+        parts.push('In [their] own words, [Pupil ' + n + '] shared: "' + st.approvedVoice[0].text + '".');
+      }
+      if (st.activeTargets.length) {
+        const t = st.activeTargets[0];
+        parts.push('Next, we will build on this by focusing on: ' + (t.nextStep || t.title) + '.');
+      } else {
+        parts.push('Next, [Pupil ' + n + '] will practise applying these strategies with growing independence.');
+      }
+      const heading = preset === 'apdr' ? ('[Pupil ' + n + '] — APDR Review Summary') : (preset === 'home' ? ('[Pupil ' + n + '] — Positive Home Update') : ('[Pupil ' + n + '] — Report Draft'));
+      return scrubAllLocalNames(heading + '\n' + parts.join(' '), roster);
+    }).join('\n\n');
+  }
+
+  function restitchLocalReport(draftText, nameMode = 'first'){
+    const roster = buildRoster();
+    const pronounsMap = readLocalPronouns();
+    const resolveLocalName = n => {
+      const full = String(roster.keyByNum[n] || '').trim();
+      if (!full) return 'Pupil ' + n;
+      if (nameMode === 'full') return full;
+      if (nameMode === 'initials') return roster.initialsByNum[n] || ('P' + n);
+      return full.split(/\s+/)[0] || full;
+    };
+    const applyPronouns = (block, pKey) => {
+      const p = PRONOUN_SETS[pKey] || PRONOUN_SETS.they;
+      let s = block;
+      // Handle explicit verb agreement tokens: [they is/are], [is/are], [has/have], [works/work], [shows/show], [verbS/verbP]
+      s = s.replace(/\[they\s+([A-Za-z]+)\/([A-Za-z]+)\]/g, (_, sg, pl) => p.subj + ' ' + (p.plural ? pl : sg));
+      s = s.replace(/\[They\s+([A-Za-z]+)\/([A-Za-z]+)\]/g, (_, sg, pl) => p.Subj + ' ' + (p.plural ? pl : sg));
+      s = s.replace(/\[([A-Za-z]+)\/([A-Za-z]+)\]/g, (_, sg, pl) => p.plural ? pl : sg);
+      s = s.replace(/\[They\]/g, p.Subj).replace(/\[they\]/g, p.subj)
+           .replace(/\[Them\]/g, p.Obj).replace(/\[them\]/g, p.obj)
+           .replace(/\[Their\]/g, p.Poss).replace(/\[their\]/g, p.poss)
+           .replace(/\[theirs\]/gi, p.possP)
+           .replace(/\[themselves\]/gi, p.refl);
+      return s;
+    };
+    // Process paragraph-by-paragraph so batch reports pick each pupil's own pronoun set
+    const paragraphs = String(draftText || '').split(/\n{2,}/);
+    let lastN = repStudioState.pupil || 1;
+    return paragraphs.map(para => {
+      const m = para.match(/\[?Pupil\s+(\d+)\]?/i);
+      const n = m ? +m[1] : lastN;
+      lastN = n;
+      let out = applyPronouns(para, pronounsMap[String(n)] || 'they');
+      out = out.replace(/\[Pupil\s+(\d+)\]/gi, (_, numStr) => resolveLocalName(+numStr));
+      out = out.replace(/\bPupil\s+(\d+)\b/g, (_, numStr) => resolveLocalName(+numStr));
+      return out;
+    }).join('\n\n');
+  }
+
+  function renderReportStudio(){
+    const roster = buildRoster();
+    const pSel = $('aaaRepPupilSel');
+    if (pSel) {
+      pSel.replaceChildren();
+      roster.allPupils.forEach(n => {
+        const opt = el('option', { value: String(n) }, localDisplayLabel(n, roster) + ' (P' + n + ')');
+        if (n === repStudioState.pupil) opt.selected = true;
+        pSel.append(opt);
+      });
+      pSel.hidden = repStudioState.scope !== 'single';
+    }
+    if ($('aaaRepScopeSel')) $('aaaRepScopeSel').value = repStudioState.scope;
+    if ($('aaaRepPresetSel')) $('aaaRepPresetSel').value = repStudioState.preset;
+    if ($('aaaRepLengthSel')) $('aaaRepLengthSel').value = String(repStudioState.words);
+
+    // Honest effort status & chips
+    const targets = getReportTargetPupils();
+    const effMeta = $('aaaRepEffortMeta');
+    if (effMeta) {
+      if (targets.length === 1) {
+        const st = buildPupilWhatWorksStory(targets[0], { anon: true });
+        effMeta.textContent = st.effortRecords.length
+          ? ('✓ Explicit recorded effort found: ' + EFFORT_WORDS[String(st.effortRecords[0].grade)] + ' (used automatically)')
+          : 'No effort grade recorded for Pupil ' + targets[0] + ' — pick an honest chip below or leave unstated (prompt forbids guessing):';
+      } else {
+        effMeta.textContent = 'Batch mode (' + targets.length + ' pupils): recorded effort grades are used where logged; fallback below applies only if selected:';
+      }
+    }
+    document.querySelectorAll('#aaaRepEffortChips button[data-rep-effort]').forEach(b => {
+      const on = b.dataset.repEffort === String(repStudioState.manualEffort || '');
+      b.setAttribute('aria-pressed', String(on));
+      b.style.background = on ? '#153e64' : '';
+      b.style.color = on ? '#fff' : '';
+    });
+
+    const promptText = buildSafeReportPrompt();
+    if ($('aaaRepPromptBox')) $('aaaRepPromptBox').value = promptText;
+    // Verify 0 local names leaked into prompt
+    const leaked = [];
+    Object.values(roster.keyByNum || {}).forEach(full => {
+      const s = String(full || '').trim();
+      if (!s || /^(?:pupil\s*|p)?\d+$/i.test(s)) return;
+      s.split(/[\s\-']+/).filter(w => w.length >= 2).forEach(w => {
+        if (new RegExp('(^|[^A-Za-z0-9_])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?=$|[^A-Za-z0-9_])', 'i').test(promptText)) leaked.push(w);
+      });
+    });
+    if ($('aaaRepScrubBadge')) {
+      $('aaaRepScrubBadge').textContent = leaked.length ? ('⚠ Check scrubbed text') : '✓ 0 local names in prompt';
+    }
+    if ($('aaaRepOfflineBox')) $('aaaRepOfflineBox').value = buildInstantOfflineDraft();
+
+    // Render per-pupil local-only pronoun selectors in Re-Stitcher
+    const pMount = $('aaaRepPronounMount');
+    if (pMount) {
+      const pMap = readLocalPronouns();
+      pMount.replaceChildren();
+      targets.slice(0, 12).forEach(n => {
+        const wrap = el('label', { style: 'display:inline-flex;align-items:center;gap:4px;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:3px 7px' });
+        wrap.append(document.createTextNode(localDisplayLabel(n, roster) + ':'));
+        const sel = el('select', { 'data-pronoun-pupil': String(n), style: 'width:auto;min-height:30px;font-size:13px;padding:2px 4px' });
+        [['they', 'they/them'], ['she', 'she/her'], ['he', 'he/him']].forEach(([val, lbl]) => {
+          const o = el('option', { value: val }, lbl);
+          if ((pMap[String(n)] || 'they') === val) o.selected = true;
+          sel.append(o);
+        });
+        sel.onchange = () => {
+          saveLocalPronoun(n, sel.value);
+          if ($('aaaRepStitchInput')?.value.trim()) {
+            $('aaaRepStitchOutput').value = restitchLocalReport($('aaaRepStitchInput').value, $('aaaRepNameModeSel')?.value || 'first');
+          }
+        };
+        wrap.append(sel);
+        pMount.append(wrap);
+      });
+    }
+
+    ['prompt', 'offline', 'stitch'].forEach(t => {
+      const btn = $('aaaRepTab' + t.charAt(0).toUpperCase() + t.slice(1));
+      const pane = $('aaaRepPane' + t.charAt(0).toUpperCase() + t.slice(1));
+      if (btn) btn.setAttribute('aria-pressed', String(repStudioState.tab === t));
+      if (pane) pane.hidden = repStudioState.tab !== t;
+    });
+  }
+
+  function openReportPromptModal(pupilNum){
+    const roster = buildRoster();
+    if (pupilNum) { repStudioState.scope = 'single'; repStudioState.pupil = +pupilNum; }
+    else if (!roster.allPupils.includes(repStudioState.pupil)) { repStudioState.pupil = roster.allPupils[0] || 1; }
+    renderReportStudio();
+    const dlg = $('aaaReportPromptDialog');
+    if (dlg && !dlg.open) dlg.showModal();
+  }
+
+  $('aaaOpenReportStudioBtn')?.addEventListener('click', () => openReportPromptModal());
+  $('reportStudioTileLink')?.addEventListener('click', e => { e.preventDefault(); openReportPromptModal(); });
+  $('aaa360ReportPromptBtn')?.addEventListener('click', () => { $('aaaPupil360Dialog')?.close(); openReportPromptModal(active360Pupil); });
+  $('aaaReportPromptCloseBtn')?.addEventListener('click', () => $('aaaReportPromptDialog')?.close());
+  $('aaaRepScopeSel')?.addEventListener('change', e => { repStudioState.scope = e.target.value; renderReportStudio(); });
+  $('aaaRepPupilSel')?.addEventListener('change', e => { repStudioState.pupil = +e.target.value || 1; renderReportStudio(); });
+  $('aaaRepPresetSel')?.addEventListener('change', e => { repStudioState.preset = e.target.value; renderReportStudio(); });
+  $('aaaRepLengthSel')?.addEventListener('change', e => { repStudioState.words = +e.target.value || 140; renderReportStudio(); });
+  document.querySelectorAll('#aaaRepEffortChips button[data-rep-effort]').forEach(b => {
+    b.addEventListener('click', () => { repStudioState.manualEffort = b.dataset.repEffort || ''; renderReportStudio(); });
+  });
+  document.querySelectorAll('[data-rep-tab]').forEach(b => {
+    b.addEventListener('click', () => { repStudioState.tab = b.dataset.repTab; renderReportStudio(); });
+  });
+  $('aaaRepCopyPromptBtn')?.addEventListener('click', () => copyText($('aaaRepPromptBox')?.value || '', $('aaaRepStatus'), '✓ Copied zero-PII prompt for your writing assistant.'));
+  $('aaaRepSavePromptBtn')?.addEventListener('click', () => {
+    const f = new File([($('aaaRepPromptBox')?.value || '') + '\n'], 'SAFE_REPORT_PROMPT_' + dateStamp(new Date()) + '.txt', { type: 'text/plain;charset=utf-8' });
+    downloadFile(f);
+    if ($('aaaRepStatus')) $('aaaRepStatus').textContent = '✓ Saved ' + f.name + ' (Pupil N safe).';
+  });
+  $('aaaRepCopyOfflineBtn')?.addEventListener('click', () => copyText($('aaaRepOfflineBox')?.value || '', $('aaaRepStatus'), '✓ Copied offline Pupil-N draft.'));
+  $('aaaRepSendToStitchBtn')?.addEventListener('click', () => {
+    const draft = $('aaaRepOfflineBox')?.value || '';
+    if ($('aaaRepStitchInput')) $('aaaRepStitchInput').value = draft;
+    if ($('aaaRepStitchOutput')) $('aaaRepStitchOutput').value = restitchLocalReport(draft, $('aaaRepNameModeSel')?.value || 'first');
+    repStudioState.tab = 'stitch';
+    renderReportStudio();
+    if ($('aaaRepStatus')) $('aaaRepStatus').textContent = '✓ Draft re-stitched locally with names & pronouns.';
+  });
+  $('aaaRepDoStitchBtn')?.addEventListener('click', () => {
+    const out = restitchLocalReport($('aaaRepStitchInput')?.value || '', $('aaaRepNameModeSel')?.value || 'first');
+    if ($('aaaRepStitchOutput')) $('aaaRepStitchOutput').value = out;
+    if ($('aaaRepStatus')) $('aaaRepStatus').textContent = '✓ Re-stitched locally on this device.';
+  });
+  $('aaaRepNameModeSel')?.addEventListener('change', () => {
+    if ($('aaaRepStitchInput')?.value.trim()) {
+      $('aaaRepStitchOutput').value = restitchLocalReport($('aaaRepStitchInput').value, $('aaaRepNameModeSel').value);
+    }
+  });
+  $('aaaRepStitchCopyBtn')?.addEventListener('click', () => copyText($('aaaRepStitchOutput')?.value || '', $('aaaRepStatus'), '✓ Copied re-stitched report.'));
+  const exportReportTextToDocx = async (text, filename, heading) => {
+    const blocks = String(text || '').trim().split(/\n{2,}/).filter(Boolean);
+    const secs = blocks.map((b, i) => {
+      const ls = b.split(/\n/);
+      return ls.length > 1 ? { heading: ls[0], paragraphs: ls.slice(1) } : { heading: i === 0 ? heading : '', paragraphs: [b] };
+    });
+    const f = await makeDocxFile(filename, heading, secs.length ? secs : [{ paragraphs: [''] }], {
+      subtitle: 'Prepared offline · ' + dateISO(new Date()),
+      footer: 'Made by Matt'
+    });
+    downloadFile(f);
+    if ($('aaaRepStatus')) $('aaaRepStatus').textContent = '✓ Downloaded native Word file ' + f.name + '.';
+    return f;
+  };
+  $('aaaRepOfflineDocxBtn')?.addEventListener('click', () => exportReportTextToDocx($('aaaRepOfflineBox')?.value || '', 'PUPIL_REPORT_DRAFT_' + dateStamp(new Date()) + '.docx', 'Pupil Report Draft (Pupil N)'));
+  $('aaaRepStitchDocxBtn')?.addEventListener('click', () => exportReportTextToDocx($('aaaRepStitchOutput')?.value || '', 'PUPIL_REPORT_' + dateStamp(new Date()) + '.docx', 'Pupil Report'));
+  $('aaaRepStitchHtmlBtn')?.addEventListener('click', () => {
+    const txt = $('aaaRepStitchOutput')?.value || '';
+    const html = '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="author" content="Lesson resource"><meta name="creator" content="Lesson resource"><title>Pupil Report</title><style>body{font:16px/1.6 system-ui,sans-serif;max-width:740px;margin:24px auto;padding:0 16px;color:#14212b}footer{margin-top:24px;font-size:13px;color:#475569}</style></head><body><h1>Pupil Report</h1>'
+      + txt.split(/\n{2,}/).map(p => '<p>' + escapeHTML(p).replace(/\n/g, '<br>') + '</p>').join('')
+      + '<footer>Made by Matt</footer></body></html>';
+    const f = new File([html], 'PUPIL_REPORT_' + dateStamp(new Date()) + '.html', { type: 'text/html;charset=utf-8' });
+    downloadFile(f);
+    if ($('aaaRepStatus')) $('aaaRepStatus').textContent = '✓ Saved ' + f.name + '.';
+  });
+  window.__mbmReportStudio = {
+    open: openReportPromptModal,
+    scrubAllLocalNames,
+    buildSafeReportPrompt,
+    buildInstantOfflineDraft,
+    restitchLocalReport,
+    saveLocalPronoun,
+    readLocalPronouns
+  };
+
+
+  // =========================================================================
+  // Secret School-PC & Classroom Hardware Wizard Tricks (#7, #8, #10, #11)
+  // =========================================================================
+
+  // --- Trick #11 (Part 2): Wireless Clicker Stage Control & Calm Visual Pause ---
+  let boardVisualPauseOn = false;
+  function stepBoardStage(delta){
+    const idx = Math.max(0, CALM_STAGES.indexOf(owlState.stage));
+    const nextIdx = (idx + delta + CALM_STAGES.length) % CALM_STAGES.length;
+    owlState.stage = CALM_STAGES[nextIdx];
+    owlState.stageSetAt = new Date().toISOString();
+    saveOwlState();
+    renderBoardScaffolds();
+    return owlState.stage;
+  }
+  function toggleBoardVisualPause(forceState){
+    boardVisualPauseOn = typeof forceState === 'boolean' ? forceState : !boardVisualPauseOn;
+    const ov = $('boardVisualPauseOverlay');
+    if (ov) ov.hidden = !boardVisualPauseOn;
+    broadcastBoardLiveState();
+    return boardVisualPauseOn;
+  }
+  $('boardResumeFromPauseBtn')?.addEventListener('click', () => toggleBoardVisualPause(false));
+  window.__mbmBoardClicker = {
+    nextStage: () => stepBoardStage(1),
+    prevStage: () => stepBoardStage(-1),
+    togglePause: toggleBoardVisualPause,
+    isPaused: () => boardVisualPauseOn
+  };
+
+  // --- Trick #7: Dual-Screen Interactive Whiteboard Pupil Board Pop-Out + Live Remote + Screen Wake Lock ---
+  let boardPopoutWin = null;
+  let boardLiveBc = null;
+  let boardWakeSentinel = null;
+  let boardSoundState = { active: false, levelPct: 12, zone: 'Calm & Quiet', color: '#0f766e' };
+
+  try {
+    if ('BroadcastChannel' in window) boardLiveBc = new BroadcastChannel('mbm_board_live_v1');
+  } catch (e) {}
+
+  async function requestBoardWakeLock(){
+    try {
+      if (!navigator.wakeLock || typeof navigator.wakeLock.request !== 'function') return false;
+      if (boardWakeSentinel && !boardWakeSentinel.released) return true;
+      boardWakeSentinel = await navigator.wakeLock.request('screen');
+      boardWakeSentinel.addEventListener?.('release', () => {
+        if ($('boardWakeBadge')) $('boardWakeBadge').hidden = true;
+      });
+      if ($('boardWakeBadge')) $('boardWakeBadge').hidden = false;
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+  async function releaseBoardWakeLock(){
+    try {
+      if (boardWakeSentinel && !boardWakeSentinel.released) await boardWakeSentinel.release();
+    } catch (e) {}
+    boardWakeSentinel = null;
+    if ($('boardWakeBadge')) $('boardWakeBadge').hidden = true;
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && ($('boardDialog')?.open || (boardPopoutWin && !boardPopoutWin.closed))) {
+      requestBoardWakeLock();
+    }
+  });
+
+  function buildBoardLiveSnapshot(){
+    const safe = (t, fb) => sanitizeBoardText(String(t || ''), fb || '');
+    const activeVoiceBtn = document.querySelector('#boardDialog .voice-grid button[aria-pressed="true"]');
+    return {
+      type: 'mbm_board_live_state',
+      ts: Date.now(),
+      heading: safe($('boardHeading')?.textContent, 'Classroom board'),
+      timerLabel: safe($('boardTimerLabel')?.textContent, 'Lesson timer'),
+      digits: String($('boardDigits')?.textContent || '05:00').replace(/[^0-9:]/g, '') || '05:00',
+      barPct: $('boardBarFill')?.style?.width || '100%',
+      stage: CALM_STAGES.includes(owlState.stage) ? owlState.stage : 'Arrival',
+      chunks: owlState.chunks.map((c, i) => ({ text: safe(c, DEFAULT_CHUNKS[i]), done: !!owlState.chunkDone[i] })),
+      keyWords: safe(owlState.keyWords, 'Ready · Safe · One step at a time'),
+      stem: safe(owlState.stem, 'Check your answer in the same colour, on the same page.'),
+      nnt: [0, 1, 2].map(i => safe($('nntText' + i)?.textContent, '')),
+      voice: safe(activeVoiceBtn?.dataset?.voice || activeVoiceBtn?.textContent || 'Silent solo', 'Silent solo'),
+      paused: !!boardVisualPauseOn,
+      sound: { ...boardSoundState }
+    };
+  }
+
+  function broadcastBoardLiveState(){
+    const snap = buildBoardLiveSnapshot();
+    try { boardLiveBc?.postMessage(snap); } catch (e) {}
+    try {
+      if (boardPopoutWin && !boardPopoutWin.closed) {
+        boardPopoutWin.postMessage(snap, '*');
+      }
+    } catch (e) {}
+    return snap;
+  }
+
+  function buildPupilBoardPopoutHtml(initialSnap){
+    const initJson = JSON.stringify(initialSnap || buildBoardLiveSnapshot()).replace(/</g, '\\u003c');
+    return '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+      + '<meta name="robots" content="noindex,nofollow"><meta name="author" content="Lesson resource"><meta name="creator" content="Lesson resource">'
+      + '<title>Made by Matt · Pupil Board (Projector Safe)</title>'
+      + '<style>'
+      + '*{box-sizing:border-box}body{margin:0;padding:24px 32px;font:22px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;background:#0b1f33;color:#f8fafc;min-height:100vh;display:flex;flex-direction:column;gap:18px}'
+      + '.top{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:2px solid rgba(255,255,255,.16);padding-bottom:12px}'
+      + '.badge{background:#155e75;color:#ecfeff;padding:6px 14px;border-radius:999px;font-weight:700;font-size:18px}'
+      + '.stage{background:#f59e0b;color:#111827;padding:8px 18px;border-radius:999px;font-weight:800;font-size:22px}'
+      + '.grid{display:grid;grid-template-columns:1.1fr 1.3fr;gap:20px;flex:1}'
+      + '.card{background:#132c47;border:2px solid rgba(148,163,184,.35);border-radius:18px;padding:20px 24px}'
+      + '.digits{font-size:clamp(72px,10vw,136px);font-weight:800;letter-spacing:.04em;text-align:center;line-height:1.05;margin:10px 0}'
+      + '.bar{height:16px;background:rgba(255,255,255,.15);border-radius:999px;overflow:hidden}.bar-fill{height:100%;background:#38bdf8;transition:width .3s linear}'
+      + 'ul{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:10px}li{padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.08);font-size:22px}li.done{opacity:.55;text-decoration:line-through;background:rgba(34,197,94,.16)}'
+      + '.nnt{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.nnt-c{background:#132c47;border:1.5px solid rgba(148,163,184,.35);border-radius:14px;padding:12px 16px}.nnt-c small{display:block;color:#7dd3fc;font-weight:700;font-size:15px}'
+      + '.pause{position:fixed;inset:0;background:rgba(9,24,40,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;z-index:20}'
+      + '.pause[hidden]{display:none}.sound{background:#132c47;border:1.5px solid rgba(148,163,184,.35);border-radius:14px;padding:10px 16px}.sound[hidden]{display:none}'
+      + '.sbar{height:16px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:6px}.sfill{height:100%;transition:width .12s linear,background .2s ease}'
+      + 'footer{font-size:15px;color:#94a3b8;display:flex;justify-content:space-between}</style></head><body>'
+      + '<div id="pauseOv" class="pause" hidden><div style="font-size:56px;font-weight:800;margin-bottom:14px">🫧 Calm Pause</div><div style="font-size:30px;max-width:740px;color:#dbeafe">Pens resting · Feet flat · Steady breath in for 4, hold 2, out for 6.</div></div>'
+      + '<header class="top"><div><div style="font-size:15px;color:#7dd3fc;font-weight:700">Made by Matt · Projector Safe</div><h1 id="pbHeading" style="margin:2px 0 0;font-size:32px"></h1></div><div style="display:flex;gap:12px;align-items:center"><span id="pbVoice" class="badge"></span><span id="pbStage" class="stage"></span></div></header>'
+      + '<div class="grid"><section class="card" style="display:flex;flex-direction:column;justify-content:center"><div id="pbTimerLbl" style="text-align:center;color:#93c5fd;font-weight:700"></div><div id="pbDigits" class="digits"></div><div class="bar"><div id="pbBar" class="bar-fill"></div></div></section>'
+      + '<section class="card"><div style="font-size:18px;color:#7dd3fc;font-weight:700">Task steps</div><ul id="pbChunks"></ul><div style="margin-top:16px;padding-top:12px;border-top:1px solid rgba(255,255,255,.15)"><div id="pbKw" style="font-weight:700;color:#bae6fd"></div><div id="pbStem" style="margin-top:6px;font-style:italic"></div></div></section></div>'
+      + '<div class="nnt"><div class="nnt-c"><small>1 · NOW</small><div id="pbN0"></div></div><div class="nnt-c"><small>2 · NEXT</small><div id="pbN1"></div></div><div class="nnt-c"><small>3 · THEN</small><div id="pbN2"></div></div></div>'
+      + '<div id="pbSoundBox" class="sound" hidden><div style="display:flex;justify-content:space-between;font-size:18px;font-weight:700"><span>Classroom sound check</span><span id="pbSoundZone"></span></div><div class="sbar"><div id="pbSoundFill" class="sfill"></div></div></div>'
+      + '<footer><span>Zero pupil data displayed</span><span>Live synced from teacher desk</span></footer>'
+      + '<script>(function(){'
+      + 'const $=id=>document.getElementById(id);'
+      + 'function render(s){if(!s||s.type!=="mbm_board_live_state")return;'
+      + '$("pbHeading").textContent=s.heading||"Classroom board";$("pbTimerLbl").textContent=s.timerLabel||"Lesson timer";'
+      + '$("pbDigits").textContent=s.digits||"05:00";$("pbBar").style.width=s.barPct||"100%";'
+      + '$("pbStage").textContent=s.stage||"Arrival";$("pbVoice").textContent="Voice: "+(s.voice||"Silent solo");'
+      + '$("pbKw").textContent="Key words: "+(s.keyWords||"");$("pbStem").textContent=s.stem||"";'
+      + 'const ul=$("pbChunks");ul.textContent="";(s.chunks||[]).forEach((c,i)=>{const li=document.createElement("li");if(c.done)li.className="done";li.textContent=(c.done?"✓ ":"")+(i+1)+". "+(c.text||"");ul.appendChild(li);});'
+      + '(s.nnt||[]).forEach((t,i)=>{const el=$("pbN"+i);if(el)el.textContent=t||"";});'
+      + '$("pauseOv").hidden=!s.paused;'
+      + 'const sb=$("pbSoundBox");if(s.sound&&s.sound.active){sb.hidden=false;$("pbSoundZone").textContent=s.sound.zone||"";$("pbSoundFill").style.width=(s.sound.levelPct||10)+"%";$("pbSoundFill").style.background=s.sound.color||"#0f766e";}else{sb.hidden=true;}'
+      + '}'
+      + 'render(' + initJson + ');'
+      + 'try{if("BroadcastChannel"in window){const bc=new BroadcastChannel("mbm_board_live_v1");bc.onmessage=e=>render(e.data);}}catch(e){}'
+      + 'window.addEventListener("message",e=>render(e.data));'
+      + '})();<\/script></body></html>';
+  }
+
+  async function openPupilBoardPopout(){
+    let feat = 'width=1280,height=720,menubar=no,toolbar=no,location=no,status=no';
+    try {
+      if (typeof window.getScreenDetails === 'function') {
+        const det = await window.getScreenDetails();
+        const ext = (det?.screens || []).find(s => !s.isPrimary) || det?.currentScreen;
+        if (ext) {
+          feat = 'left=' + Math.round(ext.availLeft || 0) + ',top=' + Math.round(ext.availTop || 0)
+            + ',width=' + Math.round(ext.availWidth || 1280) + ',height=' + Math.round(ext.availHeight || 720)
+            + ',menubar=no,toolbar=no,location=no,status=no';
+        }
+      }
+    } catch (e) {}
+    try {
+      boardPopoutWin = window.open('', 'mbm_pupil_board_2nd', feat);
+      if (boardPopoutWin && boardPopoutWin.document) {
+        const snap = buildBoardLiveSnapshot();
+        boardPopoutWin.document.open();
+        boardPopoutWin.document.write(buildPupilBoardPopoutHtml(snap));
+        boardPopoutWin.document.close();
+        await requestBoardWakeLock();
+        broadcastBoardLiveState();
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+  function closePupilBoardPopout(){
+    try { if (boardPopoutWin && !boardPopoutWin.closed) boardPopoutWin.close(); } catch (e) {}
+    boardPopoutWin = null;
+  }
+  $('boardPopoutBtn')?.addEventListener('click', () => { openPupilBoardPopout(); });
+  // Periodically sync countdown digits when board is open and running
+  setInterval(() => {
+    if ($('boardDialog')?.open && (boardPopoutWin && !boardPopoutWin.closed || boardLiveBc)) {
+      broadcastBoardLiveState();
+    }
+  }, 1000);
+  ['nntSelect0', 'nntSelect1', 'nntSelect2', 'boardStartPauseBtn', 'boardPlusMinBtn', 'boardResetBtn'].forEach(id => {
+    $(id)?.addEventListener('click', () => setTimeout(broadcastBoardLiveState, 40));
+    $(id)?.addEventListener('change', () => setTimeout(broadcastBoardLiveState, 40));
+  });
+  document.querySelectorAll('#boardDialog .voice-grid button, #boardDialog .board-presets button').forEach(b => {
+    b.addEventListener('click', () => setTimeout(broadcastBoardLiveState, 40));
+  });
+  window.__mbmBoardPopout = {
+    open: openPupilBoardPopout,
+    close: closePupilBoardPopout,
+    snapshot: buildBoardLiveSnapshot,
+    broadcast: broadcastBoardLiveState,
+    buildHtml: buildPupilBoardPopoutHtml,
+    requestWakeLock: requestBoardWakeLock,
+    releaseWakeLock: releaseBoardWakeLock,
+    isWakeLocked: () => !!(boardWakeSentinel && !boardWakeSentinel.released)
+  };
+
+  // --- Trick #8a: Calm Classroom Sound Meter (Web Audio AnalyserNode, strictly in-RAM) ---
+  let soundMeterActive = false, soundStream = null, soundCtx = null, soundAnalyser = null, soundRafId = 0;
+  function classifySoundZone(pct){
+    if (pct < 42) return { zone: 'Calm & Quiet', color: '#0f766e' };
+    if (pct < 74) return { zone: 'Steady Buzz', color: '#1d4ed8' };
+    return { zone: 'Too Loud — Pause', color: '#b45309' };
+  }
+  function stopBoardSoundMeter(){
+    soundMeterActive = false;
+    if (soundRafId) { cancelAnimationFrame(soundRafId); soundRafId = 0; }
+    try { soundStream?.getTracks?.().forEach(t => t.stop()); } catch (e) {}
+    soundStream = null;
+    try { soundCtx?.close?.(); } catch (e) {}
+    soundCtx = null; soundAnalyser = null;
+    boardSoundState = { active: false, levelPct: 0, zone: 'Off', color: '#0f766e' };
+    if ($('boardSoundMeterBox')) $('boardSoundMeterBox').hidden = true;
+    if ($('boardSoundMeterBtn')) {
+      $('boardSoundMeterBtn').setAttribute('aria-pressed', 'false');
+      $('boardSoundMeterBtn').textContent = '🎚️ Sound meter: Off';
+    }
+    broadcastBoardLiveState();
+  }
+  async function startBoardSoundMeter(){
+    const box = $('boardSoundMeterBox'), btn = $('boardSoundMeterBtn'), st = $('boardSoundStatus');
+    if (box) box.hidden = false;
+    if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+      if (st) st.textContent = 'Microphone access is unavailable on this browser.';
+      return false;
+    }
+    try {
+      soundStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      const AC = window.AudioContext || window.webkitAudioContext;
+      soundCtx = new AC();
+      const src = soundCtx.createMediaStreamSource(soundStream);
+      soundAnalyser = soundCtx.createAnalyser();
+      soundAnalyser.fftSize = 256;
+      src.connect(soundAnalyser);
+      soundMeterActive = true;
+      if (btn) { btn.setAttribute('aria-pressed', 'true'); btn.textContent = '🎚️ Sound meter: On'; }
+      if (st) st.textContent = 'Live in-memory room check active — zero audio is recorded or saved.';
+      const buf = new Uint8Array(soundAnalyser.fftSize);
+      let lastBc = 0;
+      const tick = () => {
+        if (!soundMeterActive || !soundAnalyser) return;
+        soundAnalyser.getByteTimeDomainData(buf);
+        let sumSq = 0;
+        for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; sumSq += v * v; }
+        const rms = Math.sqrt(sumSq / buf.length);
+        const sens = (+($('boardSoundSensSlider')?.value || 100)) / 100;
+        const pct = Math.max(6, Math.min(100, Math.round(rms * 340 * sens)));
+        const cls = classifySoundZone(pct);
+        boardSoundState = { active: true, levelPct: pct, zone: cls.zone, color: cls.color };
+        if ($('boardSoundBarFill')) { $('boardSoundBarFill').style.width = pct + '%'; $('boardSoundBarFill').style.background = cls.color; }
+        if ($('boardSoundZoneLabel')) $('boardSoundZoneLabel').textContent = cls.zone;
+        const now = Date.now();
+        if (now - lastBc > 220) { lastBc = now; broadcastBoardLiveState(); }
+        soundRafId = requestAnimationFrame(tick);
+      };
+      tick();
+      return true;
+    } catch (e) {
+      if (st) st.textContent = 'Microphone permission declined or no microphone detected.';
+      stopBoardSoundMeter();
+      return false;
+    }
+  }
+  $('boardSoundMeterBtn')?.addEventListener('click', () => {
+    if (soundMeterActive) stopBoardSoundMeter(); else startBoardSoundMeter();
+  });
+  window.__mbmSoundMeter = { start: startBoardSoundMeter, stop: stopBoardSoundMeter, classify: classifySoundZone, isActive: () => soundMeterActive };
+
+  // --- Trick #8b: Instant Zero-Driver USB Visualiser / Document Camera + Freeze-Frame + Live Ink ---
+  const VIS_INKS = {
+    navy:  { label: 'Navy Ink',        color: '#153e64', width: 4, alpha: 1 },
+    teal:  { label: 'Teal Ink',        color: '#0f766e', width: 4, alpha: 1 },
+    amber: { label: 'Amber Highlight', color: '#f59e0b', width: 16, alpha: 0.35 },
+    black: { label: 'Black Ink',       color: '#0f172a', width: 4, alpha: 1 }
+  };
+  let visStream = null;
+  let visState = { rotate: 0, zoom: 1, mirror: false, contrast: false, frozen: false, ink: 'navy', strokes: [] };
+  let visDrawing = false, visCurrentStroke = null;
+
+  function applyVisTransform(){
+    const vid = $('visVideo'), frz = $('visFrozenCanvas');
+    const tf = 'rotate(' + visState.rotate + 'deg) scale(' + (visState.mirror ? -visState.zoom : visState.zoom) + ',' + visState.zoom + ')';
+    const flt = visState.contrast ? 'grayscale(1) contrast(1.85) brightness(1.08)' : 'none';
+    if (vid) { vid.style.transform = tf; vid.style.filter = flt; }
+    if (frz) { frz.style.transform = tf; frz.style.filter = flt; }
+    if ($('visRotateBtn')) $('visRotateBtn').textContent = '↻ Rotate (' + visState.rotate + '°)';
+    if ($('visZoomVal')) $('visZoomVal').textContent = visState.zoom.toFixed(1) + '×';
+    if ($('visMirrorBtn')) { $('visMirrorBtn').setAttribute('aria-pressed', String(visState.mirror)); $('visMirrorBtn').textContent = '⇆ Mirror: ' + (visState.mirror ? 'On' : 'Off'); }
+    if ($('visContrastBtn')) { $('visContrastBtn').setAttribute('aria-pressed', String(visState.contrast)); $('visContrastBtn').textContent = '◐ Worksheet Contrast: ' + (visState.contrast ? 'On' : 'Off'); }
+    if ($('visFreezeBtn')) { $('visFreezeBtn').setAttribute('aria-pressed', String(visState.frozen)); $('visFreezeBtn').textContent = visState.frozen ? '▶ Unfreeze Live' : '❄️ Freeze Frame'; }
+  }
+  function resizeVisCanvas(){
+    const c = $('visDrawCanvas'), wrap = $('visStageWrap');
+    if (!c || !wrap) return;
+    const w = Math.max(640, wrap.clientWidth || 960), h = Math.max(360, wrap.clientHeight || 540);
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; redrawVisInk(); }
+  }
+  function redrawVisInk(){
+    const c = $('visDrawCanvas');
+    if (!c) return;
+    const ctx = c.getContext('2d');
+    if (!ctx) return;
+    ctx.clearRect(0, 0, c.width, c.height);
+    visState.strokes.forEach(s => {
+      if (!s.pts || s.pts.length < 2) return;
+      const spec = VIS_INKS[s.ink] || VIS_INKS.navy;
+      ctx.save();
+      ctx.globalAlpha = spec.alpha;
+      ctx.strokeStyle = spec.color;
+      ctx.lineWidth = spec.width;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      s.pts.forEach((pt, idx) => {
+        const x = pt[0] * c.width, y = pt[1] * c.height;
+        if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.restore();
+    });
+  }
+  function stopVisStream(){
+    try { visStream?.getTracks?.().forEach(t => t.stop()); } catch (e) {}
+    visStream = null;
+    if ($('visVideo')) $('visVideo').srcObject = null;
+  }
+  async function populateVisCameras(){
+    const sel = $('visCameraSel');
+    if (!sel || !navigator.mediaDevices?.enumerateDevices) return [];
+    try {
+      const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+      const prev = sel.value;
+      sel.replaceChildren();
+      if (!devs.length) {
+        sel.append(el('option', { value: '' }, 'No camera detected'));
+        return [];
+      }
+      devs.forEach((d, idx) => {
+        sel.append(el('option', { value: d.deviceId }, d.label || ('Camera ' + (idx + 1))));
+      });
+      const ext = devs.find(d => /usb|doc|visual|hue|ipevo|elmo|aver|external/i.test(d.label || ''));
+      if (prev && devs.some(d => d.deviceId === prev)) sel.value = prev;
+      else if (ext) sel.value = ext.deviceId;
+      return devs;
+    } catch (e) { return []; }
+  }
+  async function startVisCamera(deviceId){
+    stopVisStream();
+    const st = $('visStatus');
+    if (!navigator.mediaDevices?.getUserMedia) {
+      if (st) st.textContent = 'Camera API unavailable on this browser. You can still draw on the ink canvas.';
+      return false;
+    }
+    try {
+      const videoConstraint = deviceId ? { deviceId: { exact: deviceId }, width: { ideal: 1920 }, height: { ideal: 1080 } } : { width: { ideal: 1920 }, height: { ideal: 1080 } };
+      visStream = await navigator.mediaDevices.getUserMedia({ video: videoConstraint, audio: false });
+      const vid = $('visVideo');
+      if (vid) { vid.srcObject = visStream; await vid.play().catch(() => {}); }
+      visState.frozen = false;
+      if ($('visFrozenCanvas')) $('visFrozenCanvas').hidden = true;
+      if (vid) vid.hidden = false;
+      applyVisTransform();
+      await populateVisCameras();
+      if (st) st.textContent = '✓ Live camera running (100% local in browser — zero upload).';
+      return true;
+    } catch (e) {
+      if (st) st.textContent = 'No USB visualiser / camera available or permission declined. Ink canvas remains ready.';
+      return false;
+    }
+  }
+  function toggleVisFreeze(){
+    const vid = $('visVideo'), frz = $('visFrozenCanvas');
+    visState.frozen = !visState.frozen;
+    if (visState.frozen && frz) {
+      frz.width = vid?.videoWidth || 1280;
+      frz.height = vid?.videoHeight || 720;
+      const fctx = frz.getContext('2d');
+      if (fctx) {
+        if (vid && vid.videoWidth > 0) fctx.drawImage(vid, 0, 0, frz.width, frz.height);
+        else { fctx.fillStyle = '#f8fafc'; fctx.fillRect(0, 0, frz.width, frz.height); }
+      }
+      frz.hidden = false;
+      if (vid) vid.hidden = true;
+      if ($('visStatus')) $('visStatus').textContent = '❄️ Frame frozen — you can remove the pupil book and keep annotating.';
+    } else {
+      if (frz) frz.hidden = true;
+      if (vid) vid.hidden = false;
+      if ($('visStatus')) $('visStatus').textContent = '▶ Live view resumed.';
+    }
+    applyVisTransform();
+    return visState.frozen;
+  }
+  function setVisInk(inkKey){
+    if (!VIS_INKS[inkKey]) return;
+    visState.ink = inkKey;
+    document.querySelectorAll('[data-vis-ink]').forEach(b => {
+      const on = b.dataset.visInk === inkKey;
+      b.setAttribute('aria-pressed', String(on));
+      b.style.background = on ? '#153e64' : '';
+      b.style.color = on ? '#fff' : '';
+    });
+  }
+  function rotateVis(){ visState.rotate = (visState.rotate + 90) % 360; applyVisTransform(); return visState.rotate; }
+  function clearVisInk(){ visState.strokes = []; redrawVisInk(); }
+  function openVisualiserModal(){
+    const dlg = $('aaaVisualiserDialog');
+    if (!dlg) return;
+    applyVisTransform();
+    if (!dlg.open) dlg.showModal();
+    resizeVisCanvas();
+    populateVisCameras();
+  }
+  function closeVisualiserModal(){
+    stopVisStream();
+    const dlg = $('aaaVisualiserDialog');
+    if (dlg?.open) dlg.close();
+  }
+  $('boardOpenVisualiserBtn')?.addEventListener('click', openVisualiserModal);
+  $('aidOpenVisualiserBtn')?.addEventListener('click', openVisualiserModal);
+  $('visualiserTileLink')?.addEventListener('click', e => { e.preventDefault(); openVisualiserModal(); });
+  $('aaaVisualiserCloseBtn')?.addEventListener('click', closeVisualiserModal);
+  $('aaaVisualiserDialog')?.addEventListener('close', stopVisStream);
+  $('visStartBtn')?.addEventListener('click', () => startVisCamera($('visCameraSel')?.value || ''));
+  $('visCameraSel')?.addEventListener('change', e => { if (visStream) startVisCamera(e.target.value); });
+  $('visRotateBtn')?.addEventListener('click', rotateVis);
+  $('visZoomRange')?.addEventListener('input', e => { visState.zoom = Math.max(1, Math.min(3, (+e.target.value || 10) / 10)); applyVisTransform(); });
+  $('visMirrorBtn')?.addEventListener('click', () => { visState.mirror = !visState.mirror; applyVisTransform(); });
+  $('visContrastBtn')?.addEventListener('click', () => { visState.contrast = !visState.contrast; applyVisTransform(); });
+  $('visFreezeBtn')?.addEventListener('click', toggleVisFreeze);
+  document.querySelectorAll('[data-vis-ink]').forEach(b => b.addEventListener('click', () => setVisInk(b.dataset.visInk)));
+  $('visUndoBtn')?.addEventListener('click', () => { visState.strokes.pop(); redrawVisInk(); });
+  $('visClearBtn')?.addEventListener('click', clearVisInk);
+  $('visSnapBtn')?.addEventListener('click', () => {
+    const out = document.createElement('canvas');
+    out.width = 1280; out.height = 720;
+    const ctx = out.getContext('2d');
+    if (!ctx) return;
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, out.width, out.height);
+    const src = (visState.frozen && $('visFrozenCanvas')) ? $('visFrozenCanvas') : $('visVideo');
+    if (src && ((src.videoWidth || src.width) > 0)) {
+      ctx.save();
+      ctx.translate(out.width / 2, out.height / 2);
+      ctx.rotate(visState.rotate * Math.PI / 180);
+      ctx.scale(visState.mirror ? -visState.zoom : visState.zoom, visState.zoom);
+      if (visState.contrast) ctx.filter = 'grayscale(1) contrast(1.85) brightness(1.08)';
+      ctx.drawImage(src, -out.width / 2, -out.height / 2, out.width, out.height);
+      ctx.restore();
+    }
+    if ($('visDrawCanvas')) ctx.drawImage($('visDrawCanvas'), 0, 0, out.width, out.height);
+    out.toBlob(blob => {
+      if (!blob) return;
+      const f = new File([blob], 'VISUALISER_SNAP_' + dateStamp(new Date()) + '.png', { type: 'image/png' });
+      downloadFile(f);
+      if ($('visStatus')) $('visStatus').textContent = '✓ Saved snapshot ' + f.name + '.';
+    }, 'image/png');
+  });
+  const visCanvas = $('visDrawCanvas');
+  if (visCanvas) {
+    const relPt = e => {
+      const r = visCanvas.getBoundingClientRect();
+      return [Math.max(0, Math.min(1, (e.clientX - r.left) / (r.width || 1))), Math.max(0, Math.min(1, (e.clientY - r.top) / (r.height || 1)))];
+    };
+    visCanvas.addEventListener('pointerdown', e => {
+      resizeVisCanvas();
+      visDrawing = true;
+      visCurrentStroke = { ink: visState.ink, pts: [relPt(e)] };
+      visState.strokes.push(visCurrentStroke);
+      try { visCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    visCanvas.addEventListener('pointermove', e => {
+      if (!visDrawing || !visCurrentStroke) return;
+      visCurrentStroke.pts.push(relPt(e));
+      redrawVisInk();
+    });
+    const endDraw = () => { visDrawing = false; visCurrentStroke = null; };
+    visCanvas.addEventListener('pointerup', endDraw);
+    visCanvas.addEventListener('pointercancel', endDraw);
+  }
+  window.__mbmVisualiser = {
+    open: openVisualiserModal,
+    close: closeVisualiserModal,
+    getState: () => ({ ...visState, inks: Object.values(VIS_INKS).map(x => x.label) }),
+    rotate: rotateVis,
+    toggleFreeze: toggleVisFreeze,
+    setInk: setVisInk,
+    clearInk: clearVisInk
+  };
+
+  // --- Trick #10: School-IT-Safe "Morning Desk Cockpit" .bat Launcher Pack ---
+  const MY_TOOLS_LIVE_URL = 'https://madebymatt.uk/Lessons/kits/class_tools/My_tools.html';
+  function toCrlf(lines){ return lines.join('\r\n') + '\r\n'; }
+  function cleanWinPath(raw){
+    const s = String(raw || '%USERPROFILE%\\Downloads').replace(/[\r\n"&|<>^;]/g, '').trim();
+    return s || '%USERPROFILE%\\Downloads';
+  }
+  function buildCockpitFilesList(opts = {}){
+    const customDir = cleanWinPath(opts.folder || $('ckCustomFolderInp')?.value);
+    const pick = {
+      myTools: opts.myTools !== undefined ? !!opts.myTools : ($('ckOptMyTools')?.checked !== false),
+      taView:  opts.taView  !== undefined ? !!opts.taView  : ($('ckOptTaView')?.checked !== false),
+      extend:  opts.extend  !== undefined ? !!opts.extend  : ($('ckOptExtend')?.checked !== false),
+      clone:   opts.clone   !== undefined ? !!opts.clone   : ($('ckOptClone')?.checked !== false),
+      folders: opts.folders !== undefined ? !!opts.folders : ($('ckOptFolders')?.checked !== false),
+      pdfSafe: opts.pdfSafe !== undefined ? !!opts.pdfSafe : ($('ckOptPdfSafe')?.checked !== false),
+      equip:   opts.equip   !== undefined ? !!opts.equip   : ($('ckOptEquip')?.checked !== false)
+    };
+    const files = [];
+    const addTxt = (name, lines) => files.push(new File([toCrlf(lines)], name, { type: 'text/plain;charset=utf-8' }));
+
+    if (pick.myTools) {
+      addTxt('01_Launch_My_Tools_AppMode.bat', [
+        '@echo off',
+        'rem Made by Matt - School-IT-Safe Launcher (Signed built-in Windows Edge only)',
+        'start "" msedge --app=' + MY_TOOLS_LIVE_URL
+      ]);
+    }
+    if (pick.taView) {
+      addTxt('02_Launch_TA_View_AppMode.bat', [
+        '@echo off',
+        'rem Made by Matt - TA View (#ta) clean App Mode window',
+        'start "" msedge --app=' + MY_TOOLS_LIVE_URL + '#ta'
+      ]);
+    }
+    if (pick.extend) {
+      addTxt('03_Whiteboard_Extend_Screens.bat', [
+        '@echo off',
+        'rem Made by Matt - Switch interactive whiteboard to Extended desktop',
+        '%SystemRoot%\\System32\\DisplaySwitch.exe /extend'
+      ]);
+    }
+    if (pick.clone) {
+      addTxt('04_Whiteboard_Duplicate_Screens.bat', [
+        '@echo off',
+        'rem Made by Matt - Switch interactive whiteboard to Duplicate mirror mode',
+        '%SystemRoot%\\System32\\DisplaySwitch.exe /clone'
+      ]);
+    }
+    if (pick.folders) {
+      addTxt('05_Open_Morning_Desk_Folders.bat', [
+        '@echo off',
+        'rem Made by Matt - Open Downloads and Morning Desk folder in File Explorer',
+        'explorer.exe "%USERPROFILE%\\Downloads"',
+        'if exist "' + customDir + '" explorer.exe "' + customDir + '"'
+      ]);
+    }
+    if (pick.pdfSafe) {
+      addTxt('06_Open_PDF_Set_Safe.bat', [
+        '@echo off',
+        'setlocal enabledelayedexpansion',
+        'rem Made by Matt - Safe interactive PDF opener (always asks confirmation first)',
+        'set "TARGET=' + customDir + '"',
+        'echo.',
+        'echo Looking for PDFs in: %TARGET%',
+        'if not exist "%TARGET%" (',
+        '  echo Folder not found. Edit TARGET inside this file if needed.',
+        '  pause',
+        '  exit /b 0',
+        ')',
+        'dir /b "%TARGET%\\*.pdf" 2>nul',
+        'echo.',
+        'set /p "CONFIRM=Open all listed PDFs in your default viewer? [Y/N]: "',
+        'if /I not "%CONFIRM%"=="Y" (',
+        '  echo Cancelled. No files opened.',
+        '  exit /b 0',
+        ')',
+        'for %%F in ("%TARGET%\\*.pdf") do start "" "%%~fF"',
+        'endlocal'
+      ]);
+    }
+    if (pick.equip) {
+      addTxt('07_Classroom_Equipment_Menu.bat', [
+        '@echo off',
+        'title Made by Matt - Classroom Equipment Menu',
+        ':menu',
+        'cls',
+        'echo ============================================',
+        'echo   Made by Matt - Classroom Equipment Menu',
+        'echo ============================================',
+        'echo   1. Open My tools (Edge App Mode)',
+        'echo   2. Whiteboard: Extend screens',
+        'echo   3. Whiteboard: Duplicate screens',
+        'echo   4. Volume Mixer (sndvol.exe)',
+        'echo   5. Calculator (calc.exe)',
+        'echo   6. Screen Snip (ms-screenclip)',
+        'echo   Q. Quit',
+        'echo.',
+        'set /p "CH=Choose 1-6 or Q: "',
+        'if "%CH%"=="1" start "" msedge --app=' + MY_TOOLS_LIVE_URL,
+        'if "%CH%"=="2" %SystemRoot%\\System32\\DisplaySwitch.exe /extend',
+        'if "%CH%"=="3" %SystemRoot%\\System32\\DisplaySwitch.exe /clone',
+        'if "%CH%"=="4" start "" sndvol.exe',
+        'if "%CH%"=="5" start "" calc.exe',
+        'if "%CH%"=="6" start "" explorer.exe ms-screenclip:',
+        'if /I "%CH%"=="Q" exit /b 0',
+        'goto menu'
+      ]);
+    }
+    addTxt('README_IT_SAFE.txt', [
+      'Made by Matt - Morning Desk Cockpit Launcher Pack (School-IT-Safe)',
+      '==================================================================',
+      '',
+      'All .bat files in this pack are plain readable text using ONLY built-in signed Windows utilities:',
+      '- msedge (Microsoft Edge App Mode)',
+      '- DisplaySwitch.exe (/extend and /clone)',
+      '- explorer.exe (local folder browsing & ms-screenclip:)',
+      '- sndvol.exe (Windows Volume Mixer)',
+      '- calc.exe (Windows Calculator)',
+      '',
+      'Security guarantees:',
+      '- Zero administrator privileges required',
+      '- Zero execution-policy changes or policy overrides',
+      '- Zero registry modifications or background services',
+      '- Zero external downloads or network uploads',
+      '- Every file can be inspected in Notepad before running.'
+    ]);
+    return files;
+  }
+  async function buildCockpitZipFile(opts = {}){
+    const files = buildCockpitFilesList(opts);
+    return await makeZip(files, 'MBM_School_Cockpit.zip');
+  }
+  function openCockpitModal(){
+    const dlg = $('aaaCockpitDialog');
+    if (dlg && !dlg.open) dlg.showModal();
+  }
+  $('aaaOpenCockpitModalBtn')?.addEventListener('click', openCockpitModal);
+  $('cockpitTileLink')?.addEventListener('click', e => { e.preventDefault(); openCockpitModal(); });
+  $('aaaCockpitCloseBtn')?.addEventListener('click', () => $('aaaCockpitDialog')?.close());
+  $('aaaDownloadCockpitZipBtn')?.addEventListener('click', async () => {
+    const zip = await buildCockpitZipFile();
+    downloadFile(zip);
+    if ($('aaaCockpitStatus')) $('aaaCockpitStatus').textContent = '✓ Downloaded ' + zip.name + ' (inspect any .bat in Notepad; zero admin rights needed).';
+  });
+  window.__mbmCockpit = { open: openCockpitModal, buildFiles: buildCockpitFilesList, buildZip: buildCockpitZipFile };
+
   window.aaaHooks = {
     applyMorningTuck,
+    openVisualiserModal,
+    openCockpitModal,
+    openStorySheetModal,
+    openReportPromptModal,
     updateDataHealthUI,
     computeCohortStats,
     buildCoverSupplySheetHTML,
