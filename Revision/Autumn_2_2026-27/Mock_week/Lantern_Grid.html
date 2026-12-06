@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lantern Grid</title>
+<style>
+:root{--ink:#eaf0f8;--soft:#aab6c8;--bg:#0c1424;--panel:#17233c;--line:#34466a;--go:#46dd8c;--warn:#ffb83d;--acc:#6db3ff;--gold:#ffd66b;--fs:19px}
+*{box-sizing:border-box}
+body{margin:0;font:var(--fs)/1.5 Verdana,Tahoma,Arial,sans-serif;color:var(--ink);background:var(--bg);text-align:left}
+body.big{--fs:23px}
+body.light{--ink:#1d2430;--soft:#525d6c;--bg:#f4edd8;--panel:#fffdf7;--line:#c3cad3;--go:#19633f;--warn:#8a4b00;--acc:#1c4f8f;--gold:#7a5600}
+header{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:8px 16px;background:#060b16;color:#fff}
+header h1{font-size:1.1em;margin:0 auto 0 0}
+button{font:inherit;cursor:pointer}
+header button,.btn{font-size:.85em;padding:8px 14px;border-radius:10px;border:2px solid #fff;background:transparent;color:#fff;min-height:44px;min-width:44px}
+.btn{border-color:var(--line);color:var(--ink);background:var(--panel)}
+.btn.main{border-color:var(--go);color:var(--go);font-weight:bold}
+.btn:hover,header button:hover{border-color:var(--acc)}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+header button[aria-pressed=true]{background:#fff;color:#060b16;font-weight:bold}
+.lv{font-size:1.1em!important;padding:4px 12px!important}
+main{max-width:1040px;margin:0 auto;padding:14px 16px 70px}
+.how{color:var(--soft);margin:0 0 12px}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:16px 20px;margin:0 0 14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.msg{border:2px solid var(--line);border-radius:10px;padding:8px 14px;margin:10px 0;min-height:2.6em}
+.msg.ok{border-color:var(--go);color:var(--go);font-weight:bold}
+.msg.hint{border-color:var(--warn);color:var(--warn)}
+h2{margin:0 0 8px;font-size:1.25em}
+footer{position:fixed;left:0;right:0;bottom:0;background:#060b16;color:#c9d2e0;font-size:.75em;padding:6px 16px;display:flex;gap:14px}
+footer a{color:#fff}
+#end{display:none}
+#end.on{display:block}
+@media print{header,footer,.noprint{display:none!important}body{background:#fff;color:#000}}
+#grid{display:grid;gap:8px;margin:10px 0;width:max-content;max-width:100%}
+.cell{width:76px;height:76px;border-radius:14px;border:3px solid var(--line);background:#101a2e;font-size:38px;line-height:1;display:flex;align-items:center;justify-content:center;color:#3b4a66}
+body.light .cell{background:#e3dcc6;color:#9a927c}
+.cell.on{background:#ffd66b;border-color:#c79a1b;color:#5a3d00;box-shadow:0 0 18px rgba(255,214,107,.55)}
+body.light .cell.on{box-shadow:none;background:#ffcf4a}
+.cell.tip{outline:5px dashed var(--warn);outline-offset:2px}
+@media(max-width:520px){.cell{width:56px;height:56px;font-size:28px}}
+</style>
+</head>
+<body>
+<header>
+<h1>Lantern Grid</h1>
+<span id="lvwrap" role="group" aria-label="Choose your symbol">
+<button class="lv" data-l="d" aria-label="Diamond" aria-pressed="false">◆</button>
+<button class="lv" data-l="t" aria-label="Triangle" aria-pressed="false">▲</button>
+<button class="lv" data-l="s" aria-label="Star" aria-pressed="false">★</button>
+</span>
+<button id="bAa" aria-pressed="false">Aa bigger</button>
+<button id="bLight" aria-pressed="false">Cream page</button>
+</header>
+<main>
+<p class="how"><b>How it works:</b> Press a lantern. It and its neighbours flip. Light them all.</p>
+<div id="app"><div class="card"><div class="row"><span id="stat" aria-live="polite"></span></div>
+<div id="grid" role="grid" aria-label="Lantern grid. Arrow keys move, Enter presses."></div>
+<div class="row"><button class="btn" id="bHint">Show me one to press</button><button class="btn" id="bUndo">Undo</button><button class="btn" id="bReset">Start this board again</button><button class="btn" id="bNew">New board</button></div>
+<div class="msg" id="msg" aria-live="polite">Lit lanterns show 🏮. Dark ones show a dot.</div></div></div>
+<div id="end" class="card" role="status" aria-live="polite"><h2 id="endT"></h2><p id="endP"></p>
+<div class="row noprint"><button class="btn main" id="bAgain">Go again</button><a class="btn" href="Loose_End_Challenges.html" style="text-decoration:none;display:inline-flex;align-items:center">Pick something else</a></div></div>
+</main>
+<footer><span>Made by Matt</span><span>Nothing is saved or sent.</span></footer>
+<script>
+"use strict";
+var S={get:function(k,d){try{var v=sessionStorage.getItem('le_'+k);return v===null?d:v}catch(e){return d}},set:function(k,v){try{sessionStorage.setItem('le_'+k,v)}catch(e){}}};
+var LVL=S.get('lvl','t'),_lvCb=null,_againCb=null;
+function $(i){return document.getElementById(i)}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function rnd(n){return Math.floor(Math.random()*n)}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=rnd(i+1),t=a[i];a[i]=a[j];a[j]=t}return a}
+function paintLv(){[].forEach.call(document.querySelectorAll('.lv'),function(b){b.setAttribute('aria-pressed',b.dataset.l===LVL?'true':'false')})}
+function tog(id,cls,key){var b=$(id);function p(on){document.body.classList.toggle(cls,on);b.setAttribute('aria-pressed',on?'true':'false')}p(S.get(key,'0')==='1');b.onclick=function(){var on=!document.body.classList.contains(cls);p(on);S.set(key,on?'1':'0')}}
+tog('bAa','big','big');tog('bLight','light','light');
+[].forEach.call(document.querySelectorAll('.lv'),function(b){b.onclick=function(){LVL=b.dataset.l;S.set('lvl',LVL);paintLv();hideEnd();if(_lvCb)_lvCb()}});paintLv();
+function showEnd(t,p){$('endT').textContent=t;$('endP').textContent=p||'';$('end').classList.add('on');$('bAgain').focus()}
+function hideEnd(){$('end').classList.remove('on')}
+$('bAgain').onclick=function(){hideEnd();if(_againCb)_againCb()};
+function start(fn){_lvCb=fn;_againCb=fn;fn()}
+var N,st,par,start0,par0,moves,hist,done;
+function sz(){return LVL==='d'?3:LVL==='t'?4:5}
+function flip(a,i){var r=Math.floor(i/N),c=i%N;[[0,0],[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){var rr=r+d[0],cc=c+d[1];if(rr>=0&&rr<N&&cc>=0&&cc<N){a[rr*N+cc]=!a[rr*N+cc]}})}
+function gen(){N=sz();do{st=[];par=[];for(var i=0;i<N*N;i++){st.push(true);par.push(false)}var k=LVL==='d'?3:LVL==='t'?5:8;shuffle(st.map(function(_,i){return i})).slice(0,k).forEach(function(i){flip(st,i);par[i]=true})}while(st.every(Boolean));start0=st.slice();par0=par.slice();moves=0;hist=[];done=false;draw(true);say('Lit lanterns show 🏮. Dark ones show a dot.','')}
+function say(t,c){var m=$('msg');m.textContent=t;m.className='msg'+(c?' '+c:'')}
+function draw(rebuild){var g=$('grid');if(rebuild){g.textContent='';g.style.gridTemplateColumns='repeat('+N+',auto)';for(var i=0;i<N*N;i++){(function(i){var b=el('button','cell');b.setAttribute('role','gridcell');b.onclick=function(){press(i)};b.onkeydown=function(e){var r=Math.floor(i/N),c=i%N,t=null;if(e.key==='ArrowRight'&&c<N-1)t=i+1;if(e.key==='ArrowLeft'&&c>0)t=i-1;if(e.key==='ArrowDown'&&r<N-1)t=i+N;if(e.key==='ArrowUp'&&r>0)t=i-N;if(t!==null){e.preventDefault();g.children[t].focus()}};g.appendChild(b)})(i)}}
+for(var j=0;j<N*N;j++){var b=g.children[j];b.className='cell'+(st[j]?' on':'');b.textContent=st[j]?'🏮':'·';b.setAttribute('aria-label','Row '+(Math.floor(j/N)+1)+' column '+(j%N+1)+(st[j]?' lit':' dark'))}
+var dark=st.filter(function(x){return !x}).length;$('stat').textContent='Presses: '+moves+'   Dark lanterns left: '+dark}
+function press(i,silent){if(done)return;flip(st,i);par[i]=!par[i];if(!silent){hist.push(i);moves++}draw();if(st.every(Boolean)){done=true;var best=par0.filter(Boolean).length;say('All lit.','ok');showEnd('Every lantern is lit 🏮','You did it in '+moves+' presses. It can be done in '+best+'. New board, or try a bigger symbol?')}else if(!silent)say('Keep going. Each press flips a plus shape.','')}
+$('bHint').onclick=function(){if(done)return;var c=[];par.forEach(function(p,i){if(p)c.push(i)});if(!c.length)return;var i=c[rnd(c.length)],b=$('grid').children[i];b.classList.add('tip');b.focus();say('Try the lantern with the dashed ring.','hint')};
+$('bUndo').onclick=function(){if(done||!hist.length)return;var i=hist.pop();flip(st,i);par[i]=!par[i];moves--;draw();say('One press undone.','')};
+$('bReset').onclick=function(){hideEnd();st=start0.slice();par=par0.slice();moves=0;hist=[];done=false;draw();say('Back to the start of this board.','')};
+$('bNew').onclick=function(){hideEnd();gen()};
+start(gen);
+</script>
+</body>
+</html>

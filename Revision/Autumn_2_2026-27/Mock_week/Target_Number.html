@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Target Number</title>
+<style>
+:root{--ink:#eaf0f8;--soft:#aab6c8;--bg:#0c1424;--panel:#17233c;--line:#34466a;--go:#46dd8c;--warn:#ffb83d;--acc:#6db3ff;--gold:#ffd66b;--fs:19px}
+*{box-sizing:border-box}
+body{margin:0;font:var(--fs)/1.5 Verdana,Tahoma,Arial,sans-serif;color:var(--ink);background:var(--bg);text-align:left}
+body.big{--fs:23px}
+body.light{--ink:#1d2430;--soft:#525d6c;--bg:#f4edd8;--panel:#fffdf7;--line:#c3cad3;--go:#19633f;--warn:#8a4b00;--acc:#1c4f8f;--gold:#7a5600}
+header{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:8px 16px;background:#060b16;color:#fff}
+header h1{font-size:1.1em;margin:0 auto 0 0}
+button{font:inherit;cursor:pointer}
+header button,.btn{font-size:.85em;padding:8px 14px;border-radius:10px;border:2px solid #fff;background:transparent;color:#fff;min-height:44px;min-width:44px}
+.btn{border-color:var(--line);color:var(--ink);background:var(--panel)}
+.btn.main{border-color:var(--go);color:var(--go);font-weight:bold}
+.btn:hover,header button:hover{border-color:var(--acc)}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+header button[aria-pressed=true]{background:#fff;color:#060b16;font-weight:bold}
+.lv{font-size:1.1em!important;padding:4px 12px!important}
+main{max-width:1040px;margin:0 auto;padding:14px 16px 70px}
+.how{color:var(--soft);margin:0 0 12px}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:16px 20px;margin:0 0 14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.msg{border:2px solid var(--line);border-radius:10px;padding:8px 14px;margin:10px 0;min-height:2.6em}
+.msg.ok{border-color:var(--go);color:var(--go);font-weight:bold}
+.msg.hint{border-color:var(--warn);color:var(--warn)}
+h2{margin:0 0 8px;font-size:1.25em}
+footer{position:fixed;left:0;right:0;bottom:0;background:#060b16;color:#c9d2e0;font-size:.75em;padding:6px 16px;display:flex;gap:14px}
+footer a{color:#fff}
+#end{display:none}
+#end.on{display:block}
+@media print{header,footer,.noprint{display:none!important}body{background:#fff;color:#000}}
+#target{font-size:2.6em;font-weight:bold;color:var(--gold);border:3px solid var(--gold);border-radius:14px;padding:2px 26px;display:inline-block}
+.tile{font-size:1.5em;font-weight:bold;min-width:76px;min-height:64px;border-radius:12px;border:3px solid var(--line);background:var(--panel);color:var(--ink)}
+.tile[aria-pressed=true]{border-color:var(--acc);background:var(--acc);color:#06101f}
+.tile.used{visibility:hidden}
+.op{min-width:64px}
+#steps{margin:6px 0;padding-left:1.2em;min-height:1.5em}
+</style>
+</head>
+<body>
+<header>
+<h1>Target Number</h1>
+<span id="lvwrap" role="group" aria-label="Choose your symbol">
+<button class="lv" data-l="d" aria-label="Diamond" aria-pressed="false">◆</button>
+<button class="lv" data-l="t" aria-label="Triangle" aria-pressed="false">▲</button>
+<button class="lv" data-l="s" aria-label="Star" aria-pressed="false">★</button>
+</span>
+<button id="bAa" aria-pressed="false">Aa bigger</button>
+<button id="bLight" aria-pressed="false">Cream page</button>
+</header>
+<main>
+<p class="how"><b>How it works:</b> Pick a number, a sign, another number. Reach the target.</p>
+<div id="app"><div class="card"><div class="row"><span>Target</span><span id="target" aria-live="polite"></span><span id="near" aria-live="polite"></span></div>
+<div class="row" id="nums" role="group" aria-label="Numbers"></div>
+<div class="row" id="ops" role="group" aria-label="Signs"></div>
+<ol id="steps" aria-label="Your working"></ol>
+<div class="row"><button class="btn" id="bUndo">Undo</button><button class="btn" id="bReset">Start again</button><button class="btn" id="bWay">Show me one way</button><button class="btn" id="bNew">New numbers</button></div>
+<div class="msg" id="msg" aria-live="polite">You do not have to use every number.</div></div></div>
+<div id="end" class="card" role="status" aria-live="polite"><h2 id="endT"></h2><p id="endP"></p>
+<div class="row noprint"><button class="btn main" id="bAgain">Go again</button><a class="btn" href="Loose_End_Challenges.html" style="text-decoration:none;display:inline-flex;align-items:center">Pick something else</a></div></div>
+</main>
+<footer><span>Made by Matt</span><span>Nothing is saved or sent.</span></footer>
+<script>
+"use strict";
+var S={get:function(k,d){try{var v=sessionStorage.getItem('le_'+k);return v===null?d:v}catch(e){return d}},set:function(k,v){try{sessionStorage.setItem('le_'+k,v)}catch(e){}}};
+var LVL=S.get('lvl','t'),_lvCb=null,_againCb=null;
+function $(i){return document.getElementById(i)}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function rnd(n){return Math.floor(Math.random()*n)}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=rnd(i+1),t=a[i];a[i]=a[j];a[j]=t}return a}
+function paintLv(){[].forEach.call(document.querySelectorAll('.lv'),function(b){b.setAttribute('aria-pressed',b.dataset.l===LVL?'true':'false')})}
+function tog(id,cls,key){var b=$(id);function p(on){document.body.classList.toggle(cls,on);b.setAttribute('aria-pressed',on?'true':'false')}p(S.get(key,'0')==='1');b.onclick=function(){var on=!document.body.classList.contains(cls);p(on);S.set(key,on?'1':'0')}}
+tog('bAa','big','big');tog('bLight','light','light');
+[].forEach.call(document.querySelectorAll('.lv'),function(b){b.onclick=function(){LVL=b.dataset.l;S.set('lvl',LVL);paintLv();hideEnd();if(_lvCb)_lvCb()}});paintLv();
+function showEnd(t,p){$('endT').textContent=t;$('endP').textContent=p||'';$('end').classList.add('on');$('bAgain').focus()}
+function hideEnd(){$('end').classList.remove('on')}
+$('bAgain').onclick=function(){hideEnd();if(_againCb)_againCb()};
+function start(fn){_lvCb=fn;_againCb=fn;fn()}
+var nums,target,way,hist,selA,selOp,done;
+var OPS=[['+','+'],['-','−'],['*','×'],['/','÷']];
+function cfg(){return LVL==='d'?{n:4,pool:[1,2,2,3,4,5,5,6,8,10],steps:2,max:60,ops:['+','-','*']}:LVL==='t'?{n:5,pool:[1,2,3,4,5,6,7,8,9,10,10,25],steps:3,max:300,ops:['+','-','*','/']}:{n:6,pool:[1,2,3,4,5,6,7,8,9,10,25,50,75,100],steps:4,max:999,ops:['+','-','*','/']}}
+function calc(a,o,b){if(o==='+')return a+b;if(o==='-')return a-b;if(o==='*')return a*b;if(o==='/')return b!==0&&a%b===0?a/b:null;return null}
+function sym(o){return o==='*'?'×':o==='/'?'÷':o==='-'?'−':'+'}
+function gen(){var c=cfg(),tries=0;while(true){tries++;var base=shuffle(c.pool).slice(0,c.n),work=base.slice(),w=[],ok=true;for(var s=0;s<c.steps;s++){var found=false;for(var t=0;t<40&&!found;t++){var i=rnd(work.length),j=rnd(work.length);if(i===j)continue;var a=work[i],b=work[j],o=c.ops[rnd(c.ops.length)];if(a<b){var x=a;a=b;b=x}var r=calc(a,o,b);if(r===null||r<=0||r>c.max||r===a||r===b)continue;if(o==='*'&&b===1)continue;if(o==='/'&&b===1)continue;w.push(a+' '+sym(o)+' '+b+' = '+r);work=work.filter(function(_,k){return k!==i&&k!==j});work.push(r);found=true}if(!found){ok=false;break}}
+var tg=work[work.length-1];if(ok&&base.indexOf(tg)<0&&tg>=(LVL==='s'?101:LVL==='t'?21:7)||tries>400&&ok){nums=base.map(function(v){return {v:v,used:false}});target=tg;way=w;break}}
+hist=[];selA=null;selOp=null;done=false;$('steps').textContent='';draw();say('You do not have to use every number.','')}
+function say(t,c){var m=$('msg');m.textContent=t;m.className='msg'+(c?' '+c:'')}
+function draw(){$('target').textContent=target;var g=$('nums');g.textContent='';nums.forEach(function(n,i){var b=el('button','tile'+(n.used?' used':''),String(n.v));b.setAttribute('aria-pressed',selA===i?'true':'false');if(n.used){b.disabled=true;b.setAttribute('aria-hidden','true')}b.onclick=function(){pick(i)};g.appendChild(b)});var o=$('ops');o.textContent='';cfg().ops.forEach(function(k){var b=el('button','tile op',sym(k));b.setAttribute('aria-label',{'+':'add','-':'subtract','*':'times','/':'divide'}[k]);b.setAttribute('aria-pressed',selOp===k?'true':'false');b.onclick=function(){if(done)return;if(selA===null){say('Pick a number first.','hint');return}selOp=k;draw();say('Now pick the second number.','')};o.appendChild(b)});
+var live=nums.filter(function(n){return !n.used}).map(function(n){return n.v}),best=live.reduce(function(m,v){return Math.abs(v-target)<Math.abs(m-target)?v:m},live[0]);$('near').textContent=hist.length?'Closest so far: '+best+(best===target?'':' ('+Math.abs(best-target)+' away)'):''}
+function pick(i){if(done)return;if(selA===null||selOp===null){selA=selA===i?null:i;draw();if(selA!==null)say('Now pick a sign.','');return}if(i===selA){say('Pick a different number.','hint');return}var a=nums[selA].v,b=nums[i].v,r=calc(a,selOp,b);if(r===null){say(a+' ÷ '+b+' does not give a whole number. Try another way.','hint');selOp=null;draw();return}if(r<0){say('That goes below zero. Try the bigger number first.','hint');selOp=null;draw();return}
+hist.push({a:selA,b:i});nums[selA].used=true;nums[i].used=true;nums.push({v:r,used:false});$('steps').appendChild(el('li','',a+' '+sym(selOp)+' '+b+' = '+r));selA=null;selOp=null;draw();if(r===target){done=true;say('Target reached.','ok');showEnd('You hit '+target+' 🎯','Done in '+hist.length+' step'+(hist.length>1?'s':'')+'. New numbers, or try a bigger symbol?')}else{var kids=$('nums').querySelectorAll('button:not(.used)');if(kids.length)kids[kids.length-1].focus();say('Made '+r+'. Keep going, or undo.','')}}
+$('bUndo').onclick=function(){if(done||!hist.length)return;var h=hist.pop();nums.pop();nums[h.a].used=false;nums[h.b].used=false;$('steps').removeChild($('steps').lastChild);selA=null;selOp=null;draw();say('One step undone.','')};
+$('bReset').onclick=function(){hideEnd();while(hist.length){var h=hist.pop();nums.pop();nums[h.a].used=false;nums[h.b].used=false}$('steps').textContent='';selA=null;selOp=null;done=false;draw();say('Back to the start.','')};
+$('bWay').onclick=function(){say('One way: '+way.join('  then  '),'hint')};
+$('bNew').onclick=function(){hideEnd();gen()};
+start(gen);
+</script>
+</body>
+</html>

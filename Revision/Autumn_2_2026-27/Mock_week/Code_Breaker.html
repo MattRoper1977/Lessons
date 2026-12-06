@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Lesson resource">
+<meta name="creator" content="Lesson resource">
+<title>Code Breaker</title>
+<style>
+
+:root {
+  --bg: #F4F6F8;
+  --surface: #FFFFFF;
+  --surface-alt: #EDF1F5;
+  --ink: #18222F;
+  --ink-soft: #435061;
+  --border: #C8D3DF;
+  --accent: #145D5A;
+  --accent-hover: #0E4543;
+  --accent-soft: #DFF1EF;
+  --warm: #B45F16;
+  --warm-soft: #FDF0E0;
+  --ok: #1D6843;
+  --ok-soft: #E1F2E8;
+  --focus: #1B5EE3;
+  --shadow: 0 2px 10px rgba(24, 34, 47, 0.08);
+  --fs: 18px;
+}
+
+body.cream {
+  --bg: #F5EFE2;
+  --surface: #FCF8EF;
+  --surface-alt: #EDE4D2;
+  --ink: #1E1C17;
+  --ink-soft: #4B453A;
+  --border: #D1C3AA;
+  --accent: #145955;
+  --accent-hover: #0D403D;
+  --accent-soft: #DCEBE7;
+  --warm: #A65812;
+  --warm-soft: #F7E6CC;
+  --ok: #1E633F;
+  --ok-soft: #DFEFE3;
+  --focus: #1851C4;
+  --shadow: 0 2px 10px rgba(45, 36, 20, 0.08);
+}
+
+body.big-text {
+  --fs: 21px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  font-style: normal;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: var(--fs);
+  line-height: 1.5;
+  text-align: left;
+  min-height: 100vh;
+}
+
+.app-shell {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 10px 16px 14px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px 14px;
+  box-shadow: var(--shadow);
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.app-title {
+  margin: 0;
+  font-size: 1.25em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.level-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface-alt);
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+
+.lvl-btn {
+  min-width: 46px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 1.15em;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.lvl-btn:hover {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+.lvl-btn.active {
+  background: var(--accent);
+  color: #FFFFFF;
+  border-color: var(--accent);
+}
+
+.tool-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 14px;
+  border-radius: 9px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.95em;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-decoration: none;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.btn:hover {
+  background: var(--surface-alt);
+  border-color: var(--ink-soft);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #FFFFFF;
+  border-color: var(--accent);
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.btn-warm {
+  background: var(--warm-soft);
+  color: var(--ink);
+  border-color: var(--warm);
+}
+
+.btn-warm:hover {
+  background: #F6DFC0;
+}
+
+.btn[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+button:focus-visible, a:focus-visible, [tabindex]:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.how-bar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--accent);
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 1em;
+  color: var(--ink);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.how-text {
+  margin: 0;
+  font-weight: 500;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  font-size: 0.95em;
+}
+
+.main-stage {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+
+.hint-box {
+  background: var(--warm-soft);
+  border: 1.5px solid var(--warm);
+  border-radius: 10px;
+  padding: 10px 14px;
+  color: var(--ink);
+  font-weight: 500;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+}
+
+.hint-box.calm-ok {
+  background: var(--ok-soft);
+  border-color: var(--ok);
+}
+
+.overlay-screen {
+  position: fixed;
+  inset: 0;
+  background: rgba(24, 34, 47, 0.52);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 60;
+}
+
+.overlay-screen.hidden {
+  display: none;
+}
+
+.overlay-card {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 24px 26px;
+  max-width: 620px;
+  width: 100%;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.overlay-card h2 {
+  margin: 0;
+  font-size: 1.4em;
+  color: var(--ink);
+}
+
+.overlay-card p {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.start-symbols {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.symbol-card {
+  min-height: 112px;
+  padding: 14px 10px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: inherit;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.symbol-card:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.symbol-glyph {
+  font-size: 2.2em;
+  line-height: 1;
+  color: var(--accent);
+}
+
+.symbol-meta {
+  font-size: 0.9em;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.end-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.end-actions .btn {
+  flex: 1 1 180px;
+  min-height: 50px;
+  font-size: 1.05em;
+}
+
+.activity-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.activity-link {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--ink);
+  text-decoration: none;
+  min-height: 64px;
+}
+
+.activity-link:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.activity-link.current {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.activity-link strong {
+  font-size: 1em;
+}
+
+.activity-link span {
+  font-size: 0.86em;
+  color: var(--ink-soft);
+}
+
+.app-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 4px 2px;
+  font-size: 0.88em;
+  color: var(--ink-soft);
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 720px) {
+  .start-symbols {
+    grid-template-columns: 1fr;
+  }
+  .activity-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+
+.n3-layout {
+  display: grid;
+  grid-template-columns: 440px 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.composer-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+}
+
+.section-label {
+  margin: 0 0 4px;
+  font-size: 0.94em;
+  font-weight: 700;
+  color: var(--ink);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.slot-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.code-slot {
+  width: 60px;
+  height: 60px;
+  border-radius: 12px;
+  border: 2.5px dashed var(--border);
+  background: var(--surface-alt);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  position: relative;
+}
+
+.code-slot.filled {
+  border-style: solid;
+  border-color: var(--ink-soft);
+  background: var(--surface);
+}
+
+.code-slot.active {
+  border-style: solid;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.slot-num {
+  position: absolute;
+  top: 2px;
+  left: 6px;
+  font-size: 0.68em;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.palette-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.sym-btn {
+  min-height: 46px;
+  padding: 5px 8px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.86em;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sym-btn:hover {
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+.sym-btn.note-out {
+  opacity: 0.5;
+}
+
+.sym-svg {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.notes-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(56px, 1fr));
+  gap: 8px;
+}
+
+.note-btn {
+  min-height: 54px;
+  padding: 4px 4px;
+  border-radius: 10px;
+  border: 2px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.85em;
+}
+
+.note-btn.mark-no {
+  background: #ECEEF2;
+  border-color: #9AA5B4;
+  opacity: 0.65;
+}
+
+.note-btn.mark-yes {
+  background: var(--ok-soft);
+  border-color: var(--ok);
+}
+
+.composer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.history-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 440px;
+}
+
+.clue-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 8px 12px;
+  background: var(--surface-alt);
+  border-radius: 8px;
+  font-size: 0.88em;
+  color: var(--ink);
+}
+
+.peg {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  vertical-align: middle;
+  margin-right: 4px;
+}
+
+.peg-exact {
+  background: #145D5A;
+  border: 2px solid #0D3D3B;
+}
+
+.peg-moved {
+  background: #FFFDF7;
+  border: 3px solid #B45F16;
+}
+
+.peg-none {
+  background: transparent;
+  border: 2px dotted var(--border);
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 420px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.guess-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+
+.guess-tokens {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.guess-num {
+  min-width: 34px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  font-size: 0.9em;
+}
+
+.guess-feedback {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.peg-cluster {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.clue-words {
+  font-size: 0.88em;
+  font-weight: 600;
+  color: var(--ink);
+  min-width: 145px;
+}
+
+@media (max-width: 960px) {
+  .n3-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="top-bar">
+    <div class="brand-group">
+      <h1 class="app-title">Code Breaker</h1>
+      <div class="level-group" role="group" aria-label="Choose symbol">
+        <button type="button" class="lvl-btn" data-level-pick="diamond" aria-label="Diamond" aria-pressed="false" title="◆">◆</button>
+        <button type="button" class="lvl-btn" data-level-pick="triangle" aria-label="Triangle" aria-pressed="false" title="▲">▲</button>
+        <button type="button" class="lvl-btn" data-level-pick="star" aria-label="Star" aria-pressed="false" title="★">★</button>
+      </div>
+    </div>
+    <div class="tool-group">
+      <button type="button" class="btn" id="btnBigText" aria-pressed="false" title="Bigger text">Aa</button>
+      <button type="button" class="btn" id="btnTheme" aria-pressed="false">Cream page</button>
+      <button type="button" class="btn" id="btnSound" aria-pressed="false">Sound: Off</button>
+      <button type="button" class="btn" id="btnPickOther">Pick something else</button>
+    </div>
+  </header>
+
+  <div class="how-bar" role="region" aria-label="How it works">
+    <p class="how-text">How it works: Crack the hidden code using the dot clues.</p>
+    <div class="status-pill" id="statusPill"></div>
+  </div>
+
+  <main class="main-stage" id="mainStage">
+
+    <div class="n3-layout">
+      <section class="card composer-card" aria-label="Build your code guess">
+        <div class="section-label">
+          <span>Your guess</span>
+          <button type="button" class="btn" id="btnSkin" aria-pressed="false">Winter icons: Off</button>
+        </div>
+
+        <div class="slot-row" id="slotRow" role="group" aria-label="Code slots"></div>
+
+        <div>
+          <div class="section-label"><span>Pick a symbol (keys 1–6)</span></div>
+          <div class="palette-grid" id="paletteGrid"></div>
+        </div>
+
+        <div>
+          <div class="section-label">
+            <span>Notes row (click to mark: ? / ✕ / ✓)</span>
+            <button type="button" class="btn" id="btnClearNotes" style="min-height:44px; padding:4px 10px; font-size:0.85em">Clear notes</button>
+          </div>
+          <div class="notes-row" id="notesRow"></div>
+        </div>
+
+        <div class="hint-box" id="hintBox" role="status" aria-live="polite">
+          Pick symbols for each slot, then select Check guess.
+        </div>
+
+        <div class="composer-actions">
+          <button type="button" class="btn btn-primary" id="btnCheck" style="flex:1">Check guess</button>
+          <button type="button" class="btn" id="btnClearRow">Clear row</button>
+          <button type="button" class="btn btn-warm" id="btnHint">Hint</button>
+        </div>
+      </section>
+
+      <section class="card history-card" aria-label="Previous guesses and clues">
+        <div class="section-label">
+          <span>Guesses and clues (unlimited tries)</span>
+          <span id="ruleBadge" style="font-size:0.85em; color:var(--ink-soft)"></span>
+        </div>
+
+        <div class="clue-key">
+          <span><span class="peg peg-exact"></span>Right symbol, right place</span>
+          <span><span class="peg peg-moved"></span>Right symbol, wrong place</span>
+        </div>
+
+        <div class="history-list" id="historyList" aria-live="polite"></div>
+      </section>
+    </div>
+
+  </main>
+
+  <footer class="app-footer">
+    <span>Made by Matt</span>
+    <span>Keys: 1–6 pick symbols · Left/Right move slot · Backspace clear · Enter check</span>
+  </footer>
+</div>
+
+<div class="overlay-screen" id="startModal" role="dialog" aria-modal="true" aria-labelledby="startHeading">
+  <div class="overlay-card">
+    <h2 id="startHeading">Code Breaker</h2>
+    <p>How it works: Crack the hidden code using the dot clues.</p>
+    <p>Pick a symbol to start. You can switch symbol any time.</p>
+    <div class="start-symbols">
+      <button type="button" class="symbol-card" data-level-pick="diamond" aria-label="Start with diamond">
+        <span class="symbol-glyph" aria-hidden="true">◆</span>
+        <span class="symbol-meta">3 slots</span>
+      </button>
+      <button type="button" class="symbol-card" data-level-pick="triangle" aria-label="Start with triangle">
+        <span class="symbol-glyph" aria-hidden="true">▲</span>
+        <span class="symbol-meta">4 slots</span>
+      </button>
+      <button type="button" class="symbol-card" data-level-pick="star" aria-label="Start with star">
+        <span class="symbol-glyph" aria-hidden="true">★</span>
+        <span class="symbol-meta">4 slots · repeats</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay-screen hidden" id="endModal" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+  <div class="overlay-card">
+    <h2 id="endTitle">Round complete</h2>
+    <div id="endDetail"></div>
+    <div class="end-actions">
+      <button type="button" class="btn btn-primary" id="btnGoAgain">Go again</button>
+
+      <button type="button" class="btn" id="btnEndOther">Pick something else</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay-screen hidden" id="otherModal" role="dialog" aria-modal="true" aria-labelledby="otherTitle">
+  <div class="overlay-card">
+    <h2 id="otherTitle">Pick something else</h2>
+    <p>Switch symbol above, or open another activity from this pack.</p>
+    <div class="activity-list">
+      <a class="activity-link" href="Circuit_Fixer.html"><strong>Circuit Fixer</strong><span>Turn wire tiles to light every lamp.</span></a>
+          <a class="activity-link" href="Order_Up.html"><strong>Order Up</strong><span>Follow kitchen safety steps for each ticket.</span></a>
+          <a class="activity-link current" href="Code_Breaker.html"><strong>Code Breaker (here)</strong><span>Crack the hidden symbol code from clues.</span></a>
+          <a class="activity-link" href="Bridge_Budget.html"><strong>Bridge Budget</strong><span>Build a strong span inside your budget.</span></a>
+          <a class="activity-link" href="Snow_Path.html"><strong>Snow Path</strong><span>Slide across the ice to reach the lantern.</span></a>
+          <a class="activity-link" href="Pixel_Studio.html"><strong>Pixel Studio</strong><span>Copy winter pixel pictures or draw your own.</span></a>
+<a class="activity-link" href="Loose_End_Challenges.html"><strong>See all ten challenges</strong><span>Four more to choose from.</span></a>
+    </div>
+    <div class="end-actions">
+      <button type="button" class="btn" id="btnCloseOther">Stay here</button>
+    </div>
+  </div>
+</div>
+
+<script>
+
+const Shell = (() => {
+  let soundEnabled = false;
+  let audioCtx = null;
+
+  function safeGet(key) {
+    try { return sessionStorage.getItem(key); } catch (e) { return null; }
+  }
+  function safeSet(key, val) {
+    try { sessionStorage.setItem(key, val); } catch (e) {}
+  }
+
+  function applyPrefs() {
+    const big = safeGet("mbm_big_text") === "1";
+    const cream = safeGet("mbm_cream") === "1";
+    document.body.classList.toggle("big-text", big);
+    document.body.classList.toggle("cream", cream);
+    const bigBtn = document.getElementById("btnBigText");
+    const themeBtn = document.getElementById("btnTheme");
+    if (bigBtn) bigBtn.setAttribute("aria-pressed", big ? "true" : "false");
+    if (themeBtn) {
+      themeBtn.setAttribute("aria-pressed", cream ? "true" : "false");
+      themeBtn.textContent = cream ? "Light page" : "Cream page";
+    }
+  }
+
+  function tone(freq, dur, vol) {
+    if (!soundEnabled) return;
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.value = freq || 440;
+      const now = audioCtx.currentTime;
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(vol || 0.06, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + (dur || 0.14));
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + (dur || 0.14) + 0.02);
+    } catch (e) {}
+  }
+
+  function chimeWin() {
+    tone(523.25, 0.16, 0.06);
+    setTimeout(() => tone(659.25, 0.18, 0.06), 110);
+    setTimeout(() => tone(783.99, 0.28, 0.07), 220);
+  }
+
+  function chimeTap() {
+    tone(380, 0.07, 0.04);
+  }
+
+  function chimeHint() {
+    tone(330, 0.12, 0.045);
+  }
+
+  function init(onLevelPick) {
+    applyPrefs();
+    const bigBtn = document.getElementById("btnBigText");
+    const themeBtn = document.getElementById("btnTheme");
+    const soundBtn = document.getElementById("btnSound");
+    const pickerBtn = document.getElementById("btnPickOther");
+    const closePickerBtn = document.getElementById("btnCloseOther");
+    const otherModal = document.getElementById("otherModal");
+
+    if (bigBtn) {
+      bigBtn.addEventListener("click", () => {
+        const next = !document.body.classList.contains("big-text");
+        document.body.classList.toggle("big-text", next);
+        safeSet("mbm_big_text", next ? "1" : "0");
+        bigBtn.setAttribute("aria-pressed", next ? "true" : "false");
+        chimeTap();
+      });
+    }
+
+    if (themeBtn) {
+      themeBtn.addEventListener("click", () => {
+        const next = !document.body.classList.contains("cream");
+        document.body.classList.toggle("cream", next);
+        safeSet("mbm_cream", next ? "1" : "0");
+        themeBtn.setAttribute("aria-pressed", next ? "true" : "false");
+        themeBtn.textContent = next ? "Light page" : "Cream page";
+        chimeTap();
+      });
+    }
+
+    if (soundBtn) {
+      soundBtn.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        soundBtn.setAttribute("aria-pressed", soundEnabled ? "true" : "false");
+        soundBtn.textContent = soundEnabled ? "Sound: On" : "Sound: Off";
+        if (soundEnabled) chimeTap();
+      });
+    }
+
+    function openOther() {
+      if (otherModal) {
+        otherModal.classList.remove("hidden");
+        const first = otherModal.querySelector("a, button");
+        if (first) first.focus();
+      }
+    }
+
+    function closeOther() {
+      if (otherModal) otherModal.classList.add("hidden");
+    }
+
+    if (pickerBtn) pickerBtn.addEventListener("click", openOther);
+    if (closePickerBtn) closePickerBtn.addEventListener("click", closeOther);
+    if (otherModal) {
+      otherModal.addEventListener("click", (e) => {
+        if (e.target === otherModal) closeOther();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !otherModal.classList.contains("hidden")) {
+          closeOther();
+        }
+      });
+    }
+
+    document.querySelectorAll("[data-level-pick]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const lvl = btn.getAttribute("data-level-pick");
+        setActiveLevel(lvl);
+        hideStart();
+        hideEnd();
+        chimeTap();
+        onLevelPick(lvl);
+      });
+    });
+
+    const endOther = document.getElementById("btnEndOther");
+    if (endOther) {
+      endOther.addEventListener("click", () => {
+        hideEnd();
+        openOther();
+      });
+    }
+
+    return { openOther, closeOther };
+  }
+
+  function setActiveLevel(lvl) {
+    document.querySelectorAll(".lvl-btn").forEach((b) => {
+      const isMatch = b.getAttribute("data-level-pick") === lvl;
+      b.classList.toggle("active", isMatch);
+      b.setAttribute("aria-pressed", isMatch ? "true" : "false");
+    });
+  }
+
+  function hideStart() {
+    const el = document.getElementById("startModal");
+    if (el) el.classList.add("hidden");
+  }
+
+  function showEnd(title, detailHtml) {
+    const el = document.getElementById("endModal");
+    const t = document.getElementById("endTitle");
+    const d = document.getElementById("endDetail");
+    if (t) t.textContent = title;
+    if (d) d.innerHTML = detailHtml;
+    if (el) {
+      el.classList.remove("hidden");
+      const again = document.getElementById("btnGoAgain");
+      if (again) again.focus();
+    }
+    chimeWin();
+  }
+
+  function hideEnd() {
+    const el = document.getElementById("endModal");
+    if (el) el.classList.add("hidden");
+  }
+
+  function shuffle(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    return copy;
+  }
+
+  return { init, setActiveLevel, hideStart, showEnd, hideEnd, tone, chimeTap, chimeHint, chimeWin, shuffle };
+})();
+
+
+const CodeApp = (() => {
+  const SYMBOLS = [
+    {
+      id: 0,
+      col: "#167972",
+      nameStd: "Teal circle",
+      nameWin: "Snowflake",
+      svgStd: '<circle cx="24" cy="24" r="16" fill="#167972"/><circle cx="24" cy="24" r="7" fill="#FFFFFF" opacity="0.35"/>',
+      svgWin: '<circle cx="24" cy="24" r="20" fill="#167972"/><path d="M24 9V39M9 24H39M13.5 13.5L34.5 34.5M34.5 13.5L13.5 34.5" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>',
+    },
+    {
+      id: 1,
+      col: "#C87A14",
+      nameStd: "Amber square",
+      nameWin: "Winter star",
+      svgStd: '<rect x="9" y="9" width="30" height="30" rx="5" fill="#C87A14"/><rect x="17" y="17" width="14" height="14" rx="2" fill="#FFFFFF" opacity="0.3"/>',
+      svgWin: '<circle cx="24" cy="24" r="20" fill="#C87A14"/><polygon points="24,8 28,18 39,18 30,25 33,36 24,29 15,36 18,25 9,18 20,18" fill="#FFF7D6"/>',
+    },
+    {
+      id: 2,
+      col: "#C4454A",
+      nameStd: "Berry triangle",
+      nameWin: "Lantern",
+      svgStd: '<polygon points="24,7 41,38 7,38" fill="#C4454A"/><polygon points="24,18 31,32 17,32" fill="#FFFFFF" opacity="0.3"/>',
+      svgWin: '<circle cx="24" cy="24" r="20" fill="#C4454A"/><rect x="16" y="15" width="16" height="20" rx="4" fill="#FFE699" stroke="#FFFFFF" stroke-width="2.5"/><path d="M18 15 Q24 8 30 15" fill="none" stroke="#FFFFFF" stroke-width="2.5"/><line x1="15" y1="35" x2="33" y2="35" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>',
+    },
+    {
+      id: 3,
+      col: "#2B5DA8",
+      nameStd: "Blue diamond",
+      nameWin: "Mitten",
+      svgStd: '<polygon points="24,6 41,24 24,42 7,24" fill="#2B5DA8"/><polygon points="24,15 32,24 24,33 16,24" fill="#FFFFFF" opacity="0.3"/>',
+      svgWin: '<circle cx="24" cy="24" r="20" fill="#2B5DA8"/><path d="M18 14 C18 9 30 9 30 14 V24 L35 21 C37 20 38 23 36 25 L30 30 V35 H18 Z" fill="#FFFFFF"/><rect x="16" y="33" width="16" height="4" rx="2" fill="#B8E1FF"/>',
+    },
+    {
+      id: 4,
+      col: "#7B4694",
+      nameStd: "Plum hexagon",
+      nameWin: "Bell",
+      svgStd: '<polygon points="24,7 39,15 39,33 24,41 9,33 9,15" fill="#7B4694"/><circle cx="24" cy="24" r="6" fill="#FFFFFF" opacity="0.3"/>',
+      svgWin: '<circle cx="24" cy="24" r="20" fill="#7B4694"/><path d="M24 11 C17 11 14 17 14 25 L11 31 H37 L34 25 C34 17 31 11 24 11 Z" fill="#FFE699"/><circle cx="24" cy="35" r="3" fill="#FFFFFF"/>',
+    },
+    {
+      id: 5,
+      col: "#2C7A46",
+      nameStd: "Pine cross",
+      nameWin: "Pine tree",
+      svgStd: '<path d="M19 8 H29 V19 H40 V29 H29 V40 H19 V29 H8 V19 H19 Z" fill="#2C7A46"/>',
+      svgWin: '<circle cx="24" cy="24" r="20" fill="#2C7A46"/><polygon points="24,9 35,23 29,23 36,33 12,33 19,23 13,23" fill="#FFFFFF"/><rect x="22" y="33" width="4" height="5" fill="#FFE699"/>',
+    },
+  ];
+
+  const CFG = {
+    diamond: { len: 3, pool: 5, repeats: false, rule: "3 slots · no repeats" },
+    triangle: { len: 4, pool: 6, repeats: false, rule: "4 slots · no repeats" },
+    star: { len: 4, pool: 6, repeats: true, rule: "4 slots · repeats allowed" },
+  };
+
+  let level = "diamond";
+  let winterSkin = false;
+  let secret = [];
+  let current = [];
+  let activeSlot = 0;
+  let history = [];
+  let notes = {};
+  let solved = false;
+  let hintCount = 0;
+
+  function symName(id) {
+    const s = SYMBOLS[id];
+    return winterSkin ? s.nameWin : s.nameStd;
+  }
+
+  function symSvg(id, sizePx) {
+    const s = SYMBOLS[id];
+    const body = winterSkin ? s.svgWin : s.svgStd;
+    return `<svg class="sym-svg" style="width:${sizePx || 34}px;height:${sizePx || 34}px" viewBox="0 0 48 48" aria-hidden="true">${body}</svg>`;
+  }
+
+  function scoreGuess(guess, target) {
+    let exact = 0;
+    let moved = 0;
+    const gUsed = new Array(guess.length).fill(false);
+    const tUsed = new Array(target.length).fill(false);
+    for (let i = 0; i < guess.length; i++) {
+      if (guess[i] === target[i]) {
+        exact++;
+        gUsed[i] = true;
+        tUsed[i] = true;
+      }
+    }
+    for (let i = 0; i < guess.length; i++) {
+      if (gUsed[i]) continue;
+      for (let j = 0; j < target.length; j++) {
+        if (!tUsed[j] && guess[i] === target[j]) {
+          moved++;
+          tUsed[j] = true;
+          break;
+        }
+      }
+    }
+    return { exact, moved };
+  }
+
+  function makeSecret(lvl) {
+    const c = CFG[lvl];
+    const pool = Array.from({ length: c.pool }, (_, i) => i);
+    if (!c.repeats) {
+      return Shell.shuffle(pool).slice(0, c.len);
+    }
+    const out = [];
+    for (let i = 0; i < c.len; i++) {
+      out.push(pool[Math.floor(Math.random() * pool.length)]);
+    }
+    return out;
+  }
+
+  function setHint(text, ok) {
+    const box = document.getElementById("hintBox");
+    box.textContent = text;
+    box.classList.toggle("calm-ok", Boolean(ok));
+  }
+
+  function render() {
+    const c = CFG[level];
+    document.getElementById("ruleBadge").textContent = c.rule;
+    document.getElementById("statusPill").textContent = `Tries: ${history.length} · ${c.rule}`;
+
+    // Slots
+    const slotRow = document.getElementById("slotRow");
+    slotRow.innerHTML = "";
+    for (let i = 0; i < c.len; i++) {
+      const val = current[i];
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "code-slot" + (val !== null ? " filled" : "") + (i === activeSlot ? " active" : "");
+      btn.setAttribute("aria-label", `Slot ${i + 1}: ${val !== null ? symName(val) : "empty"}`);
+      btn.innerHTML = `<span class="slot-num">${i + 1}</span>${val !== null ? symSvg(val, 44) : ""}`;
+      btn.addEventListener("click", () => {
+        activeSlot = i;
+        if (val !== null) {
+          current[i] = null;
+        }
+        Shell.chimeTap();
+        render();
+      });
+      slotRow.appendChild(btn);
+    }
+
+    // Palette
+    const pal = document.getElementById("paletteGrid");
+    pal.innerHTML = "";
+    for (let id = 0; id < c.pool; id++) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sym-btn" + (notes[id] === "no" ? " note-out" : "");
+      btn.innerHTML = `${symSvg(id, 30)}<span>${id + 1}. ${symName(id)}</span>`;
+      btn.addEventListener("click", () => pickSymbol(id));
+      pal.appendChild(btn);
+    }
+
+    // Notes row
+    const nrow = document.getElementById("notesRow");
+    nrow.innerHTML = "";
+    for (let id = 0; id < c.pool; id++) {
+      const st = notes[id] || "none";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "note-btn" + (st === "no" ? " mark-no" : (st === "yes" ? " mark-yes" : ""));
+      const tag = st === "no" ? "✕ Out" : (st === "yes" ? "✓ In" : "?");
+      btn.setAttribute("aria-label", `Note for ${symName(id)}: ${tag}. Click to change.`);
+      btn.innerHTML = `${symSvg(id, 26)}<span>${tag}</span>`;
+      btn.addEventListener("click", () => {
+        notes[id] = st === "none" ? "no" : (st === "no" ? "yes" : "none");
+        Shell.chimeTap();
+        render();
+      });
+      nrow.appendChild(btn);
+    }
+
+    // History
+    const hist = document.getElementById("historyList");
+    if (history.length === 0) {
+      hist.innerHTML = `<p style="color:var(--ink-soft); margin:8px 0">Your guesses and dot clues will show here. Take as many tries as you like.</p>`;
+    } else {
+      hist.innerHTML = "";
+      history.slice().reverse().forEach((entry, revIdx) => {
+        const num = history.length - revIdx;
+        const row = document.createElement("div");
+        row.className = "guess-row";
+        const toks = entry.guess.map((id) => symSvg(id, 32)).join("");
+        let pegs = "";
+        for (let k = 0; k < entry.exact; k++) pegs += '<span class="peg peg-exact" title="Right symbol, right place"></span>';
+        for (let k = 0; k < entry.moved; k++) pegs += '<span class="peg peg-moved" title="Right symbol, wrong place"></span>';
+        for (let k = entry.exact + entry.moved; k < c.len; k++) pegs += '<span class="peg peg-none"></span>';
+        row.innerHTML = `
+          <div class="guess-tokens">
+            <span class="guess-num">#${num}</span>
+            ${toks}
+          </div>
+          <div class="guess-feedback">
+            <div class="peg-cluster" aria-hidden="true">${pegs}</div>
+            <span class="clue-words">${entry.exact} exact · ${entry.moved} moved</span>
+          </div>
+        `;
+        hist.appendChild(row);
+      });
+    }
+  }
+
+  function pickSymbol(id) {
+    if (solved) return;
+    const c = CFG[level];
+    if (!c.repeats) {
+      const existing = current.indexOf(id);
+      if (existing >= 0 && existing !== activeSlot) {
+        setHint(`${symName(id)} is already in slot ${existing + 1}. No repeats on this symbol.`, false);
+        Shell.chimeHint();
+        return;
+      }
+    }
+    current[activeSlot] = id;
+    // Advance to next empty slot
+    const nextEmpty = current.indexOf(null);
+    if (nextEmpty >= 0) activeSlot = nextEmpty;
+    else activeSlot = (activeSlot + 1) % c.len;
+    Shell.chimeTap();
+    render();
+  }
+
+  function submitGuess() {
+    if (solved) return;
+    const c = CFG[level];
+    if (current.some((v) => v === null)) {
+      setHint("Fill every slot before checking your guess.", false);
+      Shell.chimeHint();
+      return;
+    }
+    const guess = current.slice();
+    const res = scoreGuess(guess, secret);
+    history.push({ guess, exact: res.exact, moved: res.moved });
+
+    if (res.exact === c.len) {
+      solved = true;
+      setHint("You cracked the code.", true);
+      render();
+      const codeHtml = `<div style="display:flex;gap:8px;margin:8px 0">${secret.map((id) => symSvg(id, 40)).join("")}</div>`;
+      setTimeout(() => {
+        Shell.showEnd(
+          "Code cracked",
+          `${codeHtml}<p>Found in <strong>${history.length}</strong> ${history.length === 1 ? "try" : "tries"}.</p>`
+        );
+      }, 260);
+    } else {
+      current = new Array(c.len).fill(null);
+      activeSlot = 0;
+      if (res.exact === 0 && res.moved === 0) {
+        setHint("None of those symbols are in the code — mark them ✕ in your notes row.", false);
+      } else {
+        setHint(`${res.exact} right symbol in the right place, ${res.moved} right symbol in another place.`, false);
+      }
+      Shell.chimeTap();
+      render();
+    }
+  }
+
+  function giveHint() {
+    if (solved) return;
+    const c = CFG[level];
+    if (hintCount === 0) {
+      // Reveal one symbol that is NOT in the secret, or if all are in, reveal slot 1
+      const absent = [];
+      for (let id = 0; id < c.pool; id++) {
+        if (!secret.includes(id)) absent.push(id);
+      }
+      if (absent.length > 0) {
+        const pick = absent[Math.floor(Math.random() * absent.length)];
+        notes[pick] = "no";
+        hintCount++;
+        setHint(`Clue: ${symName(pick)} is not in the code. Marked ✕ in your notes.`, false);
+        Shell.chimeHint();
+        render();
+        return;
+      }
+    }
+    const pos = hintCount % c.len;
+    hintCount++;
+    notes[secret[pos]] = "yes";
+    setHint(`Clue: Slot ${pos + 1} is ${symName(secret[pos])}.`, false);
+    Shell.chimeHint();
+    render();
+  }
+
+  function startLevel(lvl) {
+    level = lvl;
+    const c = CFG[lvl];
+    secret = makeSecret(lvl);
+    current = new Array(c.len).fill(null);
+    activeSlot = 0;
+    history = [];
+    notes = {};
+    solved = false;
+    hintCount = 0;
+    setHint("Pick symbols for each slot, then select Check guess.", false);
+    render();
+  }
+
+  function boot() {
+    Shell.init(startLevel);
+    document.getElementById("btnSkin").addEventListener("click", () => {
+      winterSkin = !winterSkin;
+      const b = document.getElementById("btnSkin");
+      b.setAttribute("aria-pressed", winterSkin ? "true" : "false");
+      b.textContent = winterSkin ? "Winter icons: On" : "Winter icons: Off";
+      Shell.chimeTap();
+      render();
+    });
+    document.getElementById("btnCheck").addEventListener("click", submitGuess);
+    document.getElementById("btnClearRow").addEventListener("click", () => {
+      current = new Array(CFG[level].len).fill(null);
+      activeSlot = 0;
+      Shell.chimeTap();
+      render();
+    });
+    document.getElementById("btnClearNotes").addEventListener("click", () => {
+      notes = {};
+      Shell.chimeTap();
+      render();
+    });
+    document.getElementById("btnHint").addEventListener("click", giveHint);
+    document.getElementById("btnGoAgain").addEventListener("click", () => {
+      Shell.hideEnd();
+      startLevel(level);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (!document.getElementById("startModal").classList.contains("hidden")) return;
+      if (!document.getElementById("endModal").classList.contains("hidden")) return;
+      if (!document.getElementById("otherModal").classList.contains("hidden")) return;
+      const c = CFG[level];
+      if (e.key >= "1" && e.key <= String(c.pool)) {
+        pickSymbol(Number(e.key) - 1);
+      } else if (e.key === "ArrowRight") {
+        activeSlot = (activeSlot + 1) % c.len;
+        render();
+      } else if (e.key === "ArrowLeft") {
+        activeSlot = (activeSlot - 1 + c.len) % c.len;
+        render();
+      } else if (e.key === "Backspace") {
+        if (current[activeSlot] === null && activeSlot > 0) activeSlot--;
+        current[activeSlot] = null;
+        render();
+      } else if (e.key === "Enter" && document.activeElement.tagName !== "BUTTON") {
+        submitGuess();
+      }
+    });
+
+    Shell.setActiveLevel("diamond");
+    startLevel("diamond");
+  }
+
+  window.__verifyCodeBreaker = () => {
+    const t1 = scoreGuess([0, 1, 2, 3], [0, 1, 2, 3]);
+    const t2 = scoreGuess([0, 1, 2, 3], [3, 2, 1, 0]);
+    const t3 = scoreGuess([1, 1, 2, 2], [1, 2, 1, 3]);
+    return {
+      exactAll: t1.exact === 4 && t1.moved === 0,
+      movedAll: t2.exact === 0 && t2.moved === 4,
+      dupCheck: t3.exact === 1 && t3.moved === 2,
+    };
+  };
+
+  return { boot };
+})();
+
+CodeApp.boot();
+
+</script>
+</body>
+</html>

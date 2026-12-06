@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Lesson resource">
+<meta name="creator" content="Lesson resource">
+<title>Snow Path</title>
+<style>
+
+:root {
+  --bg: #F4F6F8;
+  --surface: #FFFFFF;
+  --surface-alt: #EDF1F5;
+  --ink: #18222F;
+  --ink-soft: #435061;
+  --border: #C8D3DF;
+  --accent: #145D5A;
+  --accent-hover: #0E4543;
+  --accent-soft: #DFF1EF;
+  --warm: #B45F16;
+  --warm-soft: #FDF0E0;
+  --ok: #1D6843;
+  --ok-soft: #E1F2E8;
+  --focus: #1B5EE3;
+  --shadow: 0 2px 10px rgba(24, 34, 47, 0.08);
+  --fs: 18px;
+}
+
+body.cream {
+  --bg: #F5EFE2;
+  --surface: #FCF8EF;
+  --surface-alt: #EDE4D2;
+  --ink: #1E1C17;
+  --ink-soft: #4B453A;
+  --border: #D1C3AA;
+  --accent: #145955;
+  --accent-hover: #0D403D;
+  --accent-soft: #DCEBE7;
+  --warm: #A65812;
+  --warm-soft: #F7E6CC;
+  --ok: #1E633F;
+  --ok-soft: #DFEFE3;
+  --focus: #1851C4;
+  --shadow: 0 2px 10px rgba(45, 36, 20, 0.08);
+}
+
+body.big-text {
+  --fs: 21px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  font-style: normal;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: var(--fs);
+  line-height: 1.5;
+  text-align: left;
+  min-height: 100vh;
+}
+
+.app-shell {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 10px 16px 14px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px 14px;
+  box-shadow: var(--shadow);
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.app-title {
+  margin: 0;
+  font-size: 1.25em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.level-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface-alt);
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+
+.lvl-btn {
+  min-width: 46px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 1.15em;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.lvl-btn:hover {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+.lvl-btn.active {
+  background: var(--accent);
+  color: #FFFFFF;
+  border-color: var(--accent);
+}
+
+.tool-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 14px;
+  border-radius: 9px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.95em;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-decoration: none;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.btn:hover {
+  background: var(--surface-alt);
+  border-color: var(--ink-soft);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #FFFFFF;
+  border-color: var(--accent);
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.btn-warm {
+  background: var(--warm-soft);
+  color: var(--ink);
+  border-color: var(--warm);
+}
+
+.btn-warm:hover {
+  background: #F6DFC0;
+}
+
+.btn[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+button:focus-visible, a:focus-visible, [tabindex]:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.how-bar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--accent);
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 1em;
+  color: var(--ink);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.how-text {
+  margin: 0;
+  font-weight: 500;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  font-size: 0.95em;
+}
+
+.main-stage {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+
+.hint-box {
+  background: var(--warm-soft);
+  border: 1.5px solid var(--warm);
+  border-radius: 10px;
+  padding: 10px 14px;
+  color: var(--ink);
+  font-weight: 500;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+}
+
+.hint-box.calm-ok {
+  background: var(--ok-soft);
+  border-color: var(--ok);
+}
+
+.overlay-screen {
+  position: fixed;
+  inset: 0;
+  background: rgba(24, 34, 47, 0.52);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 60;
+}
+
+.overlay-screen.hidden {
+  display: none;
+}
+
+.overlay-card {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 24px 26px;
+  max-width: 620px;
+  width: 100%;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.overlay-card h2 {
+  margin: 0;
+  font-size: 1.4em;
+  color: var(--ink);
+}
+
+.overlay-card p {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.start-symbols {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.symbol-card {
+  min-height: 112px;
+  padding: 14px 10px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: inherit;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.symbol-card:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.symbol-glyph {
+  font-size: 2.2em;
+  line-height: 1;
+  color: var(--accent);
+}
+
+.symbol-meta {
+  font-size: 0.9em;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.end-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.end-actions .btn {
+  flex: 1 1 180px;
+  min-height: 50px;
+  font-size: 1.05em;
+}
+
+.activity-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.activity-link {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--ink);
+  text-decoration: none;
+  min-height: 64px;
+}
+
+.activity-link:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.activity-link.current {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.activity-link strong {
+  font-size: 1em;
+}
+
+.activity-link span {
+  font-size: 0.86em;
+  color: var(--ink-soft);
+}
+
+.app-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 4px 2px;
+  font-size: 0.88em;
+  color: var(--ink-soft);
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 720px) {
+  .start-symbols {
+    grid-template-columns: 1fr;
+  }
+  .activity-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+
+.n5-layout {
+  display: grid;
+  grid-template-columns: minmax(340px, 1fr) 340px;
+  gap: 16px;
+  align-items: start;
+}
+
+.maze-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+
+.maze-svg {
+  width: 100%;
+  max-width: 500px;
+  height: auto;
+  display: block;
+  border-radius: 14px;
+  border: 2px solid #8EB1CC;
+  background: #DCECF7;
+  box-shadow: inset 0 2px 10px rgba(32, 65, 92, 0.14);
+}
+
+.side-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.stat-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.stat-label {
+  font-size: 0.82em;
+  color: var(--ink-soft);
+  display: block;
+}
+
+.stat-val {
+  font-size: 1.35em;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.dpad-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  max-width: 294px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.dir-btn {
+  min-width: 84px;
+  min-height: 50px;
+  padding: 6px 8px;
+  font-size: 0.96em;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.dir-btn.hint-dir {
+  background: var(--warm-soft);
+  border-color: var(--warm);
+  box-shadow: 0 0 0 3px var(--warm);
+}
+
+.action-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (max-width: 900px) {
+  .n5-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="top-bar">
+    <div class="brand-group">
+      <h1 class="app-title">Snow Path</h1>
+      <div class="level-group" role="group" aria-label="Choose symbol">
+        <button type="button" class="lvl-btn" data-level-pick="diamond" aria-label="Diamond" aria-pressed="false" title="◆">◆</button>
+        <button type="button" class="lvl-btn" data-level-pick="triangle" aria-label="Triangle" aria-pressed="false" title="▲">▲</button>
+        <button type="button" class="lvl-btn" data-level-pick="star" aria-label="Star" aria-pressed="false" title="★">★</button>
+      </div>
+    </div>
+    <div class="tool-group">
+      <button type="button" class="btn" id="btnBigText" aria-pressed="false" title="Bigger text">Aa</button>
+      <button type="button" class="btn" id="btnTheme" aria-pressed="false">Cream page</button>
+      <button type="button" class="btn" id="btnSound" aria-pressed="false">Sound: Off</button>
+      <button type="button" class="btn" id="btnPickOther">Pick something else</button>
+    </div>
+  </header>
+
+  <div class="how-bar" role="region" aria-label="How it works">
+    <p class="how-text">How it works: Slide on ice to reach the glowing lantern.</p>
+    <div class="status-pill" id="statusPill"></div>
+  </div>
+
+  <main class="main-stage" id="mainStage">
+
+    <div class="n5-layout">
+      <section class="card maze-card" aria-label="Frozen pond puzzle board">
+        <svg class="maze-svg" id="mazeSvg" viewBox="0 0 500 500" role="img" aria-label="Snow Path ice maze"></svg>
+      </section>
+
+      <aside class="card side-controls" aria-label="Slide controls">
+        <div class="stats-row">
+          <div class="stat-box">
+            <span class="stat-label">Moves</span>
+            <span class="stat-val" id="statMoves">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Board</span>
+            <span class="stat-val" id="statBoard">1 / 5</span>
+          </div>
+        </div>
+
+        <div class="dpad-grid" role="group" aria-label="Slide direction buttons">
+          <div></div>
+          <button type="button" class="btn dir-btn" id="btnUp" data-dir="0" aria-label="Slide up">↑ Up</button>
+          <div></div>
+          <button type="button" class="btn dir-btn" id="btnLeft" data-dir="3" aria-label="Slide left">← Left</button>
+          <button type="button" class="btn dir-btn" id="btnDown" data-dir="2" aria-label="Slide down">↓ Down</button>
+          <button type="button" class="btn dir-btn" id="btnRight" data-dir="1" aria-label="Slide right">Right →</button>
+        </div>
+
+        <div class="hint-box" id="hintBox" role="status" aria-live="polite">
+          Slide across the ice until a snowbank stops you. Reach the lantern!
+        </div>
+
+        <div class="action-stack">
+          <button type="button" class="btn" id="btnUndo">Undo last move (Z)</button>
+          <button type="button" class="btn btn-warm" id="btnHint">Hint (H)</button>
+          <button type="button" class="btn" id="btnReset">Reset this board (R)</button>
+          <button type="button" class="btn" id="btnNewBoard">Different board</button>
+        </div>
+      </aside>
+    </div>
+
+  </main>
+
+  <footer class="app-footer">
+    <span>Made by Matt</span>
+    <span>Keys: Arrows or WASD slide · Z undo · R reset · H hint</span>
+  </footer>
+</div>
+
+<div class="overlay-screen" id="startModal" role="dialog" aria-modal="true" aria-labelledby="startHeading">
+  <div class="overlay-card">
+    <h2 id="startHeading">Snow Path</h2>
+    <p>How it works: Slide on ice to reach the glowing lantern.</p>
+    <p>Pick a symbol to start. You can switch symbol any time.</p>
+    <div class="start-symbols">
+      <button type="button" class="symbol-card" data-level-pick="diamond" aria-label="Start with diamond">
+        <span class="symbol-glyph" aria-hidden="true">◆</span>
+        <span class="symbol-meta">7 × 7</span>
+      </button>
+      <button type="button" class="symbol-card" data-level-pick="triangle" aria-label="Start with triangle">
+        <span class="symbol-glyph" aria-hidden="true">▲</span>
+        <span class="symbol-meta">8 × 8</span>
+      </button>
+      <button type="button" class="symbol-card" data-level-pick="star" aria-label="Start with star">
+        <span class="symbol-glyph" aria-hidden="true">★</span>
+        <span class="symbol-meta">9 × 9</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay-screen hidden" id="endModal" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+  <div class="overlay-card">
+    <h2 id="endTitle">Round complete</h2>
+    <div id="endDetail"></div>
+    <div class="end-actions">
+      <button type="button" class="btn btn-primary" id="btnGoAgain">Go again</button>
+      <button type="button" class="btn" id="btnRetrySame">Try same board again</button>
+      <button type="button" class="btn" id="btnEndOther">Pick something else</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay-screen hidden" id="otherModal" role="dialog" aria-modal="true" aria-labelledby="otherTitle">
+  <div class="overlay-card">
+    <h2 id="otherTitle">Pick something else</h2>
+    <p>Switch symbol above, or open another activity from this pack.</p>
+    <div class="activity-list">
+      <a class="activity-link" href="Circuit_Fixer.html"><strong>Circuit Fixer</strong><span>Turn wire tiles to light every lamp.</span></a>
+          <a class="activity-link" href="Order_Up.html"><strong>Order Up</strong><span>Follow kitchen safety steps for each ticket.</span></a>
+          <a class="activity-link" href="Code_Breaker.html"><strong>Code Breaker</strong><span>Crack the hidden symbol code from clues.</span></a>
+          <a class="activity-link" href="Bridge_Budget.html"><strong>Bridge Budget</strong><span>Build a strong span inside your budget.</span></a>
+          <a class="activity-link current" href="Snow_Path.html"><strong>Snow Path (here)</strong><span>Slide across the ice to reach the lantern.</span></a>
+          <a class="activity-link" href="Pixel_Studio.html"><strong>Pixel Studio</strong><span>Copy winter pixel pictures or draw your own.</span></a>
+<a class="activity-link" href="Loose_End_Challenges.html"><strong>See all ten challenges</strong><span>Four more to choose from.</span></a>
+    </div>
+    <div class="end-actions">
+      <button type="button" class="btn" id="btnCloseOther">Stay here</button>
+    </div>
+  </div>
+</div>
+
+<script>
+
+const Shell = (() => {
+  let soundEnabled = false;
+  let audioCtx = null;
+
+  function safeGet(key) {
+    try { return sessionStorage.getItem(key); } catch (e) { return null; }
+  }
+  function safeSet(key, val) {
+    try { sessionStorage.setItem(key, val); } catch (e) {}
+  }
+
+  function applyPrefs() {
+    const big = safeGet("mbm_big_text") === "1";
+    const cream = safeGet("mbm_cream") === "1";
+    document.body.classList.toggle("big-text", big);
+    document.body.classList.toggle("cream", cream);
+    const bigBtn = document.getElementById("btnBigText");
+    const themeBtn = document.getElementById("btnTheme");
+    if (bigBtn) bigBtn.setAttribute("aria-pressed", big ? "true" : "false");
+    if (themeBtn) {
+      themeBtn.setAttribute("aria-pressed", cream ? "true" : "false");
+      themeBtn.textContent = cream ? "Light page" : "Cream page";
+    }
+  }
+
+  function tone(freq, dur, vol) {
+    if (!soundEnabled) return;
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.value = freq || 440;
+      const now = audioCtx.currentTime;
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(vol || 0.06, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + (dur || 0.14));
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + (dur || 0.14) + 0.02);
+    } catch (e) {}
+  }
+
+  function chimeWin() {
+    tone(523.25, 0.16, 0.06);
+    setTimeout(() => tone(659.25, 0.18, 0.06), 110);
+    setTimeout(() => tone(783.99, 0.28, 0.07), 220);
+  }
+
+  function chimeTap() {
+    tone(380, 0.07, 0.04);
+  }
+
+  function chimeHint() {
+    tone(330, 0.12, 0.045);
+  }
+
+  function init(onLevelPick) {
+    applyPrefs();
+    const bigBtn = document.getElementById("btnBigText");
+    const themeBtn = document.getElementById("btnTheme");
+    const soundBtn = document.getElementById("btnSound");
+    const pickerBtn = document.getElementById("btnPickOther");
+    const closePickerBtn = document.getElementById("btnCloseOther");
+    const otherModal = document.getElementById("otherModal");
+
+    if (bigBtn) {
+      bigBtn.addEventListener("click", () => {
+        const next = !document.body.classList.contains("big-text");
+        document.body.classList.toggle("big-text", next);
+        safeSet("mbm_big_text", next ? "1" : "0");
+        bigBtn.setAttribute("aria-pressed", next ? "true" : "false");
+        chimeTap();
+      });
+    }
+
+    if (themeBtn) {
+      themeBtn.addEventListener("click", () => {
+        const next = !document.body.classList.contains("cream");
+        document.body.classList.toggle("cream", next);
+        safeSet("mbm_cream", next ? "1" : "0");
+        themeBtn.setAttribute("aria-pressed", next ? "true" : "false");
+        themeBtn.textContent = next ? "Light page" : "Cream page";
+        chimeTap();
+      });
+    }
+
+    if (soundBtn) {
+      soundBtn.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        soundBtn.setAttribute("aria-pressed", soundEnabled ? "true" : "false");
+        soundBtn.textContent = soundEnabled ? "Sound: On" : "Sound: Off";
+        if (soundEnabled) chimeTap();
+      });
+    }
+
+    function openOther() {
+      if (otherModal) {
+        otherModal.classList.remove("hidden");
+        const first = otherModal.querySelector("a, button");
+        if (first) first.focus();
+      }
+    }
+
+    function closeOther() {
+      if (otherModal) otherModal.classList.add("hidden");
+    }
+
+    if (pickerBtn) pickerBtn.addEventListener("click", openOther);
+    if (closePickerBtn) closePickerBtn.addEventListener("click", closeOther);
+    if (otherModal) {
+      otherModal.addEventListener("click", (e) => {
+        if (e.target === otherModal) closeOther();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !otherModal.classList.contains("hidden")) {
+          closeOther();
+        }
+      });
+    }
+
+    document.querySelectorAll("[data-level-pick]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const lvl = btn.getAttribute("data-level-pick");
+        setActiveLevel(lvl);
+        hideStart();
+        hideEnd();
+        chimeTap();
+        onLevelPick(lvl);
+      });
+    });
+
+    const endOther = document.getElementById("btnEndOther");
+    if (endOther) {
+      endOther.addEventListener("click", () => {
+        hideEnd();
+        openOther();
+      });
+    }
+
+    return { openOther, closeOther };
+  }
+
+  function setActiveLevel(lvl) {
+    document.querySelectorAll(".lvl-btn").forEach((b) => {
+      const isMatch = b.getAttribute("data-level-pick") === lvl;
+      b.classList.toggle("active", isMatch);
+      b.setAttribute("aria-pressed", isMatch ? "true" : "false");
+    });
+  }
+
+  function hideStart() {
+    const el = document.getElementById("startModal");
+    if (el) el.classList.add("hidden");
+  }
+
+  function showEnd(title, detailHtml) {
+    const el = document.getElementById("endModal");
+    const t = document.getElementById("endTitle");
+    const d = document.getElementById("endDetail");
+    if (t) t.textContent = title;
+    if (d) d.innerHTML = detailHtml;
+    if (el) {
+      el.classList.remove("hidden");
+      const again = document.getElementById("btnGoAgain");
+      if (again) again.focus();
+    }
+    chimeWin();
+  }
+
+  function hideEnd() {
+    const el = document.getElementById("endModal");
+    if (el) el.classList.add("hidden");
+  }
+
+  function shuffle(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    return copy;
+  }
+
+  return { init, setActiveLevel, hideStart, showEnd, hideEnd, tone, chimeTap, chimeHint, chimeWin, shuffle };
+})();
+
+
+const SNOW_BOARDS = {"diamond":[{"w":7,"h":7,"rows":["....#..","G...#..",".....#.","..##..#",".......","#.##...",".....S."],"best":4,"solution":[1,0,3,0]},{"w":7,"h":7,"rows":["#......","..S#...","....#..",".#.....","...##..","###G...","...#..."],"best":6,"solution":[0,1,2,3,0,3]},{"w":7,"h":7,"rows":[".##....",".#.#...","...G#..","...#.#.",".......","S...#..","..#.##."],"best":4,"solution":[2,1,0,1]},{"w":7,"h":7,"rows":["G#....#","......#","..#.#..","#......","..#....","......#","..#..S."],"best":5,"solution":[0,3,2,3,0]},{"w":7,"h":7,"rows":["#......","...#...",".#..#..",".#..#..","..#G...","S......",".#.#.#."],"best":5,"solution":[0,1,2,1,2]}],"triangle":[{"w":8,"h":8,"rows":["..##....","........","#.....##","....G.##","#.......","...#.#.#","..#...S.",".#......"],"best":9,"solution":[0,3,0,3,2,1,0,3,2]},{"w":8,"h":8,"rows":["....#...","##...##.","#.......",".#.#....",".....#.#","....G...",".#.#..#.","..S.#..."],"best":7,"solution":[0,1,2,1,2,3,2]},{"w":8,"h":8,"rows":["..#.#.G.","#..#....",".S.#....",".....#..","....##.#",".###..#.","....#...","......#."],"best":8,"solution":[2,1,0,1,0,1,0,3]},{"w":8,"h":8,"rows":[".#....#.",".S.....#","...###..",".......#",".....G.#","...##...",".#......",".....#.#"],"best":8,"solution":[3,2,1,0,1,0,3,0]},{"w":8,"h":8,"rows":["....#...",".G......","#.......",".#.#.#..","S.#..#..","#..#...#","......##","#...#..."],"best":9,"solution":[1,2,1,0,1,0,3,0,3]}],"star":[{"w":9,"h":9,"rows":["......#..",".........","....#...#",".....#...",".#....#..",".S.#.##..","...#G.##.","....#....","...#..###"],"best":11,"solution":[1,0,1,2,1,2,1,2,3,0,3]},{"w":9,"h":9,"rows":[".#.#..#..","#.......#",".....#...","....#.#..","...#.....",".........",".##......","#.S.##..#",".#.#G...#"],"best":9,"solution":[1,0,1,0,3,0,1,2,3]},{"w":9,"h":9,"rows":["#.##.....",".........",".....#.#.","...#S..#.","....#....","#...#.#..",".G.#....#",".#......#",".#....###"],"best":12,"solution":[1,2,3,2,3,0,3,2,1,2,3,2]},{"w":9,"h":9,"rows":[".....#...","##.....#.","#.G..#..#",".......#.",".......#.","...##....","..#..#..#","...#.#S.#","..#..##.."],"best":9,"solution":[1,0,3,0,3,2,1,0,1]},{"w":9,"h":9,"rows":[".....#...","..S..##.#","..#.#....","#..#.#...","......#..","..#....#G","..##.....","##.....#.","........."],"best":10,"solution":[3,2,1,2,3,0,1,2,1,0]}]};
+
+const SnowApp = (() => {
+  const DR = [-1, 0, 1, 0];
+  const DC = [0, 1, 0, -1];
+  const DIR_NAMES = ["Up", "Right", "Down", "Left"];
+
+  let level = "diamond";
+  let deck = [];
+  let deckPos = 0;
+  let board = null;
+  let startPos = { r: 0, c: 0 };
+  let goalPos = { r: 0, c: 0 };
+  let pos = { r: 0, c: 0 };
+  let trail = null;
+  let history = [];
+  let solved = false;
+  let hintDir = -1;
+  let boardsDone = 0;
+
+  function parseBoard(b) {
+    let s = { r: 0, c: 0 };
+    let g = { r: 0, c: 0 };
+    for (let r = 0; r < b.h; r++) {
+      for (let c = 0; c < b.w; c++) {
+        const ch = b.rows[r][c];
+        if (ch === "S") s = { r, c };
+        else if (ch === "G") g = { r, c };
+      }
+    }
+    return { s, g };
+  }
+
+  function slideFrom(b, r, c, d, gPos) {
+    let nr = r;
+    let nc = c;
+    while (true) {
+      const tr = nr + DR[d];
+      const tc = nc + DC[d];
+      if (tr < 0 || tr >= b.h || tc < 0 || tc >= b.w || b.rows[tr][tc] === "#") {
+        return { r: nr, c: nc };
+      }
+      nr = tr;
+      nc = tc;
+      if (nr === gPos.r && nc === gPos.c) {
+        return { r: nr, c: nc };
+      }
+    }
+  }
+
+  function bfsFrom(b, fromPos, gPos) {
+    const key = (p) => `${p.r},${p.c}`;
+    const q = [{ p: fromPos, firstDir: -1, dist: 0 }];
+    const seen = new Set([key(fromPos)]);
+    while (q.length > 0) {
+      const cur = q.shift();
+      if (cur.p.r === gPos.r && cur.p.c === gPos.c) {
+        return { dist: cur.dist, firstDir: cur.firstDir };
+      }
+      for (let d = 0; d < 4; d++) {
+        const nxt = slideFrom(b, cur.p.r, cur.p.c, d, gPos);
+        const k = key(nxt);
+        if (!seen.has(k)) {
+          seen.add(k);
+          q.push({ p: nxt, firstDir: cur.firstDir === -1 ? d : cur.firstDir, dist: cur.dist + 1 });
+        }
+      }
+    }
+    return null;
+  }
+
+  function setHint(text, ok) {
+    const box = document.getElementById("hintBox");
+    box.textContent = text;
+    box.classList.toggle("calm-ok", Boolean(ok));
+  }
+
+  function render() {
+    const svg = document.getElementById("mazeSvg");
+    const pad = 16;
+    const cell = (500 - pad * 2) / board.w;
+    let out = "";
+
+    // Ice board background
+    out += `<rect x="0" y="0" width="500" height="500" fill="#D9ECF8"/>`;
+
+    // Grid tiles
+    for (let r = 0; r < board.h; r++) {
+      for (let c = 0; c < board.w; c++) {
+        const x = pad + c * cell;
+        const y = pad + r * cell;
+        const ch = board.rows[r][c];
+        // Base ice tile
+        out += `<rect x="${x + 1}" y="${y + 1}" width="${cell - 2}" height="${cell - 2}" rx="5" fill="#EAF5FC" stroke="#BBD6EA" stroke-width="1.2"/>`;
+        if ((r + c) % 3 === 0 && ch === ".") {
+          out += `<line x1="${x + cell * 0.22}" y1="${y + cell * 0.72}" x2="${x + cell * 0.62}" y2="${y + cell * 0.32}" stroke="#FFFFFF" stroke-width="2" opacity="0.65" stroke-linecap="round"/>`;
+        }
+        if (ch === "#") {
+          // Frosted boulder / snowbank
+          out += `<rect x="${x + 3}" y="${y + 3}" width="${cell - 6}" height="${cell - 6}" rx="10" fill="#465A6E" stroke="#2D3D4D" stroke-width="2"/>`;
+          out += `<path d="M${x + 8} ${y + cell * 0.45} Q${x + cell * 0.5} ${y + 6} ${x + cell - 8} ${y + cell * 0.45} Z" fill="#F4F9FD"/>`;
+        } else if (ch === "S") {
+          out += `<circle cx="${x + cell / 2}" cy="${y + cell / 2}" r="${cell * 0.22}" fill="none" stroke="#6E93B0" stroke-width="2.5" stroke-dasharray="4 3"/>`;
+        } else if (ch === "G") {
+          // Warm hearthstone pad + glowing lantern
+          const cx = x + cell / 2;
+          const cy = y + cell / 2;
+          out += `<rect x="${x + 3}" y="${y + 3}" width="${cell - 6}" height="${cell - 6}" rx="9" fill="#FFF2CD" stroke="#D99421" stroke-width="2.5"/>`;
+          out += `<circle cx="${cx}" cy="${cy}" r="${cell * 0.36}" fill="#F7C74B" opacity="0.35"/>`;
+          out += `<rect x="${cx - cell * 0.16}" y="${cy - cell * 0.16}" width="${cell * 0.32}" height="${cell * 0.36}" rx="4" fill="#F6B72B" stroke="#5A3908" stroke-width="2"/>`;
+          out += `<path d="M${cx - cell * 0.14} ${cy - cell * 0.16} Q${cx} ${cy - cell * 0.34} ${cx + cell * 0.14} ${cy - cell * 0.16}" fill="none" stroke="#5A3908" stroke-width="2.2"/>`;
+          out += `<circle cx="${cx}" cy="${cy + cell * 0.02}" r="${cell * 0.08}" fill="#FFFCE6"/>`;
+        }
+      }
+    }
+
+    // Slide trail line
+    if (trail) {
+      const x1 = pad + (trail.from.c + 0.5) * cell;
+      const y1 = pad + (trail.from.r + 0.5) * cell;
+      const x2 = pad + (trail.to.c + 0.5) * cell;
+      const y2 = pad + (trail.to.r + 0.5) * cell;
+      out += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#145D5A" stroke-width="5" stroke-dasharray="7 6" opacity="0.45" stroke-linecap="round"/>`;
+    }
+
+    // Sled / explorer marker
+    const px = pad + (pos.c + 0.5) * cell;
+    const py = pad + (pos.r + 0.5) * cell;
+    out += `<circle cx="${px}" cy="${py}" r="${cell * 0.32}" fill="#145D5A" stroke="#FFFFFF" stroke-width="3.5"/>`;
+    out += `<circle cx="${px}" cy="${py}" r="${cell * 0.13}" fill="#E6F8F5"/>`;
+
+    svg.innerHTML = out;
+
+    // Highlight hint direction button
+    document.querySelectorAll(".dir-btn").forEach((b) => {
+      b.classList.toggle("hint-dir", Number(b.dataset.dir) === hintDir);
+    });
+
+    document.getElementById("statMoves").textContent = String(history.length);
+    document.getElementById("statBoard").textContent = `${deckPos + 1} / ${deck.length}`;
+    document.getElementById("btnUndo").disabled = history.length === 0;
+    document.getElementById("statusPill").textContent = `Board ${deckPos + 1} of ${deck.length} · Moves: ${history.length}`;
+  }
+
+  function move(d) {
+    if (solved) return;
+    const nxt = slideFrom(board, pos.r, pos.c, d, goalPos);
+    if (nxt.r === pos.r && nxt.c === pos.c) {
+      setHint(`Blocked ${(DIR_NAMES[d]).toLowerCase()} — pick another direction.`, false);
+      Shell.chimeHint();
+      return;
+    }
+    history.push({ r: pos.r, c: pos.c });
+    trail = { from: { r: pos.r, c: pos.c }, to: { r: nxt.r, c: nxt.c } };
+    pos = nxt;
+    hintDir = -1;
+    Shell.chimeTap();
+
+    if (pos.r === goalPos.r && pos.c === goalPos.c) {
+      solved = true;
+      boardsDone++;
+      const movesUsed = history.length;
+      const best = board.best;
+      setHint("Lantern reached!", true);
+      render();
+      const note = movesUsed === best
+        ? "Spot on — that matches the shortest possible route!"
+        : "You reached the lantern! You can try this board again for a shorter route, or move on.";
+      setTimeout(() => {
+        Shell.showEnd(
+          "Lantern reached",
+          `<p>Your moves: <strong>${movesUsed}</strong> · Shortest possible: <strong>${best}</strong></p><p>${note}</p>`
+        );
+      }, 260);
+    } else {
+      setHint(`Slid ${DIR_NAMES[d].toLowerCase()}.`, false);
+      render();
+    }
+  }
+
+  function undo() {
+    if (history.length === 0) return;
+    const prev = history.pop();
+    trail = null;
+    pos = prev;
+    solved = false;
+    hintDir = -1;
+    setHint("Stepped back one move.", false);
+    Shell.chimeTap();
+    render();
+  }
+
+  function giveHint() {
+    if (solved) return;
+    const res = bfsFrom(board, pos, goalPos);
+    if (!res) {
+      setHint("You cannot reach the lantern from this spot. Use Undo or Reset to step back.", false);
+      Shell.chimeHint();
+      return;
+    }
+    hintDir = res.firstDir;
+    setHint(`Try sliding ${DIR_NAMES[res.firstDir]}.`, false);
+    Shell.chimeHint();
+    render();
+  }
+
+  function loadBoard(posIdx) {
+    deckPos = posIdx % deck.length;
+    board = deck[deckPos];
+    const parsed = parseBoard(board);
+    startPos = parsed.s;
+    goalPos = parsed.g;
+    pos = { ...startPos };
+    trail = null;
+    history = [];
+    solved = false;
+    hintDir = -1;
+    setHint("Slide on the ice until a snowbank stops you. Reach the lantern.", false);
+    render();
+  }
+
+  function startLevel(lvl) {
+    level = lvl;
+    deck = Shell.shuffle(SNOW_BOARDS[lvl]);
+    loadBoard(0);
+  }
+
+  function boot() {
+    Shell.init(startLevel);
+    document.querySelectorAll(".dir-btn").forEach((b) => {
+      b.addEventListener("click", () => move(Number(b.dataset.dir)));
+    });
+    document.getElementById("btnUndo").addEventListener("click", undo);
+    document.getElementById("btnHint").addEventListener("click", giveHint);
+    document.getElementById("btnReset").addEventListener("click", () => {
+      pos = { ...startPos };
+      trail = null;
+      history = [];
+      solved = false;
+      hintDir = -1;
+      setHint("Back at the start of this board.", false);
+      Shell.chimeTap();
+      render();
+    });
+    document.getElementById("btnNewBoard").addEventListener("click", () => {
+      Shell.chimeTap();
+      loadBoard(deckPos + 1);
+    });
+    document.getElementById("btnGoAgain").addEventListener("click", () => {
+      Shell.hideEnd();
+      loadBoard(deckPos + 1);
+    });
+    document.getElementById("btnRetrySame").addEventListener("click", () => {
+      Shell.hideEnd();
+      loadBoard(deckPos);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (!document.getElementById("startModal").classList.contains("hidden")) return;
+      if (!document.getElementById("endModal").classList.contains("hidden")) return;
+      if (!document.getElementById("otherModal").classList.contains("hidden")) return;
+      if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") { e.preventDefault(); move(0); }
+      else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") { e.preventDefault(); move(1); }
+      else if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") { e.preventDefault(); move(2); }
+      else if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") { e.preventDefault(); move(3); }
+      else if (e.key === "z" || e.key === "Z" || e.key === "Backspace") { e.preventDefault(); undo(); }
+      else if (e.key === "r" || e.key === "R") { e.preventDefault(); loadBoard(deckPos); }
+      else if (e.key === "h" || e.key === "H") { e.preventDefault(); giveHint(); }
+    });
+
+    Shell.setActiveLevel("diamond");
+    startLevel("diamond");
+  }
+
+  window.__verifySnowPath = () => {
+    const results = [];
+    for (const lvl of ["diamond", "triangle", "star"]) {
+      SNOW_BOARDS[lvl].forEach((b, i) => {
+        const { s, g } = parseBoard(b);
+        const res = bfsFrom(b, s, g);
+        results.push({ lvl, idx: i, w: b.w, h: b.h, best: b.best, found: res ? res.dist : -1, ok: res !== null && res.dist === b.best });
+      });
+    }
+    return results;
+  };
+
+  return { boot };
+})();
+
+SnowApp.boot();
+
+</script>
+</body>
+</html>
