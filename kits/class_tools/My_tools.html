@@ -1087,6 +1087,209 @@ details.panel>summary:hover{color:var(--accent)}
 .mbm-dl-row input[type="text"],.mbm-dl-row select{flex:1 1 240px;min-height:42px}
 .mbm-dl-code{font:600 13px/1.4 ui-monospace,Consolas,monospace;padding:3px 7px;border-radius:6px;background:var(--bg);border:1px solid var(--line);word-break:break-all}
 </style>
+
+<style id="mbmCockpitAlignmentCss">
+/* === Class Tools Cockpit Alignment: Daylight Paper & Console Dark Tokens === */
+:root, html[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F6F5F0;
+  --surface: #FFFFFF;
+  --soft: #EEECE4;
+  --line: #D8D4C7;
+  --ink: #191A1C;
+  --ink-muted: #4B4E54;
+  --accent: #155E63;
+  --accent-soft: #D6ECEE;
+  --accent-ink: #0A363A;
+  --focus: #7A4100;
+  --ok: #135D30;
+  --ok-bg: #D9F5E3;
+  --warn: #7A4B00;
+  --warn-bg: #FEF0C7;
+  --miss: #8C1D18;
+  --miss-bg: #FEE2E2;
+  --build: #0B5348;
+  --build-bg: #D8F3EE;
+  --grow: #25368A;
+  --grow-bg: #E0E5FF;
+  --launch: #7A4100;
+  --launch-bg: #FDE8C8;
+  --solo: #6E3B00;
+  --solo-bg: #FFF1D6;
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #111317;
+    --surface: #1A1E24;
+    --soft: #232830;
+    --line: #313844;
+    --ink: #F1F3F5;
+    --ink-muted: #A6B0BE;
+    --accent: #5AD2DC;
+    --accent-soft: #153D42;
+    --accent-ink: #B8F1F6;
+    --focus: #FFCA80;
+    --ok: #7CE8A3;
+    --ok-bg: #133B24;
+    --warn: #FCD36A;
+    --warn-bg: #423008;
+    --miss: #FFA8A4;
+    --miss-bg: #481818;
+    --build: #7CE8D6;
+    --build-bg: #123B35;
+    --grow: #AEC0FF;
+    --grow-bg: #1E295E;
+    --launch: #FFCA80;
+    --launch-bg: #4A2C0A;
+    --solo: #FFD48A;
+    --solo-bg: #432B08;
+  }
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111317;
+  --surface: #1A1E24;
+  --soft: #232830;
+  --line: #313844;
+  --ink: #F1F3F5;
+  --ink-muted: #A6B0BE;
+  --accent: #5AD2DC;
+  --accent-soft: #153D42;
+  --accent-ink: #B8F1F6;
+  --focus: #FFCA80;
+  --ok: #7CE8A3;
+  --ok-bg: #133B24;
+  --warn: #FCD36A;
+  --warn-bg: #423008;
+  --miss: #FFA8A4;
+  --miss-bg: #481818;
+  --build: #7CE8D6;
+  --build-bg: #123B35;
+  --grow: #AEC0FF;
+  --grow-bg: #1E295E;
+  --launch: #FFCA80;
+  --launch-bg: #4A2C0A;
+  --solo: #FFD48A;
+  --solo-bg: #432B08;
+}
+body { background: var(--bg); color: var(--ink); }
+.app-header { background: var(--bg); border-bottom: 1.5px solid var(--line); }
+.panel, .note, .brief-card, .hub-box, .tool, .roll-row, .stack-row {
+  background: var(--surface);
+  border-color: var(--line);
+}
+.hint, .small, .c2-small { color: var(--ink-muted); }
+button, .btn, select, input:not([type=checkbox]) {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+button, .btn { border-color: var(--accent); color: var(--accent); }
+button.primary, .btn.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+html[data-theme="dark"] button.primary, html[data-theme="dark"] .btn.primary { color: #06292D; }
+.nav-tab { background: var(--surface); border-color: var(--line); color: var(--ink); }
+.nav-tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+html[data-theme="dark"] .nav-tab[aria-selected="true"] { color: #06292D; }
+.pill.path-BUILD { background: var(--build-bg); color: var(--build); border-color: var(--build); }
+.pill.path-GROW { background: var(--grow-bg); color: var(--grow); border-color: var(--grow); }
+.pill.path-LAUNCH { background: var(--launch-bg); color: var(--launch); border-color: var(--launch); }
+.mbm-tnum, .p-chip, #launchClock, #mbmCockpitRadarStrip { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+
+/* 1-tap Daylight Paper / Console Dark button */
+#mbmQuickThemeBtn {
+  min-height: 44px; padding: 5px 11px; border-radius: 999px;
+  font-size: 14px; font-weight: 700; border: 1.5px solid var(--line);
+  background: var(--surface); color: var(--ink); cursor: pointer; white-space: nowrap;
+}
+#mbmQuickThemeBtn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Non-Blocking Live Sync Teaching Radar & Calm Reg Pause Logger */
+#mbmCockpitRadarStrip {
+  margin: 8px 0 10px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  display: grid;
+  gap: 10px;
+}
+.mbm-radar-top {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+}
+.mbm-radar-pills {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+}
+.mbm-sync-radar-pill {
+  display: inline-flex; align-items: center; gap: 7px;
+  min-height: 40px; padding: 5px 12px; border-radius: 999px;
+  border: 1.5px solid var(--line); background: var(--soft); color: var(--ink);
+  font-size: 13.5px; font-weight: 700; cursor: pointer;
+}
+.mbm-sync-dot {
+  width: 9px; height: 9px; border-radius: 999px; flex: none; background: var(--ink-muted);
+}
+.mbm-sync-radar-pill[data-state="live"] .mbm-sync-dot { background: var(--ok); }
+.mbm-sync-radar-pill[data-state="syncing"] .mbm-sync-dot { background: var(--launch); }
+.mbm-sync-radar-pill[data-state="reconnect"] .mbm-sync-dot,
+.mbm-sync-radar-pill[data-state="offline"] .mbm-sync-dot { background: var(--miss); }
+.mbm-radar-stat {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 999px;
+  background: var(--soft); border: 1px solid var(--line);
+  font-size: 13px; font-weight: 650; color: var(--ink);
+}
+.mbm-radar-solo-btn {
+  min-height: 40px; padding: 5px 12px; border-radius: 999px;
+  border: 1.5px solid var(--line); background: var(--soft); color: var(--ink);
+  font-size: 13.5px; font-weight: 700; cursor: pointer;
+}
+.mbm-radar-solo-btn[aria-pressed="true"] {
+  background: var(--solo-bg); color: var(--solo); border-color: var(--solo);
+}
+.mbm-regpause-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  padding-top: 8px; border-top: 1px solid var(--line);
+}
+.mbm-regpause-row label { margin: 0; font-size: 14px; font-weight: 700; color: var(--ink); }
+.mbm-regpause-row select {
+  width: auto; min-width: 150px; flex: 0 1 200px; min-height: 48px;
+  padding: 6px 10px; font-size: 14.5px; border-radius: 10px;
+}
+.mbm-regpause-start-btn {
+  min-height: 48px; padding: 8px 14px; border-radius: 10px;
+  background: var(--accent-soft); color: var(--accent-ink); border: 1.5px solid var(--accent);
+  font-size: 14.5px; font-weight: 750;
+}
+.mbm-regpause-active-list {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+}
+.mbm-regpause-chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 10px; border-radius: 12px;
+  border: 1.5px solid var(--warn); background: var(--warn-bg); color: var(--warn);
+  font-size: 14px; font-weight: 700;
+}
+.mbm-regpause-chip.over10 {
+  border-color: var(--miss); background: var(--miss-bg); color: var(--miss);
+}
+.mbm-regpause-chip button {
+  min-height: 40px; min-width: 40px; padding: 4px 10px; border-radius: 8px;
+  font-size: 13.5px; font-weight: 750; background: var(--surface); color: var(--ink);
+  border: 1.5px solid currentColor;
+}
+.mbm-radar-undo {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 6px 10px; border-radius: 10px;
+  background: var(--accent-soft); color: var(--accent-ink); border: 1.5px solid var(--accent);
+  font-size: 13.5px; font-weight: 650;
+}
+.mbm-radar-undo button {
+  min-height: 38px; padding: 4px 10px; border-radius: 8px; font-size: 13.5px;
+  background: var(--surface); color: var(--accent); border: 1.5px solid var(--accent);
+}
+</style>
+
 </head>
 <body>
 <main>
@@ -1105,6 +1308,7 @@ details.panel>summary:hover{color:var(--accent)}
       <button type="button" id="openBoardBtn" aria-label="Open projector-safe classroom board">Board</button>
       <button type="button" id="mbmOpenGuideBtn" aria-label="Open inbuilt instructions and quick guide">📖 Guide</button>
       <button type="button" id="mbmToggleTipsBtn" class="mbm-tips-toggle" aria-pressed="true" aria-label="Toggle hover explanations on buttons">💬 Tips: On</button>
+      <button type="button" id="mbmQuickThemeBtn" aria-label="Switch between Daylight Paper and Console Dark theme" data-tip="Switches instantly between Daylight Paper and Console Dark to match your Android Class Tools cockpit.">☀️ Paper</button>
       <div class="show-wrap">
         <label for="showTags">Show</label>
         <select id="showTags" aria-label="Show pupils on screen as">
@@ -1262,6 +1466,29 @@ body.hc #mbmMockWeek .mw-days button[aria-pressed="true"]{background:#fff;color:
 </script>
 </section>
 <!-- MBM-MOCKWEEK:END -->
+<section id="mbmCockpitRadarStrip" class="noprint" aria-label="Live Classroom Sync Radar and Regulation Pause Logger">
+  <div class="mbm-radar-top">
+    <div class="mbm-radar-pills">
+      <button type="button" id="mbmRadarSyncPill" class="mbm-sync-radar-pill" data-state="off" data-tip="Shows MY_TOOLS_LIVE_SYNC.json live status across Android App, Phone Browser, Laptop and School PC. Click to open Live Drive Sync.">
+        <span class="mbm-sync-dot" aria-hidden="true"></span>
+        <span id="mbmRadarSyncText">MY_TOOLS_LIVE_SYNC.json · Local</span>
+      </button>
+      <span id="mbmRadarTallyCount" class="mbm-radar-stat">Tallies: 0</span>
+      <span id="mbmRadarPauseToday" class="mbm-radar-stat">Reg Pauses today: 0</span>
+    </div>
+    <button type="button" id="mbmRadarSoloBtn" class="mbm-radar-solo-btn" aria-pressed="false" data-tip="Toggles No 2nd Adult Today (Solo mode) in sync with your Morning List.">👤 Solo: Off</button>
+  </div>
+  <div class="mbm-regpause-row" id="mbmQuickRegPauseBar">
+    <label for="mbmQuickRegPupilSel">🌿 Calm Reg Pause</label>
+    <select id="mbmQuickRegPupilSel" aria-label="Choose learner for Regulation Pause"></select>
+    <button type="button" id="mbmQuickRegStartBtn" class="mbm-regpause-start-btn" data-tip="Logs an out-of-room calm regulation pause right into MY_TOOLS_LIVE_SYNC.json (two-way with Android Class Tools).">Start Reg Pause</button>
+    <div id="mbmQuickRegActiveList" class="mbm-regpause-active-list" aria-live="polite"></div>
+  </div>
+  <div id="mbmRadarUndoBar" class="mbm-radar-undo" hidden role="status" aria-live="polite">
+    <span id="mbmRadarUndoText"></span>
+    <button type="button" id="mbmRadarUndoBtn">Undo</button>
+  </div>
+</section>
 <section id="aaaNextUpStrip" class="noprint" aria-labelledby="aaaNextUpTitle" hidden>
   <p class="nu-kicker" id="aaaNextUpKicker">Next lesson</p>
   <h2 class="nu-title" id="aaaNextUpTitle">No lesson</h2>
@@ -46879,5 +47106,308 @@ initPaperworkSection();
   } catch (e) { /* older browser: page works as before */ }
 })();
 </script>
+
+<script id="mbmCockpitAlignmentScript">
+(function(){
+  'use strict';
+  if (window.__MBM_COCKPIT_ALIGNED__) return;
+  window.__MBM_COCKPIT_ALIGNED__ = true;
+
+  var REG_KEY = 'mbm_reg_pauses_v1';
+  var TALLY_KEY = 'mbm_exit_tally_v1';
+  var THEME_KEY = 'mbm_tools_theme_v1';
+  var undoTimer = null;
+  var undoSnapshot = null;
+
+  function effectiveTheme(){
+    var attr = document.documentElement.getAttribute('data-theme');
+    if (attr === 'dark' || attr === 'light') return attr;
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) return 'dark';
+    } catch (e) {}
+    return 'light';
+  }
+
+  function updateThemeButtonAndMeta(){
+    var mode = effectiveTheme();
+    var btn = document.getElementById('mbmQuickThemeBtn');
+    if (btn) {
+      btn.textContent = mode === 'dark' ? '🌙 Console Dark' : '☀️ Daylight Paper';
+      btn.setAttribute('aria-pressed', mode === 'dark' ? 'true' : 'false');
+    }
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', mode === 'dark' ? '#111317' : '#F6F5F0');
+  }
+
+  function setCockpitTheme(nextMode){
+    var clean = nextMode === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', clean);
+    try { localStorage.setItem(THEME_KEY, JSON.stringify(clean)); } catch (e) {}
+    var sel = document.getElementById('themeSelect');
+    if (sel) {
+      sel.value = clean;
+      try { sel.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {}
+    }
+    updateThemeButtonAndMeta();
+  }
+
+  function isPrivacyShieldOn(){
+    var b = document.getElementById('headerLockShieldBtn');
+    return !!(b && b.getAttribute('aria-pressed') === 'true');
+  }
+
+  function safeJsonParse(raw, fallback){
+    try { return raw ? JSON.parse(raw) : fallback; } catch (e) { return fallback; }
+  }
+
+  function readRegState(){
+    var raw = safeJsonParse(localStorage.getItem(REG_KEY), null);
+    if (!raw || typeof raw !== 'object') return { active: {}, log: [] };
+    return {
+      active: (raw.active && typeof raw.active === 'object') ? raw.active : {},
+      log: Array.isArray(raw.log) ? raw.log : []
+    };
+  }
+
+  function writeRegState(st){
+    st.log = Array.isArray(st.log) ? st.log.slice(0, 600) : [];
+    try { localStorage.setItem(REG_KEY, JSON.stringify(st)); } catch (e) {}
+    try { window.dispatchEvent(new CustomEvent('mbm:regpause-changed')); } catch (e) {}
+  }
+
+  function pupilDisplayLabel(n){
+    var numStr = '#' + String(n).padStart(2, '0');
+    if (isPrivacyShieldOn()) return numStr;
+    var showMode = (document.getElementById('showTags') && document.getElementById('showTags').value) || 'initials';
+    if (showMode === 'number') return numStr;
+    var keyMap = safeJsonParse(localStorage.getItem('mbm_pupil_key_v1'), {});
+    var rec = keyMap && (keyMap[String(n)] || keyMap[n]);
+    var initials = rec && (rec.initials || rec.code || rec.first || rec.name);
+    if (typeof initials === 'string' && initials.trim()) {
+      var clean = showMode === 'first' ? initials.trim().split(/\s+/)[0] : initials.trim().slice(0, 4).toUpperCase();
+      return clean + ' (' + numStr + ')';
+    }
+    return 'Pupil ' + n + ' (' + numStr + ')';
+  }
+
+  function populatePupilSelect(){
+    var sel = document.getElementById('mbmQuickRegPupilSel');
+    if (!sel) return;
+    var prev = sel.value || '1';
+    sel.textContent = '';
+    for (var n = 1; n <= 20; n++) {
+      var opt = document.createElement('option');
+      opt.value = String(n);
+      opt.textContent = pupilDisplayLabel(n);
+      sel.appendChild(opt);
+    }
+    sel.value = prev;
+  }
+
+  function todayIsoLocal(){
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function showInlineUndo(msg, priorState){
+    var bar = document.getElementById('mbmRadarUndoBar');
+    var txt = document.getElementById('mbmRadarUndoText');
+    if (!bar || !txt) return;
+    undoSnapshot = priorState;
+    txt.textContent = msg;
+    bar.hidden = false;
+    clearTimeout(undoTimer);
+    undoTimer = setTimeout(function(){
+      bar.hidden = true;
+      undoSnapshot = null;
+    }, 5500);
+  }
+
+  function formatMmSs(ms){
+    var sec = Math.max(0, Math.floor(ms / 1000));
+    var m = Math.floor(sec / 60);
+    var s = sec % 60;
+    return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  }
+
+  function renderRadarAndRegPause(){
+    // 1. Quiet MY_TOOLS_LIVE_SYNC.json Sync Radar Pill
+    var pill = document.getElementById('mbmRadarSyncPill');
+    var syncTxt = document.getElementById('mbmRadarSyncText');
+    var dl = window.__mbmDriveLive && window.__mbmDriveLive.getState ? window.__mbmDriveLive.getState() : null;
+    var receipt = safeJsonParse(localStorage.getItem('mbm_sync_receipt_v1'), {});
+    if (pill && syncTxt) {
+      var st = (dl && dl.state) || 'off';
+      pill.setAttribute('data-state', st);
+      var label = st === 'live' ? 'Synced'
+        : st === 'syncing' ? 'Syncing'
+        : st === 'reconnect' ? 'Sync issue'
+        : st === 'offline' ? 'Offline (queued)'
+        : 'Local';
+      var writer = (dl && dl.lastChangeDevice) || (receipt && receipt.lastWriterLabel) || '';
+      var when = (dl && dl.lastChangeTimeStr) ? (' · ' + dl.lastChangeTimeStr.slice(0, 5)) : '';
+      syncTxt.textContent = 'MY_TOOLS_LIVE_SYNC.json · ' + label + (writer ? (' (' + writer + ')') : '') + when;
+    }
+
+    // 2. Tally count
+    var tallyObj = safeJsonParse(localStorage.getItem(TALLY_KEY), {});
+    var tallyCount = tallyObj && typeof tallyObj === 'object' ? Object.keys(tallyObj).length : 0;
+    var tcEl = document.getElementById('mbmRadarTallyCount');
+    if (tcEl) tcEl.textContent = 'Tallies: ' + tallyCount;
+
+    // 3. Solo / No 2nd Adult mirror
+    var srcSolo = document.getElementById('c2NoSecondAdultBtn');
+    var dstSolo = document.getElementById('mbmRadarSoloBtn');
+    if (dstSolo && srcSolo) {
+      var on = srcSolo.getAttribute('aria-checked') === 'true';
+      dstSolo.setAttribute('aria-pressed', on ? 'true' : 'false');
+      dstSolo.textContent = on ? '👤 Solo: On (No 2nd Adult)' : '👤 Solo: Off';
+    }
+
+    // 4. Reg Pause active list + today summary
+    var reg = readRegState();
+    var today = todayIsoLocal();
+    var todayLogs = reg.log.filter(function(x){ return x && x.date === today; });
+    var totalMin = todayLogs.reduce(function(acc, x){ return acc + (parseInt(x.durationMin || 0, 10) || 0); }, 0);
+    var activeKeys = Object.keys(reg.active || {});
+    var ptEl = document.getElementById('mbmRadarPauseToday');
+    if (ptEl) {
+      ptEl.textContent = 'Reg Pauses today: ' + todayLogs.length
+        + (totalMin ? (' (' + totalMin + 'm)') : '')
+        + (activeKeys.length ? (' · ' + activeKeys.length + ' active') : '');
+    }
+
+    var listEl = document.getElementById('mbmQuickRegActiveList');
+    if (listEl) {
+      listEl.textContent = '';
+      var nowMs = Date.now();
+      activeKeys.forEach(function(k){
+        var info = reg.active[k];
+        if (!info) return;
+        var pn = parseInt(k, 10) || 0;
+        var elapsedMs = Math.max(0, nowMs - (info.startMs || nowMs));
+        var chip = document.createElement('span');
+        chip.className = 'mbm-regpause-chip' + (elapsedMs >= 600000 ? ' over10' : '');
+        var lbl = document.createElement('span');
+        lbl.textContent = '🌿 ' + pupilDisplayLabel(pn) + ' · ' + formatMmSs(elapsedMs);
+        var retBtn = document.createElement('button');
+        retBtn.type = 'button';
+        retBtn.textContent = '✓ Returned';
+        retBtn.addEventListener('click', function(){
+          var prior = readRegState();
+          var cur = readRegState();
+          var started = cur.active[String(pn)];
+          if (!started) return;
+          delete cur.active[String(pn)];
+          var nowD = new Date();
+          var durMin = Math.max(1, Math.round((nowD.getTime() - (started.startMs || nowD.getTime())) / 60000));
+          cur.log.unshift({
+            id: 'rp_' + nowD.getTime().toString(36) + '_' + pn,
+            n: pn,
+            date: todayIsoLocal(),
+            w: started.w || 1,
+            day: started.day || ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][nowD.getDay()],
+            p: started.p || 1,
+            subject: started.subject || 'Lesson',
+            durationMin: durMin,
+            settled: true,
+            updatedAt: nowD.toISOString()
+          });
+          writeRegState(cur);
+          renderRadarAndRegPause();
+          showInlineUndo('Logged calm return for ' + pupilDisplayLabel(pn) + ' (' + durMin + 'm).', prior);
+        });
+        chip.appendChild(lbl);
+        chip.appendChild(retBtn);
+        listEl.appendChild(chip);
+      });
+    }
+  }
+
+  // Wire controls cleanly
+  var themeBtn = document.getElementById('mbmQuickThemeBtn');
+  if (themeBtn) {
+    themeBtn.addEventListener('click', function(){
+      setCockpitTheme(effectiveTheme() === 'dark' ? 'light' : 'dark');
+    });
+  }
+
+  var radarSyncPill = document.getElementById('mbmRadarSyncPill');
+  if (radarSyncPill) {
+    radarSyncPill.addEventListener('click', function(){
+      var chip = document.getElementById('mbmDriveLiveChip');
+      if (chip) chip.click();
+    });
+  }
+
+  var radarSoloBtn = document.getElementById('mbmRadarSoloBtn');
+  if (radarSoloBtn) {
+    radarSoloBtn.addEventListener('click', function(){
+      var src = document.getElementById('c2NoSecondAdultBtn');
+      if (src) src.click();
+      setTimeout(renderRadarAndRegPause, 30);
+    });
+  }
+
+  var startRegBtn = document.getElementById('mbmQuickRegStartBtn');
+  if (startRegBtn) {
+    startRegBtn.addEventListener('click', function(){
+      var sel = document.getElementById('mbmQuickRegPupilSel');
+      var pn = parseInt(sel && sel.value ? sel.value : '1', 10) || 1;
+      var prior = readRegState();
+      var cur = readRegState();
+      if (cur.active[String(pn)]) {
+        showInlineUndo(pupilDisplayLabel(pn) + ' is already on a calm Reg Pause.', null);
+        return;
+      }
+      var nowD = new Date();
+      cur.active[String(pn)] = {
+        startMs: nowD.getTime(),
+        w: 1,
+        day: ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][nowD.getDay()],
+        p: 1,
+        subject: 'Lesson'
+      };
+      writeRegState(cur);
+      renderRadarAndRegPause();
+      showInlineUndo('Started calm Reg Pause for ' + pupilDisplayLabel(pn) + '.', prior);
+    });
+  }
+
+  var undoBtn = document.getElementById('mbmRadarUndoBtn');
+  if (undoBtn) {
+    undoBtn.addEventListener('click', function(){
+      if (undoSnapshot) {
+        writeRegState(undoSnapshot);
+        undoSnapshot = null;
+      }
+      var bar = document.getElementById('mbmRadarUndoBar');
+      if (bar) bar.hidden = true;
+      clearTimeout(undoTimer);
+      renderRadarAndRegPause();
+    });
+  }
+
+  // React to Privacy Shield, Show selector, and live Drive sync updates
+  var shieldBtn = document.getElementById('headerLockShieldBtn');
+  if (shieldBtn) shieldBtn.addEventListener('click', function(){ setTimeout(function(){ populatePupilSelect(); renderRadarAndRegPause(); }, 30); });
+  var showSel = document.getElementById('showTags');
+  if (showSel) showSel.addEventListener('change', function(){ populatePupilSelect(); renderRadarAndRegPause(); });
+  var themeSel = document.getElementById('themeSelect');
+  if (themeSel) themeSel.addEventListener('change', function(){ setTimeout(updateThemeButtonAndMeta, 20); });
+
+  populatePupilSelect();
+  updateThemeButtonAndMeta();
+  renderRadarAndRegPause();
+  setInterval(renderRadarAndRegPause, 1000);
+
+  window.__mbmCockpitAlign = {
+    getTheme: effectiveTheme,
+    setTheme: setCockpitTheme,
+    refresh: function(){ populatePupilSelect(); updateThemeButtonAndMeta(); renderRadarAndRegPause(); }
+  };
+})();
+</script>
+
 </body>
 </html>
