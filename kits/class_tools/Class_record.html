@@ -78,8 +78,134 @@ body.slips main>*,body.slips header.top{display:none!important}body.slips #slips
 </style>
 <style>.tour-tip,.tour-help{font:600 15px/1.35 system-ui,sans-serif!important}.tour-help,.tour-actions button{background:#fff!important;color:#183c31!important;border:1px solid #365b49!important;min-height:44px!important;padding:.4rem .65rem!important;border-radius:7px!important;cursor:pointer}.tour-tip{position:relative;z-index:1;margin:.4rem 0;max-width:calc(100vw - 12px);width:300px;color:#172e2a!important;background:#fffbea!important;border:2px solid #355944;border-radius:9px;padding:10px 12px;box-sizing:border-box;box-shadow:0 3px 10px #172e2a26}.tour-tip[hidden]{display:none!important}.tour-tip small,.tour-tip p,.tour-tip a{color:#172e2a!important}.tour-tip p{margin:.35rem 0}.tour-actions{display:flex;flex-wrap:wrap;gap:.3rem}.tour-tip a{display:inline-block;margin-top:.4rem;text-decoration:underline}.tour-target{outline:3px dashed #345f43!important;outline-offset:2px}.tour-actions button:disabled{opacity:1;color:#384734!important;background:#eceee4!important}.tour-tip,.tour-tip *,.tour-target{animation:none!important;transition:none!important}@media print{.tour-tip,.tour-help{display:none!important}.tour-target{outline:0!important}}
 </style>
+<style id="mbmUxPolishStyle">
+/* === MBM UX Polish: Organised Nav, Rich Hover Tooltips & Inbuilt Guide === */
+#mbmRichTip{
+  position:fixed;z-index:99999;pointer-events:none;
+  max-width:min(330px,calc(100vw - 24px));
+  padding:9px 12px;border-radius:11px;
+  background:#14243a;color:#f8fafc;
+  border:1.5px solid #60a5fa;
+  box-shadow:0 10px 28px rgba(10,18,32,.34);
+  font:14px/1.42 system-ui,-apple-system,sans-serif;
+  opacity:0;transform:translateY(4px) scale(.98);
+  transition:opacity .12s ease,transform .12s ease;
+  word-wrap:break-word;
+}
+#mbmRichTip.is-show{opacity:1;transform:translateY(0) scale(1)}
+#mbmRichTip .mbm-tip-title{display:block;font-weight:750;color:#93c5fd;margin-bottom:2px;font-size:13.5px}
+#mbmRichTip .mbm-tip-body{display:block;color:#f1f5f9;font-size:13.5px}
+html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-shadow:0 10px 28px rgba(0,0,0,.6)}
+#mbmSuiteNav{
+  position:sticky;top:0;z-index:25;
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;
+  padding:7px 10px;margin:0 0 12px;
+  background:var(--soft,#edf3f7);
+  border:1.5px solid var(--line,#52677c);
+  border-radius:12px;
+  box-shadow:0 3px 12px rgba(15,23,42,.08);
+  font-family:system-ui,-apple-system,sans-serif;
+}
+#mbmSuiteNav .mbm-suite-links{display:flex;flex-wrap:wrap;align-items:center;gap:5px;min-width:0}
+#mbmSuiteNav .mbm-suite-acts{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-left:auto}
+#mbmSuiteNav a.mbm-slink,#mbmSuiteNav button.mbm-sbtn{
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  min-height:36px;min-width:auto;padding:5px 10px;border-radius:9px;
+  border:1.5px solid var(--line,#52677c);
+  background:var(--bg,#fff);color:var(--ink,#18283b);
+  font-size:13.5px;font-weight:650;text-decoration:none;cursor:pointer;line-height:1.15;
+  transition:background .12s,border-color .12s,transform .08s;
+}
+#mbmSuiteNav a.mbm-slink:hover,#mbmSuiteNav button.mbm-sbtn:hover{
+  border-color:var(--accent,#153e64);transform:translateY(-1px);
+}
+#mbmSuiteNav a.mbm-slink[aria-current="page"]{
+  background:var(--accent,#153e64);color:var(--bg,#fff);border-color:var(--accent,#153e64);
+}
+#mbmSuiteNav button.mbm-sbtn.is-guide{
+  background:var(--accent,#153e64);color:var(--bg,#fff);border-color:var(--accent,#153e64);
+}
+#mbmSuiteNav button.mbm-sbtn[aria-pressed="true"]{
+  background:var(--ok-bg,#e3f4e8);color:var(--ok,#155724);border-color:var(--ok,#155724);
+}
+#mbmGuideBackdrop{
+  position:fixed;inset:0;z-index:99990;
+  background:rgba(15,23,42,.58);
+  display:flex;align-items:center;justify-content:center;padding:14px;
+}
+#mbmGuideBackdrop[hidden]{display:none!important}
+#mbmGuideDialog{
+  width:min(780px,100%);max-height:min(88vh,760px);
+  display:flex;flex-direction:column;
+  background:var(--bg,#fff);color:var(--ink,#18283b);
+  border:2px solid var(--accent,#153e64);border-radius:16px;
+  box-shadow:0 20px 56px rgba(10,18,32,.38);
+  overflow:hidden;font:16px/1.48 system-ui,-apple-system,sans-serif;
+}
+.mbm-gd-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:14px 18px;background:var(--soft,#edf3f7);
+  border-bottom:1.5px solid var(--line,#52677c);
+}
+.mbm-gd-head h2{margin:0;font-size:20px;color:var(--accent,#153e64)}
+.mbm-gd-tabs{
+  display:flex;flex-wrap:wrap;gap:6px;padding:10px 18px;
+  background:var(--bg,#fff);border-bottom:1px solid var(--line,#52677c);
+}
+.mbm-gd-tab{
+  min-height:40px;padding:6px 12px;border-radius:999px;
+  border:1.5px solid var(--line,#52677c);background:var(--soft,#edf3f7);
+  color:var(--ink,#18283b);font-size:14.5px;font-weight:700;cursor:pointer;
+}
+.mbm-gd-tab[aria-selected="true"]{
+  background:var(--accent,#153e64);color:var(--bg,#fff);border-color:var(--accent,#153e64);
+}
+.mbm-gd-body{padding:16px 18px;overflow-y:auto;flex:1 1 auto}
+.mbm-gd-card{
+  padding:12px 14px;margin:0 0 11px;border-radius:12px;
+  border:1.5px solid var(--line,#52677c);background:var(--soft,#edf3f7);
+}
+.mbm-gd-card h3{margin:0 0 5px;font-size:16.5px;color:var(--accent,#153e64)}
+.mbm-gd-card p{margin:0 0 6px;font-size:15px}
+.mbm-gd-card ul,.mbm-gd-card ol{margin:4px 0 6px;padding-left:20px;font-size:14.8px}
+.mbm-gd-card li{margin:4px 0}
+.mbm-gd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:8px 0}
+.mbm-gd-jump{
+  display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:5px 11px;
+  border-radius:8px;border:1.5px solid var(--accent,#153e64);
+  background:var(--bg,#fff);color:var(--accent,#153e64);
+  font-size:14px;font-weight:700;cursor:pointer;text-decoration:none;margin-top:4px;
+}
+.mbm-gd-jump:hover{background:var(--accent,#153e64);color:var(--bg,#fff)}
+.mbm-gd-foot{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
+  padding:11px 18px;background:var(--soft,#edf3f7);
+  border-top:1.5px solid var(--line,#52677c);font-size:14px;
+}
+.mbm-kbd{
+  display:inline-block;padding:1px 6px;border-radius:5px;
+  border:1px solid var(--line,#52677c);background:var(--bg,#fff);
+  font:700 12.5px/1.3 ui-monospace,Consolas,monospace;
+}
+#mbmFloatDock{
+  position:fixed;right:14px;bottom:14px;z-index:40;
+  display:flex;gap:6px;align-items:center;
+  opacity:0;pointer-events:none;transform:translateY(8px);
+  transition:opacity .18s ease,transform .18s ease;
+}
+#mbmFloatDock.is-visible{opacity:1;pointer-events:auto;transform:translateY(0)}
+#mbmFloatDock button{
+  min-height:42px;min-width:42px;padding:6px 12px;border-radius:999px;
+  border:2px solid var(--accent,#153e64);background:var(--bg,#fff);color:var(--accent,#153e64);
+  font-size:14px;font-weight:750;box-shadow:0 6px 18px rgba(15,23,42,.22);cursor:pointer;
+}
+#mbmFloatDock button.is-primary{background:var(--accent,#153e64);color:var(--bg,#fff)}
+@media print{#mbmRichTip,#mbmSuiteNav,#mbmGuideBackdrop,#mbmFloatDock,#mbmContextBar,#mbmToolsCatBar{display:none!important}}
+</style>
 </head>
 <body>
+<nav id="mbmSuiteNav" class="noprint" aria-label="Class tools quick switcher"><div class="mbm-suite-links"><a class="mbm-slink" href="My_tools.html" data-tip="Main teaching hub: Now view, Day routines, Pupil aids, Graphs, and 3-device Sync.">🏠 My tools</a><a class="mbm-slink" href="Quick_capture.html" data-tip="Fast end-of-lesson exit tally, evidence notes, and absence catch-up.">⚡ Quick capture</a><a class="mbm-slink" href="Catch_up_Tracker.html" data-tip="See who missed lessons and open the matching catch-up sheets.">🔁 Catch-up</a><a class="mbm-slink" href="Class_record.html" aria-current="page" data-tip="Log completed lessons and inspect your whole class record sheet.">📋 Class record</a><a class="mbm-slink" href="Pupil_overview.html" data-tip="Read-only printable summary of targets, tallies, and catch-ups per pupil.">👤 Pupil overview</a><a class="mbm-slink" href="Award_tracker.html" data-tip="Track Entry Level Science, practicals, Hospitality credits, and Unit awards.">🏆 Awards</a><a class="mbm-slink" href="Practical_log.html" data-tip="Tick which pupils completed each required Science practical.">🧪 Practical log</a></div><div class="mbm-suite-acts"><button type="button" class="mbm-sbtn mbm-tips-toggle" aria-pressed="true" data-tip="Turns helpful hover explanations on or off across all tools.">💬 Tips: On</button><button type="button" id="mbmSuiteGuideBtn" class="mbm-sbtn is-guide" data-tip="Opens the inbuilt step-by-step instructions for this tool (shortcut: ?).">📖 Guide</button></div></nav>
+
 <header class="top">
   <div><h1>Class record</h1><div class="brand"><span id="who"></span>Made by Matt · teacher tools trial · saved on this device only</div></div>
   <div class="row"><a class="button" href="My_tools.html">← My tools</a></div>
@@ -4205,5 +4331,559 @@ html[data-theme="dark"] #mbmAutoSyncPill.is-synced{border-color:#a8edb9;color:#a
   };
 })();
 </script>
+
+<script id="mbmUxNavTipsGuide">
+(function(){
+  'use strict';
+  if (window.__MBM_UX_POLISH_LOADED__) return;
+  window.__MBM_UX_POLISH_LOADED__ = true;
+
+  var IS_MY_TOOLS = false;
+  var PAGE_FILE = "Class_record.html";
+  var TIP_STORE_KEY = 'mbm_hover_tips_v1';
+  var TIPS_MAP = {"tabBtnNow": ["Now workspace", "Shows your current lesson, period strip, room brief, and quick mid-lesson actions."], "tabBtnDay": ["Day routines", "Morning check-in, end-of-day pack, tomorrow prep, past days, and School Cloud."], "tabBtnAid": ["Pupil aids", "Projector-safe classroom board, timers, and printable Card A–E desk scaffolds."], "tabBtnTools": ["All tools & sync", "Opens every tool tile, offline sync hub, safe backups, Drive folders, and settings."], "jumpPaperworkBtn": ["Paperwork drawer", "Jumps straight to weekly planning sheets and IEDP target wording."], "jumpSchoolCloudBtn": ["School Cloud folder", "Opens your linked local/Drive folder viewer to browse, search, and preview files."], "headerLiveSyncBtn": ["Sync across devices", "Pulls the newest backup from your linked Drive folder and pushes any edits from this device."], "headerLockShieldBtn": ["Privacy Shield", "Instantly hides all pupil names as Pupil 1, Pupil 2… for shared desks or projectors."], "openCmdPaletteBtn": ["Quick Jump (Ctrl+K)", "Search and jump straight to any tool, report, graph, or pupil screen from the keyboard."], "openBoardBtn": ["Classroom Board", "Opens a projector-safe board view with timers and prompts — never shows private names."], "showTags": ["Pupil label display", "Choose whether pupils appear as Initials, First names, or Pupil Numbers on screen."], "mbmOpenGuideBtn": ["Inbuilt Guide (?)", "Opens step-by-step instructions for daily flow, 3-device sync, privacy shield, and every tool."], "mbmToggleTipsBtn": ["Hover explanations", "Turns these helpful hover explanations on or off (saved on this device)."], "mbmAutoResumeSyncBtn": ["Load Latest Backup & Resume Sync", "Unlocks your linked sync folder in one click and loads whichever backup is newest across your devices."], "mbmAutoResumeDismissBtn": ["Hide for now", "Dismisses this reminder until next time you reload (you can still click Sync in the top bar anytime)."], "aaaNextUpOpenBtn": ["Open lesson", "Opens the current or next scheduled lesson page ready to teach."], "aaaNextUpPrintBtn": ["Print lesson packs", "Opens the print pack options for this lesson's pupil sheets."], "aaaNextUpBriefBtn": ["Room brief", "Opens the Room brief showing who is in, adaptations, and watch-skills for this lesson."], "midJoinBtn": ["Join us here", "Generates a quick re-entry line or slip for a pupil arriving partway through the lesson."], "midShortBtn": ["Minutes left", "Shows pacing prompts to wrap up cleanly with the minutes remaining."], "midWordBtn": ["Keep that wording", "Saves a great pupil quote or teacher wording straight into your wording bank."], "midHingeBtn": ["Hinge question", "Shows a quick whole-class check question to test understanding before moving on."], "midAdultsBtn": ["Adults in the room", "Opens the TA / second-adult view showing focus pupils and prompt lines."], "midTallyBtn": ["Quick tally", "Opens fast exit-tally buttons for this lesson right inside the Now view."], "aaaNextUpRegBtn": ["Show register", "Expands the Morning list and register panel to check who is in or out today."], "aaaTuckMorningBtn": ["Tuck / expand morning banner", "Collapses or expands the Start my day panel to give you more vertical room."], "c2NoSecondAdultBtn": ["No second adult toggle", "Switches Part 2 prompts between solo-teacher mode and two-adult mode."], "c2LoadManifestBtn": ["Load manifest (.json)", "Loads an evening lesson manifest JSON file so packs and PDFs appear in your morning list."], "c2PickFolderBtn": ["Open set folder", "Links the local lesson folder containing today's printable PDF packs."], "c2CheckPdfsBtn": ["Check PDFs", "Checks that every lesson pack listed in today's manifest has its matching PDF ready."], "aaaLinkDriveBtn": ["Link Drive folder", "Links your Drive Tools folder on this PC for automatic live backup sync."], "aaaAutoManifestBtn": ["Auto-load manifest", "Reads the latest lesson manifest automatically from your linked Drive folder."], "c2ClearManifestBtn": ["Clear manifest", "Clears the currently loaded morning manifest from this screen."], "aaaOpenRegPortalBtn": ["Open Registers tab", "Opens or focuses your saved Registers By Date browser link on this PC."], "aaaSetRegPortalInlineBtn": ["Save Registers URL", "Stores your school's Registers By Date link on this PC only (never synced or uploaded)."], "aaaPasteReg940Btn": ["Paste & Verify Register", "Reads copied register cells from your clipboard (Ctrl+A, Ctrl+C, then click here or Ctrl+V) to update attendance."], "aaaQuickRoll940Btn": ["Quick Roll & P1–P6", "Opens visual roll call and period-by-period attendance tags for today."], "aaaLoadRegFileBtn": ["Load saved register file", "Imports a saved register webpage (.html) or spreadsheet (.csv / .xlsx)."], "aaaWatchRegFolderBtn": ["Watch Downloads folder", "Watches your Downloads folder every 20 seconds to pick up newly saved register files."], "aaaOpenTriangulatorBtn": ["Triangulate Dates", "Cross-checks previous days across AM/PM marks, tallies, and catch-ups to spot missed work."], "aaaOpenReturningSlipsBtn": ["Returning Today slips", "Creates 5-minute arrival catch-up slips for pupils confirmed IN today who missed earlier lessons."], "aaaShowFirstRunBtn": ["First-run setup checklist", "Shows the quick first-time setup banner with key shortcuts."], "toggleAllInOneLayoutBtn": ["Switch layout mode", "Toggles between the tidy 4-tab view and showing every workspace section on one long page."], "copySyncCodeBtn": ["Copy sync code", "Copies a compact offline sync code (Pupil N codes only) you can paste into another device."], "toggleSyncQrBtn": ["Show sync QR", "Displays a scannable QR code to move today's tallies offline between phone and laptop."], "applySyncCodeBtn": ["Apply sync code", "Applies a pasted MBM1-... sync code from your other device."], "exportSafeBackupBtn": ["Save safe backup (.json)", "Downloads a full backup of tallies, catch-ups, targets, and settings using Pupil N codes only."], "importSafeBackupLabel": ["Restore backup (.json)", "Loads a previously saved safe backup JSON file onto this device."], "aaaSaveVaultNowBtn": ["Save vault snapshot", "Creates a local safety snapshot inside this browser so you can undo changes anytime."], "aaaRestoreLatestVaultBtn": ["Restore last snapshot", "Rolls back to your most recent automatic local vault snapshot."], "aaaRequestPersistBtn": ["Lock browser storage", "Asks the browser not to auto-clear your saved class data when disk space gets low."], "aaaRestoreSelectedVaultBtn": ["Restore chosen day", "Restores your class data from the selected earlier daily snapshot."], "saveQuickReqBtn": ["Save request (.txt)", "Saves a plain-text request file (auto-scrubbed to Pupil N) ready for your _INBOX folder."], "aaaSavePassphraseBtn": ["Enable sync encryption", "Encrypts synced JSON backups with AES-256-GCM using a passphrase stored only on this device."], "aaaClearPassphraseBtn": ["Clear passphrase", "Removes the encryption passphrase from this device."], "aaaSaveShieldPinBtn": ["Set unshield PIN", "Requires a 4–8 digit PIN before anyone can unhide pupil names on a shared desk."], "aaaClearShieldPinBtn": ["Remove unshield PIN", "Clears the optional privacy-shield unlock PIN."], "graphsTileLink": ["Visual graphs & trends", "Opens interactive print-ready attainment, attendance, and effort graphs by pupil, group, or class."], "matrixTileLink": ["Attainment & effort matrix", "Whole-class RAG mastery heatmap, 1–4 effort log, checkpoint scores, and Excel (.xlsx) export."], "pupil360TileLink": ["Pupil 360° console", "One-screen view of each pupil's evidence freshness, SMART IEDP targets, and interventions."], "qaPackTileLink": ["Leadership & QA pack", "Anonymised group equity, IEDP currency, and barrier audit ready for moderation or SLT."], "weeklyReportsTileLink": ["Weekly pupil reports", "Generates printable one-page pupil reports with graphs, effort, IEDP, and attendance."], "termReviewTileLink": ["Half-term APDR pack", "Weeks 1–7 trajectory bars, IEDP sign-offs, and review paragraphs per pupil."], "postcardsTileLink": ["Good news postcards", "4-per-A4 praise slips, parent call scripts, and family contact tracker."], "reportStudioTileLink": ["Report Prompt Studio", "Privacy-safe report drafting with offline local name/pronoun re-stitching to Word (.docx)."], "storySheetTileLink": ["What Works Story Sheet", "One-click Annual Review / Parents' Evening story sheet with Word (.docx) export."], "visualiserTileLink": ["USB Visualiser & Doc Cam", "Zero-driver webcam/document camera viewer with rotate, zoom, freeze-frame, and ink drawing."], "cockpitTileLink": ["Morning Desk Cockpit", "Creates a Windows launcher script (.bat) to open your morning teaching tabs and folders."], "schoolCloudTileLink": ["School Cloud folder", "Browse, search, and preview files from your linked local/Drive folder inside My tools."], "tomorrowTile": ["Tomorrow pack folder", "Opens your _OUTBOX / Tomorrow Drive folder (or searches Drive until you save its direct link)."], "openKey": ["Pupil key", "Edit your private Pupil 1–20 initials and names stored strictly on this device."], "openSettings": ["Capture settings", "Adjust class group, display mode, and backup options for Quick capture."], "openCustomQr": ["QR Board", "Shows a scannable QR code to share catch-up sheets or transfer data offline."], "tab-add": ["Add a lesson", "Log a completed lesson and exit outcomes in under a minute."], "tab-sheet": ["My sheet", "View, filter, and print your saved class record table."], "mbmTopBtn": ["Back to top", "Scrolls smoothly back to the top header bar."], "mbmFloatGuideBtn": ["Open Guide", "Opens the inbuilt offline instructions and cheat sheet."]};
+  var GUIDE_TITLE = "📖 Class record — Quick Guide";
+  var GUIDE_BODY = "\n<div class=\"mbm-gd-body\">\n  <div class=\"mbm-gd-card\">\n    <h3>What Class record is for</h3>\n    <p>Log lessons, view your whole class sheet in one place, track catch-up sheets, and export/share clean rows with zero full pupil names.</p>\n  </div>\n  <div class=\"mbm-gd-card\">\n    <h3>How to use the tabs</h3>\n    <ol>\n      <li><b>1 · Add a lesson</b> — Record what ran, who completed it, and any quick notes.</li>\n      <li><b>2 · My sheet</b> — Filter by subject, group, or date and print clean sheets.</li>\n      <li>Use the top quick-switcher bar anytime to jump straight back to <a href=\"My_tools.html\">My tools</a> or <a href=\"Catch_up_Tracker.html\">Catch-up tracker</a>.</li>\n    </ol>\n  </div>\n</div>";
+
+  function getTipsEnabled(){
+    try {
+      var v = localStorage.getItem(TIP_STORE_KEY);
+      return v === null ? true : v !== '0';
+    } catch (e) { return true; }
+  }
+  function setTipsEnabled(on){
+    try { localStorage.setItem(TIP_STORE_KEY, on ? '1' : '0'); } catch (e) {}
+    document.querySelectorAll('#mbmToggleTipsBtn, .mbm-tips-toggle').forEach(function(btn){
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.textContent = on ? '💬 Tips: On' : '💬 Tips: Off';
+    });
+    if (!on) hideTip();
+  }
+
+  /* ---------- 1. Instant Rich Hover Tooltip Engine ---------- */
+  var tipEl = document.createElement('div');
+  tipEl.id = 'mbmRichTip';
+  tipEl.setAttribute('role', 'tooltip');
+  tipEl.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(tipEl);
+
+  var tipTimer = null;
+  var activeTarget = null;
+  var lastPointer = { x: 0, y: 0 };
+
+  function cleanText(s){
+    return String(s || '').replace(/\s+/g, ' ').trim();
+  }
+
+  function nearestHeading(el){
+    var cur = el;
+    for (var i = 0; i < 6 && cur && cur !== document.body; i++) {
+      cur = cur.parentElement;
+      if (!cur) break;
+      var h = cur.querySelector(':scope > h2, :scope > h3, :scope > summary, :scope > .section-head h2');
+      if (h && h !== el && !h.contains(el)) {
+        var txt = cleanText(h.textContent);
+        if (txt && txt.length < 72) return txt;
+      }
+    }
+    return '';
+  }
+
+  function resolveTipFor(el){
+    if (!el || el.disabled) return null;
+    // Swap native title so browser doesn't pop a slow duplicate box
+    if (el.hasAttribute('title')) {
+      var nt = cleanText(el.getAttribute('title'));
+      if (nt && !el.getAttribute('data-mbm-orig-title')) el.setAttribute('data-mbm-orig-title', nt);
+      el.removeAttribute('title');
+    }
+    var customTip = cleanText(el.getAttribute('data-tip'));
+    var customTitle = cleanText(el.getAttribute('data-tip-title'));
+    if (customTip) return { title: customTitle || cleanText(el.textContent).slice(0, 44), body: customTip };
+
+    if (el.id && TIPS_MAP[el.id]) {
+      return { title: TIPS_MAP[el.id][0], body: TIPS_MAP[el.id][1] };
+    }
+
+    var origTitle = cleanText(el.getAttribute('data-mbm-orig-title'));
+    if (origTitle) {
+      var lbl = cleanText(el.textContent).slice(0, 44);
+      return { title: (lbl && lbl.toLowerCase() !== origTitle.toLowerCase()) ? lbl : '', body: origTitle };
+    }
+
+    // Tile links: bold title + span subtitle
+    if (el.classList && el.classList.contains('tile')) {
+      var b = el.querySelector('b');
+      var sp = el.querySelector('span:not(.badge)');
+      var t1 = b ? cleanText(b.textContent) : '';
+      var t2 = sp ? cleanText(sp.textContent) : '';
+      if (t2) return { title: t1 || 'Open tool', body: t2 };
+    }
+
+    var aria = cleanText(el.getAttribute('aria-label'));
+    var vis = cleanText(el.textContent);
+    if (aria && aria.toLowerCase() !== vis.toLowerCase() && aria.length > 6) {
+      return { title: vis.slice(0, 44), body: aria };
+    }
+
+    var tag = el.tagName;
+    var sec = nearestHeading(el);
+    if (tag === 'SUMMARY') {
+      var isOpen = el.parentElement && el.parentElement.open;
+      return {
+        title: vis.slice(0, 50) || 'Section drawer',
+        body: (isOpen ? 'Click to collapse this section.' : 'Click to expand and view options inside this section.')
+      };
+    }
+    if (tag === 'SELECT') {
+      var lab = el.id ? document.querySelector('label[for="' + el.id + '"]') : null;
+      var ltxt = lab ? cleanText(lab.textContent) : (aria || 'Choose option');
+      return { title: ltxt, body: 'Select an option from this menu to update the view or setting.' };
+    }
+    if (tag === 'A' && el.getAttribute('href')) {
+      var href = el.getAttribute('href');
+      if (href.indexOf('drive.google.com') !== -1) {
+        return { title: vis.slice(0, 48) || 'Drive link', body: 'Opens this folder or file in Google Drive in a new tab.' };
+      }
+      if (href.indexOf('.html') !== -1) {
+        return { title: vis.slice(0, 48) || 'Open page', body: 'Opens ' + (vis || href) + ' inside your class tools.' };
+      }
+      if (href.charAt(0) === '#') {
+        return { title: vis.slice(0, 48) || 'Jump', body: 'Jumps directly to this tool panel.' };
+      }
+    }
+    if (el.classList && el.classList.contains('pin')) {
+      var pinned = el.getAttribute('aria-pressed') === 'true';
+      return { title: pinned ? 'Unpin tool' : 'Pin tool to top', body: pinned ? 'Removes this tool from your Pinned strip.' : 'Pins this tool to the top of All tools for one-tap access.' };
+    }
+    if (el.classList && el.classList.contains('p-chip')) {
+      return { title: 'Period switch', body: 'Switches the Now view to ' + vis + '.' };
+    }
+    if (el.hasAttribute('data-day-focus')) {
+      return { title: vis || 'Day drawer', body: 'Opens the ' + vis + ' section and tucks the others out of the way.' };
+    }
+    if (el.hasAttribute('data-brief-pane')) {
+      return { title: vis || 'Room brief view', body: 'Switches the Room brief card to ' + vis + '.' };
+    }
+    if (el.hasAttribute('data-view')) {
+      return { title: vis || 'Switch view', body: 'Shows the ' + vis + ' panel.' };
+    }
+    if (vis) {
+      var cleanVis = vis.slice(0, 56);
+      var ctx = sec ? (' in "' + sec.slice(0, 40) + '"') : '';
+      return { title: cleanVis, body: 'Activates "' + cleanVis + '"' + ctx + '.' };
+    }
+    return null;
+  }
+
+  function positionTip(targetEl){
+    var rect = targetEl.getBoundingClientRect();
+    var tw = tipEl.offsetWidth || 260;
+    var th = tipEl.offsetHeight || 56;
+    var vw = window.innerWidth;
+    var vh = window.innerHeight;
+    var gap = 10;
+    var left = rect.left + (rect.width / 2) - (tw / 2);
+    if (left < 10) left = 10;
+    if (left + tw > vw - 10) left = Math.max(10, vw - tw - 10);
+    var top = rect.bottom + gap;
+    if (top + th > vh - 10) {
+      top = rect.top - th - gap;
+    }
+    if (top < 10) top = Math.min(vh - th - 10, rect.bottom + gap);
+    tipEl.style.left = Math.round(left) + 'px';
+    tipEl.style.top = Math.round(top) + 'px';
+  }
+
+  function showTipFor(targetEl){
+    if (!getTipsEnabled()) return;
+    var info = resolveTipFor(targetEl);
+    if (!info || !info.body) { hideTip(); return; }
+    tipEl.textContent = '';
+    if (info.title) {
+      var s1 = document.createElement('span');
+      s1.className = 'mbm-tip-title';
+      s1.textContent = info.title;
+      tipEl.appendChild(s1);
+    }
+    var s2 = document.createElement('span');
+    s2.className = 'mbm-tip-body';
+    s2.textContent = info.body;
+    tipEl.appendChild(s2);
+    tipEl.setAttribute('aria-hidden', 'false');
+    tipEl.classList.add('is-show');
+    positionTip(targetEl);
+  }
+
+  function hideTip(){
+    clearTimeout(tipTimer);
+    activeTarget = null;
+    tipEl.classList.remove('is-show');
+    tipEl.setAttribute('aria-hidden', 'true');
+  }
+
+  var INTERACTIVE_SEL = 'button, a[href], summary, select, [role="button"], [role="tab"], label.btn, [data-tip]';
+
+  document.addEventListener('mouseover', function(e){
+    if (!getTipsEnabled()) return;
+    var t = e.target && e.target.closest ? e.target.closest(INTERACTIVE_SEL) : null;
+    if (!t || t === tipEl || tipEl.contains(t)) { hideTip(); return; }
+    if (t === activeTarget) return;
+    activeTarget = t;
+    clearTimeout(tipTimer);
+    tipTimer = setTimeout(function(){
+      if (activeTarget === t) showTipFor(t);
+    }, 160);
+  }, true);
+
+  document.addEventListener('mouseout', function(e){
+    if (!activeTarget) return;
+    var rel = e.relatedTarget;
+    if (!rel || !activeTarget.contains(rel)) {
+      hideTip();
+    }
+  }, true);
+
+  document.addEventListener('focusin', function(e){
+    if (!getTipsEnabled()) return;
+    var t = e.target && e.target.closest ? e.target.closest(INTERACTIVE_SEL) : null;
+    if (!t) return;
+    activeTarget = t;
+    clearTimeout(tipTimer);
+    tipTimer = setTimeout(function(){
+      if (activeTarget === t) showTipFor(t);
+    }, 180);
+  }, true);
+
+  document.addEventListener('focusout', hideTip, true);
+  document.addEventListener('mousedown', hideTip, true);
+  window.addEventListener('scroll', hideTip, { passive: true });
+
+  /* ---------- 2. Inbuilt Offline Guide Modal ---------- */
+  var backdrop = document.createElement('div');
+  backdrop.id = 'mbmGuideBackdrop';
+  backdrop.className = 'noprint';
+  backdrop.hidden = true;
+  backdrop.innerHTML =
+    '<div id="mbmGuideDialog" role="dialog" aria-modal="true" aria-labelledby="mbmGuideTitle">' +
+      '<div class="mbm-gd-head">' +
+        '<h2 id="mbmGuideTitle"></h2>' +
+        '<button type="button" id="mbmCloseGuideBtn" data-tip="Closes this inbuilt guide (or press Escape)." style="min-height:38px;padding:4px 12px;font-size:14.5px">✕ Close</button>' +
+      '</div>' +
+      GUIDE_BODY +
+      '<div class="mbm-gd-foot">' +
+        '<span>Works 100% offline · Made by Matt</span>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
+          '<button type="button" class="mbm-tips-toggle" style="min-height:36px;padding:4px 10px;font-size:13.5px" aria-pressed="true">💬 Tips: On</button>' +
+          '<a class="mbm-gd-jump" style="margin:0" href="How_to_use.html" data-tip="Opens the full printable manual page.">📘 Full manual</a>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  document.body.appendChild(backdrop);
+  var gdTitle = document.getElementById('mbmGuideTitle');
+  if (gdTitle) gdTitle.textContent = GUIDE_TITLE;
+
+  function openGuide(tabName){
+    backdrop.hidden = false;
+    if (tabName) selectGuideTab(tabName);
+    var closeBtn = document.getElementById('mbmCloseGuideBtn');
+    if (closeBtn) closeBtn.focus();
+  }
+  function closeGuide(){
+    backdrop.hidden = true;
+  }
+  function selectGuideTab(name){
+    backdrop.querySelectorAll('[data-gd-tab]').forEach(function(b){
+      b.setAttribute('aria-selected', b.getAttribute('data-gd-tab') === name ? 'true' : 'false');
+    });
+    backdrop.querySelectorAll('[data-gd-pane]').forEach(function(p){
+      p.hidden = p.getAttribute('data-gd-pane') !== name;
+    });
+  }
+  backdrop.addEventListener('click', function(e){
+    if (e.target === backdrop) { closeGuide(); return; }
+    var tb = e.target.closest ? e.target.closest('[data-gd-tab]') : null;
+    if (tb) { selectGuideTab(tb.getAttribute('data-gd-tab')); return; }
+    var jmp = e.target.closest ? e.target.closest('[data-gd-jump]') : null;
+    if (jmp) {
+      var dest = jmp.getAttribute('data-gd-jump');
+      closeGuide();
+      runMyToolsJump(dest);
+      return;
+    }
+  });
+  var closeGuideBtn = document.getElementById('mbmCloseGuideBtn');
+  if (closeGuideBtn) closeGuideBtn.addEventListener('click', closeGuide);
+
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') {
+      hideTip();
+      if (!backdrop.hidden) closeGuide();
+      return;
+    }
+    if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      var ae = document.activeElement;
+      var tag = ae ? ae.tagName : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (ae && ae.isContentEditable)) return;
+      e.preventDefault();
+      if (backdrop.hidden) openGuide();
+      else closeGuide();
+    }
+  });
+
+  /* ---------- 3. Floating Top & Guide Mini-Dock ---------- */
+  var dock = document.createElement('div');
+  dock.id = 'mbmFloatDock';
+  dock.className = 'noprint';
+  dock.innerHTML =
+    '<button type="button" id="mbmTopBtn" data-tip="Scrolls smoothly back to the top bar.">↑ Top</button>' +
+    '<button type="button" id="mbmFloatGuideBtn" class="is-primary" data-tip="Opens the inbuilt offline instructions (shortcut: ?).">📖 Guide</button>';
+  document.body.appendChild(dock);
+  document.getElementById('mbmTopBtn').addEventListener('click', function(){
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  document.getElementById('mbmFloatGuideBtn').addEventListener('click', function(){ openGuide(); });
+  window.addEventListener('scroll', function(){
+    if (window.scrollY > 260) dock.classList.add('is-visible');
+    else dock.classList.remove('is-visible');
+  }, { passive: true });
+
+  /* ---------- 4. My_tools Specific Navigation & Category Organisation ---------- */
+  function revealAndScroll(sel, openDetails){
+    var el = document.querySelector(sel);
+    if (!el) return;
+    var parentDet = el.closest ? el.closest('details') : null;
+    if (parentDet && openDetails !== false) parentDet.open = true;
+    if (el.tagName === 'DETAILS' && openDetails !== false) el.open = true;
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function runMyToolsJump(dest){
+    if (!IS_MY_TOOLS) return;
+    if (dest === 'now') {
+      var b = document.getElementById('tabBtnNow'); if (b) b.click();
+      setTimeout(function(){ revealAndScroll('#nowCard', false); }, 40);
+    } else if (dest === 'now-start') {
+      var b0 = document.getElementById('tabBtnNow'); if (b0) b0.click();
+      setTimeout(function(){ revealAndScroll('#dayLauncher', false); }, 40);
+    } else if (dest === 'now-brief') {
+      var b1 = document.getElementById('tabBtnNow'); if (b1) b1.click();
+      setTimeout(function(){ revealAndScroll('#roomBriefSummary', true); }, 40);
+    } else if (dest === 'board') {
+      var bb = document.getElementById('openBoardBtn'); if (bb) bb.click();
+    } else if (dest === 'graphs') {
+      var gl = document.getElementById('graphsTileLink'); if (gl) gl.click();
+    } else if (dest === 'day-morning') {
+      var bd = document.getElementById('tabBtnDay'); if (bd) bd.click();
+      setTimeout(function(){
+        var d = document.getElementById('morningCheckinDetails'); if (d) d.open = true;
+        revealAndScroll('#morningSummary', true);
+      }, 50);
+    } else if (dest === 'day-eod') {
+      var bd2 = document.getElementById('tabBtnDay'); if (bd2) bd2.click();
+      setTimeout(function(){
+        var d = document.getElementById('endOfDayDetails'); if (d) d.open = true;
+        revealAndScroll('#eodSummary', true);
+      }, 50);
+    } else if (dest === 'day-tomorrow') {
+      var bd3 = document.getElementById('tabBtnDay'); if (bd3) bd3.click();
+      setTimeout(function(){
+        var d = document.getElementById('tomorrowDrawer'); if (d) d.open = true;
+        revealAndScroll('#tomorrowSummary', true);
+      }, 50);
+    } else if (dest === 'day-past') {
+      var bd4 = document.getElementById('tabBtnDay'); if (bd4) bd4.click();
+      setTimeout(function(){
+        var d = document.getElementById('pastDaysDetails'); if (d) d.open = true;
+        revealAndScroll('#pastDaysSummary', true);
+      }, 50);
+    } else if (dest === 'day-cloud') {
+      var jc = document.getElementById('jumpSchoolCloudBtn'); if (jc) jc.click();
+    } else if (dest === 'day-reg') {
+      var bdr = document.getElementById('tabBtnNow'); if (bdr) bdr.click();
+      setTimeout(function(){ revealAndScroll('#aaaPostReg940Strip', true); }, 50);
+    } else if (dest === 'aid-cards') {
+      var ba = document.getElementById('tabBtnAid'); if (ba) ba.click();
+      setTimeout(function(){ revealAndScroll('#wsSectionAid', false); }, 50);
+    } else if (dest === 'visualiser') {
+      var vl = document.getElementById('visualiserTileLink'); if (vl) vl.click();
+    } else if (dest === 'sync-hub') {
+      var bt = document.getElementById('tabBtnTools'); if (bt) bt.click();
+      setTimeout(function(){
+        var d = document.getElementById('offlineHubDetails'); if (d) d.open = true;
+        revealAndScroll('#offlineHubDetails', true);
+      }, 50);
+    } else if (dest === 'security') {
+      var bt2 = document.getElementById('tabBtnTools'); if (bt2) bt2.click();
+      setTimeout(function(){
+        var d = document.getElementById('offlineHubDetails'); if (d) d.open = true;
+        revealAndScroll('#aaaSecurityHubBox', true);
+      }, 60);
+    } else if (dest.indexOf('tools-cat:') === 0) {
+      var bt3 = document.getElementById('tabBtnTools'); if (bt3) bt3.click();
+      var cat = dest.slice('tools-cat:'.length);
+      setTimeout(function(){ applyToolsCatFilter(cat); }, 40);
+    }
+  }
+
+  var CTX_ITEMS = {
+    now: [
+      { label: '🌅 Start my day', jump: 'now-start', tip: 'Jumps to the Morning list and live Registers By Date bridge.' },
+      { label: '⏱️ Current lesson', jump: 'now', tip: 'Jumps straight to your active lesson card and mid-lesson tools.' },
+      { label: '👥 Room brief', jump: 'now-brief', tip: 'Expands the Room brief showing pupil cards, adaptations, and watch-skills.' },
+      { label: '📈 Graphs', jump: 'graphs', tip: 'Opens interactive attainment, attendance, and effort graphs.' },
+      { label: '⚡ Quick capture ↗', href: 'Quick_capture.html', tip: 'Opens Quick capture for fast exit tallies and observations.' },
+      { label: '🔁 Catch-up ↗', href: 'Catch_up_Tracker.html', tip: 'Opens the Catch-up tracker to see missed lessons and sheets.' }
+    ],
+    day: [
+      { label: '☀️ Morning check-in', jump: 'day-morning', tip: 'Opens the Morning check-in roll and catch-up list.' },
+      { label: '🌇 End-of-day pack', jump: 'day-eod', tip: 'Opens End-of-day tallies, summary, and close-out pack.' },
+      { label: '🖨️ Tomorrow', jump: 'day-tomorrow', tip: 'Opens tomorrow copier, reteach, and prep checklist.' },
+      { label: '📚 Past days', jump: 'day-past', tip: 'Browse and print records from previous teaching days.' },
+      { label: '☁️ School Cloud', jump: 'day-cloud', tip: 'Jumps straight to your linked School Cloud folder viewer.' },
+      { label: '🕘 Register bridge', jump: 'day-reg', tip: 'Jumps to the live Registers By Date paste & verify bridge.' }
+    ],
+    aid: [
+      { label: '📺 Classroom board', jump: 'board', tip: 'Opens the projector-safe Classroom board with timers and scaffolds.' },
+      { label: '🃏 Desk cards A–E', jump: 'aid-cards', tip: 'Jumps to printable Card A–E desk scaffolds.' },
+      { label: '📷 Visualiser', jump: 'visualiser', tip: 'Opens the zero-driver USB Visualiser / Document Camera.' },
+      { label: '👤 Pupil overview ↗', href: 'Pupil_overview.html', tip: 'Opens read-only printable one-page summaries per pupil.' }
+    ],
+    tools: [
+      { label: '🔄 Sync & Backup', jump: 'sync-hub', tip: 'Opens the Offline hub for 3-device sync, safe backups, and vault snapshots.' },
+      { label: '📌 Today', jump: 'tools-cat:today', tip: 'Filters All tools to everyday teaching tools.' },
+      { label: '📈 Reports & Graphs', jump: 'tools-cat:week', tip: 'Filters All tools to graphs, matrix, reports, and Pupil 360°.' },
+      { label: '🔒 Private & Drive', jump: 'tools-cat:private', tip: 'Filters All tools to private links and Drive folders.' },
+      { label: '✨ New tools', jump: 'tools-cat:new', tip: 'Filters All tools to Retrieval builder, Coverage map, Awards, and Class record.' },
+      { label: '📋 Show all', jump: 'tools-cat:all', tip: 'Shows every tool category in All tools.' }
+    ]
+  };
+
+  function renderContextBar(tabName){
+    var bar = document.getElementById('mbmContextBar');
+    if (!bar) return;
+    var key = CTX_ITEMS[tabName] ? tabName : 'now';
+    var items = CTX_ITEMS[key];
+    bar.innerHTML = '<span class="mbm-ctx-label">Quick jump:</span>';
+    items.forEach(function(it){
+      var node;
+      if (it.href) {
+        node = document.createElement('a');
+        node.href = it.href;
+      } else {
+        node = document.createElement('button');
+        node.type = 'button';
+        node.addEventListener('click', function(){ runMyToolsJump(it.jump); });
+      }
+      node.className = 'mbm-ctx-chip';
+      node.textContent = it.label;
+      node.setAttribute('data-tip', it.tip);
+      bar.appendChild(node);
+    });
+  }
+
+  var activeToolsCat = 'all';
+  function applyToolsCatFilter(cat){
+    activeToolsCat = cat || 'all';
+    var ws = document.getElementById('wsSectionTools');
+    if (!ws) return;
+    var bar = document.getElementById('mbmToolsCatBar');
+    if (bar) {
+      bar.querySelectorAll('button[data-tools-cat]').forEach(function(b){
+        b.setAttribute('aria-pressed', b.getAttribute('data-tools-cat') === activeToolsCat ? 'true' : 'false');
+      });
+    }
+    var groups = ws.querySelectorAll(':scope > section.tool-group');
+    groups.forEach(function(sec){
+      var h = sec.querySelector('h2');
+      var ht = h ? cleanText(h.textContent).toLowerCase() : '';
+      var gcat = 'other';
+      if (ht.indexOf('today') !== -1) gcat = 'today';
+      else if (ht.indexOf('this week') !== -1) gcat = 'week';
+      else if (ht.indexOf('private') !== -1 || ht.indexOf('drive') !== -1) gcat = 'private';
+      else if (ht.indexOf('new tool') !== -1) gcat = 'new';
+      var show = (activeToolsCat === 'all') || (gcat === activeToolsCat);
+      sec.style.display = show ? '' : 'none';
+    });
+    var offHub = document.getElementById('offlineHubDetails');
+    if (offHub) {
+      if (activeToolsCat === 'sync') {
+        offHub.open = true;
+        offHub.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+  }
+
+  if (IS_MY_TOOLS) {
+    // Sync Context Bar with active workspace tab
+    function detectActiveTab(){
+      var sel = document.querySelector('.workspace-nav [data-ws-tab][aria-selected="true"]');
+      return sel ? sel.getAttribute('data-ws-tab') : 'now';
+    }
+    renderContextBar(detectActiveTab());
+    document.querySelectorAll('.workspace-nav [data-ws-tab]').forEach(function(tabBtn){
+      tabBtn.addEventListener('click', function(){
+        setTimeout(function(){ renderContextBar(tabBtn.getAttribute('data-ws-tab')); }, 0);
+      });
+    });
+
+    // Wire top-bar Guide & Tips buttons
+    var gBtn = document.getElementById('mbmOpenGuideBtn');
+    if (gBtn) gBtn.addEventListener('click', function(){ openGuide(); });
+
+    // Inject Category Filter Bar into All tools right below Find a tool
+    var searchWrap = document.querySelector('#wsSectionTools .search');
+    if (searchWrap && !document.getElementById('mbmToolsCatBar')) {
+      var catBar = document.createElement('div');
+      catBar.id = 'mbmToolsCatBar';
+      catBar.setAttribute('role', 'group');
+      catBar.setAttribute('aria-label', 'Filter tools by category');
+      var cats = [
+        ['all', '📋 All tools', 'Shows every tool category below.'],
+        ['today', '📌 Today', 'Everyday lesson tools: Quick capture, Tomorrow pack, Practical log & Request box.'],
+        ['week', '📈 Graphs & Reports', 'Visual graphs, Attainment matrix, Pupil 360°, Weekly reports, Postcards & Catch-up.'],
+        ['private', '🔒 Private & Drive', 'Class names, School Cloud folder, Private tracker & Drive checks.'],
+        ['new', '✨ New tools', 'Retrieval builder, Coverage map, Awards tracker & Class record.'],
+        ['sync', '🔄 Sync & Backup', 'Opens the Offline hub for 3-device sync, backups & encryption.']
+      ];
+      cats.forEach(function(c){
+        var cb = document.createElement('button');
+        cb.type = 'button';
+        cb.setAttribute('data-tools-cat', c[0]);
+        cb.setAttribute('aria-pressed', c[0] === 'all' ? 'true' : 'false');
+        cb.setAttribute('data-tip', c[2]);
+        cb.textContent = c[1];
+        cb.addEventListener('click', function(){
+          var inp = document.getElementById('toolSearch');
+          if (inp && inp.value) { inp.value = ''; inp.dispatchEvent(new Event('input', { bubbles: true })); }
+          applyToolsCatFilter(c[0]);
+        });
+        catBar.appendChild(cb);
+      });
+      searchWrap.insertAdjacentElement('afterend', catBar);
+
+      var tsInp = document.getElementById('toolSearch');
+      if (tsInp) {
+        tsInp.addEventListener('input', function(){
+          if (tsInp.value.trim() && activeToolsCat !== 'all') applyToolsCatFilter('all');
+        });
+      }
+    }
+  } else {
+    // Sibling tools: wire Suite Nav Guide button
+    var sgBtn = document.getElementById('mbmSuiteGuideBtn');
+    if (sgBtn) sgBtn.addEventListener('click', function(){ openGuide(); });
+  }
+
+  // Wire all Tips toggle buttons (header + guide footer + suite bar)
+  document.querySelectorAll('#mbmToggleTipsBtn, .mbm-tips-toggle').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      setTipsEnabled(!getTipsEnabled());
+    });
+  });
+  setTipsEnabled(getTipsEnabled());
+})();
+</script>
+
 </body>
 </html>

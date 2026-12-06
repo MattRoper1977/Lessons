@@ -3622,20 +3622,20 @@ CATALOGUE_PINS = {
         "kits/help/record.html": "59930189850d7ab90c5cd250fd1ec13b15495759393355fc4106367ae6d4a114",
         "kits/help/source.html": "1e2e3af88c619f6f7472b7a13972dba8bef2e825b2ea6c519a142db2853dbc8c",
         "kits/help/testclue.html": "40840aef0b895bbc51eff41a1496d2406069967e6ed0cdd70cff75abd40c41f4",
-        "kits/class_tools/Catch_up_Tracker.html": "3f842542ae7e9c33eaafa88e940756313cfae9a5dba4ac4254d5ce3a261d6b03",
+        "kits/class_tools/Catch_up_Tracker.html": "2d251b8b69ff76756a24684a9257369d4732c1b91d9f97155d8e0c9b26c422dc",
         "kits/class_tools/Class_names.html": "cfa0c8754c8f46168afa85e575ed21720f3131b5f99fcbf75a84c7e49fe7e071",
-        "kits/class_tools/Class_record.html": "d9041669189fd6e6d4d491d493d1b85a98573f5659a2e0be27cf3e2e8c859408",
+        "kits/class_tools/Class_record.html": "17c0a2fbd13d0b07cd6b2df2e6dfb768922c9bae6b045bc7839f9a90e27c26ba",
         "kits/class_tools/How_to_use.html": "d7752357380c632a86fb194ee24b46e39fb827daffbd433dbe733b1cca2f795f",
-        "kits/class_tools/My_tools.html": "e3f22f434b379d43000863e7e8c2681b5c52669cbeb39f8ecf4b9f782d52b347",
-        "kits/class_tools/Practical_log.html": "7e357aaa4e4014301435bc0c730c95357bda7036a66233f5e48fa3b2f91201a4",
+        "kits/class_tools/My_tools.html": "27c4e86201a91cf02205f49441403ad7f40038b03180831010b06deacc077dd8",
+        "kits/class_tools/Practical_log.html": "7cc474f80f6efabb12e545ea0f959125eb1033a3edbca123816888368028ae2e",
         "kits/class_tools/Requests.html": "bc6a096e1655d020b6cf45d420569422a5cf84b284d25c6f7f3814850bdd9a92",
         "kits/class_tools/Missed_last_week.html": "e855bcb4e41082039731fc6d79a04390139a354463477fa14cf88ab0eea68743",
-        "kits/class_tools/Quick_capture.html": "eea7ba7287f4395bd4dd3520a639ec37425a6a2f44a72ff57d5e9d5a7531feb8",
+        "kits/class_tools/Quick_capture.html": "903ca4240f5c0bf74e36eec49b0ab5f857799e7c5bc7feb3533e9cca821dc5c5",
         "kits/class_tools/Lesson_extras.html": "464473a25a3b3d26ec347059170efb2eab20aa1719ef736c03ca8d381137f2ed",
         "kits/class_tools/Retrieval_builder.html": "8c2de25bc47786dfded46edbb8c8175ef24a0856e6312fe355d90fde69a6eab5",
         "kits/class_tools/Coverage_map.html": "60000a3db64c623624a3b39d49bbddcdf92691d4ac586d093bd8e31e7f734295",
         "kits/class_tools/Spooky_Story.html": "00fe9fcad9af8784e8f49f6bb8cacb45cdc75ea5182716a8f7a95d948be97611",
-        "kits/class_tools/Award_tracker.html": "81298c63c9ce44add7c5979fee39351a32889388a54765eaa91718af0a009d29",
+        "kits/class_tools/Award_tracker.html": "9aad5eb65d77a57d686ff811312faae5284004d15f22a479c56dfc6bcbb7cccb",
         "kits/class_tools/My_CV_builder.html": "1175743628145a8ce58715a02210fea95c85fd2981cd32a6fb000f42a53b786b",
         "kits/class_tools/manifest.webmanifest": "e261c5e32e376986d8a7119530bf0737e6e0d07c1904c70610798707a1e644a9",
         "kits/class_tools/icon-192.png": "30799ec2a540c07934eafb9505f17218a9b3c9da20a99849c35c3809a4e1a816",
@@ -3673,9 +3673,10 @@ CATALOGUE_PINS = {
         "kits/class_tools/trial/Retrieval_builder.html": "bdca38fc6968c08c0a9b106ba82c81db178415e7b64352dfaad1c32b4ac5a517",
         "kits/class_tools/guide/How_it_all_works.html": "39be1e4e9650a0a57b80b0178bf0851892c97956962cd1ea9063b7e4989dbc5e",
         "kits/class_tools/try/index.html": "c61109252fdd2a6a8017d92e42abf71e3c2e38564ba407485e81950ff8fc72fd",
-        "kits/class_tools/Pupil_overview.html": "7a972783489ee1ffc9ef305fbb4dedc8b780865e182d6b91a8264c16425e5703",
+        "kits/class_tools/Pupil_overview.html": "e29a672a53fa91aea48d4f1b929f7535a76eb9ba58744cbd15d4e7e09369a37c",
         "kits/class_tools/term_pack_A2.json": "8187b250d42f2910ae3f482bc6b69a5179e1279ad7e1db3dc67c50c7e4f62c08",
         "kits/class_tools/my_tools_sw.js": "4e67e10cfe76f7f333d50ffddb3ef9f04962f24eb762ba45d9d158560130d392",
+        "kits/class_tools/drive_oauth_callback.html": "25dd28e36a828964665d707ecd2f6a8074a5f8ab0196746a81d92ad63360fca5",
         "2 Physics 10/L2c_Ohms_Law_PhET_Take2 (1).html": "48e12e89b4377bae06c64543bc687068c9c9fab44aeb8df5ad5492237aa63098",
         "5_6 Local Choice/Rivers/L1b_Your_River_Your_Home.html": "0214768965079f1687ab605f90f41489223201cea3d79b5301ecf99f1641c573",
         "Art/BUILD_BRONZE_W1-W7_2026-27/BUILD_Art_Bronze_W1_What_Getting_Better_Would_Look_Like.html": "b6d37613e4ec6e4f5a763b19a3038624cb704a91f24c444c6a790b83de7230a6",
@@ -4466,7 +4467,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # Re-cut 2026-11-13 (pin edit on this branch, made by the ruling side at the owner's word): the carrier moves to Site main 80069b0f, the merge of Site #639 (admission of the class tools tabs and books update with a home-screen manifest and three icons); no other line of the caller file changes.
 # Re-cut 2026-11-13 (second pin edit of the day, made by the ruling side at the owner's word): the carrier moves to Site main db52baa4, the merge of Site #641 (admission of the class tools prompt studio on three unlisted staff pages), carrying Site #640; no other line of the caller file changes.
 # Re-cut 2026-11-14 (pin edit on this branch, made at the owner's word): the carrier moves to Site main 2f12d3cf, the merge of Site #642 (security hardening and transition admission pairs); no other line of the caller file changes.
-    "lessons": "af323d021bf56735fcb4a4b5bb50d42d52eaf4c269624dcf5f606429ad2f7925",
+    "lessons": "11a2b7f5b178a74fba18d0c827dba5d938306fa0bc08fab60420770aa6c01123",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
