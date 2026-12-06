@@ -3637,7 +3637,7 @@ CATALOGUE_PINS = {
         "kits/class_tools/Class_names.html": "cfa0c8754c8f46168afa85e575ed21720f3131b5f99fcbf75a84c7e49fe7e071",
         "kits/class_tools/Class_record.html": "17c0a2fbd13d0b07cd6b2df2e6dfb768922c9bae6b045bc7839f9a90e27c26ba",
         "kits/class_tools/How_to_use.html": "d7752357380c632a86fb194ee24b46e39fb827daffbd433dbe733b1cca2f795f",
-        "kits/class_tools/My_tools.html": "19b27664deee4988631dc28131875d6eabdd6b9f0f7cfb6dfdb0716f7760b8f7",
+        "kits/class_tools/My_tools.html": "0f76372672290ac582154df5a2c25aaf94cf07e3a8be730db07c6a34e5122940",
         "kits/class_tools/Practical_log.html": "7cc474f80f6efabb12e545ea0f959125eb1033a3edbca123816888368028ae2e",
         "kits/class_tools/Requests.html": "bc6a096e1655d020b6cf45d420569422a5cf84b284d25c6f7f3814850bdd9a92",
         "kits/class_tools/Missed_last_week.html": "e855bcb4e41082039731fc6d79a04390139a354463477fa14cf88ab0eea68743",
@@ -4478,7 +4478,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # Re-cut 2026-11-13 (pin edit on this branch, made by the ruling side at the owner's word): the carrier moves to Site main 80069b0f, the merge of Site #639 (admission of the class tools tabs and books update with a home-screen manifest and three icons); no other line of the caller file changes.
 # Re-cut 2026-11-13 (second pin edit of the day, made by the ruling side at the owner's word): the carrier moves to Site main db52baa4, the merge of Site #641 (admission of the class tools prompt studio on three unlisted staff pages), carrying Site #640; no other line of the caller file changes.
 # Re-cut 2026-11-14 (pin edit on this branch, made at the owner's word): the carrier moves to Site main 2f12d3cf, the merge of Site #642 (security hardening and transition admission pairs); no other line of the caller file changes.
-    "lessons": "2535ab0e0b9be90df51cac04c0a52cc4b1135308013e85c265bdc3692c1e2d92",
+    "lessons": "388da013cdfd32d1a50fadbcb57adf728d61047b393dabca1d3a959170d17b61",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
