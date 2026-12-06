@@ -61,6 +61,11 @@ let fails = 0; const check = (n, g, w) => { const ok = JSON.stringify(g) === JSO
   check('the five fun slots also link the "what to run" ideas Doc', await p.evaluate(() => { const D = window.__mbmMockWeek.data; return [['2026-12-09','P6'],['2026-12-10','P5 and P6'],['2026-12-11','P3'],['2026-12-14','P3'],['2026-12-14','P5']].map(([d, pl]) => /^https:\/\/docs\.google\.com\/document\/d\/[\w-]+\/edit$/.test((D.days[d].find(x => x.pl === pl) || {}).i || '')); }), [true, true, true, true, true]);
   check('Wed 9 P6 row shows the loose-end link and a share button (closed "Rest of the day" list, so textContent)', wed, [LOOSE, true]);
 
+  // Board Club (teacher-led) on the twelve relaxed fun or quiz slots, never Thursday afternoon, and on the Finished early line
+  const bc = await p.evaluate(() => { const D = window.__mbmMockWeek.data; const out = []; Object.keys(D.days).forEach(d => D.days[d].forEach(r => { if (r.b) out.push(d.slice(8) + ' ' + r.pl); })); return out; });
+  check('Board Club sits on the twelve relaxed slots and not on Thu 10', bc, ['07 P4', '07 P5', '07 P6', '08 P4', '08 P5', '09 P3', '09 P4', '09 P5', '09 P6', '11 P3', '14 P3', '14 P5']);
+  check('Board Club is one tap from the Finished early line, in this repository', [await p.evaluate(() => { const a = document.getElementById('mbmMockWeekBoardClub'); return a && a.closest('#mbmMockWeekLoose') && a.getAttribute('href'); }), fs.existsSync(path.join(REPO, 'Revision/Autumn_2_2026-27/Mock_week/Board_Club.html'))], ['https://madebymatt.uk/Lessons/Revision/Autumn_2_2026-27/Mock_week/Board_Club.html', true]);
+
   // the short address
   const red = fs.readFileSync(path.join(REPO, 'extra/index.html'), 'utf8');
   check('the short address page sends pupils to the loose-end page, which is in this repository',
