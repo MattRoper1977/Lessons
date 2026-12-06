@@ -5769,6 +5769,9 @@ REVIEWED_PATHS += ('kits/class_tools/Pupil_overview.html', 'kits/class_tools/ter
 # re-reviewed it: saves the page copy on the first visit and answers the page's 'save-page' ask; one page copy, no pupil data, no network
 # beyond its own page). Added on 4 Dec under Site #877; a later byte change needs a new Site boundary review as well as this pin.
 REVIEWED_PATHS += ('kits/class_tools/my_tools_sw.js',)
+# 2026-12-06: locked-down Drive sign-in callback page for owner-approved 5-second live sync on My tools
+# (noindex, no names, no network; inline postMessage handoff only).
+REVIEWED_PATHS += ('kits/class_tools/drive_oauth_callback.html',)
 
 
 # Pathway labels phase 2 (Lessons #824, owner approval 8 Nov 2026 14:34Z): the relabelled lesson pages and the
