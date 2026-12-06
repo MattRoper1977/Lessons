@@ -525,6 +525,7 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 .aaa-nav-jump+.aaa-nav-jump{margin-left:0}
 #dayLauncher.aaa-tucked #dayLauncherBody,#dayLauncher.aaa-tucked #launchClock{display:none}
 #dayLauncher.aaa-tucked{padding:8px 14px}
+html{--panel:var(--surface,var(--bg,#fff));--panel-2:var(--soft,#edf3f7)}
 #aaaNextUpStrip{border:2px solid var(--accent,#153e64);border-radius:12px;padding:12px 14px;margin:0 0 12px;background:var(--panel,#fff)}
 #aaaNextUpStrip .nu-kicker{margin:0;font-size:14px;font-weight:600;color:var(--muted,#4a5a6a)}
 #aaaNextUpStrip .nu-title{margin:2px 0 8px;font-size:22px;line-height:1.25}
@@ -1204,7 +1205,17 @@ html[data-theme="dark"] .nav-tab[aria-selected="true"] { color: #06292D; }
 }
 #mbmQuickThemeBtn:hover { border-color: var(--accent); color: var(--accent); }
 
+/* MBM-LEFTOVERS phonebar: on a phone the top bar scrolls away with the page */
+@media (max-width: 640px) { .app-header { position: static; } html { scroll-padding-top: 12px; } }
+/* MBM-LEFTOVERS islands: these panels keep their own fixed light colours in every theme, so the theme
+   colours used inside them are pinned to the light set and nothing turns pale-on-pale or dark-on-dark */
+#dayLauncher, #paperwork, #pupilPage { --ink:#142d26; --ink-muted:#4a5a6a; --muted:#4a5a6a; --bg:#fff; --surface:#fff; --panel:#fff; --panel-2:#edf3f7; --soft:#edf3f7; --line:#52677c; --accent:#153e64; --focus:#713600; --ok:#155724; --ok-bg:#e3f4e8; --warn:#6b3a00; --warn-bg:#fff2dc; --miss:#7a1c1c; --miss-bg:#fdeaea; --build:#21465f; --grow:#174d3d; --launch:#50336f; color-scheme: light; }
+#aaaNextUpStrip { --muted: var(--ink-muted); }
+/* MBM-LEFTOVERS stripfirst: next lesson first at every width */
+#mbmNowTop > #aaaNextUpStrip { order: -1; }
 /* Non-Blocking Live Sync Teaching Radar & Calm Reg Pause Logger */
+.mbm-off-now { display: none !important; }
+#mbmCockpitRadarStrip button, #mbmCockpitRadarStrip select { min-height: 44px; }
 #mbmCockpitRadarStrip {
   margin: 8px 0 10px;
   padding: 12px 14px;
@@ -1344,6 +1355,57 @@ html[data-theme="dark"] .nav-tab[aria-selected="true"] { color: #06292D; }
   </div>
 </div>
 
+<!-- MBM-NOWTOP: one column so a phone can show the next lesson first; laptop order is unchanged -->
+<div id="mbmNowTop">
+<style>#mbmNowTop{display:flex;flex-direction:column}#mbmNowTop>[hidden]{display:none!important}@media (max-width:520px){#mbmNowTop>#mbmCockpitRadarStrip{order:3}}</style>
+<section id="mbmCockpitRadarStrip" class="noprint" aria-label="Live Classroom Sync Radar and Regulation Pause Logger">
+  <div class="mbm-radar-top">
+    <div class="mbm-radar-pills">
+      <button type="button" id="mbmRadarSyncPill" class="mbm-sync-radar-pill" data-state="off" data-tip="Shows MY_TOOLS_LIVE_SYNC.json live status across Android App, Phone Browser, Laptop and School PC. Click to open Live Drive Sync.">
+        <span class="mbm-sync-dot" aria-hidden="true"></span>
+        <span id="mbmRadarSyncText">MY_TOOLS_LIVE_SYNC.json · Local</span>
+      </button>
+      <span id="mbmRadarTallyCount" class="mbm-radar-stat">Marks today: 0</span>
+      <span id="mbmRadarPauseToday" class="mbm-radar-stat">Reg Pauses today: 0</span>
+    </div>
+    <button type="button" id="mbmRadarSoloBtn" class="mbm-radar-solo-btn" aria-pressed="false" data-tip="Toggles No 2nd Adult Today (Solo mode) in sync with your Morning List.">👤 Solo: Off</button>
+  </div>
+  <div class="mbm-regpause-row" id="mbmQuickRegPauseBar">
+    <label for="mbmQuickRegPupilSel">🌿 Calm Reg Pause</label>
+    <select id="mbmQuickRegPupilSel" aria-label="Choose learner for Regulation Pause"></select>
+    <button type="button" id="mbmQuickRegStartBtn" class="mbm-regpause-start-btn" data-tip="Logs an out-of-room calm regulation pause right into MY_TOOLS_LIVE_SYNC.json (two-way with Android Class Tools).">Start Reg Pause</button>
+    <div id="mbmQuickRegActiveList" class="mbm-regpause-active-list" aria-live="polite"></div>
+  </div>
+  <div id="mbmRadarUndoBar" class="mbm-radar-undo" hidden role="status" aria-live="polite">
+    <span id="mbmRadarUndoText"></span>
+    <button type="button" id="mbmRadarUndoBtn">Undo</button>
+  </div>
+</section>
+<section id="aaaNextUpStrip" class="noprint" aria-labelledby="aaaNextUpTitle" hidden>
+  <p class="nu-kicker" id="aaaNextUpKicker">Next lesson</p>
+  <h2 class="nu-title" id="aaaNextUpTitle">No lesson</h2>
+  <div id="aaaOpenCheck" class="nu-open-check" hidden role="status" aria-live="polite"></div>
+  <div id="aaaSinceLast" class="nu-since" hidden>
+    <p class="nu-since-h" id="aaaSinceLastHead">Since you last taught this group</p>
+    <ol id="aaaSinceLastList" class="nu-since-list" aria-labelledby="aaaSinceLastHead"></ol>
+  </div>
+  <ul id="aaaNextUpStarts" class="nu-starts" aria-label="Who needs a different start" hidden></ul>
+  <div class="nu-acts">
+    <button type="button" class="primary" id="aaaNextUpOpenBtn">Open lesson</button>
+    <button type="button" id="aaaNextUpPrintBtn">Print packs</button>
+    <button type="button" id="aaaNextUpBriefBtn">Room brief</button>
+  </div>
+  <div class="nu-acts nu-mid" role="group" aria-label="During the lesson">
+    <button type="button" id="midJoinBtn" aria-expanded="false" aria-controls="midPanel">Join us here</button>
+    <button type="button" id="midShortBtn" aria-expanded="false" aria-controls="midPanel">Minutes left</button>
+    <button type="button" id="midWordBtn" aria-expanded="false" aria-controls="midPanel">Keep that wording</button>
+    <button type="button" id="midHingeBtn" aria-expanded="false" aria-controls="midPanel">Hinge question</button>
+    <button type="button" id="midAdultsBtn" aria-expanded="false" aria-controls="midPanel" hidden>Adults in the room</button>
+    <button type="button" id="midTallyBtn" aria-expanded="false" aria-controls="midPanel">Quick tally</button>
+  </div>
+  <div id="midPanel" class="nu-mid-panel" hidden role="region" aria-live="polite"></div>
+  <p class="nu-reg" id="aaaNextUpReg" data-attention="0"><span id="aaaNextUpRegText">Register: checking…</span> <button type="button" id="aaaNextUpRegBtn" aria-controls="dayLauncher" aria-expanded="false">Show</button></p>
+</section>
 <!-- MBM-MOCKWEEK:START (mock week 7 to 14 Dec 2026; self-contained; safe to delete after 14 Dec) -->
 <section id="mbmMockWeek" class="noprint" aria-labelledby="mbmMockWeekTitle" hidden>
 <style>
@@ -1380,7 +1442,7 @@ body.hc #mbmMockWeek .mw-days button[aria-pressed="true"]{background:#fff;color:
 </div>
 <div class="mw-body" id="mbmMockWeekBody">
 <div class="mw-days" id="mbmMockWeekDays" role="group" aria-label="Mock week day"></div>
-<p class="mw-note" id="mbmMockWeekLine">Open this week's files here. The timetable below still shows the usual lesson.</p>
+<p class="mw-note" id="mbmMockWeekLine">Open this week's files here. The next lesson box above still shows the usual lesson.</p>
 <ul id="mbmMockWeekNow" aria-label="Now and next"></ul>
 <details id="mbmMockWeekRest"><summary id="mbmMockWeekRestSum">Rest of the day</summary><ul id="mbmMockWeekRestList"></ul></details>
 <details id="mbmMockWeekMore"><summary>Run sheet, folders and spare topic checks</summary>
@@ -1466,54 +1528,7 @@ body.hc #mbmMockWeek .mw-days button[aria-pressed="true"]{background:#fff;color:
 </script>
 </section>
 <!-- MBM-MOCKWEEK:END -->
-<section id="mbmCockpitRadarStrip" class="noprint" aria-label="Live Classroom Sync Radar and Regulation Pause Logger">
-  <div class="mbm-radar-top">
-    <div class="mbm-radar-pills">
-      <button type="button" id="mbmRadarSyncPill" class="mbm-sync-radar-pill" data-state="off" data-tip="Shows MY_TOOLS_LIVE_SYNC.json live status across Android App, Phone Browser, Laptop and School PC. Click to open Live Drive Sync.">
-        <span class="mbm-sync-dot" aria-hidden="true"></span>
-        <span id="mbmRadarSyncText">MY_TOOLS_LIVE_SYNC.json · Local</span>
-      </button>
-      <span id="mbmRadarTallyCount" class="mbm-radar-stat">Tallies: 0</span>
-      <span id="mbmRadarPauseToday" class="mbm-radar-stat">Reg Pauses today: 0</span>
-    </div>
-    <button type="button" id="mbmRadarSoloBtn" class="mbm-radar-solo-btn" aria-pressed="false" data-tip="Toggles No 2nd Adult Today (Solo mode) in sync with your Morning List.">👤 Solo: Off</button>
-  </div>
-  <div class="mbm-regpause-row" id="mbmQuickRegPauseBar">
-    <label for="mbmQuickRegPupilSel">🌿 Calm Reg Pause</label>
-    <select id="mbmQuickRegPupilSel" aria-label="Choose learner for Regulation Pause"></select>
-    <button type="button" id="mbmQuickRegStartBtn" class="mbm-regpause-start-btn" data-tip="Logs an out-of-room calm regulation pause right into MY_TOOLS_LIVE_SYNC.json (two-way with Android Class Tools).">Start Reg Pause</button>
-    <div id="mbmQuickRegActiveList" class="mbm-regpause-active-list" aria-live="polite"></div>
-  </div>
-  <div id="mbmRadarUndoBar" class="mbm-radar-undo" hidden role="status" aria-live="polite">
-    <span id="mbmRadarUndoText"></span>
-    <button type="button" id="mbmRadarUndoBtn">Undo</button>
-  </div>
-</section>
-<section id="aaaNextUpStrip" class="noprint" aria-labelledby="aaaNextUpTitle" hidden>
-  <p class="nu-kicker" id="aaaNextUpKicker">Next lesson</p>
-  <h2 class="nu-title" id="aaaNextUpTitle">No lesson</h2>
-  <div id="aaaOpenCheck" class="nu-open-check" hidden role="status" aria-live="polite"></div>
-  <div id="aaaSinceLast" class="nu-since" hidden>
-    <p class="nu-since-h" id="aaaSinceLastHead">Since you last taught this group</p>
-    <ol id="aaaSinceLastList" class="nu-since-list" aria-labelledby="aaaSinceLastHead"></ol>
-  </div>
-  <ul id="aaaNextUpStarts" class="nu-starts" aria-label="Who needs a different start" hidden></ul>
-  <div class="nu-acts">
-    <button type="button" class="primary" id="aaaNextUpOpenBtn">Open lesson</button>
-    <button type="button" id="aaaNextUpPrintBtn">Print packs</button>
-    <button type="button" id="aaaNextUpBriefBtn">Room brief</button>
-  </div>
-  <div class="nu-acts nu-mid" role="group" aria-label="During the lesson">
-    <button type="button" id="midJoinBtn" aria-expanded="false" aria-controls="midPanel">Join us here</button>
-    <button type="button" id="midShortBtn" aria-expanded="false" aria-controls="midPanel">Minutes left</button>
-    <button type="button" id="midWordBtn" aria-expanded="false" aria-controls="midPanel">Keep that wording</button>
-    <button type="button" id="midHingeBtn" aria-expanded="false" aria-controls="midPanel">Hinge question</button>
-    <button type="button" id="midAdultsBtn" aria-expanded="false" aria-controls="midPanel" hidden>Adults in the room</button>
-    <button type="button" id="midTallyBtn" aria-expanded="false" aria-controls="midPanel">Quick tally</button>
-  </div>
-  <div id="midPanel" class="nu-mid-panel" hidden role="region" aria-live="polite"></div>
-  <p class="nu-reg" id="aaaNextUpReg" data-attention="0"><span id="aaaNextUpRegText">Register: checking…</span> <button type="button" id="aaaNextUpRegBtn" aria-controls="dayLauncher" aria-expanded="false">Show</button></p>
-</section>
+</div>
 <section id="taView" class="ta-view noprint" hidden aria-labelledby="taViewTitle">
   <div class="ta-view-in">
     <p class="nu-kicker" id="taViewKicker">TA view</p>
@@ -4955,9 +4970,29 @@ function saveUndoSnapshot(kind, labelText){
 // closed part-way, the journal is found on the next open and the half-save is rolled back.
 const TXN_JOURNAL_KEY = 'mbm_txn_journal_v1';
 let mbmBatchFailForTest = null; // test seam: (key, index) => true makes that write throw
+// The sync journal further down the page gives every result record a stable id ("uid") as it is stored. If the
+// id first arrived inside the storage call, the bytes stored would differ from the bytes this save wrote, the
+// read-back check below would rightly call that a mismatch, and the whole save would be undone. So the id is
+// given here, before anything is written: a record keeps the id it already has in storage, and a new or changed
+// record with none gets one now. What is written is then exactly what is read back.
+function mbmStampTallyUids(map){
+  if (!map || typeof map !== 'object' || Array.isArray(map)) return;
+  let stored = {};
+  try { stored = JSON.parse(localStorage.getItem('mbm_exit_tally_v1') || '{}') || {}; } catch (e) { stored = {}; }
+  Object.keys(map).forEach(k => {
+    const row = map[k]; if (!row || typeof row !== 'object' || row.uid) return;
+    const was = stored[k];
+    if (was && typeof was === 'object' && was.uid) { row.uid = was.uid; return; }
+    if (JSON.stringify(was) === JSON.stringify(row)) return;      // unchanged and never given an id: left exactly as stored
+    const arr = new Uint8Array(6);
+    if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(arr); else for (let i = 0; i < 6; i++) arr[i] = Math.floor(Math.random() * 256);
+    row.uid = 'tly-' + Date.now().toString(36) + '-' + Array.from(arr, x => ('0' + x.toString(16)).slice(-2)).join('');
+  });
+}
 function mbmBatchWrite(label, entries, draft){
   let next;
   try {
+    entries.forEach(e => { if (e && e.key === 'mbm_exit_tally_v1') mbmStampTallyUids(e.value); });
     next = entries.map(e => ({ key: e.key, raw: e.value === undefined ? null : JSON.stringify(e.value) }));
   } catch (err) { return { ok: false, stage: 'prepare', error: err }; }
   const prev = {};
@@ -13138,6 +13173,7 @@ function applyWorkspaceView(tabName){
     btn.setAttribute('aria-selected', String(!all && btn.dataset.wsTab === owlState.tab));
   });
   $('nowCard').hidden = !all && owlState.tab !== 'now';
+  ['mbmCockpitRadarStrip', 'mbmMockWeek'].forEach(id => { const box = $(id); if (box) box.classList.toggle('mbm-off-now', !all && owlState.tab !== 'now'); });
   $('periodTimeline').hidden = !all && owlState.tab !== 'now';
   $('wsSectionDay').hidden = !all && owlState.tab !== 'day';
   $('wsSectionAid').hidden = !all && owlState.tab !== 'aid';
@@ -46843,6 +46879,15 @@ initPaperworkSection();
     writeJsonRaw(JOURNAL_KEY, merged);
   }
 
+  // A journal entry leaves this device with its note redacted, the same as the backup's own tally rows.
+  // If the redaction cannot run, the note is left out.
+  function journalForExport(e){
+    if (!e || !e.value || typeof e.value !== 'object' || typeof e.value.note !== 'string' || !e.value.note) return e;
+    var v = Object.assign({}, e.value);
+    try { v.note = (typeof redactPublic === 'function') ? String(redactPublic(v.note)) : ''; } catch (err) { v.note = ''; }
+    return Object.assign({}, e, { value: v });
+  }
+
   function appendLocalJournal(entity, key, value, uid){
     var cur = readJson(JOURNAL_KEY, []);
     if (!Array.isArray(cur)) cur = [];
@@ -46966,7 +47011,7 @@ initPaperworkSection();
       parsed.syncSchemaVersion = SCHEMA_VER;
       parsed.minReaderVersion = 1;
       if (lastDriveServerIso) parsed.driveServerTime = lastDriveServerIso;
-      if (Array.isArray(journal) && journal.length) parsed.syncJournal = journal;
+      if (Array.isArray(journal) && journal.length) parsed.syncJournal = journal.map(journalForExport);
 
       // Recompute valid SHA-256 checksums for backup.data and root envelope
       delete parsed.integritySha256;
@@ -47001,7 +47046,10 @@ initPaperworkSection();
             if (JSON.stringify(before[tk]) !== JSON.stringify(after[tk])) {
               if (after[tk] && typeof after[tk] === 'object') {
                 if (!after[tk].uid) { after[tk].uid = makeUid('tly'); updatedUids = true; }
-                appendLocalJournal('tally', tk, after[tk], after[tk].uid);
+                // MBM-LEFTOVERS journal: wait until the save has settled; a mark that was rolled back is not journalled
+                (function(jk, jv){ setTimeout(function(){
+                  try { var kept = JSON.parse(localStorage.getItem('mbm_exit_tally_v1') || '{}')[jk]; if (JSON.stringify(kept) === JSON.stringify(jv)) appendLocalJournal('tally', jk, jv, jv.uid); } catch (e) {}
+                }, 0); })(tk, after[tk]);
               }
             }
           });
@@ -47175,33 +47223,36 @@ initPaperworkSection();
     try { window.dispatchEvent(new CustomEvent('mbm:regpause-changed')); } catch (e) {}
   }
 
+  // MBM-LEFTOVERS radar: same label as the rest of the page (it already honours the shield and the Show box)
   function pupilDisplayLabel(n){
-    var numStr = '#' + String(n).padStart(2, '0');
-    if (isPrivacyShieldOn()) return numStr;
-    var showMode = (document.getElementById('showTags') && document.getElementById('showTags').value) || 'initials';
-    if (showMode === 'number') return numStr;
-    var keyMap = safeJsonParse(localStorage.getItem('mbm_pupil_key_v1'), {});
-    var rec = keyMap && (keyMap[String(n)] || keyMap[n]);
-    var initials = rec && (rec.initials || rec.code || rec.first || rec.name);
-    if (typeof initials === 'string' && initials.trim()) {
-      var clean = showMode === 'first' ? initials.trim().split(/\s+/)[0] : initials.trim().slice(0, 4).toUpperCase();
-      return clean + ' (' + numStr + ')';
-    }
-    return 'Pupil ' + n + ' (' + numStr + ')';
+    try { if (typeof pupilTag === 'function') return String(pupilTag(n)); } catch (e) {}
+    return 'P' + n;
   }
+  function radarPupilList(){
+    try { var r = (typeof buildRoster === 'function') ? buildRoster() : null; if (r && Array.isArray(r.allPupils) && r.allPupils.length) return r.allPupils.slice(); } catch (e) {}
+    var all = []; for (var i = 1; i <= 20; i++) all.push(i); return all;
+  }
+  function radarTogglePause(pn){
+    var hk = window.aaaHooks && window.aaaHooks.togglePupilRegPause;
+    if (typeof hk !== 'function') return null;
+    try { return hk(pn, new Date()) || {}; } catch (e) { return null; }
+  }
+  function radarRefreshPage(){ try { if (typeof renderAll === 'function') renderAll(); } catch (e) {} }
 
   function populatePupilSelect(){
     var sel = document.getElementById('mbmQuickRegPupilSel');
     if (!sel) return;
     var prev = sel.value || '1';
     sel.textContent = '';
-    for (var n = 1; n <= 20; n++) {
+    var list = radarPupilList();
+    list.forEach(function(n){
       var opt = document.createElement('option');
       opt.value = String(n);
       opt.textContent = pupilDisplayLabel(n);
       sel.appendChild(opt);
-    }
+    });
     sel.value = prev;
+    if (sel.value !== prev && list.length) sel.value = String(list[0]);
   }
 
   function todayIsoLocal(){
@@ -47251,9 +47302,14 @@ initPaperworkSection();
 
     // 2. Tally count
     var tallyObj = safeJsonParse(localStorage.getItem(TALLY_KEY), {});
-    var tallyCount = tallyObj && typeof tallyObj === 'object' ? Object.keys(tallyObj).length : 0;
+    var tallyToday = todayIsoLocal();
+    var tallyCount = tallyObj && typeof tallyObj === 'object' ? Object.keys(tallyObj).filter(function(k){
+      var row = tallyObj[k]; var ts = row && (row.ts || row.updatedAt); if (!ts) return false;
+      var d = new Date(ts); if (isNaN(d.getTime())) return false;
+      return (d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')) === tallyToday;
+    }).length : 0;
     var tcEl = document.getElementById('mbmRadarTallyCount');
-    if (tcEl) tcEl.textContent = 'Tallies: ' + tallyCount;
+    if (tcEl) tcEl.textContent = 'Marks today: ' + tallyCount;
 
     // 3. Solo / No 2nd Adult mirror
     var srcSolo = document.getElementById('c2NoSecondAdultBtn');
@@ -47279,8 +47335,20 @@ initPaperworkSection();
 
     var listEl = document.getElementById('mbmQuickRegActiveList');
     if (listEl) {
-      listEl.textContent = '';
       var nowMs = Date.now();
+      var sig = activeKeys.map(function(k){ return k + ':' + pupilDisplayLabel(parseInt(k, 10) || 0); }).join('|');
+      if (listEl.getAttribute('data-sig') === sig) {
+        // Same pupils as a second ago: only the clocks move, the buttons stay put so a press is never lost.
+        Array.prototype.forEach.call(listEl.children, function(chip){
+          var cn = chip.getAttribute('data-n'); var info = reg.active[cn]; if (!info || !chip.firstChild) return;
+          var ms = Math.max(0, nowMs - (info.startMs || nowMs));
+          chip.classList.toggle('over10', ms >= 600000);
+          chip.firstChild.textContent = '\ud83c\udf3f ' + pupilDisplayLabel(parseInt(cn, 10) || 0) + ' \u00b7 ' + formatMmSs(ms);
+        });
+        return;
+      }
+      listEl.setAttribute('data-sig', sig);
+      listEl.textContent = '';
       activeKeys.forEach(function(k){
         var info = reg.active[k];
         if (!info) return;
@@ -47288,6 +47356,7 @@ initPaperworkSection();
         var elapsedMs = Math.max(0, nowMs - (info.startMs || nowMs));
         var chip = document.createElement('span');
         chip.className = 'mbm-regpause-chip' + (elapsedMs >= 600000 ? ' over10' : '');
+        chip.setAttribute('data-n', String(pn));
         var lbl = document.createElement('span');
         lbl.textContent = '🌿 ' + pupilDisplayLabel(pn) + ' · ' + formatMmSs(elapsedMs);
         var retBtn = document.createElement('button');
@@ -47298,6 +47367,12 @@ initPaperworkSection();
           var cur = readRegState();
           var started = cur.active[String(pn)];
           if (!started) return;
+          var viaBrief = radarTogglePause(pn);
+          if (viaBrief) {
+            renderRadarAndRegPause();
+            showInlineUndo('Logged calm return for ' + pupilDisplayLabel(pn) + (viaBrief.entry ? ' (' + viaBrief.entry.durationMin + 'm)' : '') + '.', prior);
+            return;
+          }
           delete cur.active[String(pn)];
           var nowD = new Date();
           var durMin = Math.max(1, Math.round((nowD.getTime() - (started.startMs || nowD.getTime())) / 60000));
@@ -47360,6 +47435,11 @@ initPaperworkSection();
         showInlineUndo(pupilDisplayLabel(pn) + ' is already on a calm Reg Pause.', null);
         return;
       }
+      if (radarTogglePause(pn)) {
+        renderRadarAndRegPause();
+        showInlineUndo('Started calm Reg Pause for ' + pupilDisplayLabel(pn) + '.', prior);
+        return;
+      }
       var nowD = new Date();
       cur.active[String(pn)] = {
         startMs: nowD.getTime(),
@@ -47380,6 +47460,7 @@ initPaperworkSection();
       if (undoSnapshot) {
         writeRegState(undoSnapshot);
         undoSnapshot = null;
+        radarRefreshPage();
       }
       var bar = document.getElementById('mbmRadarUndoBar');
       if (bar) bar.hidden = true;
