@@ -19,7 +19,7 @@ p{margin:0;font-size:15px}
 <body>
 <div class="card">
   <h1>Connecting Drive…</h1>
-  <p id="msg">Passing your short-lived sign-in token back to My tools. This window will close automatically.</p>
+  <p id="msg">Passing your short-lived sign-in token back to My tools.</p>
 </div>
 <script>
 (function(){
@@ -29,12 +29,16 @@ p{margin:0;font-size:15px}
     var rawHash = (window.location.hash || '').replace(/^#/, '');
     var rawSearch = (window.location.search || '').replace(/^\?/, '');
     var params = new URLSearchParams(rawHash || rawSearch);
-    var accessToken = params.get('access_token') || '';
-    var expiresIn = parseInt(params.get('expires_in') || '0', 10) || 0;
-    var state = params.get('state') || '';
-    var scope = params.get('scope') || '';
-    var error = params.get('error') || '';
-    var errorDesc = params.get('error_description') || '';
+    var payload = {
+      type: 'mbm_gdrive_oauth_token',
+      accessToken: params.get('access_token') || '',
+      expiresIn: parseInt(params.get('expires_in') || '0', 10) || 0,
+      state: params.get('state') || '',
+      scope: params.get('scope') || '',
+      error: params.get('error') || '',
+      errorDescription: params.get('error_description') || '',
+      ts: Date.now()
+    };
 
     // Scrub fragment/query from address bar & history immediately
     try {
@@ -43,24 +47,29 @@ p{margin:0;font-size:15px}
       }
     } catch (e) {}
 
+    // 1. Desktop pop-up flow: hand directly to opener via same-origin postMessage
     if (window.opener && !window.opener.closed) {
-      window.opener.postMessage({
-        type: 'mbm_gdrive_oauth_token',
-        accessToken: accessToken,
-        expiresIn: expiresIn,
-        state: state,
-        scope: scope,
-        error: error,
-        errorDescription: errorDesc
-      }, window.location.origin);
+      window.opener.postMessage(payload, window.location.origin);
       if (msgEl) {
-        msgEl.textContent = error
-          ? ('Sign-in did not complete (' + error + '). You may close this window.')
+        msgEl.textContent = payload.error
+          ? ('Sign-in did not complete (' + payload.error + '). You may close this window.')
           : 'Connected. Closing this window…';
       }
       setTimeout(function(){ window.close(); }, 180);
-    } else if (msgEl) {
-      msgEl.textContent = 'Sign-in finished, but the parent My tools tab could not be reached. Please return to My tools and press Connect Drive again.';
+      return;
+    }
+
+    // 2. Mobile / same-tab fallback: one-time sessionStorage handoff (wiped immediately by My_tools.html)
+    try {
+      sessionStorage.setItem('mbm_gdrive_oauth_handoff_v1', JSON.stringify(payload));
+      if (msgEl) msgEl.textContent = 'Connected. Returning to My tools…';
+      var returnUrl = new URL('My_tools.html#mbm_oauth_return=1', window.location.href).href;
+      window.location.replace(returnUrl);
+      return;
+    } catch (se) {}
+
+    if (msgEl) {
+      msgEl.textContent = 'Sign-in finished, but My tools could not be reached. Please return to My tools and tap Connect Drive again.';
     }
   } catch (err) {
     if (msgEl) msgEl.textContent = 'Could not complete Drive sign-in handoff. Please close this window and try again.';

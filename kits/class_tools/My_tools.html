@@ -1058,6 +1058,13 @@ details.panel>summary:hover{color:var(--accent)}
 #mbmDriveLiveChip[data-state="syncing"]{background:var(--soft);color:var(--accent);border-color:var(--accent)}
 #mbmDriveLiveChip[data-state="offline"]{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}
 #mbmDriveLiveChip[data-state="reconnect"]{background:var(--miss-bg);color:var(--miss);border-color:var(--miss)}
+#mbmDriveSetupReadyBar{
+  margin:8px 0 10px;padding:11px 14px;border-radius:12px;
+  background:var(--ok-bg);border:2px solid var(--ok);color:var(--ok);
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
+  font-size:14.5px;font-weight:600;
+}
+#mbmDriveSetupReadyBar[hidden]{display:none!important}
 #mbmDriveLiveCard{
   grid-column:1 / -1;
   border:2px solid var(--accent)!important;
@@ -1077,7 +1084,7 @@ details.panel>summary:hover{color:var(--accent)}
 .mbm-dl-setup{margin-top:8px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--soft)}
 .mbm-dl-setup summary{min-height:38px;font-size:15px}
 .mbm-dl-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
-.mbm-dl-row input[type="text"]{flex:1 1 260px;min-height:42px}
+.mbm-dl-row input[type="text"],.mbm-dl-row select{flex:1 1 240px;min-height:42px}
 .mbm-dl-code{font:600 13px/1.4 ui-monospace,Consolas,monospace;padding:3px 7px;border-radius:6px;background:var(--bg);border:1px solid var(--line);word-break:break-all}
 </style>
 </head>
@@ -1118,6 +1125,13 @@ details.panel>summary:hover{color:var(--accent)}
   </nav>
   <div id="mbmContextBar" role="navigation" aria-label="Quick section jumps"></div>
 </header>
+<div id="mbmDriveSetupReadyBar" class="noprint" hidden role="region" aria-label="One-tap Live Drive Sync ready">
+  <span id="mbmDriveSetupReadyText">☁️ Your Tools folder &amp; live sync file are ready on this browser. Tap once to sign in and sync.</span>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button type="button" id="mbmDriveSetupConnectNowBtn" class="primary" style="min-height:42px;padding:6px 14px;font-weight:750">☁️ Connect Drive Now</button>
+    <button type="button" id="mbmDriveSetupDismissBtn" style="min-height:42px;padding:6px 10px">Later</button>
+  </div>
+</div>
 <div id="mbmAutoResumeSyncBar" class="noprint" hidden style="margin:8px 0 10px;padding:10px 14px;border-radius:12px;background:#fef3c7;border:1.5px solid #d97706;color:#78350f;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-size:14px">
   <span id="mbmAutoResumeSyncText"><b>Resume live sync:</b> click once to unlock your linked folder and load whichever backup is newest.</span>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -2237,32 +2251,47 @@ body.hc #mbmMockWeek .mw-days button[aria-pressed="true"]{background:#fff;color:
   <div class="hub-grid">
     <div class="hub-box" id="mbmDriveLiveCard" role="region" aria-labelledby="mbmDriveLiveHeading">
       <div class="mbm-dl-head">
-        <h3 id="mbmDriveLiveHeading">☁️ Live Drive Sync (Phone ↔ School PC ↔ Home)</h3>
+        <h3 id="mbmDriveLiveHeading">☁️ Live Drive Sync (Phone Browser ↔ Android App ↔ School PC ↔ Home)</h3>
         <span id="mbmDriveLiveStatusPill" class="mbm-dl-pill" data-state="off" role="status" aria-live="polite">Off · Not connected</span>
       </div>
-      <p class="hint" style="margin:0 0 6px">Connects directly to <code>MY_TOOLS_LIVE_SYNC.json</code> in Google Drive from this browser using the smallest Drive file permission (no desktop app or scripts needed). Nothing leaves this browser until you click <b>Connect Drive</b>.</p>
+      <p class="hint" style="margin:0 0 6px">Connects directly to <code>MY_TOOLS_LIVE_SYNC.json</code> in your Google Drive <b>Tools</b> folder from any browser (including phone Chrome and school PCs with no desktop app). Nothing leaves this browser until you click <b>Connect Drive</b>.</p>
       <p id="mbmDriveLiveMeta" class="mbm-dl-meta" role="status" aria-live="polite">Status: Not connected yet. Your existing local folder / Link Sync File route remains available below.</p>
       <div class="mbm-dl-row">
-        <button type="button" class="primary" id="mbmDriveConnectBtn" data-tip="Signs in with Google in a small pop-up using the smallest Drive file permission (token stays in memory only).">☁️ Connect Drive</button>
+        <button type="button" class="primary" id="mbmDriveConnectBtn" data-tip="Signs in with Google (pop-up on desktop, seamless same-tab on phone) and keeps the short-lived token in memory only.">☁️ Connect Drive</button>
         <button type="button" id="mbmDriveSyncNowBtn" hidden data-tip="Checks Drive for newer changes, merges safely, and uploads any pending edits right now.">🔄 Sync Now</button>
-        <button type="button" id="mbmDrivePickFindBtn" hidden data-tip="Searches your granted Drive files for MY_TOOLS_LIVE_SYNC.json.">🔎 Find MY_TOOLS_LIVE_SYNC.json</button>
-        <button type="button" id="mbmDriveCreateFileBtn" hidden data-tip="Creates a fresh MY_TOOLS_LIVE_SYNC.json owned by this app with your current data so phone and web share it under drive.file.">✨ Create Sync File</button>
+        <button type="button" id="mbmDrivePickFindBtn" hidden data-tip="Searches your Tools folder (or Drive) for MY_TOOLS_LIVE_SYNC.json.">🔎 Find MY_TOOLS_LIVE_SYNC.json</button>
+        <button type="button" id="mbmDriveCreateFileBtn" hidden data-tip="Creates MY_TOOLS_LIVE_SYNC.json inside your linked Tools folder with your current data.">✨ Create Sync File</button>
+        <a id="mbmDriveOpenFolderLink" class="btn" hidden target="_blank" rel="noopener noreferrer" data-tip="Opens your linked Google Drive Tools folder in a new tab.">📂 Open Tools Folder</a>
         <button type="button" id="mbmDriveDisconnectBtn" hidden data-tip="Clears the in-memory Drive token and pauses live 5-second checks.">🔌 Disconnect</button>
       </div>
       <div id="mbmDriveFileMatchList" class="mbm-dl-row" hidden></div>
       <details id="mbmDriveSetupDetails" class="mbm-dl-setup">
-        <summary>⚙️ One-off browser setup (Web Client ID &amp; sync file link — stored on this browser only)</summary>
-        <p class="hint" style="margin:6px 0">Paste your Google Cloud Web application Client ID once on this browser. It stays strictly in this browser's local storage and is never written to any sync file.</p>
+        <summary>⚙️ One-off browser setup (Client ID, Tools folder &amp; 1-tap phone setup link — stored locally only)</summary>
+        <p class="hint" style="margin:6px 0">Stored strictly in this browser's local storage and never written into any sync file.</p>
         <label for="mbmDriveClientIdInp">Google Web Client ID (<code>….apps.googleusercontent.com</code>)</label>
         <div class="mbm-dl-row">
           <input type="text" id="mbmDriveClientIdInp" autocomplete="off" spellcheck="false" placeholder="Paste your Google Cloud Web Client ID here">
           <button type="button" id="mbmDriveSaveClientBtn" data-tip="Saves the Google Web Client ID strictly on this browser.">Save Client ID</button>
+        </div>
+        <label for="mbmDriveFolderLinkInp" style="margin-top:6px">Tools folder link or ID (optional — keeps sync file inside your Tools folder)</label>
+        <div class="mbm-dl-row">
+          <input type="text" id="mbmDriveFolderLinkInp" autocomplete="off" spellcheck="false" placeholder="Paste your Google Drive Tools folder link or ID">
+          <button type="button" id="mbmDriveSaveFolderBtn" data-tip="Saves your Google Drive Tools folder link on this browser.">Save Folder</button>
         </div>
         <label for="mbmDriveFileLinkInp" style="margin-top:6px">Sync file link or ID (<code>MY_TOOLS_LIVE_SYNC.json</code>)</label>
         <div class="mbm-dl-row">
           <input type="text" id="mbmDriveFileLinkInp" autocomplete="off" spellcheck="false" placeholder="Paste Drive file link or ID, or click Find / Create after connecting">
           <button type="button" id="mbmDriveSaveFileBtn" data-tip="Links this browser to the pasted Drive file ID and runs an immediate check.">Link File ID</button>
         </div>
+        <label for="mbmDriveScopeSel" style="margin-top:6px">Drive permission mode</label>
+        <div class="mbm-dl-row">
+          <select id="mbmDriveScopeSel" aria-label="Google Drive permission mode">
+            <option value="drive_file">Smallest permission (drive.file — app-created/shared sync file)</option>
+            <option value="drive_full">Existing Tools folder access (drive — opens pre-existing Tools folder &amp; sync file directly)</option>
+          </select>
+          <button type="button" id="mbmDriveCopySetupLinkBtn" data-tip="Copies a private 1-tap setup link (#mbm_setup=...) so you can configure your phone browser or school PC in one tap without typing IDs.">🔗 Copy 1-Tap Setup Link</button>
+        </div>
+        <p id="mbmDriveSetupCopyMsg" class="hint" role="status" style="margin:4px 0"></p>
         <p class="hint" style="margin:6px 0 0">Callback return address for Google Cloud setup: <span id="mbmDriveCallbackEcho" class="mbm-dl-code"></span></p>
       </details>
     </div>
@@ -45443,6 +45472,9 @@ initPaperworkSection();
 </script>
 
 
+
+
+
 <script id="mbmTrueLiveDriveSync">
 (function(){
   'use strict';
@@ -45450,16 +45482,21 @@ initPaperworkSection();
   window.__MBM_TRUE_LIVE_DRIVE_SYNC__ = true;
 
   var CFG_KEY = 'mbm_gdrive_live_cfg_v1';
-  var DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+  var OAUTH_STATE_SS = 'mbm_gdrive_oauth_state_v1';
+  var OAUTH_HANDOFF_SS = 'mbm_gdrive_oauth_handoff_v1';
+  var SCOPE_DRIVE_FILE = 'https://www.googleapis.com/auth/drive.file';
+  var SCOPE_DRIVE_FULL = 'https://www.googleapis.com/auth/drive';
   var DEFAULT_FILE_NAME = 'MY_TOOLS_LIVE_SYNC.json';
   var POLL_VISIBLE_MS = 5000;
   var POLL_HIDDEN_MS = 60000;
   var PUSH_DEBOUNCE_MS = 2000;
-  var RENEW_LEAD_MS = 5 * 60 * 1000; // 5 minutes before 1h expiry
+  var RENEW_LEAD_MS = 5 * 60 * 1000;
 
   var DEVICE_ONLY_KEYS = {
     'mbm_gdrive_live_cfg_v1': 1,
     'mbm_hover_tips_v1': 1,
+    'mbm_sync_passthrough_v1': 1,
+    'mbm_sync_journal_v1': 1,
     'mbm_phone_sync_pref_v1': 1,
     'mbm_sync_pass_device_v1': 1,
     'mbm_sync_state_v1': 1,
@@ -45477,7 +45514,7 @@ initPaperworkSection();
     'mbm_owl_ui_v1': 1
   };
 
-  // Strict in-memory token state (NEVER saved to localStorage/sessionStorage/IDB)
+  // Strict in-memory token state (NEVER saved to localStorage or IndexedDB)
   var accessToken = '';
   var tokenExpiryMs = 0;
   var pendingOAuthState = '';
@@ -45497,8 +45534,8 @@ initPaperworkSection();
   var currentState = 'off'; // off | live | syncing | offline | reconnect
   var lastErrorNote = '';
   var renewalBlocked = false;
+  var setupBannerDismissed = false;
 
-  // Configurable endpoints (production defaults strictly Google Drive API & Accounts OAuth)
   var endpoints = {
     authBase: 'https://accounts.google.com/o/oauth2/v2/auth',
     driveApi: 'https://www.googleapis.com/drive/v3',
@@ -45507,19 +45544,48 @@ initPaperworkSection();
 
   var rawSetItem = Storage.prototype.setItem;
 
+  function isMobileBrowser(){
+    return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+  }
+
   function readCfg(){
     try {
       var raw = localStorage.getItem(CFG_KEY);
-      if (!raw) return { clientId: '', fileId: '', fileName: DEFAULT_FILE_NAME, loginHint: '' };
+      if (!raw) return { clientId: '', folderId: '', fileId: '', fileName: DEFAULT_FILE_NAME, scopeMode: 'drive_file', loginHint: '' };
       var obj = JSON.parse(raw);
       return {
         clientId: typeof obj.clientId === 'string' ? obj.clientId.trim() : '',
+        folderId: typeof obj.folderId === 'string' ? obj.folderId.trim() : '',
         fileId: typeof obj.fileId === 'string' ? obj.fileId.trim() : '',
         fileName: typeof obj.fileName === 'string' && obj.fileName.trim() ? obj.fileName.trim() : DEFAULT_FILE_NAME,
+        scopeMode: obj.scopeMode === 'drive_full' ? 'drive_full' : 'drive_file',
         loginHint: typeof obj.loginHint === 'string' ? obj.loginHint.trim() : ''
       };
     } catch (e) {
-      return { clientId: '', fileId: '', fileName: DEFAULT_FILE_NAME, loginHint: '' };
+      return { clientId: '', folderId: '', fileId: '', fileName: DEFAULT_FILE_NAME, scopeMode: 'drive_file', loginHint: '' };
+    }
+  }
+
+  function syncLegacyToolsLinks(cfg){
+    var c = cfg || readCfg();
+    var folderUrl = c.folderId ? ('https://drive.google.com/drive/folders/' + encodeURIComponent(c.folderId)) : '';
+    if (folderUrl) {
+      try { rawSetItem.call(localStorage, 'mbm_tools_drive_url_v1', folderUrl); } catch (e) {}
+      var openToolsBtn = document.getElementById('aaaOpenToolsDriveBtn');
+      if (openToolsBtn) {
+        openToolsBtn.href = folderUrl;
+        openToolsBtn.textContent = '☁️ Open "Tools" Folder ↗';
+      }
+      var toolsInp = document.getElementById('aaaToolsDriveUrlInp');
+      if (toolsInp && !toolsInp.value) toolsInp.value = folderUrl;
+    }
+    var apkUrl = '';
+    try { apkUrl = String(localStorage.getItem('mbm_companion_apk_url_v1') || '').trim(); } catch (e) {}
+    if (/^https:\/\//i.test(apkUrl)) {
+      var apkBtn = document.getElementById('aaaOpenCompanionApkBtn');
+      if (apkBtn) { apkBtn.href = apkUrl; apkBtn.hidden = false; }
+      var apkInp = document.getElementById('aaaCompanionApkUrlInp');
+      if (apkInp && !apkInp.value) apkInp.value = apkUrl;
     }
   }
 
@@ -45527,7 +45593,12 @@ initPaperworkSection();
     var next = Object.assign(readCfg(), patch || {});
     try { rawSetItem.call(localStorage, CFG_KEY, JSON.stringify(next)); } catch (e) {}
     syncInputsFromCfg(next);
+    syncLegacyToolsLinks(next);
     return next;
+  }
+
+  function activeScope(cfg){
+    return (cfg && cfg.scopeMode === 'drive_full') ? SCOPE_DRIVE_FULL : SCOPE_DRIVE_FILE;
   }
 
   function callbackUrl(){
@@ -45538,15 +45609,33 @@ initPaperworkSection();
     }
   }
 
-  function extractDriveFileId(input){
+  function extractDriveId(input){
     var s = String(input || '').trim();
     if (!s) return '';
+    var mf = s.match(/\/folders\/([a-zA-Z0-9_-]{10,})/);
+    if (mf) return mf[1];
     var m = s.match(/\/d\/([a-zA-Z0-9_-]{10,})/);
     if (m) return m[1];
     var m2 = s.match(/[?&]id=([a-zA-Z0-9_-]{10,})/);
     if (m2) return m2[1];
     if (/^[a-zA-Z0-9_-]{10,}$/.test(s)) return s;
     return '';
+  }
+
+  function b64UrlEncode(str){
+    var bytes = new TextEncoder().encode(str);
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function b64UrlDecode(b64u){
+    var s = String(b64u || '').replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    var bin = atob(s);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
   }
 
   function formatShortTime(isoOrDate){
@@ -45580,7 +45669,10 @@ initPaperworkSection();
     var syncBtn = document.getElementById('mbmDriveSyncNowBtn');
     var findBtn = document.getElementById('mbmDrivePickFindBtn');
     var createBtn = document.getElementById('mbmDriveCreateFileBtn');
+    var openFolderLink = document.getElementById('mbmDriveOpenFolderLink');
     var discBtn = document.getElementById('mbmDriveDisconnectBtn');
+    var readyBar = document.getElementById('mbmDriveSetupReadyBar');
+    var readyText = document.getElementById('mbmDriveSetupReadyText');
 
     var labelMap = {
       off: '☁️ Live: Off',
@@ -45605,7 +45697,7 @@ initPaperworkSection();
         ? 'Drive sign-in needs a quick refresh. Your unsaved edits are safe — click to reconnect without reloading.'
         : currentState === 'offline'
         ? 'No internet connection right now. Edits are saved on this device and will sync automatically when online.'
-        : 'Set up or connect 5-second live sync with Google Drive so phone and web stay in step.';
+        : 'Set up or connect 5-second live sync with Google Drive so phone, laptop and school PC stay in step.';
       chip.setAttribute('data-tip', tipMsg);
     }
 
@@ -45622,18 +45714,19 @@ initPaperworkSection();
     if (meta) {
       if (currentState === 'off') {
         meta.textContent = cfg.clientId
-          ? ('Ready to connect' + (cfg.fileId ? (' to linked file ' + cfg.fileName) : ' (you will pick or create MY_TOOLS_LIVE_SYNC.json once signed in)') + '. No outside requests are made until you press Connect Drive.')
-          : 'Not connected. Open One-off browser setup below, paste your Google Web Client ID once, then press Connect Drive.';
+          ? ('Configured for ' + (cfg.folderId ? 'your Tools folder' : 'Google Drive') + (cfg.fileId ? (' (' + cfg.fileName + ')') : '') + '. Press Connect Drive to start live sync — no outside requests are made until you click.')
+          : 'Not connected. Use your 1-Tap Setup Link or open One-off browser setup below, then press Connect Drive.';
       } else if (currentState === 'reconnect') {
         meta.textContent = (lastErrorNote || 'Drive sign-in expired or pop-up renewal was blocked.') + ' Unsaved edits are safe — press Connect Drive to resume without reloading.';
       } else if (currentState === 'offline') {
         meta.textContent = 'Offline — edits stay saved on this device and will upload automatically when your connection returns.' + (lastChangeTimeStr ? (' Last Drive change: ' + lastChangeTimeStr + (lastChangeDevice ? (' (' + lastChangeDevice + ')') : '') + '.') : '');
       } else {
         var parts = [];
-        if (cfg.fileId) parts.push('File: ' + cfg.fileName + ' (ID …' + cfg.fileId.slice(-6) + ')');
-        else parts.push('Signed in — click Find or Create Sync File to link MY_TOOLS_LIVE_SYNC.json.');
+        if (cfg.fileId) parts.push('File: ' + cfg.fileName + ' (…' + cfg.fileId.slice(-6) + ')');
+        else parts.push('Signed in — tap Find or Create Sync File to link MY_TOOLS_LIVE_SYNC.json.');
+        if (cfg.folderId) parts.push('Tools folder linked');
         if (lastChangeTimeStr) parts.push('Last change: ' + lastChangeTimeStr + (lastChangeDevice ? (' · ' + lastChangeDevice) : ''));
-        if (localDirty) parts.push('Pending local edit queued');
+        if (localDirty) parts.push('Pending edit queued');
         if (lastErrorNote) parts.push(lastErrorNote);
         meta.textContent = parts.join(' | ');
       }
@@ -45647,15 +45740,45 @@ initPaperworkSection();
     if (findBtn) findBtn.hidden = !connected;
     if (createBtn) createBtn.hidden = !connected;
     if (discBtn) discBtn.hidden = !connected && currentState !== 'reconnect';
+    if (openFolderLink) {
+      if (cfg.folderId) {
+        openFolderLink.href = 'https://drive.google.com/drive/folders/' + encodeURIComponent(cfg.folderId);
+        openFolderLink.hidden = false;
+      } else {
+        openFolderLink.hidden = true;
+      }
+    }
+    syncLegacyToolsLinks(cfg);
+    var legacyFolderBtn = document.getElementById('aaaLinkToolsFolderBtn');
+    if (legacyFolderBtn && typeof window.showDirectoryPicker !== 'function') {
+      if (connected && (cfg.folderId || cfg.fileId)) {
+        legacyFolderBtn.textContent = '☁️ Tools Folder Linked (Live Drive)';
+      } else if (cfg.clientId && (cfg.folderId || cfg.fileId)) {
+        legacyFolderBtn.textContent = '☁️ Connect "Tools" Folder (Live Drive)';
+      }
+    }
+
+    // Show clean 1-tap Connect banner at top whenever configured on this device but not yet connected
+    if (readyBar) {
+      var showReady = !setupBannerDismissed && currentState === 'off' && !!cfg.clientId && (!!cfg.fileId || !!cfg.folderId);
+      readyBar.hidden = !showReady;
+      if (showReady && readyText) {
+        readyText.textContent = '☁️ Your Tools folder & ' + (cfg.fileName || DEFAULT_FILE_NAME) + ' are ready on this browser. Tap Connect Drive once to load your latest data and sync live.';
+      }
+    }
   }
 
   function syncInputsFromCfg(cfg){
     var c = cfg || readCfg();
     var ci = document.getElementById('mbmDriveClientIdInp');
+    var fo = document.getElementById('mbmDriveFolderLinkInp');
     var fi = document.getElementById('mbmDriveFileLinkInp');
+    var sc = document.getElementById('mbmDriveScopeSel');
     var cb = document.getElementById('mbmDriveCallbackEcho');
     if (ci && ci.value !== c.clientId) ci.value = c.clientId;
+    if (fo && fo.value !== c.folderId) fo.value = c.folderId;
     if (fi && fi.value !== c.fileId) fi.value = c.fileId;
+    if (sc && sc.value !== c.scopeMode) sc.value = c.scopeMode;
     if (cb) cb.textContent = callbackUrl();
   }
 
@@ -45665,35 +45788,65 @@ initPaperworkSection();
     renderUi();
   }
 
-  /* ---------- OAuth Popup Flow (No external script, token in memory only) ---------- */
-  function startOAuthPopup(silent){
+  function applyReceivedToken(d){
+    if (!d || d.error || !d.accessToken) {
+      setState('reconnect', 'Google sign-in returned: ' + ((d && d.error) || 'no token') + '.');
+      return false;
+    }
+    accessToken = String(d.accessToken);
+    var expSec = Math.max(60, parseInt(d.expiresIn || '3600', 10) || 3600);
+    tokenExpiryMs = Date.now() + expSec * 1000;
+    renewalBlocked = false;
+    lastErrorNote = '';
+    scheduleTokenRenewal(expSec * 1000);
+    setState('live', '');
+
+    var cfg = readCfg();
+    if (cfg.fileId) {
+      runSyncCycle({ reason: 'connected', pushIfDirty: localDirty, forceVisible: true });
+      startPolling();
+    } else {
+      findMatchingSyncFiles(true);
+    }
+    return true;
+  }
+
+  /* ---------- OAuth Flow (Desktop Popup + Automatic Mobile/Fallback Same-Tab Redirect) ---------- */
+  function buildAuthUrl(cfg, stateNonce, silent){
+    var params = new URLSearchParams({
+      client_id: cfg.clientId,
+      redirect_uri: callbackUrl(),
+      response_type: 'token',
+      scope: activeScope(cfg),
+      include_granted_scopes: 'true',
+      state: stateNonce
+    });
+    if (silent) params.set('prompt', 'none');
+    if (cfg.loginHint) params.set('login_hint', cfg.loginHint);
+    return endpoints.authBase + '?' + params.toString();
+  }
+
+  function startOAuthFlow(silent, forceSameTab){
     var cfg = readCfg();
     if (!cfg.clientId) {
       var det = document.getElementById('mbmDriveSetupDetails');
       if (det) det.open = true;
       var ci = document.getElementById('mbmDriveClientIdInp');
       if (ci) ci.focus();
-      setState('off', 'Paste your Google Web Client ID in One-off browser setup first.');
+      setState('off', 'Paste your Google Web Client ID in One-off browser setup first (or open your 1-Tap Setup Link).');
       return Promise.resolve(false);
     }
 
     pendingOAuthState = randomNonce();
-    var params = new URLSearchParams({
-      client_id: cfg.clientId,
-      redirect_uri: callbackUrl(),
-      response_type: 'token',
-      scope: DRIVE_SCOPE,
-      include_granted_scopes: 'true',
-      state: pendingOAuthState
-    });
-    if (silent) {
-      params.set('prompt', 'none');
-      if (cfg.loginHint) params.set('login_hint', cfg.loginHint);
-    } else {
-      if (cfg.loginHint) params.set('login_hint', cfg.loginHint);
+    var authUrl = buildAuthUrl(cfg, pendingOAuthState, silent);
+
+    // Mobile browsers (Android Chrome / iOS Safari): use clean same-tab redirect for interactive sign-in!
+    if (!silent && (forceSameTab || isMobileBrowser())) {
+      try { sessionStorage.setItem(OAUTH_STATE_SS, pendingOAuthState); } catch (e) {}
+      window.location.assign(authUrl);
+      return Promise.resolve(true);
     }
 
-    var authUrl = endpoints.authBase + '?' + params.toString();
     var w = 480, h = 600;
     var left = Math.max(0, Math.round((window.screenX || 0) + (window.outerWidth - w) / 2));
     var top = Math.max(0, Math.round((window.screenY || 0) + (window.outerHeight - h) / 2));
@@ -45711,10 +45864,13 @@ initPaperworkSection();
         if (silent) {
           renewalBlocked = true;
           setState('reconnect', 'Browser blocked silent token renewal pop-up.');
-        } else {
-          setState('reconnect', 'Pop-up was blocked by the browser. Please allow pop-ups for this site and click Connect Drive again.');
+          resolve(false);
+          return;
         }
-        resolve(false);
+        // Interactive desktop sign-in popup blocked -> seamlessly fall back to same-tab redirect!
+        try { sessionStorage.setItem(OAUTH_STATE_SS, pendingOAuthState); } catch (e) {}
+        window.location.assign(authUrl);
+        resolve(true);
         return;
       }
       var checkClosed = setInterval(function(){
@@ -45735,7 +45891,10 @@ initPaperworkSection();
           var r = oauthWaitResolve;
           oauthWaitResolve = null;
           try { if (oauthPopup && !oauthPopup.closed) oauthPopup.close(); } catch (e) {}
-          if (silent) setState('reconnect', 'Silent renewal timed out.');
+          if (silent) {
+            renewalBlocked = true;
+            setState('reconnect', 'Silent renewal timed out.');
+          }
           r(false);
         }
       }, silent ? 20000 : 120000);
@@ -45750,30 +45909,8 @@ initPaperworkSection();
     pendingOAuthState = '';
     var done = oauthWaitResolve;
     oauthWaitResolve = null;
-
-    if (d.error || !d.accessToken) {
-      setState('reconnect', 'Google sign-in returned: ' + (d.error || 'no token') + '.');
-      if (done) done(false);
-      return;
-    }
-
-    accessToken = String(d.accessToken);
-    var expSec = Math.max(60, parseInt(d.expiresIn || '3600', 10) || 3600);
-    tokenExpiryMs = Date.now() + expSec * 1000;
-    renewalBlocked = false;
-    lastErrorNote = '';
-    scheduleTokenRenewal(expSec * 1000);
-    setState('live', '');
-    if (done) done(true);
-
-    // Kick off file lookup or immediate sync right after connecting
-    var cfg = readCfg();
-    if (cfg.fileId) {
-      runSyncCycle({ reason: 'connected', pushIfDirty: true });
-      startPolling();
-    } else {
-      findMatchingSyncFiles(true);
-    }
+    var ok = applyReceivedToken(d);
+    if (done) done(ok);
   });
 
   function scheduleTokenRenewal(lifetimeMs){
@@ -45781,8 +45918,66 @@ initPaperworkSection();
     var delay = Math.max(15000, lifetimeMs - RENEW_LEAD_MS);
     renewTimer = setTimeout(function(){
       if (!accessToken) return;
-      startOAuthPopup(true);
+      startOAuthFlow(true, false);
     }, delay);
+  }
+
+  /* ---------- Consume One-Tap #mbm_setup= Link OR Mobile Same-Tab OAuth Return ---------- */
+  function processStartupHashAndHandoff(){
+    var rawHash = (window.location.hash || '').replace(/^#/, '');
+
+    // 1. One-tap private setup link: #mbm_setup=<base64url JSON> (never sent to server; scrubbed immediately)
+    if (rawHash.indexOf('mbm_setup=') === 0) {
+      try {
+        var encoded = rawHash.slice('mbm_setup='.length).split('&')[0];
+        var obj = JSON.parse(b64UrlDecode(encoded));
+        if (obj && typeof obj === 'object') {
+          var patch = {};
+          if (typeof obj.clientId === 'string' && obj.clientId.trim()) patch.clientId = obj.clientId.trim();
+          if (typeof obj.folderId === 'string' && obj.folderId.trim()) patch.folderId = extractDriveId(obj.folderId);
+          if (typeof obj.fileId === 'string' && obj.fileId.trim()) patch.fileId = extractDriveId(obj.fileId);
+          if (typeof obj.fileName === 'string' && obj.fileName.trim()) patch.fileName = obj.fileName.trim();
+          if (obj.scopeMode === 'drive_full' || obj.scopeMode === 'drive_file') patch.scopeMode = obj.scopeMode;
+          if (typeof obj.loginHint === 'string' && obj.loginHint.trim()) patch.loginHint = obj.loginHint.trim();
+          if (typeof obj.apkUrl === 'string' && /^https:\/\//i.test(obj.apkUrl.trim())) {
+            try { rawSetItem.call(localStorage, 'mbm_companion_apk_url_v1', obj.apkUrl.trim()); } catch (e2) {}
+          }
+          saveCfg(patch);
+          setupBannerDismissed = false;
+        }
+      } catch (e) {}
+      try {
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState(null, document.title, window.location.pathname + window.location.search);
+        }
+      } catch (e) {}
+    }
+
+    // 2. Mobile / same-tab OAuth return handoff (immediately deleted from sessionStorage into memory!)
+    var handoffRaw = '';
+    var expectedState = '';
+    try {
+      handoffRaw = sessionStorage.getItem(OAUTH_HANDOFF_SS) || '';
+      expectedState = sessionStorage.getItem(OAUTH_STATE_SS) || '';
+      if (handoffRaw) sessionStorage.removeItem(OAUTH_HANDOFF_SS);
+      if (expectedState && handoffRaw) sessionStorage.removeItem(OAUTH_STATE_SS);
+    } catch (e) {}
+    if (rawHash.indexOf('mbm_oauth_return=') === 0) {
+      try {
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState(null, document.title, window.location.pathname + window.location.search);
+        }
+      } catch (e) {}
+    }
+    if (handoffRaw) {
+      try {
+        var payload = JSON.parse(handoffRaw);
+        if (payload && expectedState && payload.state === expectedState && (Date.now() - (payload.ts || 0)) < 120000) {
+          // Wait briefly until __mbmApkBridge is ready
+          setTimeout(function(){ applyReceivedToken(payload); }, 60);
+        }
+      } catch (e) {}
+    }
   }
 
   /* ---------- Google Drive v3 REST Helpers (strictly https://www.googleapis.com) ---------- */
@@ -45801,7 +45996,6 @@ initPaperworkSection();
     if (resp.status === 401) {
       accessToken = '';
       tokenExpiryMs = 0;
-      renewalBlocked = false;
       setState('reconnect', 'Google Drive session expired (401).');
       throw Object.assign(new Error('Unauthorized'), { code: 'AUTH_EXPIRED' });
     }
@@ -45818,7 +46012,7 @@ initPaperworkSection();
       + '?fields=id,name,version,modifiedTime,md5Checksum,trashed,lastModifyingUser(displayName,emailAddress)';
     var resp = await driveFetch(u, { method: 'GET' });
     if (resp.status === 404) {
-      throw Object.assign(new Error('File not found under drive.file permission'), { code: 'NOT_FOUND' });
+      throw Object.assign(new Error('File not accessible under current Drive permission'), { code: 'NOT_FOUND' });
     }
     if (!resp.ok) {
       throw Object.assign(new Error('Drive metadata HTTP ' + resp.status), { code: 'HTTP_' + resp.status });
@@ -45854,15 +46048,17 @@ initPaperworkSection();
       setState('live', 'Sync bridge not ready yet.');
       return;
     }
+    var cfg = readCfg();
     setState('syncing', 'Creating ' + DEFAULT_FILE_NAME + '…');
     try {
       var jsonText = await window.__mbmApkBridge.exportLiveJson();
       var boundary = 'mbm_live_sync_' + randomNonce();
-      var metadata = JSON.stringify({ name: DEFAULT_FILE_NAME, mimeType: 'application/json' });
+      var metaObj = { name: DEFAULT_FILE_NAME, mimeType: 'application/json' };
+      if (cfg.folderId) metaObj.parents = [cfg.folderId];
       var body =
         '--' + boundary + '\r\n' +
         'Content-Type: application/json; charset=UTF-8\r\n\r\n' +
-        metadata + '\r\n' +
+        JSON.stringify(metaObj) + '\r\n' +
         '--' + boundary + '\r\n' +
         'Content-Type: application/json; charset=UTF-8\r\n\r\n' +
         jsonText + '\r\n' +
@@ -45878,13 +46074,13 @@ initPaperworkSection();
       saveCfg({
         fileId: created.id,
         fileName: created.name || DEFAULT_FILE_NAME,
-        loginHint: (created.lastModifyingUser && created.lastModifyingUser.emailAddress) || readCfg().loginHint
+        loginHint: (created.lastModifyingUser && created.lastModifyingUser.emailAddress) || cfg.loginHint
       });
       lastKnownStamp = makeStamp(created);
       lastChangeTimeStr = formatShortTime(created.modifiedTime || new Date());
       lastChangeDevice = 'This browser';
       localDirty = false;
-      setState('live', 'Created and linked ' + DEFAULT_FILE_NAME + '.');
+      setState('live', 'Created and linked ' + DEFAULT_FILE_NAME + (cfg.folderId ? ' in your Tools folder.' : '.'));
       startPolling();
     } catch (e) {
       if (e && e.code !== 'OFFLINE' && e.code !== 'AUTH_EXPIRED') {
@@ -45894,19 +46090,34 @@ initPaperworkSection();
   }
 
   async function findMatchingSyncFiles(autoLinkSingle){
+    var cfg = readCfg();
     var box = document.getElementById('mbmDriveFileMatchList');
     if (box) { box.hidden = true; box.innerHTML = ''; }
     setState('syncing', 'Searching Drive for ' + DEFAULT_FILE_NAME + '…');
     try {
       var q = "name='" + DEFAULT_FILE_NAME + "' and trashed=false";
+      if (cfg.folderId) q = "'" + cfg.folderId.replace(/'/g, '') + "' in parents and " + q;
       var u = endpoints.driveApi + '/files?q=' + encodeURIComponent(q)
         + '&orderBy=modifiedTime%20desc&pageSize=10&fields=files(id,name,modifiedTime,version,md5Checksum,lastModifyingUser(displayName,emailAddress))';
       var resp = await driveFetch(u, { method: 'GET' });
       if (!resp.ok) throw new Error('Search failed HTTP ' + resp.status);
       var data = await resp.json();
       var files = Array.isArray(data.files) ? data.files : [];
+      if (files.length === 0 && cfg.folderId) {
+        // Fallback: search anywhere accessible in Drive
+        var qAll = "name='" + DEFAULT_FILE_NAME + "' and trashed=false";
+        var resp2 = await driveFetch(
+          endpoints.driveApi + '/files?q=' + encodeURIComponent(qAll)
+          + '&orderBy=modifiedTime%20desc&pageSize=10&fields=files(id,name,modifiedTime,version,md5Checksum,lastModifyingUser(displayName,emailAddress))',
+          { method: 'GET' }
+        );
+        if (resp2.ok) {
+          var d2 = await resp2.json();
+          files = Array.isArray(d2.files) ? d2.files : [];
+        }
+      }
       if (files.length === 0) {
-        setState('live', 'No existing ' + DEFAULT_FILE_NAME + ' found under drive.file yet. Click "Create Sync File" to create it once for both web and phone, or paste a Drive file link below.');
+        setState('live', 'No existing ' + DEFAULT_FILE_NAME + ' visible under current permission. Tap "Create Sync File" or switch to "Existing Tools folder access" in setup.');
         return;
       }
       if (files.length === 1 && autoLinkSingle) {
@@ -45914,7 +46125,7 @@ initPaperworkSection();
         saveCfg({
           fileId: f0.id,
           fileName: f0.name || DEFAULT_FILE_NAME,
-          loginHint: (f0.lastModifyingUser && f0.lastModifyingUser.emailAddress) || readCfg().loginHint
+          loginHint: (f0.lastModifyingUser && f0.lastModifyingUser.emailAddress) || cfg.loginHint
         });
         setState('live', 'Linked ' + (f0.name || DEFAULT_FILE_NAME) + '.');
         await runSyncCycle({ reason: 'linked', pushIfDirty: false });
@@ -45952,7 +46163,7 @@ initPaperworkSection();
   function extractWriterFromRawJson(rawText, meta){
     try {
       var parsed = JSON.parse(rawText);
-      var sm = parsed && (parsed.syncMeta || (parsed.backup && parsed.backup.syncMeta));
+      var sm = parsed && (parsed.syncMeta || (parsed.backup && parsed.backup.syncMeta) || (parsed.aaaExtra && parsed.aaaExtra.syncMeta));
       if (sm) {
         var lbl = sm.writerLabel || sm.writerDevice || sm.deviceLabel || sm.device || '';
         if (lbl) return String(lbl);
@@ -45988,15 +46199,16 @@ initPaperworkSection();
     if (wantPush || opts.forceVisible) setState('syncing', '');
 
     try {
-      // 1. Lightweight metadata version check (always first!)
       var meta = await fetchFileMeta(cfg.fileId);
+      if (meta.modifiedTime && window.__mbmEngineRoom && window.__mbmEngineRoom.setDriveServerTime) {
+        window.__mbmEngineRoom.setDriveServerTime(meta.modifiedTime);
+      }
       if (meta.lastModifyingUser && meta.lastModifyingUser.emailAddress && !cfg.loginHint) {
         saveCfg({ loginHint: meta.lastModifyingUser.emailAddress });
       }
       var remoteStamp = makeStamp(meta);
       var remoteChanged = !lastKnownStamp || remoteStamp !== lastKnownStamp;
 
-      // 2. Pull & merge ONLY if remote version stamp moved
       if (remoteChanged) {
         setState('syncing', '');
         var rawText = await downloadFileText(cfg.fileId);
@@ -46013,11 +46225,13 @@ initPaperworkSection();
         lastKnownStamp = remoteStamp;
       }
 
-      // 3. Push if local edits are pending (now safely merged with latest remote!)
       if ((wantPush || localDirty) && window.__mbmApkBridge && window.__mbmApkBridge.exportLiveJson) {
         setState('syncing', '');
         var outJson = await window.__mbmApkBridge.exportLiveJson();
         var updatedMeta = await uploadFileText(cfg.fileId, outJson);
+        if (updatedMeta.modifiedTime && window.__mbmEngineRoom && window.__mbmEngineRoom.setDriveServerTime) {
+          window.__mbmEngineRoom.setDriveServerTime(updatedMeta.modifiedTime);
+        }
         lastKnownStamp = makeStamp(updatedMeta);
         lastChangeTimeStr = formatShortTime(updatedMeta.modifiedTime || new Date());
         lastChangeDevice = 'This browser';
@@ -46037,7 +46251,7 @@ initPaperworkSection();
       } else if (e && e.code === 'AUTH_EXPIRED') {
         setState('reconnect', 'Session expired — click Reconnect Drive.');
       } else if (e && e.code === 'NOT_FOUND') {
-        setState('live', 'File ID not accessible under drive.file yet. Click "Create Sync File" to create a shared MY_TOOLS_LIVE_SYNC.json for this app.');
+        setState('live', 'Sync file not accessible under drive.file. Tap "Create Sync File" or switch permission mode to "Existing Tools folder access" and reconnect.');
       } else {
         setState('live', 'Sync check warning: ' + (e && e.message ? e.message : e));
       }
@@ -46074,7 +46288,7 @@ initPaperworkSection();
 
   function schedulePush(){
     if (!readCfg().fileId) return;
-    if (currentState === 'off') return; // Never push if user never pressed Connect Drive!
+    if (currentState === 'off') return;
     localDirty = true;
     renderUi();
     clearTimeout(pushDebounceTimer);
@@ -46124,19 +46338,23 @@ initPaperworkSection();
     }, 45);
   }
 
-  // Wire UI buttons (no network activity until Connect is clicked!)
+  // Wire UI buttons
   var chipEl = document.getElementById('mbmDriveLiveChip');
   if (chipEl) {
     chipEl.addEventListener('click', function(){
       if (currentState === 'reconnect') {
-        startOAuthPopup(false);
+        startOAuthFlow(false, false);
       } else {
         openLiveSyncCard();
       }
     });
   }
+  var connNowEl = document.getElementById('mbmDriveSetupConnectNowBtn');
+  if (connNowEl) connNowEl.addEventListener('click', function(){ startOAuthFlow(false, false); });
+  var dismissReadyEl = document.getElementById('mbmDriveSetupDismissBtn');
+  if (dismissReadyEl) dismissReadyEl.addEventListener('click', function(){ setupBannerDismissed = true; renderUi(); });
   var connEl = document.getElementById('mbmDriveConnectBtn');
-  if (connEl) connEl.addEventListener('click', function(){ startOAuthPopup(false); });
+  if (connEl) connEl.addEventListener('click', function(){ startOAuthFlow(false, false); });
   var syncNowEl = document.getElementById('mbmDriveSyncNowBtn');
   if (syncNowEl) syncNowEl.addEventListener('click', function(){ runSyncCycle({ reason: 'manual', pushIfDirty: true, forceVisible: true }); });
   var findEl = document.getElementById('mbmDrivePickFindBtn');
@@ -46163,11 +46381,24 @@ initPaperworkSection();
       setState(currentState, val ? 'Web Client ID saved on this browser.' : 'Web Client ID cleared.');
     });
   }
+  var saveFolderEl = document.getElementById('mbmDriveSaveFolderBtn');
+  if (saveFolderEl) {
+    saveFolderEl.addEventListener('click', function(){
+      var raw = (document.getElementById('mbmDriveFolderLinkInp')?.value || '').trim();
+      var fid = raw ? extractDriveId(raw) : '';
+      if (raw && !fid) {
+        setState(currentState, 'Could not recognise a Drive folder ID in that text.');
+        return;
+      }
+      saveCfg({ folderId: fid });
+      setState(currentState, fid ? ('Linked Tools folder …' + fid.slice(-6) + '.') : 'Tools folder link cleared.');
+    });
+  }
   var saveFileEl = document.getElementById('mbmDriveSaveFileBtn');
   if (saveFileEl) {
     saveFileEl.addEventListener('click', function(){
       var raw = (document.getElementById('mbmDriveFileLinkInp')?.value || '').trim();
-      var fid = extractDriveFileId(raw);
+      var fid = extractDriveId(raw);
       if (!fid) {
         setState(currentState, 'Could not recognise a Drive file ID in that text.');
         return;
@@ -46181,12 +46412,66 @@ initPaperworkSection();
       }
     });
   }
+  var scopeSelEl = document.getElementById('mbmDriveScopeSel');
+  if (scopeSelEl) {
+    scopeSelEl.addEventListener('change', function(){
+      saveCfg({ scopeMode: scopeSelEl.value === 'drive_full' ? 'drive_full' : 'drive_file' });
+      renderUi();
+    });
+  }
+  var copyLinkEl = document.getElementById('mbmDriveCopySetupLinkBtn');
+  if (copyLinkEl) {
+    copyLinkEl.addEventListener('click', function(){
+      var cfg = readCfg();
+      var msg = document.getElementById('mbmDriveSetupCopyMsg');
+      if (!cfg.clientId) {
+        if (msg) msg.textContent = 'Save a Google Web Client ID first.';
+        return;
+      }
+      var payload = { clientId: cfg.clientId, scopeMode: cfg.scopeMode };
+      if (cfg.folderId) payload.folderId = cfg.folderId;
+      if (cfg.fileId) payload.fileId = cfg.fileId;
+      if (cfg.fileName) payload.fileName = cfg.fileName;
+      if (cfg.loginHint) payload.loginHint = cfg.loginHint;
+      try {
+        var savedApk = String(localStorage.getItem('mbm_companion_apk_url_v1') || '').trim();
+        if (/^https:\/\//i.test(savedApk)) payload.apkUrl = savedApk;
+      } catch (e2) {}
+      var base = window.location.origin + window.location.pathname;
+      var setupUrl = base + '#mbm_setup=' + b64UrlEncode(JSON.stringify(payload));
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(setupUrl).then(function(){
+          if (msg) msg.textContent = '✓ Copied private 1-Tap Setup Link (keep private; contains IDs only, zero tokens). Open it on your phone or school PC.';
+        }, function(){
+          if (msg) msg.textContent = setupUrl;
+        });
+      } else if (msg) {
+        msg.textContent = setupUrl;
+      }
+    });
+  }
 
-  // Initial UI render only (strictly ZERO network calls on load!)
+  // On mobile/browsers without File System Access API, reroute "Link Tools Folder" directly to Live Drive Sync!
+  var legacyLinkBtn = document.getElementById('aaaLinkToolsFolderBtn');
+  if (legacyLinkBtn) {
+    legacyLinkBtn.addEventListener('click', function(ev){
+      if (typeof window.showDirectoryPicker === 'function') return;
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      var c = readCfg();
+      if (c.clientId && !isTokenFresh()) {
+        startOAuthFlow(false, false);
+      } else {
+        openLiveSyncCard();
+      }
+    }, true);
+  }
+
+  // Process #mbm_setup= or same-tab OAuth return cleanly on startup (zero network calls unless returning from explicit Connect!)
+  processStartupHashAndHandoff();
   syncInputsFromCfg(readCfg());
   renderUi();
 
-  // Clean diagnostic & test interface
   window.__mbmDriveLive = {
     getState: function(){
       return {
@@ -46201,7 +46486,7 @@ initPaperworkSection();
       };
     },
     triggerSyncNow: function(pushIfDirty){ return runSyncCycle({ reason: 'api', pushIfDirty: !!pushIfDirty, forceVisible: true }); },
-    triggerSilentRenew: function(){ return startOAuthPopup(true); },
+    triggerSilentRenew: function(){ return startOAuthFlow(true, false); },
     _configureForTest: function(opts){
       if (opts.authBase) endpoints.authBase = opts.authBase;
       if (opts.driveApi) endpoints.driveApi = opts.driveApi;
@@ -46213,7 +46498,6 @@ initPaperworkSection();
   };
 })();
 </script>
-
 
 <script id="mbmEngineRoomSyncFoundation">
 (function(){
