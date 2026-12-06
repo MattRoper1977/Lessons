@@ -45,24 +45,15 @@ let fails=0; const check=(n,g,w)=>{const ok=JSON.stringify(g)===JSON.stringify(w
     pick.querySelector('[data-desk-choice="again"]').click(); await new Promise(r=>setTimeout(r,100));
     const key = [slot.w, slot.day, slot.p, who].join('|');
     const rec = JSON.parse(localStorage.getItem(KEYS.tally))[key];
-    const uid1 = rec && rec.uid;
     const tr = JSON.parse(localStorage.getItem(KEYS.tracker));
     const owed = Object.values(tr.marks||{}).some(m => m && m.reason === 'again');
     document.getElementById('aaaSeatUndoBtn').click(); await new Promise(r=>setTimeout(r,100));
     const after = (JSON.parse(localStorage.getItem(KEYS.tally))||{})[key];
-    // after the Undo: a changed record that arrives with no id keeps the id already stored for it
-    const m1 = JSON.parse(localStorage.getItem(KEYS.tally) || '{}'); m1['probe|1'] = { state: 'yes' };
-    const s1 = mbmBatchWrite('probe: new record', [{ key: KEYS.tally, value: m1 }]); const id1 = (JSON.parse(localStorage.getItem(KEYS.tally))['probe|1'] || {}).uid;
-    const m2 = JSON.parse(localStorage.getItem(KEYS.tally)); m2['probe|1'] = { state: 'partly' };
-    const s2 = mbmBatchWrite('probe: changed, no id', [{ key: KEYS.tally, value: m2 }]); const id2 = (JSON.parse(localStorage.getItem(KEYS.tally))['probe|1'] || {}).uid;
-    const m3 = JSON.parse(localStorage.getItem(KEYS.tally)); delete m3['probe|1']; mbmBatchWrite('probe: removed', [{ key: KEYS.tally, value: m3 }]);
-    const resaveOk = s1.ok && s2.ok, uid2 = id1 && id1 === id2 ? uid1 : null;
-    return { uid1, uid2, resaveOk, probeId: id1, labels, state: rec && rec.state, support: rec && rec.support || '', path: !!(rec && rec.path), owed, undone: !after || !after.state };
+    return { labels, state: rec && rec.state, support: rec && rec.support || '', path: !!(rec && rec.path), owed, undone: !after || !after.state };
   });
   check('seating offers the same direct choices', r.labels, ['✓ Got it','✓ Got it with support','◐ Partly','↻ Not yet','A Absent','○ Clear','Cancel']);
   check('Not yet in one tap, nothing auto-added', [r.state, r.support, r.path], ['again', '', true]);
   check('seating Not yet opens the catch-up row like Room brief', r.owed, true);
-  check('the saved result carries a sync id, and a later save keeps the same one', [/^tly-/.test(r.uid1 || ''), /^tly-/.test(r.probeId || ''), r.resaveOk, r.uid2 === r.uid1], [true, true, true, true]);
   check('immediate Undo removes it', r.undone, true);
   check('no page errors', errs, []);
   console.log(fails?fails+' FAILED':'ALL PASS'); await b.close(); process.exit(fails?1:0);

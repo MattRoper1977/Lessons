@@ -1126,6 +1126,31 @@ details.panel>summary:hover{color:var(--accent)}
   </div>
 </div>
 
+<section id="aaaNextUpStrip" class="noprint" aria-labelledby="aaaNextUpTitle" hidden>
+  <p class="nu-kicker" id="aaaNextUpKicker">Next lesson</p>
+  <h2 class="nu-title" id="aaaNextUpTitle">No lesson</h2>
+  <div id="aaaOpenCheck" class="nu-open-check" hidden role="status" aria-live="polite"></div>
+  <div id="aaaSinceLast" class="nu-since" hidden>
+    <p class="nu-since-h" id="aaaSinceLastHead">Since you last taught this group</p>
+    <ol id="aaaSinceLastList" class="nu-since-list" aria-labelledby="aaaSinceLastHead"></ol>
+  </div>
+  <ul id="aaaNextUpStarts" class="nu-starts" aria-label="Who needs a different start" hidden></ul>
+  <div class="nu-acts">
+    <button type="button" class="primary" id="aaaNextUpOpenBtn">Open lesson</button>
+    <button type="button" id="aaaNextUpPrintBtn">Print packs</button>
+    <button type="button" id="aaaNextUpBriefBtn">Room brief</button>
+  </div>
+  <div class="nu-acts nu-mid" role="group" aria-label="During the lesson">
+    <button type="button" id="midJoinBtn" aria-expanded="false" aria-controls="midPanel">Join us here</button>
+    <button type="button" id="midShortBtn" aria-expanded="false" aria-controls="midPanel">Minutes left</button>
+    <button type="button" id="midWordBtn" aria-expanded="false" aria-controls="midPanel">Keep that wording</button>
+    <button type="button" id="midHingeBtn" aria-expanded="false" aria-controls="midPanel">Hinge question</button>
+    <button type="button" id="midAdultsBtn" aria-expanded="false" aria-controls="midPanel" hidden>Adults in the room</button>
+    <button type="button" id="midTallyBtn" aria-expanded="false" aria-controls="midPanel">Quick tally</button>
+  </div>
+  <div id="midPanel" class="nu-mid-panel" hidden role="region" aria-live="polite"></div>
+  <p class="nu-reg" id="aaaNextUpReg" data-attention="0"><span id="aaaNextUpRegText">Register: checking…</span> <button type="button" id="aaaNextUpRegBtn" aria-controls="dayLauncher" aria-expanded="false">Show</button></p>
+</section>
 <!-- MBM-MOCKWEEK:START (mock week 7 to 14 Dec 2026; self-contained; safe to delete after 14 Dec) -->
 <section id="mbmMockWeek" class="noprint" aria-labelledby="mbmMockWeekTitle" hidden>
 <style>
@@ -1148,15 +1173,7 @@ details.panel>summary:hover{color:var(--accent)}
 #mbmMockWeek details{margin-top:4px}
 #mbmMockWeek .mw-days{margin-top:4px}
 #mbmMockWeekToggle{display:none;min-height:44px;padding:4px 12px;border:1px solid #1f4e79;border-radius:8px;background:#1f4e79;color:#fff;font:inherit;font-weight:700;cursor:pointer}
-/* Phones: the panel is closed until asked for, and its opener bar sits under the next-lesson strip, so Open lesson
-   stays on the first screen. CSS only, so it holds the moment the window is narrowed. */
-@media (max-width:640px){#mbmMockWeekToggle{display:inline-flex;align-items:center}#mbmMockWeek:not(.mw-open){display:none}#mbmMockWeekPhone:not([hidden]){display:flex}}
-#mbmMockWeekPhone{display:none;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;border:2px solid #1f4e79;border-radius:12px;padding:8px 12px;margin:0 0 12px;background:#f3f8fd;color:#10243a}
-#mbmMockWeekPhone p{margin:0;font-weight:700}
-#mbmMockWeekPhone button{min-height:44px;padding:4px 12px;border:1px solid #1f4e79;border-radius:8px;background:#1f4e79;color:#fff;font:inherit;font-weight:700;cursor:pointer}
-#mbmMockWeekPhone button:focus-visible{outline:3px solid #b45309;outline-offset:2px}
-body.hc #mbmMockWeekPhone{background:#000;color:#fff;border-color:#fff}
-body.hc #mbmMockWeekPhone button{background:#000;color:#fff;border:2px solid #fff}
+@media (max-width:640px){#mbmMockWeekToggle{display:inline-flex;align-items:center}#mbmMockWeek:not(.mw-open) .mw-body{display:none}}
 body.hc #mbmMockWeekToggle{background:#000;color:#fff;border:2px solid #fff}
 #mbmMockWeek summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
 #mbmMockWeek .mw-foot{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -1170,7 +1187,7 @@ body.hc #mbmMockWeek .mw-days button[aria-pressed="true"]{background:#fff;color:
 </div>
 <div class="mw-body" id="mbmMockWeekBody">
 <div class="mw-days" id="mbmMockWeekDays" role="group" aria-label="Mock week day"></div>
-<p class="mw-note" id="mbmMockWeekLine">Open this week's files here. The timetable below still shows the usual lesson.</p>
+<p class="mw-note" id="mbmMockWeekLine">Open this week's files here. The next lesson box above still shows the usual lesson.</p>
 <ul id="mbmMockWeekNow" aria-label="Now and next"></ul>
 <details id="mbmMockWeekRest"><summary id="mbmMockWeekRestSum">Rest of the day</summary><ul id="mbmMockWeekRestList"></ul></details>
 <details id="mbmMockWeekMore"><summary>Run sheet, folders and spare topic checks</summary>
@@ -1216,9 +1233,8 @@ body.hc #mbmMockWeek .mw-days button[aria-pressed="true"]{background:#fff;color:
   function fill(ul, rows, nowP){ ul.textContent = ''; rows.forEach(function(r){ ul.appendChild(row(r, nowP != null && r.p === nowP)); }); }
   function render(){
     var now = clock(), today = iso(now);
-    var ph = document.getElementById('mbmMockWeekPhone');
-    if (today < FROM || today > TO) { box.hidden = true; if (ph) ph.hidden = true; return; }
-    box.hidden = false; if (ph) ph.hidden = false;
+    if (today < FROM || today > TO) { box.hidden = true; return; }
+    box.hidden = false;
     var auto = ORDER.filter(function(k){ return k >= today; })[0] || ORDER[ORDER.length - 1];
     var day = picked || auto;
     var rows = D.days[day] || [];
@@ -1228,9 +1244,7 @@ body.hc #mbmMockWeek .mw-days button[aria-pressed="true"]{background:#fff;color:
     var first = rows.filter(function(r){ return nowP == null ? (r.p === 0 || r.p === 1) : r.p === nowP; });
     if (nowP != null) { var nx = rows.filter(function(r){ return r.p > nowP; })[0]; if (nx) first = first.concat(rows.filter(function(r){ return r.p === nx.p; })); }
     var rest = rows.filter(function(r){ return first.indexOf(r) < 0; });
-    var ttl = 'Mock week · ' + longLabel(day) + (day === today ? ' (today)' : '');
-    document.getElementById('mbmMockWeekTitle').textContent = ttl;
-    if (ph) document.getElementById('mbmMockWeekPhoneTitle').textContent = ttl;
+    document.getElementById('mbmMockWeekTitle').textContent = 'Mock week · ' + longLabel(day) + (day === today ? ' (today)' : '');
     fill(document.getElementById('mbmMockWeekNow'), first, nowP);
     fill(document.getElementById('mbmMockWeekRestList'), rest, null);
     document.getElementById('mbmMockWeekRest').hidden = !rest.length;
@@ -1248,23 +1262,10 @@ body.hc #mbmMockWeek .mw-days button[aria-pressed="true"]{background:#fff;color:
     Array.prototype.forEach.call(bar.childNodes, function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-day') === day ? 'true' : 'false'); });
   }
   var tog = document.getElementById('mbmMockWeekToggle');
-  function setOpen(open){
-    box.classList.toggle('mw-open', open);
-    var pb = document.getElementById('mbmMockWeekPhoneBtn');      // parsed after this script, so looked up when needed
-    [tog, pb].forEach(function(b){ if (b) { b.setAttribute('aria-expanded', open ? 'true' : 'false'); b.textContent = open ? 'Hide files' : 'Show files'; } });
-  }
-  tog.addEventListener('click', function(){ setOpen(!box.classList.contains('mw-open')); });
-  document.addEventListener('click', function(e){
-    var t = e.target; if (!t || t.id !== 'mbmMockWeekPhoneBtn') return;
-    var open = !box.classList.contains('mw-open'); setOpen(open);
-    if (open) {      // bring the panel's heading into view just under the page's top bar when that bar stays on screen
-      var hd = document.querySelector('.app-header'), off = 0, pos = hd ? getComputedStyle(hd).position : '';
-      if (pos === 'sticky' || pos === 'fixed') off = hd.getBoundingClientRect().height + 8;
-      window.scrollTo(0, Math.max(0, box.getBoundingClientRect().top + (window.pageYOffset || 0) - off));
-      try { tog.focus({ preventScroll: true }); } catch (err) { tog.focus(); }
-    }
+  tog.addEventListener('click', function(){
+    var open = !box.classList.contains('mw-open'); box.classList.toggle('mw-open', open);
+    tog.setAttribute('aria-expanded', open ? 'true' : 'false'); tog.textContent = open ? 'Hide files' : 'Show files';
   });
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render);      // the phone bar exists by then
   window.__mbmMockWeek = { render: render, data: D };
   render();
   setInterval(function(){ if (!picked) render(); }, 60000);
@@ -1272,34 +1273,6 @@ body.hc #mbmMockWeek .mw-days button[aria-pressed="true"]{background:#fff;color:
 </script>
 </section>
 <!-- MBM-MOCKWEEK:END -->
-<section id="aaaNextUpStrip" class="noprint" aria-labelledby="aaaNextUpTitle" hidden>
-  <p class="nu-kicker" id="aaaNextUpKicker">Next lesson</p>
-  <h2 class="nu-title" id="aaaNextUpTitle">No lesson</h2>
-  <div id="aaaOpenCheck" class="nu-open-check" hidden role="status" aria-live="polite"></div>
-  <div id="aaaSinceLast" class="nu-since" hidden>
-    <p class="nu-since-h" id="aaaSinceLastHead">Since you last taught this group</p>
-    <ol id="aaaSinceLastList" class="nu-since-list" aria-labelledby="aaaSinceLastHead"></ol>
-  </div>
-  <ul id="aaaNextUpStarts" class="nu-starts" aria-label="Who needs a different start" hidden></ul>
-  <div class="nu-acts">
-    <button type="button" class="primary" id="aaaNextUpOpenBtn">Open lesson</button>
-    <button type="button" id="aaaNextUpPrintBtn">Print packs</button>
-    <button type="button" id="aaaNextUpBriefBtn">Room brief</button>
-  </div>
-  <div class="nu-acts nu-mid" role="group" aria-label="During the lesson">
-    <button type="button" id="midJoinBtn" aria-expanded="false" aria-controls="midPanel">Join us here</button>
-    <button type="button" id="midShortBtn" aria-expanded="false" aria-controls="midPanel">Minutes left</button>
-    <button type="button" id="midWordBtn" aria-expanded="false" aria-controls="midPanel">Keep that wording</button>
-    <button type="button" id="midHingeBtn" aria-expanded="false" aria-controls="midPanel">Hinge question</button>
-    <button type="button" id="midAdultsBtn" aria-expanded="false" aria-controls="midPanel" hidden>Adults in the room</button>
-    <button type="button" id="midTallyBtn" aria-expanded="false" aria-controls="midPanel">Quick tally</button>
-  </div>
-  <div id="midPanel" class="nu-mid-panel" hidden role="region" aria-live="polite"></div>
-  <p class="nu-reg" id="aaaNextUpReg" data-attention="0"><span id="aaaNextUpRegText">Register: checking…</span> <button type="button" id="aaaNextUpRegBtn" aria-controls="dayLauncher" aria-expanded="false">Show</button></p>
-</section>
-<!-- MBM-MOCKWEEK-PHONE:START (phone opener for the mock week panel; delete with it) -->
-<div id="mbmMockWeekPhone" class="noprint" hidden><p id="mbmMockWeekPhoneTitle">Mock week</p><button type="button" id="mbmMockWeekPhoneBtn" aria-expanded="false" aria-controls="mbmMockWeek">Show files</button></div>
-<!-- MBM-MOCKWEEK-PHONE:END -->
 <section id="taView" class="ta-view noprint" hidden aria-labelledby="taViewTitle">
   <div class="ta-view-in">
     <p class="nu-kicker" id="taViewKicker">TA view</p>
