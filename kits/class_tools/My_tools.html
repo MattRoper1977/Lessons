@@ -525,6 +525,7 @@ textarea.pw-iedp-box.is-editing{background:#fff!important;border:2px solid #153e
 .aaa-nav-jump+.aaa-nav-jump{margin-left:0}
 #dayLauncher.aaa-tucked #dayLauncherBody,#dayLauncher.aaa-tucked #launchClock{display:none}
 #dayLauncher.aaa-tucked{padding:8px 14px}
+html{--panel:var(--surface,var(--bg,#fff));--panel-2:var(--soft,#edf3f7)}
 #aaaNextUpStrip{border:2px solid var(--accent,#153e64);border-radius:12px;padding:12px 14px;margin:0 0 12px;background:var(--panel,#fff)}
 #aaaNextUpStrip .nu-kicker{margin:0;font-size:14px;font-weight:600;color:var(--muted,#4a5a6a)}
 #aaaNextUpStrip .nu-title{margin:2px 0 8px;font-size:22px;line-height:1.25}
@@ -46867,6 +46868,15 @@ initPaperworkSection();
     writeJsonRaw(JOURNAL_KEY, merged);
   }
 
+  // A journal entry leaves this device with its note redacted, the same as the backup's own tally rows.
+  // If the redaction cannot run, the note is left out.
+  function journalForExport(e){
+    if (!e || !e.value || typeof e.value !== 'object' || typeof e.value.note !== 'string' || !e.value.note) return e;
+    var v = Object.assign({}, e.value);
+    try { v.note = (typeof redactPublic === 'function') ? String(redactPublic(v.note)) : ''; } catch (err) { v.note = ''; }
+    return Object.assign({}, e, { value: v });
+  }
+
   function appendLocalJournal(entity, key, value, uid){
     var cur = readJson(JOURNAL_KEY, []);
     if (!Array.isArray(cur)) cur = [];
@@ -46990,7 +47000,7 @@ initPaperworkSection();
       parsed.syncSchemaVersion = SCHEMA_VER;
       parsed.minReaderVersion = 1;
       if (lastDriveServerIso) parsed.driveServerTime = lastDriveServerIso;
-      if (Array.isArray(journal) && journal.length) parsed.syncJournal = journal;
+      if (Array.isArray(journal) && journal.length) parsed.syncJournal = journal.map(journalForExport);
 
       // Recompute valid SHA-256 checksums for backup.data and root envelope
       delete parsed.integritySha256;
