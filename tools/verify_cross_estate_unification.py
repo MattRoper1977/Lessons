@@ -3596,6 +3596,17 @@ CATALOGUE_PINS = {
         "help/toptip/index.html": "7c9c1592ed8272e43f14a7787428b888bb91a7306aa4d2ce7d03755ed51573ae",
         "help/roleplay/index.html": "007e47d9538ed0d33eb60d791d8285205f3fefbf58bb0b4fceebc785f4c4c619",
         "help/scales/index.html": "83286ac4ca4aa3b0f3ed7762646d3fc8dbb604b2b9ca96f30dd041abe4e4b182",
+        "Revision/Autumn_2_2026-27/Mock_week/Bridge_Budget.html": "c291e20523a7ce2c7862764d8bbbd1d43d06b4a957eb1b7557266e405413b722",
+        "Revision/Autumn_2_2026-27/Mock_week/Circuit_Fixer.html": "d9adbfdea013d2e4a297ef4dee3a132fd5259a817aee34b82b7de494c1931c5d",
+        "Revision/Autumn_2_2026-27/Mock_week/Code_Breaker.html": "d3f707dd804faa65bfcfa5b1ae1735c49285398e70fa2c0da9b2a35256b7094c",
+        "Revision/Autumn_2_2026-27/Mock_week/Lantern_Grid.html": "be4aed3e4e345693e9f467da85f672b9349239825c482b968c437279ee2197a7",
+        "Revision/Autumn_2_2026-27/Mock_week/Loose_End_Challenges.html": "fd535fde3bb14da39ba4ca6b43ba939b98a7da79cc0ad07c243f23abb2c1a75a",
+        "Revision/Autumn_2_2026-27/Mock_week/Match_Up.html": "5a9f039729d60cce3d0081ff46e7e1e4ac73f7e50b6c4920d720dff6adf7ec30",
+        "Revision/Autumn_2_2026-27/Mock_week/Order_Up.html": "a95ef12ab239528e59528d07c78854f66c8cb37060f7b2de2abdcaf059644dd6",
+        "Revision/Autumn_2_2026-27/Mock_week/Pixel_Studio.html": "8412a00078f65721adab8ea6a84e12ee7bce3993b37c5aef17fb2765c67d1e5e",
+        "Revision/Autumn_2_2026-27/Mock_week/Snow_Path.html": "4b9f0690feefa6f4364b459ff451a4c0828c92cc37ce1cb569f8dfcd07c430fd",
+        "Revision/Autumn_2_2026-27/Mock_week/Target_Number.html": "ee876316580e206c2789215f9948ac3c2103868250f6e26e8f61c5d895d125fa",
+        "Revision/Autumn_2_2026-27/Mock_week/Think_Deck.html": "92ed176b28ca09835cf886703da0daea9bd2d2dc6d982f521ef7828e407e2b4a",
         "help/measure/index.html": "98cd55277a70a16bb2b16c39899c6d02a1d5903f84e606b25b939329beb2827d",
         "help/setup/index.html": "7cb7aa19b139184a1e26b822a7445340867845aad02b50177c1f68cf42f313ae",
         "help/gridmap/index.html": "55883c94d61fcd6821fcf9f3ac5ab7dbea12a619c17f2633dbd3b79b54d1de89",
@@ -3626,7 +3637,7 @@ CATALOGUE_PINS = {
         "kits/class_tools/Class_names.html": "cfa0c8754c8f46168afa85e575ed21720f3131b5f99fcbf75a84c7e49fe7e071",
         "kits/class_tools/Class_record.html": "17c0a2fbd13d0b07cd6b2df2e6dfb768922c9bae6b045bc7839f9a90e27c26ba",
         "kits/class_tools/How_to_use.html": "d7752357380c632a86fb194ee24b46e39fb827daffbd433dbe733b1cca2f795f",
-        "kits/class_tools/My_tools.html": "e278e6e9cfc70dc9722c925a134dcb2b79177ccb8ac73410f659f39b94aefa14",
+        "kits/class_tools/My_tools.html": "19b27664deee4988631dc28131875d6eabdd6b9f0f7cfb6dfdb0716f7760b8f7",
         "kits/class_tools/Practical_log.html": "7cc474f80f6efabb12e545ea0f959125eb1033a3edbca123816888368028ae2e",
         "kits/class_tools/Requests.html": "bc6a096e1655d020b6cf45d420569422a5cf84b284d25c6f7f3814850bdd9a92",
         "kits/class_tools/Missed_last_week.html": "e855bcb4e41082039731fc6d79a04390139a354463477fa14cf88ab0eea68743",
@@ -4467,7 +4478,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # Re-cut 2026-11-13 (pin edit on this branch, made by the ruling side at the owner's word): the carrier moves to Site main 80069b0f, the merge of Site #639 (admission of the class tools tabs and books update with a home-screen manifest and three icons); no other line of the caller file changes.
 # Re-cut 2026-11-13 (second pin edit of the day, made by the ruling side at the owner's word): the carrier moves to Site main db52baa4, the merge of Site #641 (admission of the class tools prompt studio on three unlisted staff pages), carrying Site #640; no other line of the caller file changes.
 # Re-cut 2026-11-14 (pin edit on this branch, made at the owner's word): the carrier moves to Site main 2f12d3cf, the merge of Site #642 (security hardening and transition admission pairs); no other line of the caller file changes.
-    "lessons": "42de0df38c36324a12957470cbd8294a0473ed2fb66a3cf6c146a25226ec1950",
+    "lessons": "2535ab0e0b9be90df51cac04c0a52cc4b1135308013e85c265bdc3692c1e2d92",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
