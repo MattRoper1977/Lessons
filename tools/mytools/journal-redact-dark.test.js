@@ -21,6 +21,7 @@ let fails = 0; const check = (n, g, w) => { const ok = JSON.stringify(g) === JSO
     const map = JSON.parse(localStorage.getItem('mbm_exit_tally_v1') || '{}');
     map[key] = { state: 'got', note: NOTE, ts: new Date().toISOString(), updatedAt: new Date().toISOString() };
     localStorage.setItem('mbm_exit_tally_v1', JSON.stringify(map));          // the journal records this change
+    await new Promise(r => setTimeout(r, 60));                              // the journal waits for the save to settle
     const journal = JSON.parse(localStorage.getItem('mbm_sync_journal_v1') || '[]');
     const inJournal = journal.some(e => e && e.key === key && e.value && e.value.note === NOTE);
     const text = await window.__mbmApkBridge.exportLiveJson();

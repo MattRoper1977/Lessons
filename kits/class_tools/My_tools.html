@@ -1205,7 +1205,17 @@ html[data-theme="dark"] .nav-tab[aria-selected="true"] { color: #06292D; }
 }
 #mbmQuickThemeBtn:hover { border-color: var(--accent); color: var(--accent); }
 
+/* MBM-LEFTOVERS phonebar: on a phone the top bar scrolls away with the page */
+@media (max-width: 640px) { .app-header { position: static; } html { scroll-padding-top: 12px; } }
+/* MBM-LEFTOVERS islands: these panels keep their own fixed light colours in every theme, so the theme
+   colours used inside them are pinned to the light set and nothing turns pale-on-pale or dark-on-dark */
+#dayLauncher, #paperwork, #pupilPage { --ink:#142d26; --ink-muted:#4a5a6a; --muted:#4a5a6a; --bg:#fff; --surface:#fff; --panel:#fff; --panel-2:#edf3f7; --soft:#edf3f7; --line:#52677c; --accent:#153e64; --focus:#713600; --ok:#155724; --ok-bg:#e3f4e8; --warn:#6b3a00; --warn-bg:#fff2dc; --miss:#7a1c1c; --miss-bg:#fdeaea; --build:#21465f; --grow:#174d3d; --launch:#50336f; color-scheme: light; }
+#aaaNextUpStrip { --muted: var(--ink-muted); }
+/* MBM-LEFTOVERS stripfirst: next lesson first at every width */
+#mbmNowTop > #aaaNextUpStrip { order: -1; }
 /* Non-Blocking Live Sync Teaching Radar & Calm Reg Pause Logger */
+.mbm-off-now { display: none !important; }
+#mbmCockpitRadarStrip button, #mbmCockpitRadarStrip select { min-height: 44px; }
 #mbmCockpitRadarStrip {
   margin: 8px 0 10px;
   padding: 12px 14px;
@@ -1355,7 +1365,7 @@ html[data-theme="dark"] .nav-tab[aria-selected="true"] { color: #06292D; }
         <span class="mbm-sync-dot" aria-hidden="true"></span>
         <span id="mbmRadarSyncText">MY_TOOLS_LIVE_SYNC.json · Local</span>
       </button>
-      <span id="mbmRadarTallyCount" class="mbm-radar-stat">Tallies: 0</span>
+      <span id="mbmRadarTallyCount" class="mbm-radar-stat">Marks today: 0</span>
       <span id="mbmRadarPauseToday" class="mbm-radar-stat">Reg Pauses today: 0</span>
     </div>
     <button type="button" id="mbmRadarSoloBtn" class="mbm-radar-solo-btn" aria-pressed="false" data-tip="Toggles No 2nd Adult Today (Solo mode) in sync with your Morning List.">👤 Solo: Off</button>
@@ -13163,6 +13173,7 @@ function applyWorkspaceView(tabName){
     btn.setAttribute('aria-selected', String(!all && btn.dataset.wsTab === owlState.tab));
   });
   $('nowCard').hidden = !all && owlState.tab !== 'now';
+  ['mbmCockpitRadarStrip', 'mbmMockWeek'].forEach(id => { const box = $(id); if (box) box.classList.toggle('mbm-off-now', !all && owlState.tab !== 'now'); });
   $('periodTimeline').hidden = !all && owlState.tab !== 'now';
   $('wsSectionDay').hidden = !all && owlState.tab !== 'day';
   $('wsSectionAid').hidden = !all && owlState.tab !== 'aid';
@@ -47035,7 +47046,10 @@ initPaperworkSection();
             if (JSON.stringify(before[tk]) !== JSON.stringify(after[tk])) {
               if (after[tk] && typeof after[tk] === 'object') {
                 if (!after[tk].uid) { after[tk].uid = makeUid('tly'); updatedUids = true; }
-                appendLocalJournal('tally', tk, after[tk], after[tk].uid);
+                // MBM-LEFTOVERS journal: wait until the save has settled; a mark that was rolled back is not journalled
+                (function(jk, jv){ setTimeout(function(){
+                  try { var kept = JSON.parse(localStorage.getItem('mbm_exit_tally_v1') || '{}')[jk]; if (JSON.stringify(kept) === JSON.stringify(jv)) appendLocalJournal('tally', jk, jv, jv.uid); } catch (e) {}
+                }, 0); })(tk, after[tk]);
               }
             }
           });
@@ -47209,33 +47223,36 @@ initPaperworkSection();
     try { window.dispatchEvent(new CustomEvent('mbm:regpause-changed')); } catch (e) {}
   }
 
+  // MBM-LEFTOVERS radar: same label as the rest of the page (it already honours the shield and the Show box)
   function pupilDisplayLabel(n){
-    var numStr = '#' + String(n).padStart(2, '0');
-    if (isPrivacyShieldOn()) return numStr;
-    var showMode = (document.getElementById('showTags') && document.getElementById('showTags').value) || 'initials';
-    if (showMode === 'number') return numStr;
-    var keyMap = safeJsonParse(localStorage.getItem('mbm_pupil_key_v1'), {});
-    var rec = keyMap && (keyMap[String(n)] || keyMap[n]);
-    var initials = rec && (rec.initials || rec.code || rec.first || rec.name);
-    if (typeof initials === 'string' && initials.trim()) {
-      var clean = showMode === 'first' ? initials.trim().split(/\s+/)[0] : initials.trim().slice(0, 4).toUpperCase();
-      return clean + ' (' + numStr + ')';
-    }
-    return 'Pupil ' + n + ' (' + numStr + ')';
+    try { if (typeof pupilTag === 'function') return String(pupilTag(n)); } catch (e) {}
+    return 'P' + n;
   }
+  function radarPupilList(){
+    try { var r = (typeof buildRoster === 'function') ? buildRoster() : null; if (r && Array.isArray(r.allPupils) && r.allPupils.length) return r.allPupils.slice(); } catch (e) {}
+    var all = []; for (var i = 1; i <= 20; i++) all.push(i); return all;
+  }
+  function radarTogglePause(pn){
+    var hk = window.aaaHooks && window.aaaHooks.togglePupilRegPause;
+    if (typeof hk !== 'function') return null;
+    try { return hk(pn, new Date()) || {}; } catch (e) { return null; }
+  }
+  function radarRefreshPage(){ try { if (typeof renderAll === 'function') renderAll(); } catch (e) {} }
 
   function populatePupilSelect(){
     var sel = document.getElementById('mbmQuickRegPupilSel');
     if (!sel) return;
     var prev = sel.value || '1';
     sel.textContent = '';
-    for (var n = 1; n <= 20; n++) {
+    var list = radarPupilList();
+    list.forEach(function(n){
       var opt = document.createElement('option');
       opt.value = String(n);
       opt.textContent = pupilDisplayLabel(n);
       sel.appendChild(opt);
-    }
+    });
     sel.value = prev;
+    if (sel.value !== prev && list.length) sel.value = String(list[0]);
   }
 
   function todayIsoLocal(){
@@ -47285,9 +47302,14 @@ initPaperworkSection();
 
     // 2. Tally count
     var tallyObj = safeJsonParse(localStorage.getItem(TALLY_KEY), {});
-    var tallyCount = tallyObj && typeof tallyObj === 'object' ? Object.keys(tallyObj).length : 0;
+    var tallyToday = todayIsoLocal();
+    var tallyCount = tallyObj && typeof tallyObj === 'object' ? Object.keys(tallyObj).filter(function(k){
+      var row = tallyObj[k]; var ts = row && (row.ts || row.updatedAt); if (!ts) return false;
+      var d = new Date(ts); if (isNaN(d.getTime())) return false;
+      return (d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')) === tallyToday;
+    }).length : 0;
     var tcEl = document.getElementById('mbmRadarTallyCount');
-    if (tcEl) tcEl.textContent = 'Tallies: ' + tallyCount;
+    if (tcEl) tcEl.textContent = 'Marks today: ' + tallyCount;
 
     // 3. Solo / No 2nd Adult mirror
     var srcSolo = document.getElementById('c2NoSecondAdultBtn');
@@ -47313,8 +47335,20 @@ initPaperworkSection();
 
     var listEl = document.getElementById('mbmQuickRegActiveList');
     if (listEl) {
-      listEl.textContent = '';
       var nowMs = Date.now();
+      var sig = activeKeys.map(function(k){ return k + ':' + pupilDisplayLabel(parseInt(k, 10) || 0); }).join('|');
+      if (listEl.getAttribute('data-sig') === sig) {
+        // Same pupils as a second ago: only the clocks move, the buttons stay put so a press is never lost.
+        Array.prototype.forEach.call(listEl.children, function(chip){
+          var cn = chip.getAttribute('data-n'); var info = reg.active[cn]; if (!info || !chip.firstChild) return;
+          var ms = Math.max(0, nowMs - (info.startMs || nowMs));
+          chip.classList.toggle('over10', ms >= 600000);
+          chip.firstChild.textContent = '\ud83c\udf3f ' + pupilDisplayLabel(parseInt(cn, 10) || 0) + ' \u00b7 ' + formatMmSs(ms);
+        });
+        return;
+      }
+      listEl.setAttribute('data-sig', sig);
+      listEl.textContent = '';
       activeKeys.forEach(function(k){
         var info = reg.active[k];
         if (!info) return;
@@ -47322,6 +47356,7 @@ initPaperworkSection();
         var elapsedMs = Math.max(0, nowMs - (info.startMs || nowMs));
         var chip = document.createElement('span');
         chip.className = 'mbm-regpause-chip' + (elapsedMs >= 600000 ? ' over10' : '');
+        chip.setAttribute('data-n', String(pn));
         var lbl = document.createElement('span');
         lbl.textContent = '🌿 ' + pupilDisplayLabel(pn) + ' · ' + formatMmSs(elapsedMs);
         var retBtn = document.createElement('button');
@@ -47332,6 +47367,12 @@ initPaperworkSection();
           var cur = readRegState();
           var started = cur.active[String(pn)];
           if (!started) return;
+          var viaBrief = radarTogglePause(pn);
+          if (viaBrief) {
+            renderRadarAndRegPause();
+            showInlineUndo('Logged calm return for ' + pupilDisplayLabel(pn) + (viaBrief.entry ? ' (' + viaBrief.entry.durationMin + 'm)' : '') + '.', prior);
+            return;
+          }
           delete cur.active[String(pn)];
           var nowD = new Date();
           var durMin = Math.max(1, Math.round((nowD.getTime() - (started.startMs || nowD.getTime())) / 60000));
@@ -47394,6 +47435,11 @@ initPaperworkSection();
         showInlineUndo(pupilDisplayLabel(pn) + ' is already on a calm Reg Pause.', null);
         return;
       }
+      if (radarTogglePause(pn)) {
+        renderRadarAndRegPause();
+        showInlineUndo('Started calm Reg Pause for ' + pupilDisplayLabel(pn) + '.', prior);
+        return;
+      }
       var nowD = new Date();
       cur.active[String(pn)] = {
         startMs: nowD.getTime(),
@@ -47414,6 +47460,7 @@ initPaperworkSection();
       if (undoSnapshot) {
         writeRegState(undoSnapshot);
         undoSnapshot = null;
+        radarRefreshPage();
       }
       var bar = document.getElementById('mbmRadarUndoBar');
       if (bar) bar.hidden = true;
