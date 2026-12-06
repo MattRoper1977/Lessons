@@ -1344,6 +1344,57 @@ html[data-theme="dark"] .nav-tab[aria-selected="true"] { color: #06292D; }
   </div>
 </div>
 
+<!-- MBM-NOWTOP: one column so a phone can show the next lesson first; laptop order is unchanged -->
+<div id="mbmNowTop">
+<style>#mbmNowTop{display:flex;flex-direction:column}#mbmNowTop>[hidden]{display:none!important}@media (max-width:520px){#mbmNowTop>#mbmCockpitRadarStrip{order:3}}</style>
+<section id="mbmCockpitRadarStrip" class="noprint" aria-label="Live Classroom Sync Radar and Regulation Pause Logger">
+  <div class="mbm-radar-top">
+    <div class="mbm-radar-pills">
+      <button type="button" id="mbmRadarSyncPill" class="mbm-sync-radar-pill" data-state="off" data-tip="Shows MY_TOOLS_LIVE_SYNC.json live status across Android App, Phone Browser, Laptop and School PC. Click to open Live Drive Sync.">
+        <span class="mbm-sync-dot" aria-hidden="true"></span>
+        <span id="mbmRadarSyncText">MY_TOOLS_LIVE_SYNC.json · Local</span>
+      </button>
+      <span id="mbmRadarTallyCount" class="mbm-radar-stat">Tallies: 0</span>
+      <span id="mbmRadarPauseToday" class="mbm-radar-stat">Reg Pauses today: 0</span>
+    </div>
+    <button type="button" id="mbmRadarSoloBtn" class="mbm-radar-solo-btn" aria-pressed="false" data-tip="Toggles No 2nd Adult Today (Solo mode) in sync with your Morning List.">👤 Solo: Off</button>
+  </div>
+  <div class="mbm-regpause-row" id="mbmQuickRegPauseBar">
+    <label for="mbmQuickRegPupilSel">🌿 Calm Reg Pause</label>
+    <select id="mbmQuickRegPupilSel" aria-label="Choose learner for Regulation Pause"></select>
+    <button type="button" id="mbmQuickRegStartBtn" class="mbm-regpause-start-btn" data-tip="Logs an out-of-room calm regulation pause right into MY_TOOLS_LIVE_SYNC.json (two-way with Android Class Tools).">Start Reg Pause</button>
+    <div id="mbmQuickRegActiveList" class="mbm-regpause-active-list" aria-live="polite"></div>
+  </div>
+  <div id="mbmRadarUndoBar" class="mbm-radar-undo" hidden role="status" aria-live="polite">
+    <span id="mbmRadarUndoText"></span>
+    <button type="button" id="mbmRadarUndoBtn">Undo</button>
+  </div>
+</section>
+<section id="aaaNextUpStrip" class="noprint" aria-labelledby="aaaNextUpTitle" hidden>
+  <p class="nu-kicker" id="aaaNextUpKicker">Next lesson</p>
+  <h2 class="nu-title" id="aaaNextUpTitle">No lesson</h2>
+  <div id="aaaOpenCheck" class="nu-open-check" hidden role="status" aria-live="polite"></div>
+  <div id="aaaSinceLast" class="nu-since" hidden>
+    <p class="nu-since-h" id="aaaSinceLastHead">Since you last taught this group</p>
+    <ol id="aaaSinceLastList" class="nu-since-list" aria-labelledby="aaaSinceLastHead"></ol>
+  </div>
+  <ul id="aaaNextUpStarts" class="nu-starts" aria-label="Who needs a different start" hidden></ul>
+  <div class="nu-acts">
+    <button type="button" class="primary" id="aaaNextUpOpenBtn">Open lesson</button>
+    <button type="button" id="aaaNextUpPrintBtn">Print packs</button>
+    <button type="button" id="aaaNextUpBriefBtn">Room brief</button>
+  </div>
+  <div class="nu-acts nu-mid" role="group" aria-label="During the lesson">
+    <button type="button" id="midJoinBtn" aria-expanded="false" aria-controls="midPanel">Join us here</button>
+    <button type="button" id="midShortBtn" aria-expanded="false" aria-controls="midPanel">Minutes left</button>
+    <button type="button" id="midWordBtn" aria-expanded="false" aria-controls="midPanel">Keep that wording</button>
+    <button type="button" id="midHingeBtn" aria-expanded="false" aria-controls="midPanel">Hinge question</button>
+    <button type="button" id="midAdultsBtn" aria-expanded="false" aria-controls="midPanel" hidden>Adults in the room</button>
+    <button type="button" id="midTallyBtn" aria-expanded="false" aria-controls="midPanel">Quick tally</button>
+  </div>
+  <div id="midPanel" class="nu-mid-panel" hidden role="region" aria-live="polite"></div>
+  <p class="nu-reg" id="aaaNextUpReg" data-attention="0"><span id="aaaNextUpRegText">Register: checking…</span> <button type="button" id="aaaNextUpRegBtn" aria-controls="dayLauncher" aria-expanded="false">Show</button></p>
+</section>
 <!-- MBM-MOCKWEEK:START (mock week 7 to 14 Dec 2026; self-contained; safe to delete after 14 Dec) -->
 <section id="mbmMockWeek" class="noprint" aria-labelledby="mbmMockWeekTitle" hidden>
 <style>
@@ -1380,7 +1431,7 @@ body.hc #mbmMockWeek .mw-days button[aria-pressed="true"]{background:#fff;color:
 </div>
 <div class="mw-body" id="mbmMockWeekBody">
 <div class="mw-days" id="mbmMockWeekDays" role="group" aria-label="Mock week day"></div>
-<p class="mw-note" id="mbmMockWeekLine">Open this week's files here. The timetable below still shows the usual lesson.</p>
+<p class="mw-note" id="mbmMockWeekLine">Open this week's files here. The next lesson box above still shows the usual lesson.</p>
 <ul id="mbmMockWeekNow" aria-label="Now and next"></ul>
 <details id="mbmMockWeekRest"><summary id="mbmMockWeekRestSum">Rest of the day</summary><ul id="mbmMockWeekRestList"></ul></details>
 <details id="mbmMockWeekMore"><summary>Run sheet, folders and spare topic checks</summary>
@@ -1466,54 +1517,7 @@ body.hc #mbmMockWeek .mw-days button[aria-pressed="true"]{background:#fff;color:
 </script>
 </section>
 <!-- MBM-MOCKWEEK:END -->
-<section id="mbmCockpitRadarStrip" class="noprint" aria-label="Live Classroom Sync Radar and Regulation Pause Logger">
-  <div class="mbm-radar-top">
-    <div class="mbm-radar-pills">
-      <button type="button" id="mbmRadarSyncPill" class="mbm-sync-radar-pill" data-state="off" data-tip="Shows MY_TOOLS_LIVE_SYNC.json live status across Android App, Phone Browser, Laptop and School PC. Click to open Live Drive Sync.">
-        <span class="mbm-sync-dot" aria-hidden="true"></span>
-        <span id="mbmRadarSyncText">MY_TOOLS_LIVE_SYNC.json · Local</span>
-      </button>
-      <span id="mbmRadarTallyCount" class="mbm-radar-stat">Tallies: 0</span>
-      <span id="mbmRadarPauseToday" class="mbm-radar-stat">Reg Pauses today: 0</span>
-    </div>
-    <button type="button" id="mbmRadarSoloBtn" class="mbm-radar-solo-btn" aria-pressed="false" data-tip="Toggles No 2nd Adult Today (Solo mode) in sync with your Morning List.">👤 Solo: Off</button>
-  </div>
-  <div class="mbm-regpause-row" id="mbmQuickRegPauseBar">
-    <label for="mbmQuickRegPupilSel">🌿 Calm Reg Pause</label>
-    <select id="mbmQuickRegPupilSel" aria-label="Choose learner for Regulation Pause"></select>
-    <button type="button" id="mbmQuickRegStartBtn" class="mbm-regpause-start-btn" data-tip="Logs an out-of-room calm regulation pause right into MY_TOOLS_LIVE_SYNC.json (two-way with Android Class Tools).">Start Reg Pause</button>
-    <div id="mbmQuickRegActiveList" class="mbm-regpause-active-list" aria-live="polite"></div>
-  </div>
-  <div id="mbmRadarUndoBar" class="mbm-radar-undo" hidden role="status" aria-live="polite">
-    <span id="mbmRadarUndoText"></span>
-    <button type="button" id="mbmRadarUndoBtn">Undo</button>
-  </div>
-</section>
-<section id="aaaNextUpStrip" class="noprint" aria-labelledby="aaaNextUpTitle" hidden>
-  <p class="nu-kicker" id="aaaNextUpKicker">Next lesson</p>
-  <h2 class="nu-title" id="aaaNextUpTitle">No lesson</h2>
-  <div id="aaaOpenCheck" class="nu-open-check" hidden role="status" aria-live="polite"></div>
-  <div id="aaaSinceLast" class="nu-since" hidden>
-    <p class="nu-since-h" id="aaaSinceLastHead">Since you last taught this group</p>
-    <ol id="aaaSinceLastList" class="nu-since-list" aria-labelledby="aaaSinceLastHead"></ol>
-  </div>
-  <ul id="aaaNextUpStarts" class="nu-starts" aria-label="Who needs a different start" hidden></ul>
-  <div class="nu-acts">
-    <button type="button" class="primary" id="aaaNextUpOpenBtn">Open lesson</button>
-    <button type="button" id="aaaNextUpPrintBtn">Print packs</button>
-    <button type="button" id="aaaNextUpBriefBtn">Room brief</button>
-  </div>
-  <div class="nu-acts nu-mid" role="group" aria-label="During the lesson">
-    <button type="button" id="midJoinBtn" aria-expanded="false" aria-controls="midPanel">Join us here</button>
-    <button type="button" id="midShortBtn" aria-expanded="false" aria-controls="midPanel">Minutes left</button>
-    <button type="button" id="midWordBtn" aria-expanded="false" aria-controls="midPanel">Keep that wording</button>
-    <button type="button" id="midHingeBtn" aria-expanded="false" aria-controls="midPanel">Hinge question</button>
-    <button type="button" id="midAdultsBtn" aria-expanded="false" aria-controls="midPanel" hidden>Adults in the room</button>
-    <button type="button" id="midTallyBtn" aria-expanded="false" aria-controls="midPanel">Quick tally</button>
-  </div>
-  <div id="midPanel" class="nu-mid-panel" hidden role="region" aria-live="polite"></div>
-  <p class="nu-reg" id="aaaNextUpReg" data-attention="0"><span id="aaaNextUpRegText">Register: checking…</span> <button type="button" id="aaaNextUpRegBtn" aria-controls="dayLauncher" aria-expanded="false">Show</button></p>
-</section>
+</div>
 <section id="taView" class="ta-view noprint" hidden aria-labelledby="taViewTitle">
   <div class="ta-view-in">
     <p class="nu-kicker" id="taViewKicker">TA view</p>
@@ -4955,9 +4959,29 @@ function saveUndoSnapshot(kind, labelText){
 // closed part-way, the journal is found on the next open and the half-save is rolled back.
 const TXN_JOURNAL_KEY = 'mbm_txn_journal_v1';
 let mbmBatchFailForTest = null; // test seam: (key, index) => true makes that write throw
+// The sync journal further down the page gives every result record a stable id ("uid") as it is stored. If the
+// id first arrived inside the storage call, the bytes stored would differ from the bytes this save wrote, the
+// read-back check below would rightly call that a mismatch, and the whole save would be undone. So the id is
+// given here, before anything is written: a record keeps the id it already has in storage, and a new or changed
+// record with none gets one now. What is written is then exactly what is read back.
+function mbmStampTallyUids(map){
+  if (!map || typeof map !== 'object' || Array.isArray(map)) return;
+  let stored = {};
+  try { stored = JSON.parse(localStorage.getItem('mbm_exit_tally_v1') || '{}') || {}; } catch (e) { stored = {}; }
+  Object.keys(map).forEach(k => {
+    const row = map[k]; if (!row || typeof row !== 'object' || row.uid) return;
+    const was = stored[k];
+    if (was && typeof was === 'object' && was.uid) { row.uid = was.uid; return; }
+    if (JSON.stringify(was) === JSON.stringify(row)) return;      // unchanged and never given an id: left exactly as stored
+    const arr = new Uint8Array(6);
+    if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(arr); else for (let i = 0; i < 6; i++) arr[i] = Math.floor(Math.random() * 256);
+    row.uid = 'tly-' + Date.now().toString(36) + '-' + Array.from(arr, x => ('0' + x.toString(16)).slice(-2)).join('');
+  });
+}
 function mbmBatchWrite(label, entries, draft){
   let next;
   try {
+    entries.forEach(e => { if (e && e.key === 'mbm_exit_tally_v1') mbmStampTallyUids(e.value); });
     next = entries.map(e => ({ key: e.key, raw: e.value === undefined ? null : JSON.stringify(e.value) }));
   } catch (err) { return { ok: false, stage: 'prepare', error: err }; }
   const prev = {};
