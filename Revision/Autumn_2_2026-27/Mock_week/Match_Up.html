@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Match Up</title>
+<style>
+:root{--ink:#eaf0f8;--soft:#aab6c8;--bg:#0c1424;--panel:#17233c;--line:#34466a;--go:#46dd8c;--warn:#ffb83d;--acc:#6db3ff;--gold:#ffd66b;--fs:19px}
+*{box-sizing:border-box}
+body{margin:0;font:var(--fs)/1.5 Verdana,Tahoma,Arial,sans-serif;color:var(--ink);background:var(--bg);text-align:left}
+body.big{--fs:23px}
+body.light{--ink:#1d2430;--soft:#525d6c;--bg:#f4edd8;--panel:#fffdf7;--line:#c3cad3;--go:#19633f;--warn:#8a4b00;--acc:#1c4f8f;--gold:#7a5600}
+header{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:8px 16px;background:#060b16;color:#fff}
+header h1{font-size:1.1em;margin:0 auto 0 0}
+button{font:inherit;cursor:pointer}
+header button,.btn{font-size:.85em;padding:8px 14px;border-radius:10px;border:2px solid #fff;background:transparent;color:#fff;min-height:44px;min-width:44px}
+.btn{border-color:var(--line);color:var(--ink);background:var(--panel)}
+.btn.main{border-color:var(--go);color:var(--go);font-weight:bold}
+.btn:hover,header button:hover{border-color:var(--acc)}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+header button[aria-pressed=true]{background:#fff;color:#060b16;font-weight:bold}
+.lv{font-size:1.1em!important;padding:4px 12px!important}
+main{max-width:1040px;margin:0 auto;padding:14px 16px 70px}
+.how{color:var(--soft);margin:0 0 12px}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:16px 20px;margin:0 0 14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.msg{border:2px solid var(--line);border-radius:10px;padding:8px 14px;margin:10px 0;min-height:2.6em}
+.msg.ok{border-color:var(--go);color:var(--go);font-weight:bold}
+.msg.hint{border-color:var(--warn);color:var(--warn)}
+h2{margin:0 0 8px;font-size:1.25em}
+footer{position:fixed;left:0;right:0;bottom:0;background:#060b16;color:#c9d2e0;font-size:.75em;padding:6px 16px;display:flex;gap:14px}
+footer a{color:#fff}
+#end{display:none}
+#end.on{display:block}
+@media print{header,footer,.noprint{display:none!important}body{background:#fff;color:#000}}
+#board{display:grid;gap:10px;grid-template-columns:repeat(4,1fr)}
+.cd{min-height:104px;border-radius:12px;border:3px solid var(--line);background:#101a2e;color:var(--ink);padding:8px;font-size:.9em;line-height:1.3;display:flex;align-items:center;justify-content:center;text-align:center}
+body.light .cd{background:#e9e2cc}
+.cd.back{font-size:1.8em;color:var(--soft)}
+.cd.word{font-weight:bold;font-size:1.05em}
+.cd.up{background:var(--panel);border-color:var(--acc)}
+.cd.done{border-color:var(--go);background:var(--panel);opacity:.75}
+@media(max-width:700px){#board{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<h1>Match Up</h1>
+<span id="lvwrap" role="group" aria-label="Choose your symbol">
+<button class="lv" data-l="d" aria-label="Diamond" aria-pressed="false">◆</button>
+<button class="lv" data-l="t" aria-label="Triangle" aria-pressed="false">▲</button>
+<button class="lv" data-l="s" aria-label="Star" aria-pressed="false">★</button>
+</span>
+<button id="bAa" aria-pressed="false">Aa bigger</button>
+<button id="bLight" aria-pressed="false">Cream page</button>
+</header>
+<main>
+<p class="how"><b>How it works:</b> Find the two cards that belong together. Word and meaning.</p>
+<div id="app"><div class="card"><div class="row" role="group" aria-label="Topic"><span>Topic:</span><span id="topics"></span></div>
+<div class="row"><span id="stat" aria-live="polite"></span></div>
+<div id="board"></div>
+<div class="msg" id="msg" aria-live="polite"></div>
+<div class="row"><button class="btn" id="bNew">New cards</button></div></div></div>
+<div id="end" class="card" role="status" aria-live="polite"><h2 id="endT"></h2><p id="endP"></p>
+<div class="row noprint"><button class="btn main" id="bAgain">Go again</button><a class="btn" href="Loose_End_Challenges.html" style="text-decoration:none;display:inline-flex;align-items:center">Pick something else</a></div></div>
+</main>
+<footer><span>Made by Matt</span><span>Nothing is saved or sent.</span></footer>
+<script>
+"use strict";
+var S={get:function(k,d){try{var v=sessionStorage.getItem('le_'+k);return v===null?d:v}catch(e){return d}},set:function(k,v){try{sessionStorage.setItem('le_'+k,v)}catch(e){}}};
+var LVL=S.get('lvl','t'),_lvCb=null,_againCb=null;
+function $(i){return document.getElementById(i)}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function rnd(n){return Math.floor(Math.random()*n)}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=rnd(i+1),t=a[i];a[i]=a[j];a[j]=t}return a}
+function paintLv(){[].forEach.call(document.querySelectorAll('.lv'),function(b){b.setAttribute('aria-pressed',b.dataset.l===LVL?'true':'false')})}
+function tog(id,cls,key){var b=$(id);function p(on){document.body.classList.toggle(cls,on);b.setAttribute('aria-pressed',on?'true':'false')}p(S.get(key,'0')==='1');b.onclick=function(){var on=!document.body.classList.contains(cls);p(on);S.set(key,on?'1':'0')}}
+tog('bAa','big','big');tog('bLight','light','light');
+[].forEach.call(document.querySelectorAll('.lv'),function(b){b.onclick=function(){LVL=b.dataset.l;S.set('lvl',LVL);paintLv();hideEnd();if(_lvCb)_lvCb()}});paintLv();
+function showEnd(t,p){$('endT').textContent=t;$('endP').textContent=p||'';$('end').classList.add('on');$('bAgain').focus()}
+function hideEnd(){$('end').classList.remove('on')}
+$('bAgain').onclick=function(){hideEnd();if(_againCb)_againCb()};
+function start(fn){_lvCb=fn;_againCb=fn;fn()}
+var SETS={
+"Science":[["igneous rock","rock made when melted rock cools"],["sedimentary rock","rock made from layers pressed together"],["metamorphic rock","rock changed by heat and pressure"],["fossil","the remains or print of a living thing in rock"],["friction","a force that slows things that slide or rub"],["gravity","the force that pulls things down to Earth"],["nucleus","the part that controls a cell"],["cell membrane","controls what goes in and out of a cell"],["chloroplast","where a plant cell makes food using light"],["conductor","lets heat or electricity pass through easily"],["insulator","slows down heat or electricity"],["fair test","change one thing, keep the rest the same"],["predator","an animal that hunts other animals"],["producer","a plant that makes its own food"]],
+"Food safety":[["hazard","something that could cause harm"],["allergen","a food that can make some people very ill"],["use-by date","a safety date: do not eat after it"],["best-before date","a quality date: food may be less nice after it"],["cross-contamination","germs moving from one food to another"],["hand washing","soap and warm water for about 20 seconds"],["fridge","keeps food cold, at 5 °C or below"],["blue plaster","easy to spot if it falls into food"],["raw meat","store it on the bottom shelf"],["apron","keeps your clothes away from the food"],["probe","checks the temperature inside food"],["refer it","pass the problem to the adult in charge"],["service script","greet, take the order, check, thank"],["hot holding","keeping cooked food hot until it is served"]],
+"Money and work":[["wage","pay for each hour you work"],["salary","pay set for the whole year"],["budget","a plan for what you will spend and save"],["interest","extra money added to a loan or to savings"],["payslip","shows what you earned and what was taken off"],["tax","money paid to the government from your pay"],["debit card","spends money that is already in your account"],["credit card","borrows money that you pay back later"],["CV","a short record of your skills and experience"],["apprenticeship","a real job with training built in"],["interview","a meeting to see if you fit the job"],["reference","someone who says what you are like to work with"],["rota","shows who works which shift"],["notice","telling your boss in advance that you are leaving"]]};
+var topic=S.get('mu_t','Science'),cards,first,lock,found,turns,need,faceUp;
+if(!SETS[topic])topic='Science';
+function say(t,c){var m=$('msg');m.textContent=t;m.className='msg'+(c?' '+c:'')}
+function topics(){var w=$('topics');w.textContent='';Object.keys(SETS).forEach(function(k){var b=el('button','btn',k);b.setAttribute('aria-pressed',k===topic?'true':'false');if(k===topic)b.classList.add('main');b.onclick=function(){topic=k;S.set('mu_t',k);hideEnd();gen()};w.appendChild(b);w.appendChild(document.createTextNode(' '))})}
+function gen(){topics();need=LVL==='d'?6:LVL==='t'?8:10;faceUp=LVL==='d';var ps=shuffle(SETS[topic]).slice(0,need);cards=[];ps.forEach(function(p,i){cards.push({id:i,t:p[0],w:true});cards.push({id:i,t:p[1],w:false})});cards=shuffle(cards);first=null;lock=false;found=0;turns=0;var b=$('board');b.textContent='';cards.forEach(function(c,i){var e=el('button','cd');e.onclick=function(){flip(i)};b.appendChild(e);c.e=e;c.up=faceUp;c.done=false});paint();say(faceUp?'All cards are face up. Press a word, then its meaning.':'Press a card to turn it over. Then find its partner.','')}
+function paint(){cards.forEach(function(c,i){var e=c.e;e.className='cd'+(c.done?' done':'')+(c.up||c.done?(c.w?' word':''):' back')+((first===i)?' up':'');e.textContent=(c.up||c.done)?c.t:'?';e.disabled=c.done;e.setAttribute('aria-label',(c.up||c.done)?c.t+(c.done?', matched':''):'Card '+(i+1)+', face down')});$('stat').textContent='Pairs found: '+found+' of '+need+'   Turns: '+turns}
+function flip(i){var c=cards[i];if(lock||c.done||first===i)return;if(first===null){first=i;c.up=true;paint();return}var a=cards[first];c.up=true;turns++;if(a.id===c.id){a.done=c.done=true;found++;first=null;paint();say('Match: '+(a.w?a.t:c.t)+' = '+(a.w?c.t:a.t),'ok');if(found===need){showEnd('All '+need+' pairs matched 🧠','You took '+turns+' turns. Try another topic, or a bigger symbol?')}}else{paint();lock=true;say('Not a pair. Read both, then try again.','hint');var f=first;first=null;setTimeout(function(){if(!faceUp){cards[f].up=false;c.up=false}lock=false;paint()},faceUp?500:2200)}}
+$('bNew').onclick=function(){hideEnd();gen()};
+start(gen);
+</script>
+</body>
+</html>

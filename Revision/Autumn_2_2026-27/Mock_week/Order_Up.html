@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Lesson resource">
+<meta name="creator" content="Lesson resource">
+<title>Order Up</title>
+<style>
+
+:root {
+  --bg: #F4F6F8;
+  --surface: #FFFFFF;
+  --surface-alt: #EDF1F5;
+  --ink: #18222F;
+  --ink-soft: #435061;
+  --border: #C8D3DF;
+  --accent: #145D5A;
+  --accent-hover: #0E4543;
+  --accent-soft: #DFF1EF;
+  --warm: #B45F16;
+  --warm-soft: #FDF0E0;
+  --ok: #1D6843;
+  --ok-soft: #E1F2E8;
+  --focus: #1B5EE3;
+  --shadow: 0 2px 10px rgba(24, 34, 47, 0.08);
+  --fs: 18px;
+}
+
+body.cream {
+  --bg: #F5EFE2;
+  --surface: #FCF8EF;
+  --surface-alt: #EDE4D2;
+  --ink: #1E1C17;
+  --ink-soft: #4B453A;
+  --border: #D1C3AA;
+  --accent: #145955;
+  --accent-hover: #0D403D;
+  --accent-soft: #DCEBE7;
+  --warm: #A65812;
+  --warm-soft: #F7E6CC;
+  --ok: #1E633F;
+  --ok-soft: #DFEFE3;
+  --focus: #1851C4;
+  --shadow: 0 2px 10px rgba(45, 36, 20, 0.08);
+}
+
+body.big-text {
+  --fs: 21px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  font-style: normal;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: var(--fs);
+  line-height: 1.5;
+  text-align: left;
+  min-height: 100vh;
+}
+
+.app-shell {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 10px 16px 14px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px 14px;
+  box-shadow: var(--shadow);
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.app-title {
+  margin: 0;
+  font-size: 1.25em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.level-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface-alt);
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+
+.lvl-btn {
+  min-width: 46px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 1.15em;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.lvl-btn:hover {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+.lvl-btn.active {
+  background: var(--accent);
+  color: #FFFFFF;
+  border-color: var(--accent);
+}
+
+.tool-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 14px;
+  border-radius: 9px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.95em;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-decoration: none;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.btn:hover {
+  background: var(--surface-alt);
+  border-color: var(--ink-soft);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #FFFFFF;
+  border-color: var(--accent);
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.btn-warm {
+  background: var(--warm-soft);
+  color: var(--ink);
+  border-color: var(--warm);
+}
+
+.btn-warm:hover {
+  background: #F6DFC0;
+}
+
+.btn[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+button:focus-visible, a:focus-visible, [tabindex]:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.how-bar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--accent);
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 1em;
+  color: var(--ink);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.how-text {
+  margin: 0;
+  font-weight: 500;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  font-size: 0.95em;
+}
+
+.main-stage {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+
+.hint-box {
+  background: var(--warm-soft);
+  border: 1.5px solid var(--warm);
+  border-radius: 10px;
+  padding: 10px 14px;
+  color: var(--ink);
+  font-weight: 500;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+}
+
+.hint-box.calm-ok {
+  background: var(--ok-soft);
+  border-color: var(--ok);
+}
+
+.overlay-screen {
+  position: fixed;
+  inset: 0;
+  background: rgba(24, 34, 47, 0.52);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 60;
+}
+
+.overlay-screen.hidden {
+  display: none;
+}
+
+.overlay-card {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 24px 26px;
+  max-width: 620px;
+  width: 100%;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.overlay-card h2 {
+  margin: 0;
+  font-size: 1.4em;
+  color: var(--ink);
+}
+
+.overlay-card p {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.start-symbols {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.symbol-card {
+  min-height: 112px;
+  padding: 14px 10px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: inherit;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.symbol-card:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.symbol-glyph {
+  font-size: 2.2em;
+  line-height: 1;
+  color: var(--accent);
+}
+
+.symbol-meta {
+  font-size: 0.9em;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.end-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.end-actions .btn {
+  flex: 1 1 180px;
+  min-height: 50px;
+  font-size: 1.05em;
+}
+
+.activity-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.activity-link {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--ink);
+  text-decoration: none;
+  min-height: 64px;
+}
+
+.activity-link:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.activity-link.current {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.activity-link strong {
+  font-size: 1em;
+}
+
+.activity-link span {
+  font-size: 0.86em;
+  color: var(--ink-soft);
+}
+
+.app-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 4px 2px;
+  font-size: 0.88em;
+  color: var(--ink-soft);
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 720px) {
+  .start-symbols {
+    grid-template-columns: 1fr;
+  }
+  .activity-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+
+.n2-layout {
+  display: grid;
+  grid-template-columns: 370px 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.ticket-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ticket-slip {
+  background: #FFFDF7;
+  color: #1D242C;
+  border: 2px dashed var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+body.cream .ticket-slip {
+  background: #FFFBF1;
+}
+
+.ticket-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1.5px solid #D8D2C5;
+  padding-bottom: 6px;
+  font-weight: 700;
+}
+
+.allergy-banner {
+  background: #FDE9C8;
+  border: 2px solid #B45F16;
+  color: #3D2006;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ticket-items {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.temp-pill {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 6px;
+  font-size: 0.78em;
+  font-weight: 700;
+  margin-left: 6px;
+}
+
+.temp-hot {
+  background: #FCE6DA;
+  color: #8A310E;
+  border: 1px solid #DF9A78;
+}
+
+.temp-cold {
+  background: #DFEEF9;
+  color: #154C79;
+  border: 1px solid #88B5DA;
+}
+
+.checklist {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.9em;
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-soft);
+}
+
+.check-row.done {
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.safety-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.btn-washed {
+  background: var(--ok-soft);
+  border-color: var(--ok);
+  color: var(--ink);
+}
+
+.pace-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+}
+
+.pace-bar-track {
+  height: 10px;
+  background: var(--surface-alt);
+  border-radius: 99px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.pace-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  transition: width 0.25s linear;
+}
+
+.pass-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.shelf-heading {
+  margin: 0 0 8px;
+  font-size: 1em;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.shelf-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+  gap: 8px;
+}
+
+.item-btn {
+  min-height: 54px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.92em;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.item-btn:hover {
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+.item-btn.selected {
+  border: 2.5px solid var(--accent);
+  background: var(--accent-soft);
+}
+
+.item-icon {
+  font-size: 1.3em;
+  flex-shrink: 0;
+}
+
+.tray-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.tray-zone {
+  min-height: 148px;
+  border-radius: 12px;
+  padding: 12px;
+  border: 2px dashed var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.tray-zone.zone-hot {
+  background: #FFF4EE;
+  border-color: #D88A65;
+}
+
+body.cream .tray-zone.zone-hot {
+  background: #FBF0E6;
+}
+
+.tray-zone.zone-cold {
+  background: #EEF6FC;
+  border-color: #6B9EC8;
+}
+
+body.cream .tray-zone.zone-cold {
+  background: #EAEFF4;
+}
+
+.tray-zone.drag-over {
+  border-style: solid;
+  border-width: 3px;
+  border-color: var(--accent);
+}
+
+.zone-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+  font-size: 0.96em;
+}
+
+.zone-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tray-chip {
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.88em;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tray-chip:hover {
+  border-color: var(--warm);
+  background: var(--warm-soft);
+}
+
+.serve-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.serve-btns {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 960px) {
+  .n2-layout {
+    grid-template-columns: 1fr;
+  }
+  .tray-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="top-bar">
+    <div class="brand-group">
+      <h1 class="app-title">Order Up</h1>
+      <div class="level-group" role="group" aria-label="Choose symbol">
+        <button type="button" class="lvl-btn" data-level-pick="diamond" aria-label="Diamond" aria-pressed="false" title="◆">◆</button>
+        <button type="button" class="lvl-btn" data-level-pick="triangle" aria-label="Triangle" aria-pressed="false" title="▲">▲</button>
+        <button type="button" class="lvl-btn" data-level-pick="star" aria-label="Star" aria-pressed="false" title="★">★</button>
+      </div>
+    </div>
+    <div class="tool-group">
+      <button type="button" class="btn" id="btnBigText" aria-pressed="false" title="Bigger text">Aa</button>
+      <button type="button" class="btn" id="btnTheme" aria-pressed="false">Cream page</button>
+      <button type="button" class="btn" id="btnSound" aria-pressed="false">Sound: Off</button>
+      <button type="button" class="btn" id="btnPickOther">Pick something else</button>
+    </div>
+  </header>
+
+  <div class="how-bar" role="region" aria-label="How it works">
+    <p class="how-text">How it works: Follow kitchen safety steps to build each order tray.</p>
+    <div class="status-pill" id="statusPill"></div>
+  </div>
+
+  <main class="main-stage" id="mainStage">
+
+    <div class="n2-layout">
+      <section class="card ticket-card" aria-label="Current kitchen ticket">
+        <div class="ticket-slip" id="ticketSlip"></div>
+
+        <div class="checklist" id="checklistBox" aria-label="Safety steps"></div>
+
+        <div class="safety-actions">
+          <button type="button" class="btn" id="btnWash">🧼 Wash hands first</button>
+          <button type="button" class="btn btn-warm" id="btnSupervisor">✋ Pass allergy ticket to adult in charge</button>
+        </div>
+
+        <div class="pace-wrap">
+          <button type="button" class="btn" id="btnRush" aria-pressed="false">Rush pace: Off</button>
+          <div id="rushMeterWrap" style="display:none">
+            <div class="pace-bar-track"><div class="pace-bar-fill" id="paceFill"></div></div>
+            <div style="font-size:0.84em; color:var(--ink-soft); margin-top:4px" id="paceNote">Steady pace — safety comes first.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card pass-panel" aria-label="Kitchen pass and tray">
+        <div>
+          <h2 class="shelf-heading">1. Pick or drag items from the kitchen pass</h2>
+          <div class="shelf-grid" id="shelfGrid"></div>
+        </div>
+
+        <div>
+          <h2 class="shelf-heading">2. Place onto the right side of the tray (click a tray item to take it off)</h2>
+          <div class="tray-split">
+            <div class="tray-zone zone-hot" id="zoneHot" tabindex="0" role="button" aria-label="Hot side of tray. Press Enter or drop item here.">
+              <div class="zone-head"><span>🔥 Hot side</span><span style="font-size:0.82em; color:#8A310E">Key: 1</span></div>
+              <div class="zone-chips" id="chipsHot"></div>
+            </div>
+            <div class="tray-zone zone-cold" id="zoneCold" tabindex="0" role="button" aria-label="Cold side of tray. Press Enter or drop item here.">
+              <div class="zone-head"><span>❄️ Cold side</span><span style="font-size:0.82em; color:#154C79">Key: 2</span></div>
+              <div class="zone-chips" id="chipsCold"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hint-box" id="hintBox" role="status" aria-live="polite">
+          Start by washing your hands, or check if the ticket has an allergy alert.
+        </div>
+
+        <div class="serve-row">
+          <div style="font-size:0.9em; color:var(--ink-soft)" id="selectedInfo">No item selected yet.</div>
+          <div class="serve-btns">
+            <button type="button" class="btn" id="btnClearTray">Clear tray</button>
+            <button type="button" class="btn btn-primary" id="btnServe">Serve tray</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <footer class="app-footer">
+    <span>Made by Matt</span>
+    <span>Keys: Tab & Enter pick items · 1 Hot side · 2 Cold side</span>
+  </footer>
+</div>
+
+<div class="overlay-screen" id="startModal" role="dialog" aria-modal="true" aria-labelledby="startHeading">
+  <div class="overlay-card">
+    <h2 id="startHeading">Order Up</h2>
+    <p>How it works: Follow kitchen safety steps to build each order tray.</p>
+    <p>Pick a symbol to start. You can switch symbol any time.</p>
+    <div class="start-symbols">
+      <button type="button" class="symbol-card" data-level-pick="diamond" aria-label="Start with diamond">
+        <span class="symbol-glyph" aria-hidden="true">◆</span>
+        <span class="symbol-meta">4 tickets</span>
+      </button>
+      <button type="button" class="symbol-card" data-level-pick="triangle" aria-label="Start with triangle">
+        <span class="symbol-glyph" aria-hidden="true">▲</span>
+        <span class="symbol-meta">5 tickets</span>
+      </button>
+      <button type="button" class="symbol-card" data-level-pick="star" aria-label="Start with star">
+        <span class="symbol-glyph" aria-hidden="true">★</span>
+        <span class="symbol-meta">6 tickets</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay-screen hidden" id="endModal" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+  <div class="overlay-card">
+    <h2 id="endTitle">Round complete</h2>
+    <div id="endDetail"></div>
+    <div class="end-actions">
+      <button type="button" class="btn btn-primary" id="btnGoAgain">Go again</button>
+
+      <button type="button" class="btn" id="btnEndOther">Pick something else</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay-screen hidden" id="otherModal" role="dialog" aria-modal="true" aria-labelledby="otherTitle">
+  <div class="overlay-card">
+    <h2 id="otherTitle">Pick something else</h2>
+    <p>Switch symbol above, or open another activity from this pack.</p>
+    <div class="activity-list">
+      <a class="activity-link" href="Circuit_Fixer.html"><strong>Circuit Fixer</strong><span>Turn wire tiles to light every lamp.</span></a>
+          <a class="activity-link current" href="Order_Up.html"><strong>Order Up (here)</strong><span>Follow kitchen safety steps for each ticket.</span></a>
+          <a class="activity-link" href="Code_Breaker.html"><strong>Code Breaker</strong><span>Crack the hidden symbol code from clues.</span></a>
+          <a class="activity-link" href="Bridge_Budget.html"><strong>Bridge Budget</strong><span>Build a strong span inside your budget.</span></a>
+          <a class="activity-link" href="Snow_Path.html"><strong>Snow Path</strong><span>Slide across the ice to reach the lantern.</span></a>
+          <a class="activity-link" href="Pixel_Studio.html"><strong>Pixel Studio</strong><span>Copy winter pixel pictures or draw your own.</span></a>
+<a class="activity-link" href="Loose_End_Challenges.html"><strong>See all ten challenges</strong><span>Four more to choose from.</span></a>
+    </div>
+    <div class="end-actions">
+      <button type="button" class="btn" id="btnCloseOther">Stay here</button>
+    </div>
+  </div>
+</div>
+
+<script>
+
+const Shell = (() => {
+  let soundEnabled = false;
+  let audioCtx = null;
+
+  function safeGet(key) {
+    try { return sessionStorage.getItem(key); } catch (e) { return null; }
+  }
+  function safeSet(key, val) {
+    try { sessionStorage.setItem(key, val); } catch (e) {}
+  }
+
+  function applyPrefs() {
+    const big = safeGet("mbm_big_text") === "1";
+    const cream = safeGet("mbm_cream") === "1";
+    document.body.classList.toggle("big-text", big);
+    document.body.classList.toggle("cream", cream);
+    const bigBtn = document.getElementById("btnBigText");
+    const themeBtn = document.getElementById("btnTheme");
+    if (bigBtn) bigBtn.setAttribute("aria-pressed", big ? "true" : "false");
+    if (themeBtn) {
+      themeBtn.setAttribute("aria-pressed", cream ? "true" : "false");
+      themeBtn.textContent = cream ? "Light page" : "Cream page";
+    }
+  }
+
+  function tone(freq, dur, vol) {
+    if (!soundEnabled) return;
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.value = freq || 440;
+      const now = audioCtx.currentTime;
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(vol || 0.06, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + (dur || 0.14));
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + (dur || 0.14) + 0.02);
+    } catch (e) {}
+  }
+
+  function chimeWin() {
+    tone(523.25, 0.16, 0.06);
+    setTimeout(() => tone(659.25, 0.18, 0.06), 110);
+    setTimeout(() => tone(783.99, 0.28, 0.07), 220);
+  }
+
+  function chimeTap() {
+    tone(380, 0.07, 0.04);
+  }
+
+  function chimeHint() {
+    tone(330, 0.12, 0.045);
+  }
+
+  function init(onLevelPick) {
+    applyPrefs();
+    const bigBtn = document.getElementById("btnBigText");
+    const themeBtn = document.getElementById("btnTheme");
+    const soundBtn = document.getElementById("btnSound");
+    const pickerBtn = document.getElementById("btnPickOther");
+    const closePickerBtn = document.getElementById("btnCloseOther");
+    const otherModal = document.getElementById("otherModal");
+
+    if (bigBtn) {
+      bigBtn.addEventListener("click", () => {
+        const next = !document.body.classList.contains("big-text");
+        document.body.classList.toggle("big-text", next);
+        safeSet("mbm_big_text", next ? "1" : "0");
+        bigBtn.setAttribute("aria-pressed", next ? "true" : "false");
+        chimeTap();
+      });
+    }
+
+    if (themeBtn) {
+      themeBtn.addEventListener("click", () => {
+        const next = !document.body.classList.contains("cream");
+        document.body.classList.toggle("cream", next);
+        safeSet("mbm_cream", next ? "1" : "0");
+        themeBtn.setAttribute("aria-pressed", next ? "true" : "false");
+        themeBtn.textContent = next ? "Light page" : "Cream page";
+        chimeTap();
+      });
+    }
+
+    if (soundBtn) {
+      soundBtn.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        soundBtn.setAttribute("aria-pressed", soundEnabled ? "true" : "false");
+        soundBtn.textContent = soundEnabled ? "Sound: On" : "Sound: Off";
+        if (soundEnabled) chimeTap();
+      });
+    }
+
+    function openOther() {
+      if (otherModal) {
+        otherModal.classList.remove("hidden");
+        const first = otherModal.querySelector("a, button");
+        if (first) first.focus();
+      }
+    }
+
+    function closeOther() {
+      if (otherModal) otherModal.classList.add("hidden");
+    }
+
+    if (pickerBtn) pickerBtn.addEventListener("click", openOther);
+    if (closePickerBtn) closePickerBtn.addEventListener("click", closeOther);
+    if (otherModal) {
+      otherModal.addEventListener("click", (e) => {
+        if (e.target === otherModal) closeOther();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !otherModal.classList.contains("hidden")) {
+          closeOther();
+        }
+      });
+    }
+
+    document.querySelectorAll("[data-level-pick]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const lvl = btn.getAttribute("data-level-pick");
+        setActiveLevel(lvl);
+        hideStart();
+        hideEnd();
+        chimeTap();
+        onLevelPick(lvl);
+      });
+    });
+
+    const endOther = document.getElementById("btnEndOther");
+    if (endOther) {
+      endOther.addEventListener("click", () => {
+        hideEnd();
+        openOther();
+      });
+    }
+
+    return { openOther, closeOther };
+  }
+
+  function setActiveLevel(lvl) {
+    document.querySelectorAll(".lvl-btn").forEach((b) => {
+      const isMatch = b.getAttribute("data-level-pick") === lvl;
+      b.classList.toggle("active", isMatch);
+      b.setAttribute("aria-pressed", isMatch ? "true" : "false");
+    });
+  }
+
+  function hideStart() {
+    const el = document.getElementById("startModal");
+    if (el) el.classList.add("hidden");
+  }
+
+  function showEnd(title, detailHtml) {
+    const el = document.getElementById("endModal");
+    const t = document.getElementById("endTitle");
+    const d = document.getElementById("endDetail");
+    if (t) t.textContent = title;
+    if (d) d.innerHTML = detailHtml;
+    if (el) {
+      el.classList.remove("hidden");
+      const again = document.getElementById("btnGoAgain");
+      if (again) again.focus();
+    }
+    chimeWin();
+  }
+
+  function hideEnd() {
+    const el = document.getElementById("endModal");
+    if (el) el.classList.add("hidden");
+  }
+
+  function shuffle(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    return copy;
+  }
+
+  return { init, setActiveLevel, hideStart, showEnd, hideEnd, tone, chimeTap, chimeHint, chimeWin, shuffle };
+})();
+
+
+const OrderApp = (() => {
+  const MENU = [
+    { id: "soup", name: "Spiced tomato soup", temp: "hot", icon: "🍲" },
+    { id: "jacket", name: "Hot jacket potato", temp: "hot", icon: "🥔" },
+    { id: "wrap", name: "Warm roast veg wrap", temp: "hot", icon: "🌯" },
+    { id: "pie", name: "Warm winter pie", temp: "hot", icon: "🥧" },
+    { id: "cocoa", name: "Hot oat cocoa", temp: "hot", icon: "☕" },
+    { id: "toastie", name: "Toasted cheese melt", temp: "hot", icon: "🥪" },
+    { id: "noodles", name: "Steaming veg noodles", temp: "hot", icon: "🍜" },
+    { id: "porridge", name: "Warm berry porridge", temp: "hot", icon: "🥣" },
+    { id: "latte_hot", name: "Hot spiced latte", temp: "hot", icon: "☕" },
+    { id: "roll", name: "Warm bread roll", temp: "hot", icon: "🥖" },
+    { id: "slaw", name: "Chilled winter slaw", temp: "cold", icon: "🥗" },
+    { id: "yoghurt", name: "Cold berry yoghurt", temp: "cold", icon: "🍨" },
+    { id: "apple", name: "Iced apple juice", temp: "cold", icon: "🧃" },
+    { id: "fruit", name: "Chilled fruit pot", temp: "cold", icon: "🍇" },
+    { id: "salad", name: "Crisp green salad", temp: "cold", icon: "🥬" },
+    { id: "smoothie", name: "Cold mango smoothie", temp: "cold", icon: "🥤" },
+    { id: "latte_cold", name: "Iced oat latte", temp: "cold", icon: "🧊" },
+    { id: "water", name: "Chilled mint water", temp: "cold", icon: "💧" },
+    { id: "cheesecake", name: "Chilled lemon pot", temp: "cold", icon: "🍮" },
+    { id: "sandwich", name: "Cold cucumber sandwich", temp: "cold", icon: "🥒" },
+  ];
+
+  const ALLERGENS = ["Nuts", "Dairy", "Gluten", "Sesame", "Egg"];
+  const HOT_ITEMS = MENU.filter((m) => m.temp === "hot");
+  const COLD_ITEMS = MENU.filter((m) => m.temp === "cold");
+
+  let level = "diamond";
+  let tickets = [];
+  let ticketIdx = 0;
+  let handsWashed = false;
+  let selectedId = null;
+  let trayHot = [];
+  let trayCold = [];
+  let shelfItems = [];
+  let rushOn = false;
+  let paceVal = 0;
+  let paceTimer = null;
+  let cleanChecks = 0;
+
+  function buildRound(lvl) {
+    const cfg = {
+      diamond: { count: 4, allergies: 1, minItems: 2, maxItems: 2 },
+      triangle: { count: 5, allergies: 1, minItems: 3, maxItems: 3 },
+      star: { count: 6, allergies: 2, minItems: 3, maxItems: 4 },
+    }[lvl];
+
+    const list = [];
+    const allergenPool = Shell.shuffle(ALLERGENS);
+
+    for (let i = 0; i < cfg.count; i++) {
+      const isAllergy = i < cfg.allergies;
+      const itemCount = cfg.minItems + Math.floor(Math.random() * (cfg.maxItems - cfg.minItems + 1));
+      const hots = Shell.shuffle(HOT_ITEMS);
+      const colds = Shell.shuffle(COLD_ITEMS);
+      const chosen = [];
+      // Always include at least 1 hot and 1 cold on normal tickets so separation matters!
+      chosen.push(hots[0], colds[0]);
+      const rest = Shell.shuffle([...hots.slice(1, 5), ...colds.slice(1, 5)]);
+      while (chosen.length < itemCount) chosen.push(rest.pop());
+      list.push({
+        items: Shell.shuffle(chosen),
+        allergy: isAllergy ? allergenPool[i % allergenPool.length] : null,
+      });
+    }
+    return Shell.shuffle(list).map((t, idx) => ({ ...t, num: idx + 1 }));
+  }
+
+  function buildShelf(ticket) {
+    const ids = new Set(ticket.items.map((x) => x.id));
+    const extras = Shell.shuffle(MENU.filter((m) => !ids.has(m.id))).slice(0, level === "star" ? 4 : 3);
+    return Shell.shuffle([...ticket.items, ...extras]);
+  }
+
+  function setHint(text, ok) {
+    const box = document.getElementById("hintBox");
+    box.textContent = text;
+    box.classList.toggle("calm-ok", Boolean(ok));
+  }
+
+  function loadTicket(idx) {
+    ticketIdx = idx;
+    handsWashed = false;
+    selectedId = null;
+    trayHot = [];
+    trayCold = [];
+    paceVal = 0;
+    const t = tickets[ticketIdx];
+    shelfItems = buildShelf(t);
+    setHint(
+      t.allergy
+        ? "Check this ticket carefully before plating anything."
+        : "Wash hands first, then put hot and cold items on their own sides.",
+      false
+    );
+    render();
+  }
+
+  function render() {
+    const t = tickets[ticketIdx];
+    const showTempBadges = level !== "star";
+
+    // Ticket slip
+    const slip = document.getElementById("ticketSlip");
+    const allergyHtml = t.allergy
+      ? `<div class="allergy-banner" role="alert">⚠️ Allergy ticket: ${t.allergy}</div>`
+      : "";
+    const itemsHtml = t.items
+      .map((item) => {
+        const badge = showTempBadges
+          ? `<span class="temp-pill ${item.temp === "hot" ? "temp-hot" : "temp-cold"}">${item.temp === "hot" ? "Hot" : "Cold"}</span>`
+          : "";
+        return `<li>${item.icon} ${item.name}${badge}</li>`;
+      })
+      .join("");
+    slip.innerHTML = `
+      <div class="ticket-head">
+        <span>Order ticket #${String(t.num).padStart(2, "0")}</span>
+        <span>${ticketIdx + 1} of ${tickets.length}</span>
+      </div>
+      ${allergyHtml}
+      <ul class="ticket-items">${itemsHtml}</ul>
+    `;
+
+    // Checklist (visible on diamond & triangle, hidden on star)
+    const checklist = document.getElementById("checklistBox");
+    if (level === "star") {
+      checklist.style.display = "none";
+    } else {
+      checklist.style.display = "flex";
+      const hasFood = trayHot.length + trayCold.length > 0;
+      checklist.innerHTML = `
+        <div class="check-row ${t.allergy ? "" : (handsWashed ? "done" : "")}">${handsWashed ? "✓" : "○"} 1. Wash hands before food</div>
+        <div class="check-row">${t.allergy ? "⚠️" : "○"} 2. Allergy ticket goes to adult in charge</div>
+        <div class="check-row ${hasFood ? "done" : ""}">${hasFood ? "✓" : "○"} 3. Keep hot and cold on separate sides</div>
+      `;
+    }
+
+    // Wash button
+    const washBtn = document.getElementById("btnWash");
+    washBtn.classList.toggle("btn-washed", handsWashed);
+    washBtn.textContent = handsWashed ? "✓ Hands washed" : "🧼 Wash hands first";
+
+    // Shelf
+    const shelf = document.getElementById("shelfGrid");
+    shelf.innerHTML = "";
+    shelfItems.forEach((item) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "item-btn" + (selectedId === item.id ? " selected" : "");
+      btn.draggable = true;
+      btn.dataset.id = item.id;
+      const badge = showTempBadges
+        ? `<span class="temp-pill ${item.temp === "hot" ? "temp-hot" : "temp-cold"}">${item.temp === "hot" ? "Hot" : "Cold"}</span>`
+        : "";
+      btn.innerHTML = `<span class="item-icon" aria-hidden="true">${item.icon}</span><span>${item.name}${badge}</span>`;
+      btn.addEventListener("click", () => selectItem(item.id));
+      btn.addEventListener("dragstart", (e) => {
+        selectedId = item.id;
+        e.dataTransfer.setData("text/plain", item.id);
+      });
+      shelf.appendChild(btn);
+    });
+
+    // Selected info
+    const selObj = MENU.find((m) => m.id === selectedId);
+    document.getElementById("selectedInfo").textContent = selObj
+      ? `Selected: ${selObj.name} — click Hot side (1) or Cold side (2).`
+      : "Pick an item from the pass, or drag it onto a tray side.";
+
+    // Tray chips
+    renderZone("chipsHot", trayHot, "hot");
+    renderZone("chipsCold", trayCold, "cold");
+
+    document.getElementById("statusPill").textContent = `Ticket ${ticketIdx + 1} of ${tickets.length} · Safe checks: ${cleanChecks}`;
+  }
+
+  function renderZone(elId, arr, zone) {
+    const wrap = document.getElementById(elId);
+    wrap.innerHTML = "";
+    if (arr.length === 0) {
+      wrap.innerHTML = `<span style="font-size:0.86em; color:var(--ink-soft)">Empty</span>`;
+      return;
+    }
+    arr.forEach((item, idx) => {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "tray-chip";
+      chip.innerHTML = `${item.icon} ${item.name} <span aria-hidden="true">×</span>`;
+      chip.setAttribute("aria-label", `Remove ${item.name} from ${zone} side`);
+      chip.addEventListener("click", (e) => {
+        e.stopPropagation();
+        arr.splice(idx, 1);
+        Shell.chimeTap();
+        render();
+      });
+      wrap.appendChild(chip);
+    });
+  }
+
+  function selectItem(id) {
+    const t = tickets[ticketIdx];
+    if (t.allergy) {
+      setHint("This is an allergy ticket. Pass it to the adult in charge instead of plating it.", false);
+      Shell.chimeHint();
+      return;
+    }
+    if (!handsWashed) {
+      setHint("Wash your hands first before touching any food.", false);
+      Shell.chimeHint();
+      return;
+    }
+    selectedId = selectedId === id ? null : id;
+    Shell.chimeTap();
+    render();
+  }
+
+  function placeOnZone(zone, explicitId) {
+    const t = tickets[ticketIdx];
+    const id = explicitId || selectedId;
+    if (t.allergy) {
+      setHint("Allergy ticket: pass this ticket to the adult in charge first.", false);
+      Shell.chimeHint();
+      return;
+    }
+    if (!handsWashed) {
+      setHint("Wash your hands first before placing food on the tray.", false);
+      Shell.chimeHint();
+      return;
+    }
+    if (!id) {
+      setHint("Pick an item from the kitchen pass first, then click a tray side.", false);
+      return;
+    }
+    const item = MENU.find((m) => m.id === id);
+    if (!item) return;
+
+    if (item.temp !== zone) {
+      const rightSide = item.temp === "hot" ? "Hot side" : "Cold side";
+      setHint(`${item.name} belongs on the ${rightSide} so hot and cold foods stay safely apart.`, false);
+      Shell.chimeHint();
+      return;
+    }
+
+    const target = zone === "hot" ? trayHot : trayCold;
+    if (target.some((x) => x.id === item.id)) {
+      setHint(`${item.name} is already on the tray.`, false);
+      return;
+    }
+
+    target.push(item);
+    selectedId = null;
+    setHint(`Added ${item.name} to the ${zone === "hot" ? "Hot" : "Cold"} side.`, true);
+    Shell.chimeTap();
+    render();
+  }
+
+  function passToSupervisor() {
+    const t = tickets[ticketIdx];
+    if (!t.allergy) {
+      setHint("No allergy alert on this ticket. Wash hands and build the tray as normal.", false);
+      Shell.chimeHint();
+      return;
+    }
+    cleanChecks++;
+    setHint(`Good catch — allergy ticket (${t.allergy}) passed straight to the adult in charge.`, true);
+    Shell.chimeWin();
+    advanceTicket();
+  }
+
+  function serveTray() {
+    const t = tickets[ticketIdx];
+    if (t.allergy) {
+      setHint("Hold on — this ticket has an allergy alert. Pass it to the adult in charge.", false);
+      Shell.chimeHint();
+      return;
+    }
+    if (!handsWashed) {
+      setHint("Wash your hands first before serving food.", false);
+      Shell.chimeHint();
+      return;
+    }
+    const placedIds = new Set([...trayHot, ...trayCold].map((x) => x.id));
+    const neededIds = new Set(t.items.map((x) => x.id));
+
+    for (const item of t.items) {
+      if (!placedIds.has(item.id)) {
+        setHint(`Check the ticket: you still need ${item.name}.`, false);
+        Shell.chimeHint();
+        return;
+      }
+    }
+    for (const item of [...trayHot, ...trayCold]) {
+      if (!neededIds.has(item.id)) {
+        setHint(`${item.name} is not on this ticket. Click it on the tray to take it off.`, false);
+        Shell.chimeHint();
+        return;
+      }
+    }
+
+    cleanChecks++;
+    setHint("Tray served cleanly with hot and cold kept apart.", true);
+    Shell.chimeWin();
+    advanceTicket();
+  }
+
+  function advanceTicket() {
+    if (ticketIdx + 1 >= tickets.length) {
+      setTimeout(() => {
+        Shell.showEnd(
+          "Shift complete",
+          `<p>You handled all <strong>${tickets.length}</strong> kitchen tickets safely.</p><p>Hands washed, allergy tickets passed to the adult in charge, and hot and cold food kept apart.</p>`
+        );
+      }, 320);
+    } else {
+      setTimeout(() => loadTicket(ticketIdx + 1), 520);
+    }
+  }
+
+  function toggleRush() {
+    rushOn = !rushOn;
+    const btn = document.getElementById("btnRush");
+    const meter = document.getElementById("rushMeterWrap");
+    btn.setAttribute("aria-pressed", rushOn ? "true" : "false");
+    btn.textContent = rushOn ? "Rush pace: On" : "Rush pace: Off";
+    meter.style.display = rushOn ? "block" : "none";
+    if (paceTimer) clearInterval(paceTimer);
+    if (rushOn) {
+      paceVal = 0;
+      paceTimer = setInterval(() => {
+        paceVal += 2.5;
+        if (paceVal >= 100) {
+          paceVal = 0;
+          document.getElementById("paceNote").textContent = "Take a breath — safe food beats speed.";
+        }
+        document.getElementById("paceFill").style.width = paceVal + "%";
+      }, 400);
+    }
+    Shell.chimeTap();
+  }
+
+  function startLevel(lvl) {
+    level = lvl;
+    cleanChecks = 0;
+    tickets = buildRound(lvl);
+    loadTicket(0);
+  }
+
+  function setupZone(elId, zone) {
+    const el = document.getElementById(elId);
+    el.addEventListener("click", () => placeOnZone(zone));
+    el.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        placeOnZone(zone);
+      }
+    });
+    el.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      el.classList.add("drag-over");
+    });
+    el.addEventListener("dragleave", () => el.classList.remove("drag-over"));
+    el.addEventListener("drop", (e) => {
+      e.preventDefault();
+      el.classList.remove("drag-over");
+      const id = e.dataTransfer.getData("text/plain") || selectedId;
+      placeOnZone(zone, id);
+    });
+  }
+
+  function boot() {
+    Shell.init(startLevel);
+    document.getElementById("btnWash").addEventListener("click", () => {
+      handsWashed = true;
+      setHint("Hands washed. Now check the ticket and build the tray safely.", true);
+      Shell.chimeTap();
+      render();
+    });
+    document.getElementById("btnSupervisor").addEventListener("click", passToSupervisor);
+    document.getElementById("btnServe").addEventListener("click", serveTray);
+    document.getElementById("btnClearTray").addEventListener("click", () => {
+      trayHot = [];
+      trayCold = [];
+      selectedId = null;
+      setHint("Tray cleared.", false);
+      Shell.chimeTap();
+      render();
+    });
+    document.getElementById("btnRush").addEventListener("click", toggleRush);
+    document.getElementById("btnGoAgain").addEventListener("click", () => {
+      Shell.hideEnd();
+      startLevel(level);
+    });
+    setupZone("zoneHot", "hot");
+    setupZone("zoneCold", "cold");
+
+    document.addEventListener("keydown", (e) => {
+      if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+      if (e.key === "1") placeOnZone("hot");
+      else if (e.key === "2") placeOnZone("cold");
+    });
+
+    Shell.setActiveLevel("diamond");
+    startLevel("diamond");
+  }
+
+  window.__verifyOrderUp = () => {
+    const out = [];
+    for (const lvl of ["diamond", "triangle", "star"]) {
+      const r = buildRound(lvl);
+      const hasAllergy = r.some((t) => t.allergy !== null);
+      const allValid = r.every((t) => t.items.length >= 2 && t.items.some((x) => x.temp === "hot") && t.items.some((x) => x.temp === "cold"));
+      out.push({ lvl, count: r.length, hasAllergy, allValid });
+    }
+    return out;
+  };
+
+  return { boot };
+})();
+
+OrderApp.boot();
+
+</script>
+</body>
+</html>

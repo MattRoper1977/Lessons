@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Lesson resource">
+<meta name="creator" content="Lesson resource">
+<title>Bridge Budget</title>
+<style>
+
+:root {
+  --bg: #F4F6F8;
+  --surface: #FFFFFF;
+  --surface-alt: #EDF1F5;
+  --ink: #18222F;
+  --ink-soft: #435061;
+  --border: #C8D3DF;
+  --accent: #145D5A;
+  --accent-hover: #0E4543;
+  --accent-soft: #DFF1EF;
+  --warm: #B45F16;
+  --warm-soft: #FDF0E0;
+  --ok: #1D6843;
+  --ok-soft: #E1F2E8;
+  --focus: #1B5EE3;
+  --shadow: 0 2px 10px rgba(24, 34, 47, 0.08);
+  --fs: 18px;
+}
+
+body.cream {
+  --bg: #F5EFE2;
+  --surface: #FCF8EF;
+  --surface-alt: #EDE4D2;
+  --ink: #1E1C17;
+  --ink-soft: #4B453A;
+  --border: #D1C3AA;
+  --accent: #145955;
+  --accent-hover: #0D403D;
+  --accent-soft: #DCEBE7;
+  --warm: #A65812;
+  --warm-soft: #F7E6CC;
+  --ok: #1E633F;
+  --ok-soft: #DFEFE3;
+  --focus: #1851C4;
+  --shadow: 0 2px 10px rgba(45, 36, 20, 0.08);
+}
+
+body.big-text {
+  --fs: 21px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  font-style: normal;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: var(--fs);
+  line-height: 1.5;
+  text-align: left;
+  min-height: 100vh;
+}
+
+.app-shell {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 10px 16px 14px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px 14px;
+  box-shadow: var(--shadow);
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.app-title {
+  margin: 0;
+  font-size: 1.25em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.level-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface-alt);
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+
+.lvl-btn {
+  min-width: 46px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 1.15em;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.lvl-btn:hover {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+.lvl-btn.active {
+  background: var(--accent);
+  color: #FFFFFF;
+  border-color: var(--accent);
+}
+
+.tool-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 14px;
+  border-radius: 9px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.95em;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-decoration: none;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.btn:hover {
+  background: var(--surface-alt);
+  border-color: var(--ink-soft);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #FFFFFF;
+  border-color: var(--accent);
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.btn-warm {
+  background: var(--warm-soft);
+  color: var(--ink);
+  border-color: var(--warm);
+}
+
+.btn-warm:hover {
+  background: #F6DFC0;
+}
+
+.btn[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+button:focus-visible, a:focus-visible, [tabindex]:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.how-bar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--accent);
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 1em;
+  color: var(--ink);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.how-text {
+  margin: 0;
+  font-weight: 500;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  font-size: 0.95em;
+}
+
+.main-stage {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+
+.hint-box {
+  background: var(--warm-soft);
+  border: 1.5px solid var(--warm);
+  border-radius: 10px;
+  padding: 10px 14px;
+  color: var(--ink);
+  font-weight: 500;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+}
+
+.hint-box.calm-ok {
+  background: var(--ok-soft);
+  border-color: var(--ok);
+}
+
+.overlay-screen {
+  position: fixed;
+  inset: 0;
+  background: rgba(24, 34, 47, 0.52);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 60;
+}
+
+.overlay-screen.hidden {
+  display: none;
+}
+
+.overlay-card {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 24px 26px;
+  max-width: 620px;
+  width: 100%;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.overlay-card h2 {
+  margin: 0;
+  font-size: 1.4em;
+  color: var(--ink);
+}
+
+.overlay-card p {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.start-symbols {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.symbol-card {
+  min-height: 112px;
+  padding: 14px 10px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: inherit;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.symbol-card:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.symbol-glyph {
+  font-size: 2.2em;
+  line-height: 1;
+  color: var(--accent);
+}
+
+.symbol-meta {
+  font-size: 0.9em;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.end-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.end-actions .btn {
+  flex: 1 1 180px;
+  min-height: 50px;
+  font-size: 1.05em;
+}
+
+.activity-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.activity-link {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--ink);
+  text-decoration: none;
+  min-height: 64px;
+}
+
+.activity-link:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.activity-link.current {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.activity-link strong {
+  font-size: 1em;
+}
+
+.activity-link span {
+  font-size: 0.86em;
+  color: var(--ink-soft);
+}
+
+.app-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 4px 2px;
+  font-size: 0.88em;
+  color: var(--ink-soft);
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 720px) {
+  .start-symbols {
+    grid-template-columns: 1fr;
+  }
+  .activity-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+
+.n4-layout {
+  display: grid;
+  grid-template-columns: 1fr 350px;
+  gap: 16px;
+  align-items: start;
+}
+
+.stage-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+}
+
+.bridge-svg-wrap {
+  background: linear-gradient(180deg, #E8F1F8 0%, #F5F8FB 65%, #D9E8F2 100%);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+body.cream .bridge-svg-wrap {
+  background: linear-gradient(180deg, #EDE9DF 0%, #F7F2E7 65%, #DDE5E8 100%);
+}
+
+.bridge-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.bays-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+}
+
+.bay-card {
+  min-height: 66px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 2px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--ink);
+  text-align: left;
+  font-family: inherit;
+  font-size: 0.86em;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bay-card:hover {
+  border-color: var(--accent);
+}
+
+.bay-card.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.bay-card.sagged {
+  border-color: var(--warm);
+  background: var(--warm-soft);
+}
+
+.bay-card.safe {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+}
+
+.inspector-card {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 12px 14px;
+}
+
+.budget-meter {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+
+.budget-nums {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.budget-track {
+  height: 12px;
+  background: var(--surface);
+  border-radius: 99px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.budget-fill {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.2s ease, background 0.2s ease;
+}
+
+.budget-fill.over {
+  background: var(--warm);
+}
+
+.part-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.part-group-title {
+  margin: 0;
+  font-size: 0.92em;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.part-btns {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+
+.part-btn {
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 9px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.88em;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.part-btn:hover {
+  border-color: var(--accent);
+}
+
+.part-btn.chosen {
+  background: var(--accent);
+  color: #FFFFFF;
+  border-color: var(--accent);
+}
+
+.rules-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 0.82em;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+.rules-box ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+
+.test-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 960px) {
+  .n4-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="top-bar">
+    <div class="brand-group">
+      <h1 class="app-title">Bridge Budget</h1>
+      <div class="level-group" role="group" aria-label="Choose symbol">
+        <button type="button" class="lvl-btn" data-level-pick="diamond" aria-label="Diamond" aria-pressed="false" title="◆">◆</button>
+        <button type="button" class="lvl-btn" data-level-pick="triangle" aria-label="Triangle" aria-pressed="false" title="▲">▲</button>
+        <button type="button" class="lvl-btn" data-level-pick="star" aria-label="Star" aria-pressed="false" title="★">★</button>
+      </div>
+    </div>
+    <div class="tool-group">
+      <button type="button" class="btn" id="btnBigText" aria-pressed="false" title="Bigger text">Aa</button>
+      <button type="button" class="btn" id="btnTheme" aria-pressed="false">Cream page</button>
+      <button type="button" class="btn" id="btnSound" aria-pressed="false">Sound: Off</button>
+      <button type="button" class="btn" id="btnPickOther">Pick something else</button>
+    </div>
+  </header>
+
+  <div class="how-bar" role="region" aria-label="How it works">
+    <p class="how-text">How it works: Pick beams inside budget, then test the load.</p>
+    <div class="status-pill" id="statusPill"></div>
+  </div>
+
+  <main class="main-stage" id="mainStage">
+
+    <div class="n4-layout">
+      <section class="card stage-card" aria-label="Bridge test bench">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px">
+          <strong id="siteTitle">Site</strong>
+          <span id="cargoInfo" style="color:var(--ink-soft); font-size:0.92em"></span>
+        </div>
+
+        <div class="bridge-svg-wrap">
+          <svg class="bridge-svg" id="bridgeSvg" viewBox="0 0 800 245" role="img" aria-label="Bridge diagram"></svg>
+        </div>
+
+        <div class="bays-row" id="baysRow" role="group" aria-label="Select bridge bay to edit"></div>
+
+        <div class="hint-box" id="hintBox" role="status" aria-live="polite">
+          Pick a bay, choose a deck and optional triangle brace, then press Test load.
+        </div>
+
+        <div class="test-actions">
+          <button type="button" class="btn btn-primary" id="btnTest" style="flex:1">Test load</button>
+          <button type="button" class="btn" id="btnQuickTimber">Fill timber deck</button>
+          <button type="button" class="btn" id="btnClearBridge">Clear all</button>
+          <button type="button" class="btn" id="btnNextSite">Different crossing</button>
+        </div>
+      </section>
+
+      <aside class="card inspector-card" aria-label="Budget and beam parts">
+        <div class="budget-meter">
+          <div class="budget-nums">
+            <span id="spentTxt">Spent: £0</span>
+            <span id="leftTxt">Left: £0</span>
+          </div>
+          <div class="budget-track"><div class="budget-fill" id="budgetFill"></div></div>
+        </div>
+
+        <div class="part-group">
+          <p class="part-group-title" id="editingTitle">Editing Bay 1 — Deck beam</p>
+          <div class="part-btns" id="deckBtns"></div>
+        </div>
+
+        <div class="part-group">
+          <p class="part-group-title">Triangle bracing (cuts sag)</p>
+          <div class="part-btns" id="braceBtns"></div>
+        </div>
+
+        <div class="rules-box">
+          <strong>Bridge rules of thumb</strong>
+          <ul>
+            <li>Longer spans bend most in the middle bays.</li>
+            <li>Triangle braces make a bay much stiffer than flat beams alone.</li>
+            <li>After a test, swap one piece and test again.</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+
+  </main>
+
+  <footer class="app-footer">
+    <span>Made by Matt</span>
+    <span>Keys: Tab & Enter pick bays and beams</span>
+  </footer>
+</div>
+
+<div class="overlay-screen" id="startModal" role="dialog" aria-modal="true" aria-labelledby="startHeading">
+  <div class="overlay-card">
+    <h2 id="startHeading">Bridge Budget</h2>
+    <p>How it works: Pick beams inside budget, then test the load.</p>
+    <p>Pick a symbol to start. You can switch symbol any time.</p>
+    <div class="start-symbols">
+      <button type="button" class="symbol-card" data-level-pick="diamond" aria-label="Start with diamond">
+        <span class="symbol-glyph" aria-hidden="true">◆</span>
+        <span class="symbol-meta">3 bays</span>
+      </button>
+      <button type="button" class="symbol-card" data-level-pick="triangle" aria-label="Start with triangle">
+        <span class="symbol-glyph" aria-hidden="true">▲</span>
+        <span class="symbol-meta">4 bays</span>
+      </button>
+      <button type="button" class="symbol-card" data-level-pick="star" aria-label="Start with star">
+        <span class="symbol-glyph" aria-hidden="true">★</span>
+        <span class="symbol-meta">5 bays</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay-screen hidden" id="endModal" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+  <div class="overlay-card">
+    <h2 id="endTitle">Round complete</h2>
+    <div id="endDetail"></div>
+    <div class="end-actions">
+      <button type="button" class="btn btn-primary" id="btnGoAgain">Go again</button>
+
+      <button type="button" class="btn" id="btnEndOther">Pick something else</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay-screen hidden" id="otherModal" role="dialog" aria-modal="true" aria-labelledby="otherTitle">
+  <div class="overlay-card">
+    <h2 id="otherTitle">Pick something else</h2>
+    <p>Switch symbol above, or open another activity from this pack.</p>
+    <div class="activity-list">
+      <a class="activity-link" href="Circuit_Fixer.html"><strong>Circuit Fixer</strong><span>Turn wire tiles to light every lamp.</span></a>
+          <a class="activity-link" href="Order_Up.html"><strong>Order Up</strong><span>Follow kitchen safety steps for each ticket.</span></a>
+          <a class="activity-link" href="Code_Breaker.html"><strong>Code Breaker</strong><span>Crack the hidden symbol code from clues.</span></a>
+          <a class="activity-link current" href="Bridge_Budget.html"><strong>Bridge Budget (here)</strong><span>Build a strong span inside your budget.</span></a>
+          <a class="activity-link" href="Snow_Path.html"><strong>Snow Path</strong><span>Slide across the ice to reach the lantern.</span></a>
+          <a class="activity-link" href="Pixel_Studio.html"><strong>Pixel Studio</strong><span>Copy winter pixel pictures or draw your own.</span></a>
+<a class="activity-link" href="Loose_End_Challenges.html"><strong>See all ten challenges</strong><span>Four more to choose from.</span></a>
+    </div>
+    <div class="end-actions">
+      <button type="button" class="btn" id="btnCloseOther">Stay here</button>
+    </div>
+  </div>
+</div>
+
+<script>
+
+const Shell = (() => {
+  let soundEnabled = false;
+  let audioCtx = null;
+
+  function safeGet(key) {
+    try { return sessionStorage.getItem(key); } catch (e) { return null; }
+  }
+  function safeSet(key, val) {
+    try { sessionStorage.setItem(key, val); } catch (e) {}
+  }
+
+  function applyPrefs() {
+    const big = safeGet("mbm_big_text") === "1";
+    const cream = safeGet("mbm_cream") === "1";
+    document.body.classList.toggle("big-text", big);
+    document.body.classList.toggle("cream", cream);
+    const bigBtn = document.getElementById("btnBigText");
+    const themeBtn = document.getElementById("btnTheme");
+    if (bigBtn) bigBtn.setAttribute("aria-pressed", big ? "true" : "false");
+    if (themeBtn) {
+      themeBtn.setAttribute("aria-pressed", cream ? "true" : "false");
+      themeBtn.textContent = cream ? "Light page" : "Cream page";
+    }
+  }
+
+  function tone(freq, dur, vol) {
+    if (!soundEnabled) return;
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.value = freq || 440;
+      const now = audioCtx.currentTime;
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(vol || 0.06, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + (dur || 0.14));
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + (dur || 0.14) + 0.02);
+    } catch (e) {}
+  }
+
+  function chimeWin() {
+    tone(523.25, 0.16, 0.06);
+    setTimeout(() => tone(659.25, 0.18, 0.06), 110);
+    setTimeout(() => tone(783.99, 0.28, 0.07), 220);
+  }
+
+  function chimeTap() {
+    tone(380, 0.07, 0.04);
+  }
+
+  function chimeHint() {
+    tone(330, 0.12, 0.045);
+  }
+
+  function init(onLevelPick) {
+    applyPrefs();
+    const bigBtn = document.getElementById("btnBigText");
+    const themeBtn = document.getElementById("btnTheme");
+    const soundBtn = document.getElementById("btnSound");
+    const pickerBtn = document.getElementById("btnPickOther");
+    const closePickerBtn = document.getElementById("btnCloseOther");
+    const otherModal = document.getElementById("otherModal");
+
+    if (bigBtn) {
+      bigBtn.addEventListener("click", () => {
+        const next = !document.body.classList.contains("big-text");
+        document.body.classList.toggle("big-text", next);
+        safeSet("mbm_big_text", next ? "1" : "0");
+        bigBtn.setAttribute("aria-pressed", next ? "true" : "false");
+        chimeTap();
+      });
+    }
+
+    if (themeBtn) {
+      themeBtn.addEventListener("click", () => {
+        const next = !document.body.classList.contains("cream");
+        document.body.classList.toggle("cream", next);
+        safeSet("mbm_cream", next ? "1" : "0");
+        themeBtn.setAttribute("aria-pressed", next ? "true" : "false");
+        themeBtn.textContent = next ? "Light page" : "Cream page";
+        chimeTap();
+      });
+    }
+
+    if (soundBtn) {
+      soundBtn.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        soundBtn.setAttribute("aria-pressed", soundEnabled ? "true" : "false");
+        soundBtn.textContent = soundEnabled ? "Sound: On" : "Sound: Off";
+        if (soundEnabled) chimeTap();
+      });
+    }
+
+    function openOther() {
+      if (otherModal) {
+        otherModal.classList.remove("hidden");
+        const first = otherModal.querySelector("a, button");
+        if (first) first.focus();
+      }
+    }
+
+    function closeOther() {
+      if (otherModal) otherModal.classList.add("hidden");
+    }
+
+    if (pickerBtn) pickerBtn.addEventListener("click", openOther);
+    if (closePickerBtn) closePickerBtn.addEventListener("click", closeOther);
+    if (otherModal) {
+      otherModal.addEventListener("click", (e) => {
+        if (e.target === otherModal) closeOther();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !otherModal.classList.contains("hidden")) {
+          closeOther();
+        }
+      });
+    }
+
+    document.querySelectorAll("[data-level-pick]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const lvl = btn.getAttribute("data-level-pick");
+        setActiveLevel(lvl);
+        hideStart();
+        hideEnd();
+        chimeTap();
+        onLevelPick(lvl);
+      });
+    });
+
+    const endOther = document.getElementById("btnEndOther");
+    if (endOther) {
+      endOther.addEventListener("click", () => {
+        hideEnd();
+        openOther();
+      });
+    }
+
+    return { openOther, closeOther };
+  }
+
+  function setActiveLevel(lvl) {
+    document.querySelectorAll(".lvl-btn").forEach((b) => {
+      const isMatch = b.getAttribute("data-level-pick") === lvl;
+      b.classList.toggle("active", isMatch);
+      b.setAttribute("aria-pressed", isMatch ? "true" : "false");
+    });
+  }
+
+  function hideStart() {
+    const el = document.getElementById("startModal");
+    if (el) el.classList.add("hidden");
+  }
+
+  function showEnd(title, detailHtml) {
+    const el = document.getElementById("endModal");
+    const t = document.getElementById("endTitle");
+    const d = document.getElementById("endDetail");
+    if (t) t.textContent = title;
+    if (d) d.innerHTML = detailHtml;
+    if (el) {
+      el.classList.remove("hidden");
+      const again = document.getElementById("btnGoAgain");
+      if (again) again.focus();
+    }
+    chimeWin();
+  }
+
+  function hideEnd() {
+    const el = document.getElementById("endModal");
+    if (el) el.classList.add("hidden");
+  }
+
+  function shuffle(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    return copy;
+  }
+
+  return { init, setActiveLevel, hideStart, showEnd, hideEnd, tone, chimeTap, chimeHint, chimeWin, shuffle };
+})();
+
+
+const BRIDGE_SCENARIOS = {"diamond":[{"name":"Creek Footbridge","bays":3,"load":0.72,"budget":66,"cargo":"Parcel trolley"},{"name":"Mill Stream Crossing","bays":3,"load":0.85,"budget":70,"cargo":"Winter firewood cart"},{"name":"Orchard Ditch","bays":3,"load":0.96,"budget":86,"cargo":"Tool barrow"}],"triangle":[{"name":"Canal Lock Span","bays":4,"load":0.6,"budget":98,"cargo":"Supply van"},{"name":"Frost Gorge Path","bays":4,"load":0.68,"budget":116,"cargo":"Salt spreader"},{"name":"Old Rail Siding","bays":4,"load":0.76,"budget":134,"cargo":"Generator trailer"}],"star":[{"name":"Valley Viaduct","bays":5,"load":0.44,"budget":130,"cargo":"Light grit lorry"},{"name":"Quarry Cut","bays":5,"load":0.5,"budget":152,"cargo":"Timber wagon"},{"name":"Ice River Span","bays":5,"load":0.56,"budget":170,"cargo":"Mobile workshop"},{"name":"High Ridge Crossing","bays":5,"load":0.62,"budget":190,"cargo":"Heavy supply van"}]};
+
+const BridgeApp = (() => {
+  const DECKS = [
+    { id: "none", label: "Empty gap", cost: 0, str: 0 },
+    { id: "timber", label: "Timber beam", cost: 10, str: 1.0 },
+    { id: "steel", label: "Steel I-beam", cost: 24, str: 1.85 },
+  ];
+  const BRACES = [
+    { id: "none", label: "No brace", cost: 0, mult: 1.0 },
+    { id: "triangle", label: "Triangle truss", cost: 14, mult: 2.35 },
+    { id: "heavy", label: "Double triangle truss", cost: 26, mult: 3.3 },
+  ];
+
+  let level = "diamond";
+  let deck = [];
+  let deckPos = 0;
+  let scenario = null;
+  let bays = [];
+  let selectedBay = 0;
+  let lastResult = null;
+  let testing = false;
+  let animFrame = null;
+  let cartX = 52;
+  let passedCount = 0;
+
+  function deckObj(id) { return DECKS.find((d) => d.id === id) || DECKS[0]; }
+  function braceObj(id) { return BRACES.find((b) => b.id === id) || BRACES[0]; }
+
+  function computeCost() {
+    return bays.reduce((sum, b) => sum + deckObj(b.deck).cost + braceObj(b.brace).cost, 0);
+  }
+
+  function evaluatePhysics(bayList, load) {
+    const N = bayList.length;
+    const sags = [];
+    for (let i = 0; i < N; i++) {
+      const b = bayList[i];
+      if (b.deck === "none") {
+        sags.push(9.9);
+        continue;
+      }
+      const x = i + 0.5;
+      const moment = x * (N - x);
+      let nbrBraced = 0;
+      if (i > 0 && bayList[i - 1].brace !== "none") nbrBraced++;
+      if (i < N - 1 && bayList[i + 1].brace !== "none") nbrBraced++;
+      const cap = deckObj(b.deck).str * (braceObj(b.brace).mult + 0.15 * nbrBraced);
+      sags.push((load * moment) / cap);
+    }
+    const failIdx = sags.findIndex((s) => s > 1.0);
+    return { ok: failIdx === -1, failIdx, sags };
+  }
+
+  function setHint(text, ok) {
+    const box = document.getElementById("hintBox");
+    box.textContent = text;
+    box.classList.toggle("calm-ok", Boolean(ok));
+  }
+
+  function renderSvg(activeCartX, activeSags, stopBay) {
+    const svg = document.getElementById("bridgeSvg");
+    const N = scenario.bays;
+    const spanLeft = 110;
+    const spanRight = 690;
+    const bayW = (spanRight - spanLeft) / N;
+    const deckY = 162;
+
+    let out = "";
+    // Distant hills & calm winter water
+    out += '<path d="M0 150 Q180 98 380 138 T800 125 V245 H0 Z" fill="#C9DAE8" opacity="0.55"/>';
+    out += '<rect x="0" y="206" width="800" height="39" fill="#7FA9C9" opacity="0.55"/>';
+    out += '<path d="M120 222 Q200 216 280 222 T440 222 T600 222 T740 222" fill="none" stroke="#FFFFFF" stroke-width="2" opacity="0.55"/>';
+
+    // Stone abutments
+    out += `<rect x="0" y="${deckY}" width="${spanLeft}" height="83" fill="#5D6B78"/>`;
+    out += `<rect x="0" y="${deckY - 6}" width="${spanLeft + 4}" height="12" rx="3" fill="#414D58"/>`;
+    out += `<rect x="${spanRight}" y="${deckY}" width="${800 - spanRight}" height="83" fill="#5D6B78"/>`;
+    out += `<rect x="${spanRight - 4}" y="${deckY - 6}" width="${800 - spanRight + 4}" height="12" rx="3" fill="#414D58"/>`;
+
+    // Bays
+    for (let i = 0; i < N; i++) {
+      const x1 = spanLeft + i * bayW;
+      const x2 = x1 + bayW;
+      const xm = (x1 + x2) / 2;
+      const b = bays[i];
+      const sagRatio = activeSags ? activeSags[i] : 0;
+      const dip = activeSags && b.deck !== "none" ? Math.min(26, sagRatio * 12) : 0;
+      const isSel = i === selectedBay;
+      const isFail = stopBay === i;
+
+      // Selection highlight backdrop
+      if (isSel) {
+        out += `<rect x="${x1 + 3}" y="82" width="${bayW - 6}" height="110" rx="8" fill="#145D5A" opacity="0.10" stroke="#145D5A" stroke-width="2" stroke-dasharray="6 4"/>`;
+      }
+
+      // Truss / Triangle brace
+      if (b.brace === "none") {
+        out += `<path d="M${x1 + 8} ${deckY} L${xm} ${deckY - 56} L${x2 - 8} ${deckY}" fill="none" stroke="#8C9CAD" stroke-width="2" stroke-dasharray="5 5" opacity="0.5"/>`;
+      } else if (b.brace === "triangle") {
+        const col = isFail ? "#B45F16" : "#1C6B66";
+        out += `<path d="M${x1 + 4} ${deckY + dip * 0.4} L${xm} ${deckY - 58 + dip} L${x2 - 4} ${deckY + dip * 0.4}" fill="none" stroke="${col}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>`;
+        out += `<line x1="${xm}" y1="${deckY - 56 + dip}" x2="${xm}" y2="${deckY + dip}" stroke="${col}" stroke-width="4"/>`;
+        out += `<circle cx="${xm}" cy="${deckY - 58 + dip}" r="5" fill="#18222F"/>`;
+      } else if (b.brace === "heavy") {
+        const col = isFail ? "#B45F16" : "#1D3C5C";
+        out += `<path d="M${x1 + 4} ${deckY + dip * 0.4} L${x1 + 12} ${deckY - 64 + dip} L${x2 - 12} ${deckY - 64 + dip} L${x2 - 4} ${deckY + dip * 0.4}" fill="none" stroke="${col}" stroke-width="7" stroke-linejoin="round"/>`;
+        out += `<line x1="${x1 + 4}" y1="${deckY + dip * 0.4}" x2="${xm}" y2="${deckY - 64 + dip}" stroke="${col}" stroke-width="5"/>`;
+        out += `<line x1="${x2 - 4}" y1="${deckY + dip * 0.4}" x2="${xm}" y2="${deckY - 64 + dip}" stroke="${col}" stroke-width="5"/>`;
+        out += `<line x1="${x1 + 12}" y1="${deckY - 64 + dip}" x2="${xm}" y2="${deckY + dip}" stroke="${col}" stroke-width="4.5"/>`;
+        out += `<line x1="${x2 - 12}" y1="${deckY - 64 + dip}" x2="${xm}" y2="${deckY + dip}" stroke="${col}" stroke-width="4.5"/>`;
+        out += `<circle cx="${x1 + 12}" cy="${deckY - 64 + dip}" r="4.5" fill="#18222F"/>`;
+        out += `<circle cx="${x2 - 12}" cy="${deckY - 64 + dip}" r="4.5" fill="#18222F"/>`;
+      }
+
+      // Deck beam
+      if (b.deck === "none") {
+        out += `<rect x="${x1 + 4}" y="${deckY}" width="${bayW - 8}" height="16" rx="4" fill="none" stroke="#8C9CAD" stroke-width="2" stroke-dasharray="6 5"/>`;
+      } else {
+        const beamCol = isFail ? "#C96A1B" : (b.deck === "timber" ? "#9E6B3B" : "#3E5366");
+        const beamTop = isFail ? "#F3A75D" : (b.deck === "timber" ? "#C28B55" : "#647C91");
+        out += `<path d="M${x1 + 2} ${deckY + 6} Q${xm} ${deckY + 6 + dip * 1.5} ${x2 - 2} ${deckY + 6}" fill="none" stroke="${beamCol}" stroke-width="16" stroke-linecap="round"/>`;
+        out += `<path d="M${x1 + 4} ${deckY + 3} Q${xm} ${deckY + 3 + dip * 1.5} ${x2 - 4} ${deckY + 3}" fill="none" stroke="${beamTop}" stroke-width="4" stroke-linecap="round"/>`;
+      }
+
+      // Bay label and stress readout
+      out += `<text x="${xm}" y="202" text-anchor="middle" font-size="14" font-weight="700" fill="#1E2A36">Bay ${i + 1}</text>`;
+      if (activeSags && b.deck !== "none") {
+        const pct = Math.round(sagRatio * 100);
+        const col = sagRatio > 1.0 ? "#A64B00" : "#1D6843";
+        out += `<text x="${xm}" y="74" text-anchor="middle" font-size="14" font-weight="700" fill="${col}">${pct}% load</text>`;
+      }
+    }
+
+    // Wheeled load trolley
+    let cartDip = 0;
+    if (activeCartX >= spanLeft && activeCartX <= spanRight && activeSags) {
+      const bi = Math.min(N - 1, Math.max(0, Math.floor((activeCartX - spanLeft) / bayW)));
+      if (bays[bi].deck !== "none") {
+        cartDip = Math.min(26, activeSags[bi] * 12) * 0.9;
+      }
+    }
+    const cy = deckY - 12 + cartDip;
+    out += `<g transform="translate(${activeCartX}, ${cy})">
+      <rect x="-26" y="-26" width="52" height="22" rx="5" fill="#145D5A" stroke="#0D3C3A" stroke-width="2"/>
+      <rect x="-18" y="-36" width="24" height="12" rx="3" fill="#E6A832" stroke="#9A6B12" stroke-width="2"/>
+      <circle cx="-15" cy="0" r="8" fill="#2A343E" stroke="#FFFFFF" stroke-width="2"/>
+      <circle cx="15" cy="0" r="8" fill="#2A343E" stroke="#FFFFFF" stroke-width="2"/>
+    </g>`;
+
+    svg.innerHTML = out;
+  }
+
+  function renderControls() {
+    const spent = computeCost();
+    const left = scenario.budget - spent;
+    document.getElementById("siteTitle").textContent = `${scenario.name} (${scenario.bays} bays)`;
+    document.getElementById("cargoInfo").textContent = `Test load: ${scenario.cargo}`;
+    document.getElementById("spentTxt").textContent = `Spent: £${spent}`;
+    document.getElementById("leftTxt").textContent = left >= 0 ? `Left: £${left} of £${scenario.budget}` : `Over by £${-left}`;
+    const pct = Math.min(100, Math.round((spent / scenario.budget) * 100));
+    const fill = document.getElementById("budgetFill");
+    fill.style.width = pct + "%";
+    fill.classList.toggle("over", left < 0);
+
+    document.getElementById("statusPill").textContent = `${scenario.name} · Budget £${scenario.budget} · Passed: ${passedCount}`;
+
+    // Bays strip
+    const row = document.getElementById("baysRow");
+    row.innerHTML = "";
+    bays.forEach((b, i) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "bay-card";
+      if (i === selectedBay) btn.classList.add("selected");
+      if (lastResult && lastResult.sags[i] > 1.0 && b.deck !== "none") btn.classList.add("sagged");
+      else if (lastResult && lastResult.ok) btn.classList.add("safe");
+      const cost = deckObj(b.deck).cost + braceObj(b.brace).cost;
+      btn.innerHTML = `
+        <strong>Bay ${i + 1} (£${cost})</strong>
+        <span>${deckObj(b.deck).label}</span>
+        <span style="color:var(--ink-soft)">${braceObj(b.brace).label}</span>
+      `;
+      btn.addEventListener("click", () => {
+        if (testing) return;
+        selectedBay = i;
+        Shell.chimeTap();
+        renderAll();
+      });
+      row.appendChild(btn);
+    });
+
+    // Part selectors for selectedBay
+    const cur = bays[selectedBay];
+    document.getElementById("editingTitle").textContent = `Editing Bay ${selectedBay + 1} — Deck beam`;
+
+    const deckWrap = document.getElementById("deckBtns");
+    deckWrap.innerHTML = "";
+    DECKS.forEach((d) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "part-btn" + (cur.deck === d.id ? " chosen" : "");
+      btn.innerHTML = `<span>${d.label}</span><span>£${d.cost}</span>`;
+      btn.addEventListener("click", () => {
+        if (testing) return;
+        cur.deck = d.id;
+        if (d.id === "none") cur.brace = "none";
+        lastResult = null;
+        cartX = 52;
+        Shell.chimeTap();
+        renderAll();
+      });
+      deckWrap.appendChild(btn);
+    });
+
+    const braceWrap = document.getElementById("braceBtns");
+    braceWrap.innerHTML = "";
+    BRACES.forEach((br) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "part-btn" + (cur.brace === br.id ? " chosen" : "");
+      btn.innerHTML = `<span>${br.label}</span><span>£${br.cost}</span>`;
+      btn.addEventListener("click", () => {
+        if (testing) return;
+        if (cur.deck === "none" && br.id !== "none") cur.deck = "timber";
+        cur.brace = br.id;
+        lastResult = null;
+        cartX = 52;
+        Shell.chimeTap();
+        renderAll();
+      });
+      braceWrap.appendChild(btn);
+    });
+  }
+
+  function renderAll() {
+    renderControls();
+    renderSvg(cartX, lastResult ? lastResult.sags : null, lastResult && !lastResult.ok ? lastResult.failIdx : -1);
+  }
+
+  function runTest() {
+    if (testing) return;
+    const spent = computeCost();
+    if (bays.some((b) => b.deck === "none")) {
+      const emptyIdx = bays.findIndex((b) => b.deck === "none");
+      selectedBay = emptyIdx;
+      setHint(`Bay ${emptyIdx + 1} still has a gap. Place a timber or steel beam across every bay first.`, false);
+      Shell.chimeHint();
+      renderAll();
+      return;
+    }
+    if (spent > scenario.budget) {
+      setHint(`Your bridge costs £${spent}, which is £${spent - scenario.budget} over the £${scenario.budget} budget. Swap one part to a cheaper option.`, false);
+      Shell.chimeHint();
+      return;
+    }
+
+    const res = evaluatePhysics(bays, scenario.load);
+    testing = true;
+    setHint("Rolling the test load across your bridge...", false);
+
+    const spanLeft = 110;
+    const spanRight = 690;
+    const bayW = (spanRight - spanLeft) / scenario.bays;
+    const targetX = res.ok ? 746 : (spanLeft + (res.failIdx + 0.5) * bayW);
+
+    cartX = 52;
+    const step = () => {
+      cartX += 7;
+      if (cartX >= targetX) {
+        cartX = targetX;
+        testing = false;
+        lastResult = res;
+        if (res.ok) {
+          passedCount++;
+          const saved = scenario.budget - spent;
+          setHint(`Load crossed safely! Spent £${spent} of £${scenario.budget} (£${saved} under budget).`, true);
+          renderAll();
+          setTimeout(() => {
+            Shell.showEnd(
+              "Bridge passed the test",
+              `<p><strong>${scenario.name}</strong> carried the ${scenario.cargo.toLowerCase()} safely.</p><p>Spent <strong>£${spent}</strong> out of <strong>£${scenario.budget}</strong> (£${saved} saved).</p>`
+            );
+          }, 360);
+        } else {
+          const fi = res.failIdx;
+          selectedBay = fi;
+          const pct = Math.round(res.sags[fi] * 100);
+          const suggestion = bays[fi].brace === "none"
+            ? "Try adding a Triangle truss to that bay."
+            : (bays[fi].deck === "timber"
+              ? "Try swapping that bay to a Steel I-beam or Double triangle truss."
+              : "Try bracing the bay next to it as well to share the load.");
+          setHint(`Bay ${fi + 1} sagged (${pct}% load), so the trolley braked safely. ${suggestion}`, false);
+          Shell.chimeHint();
+          renderAll();
+        }
+        return;
+      }
+      renderSvg(cartX, res.sags, -1);
+      animFrame = requestAnimationFrame(step);
+    };
+    animFrame = requestAnimationFrame(step);
+  }
+
+  function loadScenario(pos) {
+    if (animFrame) cancelAnimationFrame(animFrame);
+    testing = false;
+    deckPos = pos % deck.length;
+    scenario = deck[deckPos];
+    bays = Array.from({ length: scenario.bays }, () => ({ deck: "none", brace: "none" }));
+    selectedBay = 0;
+    lastResult = null;
+    cartX = 52;
+    setHint("Place a beam on each bay inside budget, then press Test load.", false);
+    renderAll();
+  }
+
+  function startLevel(lvl) {
+    level = lvl;
+    deck = Shell.shuffle(BRIDGE_SCENARIOS[lvl]);
+    loadScenario(0);
+  }
+
+  function boot() {
+    Shell.init(startLevel);
+    document.getElementById("btnTest").addEventListener("click", runTest);
+    document.getElementById("btnQuickTimber").addEventListener("click", () => {
+      if (testing) return;
+      bays.forEach((b) => { if (b.deck === "none") b.deck = "timber"; });
+      lastResult = null;
+      cartX = 52;
+      setHint("Timber deck laid across the gap. Add bracing where needed, then test.", false);
+      Shell.chimeTap();
+      renderAll();
+    });
+    document.getElementById("btnClearBridge").addEventListener("click", () => {
+      if (testing) return;
+      bays = Array.from({ length: scenario.bays }, () => ({ deck: "none", brace: "none" }));
+      lastResult = null;
+      cartX = 52;
+      setHint("Bridge cleared.", false);
+      Shell.chimeTap();
+      renderAll();
+    });
+    document.getElementById("btnNextSite").addEventListener("click", () => {
+      Shell.chimeTap();
+      loadScenario(deckPos + 1);
+    });
+    document.getElementById("btnGoAgain").addEventListener("click", () => {
+      Shell.hideEnd();
+      loadScenario(deckPos + 1);
+    });
+
+    Shell.setActiveLevel("diamond");
+    startLevel("diamond");
+  }
+
+  window.__verifyBridge = () => {
+    const choices = [];
+    for (const d of ["timber", "steel"]) {
+      for (const br of ["none", "triangle", "heavy"]) choices.push({ deck: d, brace: br });
+    }
+    const results = [];
+    for (const lvl of ["diamond", "triangle", "star"]) {
+      for (const s of BRIDGE_SCENARIOS[lvl]) {
+        let minCost = 9999;
+        let countOk = 0;
+        const cur = new Array(s.bays);
+        function dfs(idx) {
+          if (idx === s.bays) {
+            const cost = cur.reduce((a, b) => a + deckObj(b.deck).cost + braceObj(b.brace).cost, 0);
+            if (cost <= s.budget) {
+              const r = evaluatePhysics(cur, s.load);
+              if (r.ok) {
+                countOk++;
+                if (cost < minCost) minCost = cost;
+              }
+            }
+            return;
+          }
+          for (const ch of choices) {
+            cur[idx] = ch;
+            dfs(idx + 1);
+          }
+        }
+        dfs(0);
+        results.push({ lvl, name: s.name, budget: s.budget, minCost, countOk, ok: countOk >= 5 });
+      }
+    }
+    return results;
+  };
+
+  return { boot };
+})();
+
+BridgeApp.boot();
+
+</script>
+</body>
+</html>
