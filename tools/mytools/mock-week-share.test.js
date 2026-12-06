@@ -66,6 +66,15 @@ let fails = 0; const check = (n, g, w) => { const ok = JSON.stringify(g) === JSO
   check('Board Club sits on the twelve relaxed slots and not on Thu 10', bc, ['07 P4', '07 P5', '07 P6', '08 P4', '08 P5', '09 P3', '09 P4', '09 P5', '09 P6', '11 P3', '14 P3', '14 P5']);
   check('Board Club is one tap from the Finished early line, in this repository', [await p.evaluate(() => { const a = document.getElementById('mbmMockWeekBoardClub'); return a && a.closest('#mbmMockWeekLoose') && a.getAttribute('href'); }), fs.existsSync(path.join(REPO, 'Revision/Autumn_2_2026-27/Mock_week/Board_Club.html'))], ['https://madebymatt.uk/Lessons/Revision/Autumn_2_2026-27/Mock_week/Board_Club.html', true]);
 
+  // topic checks and assessments: share at the start of the slot
+  await p.click('#mbmMockWeekDays button[data-day="2026-12-07"]'); await p.waitForTimeout(100);
+  const warn = await p.evaluate(() => { const D = window.__mbmMockWeek.data; const r = D.days['2026-12-07'].find(x => /assessment/.test(x.kind) && x.l);
+    if (!r) return 'no live assessment row';
+    const li = Array.from(document.querySelectorAll('#mbmMockWeek li')).find(li => Array.from(li.querySelectorAll('a')).some(a => a.getAttribute('href') === r.l));
+    if (!li) return 'row not shown'; li.querySelector('button.mw-sharebtn').click(); return document.getElementById('mbmMockWeekShareMsg').textContent; });
+  check('a check or assessment says to share it when the slot starts', warn, 'Share this when the slot starts: the answers show on its end screen.');
+  await p.evaluate(() => document.getElementById('mbmMockWeekShareClose').click());
+
   // the short address
   const red = fs.readFileSync(path.join(REPO, 'extra/index.html'), 'utf8');
   check('the short address page sends pupils to the loose-end page, which is in this repository',
