@@ -3626,7 +3626,7 @@ CATALOGUE_PINS = {
         "kits/class_tools/Class_names.html": "cfa0c8754c8f46168afa85e575ed21720f3131b5f99fcbf75a84c7e49fe7e071",
         "kits/class_tools/Class_record.html": "17c0a2fbd13d0b07cd6b2df2e6dfb768922c9bae6b045bc7839f9a90e27c26ba",
         "kits/class_tools/How_to_use.html": "d7752357380c632a86fb194ee24b46e39fb827daffbd433dbe733b1cca2f795f",
-        "kits/class_tools/My_tools.html": "27c4e86201a91cf02205f49441403ad7f40038b03180831010b06deacc077dd8",
+        "kits/class_tools/My_tools.html": "28f089c07990b393bda0980fc262f68c65dce66df97c09973a6340cbf0acfb96",
         "kits/class_tools/Practical_log.html": "7cc474f80f6efabb12e545ea0f959125eb1033a3edbca123816888368028ae2e",
         "kits/class_tools/Requests.html": "bc6a096e1655d020b6cf45d420569422a5cf84b284d25c6f7f3814850bdd9a92",
         "kits/class_tools/Missed_last_week.html": "e855bcb4e41082039731fc6d79a04390139a354463477fa14cf88ab0eea68743",
@@ -3676,7 +3676,7 @@ CATALOGUE_PINS = {
         "kits/class_tools/Pupil_overview.html": "e29a672a53fa91aea48d4f1b929f7535a76eb9ba58744cbd15d4e7e09369a37c",
         "kits/class_tools/term_pack_A2.json": "8187b250d42f2910ae3f482bc6b69a5179e1279ad7e1db3dc67c50c7e4f62c08",
         "kits/class_tools/my_tools_sw.js": "4e67e10cfe76f7f333d50ffddb3ef9f04962f24eb762ba45d9d158560130d392",
-        "kits/class_tools/drive_oauth_callback.html": "25dd28e36a828964665d707ecd2f6a8074a5f8ab0196746a81d92ad63360fca5",
+        "kits/class_tools/drive_oauth_callback.html": "9c65c4dcfdcf7f310de632f775ff5bfe7f98ce7f899a9207e1bb2d4a8555d782",
         "2 Physics 10/L2c_Ohms_Law_PhET_Take2 (1).html": "48e12e89b4377bae06c64543bc687068c9c9fab44aeb8df5ad5492237aa63098",
         "5_6 Local Choice/Rivers/L1b_Your_River_Your_Home.html": "0214768965079f1687ab605f90f41489223201cea3d79b5301ecf99f1641c573",
         "Art/BUILD_BRONZE_W1-W7_2026-27/BUILD_Art_Bronze_W1_What_Getting_Better_Would_Look_Like.html": "b6d37613e4ec6e4f5a763b19a3038624cb704a91f24c444c6a790b83de7230a6",
@@ -4467,7 +4467,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # Re-cut 2026-11-13 (pin edit on this branch, made by the ruling side at the owner's word): the carrier moves to Site main 80069b0f, the merge of Site #639 (admission of the class tools tabs and books update with a home-screen manifest and three icons); no other line of the caller file changes.
 # Re-cut 2026-11-13 (second pin edit of the day, made by the ruling side at the owner's word): the carrier moves to Site main db52baa4, the merge of Site #641 (admission of the class tools prompt studio on three unlisted staff pages), carrying Site #640; no other line of the caller file changes.
 # Re-cut 2026-11-14 (pin edit on this branch, made at the owner's word): the carrier moves to Site main 2f12d3cf, the merge of Site #642 (security hardening and transition admission pairs); no other line of the caller file changes.
-    "lessons": "11a2b7f5b178a74fba18d0c827dba5d938306fa0bc08fab60420770aa6c01123",
+    "lessons": "8e8b3d9ded600f7175b982d01b132f86958d099c75ea2b6cc1219155ecfcceed",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
