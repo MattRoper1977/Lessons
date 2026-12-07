@@ -1453,26 +1453,85 @@ html[data-theme="dark"] .nav-tab[aria-selected="true"] { color: #06292D; }
 }
 </style>
 
+<style id="mbmSlimHeaderStyle">
+/* Slim top bar: one row on a laptop (title, four tabs, Sync, Shield, Jump, Board, More). Everything else is in More. */
+header.app-header.mbm-slim{padding:6px 12px!important}
+.mbm-slim .top-bar{display:flex;flex-wrap:nowrap;align-items:center;gap:10px;margin:0}
+.mbm-slim .title-cluster{display:flex;flex-direction:column;align-items:flex-start;gap:1px;flex:0 0 auto;flex-wrap:nowrap}
+.mbm-slim h1{font-size:20px;line-height:1.15;margin:0;white-space:nowrap}
+.mbm-slim .title-cluster .net-pill{font-size:11.5px;line-height:1.45;padding:0 7px;min-height:0;white-space:nowrap}
+.mbm-slim .workspace-nav{flex:1 1 auto;min-width:0;grid-template-columns:repeat(4,minmax(0,1fr))!important;margin:0!important}
+.mbm-slim .workspace-nav .nav-tab{white-space:nowrap;padding:6px 4px!important}
+.mbm-slim .top-controls{flex:0 0 auto;flex-wrap:nowrap;position:relative}
+.mbm-slim .top-controls > button{white-space:nowrap}
+#mbmMoreBtn[aria-expanded="true"]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.mbm-slim .top-controls:has(#mbmDriveLiveChip[data-state="reconnect"]) #mbmMoreBtn::after,
+.mbm-slim .top-controls:has(#mbmDriveLiveChip[data-state="offline"]) #mbmMoreBtn::after,
+.mbm-slim .top-controls:has(#mbmDriveLiveChip[data-state="unlock"]) #mbmMoreBtn::after{content:" •";color:var(--miss);font-weight:900}
+#mbmMoreMenu{position:absolute;right:0;top:calc(100% + 8px);z-index:40;width:min(300px,92vw);max-height:calc(100vh - 90px);overflow:auto;
+  background:var(--bg);border:2px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(15,23,42,.22);padding:10px;display:grid;gap:7px}
+#mbmMoreMenu[hidden]{display:none}
+#mbmMoreMenu > button{width:100%;min-height:44px!important;text-align:left;justify-content:flex-start;font-size:15px!important;padding:6px 12px!important;border-radius:10px!important;white-space:normal}
+#mbmMoreMenu .show-wrap{padding:4px 2px;justify-content:space-between}
+#mbmMoreMenu .show-wrap select{min-height:44px;flex:1 1 auto}
+header.mbm-slim > #pageTourHelp{display:none}
+#mbmContextBar{margin:0 0 10px}
+.mbm-off-tab{display:none!important}
+@media (min-width:641px){html{scroll-padding-top:calc(var(--mbm-head-h,78px) + 14px)}}
+@media (max-width:980px){
+  .mbm-slim .top-bar{flex-wrap:wrap;row-gap:6px}
+  .mbm-slim .title-cluster{flex-direction:row;align-items:center;gap:6px}
+  .mbm-slim .top-controls{margin-left:auto}
+  .mbm-slim .workspace-nav{order:3;flex:1 0 100%}
+}
+@media (max-width:480px){
+  .mbm-slim .title-cluster{flex-direction:column;align-items:flex-start;gap:0}
+  .mbm-slim .workspace-nav{gap:4px!important}
+  .mbm-slim .workspace-nav .nav-tab{font-size:13px!important;padding:4px 2px!important;white-space:normal;line-height:1.15}
+  .mbm-slim .top-controls{gap:4px}
+  .mbm-slim .top-controls > button{padding:6px 8px;font-size:14px}
+  /* The projector board is a laptop job; on a phone it stays reachable from Jump. */
+  .mbm-slim .top-controls > #openBoardBtn{display:none}
+  .mbm-slim .top-controls{margin-left:0;width:100%}
+  .mbm-slim .top-controls > button{flex:1 1 auto}
+  #mbmContextBar{flex-wrap:nowrap!important;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+  #mbmContextBar > *{flex:0 0 auto}
+}
+/* Morning list: long runs of "Evidence owed" lines fold to the first three. */
+#c2MorningExceptions.mbm-ev-folded > .c2-exc-row.mbm-ev-extra{display:none}
+#c2MorningExceptions > .mbm-ev-more{margin:4px 0;min-height:44px;font-size:14.5px}
+</style>
 </head>
 <body>
 <main>
-<header class="app-header noprint">
+<header class="app-header noprint mbm-slim">
   <div class="top-bar" style="margin:0">
     <div class="title-cluster">
       <h1>My tools</h1>
       <span id="netBadge" class="net-pill" role="status" aria-live="polite">Saved on this device</span>
       <span id="offlineReadyPill" class="net-pill" role="status" aria-live="polite" hidden></span>
     </div>
+    <nav class="workspace-nav" role="tablist" aria-label="Classroom workspace views">
+      <button type="button" role="tab" class="nav-tab" id="tabBtnNow" data-ws-tab="now" aria-selected="true">⏱️ Now</button>
+      <button type="button" role="tab" class="nav-tab" id="tabBtnDay" data-ws-tab="day" aria-selected="false">📅 Day <span id="dayTabBadge" class="nav-dot" hidden>0</span></button>
+      <button type="button" role="tab" class="nav-tab" id="tabBtnAid" data-ws-tab="aid" aria-selected="false">🎯 Pupil aids</button>
+      <button type="button" role="tab" class="nav-tab" id="tabBtnTools" data-ws-tab="tools" aria-selected="false">🧰 All tools</button>
+    </nav>
     <div class="top-controls">
       <button type="button" id="headerLiveSyncBtn" class="aaa-sync-pill-btn" aria-label="Two-way device sync status and instant pull/push" title="Click to pull &amp; push latest sync across linked folder or sync file">🔄 Sync</button>
-      <button type="button" id="mbmDriveLiveChip" data-state="off" aria-label="Live Google Drive sync status">☁️ Live: Off</button>
       <button type="button" id="headerLockShieldBtn" class="aaa-shield-btn" aria-pressed="false" aria-label="Toggle classroom privacy shield (hides all names as Pupil N)" title="Instant classroom privacy shield: hides all names and cloud files on shared screens">🔒 Shield</button>
       <button type="button" id="openCmdPaletteBtn" aria-label="Open quick jump command palette (Ctrl+K)" title="Quick jump to any tool, pupil or action (Ctrl+K)">🔍 Jump</button>
       <button type="button" id="openBoardBtn" aria-label="Open projector-safe classroom board">Board</button>
-      <button type="button" id="mbmOpenGuideBtn" aria-label="Open inbuilt instructions and quick guide">📖 Guide</button>
-      <button type="button" id="mbmToggleTipsBtn" class="mbm-tips-toggle" aria-pressed="true" aria-label="Toggle hover explanations on buttons">💬 Tips: On</button>
-      <button type="button" id="mbmQuickThemeBtn" aria-label="Switch between Daylight Paper and Console Dark theme" data-tip="Switches instantly between Daylight Paper and Console Dark to match your Android Class Tools cockpit.">☀️ Paper</button>
-      <div class="show-wrap">
+      <button type="button" id="mbmMoreBtn" aria-haspopup="true" aria-expanded="false" aria-controls="mbmMoreMenu" aria-label="More: sync, theme, tips, names, Paperwork, School Cloud, help">☰ More</button>
+      <div id="mbmMoreMenu" role="group" aria-label="More controls" hidden>
+        <button type="button" class="nav-tab aaa-nav-jump" id="jumpPaperworkBtn" aria-label="Open Paperwork: weekly plan and IEDP">📋 Paperwork</button>
+        <button type="button" class="nav-tab aaa-nav-jump" id="jumpSchoolCloudBtn" aria-label="Open attached School Cloud folder viewer">☁️ School Cloud <span id="schoolCloudNavDot" class="nav-dot" hidden aria-hidden="true">✓</span></button>
+        <button type="button" id="mbmDriveLiveChip" data-state="off" aria-label="Live Google Drive sync status">☁️ Live: Off</button>
+        <button type="button" id="mbmOpenGuideBtn" aria-label="Open inbuilt instructions and quick guide">📖 Guide</button>
+        <button type="button" id="mbmMoreHelpBtn" aria-label="Help: show me round this page">? Help · Show me round</button>
+        <button type="button" id="mbmToggleTipsBtn" class="mbm-tips-toggle" aria-pressed="true" aria-label="Toggle hover explanations on buttons">💬 Tips: On</button>
+        <button type="button" id="mbmQuickThemeBtn" aria-label="Switch between Daylight Paper and Console Dark theme" data-tip="Switches instantly between Daylight Paper and Console Dark to match your Android Class Tools cockpit.">☀️ Paper</button>
+        <div class="show-wrap">
         <label for="showTags">Show</label>
         <select id="showTags" aria-label="Show pupils on screen as">
           <option value="initials">Initials</option>
@@ -1480,18 +1539,11 @@ html[data-theme="dark"] .nav-tab[aria-selected="true"] { color: #06292D; }
           <option value="number">Number</option>
         </select>
       </div>
+      </div>
     </div>
   </div>
-  <nav class="workspace-nav" role="tablist" aria-label="Classroom workspace views">
-    <button type="button" role="tab" class="nav-tab" id="tabBtnNow" data-ws-tab="now" aria-selected="true">⏱️ Now</button>
-    <button type="button" role="tab" class="nav-tab" id="tabBtnDay" data-ws-tab="day" aria-selected="false">📅 Day <span id="dayTabBadge" class="nav-dot" hidden>0</span></button>
-    <button type="button" role="tab" class="nav-tab" id="tabBtnAid" data-ws-tab="aid" aria-selected="false">🎯 Pupil aids</button>
-    <button type="button" role="tab" class="nav-tab" id="tabBtnTools" data-ws-tab="tools" aria-selected="false">🧰 All tools</button>
-    <button type="button" class="nav-tab aaa-nav-jump" id="jumpPaperworkBtn" aria-label="Open Paperwork: weekly plan and IEDP">📋 Paperwork</button>
-    <button type="button" class="nav-tab aaa-nav-jump" id="jumpSchoolCloudBtn" aria-label="Open attached School Cloud folder viewer">☁️ School Cloud <span id="schoolCloudNavDot" class="nav-dot" hidden aria-hidden="true">✓</span></button>
-  </nav>
-  <div id="mbmContextBar" role="navigation" aria-label="Quick section jumps"></div>
 </header>
+<div id="mbmContextBar" role="navigation" aria-label="Quick section jumps"></div>
 <div id="mbmDriveSetupReadyBar" class="noprint" hidden role="region" aria-label="One-tap Live Drive Sync ready">
   <span id="mbmDriveSetupReadyText">☁️ Your Tools folder &amp; live sync file are ready on this browser. Tap once to sign in and sync.</span>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -8777,6 +8829,23 @@ function c2RenderMorningList(now = new Date(), roster = buildRoster()){
       row.append(textWrap, actNode);
       excBox.append(row);
     });
+    // Long runs of "Evidence owed" fold to the first three; one button shows the rest. The choice lasts for this visit.
+    const evRows = [...excBox.querySelectorAll(':scope > .c2-exc-row[data-exc-kind="evidence_owed"]')];
+    if (evRows.length > 4) {
+      evRows.slice(3).forEach(r => r.classList.add('mbm-ev-extra'));
+      const extra = evRows.length - 3;
+      const more = el('button', { type: 'button', class: 'mbm-ev-more', 'aria-expanded': String(!!window.__mbmEvOwedOpen) });
+      const paint = () => {
+        excBox.classList.toggle('mbm-ev-folded', !window.__mbmEvOwedOpen);
+        more.setAttribute('aria-expanded', String(!!window.__mbmEvOwedOpen));
+        more.textContent = window.__mbmEvOwedOpen ? 'Show fewer Evidence owed lines' : 'Show ' + extra + ' more Evidence owed lines';
+      };
+      more.onclick = () => { window.__mbmEvOwedOpen = !window.__mbmEvOwedOpen; paint(); };
+      evRows[2].after(more);
+      paint();
+    } else {
+      excBox.classList.remove('mbm-ev-folded');
+    }
   }
 
   // 5. Item 8 Reprints grouped by paper colour with true print sheet counts (pullOnly separated)
@@ -14145,6 +14214,8 @@ function applyWorkspaceView(tabName){
     dlBtnPre.textContent = preTuck ? 'Show morning banner' : 'Tuck morning banner';
   }
   ['mbmCockpitRadarStrip', 'mbmMockWeek'].forEach(id => { const box = $(id); if (box) box.classList.toggle('mbm-off-now', !all && owlState.tab !== 'now'); });
+  // Start my day and the two banners belong to Now and Day; Pupil aids and All tools start with their own content.
+  ['dayLauncher', 'aaaFirstRunBanner', 'aaaWeeklyReportPromptBanner'].forEach(id => { const box = $(id); if (box) box.classList.toggle('mbm-off-tab', !all && (owlState.tab === 'aid' || owlState.tab === 'tools')); });
   $('periodTimeline').hidden = !all && owlState.tab !== 'now';
   $('wsSectionDay').hidden = !all && owlState.tab !== 'day';
   $('wsSectionAid').hidden = !all && owlState.tab !== 'aid';
@@ -52463,6 +52534,35 @@ initPaperworkSection();
     setTheme: setCockpitTheme,
     refresh: function(){ populatePupilSelect(); updateThemeButtonAndMeta(); renderRadarAndRegPause(); }
   };
+})();
+</script>
+
+<script id="mbmSlimHeaderScript">
+/* Slim top bar: the More menu, and the header height for jump scrolling. Display only; saves nothing. */
+(function(){
+  var btn = document.getElementById('mbmMoreBtn'), menu = document.getElementById('mbmMoreMenu');
+  var header = document.querySelector('header.app-header');
+  if (!btn || !menu || !header) return;
+  function setOpen(open, refocus){
+    menu.hidden = !open;
+    btn.setAttribute('aria-expanded', String(open));
+    if (open) { var first = menu.querySelector('button, select'); if (first) first.focus({ preventScroll: true }); }
+    else if (refocus) btn.focus({ preventScroll: true });
+  }
+  btn.addEventListener('click', function(){ setOpen(menu.hidden, false); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !menu.hidden) { e.stopPropagation(); setOpen(false, true); } }, true);
+  document.addEventListener('click', function(e){ if (!menu.hidden && !menu.contains(e.target) && e.target !== btn && !btn.contains(e.target)) setOpen(false, false); });
+  // Choosing something that opens another view closes the menu; the toggles (tips, theme, names) leave it open.
+  menu.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('button');
+    if (!b || b.id === 'mbmToggleTipsBtn' || b.id === 'mbmQuickThemeBtn') return;
+    setOpen(false, false);
+  });
+  var helpItem = document.getElementById('mbmMoreHelpBtn');
+  if (helpItem) helpItem.addEventListener('click', function(){ var h = document.getElementById('pageTourHelp'); if (h) h.click(); });
+  function measure(){ document.documentElement.style.setProperty('--mbm-head-h', Math.round(header.getBoundingClientRect().height) + 'px'); }
+  measure();
+  if (window.ResizeObserver) new ResizeObserver(measure).observe(header); else window.addEventListener('resize', measure);
 })();
 </script>
 
