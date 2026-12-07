@@ -9,6 +9,53 @@
 <meta name="author" content="Lesson resource">
 <meta name="creator" content="Lesson resource">
 <title>My tools</title>
+<script id="mbmEarlyDriveAutoConnect">
+(function(){
+  'use strict';
+  try {
+    var proto = window.location.protocol;
+    if ((proto !== 'https:' && proto !== 'http:') || !navigator.onLine) return;
+    var hash = window.location.hash || '';
+    if (hash.indexOf('#mbm_setup=') === 0) return;
+    if (sessionStorage.getItem('mbm_gdrive_oauth_handoff_v1')) return;
+    if (sessionStorage.getItem('mbm_gdrive_autostart_blocked_v1') === '1') return;
+    var lastTs = parseInt(sessionStorage.getItem('mbm_gdrive_autostart_ts_v1') || '0', 10) || 0;
+    if ((Date.now() - lastTs) < 15000) return;
+    var raw = localStorage.getItem('mbm_gdrive_live_cfg_v1');
+    if (!raw) return;
+    var cfg = JSON.parse(raw);
+    if (!cfg || !cfg.autoConnectOnOpen || !(cfg.folderId || cfg.fileId)) return;
+    var clientId = (typeof cfg.clientId === 'string' && cfg.clientId.trim())
+      ? cfg.clientId.trim()
+      : '430810765466-g922iepha6c2qv5v8fvre8ft822rl1da.apps.googleusercontent.com';
+    var scope = (cfg.scopeMode === 'drive_full' || (cfg.folderId && cfg.scopeMode !== 'drive_file'))
+      ? 'https://www.googleapis.com/auth/drive'
+      : 'https://www.googleapis.com/auth/drive.file';
+    var arr = new Uint8Array(16);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(arr);
+    else for (var i = 0; i < 16; i++) arr[i] = Math.floor(Math.random() * 256);
+    var state = Array.prototype.map.call(arr, function(b){ return b.toString(16).padStart(2, '0'); }).join('');
+    sessionStorage.setItem('mbm_gdrive_autostart_ts_v1', String(Date.now()));
+    sessionStorage.setItem('mbm_gdrive_oauth_state_v1', state);
+    sessionStorage.setItem('mbm_gdrive_silent_auto_v1', '1');
+    if (hash && hash.indexOf('#mbm_') !== 0) sessionStorage.setItem('mbm_gdrive_return_hash_v1', hash);
+    var redirectUri = new URL('drive_oauth_callback.html', window.location.href).href;
+    var params = new URLSearchParams({
+      client_id: clientId,
+      redirect_uri: redirectUri,
+      response_type: 'token',
+      scope: scope,
+      include_granted_scopes: 'true',
+      state: state,
+      prompt: 'none'
+    });
+    if (cfg.loginHint) params.set('login_hint', cfg.loginHint);
+    var url = 'https://accounts.google.com/o/oauth2/v2/auth?' + params.toString();
+    if (window.location.replace) window.location.replace(url);
+    else window.location.assign(url);
+  } catch (e) {}
+})();
+</script>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#153e64">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4276,14 +4323,23 @@ function readTermConfig(){
   return { w1Monday: '2026-11-02', y: 2026, m: 11, d: 2, skipW1Mon: true, termCode: 'A2', weeksCount: 7 };
 }
 let termCfg = readTermConfig();
+let mbmTermPackCache = { ver: -1, termCode: '', val: null };
 function readTermPackOverride(){
+  const ver = typeof mbmDataVer === 'number' ? mbmDataVer : -1;
+  const tc = termCfg ? termCfg.termCode : '';
+  if (mbmTermPackCache.ver === ver && mbmTermPackCache.termCode === tc) return mbmTermPackCache.val;
+  let res = null;
   try {
-    const raw = JSON.parse(localStorage.getItem(TERM_PACK_KEY) || 'null');
-    if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
-      if (!raw.termCode || raw.termCode === termCfg.termCode) return raw;
+    const rawStr = localStorage.getItem(TERM_PACK_KEY);
+    if (rawStr) {
+      const raw = JSON.parse(rawStr);
+      if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+        if (!raw.termCode || raw.termCode === tc) res = raw;
+      }
     }
   } catch (e) {}
-  return null;
+  mbmTermPackCache = { ver, termCode: tc, val: res };
+  return res;
 }
 function buildWeeksList(cfg = termCfg){
   const out = [];
@@ -4326,15 +4382,147 @@ const LEGACY_ADAPT = {
 
 // Release 4: a cheap "has saved data changed?" counter, so the dashboard only rebuilds when something changed.
 var mbmDataVer = 0;
+window.__mbmSilentUiWrite = false;
+const MBM_UI_ONLY_KEYS = new Set([
+  'mbm_owl_ui_v1', 'mbm_hover_tips_v1', 'mbm_page_tour_done_v1', 'mbm_tour_seen_v1',
+  'mbm_gdrive_live_cfg_v1', 'mbm_school_onedrive_web_url_v1',
+  'mbm_sync_receipt_v1', 'mbm_sync_state_v1', 'mbm_sync_journal_v1', 'mbm_txn_journal_v1',
+  'mbm_last_mutation_ts_v1', 'mbm_phone_sync_pref_v1', 'mbm_vault_last_ts_v1'
+]);
 (function(){
   try {
     const SP = Storage.prototype, oSet = SP.setItem, oRem = SP.removeItem, oClr = SP.clear;
-    SP.setItem = function(k, v){ let same = false; try { same = this.getItem(k) === String(v); } catch(e) {} const r = oSet.call(this, k, v); if (!same) mbmDataVer++; return r; };
-    SP.removeItem = function(k){ let had = true; try { had = this.getItem(k) !== null; } catch(e) {} const r = oRem.call(this, k); if (had) mbmDataVer++; return r; };
+    SP.setItem = function(k, v){
+      let same = false;
+      try { same = this.getItem(k) === String(v); } catch(e) {}
+      const r = oSet.call(this, k, v);
+      if (!same && !window.__mbmSilentUiWrite && !MBM_UI_ONLY_KEYS.has(String(k))) mbmDataVer++;
+      return r;
+    };
+    SP.removeItem = function(k){
+      let had = true;
+      try { had = this.getItem(k) !== null; } catch(e) {}
+      const r = oRem.call(this, k);
+      if (had && !window.__mbmSilentUiWrite && !MBM_UI_ONLY_KEYS.has(String(k))) mbmDataVer++;
+      return r;
+    };
     SP.clear = function(){ mbmDataVer++; return oClr.call(this); };
     window.addEventListener('storage', () => { mbmDataVer++; });
   } catch(e) {}
 })();
+let mbmReadCacheVer = -1;
+const mbmReadCache = new Map();
+function mbmReadCached(key, fallback){
+  if (mbmReadCacheVer !== mbmDataVer) {
+    mbmReadCache.clear();
+    mbmReadCacheVer = mbmDataVer;
+  }
+  if (mbmReadCache.has(key)) {
+    const hit = mbmReadCache.get(key);
+    return hit === undefined ? fallback : hit;
+  }
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw === null) { mbmReadCache.set(key, undefined); return fallback; }
+    const parsed = JSON.parse(raw);
+    mbmReadCache.set(key, parsed);
+    return parsed;
+  } catch (e) {
+    notice('This device could not read saved settings. They have been kept.');
+    return fallback;
+  }
+}
+const MBM_DAY_IDX = { Monday: 0, Tuesday: 1, Wednesday: 2, Thursday: 3, Friday: 4 };
+let mbmTallyIdxCache = { ver: -1, ref: null, idx: null };
+function mbmGetTallyIndexes(tallies){
+  if (!tallies || typeof tallies !== 'object') {
+    return { bySlot: new Map(), byPupil: new Map(), byPupilCode: new Map() };
+  }
+  if (mbmTallyIdxCache.ver === mbmDataVer && mbmTallyIdxCache.ref === tallies && mbmTallyIdxCache.idx) {
+    return mbmTallyIdxCache.idx;
+  }
+  const bySlot = new Map();
+  const byPupil = new Map();
+  const byPupilCode = new Map();
+  for (const [k, rec] of Object.entries(tallies)) {
+    if (!rec || typeof rec !== 'object') continue;
+    const i1 = k.indexOf('|');
+    const i2 = i1 >= 0 ? k.indexOf('|', i1 + 1) : -1;
+    const i3 = i2 >= 0 ? k.indexOf('|', i2 + 1) : -1;
+    let pn = 0;
+    if (i3 >= 0) {
+      const slotKey = k.slice(0, i3);
+      const pnRaw = k.slice(i3 + 1);
+      pn = +pnRaw || (typeof c1NormNum === 'function' ? c1NormNum(pnRaw) : 0);
+      let sArr = bySlot.get(slotKey);
+      if (!sArr) { sArr = []; bySlot.set(slotKey, sArr); }
+      sArr.push([k, rec, pn]);
+      if (pn >= 1 && pn <= 20) {
+        const w = +k.slice(0, i1) || 0;
+        const d = k.slice(i1 + 1, i2);
+        const dIdx = Object.prototype.hasOwnProperty.call(MBM_DAY_IDX, d) ? MBM_DAY_IDX[d] : -1;
+        const p = +k.slice(i2 + 1, i3) || 0;
+        let pArr = byPupil.get(pn);
+        if (!pArr) { pArr = []; byPupil.set(pn, pArr); }
+        pArr.push({ w, d, dIdx, p, rec });
+      }
+    } else if (typeof c1NormNum === 'function') {
+      pn = c1NormNum(rec.n);
+    }
+    const code = typeof rec.code === 'string' ? rec.code.trim() : '';
+    const st = typeof rec.state === 'string' ? rec.state.trim().toLowerCase() : '';
+    if (pn >= 1 && pn <= 20 && code && (st === 'got' || st === 'nearly' || st === 'again' || st === 'absent')) {
+      const pcKey = pn + '|' + code;
+      let pcArr = byPupilCode.get(pcKey);
+      if (!pcArr) { pcArr = []; byPupilCode.set(pcKey, pcArr); }
+      const ts = typeof c1Ts === 'function' ? c1Ts(rec.ts) : (Date.parse(rec.ts) || 0);
+      pcArr.push({ state: st, ts });
+    }
+  }
+  byPupilCode.forEach(arr => { if (arr.length > 1) arr.sort((a, b) => b.ts - a.ts); });
+  const idx = { bySlot, byPupil, byPupilCode };
+  mbmTallyIdxCache = { ver: mbmDataVer, ref: tallies, idx };
+  return idx;
+}
+function mbmGetTallySlotIndex(tallies){ return mbmGetTallyIndexes(tallies).bySlot; }
+let mbmQueueSlotIdxCache = { ver: -1, ref: null, map: null };
+function mbmGetQueueSlotIndex(sendQueue){
+  if (!sendQueue || typeof sendQueue !== 'object') return new Map();
+  if (mbmQueueSlotIdxCache.ver === mbmDataVer && mbmQueueSlotIdxCache.ref === sendQueue && mbmQueueSlotIdxCache.map) {
+    return mbmQueueSlotIdxCache.map;
+  }
+  const map = new Map();
+  for (const [qid, entry] of Object.entries(sendQueue)) {
+    const c = entry && entry.c;
+    if (!c) continue;
+    const slotKey = [+c.w, c.d, +c.p, c.path].join('|');
+    let arr = map.get(slotKey);
+    if (!arr) { arr = []; map.set(slotKey, arr); }
+    arr.push([qid, entry]);
+  }
+  mbmQueueSlotIdxCache = { ver: mbmDataVer, ref: sendQueue, map };
+  return map;
+}
+let mbmTrackerSlotIdxCache = { ver: -1, ref: null, map: null };
+function mbmGetTrackerSlotIndex(marks){
+  if (!marks || typeof marks !== 'object') return new Map();
+  if (mbmTrackerSlotIdxCache.ver === mbmDataVer && mbmTrackerSlotIdxCache.ref === marks && mbmTrackerSlotIdxCache.map) {
+    return mbmTrackerSlotIdxCache.map;
+  }
+  const map = new Map();
+  for (const [k, m] of Object.entries(marks)) {
+    if (!m || m.done || (m.state || 'missed') !== 'missed') continue;
+    const i1 = k.indexOf('|'); if (i1 < 0) continue;
+    const i2 = k.indexOf('|', i1 + 1); if (i2 < 0) continue;
+    const i3 = k.indexOf('|', i2 + 1); if (i3 < 0) continue;
+    const slotKey = k.slice(0, i3);
+    let arr = map.get(slotKey);
+    if (!arr) { arr = []; map.set(slotKey, arr); }
+    arr.push(k.slice(i3 + 1));
+  }
+  mbmTrackerSlotIdxCache = { ver: mbmDataVer, ref: marks, map };
+  return map;
+}
 function notice(text){ $('homeStatus').textContent = text; }
 function read(key, fallback){ try{ const raw = localStorage.getItem(key); return raw === null ? fallback : JSON.parse(raw); }catch(e){ notice('This device could not read saved settings. They have been kept.'); return fallback; } }
 function write(key, value){ try{ localStorage.setItem(key, JSON.stringify(value)); return true; }catch(e){ notice('Your change works for this visit. This device could not save it.'); return false; } }
@@ -4531,7 +4719,7 @@ function qqBuildPlan(path, subj){
   const queue = QQ[key];
   if (!queue) return null;
   const store = qqReadStore();
-  const tallies = read(KEYS.tally, {}) || {};
+  const tallies = mbmReadCached(KEYS.tally, {}) || {};
   const pupils = (buildRoster().groups[path] || []).slice();
   const ov = activeSlotCodes();
   const now = new Date();
@@ -4580,12 +4768,18 @@ function qqBuildPlan(path, subj){
         position: queueDriven ? queue.indexOf(head) + 1 : 0, total: queue.length, leftAfter: left };
     });
   }
-  if (storeChanged) write(QQ_KEY, store);
+  if (storeChanged) {
+    write(QQ_KEY, store);
+    if (qqCache) qqCache.ver = mbmDataVer;
+  }
   return { key, byWN };
 }
 function qqPlan(path, subj){
-  const t = Date.now();
-  if (!qqCache || t - qqCache.t > 750) qqCache = { t, plans: {} };
+  const minuteBucket = Math.floor(Date.now() / 60000);
+  const cfgSig = (termCfg?.w1Monday || '') + '|' + (termCfg?.termCode || '') + '|' + (termCfg?.weeksCount || 7);
+  if (!qqCache || qqCache.ver !== mbmDataVer || qqCache.min !== minuteBucket || qqCache.cfg !== cfgSig) {
+    qqCache = { ver: mbmDataVer, min: minuteBucket, cfg: cfgSig, plans: {} };
+  }
   const key = path + '|' + subj;
   if (!Object.prototype.hasOwnProperty.call(qqCache.plans, key)) {
     try { qqCache.plans[key] = qqBuildPlan(path, subj); }
@@ -4708,7 +4902,9 @@ function readClassNamesLines(){
   } catch (e) { return []; }
 }
 
+let mbmRosterCache = { ver: -1, val: null };
 function buildRoster(override = null){
+  if (!override && mbmRosterCache.ver === mbmDataVer && mbmRosterCache.val) return mbmRosterCache.val;
   let rawKey = {}, profile = {}, tracker = {}, extraNames = [];
   if (override && Object.prototype.hasOwnProperty.call(override, 'pupilKey')) {
     rawKey = override.pupilKey || {};
@@ -4806,7 +5002,9 @@ function buildRoster(override = null){
   Object.keys(profile?.pupils || {}).forEach(k => { if (+k >= 1 && +k <= 20 && (profile.pupils[k]?.group || (Array.isArray(profile.pupils[k]?.adapt) && profile.pupils[k].adapt.length))) activeSet.add(+k); });
   const allPupils = [...activeSet].sort((a, b) => a - b);
 
-  return { keyByNum, profile, tracker, classLines, extraNames, groups, groupByNum, trackerRefByNum, initialsByNum, show, allPupils };
+  const built = { keyByNum, profile, tracker, classLines, extraNames, groups, groupByNum, trackerRefByNum, initialsByNum, show, allPupils };
+  if (!override) mbmRosterCache = { ver: mbmDataVer, val: built };
+  return built;
 }
 
 function mbmStripProto(val, depth = 0){
@@ -5143,6 +5341,30 @@ function ensureTrackerState(roster){
     },
     marks: {}, links: {}, assessMarks: {}, pins: [], adapt: {}, dirtySinceBackup: false, lastBackup: ''
   };
+}
+let mbmTrackerRoCache = { ver: -1, val: null };
+function ensureTrackerStateReadOnly(roster){
+  if (mbmTrackerRoCache.ver === mbmDataVer && mbmTrackerRoCache.val) return mbmTrackerRoCache.val;
+  const s = mbmReadCached(KEYS.tracker, null);
+  let out;
+  if (s && s.pupils && s.marks && typeof s.marks === 'object' && !Array.isArray(s.marks)) {
+    if (!s.links) s.links = {};
+    if (!s.assessMarks) s.assessMarks = {};
+    if (!s.pins) s.pins = [];
+    if (!s.adapt) s.adapt = {};
+    out = s;
+  } else {
+    out = {
+      pupils: {
+        BUILD: roster.groups.BUILD.map(n => 'Pupil ' + n),
+        GROW: roster.groups.GROW.map(n => 'Pupil ' + n),
+        LAUNCH: roster.groups.LAUNCH.map(n => 'Pupil ' + n)
+      },
+      marks: {}, links: {}, assessMarks: {}, pins: [], adapt: {}, dirtySinceBackup: false, lastBackup: ''
+    };
+  }
+  mbmTrackerRoCache = { ver: mbmDataVer, val: out };
+  return out;
 }
 
 function trackerRowKeyFor(s, w, day, p, n, grp, roster){
@@ -5505,8 +5727,11 @@ function isPupilAbsentInSlot(n, w, day, p, tallies, tracker, roster){
   const tk = [w, day, p, n].join('|');
   if (tallies[tk]?.state === 'absent') return true;
   if (tallies[tk] && ['got', 'nearly', 'again'].includes(tallies[tk].state)) return false;
-  const prefix = [w, day, p].join('|') + '|';
-  return Object.entries(tracker?.marks || {}).some(([k, m]) => k.startsWith(prefix) && m && !m.done && (m.state || 'missed') === 'missed' && matchTrackerPupilNumber(k.slice(prefix.length), tracker, roster) === +n);
+  const marks = tracker && tracker.marks;
+  if (!marks) return false;
+  const slotLabels = mbmGetTrackerSlotIndex(marks).get([w, day, p].join('|'));
+  if (!slotLabels || !slotLabels.length) return false;
+  return slotLabels.some(lbl => matchTrackerPupilNumber(lbl, tracker, roster) === +n);
 }
 
 function markPupilOutToday(n, w, day, sourceKind = 'brief'){
@@ -5637,6 +5862,13 @@ function syncCoverageDone(pupilNum, w, d, per, path, subj, lesson, isDone){
 // --- Feature A: Room Brief State (mbm_room_brief_v1 holds pupil numbers ONLY) ---
 let previewOverride = null; // { w, day, p } or null for live clock
 
+let mbmBriefFocusCache = { ver: -1, val: null };
+function readBriefFocusMapReadOnly(){
+  if (mbmBriefFocusCache.ver === mbmDataVer && mbmBriefFocusCache.val) return mbmBriefFocusCache.val;
+  const val = readBriefFocusMap();
+  mbmBriefFocusCache = { ver: mbmDataVer, val };
+  return val;
+}
 function readBriefFocusMap(){
   const raw = read(KEYS.brief, {});
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
@@ -5660,22 +5892,22 @@ function writeBriefFocusSlot(slotKey, nums){
 function lastSubjectTallyForPupil(n, grp, subj, beforeW, beforeDay, beforeP, tallies){
   const bDayIdx = DAYS.indexOf(beforeDay);
   const curTerm = termCfg.termCode || 'A2';
-  const candidates = [];
-  Object.entries(tallies).forEach(([k, r]) => {
-    if (!r || !r.state || r.state === 'unchecked') return;
-    const parts = k.split('|');
-    if (parts.length !== 4) return;
-    const [w, d, p, pn] = parts;
-    if (+pn !== +n) return;
-    if (r.termCode && r.termCode !== curTerm) return;
-    if (r.subj && r.subj !== subj) return;
-    const dIdx = DAYS.indexOf(d);
-    if (+w < beforeW || (+w === beforeW && (dIdx < bDayIdx || (dIdx === bDayIdx && +p < beforeP)))) {
-      candidates.push({ w: +w, dIdx, p: +p, state: r.state, code: r.code || '', note: r.note || '', support: r.support || '', lessonDate: r.lessonDate || '' });
+  const rows = mbmGetTallyIndexes(tallies).byPupil.get(+n);
+  if (!rows || !rows.length) return null;
+  let best = null;
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i], r = row.rec;
+    if (!r || !r.state || r.state === 'unchecked') continue;
+    if (r.termCode && r.termCode !== curTerm) continue;
+    if (r.subj && r.subj !== subj) continue;
+    const w = row.w, dIdx = row.dIdx, p = row.p;
+    if (w < beforeW || (w === beforeW && (dIdx < bDayIdx || (dIdx === bDayIdx && p < beforeP)))) {
+      if (!best || w > best.w || (w === best.w && (dIdx > best.dIdx || (dIdx === best.dIdx && p > best.p)))) {
+        best = { w, dIdx, p, state: r.state, code: r.code || '', note: r.note || '', support: r.support || '', lessonDate: r.lessonDate || '' };
+      }
     }
-  });
-  candidates.sort((a, b) => b.w - a.w || b.dIdx - a.dIdx || b.p - a.p);
-  return candidates[0] || null;
+  }
+  return best;
 }
 
 function openCatchupsForPupil(n, tracker, roster){
@@ -5917,12 +6149,12 @@ function c1SubjectForCode(code, fallbackSubject = ''){
 
 function c1SlotTaughtInfo(slot, effPath, sendQueue, tallies){
   const plannedCode = activeLessonCode(slot, effPath);
-  const q = sendQueue || read(KEYS.qcQueue, {}) || {};
-  const matches = Object.entries(q).filter(([, entry]) =>
-    entry?.c && +entry.c.w === +slot.w && entry.c.d === slot.day && +entry.c.p === +slot.p && entry.c.path === effPath
-  );
-  if (matches.length) {
-    matches.sort((a, b) => c1Ts(b[1]?.changed) - c1Ts(a[1]?.changed));
+  const q = sendQueue || mbmReadCached(KEYS.qcQueue, {}) || {};
+  const qBucket = mbmGetQueueSlotIndex(q).get([+slot.w, slot.day, +slot.p, effPath].join('|'));
+  if (qBucket && qBucket.length) {
+    const matches = qBucket.length > 1
+      ? qBucket.slice().sort((a, b) => c1Ts(b[1]?.changed) - c1Ts(a[1]?.changed))
+      : qBucket;
     const c = matches[0][1].c;
     const taughtCode = c.code || plannedCode;
     const mode = c.taughtMode || (taughtCode !== plannedCode ? (CARD_ONLY_PRACTICAL_SESSIONS.some(x => x.code === taughtCode) ? 'card_only' : 'different') : 'as_planned');
@@ -5937,13 +6169,16 @@ function c1SlotTaughtInfo(slot, effPath, sendQueue, tallies){
       lessonOpen: mode === 'partly' || !!c.lessonOpen
     };
   }
-  const t = tallies || read(KEYS.tally, {}) || {};
-  const prefix = [slot.w, slot.day, slot.p].join('|') + '|';
+  const t = tallies || mbmReadCached(KEYS.tally, {}) || {};
+  const tBucket = mbmGetTallySlotIndex(t).get([slot.w, slot.day, slot.p].join('|'));
   let latest = null;
-  Object.entries(t).forEach(([k, rec]) => {
-    if (!k.startsWith(prefix) || !rec || rec.path !== effPath || !rec.code) return;
-    if (!latest || c1Ts(rec.ts) >= c1Ts(latest.ts)) latest = rec;
-  });
+  if (tBucket) {
+    for (let i = 0; i < tBucket.length; i++) {
+      const rec = tBucket[i][1];
+      if (!rec || rec.path !== effPath || !rec.code) continue;
+      if (!latest || c1Ts(rec.ts) >= c1Ts(latest.ts)) latest = rec;
+    }
+  }
   if (latest && latest.code !== plannedCode) {
     const isCardOnly = CARD_ONLY_PRACTICAL_SESSIONS.some(x => x.code === latest.code);
     const taughtSubj = isCardOnly ? c1SubjectForCode(latest.code, latest.subj || slot.subject) : (latest.subj || c1SubjectForCode(latest.code, slot.subject));
@@ -7028,21 +7263,9 @@ function buildAbsenceExportObject(now = new Date(), roster = buildRoster()){
 
 // --- Item 6: Engine-Parity Bridge & Alert Resolver for Lesson Cards (Start my day & See next school day) ---
 function c1CollectExitRecords(tallies, n, targetCode){
-  const out = [];
-  if (!tallies || typeof tallies !== 'object' || !n || !targetCode) return out;
-  Object.keys(tallies).forEach(k => {
-    const rec = tallies[k];
-    if (!rec || typeof rec !== 'object') return;
-    const parts = k.split('|');
-    const pid = parts.length >= 4 ? c1NormNum(parts[3]) : c1NormNum(rec.n);
-    if (pid !== +n) return;
-    if (String(rec.code || '').trim() !== targetCode) return;
-    const st = String(rec.state || '').trim().toLowerCase();
-    if (!['got', 'nearly', 'again', 'absent'].includes(st)) return;
-    out.push({ state: st, ts: c1Ts(rec.ts) });
-  });
-  out.sort((a, b) => b.ts - a.ts);
-  return out;
+  if (!tallies || typeof tallies !== 'object' || !n || !targetCode) return [];
+  const hit = mbmGetTallyIndexes(tallies).byPupilCode.get((+n) + '|' + String(targetCode).trim());
+  return hit ? hit.slice() : [];
 }
 
 function c1InspectCardForPupil(code, n, tallies, tracker, roster){
@@ -7111,9 +7334,9 @@ function c1ScoreLink(selfMeta, missedCode){
 }
 
 function c1ResolveLessonBridgeSummary(slot, effPath, code, roster, tallies, tracker){
-  const adaptLog = read(KEYS.adaptLog, null);
-  const todayStore = read(KEYS.lessonToday, null);
-  const subjStore = read(KEYS.subjectSettings, null);
+  const adaptLog = mbmReadCached(KEYS.adaptLog, null);
+  const todayStore = mbmReadCached(KEYS.lessonToday, null);
+  const subjStore = mbmReadCached(KEYS.subjectSettings, null);
   const selfMeta = c1CardMeta(code);
   const prevCodes = Array.isArray(C1_CHAIN_PREV[code]) && C1_CHAIN_PREV[code].length
     ? C1_CHAIN_PREV[code].slice(0, 3)
@@ -7405,7 +7628,7 @@ function c2ConsecutiveAbsentSchoolDays(n, now, tallies, tracker, roster){
 }
 
 function c2IsHoldReleasedToday(n, now = new Date()){
-  const raw = read(KEYS.lessonToday, null);
+  const raw = mbmReadCached(KEYS.lessonToday, null);
   if (!raw || typeof raw !== 'object' || !raw.items || typeof raw.items !== 'object') return false;
   const entry = raw.items['__hold_release__|' + dateISO(now) + '|' + n];
   return !!(entry && entry.released === true);
@@ -7615,7 +7838,7 @@ function c2ChangedLessons(manifest, items, roster, heldSet){
 function c2PresentOn(n, d, tallies, roster){
   const iso = dateISO(d);
   try {
-    const regRaw = read('mbm_reg_attendance_v1', null);
+    const regRaw = mbmReadCached('mbm_reg_attendance_v1', null);
     const regRec = regRaw?.days?.[iso]?.[String(n)];
     if (regRec && typeof regRec === 'object') {
       const cat = String(regRec.cat || '').toUpperCase();
@@ -7637,10 +7860,15 @@ function c2PresentOn(n, d, tallies, roster){
   });
 }
 
+let mbmHeldCache = { key: '', tallies: null, tracker: null, val: null };
 function c2HeldPupilsInfo(now, tallies, tracker, roster, manifest){
+  const m = manifest !== undefined ? manifest : c2GetActiveManifest(now);
+  const cKey = mbmDataVer + '|' + dateISO(now) + '|' + c2SetKey(m) + '|' + (m && m.heldPupils ? m.heldPupils.join(',') : '') + '|' + (roster.allPupils || []).join(',');
+  if (mbmHeldCache.key === cKey && mbmHeldCache.tallies === tallies && mbmHeldCache.tracker === tracker && mbmHeldCache.val) {
+    return mbmHeldCache.val;
+  }
   const held = new Map();
   const releasedToday = new Set();
-  const m = manifest !== undefined ? manifest : c2GetActiveManifest(now);
   const manifestHeldSet = new Set(m ? m.heldPupils : []);
   const allNums = new Set([...(roster.allPupils || []), ...manifestHeldSet]);
   allNums.forEach(n => {
@@ -7654,10 +7882,12 @@ function c2HeldPupilsInfo(now, tallies, tracker, roster, manifest){
       }
     }
   });
-  return { held, releasedToday };
+  const res = { held, releasedToday };
+  mbmHeldCache = { key: cKey, tallies, tracker, val: res };
+  return res;
 }
 
-function c2HeldPupilsSet(now = new Date(), tallies = read(KEYS.tally, {}) || {}, tracker = ensureTrackerState(buildRoster()), roster = buildRoster()){
+function c2HeldPupilsSet(now = new Date(), tallies = mbmReadCached(KEYS.tally, {}) || {}, tracker = ensureTrackerStateReadOnly(buildRoster()), roster = buildRoster()){
   return new Set(c2HeldPupilsInfo(now, tallies, tracker, roster).held.keys());
 }
 
@@ -7675,10 +7905,10 @@ function c2MorningPupilLabel(n, roster = buildRoster()){
 }
 
 function c2BuildMorningListModel(now = new Date(), roster = buildRoster()){
-  const tallies = read(KEYS.tally, {}) || {};
-  const tracker = ensureTrackerState(roster);
-  const sendQueue = read(KEYS.qcQueue, {}) || {};
-  const subjStore = read(KEYS.subjectSettings, null);
+  const tallies = mbmReadCached(KEYS.tally, {}) || {};
+  const tracker = ensureTrackerStateReadOnly(roster);
+  const sendQueue = mbmReadCached(KEYS.qcQueue, {}) || {};
+  const subjStore = mbmReadCached(KEYS.subjectSettings, null);
   const setEntry = c2SetForDate(now);
   const manifest = setEntry ? setEntry.manifest : null;
   const otherSets = c2KnownSets().filter(x => x !== setEntry && c2SetKey(x.manifest) !== c2SetKey(manifest));
@@ -9256,16 +9486,19 @@ function buildPracticalLogHref(m, tallies){
 function aaaPupilSubjectHistoryMetrics(n, slot, effPath, tallies){
   const curMs = lessonDate(slot.w, slot.day).getTime();
   let hadOldStruggle = false, hadLaterGot = false;
-  Object.entries(tallies).forEach(([k, r]) => {
-    const parts = k.split('|');
-    if (parts.length < 4 || +parts[3] !== +n) return;
-    if (!r || r.subj !== slot.subject) return;
-    const dMs = lessonDate(+parts[0] || 1, parts[1] || 'Monday').getTime();
-    const ageDays = (curMs - dMs) / 86400000;
-    if (ageDays >= 9 && ageDays <= 21 && (r.state === 'nearly' || r.state === 'again')) hadOldStruggle = true;
-    if (ageDays > 0 && ageDays < 9 && r.state === 'got') hadLaterGot = true;
-  });
-  const focusMap = readBriefFocusMap();
+  const rows = mbmGetTallyIndexes(tallies).byPupil.get(+n);
+  if (rows) {
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i], r = row.rec;
+      if (!r || r.subj !== slot.subject) continue;
+      const dMs = lessonDate(row.w || 1, row.d || 'Monday').getTime();
+      const ageDays = (curMs - dMs) / 86400000;
+      if (ageDays >= 9 && ageDays <= 21 && (r.state === 'nearly' || r.state === 'again')) hadOldStruggle = true;
+      if (ageDays > 0 && ageDays < 9 && r.state === 'got') hadLaterGot = true;
+      if (hadOldStruggle && hadLaterGot) break;
+    }
+  }
+  const focusMap = readBriefFocusMapReadOnly();
   let taStreak = 0;
   Object.values(focusMap).forEach(arr => { if (Array.isArray(arr) && arr.includes(n)) taStreak++; });
   return { recallDue: hadOldStruggle && hadLaterGot, taStreak };
@@ -9274,16 +9507,16 @@ function aaaPupilSubjectHistoryMetrics(n, slot, effPath, tallies){
 function buildBriefModel(slot, roster = buildRoster()){
   if (!slot) return null;
   const effPath = slot.path === 'ALL' ? sharedPath : slot.path;
-  const sendQueue = read(KEYS.qcQueue, {}) || {};
-  const tallies = read(KEYS.tally, {}) || {};
+  const sendQueue = mbmReadCached(KEYS.qcQueue, {}) || {};
+  const tallies = mbmReadCached(KEYS.tally, {}) || {};
   const taughtInfo = c1SlotTaughtInfo(slot, effPath, sendQueue, tallies);
   const code = taughtInfo.taughtCode;
   const slotKey = [slot.w, slot.day, slot.p, effPath].join('|');
-  const tracker = ensureTrackerState(roster);
-  const adaptLog = read(KEYS.adaptLog, null);
-  const todayStore = read(KEYS.lessonToday, null);
-  const targets = read(KEYS.targets, {}) || {};
-  const focusList = readBriefFocusMap()[slotKey] || [];
+  const tracker = ensureTrackerStateReadOnly(roster);
+  const adaptLog = mbmReadCached(KEYS.adaptLog, null);
+  const todayStore = mbmReadCached(KEYS.lessonToday, null);
+  const targets = mbmReadCached(KEYS.targets, {}) || {};
+  const focusList = readBriefFocusMapReadOnly()[slotKey] || [];
   const pupils = (roster.groups[effPath] || []).slice();
 
   const rows = pupils.map(n => {
@@ -10158,8 +10391,8 @@ function renderMorningCheckin(now = new Date(), roster = buildRoster()){
   const fallbackSlot = currentActiveSlot(now).slot;
   const targetW = liveSlots[0]?.w || fallbackSlot?.w || 2;
   const targetDay = liveSlots[0]?.day || fallbackSlot?.day || 'Wednesday';
-  const tallies = read(KEYS.tally, {}) || {};
-  const tracker = ensureTrackerState(roster);
+  const tallies = mbmReadCached(KEYS.tally, {}) || {};
+  const tracker = ensureTrackerStateReadOnly(roster);
 
   const rollPupils = PATHWAYS.flatMap(p => roster.groups[p] || []);
   let inCount = 0, outCount = 0;
@@ -10392,10 +10625,13 @@ function buildLessonTallyCSV(c, tallies, roster){
   const rows = [['date','week','day','period','pathway','subject','code','pupil','state','note']];
   const groupNums = (roster.groups[c.path] || []).slice();
   // Also include any pupil 1..20 with an explicit tally record in this slot+path
-  Object.entries(tallies).forEach(([k, rec]) => {
-    const [w, d, p, pn] = k.split('|');
-    if (+w === +c.w && d === c.d && +p === +c.p && rec?.path === c.path && !groupNums.includes(+pn) && +pn >= 1 && +pn <= 20) groupNums.push(+pn);
-  });
+  const tBucket = mbmGetTallySlotIndex(tallies).get([c.w, c.d, c.p].join('|'));
+  if (tBucket) {
+    for (let i = 0; i < tBucket.length; i++) {
+      const rec = tBucket[i][1], pn = tBucket[i][2];
+      if (rec?.path === c.path && pn >= 1 && pn <= 20 && !groupNums.includes(pn)) groupNums.push(pn);
+    }
+  }
   groupNums.sort((a, b) => a - b);
   groupNums.forEach(n => {
     const r = tallies[[c.w, c.d, c.p, n].join('|')];
@@ -10433,8 +10669,8 @@ function todayExpandedLessons(now = new Date()){
     const fb = currentActiveSlot(now).slot;
     if (fb) baseSlots = slotsOnDay(fb.w, fb.day, times);
   }
-  const sendQueue = read(KEYS.qcQueue, {}) || {};
-  const tallies = read(KEYS.tally, {}) || {};
+  const sendQueue = mbmReadCached(KEYS.qcQueue, {}) || {};
+  const tallies = mbmReadCached(KEYS.tally, {}) || {};
   const out = [];
   baseSlots.forEach(s => {
     const paths = s.path === 'ALL' ? PATHWAYS : [s.path];
@@ -10850,9 +11086,9 @@ function renderEndOfDayPack(now = new Date(), roster = buildRoster()){
   if (!userToggledEod) $('endOfDayDetails').open = after1330;
 
   const lessons = todayExpandedLessons(now);
-  const tallies = read(KEYS.tally, {}) || {};
-  const tracker = ensureTrackerState(roster);
-  const practicalRows = read(KEYS.practical, []) || [];
+  const tallies = mbmReadCached(KEYS.tally, {}) || {};
+  const tracker = ensureTrackerStateReadOnly(roster);
+  const practicalRows = mbmReadCached(KEYS.practical, []) || [];
 
   let completeCount = 0;
   const box = $('eodChecklist');
@@ -11023,7 +11259,7 @@ function renderTomorrowDrawer(now = new Date(), roster = buildRoster()){
 
   const { slots } = nextDay;
   const dayName = slots[0].day, w = slots[0].w;
-  const tallies = read(KEYS.tally, {}) || {};
+  const tallies = mbmReadCached(KEYS.tally, {}) || {};
   // Once that day's print set is loaded, count its real packs, holds and sheets.
   // Before then the class list gives an estimate, and it says so.
   const setEntry = c2SetForDate(nextDay.date);
@@ -11164,8 +11400,9 @@ function c3ScreenPupilLabel(n, roster){
 }
 
 function c3CollectPastDays(roster = buildRoster()){
-  const tallies = read(KEYS.tally, {}) || {};
-  const sendQueue = read(KEYS.qcQueue, {}) || {};
+  const tallies = mbmReadCached(KEYS.tally, {}) || {};
+  const sendQueue = mbmReadCached(KEYS.qcQueue, {}) || {};
+  const qIdx = mbmGetQueueSlotIndex(sendQueue);
   const VALID_STATES = new Set(['got', 'nearly', 'again', 'absent', 'unchecked']);
 
   // Group saved exit results strictly from mbm_exit_tally_v1 into day -> lesson buckets
@@ -11234,9 +11471,8 @@ function c3CollectPastDays(roster = buildRoster()){
       let savedInPack = !!(directQ && typeof directQ.sentCSV === 'string' && directQ.sentCSV === csv);
       const everSaved = !!(directQ && typeof directQ.sentCSV === 'string' && directQ.sentCSV);
       if (!savedInPack) {
-        savedInPack = Object.values(sendQueue).some(e =>
-          e?.c && +e.c.w === +c.w && e.c.d === c.d && +e.c.p === +c.p && e.c.path === c.path && typeof e.sentCSV === 'string' && e.sentCSV === csv
-        );
+        const qb = qIdx.get([+c.w, c.d, +c.p, c.path].join('|'));
+        if (qb) savedInPack = qb.some(([, e]) => typeof e?.sentCSV === 'string' && e.sentCSV === csv);
       }
 
       // Partition roster pupils (+ any explicit tally pupil for this slot) into Got it / Nearly / Not yet / Out / No result
@@ -12019,16 +12255,84 @@ function renderNow(now = new Date(), roster = buildRoster()){
   renderRoomBrief(active, roster);
 }
 
+const mbmDirtyPanels = new Set();
+function mbmUpdatePastDaysSummaryLight(){
+  const sumEl = $('pastDaysSummary');
+  const saveAllBtn = $('c3SaveAllPastBtn');
+  if (!sumEl && !saveAllBtn) return;
+  const tallies = mbmReadCached(KEYS.tally, {}) || {};
+  const VALID_STATES = new Set(['got', 'nearly', 'again', 'absent', 'unchecked']);
+  const dayKeys = new Set();
+  const maxW = termCfg.weeksCount || 7;
+  for (const [k, rec] of Object.entries(tallies)) {
+    if (!rec || typeof rec !== 'object' || !VALID_STATES.has(rec.state)) continue;
+    const i1 = k.indexOf('|'); if (i1 < 0) continue;
+    const i2 = k.indexOf('|', i1 + 1); if (i2 < 0) continue;
+    const w = parseInt(k.slice(0, i1), 10);
+    const day = k.slice(i1 + 1, i2).trim();
+    if (w >= 1 && w <= maxW && DAYS.includes(day)) dayKeys.add(w + '|' + day);
+  }
+  const withResults = dayKeys.size;
+  if (sumEl) {
+    sumEl.textContent = withResults
+      ? ('4 · Past days · ' + withResults + ' day' + (withResults === 1 ? '' : 's') + ' with results')
+      : '4 · Past days';
+  }
+  if (saveAllBtn) saveAllBtn.hidden = withResults === 0;
+}
+function mbmFlushDeferredPanels(){
+  if (!mbmDirtyPanels.size) return;
+  const now = new Date(), roster = buildRoster();
+  const dayVis = !$('wsSectionDay')?.hidden;
+  const toolsVis = !$('wsSectionTools')?.hidden;
+  if (dayVis) {
+    if (mbmDirtyPanels.delete('morningCheckin')) renderMorningCheckin(now, roster);
+    if (mbmDirtyPanels.delete('eod')) renderEndOfDayPack(now, roster);
+    if (mbmDirtyPanels.has('pastDays') && $('pastDaysDetails')?.open) {
+      mbmDirtyPanels.delete('pastDays');
+      if (typeof c3RenderPastDays === 'function') c3RenderPastDays(roster);
+    }
+    if (mbmDirtyPanels.delete('driftRadar')) {
+      window.aaaHooks?.renderMorningDriftRadar?.(roster, mbmReadCached(KEYS.tally, {}));
+    }
+  }
+  if (toolsVis && mbmDirtyPanels.has('offlineHub') && $('offlineHubDetails')?.open) {
+    mbmDirtyPanels.delete('offlineHub');
+    renderOfflineHub(now, roster);
+  }
+}
 function renderAllCore(){
   const now = new Date(), roster = buildRoster();
+  const dayVis = !$('wsSectionDay')?.hidden;
+  const toolsVis = !$('wsSectionTools')?.hidden;
   renderNow(now, roster);
   if (nowPacksHook) nowPacksHook();
   if (typeof c2RenderMorningList === 'function') c2RenderMorningList(now, roster);
-  renderMorningCheckin(now, roster);
-  renderEndOfDayPack(now, roster);
+  if (dayVis) {
+    mbmDirtyPanels.delete('morningCheckin');
+    renderMorningCheckin(now, roster);
+    mbmDirtyPanels.delete('eod');
+    renderEndOfDayPack(now, roster);
+  } else {
+    mbmDirtyPanels.add('morningCheckin');
+    mbmDirtyPanels.add('eod');
+  }
   renderTomorrowDrawer(now, roster);
-  if (typeof c3RenderPastDays === 'function') c3RenderPastDays(roster);
-  renderOfflineHub(now, roster);
+  if (typeof c3RenderPastDays === 'function') {
+    if (dayVis && $('pastDaysDetails')?.open) {
+      mbmDirtyPanels.delete('pastDays');
+      c3RenderPastDays(roster);
+    } else {
+      mbmDirtyPanels.add('pastDays');
+      mbmUpdatePastDaysSummaryLight();
+    }
+  }
+  if (toolsVis && $('offlineHubDetails')?.open) {
+    mbmDirtyPanels.delete('offlineHub');
+    renderOfflineHub(now, roster);
+  } else {
+    mbmDirtyPanels.add('offlineHub');
+  }
   syncBoardLessonHeader(now);
   if (typeof renderPeriodTimeline === 'function') renderPeriodTimeline(now, roster);
   if (typeof decoratePupilCardsAndRadar === 'function') decoratePupilCardsAndRadar(now, roster);
@@ -12233,12 +12537,11 @@ document.addEventListener('pointermove', e => { if (heldLink && Math.hypot(e.cli
 ['pointerup', 'pointercancel', 'scroll'].forEach(name => document.addEventListener(name, () => { clearTimeout(hold); heldLink = null; }, true));
 document.addEventListener('contextmenu', e => { if (e.target.closest('a[data-tool-id]') && (heldLink || suppress && Date.now() < suppress.until)) e.preventDefault(); });
 document.addEventListener('click', e => { if (suppress && Date.now() < suppress.until) { e.preventDefault(); suppress = null; return; } suppress = null; const a = e.target.closest('a[data-tool-id]'); if (!a) return; const id = a.dataset.toolId; if (tools.has(id)) { recent = [id, ...recent.filter(v => v !== id)].slice(0, 3); write(RECENT, recent); refreshRows(); } });
-window.addEventListener('pageshow', () => { const saved = read(RECENT, []); if (Array.isArray(saved)) recent = [...new Set(saved.filter(id => tools.has(id)))].slice(0, 3); refreshRows(); renderAll(); });
+window.addEventListener('pageshow', e => { if (!e.persisted) return; const saved = read(RECENT, []); if (Array.isArray(saved)) recent = [...new Set(saved.filter(id => tools.has(id)))].slice(0, 3); refreshRows(); renderAll(); });
 window.addEventListener('storage', e => {
   if (e.key === TIMES) { const v = read(TIMES, {}); if (validTimes(v)) { times = v; fillTimeInputs(); } }
   renderAll();
 });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) renderAll(); });
 
 
 // --- Offline SVG QR Generator (ISO 18004 byte-mode Version 1..9, zero dependencies) ---
@@ -13524,11 +13827,15 @@ function readOwlState(){
 }
 let owlState = readOwlState();
 function saveOwlState(){ write(OWL_KEY, owlState); }
+function saveOwlViewOnly(){
+  window.__mbmSilentUiWrite = true;
+  try { write(OWL_KEY, owlState); } finally { window.__mbmSilentUiWrite = false; }
+}
 
 function applyWorkspaceView(tabName){
   if (['now', 'day', 'aid', 'tools'].includes(tabName)) {
     owlState.tab = tabName;
-    saveOwlState();
+    saveOwlViewOnly();
   }
   const all = owlState.allInOne;
   document.querySelectorAll('[data-ws-tab]').forEach(btn => {
@@ -13542,7 +13849,18 @@ function applyWorkspaceView(tabName){
   $('wsSectionTools').hidden = !all && owlState.tab !== 'tools';
   $('toggleAllInOneLayoutBtn').setAttribute('aria-pressed', String(all));
   $('toggleAllInOneLayoutBtn').textContent = all ? 'Return to clean 4-tab view' : 'Show all sections on one page';
+  if (typeof mbmFlushDeferredPanels === 'function') mbmFlushDeferredPanels();
 }
+$('pastDaysDetails')?.addEventListener('toggle', () => {
+  if ($('pastDaysDetails').open && mbmDirtyPanels.delete('pastDays') && typeof c3RenderPastDays === 'function') {
+    c3RenderPastDays(buildRoster());
+  }
+});
+$('offlineHubDetails')?.addEventListener('toggle', () => {
+  if ($('offlineHubDetails').open && mbmDirtyPanels.delete('offlineHub')) {
+    renderOfflineHub(new Date(), buildRoster());
+  }
+});
 
 document.querySelectorAll('[data-ws-tab]').forEach(btn => {
   btn.onclick = () => {
@@ -13560,7 +13878,7 @@ document.querySelectorAll('[data-ws-tab]').forEach(btn => {
 
 $('toggleAllInOneLayoutBtn').onclick = () => {
   owlState.allInOne = !owlState.allInOne;
-  saveOwlState();
+  saveOwlViewOnly();
   applyWorkspaceView(owlState.tab);
 };
 
@@ -13614,8 +13932,8 @@ function renderPeriodTimeline(now = new Date(), roster = buildRoster()){
     return;
   }
   box.hidden = !owlState.allInOne && owlState.tab !== 'now';
-  const tallies = read(KEYS.tally, {}) || {};
-  const tracker = ensureTrackerState(roster);
+  const tallies = mbmReadCached(KEYS.tally, {}) || {};
+  const tracker = ensureTrackerStateReadOnly(roster);
 
   for (let p = 1; p <= 6; p++) {
     const s = daySlots.find(x => x.p === p);
@@ -13753,8 +14071,8 @@ function decoratePupilCardsAndRadar(now = new Date(), roster = buildRoster()){
 
   // 3. Update Day tab notification dot (untallied lessons after 13:00 or open morning catch-ups)
   const lessons = todayExpandedLessons(now);
-  const tallies = read(KEYS.tally, {}) || {};
-  const tracker = ensureTrackerState(roster);
+  const tallies = mbmReadCached(KEYS.tally, {}) || {};
+  const tracker = ensureTrackerStateReadOnly(roster);
   const untalliedPeriods = new Set();
   lessons.forEach(c => {
     const grp = roster.groups[c.path] || [];
@@ -14082,16 +14400,23 @@ window.addEventListener('afterprint', () => {
 
 // --- Auto-Loaded CALM v4 Lesson Presets for Classroom Board ---
 const PRESETS_KEY = 'mbm_board_presets_v1';
+let mbmEmbeddedPresetsCache = null;
+let mbmBoardPresetsCache = { ver: -1, val: null };
 function readBoardPresets(){
-  let embedded = {};
-  try {
-    const elData = document.getElementById('mbmBoardPresetsData');
-    if (elData && elData.textContent.trim()) embedded = JSON.parse(elData.textContent);
-  } catch (e) {}
+  if (mbmBoardPresetsCache.ver === mbmDataVer && mbmBoardPresetsCache.val) return mbmBoardPresetsCache.val;
+  if (mbmEmbeddedPresetsCache === null) {
+    mbmEmbeddedPresetsCache = {};
+    try {
+      const elData = document.getElementById('mbmBoardPresetsData');
+      if (elData && elData.textContent.trim()) mbmEmbeddedPresetsCache = JSON.parse(elData.textContent);
+    } catch (e) {}
+  }
   const ov = readTermPackOverride();
   const ovPresets = (ov && ov.boardPresets && typeof ov.boardPresets === 'object') ? ov.boardPresets : {};
-  const stored = read(PRESETS_KEY, {}) || {};
-  return { ...embedded, ...ovPresets, ...stored };
+  const stored = mbmReadCached(PRESETS_KEY, {}) || {};
+  const merged = { ...mbmEmbeddedPresetsCache, ...ovPresets, ...stored };
+  mbmBoardPresetsCache = { ver: mbmDataVer, val: merged };
+  return merged;
 }
 
 function activeSlotLessonCode(now = new Date()){
@@ -15032,8 +15357,8 @@ function initDayLauncher() {
       if (printedEl) { printedEl.hidden = true; printedEl.replaceChildren(); }
       return;
     }
-    const roster = buildRoster(), tallies = read(KEYS.tally, {}) || {}, sendQueue = read(KEYS.qcQueue, {}) || {};
-    const tracker = dayTracker(roster.tracker), coverage = read(KEYS.covAbs, {}) || {};
+    const roster = buildRoster(), tallies = mbmReadCached(KEYS.tally, {}) || {}, sendQueue = mbmReadCached(KEYS.qcQueue, {}) || {};
+    const tracker = dayTracker(roster.tracker), coverage = mbmReadCached(KEYS.covAbs, {}) || {};
     const info = slotInfo(s, roster, tallies, tracker, coverage);
     if (btn) {
       if (!info.packHref) { btn.hidden = true; btn.href = '#'; }
@@ -15999,8 +16324,8 @@ function initDayLauncher() {
     const live = viewNext ? {slot:null, current:false} : configured ? schoolContext(now,times) : {slot:null, current:false};
     const next = live.slot;
     const later = next && !slots.some(slot=>+slot.start===+next.start);
-    const roster = buildRoster(), tallies = read(KEYS.tally, {}) || {}, sendQueue = read(KEYS.qcQueue, {}) || {};
-    const tracker = dayTracker(roster.tracker), coverage = read(KEYS.covAbs, {}) || {};
+    const roster = buildRoster(), tallies = mbmReadCached(KEYS.tally, {}) || {}, sendQueue = mbmReadCached(KEYS.qcQueue, {}) || {};
+    const tracker = dayTracker(roster.tracker), coverage = mbmReadCached(KEYS.covAbs, {}) || {};
     const fragment = document.createDocumentFragment();
     openHref = '';
     const todayISO = dateISO(now);
@@ -22550,31 +22875,48 @@ function initPaperworkSection() {
     pwRenderIedpCardsOnly();
   });
 
+  let pwDirty = true;
+  function pwRenderIfOpen() {
+    if (pwRoot && pwRoot.open) {
+      pwDirty = false;
+      pwRenderAll();
+    } else {
+      pwDirty = true;
+    }
+  }
+  pwRoot?.addEventListener('toggle', () => {
+    if (pwRoot.open && pwDirty) {
+      pwDirty = false;
+      pwRenderAll();
+    }
+  });
+
   // Redraw when Show mode, privacy shield, storage, hash, or other My tools panels update
-  $('showTags')?.addEventListener('change', pwRenderAll);
-  $('timesForm')?.addEventListener('submit', () => setTimeout(pwRenderAll, 0));
-  $('resetSchoolTimes')?.addEventListener('click', () => setTimeout(pwRenderAll, 0));
+  $('showTags')?.addEventListener('change', pwRenderIfOpen);
+  $('timesForm')?.addEventListener('submit', () => setTimeout(pwRenderIfOpen, 0));
+  $('resetSchoolTimes')?.addEventListener('click', () => setTimeout(pwRenderIfOpen, 0));
   $('helpPreview')?.addEventListener('click', e => {
-    if (e.target && e.target.id === 'helpSaveBtn') setTimeout(pwRenderAll, 0);
+    if (e.target && e.target.id === 'helpSaveBtn') setTimeout(pwRenderIfOpen, 0);
   });
 
   const prevRefreshPacks = window.mbmRefreshPacks;
   window.mbmRefreshPacks = function() {
     if (typeof prevRefreshPacks === 'function') prevRefreshPacks();
-    pwRenderAll();
+    pwRenderIfOpen();
   };
 
   new MutationObserver(() => {
-    pwRenderAll();
+    pwRenderIfOpen();
     pwBriefRefreshOnly();
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-privacy-shield'] });
 
-  window.addEventListener('storage', pwRenderAll);
-  window.addEventListener('pageshow', pwRenderAll);
+  window.addEventListener('storage', pwRenderIfOpen);
+  window.addEventListener('pageshow', e => { if (e.persisted) pwRenderIfOpen(); });
 
   function pwOpenOnHash() {
     if (location.hash === '#paperwork') {
       pwRoot.open = true;
+      if (pwDirty) { pwDirty = false; pwRenderAll(); }
       pwRoot.querySelector('summary')?.focus({ preventScroll: false });
       pwRoot.scrollIntoView({ block: 'start' });
     }
@@ -22583,14 +22925,15 @@ function initPaperworkSection() {
     const link = e.target.closest && e.target.closest('a[href="#paperwork"]');
     if (link) {
       pwRoot.open = true;
+      if (pwDirty) { pwDirty = false; pwRenderAll(); }
     }
   });
   window.addEventListener('hashchange', pwOpenOnHash);
 
   pwInitPickers();
-  pwRenderAll();
-  pwBriefRefreshOnly();
   pwOpenOnHash();
+  if (pwRoot && pwRoot.open && pwDirty) { pwDirty = false; pwRenderAll(); }
+  pwBriefRefreshOnly();
 }
 initPaperworkSection();
 </script>
@@ -24531,7 +24874,7 @@ initPaperworkSection();
       Object.defineProperty(Storage.prototype, '__mbmUnifiedSyncHooked', { value: true, configurable: true });
       Storage.prototype.setItem = function(key, val){
         protoSet.call(this, key, val);
-        if (this !== window.localStorage) return;
+        if (this !== window.localStorage || window.__mbmSilentUiWrite) return;
         const k = String(key || '');
         if (!k.startsWith('mbm_') || NON_SYNC_TRIGGER_KEYS.has(k)) return;
         if (Date.now() <= suppressStorageAutoPushUntil) return;
@@ -33190,11 +33533,11 @@ initPaperworkSection();
       const barriers = {};
       const byWeek = new Map();
 
-      Object.entries(tallies).forEach(([k, rec]) => {
-        if (!rec || !rec.state) return;
-        const parts = k.split('|');
-        if (parts.length < 4 || +parts[3] !== +n) return;
-        const w = +parts[0], p = +parts[2] || 1, st = rec.state;
+      const pRows = mbmGetTallyIndexes(tallies).byPupil.get(+n) || [];
+      for (let ri = 0; ri < pRows.length; ri++) {
+        const row = pRows[ri], rec = row.rec;
+        if (!rec || !rec.state) continue;
+        const w = row.w, p = row.p || 1, st = rec.state;
         if (p <= 4) { if (st === 'absent') amAbs++; else amPres++; }
         else { if (st === 'absent' || st === 'again') pmDip++; else pmPres++; }
 
@@ -33212,7 +33555,7 @@ initPaperworkSection();
           if (st === 'got') cur.got++;
           byWeek.set(w, cur);
         }
-      });
+      }
 
       const pLbl = localDisplayLabel(n, roster);
 
@@ -33273,7 +33616,7 @@ initPaperworkSection();
   function renderMorningDriftRadar(roster, tallies){
     const box = $('aaaDriftRadarBox');
     if (!box) return;
-    const alerts = computeEarlyWarningAlerts(roster || buildRoster(), tallies || read(KEYS.tally, {}));
+    const alerts = computeEarlyWarningAlerts(roster || buildRoster(), tallies || mbmReadCached(KEYS.tally, {}));
     if (!alerts.length) {
       box.hidden = true;
       box.replaceChildren();
@@ -34053,7 +34396,7 @@ initPaperworkSection();
 
     const receiptEl = $('aaaSyncReceiptLine');
     if (receiptEl) {
-      const tallyTotal = rec.tallyCount || Object.keys(read(KEYS.tally, {}) || {}).length;
+      const tallyTotal = rec.tallyCount || Object.keys(mbmReadCached(KEYS.tally, {}) || {}).length;
       const writerTxt = rec.lastWriterLabel ? ('from ' + rec.lastWriterLabel) : (pref.lastTargetName ? ('via ' + pref.lastTargetName) : '');
       const whenTxt = pref.lastSyncIso ? formatUkDateTime(Date.parse(pref.lastSyncIso)) : '';
       if (rec.unsyncedEdits > 0 && !hasLiveLink) {
@@ -40766,8 +41109,8 @@ initPaperworkSection();
     const forceAnon = !!opts.forceAnon || arrivalStudioCtx.anon || isPrivacyShieldActive();
 
     const presets = readBoardPresets() || {};
-    const tallies = read(KEYS.tally, {}) || {};
-    const tracker = ensureTrackerState(roster);
+    const tallies = mbmReadCached(KEYS.tally, {}) || {};
+    const tracker = ensureTrackerStateReadOnly(roster);
     const customTweaks = read(ARRIVAL_CUSTOM_TWEAKS_KEY, {}) || {};
     const seenKeys = new Set();
     const rawItems = [];
@@ -41303,6 +41646,7 @@ initPaperworkSection();
     ap: 'Approved off-site / dual-reg provision (B/D/K)'
   };
 
+  let regAttendanceRoCache = { ver: -1, val: null };
   function readRegAttendanceStore(){
     const raw = read(REG_ATTENDANCE_KEY, null);
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
@@ -41322,6 +41666,12 @@ initPaperworkSection();
       },
       days
     };
+  }
+  function readRegAttendanceStoreCached(){
+    if (regAttendanceRoCache.ver === mbmDataVer && regAttendanceRoCache.val) return regAttendanceRoCache.val;
+    const val = readRegAttendanceStore();
+    regAttendanceRoCache = { ver: mbmDataVer, val };
+    return val;
   }
 
   function sanitiseSingleRegRecord(rec, roster){
@@ -42715,9 +43065,9 @@ initPaperworkSection();
   }
 
   // --- Returning Today Helper & Room Brief / TA Huddle Helpers ---
-  function getPupilsConfirmedInTodaySet(w, day, now = new Date(), tallies = read(KEYS.tally, {}) || {}, tracker = ensureTrackerState(buildRoster()), roster = buildRoster()){
+  function getPupilsConfirmedInTodaySet(w, day, now = new Date(), tallies = mbmReadCached(KEYS.tally, {}) || {}, tracker = ensureTrackerStateReadOnly(buildRoster()), roster = buildRoster()){
     const todayIso = dateISO(now);
-    const st = readRegAttendanceStore();
+    const st = readRegAttendanceStoreCached();
     const todayReg = st.days[todayIso] || null;
     const set = new Set();
     roster.allPupils.forEach(n => {
@@ -42731,7 +43081,7 @@ initPaperworkSection();
 
   function isSlotAuthorisedSkipByRegister(w, day, p, pupilNum){
     const dIso = dateISO(lessonDate(w, day));
-    const rec = readRegAttendanceStore().days[dIso]?.[String(pupilNum)];
+    const rec = readRegAttendanceStoreCached().days[dIso]?.[String(pupilNum)];
     if (!rec) return false;
     if (isAuthorisedWaiveCategory(rec.cat)) {
       if (!rec.periodsOut || !rec.periodsOut.length) return true;
@@ -42742,7 +43092,7 @@ initPaperworkSection();
 
   function getPupilSlotRegisterBadgeInfo(pupilNum, w, day, p, now = new Date()){
     const slotIso = dateISO(lessonDate(w, day));
-    const st = readRegAttendanceStore();
+    const st = readRegAttendanceStoreCached();
     const rec = st.days[slotIso]?.[String(pupilNum)];
     if (rec) {
       if (Array.isArray(rec.periodsOut) && rec.periodsOut.includes(+p) && !isWholeDayOutCategory(rec.cat)) {
@@ -43190,7 +43540,7 @@ initPaperworkSection();
     const roster = buildRoster();
     const forceAnon = isPrivacyShieldActive();
     const lblFor = n => forceAnon ? ('Pupil ' + n) : (localDisplayLabel(n, roster) + ' (P' + n + ')');
-    const st = readRegAttendanceStore();
+    const st = readRegAttendanceStoreCached();
     const dayMap = st.days[dateIso] || null;
     if (!dayMap || !Object.keys(dayMap).length) {
       return { synced: false, lastVerifiedIso: st.cfg.lastVerifiedIso || '', issues: [], inRoomRegOut: [], regInLessonAbs: [] };
@@ -43267,7 +43617,7 @@ initPaperworkSection();
   function renderPostReg940Strip(now = new Date(), roster = buildRoster()){
     const strip = $('aaaPostReg940Strip');
     if (!strip) return;
-    const st = readRegAttendanceStore();
+    const st = readRegAttendanceStoreCached();
     const todayIso = dateISO(now);
     const todayMap = st.days[todayIso] || null;
     const syncedCount = todayMap ? Object.keys(todayMap).length : 0;
@@ -44072,7 +44422,7 @@ initPaperworkSection();
   // --- 20-Second Watched Folder Poller + 09:40 AM & 13:20 PM Intraday Checkpoints ---
   async function tickPostReg940Watcher(opts = {}){
     const now = new Date();
-    const st = readRegAttendanceStore();
+    const st = readRegAttendanceStoreCached();
     const [ch, cm] = String(st.cfg.closeTime || '09:40').split(':').map(Number);
     const [pch, pcm] = String(st.cfg.pmCloseTime || '13:20').split(':').map(Number);
     const closeMins = (Number.isFinite(ch) ? ch : 9) * 60 + (Number.isFinite(cm) ? cm : 40);
@@ -45556,12 +45906,17 @@ initPaperworkSection();
     hydrateCloudHandles: hydratePersistedCloudHandles,
     getSyncDeviceRole
   };
-  renderMorningDriftRadar(buildRoster(), read(KEYS.tally, {}));
+  const initRoster = buildRoster();
+  if (!$('wsSectionDay')?.hidden) {
+    renderMorningDriftRadar(initRoster, mbmReadCached(KEYS.tally, {}));
+  } else if (typeof mbmDirtyPanels !== 'undefined') {
+    mbmDirtyPanels.add('driftRadar');
+  }
   renderCarbonMeterUi();
-  onAfterRenderAll(new Date(), buildRoster());
+  onAfterRenderAll(new Date(), initRoster);
   const initCtx = currentActiveSlot(new Date());
   if (initCtx?.slot && $('briefBeforeBar')) {
-    renderBriefTaClusterAndNudge(buildBriefModel(initCtx.slot, buildRoster()), $('briefBeforeBar'));
+    renderBriefTaClusterAndNudge(buildBriefModel(initCtx.slot, initRoster), $('briefBeforeBar'));
   }
 })();
 </script>
@@ -47499,7 +47854,7 @@ initPaperworkSection();
     var prevProtoSetItem = Storage.prototype.setItem;
     Storage.prototype.setItem = function(k, v){
       var res = prevProtoSetItem.call(this, k, v);
-      if (this === window.localStorage && !isApplyingRemote && !DEVICE_ONLY_KEYS[String(k)] && currentState !== 'off') {
+      if (this === window.localStorage && !window.__mbmSilentUiWrite && !isApplyingRemote && !DEVICE_ONLY_KEYS[String(k)] && currentState !== 'off') {
         schedulePush();
       }
       return res;
@@ -49860,12 +50215,20 @@ initPaperworkSection();
     return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
   }
 
+  var radarReceiptRaw = null, radarReceiptObj = {};
+  var radarTallyRaw = null, radarTallyDay = '', radarTallyCount = 0;
   function renderRadarAndRegPause(){
+    if (document.hidden) return;
     // 1. Quiet MY_TOOLS_LIVE_SYNC.json Sync Radar Pill
     var pill = document.getElementById('mbmRadarSyncPill');
     var syncTxt = document.getElementById('mbmRadarSyncText');
     var dl = window.__mbmDriveLive && window.__mbmDriveLive.getState ? window.__mbmDriveLive.getState() : null;
-    var receipt = safeJsonParse(localStorage.getItem('mbm_sync_receipt_v1'), {});
+    var rawRec = localStorage.getItem('mbm_sync_receipt_v1');
+    if (rawRec !== radarReceiptRaw) {
+      radarReceiptRaw = rawRec;
+      radarReceiptObj = safeJsonParse(rawRec, {});
+    }
+    var receipt = radarReceiptObj;
     if (pill && syncTxt) {
       var st = (dl && dl.state) || 'off';
       pill.setAttribute('data-state', st);
@@ -49880,16 +50243,21 @@ initPaperworkSection();
       syncTxt.textContent = 'MY_TOOLS_LIVE_SYNC.json · ' + label + (writer ? (' (' + writer + ')') : '') + when;
     }
 
-    // 2. Tally count
-    var tallyObj = safeJsonParse(localStorage.getItem(TALLY_KEY), {});
+    // 2. Tally count (cached by raw localStorage string + day so 1s timer does ~0 work)
+    var rawTally = localStorage.getItem(TALLY_KEY);
     var tallyToday = todayIsoLocal();
-    var tallyCount = tallyObj && typeof tallyObj === 'object' ? Object.keys(tallyObj).filter(function(k){
-      var row = tallyObj[k]; var ts = row && (row.ts || row.updatedAt); if (!ts) return false;
-      var d = new Date(ts); if (isNaN(d.getTime())) return false;
-      return (d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')) === tallyToday;
-    }).length : 0;
+    if (rawTally !== radarTallyRaw || tallyToday !== radarTallyDay) {
+      radarTallyRaw = rawTally;
+      radarTallyDay = tallyToday;
+      var tallyObj = safeJsonParse(rawTally, {});
+      radarTallyCount = tallyObj && typeof tallyObj === 'object' ? Object.keys(tallyObj).filter(function(k){
+        var row = tallyObj[k]; var ts = row && (row.ts || row.updatedAt); if (!ts) return false;
+        var d = new Date(ts); if (isNaN(d.getTime())) return false;
+        return (d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')) === tallyToday;
+      }).length : 0;
+    }
     var tcEl = document.getElementById('mbmRadarTallyCount');
-    if (tcEl) tcEl.textContent = 'Marks today: ' + tallyCount;
+    if (tcEl) tcEl.textContent = 'Marks today: ' + radarTallyCount;
 
     // 3. Solo / No 2nd Adult mirror
     var srcSolo = document.getElementById('c2NoSecondAdultBtn');
