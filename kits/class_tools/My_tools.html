@@ -1497,6 +1497,9 @@ header.mbm-slim > #pageTourHelp{display:none}
   #mbmContextBar{flex-wrap:nowrap!important;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
   #mbmContextBar > *{flex:0 0 auto}
 }
+/* The Now card sits under the lesson box, so its repeat of the lesson title is not shown while the box is. */
+#mbmNowTop:has(> #aaaNextUpStrip:not([hidden])) > #nowCard :is(#nowWhen,#nowLesson,#nowCode,#nowTitle){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#mbmNowTop:has(> #aaaNextUpStrip:not([hidden])) > #nowCard > .section-head{justify-content:flex-end;margin:0}
 /* Morning list: long runs of "Evidence owed" lines fold to the first three. */
 #c2MorningExceptions.mbm-ev-folded > .c2-exc-row.mbm-ev-extra{display:none}
 #c2MorningExceptions > .mbm-ev-more{margin:4px 0;min-height:44px;font-size:14.5px}
@@ -1561,7 +1564,7 @@ header.mbm-slim > #pageTourHelp{display:none}
 
 <!-- MBM-NOWTOP: one column so a phone can show the next lesson first; laptop order is unchanged -->
 <div id="mbmNowTop">
-<style>#mbmNowTop{display:flex;flex-direction:column}#mbmNowTop>[hidden]{display:none!important}@media (max-width:520px){#mbmNowTop>#mbmCockpitRadarStrip{order:3}}</style>
+<style>#mbmNowTop{display:flex;flex-direction:column}#mbmNowTop>[hidden]{display:none!important}#mbmNowTop>#mbmMockWeek{order:-1}#mbmNowTop>#mbmCockpitRadarStrip{order:1}@media (max-width:520px){#mbmNowTop>#mbmCockpitRadarStrip{order:3}}</style>
 <section id="mbmCockpitRadarStrip" class="noprint" aria-label="Live Classroom Sync Radar and Regulation Pause Logger">
   <div class="mbm-radar-top">
     <div class="mbm-radar-pills">
@@ -1611,6 +1614,219 @@ header.mbm-slim > #pageTourHelp{display:none}
   <p class="nu-reg" id="aaaNextUpReg" data-attention="0"><span id="aaaNextUpRegText">Register: checking…</span> <button type="button" id="aaaNextUpRegBtn" aria-controls="dayLauncher" aria-expanded="false">Show</button></p>
 </section>
 <!-- MBM-MOCKWEEK:START (mock week 7 to 14 Dec 2026; self-contained; safe to delete after 14 Dec) -->
+<!-- Order on screen (style block above): lesson box, Mock week panel while it shows, period strip, Now card, then the radar. -->
+<div id="periodTimeline" class="period-strip noprint" role="group" aria-label="Today's six periods — tap to inspect"></div>
+
+<section class="now panel" id="nowCard" aria-labelledby="nowTitle">
+<div class="section-head"><h2 id="nowTitle">Now</h2><span id="nowState" class="badge">Checking clock</span></div>
+<p class="noprint" style="margin:0 0 8px"><button type="button" id="nowNextDay">See next school day’s lessons</button></p>
+<div id="nowProgressWrap" class="now-progress" hidden role="progressbar" aria-label="Current period time elapsed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="nowProgressBar" class="now-progress-bar"></div></div>
+<p id="nowWhen" class="hint"></p><h3 id="nowLesson"></h3><p id="nowCode" class="code"></p>
+<p id="nowHint" class="hint"></p>
+<div id="sharedPath" hidden>
+  <label for="nowPath">Choose a group for this shared lesson</label>
+  <select id="nowPath"><option>BUILD</option><option>GROW</option><option>LAUNCH</option></select>
+</div>
+<div id="commPartWrap" hidden style="margin:6px 0">
+  <label for="nowCommPart">Community session half (Week 4)</label>
+  <select id="nowCommPart">
+    <option value="1">First 40 min · Session 3 part 1 (W03)</option>
+    <option value="2">Second 40 min · Session 3 part 2 (W04)</option>
+  </select>
+</div>
+<div class="now-actions"><a class="btn primary" id="nowCapture" href="Quick_capture.html?now=1">Quick capture</a><a class="btn" id="nowPromptStudio" href="Requests.html">Prompt studio</a><a class="btn" id="nowExtras" href="Lesson_extras.html">Lesson extras</a><a class="btn" id="nowTracker" href="Catch_up_Tracker.html">Catch-up tracker</a><a class="btn" id="nowPacks" href="#" target="_blank" rel="noopener noreferrer" hidden>Print pupil packs</a></div>
+<p id="nowPacksPrinted" class="hint" hidden></p>
+<p id="nextLesson" class="hint"></p>
+
+<details id="roomBriefDetails">
+  <summary id="roomBriefSummary">Room brief · 0 pupils, 0 out, 0 to watch</summary>
+  <div id="aaaSlotModeMount" class="noprint"></div>
+  <div id="briefStats" class="brief-stats" aria-live="polite"></div>
+  <div id="briefUndoBar" class="undo-bar" hidden role="status">
+    <span id="briefUndoText">Attendance updated</span>
+    <button type="button" id="briefUndoBtn">Undo</button>
+  </div>
+
+  <div class="sub-tabs" role="tablist" aria-label="Room brief sections">
+    <button type="button" role="tab" class="sub-tab" data-brief-pane="teach" aria-selected="true">Teach &amp; tally</button>
+    <button type="button" role="tab" class="sub-tab" data-brief-pane="handover" aria-selected="false">TA &amp; observer sheets</button>
+    <button type="button" role="tab" class="sub-tab" data-brief-pane="pick" aria-selected="false">Switch lesson</button>
+  </div>
+
+  <div id="briefPaneTeach">
+    <div class="turn-bar">
+      <span id="invitedTurnText" class="small">Invited turns (no cold-calling): tap Next invited turn for a calm prompt.</span>
+      <div class="row" style="margin:0">
+        <button type="button" id="nextInvitedTurnBtn">Next invited turn</button>
+        <button type="button" id="resetTurnsBtn">Reset turns</button>
+      </div>
+    </div>
+    <div class="row">
+      <button type="button" class="primary" id="saveExitResultsBtn">Save exit results</button>
+      <button type="button" class="primary" id="briefAllGotBtn">○ Save remaining as not checked</button>
+      <button type="button" id="briefChosenGotBtn" aria-expanded="false" aria-controls="briefChosenGotPanel">✓ Got it for chosen pupils…</button>
+      <button type="button" class="primary" id="finishLessonBtn" aria-expanded="false">Finish lesson</button>
+      <button type="button" id="suggestTaBtn">Suggest TA focus</button>
+      <button type="button" id="clearTaBtn">Clear TA focus</button>
+      <button type="button" id="aaaBriefTaHuddleBtn" aria-expanded="false">🤝 30s TA Huddle</button>
+      <button type="button" id="aaaBriefSeatingBtn">🪑 Seating Plan</button>
+      <a class="btn" id="briefPracticalLink" href="Practical_log.html" hidden>Log practical</a>
+    </div>
+    <div id="aaaTaHuddleMount" hidden role="region" aria-label="30-second TA doorway huddle card"></div>
+    <div id="briefChosenGotPanel" class="na-panel" hidden role="region" aria-label="Mark chosen pupils as Got it"></div>
+    <div id="exitSavePanel" class="c1-save-panel" hidden role="region" aria-labelledby="exitSaveHeading"></div>
+    <div id="finishLessonPanel" class="na-panel" hidden role="region" aria-label="Finish lesson: next steps"></div>
+    <div id="briefNextBox" class="na-next" hidden role="region" aria-label="From the last lesson in this subject"></div>
+    <div id="briefPupils" class="brief-pupils" role="region" aria-label="Pupils in this lesson"></div>
+  </div>
+
+  <div id="briefPaneHandover" hidden>
+    <section id="taMoment" class="ta-moment" aria-labelledby="taMomentTitle">
+      <h3 id="taMomentTitle">TA handover · one moment, one prompt, one tap</h3>
+      <p class="hint">Pick one learning moment. The TA reads this before pupils arrive, helps while you keep teaching, and taps one result at the end (or tells you and you tap it).</p>
+      <div class="slot-grid">
+        <div><label for="taMomentWhen">When</label><select id="taMomentWhen"><option>During modelling</option><option>First independent step</option><option>Exit check</option></select></div>
+        <div><label for="taMomentSkill">Skill to watch (from the plan; change it if you like)</label><input type="text" id="taMomentSkill" maxlength="120"></div>
+        <div><label for="taMomentLabel">Name this check (shows on your screen until it's recorded)</label><input type="text" id="taMomentLabel" maxlength="40" placeholder="e.g. Weighing check"></div>
+        <div><label for="taMomentSuccess">What success looks like (you and the TA watch for the same thing)</label><input type="text" id="taMomentSuccess" maxlength="200" placeholder="e.g. Bowl on, then zero, before any food goes in"></div>
+        <div><label for="taMomentWho">Who to watch</label><select id="taMomentWho"></select></div>
+        <div><label for="taMomentWho2">Second pupil (optional, two at most)</label><select id="taMomentWho2"></select></div>
+        <div><label for="taMomentLook">What to look for</label><input type="text" id="taMomentLook" maxlength="160"></div>
+        <div><label for="taMomentPrompt">If they're stuck, one prompt</label><input type="text" id="taMomentPrompt" maxlength="160"></div>
+        <div><label for="taMomentBack">When to step back</label><input type="text" id="taMomentBack" maxlength="160"></div>
+      </div>
+      <div class="row"><button type="button" class="primary" id="taMomentShowBtn" aria-expanded="false">Show TA card</button><span id="taMomentStatus" class="hint" role="status"></span></div>
+      <div id="taMomentCard" class="ta-card" hidden>
+        <p class="ta-card-who" id="taCardWho"></p>
+        <dl class="ta-card-grid">
+          <dt id="taCardWhen"></dt><dd id="taCardLook"></dd>
+          <dt>Success looks like</dt><dd id="taCardSuccess"></dd>
+          <dt>If they're stuck</dt><dd id="taCardPrompt"></dd>
+          <dt>Step back</dt><dd id="taCardBack"></dd>
+          <dt>Afterwards</dt><dd>Tap one per pupil. "Didn't get to check" is fine.</dd>
+        </dl>
+        <p id="taCardWayIn" class="ta-card-extra" hidden></p>
+        <p id="taCardDefer" class="ta-card-extra" hidden></p>
+        <p id="taCardResume" class="ta-card-extra" hidden></p>
+        <p id="taCardHelped" class="ta-card-extra" hidden></p>
+        <div id="taCardTaps"></div>
+        <div class="ta-bell-row"><p id="taCardBell" role="status"></p><span id="taCardAfter" hidden></span></div>
+        <p class="ta-card-extra" id="taCardBookmark">On this laptop the TA can open their own view: bookmark My tools with <b>#ta</b> on the end. <button type="button" id="taOpenViewBtn">Open TA view</button> <button type="button" id="taSaveHtmlBtn">💾 Save 1-card TA slip (.html)</button> <button type="button" id="taShowQrBtn">📱 Show #ta QR</button></p><div id="taQrBox" class="hub-box" hidden style="margin-top:8px;padding:10px;text-align:center"></div>
+      </div>
+    </section>
+    <div>
+      <label for="briefFocusNote">Supporting adult / lesson focus note (optional)</label>
+      <input type="text" id="briefFocusNote" maxlength="220" autocomplete="off" placeholder="e.g. Prompt verbal rehearsal before writing">
+      <p class="hint">Names typed here stay on this device: observer copies use Pupil N, and the private TA slip uses initials.</p>
+    </div>
+    <div class="handover-grid" role="group" aria-label="Observer and TA handover actions">
+      <button type="button" class="primary" id="printTaSlipBtn">Print private TA slip</button>
+      <button type="button" id="toggleTaPreview" aria-expanded="false">Preview private TA slip</button>
+      <button type="button" id="printObserverBtn">Print observer sheet</button>
+      <button type="button" id="toggleObserverPreview" aria-expanded="false">Preview observer sheet</button>
+      <button type="button" id="saveObserverHtml">Save observer HTML</button>
+      <button type="button" id="saveObserverTxt">Save observer text</button>
+      <button type="button" id="copyObserverTxt">Copy observer summary</button>
+      <button type="button" id="aaaHandoverCoverBtn">Save Cover / Supply sheet (.html)</button>
+      <button type="button" id="aaaHandoverSeatingBtn">🪑 Room &amp; Seating Plan</button>
+      <button type="button" id="aaaHandoverWalkBtn">🚶 Learning Walk 1-Page Pack</button>
+    </div>
+    <div id="taSlipPreviewBox" class="preview-sheet" hidden aria-label="Private TA slip preview"></div>
+    <div id="observerPreviewBox" class="preview-sheet" hidden aria-label="Observer sheet preview"></div>
+  </div>
+
+  <div id="briefPanePick" hidden>
+    <details id="slotPickerDetails" open>
+      <summary>Preview another lesson this term</summary>
+      <p class="hint">Pick any lesson this half-term (or tap P1–P6 above for today).</p>
+      <div class="slot-grid">
+        <div><label for="pickWeek">Week</label><select id="pickWeek"></select></div>
+        <div><label for="pickDay">Day</label><select id="pickDay"></select></div>
+        <div><label for="pickPeriod">Period</label><select id="pickPeriod"></select></div>
+      </div>
+      <div class="row">
+        <button type="button" class="primary" id="applyPreviewBtn">Preview chosen lesson</button>
+        <button type="button" id="useLiveClockBtn">Back to live clock</button>
+      </div>
+    </details>
+  </div>
+  <p id="briefStatus" class="status" role="status" aria-live="polite"></p>
+</details>
+
+<details id="obsDetails" class="noprint-off">
+  <summary id="obsSummary">One good observation · record once, use three ways</summary>
+  <p class="hint">Capture one real moment in the room. It feeds the Friday follow-up for leaders, a cover sheet another teacher can open in ten seconds, and a parent update draft you read before sharing. Pupil N only in anything that leaves this device; nothing is sent.</p>
+  <div id="tcEvidence" class="tc-evidence" role="region" aria-label="Record against a task code">
+    <label for="tcCodeInput">Task code on the pupil's sheet (type it, or scan the help code)</label>
+    <div class="row"><input type="text" id="tcCodeInput" maxlength="160" autocomplete="off" spellcheck="false" placeholder="e.g. G-SCI-W4P2-T1"><button type="button" id="tcCodeGo">Open</button><button type="button" id="tcScanBtn" hidden>Scan</button></div>
+    <div id="tcScanBox" hidden><video id="tcScanVideo" playsinline muted width="320" height="240" aria-label="Camera view for scanning"></video><button type="button" id="tcScanStop">Stop scanning</button></div>
+    <p id="tcCodeNote" class="hint" role="status"></p>
+    <div id="tcEvidenceBody"></div>
+    <details id="tcCodesEdit">
+      <summary>Task codes and help addresses for this lesson</summary>
+      <div id="tcEditBody"></div>
+    </details>
+  </div>
+  <div class="obs-form" id="obsForm">
+    <div class="slot-grid">
+      <div><label for="obsPupil">Pupil</label><select id="obsPupil"></select></div>
+      <div><label for="obsDid">What they did (one line)</label><input type="text" id="obsDid" maxlength="160" placeholder="spotted the wrong label on the cell diagram and explained the fix"></div>
+    </div>
+    <p class="obs-label" id="obsHelpedLabel">What helped (tap any)</p>
+    <div class="chip-row" id="obsHelped" role="group" aria-labelledby="obsHelpedLabel"></div>
+    <p class="obs-label" id="obsHowLabel">How it went</p>
+    <div class="chip-row" id="obsHow" role="radiogroup" aria-labelledby="obsHowLabel"></div>
+    <div class="slot-grid">
+      <div><label for="obsWords">Their own words (optional)</label><input type="text" id="obsWords" maxlength="160" placeholder="drawing it first helped"></div>
+      <div><label for="obsNext">Next step</label><input type="text" id="obsNext" maxlength="160"></div>
+    </div>
+    <div class="row"><button type="button" class="primary" id="obsSaveBtn">Save observation</button><span id="obsStatus" role="status" class="hint"></span></div>
+    <p id="obsCarry" class="hint" hidden></p>
+  </div>
+  <details id="bvBox" class="obs-sub">
+    <summary>What my book doesn't show (the pupil's own line)</summary>
+    <p class="hint">The pupil types it, says it for an adult to scribe word for word, or passes. They see the exact wording and choose whether it goes into their review. It stays on this device.</p>
+    <div class="slot-grid">
+      <div><label for="bvPupil">Pupil</label><select id="bvPupil"></select></div>
+      <div><p class="obs-label" id="bvHowLabel">How</p><div class="chip-row" id="bvHow" role="radiogroup" aria-labelledby="bvHowLabel"><button type="button" role="radio" aria-checked="true" data-bv-how="typed">Typed it</button><button type="button" role="radio" aria-checked="false" data-bv-how="scribed">Said it, adult scribes</button><button type="button" role="radio" aria-checked="false" data-bv-how="pass">Pass</button></div></div>
+    </div>
+    <label for="bvText">What my book doesn't show is…</label>
+    <input type="text" id="bvText" maxlength="200" autocomplete="off" placeholder="…I can explain it out loud even when I can't write it down">
+    <div class="row"><button type="button" id="bvShowBtn">Show them the wording</button></div>
+    <div id="bvReadBack" hidden role="region" aria-label="Wording for the pupil to check">
+      <p class="bv-quote" id="bvQuote"></p>
+      <p>Is that what you meant? Do you want it in your review?</p>
+      <div class="row"><button type="button" class="primary" id="bvYesBtn">Yes, put it in my review</button><button type="button" id="bvKeepBtn">Keep it, not in my review</button><button type="button" id="bvChangeBtn">Change the words</button></div>
+    </div>
+    <p id="bvStatus" class="hint" role="status"></p>
+    <ul id="bvList" class="bv-list"></ul>
+  </details>
+  <details id="trialBox" class="obs-sub">
+    <summary>Trial adjustments (looked at again after three lessons)</summary>
+    <p class="hint">Try one adjustment for a pupil. After three lessons they attend, you are asked "Did this help enough to keep?" with the dated observations. Established access arrangements are recorded as established and stay as they are.</p>
+    <div class="slot-grid">
+      <div><label for="trPupil">Pupil</label><select id="trPupil"></select></div>
+      <div><label for="trWhat">Adjustment</label><input type="text" id="trWhat" list="trWhatList" maxlength="120" autocomplete="off" placeholder="e.g. draw it first, then label"><datalist id="trWhatList"></datalist></div>
+      <div><label for="trSubj">Where</label><select id="trSubj"></select></div>
+    </div>
+    <div class="row"><button type="button" class="primary" id="trStartBtn">Start trial</button><button type="button" id="trEstBtn">Record as established (stays)</button></div>
+    <p id="trStatus" class="hint" role="status"></p>
+    <div id="trList"></div>
+  </details>
+  <div class="row obs-uses" role="group" aria-label="Use what you recorded">
+    <button type="button" id="obsFridayBtn">Friday follow-up</button>
+    <button type="button" id="obsMondayBtn">What to do Monday</button>
+    <button type="button" id="obsCoverBtn">Cover sheet</button>
+    <button type="button" id="obsParentBtn">Parent update draft</button>
+  </div>
+  <div id="obsOut" hidden>
+    <h3 id="obsOutTitle"></h3>
+    <textarea id="obsOutText" rows="9" readonly aria-labelledby="obsOutTitle"></textarea>
+    <div class="row"><button type="button" id="obsCopyBtn">Copy</button><button type="button" id="obsDownloadBtn" hidden>Download cover page</button><span id="obsOutNote" class="hint"></span></div>
+  </div>
+</details>
+<details id="periodTimesDetails"><summary id="period-times">Check period times, term dates &amp; theme</summary><p class="hint">Start and end times use this device's clock. Break and lunch are not lessons.</p><form id="timesForm"><div id="timesInputs" class="time-grid"></div><div class="slot-grid" style="margin-top:10px"><div><label for="termStartInput">Week 1 Monday</label><input type="date" id="termStartInput" value="2026-11-02"></div><div><label for="themeSelect">Screen theme</label><select id="themeSelect"><option value="auto">System auto</option><option value="light">Calm light</option><option value="dark">Calm dark</option></select></div><div class="check"><input type="checkbox" id="skipW1MonCheck" checked><label for="skipW1MonCheck" style="margin:0">Week 1 Mon non-teaching</label></div><div><label for="termCodeSelect">Half-term code</label><select id="termCodeSelect"><option value="A1">Autumn 1 (A1)</option><option value="A2" selected>Autumn 2 (A2)</option><option value="S1">Spring 1 (S1)</option><option value="S2">Spring 2 (S2)</option><option value="SU1">Summer 1 (SU1)</option><option value="SU2">Summer 2 (SU2)</option></select></div><div><label for="weeksCountSelect">Weeks in half-term</label><select id="weeksCountSelect"><option value="5">5 weeks</option><option value="6">6 weeks</option><option value="7" selected>7 weeks</option><option value="8">8 weeks</option></select></div></div><div class="row"><button type="submit" class="primary">Save settings</button><button id="resetSchoolTimes" type="button">Reset to school defaults</button><button type="button" id="loadTermPackBtn">Load term pack (.json)</button><button type="button" id="clearTermPackBtn" hidden>Clear term pack</button><input type="file" id="termPackFileInput" accept=".json,application/json" hidden></div><p id="termPackStatus" class="hint" role="status"></p></form><p id="timeStatus" role="status"></p></details>
+</section>
 <section id="mbmMockWeek" class="noprint" aria-labelledby="mbmMockWeekTitle" hidden>
 <style>
 #mbmMockWeek{border:2px solid #1f4e79;border-radius:12px;padding:10px 12px;margin:10px 0;background:#f3f8fd;color:#10243a}
@@ -2227,218 +2443,7 @@ body.hc #mbmMockTTOpen{background:#000;color:#fff;border:2px solid #fff}
   </div>
 </section>
 
-<div id="periodTimeline" class="period-strip noprint" role="group" aria-label="Today's six periods — tap to inspect"></div>
 
-<section class="now panel" id="nowCard" aria-labelledby="nowTitle">
-<div class="section-head"><h2 id="nowTitle">Now</h2><span id="nowState" class="badge">Checking clock</span></div>
-<p class="noprint" style="margin:0 0 8px"><button type="button" id="nowNextDay">See next school day’s lessons</button></p>
-<div id="nowProgressWrap" class="now-progress" hidden role="progressbar" aria-label="Current period time elapsed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="nowProgressBar" class="now-progress-bar"></div></div>
-<p id="nowWhen" class="hint"></p><h3 id="nowLesson"></h3><p id="nowCode" class="code"></p>
-<p id="nowHint" class="hint"></p>
-<div id="sharedPath" hidden>
-  <label for="nowPath">Choose a group for this shared lesson</label>
-  <select id="nowPath"><option>BUILD</option><option>GROW</option><option>LAUNCH</option></select>
-</div>
-<div id="commPartWrap" hidden style="margin:6px 0">
-  <label for="nowCommPart">Community session half (Week 4)</label>
-  <select id="nowCommPart">
-    <option value="1">First 40 min · Session 3 part 1 (W03)</option>
-    <option value="2">Second 40 min · Session 3 part 2 (W04)</option>
-  </select>
-</div>
-<div class="now-actions"><a class="btn primary" id="nowCapture" href="Quick_capture.html?now=1">Quick capture</a><a class="btn" id="nowPromptStudio" href="Requests.html">Prompt studio</a><a class="btn" id="nowExtras" href="Lesson_extras.html">Lesson extras</a><a class="btn" id="nowTracker" href="Catch_up_Tracker.html">Catch-up tracker</a><a class="btn" id="nowPacks" href="#" target="_blank" rel="noopener noreferrer" hidden>Print pupil packs</a></div>
-<p id="nowPacksPrinted" class="hint" hidden></p>
-<p id="nextLesson" class="hint"></p>
-
-<details id="roomBriefDetails">
-  <summary id="roomBriefSummary">Room brief · 0 pupils, 0 out, 0 to watch</summary>
-  <div id="aaaSlotModeMount" class="noprint"></div>
-  <div id="briefStats" class="brief-stats" aria-live="polite"></div>
-  <div id="briefUndoBar" class="undo-bar" hidden role="status">
-    <span id="briefUndoText">Attendance updated</span>
-    <button type="button" id="briefUndoBtn">Undo</button>
-  </div>
-
-  <div class="sub-tabs" role="tablist" aria-label="Room brief sections">
-    <button type="button" role="tab" class="sub-tab" data-brief-pane="teach" aria-selected="true">Teach &amp; tally</button>
-    <button type="button" role="tab" class="sub-tab" data-brief-pane="handover" aria-selected="false">TA &amp; observer sheets</button>
-    <button type="button" role="tab" class="sub-tab" data-brief-pane="pick" aria-selected="false">Switch lesson</button>
-  </div>
-
-  <div id="briefPaneTeach">
-    <div class="turn-bar">
-      <span id="invitedTurnText" class="small">Invited turns (no cold-calling): tap Next invited turn for a calm prompt.</span>
-      <div class="row" style="margin:0">
-        <button type="button" id="nextInvitedTurnBtn">Next invited turn</button>
-        <button type="button" id="resetTurnsBtn">Reset turns</button>
-      </div>
-    </div>
-    <div class="row">
-      <button type="button" class="primary" id="saveExitResultsBtn">Save exit results</button>
-      <button type="button" class="primary" id="briefAllGotBtn">○ Save remaining as not checked</button>
-      <button type="button" id="briefChosenGotBtn" aria-expanded="false" aria-controls="briefChosenGotPanel">✓ Got it for chosen pupils…</button>
-      <button type="button" class="primary" id="finishLessonBtn" aria-expanded="false">Finish lesson</button>
-      <button type="button" id="suggestTaBtn">Suggest TA focus</button>
-      <button type="button" id="clearTaBtn">Clear TA focus</button>
-      <button type="button" id="aaaBriefTaHuddleBtn" aria-expanded="false">🤝 30s TA Huddle</button>
-      <button type="button" id="aaaBriefSeatingBtn">🪑 Seating Plan</button>
-      <a class="btn" id="briefPracticalLink" href="Practical_log.html" hidden>Log practical</a>
-    </div>
-    <div id="aaaTaHuddleMount" hidden role="region" aria-label="30-second TA doorway huddle card"></div>
-    <div id="briefChosenGotPanel" class="na-panel" hidden role="region" aria-label="Mark chosen pupils as Got it"></div>
-    <div id="exitSavePanel" class="c1-save-panel" hidden role="region" aria-labelledby="exitSaveHeading"></div>
-    <div id="finishLessonPanel" class="na-panel" hidden role="region" aria-label="Finish lesson: next steps"></div>
-    <div id="briefNextBox" class="na-next" hidden role="region" aria-label="From the last lesson in this subject"></div>
-    <div id="briefPupils" class="brief-pupils" role="region" aria-label="Pupils in this lesson"></div>
-  </div>
-
-  <div id="briefPaneHandover" hidden>
-    <section id="taMoment" class="ta-moment" aria-labelledby="taMomentTitle">
-      <h3 id="taMomentTitle">TA handover · one moment, one prompt, one tap</h3>
-      <p class="hint">Pick one learning moment. The TA reads this before pupils arrive, helps while you keep teaching, and taps one result at the end (or tells you and you tap it).</p>
-      <div class="slot-grid">
-        <div><label for="taMomentWhen">When</label><select id="taMomentWhen"><option>During modelling</option><option>First independent step</option><option>Exit check</option></select></div>
-        <div><label for="taMomentSkill">Skill to watch (from the plan; change it if you like)</label><input type="text" id="taMomentSkill" maxlength="120"></div>
-        <div><label for="taMomentLabel">Name this check (shows on your screen until it's recorded)</label><input type="text" id="taMomentLabel" maxlength="40" placeholder="e.g. Weighing check"></div>
-        <div><label for="taMomentSuccess">What success looks like (you and the TA watch for the same thing)</label><input type="text" id="taMomentSuccess" maxlength="200" placeholder="e.g. Bowl on, then zero, before any food goes in"></div>
-        <div><label for="taMomentWho">Who to watch</label><select id="taMomentWho"></select></div>
-        <div><label for="taMomentWho2">Second pupil (optional, two at most)</label><select id="taMomentWho2"></select></div>
-        <div><label for="taMomentLook">What to look for</label><input type="text" id="taMomentLook" maxlength="160"></div>
-        <div><label for="taMomentPrompt">If they're stuck, one prompt</label><input type="text" id="taMomentPrompt" maxlength="160"></div>
-        <div><label for="taMomentBack">When to step back</label><input type="text" id="taMomentBack" maxlength="160"></div>
-      </div>
-      <div class="row"><button type="button" class="primary" id="taMomentShowBtn" aria-expanded="false">Show TA card</button><span id="taMomentStatus" class="hint" role="status"></span></div>
-      <div id="taMomentCard" class="ta-card" hidden>
-        <p class="ta-card-who" id="taCardWho"></p>
-        <dl class="ta-card-grid">
-          <dt id="taCardWhen"></dt><dd id="taCardLook"></dd>
-          <dt>Success looks like</dt><dd id="taCardSuccess"></dd>
-          <dt>If they're stuck</dt><dd id="taCardPrompt"></dd>
-          <dt>Step back</dt><dd id="taCardBack"></dd>
-          <dt>Afterwards</dt><dd>Tap one per pupil. "Didn't get to check" is fine.</dd>
-        </dl>
-        <p id="taCardWayIn" class="ta-card-extra" hidden></p>
-        <p id="taCardDefer" class="ta-card-extra" hidden></p>
-        <p id="taCardResume" class="ta-card-extra" hidden></p>
-        <p id="taCardHelped" class="ta-card-extra" hidden></p>
-        <div id="taCardTaps"></div>
-        <div class="ta-bell-row"><p id="taCardBell" role="status"></p><span id="taCardAfter" hidden></span></div>
-        <p class="ta-card-extra" id="taCardBookmark">On this laptop the TA can open their own view: bookmark My tools with <b>#ta</b> on the end. <button type="button" id="taOpenViewBtn">Open TA view</button> <button type="button" id="taSaveHtmlBtn">💾 Save 1-card TA slip (.html)</button> <button type="button" id="taShowQrBtn">📱 Show #ta QR</button></p><div id="taQrBox" class="hub-box" hidden style="margin-top:8px;padding:10px;text-align:center"></div>
-      </div>
-    </section>
-    <div>
-      <label for="briefFocusNote">Supporting adult / lesson focus note (optional)</label>
-      <input type="text" id="briefFocusNote" maxlength="220" autocomplete="off" placeholder="e.g. Prompt verbal rehearsal before writing">
-      <p class="hint">Names typed here stay on this device: observer copies use Pupil N, and the private TA slip uses initials.</p>
-    </div>
-    <div class="handover-grid" role="group" aria-label="Observer and TA handover actions">
-      <button type="button" class="primary" id="printTaSlipBtn">Print private TA slip</button>
-      <button type="button" id="toggleTaPreview" aria-expanded="false">Preview private TA slip</button>
-      <button type="button" id="printObserverBtn">Print observer sheet</button>
-      <button type="button" id="toggleObserverPreview" aria-expanded="false">Preview observer sheet</button>
-      <button type="button" id="saveObserverHtml">Save observer HTML</button>
-      <button type="button" id="saveObserverTxt">Save observer text</button>
-      <button type="button" id="copyObserverTxt">Copy observer summary</button>
-      <button type="button" id="aaaHandoverCoverBtn">Save Cover / Supply sheet (.html)</button>
-      <button type="button" id="aaaHandoverSeatingBtn">🪑 Room &amp; Seating Plan</button>
-      <button type="button" id="aaaHandoverWalkBtn">🚶 Learning Walk 1-Page Pack</button>
-    </div>
-    <div id="taSlipPreviewBox" class="preview-sheet" hidden aria-label="Private TA slip preview"></div>
-    <div id="observerPreviewBox" class="preview-sheet" hidden aria-label="Observer sheet preview"></div>
-  </div>
-
-  <div id="briefPanePick" hidden>
-    <details id="slotPickerDetails" open>
-      <summary>Preview another lesson this term</summary>
-      <p class="hint">Pick any lesson this half-term (or tap P1–P6 above for today).</p>
-      <div class="slot-grid">
-        <div><label for="pickWeek">Week</label><select id="pickWeek"></select></div>
-        <div><label for="pickDay">Day</label><select id="pickDay"></select></div>
-        <div><label for="pickPeriod">Period</label><select id="pickPeriod"></select></div>
-      </div>
-      <div class="row">
-        <button type="button" class="primary" id="applyPreviewBtn">Preview chosen lesson</button>
-        <button type="button" id="useLiveClockBtn">Back to live clock</button>
-      </div>
-    </details>
-  </div>
-  <p id="briefStatus" class="status" role="status" aria-live="polite"></p>
-</details>
-
-<details id="obsDetails" class="noprint-off">
-  <summary id="obsSummary">One good observation · record once, use three ways</summary>
-  <p class="hint">Capture one real moment in the room. It feeds the Friday follow-up for leaders, a cover sheet another teacher can open in ten seconds, and a parent update draft you read before sharing. Pupil N only in anything that leaves this device; nothing is sent.</p>
-  <div id="tcEvidence" class="tc-evidence" role="region" aria-label="Record against a task code">
-    <label for="tcCodeInput">Task code on the pupil's sheet (type it, or scan the help code)</label>
-    <div class="row"><input type="text" id="tcCodeInput" maxlength="160" autocomplete="off" spellcheck="false" placeholder="e.g. G-SCI-W4P2-T1"><button type="button" id="tcCodeGo">Open</button><button type="button" id="tcScanBtn" hidden>Scan</button></div>
-    <div id="tcScanBox" hidden><video id="tcScanVideo" playsinline muted width="320" height="240" aria-label="Camera view for scanning"></video><button type="button" id="tcScanStop">Stop scanning</button></div>
-    <p id="tcCodeNote" class="hint" role="status"></p>
-    <div id="tcEvidenceBody"></div>
-    <details id="tcCodesEdit">
-      <summary>Task codes and help addresses for this lesson</summary>
-      <div id="tcEditBody"></div>
-    </details>
-  </div>
-  <div class="obs-form" id="obsForm">
-    <div class="slot-grid">
-      <div><label for="obsPupil">Pupil</label><select id="obsPupil"></select></div>
-      <div><label for="obsDid">What they did (one line)</label><input type="text" id="obsDid" maxlength="160" placeholder="spotted the wrong label on the cell diagram and explained the fix"></div>
-    </div>
-    <p class="obs-label" id="obsHelpedLabel">What helped (tap any)</p>
-    <div class="chip-row" id="obsHelped" role="group" aria-labelledby="obsHelpedLabel"></div>
-    <p class="obs-label" id="obsHowLabel">How it went</p>
-    <div class="chip-row" id="obsHow" role="radiogroup" aria-labelledby="obsHowLabel"></div>
-    <div class="slot-grid">
-      <div><label for="obsWords">Their own words (optional)</label><input type="text" id="obsWords" maxlength="160" placeholder="drawing it first helped"></div>
-      <div><label for="obsNext">Next step</label><input type="text" id="obsNext" maxlength="160"></div>
-    </div>
-    <div class="row"><button type="button" class="primary" id="obsSaveBtn">Save observation</button><span id="obsStatus" role="status" class="hint"></span></div>
-    <p id="obsCarry" class="hint" hidden></p>
-  </div>
-  <details id="bvBox" class="obs-sub">
-    <summary>What my book doesn't show (the pupil's own line)</summary>
-    <p class="hint">The pupil types it, says it for an adult to scribe word for word, or passes. They see the exact wording and choose whether it goes into their review. It stays on this device.</p>
-    <div class="slot-grid">
-      <div><label for="bvPupil">Pupil</label><select id="bvPupil"></select></div>
-      <div><p class="obs-label" id="bvHowLabel">How</p><div class="chip-row" id="bvHow" role="radiogroup" aria-labelledby="bvHowLabel"><button type="button" role="radio" aria-checked="true" data-bv-how="typed">Typed it</button><button type="button" role="radio" aria-checked="false" data-bv-how="scribed">Said it, adult scribes</button><button type="button" role="radio" aria-checked="false" data-bv-how="pass">Pass</button></div></div>
-    </div>
-    <label for="bvText">What my book doesn't show is…</label>
-    <input type="text" id="bvText" maxlength="200" autocomplete="off" placeholder="…I can explain it out loud even when I can't write it down">
-    <div class="row"><button type="button" id="bvShowBtn">Show them the wording</button></div>
-    <div id="bvReadBack" hidden role="region" aria-label="Wording for the pupil to check">
-      <p class="bv-quote" id="bvQuote"></p>
-      <p>Is that what you meant? Do you want it in your review?</p>
-      <div class="row"><button type="button" class="primary" id="bvYesBtn">Yes, put it in my review</button><button type="button" id="bvKeepBtn">Keep it, not in my review</button><button type="button" id="bvChangeBtn">Change the words</button></div>
-    </div>
-    <p id="bvStatus" class="hint" role="status"></p>
-    <ul id="bvList" class="bv-list"></ul>
-  </details>
-  <details id="trialBox" class="obs-sub">
-    <summary>Trial adjustments (looked at again after three lessons)</summary>
-    <p class="hint">Try one adjustment for a pupil. After three lessons they attend, you are asked "Did this help enough to keep?" with the dated observations. Established access arrangements are recorded as established and stay as they are.</p>
-    <div class="slot-grid">
-      <div><label for="trPupil">Pupil</label><select id="trPupil"></select></div>
-      <div><label for="trWhat">Adjustment</label><input type="text" id="trWhat" list="trWhatList" maxlength="120" autocomplete="off" placeholder="e.g. draw it first, then label"><datalist id="trWhatList"></datalist></div>
-      <div><label for="trSubj">Where</label><select id="trSubj"></select></div>
-    </div>
-    <div class="row"><button type="button" class="primary" id="trStartBtn">Start trial</button><button type="button" id="trEstBtn">Record as established (stays)</button></div>
-    <p id="trStatus" class="hint" role="status"></p>
-    <div id="trList"></div>
-  </details>
-  <div class="row obs-uses" role="group" aria-label="Use what you recorded">
-    <button type="button" id="obsFridayBtn">Friday follow-up</button>
-    <button type="button" id="obsMondayBtn">What to do Monday</button>
-    <button type="button" id="obsCoverBtn">Cover sheet</button>
-    <button type="button" id="obsParentBtn">Parent update draft</button>
-  </div>
-  <div id="obsOut" hidden>
-    <h3 id="obsOutTitle"></h3>
-    <textarea id="obsOutText" rows="9" readonly aria-labelledby="obsOutTitle"></textarea>
-    <div class="row"><button type="button" id="obsCopyBtn">Copy</button><button type="button" id="obsDownloadBtn" hidden>Download cover page</button><span id="obsOutNote" class="hint"></span></div>
-  </div>
-</details>
-<details id="periodTimesDetails"><summary id="period-times">Check period times, term dates &amp; theme</summary><p class="hint">Start and end times use this device's clock. Break and lunch are not lessons.</p><form id="timesForm"><div id="timesInputs" class="time-grid"></div><div class="slot-grid" style="margin-top:10px"><div><label for="termStartInput">Week 1 Monday</label><input type="date" id="termStartInput" value="2026-11-02"></div><div><label for="themeSelect">Screen theme</label><select id="themeSelect"><option value="auto">System auto</option><option value="light">Calm light</option><option value="dark">Calm dark</option></select></div><div class="check"><input type="checkbox" id="skipW1MonCheck" checked><label for="skipW1MonCheck" style="margin:0">Week 1 Mon non-teaching</label></div><div><label for="termCodeSelect">Half-term code</label><select id="termCodeSelect"><option value="A1">Autumn 1 (A1)</option><option value="A2" selected>Autumn 2 (A2)</option><option value="S1">Spring 1 (S1)</option><option value="S2">Spring 2 (S2)</option><option value="SU1">Summer 1 (SU1)</option><option value="SU2">Summer 2 (SU2)</option></select></div><div><label for="weeksCountSelect">Weeks in half-term</label><select id="weeksCountSelect"><option value="5">5 weeks</option><option value="6">6 weeks</option><option value="7" selected>7 weeks</option><option value="8">8 weeks</option></select></div></div><div class="row"><button type="submit" class="primary">Save settings</button><button id="resetSchoolTimes" type="button">Reset to school defaults</button><button type="button" id="loadTermPackBtn">Load term pack (.json)</button><button type="button" id="clearTermPackBtn" hidden>Clear term pack</button><input type="file" id="termPackFileInput" accept=".json,application/json" hidden></div><p id="termPackStatus" class="hint" role="status"></p></form><p id="timeStatus" role="status"></p></details>
-</section>
 
 <section id="wsSectionDay" hidden aria-label="Daily routines">
 <div class="day-switcher" role="group" aria-label="Choose time-of-day routine">
@@ -10598,6 +10603,9 @@ $('useLiveClockBtn').onclick = () => {
 // --- Feature B: Morning Check-in Roll & Catch-up Ready Now ---
 let userToggledMorning = false;
 $('morningCheckinDetails').querySelector('summary').addEventListener('click', () => { userToggledMorning = true; });
+$('morningCheckinDetails').addEventListener('toggle', () => {
+  if ($('morningCheckinDetails').open && $('morningReadyList').dataset.pending) renderMorningCheckin(new Date(), buildRoster());
+});
 
 function safeCatchupSheetUrl(w, path, subj, lesson, tracker){
   const lk = [w, path, subj, lesson].join('|');
@@ -10906,6 +10914,9 @@ function renderMorningCheckin(now = new Date(), roster = buildRoster()){
 
   const readyBox = $('morningReadyList');
   readyBox.replaceChildren();
+  // The row list (often hundreds of rows) is only built while the section is open; opening it builds it.
+  if (!$('morningCheckinDetails').open) { readyBox.dataset.pending = '1'; return; }
+  delete readyBox.dataset.pending;
   if (!shownRows.length) {
     const emptyMsg = c2CatchupFilter === 'done'
       ? 'No catch-ups marked Done yet.'
@@ -14243,7 +14254,7 @@ document.querySelectorAll('[data-ws-tab]').forEach(btn => {
     const targetSec = tab === 'day' ? $('wsSectionDay')
       : tab === 'aid' ? $('wsSectionAid')
       : tab === 'tools' ? $('wsSectionTools')
-      : ($('periodTimeline') && !$('periodTimeline').hidden ? $('periodTimeline') : $('nowCard'));
+      : null; // Now: back to the top, where the lesson box, period strip and Now card sit together
     if (targetSec && !targetSec.hidden) targetSec.scrollIntoView({ block: 'start', behavior: 'auto' });
     else window.scrollTo({ top: 0, behavior: 'auto' });
   };
