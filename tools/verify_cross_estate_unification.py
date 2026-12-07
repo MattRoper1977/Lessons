@@ -3600,7 +3600,7 @@ CATALOGUE_PINS = {
         "Revision/Autumn_2_2026-27/Mock_week/Circuit_Fixer.html": "d9adbfdea013d2e4a297ef4dee3a132fd5259a817aee34b82b7de494c1931c5d",
         "Revision/Autumn_2_2026-27/Mock_week/Code_Breaker.html": "d3f707dd804faa65bfcfa5b1ae1735c49285398e70fa2c0da9b2a35256b7094c",
         "Revision/Autumn_2_2026-27/Mock_week/Lantern_Grid.html": "be4aed3e4e345693e9f467da85f672b9349239825c482b968c437279ee2197a7",
-        "Revision/Autumn_2_2026-27/Mock_week/Loose_End_Challenges.html": "f9663b946c158ea4eaaa92eeeb6a5d575facdcaf66cdd6f34ff05177cd3ed4e7",
+        "Revision/Autumn_2_2026-27/Mock_week/Loose_End_Challenges.html": "681134d104469aab869d713d332c03d8c74501dcf3182c5127493a0d01f51093",
         "Revision/Autumn_2_2026-27/Mock_week/Match_Up.html": "5a9f039729d60cce3d0081ff46e7e1e4ac73f7e50b6c4920d720dff6adf7ec30",
         "Revision/Autumn_2_2026-27/Mock_week/Order_Up.html": "a95ef12ab239528e59528d07c78854f66c8cb37060f7b2de2abdcaf059644dd6",
         "Revision/Autumn_2_2026-27/Mock_week/Pixel_Studio.html": "8412a00078f65721adab8ea6a84e12ee7bce3993b37c5aef17fb2765c67d1e5e",
