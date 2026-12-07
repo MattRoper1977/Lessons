@@ -20,7 +20,7 @@ const file = process.argv[2] ? path.resolve(process.argv[2]) : path.resolve(__di
       sw: document.documentElement.scrollWidth, boxH: box.getBoundingClientRect().height, openTop: open && vis(open) ? Math.round(open.getBoundingClientRect().top) : null,
       small: [...box.querySelectorAll('a,button,summary')].filter(e => vis(e) && (e.getBoundingClientRect().height < 44)).length }; });
   console.log(w, when, JSON.stringify(r), errs.length ? errs : '');
-  const inWeek = when >= '2026-12-05' && when < '2026-12-15';
+  const inWeek = when >= '2026-12-05' && when < '2026-12-16';   // the panel stays up on Tue 15 Dec for biology practice paper 2
   if (w === 412 && inWeek) ok(barH > 0 && barH <= 120, 'phone: closed panel is a slim bar, got ' + barH);
   ok(r.shown === inWeek, 'shown only in mock week ' + when); ok(r.sw <= w, 'no sideways scroll ' + w); ok(!errs.length, 'no errors'); if (inWeek) ok(r.small === 0, 'targets 44px');
   if (when.startsWith('2026-12-07')) ok(r.now.some(t => /P1 · ▲ GROW Science/.test(t)) && r.links.some(l => /Open file https:\/\/drive.google.com\/file\/d\//.test(l)), 'Mon P1 GROW file linked');
