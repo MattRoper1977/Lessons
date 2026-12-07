@@ -118,4 +118,3 @@ self.addEventListener('fetch', event => {
   event.respondWith(answer.then(a => a.page));
   event.waitUntil(answer.then(a => a.later, () => {}));
 });
-
