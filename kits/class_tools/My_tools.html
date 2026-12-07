@@ -46251,6 +46251,7 @@ initPaperworkSection();
   var isApplyingRemote = false;
   var pendingEncryptedUnlock = false;
   var lastKnownStamp = '';
+  var lastRefusedStamp = '';
   var lastChangeTimeStr = '';
   var lastChangeDevice = '';
   var currentState = 'off'; // off | live | syncing | offline | reconnect | unlock
@@ -47456,6 +47457,12 @@ initPaperworkSection();
       }
       var remoteStamp = makeStamp(meta);
       var remoteChanged = !lastKnownStamp || remoteStamp !== lastKnownStamp || pendingEncryptedUnlock;
+      // A version this device already refused stays refused: no new download every 5 s, and no push over it
+      // (that would overwrite another device's work this device could not read). A new save is checked again.
+      if (remoteChanged && !pendingEncryptedUnlock && lastRefusedStamp && remoteStamp === lastRefusedStamp) {
+        setState('live', 'Could not apply remote sync file — local data kept safe.');
+        return false;
+      }
 
       if (remoteChanged) {
         setState('syncing', '');
@@ -47464,12 +47471,13 @@ initPaperworkSection();
         if (!imp.ok) {
           if (imp.encryptedBlocked) return false;
           // Remember this version so the 5 s check does not download and re-check the same bad file
-          // forever; a new save of the file (a new version) is still picked up.
-          lastKnownStamp = remoteStamp;
+          // forever, while still holding any push over it; a new save of the file is still picked up.
+          lastRefusedStamp = remoteStamp;
           setState('live', 'Could not apply remote sync file — local data kept safe.');
           return false;
         }
         lastKnownStamp = remoteStamp;
+        lastRefusedStamp = '';
       }
 
       if (pendingEncryptedUnlock) {
