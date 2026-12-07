@@ -4,11 +4,42 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self' data:; connect-src https://www.googleapis.com; font-src 'none'; object-src 'none'; frame-src 'none'; media-src 'none'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self' data:; connect-src https://www.googleapis.com https://graph.microsoft.com https://login.microsoftonline.com https://*.sharepoint.com https://*.1drv.com https://1drv.ms; font-src 'none'; object-src 'none'; frame-src 'none'; media-src 'none'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="author" content="Lesson resource">
 <meta name="creator" content="Lesson resource">
 <title>My tools</title>
+<script id="mbmEarlyMsOAuthRelay">
+(function(){
+  'use strict';
+  try {
+    var h = window.location.hash || '';
+    var s = window.location.search || '';
+    var raw = (h.indexOf('state=mbm_ms_pkce_') !== -1) ? h.slice(1)
+      : ((s.indexOf('state=mbm_ms_pkce_') !== -1) ? s.slice(1) : '');
+    if (!raw) return;
+    try { sessionStorage.setItem('mbm_ms_oauth_handoff_v1', raw); } catch (e) {}
+    try {
+      if (typeof BroadcastChannel === 'function') {
+        var bc = new BroadcastChannel('mbm_ms_oauth_bc_v1');
+        bc.postMessage({ type: 'mbm_ms_oauth_cb', raw: raw });
+        setTimeout(function(){ try { bc.close(); } catch (e) {} }, 120);
+      }
+    } catch (e) {}
+    try {
+      if (window.opener && window.opener !== window) {
+        window.opener.postMessage({ type: 'mbm_ms_oauth_cb', raw: raw }, window.location.origin);
+      }
+    } catch (e) {}
+    try {
+      history.replaceState(null, '', window.location.pathname + (s.indexOf('state=mbm_ms_pkce_') !== -1 ? '' : s));
+    } catch (e) {}
+    if (window.name === 'mbm_ms_oauth_popup') {
+      try { window.close(); } catch (e) {}
+    }
+  } catch (e) {}
+})();
+</script>
 <script id="mbmEarlyDriveAutoConnect">
 (function(){
   'use strict';
@@ -16,7 +47,8 @@
     var proto = window.location.protocol;
     if ((proto !== 'https:' && proto !== 'http:') || !navigator.onLine) return;
     var hash = window.location.hash || '';
-    if (hash.indexOf('#mbm_setup=') === 0) return;
+    if (hash.indexOf('#mbm_setup=') === 0 || hash.indexOf('mbm_ms_pkce_') !== -1) return;
+    if (sessionStorage.getItem('mbm_ms_oauth_handoff_v1')) return;
     if (sessionStorage.getItem('mbm_gdrive_oauth_handoff_v1')) return;
     if (sessionStorage.getItem('mbm_gdrive_autostart_blocked_v1') === '1') return;
     var lastTs = parseInt(sessionStorage.getItem('mbm_gdrive_autostart_ts_v1') || '0', 10) || 0;
@@ -1789,10 +1821,11 @@ body.hc #mbmMockWeek .mw-days button[aria-pressed="true"]{background:#fff;color:
       <span id="aaaPostReg940Badge" class="pill">Closes 09:40</span>
     </div>
     <div class="aaa-reg940-acts">
-      <button type="button" id="aaaOpenRegPortalBtn" hidden title="Focus or open your saved Registers By Date tab on this PC">↗ Open Registers By Date</button>
-      <button type="button" id="aaaSetRegPortalInlineBtn" title="Save your Registers By Date link strictly on this PC (never uploaded or synced)">🔗 Link Registers By Date URL</button>
+      <button type="button" id="aaaOpenRegPortalBtn" hidden title="Open your saved Registers By Date page and arm 1-click copy import">↗ Open Register &amp; Copy</button>
+      <button type="button" id="aaaSetRegPortalInlineBtn" title="Paste your school Register link (or Google/OneDrive attendance sheet link)">🔗 Link Register URL</button>
       <button type="button" class="primary" id="aaaPasteReg940Btn" title="Read copied Registers By Date screen (HTML grid or text) straight from clipboard — or press Ctrl+V anywhere">📋 Paste &amp; Verify Register (Ctrl+V)</button>
-      <button type="button" id="aaaQuickRoll940Btn" title="Open visual roll call &amp; P1–P6 period elsewhere tagger">✅ Quick Roll / P1–P6</button>
+      <button type="button" class="primary" id="aaaPastRegQuickBtn" title="Quickly fill in or backfill registers for previous lessons and previous school days">📅 Past Days &amp; Lessons Register</button>
+      <button type="button" id="aaaQuickRoll940Btn" title="Open today's visual roll call &amp; P1–P6 period tagger">✅ Today Roll / P1–P6</button>
       <button type="button" id="aaaLoadRegFileBtn" title="Import saved Registers By Date webpage (.html) or attendance sheet (.csv, .tsv, .xlsx)">📂 Load Saved Page (.html / .csv / .xlsx)</button>
       <button type="button" id="aaaWatchRegFolderBtn" title="Watch Downloads folder so Ctrl+S saved register pages (.html) or exports auto-sync every 20s">👁️ Watch Folder</button>
       <button type="button" id="aaaOpenTriangulatorBtn" title="Cross-check previous dates across AM/PM/period marks, tallies, interventions &amp; pauses">🕵️ Triangulate Dates</button>
@@ -1803,11 +1836,22 @@ body.hc #mbmMockWeek .mw-days button[aria-pressed="true"]{background:#fff;color:
       <input type="file" id="aaaLoadRegFileInput" accept=".html,.htm,.csv,.tsv,.txt,.xlsx,text/html,text/csv,text/tab-separated-values,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
     </div>
     <div id="aaaInlinePortalSetupWrap" hidden style="display:grid;gap:6px;margin-top:4px;padding:8px;border:1.5px dashed var(--accent);border-radius:8px;background:var(--soft)">
-      <label for="aaaInlinePortalUrlInp" class="c2-small" style="font-weight:700">Paste your school’s <i>Registers By Date</i> web link (<code>https://...</code>) — saved strictly in this PC’s browser only, never exported or synced:</label>
+      <label for="aaaInlinePortalUrlInp" class="c2-small" style="font-weight:700">Paste your school’s <i>Registers By Date</i> link (or a Google Sheet / OneDrive attendance link) — saved strictly on this PC:</label>
       <div class="row" style="margin:0;align-items:center">
         <input type="url" id="aaaInlinePortalUrlInp" placeholder="https://..." style="flex:1;min-width:220px;min-height:36px;font-size:13.5px">
-        <button type="button" class="primary" id="aaaInlinePortalSaveBtn" style="min-height:36px;font-size:13.5px">✓ Save on This PC</button>
+        <button type="button" class="primary" id="aaaInlinePortalSaveOpenBtn" style="min-height:36px;font-size:13.5px">↗ Save &amp; Open to Copy</button>
+        <button type="button" id="aaaInlinePortalSaveBtn" style="min-height:36px;font-size:13.5px">✓ Save Link</button>
+        <button type="button" id="aaaInlinePortalPullCloudBtn" hidden style="min-height:36px;font-size:13.5px">☁️ Pull Sheet Directly</button>
         <button type="button" id="aaaInlinePortalCancelBtn" style="min-height:36px;font-size:13.5px">Close</button>
+      </div>
+      <p class="c2-small" style="margin:0;opacity:.9">How school register links work: password-protected MIS portals (SIMS / Bromcom / Arbor) block background downloads for security — click <b>↗ Save &amp; Open to Copy</b>, press <b>Ctrl+A</b> then <b>Ctrl+C</b> on the register page, then click back here!</p>
+    </div>
+    <div id="aaaRegArmedBanner" hidden style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;padding:8px 10px;border:2px solid var(--accent);border-radius:8px;background:var(--warn-bg);color:var(--ink);font-size:13.5px">
+      <span>🎯 <b>Register capture ready:</b> On your open Register tab, press <b>Ctrl+A</b> then <b>Ctrl+C</b>, then click <b>Import Copied Register Now</b> (or press <b>Ctrl+V</b>).</span>
+      <div class="row" style="margin:0">
+        <button type="button" class="primary" id="aaaArmedImportNowBtn" style="min-height:36px;font-size:13.5px">📋 Import Copied Register Now</button>
+        <button type="button" id="aaaArmedOpenBoxBtn" style="min-height:36px;font-size:13.5px">Paste Box (Ctrl+V)</button>
+        <button type="button" id="aaaArmedDismissBtn" style="min-height:36px;font-size:13.5px">Dismiss</button>
       </div>
     </div>
     <div id="aaaInlineRegPasteWrap" hidden style="display:grid;gap:6px;margin-top:4px">
@@ -2320,6 +2364,8 @@ body.hc #mbmMockWeek .mw-days button[aria-pressed="true"]{background:#fff;color:
     <label for="c3AmendDateInput">Amend another date</label>
     <input type="date" id="c3AmendDateInput">
     <button type="button" id="c3AmendDateBtn">Open this day</button>
+    <button type="button" class="primary" id="c3OpenPastRegBtn">📅 Past Days &amp; Lessons Register</button>
+    <button type="button" id="c3BackfillRegFromTalliesBtn">✨ Backfill Registers from Tallies</button>
   </div>
   <div id="pastUndoBar" class="undo-bar" hidden role="status">
     <span id="pastUndoText">Updated</span>
@@ -2798,15 +2844,48 @@ body.hc #mbmMockWeek .mw-days button[aria-pressed="true"]{background:#fff;color:
       </div>
       <p class="hint" style="margin:0 0 6px">Just like your Android app, right in the school PC browser: browse your Google Drive <b>Tools</b> folder &amp; subfolders alongside <b>School OneDrive</b>, copy files or folders both ways (Google Docs/Sheets/Slides export cleanly as <code>.docx</code>/<code>.xlsx</code>/<code>.pptx</code>), edit plain-text notes in place, or watch your browser <b>Downloads</b> folder so anything downloaded from a School OneDrive web tab copies straight into <b>Tools</b> automatically.</p>
       <div class="mbm-bridge-bar" style="margin:4px 0 6px">
-        <a id="mbmBridgeOpenOneDriveWebLink" class="btn" href="#" target="_blank" rel="noopener noreferrer" hidden data-tip="Opens your saved School OneDrive web tab so you can drag downloaded files in or download files straight to Tools.">🌐 Open School OneDrive Tab ↗</a>
-        <button type="button" id="mbmBridgeSetOneDriveUrlBtn" data-tip="Save your School OneDrive / SharePoint web folder link strictly on this computer for 1-click browser access.">🔗 Set OneDrive Web Link</button>
-        <button type="button" id="mbmBridgeWatchDownloadsBtn" data-tip="Watches your PC's Downloads folder while this tab is open so any file downloaded from your School OneDrive web tab copies straight into your current Google Drive Tools folder.">👁️ Watch Downloads → Auto-Copy to Drive</button>
+        <button type="button" class="primary" id="mbmBridgeMsSignInBtn" data-tip="Sign into your School Microsoft 365 / OneDrive directly in the browser (OAuth 2.0 PKCE) to browse, copy, edit &amp; sync cloud-to-cloud with Google Drive Tools.">🔑 Sign in to School OneDrive (Browser)</button>
+        <button type="button" id="mbmBridgeOpenDockedOneDriveBtn" data-tip="Zero-admin browser sign-in: opens your School OneDrive / SharePoint portal in a side-by-side browser login window (works even if school IT blocks third-party Graph app consent).">🪟 Docked OneDrive Login Window</button>
+        <a id="mbmBridgeOpenOneDriveWebLink" class="btn" href="#" target="_blank" rel="noopener noreferrer" hidden data-tip="Opens your saved School OneDrive web folder in a new browser tab.">🌐 Open OneDrive Tab ↗</a>
+        <button type="button" id="mbmBridgeSetOneDriveUrlBtn" data-tip="Link your School OneDrive / SharePoint folder web address and configure Microsoft browser sign-in.">🔗 Link OneDrive URL &amp; Sign-In Setup</button>
+        <button type="button" id="mbmBridgeWatchDownloadsBtn" data-tip="Watches your PC's Downloads folder while this tab is open so any file downloaded from your School OneDrive window copies straight into your current Google Drive Tools folder.">👁️ Watch Downloads → Auto-Copy to Drive</button>
+        <button type="button" id="mbmBridgeMsSignOutBtn" hidden>Sign out OneDrive</button>
       </div>
-      <div id="mbmBridgeOneDriveUrlWrap" class="mbm-bridge-bar" hidden style="margin:4px 0 6px">
-        <label for="mbmBridgeOneDriveUrlInp" class="sr-only">School OneDrive web folder URL</label>
-        <input type="url" id="mbmBridgeOneDriveUrlInp" placeholder="https://...-my.sharepoint.com/... (saved on this PC only)" autocomplete="off">
-        <button type="button" class="primary" id="mbmBridgeSaveOneDriveUrlBtn">Save OneDrive Link</button>
-        <button type="button" id="mbmBridgeClearOneDriveUrlBtn">Clear</button>
+      <div id="mbmBridgeOneDriveUrlWrap" hidden style="display:grid;gap:8px;margin:6px 0;padding:10px;border:1.5px dashed var(--accent);border-radius:10px;background:var(--bg)">
+        <div style="display:grid;gap:4px">
+          <label for="mbmBridgeOneDriveUrlInp" style="font-size:13.5px;font-weight:700">1 · School OneDrive or SharePoint Folder Web Address (<code>https://...sharepoint.com/...</code>):</label>
+          <div class="mbm-bridge-bar">
+            <input type="url" id="mbmBridgeOneDriveUrlInp" placeholder="https://...-my.sharepoint.com/... (saved on this PC only)" autocomplete="off" style="flex:1;min-width:240px">
+            <button type="button" class="primary" id="mbmBridgeSaveOneDriveUrlBtn">✓ Save &amp; Link Folder</button>
+            <button type="button" id="mbmBridgeOpenUrlInCloudBtn" hidden>☁️ Open in Cloud Pane</button>
+            <button type="button" id="mbmBridgeClearOneDriveUrlBtn">Clear</button>
+          </div>
+        </div>
+        <div style="display:grid;gap:6px;padding-top:6px;border-top:1px solid var(--line)">
+          <strong style="font-size:13.5px">2 · Direct In-App Microsoft 365 / OneDrive Cloud Sign-In (OAuth 2.0 PKCE — Memory-Only Token)</strong>
+          <p class="hint" style="margin:0;font-size:12.5px">To browse and copy files directly inside the right-hand pane via Microsoft Graph, paste a free Microsoft Entra SPA <b>Application (Client) ID</b> (with Redirect URI <code id="mbmBridgeMsRedirectEcho"></code>), then click <b>🔑 Sign in to School OneDrive</b>. If your school IT blocks custom apps (<i>"Need admin approval"</i>), use <b>🪟 Docked OneDrive Login Window</b> + <b>👁️ Watch Downloads</b> above — zero IT approval needed!</p>
+          <div class="mbm-bridge-bar">
+            <input type="text" id="mbmBridgeMsClientIdInp" placeholder="Microsoft SPA Client ID (e.g. xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx)" autocomplete="off" style="flex:2;min-width:230px;font-size:13px">
+            <input type="text" id="mbmBridgeMsTenantInp" placeholder="Tenant (organizations / common / school.ac.uk)" autocomplete="off" style="flex:1;min-width:170px;font-size:13px">
+            <input type="email" id="mbmBridgeMsHintInp" placeholder="School email hint (optional)" autocomplete="off" style="flex:1;min-width:170px;font-size:13px">
+          </div>
+          <div class="mbm-bridge-bar" style="justify-content:space-between">
+            <div class="mbm-bridge-bar">
+              <select id="mbmBridgeMsScopeSel" aria-label="Microsoft Graph permission scope" style="width:auto;min-height:36px;font-size:13px">
+                <option value="files_sites">OneDrive + SharePoint Shared Libraries (Files &amp; Sites)</option>
+                <option value="files_only">Personal / School My-OneDrive Only (Lightest Consent)</option>
+              </select>
+              <label class="check" style="min-height:34px;gap:6px;font-size:13px;margin:0">
+                <input type="checkbox" id="mbmBridgeMsAutoChk">
+                <span>Auto-reconnect OneDrive in this session</span>
+              </label>
+            </div>
+            <div class="mbm-bridge-bar">
+              <button type="button" id="mbmBridgeMsCopyRedirectBtn" class="mbm-bridge-mini">📋 Copy Redirect URI</button>
+              <button type="button" class="primary" id="mbmBridgeMsSaveAndSignInBtn">🔑 Save &amp; Sign In Now</button>
+            </div>
+          </div>
+        </div>
       </div>
       <div id="mbmBridgeWatchBar" class="mbm-bridge-watchbar" hidden role="region" aria-label="Browser Downloads to Google Drive watcher">
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
@@ -2865,8 +2944,16 @@ body.hc #mbmMockWeek .mw-days button[aria-pressed="true"]{background:#fff;color:
           <div id="mbmBridgeOneDriveCrumbs" class="mbm-bridge-crumbs" role="navigation" aria-label="School OneDrive breadcrumbs">
             <span>Attach your synced OneDrive folder (or use OneDrive Web Tab + Watch Downloads above).</span>
           </div>
+          <div id="mbmBridgeMsRootBar" class="mbm-bridge-bar" hidden style="margin-bottom:4px">
+            <button type="button" class="mbm-bridge-mini" id="mbmBridgeMsRootMyDriveBtn">☁️ My OneDrive</button>
+            <button type="button" class="mbm-bridge-mini" id="mbmBridgeMsRootSharedBtn">🤝 Shared With Me</button>
+            <button type="button" class="mbm-bridge-mini" id="mbmBridgeMsRootSitesBtn">🏫 SharePoint Sites</button>
+            <button type="button" class="mbm-bridge-mini" id="mbmBridgeMsRootLinkedUrlBtn" hidden>📌 Saved Link Folder</button>
+            <button type="button" class="mbm-bridge-mini" id="mbmBridgeMsPinFolderBtn" title="Remember this cloud folder so it opens automatically next time">⭐ Pin This Folder</button>
+          </div>
           <div class="mbm-bridge-bar">
-            <button type="button" class="primary" id="mbmBridgeAttachOneDriveBtn" data-tip="Pick your School OneDrive folder (or a subfolder inside OneDrive / Documents) for direct 1-click copying both ways.">📁 Attach OneDrive Folder</button>
+            <button type="button" class="primary" id="mbmBridgePaneMsSignInBtn" data-tip="Sign into School OneDrive in the browser to load live cloud folders right here.">🔑 Browser Sign-In</button>
+            <button type="button" id="mbmBridgeAttachOneDriveBtn" data-tip="Or pick a locally synced OneDrive folder from Windows Explorer / Files for offline-capable 1-click copying.">📁 Local Folder</button>
             <button type="button" id="mbmBridgeOneDriveRefreshBtn" hidden>🔄 Refresh</button>
             <button type="button" id="mbmBridgeOneDriveNewFolderBtn" hidden>+ Folder</button>
             <button type="button" id="mbmBridgeOneDriveUploadBtn" hidden>⬆️ Add Files</button>
@@ -3516,6 +3603,12 @@ body.hc #mbmMockWeek .mw-days button[aria-pressed="true"]{background:#fff;color:
     <label for="aaa360PupilSel" class="sr-only">Select pupil</label>
     <select id="aaa360PupilSel" aria-label="Select pupil" style="width:auto;min-width:190px"></select>
     <button type="button" id="aaa360NextBtn" style="min-height:42px">Next &rarr;</button>
+    <label for="aaa360PathwaySel" style="margin:0;font-size:13.5px;font-weight:700">Class:</label>
+    <select id="aaa360PathwaySel" aria-label="Change pathway class for selected pupil" style="width:auto;min-width:150px;min-height:42px;font-size:13.5px">
+      <option value="BUILD">BASE (BUILD)</option>
+      <option value="GROW">TRACK (GROW)</option>
+      <option value="LAUNCH">SUMMIT (LAUNCH)</option>
+    </select>
     <button type="button" id="aaa360JumpGraphsBtn" style="min-height:42px">📈 Pupil Graphs</button>
     <button type="button" id="aaa360JumpWeeklyBtn" style="min-height:42px">📋 1-Page Report</button>
     <button type="button" id="aaa360JumpApdrBtn" style="min-height:42px">📑 APDR Review</button>
@@ -3859,7 +3952,7 @@ body.hc #mbmMockWeek .mw-days button[aria-pressed="true"]{background:#fff;color:
 
   <div class="aaa-tri-tabs" role="tablist" aria-label="Register and absence triangulation views">
     <button type="button" role="tab" data-tri-tab="triangulate" aria-selected="true">🔍 1 · Triangulate Previous Dates</button>
-    <button type="button" role="tab" data-tri-tab="roll940" aria-selected="false">✅ 2 · 09:40 Roll Call &amp; Elsewhere</button>
+    <button type="button" role="tab" data-tri-tab="roll940" aria-selected="false">📅 2 · Daily &amp; Past Lessons Register</button>
     <button type="button" role="tab" data-tri-tab="patterns" aria-selected="false">🚨 3 · Pattern Detective &amp; Alerts</button>
     <button type="button" role="tab" data-tri-tab="setup" aria-selected="false">📥 4 · Paste / Import &amp; Auto-Watch</button>
   </div>
@@ -3890,16 +3983,40 @@ body.hc #mbmMockWeek .mw-days button[aria-pressed="true"]{background:#fff;color:
     <div id="aaaTriTableMount" style="display:grid;gap:8px;margin-top:6px"></div>
   </div>
 
-  <!-- TAB 2: Today's 09:40 Roll Call & Period Elsewhere Matrix -->
+  <!-- TAB 2: Daily, Past-Day & Per-Lesson Quick Register Console -->
   <div id="aaaTriPane_roll940" hidden>
-    <div class="row" style="margin:6px 0;align-items:center">
-      <label for="aaaTriRollDateInp" style="margin:0;font-size:13.5px">School Date:</label>
-      <input type="date" id="aaaTriRollDateInp" style="width:auto;min-height:38px;font-size:13.5px">
-      <button type="button" id="aaaTriRollAllInBtn" style="min-height:38px;font-size:13.5px">✓ Default All In (/)</button>
-      <button type="button" class="primary" id="aaaTriRollApplyBtn" style="min-height:38px;font-size:13.5px">⚡ Save &amp; Sync Day’s Roll + Packs</button>
-      <button type="button" id="aaaTriRollReturningSlipsBtn" style="min-height:38px;font-size:13.5px">🎒 Open Returning Pupils’ 5-Min Slips</button>
+    <div class="hub-box" style="margin:6px 0;padding:8px 10px">
+      <div class="row" style="margin:0;align-items:center;justify-content:space-between">
+        <div class="row" style="margin:0;align-items:center;gap:6px">
+          <button type="button" id="aaaTriRollPrevDayBtn" style="min-height:36px;padding:4px 10px;font-size:13px" title="Jump to previous school day">&larr; Prev Day</button>
+          <button type="button" id="aaaTriRollYestBtn" style="min-height:36px;padding:4px 10px;font-size:13px">Yesterday</button>
+          <button type="button" id="aaaTriRollTodayBtn" style="min-height:36px;padding:4px 10px;font-size:13px">Today</button>
+          <button type="button" id="aaaTriRollNextDayBtn" style="min-height:36px;padding:4px 10px;font-size:13px" title="Jump to next school day">Next Day &rarr;</button>
+          <label for="aaaTriRollDateInp" class="sr-only">School Date</label>
+          <input type="date" id="aaaTriRollDateInp" style="width:auto;min-height:36px;font-size:13.5px">
+          <span id="aaaTriRollDayBadge" class="pill" style="font-size:12.5px">Today</span>
+        </div>
+        <label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-size:13px;cursor:pointer">
+          <input type="checkbox" id="aaaTriRollAutoSyncChk" checked> Auto-sync changes to lesson tallies &amp; catch-ups
+        </label>
+      </div>
+      <details id="aaaTriRollWeeksDetails" style="margin-top:6px" open>
+        <summary style="font-size:13px;min-height:30px;padding:2px 0">📅 Jump to any school day this half-term (<span id="aaaTriRollCoverageText">checking days…</span>)</summary>
+        <div id="aaaTriRollWeekStrip" style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px"></div>
+      </details>
     </div>
-    <p class="hint" style="margin:2px 0 6px">Tap any pupil’s status at 09:40 (<b>In /</b>, <b>Out Ill (I)</b>, <b>Late (L)</b>, <b>Part-Time (C2)</b>, <b>Off-Site (V/B)</b>, or <b>In-School Elsewhere</b>) and toggle <b>P1–P6</b> if they have a planned extraction (Speech &amp; Language, 1:1, Sensory, Exam) so catch-ups stay accurate.</p>
+
+    <div class="row" style="margin:6px 0;align-items:center;gap:6px">
+      <button type="button" class="primary" id="aaaTriRollAllInBtn" style="min-height:38px;font-size:13.5px">✅ All Present (/ \)</button>
+      <button type="button" id="aaaTriRollFromTalliesBtn" style="min-height:38px;font-size:13.5px" title="Infer this day's register marks automatically from any Got it / Nearly / Not yet / Out lesson tallies already saved">✨ Fill Day from Lesson Tallies</button>
+      <button type="button" id="aaaTriRollBackfillAllBtn" style="min-height:38px;font-size:13.5px" title="Fill every unrecorded past school day in this half-term that already has lesson tallies saved">✨ Backfill All Past Days from Tallies</button>
+      <button type="button" id="aaaTriRollCopyPrevBtn" style="min-height:38px;font-size:13.5px" title="Copy the previous recorded school day's marks into this date">📋 Copy Prev Day</button>
+      <button type="button" class="primary" id="aaaTriRollApplyBtn" style="min-height:38px;font-size:13.5px">⚡ Save &amp; Sync Day’s Roll</button>
+      <button type="button" id="aaaTriRollReturningSlipsBtn" style="min-height:38px;font-size:13.5px">🎒 Returning Slips</button>
+    </div>
+
+    <div id="aaaTriRollPeriodBar" class="aaa-cloud-chips" role="group" aria-label="Filter by whole day or single period lesson" style="margin:6px 0"></div>
+    <p class="hint" id="aaaTriRollScopeHint" style="margin:2px 0 6px;font-size:13px">Tap <b>✅ All Present (/ \)</b> first, then tap anyone who was Out, Late, or Elsewhere — or pick a single lesson (<b>P1–P6</b>) above to mark just that class group.</p>
     <div id="aaaTriRollGridMount" class="aaa-tri-roll-grid"></div>
   </div>
 
@@ -4353,7 +4470,7 @@ function buildWeeksList(cfg = termCfg){
 }
 let WEEKS = buildWeeksList(termCfg);
 const PATHWAYS = ['BUILD', 'GROW', 'LAUNCH'];
-const DEFAULT_GROUPS = { BUILD: [4, 7, 9, 12], GROW: [1, 3, 5, 8, 11], LAUNCH: [2, 6, 10] };
+const DEFAULT_GROUPS = { BUILD: [1, 4, 7, 9, 12], GROW: [3, 5, 8, 11], LAUNCH: [2, 6, 10] };
 
 var TT = {
   Monday:    [[1,'LAUNCH','Vocational'],[2,'GROW','Science'],[3,'BUILD','Science'],[4,'LAUNCH','Science'],[5,'BUILD','Creative Arts'],[6,'GROW','Creative Arts']],
@@ -4386,7 +4503,7 @@ var mbmDataVer = 0;
 window.__mbmSilentUiWrite = false;
 const MBM_UI_ONLY_KEYS = new Set([
   'mbm_owl_ui_v1', 'mbm_hover_tips_v1', 'mbm_page_tour_done_v1', 'mbm_tour_seen_v1',
-  'mbm_gdrive_live_cfg_v1', 'mbm_school_onedrive_web_url_v1',
+  'mbm_gdrive_live_cfg_v1', 'mbm_school_onedrive_web_url_v1', 'mbm_ms_onedrive_cfg_v1', 'mbm_register_portal_url_v1',
   'mbm_sync_receipt_v1', 'mbm_sync_state_v1', 'mbm_sync_journal_v1', 'mbm_txn_journal_v1',
   'mbm_last_mutation_ts_v1', 'mbm_phone_sync_pref_v1', 'mbm_vault_last_ts_v1'
 ]);
@@ -4950,7 +5067,9 @@ function buildRoster(override = null){
       const first = Object.keys(keyByNum).filter(n => normLabel(keyByNum[n]).split(' ')[0] === low);
       let n = exp ? +exp[1] : (full.length === 1 ? +full[0] : (first.length === 1 ? +first[0] : idx + 1));
       if (n >= 1 && n <= 20 && !assigned.has(n)) {
-        groups[row.path].push(n);
+        const profGrp = profile?.pupils?.[n]?.group || profile?.pupils?.[String(n)]?.group;
+        const effPath = PATHWAYS.includes(profGrp) ? profGrp : row.path;
+        groups[effPath].push(n);
         assigned.add(n);
         trackerRefByNum[n] = row.label;
         if (!keyByNum[n] && !/^(?:Pupil\s*|P)?\d+$/i.test(row.label)) keyByNum[n] = row.label;
@@ -11999,6 +12118,12 @@ function c3RenderPastDays(roster = buildRoster()){
       el('span', {}, d.synthetic ? 'no results yet' : (d.lessons.length + ' lesson' + (d.lessons.length === 1 ? '' : 's') + ' with results'))
     );
     const meta = el('span', { class: 'c3-day-meta' });
+    const regStoreSnap = typeof readRegAttendanceStoreCached === 'function' ? readRegAttendanceStoreCached() : null;
+    const regCountForDay = regStoreSnap && regStoreSnap.days && regStoreSnap.days[d.iso] ? Object.keys(regStoreSnap.days[d.iso]).length : 0;
+    meta.append(el('span', {
+      class: regCountForDay ? 'pill ok' : 'pill',
+      title: regCountForDay ? (regCountForDay + ' pupil register mark(s) recorded') : 'No register recorded for this date yet'
+    }, regCountForDay ? ('📋 Reg ' + regCountForDay) : '⚪ No reg'));
     if (!d.synthetic) {
       meta.append(el('span', {
         class: d.allSaved ? 'pill ok' : 'pill warn',
@@ -12026,6 +12151,14 @@ function c3RenderPastDays(roster = buildRoster()){
         document.querySelector('button[data-past-amend-day="' + d.iso + '"]')?.focus({ preventScroll: true });
       };
       bar.append(amendBtn);
+      const dayRegBtn = el('button', {
+        type: 'button',
+        'data-past-open-reg': d.iso
+      }, '📋 Day Register');
+      dayRegBtn.onclick = () => {
+        if (typeof window.mbmOpenPastRegister === 'function') window.mbmOpenPastRegister(d.iso, 0);
+      };
+      bar.append(dayRegBtn);
       const saveDayBtn = el('button', {
         type: 'button',
         class: 'primary',
@@ -12051,6 +12184,15 @@ function c3RenderPastDays(roster = buildRoster()){
           el('div', { class: 'hint', style: 'margin:2px 0 0' }, les.code)
         );
         lHead.append(titleWrap);
+        const lesRegBtn = el('button', {
+          type: 'button',
+          style: 'min-height:32px;padding:3px 9px;font-size:12.5px',
+          'data-past-lesson-reg': d.iso + '|' + les.p
+        }, '📋 P' + les.p + ' Roll');
+        lesRegBtn.onclick = () => {
+          if (typeof window.mbmOpenPastRegister === 'function') window.mbmOpenPastRegister(d.iso, les.p);
+        };
+        lHead.append(lesRegBtn);
         if (les.canOpenInBrief) {
           const changeLink = el('a', {
             href: '#roomBriefDetails',
@@ -15205,8 +15347,7 @@ function initDayLauncher() {
       }
     }
     for (let n = 1; n <= 20; n++) {
-      if (groupByNum[n]) continue;
-      const g = profileObj?.pupils?.[n]?.group;
+      const g = profileObj?.pupils?.[n]?.group || profileObj?.pupils?.[String(n)]?.group;
       if (PATHWAYS.includes(g)) groupByNum[n] = g;
     }
     return { hasTracker, groupByNum, trackerGroupByNum };
@@ -37265,6 +37406,10 @@ initPaperworkSection();
         sel.append(opt);
       });
     }
+    const pathSel = $('aaa360PathwaySel');
+    if (pathSel && roster.groupByNum[active360Pupil]) {
+      pathSel.value = roster.groupByNum[active360Pupil];
+    }
     if (!p360ActiveTf) p360ActiveTf = resolveTimeframe('half_term');
     const tf = resolveTimeframe(p360ActiveTf);
     p360ActiveTf = tf;
@@ -37463,7 +37608,96 @@ initPaperworkSection();
   $('aaaOpenPupil360Btn')?.addEventListener('click', () => openPupil360Modal());
   $('pupil360TileLink')?.addEventListener('click', e => { e.preventDefault(); openPupil360Modal(); });
   $('aaaPupil360CloseBtn')?.addEventListener('click', () => $('aaaPupil360Dialog')?.close());
+  function setPupilPathwayGroup(pupilNum, nextPath, opts = {}){
+    const n = +pupilNum;
+    if (!(n >= 1 && n <= 20) || !PATHWAYS.includes(nextPath)) {
+      return { ok: false, msg: 'Choose a valid pupil (1–20) and pathway (BUILD, GROW, or LAUNCH).' };
+    }
+    const rosterBefore = buildRoster();
+    const prevPath = rosterBefore.groupByNum[n] || '';
+    if (!opts.skipUndo) saveUndoSnapshot('hub', 'Moved Pupil ' + n + ' to ' + nextPath);
+
+    // 1. Update mbm_pupil_profile_v1
+    let prof = { version: 1, show: rosterBefore.show || 'initials', pupils: {} };
+    try {
+      const rawP = JSON.parse(localStorage.getItem(KEYS.profile) || 'null');
+      if (rawP && typeof rawP === 'object') {
+        prof = { ...prof, ...rawP, version: 1, pupils: { ...(rawP.pupils || {}) } };
+      }
+    } catch (e) {}
+    const curRec = prof.pupils[n] || prof.pupils[String(n)] || { adapt: [] };
+    delete prof.pupils[n];
+    prof.pupils[String(n)] = {
+      ...curRec,
+      adapt: Array.isArray(curRec.adapt) ? curRec.adapt : [],
+      group: nextPath
+    };
+    write(KEYS.profile, prof);
+
+    // 2. Update mbm_catchup_tracker_v1 (tracker.pupils + optionally clean wrong-pathway absent-only ghost marks)
+    const tr = ensureTrackerState(rosterBefore);
+    tr.pupils = tr.pupils && typeof tr.pupils === 'object' ? tr.pupils : { BUILD: [], GROW: [], LAUNCH: [] };
+    const refLabel = rosterBefore.trackerRefByNum[n] || ('Pupil ' + n);
+    PATHWAYS.forEach(p => {
+      const arr = Array.isArray(tr.pupils[p]) ? tr.pupils[p] : [];
+      tr.pupils[p] = arr.filter(lbl => matchTrackerPupilNumber(lbl, tr, rosterBefore) !== n);
+    });
+    tr.pupils[nextPath].push(refLabel);
+    tr.pupils[nextPath].sort((a, b) => {
+      const na = matchTrackerPupilNumber(a, tr, rosterBefore) || 99;
+      const nb = matchTrackerPupilNumber(b, tr, rosterBefore) || 99;
+      return na - nb;
+    });
+
+    let cleanedGhosts = 0;
+    if (opts.cleanWrongPathwayGhosts !== false) {
+      const wrongPaths = new Set(PATHWAYS.filter(p => p !== nextPath));
+      const tallies = read(KEYS.tally, {}) || {};
+      let tallyChanged = false;
+      Object.entries(tallies).forEach(([tk, rec]) => {
+        if (!rec || typeof rec !== 'object') return;
+        const parts = tk.split('|');
+        if (parts.length === 4 && +parts[3] === n && rec.state === 'absent' && wrongPaths.has(rec.path)) {
+          delete tallies[tk];
+          tallyChanged = true;
+          cleanedGhosts++;
+        }
+      });
+      if (tallyChanged) write(KEYS.tally, tallies);
+
+      Object.entries(tr.marks || {}).forEach(([mk, m]) => {
+        if (!m || typeof m !== 'object' || m.done || m.state === 'done') return;
+        const parts = mk.split('|');
+        const who = parts.length === 6 ? parts[5] : parts[3];
+        if (matchTrackerPupilNumber(who, tr, rosterBefore) === n && wrongPaths.has(m.path) && (m.reason === 'absent' || !m.given)) {
+          delete tr.marks[mk];
+        }
+      });
+    }
+
+    tr.dirtySinceBackup = true;
+    write(KEYS.tracker, tr);
+    mbmRosterCache = { ver: -1, val: null };
+    renderAll();
+    window.mbmRefreshPacks?.();
+    if (typeof scheduleAutoPhoneSync === 'function') scheduleAutoPhoneSync();
+    return {
+      ok: true,
+      pupil: n,
+      prevPath,
+      nextPath,
+      cleanedGhosts,
+      msg: '✓ Moved ' + localDisplayLabel(n, buildRoster()) + ' (Pupil ' + n + ') to ' + nextPath + (cleanedGhosts ? (' and cleared ' + cleanedGhosts + ' old ' + prevPath + ' absent hold(s)') : '') + '.'
+    };
+  }
+  window.mbmSetPupilPathwayGroup = setPupilPathwayGroup;
+
   $('aaa360PupilSel')?.addEventListener('change', e => { active360Pupil = +e.target.value || 1; renderPupil360Console(); });
+  $('aaa360PathwaySel')?.addEventListener('change', e => {
+    const res = setPupilPathwayGroup(active360Pupil, e.target.value);
+    renderPupil360Console();
+    if ($('aaa360Status')) $('aaa360Status').textContent = res.msg;
+  });
   $('aaa360PrevBtn')?.addEventListener('click', () => {
     const ps = buildRoster().allPupils;
     const idx = ps.indexOf(active360Pupil);
@@ -42031,13 +42265,19 @@ initPaperworkSection();
   }
 
   function parseFlexibleRegisterDateHeader(rawHdr, fallbackYear){
-    const s = String(rawHdr || '').trim();
-    if (!s || s.length > 48) return null;
+    const s = String(rawHdr || '').replace(/\s+/g, ' ').trim();
+    if (!s || s.length > 64) return null;
     let session = '';
     if (/\bAM\b|\(AM\)/i.test(s)) session = 'AM';
     else if (/\bPM\b|\(PM\)/i.test(s)) session = 'PM';
 
-    const clean = s.replace(/\(?(?:AM|PM)\)?/gi, '').replace(/^(?:mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)[a-z]*[\s,.-]+/i, '').trim();
+    const clean = s
+      .replace(/\(?(?:AM|PM)\)?/gi, ' ')
+      .replace(/^(?:w\/c|wc|date)\s*[:.-]?\s*/i, '')
+      .replace(/^(?:mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)(?:day)?[a-z]*[\s,.:/-]+/i, '')
+      .replace(/[\s,.:/-]*\(?(?:mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)(?:day)?\)?\.?$/i, '')
+      .replace(/^[\s,.:–—-]+|[\s,.:–—-]+$/g, '')
+      .trim();
 
     // 1. ISO YYYY-MM-DD
     const mIso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(clean);
@@ -42084,23 +42324,56 @@ initPaperworkSection();
     const commaParts = cleaned.includes(',') ? cleaned.split(',').map(x => x.trim()).filter(Boolean) : [];
     const swapped = commaParts.length >= 2 ? norm(commaParts.slice(1).join(' ') + ' ' + commaParts[0]) : '';
 
+    let firstLastHits = [];
     let firstHits = [];
+    const candPhrases = [needle];
+    if (swapped) candPhrases.unshift(swapped);
+
     for (const n of roster.allPupils) {
       const keyFull = norm(roster.keyByNum[n] || '');
       if (!keyFull) continue;
       if (keyFull === needle || (swapped && keyFull === swapped)) return n;
-      // Also support "Surname Forename" without comma when keyFull is "Forename Surname"
       const keyParts = keyFull.split(' ').filter(Boolean);
       if (keyParts.length >= 2) {
         const revKey = keyParts.slice(1).join(' ') + ' ' + keyParts[0];
         if (needle === revKey) return n;
+        // Match First + Last ignoring middle names (e.g. "LASTNAME, First Middle" vs "First Lastname")
+        const kFirst = keyParts[0], kLast = keyParts[keyParts.length - 1];
+        for (const ph of candPhrases) {
+          const pToks = ph.split(' ').filter(Boolean);
+          if (pToks.length >= 2 && pToks[0] === kFirst && pToks[pToks.length - 1] === kLast) {
+            firstLastHits.push(n);
+            break;
+          }
+        }
       }
       const firstTok = keyParts[0];
       if (firstTok && firstTok.length >= 2 && (needle === firstTok || needle.startsWith(firstTok + ' ') || (swapped && swapped.startsWith(firstTok + ' ')))) {
         firstHits.push(n);
       }
     }
-    return firstHits.length === 1 ? firstHits[0] : 0;
+    if (firstLastHits.length === 1) return firstLastHits[0];
+    if (firstHits.length === 1) return firstHits[0];
+
+    // Fallback when full names haven't been entered on this PC yet: match unique initials from synced profilePublic!
+    const hasAnyKey = Object.values(roster.keyByNum || {}).some(v => String(v || '').trim());
+    if (!hasAnyKey && roster.initialsByNum) {
+      const phraseForInit = swapped || needle;
+      const wToks = phraseForInit.split(' ').filter(w => w.length >= 1 && !/^(?:yr|year|y\d+|reg|form)$/i.test(w));
+      if (wToks.length >= 2 || (wToks.length === 1 && wToks[0].length <= 4 && s === s.toUpperCase())) {
+        const derivedInit = wToks.length >= 2
+          ? (wToks[0][0] + wToks[wToks.length - 1][0]).toUpperCase()
+          : wToks[0].toUpperCase();
+        const derivedInit3 = wToks.length >= 3 ? (wToks[0][0] + wToks[1][0] + wToks[2][0]).toUpperCase() : '';
+        const initHits = roster.allPupils.filter(n => {
+          const tag = String(roster.initialsByNum[n] || '').toUpperCase();
+          if (!tag || /^P\d+$/.test(tag)) return false;
+          return tag === derivedInit || (derivedInit3 && tag === derivedInit3);
+        });
+        if (initHits.length === 1) return initHits[0];
+      }
+    }
+    return 0;
   }
 
   function inferFallbackYear(){
@@ -42160,17 +42433,49 @@ initPaperworkSection();
 
   function extractDomCellText(cellEl){
     if (!cellEl) return '';
-    const vis = String(cellEl.textContent || '').replace(/\s+/g, ' ').trim();
-    const attrs = [];
+    // Clone or inspect form controls (<input value="/">, <select><option selected>) used by SIMS / Bromcom / Arbor / Excel Web
+    const formVals = [];
+    cellEl.querySelectorAll?.('input, select')?.forEach(ctrl => {
+      const tag = (ctrl.tagName || '').toUpperCase();
+      if (tag === 'SELECT') {
+        const selOpt = ctrl.querySelector('option[selected]') || ctrl.options?.[ctrl.selectedIndex];
+        const sv = String(selOpt?.value || selOpt?.textContent || ctrl.value || '').replace(/\s+/g, ' ').trim();
+        if (sv) formVals.push(sv);
+      } else {
+        const tp = String(ctrl.getAttribute('type') || 'text').toLowerCase();
+        if (tp === 'hidden') return;
+        if (tp === 'checkbox' || tp === 'radio') {
+          if (ctrl.checked || ctrl.hasAttribute('checked')) {
+            const cv = String(ctrl.getAttribute('value') || '').trim();
+            formVals.push(cv && cv.toLowerCase() !== 'on' ? cv : '/');
+          }
+          return;
+        }
+        const iv = String(ctrl.value || ctrl.getAttribute('value') || '').replace(/\s+/g, ' ').trim();
+        if (iv) formVals.push(iv);
+      }
+    });
+    let vis = '';
+    if (cellEl.querySelector?.('select')) {
+      // Avoid concatenating every unselected <option> inside <select>!
+      const clone = cellEl.cloneNode(true);
+      clone.querySelectorAll('select').forEach(s => s.remove());
+      vis = String(clone.textContent || '').replace(/\s+/g, ' ').trim();
+    } else {
+      vis = String(cellEl.textContent || '').replace(/\s+/g, ' ').trim();
+    }
+    if (!vis && formVals.length) vis = formVals.join(' ');
+    const attrs = [...formVals.filter(v => v !== vis)];
+    const ATTR_NAMES = ['data-mark', 'data-code', 'data-attendance', 'data-status', 'data-value', 'data-qtip', 'title', 'aria-label', 'data-tooltip', 'data-original-title', 'alt'];
     const pushAttr = elNode => {
       if (!elNode || !elNode.getAttribute) return;
-      ['data-qtip', 'title', 'aria-label', 'data-tooltip', 'data-original-title', 'alt'].forEach(a => {
+      ATTR_NAMES.forEach(a => {
         const v = String(elNode.getAttribute(a) || '').replace(/\s+/g, ' ').trim();
         if (v && v !== vis && !attrs.includes(v)) attrs.push(v);
       });
     };
     pushAttr(cellEl);
-    cellEl.querySelectorAll?.('[data-qtip],[title],[aria-label],[data-tooltip],[data-original-title],img[alt]')?.forEach(pushAttr);
+    cellEl.querySelectorAll?.('[data-mark],[data-code],[data-attendance],[data-status],[data-value],[data-qtip],[title],[aria-label],[data-tooltip],[data-original-title],img[alt]')?.forEach(pushAttr);
     if (!attrs.length) return vis;
     const usefulAttr = attrs.find(a => classifyRegisterMarkCell(a).valid || parseFlexibleRegisterDateHeader(a, inferFallbackYear()));
     if (!vis || vis === '-' || vis === '–' || vis === '•') return usefulAttr || attrs[0] || vis;
@@ -43936,6 +44241,127 @@ initPaperworkSection();
     });
   }
 
+  let roll940SelectedPeriod = 0; // 0 = All Day, 1..6 = single lesson period focus
+
+  function collectTermSchoolDaysList(){
+    const out = [];
+    const wMax = termCfg.weeksCount || 7;
+    const todayIso = dateISO(new Date());
+    for (let w = 1; w <= wMax; w++) {
+      for (const d of DAYS) {
+        if (termCfg.skipW1Mon && w === 1 && d === 'Monday') continue;
+        const dt = lessonDate(w, d);
+        const iso = dateISO(dt);
+        out.push({
+          w,
+          day: d,
+          dayShort: d.slice(0, 3),
+          iso,
+          isFuture: iso > todayIso,
+          isToday: iso === todayIso,
+          shortDate: String(dt.getDate()).padStart(2, '0') + ' ' + MONTHS_SHORT[dt.getMonth()]
+        });
+      }
+    }
+    return out;
+  }
+
+  function stepWeekdayIso(baseIso, dir){
+    const parts = String(baseIso || '').split('-').map(Number);
+    const dt = (parts.length === 3 && parts[0]) ? new Date(parts[0], parts[1] - 1, parts[2], 12) : new Date();
+    let guard = 0;
+    do {
+      dt.setDate(dt.getDate() + (dir < 0 ? -1 : 1));
+      guard++;
+    } while ((dt.getDay() === 0 || dt.getDay() === 6) && guard < 10);
+    return dateISO(dt);
+  }
+
+  function inferDayRegisterFromSavedTallies(dateIso, roster = buildRoster(), tallies = read(KEYS.tally, {}) || {}){
+    const td = resolveTermWeekDayForIso(dateIso);
+    if (!td) return { ok: false, count: 0, records: {}, msg: ukDateFormat(dateIso) + ' is outside the active half-term dates.' };
+    const { w, day } = td;
+    const records = {};
+    let inferredPupils = 0;
+    roster.allPupils.forEach(n => {
+      const pSlots = pupilSlotsForDay(n, w, day, times, roster);
+      const inPs = [], outPs = [];
+      for (let p = 1; p <= 6; p++) {
+        const tk = [w, day, p, n].join('|');
+        const rec = tallies[tk];
+        if (!rec || !rec.state) continue;
+        if (rec.state === 'absent') outPs.push(p);
+        else if (['got', 'nearly', 'again'].includes(rec.state)) inPs.push(p);
+      }
+      if (!inPs.length && !outPs.length) return;
+      inferredPupils++;
+      if (outPs.length > 0 && inPs.length === 0 && pSlots.length > 0 && outPs.length >= pSlots.length) {
+        records[String(n)] = sanitiseSingleRegRecord({
+          am: 'N', pm: 'N', cat: 'ABS_OUT', minsLate: 0, whereTag: '', periodsOut: [], source: 'tally_infer', updatedAt: new Date().toISOString()
+        }, roster);
+      } else if (outPs.length > 0 && inPs.length > 0) {
+        records[String(n)] = sanitiseSingleRegRecord({
+          am: '/', pm: '\\', cat: 'ELSEWHERE', minsLate: 0, whereTag: 'intervention', periodsOut: outPs, source: 'tally_infer', updatedAt: new Date().toISOString()
+        }, roster);
+      } else {
+        records[String(n)] = sanitiseSingleRegRecord({
+          am: '/', pm: '\\', cat: 'IN', minsLate: 0, whereTag: '', periodsOut: outPs, source: 'tally_infer', updatedAt: new Date().toISOString()
+        }, roster);
+      }
+    });
+    if (!inferredPupils) {
+      return { ok: false, count: 0, records: {}, msg: 'No saved lesson tallies found on ' + ukDateFormat(dateIso) + ' (W' + w + ' ' + day + ') — use ✅ All Present (/ \\) instead.' };
+    }
+    // Default remaining unmarked class pupils on a taught day to IN so the day's register is complete
+    roster.allPupils.forEach(n => {
+      if (!records[String(n)]) {
+        records[String(n)] = sanitiseSingleRegRecord({
+          am: '/', pm: '\\', cat: 'IN', minsLate: 0, whereTag: '', periodsOut: [], source: 'tally_infer', updatedAt: new Date().toISOString()
+        }, roster);
+      }
+    });
+    return { ok: true, w, day, count: inferredPupils, total: Object.keys(records).length, records };
+  }
+
+  function backfillAllPastRegistersFromTallies(){
+    const roster = buildRoster();
+    const tallies = read(KEYS.tally, {}) || {};
+    const st = readRegAttendanceStore();
+    const termDays = collectTermSchoolDaysList().filter(d => !d.isFuture);
+    let daysFilled = 0, marksFilled = 0;
+    saveTriUndoSnapshot('Backfilled past registers from tallies');
+    termDays.forEach(d => {
+      const existingCount = st.days[d.iso] ? Object.keys(st.days[d.iso]).length : 0;
+      if (existingCount >= roster.allPupils.length) return;
+      const inf = inferDayRegisterFromSavedTallies(d.iso, roster, tallies);
+      if (!inf.ok) return;
+      st.days[d.iso] = { ...inf.records, ...(st.days[d.iso] || {}) };
+      daysFilled++;
+      marksFilled += Object.keys(st.days[d.iso]).length;
+    });
+    if (!daysFilled) {
+      return { ok: false, daysFilled: 0, msg: 'Every past school day with saved lesson tallies already has register marks recorded.' };
+    }
+    writeRegAttendanceStore(st);
+    renderAll();
+    if ($('aaaTriangulationDialog')?.open) renderTriangulationModal();
+    if (typeof scheduleAutoPhoneSync === 'function') scheduleAutoPhoneSync();
+    return {
+      ok: true,
+      daysFilled,
+      marksFilled,
+      msg: '✓ Backfilled registers for ' + daysFilled + ' past school day(s) (' + marksFilled + ' pupil day-marks) directly from your saved lesson tallies!'
+    };
+  }
+
+  function openPastRegisterAt(dateIso, periodNum = 0){
+    const cleanIso = /^\d{4}-\d{2}-\d{2}$/.test(String(dateIso || '')) ? String(dateIso) : stepWeekdayIso(dateISO(new Date()), -1);
+    roll940SelectedPeriod = (periodNum >= 1 && periodNum <= 6) ? +periodNum : 0;
+    if ($('aaaTriRollDateInp')) $('aaaTriRollDateInp').value = cleanIso;
+    openTriangulationModal('roll940');
+  }
+  window.mbmOpenPastRegister = openPastRegisterAt;
+
   function renderRoll940Tab(){
     const dateInp = $('aaaTriRollDateInp'), grid = $('aaaTriRollGridMount');
     if (!grid) return;
@@ -43945,23 +44371,208 @@ initPaperworkSection();
 
     const roster = buildRoster();
     const st = readRegAttendanceStore();
+    const tallies = mbmReadCached(KEYS.tally, {}) || {};
     const dayMap = st.days[selIso] || {};
+    const termHit = resolveTermWeekDayForIso(selIso);
+    const dayName = termHit ? termHit.day : (DAYS[(new Date(selIso + 'T12:00:00').getDay() || 1) - 1] || '');
+
+    // 1. Update selected date badge
+    const badge = $('aaaTriRollDayBadge');
+    if (badge) {
+      const savedCnt = Object.keys(dayMap).length;
+      badge.textContent = (termHit ? ('W' + termHit.w + ' ' + termHit.day.slice(0, 3) + ' · ') : '')
+        + ukDateFormat(selIso)
+        + (savedCnt ? (' · ✓ ' + savedCnt + '/' + roster.allPupils.length + ' saved') : ' · Not saved yet');
+      badge.className = savedCnt >= roster.allPupils.length ? 'pill ok' : (savedCnt ? 'pill warn' : 'pill');
+    }
+
+    // 2. Render half-term school-day quick strip (W1..W7 x Mon..Fri)
+    const weekStrip = $('aaaTriRollWeekStrip');
+    const covTxt = $('aaaTriRollCoverageText');
+    if (weekStrip) {
+      weekStrip.replaceChildren();
+      const termDays = collectTermSchoolDaysList();
+      let doneDays = 0, pastTotal = 0;
+      termDays.forEach(td => {
+        const recCnt = st.days[td.iso] ? Object.keys(st.days[td.iso]).length : 0;
+        if (!td.isFuture) {
+          pastTotal++;
+          if (recCnt > 0) doneDays++;
+        }
+        let hasTally = false;
+        if (!recCnt) {
+          for (let p = 1; p <= 6 && !hasTally; p++) {
+            for (const n of roster.allPupils) {
+              if (tallies[[td.w, td.day, p, n].join('|')]?.state) { hasTally = true; break; }
+            }
+          }
+        }
+        const dot = recCnt >= roster.allPupils.length ? '🟢' : (recCnt > 0 ? '🟡' : (hasTally ? '🟠' : '⚪'));
+        const chip = el('button', {
+          type: 'button',
+          'data-roll-jump-iso': td.iso,
+          'aria-pressed': String(td.iso === selIso),
+          style: 'min-height:30px;padding:2px 7px;font-size:11.5px;border-radius:7px' + (td.isFuture ? ';opacity:.6' : ''),
+          title: 'W' + td.w + ' ' + td.day + ' (' + td.shortDate + ') — ' + (recCnt ? (recCnt + ' register mark(s) saved') : (hasTally ? 'has lesson tallies ready to fill' : 'no register yet'))
+        }, dot + ' W' + td.w + ' ' + td.dayShort + (td.isToday ? ' (Today)' : ''));
+        chip.onclick = () => {
+          if (dateInp) dateInp.value = td.iso;
+          renderRoll940Tab();
+        };
+        weekStrip.append(chip);
+      });
+      if (covTxt) covTxt.textContent = doneDays + ' of ' + pastTotal + ' school days recorded · 🟢 saved · 🟠 has tallies · ⚪ empty';
+    }
+
+    // 3. Render Period / Lesson filter bar (All Day + P1..P6 with actual lesson subjects!)
+    const pBar = $('aaaTriRollPeriodBar');
+    const ttRows = (dayName && TT[dayName]) ? TT[dayName] : [];
+    if (roll940SelectedPeriod > 0 && ttRows.length && !ttRows.some(r => r[0] === roll940SelectedPeriod)) {
+      roll940SelectedPeriod = 0;
+    }
+    const activeLessonRow = roll940SelectedPeriod > 0 ? ttRows.find(r => r[0] === roll940SelectedPeriod) : null;
+    if (pBar) {
+      pBar.replaceChildren();
+      const allBtn = el('button', {
+        type: 'button',
+        'data-roll-period-filter': '0',
+        'aria-pressed': String(roll940SelectedPeriod === 0),
+        style: 'min-height:34px;font-size:12.5px'
+      }, '🏫 Whole Day (' + roster.allPupils.length + ')');
+      allBtn.onclick = () => { roll940SelectedPeriod = 0; renderRoll940Tab(); };
+      pBar.append(allBtn);
+
+      (ttRows.length ? ttRows : [[1,'','Period 1'],[2,'','Period 2'],[3,'','Period 3'],[4,'','Period 4'],[5,'','Period 5'],[6,'','Period 6']]).forEach(r => {
+        const pNum = r[0], pPath = r[1], pSubj = r[2];
+        const lbl = pPath ? ('P' + pNum + ' · ' + pPath + ' ' + pSubj) : ('P' + pNum);
+        const b = el('button', {
+          type: 'button',
+          'data-roll-period-filter': String(pNum),
+          'aria-pressed': String(roll940SelectedPeriod === pNum),
+          style: 'min-height:34px;font-size:12.5px'
+        }, lbl);
+        b.onclick = () => { roll940SelectedPeriod = pNum; renderRoll940Tab(); };
+        pBar.append(b);
+      });
+    }
+
+    // Filter pupils when focusing on a single lesson period
+    let visiblePupils = roster.allPupils;
+    if (activeLessonRow && PATHWAYS.includes(activeLessonRow[1])) {
+      visiblePupils = (roster.groups[activeLessonRow[1]] || []).slice();
+    }
+    if ($('aaaTriRollScopeHint')) {
+      $('aaaTriRollScopeHint').textContent = activeLessonRow
+        ? ('Focused on Lesson P' + activeLessonRow[0] + ' · ' + activeLessonRow[1] + ' · ' + activeLessonRow[2] + ' (' + visiblePupils.length + ' pupil' + (visiblePupils.length === 1 ? '' : 's') + '). Tapping Present / Absent / Extraction updates Period ' + activeLessonRow[0] + ' directly.')
+        : 'Whole-day view: click ✅ All Present (/ \\), then tap any pupil who was Absent, Late, or Elsewhere (or pick P1–P6 above to mark a single lesson).';
+    }
+
     grid.replaceChildren();
 
-    roster.allPupils.forEach(n => {
+    const maybeAutoSyncDay = () => {
+      if ($('aaaTriRollAutoSyncChk')?.checked && resolveTermWeekDayForIso(selIso)) {
+        applyDayRegisterToRoll(selIso, { skipUndo: true, fallbackToActiveToday: true });
+      } else {
+        renderPostReg940Strip(new Date(), roster);
+      }
+    };
+
+    visiblePupils.forEach(n => {
+      const hasSaved = !!dayMap[String(n)];
       const rec = dayMap[String(n)] || { am: '/', pm: '\\', cat: 'IN', minsLate: 0, whereTag: '', periodsOut: [] };
       const card = el('div', { class: 'aaa-tri-roll-card', 'data-roll940-pupil': String(n) });
       const top = el('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:6px' });
+      const pGrp = roster.groupByNum[n] || 'GROW';
       top.append(
         el('strong', { style: 'font-size:14px' }, localDisplayLabel(n, roster) + ' (P' + n + ')'),
-        el('span', { class: 'pill', style: 'font-size:11.5px' }, PUBLIC_PATH_MAP[roster.groupByNum[n] || 'GROW'] || 'TRACK')
+        el('span', { class: 'pill path-' + pGrp, style: 'font-size:11.5px' }, (PUBLIC_PATH_MAP[pGrp] || 'TRACK') + ' · ' + pGrp + (hasSaved ? '' : ' · unsaved'))
       );
       card.append(top);
+
+      const updatePupilDayRec = patch => {
+        const curSt = readRegAttendanceStore();
+        curSt.days[selIso] = curSt.days[selIso] || {};
+        const prev = curSt.days[selIso][String(n)] || { am: '/', pm: '\\', cat: 'IN', minsLate: 0, whereTag: '', periodsOut: [] };
+        const merged = { ...prev, ...patch, source: 'manual', updatedAt: new Date().toISOString() };
+        const codeByCat = { IN: '/', LATE: 'L', ELSEWHERE: '/', PART_TIME: 'C2', OFFSITE_TRIP: 'V', ABS_ILL: 'I', ABS_MED: 'M', ABS_OUT: 'N' };
+        merged.am = codeByCat[merged.cat] || '/';
+        merged.pm = ['IN', 'LATE', 'ELSEWHERE'].includes(merged.cat) ? '\\' : merged.am;
+        if (merged.cat === 'PART_TIME') merged.whereTag = 'part_time';
+        else if (merged.cat === 'OFFSITE_TRIP') merged.whereTag = 'trip';
+        curSt.days[selIso][String(n)] = sanitiseSingleRegRecord(merged, roster);
+        writeRegAttendanceStore(curSt);
+        maybeAutoSyncDay();
+        renderRoll940Tab();
+      };
+
+      // Single-period focused quick bar when P1..P6 is selected
+      if (roll940SelectedPeriod >= 1 && roll940SelectedPeriod <= 6) {
+        const p = roll940SelectedPeriod;
+        const wholeOut = isWholeDayOutCategory(rec.cat);
+        const isOutP = wholeOut || (Array.isArray(rec.periodsOut) && rec.periodsOut.includes(p));
+        const pQuick = el('div', { style: 'display:flex;flex-wrap:wrap;gap:5px' });
+        const mkPBtn = (lbl, active, onClick) => {
+          const b = el('button', {
+            type: 'button',
+            'aria-pressed': String(active),
+            style: 'min-height:34px;padding:4px 8px;font-size:12px;flex:1'
+          }, lbl);
+          b.onclick = onClick;
+          return b;
+        };
+        pQuick.append(
+          mkPBtn('✓ Present P' + p, hasSaved && !isOutP && rec.cat !== 'LATE', () => {
+            const set = new Set(Array.isArray(rec.periodsOut) ? rec.periodsOut : []);
+            set.delete(p);
+            const nextArr = Array.from(set).sort((a, b) => a - b);
+            const nextCat = wholeOut ? (nextArr.length ? 'ELSEWHERE' : 'IN') : (!nextArr.length && rec.cat === 'ELSEWHERE' ? 'IN' : rec.cat);
+            updatePupilDayRec({ cat: nextCat, periodsOut: nextArr });
+          }),
+          mkPBtn('🟠 Late P' + p, rec.cat === 'LATE' && !isOutP, () => {
+            const set = new Set(Array.isArray(rec.periodsOut) ? rec.periodsOut : []);
+            set.delete(p);
+            updatePupilDayRec({ cat: 'LATE', minsLate: rec.minsLate || 10, periodsOut: Array.from(set).sort((a, b) => a - b) });
+          }),
+          mkPBtn('🟣 Out P' + p + ' (In Sch)', !wholeOut && Array.isArray(rec.periodsOut) && rec.periodsOut.includes(p), () => {
+            const set = new Set(Array.isArray(rec.periodsOut) ? rec.periodsOut : []);
+            set.add(p);
+            updatePupilDayRec({ cat: 'ELSEWHERE', whereTag: rec.whereTag || 'intervention', periodsOut: Array.from(set).sort((a, b) => a - b) });
+          }),
+          mkPBtn('🔴 Absent Day', wholeOut, () => {
+            updatePupilDayRec({ cat: 'ABS_ILL', periodsOut: [] });
+          })
+        );
+        card.append(pQuick);
+      } else {
+        // Fast 1-tap whole-day pills so dropdown hunting isn't needed
+        const quickRow = el('div', { style: 'display:flex;flex-wrap:wrap;gap:4px' });
+        [
+          ['IN', '✓ In'],
+          ['ABS_ILL', '🔴 Ill'],
+          ['LATE', '🟠 Late'],
+          ['ELSEWHERE', '🟣 Extr.'],
+          ['PART_TIME', '🕒 C2']
+        ].forEach(([cVal, cLbl]) => {
+          const qb = el('button', {
+            type: 'button',
+            'data-roll940-quick': cVal,
+            'aria-pressed': String(hasSaved && rec.cat === cVal),
+            style: 'min-height:30px;padding:2px 7px;font-size:11.5px;border-radius:6px'
+          }, cLbl);
+          qb.onclick = () => updatePupilDayRec({
+            cat: cVal,
+            periodsOut: cVal === 'IN' ? [] : (rec.periodsOut || []),
+            whereTag: cVal === 'ELSEWHERE' ? (rec.whereTag || 'intervention') : rec.whereTag
+          });
+          quickRow.append(qb);
+        });
+        card.append(quickRow);
+      }
 
       const statusSel = el('select', {
         'data-roll940-cat': String(n),
         'aria-label': '09:40 attendance mark for ' + localDisplayLabel(n, roster),
-        style: 'min-height:36px;font-size:13px'
+        style: 'min-height:34px;font-size:12.5px'
       });
       [
         { val: 'IN', lbl: '✓ In School (/)' },
@@ -43977,22 +44588,6 @@ initPaperworkSection();
         if (opt.val === rec.cat) o.selected = true;
         statusSel.append(o);
       });
-
-      const updatePupilDayRec = patch => {
-        const curSt = readRegAttendanceStore();
-        curSt.days[selIso] = curSt.days[selIso] || {};
-        const prev = curSt.days[selIso][String(n)] || { am: '/', pm: '\\', cat: 'IN', minsLate: 0, whereTag: '', periodsOut: [] };
-        const merged = { ...prev, ...patch, source: 'manual', updatedAt: new Date().toISOString() };
-        const codeByCat = { IN: '/', LATE: 'L', ELSEWHERE: '/', PART_TIME: 'C2', OFFSITE_TRIP: 'V', ABS_ILL: 'I', ABS_MED: 'M', ABS_OUT: 'N' };
-        merged.am = codeByCat[merged.cat] || '/';
-        merged.pm = ['IN', 'LATE', 'ELSEWHERE'].includes(merged.cat) ? '\\' : merged.am;
-        if (merged.cat === 'PART_TIME') merged.whereTag = 'part_time';
-        else if (merged.cat === 'OFFSITE_TRIP') merged.whereTag = 'trip';
-        curSt.days[selIso][String(n)] = sanitiseSingleRegRecord(merged, roster);
-        writeRegAttendanceStore(curSt);
-        renderRoll940Tab();
-        renderPostReg940Strip(new Date(), roster);
-      };
 
       statusSel.onchange = () => updatePupilDayRec({ cat: statusSel.value });
       card.append(statusSel);
@@ -44036,7 +44631,7 @@ initPaperworkSection();
           const set = new Set(Array.isArray(rec.periodsOut) ? rec.periodsOut : []);
           if (set.has(p)) set.delete(p); else set.add(p);
           const nextArr = Array.from(set).sort((a, b) => a - b);
-          const nextCat = (rec.cat === 'IN' && nextArr.length) ? 'ELSEWHERE' : rec.cat;
+          const nextCat = (rec.cat === 'IN' && nextArr.length) ? 'ELSEWHERE' : (!nextArr.length && rec.cat === 'ELSEWHERE' ? 'IN' : rec.cat);
           updatePupilDayRec({ periodsOut: nextArr, cat: nextCat, whereTag: rec.whereTag || (nextCat === 'ELSEWHERE' ? 'intervention' : '') });
         };
         pWrap.append(pb);
@@ -44185,6 +44780,68 @@ initPaperworkSection();
     $('aaaTriangulationDialog')?.close();
     openArrivalCatchupModal({ source: 'returning_today' });
   });
+  let regCaptureArmed = false;
+
+  function setRegArmedBanner(on){
+    regCaptureArmed = !!on;
+    const b = $('aaaRegArmedBanner');
+    if (b) b.hidden = !regCaptureArmed;
+  }
+
+  function detectCloudRegisterUrlKind(rawUrl){
+    const s = String(rawUrl || '').trim();
+    if (!/^https:\/\/[^\s]+$/i.test(s)) return null;
+    const mGs = /docs\.google\.com\/spreadsheets\/d\/([a-zA-Z0-9_-]{15,})/i.exec(s);
+    if (mGs) return { kind: 'gsheet', id: mGs[1], url: s };
+    if (/(?:sharepoint\.com|1drv\.ms|onedrive\.live\.com)/i.test(s) && /\.(?:xlsx|csv|tsv)(?:[?#]|$)|\/:x:\//i.test(s)) {
+      return { kind: 'onedrive_sheet', url: s };
+    }
+    return { kind: 'portal', url: s };
+  }
+
+  async function tryPullCloudRegisterUrlDirect(rawUrl, statusEl){
+    const info = detectCloudRegisterUrlKind(rawUrl);
+    if (!info) return { ok: false, tried: false };
+    if (info.kind === 'gsheet') {
+      const dlApi = window.__mbmDriveLive;
+      const st = dlApi?.getState?.();
+      if (st && st.hasTokenInMemory && typeof dlApi.downloadDriveFileForCopy === 'function') {
+        try {
+          if (statusEl) statusEl.textContent = '☁️ Pulling register sheet directly from Google Sheets…';
+          const dl = await dlApi.downloadDriveFileForCopy({
+            id: info.id,
+            name: 'Register.xlsx',
+            mimeType: 'application/vnd.google-apps.spreadsheet'
+          });
+          if (!dl.skipped && dl.bytes) {
+            const u8 = dl.bytes instanceof Uint8Array ? dl.bytes : new Uint8Array(dl.bytes);
+            const isZipXlsx = u8.length >= 4 && u8[0] === 0x50 && u8[1] === 0x4b;
+            const outName = isZipXlsx ? (dl.fileName || 'Register.xlsx') : 'Register.csv';
+            const f = new File([u8], outName, { type: isZipXlsx ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : 'text/csv' });
+            const res = await ingestRegisterFile(f, { source: 'cloud_url' });
+            if (statusEl) statusEl.textContent = res.msg;
+            return { ok: !!res.ok, tried: true, msg: res.msg };
+          }
+        } catch (e) {}
+      }
+    } else if (info.kind === 'onedrive_sheet') {
+      const cb = window.__mbmCloudBridge;
+      if (cb && typeof cb.downloadOneDriveUrlBytes === 'function' && cb.getMsState?.()?.signedIn) {
+        try {
+          if (statusEl) statusEl.textContent = '☁️ Pulling register sheet directly from School OneDrive…';
+          const dl = await cb.downloadOneDriveUrlBytes(info.url);
+          if (dl && dl.bytes) {
+            const f = new File([dl.bytes], dl.fileName || 'Register.xlsx', { type: dl.mimeType || 'application/octet-stream' });
+            const res = await ingestRegisterFile(f, { source: 'cloud_url' });
+            if (statusEl) statusEl.textContent = res.msg;
+            return { ok: !!res.ok, tried: true, msg: res.msg };
+          }
+        } catch (e) {}
+      }
+    }
+    return { ok: false, tried: false };
+  }
+
   function openSavedRegisterTab(){
     const u = readLocalRegisterPortalUrl();
     if (!u) return false;
@@ -44193,16 +44850,76 @@ initPaperworkSection();
       if (parsed.protocol !== 'https:') return false;
       const w = window.open(parsed.href, 'mbm_school_register_tab', 'noopener,noreferrer');
       if (w) { try { w.opener = null; } catch (e) {} }
+      setRegArmedBanner(true);
       return true;
     } catch (e) {
       return false;
     }
   }
 
-  $('aaaOpenRegPortalBtn')?.addEventListener('click', () => {
+  async function saveAndHandleRegisterUrl(rawUrl, statusEl, shouldOpen){
+    const res = saveLocalRegisterPortalUrl(rawUrl);
+    renderPostReg940Strip(new Date(), buildRoster());
+    if (!res.ok) {
+      if (statusEl) statusEl.textContent = res.msg;
+      return false;
+    }
+    if (!res.url) {
+      setRegArmedBanner(false);
+      if (statusEl) statusEl.textContent = 'Cleared local Register URL shortcut.';
+      return true;
+    }
+    // Check if it's a connected Google Sheet or OneDrive Excel sheet we can pull directly via API!
+    const pulled = await tryPullCloudRegisterUrlDirect(res.url, statusEl);
+    if (pulled.ok) {
+      setRegArmedBanner(false);
+      return true;
+    }
+    if (shouldOpen) {
+      openSavedRegisterTab();
+      if (statusEl) {
+        statusEl.textContent = '↗ Saved & opened your Register page — press Ctrl+A then Ctrl+C on that tab, then click back here (or click "📋 Import Copied Register Now")!';
+      }
+    } else {
+      setRegArmedBanner(true);
+      if (statusEl) {
+        statusEl.textContent = '✓ Saved Register link! Click "↗ Open Register & Copy" above, press Ctrl+A then Ctrl+C on the register page, then return here to auto-import.';
+      }
+    }
+    return true;
+  }
+
+  function syncPortalCloudBtnVisibility(val){
+    const btn = $('aaaInlinePortalPullCloudBtn');
+    if (!btn) return;
+    const info = detectCloudRegisterUrlKind(val);
+    btn.hidden = !(info && (info.kind === 'gsheet' || info.kind === 'onedrive_sheet'));
+  }
+
+  $('aaaPastRegQuickBtn')?.addEventListener('click', () => {
+    const todayIso = dateISO(new Date());
+    const st = readRegAttendanceStore();
+    const pastUnfilled = collectTermSchoolDaysList().filter(d => !d.isFuture && !d.isToday && !(st.days[d.iso] && Object.keys(st.days[d.iso]).length));
+    const targetIso = pastUnfilled.length ? pastUnfilled[pastUnfilled.length - 1].iso : stepWeekdayIso(todayIso, -1);
+    openPastRegisterAt(targetIso, 0);
+  });
+  $('c3OpenPastRegBtn')?.addEventListener('click', () => {
+    const inpIso = String($('c3AmendDateInput')?.value || '').trim();
+    openPastRegisterAt(inpIso || stepWeekdayIso(dateISO(new Date()), -1), 0);
+  });
+  $('c3BackfillRegFromTalliesBtn')?.addEventListener('click', () => {
+    const res = backfillAllPastRegistersFromTallies();
+    if ($('c3PastStatus')) $('c3PastStatus').textContent = res.msg;
+    if ($('aaaPostReg940Status')) $('aaaPostReg940Status').textContent = res.msg;
+  });
+
+  $('aaaOpenRegPortalBtn')?.addEventListener('click', async () => {
+    const u = readLocalRegisterPortalUrl();
+    const pulled = await tryPullCloudRegisterUrlDirect(u, $('aaaPostReg940Status'));
+    if (pulled.ok) return;
     openSavedRegisterTab();
     if ($('aaaPostReg940Status')) {
-      $('aaaPostReg940Status').textContent = '↗ Opened Registers By Date tab — press Ctrl+A then Ctrl+C on that page, then switch back here!';
+      $('aaaPostReg940Status').textContent = '↗ Opened Register page — press Ctrl+A then Ctrl+C on that page, then click "📋 Import Copied Register Now"!';
     }
   });
   $('aaaSetRegPortalInlineBtn')?.addEventListener('click', () => {
@@ -44210,27 +44927,38 @@ initPaperworkSection();
     if (!wrap) return;
     wrap.hidden = !wrap.hidden;
     if (!wrap.hidden && $('aaaInlinePortalUrlInp')) {
-      $('aaaInlinePortalUrlInp').value = readLocalRegisterPortalUrl();
+      const cur = readLocalRegisterPortalUrl();
+      $('aaaInlinePortalUrlInp').value = cur;
+      syncPortalCloudBtnVisibility(cur);
       $('aaaInlinePortalUrlInp').focus();
     }
   });
+  $('aaaInlinePortalUrlInp')?.addEventListener('input', e => syncPortalCloudBtnVisibility(e.target.value));
   $('aaaInlinePortalCancelBtn')?.addEventListener('click', () => {
     if ($('aaaInlinePortalSetupWrap')) $('aaaInlinePortalSetupWrap').hidden = true;
   });
-  $('aaaInlinePortalSaveBtn')?.addEventListener('click', () => {
-    const res = saveLocalRegisterPortalUrl($('aaaInlinePortalUrlInp')?.value || '');
-    renderPostReg940Strip(new Date(), buildRoster());
-    if (res.ok) {
-      if ($('aaaInlinePortalSetupWrap')) $('aaaInlinePortalSetupWrap').hidden = true;
-      if ($('aaaPostReg940Status')) {
-        $('aaaPostReg940Status').textContent = res.url
-          ? '✓ Saved Registers By Date shortcut strictly on this PC (never uploaded or synced). Click "↗ Open Registers By Date" anytime!'
-          : 'Cleared local Registers By Date shortcut.';
-      }
-    } else if ($('aaaPostReg940Status')) {
-      $('aaaPostReg940Status').textContent = res.msg;
+  $('aaaInlinePortalSaveBtn')?.addEventListener('click', async () => {
+    const ok = await saveAndHandleRegisterUrl($('aaaInlinePortalUrlInp')?.value || '', $('aaaPostReg940Status'), false);
+    if (ok && $('aaaInlinePortalSetupWrap')) $('aaaInlinePortalSetupWrap').hidden = true;
+  });
+  $('aaaInlinePortalSaveOpenBtn')?.addEventListener('click', async () => {
+    const ok = await saveAndHandleRegisterUrl($('aaaInlinePortalUrlInp')?.value || '', $('aaaPostReg940Status'), true);
+    if (ok && $('aaaInlinePortalSetupWrap')) $('aaaInlinePortalSetupWrap').hidden = true;
+  });
+  $('aaaInlinePortalPullCloudBtn')?.addEventListener('click', async () => {
+    await saveAndHandleRegisterUrl($('aaaInlinePortalUrlInp')?.value || '', $('aaaPostReg940Status'), false);
+  });
+  $('aaaArmedImportNowBtn')?.addEventListener('click', async () => {
+    const ok = await tryPasteRegisterFromClipboard($('aaaPostReg940Status'), true);
+    if (ok) setRegArmedBanner(false);
+  });
+  $('aaaArmedOpenBoxBtn')?.addEventListener('click', () => {
+    if ($('aaaInlineRegPasteWrap')) {
+      $('aaaInlineRegPasteWrap').hidden = false;
+      $('aaaInlineRegPasteBox')?.focus();
     }
   });
+  $('aaaArmedDismissBtn')?.addEventListener('click', () => setRegArmedBanner(false));
   $('aaaAutoCatchFocusChk')?.addEventListener('change', e => {
     const st = readRegAttendanceStore();
     st.cfg.autoCatchFocus = !!e.target.checked;
@@ -44272,15 +45000,41 @@ initPaperworkSection();
     return { html, text };
   }
 
+  function isSingleHttpsUrlText(txt){
+    const t = String(txt || '').trim();
+    return /^https:\/\/[^\s<>"']+$/i.test(t) ? t : '';
+  }
+
+  function diagnoseUnmatchedRegisterText(htmlStr, plainStr){
+    const combined = String(plainStr || '') + ' ' + String(htmlStr || '').replace(/<[^>]+>/g, ' ');
+    const markTokens = (combined.match(/(?:^|[\s|\t,/\\])(?:\/|\\|L|I|M|N|C2|Present|Illness|Absent|Late)(?=$|[\s|\t,/\\])/gi) || []).length;
+    if (markTokens >= 3) {
+      const shieldMsg = isPrivacyShieldActive() ? ' Turn Privacy Shield OFF first so local names can match.' : ' Enter pupil names once in Class names on this PC (or use 📅 Past Days & Lessons Register for 1-tap marking).';
+      return 'Spotted attendance marks in your clipboard, but 0 pupil names matched on this PC.' + shieldMsg;
+    }
+    return '';
+  }
+
   async function tryPasteRegisterFromClipboard(statusTargetEl, fallbackToInlineBox = true){
     const clip = await readClipboardHtmlAndText();
+    const onlyUrl = (!clip.html || !/<(table|tr|td)\b/i.test(clip.html)) ? isSingleHttpsUrlText(clip.text) : '';
+    if (onlyUrl) {
+      await saveAndHandleRegisterUrl(onlyUrl, statusTargetEl, false);
+      return true;
+    }
     if ((clip.html && clip.html.trim()) || (clip.text && clip.text.trim())) {
       const parsed = parseRegisterClipboardOrHtml({ html: clip.html, text: clip.text, source: 'paste' });
       if (parsed.ok) {
         lastClipboardSyncedSig = computeQuickStringSig((clip.html || '') + '\n' + (clip.text || ''));
+        setRegArmedBanner(false);
         const res = mergeParsedRegisterResult(parsed);
         if (statusTargetEl) statusTargetEl.textContent = res.msg;
         return true;
+      }
+      const diag = diagnoseUnmatchedRegisterText(clip.html, clip.text);
+      if (diag && statusTargetEl) {
+        statusTargetEl.textContent = diag;
+        return false;
       }
     }
     if (fallbackToInlineBox && $('aaaInlineRegPasteWrap')) {
@@ -44319,9 +45073,20 @@ initPaperworkSection();
     const html = e.clipboardData?.getData?.('text/html') || '';
     const text = e.clipboardData?.getData?.('text/plain') || '';
     if (!html && !text) return false;
+    const onlyUrl = (!html || !/<(table|tr|td)\b/i.test(html)) ? isSingleHttpsUrlText(text) : '';
+    if (onlyUrl) {
+      e.preventDefault();
+      saveAndHandleRegisterUrl(onlyUrl, statusTargetEl, false);
+      if (clearInlineBox) {
+        if ($('aaaInlineRegPasteBox')) $('aaaInlineRegPasteBox').value = '';
+        if ($('aaaInlineRegPasteWrap')) $('aaaInlineRegPasteWrap').hidden = true;
+      }
+      return true;
+    }
     const parsed = parseRegisterClipboardOrHtml({ html, text, source: 'paste' });
     if (!parsed.ok) return false;
     e.preventDefault();
+    setRegArmedBanner(false);
     lastClipboardSyncedSig = computeQuickStringSig(html + '\n' + text);
     const res = mergeParsedRegisterResult(parsed);
     if (statusTargetEl) statusTargetEl.textContent = res.msg;
@@ -44351,12 +45116,21 @@ initPaperworkSection();
   $('aaaInlineRegCancelBtn')?.addEventListener('click', () => {
     if ($('aaaInlineRegPasteWrap')) $('aaaInlineRegPasteWrap').hidden = true;
   });
-  $('aaaInlineRegApplyBtn')?.addEventListener('click', () => {
+  $('aaaInlineRegApplyBtn')?.addEventListener('click', async () => {
     const txt = $('aaaInlineRegPasteBox')?.value || '';
+    const onlyUrl = isSingleHttpsUrlText(txt);
+    if (onlyUrl) {
+      await saveAndHandleRegisterUrl(onlyUrl, $('aaaPostReg940Status'), true);
+      if ($('aaaInlineRegPasteBox')) $('aaaInlineRegPasteBox').value = '';
+      if ($('aaaInlineRegPasteWrap')) $('aaaInlineRegPasteWrap').hidden = true;
+      return;
+    }
     const parsed = parseSchoolRegisterInput(txt, { source: 'paste' });
     const res = mergeParsedRegisterResult(parsed);
-    if ($('aaaPostReg940Status')) $('aaaPostReg940Status').textContent = res.msg;
+    const diag = !res.ok ? diagnoseUnmatchedRegisterText('', txt) : '';
+    if ($('aaaPostReg940Status')) $('aaaPostReg940Status').textContent = diag || res.msg;
     if (res.ok) {
+      setRegArmedBanner(false);
       if ($('aaaInlineRegPasteBox')) $('aaaInlineRegPasteBox').value = '';
       if ($('aaaInlineRegPasteWrap')) $('aaaInlineRegPasteWrap').hidden = true;
     }
@@ -44429,20 +45203,99 @@ initPaperworkSection();
   });
 
   $('aaaTriRollDateInp')?.addEventListener('change', renderRoll940Tab);
+  $('aaaTriRollPrevDayBtn')?.addEventListener('click', () => {
+    const cur = $('aaaTriRollDateInp')?.value || dateISO(new Date());
+    if ($('aaaTriRollDateInp')) $('aaaTriRollDateInp').value = stepWeekdayIso(cur, -1);
+    renderRoll940Tab();
+  });
+  $('aaaTriRollNextDayBtn')?.addEventListener('click', () => {
+    const cur = $('aaaTriRollDateInp')?.value || dateISO(new Date());
+    if ($('aaaTriRollDateInp')) $('aaaTriRollDateInp').value = stepWeekdayIso(cur, 1);
+    renderRoll940Tab();
+  });
+  $('aaaTriRollYestBtn')?.addEventListener('click', () => {
+    if ($('aaaTriRollDateInp')) $('aaaTriRollDateInp').value = stepWeekdayIso(dateISO(new Date()), -1);
+    renderRoll940Tab();
+  });
+  $('aaaTriRollTodayBtn')?.addEventListener('click', () => {
+    if ($('aaaTriRollDateInp')) $('aaaTriRollDateInp').value = dateISO(new Date());
+    renderRoll940Tab();
+  });
   $('aaaTriRollAllInBtn')?.addEventListener('click', () => {
     const selIso = $('aaaTriRollDateInp')?.value || dateISO(new Date());
     const roster = buildRoster();
     const st = readRegAttendanceStore();
+    saveTriUndoSnapshot('Marked all present (' + ukDateFormat(selIso) + ')');
     st.days[selIso] = st.days[selIso] || {};
-    roster.allPupils.forEach(n => {
-      if (!st.days[selIso][String(n)]) {
-        st.days[selIso][String(n)] = sanitiseSingleRegRecord({ am: '/', pm: '\\', cat: 'IN', minsLate: 0, whereTag: '', periodsOut: [], source: 'manual' }, roster);
+    const dayName = resolveTermWeekDayForIso(selIso)?.day || '';
+    const lessonRow = (roll940SelectedPeriod > 0 && dayName && TT[dayName]) ? TT[dayName].find(r => r[0] === roll940SelectedPeriod) : null;
+    const targets = (lessonRow && PATHWAYS.includes(lessonRow[1])) ? (roster.groups[lessonRow[1]] || []) : roster.allPupils;
+    targets.forEach(n => {
+      if (roll940SelectedPeriod > 0 && st.days[selIso][String(n)]) {
+        const prev = st.days[selIso][String(n)];
+        const set = new Set(Array.isArray(prev.periodsOut) ? prev.periodsOut : []);
+        set.delete(roll940SelectedPeriod);
+        const nextArr = Array.from(set).sort((a, b) => a - b);
+        const nextCat = isWholeDayOutCategory(prev.cat) ? 'IN' : (!nextArr.length && prev.cat === 'ELSEWHERE' ? 'IN' : prev.cat);
+        st.days[selIso][String(n)] = sanitiseSingleRegRecord({ ...prev, am: '/', pm: '\\', cat: nextCat, periodsOut: nextArr, source: 'manual', updatedAt: new Date().toISOString() }, roster);
+      } else {
+        st.days[selIso][String(n)] = sanitiseSingleRegRecord({ am: '/', pm: '\\', cat: 'IN', minsLate: 0, whereTag: '', periodsOut: [], source: 'manual', updatedAt: new Date().toISOString() }, roster);
       }
     });
     writeRegAttendanceStore(st);
+    if ($('aaaTriRollAutoSyncChk')?.checked && resolveTermWeekDayForIso(selIso)) {
+      applyDayRegisterToRoll(selIso, { skipUndo: true, fallbackToActiveToday: true });
+    }
     renderRoll940Tab();
     renderPostReg940Strip(new Date(), roster);
-    if ($('aaaTriStatus')) $('aaaTriStatus').textContent = '✓ Defaulted unmarked pupils to In School (/) for ' + ukDateFormat(selIso) + ' — tap anyone Out, Late, or Elsewhere, then click Save & Sync.';
+    if ($('aaaTriStatus')) $('aaaTriStatus').textContent = '✓ Marked ' + targets.length + ' pupil(s) In School (/ \\) for ' + ukDateFormat(selIso) + (roll940SelectedPeriod ? (' (P' + roll940SelectedPeriod + ')') : '') + ' — tap any exception below.';
+  });
+  $('aaaTriRollFromTalliesBtn')?.addEventListener('click', () => {
+    const selIso = $('aaaTriRollDateInp')?.value || dateISO(new Date());
+    const roster = buildRoster();
+    const inf = inferDayRegisterFromSavedTallies(selIso, roster);
+    if (!inf.ok) {
+      if ($('aaaTriStatus')) $('aaaTriStatus').textContent = inf.msg;
+      return;
+    }
+    saveTriUndoSnapshot('Filled register from tallies (' + ukDateFormat(selIso) + ')');
+    const st = readRegAttendanceStore();
+    st.days[selIso] = inf.records;
+    writeRegAttendanceStore(st);
+    if ($('aaaTriRollAutoSyncChk')?.checked) {
+      applyDayRegisterToRoll(selIso, { skipUndo: true, fallbackToActiveToday: true });
+    }
+    renderRoll940Tab();
+    renderPostReg940Strip(new Date(), roster);
+    if ($('aaaTriStatus')) $('aaaTriStatus').textContent = '✓ Filled ' + ukDateFormat(selIso) + ' (W' + inf.w + ' ' + inf.day + ') register from ' + inf.count + ' pupil lesson tally trail(s)!';
+  });
+  $('aaaTriRollBackfillAllBtn')?.addEventListener('click', () => {
+    const res = backfillAllPastRegistersFromTallies();
+    if ($('aaaTriStatus')) $('aaaTriStatus').textContent = res.msg;
+    if ($('aaaPostReg940Status')) $('aaaPostReg940Status').textContent = res.msg;
+  });
+  $('aaaTriRollCopyPrevBtn')?.addEventListener('click', () => {
+    const selIso = $('aaaTriRollDateInp')?.value || dateISO(new Date());
+    const st = readRegAttendanceStore();
+    const prevDates = Object.keys(st.days || {}).filter(d => d < selIso && Object.keys(st.days[d] || {}).length > 0).sort();
+    if (!prevDates.length) {
+      if ($('aaaTriStatus')) $('aaaTriStatus').textContent = 'No earlier saved register day found to copy from yet.';
+      return;
+    }
+    const srcIso = prevDates[prevDates.length - 1];
+    saveTriUndoSnapshot('Copied register from ' + ukDateFormat(srcIso));
+    const copied = {};
+    Object.entries(st.days[srcIso]).forEach(([k, v]) => {
+      copied[k] = { ...v, source: 'copied_prev', updatedAt: new Date().toISOString() };
+    });
+    st.days[selIso] = copied;
+    writeRegAttendanceStore(st);
+    if ($('aaaTriRollAutoSyncChk')?.checked && resolveTermWeekDayForIso(selIso)) {
+      applyDayRegisterToRoll(selIso, { skipUndo: true, fallbackToActiveToday: true });
+    }
+    renderRoll940Tab();
+    renderPostReg940Strip(new Date(), buildRoster());
+    if ($('aaaTriStatus')) $('aaaTriStatus').textContent = '✓ Copied ' + Object.keys(copied).length + ' register mark(s) from ' + ukDateFormat(srcIso) + ' into ' + ukDateFormat(selIso) + '.';
   });
   $('aaaTriRollApplyBtn')?.addEventListener('click', () => {
     const selIso = $('aaaTriRollDateInp')?.value || dateISO(new Date());
@@ -44480,20 +45333,21 @@ initPaperworkSection();
     st.cfg.autoApplyToday = !!e.target.checked;
     writeRegAttendanceStore(st);
   });
-  $('aaaTriSavePortalUrlBtn')?.addEventListener('click', () => {
-    const res = saveLocalRegisterPortalUrl($('aaaTriPortalUrlInp')?.value || '');
-    renderPostReg940Strip(new Date(), buildRoster());
-    if ($('aaaTriStatus')) {
-      $('aaaTriStatus').textContent = res.ok
-        ? (res.url ? '✓ Saved local-only Register Tab shortcut (kept strictly on this PC — never exported).' : 'Cleared local Register Tab shortcut.')
-        : res.msg;
-    }
+  $('aaaTriSavePortalUrlBtn')?.addEventListener('click', async () => {
+    await saveAndHandleRegisterUrl($('aaaTriPortalUrlInp')?.value || '', $('aaaTriStatus'), true);
   });
-  $('aaaTriParsePasteBtn')?.addEventListener('click', () => {
+  $('aaaTriParsePasteBtn')?.addEventListener('click', async () => {
     const txt = $('aaaTriPasteArea')?.value || '';
+    const onlyUrl = isSingleHttpsUrlText(txt);
+    if (onlyUrl) {
+      if ($('aaaTriPortalUrlInp')) $('aaaTriPortalUrlInp').value = onlyUrl;
+      await saveAndHandleRegisterUrl(onlyUrl, $('aaaTriStatus'), true);
+      return;
+    }
     const parsed = parseSchoolRegisterInput(txt, { source: 'paste', defaultDateIso: $('aaaTriRollDateInp')?.value || dateISO(new Date()) });
     const res = mergeParsedRegisterResult(parsed);
-    if ($('aaaTriStatus')) $('aaaTriStatus').textContent = res.msg;
+    const diag = !res.ok ? diagnoseUnmatchedRegisterText('', txt) : '';
+    if ($('aaaTriStatus')) $('aaaTriStatus').textContent = diag || res.msg;
     if (res.ok) switchTriModalTab('triangulate');
   });
   $('aaaTriReadClipboardBtn')?.addEventListener('click', async () => {
@@ -48491,28 +49345,124 @@ initPaperworkSection();
   window.__MBM_CLOUD_COPY_BRIDGE__ = true;
 
   var ONEDRIVE_URL_KEY = 'mbm_school_onedrive_web_url_v1';
+  var MS_CFG_KEY = 'mbm_ms_onedrive_cfg_v1';
+  var MS_PKCE_VERIFIER_SKEY = 'mbm_ms_pkce_verifier_v1';
+  var MS_PKCE_STATE_SKEY = 'mbm_ms_pkce_state_v1';
+  var MS_OAUTH_HANDOFF_SKEY = 'mbm_ms_oauth_handoff_v1';
   var FOLDER_MIME = 'application/vnd.google-apps.folder';
   var TEXT_EXT_RE = /\.(?:txt|md|csv|tsv|json|html?|xml|log|yml|yaml)$/i;
   var rawSetItem = Storage.prototype.setItem;
+
+  // Microsoft OAuth 2.0 PKCE + Graph v1.0 endpoints (overridable in tests)
+  // Access & refresh tokens live strictly in JS closure memory ONLY — NEVER written to localStorage/sessionStorage!
+  var msEndpoints = {
+    loginBase: 'https://login.microsoftonline.com',
+    graphApi: 'https://graph.microsoft.com/v1.0'
+  };
+  var msAccessToken = '';
+  var msRefreshToken = '';
+  var msTokenExpiryMs = 0;
+  var msAccountLabel = '';
+  var msSigningIn = false;
 
   var driveStack = []; // [{ id, name }]
   var driveItems = [];
   var driveSelectedIds = new Set();
   var driveLoading = false;
 
-  var odStack = []; // [{ name, handle }]
-  var odItems = []; // [{ name, kind, handle, size, lastModified }]
+  // odMode: '' | 'graph' | 'local'
+  // odStack entries:
+  //   local: { mode: 'local', name, handle }
+  //   graph: { mode: 'graph', kind: 'driveFolder'|'virtualShared'|'virtualSites'|'siteDrives', name, driveId, itemId, siteId, webUrl }
+  var odMode = '';
+  var odStack = [];
+  var odItems = []; // [{ name, kind: 'file'|'directory', mode, handle?, driveId?, itemId?, siteId?, virtualKind?, size, lastModified, downloadUrl?, webUrl? }]
   var odSelectedNames = new Set();
+  var odLoading = false;
 
-  var activeEditorSession = null; // { side: 'drive'|'onedrive', item, save: async (txt) => ... }
+  var activeEditorSession = null;
   var recentCopies = [];
 
   var watchDirHandle = null;
   var watchTimer = null;
-  var watchSeenMap = new Map(); // name -> lastModified
-  var watchPendingFiles = []; // [{ name, file }]
+  var watchSeenMap = new Map();
+  var watchPendingFiles = [];
+  var dockedWindowRef = null;
 
   function $(id){ return document.getElementById(id); }
+
+  function readMsCfg(){
+    var def = {
+      clientId: '',
+      tenant: 'organizations',
+      loginHint: '',
+      scopeMode: 'files_sites',
+      autoConnect: false,
+      pinnedDriveId: '',
+      pinnedItemId: '',
+      pinnedName: ''
+    };
+    try {
+      var raw = localStorage.getItem(MS_CFG_KEY);
+      if (!raw) return def;
+      var p = JSON.parse(raw);
+      if (!p || typeof p !== 'object') return def;
+      return {
+        clientId: typeof p.clientId === 'string' ? p.clientId.trim() : '',
+        tenant: (typeof p.tenant === 'string' && p.tenant.trim()) ? p.tenant.trim() : 'organizations',
+        loginHint: typeof p.loginHint === 'string' ? p.loginHint.trim() : '',
+        scopeMode: p.scopeMode === 'files_only' ? 'files_only' : 'files_sites',
+        autoConnect: !!p.autoConnect,
+        pinnedDriveId: typeof p.pinnedDriveId === 'string' ? p.pinnedDriveId : '',
+        pinnedItemId: typeof p.pinnedItemId === 'string' ? p.pinnedItemId : '',
+        pinnedName: typeof p.pinnedName === 'string' ? p.pinnedName : ''
+      };
+    } catch (e) { return def; }
+  }
+
+  function writeMsCfg(patch){
+    var next = Object.assign({}, readMsCfg(), patch || {});
+    try { rawSetItem.call(localStorage, MS_CFG_KEY, JSON.stringify(next)); } catch (e) {}
+    return next;
+  }
+
+  function getMsRedirectUri(){
+    try {
+      return window.location.origin + window.location.pathname;
+    } catch (e) {
+      return window.location.href.split('#')[0].split('?')[0];
+    }
+  }
+
+  function getMsScopes(cfg){
+    return cfg && cfg.scopeMode === 'files_only'
+      ? 'openid profile User.Read Files.ReadWrite offline_access'
+      : 'openid profile User.Read Files.ReadWrite.All Sites.ReadWrite.All offline_access';
+  }
+
+  function isMsTokenFresh(){
+    return !!msAccessToken && Date.now() < (msTokenExpiryMs - 30000);
+  }
+
+  function b64UrlEncodeBytes(bytes){
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+  }
+
+  function encodeGraphShareToken(rawUrl){
+    var bytes = new TextEncoder().encode(String(rawUrl || '').trim());
+    return 'u!' + b64UrlEncodeBytes(bytes);
+  }
+
+  async function generatePkcePair(){
+    var rnd = new Uint8Array(32);
+    window.crypto.getRandomValues(rnd);
+    var verifier = b64UrlEncodeBytes(rnd);
+    var digest = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+    var challenge = b64UrlEncodeBytes(new Uint8Array(digest));
+    return { verifier: verifier, challenge: challenge };
+  }
 
   function formatBytes(n){
     var b = Number(n);
@@ -48561,6 +49511,7 @@ initPaperworkSection();
 
   function syncOneDriveWebUrlUi(){
     var u = getSavedOneDriveWebUrl();
+    var cfg = readMsCfg();
     var link = $('mbmBridgeOpenOneDriveWebLink');
     var inp = $('mbmBridgeOneDriveUrlInp');
     if (link) {
@@ -48568,6 +49519,27 @@ initPaperworkSection();
       else { link.hidden = true; }
     }
     if (inp && document.activeElement !== inp) inp.value = u;
+    if ($('mbmBridgeMsRedirectEcho')) $('mbmBridgeMsRedirectEcho').textContent = getMsRedirectUri();
+    if ($('mbmBridgeMsClientIdInp') && document.activeElement !== $('mbmBridgeMsClientIdInp')) $('mbmBridgeMsClientIdInp').value = cfg.clientId;
+    if ($('mbmBridgeMsTenantInp') && document.activeElement !== $('mbmBridgeMsTenantInp')) $('mbmBridgeMsTenantInp').value = cfg.tenant;
+    if ($('mbmBridgeMsHintInp') && document.activeElement !== $('mbmBridgeMsHintInp')) $('mbmBridgeMsHintInp').value = cfg.loginHint;
+    if ($('mbmBridgeMsScopeSel') && document.activeElement !== $('mbmBridgeMsScopeSel')) $('mbmBridgeMsScopeSel').value = cfg.scopeMode;
+    if ($('mbmBridgeMsAutoChk')) $('mbmBridgeMsAutoChk').checked = !!cfg.autoConnect;
+
+    var signedIn = isMsTokenFresh();
+    if ($('mbmBridgeMsSignOutBtn')) $('mbmBridgeMsSignOutBtn').hidden = !signedIn;
+    if ($('mbmBridgeOpenUrlInCloudBtn')) $('mbmBridgeOpenUrlInCloudBtn').hidden = !(signedIn && u);
+    if ($('mbmBridgeMsRootBar')) $('mbmBridgeMsRootBar').hidden = !signedIn;
+    if ($('mbmBridgeMsRootLinkedUrlBtn')) $('mbmBridgeMsRootLinkedUrlBtn').hidden = !(signedIn && u);
+    if ($('mbmBridgeMsSignInBtn')) {
+      $('mbmBridgeMsSignInBtn').textContent = signedIn
+        ? ('🟢 OneDrive Cloud (' + (msAccountLabel || 'Signed in') + ')')
+        : '🔑 Sign in to School OneDrive (Browser)';
+    }
+    if ($('mbmBridgePaneMsSignInBtn')) {
+      $('mbmBridgePaneMsSignInBtn').textContent = signedIn ? '☁️ Switch to Cloud' : '🔑 Browser Sign-In';
+      $('mbmBridgePaneMsSignInBtn').hidden = signedIn && odMode === 'graph';
+    }
   }
 
   function isPlainTextFile(name, mime){
@@ -48599,12 +49571,21 @@ initPaperworkSection();
 
   function currentOneDriveFolder(){
     if (odStack.length > 0) return odStack[odStack.length - 1];
+    if (isMsTokenFresh() && odMode === 'graph') return null;
     var hk = window.aaaHooks && window.aaaHooks.getSchoolOneDriveHandle ? window.aaaHooks.getSchoolOneDriveHandle() : null;
     if (hk) {
-      odStack = [{ name: hk.name || 'School OneDrive', handle: hk }];
+      odMode = 'local';
+      odStack = [{ mode: 'local', name: hk.name || 'School OneDrive', handle: hk }];
       return odStack[0];
     }
     return null;
+  }
+
+  function isCurrentOdWritableFolder(){
+    var cur = currentOneDriveFolder();
+    if (!cur) return false;
+    if (cur.mode === 'graph') return cur.kind === 'driveFolder' && !!cur.driveId && !!cur.itemId;
+    return !!cur.handle;
   }
 
   function updateSummaryPill(){
@@ -48613,21 +49594,553 @@ initPaperworkSection();
     var st = window.__mbmDriveLive && window.__mbmDriveLive.getState ? window.__mbmDriveLive.getState() : null;
     var driveOk = !!(st && st.hasTokenInMemory && st.cfg && st.cfg.folderId);
     var odOk = !!currentOneDriveFolder();
+    var msOk = isMsTokenFresh();
     var watchOk = !!watchDirHandle;
-    if (driveOk && (odOk || watchOk)) {
+    if (driveOk && (odOk || msOk || watchOk)) {
       pill.setAttribute('data-state', 'live');
-      pill.textContent = odOk ? '🟢 Drive ↔ OneDrive Ready' : '🟢 Drive + Downloads Watch Ready';
+      pill.textContent = msOk ? '🟢 Drive ↔ OneDrive Cloud Live' : (odOk ? '🟢 Drive ↔ OneDrive Ready' : '🟢 Drive + Downloads Watch Ready');
     } else if (driveOk) {
       pill.setAttribute('data-state', 'syncing');
-      pill.textContent = '☁️ Drive Ready · Attach OneDrive or Watch Downloads';
-    } else if (odOk) {
+      pill.textContent = '☁️ Drive Ready · Sign In or Attach OneDrive';
+    } else if (msOk || odOk) {
       pill.setAttribute('data-state', 'syncing');
-      pill.textContent = '🏫 OneDrive Ready · Connect Drive Tools';
+      pill.textContent = (msOk ? '🟢 OneDrive Cloud Signed In' : '🏫 OneDrive Ready') + ' · Connect Drive Tools';
     } else {
       pill.setAttribute('data-state', 'off');
       pill.textContent = 'Connect Drive & OneDrive';
     }
   }
+
+  /* =========================================================================
+     Microsoft OAuth 2.0 Authorization Code + PKCE & Microsoft Graph v1.0 Engine
+     ========================================================================= */
+  async function ensureFreshMsToken(){
+    if (isMsTokenFresh()) return msAccessToken;
+    if (msRefreshToken) {
+      var cfg = readMsCfg();
+      if (cfg.clientId) {
+        try {
+          var authority = encodeURIComponent(cfg.tenant || 'organizations');
+          var tokenUrl = msEndpoints.loginBase.replace(/\/+$/, '') + '/' + authority + '/oauth2/v2.0/token';
+          var body = new URLSearchParams({
+            client_id: cfg.clientId,
+            grant_type: 'refresh_token',
+            refresh_token: msRefreshToken,
+            scope: getMsScopes(cfg)
+          });
+          var r = await fetch(tokenUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: body.toString()
+          });
+          if (r.ok) {
+            var tok = await r.json();
+            if (tok && tok.access_token) {
+              msAccessToken = String(tok.access_token);
+              if (tok.refresh_token) msRefreshToken = String(tok.refresh_token);
+              msTokenExpiryMs = Date.now() + ((Number(tok.expires_in) || 3600) * 1000);
+              return msAccessToken;
+            }
+          }
+        } catch (e) {}
+      }
+    }
+    throw new Error('School OneDrive session expired — click Sign in to School OneDrive.');
+  }
+
+  async function graphFetchJson(pathOrUrl, opts){
+    var token = await ensureFreshMsToken();
+    var url = /^https?:\/\//i.test(pathOrUrl)
+      ? pathOrUrl
+      : (msEndpoints.graphApi.replace(/\/+$/, '') + '/' + String(pathOrUrl).replace(/^\/+/, ''));
+    var headers = Object.assign({ 'Authorization': 'Bearer ' + token }, (opts && opts.headers) || {});
+    var r = await fetch(url, Object.assign({}, opts || {}, { headers: headers }));
+    if (!r.ok) {
+      var errTxt = '';
+      try { errTxt = await r.text(); } catch (e) {}
+      var msg = 'Graph HTTP ' + r.status;
+      try {
+        var ej = JSON.parse(errTxt);
+        if (ej && ej.error && ej.error.message) msg = ej.error.message;
+      } catch (e) {}
+      throw new Error(msg);
+    }
+    if (r.status === 204) return null;
+    return await r.json();
+  }
+
+  async function graphDownloadItemBytes(driveId, itemId, directDownloadUrl){
+    var token = await ensureFreshMsToken();
+    var contentUrl = msEndpoints.graphApi.replace(/\/+$/, '')
+      + '/drives/' + encodeURIComponent(driveId) + '/items/' + encodeURIComponent(itemId) + '/content';
+    try {
+      var r = await fetch(contentUrl, { headers: { 'Authorization': 'Bearer ' + token } });
+      if (r.ok) return new Uint8Array(await r.arrayBuffer());
+    } catch (e) {}
+    if (directDownloadUrl && /^https:\/\//i.test(directDownloadUrl)) {
+      var r2 = await fetch(directDownloadUrl);
+      if (r2.ok) return new Uint8Array(await r2.arrayBuffer());
+    }
+    throw new Error('Could not download OneDrive file bytes.');
+  }
+
+  async function graphUploadBytesToFolder(driveId, parentItemId, fileName, bytes, mimeType){
+    var token = await ensureFreshMsToken();
+    var u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    var safeName = String(fileName || 'file').replace(/[<>:"/\\|?*]/g, '_');
+    var base = msEndpoints.graphApi.replace(/\/+$/, '')
+      + '/drives/' + encodeURIComponent(driveId) + '/items/' + encodeURIComponent(parentItemId)
+      + ':/' + encodeURIComponent(safeName) + ':';
+
+    // Simple PUT for files <= 4 MB; Chunked Upload Session for > 4 MB!
+    if (u8.byteLength <= 4 * 1024 * 1024) {
+      var r = await fetch(base + '/content', {
+        method: 'PUT',
+        headers: {
+          'Authorization': 'Bearer ' + token,
+          'Content-Type': mimeType || 'application/octet-stream'
+        },
+        body: u8
+      });
+      if (!r.ok) {
+        var et = '';
+        try { et = await r.text(); } catch (e) {}
+        throw new Error('OneDrive upload failed (' + r.status + '): ' + et.slice(0, 140));
+      }
+      return await r.json();
+    }
+
+    var sess = await graphFetchJson(base + '/createUploadSession', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ item: { '@microsoft.graph.conflictBehavior': 'replace', name: safeName } })
+    });
+    if (!sess || !sess.uploadUrl) throw new Error('Could not start OneDrive large-file upload session.');
+    var CHUNK = 327680 * 10; // 3.2 MB multiple of 320 KiB
+    var offset = 0, lastResp = null;
+    while (offset < u8.byteLength) {
+      var end = Math.min(u8.byteLength, offset + CHUNK);
+      var slice = u8.subarray(offset, end);
+      var cr = await fetch(sess.uploadUrl, {
+        method: 'PUT',
+        headers: {
+          'Content-Length': String(slice.byteLength),
+          'Content-Range': 'bytes ' + offset + '-' + (end - 1) + '/' + u8.byteLength
+        },
+        body: slice
+      });
+      if (!cr.ok && cr.status !== 202) throw new Error('OneDrive chunk upload HTTP ' + cr.status);
+      try { lastResp = await cr.json(); } catch (e) {}
+      offset = end;
+    }
+    return lastResp;
+  }
+
+  async function graphCreateOrFindSubfolder(driveId, parentItemId, folderName, findExistingFirst){
+    var clean = String(folderName || '').trim().replace(/[<>:"/\\|?*]/g, '_');
+    if (findExistingFirst) {
+      var children = await graphListDriveChildren(driveId, parentItemId);
+      for (var i = 0; i < children.length; i++) {
+        if (children[i].kind === 'directory' && children[i].name.toLowerCase() === clean.toLowerCase()) {
+          return { driveId: driveId, itemId: children[i].itemId, name: children[i].name };
+        }
+      }
+    }
+    var created = await graphFetchJson(
+      '/drives/' + encodeURIComponent(driveId) + '/items/' + encodeURIComponent(parentItemId) + '/children',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: clean,
+          folder: {},
+          '@microsoft.graph.conflictBehavior': findExistingFirst ? 'fail' : 'rename'
+        })
+      }
+    );
+    return { driveId: (created.parentReference && created.parentReference.driveId) || driveId, itemId: created.id, name: created.name || clean };
+  }
+
+  function mapGraphDriveItem(raw, fallbackDriveId){
+    var target = raw && raw.remoteItem ? Object.assign({}, raw, raw.remoteItem) : raw;
+    var isDir = !!(target && (target.folder || (raw && raw.folder)));
+    var dId = (target && target.parentReference && target.parentReference.driveId)
+      || (raw && raw.remoteItem && raw.remoteItem.parentReference && raw.remoteItem.parentReference.driveId)
+      || fallbackDriveId || '';
+    var lm = target && target.lastModifiedDateTime ? (Date.parse(target.lastModifiedDateTime) || 0) : 0;
+    return {
+      mode: 'graph',
+      name: String((target && target.name) || (raw && raw.name) || 'Item'),
+      kind: isDir ? 'directory' : 'file',
+      driveId: dId,
+      itemId: String((target && target.id) || ''),
+      size: Number((target && target.size) || 0) || 0,
+      lastModified: lm,
+      downloadUrl: String((target && target['@microsoft.graph.downloadUrl']) || ''),
+      webUrl: String((target && target.webUrl) || '')
+    };
+  }
+
+  async function graphListDriveChildren(driveId, itemId){
+    var out = [];
+    var nextUrl = '/drives/' + encodeURIComponent(driveId) + '/items/' + encodeURIComponent(itemId) + '/children?$top=200';
+    var pages = 0;
+    while (nextUrl && pages < 10) {
+      pages++;
+      var data = await graphFetchJson(nextUrl);
+      var arr = (data && Array.isArray(data.value)) ? data.value : [];
+      for (var i = 0; i < arr.length; i++) {
+        out.push(mapGraphDriveItem(arr[i], driveId));
+      }
+      nextUrl = (data && data['@odata.nextLink']) ? data['@odata.nextLink'] : '';
+    }
+    out.sort(function(a, b){
+      if (a.kind !== b.kind) return a.kind === 'directory' ? -1 : 1;
+      return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
+    });
+    return out;
+  }
+
+  // Resolves ANY School OneDrive or SharePoint folder/file web link:
+  //   1. /shares/u!{base64url}/driveItem (works for :f:/:x: sharing links, 1drv.ms, and most direct URLs)
+  //   2. Fallback for SharePoint portal view URLs like:
+  //      https://tenant-my.sharepoint.com/shared?id=%2Fsites%2FSiteName%2FShared+Documents%2F2026+-+2027&listurl=https%3A%2F%2Ftenant.sharepoint.com%2Fsites%2FSiteName%2FShared+Documents
+  //      or https://tenant.sharepoint.com/sites/SiteName/Shared%20Documents/Forms/AllItems.aspx?id=...
+  async function graphResolveAnyOneDriveUrl(rawUrl){
+    var cleanUrl = String(rawUrl || '').trim();
+    if (!/^https:\/\//i.test(cleanUrl)) throw new Error('Enter a valid https:// OneDrive or SharePoint URL.');
+
+    // Strategy 1: Graph /shares/u!.../driveItem
+    try {
+      var shareTok = encodeGraphShareToken(cleanUrl);
+      var di = await graphFetchJson('/shares/' + shareTok + '/driveItem');
+      if (di && di.id) {
+        var resolved = di.remoteItem ? Object.assign({}, di, di.remoteItem) : di;
+        var dId = (resolved.parentReference && resolved.parentReference.driveId) || '';
+        if (!dId) {
+          var myD = await graphFetchJson('/me/drive');
+          dId = (myD && myD.id) || '';
+        }
+        if (dId) {
+          return {
+            driveId: dId,
+            itemId: resolved.id,
+            name: resolved.name || 'School OneDrive',
+            isFolder: !!resolved.folder,
+            downloadUrl: resolved['@microsoft.graph.downloadUrl'] || '',
+            webUrl: resolved.webUrl || cleanUrl
+          };
+        }
+      }
+    } catch (e1) {}
+
+    // Strategy 2: Parse SharePoint /sites/{SiteName}/... from ?id= & ?listurl= or pathname!
+    var u = new URL(cleanUrl);
+    var idParam = u.searchParams.get('id') || u.searchParams.get('RootFolder') || '';
+    // URLSearchParams decodes '+' as space automatically
+    var listUrlParam = u.searchParams.get('listurl') || '';
+    var spHost = u.hostname;
+    if (listUrlParam) {
+      try { spHost = new URL(listUrlParam).hostname || spHost; } catch (e) {}
+    } else if (/-my\.sharepoint\.com$/i.test(spHost) && /^\/sites\//i.test(idParam)) {
+      spHost = spHost.replace(/-my\.sharepoint\.com$/i, '.sharepoint.com');
+    }
+    var fullServerRelPath = idParam || decodeURIComponent(u.pathname.replace(/\+/g, ' '));
+    var mSite = /^\/(sites|teams)\/([^/]+)\/([^/]+)(?:\/(.*))?$/i.exec(fullServerRelPath);
+    if (mSite) {
+      var sitePrefix = '/' + mSite[1] + '/' + mSite[2];
+      var libName = mSite[3]; // e.g. "Shared Documents" or "Documents"
+      var subFolderRel = (mSite[4] || '').replace(/^\/+|\/+$/g, '').replace(/^Forms\/AllItems\.aspx.*$/i, '');
+      var siteObj = await graphFetchJson('/sites/' + spHost + ':' + sitePrefix);
+      if (siteObj && siteObj.id) {
+        var drivesResp = await graphFetchJson('/sites/' + encodeURIComponent(siteObj.id) + '/drives');
+        var drives = (drivesResp && Array.isArray(drivesResp.value)) ? drivesResp.value : [];
+        var matchedDrive = drives.find(function(d){
+          var dn = String(d.name || '').toLowerCase();
+          var dw = decodeURIComponent(String(d.webUrl || '')).toLowerCase();
+          var ln = libName.toLowerCase();
+          return dn === ln || (ln === 'shared documents' && dn === 'documents') || dw.slice(-ln.length) === ln;
+        }) || drives[0];
+        if (matchedDrive && matchedDrive.id) {
+          if (!subFolderRel) {
+            var rootItem = await graphFetchJson('/drives/' + encodeURIComponent(matchedDrive.id) + '/root');
+            return {
+              driveId: matchedDrive.id,
+              itemId: rootItem.id,
+              name: matchedDrive.name || siteObj.displayName || 'Shared Documents',
+              isFolder: true,
+              webUrl: rootItem.webUrl || cleanUrl
+            };
+          }
+          var encPath = subFolderRel.split('/').map(encodeURIComponent).join('/');
+          var subItem = await graphFetchJson('/drives/' + encodeURIComponent(matchedDrive.id) + '/root:/' + encPath);
+          return {
+            driveId: matchedDrive.id,
+            itemId: subItem.id,
+            name: subItem.name || subFolderRel.split('/').pop(),
+            isFolder: !!subItem.folder,
+            downloadUrl: subItem['@microsoft.graph.downloadUrl'] || '',
+            webUrl: subItem.webUrl || cleanUrl
+          };
+        }
+      }
+    }
+
+    // Strategy 3: Personal OneDrive for Business /personal/{user}/Documents/{subPath}
+    var mPers = /^\/personal\/[^/]+\/Documents(?:\/(.*))?$/i.exec(fullServerRelPath);
+    if (mPers) {
+      var myDrv = await graphFetchJson('/me/drive/root' + (mPers[1] ? (':/' + mPers[1].split('/').map(encodeURIComponent).join('/')) : ''));
+      var drvId = (myDrv.parentReference && myDrv.parentReference.driveId) || (await graphFetchJson('/me/drive')).id;
+      return {
+        driveId: drvId,
+        itemId: myDrv.id,
+        name: myDrv.name || 'My OneDrive',
+        isFolder: !!myDrv.folder,
+        downloadUrl: myDrv['@microsoft.graph.downloadUrl'] || '',
+        webUrl: myDrv.webUrl || cleanUrl
+      };
+    }
+
+    throw new Error('Could not resolve that OneDrive/SharePoint link — check you are signed into the right school account or browse via "🏫 SharePoint Sites" / "🤝 Shared With Me".');
+  }
+
+  async function openGraphMyDriveRoot(){
+    var root = await graphFetchJson('/me/drive/root');
+    var dId = (root && root.parentReference && root.parentReference.driveId) || (await graphFetchJson('/me/drive')).id;
+    odMode = 'graph';
+    odStack = [{ mode: 'graph', kind: 'driveFolder', name: 'My OneDrive', driveId: dId, itemId: root.id, webUrl: root.webUrl || '' }];
+    await refreshOneDrivePane();
+  }
+
+  async function openGraphSavedUrlOrDefault(){
+    var cfg = readMsCfg();
+    var savedUrl = getSavedOneDriveWebUrl();
+    if (savedUrl) {
+      try {
+        var res = await graphResolveAnyOneDriveUrl(savedUrl);
+        if (res && res.isFolder) {
+          odMode = 'graph';
+          odStack = [{ mode: 'graph', kind: 'driveFolder', name: res.name, driveId: res.driveId, itemId: res.itemId, webUrl: res.webUrl }];
+          await refreshOneDrivePane();
+          setBridgeStatus('✓ Connected School OneDrive folder "' + res.name + '" directly in the browser!');
+          return true;
+        }
+      } catch (e) {
+        setBridgeStatus('Signed into OneDrive Cloud (' + (e.message || e) + ') — showing your OneDrive root & SharePoint switchers.');
+      }
+    }
+    if (cfg.pinnedDriveId && cfg.pinnedItemId) {
+      try {
+        odMode = 'graph';
+        odStack = [{ mode: 'graph', kind: 'driveFolder', name: cfg.pinnedName || 'Pinned OneDrive', driveId: cfg.pinnedDriveId, itemId: cfg.pinnedItemId }];
+        await refreshOneDrivePane();
+        return true;
+      } catch (e) {}
+    }
+    await openGraphMyDriveRoot();
+    return true;
+  }
+
+  async function completeMsOAuthCallbackRaw(rawParamStr){
+    if (!rawParamStr) return false;
+    var sp = new URLSearchParams(String(rawParamStr).replace(/^[#?]/, ''));
+    var st = sp.get('state') || '';
+    if (st.indexOf('mbm_ms_pkce_') !== 0) return false;
+    var expectedState = '';
+    var verifier = '';
+    try {
+      expectedState = sessionStorage.getItem(MS_PKCE_STATE_SKEY) || '';
+      verifier = sessionStorage.getItem(MS_PKCE_VERIFIER_SKEY) || '';
+      sessionStorage.removeItem(MS_OAUTH_HANDOFF_SKEY);
+      sessionStorage.removeItem(MS_PKCE_STATE_SKEY);
+      sessionStorage.removeItem(MS_PKCE_VERIFIER_SKEY);
+    } catch (e) {}
+    if (expectedState && st !== expectedState) {
+      setBridgeStatus('OneDrive sign-in state check failed — please try signing in again.');
+      msSigningIn = false;
+      return false;
+    }
+    var err = sp.get('error');
+    if (err) {
+      var desc = sp.get('error_description') || err;
+      msSigningIn = false;
+      if (/AADSTS65001|consent_required|admin/i.test(desc)) {
+        setBridgeStatus('⚠️ Your school Microsoft 365 admin requires approval for Graph apps — click "🪟 Docked OneDrive Login Window" + "👁️ Watch Downloads" above to log in with zero admin approval!');
+      } else {
+        setBridgeStatus('School OneDrive sign-in was cancelled or declined: ' + desc.slice(0, 180));
+      }
+      return false;
+    }
+    var code = sp.get('code');
+    if (!code || !verifier) {
+      msSigningIn = false;
+      return false;
+    }
+    var cfg = readMsCfg();
+    var authority = encodeURIComponent(cfg.tenant || 'organizations');
+    var tokenUrl = msEndpoints.loginBase.replace(/\/+$/, '') + '/' + authority + '/oauth2/v2.0/token';
+    try {
+      setBridgeStatus('Completing School OneDrive browser sign-in…');
+      var body = new URLSearchParams({
+        client_id: cfg.clientId,
+        grant_type: 'authorization_code',
+        code: code,
+        redirect_uri: getMsRedirectUri(),
+        code_verifier: verifier,
+        scope: getMsScopes(cfg)
+      });
+      var r = await fetch(tokenUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: body.toString()
+      });
+      var tok = await r.json();
+      if (!r.ok || !tok || !tok.access_token) {
+        var tErr = (tok && (tok.error_description || tok.error)) || ('HTTP ' + r.status);
+        throw new Error(tErr);
+      }
+      msAccessToken = String(tok.access_token);
+      msRefreshToken = tok.refresh_token ? String(tok.refresh_token) : '';
+      msTokenExpiryMs = Date.now() + ((Number(tok.expires_in) || 3600) * 1000);
+      msSigningIn = false;
+
+      try {
+        var me = await graphFetchJson('/me?$select=displayName,mail,userPrincipalName');
+        msAccountLabel = (me && (me.displayName || me.mail || me.userPrincipalName)) || 'School Account';
+      } catch (e) {
+        msAccountLabel = 'School Account';
+      }
+      if ($('mbmBridgeOneDriveUrlWrap')) $('mbmBridgeOneDriveUrlWrap').hidden = true;
+      syncOneDriveWebUrlUi();
+      await openGraphSavedUrlOrDefault();
+      updateSummaryPill();
+      return true;
+    } catch (e) {
+      msSigningIn = false;
+      setBridgeStatus('Could not exchange School OneDrive token: ' + (e.message || e));
+      return false;
+    }
+  }
+
+  async function startMsOAuthSignIn(usePopup){
+    var cfg = readMsCfg();
+    // Save any newly typed inputs first if the drawer is open
+    var typedCid = String($('mbmBridgeMsClientIdInp')?.value || '').trim();
+    var typedTen = String($('mbmBridgeMsTenantInp')?.value || '').trim();
+    var typedHint = String($('mbmBridgeMsHintInp')?.value || '').trim();
+    var typedScope = $('mbmBridgeMsScopeSel')?.value || cfg.scopeMode;
+    var typedUrl = String($('mbmBridgeOneDriveUrlInp')?.value || '').trim();
+    if (typedUrl && /^https:\/\//i.test(typedUrl)) {
+      try { rawSetItem.call(localStorage, ONEDRIVE_URL_KEY, typedUrl); } catch (e) {}
+    }
+    if (typedCid || typedTen || typedHint) {
+      cfg = writeMsCfg({
+        clientId: typedCid || cfg.clientId,
+        tenant: typedTen || cfg.tenant || 'organizations',
+        loginHint: typedHint,
+        scopeMode: typedScope === 'files_only' ? 'files_only' : 'files_sites',
+        autoConnect: !!$('mbmBridgeMsAutoChk')?.checked
+      });
+    }
+    syncOneDriveWebUrlUi();
+
+    if (!cfg.clientId) {
+      var wrap = $('mbmBridgeOneDriveUrlWrap');
+      if (wrap) wrap.hidden = false;
+      $('mbmBridgeMsClientIdInp')?.focus();
+      setBridgeStatus('Paste your Microsoft SPA Client ID below for in-pane cloud browsing — OR click "🪟 Docked OneDrive Login Window" above to sign into your School OneDrive immediately with zero setup!');
+      return false;
+    }
+
+    var pkce = await generatePkcePair();
+    var rnd = new Uint8Array(12);
+    window.crypto.getRandomValues(rnd);
+    var state = 'mbm_ms_pkce_' + b64UrlEncodeBytes(rnd);
+    try {
+      sessionStorage.setItem(MS_PKCE_VERIFIER_SKEY, pkce.verifier);
+      sessionStorage.setItem(MS_PKCE_STATE_SKEY, state);
+    } catch (e) {}
+
+    var authority = encodeURIComponent(cfg.tenant || 'organizations');
+    var params = new URLSearchParams({
+      client_id: cfg.clientId,
+      response_type: 'code',
+      redirect_uri: getMsRedirectUri(),
+      response_mode: 'fragment',
+      scope: getMsScopes(cfg),
+      state: state,
+      code_challenge: pkce.challenge,
+      code_challenge_method: 'S256',
+      prompt: 'select_account'
+    });
+    if (cfg.loginHint) params.set('login_hint', cfg.loginHint);
+    var authUrl = msEndpoints.loginBase.replace(/\/+$/, '') + '/' + authority + '/oauth2/v2.0/authorize?' + params.toString();
+
+    msSigningIn = true;
+    if (usePopup !== false) {
+      var left = Math.max(0, Math.round((window.screen.width - 540) / 2));
+      var top = Math.max(0, Math.round((window.screen.height - 680) / 2));
+      var pop = window.open(authUrl, 'mbm_ms_oauth_popup', 'popup=yes,width=540,height=680,left=' + left + ',top=' + top);
+      if (pop) {
+        setBridgeStatus('🔑 Sign into your School Microsoft account in the popup window…');
+        return true;
+      }
+    }
+    // Fallback to same-tab redirect if popup was blocked
+    window.location.assign(authUrl);
+    return true;
+  }
+
+  function signOutMsOneDrive(){
+    msAccessToken = '';
+    msRefreshToken = '';
+    msTokenExpiryMs = 0;
+    msAccountLabel = '';
+    if (odMode === 'graph') {
+      odMode = '';
+      odStack = [];
+      odItems = [];
+      odSelectedNames.clear();
+    }
+    syncOneDriveWebUrlUi();
+    refreshOneDrivePane();
+    setBridgeStatus('Signed out of School OneDrive Cloud in this browser tab (memory token cleared).');
+  }
+
+  function openDockedSchoolOneDriveWindow(){
+    var targetUrl = getSavedOneDriveWebUrl() || 'https://www.office.com/launch/onedrive';
+    var w = Math.min(780, Math.max(480, Math.round((window.screen.availWidth || 1280) * 0.48)));
+    var h = Math.max(620, Math.round((window.screen.availHeight || 860) * 0.92));
+    var left = Math.max(0, (window.screen.availWidth || 1280) - w - 12);
+    dockedWindowRef = window.open(
+      targetUrl,
+      'mbm_school_onedrive_dock',
+      'popup=yes,width=' + w + ',height=' + h + ',left=' + left + ',top=20,noopener,noreferrer'
+    );
+    if (dockedWindowRef) {
+      try { dockedWindowRef.opener = null; } catch (e) {}
+    }
+    setBridgeStatus('🪟 Opened School OneDrive login window alongside My tools — log in normally with your school account! Tip: click "👁️ Watch Downloads → Auto-Copy to Drive" so any file you download in that window lands straight in Google Drive Tools, or drag files from here straight into that window.');
+    return !!dockedWindowRef;
+  }
+
+  // Listen for OAuth popup callback via BroadcastChannel + postMessage + startup sessionStorage handoff
+  try {
+    if (typeof BroadcastChannel === 'function') {
+      var msBc = new BroadcastChannel('mbm_ms_oauth_bc_v1');
+      msBc.onmessage = function(ev){
+        if (ev && ev.data && ev.data.type === 'mbm_ms_oauth_cb' && ev.data.raw) {
+          completeMsOAuthCallbackRaw(ev.data.raw);
+        }
+      };
+    }
+  } catch (e) {}
+  window.addEventListener('message', function(ev){
+    if (ev.origin !== window.location.origin) return;
+    if (ev.data && ev.data.type === 'mbm_ms_oauth_cb' && ev.data.raw) {
+      completeMsOAuthCallbackRaw(ev.data.raw);
+    }
+  });
 
   /* ---------- Left Pane: Google Drive (Tools) ---------- */
   function renderDriveBreadcrumbs(){
@@ -48800,7 +50313,7 @@ initPaperworkSection();
         var dlBtn = document.createElement('button');
         dlBtn.type = 'button';
         dlBtn.textContent = '⬇️';
-        dlBtn.setAttribute('data-tip', 'Download ' + item.name + ' (ready to drag into OneDrive web tab)');
+        dlBtn.setAttribute('data-tip', 'Download ' + item.name + ' (ready to drag into OneDrive window)');
         dlBtn.addEventListener('click', function(){ downloadSingleDriveItem(item); });
         acts.appendChild(dlBtn);
       }
@@ -48810,24 +50323,35 @@ initPaperworkSection();
     });
   }
 
-  /* ---------- Right Pane: School OneDrive (Browser) ---------- */
+  /* ---------- Right Pane: School OneDrive (Cloud Graph OR Local Folder) ---------- */
   function renderOneDriveBreadcrumbs(){
     var box = $('mbmBridgeOneDriveCrumbs');
     var badge = $('mbmBridgeOneDriveBadge');
     var cur = currentOneDriveFolder();
     var hasOd = !!cur;
+    var writable = isCurrentOdWritableFolder();
     if (badge) {
-      badge.textContent = hasOd ? ('🟢 ' + odStack[0].name) : 'No folder attached';
-      badge.className = hasOd ? 'pill ok' : 'pill';
+      if (hasOd && cur.mode === 'graph') {
+        badge.textContent = '🟢 Cloud · ' + odStack[0].name;
+        badge.className = 'pill ok';
+      } else if (hasOd) {
+        badge.textContent = '🟢 Local · ' + odStack[0].name;
+        badge.className = 'pill ok';
+      } else {
+        badge.textContent = 'Not connected';
+        badge.className = 'pill';
+      }
     }
     if ($('mbmBridgeOneDriveRefreshBtn')) $('mbmBridgeOneDriveRefreshBtn').hidden = !hasOd;
-    if ($('mbmBridgeOneDriveNewFolderBtn')) $('mbmBridgeOneDriveNewFolderBtn').hidden = !hasOd;
-    if ($('mbmBridgeOneDriveUploadBtn')) $('mbmBridgeOneDriveUploadBtn').hidden = !hasOd;
+    if ($('mbmBridgeOneDriveNewFolderBtn')) $('mbmBridgeOneDriveNewFolderBtn').hidden = !writable;
+    if ($('mbmBridgeOneDriveUploadBtn')) $('mbmBridgeOneDriveUploadBtn').hidden = !writable;
+    if ($('mbmBridgeMsPinFolderBtn')) $('mbmBridgeMsPinFolderBtn').hidden = !(hasOd && cur.mode === 'graph' && writable);
+    syncOneDriveWebUrlUi();
     if (!box) return;
     box.textContent = '';
     if (!hasOd) {
       var sp = document.createElement('span');
-      sp.textContent = 'Attach your School OneDrive folder (or use OneDrive Web Tab + Watch Downloads).';
+      sp.textContent = 'Sign into School OneDrive in the browser, open a Docked Login Window, or attach a local folder.';
       box.appendChild(sp);
       return;
     }
@@ -48839,7 +50363,7 @@ initPaperworkSection();
       }
       var b = document.createElement('button');
       b.type = 'button';
-      b.textContent = (idx === 0 ? '🏫 ' : '📁 ') + crumb.name;
+      b.textContent = (idx === 0 ? (crumb.mode === 'graph' ? '☁️ ' : '🏫 ') : '📁 ') + crumb.name;
       if (idx === odStack.length - 1) b.setAttribute('aria-current', 'location');
       b.addEventListener('click', function(){
         odStack = odStack.slice(0, idx + 1);
@@ -48865,7 +50389,7 @@ initPaperworkSection();
       var h = pairs[i][1];
       if (!nm || !h || nm.indexOf('.') === 0 || /^desktop\.ini$|^thumbs\.db$/i.test(nm)) continue;
       if (h.kind === 'directory') {
-        items.push({ name: nm, kind: 'directory', handle: h, size: 0, lastModified: 0 });
+        items.push({ mode: 'local', name: nm, kind: 'directory', handle: h, size: 0, lastModified: 0 });
       } else {
         var sz = 0, lm = 0;
         try {
@@ -48873,7 +50397,7 @@ initPaperworkSection();
           sz = f.size || 0;
           lm = f.lastModified || 0;
         } catch (e) {}
-        items.push({ name: nm, kind: 'file', handle: h, size: sz, lastModified: lm });
+        items.push({ mode: 'local', name: nm, kind: 'file', handle: h, size: sz, lastModified: lm });
       }
     }
     items.sort(function(a, b){
@@ -48883,6 +50407,52 @@ initPaperworkSection();
     return items;
   }
 
+  async function listCurrentGraphView(cur){
+    if (cur.kind === 'virtualShared') {
+      var data = await graphFetchJson('/me/drive/sharedWithMe');
+      var arr = (data && Array.isArray(data.value)) ? data.value : [];
+      return arr.map(function(x){ return mapGraphDriveItem(x, ''); }).filter(function(it){ return it.driveId && it.itemId; });
+    }
+    if (cur.kind === 'virtualSites') {
+      var sData = await graphFetchJson('/sites?search=*&$top=40');
+      var sites = (sData && Array.isArray(sData.value)) ? sData.value : [];
+      return sites.map(function(s){
+        return {
+          mode: 'graph',
+          virtualKind: 'site',
+          siteId: s.id,
+          name: s.displayName || s.name || 'SharePoint Site',
+          kind: 'directory',
+          size: 0,
+          lastModified: 0,
+          webUrl: s.webUrl || ''
+        };
+      });
+    }
+    if (cur.kind === 'siteDrives') {
+      var dData = await graphFetchJson('/sites/' + encodeURIComponent(cur.siteId) + '/drives');
+      var drvs = (dData && Array.isArray(dData.value)) ? dData.value : [];
+      var mapped = [];
+      for (var i = 0; i < drvs.length; i++) {
+        try {
+          var r = await graphFetchJson('/drives/' + encodeURIComponent(drvs[i].id) + '/root');
+          mapped.push({
+            mode: 'graph',
+            name: drvs[i].name || 'Documents',
+            kind: 'directory',
+            driveId: drvs[i].id,
+            itemId: r.id,
+            size: 0,
+            lastModified: 0,
+            webUrl: drvs[i].webUrl || ''
+          });
+        } catch (e) {}
+      }
+      return mapped;
+    }
+    return await graphListDriveChildren(cur.driveId, cur.itemId);
+  }
+
   async function refreshOneDrivePane(){
     renderOneDriveBreadcrumbs();
     updateSummaryPill();
@@ -48890,14 +50460,21 @@ initPaperworkSection();
     if (!listEl) return;
     var cur = currentOneDriveFolder();
     if (!cur) {
-      listEl.innerHTML = '<p class="hint" style="padding:10px;margin:0">Click <b>📁 Attach OneDrive Folder</b> (or drag a folder here from Explorer) for 1-click copying. If OneDrive is web-only on this PC, click <b>👁️ Watch Downloads → Auto-Copy to Drive</b> above!</p>';
+      listEl.innerHTML = '<p class="hint" style="padding:10px;margin:0">Click <b>🔑 Browser Sign-In</b> to browse School OneDrive cloud-to-cloud, <b>🪟 Docked OneDrive Login Window</b> + <b>👁️ Watch Downloads</b> for zero-admin school SSO, or <b>📁 Local Folder</b> if synced on this PC.</p>';
       return;
     }
+    if (odLoading) return;
+    odLoading = true;
     try {
-      if (window.aaaHooks && typeof window.aaaHooks.verifyCloudPerm === 'function' && !cur.handle.isSnapshot) {
-        await window.aaaHooks.verifyCloudPerm(odStack[0].handle, 'read');
+      if (cur.mode === 'graph') {
+        listEl.innerHTML = '<p class="hint" style="padding:10px;margin:0">Loading School OneDrive Cloud…</p>';
+        odItems = await listCurrentGraphView(cur);
+      } else {
+        if (window.aaaHooks && typeof window.aaaHooks.verifyCloudPerm === 'function' && !cur.handle.isSnapshot) {
+          await window.aaaHooks.verifyCloudPerm(odStack[0].handle, 'read');
+        }
+        odItems = await listDirectoryEntriesForBridge(cur.handle);
       }
-      odItems = await listDirectoryEntriesForBridge(cur.handle);
       odSelectedNames.clear();
       if ($('mbmBridgeOneDriveSelectAllChk')) $('mbmBridgeOneDriveSelectAllChk').checked = false;
       renderOneDriveList();
@@ -48907,8 +50484,12 @@ initPaperworkSection();
       p.className = 'hint';
       p.style.padding = '10px';
       p.style.margin = '0';
-      p.textContent = 'Click Refresh or Attach OneDrive Folder to grant browser read/write access.';
+      p.textContent = cur.mode === 'graph'
+        ? ('Could not load School OneDrive Cloud: ' + (e && e.message ? e.message : e))
+        : 'Click Refresh or Local Folder to grant browser read/write access.';
       listEl.appendChild(p);
+    } finally {
+      odLoading = false;
     }
   }
 
@@ -48931,19 +50512,22 @@ initPaperworkSection();
     }
     filtered.forEach(function(item){
       var isDir = item.kind === 'directory';
+      var isVirtualSite = item.virtualKind === 'site';
       var row = document.createElement('div');
       row.className = 'mbm-bridge-item';
       row.setAttribute('data-od-name', item.name);
 
-      var chk = document.createElement('input');
-      chk.type = 'checkbox';
-      chk.checked = odSelectedNames.has(item.name);
-      chk.setAttribute('aria-label', 'Select ' + item.name);
-      chk.addEventListener('change', function(){
-        if (chk.checked) odSelectedNames.add(item.name);
-        else odSelectedNames.delete(item.name);
-      });
-      row.appendChild(chk);
+      if (!isVirtualSite) {
+        var chk = document.createElement('input');
+        chk.type = 'checkbox';
+        chk.checked = odSelectedNames.has(item.name);
+        chk.setAttribute('aria-label', 'Select ' + item.name);
+        chk.addEventListener('change', function(){
+          if (chk.checked) odSelectedNames.add(item.name);
+          else odSelectedNames.delete(item.name);
+        });
+        row.appendChild(chk);
+      }
 
       var titleWrap = document.createElement('div');
       titleWrap.className = 'mbm-bridge-title';
@@ -48951,9 +50535,17 @@ initPaperworkSection();
         var fb = document.createElement('button');
         fb.type = 'button';
         fb.className = 'mbm-bridge-name';
-        fb.textContent = '📁 ' + item.name;
+        fb.textContent = (isVirtualSite ? '🏫 ' : '📁 ') + item.name;
         fb.addEventListener('click', function(){
-          odStack.push({ name: item.name, handle: item.handle });
+          if (item.mode === 'graph') {
+            if (isVirtualSite) {
+              odStack.push({ mode: 'graph', kind: 'siteDrives', name: item.name, siteId: item.siteId });
+            } else {
+              odStack.push({ mode: 'graph', kind: 'driveFolder', name: item.name, driveId: item.driveId, itemId: item.itemId, webUrl: item.webUrl });
+            }
+          } else {
+            odStack.push({ mode: 'local', name: item.name, handle: item.handle });
+          }
           refreshOneDrivePane();
         });
         titleWrap.appendChild(fb);
@@ -48964,11 +50556,11 @@ initPaperworkSection();
         titleWrap.appendChild(sp);
       }
       var subParts = [];
-      if (!isDir) subParts.push(formatBytes(item.size));
+      if (!isDir && item.size) subParts.push(formatBytes(item.size));
       if (item.lastModified) subParts.push(formatShortStamp(item.lastModified));
       var sub = document.createElement('span');
       sub.className = 'mbm-bridge-sub';
-      sub.textContent = subParts.join(' · ') || (isDir ? 'Subfolder' : 'File');
+      sub.textContent = subParts.join(' · ') || (isVirtualSite ? 'SharePoint Site' : (isDir ? 'Subfolder' : 'File'));
       titleWrap.appendChild(sub);
       row.appendChild(titleWrap);
 
@@ -48984,19 +50576,39 @@ initPaperworkSection();
         acts.appendChild(editBtn);
       }
 
-      var copyBtn = document.createElement('button');
-      copyBtn.type = 'button';
-      copyBtn.textContent = '⬅️ To Drive';
-      copyBtn.setAttribute('data-tip', isDir ? ('Copy folder "' + item.name + '" into Google Drive Tools') : ('Copy "' + item.name + '" into Google Drive Tools'));
-      copyBtn.addEventListener('click', function(){ copyOneDriveItemsToDrive([item]); });
-      acts.appendChild(copyBtn);
+      if (!isVirtualSite) {
+        var copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.textContent = '⬅️ To Drive';
+        copyBtn.setAttribute('data-tip', isDir ? ('Copy folder "' + item.name + '" into Google Drive Tools') : ('Copy "' + item.name + '" into Google Drive Tools'));
+        copyBtn.addEventListener('click', function(){ copyOneDriveItemsToDrive([item]); });
+        acts.appendChild(copyBtn);
+      }
+
+      if (!isDir && item.mode === 'graph') {
+        var dlOdBtn = document.createElement('button');
+        dlOdBtn.type = 'button';
+        dlOdBtn.textContent = '⬇️';
+        dlOdBtn.setAttribute('data-tip', 'Download ' + item.name + ' from School OneDrive');
+        dlOdBtn.addEventListener('click', async function(){
+          try {
+            setBridgeStatus('Downloading "' + item.name + '" from School OneDrive…');
+            var b = await graphDownloadItemBytes(item.driveId, item.itemId, item.downloadUrl);
+            triggerBrowserDownload(b, item.name, 'application/octet-stream');
+            setBridgeStatus('✓ Downloaded "' + item.name + '".');
+          } catch (e) {
+            setBridgeStatus('OneDrive download error: ' + (e.message || e));
+          }
+        });
+        acts.appendChild(dlOdBtn);
+      }
 
       row.appendChild(acts);
       listEl.appendChild(row);
     });
   }
 
-  /* ---------- Copy Engine: Google Drive (Tools) -> School OneDrive ---------- */
+  /* ---------- Unified OneDrive Read/Write Primitives (Graph Cloud OR Local DirHandle) ---------- */
   async function writeBytesToDirHandle(dirHandle, fileName, bytes){
     var fh = await dirHandle.getFileHandle(fileName, { create: true });
     if (typeof fh.createWritable === 'function') {
@@ -49008,8 +50620,42 @@ initPaperworkSection();
     }
   }
 
-  async function copyDriveFolderRecursiveToOneDrive(driveFolderId, driveFolderName, parentOdHandle, stats){
-    var subOd = await parentOdHandle.getDirectoryHandle(driveFolderName, { create: true });
+  async function writeBytesToOdTarget(odTarget, fileName, bytes, mimeType){
+    if (odTarget.mode === 'graph') {
+      await graphUploadBytesToFolder(odTarget.driveId, odTarget.itemId, fileName, bytes, mimeType || 'application/octet-stream');
+    } else {
+      await writeBytesToDirHandle(odTarget.handle, fileName, bytes);
+    }
+  }
+
+  async function getOrCreateOdChildTarget(odTarget, subName){
+    if (odTarget.mode === 'graph') {
+      var created = await graphCreateOrFindSubfolder(odTarget.driveId, odTarget.itemId, subName, true);
+      return { mode: 'graph', kind: 'driveFolder', name: created.name, driveId: created.driveId, itemId: created.itemId };
+    }
+    var subH = await odTarget.handle.getDirectoryHandle(subName, { create: true });
+    return { mode: 'local', name: subName, handle: subH };
+  }
+
+  async function listOdTargetEntries(odTarget){
+    if (odTarget.mode === 'graph') {
+      return await graphListDriveChildren(odTarget.driveId, odTarget.itemId);
+    }
+    return await listDirectoryEntriesForBridge(odTarget.handle);
+  }
+
+  async function readOdFileAsBlobOrFile(odItem){
+    if (odItem.file) return odItem.file;
+    if (odItem.mode === 'graph') {
+      var bytes = await graphDownloadItemBytes(odItem.driveId, odItem.itemId, odItem.downloadUrl);
+      return new File([bytes], odItem.name, { type: 'application/octet-stream' });
+    }
+    return await odItem.handle.getFile();
+  }
+
+  /* ---------- Copy Engine: Google Drive (Tools) -> School OneDrive ---------- */
+  async function copyDriveFolderRecursiveToOneDrive(driveFolderId, driveFolderName, parentOdTarget, stats){
+    var subOd = await getOrCreateOdChildTarget(parentOdTarget, driveFolderName);
     var children = await window.__mbmDriveLive.listDriveFolderItems(driveFolderId);
     for (var i = 0; i < children.length; i++) {
       var ch = children[i];
@@ -49018,7 +50664,7 @@ initPaperworkSection();
       } else {
         var dl = await window.__mbmDriveLive.downloadDriveFileForCopy(ch);
         if (!dl.skipped) {
-          await writeBytesToDirHandle(subOd, dl.fileName, dl.bytes);
+          await writeBytesToOdTarget(subOd, dl.fileName, dl.bytes, dl.mimeType);
           stats.copied++;
           logRecentCopy('➡️', dl.fileName, odStack[0].name + '/' + driveFolderName);
         } else {
@@ -49037,8 +50683,8 @@ initPaperworkSection();
         return;
       }
       triggerBrowserDownload(dl.bytes, dl.fileName, dl.mimeType);
-      logRecentCopy('⬇️', dl.fileName, 'Browser Downloads (for OneDrive tab)');
-      setBridgeStatus('✓ Downloaded "' + dl.fileName + '" — drag it straight into your open School OneDrive tab!');
+      logRecentCopy('⬇️', dl.fileName, 'Browser Downloads (for OneDrive window)');
+      setBridgeStatus('✓ Downloaded "' + dl.fileName + '" — drag it straight into your open School OneDrive window!');
     } catch (e) {
       setBridgeStatus('Could not download "' + item.name + '": ' + (e.message || e));
     }
@@ -49050,8 +50696,7 @@ initPaperworkSection();
       return 0;
     }
     var curOd = currentOneDriveFolder();
-    if (!curOd) {
-      // Pure web-tab fallback: download files cleanly so user can drop into open OneDrive web tab!
+    if (!curOd || !isCurrentOdWritableFolder()) {
       var dlCount = 0;
       for (var d = 0; d < itemsToCopy.length; d++) {
         if (itemsToCopy[d].mimeType !== FOLDER_MIME) {
@@ -49060,14 +50705,14 @@ initPaperworkSection();
         }
       }
       if (!dlCount) {
-        setBridgeStatus('Attach your School OneDrive folder on the right to copy whole folders in one click.');
+        setBridgeStatus('Open a writable School OneDrive folder on the right first to copy whole folders in one click.');
       } else {
-        setBridgeStatus('✓ Downloaded ' + dlCount + ' file(s) ready to drag into your School OneDrive web tab (or attach your OneDrive folder on the right for direct 1-click copy).');
+        setBridgeStatus('✓ Downloaded ' + dlCount + ' file(s) ready to drag into your School OneDrive window (or sign into OneDrive Cloud on the right for direct 1-click cloud copy).');
       }
       return dlCount;
     }
 
-    if (window.aaaHooks && typeof window.aaaHooks.verifyCloudPerm === 'function' && !curOd.handle.isSnapshot) {
+    if (curOd.mode === 'local' && window.aaaHooks && typeof window.aaaHooks.verifyCloudPerm === 'function' && !curOd.handle.isSnapshot) {
       var granted = await window.aaaHooks.verifyCloudPerm(odStack[0].handle, 'readwrite');
       if (!granted) {
         setBridgeStatus('Write permission to your School OneDrive folder was not granted.');
@@ -49082,13 +50727,13 @@ initPaperworkSection();
         var it = itemsToCopy[i];
         setBridgeStatus('Copying "' + it.name + '" (' + (i + 1) + '/' + itemsToCopy.length + ') to School OneDrive…');
         if (it.mimeType === FOLDER_MIME) {
-          await copyDriveFolderRecursiveToOneDrive(it.id, it.name, curOd.handle, stats);
+          await copyDriveFolderRecursiveToOneDrive(it.id, it.name, curOd, stats);
         } else {
           var dl = await window.__mbmDriveLive.downloadDriveFileForCopy(it);
           if (dl.skipped) {
             stats.skipped++;
           } else {
-            await writeBytesToDirHandle(curOd.handle, dl.fileName, dl.bytes);
+            await writeBytesToOdTarget(curOd, dl.fileName, dl.bytes, dl.mimeType);
             stats.copied++;
             logRecentCopy('➡️', dl.fileName, destLabel);
           }
@@ -49104,15 +50749,18 @@ initPaperworkSection();
   }
 
   /* ---------- Copy Engine: School OneDrive -> Google Drive (Tools) ---------- */
-  async function copyOneDriveFolderRecursiveToDrive(odDirHandle, odDirName, parentDriveId, stats){
+  async function copyOneDriveFolderRecursiveToDrive(odDirItemOrTarget, odDirName, parentDriveId, stats){
     var subDrive = await window.__mbmDriveLive.findOrCreateDriveSubfolder(parentDriveId, odDirName);
-    var entries = await listDirectoryEntriesForBridge(odDirHandle);
+    var target = odDirItemOrTarget.mode === 'graph'
+      ? { mode: 'graph', driveId: odDirItemOrTarget.driveId, itemId: odDirItemOrTarget.itemId }
+      : { mode: 'local', handle: odDirItemOrTarget.handle };
+    var entries = await listOdTargetEntries(target);
     for (var i = 0; i < entries.length; i++) {
       var ent = entries[i];
       if (ent.kind === 'directory') {
-        await copyOneDriveFolderRecursiveToDrive(ent.handle, ent.name, subDrive.id, stats);
+        await copyOneDriveFolderRecursiveToDrive(ent, ent.name, subDrive.id, stats);
       } else {
-        var f = await ent.handle.getFile();
+        var f = await readOdFileAsBlobOrFile(ent);
         await window.__mbmDriveLive.uploadBinaryToDriveFolder(subDrive.id, ent.name, f, f.type || 'application/octet-stream');
         stats.copied++;
         logRecentCopy('⬅️', ent.name, 'Drive Tools/' + odDirName);
@@ -49140,9 +50788,9 @@ initPaperworkSection();
         var it = itemsToCopy[i];
         setBridgeStatus('Uploading "' + it.name + '" (' + (i + 1) + '/' + itemsToCopy.length + ') to Google Drive Tools…');
         if (it.kind === 'directory') {
-          await copyOneDriveFolderRecursiveToDrive(it.handle, it.name, curDrive.id, stats);
+          await copyOneDriveFolderRecursiveToDrive(it, it.name, curDrive.id, stats);
         } else {
-          var fileObj = it.file || await it.handle.getFile();
+          var fileObj = await readOdFileAsBlobOrFile(it);
           await window.__mbmDriveLive.uploadBinaryToDriveFolder(curDrive.id, it.name, fileObj, fileObj.type || 'application/octet-stream');
           stats.copied++;
           logRecentCopy('⬅️', it.name, destLabel);
@@ -49162,9 +50810,9 @@ initPaperworkSection();
     return /^(?:MY_TOOLS_LIVE_SYNC|MY_TOOLS_SAFE_BACKUP|PHONE_LIVE_DASHBOARD)/i.test(String(name || ''));
   }
 
-  async function syncFolderPairRecursive(driveFolderId, odDirHandle, mode, includeSubfolders, stats){
+  async function syncFolderPairRecursive(driveFolderId, odTarget, mode, includeSubfolders, stats){
     var dList = await window.__mbmDriveLive.listDriveFolderItems(driveFolderId);
-    var oList = await listDirectoryEntriesForBridge(odDirHandle);
+    var oList = await listOdTargetEntries(odTarget);
 
     var dByOutName = new Map();
     var dSubfolders = new Map();
@@ -49193,7 +50841,6 @@ initPaperworkSection();
 
     var TOLERANCE_MS = 2500;
 
-    // 1. Drive -> OneDrive
     if (mode === 'drive_to_od' || mode === 'two_way') {
       for (var [outName, dfItem] of dByOutName.entries()) {
         var matchOd = oByName.get(outName);
@@ -49202,7 +50849,7 @@ initPaperworkSection();
         if (!matchOd || (dMs > 0 && oMs > 0 && (dMs - oMs) > TOLERANCE_MS)) {
           var dl = await window.__mbmDriveLive.downloadDriveFileForCopy(dfItem);
           if (!dl.skipped) {
-            await writeBytesToDirHandle(odDirHandle, dl.fileName, dl.bytes);
+            await writeBytesToOdTarget(odTarget, dl.fileName, dl.bytes, dl.mimeType);
             stats.toOneDrive++;
             logRecentCopy('➡️', dl.fileName, 'OneDrive (Sync)');
           }
@@ -49210,7 +50857,6 @@ initPaperworkSection();
       }
     }
 
-    // 2. OneDrive -> Drive
     if (mode === 'od_to_drive' || mode === 'two_way') {
       for (var [odName, odItem] of oByName.entries()) {
         var matchDf = dByOutName.get(odName);
@@ -49218,7 +50864,7 @@ initPaperworkSection();
         var dTime = matchDf ? (Date.parse(matchDf.modifiedTime || '') || 0) : 0;
         var isWorkspaceNative = matchDf && String(matchDf.mimeType || '').indexOf('application/vnd.google-apps.') === 0;
         if (!matchDf || (!isWorkspaceNative && oTime > 0 && dTime > 0 && (oTime - dTime) > TOLERANCE_MS)) {
-          var fObj = await odItem.handle.getFile();
+          var fObj = await readOdFileAsBlobOrFile(odItem);
           await window.__mbmDriveLive.uploadBinaryToDriveFolder(
             driveFolderId,
             odName,
@@ -49232,20 +50878,25 @@ initPaperworkSection();
       }
     }
 
-    // 3. Subfolders
     if (includeSubfolders) {
       var allSubNames = new Set([].concat(Array.from(dSubfolders.keys()), Array.from(oSubfolders.keys())));
       for (var subName of allSubNames.values()) {
         var dSub = dSubfolders.get(subName);
         var oSub = oSubfolders.get(subName);
         if (dSub && !oSub && (mode === 'drive_to_od' || mode === 'two_way')) {
-          var createdOdSub = await odDirHandle.getDirectoryHandle(subName, { create: true });
+          var createdOdSub = await getOrCreateOdChildTarget(odTarget, subName);
           await syncFolderPairRecursive(dSub.id, createdOdSub, mode, true, stats);
         } else if (oSub && !dSub && (mode === 'od_to_drive' || mode === 'two_way')) {
           var createdDriveSub = await window.__mbmDriveLive.findOrCreateDriveSubfolder(driveFolderId, subName);
-          await syncFolderPairRecursive(createdDriveSub.id, oSub.handle, mode, true, stats);
+          var existingOdSubTarget = oSub.mode === 'graph'
+            ? { mode: 'graph', driveId: oSub.driveId, itemId: oSub.itemId }
+            : { mode: 'local', handle: oSub.handle };
+          await syncFolderPairRecursive(createdDriveSub.id, existingOdSubTarget, mode, true, stats);
         } else if (dSub && oSub) {
-          await syncFolderPairRecursive(dSub.id, oSub.handle, mode, true, stats);
+          var pairOdTarget = oSub.mode === 'graph'
+            ? { mode: 'graph', driveId: oSub.driveId, itemId: oSub.itemId }
+            : { mode: 'local', handle: oSub.handle };
+          await syncFolderPairRecursive(dSub.id, pairOdTarget, mode, true, stats);
         }
       }
     }
@@ -49259,11 +50910,11 @@ initPaperworkSection();
     }
     var curDrive = currentDriveFolder();
     var curOd = currentOneDriveFolder();
-    if (!curDrive || !curOd) {
-      setBridgeStatus('Attach your School OneDrive folder on the right first so both folders can sync.');
+    if (!curDrive || !curOd || !isCurrentOdWritableFolder()) {
+      setBridgeStatus('Open a School OneDrive folder (via Browser Sign-In or Local Folder) on the right first so both folders can sync.');
       return null;
     }
-    if ((mode === 'drive_to_od' || mode === 'two_way') && window.aaaHooks && typeof window.aaaHooks.verifyCloudPerm === 'function' && !curOd.handle.isSnapshot) {
+    if (curOd.mode === 'local' && (mode === 'drive_to_od' || mode === 'two_way') && window.aaaHooks && typeof window.aaaHooks.verifyCloudPerm === 'function' && !curOd.handle.isSnapshot) {
       var okPerm = await window.aaaHooks.verifyCloudPerm(odStack[0].handle, 'readwrite');
       if (!okPerm) {
         setBridgeStatus('Write permission to your School OneDrive folder is required.');
@@ -49274,7 +50925,7 @@ initPaperworkSection();
     var stats = { toOneDrive: 0, toDrive: 0 };
     setBridgeStatus('Syncing open Drive Tools folder and School OneDrive folder…');
     try {
-      await syncFolderPairRecursive(curDrive.id, curOd.handle, mode, incSub, stats);
+      await syncFolderPairRecursive(curDrive.id, curOd, mode, incSub, stats);
       await refreshDrivePane();
       await refreshOneDrivePane();
       if (stats.toOneDrive === 0 && stats.toDrive === 0) {
@@ -49289,7 +50940,7 @@ initPaperworkSection();
     }
   }
 
-  /* ---------- Plain-Text Quick Editor (Both Drive & OneDrive) ---------- */
+  /* ---------- Plain-Text Quick Editor (Google Drive & OneDrive Cloud/Local) ---------- */
   async function openDriveTextEditor(item){
     try {
       setBridgeStatus('Opening "' + item.name + '" from Google Drive…');
@@ -49316,17 +50967,22 @@ initPaperworkSection();
 
   async function openOneDriveTextEditor(item){
     try {
-      var f = await item.handle.getFile();
+      var f = await readOdFileAsBlobOrFile(item);
       var txt = await f.text();
       activeEditorSession = {
         side: 'onedrive',
         name: item.name,
         save: async function(newText){
           var curOd = currentOneDriveFolder();
-          if (window.aaaHooks && typeof window.aaaHooks.verifyCloudPerm === 'function' && !curOd.handle.isSnapshot) {
-            await window.aaaHooks.verifyCloudPerm(odStack[0].handle, 'readwrite');
+          var encBytes = new TextEncoder().encode(newText);
+          if (item.mode === 'graph') {
+            await graphUploadBytesToFolder(curOd.driveId, curOd.itemId, item.name, encBytes, 'text/plain;charset=utf-8');
+          } else {
+            if (window.aaaHooks && typeof window.aaaHooks.verifyCloudPerm === 'function' && !curOd.handle.isSnapshot) {
+              await window.aaaHooks.verifyCloudPerm(odStack[0].handle, 'readwrite');
+            }
+            await writeBytesToDirHandle(curOd.handle, item.name, encBytes);
           }
-          await writeBytesToDirHandle(curOd.handle, item.name, new TextEncoder().encode(newText));
           await refreshOneDrivePane();
         }
       };
@@ -49415,11 +51071,11 @@ initPaperworkSection();
     watchDirHandle = h;
     await snapshotDownloadsBaseline(h);
     if ($('mbmBridgeWatchBar')) $('mbmBridgeWatchBar').hidden = false;
-    if ($('mbmBridgeWatchTitle')) $('mbmBridgeWatchTitle').textContent = '👁️ Watching "' + (h.name || 'Downloads') + '" — download any file in your School OneDrive tab to send it to Drive Tools!';
+    if ($('mbmBridgeWatchTitle')) $('mbmBridgeWatchTitle').textContent = '👁️ Watching "' + (h.name || 'Downloads') + '" — download any file in your School OneDrive window to send it to Drive Tools!';
     clearInterval(watchTimer);
     watchTimer = setInterval(pollDownloadsWatcher, 2500);
     updateSummaryPill();
-    setBridgeStatus('✓ Watching "' + (h.name || 'Downloads') + '" — any file downloaded from your School OneDrive web tab will copy straight into Google Drive Tools!');
+    setBridgeStatus('✓ Watching "' + (h.name || 'Downloads') + '" — any file downloaded from your School OneDrive window will copy straight into Google Drive Tools!');
     return true;
   }
 
@@ -49434,6 +51090,62 @@ initPaperworkSection();
   }
 
   /* ---------- Wire Bridge Controls & Drag-and-Drop ---------- */
+  $('mbmBridgeMsSignInBtn')?.addEventListener('click', function(){
+    if (isMsTokenFresh() && odMode !== 'graph') {
+      openGraphSavedUrlOrDefault();
+      return;
+    }
+    startMsOAuthSignIn(true);
+  });
+  $('mbmBridgePaneMsSignInBtn')?.addEventListener('click', function(){
+    if (isMsTokenFresh()) {
+      openGraphSavedUrlOrDefault();
+      return;
+    }
+    startMsOAuthSignIn(true);
+  });
+  $('mbmBridgeMsSaveAndSignInBtn')?.addEventListener('click', function(){ startMsOAuthSignIn(true); });
+  $('mbmBridgeMsSignOutBtn')?.addEventListener('click', signOutMsOneDrive);
+  $('mbmBridgeOpenDockedOneDriveBtn')?.addEventListener('click', openDockedSchoolOneDriveWindow);
+  $('mbmBridgeMsCopyRedirectBtn')?.addEventListener('click', function(){
+    var uri = getMsRedirectUri();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(uri).then(function(){
+        setBridgeStatus('✓ Copied Redirect URI: ' + uri);
+      }).catch(function(){
+        setBridgeStatus('Redirect URI: ' + uri);
+      });
+    } else {
+      setBridgeStatus('Redirect URI: ' + uri);
+    }
+  });
+
+  $('mbmBridgeMsRootMyDriveBtn')?.addEventListener('click', function(){
+    if (isMsTokenFresh()) openGraphMyDriveRoot();
+  });
+  $('mbmBridgeMsRootSharedBtn')?.addEventListener('click', function(){
+    if (!isMsTokenFresh()) return;
+    odMode = 'graph';
+    odStack = [{ mode: 'graph', kind: 'virtualShared', name: 'Shared With Me' }];
+    refreshOneDrivePane();
+  });
+  $('mbmBridgeMsRootSitesBtn')?.addEventListener('click', function(){
+    if (!isMsTokenFresh()) return;
+    odMode = 'graph';
+    odStack = [{ mode: 'graph', kind: 'virtualSites', name: 'SharePoint Sites' }];
+    refreshOneDrivePane();
+  });
+  $('mbmBridgeMsRootLinkedUrlBtn')?.addEventListener('click', function(){
+    if (isMsTokenFresh()) openGraphSavedUrlOrDefault();
+  });
+  $('mbmBridgeMsPinFolderBtn')?.addEventListener('click', function(){
+    var cur = currentOneDriveFolder();
+    if (cur && cur.mode === 'graph' && cur.driveId && cur.itemId) {
+      writeMsCfg({ pinnedDriveId: cur.driveId, pinnedItemId: cur.itemId, pinnedName: cur.name });
+      setBridgeStatus('⭐ Pinned "' + cur.name + '" as your default School OneDrive folder.');
+    }
+  });
+
   $('mbmBridgeSetOneDriveUrlBtn')?.addEventListener('click', function(){
     var w = $('mbmBridgeOneDriveUrlWrap');
     if (!w) return;
@@ -49443,21 +51155,39 @@ initPaperworkSection();
       $('mbmBridgeOneDriveUrlInp')?.focus();
     }
   });
-  $('mbmBridgeSaveOneDriveUrlBtn')?.addEventListener('click', function(){
+  $('mbmBridgeSaveOneDriveUrlBtn')?.addEventListener('click', async function(){
     var raw = String($('mbmBridgeOneDriveUrlInp')?.value || '').trim();
     if (!/^https:\/\/[^\s<>"]+$/i.test(raw)) {
       setBridgeStatus('Paste a valid https:// School OneDrive / SharePoint link.');
       return;
     }
     try { rawSetItem.call(localStorage, ONEDRIVE_URL_KEY, raw); } catch (e) {}
-    if ($('mbmBridgeOneDriveUrlWrap')) $('mbmBridgeOneDriveUrlWrap').hidden = true;
     syncOneDriveWebUrlUi();
-    setBridgeStatus('✓ Saved School OneDrive web link on this computer only.');
+    if (isMsTokenFresh()) {
+      try {
+        var res = await graphResolveAnyOneDriveUrl(raw);
+        if (res && res.isFolder) {
+          odMode = 'graph';
+          odStack = [{ mode: 'graph', kind: 'driveFolder', name: res.name, driveId: res.driveId, itemId: res.itemId, webUrl: res.webUrl }];
+          if ($('mbmBridgeOneDriveUrlWrap')) $('mbmBridgeOneDriveUrlWrap').hidden = true;
+          await refreshOneDrivePane();
+          setBridgeStatus('✓ Saved & opened School OneDrive folder "' + res.name + '" directly in the browser!');
+          return;
+        }
+      } catch (e) {
+        setBridgeStatus('Saved link on this PC, could not resolve in Graph (' + (e.message || e) + '). You can also click "🪟 Docked OneDrive Login Window".');
+        return;
+      }
+    }
+    if ($('mbmBridgeOneDriveUrlWrap')) $('mbmBridgeOneDriveUrlWrap').hidden = true;
+    setBridgeStatus('✓ Saved School OneDrive web link on this computer — click "🔑 Sign in to School OneDrive" or "🪟 Docked OneDrive Login Window" anytime!');
+  });
+  $('mbmBridgeOpenUrlInCloudBtn')?.addEventListener('click', function(){
+    if (isMsTokenFresh()) openGraphSavedUrlOrDefault();
   });
   $('mbmBridgeClearOneDriveUrlBtn')?.addEventListener('click', function(){
     try { localStorage.removeItem(ONEDRIVE_URL_KEY); } catch (e) {}
     if ($('mbmBridgeOneDriveUrlInp')) $('mbmBridgeOneDriveUrlInp').value = '';
-    if ($('mbmBridgeOneDriveUrlWrap')) $('mbmBridgeOneDriveUrlWrap').hidden = true;
     syncOneDriveWebUrlUi();
     setBridgeStatus('Cleared saved School OneDrive web link.');
   });
@@ -49530,10 +51260,10 @@ initPaperworkSection();
     for (var i = 0; i < picked.length; i++) await downloadSingleDriveItem(picked[i]);
   });
 
-  // Attach School OneDrive Folder
+  // Attach Local Synced School OneDrive Folder
   $('mbmBridgeAttachOneDriveBtn')?.addEventListener('click', async function(){
     if (typeof window.showDirectoryPicker !== 'function') {
-      setBridgeStatus('Direct folder picker requires desktop Chrome or Edge. Use Open School OneDrive Tab above.');
+      setBridgeStatus('Direct local folder picker requires desktop Chrome or Edge. Use "🔑 Browser Sign-In" or "🪟 Docked OneDrive Login Window" above!');
       return;
     }
     try {
@@ -49551,12 +51281,13 @@ initPaperworkSection();
       if (window.aaaHooks && typeof window.aaaHooks.setSchoolOneDriveHandle === 'function') {
         await window.aaaHooks.setSchoolOneDriveHandle(h);
       }
-      odStack = [{ name: h.name || 'School OneDrive', handle: h }];
+      odMode = 'local';
+      odStack = [{ mode: 'local', name: h.name || 'School OneDrive', handle: h }];
       await refreshOneDrivePane();
-      setBridgeStatus('✓ Attached School OneDrive folder "' + h.name + '" — ready to copy files & folders both ways!');
+      setBridgeStatus('✓ Attached local School OneDrive folder "' + h.name + '" — ready to copy files & folders both ways!');
     } catch (e) {
       if (e && e.name !== 'AbortError') {
-        setBridgeStatus('Could not attach folder directly (pick a subfolder inside OneDrive or Documents if Windows marks the root as system).');
+        setBridgeStatus('Could not attach local folder directly — use "🔑 Browser Sign-In" or pick a subfolder inside OneDrive.');
       }
     }
   });
@@ -49567,6 +51298,7 @@ initPaperworkSection();
     var on = !!ev.target.checked;
     var q = String($('mbmBridgeOneDriveSearchInp')?.value || '').trim().toLowerCase();
     odItems.forEach(function(it){
+      if (it.virtualKind === 'site') return;
       if (!q || it.name.toLowerCase().indexOf(q) !== -1) {
         if (on) odSelectedNames.add(it.name);
         else odSelectedNames.delete(it.name);
@@ -49587,15 +51319,22 @@ initPaperworkSection();
   $('mbmBridgeOneDriveCreateFolderConfirmBtn')?.addEventListener('click', async function(){
     var nm = String($('mbmBridgeOneDriveNewFolderInp')?.value || '').trim().replace(/[<>:"/\\|?*]/g, '');
     var cur = currentOneDriveFolder();
-    if (!nm || !cur) return;
+    if (!nm || !cur || !isCurrentOdWritableFolder()) return;
     try {
-      if (window.aaaHooks && typeof window.aaaHooks.verifyCloudPerm === 'function' && !cur.handle.isSnapshot) {
-        await window.aaaHooks.verifyCloudPerm(odStack[0].handle, 'readwrite');
+      if (cur.mode === 'graph') {
+        var created = await graphCreateOrFindSubfolder(cur.driveId, cur.itemId, nm, false);
+        if ($('mbmBridgeOneDriveNewFolderInp')) $('mbmBridgeOneDriveNewFolderInp').value = '';
+        if ($('mbmBridgeOneDriveNewFolderWrap')) $('mbmBridgeOneDriveNewFolderWrap').hidden = true;
+        odStack.push({ mode: 'graph', kind: 'driveFolder', name: created.name, driveId: created.driveId, itemId: created.itemId });
+      } else {
+        if (window.aaaHooks && typeof window.aaaHooks.verifyCloudPerm === 'function' && !cur.handle.isSnapshot) {
+          await window.aaaHooks.verifyCloudPerm(odStack[0].handle, 'readwrite');
+        }
+        var sub = await cur.handle.getDirectoryHandle(nm, { create: true });
+        if ($('mbmBridgeOneDriveNewFolderInp')) $('mbmBridgeOneDriveNewFolderInp').value = '';
+        if ($('mbmBridgeOneDriveNewFolderWrap')) $('mbmBridgeOneDriveNewFolderWrap').hidden = true;
+        odStack.push({ mode: 'local', name: nm, handle: sub });
       }
-      var sub = await cur.handle.getDirectoryHandle(nm, { create: true });
-      if ($('mbmBridgeOneDriveNewFolderInp')) $('mbmBridgeOneDriveNewFolderInp').value = '';
-      if ($('mbmBridgeOneDriveNewFolderWrap')) $('mbmBridgeOneDriveNewFolderWrap').hidden = true;
-      odStack.push({ name: nm, handle: sub });
       await refreshOneDrivePane();
       setBridgeStatus('✓ Created and opened School OneDrive subfolder "' + nm + '".');
     } catch (e) {
@@ -49608,13 +51347,13 @@ initPaperworkSection();
     var files = Array.from(ev.target.files || []);
     ev.target.value = '';
     var cur = currentOneDriveFolder();
-    if (!files.length || !cur) return;
+    if (!files.length || !cur || !isCurrentOdWritableFolder()) return;
     try {
-      if (window.aaaHooks && typeof window.aaaHooks.verifyCloudPerm === 'function' && !cur.handle.isSnapshot) {
+      if (cur.mode === 'local' && window.aaaHooks && typeof window.aaaHooks.verifyCloudPerm === 'function' && !cur.handle.isSnapshot) {
         await window.aaaHooks.verifyCloudPerm(odStack[0].handle, 'readwrite');
       }
       for (var i = 0; i < files.length; i++) {
-        await writeBytesToDirHandle(cur.handle, files[i].name, new Uint8Array(await files[i].arrayBuffer()));
+        await writeBytesToOdTarget(cur, files[i].name, new Uint8Array(await files[i].arrayBuffer()), files[i].type);
       }
       await refreshOneDrivePane();
       setBridgeStatus('✓ Added ' + files.length + ' file(s) into School OneDrive.');
@@ -49649,7 +51388,7 @@ initPaperworkSection();
   $('mbmBridgeSyncOdToDriveBtn')?.addEventListener('click', function(){ runFolderPairSync('od_to_drive'); });
   $('mbmBridgeSyncTwoWayBtn')?.addEventListener('click', function(){ runFolderPairSync('two_way'); });
 
-  // Drag-and-Drop onto Drive pane (uploads dropped files directly to open Drive Tools folder!)
+  // Drag-and-Drop onto Drive pane
   var drivePaneEl = $('mbmBridgeDrivePane');
   if (drivePaneEl) {
     drivePaneEl.addEventListener('dragover', function(ev){
@@ -49672,7 +51411,7 @@ initPaperworkSection();
     });
   }
 
-  // Drag-and-Drop onto OneDrive pane (attaches dropped folder OR copies dropped files into OneDrive!)
+  // Drag-and-Drop onto OneDrive pane
   var odPaneEl = $('mbmBridgeOneDrivePane');
   if (odPaneEl) {
     odPaneEl.addEventListener('dragover', function(ev){
@@ -49698,7 +51437,8 @@ initPaperworkSection();
             if (window.aaaHooks && typeof window.aaaHooks.setSchoolOneDriveHandle === 'function') {
               await window.aaaHooks.setSchoolOneDriveHandle(h);
             }
-            odStack = [{ name: h.name || 'School OneDrive', handle: h }];
+            odMode = 'local';
+            odStack = [{ mode: 'local', name: h.name || 'School OneDrive', handle: h }];
             await refreshOneDrivePane();
             setBridgeStatus('✓ Attached dropped School OneDrive folder "' + h.name + '".');
             return;
@@ -49707,9 +51447,9 @@ initPaperworkSection();
       }
       var files = Array.from(ev.dataTransfer.files || []);
       var cur = currentOneDriveFolder();
-      if (files.length && cur) {
+      if (files.length && cur && isCurrentOdWritableFolder()) {
         for (var i = 0; i < files.length; i++) {
-          await writeBytesToDirHandle(cur.handle, files[i].name, new Uint8Array(await files[i].arrayBuffer()));
+          await writeBytesToOdTarget(cur, files[i].name, new Uint8Array(await files[i].arrayBuffer()), files[i].type);
         }
         await refreshOneDrivePane();
         setBridgeStatus('✓ Added ' + files.length + ' dropped file(s) into School OneDrive.');
@@ -49717,7 +51457,6 @@ initPaperworkSection();
     });
   }
 
-  // Auto-refresh Drive pane whenever Live Drive Sync connects or changes folder
   var lastConnectedFolder = '';
   if (window.__mbmDriveLive && typeof window.__mbmDriveLive.onStateChange === 'function') {
     window.__mbmDriveLive.onStateChange(function(){
@@ -49738,6 +51477,17 @@ initPaperworkSection();
 
   syncOneDriveWebUrlUi();
   setTimeout(async function(){
+    // Consume any same-tab Microsoft OAuth PKCE handoff captured in <head>
+    var handoff = '';
+    try { handoff = sessionStorage.getItem(MS_OAUTH_HANDOFF_SKEY) || ''; } catch (e) {}
+    if (handoff) {
+      if (window.__mbmDriveLive && typeof window.__mbmDriveLive.openCloudCopyBridge === 'function') {
+        window.__mbmDriveLive.openCloudCopyBridge();
+      }
+      await completeMsOAuthCallbackRaw(handoff);
+      renderDriveBreadcrumbs();
+      return;
+    }
     try {
       if (window.aaaHooks && typeof window.aaaHooks.hydrateCloudHandles === 'function') {
         await window.aaaHooks.hydrateCloudHandles();
@@ -49763,18 +51513,57 @@ initPaperworkSection();
       if (window.aaaHooks && typeof window.aaaHooks.setSchoolOneDriveHandle === 'function') {
         await window.aaaHooks.setSchoolOneDriveHandle(dirHandle);
       }
-      odStack = [{ name: dirHandle.name || 'School OneDrive', handle: dirHandle }];
+      odMode = 'local';
+      odStack = [{ mode: 'local', name: dirHandle.name || 'School OneDrive', handle: dirHandle }];
       await refreshOneDrivePane();
       return true;
     },
     attachDownloadsWatchForTest: function(dirHandle){ return startWatchingDownloads(dirHandle); },
     pollDownloadsWatchNow: pollDownloadsWatcher,
+    startMsSignIn: function(usePopup){ return startMsOAuthSignIn(usePopup); },
+    signOutMs: signOutMsOneDrive,
+    resolveAndOpenOneDriveUrl: async function(url){
+      if (url) { try { rawSetItem.call(localStorage, ONEDRIVE_URL_KEY, url); } catch (e) {} }
+      syncOneDriveWebUrlUi();
+      return await openGraphSavedUrlOrDefault();
+    },
+    downloadOneDriveUrlBytes: async function(url){
+      var res = await graphResolveAnyOneDriveUrl(url);
+      if (!res || res.isFolder) throw new Error('Link points to a folder rather than a register file.');
+      var bytes = await graphDownloadItemBytes(res.driveId, res.itemId, res.downloadUrl);
+      return { fileName: res.name || 'Register.xlsx', bytes: bytes, mimeType: 'application/octet-stream' };
+    },
+    _configureMsForTest: function(opts){
+      if (!opts) return;
+      if (opts.loginBase) msEndpoints.loginBase = opts.loginBase;
+      if (opts.graphApi) msEndpoints.graphApi = opts.graphApi;
+      if (opts.clientId !== undefined || opts.tenant !== undefined || opts.loginHint !== undefined || opts.scopeMode !== undefined) {
+        writeMsCfg({
+          clientId: opts.clientId !== undefined ? opts.clientId : readMsCfg().clientId,
+          tenant: opts.tenant !== undefined ? opts.tenant : readMsCfg().tenant,
+          loginHint: opts.loginHint !== undefined ? opts.loginHint : readMsCfg().loginHint,
+          scopeMode: opts.scopeMode !== undefined ? opts.scopeMode : readMsCfg().scopeMode
+        });
+        syncOneDriveWebUrlUi();
+      }
+    },
+    getMsState: function(){
+      return {
+        signedIn: isMsTokenFresh(),
+        hasTokenInMemory: !!msAccessToken,
+        accountLabel: msAccountLabel,
+        odMode: odMode,
+        cfg: readMsCfg()
+      };
+    },
     getState: function(){
       return {
         driveFolder: currentDriveFolder(),
         driveCount: driveItems.length,
         oneDriveFolder: currentOneDriveFolder() ? currentOneDriveFolder().name : '',
+        oneDriveMode: odMode,
         oneDriveCount: odItems.length,
+        msSignedIn: isMsTokenFresh(),
         watchingDownloads: !!watchDirHandle,
         recentCopies: recentCopies.slice()
       };

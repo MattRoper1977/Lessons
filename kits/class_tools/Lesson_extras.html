@@ -55,7 +55,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const MISSING='Not stated in the lesson.';
-const GROUPS={BUILD:[4,7,9,12],GROW:[1,3,5,8,11],LAUNCH:[2,6,10],ALL:Array.from({length:12},(_,i)=>i+1)};
+const GROUPS={BUILD:[1,4,7,9,12],GROW:[3,5,8,11],LAUNCH:[2,6,10],ALL:Array.from({length:12},(_,i)=>i+1)};
 const SAFE_WORDS=new Set(['BUILD','GROW','LAUNCH','ALL','SCIENCE','HUMANITIES','CAREERS','VOCATIONAL','RE','ICT','DT','RSHE','PSHE','RSE','CREATIVE','ARTS','COMMUNITY','PROJECTS','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','PUPIL','WEEK','LESSON','DISCOVER','USE','MASTER','AN','AS','AT','BE','BY','DO','GO','HE','IF','IN','IS','IT','ME','MY','NO','OF','OK','ON','OR','SO','TO','UP','US','WE']);
 const DEFINITIONS=[['scheme','Where this sits in the scheme'],['intent','Intent'],['stages','Running order: timing | stage | teacher action | support'],['good','What good looks like'],['retrieval','Retrieval link to last lesson (learning connection)'],['previous','Previous lesson link, if stated (optional)'],['printList','What to print: items, pages and copies stated in the lesson'],['answers','Answers and guidance'],['early','If pupils finish early'],['routines','Behaviour and return routines: keep the lesson’s words'],['end','Where work goes at the end'],['safety','Preparation and safety'],['general','General adaptations']];
 let loaded=false,mode='visitor',adaptations=[],extraNames=[],readVersion=0,resources=[],stageNames=[],pathwayFields=null,feedbackLoop='';
@@ -90,7 +90,7 @@ function sharedPupilMap(){
   const tr=JSON.parse(localStorage.getItem('mbm_catchup_tracker_v1')||'{}');
   if(tr&&tr.pupils&&typeof tr.pupils==='object'){
    const all=[...(tr.pupils.BUILD||[]),...(tr.pupils.GROW||[]),...(tr.pupils.LAUNCH||[])];
-   const defOrder=[4,7,9,12,1,3,5,8,11,2,6,10];
+   const defOrder=[1,4,7,9,12,3,5,8,11,2,6,10];
    const known=new Set([...map.values()].map(v=>v.toLowerCase()));
    all.forEach((raw,idx)=>{
     const lbl=String(raw||'').trim();
@@ -263,7 +263,7 @@ function resolvedGroups(){
  }else{
   let anyProfGroup=false;
   for(let n=1;n<=20;n++){const g=prof?.pupils?.[n]?.group;if(['BUILD','GROW','LAUNCH'].includes(g))anyProfGroup=true;}
-  if(!anyProfGroup){out.BUILD=[4,7,9,12];out.GROW=[1,3,5,8,11];out.LAUNCH=[2,6,10];[...out.BUILD,...out.GROW,...out.LAUNCH].forEach(n=>assigned.add(n));}
+  if(!anyProfGroup){out.BUILD=[1,4,7,9,12];out.GROW=[3,5,8,11];out.LAUNCH=[2,6,10];[...out.BUILD,...out.GROW,...out.LAUNCH].forEach(n=>assigned.add(n));}
  }
  for(let n=1;n<=20;n++){
   if(assigned.has(n))continue;
