@@ -31867,7 +31867,8 @@ initPaperworkSection();
     renderReadyCallout,
     isDismissed: (n, tid) => dismissedReadyTargets.has(n + '|' + tid)
   };
-  window.mbmStep2?.renderAllPaperwork?.();
+  // Paperwork draws itself when it is opened (it is marked as needing a draw until then), so only redraw it here if it is open now.
+  if (document.getElementById('paperwork')?.open) window.mbmStep2?.renderAllPaperwork?.();
   window.mbmStep2?.refreshBrief?.();
 
   // =========================================================================
@@ -44345,10 +44346,15 @@ initPaperworkSection();
     // Returning pupils 5-min slips button
     const retBtn = $('aaaOpenReturningSlipsBtn');
     if (retBtn) {
-      const retSnaps = compileArrivalCatchupSnapshots({ source: 'returning_today', forceAnon: true });
-      retBtn.hidden = retSnaps.length === 0;
-      if (retSnaps.length > 0) {
-        retBtn.textContent = '🎒 Print ' + retSnaps.length + ' Returning Slip' + (retSnaps.length === 1 ? '' : 's');
+      // Only the count is needed here, and it can only change when saved data, the minute or the studio choice changes.
+      const retSig = [mbmDataVer, Math.floor(Date.now() / 60000), JSON.stringify(arrivalStudioCtx || null), isPrivacyShieldActive() ? 1 : 0].join('|');
+      if (!window.__mbmRetCountMemo || window.__mbmRetCountMemo.sig !== retSig) {
+        window.__mbmRetCountMemo = { sig: retSig, count: compileArrivalCatchupSnapshots({ source: 'returning_today', forceAnon: true }).length };
+      }
+      const retCount = window.__mbmRetCountMemo.count;
+      retBtn.hidden = retCount === 0;
+      if (retCount > 0) {
+        retBtn.textContent = '🎒 Print ' + retCount + ' Returning Slip' + (retCount === 1 ? '' : 's');
       }
     }
 
