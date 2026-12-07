@@ -5116,7 +5116,20 @@ async function copyText(text, statusEl, msg = 'Copied to clipboard.'){
 }
 
 // --- Shared Tracker & Tally Matching Helpers ---
+// Speed: lesson cards ask this for every tracker mark, again and again with the same roster.
+// The answer depends only on the label and the roster, so keep it per roster object.
+const mbmPupilMatchMemo = new WeakMap();
 function matchTrackerPupilNumber(rawWho, tracker, roster){
+  if (!roster || typeof roster !== 'object') return matchTrackerPupilNumberUncached(rawWho, roster);
+  let memo = mbmPupilMatchMemo.get(roster);
+  if (!memo) { memo = new Map(); mbmPupilMatchMemo.set(roster, memo); }
+  const key = String(rawWho ?? '');
+  if (memo.has(key)) return memo.get(key);
+  const out = matchTrackerPupilNumberUncached(rawWho, roster);
+  memo.set(key, out);
+  return out;
+}
+function matchTrackerPupilNumberUncached(rawWho, roster){
   const txt = normLabel(rawWho), num = txt.match(/^(?:pupil\s*|p)?(\d+)$/i);
   if (num && +num[1] >= 1 && +num[1] <= 20) return +num[1];
   const full = Object.keys(roster.keyByNum).filter(n => normLabel(roster.keyByNum[n]) === txt);
@@ -6037,6 +6050,29 @@ function c1HasTodayAdultHelp(todayStore, taughtCode, plannedCode, n, tallyRec){
   return false;
 }
 
+// Speed: group the tracker's mark keys by pupil once (same order as before), so each card
+// looks only at that pupil's marks instead of the whole term's marks every time.
+const c1MarkIndexMemo = new WeakMap();
+function c1MarkKeysForPupil(tracker, roster, n){
+  const marks = tracker.marks;
+  const keys = Object.keys(marks);
+  let byRoster = c1MarkIndexMemo.get(marks);
+  if (!byRoster) { byRoster = new WeakMap(); c1MarkIndexMemo.set(marks, byRoster); }
+  let idx = roster && typeof roster === 'object' ? byRoster.get(roster) : null;
+  if (!idx || idx.size !== keys.length || idx.first !== keys[0] || idx.last !== keys[keys.length - 1]) {
+    idx = { size: keys.length, first: keys[0], last: keys[keys.length - 1], byNum: new Map() };
+    keys.forEach(k => {
+      const parts = k.split('|');
+      if (parts.length < 4) return;
+      const keyNum = matchTrackerPupilNumber(parts.slice(3).join('|'), tracker, roster);
+      if (!idx.byNum.has(keyNum)) idx.byNum.set(keyNum, []);
+      idx.byNum.get(keyNum).push(k);
+    });
+    if (roster && typeof roster === 'object') byRoster.set(roster, idx);
+  }
+  return idx.byNum.get(+n) || [];
+}
+
 function c1FindTrackerEntryForCode(tracker, roster, n, targetCode){
   if (!tracker || !tracker.marks || typeof tracker.marks !== 'object' || !targetCode) return null;
   const code = String(targetCode).trim();
@@ -6045,13 +6081,10 @@ function c1FindTrackerEntryForCode(tracker, roster, n, targetCode){
   const subjLow = subjMatch.toLowerCase();
   const isOneBehind = !!(pInfo.path && subjLow && C1_ONE_BEHIND[pInfo.path + '|' + subjLow]);
   let best = null;
-  Object.keys(tracker.marks).forEach(k => {
+  c1MarkKeysForPupil(tracker, roster, n).forEach(k => {
     const m = tracker.marks[k];
     if (!m || typeof m !== 'object') return;
     const parts = k.split('|');
-    if (parts.length < 4) return;
-    const keyNum = matchTrackerPupilNumber(parts.slice(3).join('|'), tracker, roster);
-    if (keyNum !== +n) return;
     const mCode = typeof m.code === 'string' ? m.code.trim() : '';
     let matchedByCode = false;
     if (mCode) {
@@ -24452,7 +24485,21 @@ initPaperworkSection();
     if (!$('dayLauncher')?.classList.contains('aaa-tucked')) $('dayLauncher')?.scrollIntoView({ block: 'start', behavior: 'auto' });
   });
   try {
-    const mo = new MutationObserver(() => applyMorningTuck());
+    // Speed: the clock rewrites these lines with the same words every few seconds. Only redo the
+    // tuck and the next lesson strip when the words or the card's visibility really change.
+    let tuckSig = '', tuckQueued = false;
+    const tuckSignature = () => ['morningListCounts', 'nowLesson', 'nowWhen'].map(id => $(id)?.textContent || '').join('\u0001') + '\u0001' + ($('nowCard')?.hidden ? 1 : 0);
+    const mo = new MutationObserver(() => {
+      if (tuckQueued) return;
+      tuckQueued = true;
+      queueMicrotask(() => {
+        tuckQueued = false;
+        const sig = tuckSignature();
+        if (sig === tuckSig) return;
+        tuckSig = sig;
+        applyMorningTuck();
+      });
+    });
     ['morningListCounts', 'nowLesson', 'nowWhen'].forEach(id => { if ($(id)) mo.observe($(id), { childList: true, characterData: true, subtree: true }); });
     if ($('nowCard')) mo.observe($('nowCard'), { attributes: true, attributeFilter: ['hidden'] });
   } catch (e) {}
@@ -40837,6 +40884,12 @@ initPaperworkSection();
       });
     }
 
+    // Speed: read each pupil's plan once per list, not once per missed lesson.
+    const planByPupil = new Map();
+    const displayPlanFor = n => {
+      if (!planByPupil.has(n)) planByPupil.set(n, window.mbmStep2?.getDisplayPlan?.(n)?.record || { targets: [] });
+      return planByPupil.get(n);
+    };
     return rawItems.map(item => {
       const publicPath = PUBLIC_PATH_MAP[item.grp] || 'TRACK';
       const paper = paperColourForPath(item.grp);
@@ -40860,7 +40913,7 @@ initPaperworkSection();
       const needsWordBank = item.grp === 'BUILD' || item.barrier === 'vocab' || adapts.some(a => /\b(word\s*bank|vocab|symbol|visual)\b/i.test(a));
       const needsOralOrScribe = item.barrier === 'stamina' || adapts.some(a => /\b(scribe|verbal|oral|low\s*write|aloud)\b/i.test(a));
 
-      const plan = window.mbmStep2?.getDisplayPlan?.(item.n)?.record || { targets: [] };
+      const plan = displayPlanFor(item.n);
       const actTarget = (plan.targets || []).find(t => t && t.status === 'active') || null;
       const iedpStep = actTarget
         ? scrubPublicPathwayWords(redactPublic(actTarget.steps?.find(s => s && s.state === 'notyet')?.text || actTarget.title || '', roster))
@@ -42886,10 +42939,13 @@ initPaperworkSection();
     };
   }
 
-  function describeSlotTriangulationShort(w, day, p, n){
-    const roster = buildRoster();
-    const ctx = {
-      roster,
+  // Speed: a catch-up list asks this for every missed slot in one go. Read the stores once per run
+  // (cleared at the end of the current task), not once per slot, so a full term of marks stays quick.
+  let triShortCtxMemo = null;
+  function triShortContext(){
+    if (triShortCtxMemo) return triShortCtxMemo;
+    triShortCtxMemo = {
+      roster: buildRoster(),
       regStore: readRegAttendanceStore(),
       tallies: read(KEYS.tally, {}) || {},
       regPauses: readRegPauses(),
@@ -42897,7 +42953,11 @@ initPaperworkSection();
       books: read('mbm_book_marking_v1', {}) || {},
       interventions: readInterventions()
     };
-    const res = classifySingleSlotTriangulation(w, day, p, n, ctx);
+    queueMicrotask(() => { triShortCtxMemo = null; });
+    return triShortCtxMemo;
+  }
+  function describeSlotTriangulationShort(w, day, p, n){
+    const res = classifySingleSlotTriangulation(w, day, p, n, triShortContext());
     if (res.verdictCode === 'elsewhere') return 'In school — ' + (WHERE_TAG_LABELS[res.whereTag] || 'extraction');
     if (res.verdictCode === 'late') return 'Missed while arriving late';
     if (res.verdictCode === 'parttime') return 'Part-time timetable';
@@ -47403,6 +47463,9 @@ initPaperworkSection();
         var imp = await importCheckedDriveText(rawText, meta);
         if (!imp.ok) {
           if (imp.encryptedBlocked) return false;
+          // Remember this version so the 5 s check does not download and re-check the same bad file
+          // forever; a new save of the file (a new version) is still picked up.
+          lastKnownStamp = remoteStamp;
           setState('live', 'Could not apply remote sync file — local data kept safe.');
           return false;
         }
