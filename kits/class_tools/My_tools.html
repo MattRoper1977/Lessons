@@ -39010,7 +39010,9 @@ initPaperworkSection();
   function resolveSlotOverride(w, dayName, p){
     if (!w || !dayName) return null;
     const tc = termCfg.termCode || 'A2';
-    const store = readSlotOverrides();
+    // Read-only lookup: reuse the parsed copy until saved data changes (was re-read and re-parsed on every call).
+    const storeRaw = mbmReadCached(SLOT_OVERRIDES_KEY, {});
+    const store = storeRaw && typeof storeRaw === 'object' && !Array.isArray(storeRaw) ? storeRaw : {};
     const pKey = tc + '|W' + (+w) + '|' + dayName + '|P' + (+p || 0);
     const dKey = tc + '|W' + (+w) + '|' + dayName + '|*';
     const hit = (p && store[pKey] && store[pKey].mode && store[pKey].mode !== 'normal')
@@ -41612,6 +41614,12 @@ initPaperworkSection();
       if (!planByPupil.has(n)) planByPupil.set(n, window.mbmStep2?.getDisplayPlan?.(n)?.record || { targets: [] });
       return planByPupil.get(n);
     };
+    // Read each store once for the whole list, not once per pupil row.
+    let runObsItems = null, runTrialItems = null, runVoiceItems = null, runBookVoiceItems = null;
+    const obsItemsOnce = () => runObsItems || (runObsItems = (typeof obsRead === 'function' ? obsRead().items : []));
+    const trialItemsOnce = () => runTrialItems || (runTrialItems = (typeof trRead === 'function' ? trRead().items : []));
+    const voiceItemsOnce = () => runVoiceItems || (runVoiceItems = (read('mbm_voice_carry_v1', null)?.items || []));
+    const bookVoiceItemsOnce = () => runBookVoiceItems || (runBookVoiceItems = (typeof bvRead === 'function' ? bvRead().items : []));
     return rawItems.map(item => {
       const publicPath = PUBLIC_PATH_MAP[item.grp] || 'TRACK';
       const paper = paperColourForPath(item.grp);
@@ -41678,15 +41686,19 @@ initPaperworkSection();
         : (item.state === 'again' ? 'Reteach bridge (Not yet secure)' : 'Quick consolidation (Partly secure)');
 
       const customTaskOverride = String(customTweaks[item.uKey] || '').trim();
-      const lastHelpedObs = typeof obsLastHelped === 'function' ? obsLastHelped(item.n, item.subj) : null;
-      const keptTrials = (typeof trRead === 'function' ? trRead().items : [])
+      const lastHelpedObs = (() => {
+        const hits = obsItemsOnce().filter(x => +x.n === +item.n && (!item.subj || x.subj === item.subj) && Array.isArray(x.helped) && x.helped.length);
+        hits.sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
+        return hits[0] || null;
+      })();
+      const keptTrials = trialItemsOnce()
         .filter(x => +x.n === +item.n && (x.status === 'kept' || x.status === 'established') && (!x.subj || x.subj === item.subj))
         .map(x => redactPublic(x.what, roster));
-      const vcMatches = (read('mbm_voice_carry_v1', null)?.items || [])
+      const vcMatches = voiceItemsOnce()
         .filter(x => +x.n === +item.n && (!x.subj || x.subj === item.subj) && x.ask)
         .slice(-1)
         .map(x => redactPublic(x.ask, roster));
-      const bvApproved = (typeof bvRead === 'function' ? bvRead().items : [])
+      const bvApproved = bookVoiceItemsOnce()
         .filter(x => +x.n === +item.n && x.review === true && (!x.subj || x.subj === item.subj))
         .slice(-1)
         .map(x => redactPublic(x.text, roster));
@@ -52055,7 +52067,7 @@ initPaperworkSection();
 </script>
 
 <script id="myToolsQuickOpen">
-/* Quick open: keeps the last good copy of this page on this device so the app opens even when the network is slow. Page only; no pupil data. */
+/* Quick open: keeps the last good copy of this page on this device and opens it straight away; a newer copy is fetched in the background and offered with a Refresh button. Page only; no pupil data. */
 (function(){
   try {
     if (!('serviceWorker' in navigator) || location.protocol !== 'https:') return;
@@ -52080,6 +52092,21 @@ initPaperworkSection();
         else show('Not ready offline yet', 'Open My tools once more on Wi-Fi to save a copy for poor signal.');
       });
     }
+    // The saved copy opens first; if the helper then saves a newer copy, offer it. Never reloads by itself.
+    var newCopyShown = false;
+    navigator.serviceWorker.addEventListener('message', function(e){
+      if (!e.data || e.data.type !== 'page-updated' || newCopyShown || !pill || !pill.parentNode) return;
+      newCopyShown = true;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'newCopyReadyBtn';
+      btn.className = 'net-pill';
+      btn.style.cursor = 'pointer';
+      btn.textContent = 'New version ready · Refresh';
+      btn.title = 'A newer copy of My tools is saved on this device. Refresh when you are between lessons. Your records stay as they are.';
+      btn.addEventListener('click', function(){ location.reload(); });
+      pill.parentNode.insertBefore(btn, pill.nextSibling);
+    });
     window.addEventListener('load', function(){
       navigator.serviceWorker.register('my_tools_sw.js', { scope: './My_tools.html' })
         .then(function(){ return navigator.serviceWorker.ready; })
