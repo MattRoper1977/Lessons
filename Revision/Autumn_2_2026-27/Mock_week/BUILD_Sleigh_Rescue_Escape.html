@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Sleigh Rescue</title>
+<style>
+:root{--ink:#e8edf5;--soft:#a9b4c4;--panel:#16213a;--line:#2e3d5c;--go:#3ddc84;--warn:#ffb020;--acc:#5aa9ff;--fs:19px}
+*{box-sizing:border-box}
+body{margin:0;font:var(--fs)/1.45 Verdana,Tahoma,Arial,sans-serif;color:var(--ink);background:#0b1222}
+body.big{--fs:23px}
+body.light{--ink:#1d2430;--soft:#56606e;--panel:#fffdf8;--line:#cfd5dc;--go:#1f6f4a;--warn:#8a4b00;--acc:#1c4f8f;background:#f3ecd6}
+header{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 16px;background:#060b16;color:#fff}
+header h1{font-size:1.05em;margin:0 auto 0 0}
+header button{font:inherit;font-size:.8em;padding:6px 12px;border-radius:8px;border:2px solid #fff;background:transparent;color:#fff;cursor:pointer;min-height:40px}
+.pill{font-size:.8em;padding:5px 12px;border-radius:20px;background:#22304f;color:#fff}
+#locks{display:flex;gap:8px;flex-wrap:wrap;padding:8px 16px;background:#0f1930}
+#locks span{padding:5px 12px;border-radius:8px;border:2px solid var(--line);color:#a9b4c4;font-size:.8em;background:#16213a}
+#locks span.open{border-color:#3ddc84;color:#3ddc84}
+#locks span.now{border-color:#5aa9ff;color:#fff;background:#1d3a66;font-weight:bold}
+main{max-width:1000px;margin:0 auto;padding:14px 16px 100px}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:16px 20px}
+h2{margin:0 0 6px;font-size:1.3em}
+.story{color:var(--soft);font-style:italic}
+.q{font-weight:bold;margin:12px 0 8px}
+.ctx{border:2px dashed var(--line);border-radius:10px;padding:8px 12px;margin:8px 0}
+.opts{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+button.opt{font:inherit;text-align:left;padding:10px 14px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;min-height:50px}
+button.opt:hover:not(:disabled){border-color:var(--acc)}
+button.opt.right{border-color:var(--go);color:var(--go);font-weight:bold}
+button.opt.wrong{opacity:.45;text-decoration:line-through}
+.fb{border-radius:10px;padding:8px 12px;margin:10px 0;font-weight:bold;border:2px solid var(--line)}
+.fb.ok{border-color:var(--go);color:var(--go)}
+.fb.no{border-color:var(--warn);color:var(--warn)}
+.digit{display:inline-block;font-size:2em;font-weight:bold;border:3px solid var(--go);color:var(--go);border-radius:12px;padding:4px 18px;margin:6px 0}
+input.code{font:inherit;font-size:1.6em;letter-spacing:.4em;width:6.5em;padding:6px 12px;border-radius:10px;border:3px solid var(--acc);background:transparent;color:var(--ink);text-align:center}
+footer{position:fixed;left:0;right:0;bottom:0;background:#060b16;padding:8px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+footer button{font:inherit;padding:10px 18px;border-radius:10px;border:2px solid #5aa9ff;background:transparent;color:#5aa9ff;cursor:pointer;min-height:48px;font-weight:bold}
+footer button.main{background:#5aa9ff;color:#06101f}
+footer button:disabled{opacity:.4;cursor:default}
+footer .spacer{flex:1}
+.cert{border:6px double var(--go);border-radius:16px;padding:20px;text-align:center}
+.hide{display:none!important}
+@media print{header,footer,#locks{display:none!important}body{background:#fff;color:#000}.card{background:#fff;border:0}.cert{border-color:#000}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="ttl"></h1>
+  <span class="pill" id="codePill"></span>
+  <span class="pill" id="hintPill"></span>
+  <button type="button" id="aaBtn">Aa bigger</button>
+  <button type="button" id="lightBtn">Light page</button>
+  <button type="button" id="readBtn">🔊 Read it</button>
+</header>
+<div id="locks"></div>
+<main><section class="card" id="stage"></section></main>
+<footer>
+  <button type="button" id="hintBtn">💡 Use a hint</button>
+  <span class="spacer"></span>
+  <button type="button" id="nextBtn" class="main">Start</button>
+</footer>
+<script id="esc-cfg" type="application/json">{"title":"Sleigh Rescue","hints":3,"rules":["Work on your own or with a partner on one screen.","Each lock has a few steps. A wrong answer just buzzes, so try again.","You have 3 hints for the whole challenge. Use them wisely.","Each lock you open gives you one number. Write it down!","Put all the numbers together to open the final door."],"story":"The sleigh is stuck in the snow and the presents are late. Five things need fixing before it can fly. Use our science to fix each one. Every fix gives you a code number.","vaultName":"The sleigh starter","vaultText":"Type your five code numbers in order to start the sleigh.","winTitle":"Sleigh Rescue: ready for take-off!","winText":"You used animals, muscles, food, food chains and rocks to get the sleigh flying.","bonus":"Bonus while others finish: draw the sleigh team and label one animal with a backbone.","locks":[{"name":"Reindeer stable","digit":7,"story":"Only animals with a backbone can pull the sleigh. Pick the team.","done":"The team is ready. Code number: 7.","tasks":[{"q":"🦌 Does a reindeer have a backbone?","opts":["Yes","No","Only in winter"],"a":0,"why":"A reindeer has a backbone, like a dog or a bird.","hint":"It has a skeleton inside, like you."},{"q":"Which one has NO backbone?","opts":["🪼 Jellyfish","🐸 Frog","🐦 Robin"],"a":0,"why":"A jellyfish has no bones at all.","hint":"It is soft and lives in the sea."},{"q":"Which pair BOTH have a backbone?","opts":["🐕 Dog and 🐟 fish","🐌 Snail and worm","🕷️ Spider and 🪼 jellyfish"],"a":0,"why":"Dogs and fish both have a backbone.","hint":"One barks and one swims."}]},{"name":"Pulling power","digit":2,"story":"The reindeer need strong muscles to pull the sleigh out of the snow.","done":"The sleigh is out of the snow. Code number: 2.","tasks":[{"q":"💪 What do muscles do to bones?","opts":["Pull them","Push them","Paint them"],"a":0,"why":"Muscles pull on bones to move them.","hint":"Bend your arm. Feel the muscle get tight."},{"q":"How many muscles work together to bend and straighten your arm?","opts":["2, a pair","1 on its own","None"],"a":0,"why":"Muscles work in pairs. One pulls, then the other pulls back.","hint":"Muscles work in pairs."}]},{"name":"Elf kitchen","digit":5,"story":"The elves are packing food for the long trip. Put the right food in the right bag.","done":"The food is packed. Code number: 5.","tasks":[{"q":"🍚 Rice goes in the bag for…","opts":["energy","grow and repair","keeping healthy"],"a":0,"why":"Rice, bread and pasta give energy.","hint":"Bread and pasta go in this bag too."},{"q":"🥚 Eggs go in the bag for…","opts":["grow and repair","energy","the bin"],"a":0,"why":"Eggs have protein. Protein helps the body grow and repair.","hint":"Chicken and fish go in this bag too."},{"q":"🥕 Carrots go in the bag for…","opts":["keeping the body healthy","energy","grow and repair"],"a":0,"why":"Fruit and vegetables keep the body healthy.","hint":"Apples go in this bag too."}]},{"name":"Snowy field","digit":1,"story":"The sleigh map shows a food chain: Sun, grass, rabbit, fox. Read it to find the way.","done":"You found the way. Code number: 1.","tasks":[{"q":"☀️ What does the Sun give the grass?","opts":["Light","Rabbits","Rocks"],"a":0,"why":"The Sun gives light. Grass uses it to make its own food.","hint":"It is bright."},{"q":"🌱 Which one makes its own food?","opts":["Grass","Rabbit","Fox"],"a":0,"why":"Plants make their own food.","hint":"It is green and it is a plant."},{"q":"🦊 What does the fox eat in this chain?","opts":["The rabbit","The grass","The Sun"],"a":0,"why":"The fox eats the rabbit.","hint":"It comes just before the fox in the chain."}]},{"name":"Roof and chimney","digit":8,"story":"The sleigh must land on a roof. Choose a good rock for the roof, then tidy up the wrapping.","done":"Safe landing. Code number: 8.","tasks":[{"q":"🏠 Which rock is best for a roof?","opts":["A hard rock that keeps water out","A soft rock that soaks up water","A crumbly rock"],"a":0,"why":"A roof must keep water out and last a long time.","hint":"Rain must stay outside."},{"q":"A coin scratches Rock E. A coin cannot scratch Rock F. Which is harder?","opts":["Rock F","Rock E","The same"],"a":0,"why":"The harder rock is harder to scratch.","hint":"Which one did NOT get scratched?"},{"q":"🎁 Keeping gift bags to use next year is…","opts":["use again","recycle","use less"],"a":0,"why":"You use the same bags again.","hint":"Same bag, another time."},{"q":"♻️ Putting used wrapping paper in the paper bank is…","opts":["recycle","use again","use less"],"a":0,"why":"The paper is made into new paper.","hint":"It goes in a special bin to be made into something new."}]}]}</script>
+<script>
+(function(){
+'use strict';
+var C = JSON.parse(document.getElementById('esc-cfg').textContent);
+var $ = function(id){ return document.getElementById(id); };
+function el(t, a, k){ var e = document.createElement(t); for (var x in (a || {})) { if (x === 'text') e.textContent = a[x]; else if (x === 'html') e.innerHTML = a[x]; else e.setAttribute(x, a[x]); } (k || []).forEach(function(c){ if (c) e.append(c); }); return e; }
+var lock = -1, task = 0, opened = {}, hints = C.hints || 3, hintShown = {};
+function hash(s){ var h = 2166136261; for (var i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function order(n, key){ var idx = []; for (var i = 0; i < n; i++) idx.push(i); var x = hash(key) || 1; for (var j = n - 1; j > 0; j--){ x = Math.imul(x ^ (x >>> 15), 2246822507) >>> 0; var r = x % (j + 1); var t = idx[j]; idx[j] = idx[r]; idx[r] = t; } return idx; }
+function paint(){
+  var L = $('locks'); L.replaceChildren();
+  C.locks.forEach(function(l, i){ L.append(el('span', { class: opened[i] ? 'open' : (i === lock ? 'now' : ''), text: (opened[i] ? '🔓 ' : '🔒 ') + l.name })); });
+  L.append(el('span', { class: lock === C.locks.length ? 'now' : '', text: '🚪 ' + C.vaultName }));
+  $('codePill').textContent = 'Code: ' + C.locks.map(function(l, i){ return opened[i] ? l.digit : '_'; }).join(' ');
+  $('hintPill').textContent = '💡 Hints left: ' + hints;
+  $('hintBtn').classList.toggle('hide', !(lock >= 0 && lock < C.locks.length));
+  $('hintBtn').disabled = hints <= 0;
+}
+function intro(){
+  $('stage').replaceChildren(el('h2', { text: C.title }), el('p', { class: 'story', text: C.story }),
+    el('ul', {}, C.rules.map(function(r){ return el('li', { text: r }); })));
+  $('nextBtn').textContent = 'Start the first lock'; $('nextBtn').disabled = false;
+  $('nextBtn').onclick = function(){ lock = 0; task = 0; showTask(); };
+  paint();
+}
+function showTask(){
+  if (lock >= C.locks.length) return vault();
+  var l = C.locks[lock], t = l.tasks[task], key = lock + ':' + task;
+  var box = el('div');
+  box.append(el('p', { class: 'story', text: task === 0 ? l.story : 'Lock ' + (lock + 1) + ' · step ' + (task + 1) + ' of ' + l.tasks.length }));
+  if (task === 0) box.prepend(el('h2', { text: '🔒 Lock ' + (lock + 1) + ': ' + l.name }));
+  if (t.ctx) box.append(el('div', { class: 'ctx', html: t.ctx }));
+  box.append(el('p', { class: 'q', text: t.q }));
+  var fb = el('div'), grid = el('div', { class: 'opts' });
+  order(t.opts.length, t.q).forEach(function(k){
+    var b = el('button', { type: 'button', class: 'opt', text: t.opts[k] });
+    b.addEventListener('click', function(){
+      if (k === t.a) {
+        grid.querySelectorAll('button').forEach(function(x){ x.disabled = true; }); b.classList.add('right');
+        fb.replaceChildren(el('p', { class: 'fb ok', text: '✓ ' + (t.why || 'Correct!') }));
+        $('nextBtn').disabled = false;
+      } else { b.classList.add('wrong'); b.disabled = true; fb.replaceChildren(el('p', { class: 'fb no', text: 'The lock buzzes. ' + (t.nudge || 'Try another option.') })); }
+    });
+    grid.append(b);
+  });
+  box.append(grid, fb);
+  if (hintShown[key]) box.append(el('p', { class: 'fb no', text: '💡 ' + t.hint }));
+  $('stage').replaceChildren(box);
+  $('nextBtn').textContent = task + 1 < l.tasks.length ? 'Next step' : 'Open the lock'; $('nextBtn').disabled = true;
+  $('nextBtn').onclick = function(){
+    if (task + 1 < l.tasks.length) { task++; showTask(); }
+    else { opened[lock] = true; openMsg(); }
+  };
+  $('hintBtn').onclick = function(){ if (hints > 0 && !hintShown[key]) { hints--; hintShown[key] = true; showTask(); } };
+  paint(); window.scrollTo(0, 0);
+}
+function openMsg(){
+  var l = C.locks[lock];
+  $('stage').replaceChildren(el('h2', { text: '🔓 ' + l.name + ' is open!' }), el('p', { text: 'Your code number for this lock is:' }), el('div', { class: 'digit', text: String(l.digit) }), el('p', { class: 'story', text: l.done || 'Write it down. You will need it for the final door.' }));
+  $('nextBtn').textContent = lock + 1 < C.locks.length ? 'Go to the next lock' : 'Go to the final door'; $('nextBtn').disabled = false;
+  $('nextBtn').onclick = function(){ lock++; task = 0; showTask(); };
+  paint();
+}
+function vault(){
+  lock = C.locks.length;
+  var inp = el('input', { class: 'code', inputmode: 'numeric', maxlength: String(C.locks.length), 'aria-label': 'Door code' });
+  var fb = el('div');
+  var go = el('button', { type: 'button', class: 'opt', text: 'Try the code' });
+  go.addEventListener('click', function(){
+    if (inp.value.replace(/\D/g, '') === C.locks.map(function(l){ return l.digit; }).join('')) cert();
+    else fb.replaceChildren(el('p', { class: 'fb no', text: 'Not yet. Put the digits in lock order: lock 1 first.' }));
+  });
+  $('stage').replaceChildren(el('h2', { text: '🚪 ' + C.vaultName }), el('p', { text: C.vaultText }), inp, document.createTextNode(' '), go, fb);
+  $('nextBtn').textContent = 'Type the code above'; $('nextBtn').disabled = true;
+  paint();
+}
+function cert(){
+  $('stage').replaceChildren(el('div', { class: 'cert' }, [el('h2', { text: '🎉 ' + C.winTitle }), el('p', { text: C.winText }),
+    el('p', { text: 'Escaped by: ______________________   Date: ' + new Date().toLocaleDateString('en-GB') }),
+    el('p', { text: 'Hints used: ' + ((C.hints || 3) - hints) + ' of ' + (C.hints || 3) })]),
+    el('p', { class: 'story', text: C.bonus || '' }));
+  $('nextBtn').textContent = '🖨 Print my certificate'; $('nextBtn').disabled = false;
+  $('nextBtn').onclick = function(){ window.print(); };
+  window.__esc.escaped = true; paint();
+}
+$('ttl').textContent = C.title; document.title = C.title;
+$('aaBtn').onclick = function(){ document.body.classList.toggle('big'); };
+$('lightBtn').onclick = function(){ document.body.classList.toggle('light'); };
+$('readBtn').onclick = function(){ if (!('speechSynthesis' in window)) return; speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance($('stage').innerText); u.lang = 'en-GB'; u.rate = .9; speechSynthesis.speak(u); };
+window.__esc = { cfg: C };
+intro();
+})();
+</script>
+</body>
+</html>
