@@ -42413,6 +42413,7 @@ initPaperworkSection();
       whereTag,
       periodsOut,
       ...(Object.keys(cleanPeriods).length ? { periods: cleanPeriods } : {}),
+      ...(rec.partialPeriodsOnly ? { partialPeriodsOnly: true } : {}),
       source: ['paste', 'file', 'watched_folder', 'manual', 'sync'].includes(rec.source) ? rec.source : 'manual',
       note: rec.note ? redactPublic(String(rec.note).slice(0, 90), roster) : '',
       updatedAt: typeof rec.updatedAt === 'string' && rec.updatedAt ? rec.updatedAt : new Date().toISOString()
@@ -42562,9 +42563,19 @@ initPaperworkSection();
     return null;
   }
 
+  function stripUnselectedRegisterUiChrome(v){
+    return String(v ?? '')
+      .replace(/\babsent\s+late\s+present(?:\s+skip)?\b/gi, ' ')
+      .replace(/\bpresent\s+late\s+absent(?:\s+skip)?\b/gi, ' ')
+      .replace(/\bmark\s+all\s+blank\s+as\b[^\n]*/gi, ' ')
+      .replace(/\bpast\s+week\s*:?(?:\s*(?:[✖✔✗✓•\-]|mon|tue|tu|wed|w|thu|th|fri|f))+/gi, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
   function classifyRegisterMarkCell(rawVal, pmRawVal = ''){
-    const rawStr = String(rawVal ?? '').trim();
-    const pmStr = String(pmRawVal ?? '').trim();
+    const rawStr = stripUnselectedRegisterUiChrome(rawVal);
+    const pmStr = stripUnselectedRegisterUiChrome(pmRawVal);
     if (!rawStr && !pmStr) return { valid: false };
 
     let minsLate = 0;
@@ -42746,7 +42757,7 @@ initPaperworkSection();
         }
       }
       const firstTok = keyParts[0];
-      if (firstTok && firstTok.length >= 2 && (needle === firstTok || needle.startsWith(firstTok + ' ') || (swapped && swapped.startsWith(firstTok + ' ')))) {
+      if (firstTok && firstTok.length >= 2 && (needle === firstTok || (keyParts.length === 1 && (needle.startsWith(firstTok + ' ') || (swapped && swapped.startsWith(firstTok + ' ')))))) {
         firstHits.push(n);
       }
     }
@@ -42919,6 +42930,10 @@ initPaperworkSection();
       if (hasPupil && hasMark) return g;
     }
 
+    // 1B. Check Arbor-style Lesson Attendance Card Registers ([Absent] [Late] [Present] [Skip] student cards, non-table DOM!)
+    const arborRows = extractRowsFromArborCardDom(doc, roster, fbYear);
+    if (arborRows.length >= 2) return arborRows;
+
     // 2. Split Locked-Column Grid Stitcher (e.g. locked left Student Name column + scrollable right Date/Period Mark grid!)
     // Collect row arrays from either multiple 1-row tables (classic locked-grid DOM) or separate left/right multi-row tables / role="row" divs
     let rawRowArrays = [];
@@ -43003,6 +43018,167 @@ initPaperworkSection();
       return stitched;
     }
     return tableGrids[0] || [];
+  }
+
+  function parseInlineBgRgb(styleStr){
+    const s = String(styleStr || '');
+    const mBg = /(?:^|;)\s*background(?:-color)?\s*:\s*([^;]+)/i.exec(s);
+    if (!mBg) return null;
+    const val = mBg[1].trim();
+    if (/^(?:transparent|none|inherit|initial|#fff(?:fff)?|white)\b/i.test(val)) return { r: 255, g: 255, b: 255, white: true };
+    const mRgb = /rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})/i.exec(val);
+    if (mRgb) {
+      const r = +mRgb[1], g = +mRgb[2], b = +mRgb[3];
+      return { r, g, b, white: (r >= 235 && g >= 235 && b >= 235) };
+    }
+    const mHex6 = /#([0-9a-f]{6})\b/i.exec(val);
+    if (mHex6) {
+      const h = mHex6[1];
+      const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+      return { r, g, b, white: (r >= 235 && g >= 235 && b >= 235) };
+    }
+    const mHex3 = /#([0-9a-f]{3})\b/i.exec(val);
+    if (mHex3) {
+      const h = mHex3[1];
+      const r = parseInt(h[0] + h[0], 16), g = parseInt(h[1] + h[1], 16), b = parseInt(h[2] + h[2], 16);
+      return { r, g, b, white: (r >= 235 && g >= 235 && b >= 235) };
+    }
+    return null;
+  }
+
+  function isArborCardButtonSelected(btnEl, siblingBtns){
+    if (!btnEl) return false;
+    if (btnEl.getAttribute?.('aria-pressed') === 'true' || btnEl.getAttribute?.('aria-checked') === 'true' || btnEl.getAttribute?.('aria-selected') === 'true' || btnEl.getAttribute?.('data-active') === 'true') {
+      return true;
+    }
+    const activeClsRe = /\b(active|selected|is-active|is-selected|pressed|checked|current|x-btn-pressed|btn-active)\b/i;
+    const hasCls = activeClsRe.test(btnEl.className || '');
+    if (hasCls && siblingBtns.some(sb => sb !== btnEl && !activeClsRe.test(sb.className || ''))) {
+      return true;
+    }
+    const checkNodes = [btnEl, ...(btnEl.querySelectorAll ? Array.from(btnEl.querySelectorAll('*')).slice(0, 4) : [])];
+    for (const nd of checkNodes) {
+      const rgb = parseInlineBgRgb(nd.getAttribute?.('style') || '');
+      if (rgb && !rgb.white) {
+        const chroma = Math.max(rgb.r, rgb.g, rgb.b) - Math.min(rgb.r, rgb.g, rgb.b);
+        if (chroma >= 35 || (rgb.r + rgb.g + rgb.b) < 670) return true;
+      }
+    }
+    return false;
+  }
+
+  function extractRowsFromArborCardDom(doc, roster, fbYear){
+    if (!doc || !doc.body) return [];
+    const clickables = Array.from(doc.querySelectorAll('button, [role="button"], [role="radio"], a, span, div')).filter(el => {
+      if (el.children && el.children.length > 3) return false;
+      const t = String(el.textContent || '').replace(/\s+/g, ' ').trim();
+      return t.length >= 4 && t.length <= 14 && /^(?:[^\w]*\s*)?(?:Absent|Late|Present)$/i.test(t);
+    });
+    const absBtns = clickables.filter(el => /Absent$/i.test(String(el.textContent || '').trim()));
+    if (!absBtns.length) return [];
+
+    // Extract lesson time & date header (e.g. "13:30 - 14:10, Tuesday, 08 December 2026")
+    const bodyTxt = String(doc.body.textContent || '').replace(/\s+/g, ' ');
+    let dateHdr = '';
+    let slotHdr = '';
+    const mBanner = /(\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2})\s*,\s*(?:[A-Za-z]+,\s*)?(\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4}|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}|\d{4}-\d{2}-\d{2})/i.exec(bodyTxt);
+    if (mBanner) {
+      slotHdr = mBanner[1].trim();
+      const dp = parseFlexibleRegisterDateHeader(mBanner[2].trim(), fbYear);
+      dateHdr = dp ? dp.dateIso : mBanner[2].trim();
+    }
+
+    const seenCards = new Set();
+    const dataRows = [];
+
+    absBtns.forEach(ab => {
+      // Walk up to the single student card container holding Absent + Late + Present (but NOT a second card's Absent button!)
+      let card = ab.parentElement;
+      let chosenCard = null;
+      for (let depth = 0; depth < 7 && card && card !== doc.body; depth++) {
+        const txt = String(card.textContent || '');
+        const hasLate = /\bLate\b/i.test(txt);
+        const hasPres = /\bPresent\b/i.test(txt);
+        const absMatches = absBtns.filter(other => card.contains(other));
+        if (hasLate && hasPres && absMatches.length === 1) {
+          chosenCard = card;
+        } else if (absMatches.length > 1) {
+          break;
+        }
+        card = card.parentElement;
+      }
+      if (!chosenCard || seenCards.has(chosenCard)) return;
+      seenCards.add(chosenCard);
+
+      const cardBtns = clickables.filter(el => chosenCard.contains(el));
+      const bAbs = cardBtns.find(el => /Absent$/i.test(String(el.textContent || '').trim()));
+      const bLate = cardBtns.find(el => /Late$/i.test(String(el.textContent || '').trim()));
+      const bPres = cardBtns.find(el => /Present$/i.test(String(el.textContent || '').trim()));
+      if (!bAbs || !bLate || !bPres) return;
+      const trio = [bAbs, bLate, bPres];
+
+      // Find student name inside this card (exclude button labels, "Past week: W Th F M Tu", and sub-code lines)
+      let matchedPn = 0;
+      let rawStudentLabel = '';
+      const textEls = Array.from(chosenCard.querySelectorAll('h1, h2, h3, h4, a, strong, b, span, div'));
+      for (const te of textEls) {
+        if (trio.some(b => b.contains(te) || te.contains(b))) continue;
+        const t = String(te.textContent || '').replace(/\s+/g, ' ').trim();
+        if (!t || t.length < 2 || t.length > 65) continue;
+        if (/^(?:past\s*week|skip|absent|late|present|scheduled\s+to\s+be|[A-Z][0-9]?\s*\()/i.test(t)) continue;
+        if (/^(?:w|th|f|m|tu)(?:\s+(?:w|th|f|m|tu))*$/i.test(t)) continue;
+        const tryPn = matchRegisterPupilText(t, roster);
+        if (tryPn > 0) {
+          matchedPn = tryPn;
+          rawStudentLabel = t;
+          break;
+        }
+        if (!rawStudentLabel && /^[A-Za-z][A-Za-z'\-]+\s+[A-Za-z][A-Za-z'\-]+/.test(t)) {
+          rawStudentLabel = t;
+        }
+      }
+      if (!matchedPn && !rawStudentLabel) return;
+
+      // Determine active button state (never guess when all 3 buttons are white/unselected!)
+      const absOn = isArborCardButtonSelected(bAbs, trio);
+      const lateOn = isArborCardButtonSelected(bLate, trio);
+      const presOn = isArborCardButtonSelected(bPres, trio);
+      const activeCount = (absOn ? 1 : 0) + (lateOn ? 1 : 0) + (presOn ? 1 : 0);
+
+      // Extract any explicit DfE sub-code printed on the card (e.g. "B (Educated Off Site)", "C2 (Pupil on Part-Time Timetable)")
+      const cardCleanTxt = stripUnselectedRegisterUiChrome(chosenCard.textContent || '');
+      const mDfe = /\b([BCIMNVW]|C1|C2|J1)\s*\(([^)]{3,60})\)/.exec(cardCleanTxt);
+
+      // Also check card background tint as tie-breaker if inline styles are on card wrapper (Arbor green ~231,242,185 vs peach ~253,222,187)
+      let activeKind = '';
+      if (activeCount === 1) {
+        activeKind = presOn ? 'Present' : (lateOn ? 'Late' : 'Absent');
+      } else if (activeCount === 0 && mDfe) {
+        activeKind = 'Absent';
+      } else if (activeCount === 0) {
+        const cardRgb = parseInlineBgRgb(chosenCard.getAttribute?.('style') || '');
+        if (cardRgb && !cardRgb.white) {
+          if (cardRgb.g > cardRgb.r + 8 && cardRgb.g > cardRgb.b + 25) activeKind = 'Present';
+          else if (cardRgb.r > cardRgb.g + 18 && cardRgb.g > cardRgb.b + 18) activeKind = 'Absent';
+        }
+      }
+      if (!activeKind) return; // Unmarked card -> skip safely!
+
+      let markCode = '';
+      if (activeKind === 'Present') markCode = '/';
+      else if (activeKind === 'Late') markCode = 'L';
+      else if (activeKind === 'Absent') markCode = mDfe ? mDfe[1].toUpperCase() : 'N';
+      if (!markCode) return;
+
+      dataRows.push([matchedPn ? ('Pupil ' + matchedPn) : rawStudentLabel, markCode]);
+    });
+
+    if (!dataRows.length) return [];
+    const effDate = dateHdr || dateISO(new Date());
+    const out = [['Student', effDate]];
+    if (slotHdr) out.push(['', slotHdr]);
+    out.push(...dataRows);
+    return out;
   }
 
   function parseSplitBlockPlainText(lines, roster = buildRoster()){
@@ -43092,7 +43268,7 @@ initPaperworkSection();
           lastCarryDate = '';
         }
       }
-      if (candidateCols.length >= 2) {
+      if (candidateCols.length >= 2 || (candidateCols.length === 1 && row.length >= 2 && candidateCols[0].col >= 1)) {
         headerRowIdx = r;
         dateCols = candidateCols;
         break;
@@ -43159,6 +43335,7 @@ initPaperworkSection();
         const pn = extractRowPupilNum(row);
         if (!pn) continue;
         groupedByDate.forEach((cols, dIso) => {
+          const isPartialPeriodsOnly = cols.amCol < 0 && cols.pmCol < 0 && cols.singleCol < 0 && cols.periodCols.size > 0 && cols.periodCols.size < 6;
           let rawAm = cols.amCol >= 0 ? row[cols.amCol] : (cols.singleCol >= 0 ? row[cols.singleCol] : '');
           let rawPm = cols.pmCol >= 0 ? row[cols.pmCol] : '';
           const periodsObj = {};
@@ -43170,8 +43347,10 @@ initPaperworkSection();
               pParsedMap.set(pNum, pCls);
             }
           });
-          if (!rawAm && pParsedMap.has(1)) rawAm = periodsObj['1'];
-          if (!rawPm && (pParsedMap.has(5) || pParsedMap.has(4))) rawPm = periodsObj['5'] || periodsObj['4'];
+          if (!isPartialPeriodsOnly) {
+            if (!rawAm && pParsedMap.has(1)) rawAm = periodsObj['1'];
+            if (!rawPm && (pParsedMap.has(5) || pParsedMap.has(4))) rawPm = periodsObj['5'] || periodsObj['4'];
+          }
 
           let cls = classifyRegisterMarkCell(rawAm, rawPm);
           if (!cls.valid && pParsedMap.size > 0) {
@@ -43194,7 +43373,16 @@ initPaperworkSection();
             });
             cls.minsLate = maxMinsLate;
             if (detectedTag) cls.whereTag = detectedTag;
-            if (inPeriods.length > 0 && outPeriods.length > 0) {
+            if (isPartialPeriodsOnly) {
+              // Single-lesson / partial-period register (e.g. Arbor 13:30-14:10 P6 only): scope strictly to recorded period(s), NEVER whole-day out!
+              cls.periodsOut = outPeriods.filter(p => !inPeriods.includes(p)).sort((a, b) => a - b);
+              if (cls.periodsOut.length > 0 && !isAuthorisedWaiveCategory(cls.cat)) {
+                cls.cat = 'ELSEWHERE';
+              } else if (cls.periodsOut.length === 0 && isWholeDayOutCategory(cls.cat)) {
+                cls.cat = 'IN';
+                cls.am = '/';
+              }
+            } else if (inPeriods.length > 0 && outPeriods.length > 0) {
               // Pupil was IN school for some periods and OUT for others on this date!
               const hasAmPeriods = [1, 2, 3].some(p => pParsedMap.has(p));
               const hasPmPeriods = [4, 5, 6].some(p => pParsedMap.has(p));
@@ -43226,6 +43414,7 @@ initPaperworkSection();
           byDate[dIso][String(pn)] = sanitiseSingleRegRecord({
             ...cls,
             periods: periodsObj,
+            ...(isPartialPeriodsOnly ? { partialPeriodsOnly: true } : {}),
             source,
             updatedAt: new Date().toISOString()
           }, roster);
@@ -43472,7 +43661,8 @@ initPaperworkSection();
       const pSlots = pupilSlotsForDay(n, w, day, times, roster);
       if (!pSlots.length) return;
 
-      const wholeOut = isWholeDayOutCategory(rec.cat) || (rec.cat === 'PART_TIME' && (!rec.periodsOut || !rec.periodsOut.length));
+      const isPartialOnly = !!rec.partialPeriodsOnly;
+      const wholeOut = !isPartialOnly && (isWholeDayOutCategory(rec.cat) || (rec.cat === 'PART_TIME' && (!rec.periodsOut || !rec.periodsOut.length)));
       const waiveSlot = isAuthorisedWaiveCategory(rec.cat);
       const specPeriods = new Set(Array.isArray(rec.periodsOut) ? rec.periodsOut : []);
 
@@ -43482,6 +43672,7 @@ initPaperworkSection();
       else inCount++;
 
       pSlots.forEach(s => {
+        if (isPartialOnly && (!rec.periods || !Object.prototype.hasOwnProperty.call(rec.periods, String(s.p)))) return;
         const tk = [s.w, s.day, s.p, n].join('|');
         const existingTally = tallies[tk];
         const slotIsOut = wholeOut || specPeriods.has(s.p);
@@ -43572,8 +43763,41 @@ initPaperworkSection();
     if (!parsed || !parsed.ok) return { ok: false, msg: 'No matching class pupil attendance marks found. Check Privacy Shield is OFF when matching local names.' };
     if (!opts.skipUndo) saveTriUndoSnapshot('Imported register (' + parsed.datesCount + ' date(s))');
     const st = readRegAttendanceStore();
+    const roster = buildRoster();
     Object.entries(parsed.byDate).forEach(([dIso, pMap]) => {
-      st.days[dIso] = { ...(st.days[dIso] || {}), ...pMap };
+      const prevDay = { ...(st.days[dIso] || {}) };
+      Object.entries(pMap || {}).forEach(([pnStr, inc]) => {
+        const prev = prevDay[pnStr];
+        if (prev && inc && inc.partialPeriodsOnly) {
+          // Non-destructive period merge: update only the imported lesson period(s) without wiping morning/earlier periods!
+          const mergedPeriods = { ...(prev.periods || {}), ...(inc.periods || {}) };
+          const outSet = new Set(Array.isArray(prev.periodsOut) ? prev.periodsOut : []);
+          Object.entries(inc.periods || {}).forEach(([pKey, pCode]) => {
+            const pNum = +pKey;
+            const pCls = classifyRegisterMarkCell(pCode);
+            if (pCls.valid && (isWholeDayOutCategory(pCls.cat) || pCls.cat === 'PART_TIME')) outSet.add(pNum);
+            else if (pCls.valid) outSet.delete(pNum);
+          });
+          const nextOut = Array.from(outSet).sort((a, b) => a - b);
+          const keepFullDay = !prev.partialPeriodsOnly;
+          let nextCat = keepFullDay ? prev.cat : (isAuthorisedWaiveCategory(inc.cat) && nextOut.length ? inc.cat : (nextOut.length ? 'ELSEWHERE' : 'IN'));
+          if (keepFullDay && prev.cat === 'IN' && nextOut.length > 0) nextCat = isAuthorisedWaiveCategory(inc.cat) ? inc.cat : 'ELSEWHERE';
+          prevDay[pnStr] = sanitiseSingleRegRecord({
+            ...prev,
+            cat: nextCat,
+            whereTag: prev.whereTag || inc.whereTag || '',
+            minsLate: Math.max(prev.minsLate || 0, inc.minsLate || 0),
+            periods: mergedPeriods,
+            periodsOut: nextOut,
+            partialPeriodsOnly: !keepFullDay,
+            source: inc.source || prev.source,
+            updatedAt: inc.updatedAt || new Date().toISOString()
+          }, roster);
+        } else {
+          prevDay[pnStr] = inc;
+        }
+      });
+      st.days[dIso] = prevDay;
     });
     st.cfg.lastVerifiedIso = new Date().toISOString();
     if (opts.watchedFileMeta) st.cfg.watchedFileMeta = opts.watchedFileMeta;
