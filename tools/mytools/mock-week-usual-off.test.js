@@ -33,7 +33,6 @@ let fails = 0; const check = (n, g, w) => { const ok = JSON.stringify(g) === JSO
     ['Wednesday P1 · Off timetable · English mock', 'Off timetable · mock week', 'English mock, usual lesson not running', ['P1OFF', 'P2OFF'], 'Period 1 · Off timetable · English mock (mock week)']);
   check('Wed 9 P1: line says pupils are off timetable; usual Open lesson tucked away, no mock page button', [/^Pupils are off timetable for this session\. Room brief, register and tallies still list the usual class \(/.test(p1.line), p1.usual, p1.open], [true, false, '']);
   check('Wed 9: panel marks the mock and the debrief off timetable', [p1.panel.includes('P1 · All groups English · mock · off timetable'), p1.data.days['2026-12-09'].filter(r => r.p === 2).map(r => r.kind + '|' + r.who)], [true, ['debrief|All groups English']]);
-  console.log('panel at P1: ' + JSON.stringify(p1.panel));
   const p3 = await at('2026-12-09T11:10:00Z');
   check('Wed 9 P3 is the usual GROW PSHE, as a topic check', [p3.title, p3.open, p3.openFirst, p3.usual, p3.usualTop], ['Wednesday P3 · ▲ GROW PSHE', ['Open mock week page', 'GROW_PSHE_Topic_Check.html'], true, false, true]);
   check('Wed 9: strip follows the usual afternoon', p3.chips, 'P1OFF P2OFF P3PSHE P4SCI P5ART P6ICT');
@@ -56,6 +55,7 @@ let fails = 0; const check = (n, g, w) => { const ok = JSON.stringify(g) === JSO
   const m3 = await at('2026-12-14T11:10:00Z');
   check('Mon 14 P3 is the usual BUILD Science: Rock Detective', [m3.title, m3.open], ['Monday P3 · ◆ BUILD Science', ['Open mock week page', 'BUILD_Rock_Detective_Escape.html']]);
   check('Mon 14: strip follows the usual afternoon', m3.chips, 'P1OFF P2OFF P3SCI P4SCI P5ART P6ART');
+  check('Mon 14 P3 row also links Board Club, Class Showdown and Brain Blizzard', m3.panelLinks.some(l => l.join('|') === 'Open file|Pupil page (to share)|Board Club (led from the board)|Class Showdown (whole class)|Brain Blizzard quiz (whole class)'), true);
   const m5 = await at('2026-12-14T13:00:00Z');
   check('Mon 14 P5 is BUILD Art topic check, tallies for this group as usual', [m5.title, /Room brief and tallies are for this group as usual\./.test(m5.line)], ['Monday P5 · ◆ BUILD Art', true]);
   const m6 = await at('2026-12-14T13:50:00Z');
