@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<meta name="robots" content="noindex, nofollow">
+<title>Brain Blizzard</title>
+<style>
+:root{--ink:#1d2430;--soft:#56606e;--line:#cfd5dc;--red:#a4161a;--green:#1f6f4a;--gold:#b7791f;--card:#fffdf8;--fs:24px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:var(--fs)/1.4 Verdana,Tahoma,Arial,sans-serif;color:var(--ink);background:#0f3d2e;display:flex;flex-direction:column}
+body.big{--fs:30px}
+header{display:flex;align-items:center;gap:12px;padding:8px 18px;background:#0a2a20;color:#fff;flex-wrap:wrap}
+header h1{font-size:.85em;margin:0 auto 0 0}
+header button,header select{font:inherit;font-size:.65em;padding:6px 12px;border-radius:8px;border:2px solid #fff;background:transparent;color:#fff;cursor:pointer;min-height:40px}
+header select option{color:#000}
+#board{flex:1;display:flex;align-items:center;justify-content:center;padding:18px}
+.slide{background:var(--card);border-radius:20px;border:6px solid var(--gold);padding:26px 34px;max-width:1150px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.kicker{color:var(--red);font-weight:bold;text-transform:uppercase;letter-spacing:.06em;font-size:.7em;margin:0 0 6px}
+.slide h2{margin:0 0 12px;font-size:1.5em}
+.qtext{font-size:1.25em;font-weight:bold;margin:6px 0 16px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.opt{border:3px solid var(--line);border-radius:14px;padding:10px 16px;background:#fff;font-size:1em}
+.opt b{color:var(--red);margin-right:8px}
+.opt.right{border-color:var(--green);background:#e3f3ea;font-weight:bold}
+.ans{margin-top:16px;padding:12px 16px;border-radius:12px;background:#e3f3ea;border:3px solid var(--green)}
+.ans .why{font-size:.8em;margin-top:6px;color:#234}
+.teams{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.teams .lbl{font-size:.7em;color:var(--soft);font-weight:bold}
+button.team{font:inherit;font-size:.75em;padding:8px 14px;border-radius:12px;border:3px solid var(--line);background:#fff;cursor:pointer;min-height:48px}
+button.team.on{border-color:var(--green);background:#e3f3ea;font-weight:bold}
+button.team.joker::after{content:" 🃏×2"}
+table.scores{border-collapse:collapse;width:100%;margin:10px 0;font-size:.85em}
+table.scores td,table.scores th{border:2px solid var(--line);padding:8px 12px;text-align:left}
+table.scores th{background:#f3efe2}
+.note{font-size:.65em;color:var(--soft)}
+footer{display:flex;gap:10px;padding:10px 18px;background:#0a2a20;align-items:center;flex-wrap:wrap}
+footer button{font:inherit;font-size:.7em;padding:10px 20px;border-radius:10px;border:2px solid #fff;background:transparent;color:#fff;cursor:pointer;min-height:50px;font-weight:bold}
+footer button.main{background:var(--gold);border-color:var(--gold)}
+footer .spacer{flex:1}
+footer .tally{color:#fff;font-size:.62em}
+input.tname{font:inherit;font-size:.8em;padding:6px 10px;border-radius:8px;border:2px solid var(--line);width:14em}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="ttl"></h1>
+  <select id="level" aria-label="Group"></select>
+  <button type="button" id="bigBtn">Aa bigger</button>
+</header>
+<div id="board"><div class="slide" id="slide"></div></div>
+<footer>
+  <button type="button" id="backBtn">◀ Back</button>
+  <span class="tally" id="tally"></span>
+  <span class="spacer"></span>
+  <button type="button" id="revealBtn">Reveal answer</button>
+  <button type="button" id="nextBtn" class="main">Next ▶</button>
+</footer>
+<script id="quiz-cfg" type="application/json">{"title":"Brain Blizzard","kicker":"Class quiz for everyone · whiteboards ready","rules":["The adult picks the teams of two or three. Agree an answer, write the letter on your whiteboard, and hold it up when the adult says. No shouting out.","Every team has a writer and a checker. Swap jobs each round. Joining late? Sit with a team and be the checker first.","Each team has one Joker for the whole quiz. Use it at the start of a round to double that round.","The board keeps the score. Best round and best comeback get a cheer too."],"jokes":[["Why did the scarecrow win a prize?","He was outstanding in his field."],["What do you call a snowman in summer?","A puddle."],["Why can't you give a balloon to a snow queen?","She will let it go."],["What do you call a bear with no teeth?","A gummy bear."]],"rounds":[{"title":"Emoji puzzles","blurb":"Each row of pictures is a thing you know. Say it out loud quietly in your team. Which is it?","qs":[{"q":"🌧️ + 🎀 = ?","opts":["Rainbow","Raincoat","Snowball"],"a":0,"why":"Rain + bow = rainbow."},{"q":"⭐ + 🐟 = ?","opts":["Goldfish","Starfish","Jellyfish"],"a":1,"why":"Star + fish = starfish."},{"q":"🦶 + ⚽ = ?","opts":["Handball","Basketball","Football"],"a":2,"why":"Foot + ball = football."},{"q":"☀️ + 🌼 = ?","opts":["Sunflower","Sunshine","Daisy chain"],"a":0,"why":"Sun + flower = sunflower."},{"q":"🔥 + 🚒 + 👨 = ?","opts":["Campfire","Firefighter","Fireworks"],"a":1,"why":"Fire, fire engine, person: a firefighter."}]},{"title":"Amazing animals","blurb":"Record breakers from the animal world.","qs":[{"q":"Which is the fastest land animal?","opts":["Lion","Cheetah","Horse"],"a":1,"why":"A cheetah can sprint at about 100 km per hour."},{"q":"Which is the tallest animal?","opts":["Giraffe","Elephant","Ostrich"],"a":0,"why":"A giraffe can be over 5 metres tall."},{"q":"Which is the biggest animal that has ever lived?","opts":["African elephant","A big dinosaur","Blue whale"],"a":2,"why":"The blue whale is bigger than any dinosaur we know."},{"q":"How many hearts does an octopus have?","opts":["One","Two","Three"],"a":2,"why":"An octopus has three hearts."},{"q":"Which bird cannot fly?","opts":["Penguin","Robin","Owl"],"a":0,"why":"Penguins cannot fly, but they are superb swimmers."}]},{"title":"Higher or lower?","blurb":"Is the real number higher or lower than the one on the board? Write H or L.","qs":[{"q":"A spider has 6 legs. Higher or lower?","opts":["Higher","Lower"],"a":0,"why":"Higher. A spider has 8 legs."},{"q":"There are 50 minutes in an hour. Higher or lower?","opts":["Higher","Lower"],"a":0,"why":"Higher. There are 60."},{"q":"A football team has 12 players on the pitch. Higher or lower?","opts":["Higher","Lower"],"a":1,"why":"Lower. There are 11."},{"q":"There are 5 days in a week. Higher or lower?","opts":["Higher","Lower"],"a":0,"why":"Higher. There are 7."},{"q":"A year has 400 days. Higher or lower?","opts":["Higher","Lower"],"a":1,"why":"Lower. A year has 365 days, or 366 in a leap year."}]},{"title":"Odd one out","blurb":"Two belong together. One does not. Be ready to say why.","qs":[{"q":"Which is the odd one out?","opts":["🍎 Apple","🥕 Carrot","🍌 Banana"],"a":1,"why":"A carrot is a vegetable. The others are fruit."},{"q":"Which is the odd one out?","opts":["🎸 Guitar","🥁 Drum","🎨 Paintbrush"],"a":2,"why":"A paintbrush is for art. The others make music."},{"q":"Which is the odd one out?","opts":["🚲 Bike","🚗 Car","🚌 Bus"],"a":0,"why":"A bike has no engine. You could also say it has two wheels."},{"q":"Which is the odd one out?","opts":["Triangle","Square","Circle"],"a":2,"why":"A circle has no straight sides or corners."},{"q":"Which is the odd one out?","opts":["🧤 Gloves","🩴 Flip-flops","🧣 Scarf"],"a":1,"why":"Flip-flops are for hot days. The others keep you warm."}]},{"title":"Strange but true?","blurb":"Some of these are true and some are made up. Write T or F.","qs":[{"q":"Honey can last for thousands of years without going off.","opts":["True","False"],"a":0,"why":"True. Honey found in very old tombs was still safe to eat."},{"q":"A snail can sleep for three years.","opts":["True","False"],"a":0,"why":"True. Some snails can sleep that long when it is very dry."},{"q":"Bananas grow under the ground.","opts":["True","False"],"a":1,"why":"False. Bananas grow in bunches on tall plants."},{"q":"Your nose and ears keep changing shape as you get older.","opts":["True","False"],"a":0,"why":"True. They slowly get longer over a lifetime."},{"q":"Goldfish only remember things for three seconds.","opts":["True","False"],"a":1,"why":"False. Goldfish can remember things for months."}]}]}</script>
+<script>
+(function(){
+'use strict';
+var CFG = JSON.parse(document.getElementById('quiz-cfg').textContent);
+var $ = function(id){ return document.getElementById(id); };
+function el(tag, a, kids){ var e = document.createElement(tag); for (var k in (a || {})) { if (k === 'text') e.textContent = a[k]; else e.setAttribute(k, a[k]); } (kids || []).forEach(function(c){ if (c) e.append(c); }); return e; }
+var level = CFG.levels ? CFG.levels[0] : null;
+var teams = (CFG.teams || ['Team Star', 'Team Bell', 'Team Holly', 'Team Frost']).map(function(n){ return { name: n, on: true, joker: null, pts: {} }; });
+var steps = [], at = 0, revealed = {}, got = {};
+function rounds(){ return CFG.rounds.map(function(r){ return r.byLevel ? Object.assign({}, r, { qs: r.byLevel[level] }) : r; }); }
+function plan(){
+  steps = [{ k: 'setup' }];
+  rounds().forEach(function(r, ri){
+    steps.push({ k: 'round', r: ri });
+    r.qs.forEach(function(q, qi){ steps.push({ k: 'q', r: ri, q: qi }); });
+    steps.push({ k: 'roundEnd', r: ri });
+  });
+  steps.push({ k: 'final' });
+}
+function live(){ return teams.filter(function(t){ return t.on; }); }
+function pts(t){ var s = 0; for (var k in t.pts) s += t.pts[k]; return s; }
+function roundPts(t, ri){ var s = 0; for (var k in t.pts) if (k.split(':')[0] == ri) s += t.pts[k]; return s; }
+function award(t, ri, qi, on){
+  var key = ri + ':' + qi;
+  if (on) t.pts[key] = (t.joker === ri ? 2 : 1); else delete t.pts[key];
+}
+function tally(){ $('tally').textContent = live().map(function(t){ return t.name + ' ' + pts(t); }).join('   ·   '); }
+function show(){
+  var s = steps[at], slide = $('slide'), R = rounds();
+  slide.replaceChildren();
+  $('revealBtn').classList.add('hide');
+  $('backBtn').disabled = at === 0;
+  $('nextBtn').textContent = 'Next ▶';
+  if (s.k === 'setup') {
+    slide.append(el('p', { class: 'kicker', text: CFG.kicker || 'Class quiz' }), el('h2', { text: CFG.title }));
+    (CFG.rules || []).forEach(function(r){ slide.append(el('p', { text: '• ' + r })); });
+    var box = el('div', { class: 'teams' }, [el('span', { class: 'lbl', text: 'Teams (tap to switch a team off, type to rename):' })]);
+    teams.forEach(function(t){
+      var inp = el('input', { class: 'tname', value: t.name, 'aria-label': 'Team name' });
+      inp.addEventListener('input', function(){ t.name = inp.value || 'Team'; tally(); });
+      var tog = el('button', { type: 'button', class: 'team' + (t.on ? ' on' : ''), text: t.on ? 'In' : 'Off' });
+      tog.addEventListener('click', function(){ t.on = !t.on; show(); });
+      box.append(el('span', {}, [inp, document.createTextNode(' '), tog]));
+    });
+    slide.append(box);
+    $('nextBtn').textContent = 'Start the quiz ▶';
+  }
+  if (s.k === 'round') {
+    var r = R[s.r];
+    slide.append(el('p', { class: 'kicker', text: 'Round ' + (s.r + 1) + ' of ' + R.length }), el('h2', { text: r.title }));
+    if (r.blurb) slide.append(el('p', { text: r.blurb }));
+    var jb = el('div', { class: 'teams' }, [el('span', { class: 'lbl', text: 'Joker (doubles this round, once per quiz):' })]);
+    live().forEach(function(t){
+      var used = t.joker !== null && t.joker !== s.r;
+      var b = el('button', { type: 'button', class: 'team' + (t.joker === s.r ? ' on joker' : ''), text: t.name + (used ? ' (used)' : '') });
+      if (used) b.disabled = true;
+      b.addEventListener('click', function(){ t.joker = t.joker === s.r ? null : s.r; show(); });
+      jb.append(b);
+    });
+    slide.append(jb);
+  }
+  if (s.k === 'q') {
+    var rq = R[s.r], q = rq.qs[s.q], key = s.r + ':' + s.q;
+    slide.append(el('p', { class: 'kicker', text: rq.title + ' · question ' + (s.q + 1) + ' of ' + rq.qs.length }), el('p', { class: 'qtext', text: q.q }));
+    if (q.opts) {
+      var g = el('div', { class: 'opts' });
+      q.opts.forEach(function(o, i){ g.append(el('div', { class: 'opt' + (revealed[key] && i === q.a ? ' right' : '') }, [el('b', { text: 'ABCD'[i] }), document.createTextNode(o)])); });
+      slide.append(g);
+    }
+    if (revealed[key]) {
+      slide.append(el('div', { class: 'ans' }, [el('div', { text: 'Answer: ' + (q.opts ? 'ABCD'[q.a] + ' · ' + q.opts[q.a] : q.ans) }), q.why ? el('div', { class: 'why', text: q.why }) : null]));
+      var tb = el('div', { class: 'teams' }, [el('span', { class: 'lbl', text: 'Tap every team that got it:' })]);
+      live().forEach(function(t){
+        var on = !!t.pts[key];
+        var b = el('button', { type: 'button', class: 'team' + (on ? ' on' : '') + (t.joker === s.r ? ' joker' : ''), text: t.name });
+        b.addEventListener('click', function(){ award(t, s.r, s.q, !t.pts[key]); show(); });
+        tb.append(b);
+      });
+      slide.append(tb);
+    } else {
+      slide.append(el('p', { class: 'note', text: 'Teams agree, write the answer on the whiteboard, and hold it up when the adult says.' }));
+      $('revealBtn').classList.remove('hide');
+    }
+  }
+  if (s.k === 'roundEnd') {
+    var re = R[s.r];
+    slide.append(el('p', { class: 'kicker', text: 'End of round ' + (s.r + 1) }), el('h2', { text: re.title + ': scores' }));
+    var t = el('table', { class: 'scores' }, [el('tr', {}, [el('th', { text: 'Team' }), el('th', { text: 'This round' }), el('th', { text: 'Total' })])]);
+    live().forEach(function(tm){ t.append(el('tr', {}, [el('td', { text: tm.name + (tm.joker === s.r ? ' 🃏' : '') }), el('td', { text: String(roundPts(tm, s.r)) }), el('td', { text: String(pts(tm)) })])); });
+    slide.append(t);
+  }
+  if (s.k === 'final') {
+    var L = live().slice().sort(function(a, b){ return pts(b) - pts(a); });
+    slide.append(el('p', { class: 'kicker', text: 'Final scores' }), el('h2', { text: '🎉 ' + (L.length && L.filter(function(x){ return pts(x) === pts(L[0]); }).length > 1 ? 'It is a draw at the top!' : (L[0] ? L[0].name + ' win the quiz!' : '')) }));
+    var ft = el('table', { class: 'scores' }, [el('tr', {}, [el('th', { text: 'Team' }), el('th', { text: 'Total' }), el('th', { text: 'Best round' })])]);
+    L.forEach(function(tm){
+      var best = 0, bi = 0; R.forEach(function(_, ri){ var v = roundPts(tm, ri); if (v > best) { best = v; bi = ri; } });
+      ft.append(el('tr', {}, [el('td', { text: tm.name }), el('td', { text: String(pts(tm)) }), el('td', { text: best ? R[bi].title + ' (' + best + ')' : '—' })]));
+    });
+    slide.append(ft);
+    if (CFG.jokes) {
+      var jk = el('div');
+      CFG.jokes.forEach(function(j, i){
+        var b = el('button', { type: 'button', class: 'team', text: '🎁 Cracker joke ' + (i + 1) });
+        b.addEventListener('click', function(){ b.replaceWith(el('p', { text: j[0] + ' … ' + j[1] })); });
+        jk.append(b, document.createTextNode(' '));
+      });
+      slide.append(el('p', { class: 'lbl note', text: 'One cracker joke for every team:' }), jk);
+    }
+    $('nextBtn').textContent = 'Start again';
+  }
+  tally();
+  window.__quiz.step = s;
+}
+$('revealBtn').onclick = function(){ var s = steps[at]; revealed[s.r + ':' + s.q] = true; show(); };
+$('nextBtn').onclick = function(){
+  if (steps[at].k === 'final') { teams.forEach(function(t){ t.pts = {}; t.joker = null; }); revealed = {}; at = 0; show(); return; }
+  if (steps[at].k === 'q' && !revealed[steps[at].r + ':' + steps[at].q]) { revealed[steps[at].r + ':' + steps[at].q] = true; show(); return; }
+  at = Math.min(at + 1, steps.length - 1); show();
+};
+$('backBtn').onclick = function(){ at = Math.max(0, at - 1); show(); };
+$('bigBtn').onclick = function(){ document.body.classList.toggle('big'); };
+document.addEventListener('keydown', function(e){ if (e.target.tagName === 'INPUT') return; if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); $('nextBtn').click(); } if (e.key === 'ArrowLeft') $('backBtn').click(); });
+$('ttl').textContent = CFG.title; document.title = CFG.title;
+var sel = $('level');
+if (CFG.levels) { CFG.levels.forEach(function(l){ sel.append(el('option', { value: l, text: (CFG.levelNames && CFG.levelNames[l]) || l })); }); sel.onchange = function(){ level = sel.value; revealed = {}; teams.forEach(function(t){ t.pts = {}; t.joker = null; }); plan(); at = 0; show(); }; }
+else sel.classList.add('hide');
+window.__quiz = { cfg: CFG, teams: teams, steps: function(){ return steps; } };
+plan(); show();
+})();
+</script>
+</body>
+</html>
