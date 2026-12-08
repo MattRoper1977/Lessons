@@ -1239,6 +1239,38 @@ button.mbm-bridge-name:hover{text-decoration:underline;color:var(--accent)}
   padding:6px 8px;border-radius:8px;background:var(--bg);border:1px solid var(--line);
 }
 </style>
+<style id="mbmTidyGuidesStyle">
+.mbm-howto{
+  display:grid;gap:5px;margin:6px 0 8px;padding:9px 12px;border-radius:10px;
+  border:1.5px solid var(--line);background:var(--soft);color:var(--ink);
+  font-size:13.5px;line-height:1.45;
+}
+.mbm-howto-title{font-weight:750;font-size:13.5px;color:var(--accent);margin:0 0 1px}
+.mbm-howto-row{display:flex;align-items:flex-start;gap:8px}
+.mbm-step-num{
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 21px;
+  width:21px;height:21px;border-radius:999px;margin-top:1px;
+  background:var(--accent);color:var(--bg);font-size:12px;font-weight:800;
+}
+body.hc .mbm-step-num{background:var(--ink);color:var(--bg);border:1px solid var(--bg)}
+.mbm-tidy-drawer{
+  margin:8px 0 0;padding:7px 11px;border-radius:10px;
+  border:1.5px solid var(--line);background:var(--soft);color:var(--ink);
+}
+.mbm-tidy-drawer>summary{
+  cursor:pointer;font-weight:700;font-size:13.5px;min-height:36px;
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px;list-style:none;
+}
+.mbm-tidy-drawer>summary::-webkit-details-marker{display:none}
+.mbm-tidy-drawer>summary::before{content:"▸";font-size:13px;color:var(--accent);transition:transform .15s ease}
+.mbm-tidy-drawer[open]>summary::before{transform:rotate(90deg)}
+.mbm-feat-list{display:grid;gap:7px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.mbm-feat-row{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;
+  padding:5px 7px;border-radius:8px;background:var(--bg);border:1px solid var(--line);
+}
+.mbm-feat-desc{flex:1 1 240px;font-size:13px;line-height:1.4;color:var(--ink)}
+</style>
 
 <style id="mbmCockpitAlignmentCss">
 /* === Class Tools Cockpit Alignment: Daylight Paper & Console Dark Tokens === */
@@ -2209,26 +2241,48 @@ body.hc #mbmMockTTOpen{background:#000;color:#fff;border:2px solid #fff}
   <div id="aaaPostReg940Strip" class="aaa-reg940-strip noprint" role="region" aria-labelledby="aaaPostReg940Heading">
     <div class="aaa-reg940-head">
       <div>
-        <strong id="aaaPostReg940Heading" style="font-size:14.5px">🕘 Live Registers-By-Date Bridge &amp; Intraday Verifier (No Report Download Needed)</strong>
-        <div id="aaaPostReg940Summary" class="c2-small" style="margin-top:2px">Open your Registers By Date tab on this PC, press <b>Ctrl+A, Ctrl+C</b> anytime during the day (09:40, Lunch PM, EOD), and switch back here — My tools reads the live grid (or <b>Ctrl+S</b> saved <code>.html</code>) to keep Morning Roll, Afternoon Changes &amp; Catch-Ups verified.</div>
+        <strong id="aaaPostReg940Heading" style="font-size:14.5px">🕘 Live Registers-By-Date Bridge &amp; Intraday Verifier</strong>
+        <div id="aaaPostReg940Summary" class="c2-small" style="margin-top:2px">Keeps Morning Roll, Afternoon Changes &amp; Returning Slips verified from your open browser register tab — no report download needed.</div>
       </div>
       <span id="aaaPostReg940Badge" class="pill">Closes 09:40</span>
     </div>
+    <div class="mbm-howto" aria-label="How to use the live register bridge">
+      <div class="mbm-howto-row"><span class="mbm-step-num">1</span><span>Open your school <b>Registers By Date</b> tab (click <b>↗ Open Register &amp; Copy</b> once linked) and take the register as normal.</span></div>
+      <div class="mbm-howto-row"><span class="mbm-step-num">2</span><span>Press <b>Ctrl+A</b> then <b>Ctrl+C</b> on the register page (or click the <b>Register Watcher</b> browser icon if installed), then return to this tab.</span></div>
+      <div class="mbm-howto-row"><span class="mbm-step-num">3</span><span>With <b>⚡ Auto-catch on tab return</b> ticked, marks verify automatically — or click <b>📋 Paste &amp; Verify Register</b> (use <b>✅ Today Roll / P1–P6</b> to edit marks directly).</span></div>
+    </div>
     <div class="aaa-reg940-acts">
       <button type="button" id="aaaOpenRegPortalBtn" hidden title="Open your saved Registers By Date page and arm 1-click copy import">↗ Open Register &amp; Copy</button>
-      <button type="button" id="aaaSetRegPortalInlineBtn" title="Paste your school Register link (or Google/OneDrive attendance sheet link)">🔗 Link Register URL</button>
       <button type="button" class="primary" id="aaaPasteReg940Btn" title="Read copied Registers By Date screen (HTML grid or text) straight from clipboard — or press Ctrl+V anywhere">📋 Paste &amp; Verify Register (Ctrl+V)</button>
-      <button type="button" class="primary" id="aaaPastRegQuickBtn" title="Quickly fill in or backfill registers for previous lessons and previous school days">📅 Past Days &amp; Lessons Register</button>
       <button type="button" id="aaaQuickRoll940Btn" title="Open today's visual roll call &amp; P1–P6 period tagger">✅ Today Roll / P1–P6</button>
-      <button type="button" id="aaaLoadRegFileBtn" title="Import saved Registers By Date webpage (.html) or attendance sheet (.csv, .tsv, .xlsx)">📂 Load Saved Page (.html / .csv / .xlsx)</button>
-      <button type="button" id="aaaWatchRegFolderBtn" title="Watch Downloads folder so Ctrl+S saved register pages (.html) or exports auto-sync every 20s">👁️ Watch Folder</button>
-      <button type="button" id="aaaOpenTriangulatorBtn" title="Cross-check previous dates across AM/PM/period marks, tallies, interventions &amp; pauses">🕵️ Triangulate Dates</button>
+      <button type="button" id="aaaPastRegQuickBtn" title="Quickly fill in or backfill registers for previous lessons and previous school days">📅 Past Days &amp; Lessons</button>
       <button type="button" class="primary" id="aaaOpenReturningSlipsBtn" hidden title="Print 5-minute arrival catch-up slips only for pupils confirmed IN today who missed earlier work">🎒 Returning Today Slips</button>
       <label class="c2-small" style="display:inline-flex;align-items:center;gap:5px;margin-left:2px;cursor:pointer;font-weight:600" title="When you press Ctrl+A, Ctrl+C on your register tab and click back onto My tools, automatically read and verify new marks">
         <input type="checkbox" id="aaaAutoCatchFocusChk" checked> ⚡ Auto-catch on tab return
       </label>
-      <input type="file" id="aaaLoadRegFileInput" accept=".html,.htm,.csv,.tsv,.txt,.xlsx,text/html,text/csv,text/tab-separated-values,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
     </div>
+    <details class="mbm-tidy-drawer">
+      <summary>⚙️ Register link setup, saved file import &amp; watched subfolder</summary>
+      <div class="mbm-feat-list">
+        <div class="mbm-feat-row">
+          <button type="button" id="aaaSetRegPortalInlineBtn" title="Paste your school Register link (or Google/OneDrive attendance sheet link)">🔗 Link Register URL</button>
+          <span class="mbm-feat-desc"><b>One-time shortcut:</b> Save your school register page link strictly on this computer so <b>↗ Open Register &amp; Copy</b> appears above.</span>
+        </div>
+        <div class="mbm-feat-row">
+          <button type="button" id="aaaLoadRegFileBtn" title="Import saved Registers By Date webpage (.html) or attendance sheet (.csv, .tsv, .xlsx)">📂 Load Saved Page (.html / .csv / .xlsx)</button>
+          <span class="mbm-feat-desc"><b>Manual file import:</b> Press <b>Ctrl+S</b> on your open register tab to save the webpage as <code>.html</code> (or export <code>.csv</code> / <code>.xlsx</code>), then pick that file here.</span>
+        </div>
+        <div class="mbm-feat-row">
+          <button type="button" id="aaaWatchRegFolderBtn" title="Watch a subfolder inside Downloads so Ctrl+S saved register pages (.html) or exports auto-sync every 20s">👁️ Watch Register Subfolder</button>
+          <span class="mbm-feat-desc"><b>Auto-watch folder:</b> Create a subfolder inside Downloads (e.g. <code>Downloads\School_Bridge</code> — never pick top-level <code>Downloads</code>) and save <code>Ctrl+S</code> pages there to auto-import every 20s.</span>
+        </div>
+        <div class="mbm-feat-row">
+          <button type="button" id="aaaOpenTriangulatorBtn" title="Cross-check previous dates across AM/PM/period marks, tallies, interventions &amp; pauses">🕵️ Triangulate Dates</button>
+          <span class="mbm-feat-desc"><b>Audit past dates:</b> Compare AM/PM register marks against lesson tallies, interventions, and pauses across previous weeks.</span>
+        </div>
+      </div>
+      <input type="file" id="aaaLoadRegFileInput" accept=".html,.htm,.csv,.tsv,.txt,.xlsx,text/html,text/csv,text/tab-separated-values,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+    </details>
     <div id="aaaInlinePortalSetupWrap" hidden style="display:grid;gap:6px;margin-top:4px;padding:8px;border:1.5px dashed var(--accent);border-radius:8px;background:var(--soft)">
       <label for="aaaInlinePortalUrlInp" class="c2-small" style="font-weight:700">Paste your school’s <i>Registers By Date</i> link (or a Google Sheet / OneDrive attendance link) — saved strictly on this PC:</label>
       <div class="row" style="margin:0;align-items:center">
@@ -2657,13 +2711,15 @@ body.hc #mbmMockTTOpen{background:#000;color:#fff;border:2px solid #fff}
       </div>
     </div>
 
-    <p class="hint" id="aaaFolderDeviceHint">Folder links stay on the device where you made them. On a phone, use <b>Open files</b> or <b>Load school sync</b>. On the school PC, pick a folder <em>inside</em> Documents, not Documents itself.</p>
+    <div class="mbm-howto" id="aaaFolderDeviceHint" aria-label="How to attach a local or synced cloud folder">
+      <div class="mbm-howto-row"><span class="mbm-step-num">1</span><span>Choose a folder tab above (<b>🔵 My School Cloud</b> or <b>🤝 Shared Cloud folder</b>). Folder links stay strictly on this device.</span></div>
+      <div class="mbm-howto-row"><span class="mbm-step-num">2</span><span>Click <b>Attach folder (live read &amp; edit)</b> and open a <b>subfolder</b> inside your synced OneDrive or Documents — never pick top-level <code>Documents</code>, <code>Desktop</code>, or <code>Downloads</code> directly (browsers block top-level OS folders).</span></div>
+      <div class="mbm-howto-row"><span class="mbm-step-num">3</span><span>Click any file in the list below to preview or edit in place, or use <b>📱 Open files</b> when working on a phone.</span></div>
+    </div>
     <div class="aaa-cloud-bar" role="group" aria-label="Attached folder connection controls">
       <button type="button" class="primary" id="aaaAttachSchoolCloudBtn">Attach folder (live read &amp; edit)</button>
       <button type="button" class="primary" id="aaaReconnectCloudBtn" hidden>Reconnect folder</button>
       <button type="button" id="aaaMobileFilesBtn" title="Android &amp; mobile-safe multi-file picker: works directly with cloud apps and Downloads without triggering folder safety blocks">📱 Open files (Phone / Cloud app)</button>
-      <button type="button" id="aaaFallbackCloudBtn" title="Opens any folder even if the browser blocks live-sync due to Windows system files">📂 Open folder with system files</button>
-      <button type="button" id="aaaPickEditableFilesBtn" title="Select individual files inside any protected/system folder to view and edit live">📄 Attach editable files</button>
       <button type="button" id="aaaRefreshCloudBtn" hidden>Refresh</button>
       <button type="button" id="aaaNewCloudFileBtn" hidden>+ New file</button>
       <button type="button" id="aaaUploadToCloudBtn" hidden>⬆️ Add files here</button>
@@ -2674,11 +2730,30 @@ body.hc #mbmMockTTOpen{background:#000;color:#fff;border:2px solid #fff}
       <input type="file" id="aaaFallbackCloudInput" webkitdirectory multiple hidden>
       <input type="file" id="aaaUploadToCloudInput" multiple hidden>
     </div>
+    <details class="mbm-tidy-drawer">
+      <summary>🛠️ Browser said &ldquo;contains system files&rdquo;? Other ways to open files</summary>
+      <div class="mbm-feat-list">
+        <div class="mbm-feat-row">
+          <button type="button" id="aaaFallbackCloudBtn" title="Opens any folder even if the browser blocks live-sync due to Windows system files">📂 Open folder with system files</button>
+          <span class="mbm-feat-desc"><b>Read whole protected folder:</b> Opens every file inside a redirected <code>Documents</code> or root cloud folder in read/snapshot mode when standard live-folder access is blocked.</span>
+        </div>
+        <div class="mbm-feat-row">
+          <button type="button" id="aaaPickEditableFilesBtn" title="Select individual files inside any protected/system folder to view and edit live">📄 Attach editable files</button>
+          <span class="mbm-feat-desc"><b>Live-edit individual files:</b> Pick one or more specific <code>.docx</code>, <code>.xlsx</code>, <code>.csv</code>, or <code>.txt</code> files inside a protected folder so edits still save straight back in place.</span>
+        </div>
+      </div>
+    </details>
 
-    <div id="aaaPhoneSyncStrip" class="aaa-sync-strip" role="region" aria-label="School PC, Phone Browser and Mobile App Unified Sync Bridge">
+    <details id="aaaMoreSyncToolsDrawer" class="mbm-tidy-drawer">
+      <summary>🔄 Manual file sync, offline .zip briefcase &amp; Windows desk launchers (optional — use Live Drive Sync below for automatic sync)</summary>
+    <div id="aaaPhoneSyncStrip" class="aaa-sync-strip" style="margin-top:8px" role="region" aria-label="School PC, Phone Browser and Mobile App Unified Sync Bridge">
       <div class="section-head" style="margin:0">
-        <strong>📱 Unified 3-Way Sync: School PC &harr; Phone Browser &harr; Mobile App (Tools Folder)</strong>
+        <strong>📱 Local File &amp; Capsule Sync: School PC &harr; Phone &harr; Mobile App</strong>
         <span id="aaaPhoneSyncMeta" class="pill">Ready to sync</span>
+      </div>
+      <div class="mbm-howto" aria-label="How to use local file sync">
+        <div class="mbm-howto-row"><span class="mbm-step-num">1</span><span><b>If Google Drive Desktop is installed:</b> Click <b>📁 Link &ldquo;Tools&rdquo; Folder (Auto-Sync)</b> and pick your local <code>Tools</code> subfolder once.</span></div>
+        <div class="mbm-howto-row"><span class="mbm-step-num">2</span><span><b>If personal cloud apps are not installed on this PC:</b> Either use <b>☁️ Live Drive Sync</b> directly below, or click <b>💾 Save Sync for Tools Folder (.json)</b> and drop the file into your open Google Drive browser tab.</span></div>
       </div>
       <p id="aaaSyncWhatGoes" class="hint" style="margin:4px 0"></p>
       <div id="aaaThreeWaySyncLedger" class="aaa-cloud-helpbox" role="status" aria-live="polite" style="margin:4px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
@@ -2792,6 +2867,7 @@ body.hc #mbmMockTTOpen{background:#000;color:#fff;border:2px solid #fff}
         <button type="button" class="primary" id="aaaOpenCockpitModalBtn" title="Build a custom school-IT-safe zip of built-in Windows .bat desk launchers (Edge App Mode, DisplaySwitch extend/clone, Desk folders, Equipment menu)">🖥️ Morning Desk Cockpit (.bat .zip)</button>
       </div>
     </div>
+    </details>
 
     <div id="aaaSystemFolderHelpBar" class="aaa-cloud-sysbar" hidden role="region" aria-label="System files folder workaround">
       <div>
@@ -2945,7 +3021,11 @@ body.hc #mbmMockTTOpen{background:#000;color:#fff;border:2px solid #fff}
         <h3 id="mbmDriveLiveHeading">☁️ Live Drive Sync (Phone Browser ↔ Android App ↔ School PC ↔ Home)</h3>
         <span id="mbmDriveLiveStatusPill" class="mbm-dl-pill" data-state="off" role="status" aria-live="polite">Off · Not connected</span>
       </div>
-      <p class="hint" style="margin:0 0 6px">Connects directly to your Google Drive <b>Tools</b> folder from any browser (including school PCs with no Google Drive desktop app and phone Chrome). Once connected on your school computer, it loads your newest backup automatically on open and saves edits live.</p>
+      <div class="mbm-howto" aria-label="How to connect Live Google Drive Sync">
+        <div class="mbm-howto-row"><span class="mbm-step-num">1</span><span>Open your Google Drive <b>Tools</b> folder in a browser tab, copy its web address from the address bar, and paste it below.</span></div>
+        <div class="mbm-howto-row"><span class="mbm-step-num">2</span><span>Click <b>☁️ Connect Folder &amp; Restore</b> and sign into Google once.</span></div>
+        <div class="mbm-howto-row"><span class="mbm-step-num">3</span><span>Leave <b>⚡ Load by itself &amp; save by itself</b> ticked — your school PC, home PC, phone browser, and Android app stay synced automatically using <code>Pupil N</code> and initials only.</span></div>
+      </div>
       <div id="mbmDriveQuickFolderBox" class="mbm-dl-quickbox">
         <label for="mbmDriveQuickFolderInp" class="mbm-dl-qlabel">🔗 Google Drive <b>Tools</b> folder web address (paste once on this school computer)</label>
         <div class="mbm-dl-row" style="margin:4px 0">
@@ -3022,21 +3102,25 @@ body.hc #mbmMockTTOpen{background:#000;color:#fff;border:2px solid #fff}
 
     <div class="hub-box mbm-bridge-card" id="mbmCloudCopyBridgeCard" role="region" aria-labelledby="mbmCloudCopyBridgeHeading">
       <div class="mbm-dl-head">
-        <h3 id="mbmCloudCopyBridgeHeading">⇄ Cloud Copy Bridge: Google Drive (Tools) ↔ School OneDrive (Browser)</h3>
+        <h3 id="mbmCloudCopyBridgeHeading">⇄ Cloud Copy Bridge: Google Drive (Tools) ↔ School OneDrive</h3>
         <span id="mbmBridgeSummaryPill" class="mbm-dl-pill" role="status" aria-live="polite">Connect Drive &amp; OneDrive</span>
       </div>
-      <p class="hint" style="margin:0 0 6px">Just like your Android app, right in the school PC browser: browse your Google Drive <b>Tools</b> folder &amp; subfolders alongside <b>School OneDrive</b>, copy files or folders both ways (Google Docs/Sheets/Slides export cleanly as <code>.docx</code>/<code>.xlsx</code>/<code>.pptx</code>), edit plain-text notes in place, or watch your browser <b>Downloads</b> folder so anything downloaded from a School OneDrive web tab copies straight into <b>Tools</b> automatically.</p>
+      <div class="mbm-howto" aria-label="How to copy files between Google Drive and School OneDrive">
+        <div class="mbm-howto-row"><span class="mbm-step-num">1</span><span><b>Left pane (Google Drive):</b> Click <b>☁️ Connect Tools Folder</b> below to load your live Drive files (Docs, Sheets &amp; Slides export automatically as <code>.docx</code>, <code>.xlsx</code> &amp; <code>.pptx</code>).</span></div>
+        <div class="mbm-howto-row"><span class="mbm-step-num">2</span><span><b>If School OneDrive is in File Explorer on this PC:</b> Click <b>📁 Local Folder</b> in the right pane and pick your OneDrive subfolder — then use <b>➡️ Copy</b>, <b>⬅️ Copy</b>, or <b>🔄 Two-Way Sync Folders</b> in one click.</span></div>
+        <div class="mbm-howto-row"><span class="mbm-step-num">3</span><span><b>If School OneDrive only works in a browser:</b> Click <b>🪟 Docked OneDrive Login Window</b>, then click <b>👁️ Watch Bridge Subfolder → Auto-Copy to Drive</b> and pick a subfolder inside Downloads (e.g. create <code>Downloads\School_Bridge</code> — never pick top-level <code>Downloads</code>). Anything saved into that subfolder copies straight into Google Drive <b>Tools</b>.</span></div>
+      </div>
       <div class="mbm-bridge-bar" style="margin:4px 0 6px">
-        <button type="button" class="primary" id="mbmBridgeMsSignInBtn" data-tip="Sign into your School Microsoft 365 / OneDrive directly in the browser (OAuth 2.0 PKCE) to browse, copy, edit &amp; sync cloud-to-cloud with Google Drive Tools.">🔑 Sign in to School OneDrive (Browser)</button>
-        <button type="button" id="mbmBridgeOpenDockedOneDriveBtn" data-tip="Zero-admin browser sign-in: opens your School OneDrive / SharePoint portal in a side-by-side browser login window (works even if school IT blocks third-party Graph app consent).">🪟 Docked OneDrive Login Window</button>
+        <button type="button" class="primary" id="mbmBridgeOpenDockedOneDriveBtn" data-tip="Zero-admin browser sign-in: opens your School OneDrive / SharePoint portal in a side-by-side browser login window (works even if school IT blocks third-party Graph app consent).">🪟 Docked OneDrive Login Window</button>
+        <button type="button" id="mbmBridgeWatchDownloadsBtn" data-tip="Watches a subfolder inside Downloads (e.g. Downloads\School_Bridge) while this tab is open so any file saved from your School OneDrive window copies straight into your current Google Drive Tools folder.">👁️ Watch Bridge Subfolder → Auto-Copy to Drive</button>
         <a id="mbmBridgeOpenOneDriveWebLink" class="btn" href="#" target="_blank" rel="noopener noreferrer" hidden data-tip="Opens your saved School OneDrive web folder in a new browser tab.">🌐 Open OneDrive Tab ↗</a>
-        <button type="button" id="mbmBridgeSetOneDriveUrlBtn" data-tip="Link your School OneDrive / SharePoint folder web address and configure Microsoft browser sign-in.">🔗 Link OneDrive URL &amp; Sign-In Setup</button>
-        <button type="button" id="mbmBridgeWatchDownloadsBtn" data-tip="Watches your PC's Downloads folder while this tab is open so any file downloaded from your School OneDrive window copies straight into your current Google Drive Tools folder.">👁️ Watch Downloads → Auto-Copy to Drive</button>
+        <button type="button" id="mbmBridgeSetOneDriveUrlBtn" data-tip="Save your School OneDrive / SharePoint folder web address on this PC (plus optional Microsoft Graph setup).">🔗 Save OneDrive Link / Setup</button>
         <button type="button" id="mbmBridgeMsSignOutBtn" hidden>Sign out OneDrive</button>
       </div>
       <div id="mbmBridgeOneDriveUrlWrap" hidden style="display:grid;gap:8px;margin:6px 0;padding:10px;border:1.5px dashed var(--accent);border-radius:10px;background:var(--bg)">
         <div style="display:grid;gap:4px">
-          <label for="mbmBridgeOneDriveUrlInp" style="font-size:13.5px;font-weight:700">1 · School OneDrive or SharePoint Folder Web Address (<code>https://...sharepoint.com/...</code>):</label>
+          <label for="mbmBridgeOneDriveUrlInp" style="font-size:13.5px;font-weight:700">School OneDrive or SharePoint Folder Web Address (saved strictly on this PC):</label>
+          <span class="hint" style="margin:0;font-size:12.5px">Paste your OneDrive or SharePoint folder address so <b>🪟 Docked OneDrive Login Window</b> and <b>🌐 Open OneDrive Tab ↗</b> jump straight to your folder.</span>
           <div class="mbm-bridge-bar">
             <input type="url" id="mbmBridgeOneDriveUrlInp" placeholder="https://...-my.sharepoint.com/... (saved on this PC only)" autocomplete="off" style="flex:1;min-width:240px">
             <button type="button" class="primary" id="mbmBridgeSaveOneDriveUrlBtn">✓ Save &amp; Link Folder</button>
@@ -3044,31 +3128,34 @@ body.hc #mbmMockTTOpen{background:#000;color:#fff;border:2px solid #fff}
             <button type="button" id="mbmBridgeClearOneDriveUrlBtn">Clear</button>
           </div>
         </div>
-        <div style="display:grid;gap:6px;padding-top:6px;border-top:1px solid var(--line)">
-          <strong style="font-size:13.5px">2 · Direct In-App Microsoft 365 / OneDrive Cloud Sign-In (OAuth 2.0 PKCE — Memory-Only Token)</strong>
-          <p class="hint" style="margin:0;font-size:12.5px">To browse and copy files directly inside the right-hand pane via Microsoft Graph, paste a free Microsoft Entra SPA <b>Application (Client) ID</b> (with Redirect URI <code id="mbmBridgeMsRedirectEcho"></code>), then click <b>🔑 Sign in to School OneDrive</b>. If your school IT blocks custom apps (<i>"Need admin approval"</i>), use <b>🪟 Docked OneDrive Login Window</b> + <b>👁️ Watch Downloads</b> above — zero IT approval needed!</p>
-          <div class="mbm-bridge-bar">
-            <input type="text" id="mbmBridgeMsClientIdInp" placeholder="Microsoft SPA Client ID (e.g. xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx)" autocomplete="off" style="flex:2;min-width:230px;font-size:13px">
-            <input type="text" id="mbmBridgeMsTenantInp" placeholder="Tenant (organizations / common / school.ac.uk)" autocomplete="off" style="flex:1;min-width:170px;font-size:13px">
-            <input type="email" id="mbmBridgeMsHintInp" placeholder="School email hint (optional)" autocomplete="off" style="flex:1;min-width:170px;font-size:13px">
-          </div>
-          <div class="mbm-bridge-bar" style="justify-content:space-between">
+        <details class="mbm-tidy-drawer" style="margin-top:2px">
+          <summary>⚙️ Optional: Direct Microsoft Graph OAuth sign-in (only if your IT allows custom Client IDs)</summary>
+          <div style="display:grid;gap:6px;margin-top:8px">
+            <p class="hint" style="margin:0;font-size:12.5px">Most school tenants block custom apps (<i>&ldquo;Need admin approval&rdquo;</i>) — if so, leave this closed and use <b>🪟 Docked OneDrive Login Window</b> + <b>👁️ Watch Bridge Subfolder</b> above. If you have an approved Microsoft Entra SPA Client ID (Redirect URI <code id="mbmBridgeMsRedirectEcho"></code>), enter it here:</p>
             <div class="mbm-bridge-bar">
-              <select id="mbmBridgeMsScopeSel" aria-label="Microsoft Graph permission scope" style="width:auto;min-height:36px;font-size:13px">
-                <option value="files_sites">OneDrive + SharePoint Shared Libraries (Files &amp; Sites)</option>
-                <option value="files_only">Personal / School My-OneDrive Only (Lightest Consent)</option>
-              </select>
-              <label class="check" style="min-height:34px;gap:6px;font-size:13px;margin:0">
-                <input type="checkbox" id="mbmBridgeMsAutoChk">
-                <span>Auto-reconnect OneDrive in this session</span>
-              </label>
+              <input type="text" id="mbmBridgeMsClientIdInp" placeholder="Microsoft SPA Client ID (optional)" autocomplete="off" style="flex:2;min-width:230px;font-size:13px">
+              <input type="text" id="mbmBridgeMsTenantInp" placeholder="Tenant (organizations / common)" autocomplete="off" style="flex:1;min-width:170px;font-size:13px">
+              <input type="email" id="mbmBridgeMsHintInp" placeholder="Email hint (optional)" autocomplete="off" style="flex:1;min-width:170px;font-size:13px">
             </div>
-            <div class="mbm-bridge-bar">
-              <button type="button" id="mbmBridgeMsCopyRedirectBtn" class="mbm-bridge-mini">📋 Copy Redirect URI</button>
-              <button type="button" class="primary" id="mbmBridgeMsSaveAndSignInBtn">🔑 Save &amp; Sign In Now</button>
+            <div class="mbm-bridge-bar" style="justify-content:space-between">
+              <div class="mbm-bridge-bar">
+                <select id="mbmBridgeMsScopeSel" aria-label="Microsoft Graph permission scope" style="width:auto;min-height:36px;font-size:13px">
+                  <option value="files_sites">OneDrive + SharePoint Shared Libraries (Files &amp; Sites)</option>
+                  <option value="files_only">Personal / School My-OneDrive Only (Lightest Consent)</option>
+                </select>
+                <label class="check" style="min-height:34px;gap:6px;font-size:13px;margin:0">
+                  <input type="checkbox" id="mbmBridgeMsAutoChk">
+                  <span>Auto-reconnect OneDrive in this session</span>
+                </label>
+              </div>
+              <div class="mbm-bridge-bar">
+                <button type="button" id="mbmBridgeMsCopyRedirectBtn" class="mbm-bridge-mini">📋 Copy Redirect URI</button>
+                <button type="button" id="mbmBridgeMsSignInBtn" class="mbm-bridge-mini" data-tip="Sign into Microsoft 365 / OneDrive via OAuth 2.0 PKCE once a Client ID is saved.">🔑 Graph Sign-In</button>
+                <button type="button" class="primary" id="mbmBridgeMsSaveAndSignInBtn">🔑 Save &amp; Sign In Now</button>
+              </div>
             </div>
           </div>
-        </div>
+        </details>
       </div>
       <div id="mbmBridgeWatchBar" class="mbm-bridge-watchbar" hidden role="region" aria-label="Browser Downloads to Google Drive watcher">
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
@@ -3135,8 +3222,8 @@ body.hc #mbmMockTTOpen{background:#000;color:#fff;border:2px solid #fff}
             <button type="button" class="mbm-bridge-mini" id="mbmBridgeMsPinFolderBtn" title="Remember this cloud folder so it opens automatically next time">⭐ Pin This Folder</button>
           </div>
           <div class="mbm-bridge-bar">
-            <button type="button" class="primary" id="mbmBridgePaneMsSignInBtn" data-tip="Sign into School OneDrive in the browser to load live cloud folders right here.">🔑 Browser Sign-In</button>
-            <button type="button" id="mbmBridgeAttachOneDriveBtn" data-tip="Or pick a locally synced OneDrive folder from Windows Explorer / Files for offline-capable 1-click copying.">📁 Local Folder</button>
+            <button type="button" class="primary" id="mbmBridgeAttachOneDriveBtn" data-tip="Pick a locally synced OneDrive subfolder (or bridge subfolder) from Windows Explorer / Files for 1-click two-way copying.">📁 Local Subfolder</button>
+            <button type="button" id="mbmBridgePaneMsSignInBtn" data-tip="Optional Graph browser sign-in if you configured a Microsoft Client ID above.">🔑 Graph Sign-In</button>
             <button type="button" id="mbmBridgeOneDriveRefreshBtn" hidden>🔄 Refresh</button>
             <button type="button" id="mbmBridgeOneDriveNewFolderBtn" hidden>+ Folder</button>
             <button type="button" id="mbmBridgeOneDriveUploadBtn" hidden>⬆️ Add Files</button>
@@ -3158,7 +3245,7 @@ body.hc #mbmMockTTOpen{background:#000;color:#fff;border:2px solid #fff}
             <button type="button" class="primary" id="mbmBridgeCopyToDriveBtn" data-tip="Uploads ticked School OneDrive files &amp; subfolders straight into your currently open Google Drive Tools folder (updating existing files cleanly without duplicates).">⬅️ Copy to Drive Tools</button>
           </div>
           <div id="mbmBridgeOneDriveList" class="mbm-bridge-list" role="region" aria-label="School OneDrive files">
-            <p class="hint" style="padding:10px;margin:0">Click <b>📁 Attach OneDrive Folder</b> (or drag a folder here from Explorer) for 1-click copying. If OneDrive is web-only on this PC, click <b>👁️ Watch Downloads → Auto-Copy to Drive</b> above!</p>
+            <p class="hint" style="padding:10px;margin:0">Click <b>📁 Local Subfolder</b> (or drag a subfolder here from File Explorer) for 1-click copying. If OneDrive is browser-only on this PC, click <b>🪟 Docked OneDrive Login Window</b> + <b>👁️ Watch Bridge Subfolder</b> above.</p>
           </div>
         </div>
       </div>
@@ -3194,9 +3281,12 @@ body.hc #mbmMockTTOpen{background:#000;color:#fff;border:2px solid #fff}
         </div>
       </div>
     </div>
-    <div class="hub-box">
-      <h3>School Register Morning Register &amp; Friday Digest</h3>
-      <p class="hint">Zero connections: paste an School Register morning roll CSV or export copy-ready blocks sorted in your local alphabetical register order.</p>
+    <details class="hub-box mbm-tidy-drawer">
+      <summary><strong>📋 Manual CSV Morning Roll Check &amp; Friday KPI Exports</strong> <span class="hint" style="margin:0">(optional — open for Friday CSV &amp; digest downloads)</span></summary>
+      <div class="mbm-howto" style="margin-top:8px" aria-label="How to use Friday register exports">
+        <div class="mbm-howto-row"><span class="mbm-step-num">1</span><span><b>Optional CSV check:</b> Paste plain CSV lines below and click <b>Check against morning roll</b> (kept strictly in memory, never saved or sent).</span></div>
+        <div class="mbm-howto-row"><span class="mbm-step-num">2</span><span><b>Friday wrap-up:</b> Click <b>Build Friday School Register &amp; Parent Digest</b> or export KPI / Evidence Index CSVs for your records.</span></div>
+      </div>
       <label for="aaaRegisterCsvInput">Optional: paste School Register morning roll CSV / lines to match absences</label>
       <textarea id="aaaRegisterCsvInput" rows="3" style="min-height:84px" placeholder="Paste rows from School Register CSV or register lines (never saved or sent)..."></textarea>
       <div class="row">
@@ -3212,7 +3302,7 @@ body.hc #mbmMockTTOpen{background:#000;color:#fff;border:2px solid #fff}
       <p id="aaaRegisterStatus" class="status" role="status" aria-live="polite"></p>
       <div id="aaaDigestOutput" class="aaa-digest-box" hidden></div>
       <div id="aaaFridayChecklist" class="aaa-transfer-box" hidden role="region" aria-label="Friday School Register and School Cloud transfer checklist"></div>
-    </div>
+    </details>
 
     <div class="hub-box">
       <h3>SLT Cohort Impact &amp; School Cloud Term Archive</h3>
@@ -4212,11 +4302,15 @@ body.hc #mbmMockTTOpen{background:#000;color:#fff;border:2px solid #fff}
   <!-- TAB 4: Paste / Import Multi-Date Sheet & Watched Folder Setup -->
   <div id="aaaTriPane_setup" hidden>
     <div class="hub-box" style="margin:6px 0">
-      <h3 style="margin:0 0 4px">1 · Same-PC Live Bridge, Auto-Catch &amp; Watched Folder Settings</h3>
-      <p class="hint" style="margin:0 0 8px">Even when report downloads are disabled in your school register system, you have two zero-download bridges: (A) Press <b>Ctrl+A, Ctrl+C</b> on your open <i>Registers By Date</i> tab and switch back here (auto-reads full HTML grids, split locked columns &amp; intraday periods), or (B) Press <b>Ctrl+S</b> (<i>Save page as .html</i>) into your watched <b>Downloads</b> folder so <b>My tools</b> auto-ingests it every 20 seconds.</p>
+      <h3 style="margin:0 0 4px">1 · Auto-Watch Subfolder &amp; Register Shortcut</h3>
+      <div class="mbm-howto" aria-label="How to set up a watched register subfolder">
+        <div class="mbm-howto-row"><span class="mbm-step-num">1</span><span>Click <b>👁️ Link Watched Subfolder</b> and create/pick a subfolder inside Downloads (e.g. <code>Downloads\School_Bridge</code> — never pick top-level <code>Downloads</code> directly).</span></div>
+        <div class="mbm-howto-row"><span class="mbm-step-num">2</span><span>Whenever you press <b>Ctrl+S</b> on your open <i>Registers By Date</i> tab and save into that subfolder, <b>My tools</b> reads it automatically every 20 seconds.</span></div>
+        <div class="mbm-howto-row"><span class="mbm-step-num">3</span><span>Optionally paste your school register page address at the bottom of this card so <b>↗ Open Register &amp; Copy</b> opens it in one click (saved strictly on this PC).</span></div>
+      </div>
       <div class="row" style="margin:0;align-items:center">
-        <button type="button" class="primary" id="aaaTriPickWatchDirBtn">👁️ Link Watched Folder (Downloads)</button>
-        <button type="button" id="aaaTriPollWatchNowBtn">🔄 Scan Watched Folders Now</button>
+        <button type="button" class="primary" id="aaaTriPickWatchDirBtn">👁️ Link Watched Subfolder (e.g. Downloads\School_Bridge)</button>
+        <button type="button" id="aaaTriPollWatchNowBtn">🔄 Scan Watched Subfolder Now</button>
         <span id="aaaTriWatchBadge" class="pill">No Attendance imports folder chosen yet</span>
         <button type="button" id="aaaFindMovedRegBtn" hidden>🔎 Find moved register</button>
       </div>
@@ -4238,8 +4332,11 @@ body.hc #mbmMockTTOpen{background:#000;color:#fff;border:2px solid #fff}
     </div>
 
     <div class="hub-box" style="margin:8px 0">
-      <h3 style="margin:0 0 4px">2 · Load Saved Register Webpage (<code>.html</code>) or Attendance Sheet (<code>.csv</code> / <code>.tsv</code> / <code>.xlsx</code>)</h3>
-      <p class="hint" style="margin:0 0 6px">Can’t export a report? Press <code>Ctrl+S</code> on your open <i>Registers By Date</i> browser tab to save the webpage as <code>.html</code>, then load it here (or let your watched Downloads folder ingest it automatically).</p>
+      <h3 style="margin:0 0 4px">2 · Load One Saved Register File (<code>.html</code> / <code>.csv</code> / <code>.tsv</code> / <code>.xlsx</code>)</h3>
+      <div class="mbm-howto" aria-label="How to load a saved register file">
+        <div class="mbm-howto-row"><span class="mbm-step-num">1</span><span>On your open school register browser tab, press <code>Ctrl+S</code> to save the webpage as <code>.html</code> (or export an attendance sheet).</span></div>
+        <div class="mbm-howto-row"><span class="mbm-step-num">2</span><span>Click <b>📂 Choose Saved Register</b> below and pick the saved file.</span></div>
+      </div>
       <div class="row" style="margin:0;align-items:center">
         <button type="button" class="primary" id="aaaTriPickFileBtn">📂 Choose Saved Register (.html / .csv / .xlsx)</button>
         <select id="aaaTriCloudFileSel" hidden style="width:auto;min-width:220px;min-height:38px;font-size:13.5px" aria-label="Attendance files in attached School Cloud"></select>
@@ -4249,7 +4346,10 @@ body.hc #mbmMockTTOpen{background:#000;color:#fff;border:2px solid #fff}
 
     <div class="hub-box" style="margin:8px 0">
       <h3 style="margin:0 0 4px">3 · Paste Copied Register Screen or Multi-Date Table</h3>
-      <p class="hint" style="margin:0 0 6px">On your open school register tab after 09:40, highlight the table (or press <code>Ctrl+A, Ctrl+C</code>) and paste below — or click <b>Read Clipboard &amp; Sync</b>.</p>
+      <div class="mbm-howto" aria-label="How to paste a copied register screen">
+        <div class="mbm-howto-row"><span class="mbm-step-num">1</span><span>On your open school register tab, press <code>Ctrl+A</code> then <code>Ctrl+C</code> to copy the whole table.</span></div>
+        <div class="mbm-howto-row"><span class="mbm-step-num">2</span><span>Click <b>📋 Read Clipboard &amp; Sync</b> below (or click inside the box, press <code>Ctrl+V</code>, and click <b>✓ Parse Pasted Register &amp; Triangulate</b>).</span></div>
+      </div>
       <textarea id="aaaTriPasteArea" rows="5" placeholder="Paste single-day 09:40 register text or multi-date attendance table here..." style="width:100%;box-sizing:border-box;font-size:13.5px"></textarea>
       <div class="row" style="margin:6px 0 0;align-items:center">
         <button type="button" class="primary" id="aaaTriParsePasteBtn">✓ Parse Pasted Register &amp; Triangulate</button>
@@ -6049,6 +6149,32 @@ function isPupilAbsentInSlot(n, w, day, p, tallies, tracker, roster){
   return slotLabels.some(lbl => matchTrackerPupilNumber(lbl, tracker, roster) === +n);
 }
 
+function isMockWeekNoCatchupDate(dateIso){
+  const iso = String(dateIso || '').slice(0, 10);
+  return iso >= '2026-12-07' && iso <= '2026-12-14';
+}
+
+function isMockWeekNoCatchupSlot(w, day){
+  if (!DAYS.includes(day) || w < 1 || w > 7) return false;
+  return isMockWeekNoCatchupDate(dateISO(lessonDate(w, day)));
+}
+
+function clearMockWeekPhantomAbsentMark(tracker, w, day, p, n, roster){
+  if (!tracker || !tracker.marks) return false;
+  const prefix = [w, day, p].join('|') + '|';
+  let removed = false;
+  Object.keys(tracker.marks).forEach(k => {
+    if (!k.startsWith(prefix)) return;
+    if (matchTrackerPupilNumber(k.slice(prefix.length), tracker, roster) !== +n) return;
+    const m = tracker.marks[k];
+    if (m && !m.done && m.state !== 'done' && (m.reason === 'absent' || m.reason === 'elsewhere')) {
+      delete tracker.marks[k];
+      removed = true;
+    }
+  });
+  return removed;
+}
+
 function markPupilOutToday(n, w, day, sourceKind = 'brief'){
   const roster = buildRoster(), grp = roster.groupByNum[n];
   if (!grp) return;
@@ -6059,7 +6185,9 @@ function markPupilOutToday(n, w, day, sourceKind = 'brief'){
   const tracker = ensureTrackerState(roster);
   const sendQueue = read(KEYS.qcQueue, {}) || {};
   const now = new Date();
-  const sameCalendarDay = dateISO(now) === dateISO(lessonDate(w, day));
+  const slotDayIso = dateISO(lessonDate(w, day));
+  const sameCalendarDay = dateISO(now) === slotDayIso;
+  const mockNoCatchup = isMockWeekNoCatchupDate(slotDayIso);
 
   pSlots.forEach(s => {
     const tk = [s.w, s.day, s.p, n].join('|');
@@ -6067,6 +6195,13 @@ function markPupilOutToday(n, w, day, sourceKind = 'brief'){
     // Preserve an earlier completed period if pupil was marked Got it/Partly/Not yet before leaving mid-day
     if (sameCalendarDay && now >= s.end && existingTally && ['got', 'nearly', 'again'].includes(existingTally.state)) return;
     const code = lessonCode(s.w, grp, s.subject, s.lesson);
+    if (mockNoCatchup) {
+      // Mock week (7–14 Dec): log attendance Out today without adding catch-up debt for usual lessons that did not run
+      clearMockWeekPhantomAbsentMark(tracker, s.w, s.day, s.p, n, roster);
+      tallies[tk] = { ...(existingTally || {}), code, path: grp, subj: s.subject, state: 'absent', mockWeekNoCatchup: true, note: existingTally?.note || '', ts: now.toISOString() };
+      delete tallies[tk].tracker;
+      return;
+    }
     const mk = trackerRowKeyFor(tracker, s.w, s.day, s.p, n, grp, roster);
     const prevMark = tracker.marks[mk];
     const before = prevMark === undefined ? null : structuredClone(prevMark);
@@ -7279,35 +7414,51 @@ function c1ConfirmExitSave(){
     // Unmarked pupil in this slot
     const choice = st.unmarkedChoices[n] || '';
     if (!isPartly && choice === 'out') {
-      const mk = trackerRowKeyFor(tracker, slot.w, slot.day, slot.p, n, effPath, roster);
-      const prevMark = tracker.marks[mk];
-      const before = prevMark === undefined ? null : structuredClone(prevMark);
-      const written = {
-        ...(prevMark || {}),
-        path: effPath,
-        subj: effSubj,
-        lesson: effLesson,
-        code: taughtCode,
-        reason: 'absent',
-        state: 'missed',
-        done: false,
-        given: Number(prevMark?.given) || 0,
-        givenIn: Array.isArray(prevMark?.givenIn) ? prevMark.givenIn : [],
-        evidenceOwed: !!(prevMark?.evidenceOwed || fl.evidence),
-        note: prevMark?.note || ''
-      };
-      tracker.marks[mk] = written;
-      writeTallyEntrySafe(tallies, slot.w, slot.day, slot.p, n, {
-        ...(existingTally || {}),
-        code: taughtCode,
-        path: effPath,
-        subj: effSubj,
-        state: 'absent',
-        note: existingTally?.note || '',
-        ts: nowIso,
-        tracker: { key: mk, before, written: structuredClone(written) }
-      }, slotDateStr);
-      tracker.dirtySinceBackup = true;
+      if (isMockWeekNoCatchupDate(slotDateStr)) {
+        if (clearMockWeekPhantomAbsentMark(tracker, slot.w, slot.day, slot.p, n, roster)) tracker.dirtySinceBackup = true;
+        const nextEntry = {
+          ...(existingTally || {}),
+          code: taughtCode,
+          path: effPath,
+          subj: effSubj,
+          state: 'absent',
+          mockWeekNoCatchup: true,
+          note: existingTally?.note || '',
+          ts: nowIso
+        };
+        delete nextEntry.tracker;
+        writeTallyEntrySafe(tallies, slot.w, slot.day, slot.p, n, nextEntry, slotDateStr);
+      } else {
+        const mk = trackerRowKeyFor(tracker, slot.w, slot.day, slot.p, n, effPath, roster);
+        const prevMark = tracker.marks[mk];
+        const before = prevMark === undefined ? null : structuredClone(prevMark);
+        const written = {
+          ...(prevMark || {}),
+          path: effPath,
+          subj: effSubj,
+          lesson: effLesson,
+          code: taughtCode,
+          reason: 'absent',
+          state: 'missed',
+          done: false,
+          given: Number(prevMark?.given) || 0,
+          givenIn: Array.isArray(prevMark?.givenIn) ? prevMark.givenIn : [],
+          evidenceOwed: !!(prevMark?.evidenceOwed || fl.evidence),
+          note: prevMark?.note || ''
+        };
+        tracker.marks[mk] = written;
+        writeTallyEntrySafe(tallies, slot.w, slot.day, slot.p, n, {
+          ...(existingTally || {}),
+          code: taughtCode,
+          path: effPath,
+          subj: effSubj,
+          state: 'absent',
+          note: existingTally?.note || '',
+          ts: nowIso,
+          tracker: { key: mk, before, written: structuredClone(written) }
+        }, slotDateStr);
+        tracker.dirtySinceBackup = true;
+      }
       outWritten++;
     } else if (choice === 'not_marked') {
       writeTallyEntrySafe(tallies, slot.w, slot.day, slot.p, n, {
@@ -9259,13 +9410,21 @@ function setBriefPupilTally(slot, effPath, n, nextState, nextNote, skipUndo = fa
   }
   // Sync tracker ownership identically to Quick_capture.html; never create catch-up for 'unchecked'
   const ownership = rec.tracker;
-  if (ownership && (!rec.state || rec.state === 'got' || rec.state === 'unchecked')) {
+  const mockSkipAbsentCatchup = rec.state === 'absent' && isMockWeekNoCatchupDate(slotDateStr);
+  if (ownership && (!rec.state || rec.state === 'got' || rec.state === 'unchecked' || mockSkipAbsentCatchup)) {
     if (JSON.stringify(tracker.marks?.[ownership.key]) === JSON.stringify(ownership.written)) {
       if (ownership.before === null) delete tracker.marks[ownership.key];
       else tracker.marks[ownership.key] = ownership.before;
       tracker.dirtySinceBackup = true;
     }
     delete rec.tracker;
+    if (mockSkipAbsentCatchup && clearMockWeekPhantomAbsentMark(tracker, slot.w, slot.day, slot.p, n, roster)) {
+      tracker.dirtySinceBackup = true;
+    }
+  } else if (mockSkipAbsentCatchup) {
+    if (clearMockWeekPhantomAbsentMark(tracker, slot.w, slot.day, slot.p, n, roster)) {
+      tracker.dirtySinceBackup = true;
+    }
   } else if (rec.state && ['absent', 'nearly', 'again'].includes(rec.state)) {
     const trState = ({ absent: 'missed', nearly: 'partial', again: 'more' })[rec.state];
     const mk = trackerRowKeyFor(tracker, slot.w, slot.day, slot.p, n, effPath, roster);
@@ -13437,7 +13596,15 @@ function buildFullSafeBackup(roster = buildRoster()){
   for (let n = 1; n <= 20; n++) {
     const grp = roster.groupByNum[n];
     const adapts = pupilAdapt(n, roster).map(a => redactPublic(a, roster));
-    if (grp || adapts.length) cleanProfilePupils[n] = { ...(grp ? { group: grp } : {}), ...(adapts.length ? { adapt: adapts } : {}) };
+    const ini = String(roster.initialsByNum[n] || '').trim();
+    const safeIni = (ini && !/^(?:Pupil\s*|P)\d+$/i.test(ini)) ? ini.toUpperCase().slice(0, 4) : '';
+    if (grp || adapts.length || safeIni) {
+      cleanProfilePupils[n] = {
+        ...(grp ? { group: grp } : {}),
+        ...(safeIni ? { initials: safeIni } : {}),
+        ...(adapts.length ? { adapt: adapts } : {})
+      };
+    }
   }
 
   const rawPractical = read(KEYS.practical, []) || [];
@@ -13735,7 +13902,15 @@ window.aaaRestoreSafeBackupObject = function(parsed, statusEl = $('backupStatus'
     const nextPupils = { ...(curProf.pupils || {}) };
     Object.entries(d.profilePublic.pupils).forEach(([n, pubP]) => {
       const oldP = nextPupils[n] || {};
-      nextPupils[n] = { ...oldP, ...(pubP.group ? { group: pubP.group } : {}), ...(Array.isArray(pubP.adapt) ? { adapt: pubP.adapt } : {}) };
+      const pubIni = (typeof pubP.initials === 'string' && pubP.initials.trim() && !/^(?:Pupil\s*|P)\d+$/i.test(pubP.initials.trim()))
+        ? pubP.initials.trim().toUpperCase().slice(0, 4)
+        : '';
+      nextPupils[n] = {
+        ...oldP,
+        ...(pubP.group ? { group: pubP.group } : {}),
+        ...(pubIni ? { initials: pubIni } : {}),
+        ...(Array.isArray(pubP.adapt) ? { adapt: pubP.adapt } : {})
+      };
     });
     write(KEYS.profile, { ...curProf, version: 1, show: curProf.show || d.profilePublic.show || 'initials', pupils: nextPupils });
   }
@@ -36015,6 +36190,7 @@ initPaperworkSection();
         return;
       }
       openSchoolCloudViewer('school');
+      if ($('aaaMoreSyncToolsDrawer')) $('aaaMoreSyncToolsDrawer').open = true;
       $('aaaPhoneSyncStrip')?.scrollIntoView({ block: 'center', behavior: 'auto' });
     }
   });
@@ -43321,6 +43497,13 @@ initPaperworkSection();
               : (rec.cat === 'OFFSITE_AP' ? 'Authorised: Approved off-site provision'
                 : (specPeriods.has(s.p) && !wholeOut ? ('In school: ' + (WHERE_TAG_LABELS[rec.whereTag] || 'Extraction')) : (existingTally?.note || ''))));
 
+          if (isMockWeekNoCatchupDate(dateIso)) {
+            clearMockWeekPhantomAbsentMark(tracker, s.w, s.day, s.p, n, roster);
+            tallies[tk] = { ...(existingTally || {}), code, path: grp, subj: s.subject, state: 'absent', mockWeekNoCatchup: true, note: safeNote, ts: now.toISOString(), updatedAt: now.toISOString() };
+            delete tallies[tk].tracker;
+            return;
+          }
+
           if (waiveSlot) {
             tracker.marks[mk] = {
               ...(tracker.marks[mk] || {}),
@@ -43522,18 +43705,25 @@ initPaperworkSection();
       return false;
     }
     try {
-      const dh = await window.showDirectoryPicker({ mode: 'read' });
+      const dh = await window.showDirectoryPicker({ mode: 'read', startIn: 'downloads' });
       regWatchDirHandle = dh;
       try { await idbSet(HANDLE_STORE, REG_WATCH_DIR_IDB_KEY, dh); } catch (e) {}
       updateRegWatchBadge();
       const res = await pollWatchedRegisterFiles({ manual: true });
       const msg = res?.ingested
         ? res.msg
-        : ('✓ Watching folder "' + dh.name + '" — any newly saved attendance .csv/.xlsx/.html file will auto-sync at 09:40 and every 20s.');
+        : ('✓ Watching subfolder "' + dh.name + '" — any newly saved attendance .csv/.xlsx/.html file will auto-sync at 09:40 and every 20s.');
       if ($('aaaPostReg940Status')) $('aaaPostReg940Status').textContent = msg;
       if ($('aaaTriStatus')) $('aaaTriStatus').textContent = msg;
       return true;
     } catch (e) {
+      if (e && e.name !== 'AbortError') {
+        const sysHint = /system|security/i.test(String(e.name || '') + ' ' + String(e.message || ''))
+          ? 'Browser blocked top-level Downloads (system files). Inside the folder picker, create or open a subfolder such as School_Bridge and select that subfolder.'
+          : ('Could not open watched subfolder: ' + (e.message || e));
+        if ($('aaaPostReg940Status')) $('aaaPostReg940Status').textContent = sysHint;
+        if ($('aaaTriStatus')) $('aaaTriStatus').textContent = sysHint;
+      }
       return false;
     }
   }
@@ -51296,9 +51486,14 @@ initPaperworkSection();
         return false;
       }
       try {
-        h = await window.showDirectoryPicker({ id: 'mbm_bridge_downloads_watch', mode: 'read' });
+        h = await window.showDirectoryPicker({ id: 'mbm_bridge_downloads_watch', mode: 'read', startIn: 'downloads' });
       } catch (e) {
-        if (e && e.name !== 'AbortError') setBridgeStatus('Could not open Downloads folder: ' + (e.message || e));
+        if (e && e.name !== 'AbortError') {
+          var sysBlocked = /system|security/i.test(String(e.name || '') + ' ' + String(e.message || ''));
+          setBridgeStatus(sysBlocked
+            ? 'Browser blocked top-level Downloads (system files). Click Watch Bridge Subfolder again, create or double-click into a subfolder inside Downloads (e.g. School_Bridge), and select that subfolder.'
+            : ('Could not open subfolder: ' + (e.message || e)));
+        }
         return false;
       }
     }
