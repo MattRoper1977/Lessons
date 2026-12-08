@@ -5389,11 +5389,31 @@ function buildRoster(override = null){
     if (!clashes.length) break;
     clashes.forEach(r => { r.tag += r.at < r.last.length ? r.last[r.at++] : String(r.n); });
   }
+  let passthroughInits = null;
+  if (!override) {
+    try {
+      const pt = JSON.parse(localStorage.getItem('mbm_sync_passthrough_v1') || 'null');
+      const cand = pt?.data?.pupilInitials || pt?.extra?.pupilInitials || pt?.data?.profilePublic?.pupils || null;
+      if (cand && typeof cand === 'object') passthroughInits = cand;
+    } catch (e) {}
+  }
+  const cleanInitialVal = raw => {
+    const s = String(raw ?? '').trim();
+    return (s && !/^(?:Pupil\s*|P)?\d+$/i.test(s)) ? s.toUpperCase().slice(0, 4) : '';
+  };
+  const passthroughInitialFor = n => {
+    if (!passthroughInits) return '';
+    if (Array.isArray(passthroughInits)) {
+      const hit = passthroughInits.find((x, idx) => x && (+(x.pupilNumber ?? x.number ?? x.n ?? (idx + 1)) === n));
+      return cleanInitialVal(typeof hit === 'string' ? hit : hit?.initials);
+    }
+    const v = passthroughInits[String(n)] ?? passthroughInits[n];
+    return cleanInitialVal(typeof v === 'string' ? v : v?.initials);
+  };
   const initialsByNum = {};
   for (let n = 1; n <= 20; n++) {
     const rowTag = (initRows.find(r => r.n === n) || {}).tag;
-    const profInit = String(profile?.pupils?.[n]?.initials || profile?.pupils?.[String(n)]?.initials || '').trim();
-    const cleanInit = profInit && !/^(?:Pupil\s*|P)?\d+$/i.test(profInit) ? profInit.toUpperCase().slice(0, 4) : '';
+    const cleanInit = cleanInitialVal(profile?.pupils?.[n]?.initials || profile?.pupils?.[String(n)]?.initials) || passthroughInitialFor(n);
     initialsByNum[n] = rowTag || cleanInit || ('P' + n);
   }
 
@@ -5403,7 +5423,7 @@ function buildRoster(override = null){
 
   const activeSet = new Set([...groups.BUILD, ...groups.GROW, ...groups.LAUNCH]);
   Object.keys(keyByNum).forEach(k => { if (+k >= 1 && +k <= 20) activeSet.add(+k); });
-  Object.keys(profile?.pupils || {}).forEach(k => { if (+k >= 1 && +k <= 20 && (profile.pupils[k]?.group || (Array.isArray(profile.pupils[k]?.adapt) && profile.pupils[k].adapt.length))) activeSet.add(+k); });
+  Object.keys(profile?.pupils || {}).forEach(k => { if (+k >= 1 && +k <= 20 && (profile.pupils[k]?.group || cleanInitialVal(profile.pupils[k]?.initials) || (Array.isArray(profile.pupils[k]?.adapt) && profile.pupils[k].adapt.length))) activeSet.add(+k); });
   const allPupils = [...activeSet].sort((a, b) => a - b);
 
   const built = { keyByNum, profile, tracker, classLines, extraNames, groups, groupByNum, trackerRefByNum, initialsByNum, show, allPupils };
@@ -5472,6 +5492,12 @@ function setShowMode(mode){
   try { p = JSON.parse(localStorage.getItem(KEYS.profile) || '{}') || {}; } catch(e){}
   write(KEYS.profile, { ...p, version: 1, show: mode, pupils: p.pupils || {} });
   write(KEYS.showLegacy, mode);
+  if (mode !== 'number' && document.documentElement.dataset.privacyShield === 'on' && typeof window.aaaHooks?.setPrivacyShieldState === 'function') {
+    if (window.aaaHooks.setPrivacyShieldState(false, 'show_select')) {
+      if (showChangeHook) showChangeHook();
+      return;
+    }
+  }
   renderAll();
   if (showChangeHook) showChangeHook();
 }
@@ -12747,7 +12773,7 @@ function computeLiveTimingBadge(now, active, c){
 }
 
 function renderNow(now = new Date(), roster = buildRoster()){
-  $('showTags').value = roster.show;
+  $('showTags').value = document.documentElement.dataset.privacyShield === 'on' ? 'number' : roster.show;
   $('nowCommPart').value = String(commPart);
   const active = currentActiveSlot(now);
   const c = active.isPreview ? active : nowContext(now);
@@ -13896,23 +13922,44 @@ window.aaaRestoreSafeBackupObject = function(parsed, statusEl = $('backupStatus'
   }
   if (d.taMoment && typeof d.taMoment === 'object' && !Array.isArray(d.taMoment)) write('mbm_ta_moment_v1', d.taMoment);
   if (d.packCheck && typeof d.packCheck === 'object' && !Array.isArray(d.packCheck) && d.packCheck.sets && typeof d.packCheck.sets === 'object') write('mbm_pack_check_v1', { version: 1, sets: d.packCheck.sets });
-  // Merge public group & adapt into local profile while preserving any local private .note!
-  if (d.profilePublic?.pupils) {
+  // Merge public group, initials & adapt into local profile while preserving any local private .note!
+  const normSyncIni = v => {
+    const s = String(v ?? '').trim();
+    return (s && !/^(?:Pupil\s*|P)?\d+$/i.test(s)) ? s.toUpperCase().slice(0, 4) : '';
+  };
+  if (d.profilePublic?.pupils || (d.pupilInitials && typeof d.pupilInitials === 'object')) {
     const curProf = read(KEYS.profile, {}) || {};
     const nextPupils = { ...(curProf.pupils || {}) };
-    Object.entries(d.profilePublic.pupils).forEach(([n, pubP]) => {
-      const oldP = nextPupils[n] || {};
-      const pubIni = (typeof pubP.initials === 'string' && pubP.initials.trim() && !/^(?:Pupil\s*|P)\d+$/i.test(pubP.initials.trim()))
-        ? pubP.initials.trim().toUpperCase().slice(0, 4)
-        : '';
-      nextPupils[n] = {
+    const mergePubRow = (rawN, pubP) => {
+      const pn = +rawN;
+      if (!Number.isInteger(pn) || pn < 1 || pn > 20 || !pubP) return;
+      const pk = String(pn);
+      const oldP = nextPupils[pk] || nextPupils[pn] || {};
+      delete nextPupils[pn];
+      const pubObj = typeof pubP === 'string' ? { initials: pubP } : (typeof pubP === 'object' ? pubP : {});
+      const pubIni = normSyncIni(pubObj.initials);
+      const grp = PATHWAYS.includes(pubObj.group) ? pubObj.group : '';
+      nextPupils[pk] = {
         ...oldP,
-        ...(pubP.group ? { group: pubP.group } : {}),
+        ...(grp ? { group: grp } : {}),
         ...(pubIni ? { initials: pubIni } : {}),
-        ...(Array.isArray(pubP.adapt) ? { adapt: pubP.adapt } : {})
+        ...(Array.isArray(pubObj.adapt) ? { adapt: pubObj.adapt } : {})
       };
-    });
-    write(KEYS.profile, { ...curProf, version: 1, show: curProf.show || d.profilePublic.show || 'initials', pupils: nextPupils });
+    };
+    if (Array.isArray(d.profilePublic?.pupils)) {
+      d.profilePublic.pupils.forEach((pubP, idx) => mergePubRow(pubP?.pupilNumber ?? pubP?.number ?? pubP?.n ?? (idx + 1), pubP));
+    } else if (d.profilePublic?.pupils && typeof d.profilePublic.pupils === 'object') {
+      Object.entries(d.profilePublic.pupils).forEach(([n, pubP]) => mergePubRow(n, pubP));
+    }
+    if (Array.isArray(d.pupilInitials)) {
+      d.pupilInitials.forEach((item, idx) => mergePubRow(item?.pupilNumber ?? item?.number ?? item?.n ?? (idx + 1), item));
+    } else if (d.pupilInitials && typeof d.pupilInitials === 'object') {
+      Object.entries(d.pupilInitials).forEach(([n, ini]) => mergePubRow(n, ini));
+    }
+    const nextShow = ['initials', 'first', 'number'].includes(curProf.show)
+      ? curProf.show
+      : (['initials', 'first', 'number'].includes(d.profilePublic?.show) ? d.profilePublic.show : 'initials');
+    write(KEYS.profile, { ...curProf, version: 1, show: nextShow, pupils: nextPupils });
   }
   fillTimeInputs();
   populatePickWeeks($('pickWeek').value);
@@ -25736,11 +25783,13 @@ initPaperworkSection();
   // 8. School Admin & Evidence Desk (School Register, School Cloud, SLT Cohort Impact, Term Archive)
   function localDisplayLabel(n, roster){
     const shield = document.documentElement.getAttribute('data-privacy-shield') === 'on';
-    if (shield) return 'Pupil ' + n;
+    if (shield || roster.show === 'number') return 'Pupil ' + n;
     const rawName = String(roster.keyByNum[n] || '').trim();
-    if (rawName && roster.show !== 'number') {
+    if (rawName) {
       return roster.show === 'initials' ? (roster.initialsByNum[n] || ('P' + n)) : rawName;
     }
+    const syncedIni = String(roster.initialsByNum?.[n] || '').trim();
+    if (syncedIni && !/^P\d+$/i.test(syncedIni)) return syncedIni;
     return 'Pupil ' + n;
   }
   function localAlphaSortKey(n, roster){
@@ -35336,12 +35385,28 @@ initPaperworkSection();
       const rawSha = await sha256Hex(best.txt.trim());
       const pref = readPhoneSyncPref();
       const baselineMs = Math.max(Date.parse(pref.lastSyncIso || '') || 0, lastSyncEventMs);
+      const canHealMissingInitials = (() => {
+        try {
+          const r = buildRoster();
+          if (r.allPupils.some(n => String(r.keyByNum[n] || '').trim() || (r.initialsByNum[n] && r.initialsByNum[n] !== ('P' + n)))) return false;
+          const bData = best.parsed?.backup?.data || best.parsed?.data || {};
+          const cands = [bData.profilePublic?.pupils, bData.pupilInitials, best.parsed?.aaaExtra?.pupilInitials];
+          return cands.some(src => {
+            if (!src || typeof src !== 'object') return false;
+            const vals = Array.isArray(src) ? src : Object.values(src);
+            return vals.some(v => {
+              const ini = String(typeof v === 'string' ? v : (v?.initials || '')).trim();
+              return ini && !/^(?:Pupil\s*|P)?\d+$/i.test(ini);
+            });
+          });
+        } catch (e) { return false; }
+      })();
       if (!manual) {
-        if (rawSha === lastSyncContentSha) return { pulled: false, reason: 'same_hash' };
-        if (baselineMs > 0 && best.expMs > 0 && best.expMs <= baselineMs) {
+        if (rawSha === lastSyncContentSha && !canHealMissingInitials) return { pulled: false, reason: 'same_hash' };
+        if (baselineMs > 0 && best.expMs > 0 && best.expMs <= baselineMs && !canHealMissingInitials) {
           return { pulled: false, reason: 'not_newer' };
         }
-      } else if (fromPush && rawSha === lastSyncContentSha) {
+      } else if (fromPush && rawSha === lastSyncContentSha && !canHealMissingInitials) {
         return { pulled: false, reason: 'same_hash' };
       }
 
@@ -35707,6 +35772,29 @@ initPaperworkSection();
       }
       const found = [];
       const merged = syncMerge3(syncParseRaw(base[k]), syncParseRaw(mineSnap[k]), syncParseRaw(theirsSnap[k]), [], found);
+      if (k === KEYS.profile && mbmIsPlainObj(merged)) {
+        const cleanIni = v => {
+          const s = String(v ?? '').trim();
+          return (s && !/^(?:Pupil\s*|P)?\d+$/i.test(s)) ? s.toUpperCase().slice(0, 4) : '';
+        };
+        const mineP = syncParseRaw(mineSnap[k])?.pupils;
+        const theirsP = syncParseRaw(theirsSnap[k])?.pupils;
+        const nextP = mbmIsPlainObj(merged.pupils) ? { ...merged.pupils } : {};
+        new Set([...Object.keys(mbmIsPlainObj(theirsP) ? theirsP : {}), ...Object.keys(mbmIsPlainObj(mineP) ? mineP : {})]).forEach(pk => {
+          if (!(+pk >= 1 && +pk <= 20)) return;
+          const curRec = mbmIsPlainObj(nextP[pk]) ? nextP[pk] : {};
+          if (!cleanIni(curRec.initials)) {
+            const keepIni = cleanIni(theirsP?.[pk]?.initials) || cleanIni(mineP?.[pk]?.initials);
+            if (keepIni) nextP[pk] = { ...curRec, initials: keepIni };
+          }
+        });
+        merged.pupils = nextP;
+        for (let ci = found.length - 1; ci >= 0; ci--) {
+          if (found[ci]?.path?.[found[ci].path.length - 1] === 'initials' && (!cleanIni(found[ci].mine) || !cleanIni(found[ci].theirs))) {
+            found.splice(ci, 1);
+          }
+        }
+      }
       found.forEach(c => conflicts.push({ ...c, key: k, id: k + '::' + c.path.join('/') }));
       if (!syncSame(merged, syncParseRaw(theirsSnap[k]))) entries.push({ key: k, value: merged });
     });
@@ -36049,6 +36137,29 @@ initPaperworkSection();
       mergeMapStore('mbm_missed_last_week_v1', data.aaaExtra.missedLastWeek);
       mergeMapStore('mbm_saved_slips_v1', data.aaaExtra.savedSlips);
       mergeMapStore('mbm_ta_moment_v1', data.aaaExtra.taMoment);
+      if (data.aaaExtra.pupilInitials && typeof data.aaaExtra.pupilInitials === 'object') {
+        const curProf = read(KEYS.profile, {}) || {};
+        const nextPupils = { ...(curProf.pupils || {}) };
+        let iniMod = false;
+        const putExtraIni = (rawN, val) => {
+          const pn = +rawN;
+          const s = String(typeof val === 'string' ? val : (val?.initials ?? '')).trim();
+          if (!Number.isInteger(pn) || pn < 1 || pn > 20 || !s || /^(?:Pupil\s*|P)?\d+$/i.test(s)) return;
+          const pk = String(pn), clean = s.toUpperCase().slice(0, 4);
+          const oldP = nextPupils[pk] || nextPupils[pn] || {};
+          if (oldP.initials !== clean) {
+            delete nextPupils[pn];
+            nextPupils[pk] = { ...oldP, initials: clean };
+            iniMod = true;
+          }
+        };
+        if (Array.isArray(data.aaaExtra.pupilInitials)) {
+          data.aaaExtra.pupilInitials.forEach((it, idx) => putExtraIni(it?.pupilNumber ?? it?.number ?? it?.n ?? (idx + 1), it));
+        } else {
+          Object.entries(data.aaaExtra.pupilInitials).forEach(([n, v]) => putExtraIni(n, v));
+        }
+        if (iniMod) write(KEYS.profile, { ...curProf, version: 1, show: curProf.show || 'initials', pupils: nextPupils });
+      }
       if (data.aaaExtra.packCheck && typeof data.aaaExtra.packCheck === 'object' && data.aaaExtra.packCheck.sets) {
         const curPc = read('mbm_pack_check_v1', { version: 1, sets: {} }) || { version: 1, sets: {} };
         const nextSets = { ...(curPc.sets || {}) };
@@ -52762,8 +52873,14 @@ initPaperworkSection();
 
   var radarReceiptRaw = null, radarReceiptObj = {};
   var radarTallyRaw = null, radarTallyDay = '', radarTallyCount = 0;
+  var radarLastRosterSig = '';
   function renderRadarAndRegPause(){
     if (document.hidden) return;
+    var curRosterSig = (typeof mbmDataVer === 'number' ? mbmDataVer : 0) + '|' + (document.documentElement.dataset.privacyShield || '');
+    if (curRosterSig !== radarLastRosterSig) {
+      radarLastRosterSig = curRosterSig;
+      populatePupilSelect();
+    }
     // 1. Quiet MY_TOOLS_LIVE_SYNC.json Sync Radar Pill
     var pill = document.getElementById('mbmRadarSyncPill');
     var syncTxt = document.getElementById('mbmRadarSyncText');
