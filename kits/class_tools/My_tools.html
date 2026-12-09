@@ -3245,7 +3245,9 @@ body.hc #mbmMockTTOpen{background:#000;color:#fff;border:2px solid #fff}
             <button type="button" class="mbm-bridge-mini" id="mbmBridgeMsPinFolderBtn" title="Remember this cloud folder so it opens automatically next time">⭐ Pin This Folder</button>
           </div>
           <div class="mbm-bridge-bar">
+            <button type="button" class="primary" id="mbmBridgeLinkPcOneDriveBtn" hidden data-tip="Links your entire real Windows School OneDrive folder directly via the PC Tray Bridge (127.0.0.1:17840) — overrides School_Bridge with zero system-files blocks!">☁️ Link PC OneDrive</button>
             <button type="button" class="primary" id="mbmBridgeAttachOneDriveBtn" data-tip="Pick a locally synced OneDrive subfolder (or bridge subfolder) from Windows Explorer / Files for 1-click two-way copying.">📁 Local Subfolder</button>
+            <button type="button" id="mbmBridgeUnlinkLocalOdBtn" hidden data-tip="Unlinks the currently attached local folder (e.g. School_Bridge) from this browser.">✕ Unlink</button>
             <button type="button" id="mbmBridgePaneMsSignInBtn" data-tip="Optional Graph browser sign-in if you configured a Microsoft Client ID above.">🔑 Graph Sign-In</button>
             <button type="button" id="mbmBridgeOneDriveRefreshBtn" hidden>🔄 Refresh</button>
             <button type="button" id="mbmBridgeOneDriveNewFolderBtn" hidden>+ Folder</button>
@@ -30410,7 +30412,7 @@ initPaperworkSection();
 
     if (badge) {
       badge.className = 'pill ok';
-      badge.textContent = (isPortableZip ? '📦 Portable School Drive: ' : (isDirectBundle ? '📄 Editable files: ' : (isSnapshot ? '📂 System-safe folder: ' : '🟢 Live folder: '))) + root.name;
+      badge.textContent = (isPortableZip ? '📦 Portable School Drive: ' : (isDirectBundle ? '📄 Editable files: ' : (root.isPcOneDriveLive ? '🟢 PC OneDrive: ' : (isSnapshot ? '📂 System-safe folder: ' : '🟢 Live folder: ')))) + root.name;
     }
     if (navDot) { navDot.hidden = false; navDot.textContent = '✓'; }
     if (attachBtn) attachBtn.textContent = 'Change folder';
@@ -30568,7 +30570,28 @@ initPaperworkSection();
     try { await idbDelete(HANDLE_STORE, DIRECT_FILES_KEY_PREFIX + srcKey); } catch (e) {}
     try { await idbDelete(HANDLE_STORE, PORTABLE_ZIP_KEY_PREFIX + srcKey); } catch (e) {}
     try { await idbDelete(HANDLE_STORE, PORTABLE_EDITS_KEY_PREFIX + srcKey); } catch (e) {}
-    try { await idbSet(HANDLE_STORE, idbKeyForSource(srcKey), handle); } catch (e) {}
+    if (handle && handle.isPcOneDriveLive) {
+      try { await idbDelete(HANDLE_STORE, idbKeyForSource(srcKey)); } catch (e) {}
+    } else {
+      try { await idbSet(HANDLE_STORE, idbKeyForSource(srcKey), handle); } catch (e) {}
+    }
+    await syncCloudState(true);
+  }
+
+  async function clearAttachedCloudRoot(srcKey){
+    cloudRootHandles.delete(srcKey);
+    cloudSnapshotHandles.delete(srcKey);
+    if (srcKey === 'school') schoolCloudHandle = null;
+    if (srcKey === 'shared') sharedCloudHandle = null;
+    if (cloudSource === srcKey) {
+      cloudPathStack = [];
+      cloudSearchMode = false;
+      closeCloudPreview();
+    }
+    try { await idbDelete(HANDLE_STORE, idbKeyForSource(srcKey)); } catch (e) {}
+    try { await idbDelete(HANDLE_STORE, DIRECT_FILES_KEY_PREFIX + srcKey); } catch (e) {}
+    try { await idbDelete(HANDLE_STORE, PORTABLE_ZIP_KEY_PREFIX + srcKey); } catch (e) {}
+    try { await idbDelete(HANDLE_STORE, PORTABLE_EDITS_KEY_PREFIX + srcKey); } catch (e) {}
     await syncCloudState(true);
   }
 
@@ -44238,6 +44261,7 @@ initPaperworkSection();
     if (wide) {
       const attachedRoots = await collectAllAttachedDriveRoots(false, true);
       attachedRoots.forEach(rt => {
+        if (!opts.manual && !opts.findMoved && rt?.handle?.isPcOneDriveLive) return;
         if (rt?.handle && !seenDir.has(rt.handle)) {
           seenDir.add(rt.handle);
           dirs.push(rt.handle);
@@ -46233,16 +46257,205 @@ initPaperworkSection();
     if ($('aaaTriPasteArea')) $('aaaTriPasteArea').value = '';
   });
 
-  // --- Zero-Click Local PC System-Tray Watcher Loopback Connector (http://127.0.0.1:17840) ---
+  // --- Zero-Click Local PC System-Tray Watcher & Full School OneDrive Loopback Connector (http://127.0.0.1:17840) ---
   const PC_WATCHER_BASE_URL = 'http://127.0.0.1:17840';
+  const BRIDGE_FALLBACK_FOLDER_RE = /^(?:School_Bridge|My_Tools_Bridge.*|1_Drop_to_Google_Drive|2_Ready_for_School_OneDrive|Register_Watch|_Processed_Zips)$/i;
   const pcWatcherBridgeState = {
     connected: false,
     busy: false,
     lastRosterSig: '',
     readyPupilCount: 0,
     pupilCount: 0,
-    mismatchCount: 0
+    mismatchCount: 0,
+    hasOneDrive: false,
+    oneDriveName: '',
+    manualUnlinkSession: false,
+    manualLocalSubfolderSession: false
   };
+
+  function getPcWatcherBaseUrl(){
+    return String(window.__mbmPcWatcherUrlOverride || PC_WATCHER_BASE_URL).replace(/\/+$/, '');
+  }
+
+  function createPcLoopbackOneDriveFileHandle(rootLabel, fileRelPath, fileName, quickMeta = null){
+    const cleanRel = String(fileRelPath || '').replace(/^\/+/, '');
+    const fh = {
+      kind: 'file',
+      name: fileName,
+      isPcOneDriveLive: true,
+      isPcOneDriveFile: true,
+      _relPath: cleanRel,
+      _quickMeta: quickMeta ? { size: +quickMeta.size || 0, lastModified: +quickMeta.lastModified || 0 } : null,
+      async queryPermission(){ return 'granted'; },
+      async requestPermission(){ return 'granted'; },
+      async getFile(){
+        const url = getPcWatcherBaseUrl() + '/onedrive/read?path=' + encodeURIComponent(cleanRel);
+        const r = await fetch(url, { method: 'GET', mode: 'cors', cache: 'no-store' });
+        if (!r.ok) throw new Error('OneDrive read failed (' + r.status + ') for ' + fileName);
+        const buf = await r.arrayBuffer();
+        const lm = fh._quickMeta?.lastModified || Date.now();
+        fh._quickMeta = { size: buf.byteLength, lastModified: lm };
+        return new File([buf], fileName, { type: 'application/octet-stream', lastModified: lm });
+      },
+      async createWritable(){
+        const chunks = [];
+        return {
+          async write(data){
+            if (data == null) return;
+            if (data instanceof Uint8Array) chunks.push(data);
+            else if (data instanceof ArrayBuffer) chunks.push(new Uint8Array(data));
+            else if (ArrayBuffer.isView(data)) chunks.push(new Uint8Array(data.buffer, data.byteOffset, data.byteLength));
+            else if (data instanceof Blob) chunks.push(new Uint8Array(await data.arrayBuffer()));
+            else if (typeof data === 'object' && data.type === 'write' && data.data !== undefined) {
+              const d = data.data;
+              if (d instanceof Uint8Array) chunks.push(d);
+              else if (d instanceof ArrayBuffer) chunks.push(new Uint8Array(d));
+              else if (ArrayBuffer.isView(d)) chunks.push(new Uint8Array(d.buffer, d.byteOffset, d.byteLength));
+              else if (d instanceof Blob) chunks.push(new Uint8Array(await d.arrayBuffer()));
+              else chunks.push(new TextEncoder().encode(String(d)));
+            } else {
+              chunks.push(new TextEncoder().encode(String(data)));
+            }
+          },
+          async close(){
+            let total = 0;
+            for (const c of chunks) total += c.byteLength;
+            const merged = new Uint8Array(total);
+            let off = 0;
+            for (const c of chunks) { merged.set(c, off); off += c.byteLength; }
+            const url = getPcWatcherBaseUrl() + '/onedrive/write?path=' + encodeURIComponent(cleanRel);
+            const r = await fetch(url, {
+              method: 'POST',
+              mode: 'cors',
+              cache: 'no-store',
+              headers: { 'Content-Type': 'application/octet-stream' },
+              body: merged
+            });
+            if (!r.ok) throw new Error('OneDrive write failed (' + r.status + ') for ' + fileName);
+            fh._quickMeta = { size: total, lastModified: Date.now() };
+          }
+        };
+      }
+    };
+    return fh;
+  }
+
+  function createPcLoopbackOneDriveDirHandle(rootLabel, relPath = ''){
+    const cleanRel = String(relPath || '').replace(/^\/+|\/+$/g, '');
+    const segs = cleanRel ? cleanRel.split('/') : [];
+    const displayName = segs.length ? segs[segs.length - 1] : (rootLabel || 'School OneDrive');
+    const joinChild = sub => cleanRel ? (cleanRel + '/' + sub) : sub;
+
+    const dh = {
+      kind: 'directory',
+      name: displayName,
+      isPcOneDriveLive: true,
+      _rootLabel: rootLabel || 'School OneDrive',
+      _relPath: cleanRel,
+      async queryPermission(){ return 'granted'; },
+      async requestPermission(){ return 'granted'; },
+      async getDirectoryHandle(subName, opts = {}){
+        const cleanSub = String(subName || '').trim().replace(/^[\\/]+|[\\/]+$/g, '');
+        if (!cleanSub || cleanSub === '.' || cleanSub === '..') throw new Error('Invalid folder name');
+        const childRel = joinChild(cleanSub);
+        if (opts && opts.create) {
+          const mkUrl = getPcWatcherBaseUrl() + '/onedrive/mkdir?path=' + encodeURIComponent(childRel);
+          const r = await fetch(mkUrl, { method: 'POST', mode: 'cors', cache: 'no-store' });
+          if (!r.ok) throw new Error('OneDrive mkdir failed (' + r.status + ')');
+          return createPcLoopbackOneDriveDirHandle(rootLabel, childRel);
+        }
+        const listUrl = getPcWatcherBaseUrl() + '/onedrive/list?path=' + encodeURIComponent(childRel);
+        const r = await fetch(listUrl, { method: 'GET', mode: 'cors', cache: 'no-store' });
+        if (!r.ok) {
+          const err = new Error('Folder not found: ' + cleanSub);
+          err.name = 'NotFoundError';
+          throw err;
+        }
+        return createPcLoopbackOneDriveDirHandle(rootLabel, childRel);
+      },
+      async getFileHandle(fileName, opts = {}){
+        const cleanFile = String(fileName || '').trim().replace(/^[\\/]+|[\\/]+$/g, '');
+        if (!cleanFile || cleanFile === '.' || cleanFile === '..') throw new Error('Invalid file name');
+        const childRel = joinChild(cleanFile);
+        if (opts && opts.create) {
+          return createPcLoopbackOneDriveFileHandle(rootLabel, childRel, cleanFile, null);
+        }
+        const listUrl = getPcWatcherBaseUrl() + '/onedrive/list?path=' + encodeURIComponent(cleanRel);
+        const r = await fetch(listUrl, { method: 'GET', mode: 'cors', cache: 'no-store' });
+        if (!r.ok) throw new Error('OneDrive folder read failed');
+        const data = await r.json();
+        const hit = (data?.entries || []).find(e => e && e.kind === 'file' && String(e.name).toLowerCase() === cleanFile.toLowerCase());
+        if (!hit) {
+          const err = new Error('File not found: ' + cleanFile);
+          err.name = 'NotFoundError';
+          throw err;
+        }
+        return createPcLoopbackOneDriveFileHandle(rootLabel, joinChild(hit.name), hit.name, { size: hit.size, lastModified: hit.lastModified });
+      },
+      async *entries(){
+        const listUrl = getPcWatcherBaseUrl() + '/onedrive/list?path=' + encodeURIComponent(cleanRel);
+        const r = await fetch(listUrl, { method: 'GET', mode: 'cors', cache: 'no-store' });
+        if (!r.ok) throw new Error('Could not list PC OneDrive folder (' + r.status + ')');
+        const data = await r.json();
+        const arr = Array.isArray(data?.entries) ? data.entries : [];
+        for (const ent of arr) {
+          if (!ent || !ent.name) continue;
+          if (ent.kind === 'directory') {
+            yield [ent.name, createPcLoopbackOneDriveDirHandle(rootLabel, joinChild(ent.name))];
+          } else {
+            yield [ent.name, createPcLoopbackOneDriveFileHandle(rootLabel, joinChild(ent.name), ent.name, {
+              size: ent.size || 0,
+              lastModified: ent.lastModified || 0
+            })];
+          }
+        }
+      },
+      async *values(){
+        for await (const [, h] of dh.entries()) yield h;
+      },
+      [Symbol.asyncIterator](){
+        return dh.entries();
+      }
+    };
+    return dh;
+  }
+
+  async function mountPcLoopbackOneDriveRoot(opts = {}){
+    const force = !!opts.force;
+    if (!pcWatcherBridgeState.connected || !pcWatcherBridgeState.hasOneDrive) return false;
+    if (!force && (pcWatcherBridgeState.manualUnlinkSession || pcWatcherBridgeState.manualLocalSubfolderSession)) return false;
+
+    const odLabel = pcWatcherBridgeState.oneDriveName || 'School OneDrive';
+    const existing = schoolCloudHandle || cloudRootHandles.get('school') || null;
+    if (!force && existing) {
+      if (existing.isPcOneDriveLive && existing._rootLabel === odLabel) {
+        if (window.__mbmCloudBridge && typeof window.__mbmCloudBridge.syncPcOneDriveMount === 'function') {
+          await window.__mbmCloudBridge.syncPcOneDriveMount(existing, false);
+        }
+        return true;
+      }
+      if (!existing.isPcOneDriveLive) {
+        const curName = String(existing.name || '').trim();
+        const isBridgeFallback = BRIDGE_FALLBACK_FOLDER_RE.test(curName);
+        if (!isBridgeFallback) {
+          let perm = 'prompt';
+          try { perm = typeof existing.queryPermission === 'function' ? await existing.queryPermission({ mode: 'read' }) : 'granted'; } catch (e) { perm = 'prompt'; }
+          if (perm === 'granted') return false;
+        }
+      }
+    }
+
+    if (force) {
+      pcWatcherBridgeState.manualUnlinkSession = false;
+      pcWatcherBridgeState.manualLocalSubfolderSession = false;
+    }
+    const pcHandle = createPcLoopbackOneDriveDirHandle(odLabel, '');
+    await storeAttachedLiveRoot('school', pcHandle);
+    if (window.__mbmCloudBridge && typeof window.__mbmCloudBridge.syncPcOneDriveMount === 'function') {
+      await window.__mbmCloudBridge.syncPcOneDriveMount(pcHandle, force);
+    }
+    return true;
+  }
 
   function isDesktopEligibleForPcWatcher(){
     if (typeof navigator === 'undefined') return false;
@@ -46365,8 +46578,13 @@ initPaperworkSection();
       if (!data || !data.ok || data.app !== 'mbm-register-watcher') {
         if (pcWatcherBridgeState.connected) {
           pcWatcherBridgeState.connected = false;
+          pcWatcherBridgeState.hasOneDrive = false;
+          pcWatcherBridgeState.oneDriveName = '';
           pcWatcherBridgeState.lastRosterSig = '';
           updatePcWatcherUiBadge();
+          if (window.__mbmCloudBridge && typeof window.__mbmCloudBridge.refreshOneDriveToolbar === 'function') {
+            window.__mbmCloudBridge.refreshOneDriveToolbar();
+          }
         }
         return { ok: false, connected: false };
       }
@@ -46375,7 +46593,16 @@ initPaperworkSection();
       pcWatcherBridgeState.readyPupilCount = +data.readyPupilCount || 0;
       pcWatcherBridgeState.pupilCount = +data.pupilCount || 0;
       pcWatcherBridgeState.mismatchCount = +data.mismatchCount || 0;
+      pcWatcherBridgeState.hasOneDrive = !!data.hasOneDrive;
+      pcWatcherBridgeState.oneDriveName = String(data.oneDriveName || '');
       updatePcWatcherUiBadge();
+
+      if (pcWatcherBridgeState.hasOneDrive) {
+        await mountPcLoopbackOneDriveRoot({ force: false });
+      }
+      if (window.__mbmCloudBridge && typeof window.__mbmCloudBridge.refreshOneDriveToolbar === 'function') {
+        window.__mbmCloudBridge.refreshOneDriveToolbar();
+      }
 
       await pushRosterToPcTrayWatcher(buildRoster(), !wasConnected);
       const ing = await ingestPcWatcherSnapshotPayload(data, { force: !!opts.force });
@@ -47899,7 +48126,24 @@ initPaperworkSection();
     renderPostReg940Strip,
     restoreTriUndoSnapshot,
     getSchoolOneDriveHandle: () => schoolCloudHandle || cloudRootHandles.get('school') || null,
-    setSchoolOneDriveHandle: async h => { await storeAttachedLiveRoot('school', h); return h; },
+    setSchoolOneDriveHandle: async (h, opts = {}) => {
+      if (opts && opts.manualLocalSubfolder) {
+        pcWatcherBridgeState.manualLocalSubfolderSession = !(h && BRIDGE_FALLBACK_FOLDER_RE.test(String(h.name || '')));
+        pcWatcherBridgeState.manualUnlinkSession = false;
+      }
+      await storeAttachedLiveRoot('school', h);
+      return h;
+    },
+    clearSchoolOneDriveHandle: async (opts = {}) => {
+      if (opts && opts.manualUnlink) {
+        pcWatcherBridgeState.manualUnlinkSession = true;
+        pcWatcherBridgeState.manualLocalSubfolderSession = false;
+      }
+      await clearAttachedCloudRoot('school');
+      return true;
+    },
+    mountPcLoopbackOneDrive: async (force = true) => await mountPcLoopbackOneDriveRoot({ force: !!force }),
+    getPcWatcherBridgeState: () => ({ ...pcWatcherBridgeState }),
     verifyCloudPerm: verifyDirPermission,
     listDirSafe: safeListDirEntries,
     hydrateCloudHandles: hydratePersistedCloudHandles,
@@ -51390,16 +51634,25 @@ initPaperworkSection();
     });
   }
 
-  /* ---------- Right Pane: School OneDrive (Cloud Graph OR Local Folder) ---------- */
+  /* ---------- Right Pane: School OneDrive (Cloud Graph, PC OneDrive Loopback, OR Local Subfolder) ---------- */
+  var BRIDGE_FALLBACK_NAME_RE = /^(?:School_Bridge|My_Tools_Bridge.*|1_Drop_to_Google_Drive|2_Ready_for_School_OneDrive|Register_Watch|_Processed_Zips)$/i;
+
   function renderOneDriveBreadcrumbs(){
     var box = $('mbmBridgeOneDriveCrumbs');
     var badge = $('mbmBridgeOneDriveBadge');
     var cur = currentOneDriveFolder();
     var hasOd = !!cur;
     var writable = isCurrentOdWritableFolder();
+    var isPcOd = !!(hasOd && cur.mode === 'local' && odStack[0] && odStack[0].handle && odStack[0].handle.isPcOneDriveLive);
+    var pcSt = (window.aaaHooks && typeof window.aaaHooks.getPcWatcherBridgeState === 'function') ? window.aaaHooks.getPcWatcherBridgeState() : null;
+    var pcOdAvail = !!(pcSt && pcSt.connected && pcSt.hasOneDrive);
+
     if (badge) {
       if (hasOd && cur.mode === 'graph') {
         badge.textContent = '🟢 Cloud · ' + odStack[0].name;
+        badge.className = 'pill ok';
+      } else if (isPcOd) {
+        badge.textContent = '🟢 PC OneDrive · ' + odStack[0].name;
         badge.className = 'pill ok';
       } else if (hasOd) {
         badge.textContent = '🟢 Local · ' + odStack[0].name;
@@ -51409,6 +51662,13 @@ initPaperworkSection();
         badge.className = 'pill';
       }
     }
+    if ($('mbmBridgeLinkPcOneDriveBtn')) {
+      $('mbmBridgeLinkPcOneDriveBtn').hidden = !(pcOdAvail && !isPcOd);
+      if (pcOdAvail && pcSt.oneDriveName) {
+        $('mbmBridgeLinkPcOneDriveBtn').textContent = '☁️ Link PC OneDrive (' + pcSt.oneDriveName + ')';
+      }
+    }
+    if ($('mbmBridgeUnlinkLocalOdBtn')) $('mbmBridgeUnlinkLocalOdBtn').hidden = !(hasOd && cur.mode === 'local');
     if ($('mbmBridgeOneDriveRefreshBtn')) $('mbmBridgeOneDriveRefreshBtn').hidden = !hasOd;
     if ($('mbmBridgeOneDriveNewFolderBtn')) $('mbmBridgeOneDriveNewFolderBtn').hidden = !writable;
     if ($('mbmBridgeOneDriveUploadBtn')) $('mbmBridgeOneDriveUploadBtn').hidden = !writable;
@@ -51418,7 +51678,9 @@ initPaperworkSection();
     box.textContent = '';
     if (!hasOd) {
       var sp = document.createElement('span');
-      sp.textContent = 'Sign into School OneDrive in the browser, open a Docked Login Window, or attach a local folder.';
+      sp.textContent = pcOdAvail
+        ? 'Click "☁️ Link PC OneDrive" below to mount your full Windows School OneDrive folder!'
+        : 'Start 2_START_ONEDRIVE_AUTO_SYNC.bat on your PC for full OneDrive linking, sign in, or attach a local subfolder.';
       box.appendChild(sp);
       return;
     }
@@ -51430,7 +51692,7 @@ initPaperworkSection();
       }
       var b = document.createElement('button');
       b.type = 'button';
-      b.textContent = (idx === 0 ? (crumb.mode === 'graph' ? '☁️ ' : '🏫 ') : '📁 ') + crumb.name;
+      b.textContent = (idx === 0 ? (crumb.mode === 'graph' || isPcOd ? '☁️ ' : '🏫 ') : '📁 ') + crumb.name;
       if (idx === odStack.length - 1) b.setAttribute('aria-current', 'location');
       b.addEventListener('click', function(){
         odStack = odStack.slice(0, idx + 1);
@@ -51457,6 +51719,8 @@ initPaperworkSection();
       if (!nm || !h || nm.indexOf('.') === 0 || /^desktop\.ini$|^thumbs\.db$/i.test(nm)) continue;
       if (h.kind === 'directory') {
         items.push({ mode: 'local', name: nm, kind: 'directory', handle: h, size: 0, lastModified: 0 });
+      } else if (h._quickMeta && typeof h._quickMeta.size === 'number') {
+        items.push({ mode: 'local', name: nm, kind: 'file', handle: h, size: h._quickMeta.size || 0, lastModified: h._quickMeta.lastModified || 0 });
       } else {
         var sz = 0, lm = 0;
         try {
@@ -51652,7 +51916,7 @@ initPaperworkSection();
         acts.appendChild(copyBtn);
       }
 
-      if (!isDir && item.mode === 'graph') {
+      if (!isDir) {
         var dlOdBtn = document.createElement('button');
         dlOdBtn.type = 'button';
         dlOdBtn.textContent = '⬇️';
@@ -51660,8 +51924,13 @@ initPaperworkSection();
         dlOdBtn.addEventListener('click', async function(){
           try {
             setBridgeStatus('Downloading "' + item.name + '" from School OneDrive…');
-            var b = await graphDownloadItemBytes(item.driveId, item.itemId, item.downloadUrl);
-            triggerBrowserDownload(b, item.name, 'application/octet-stream');
+            if (item.mode === 'graph') {
+              var b = await graphDownloadItemBytes(item.driveId, item.itemId, item.downloadUrl);
+              triggerBrowserDownload(b, item.name, 'application/octet-stream');
+            } else {
+              var f = await readOdFileAsBlobOrFile(item);
+              triggerBrowserDownload(f, item.name, f.type || 'application/octet-stream');
+            }
             setBridgeStatus('✓ Downloaded "' + item.name + '".');
           } catch (e) {
             setBridgeStatus('OneDrive download error: ' + (e.message || e));
@@ -52332,6 +52601,50 @@ initPaperworkSection();
     for (var i = 0; i < picked.length; i++) await downloadSingleDriveItem(picked[i]);
   });
 
+  // 1-Click Direct PC School OneDrive Link & Unlink Local Folder
+  async function syncPcOneDriveMountInBridge(pcHandle, forceRoot){
+    if (!pcHandle) return false;
+    if (isMsTokenFresh() && odMode === 'graph' && !forceRoot) return false;
+    var curRoot = odStack.length > 0 ? odStack[0] : null;
+    if (!forceRoot && curRoot) {
+      if (curRoot.handle && curRoot.handle.isPcOneDriveLive && curRoot.name === pcHandle.name) {
+        renderOneDriveBreadcrumbs();
+        return true;
+      }
+      if (curRoot.handle && !curRoot.handle.isPcOneDriveLive && !BRIDGE_FALLBACK_NAME_RE.test(String(curRoot.name || ''))) {
+        return false;
+      }
+    }
+    odMode = 'local';
+    odStack = [{ mode: 'local', isPcOneDrive: true, name: pcHandle.name || 'School OneDrive', handle: pcHandle }];
+    await refreshOneDrivePane();
+    setBridgeStatus('✓ Linked directly to your full PC School OneDrive ("' + pcHandle.name + '") — School_Bridge overridden!');
+    return true;
+  }
+
+  $('mbmBridgeLinkPcOneDriveBtn')?.addEventListener('click', async function(){
+    if (window.aaaHooks && typeof window.aaaHooks.pollPcTrayWatcherBridge === 'function') {
+      await window.aaaHooks.pollPcTrayWatcherBridge({ force: true });
+    }
+    if (window.aaaHooks && typeof window.aaaHooks.mountPcLoopbackOneDrive === 'function') {
+      var ok = await window.aaaHooks.mountPcLoopbackOneDrive(true);
+      if (ok) return;
+    }
+    setBridgeStatus('Start 2_START_ONEDRIVE_AUTO_SYNC.bat (or 0_START_ALL_MORNING_DESK.bat) on your PC first to link your full School OneDrive.');
+  });
+
+  $('mbmBridgeUnlinkLocalOdBtn')?.addEventListener('click', async function(){
+    if (window.aaaHooks && typeof window.aaaHooks.clearSchoolOneDriveHandle === 'function') {
+      await window.aaaHooks.clearSchoolOneDriveHandle({ manualUnlink: true });
+    }
+    odMode = '';
+    odStack = [];
+    odItems = [];
+    odSelectedNames.clear();
+    await refreshOneDrivePane();
+    setBridgeStatus('✓ Unlinked folder. Click "☁️ Link PC OneDrive" to link your full School OneDrive, or "📁 Local Subfolder" to pick another folder.');
+  });
+
   // Attach Local Synced School OneDrive Folder
   $('mbmBridgeAttachOneDriveBtn')?.addEventListener('click', async function(){
     if (typeof window.showDirectoryPicker !== 'function') {
@@ -52351,7 +52664,7 @@ initPaperworkSection();
       }
       if (!h) return;
       if (window.aaaHooks && typeof window.aaaHooks.setSchoolOneDriveHandle === 'function') {
-        await window.aaaHooks.setSchoolOneDriveHandle(h);
+        await window.aaaHooks.setSchoolOneDriveHandle(h, { manualLocalSubfolder: true });
       }
       odMode = 'local';
       odStack = [{ mode: 'local', name: h.name || 'School OneDrive', handle: h }];
@@ -52359,7 +52672,7 @@ initPaperworkSection();
       setBridgeStatus('✓ Attached local School OneDrive folder "' + h.name + '" — ready to copy files & folders both ways!');
     } catch (e) {
       if (e && e.name !== 'AbortError') {
-        setBridgeStatus('Could not attach local folder directly — use "🔑 Browser Sign-In" or pick a subfolder inside OneDrive.');
+        setBridgeStatus('Browser blocked top-level system folder — run 2_START_ONEDRIVE_AUTO_SYNC.bat on your PC and click "☁️ Link PC OneDrive" to open your full OneDrive with zero system-files blocks!');
       }
     }
   });
@@ -52564,6 +52877,9 @@ initPaperworkSection();
       if (window.aaaHooks && typeof window.aaaHooks.hydrateCloudHandles === 'function') {
         await window.aaaHooks.hydrateCloudHandles();
       }
+      if (window.aaaHooks && typeof window.aaaHooks.pollPcTrayWatcherBridge === 'function') {
+        await window.aaaHooks.pollPcTrayWatcherBridge();
+      }
     } catch (e) {}
     renderDriveBreadcrumbs();
     await refreshOneDrivePane();
@@ -52572,6 +52888,8 @@ initPaperworkSection();
   window.__mbmCloudBridge = {
     refreshDrivePane: refreshDrivePane,
     refreshOneDrivePane: refreshOneDrivePane,
+    refreshOneDriveToolbar: renderOneDriveBreadcrumbs,
+    syncPcOneDriveMount: syncPcOneDriveMountInBridge,
     copyDriveToOneDrive: function(ids){
       var set = new Set(ids || []);
       return copyDriveItemsToOneDrive(driveItems.filter(function(x){ return set.has(x.id); }));
