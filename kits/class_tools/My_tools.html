@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self' data:; connect-src https://www.googleapis.com https://graph.microsoft.com https://login.microsoftonline.com https://*.sharepoint.com https://*.1drv.com https://1drv.ms; font-src 'none'; object-src 'none'; frame-src 'none'; media-src 'none'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self' data:; connect-src http://127.0.0.1:* https://www.googleapis.com https://graph.microsoft.com https://login.microsoftonline.com https://*.sharepoint.com https://*.1drv.com https://1drv.ms; font-src 'none'; object-src 'none'; frame-src 'none'; media-src 'none'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="author" content="Lesson resource">
 <meta name="creator" content="Lesson resource">
@@ -2262,14 +2262,19 @@ body.hc #mbmMockTTOpen{background:#000;color:#fff;border:2px solid #fff}
         <strong id="aaaPostReg940Heading" style="font-size:14.5px">🕘 Live Registers-By-Date Bridge &amp; Intraday Verifier</strong>
         <div id="aaaPostReg940Summary" class="c2-small" style="margin-top:2px">Keeps Morning Roll, Afternoon Changes &amp; Returning Slips verified from your open browser register tab — no report download needed.</div>
       </div>
-      <span id="aaaPostReg940Badge" class="pill">Closes 09:40</span>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+        <span id="aaaPcWatcherLinkBadge" class="pill ok" hidden title="Connected directly to your PC System-Tray Register Watcher (127.0.0.1:17840) — zero folder prompts needed!">🟢 PC Tray Watcher Linked</span>
+        <span id="aaaPostReg940Badge" class="pill">Closes 09:40</span>
+      </div>
     </div>
     <div class="mbm-howto" aria-label="How to use the live register bridge">
       <div class="mbm-howto-row"><span class="mbm-step-num">1</span><span>Open your school <b>Registers By Date</b> tab (click <b>↗ Open Register &amp; Copy</b> once linked) and take the register as normal.</span></div>
-      <div class="mbm-howto-row"><span class="mbm-step-num">2</span><span>Press <b>Ctrl+A</b> then <b>Ctrl+C</b> on the register page (or click the <b>Register Watcher</b> browser icon if installed), then return to this tab.</span></div>
+      <div class="mbm-howto-row"><span class="mbm-step-num">2</span><span>Press <b>Ctrl+A</b> then <b>Ctrl+C</b> on the register page (or run the silent <b>System-Tray Register Watcher</b> on this PC for automatic zero-click linking), then return to this tab.</span></div>
       <div class="mbm-howto-row"><span class="mbm-step-num">3</span><span>With <b>⚡ Auto-catch on tab return</b> ticked, marks verify automatically — or click <b>📋 Paste &amp; Verify Register</b> (use <b>✅ Today Roll / P1–P6</b> to edit marks directly).</span></div>
     </div>
     <div class="aaa-reg940-acts">
+      <button type="button" class="primary" id="aaaPcWatcherPullBtn" hidden title="Grab and verify your open school register tab immediately via the PC System-Tray Watcher">⚡ Pull from PC Watcher</button>
+      <button type="button" id="aaaPcWatcherMapperBtn" hidden title="Open the local PC Pupil Names ↔ #1–#N verification table from the System-Tray Watcher">🔢 PC Pupil # Checker</button>
       <button type="button" id="aaaOpenRegPortalBtn" hidden title="Open your saved Registers By Date page and arm 1-click copy import">↗ Open Register &amp; Copy</button>
       <button type="button" class="primary" id="aaaPasteReg940Btn" title="Read copied Registers By Date screen (HTML grid or text) straight from clipboard — or press Ctrl+V anywhere">📋 Paste &amp; Verify Register (Ctrl+V)</button>
       <button type="button" id="aaaQuickRoll940Btn" title="Open today's visual roll call &amp; P1–P6 period tagger">✅ Today Roll / P1–P6</button>
@@ -42713,7 +42718,10 @@ initPaperworkSection();
 
     // Strip parenthetical minutes or code wrapper like "Present (/)" or "Late (L - 12 mins)"
     const parenCodeMatch = /\(([A-Za-z0-9/\\]{1,2})(?:\s*[-–:]\s*\d+\s*m(?:in(?:ute)?s?)?)?\)/.exec(rawStr);
-    const cleanedMain = rawStr.replace(/\(\s*\d+\s*m(?:in(?:ute)?s?)?\s*\)/gi, '').trim();
+    const cleanedMain = rawStr
+      .replace(/\(\s*\d+\s*m(?:in(?:ute)?s?)?\s*\)/gi, '')
+      .replace(/\(\s*(?:P(?:eriod)?\s*[1-6][\s,;/&-]*)+(?:\d{1,2}:\d{2}\s*[-–]\s*\d{1,2}:\d{2})?\s*\)/gi, '')
+      .trim();
 
     // Check explicit period tags like "P3 Therapy" or "Out P2, P3"
     const periodsOut = [];
@@ -42848,12 +42856,36 @@ initPaperworkSection();
     return null;
   }
 
-  function matchRegisterPupilText(rawNameText, roster = buildRoster()){
+  function detectRegisterPathwayHint(rawTxt){
+    const m = /\b(BUILD|GROW|LAUNCH)\b/i.exec(String(rawTxt || ''));
+    return m ? m[1].toUpperCase() : '';
+  }
+
+  function doesWordsMatchStoredInitialsTag(wToks, rawTag){
+    const tag = String(rawTag || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (!tag || /^P\d+$/.test(tag) || !Array.isArray(wToks) || !wToks.length) return { ok: false, multiWord: false, firstPrefix: false };
+    const first = wToks[0].toUpperCase();
+    const last = wToks.length >= 2 ? wToks[wToks.length - 1].toUpperCase() : '';
+    const mid = wToks.length >= 3 ? wToks[1].toUpperCase() : '';
+    let multiWord = false;
+    let firstPrefix = false;
+    if (wToks.length >= 2 && tag.length >= 2) {
+      if (tag === (first[0] + last[0])) multiWord = true;
+      else if (mid && tag.length === 3 && tag === (first[0] + mid[0] + last[0])) multiWord = true;
+      else if (tag.length >= 3 && last.length >= (tag.length - 1) && tag === (first[0] + last.slice(0, tag.length - 1))) multiWord = true;
+    }
+    if (tag.length >= 1 && tag.length <= 5 && first.length >= tag.length && first.slice(0, tag.length) === tag) {
+      firstPrefix = true;
+    }
+    if (wToks.length === 1 && first === tag) multiWord = true;
+    return { ok: multiWord || firstPrefix, multiWord, firstPrefix, len: tag.length };
+  }
+
+  function matchRegisterPupilText(rawNameText, roster = buildRoster(), opts = {}){
     const s = String(rawNameText || '').trim();
     if (!s) return 0;
-    const mCode = /^(?:pupil\s*|p\s*#?\s*)(\d{1,2})\b/i.exec(s);
+    const mCode = /^(?:pupil\s*#?\s*|p\s*#?\s*|#\s*)(\d{1,2})\b/i.exec(s);
     if (mCode && roster.allPupils.includes(+mCode[1])) return +mCode[1];
-    if (isPrivacyShieldActive()) return 0;
 
     const norm = v => String(v || '').toLocaleLowerCase('en-GB').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
     const cleaned = s.replace(/\([^)]*\)/g, ' ').trim();
@@ -42862,53 +42894,83 @@ initPaperworkSection();
     const commaParts = cleaned.includes(',') ? cleaned.split(',').map(x => x.trim()).filter(Boolean) : [];
     const swapped = commaParts.length >= 2 ? norm(commaParts.slice(1).join(' ') + ' ' + commaParts[0]) : '';
 
-    let firstLastHits = [];
-    let firstHits = [];
+    const pathwayHint = detectRegisterPathwayHint(opts?.pathwayHint || '');
+    const scopedPool = (pathwayHint && Array.isArray(roster.groups?.[pathwayHint]) && roster.groups[pathwayHint].length)
+      ? roster.groups[pathwayHint]
+      : null;
+    const candidatePools = scopedPool ? [scopedPool, roster.allPupils] : [roster.allPupils];
     const candPhrases = [needle];
     if (swapped) candPhrases.unshift(swapped);
 
-    for (const n of roster.allPupils) {
-      const keyFull = norm(roster.keyByNum[n] || '');
-      if (!keyFull) continue;
-      if (keyFull === needle || (swapped && keyFull === swapped)) return n;
-      const keyParts = keyFull.split(' ').filter(Boolean);
-      if (keyParts.length >= 2) {
-        const revKey = keyParts.slice(1).join(' ') + ' ' + keyParts[0];
-        if (needle === revKey) return n;
-        // Match First + Last ignoring middle names (e.g. "LASTNAME, First Middle" vs "First Lastname")
-        const kFirst = keyParts[0], kLast = keyParts[keyParts.length - 1];
-        for (const ph of candPhrases) {
-          const pToks = ph.split(' ').filter(Boolean);
-          if (pToks.length >= 2 && pToks[0] === kFirst && pToks[pToks.length - 1] === kLast) {
-            firstLastHits.push(n);
-            break;
+    // Pass 1: Local full name / First + Last / unique first-name key match (pathway-scoped first!)
+    for (const pool of candidatePools) {
+      const exactHits = [];
+      const firstLastHits = [];
+      const firstHits = [];
+      for (const n of pool) {
+        const keyFull = norm(roster.keyByNum?.[n] || '');
+        if (!keyFull) continue;
+        if (keyFull === needle || (swapped && keyFull === swapped)) { exactHits.push(n); continue; }
+        const keyParts = keyFull.split(' ').filter(Boolean);
+        if (keyParts.length >= 2) {
+          const revKey = keyParts.slice(1).join(' ') + ' ' + keyParts[0];
+          if (needle === revKey) { exactHits.push(n); continue; }
+          const kFirst = keyParts[0], kLast = keyParts[keyParts.length - 1];
+          for (const ph of candPhrases) {
+            const pToks = ph.split(' ').filter(Boolean);
+            if (pToks.length >= 2 && pToks[0] === kFirst && pToks[pToks.length - 1] === kLast) {
+              firstLastHits.push(n);
+              break;
+            }
           }
         }
+        const firstTok = keyParts[0];
+        if (firstTok && firstTok.length >= 2 && (needle === firstTok || (keyParts.length === 1 && (needle.startsWith(firstTok + ' ') || (swapped && swapped.startsWith(firstTok + ' ')))))) {
+          firstHits.push(n);
+        }
       }
-      const firstTok = keyParts[0];
-      if (firstTok && firstTok.length >= 2 && (needle === firstTok || (keyParts.length === 1 && (needle.startsWith(firstTok + ' ') || (swapped && swapped.startsWith(firstTok + ' ')))))) {
-        firstHits.push(n);
-      }
+      if (exactHits.length === 1) return exactHits[0];
+      if (exactHits.length > 1) return 0;
+      if (firstLastHits.length === 1) return firstLastHits[0];
+      if (firstLastHits.length > 1) return 0;
+      if (firstHits.length === 1) return firstHits[0];
     }
-    if (firstLastHits.length === 1) return firstLastHits[0];
-    if (firstHits.length === 1) return firstHits[0];
 
-    // Fallback when full names haven't been entered on this PC yet: match unique initials from synced profilePublic!
-    const hasAnyKey = Object.values(roster.keyByNum || {}).some(v => String(v || '').trim());
-    if (!hasAnyKey && roster.initialsByNum) {
+    // Pass 2: Match synced My tools initials (1-letter, 2-letter, and 3-5 letter collision-resolved initials, pathway-scoped first!)
+    if (roster.initialsByNum) {
       const phraseForInit = swapped || needle;
-      const wToks = phraseForInit.split(' ').filter(w => w.length >= 1 && !/^(?:yr|year|y\d+|reg|form)$/i.test(w));
+      const wToks = phraseForInit.split(' ').map(w => w.replace(/[^a-z]/gi, '')).filter(w => w.length >= 1 && !/^(?:yr|year|y\d+|reg|form|group|class)$/i.test(w));
       if (wToks.length >= 2 || (wToks.length === 1 && wToks[0].length <= 4 && s === s.toUpperCase())) {
-        const derivedInit = wToks.length >= 2
-          ? (wToks[0][0] + wToks[wToks.length - 1][0]).toUpperCase()
-          : wToks[0].toUpperCase();
-        const derivedInit3 = wToks.length >= 3 ? (wToks[0][0] + wToks[1][0] + wToks[2][0]).toUpperCase() : '';
-        const initHits = roster.allPupils.filter(n => {
-          const tag = String(roster.initialsByNum[n] || '').toUpperCase();
-          if (!tag || /^P\d+$/.test(tag)) return false;
-          return tag === derivedInit || (derivedInit3 && tag === derivedInit3);
+        const cohortHasSingleCharTags = roster.allPupils.some(n => {
+          const t = String(roster.initialsByNum[n] || '').trim().toUpperCase();
+          return t.length === 1 && !/^P\d+$/.test(t);
         });
-        if (initHits.length === 1) return initHits[0];
+        for (const pool of candidatePools) {
+          const isPathwayScoped = (pool.length < roster.allPupils.length);
+          const unkeyed = pool.filter(n => !String(roster.keyByNum?.[n] || '').trim());
+          const subPools = [];
+          if (unkeyed.length) subPools.push(unkeyed);
+          if (unkeyed.length !== pool.length) subPools.push(pool);
+
+          for (const subPool of subPools) {
+            const hits = [];
+            for (const n of subPool) {
+              const res = doesWordsMatchStoredInitialsTag(wToks, roster.initialsByNum[n]);
+              if (res.ok) hits.push({ n, ...res });
+            }
+            if (hits.length === 1) return hits[0].n;
+            if (hits.length > 1) {
+              if (!cohortHasSingleCharTags) {
+                const mwOnly = hits.filter(h => h.multiWord);
+                if (mwOnly.length === 1) return mwOnly[0].n;
+              }
+              const maxLen = Math.max(...hits.map(h => h.len));
+              const longest = hits.filter(h => h.len === maxLen);
+              if (longest.length === 1 && maxLen >= 2) return longest[0].n;
+              if (!isPathwayScoped) return 0;
+            }
+          }
+        }
       }
     }
     return 0;
@@ -43049,19 +43111,21 @@ initPaperworkSection();
     if (!raw || !/<(table|tr|td|th|div|span)\b/i.test(raw) || typeof DOMParser === 'undefined') return [];
     const doc = new DOMParser().parseFromString(raw, 'text/html');
     const fbYear = inferFallbackYear();
+    const pathwayHint = detectRegisterPathwayHint((doc.title || '') + ' ' + (doc.querySelector('h1, h2')?.textContent || ''));
+    const attachHint = arr => { if (arr && pathwayHint) arr.pathwayHint = pathwayHint; return arr; };
 
     // 1. Check standard unified <table> elements first (where a single table holds both pupil names and marks)
     const allTables = Array.from(doc.querySelectorAll('table')).filter(t => !t.parentElement?.closest('table'));
     const tableGrids = allTables.map(expandHtmlTableTo2dRows).filter(g => g.length > 0);
     for (const g of tableGrids) {
-      const hasPupil = g.some(r => r.some(c => matchRegisterPupilText(c, roster) > 0));
+      const hasPupil = g.some(r => r.some(c => matchRegisterPupilText(c, roster, { pathwayHint }) > 0));
       const hasMark = g.some(r => r.filter(c => classifyRegisterMarkCell(c).valid).length >= 1 && r.length >= 2);
-      if (hasPupil && hasMark) return g;
+      if (hasPupil && hasMark) return attachHint(g);
     }
 
     // 1B. Check Arbor-style Lesson Attendance Card Registers ([Absent] [Late] [Present] [Skip] student cards, non-table DOM!)
-    const arborRows = extractRowsFromArborCardDom(doc, roster, fbYear);
-    if (arborRows.length >= 2) return arborRows;
+    const arborRows = extractRowsFromArborCardDom(doc, roster, fbYear, pathwayHint);
+    if (arborRows.length >= 2) return attachHint(arborRows);
 
     // 2. Split Locked-Column Grid Stitcher (e.g. locked left Student Name column + scrollable right Date/Period Mark grid!)
     // Collect row arrays from either multiple 1-row tables (classic locked-grid DOM) or separate left/right multi-row tables / role="row" divs
@@ -43196,7 +43260,7 @@ initPaperworkSection();
     return false;
   }
 
-  function extractRowsFromArborCardDom(doc, roster, fbYear){
+  function extractRowsFromArborCardDom(doc, roster, fbYear, explicitPathwayHint = ''){
     if (!doc || !doc.body) return [];
     const clickables = Array.from(doc.querySelectorAll('button, [role="button"], [role="radio"], a, span, div')).filter(el => {
       if (el.children && el.children.length > 3) return false;
@@ -43206,8 +43270,23 @@ initPaperworkSection();
     const absBtns = clickables.filter(el => /Absent$/i.test(String(el.textContent || '').trim()));
     if (!absBtns.length) return [];
 
-    // Extract lesson time & date header (e.g. "13:30 - 14:10, Tuesday, 08 December 2026")
-    const bodyTxt = String(doc.body.textContent || '').replace(/\s+/g, ' ');
+    // Extract lesson time & date header (e.g. "13:30 - 14:10, Tuesday, 08 December 2026") and pathway hint ("Vocational/Practical: Launch")
+    const extractSpacedText = root => {
+      if (!root) return '';
+      if (doc.createTreeWalker) {
+        const parts = [];
+        const tw = doc.createTreeWalker(root, 4);
+        let nd;
+        while ((nd = tw.nextNode())) {
+          const v = String(nd.nodeValue || '').trim();
+          if (v) parts.push(v);
+        }
+        return parts.join(' ');
+      }
+      return String(root.textContent || '');
+    };
+    const bodyTxt = extractSpacedText(doc.body).replace(/\s+/g, ' ');
+    const pathwayHint = explicitPathwayHint || detectRegisterPathwayHint((doc.title || '') + ' ' + bodyTxt.slice(0, 320));
     let dateHdr = '';
     let slotHdr = '';
     const mBanner = /(\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2})\s*,\s*(?:[A-Za-z]+,\s*)?(\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4}|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}|\d{4}-\d{2}-\d{2})/i.exec(bodyTxt);
@@ -43225,9 +43304,8 @@ initPaperworkSection();
       let card = ab.parentElement;
       let chosenCard = null;
       for (let depth = 0; depth < 7 && card && card !== doc.body; depth++) {
-        const txt = String(card.textContent || '');
-        const hasLate = /\bLate\b/i.test(txt);
-        const hasPres = /\bPresent\b/i.test(txt);
+        const hasLate = clickables.some(el => card.contains(el) && /Late$/i.test(String(el.textContent || '').trim()));
+        const hasPres = clickables.some(el => card.contains(el) && /Present$/i.test(String(el.textContent || '').trim()));
         const absMatches = absBtns.filter(other => card.contains(other));
         if (hasLate && hasPres && absMatches.length === 1) {
           chosenCard = card;
@@ -43256,7 +43334,7 @@ initPaperworkSection();
         if (!t || t.length < 2 || t.length > 65) continue;
         if (/^(?:past\s*week|skip|absent|late|present|scheduled\s+to\s+be|[A-Z][0-9]?\s*\()/i.test(t)) continue;
         if (/^(?:w|th|f|m|tu)(?:\s+(?:w|th|f|m|tu))*$/i.test(t)) continue;
-        const tryPn = matchRegisterPupilText(t, roster);
+        const tryPn = matchRegisterPupilText(t, roster, { pathwayHint });
         if (tryPn > 0) {
           matchedPn = tryPn;
           rawStudentLabel = t;
@@ -43275,7 +43353,8 @@ initPaperworkSection();
       const activeCount = (absOn ? 1 : 0) + (lateOn ? 1 : 0) + (presOn ? 1 : 0);
 
       // Extract any explicit DfE sub-code printed on the card (e.g. "B (Educated Off Site)", "C2 (Pupil on Part-Time Timetable)")
-      const cardCleanTxt = stripUnselectedRegisterUiChrome(chosenCard.textContent || '');
+      const cardSpacedTxt = extractSpacedText(chosenCard);
+      const cardCleanTxt = stripUnselectedRegisterUiChrome(cardSpacedTxt);
       const mDfe = /\b([BCIMNVW]|C1|C2|J1)\s*\(([^)]{3,60})\)/.exec(cardCleanTxt);
 
       // Also check card background tint as tie-breaker if inline styles are on card wrapper (Arbor green ~231,242,185 vs peach ~253,222,187)
@@ -43296,7 +43375,22 @@ initPaperworkSection();
       let markCode = '';
       if (activeKind === 'Present') markCode = '/';
       else if (activeKind === 'Late') markCode = 'L';
-      else if (activeKind === 'Absent') markCode = mDfe ? mDfe[1].toUpperCase() : 'N';
+      else if (activeKind === 'Absent') {
+        markCode = mDfe ? mDfe[1].toUpperCase() : 'N';
+        const mOutWin = /scheduled\s+to\s+be\s+out[^\d]{0,30}(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})/i.exec(cardSpacedTxt);
+        if (mOutWin && Array.isArray(times?.starts) && Array.isArray(times?.ends)) {
+          const toMin = hm => { const [h, m] = String(hm || '').split(':').map(Number); return (Number.isFinite(h) && Number.isFinite(m)) ? (h * 60 + m) : -1; };
+          const ws = toMin(mOutWin[1]), we = toMin(mOutWin[2]);
+          if (ws >= 0 && we > ws) {
+            const outPs = [];
+            for (let pi = 0; pi < Math.min(6, times.starts.length, times.ends.length); pi++) {
+              const ps = toMin(times.starts[pi]), pe = toMin(times.ends[pi]);
+              if (ps >= 0 && pe > ps && (Math.min(we, pe) - Math.max(ws, ps)) >= 15) outPs.push('P' + (pi + 1));
+            }
+            if (outPs.length) markCode += ' (' + outPs.join(' ') + ')';
+          }
+        }
+      }
       if (!markCode) return;
 
       dataRows.push([matchedPn ? ('Pupil ' + matchedPn) : rawStudentLabel, markCode]);
@@ -43428,17 +43522,18 @@ initPaperworkSection();
     const dataStartRow = headerRowIdx >= 0 ? (headerRowIdx + (subHeaderUsed ? 2 : 1)) : 0;
 
     const extractRowPupilNum = row => {
+      const hintOpts = { pathwayHint: opts.pathwayHint || rows.pathwayHint || detectRegisterPathwayHint(opts.fileName || '') };
       if (surnameCol >= 0 && forenameCol >= 0) {
         const combined = String(row[forenameCol] || '').trim() + ' ' + String(row[surnameCol] || '').trim();
-        const n = matchRegisterPupilText(combined, roster);
+        const n = matchRegisterPupilText(combined, roster, hintOpts);
         if (n) return n;
       }
       if (fullNameCol >= 0) {
-        const n = matchRegisterPupilText(row[fullNameCol], roster);
+        const n = matchRegisterPupilText(row[fullNameCol], roster, hintOpts);
         if (n) return n;
       }
       for (let c = 0; c < Math.min(4, row.length); c++) {
-        const n = matchRegisterPupilText(row[c], roster);
+        const n = matchRegisterPupilText(row[c], roster, hintOpts);
         if (n) return n;
       }
       return 0;
@@ -43496,15 +43591,15 @@ initPaperworkSection();
             pParsedMap.forEach((pCls, pNum) => {
               if (pCls.minsLate > maxMinsLate) maxMinsLate = pCls.minsLate;
               if (pCls.whereTag && !detectedTag) detectedTag = pCls.whereTag;
-              if (isWholeDayOutCategory(pCls.cat) || pCls.cat === 'PART_TIME') outPeriods.push(pNum);
+              if (isWholeDayOutCategory(pCls.cat) || pCls.cat === 'PART_TIME') outPeriods.push(pNum, ...(pCls.periodsOut || []));
               else if (pCls.cat === 'ELSEWHERE') { outPeriods.push(pNum); inPeriods.push(pNum); }
               else inPeriods.push(pNum);
             });
             cls.minsLate = maxMinsLate;
             if (detectedTag) cls.whereTag = detectedTag;
             if (isPartialPeriodsOnly) {
-              // Single-lesson / partial-period register (e.g. Arbor 13:30-14:10 P6 only): scope strictly to recorded period(s), NEVER whole-day out!
-              cls.periodsOut = outPeriods.filter(p => !inPeriods.includes(p)).sort((a, b) => a - b);
+              // Single-lesson / partial-period register (e.g. Arbor 13:30-14:10 P6 only): scope strictly to recorded period(s), NEVER whole-day out unless scheduled across P1-P6!
+              cls.periodsOut = Array.from(new Set(outPeriods.filter(p => !inPeriods.includes(p)))).sort((a, b) => a - b);
               if (cls.periodsOut.length > 0 && !isAuthorisedWaiveCategory(cls.cat)) {
                 cls.cat = 'ELSEWHERE';
               } else if (cls.periodsOut.length === 0 && isWholeDayOutCategory(cls.cat)) {
@@ -43685,7 +43780,7 @@ initPaperworkSection();
         if (mPupilCode && roster.allPupils.includes(+mPupilCode[1])) {
           pn = +mPupilCode[1];
           restText = mPupilCode[2] || '';
-        } else if (!isPrivacyShieldActive()) {
+        } else {
           for (const candN of roster.allPupils) {
             const rawK = String(roster.keyByNum[candN] || '').trim();
             if (!rawK) continue;
@@ -43904,8 +43999,16 @@ initPaperworkSection();
           Object.entries(inc.periods || {}).forEach(([pKey, pCode]) => {
             const pNum = +pKey;
             const pCls = classifyRegisterMarkCell(pCode);
-            if (pCls.valid && (isWholeDayOutCategory(pCls.cat) || pCls.cat === 'PART_TIME')) outSet.add(pNum);
-            else if (pCls.valid) outSet.delete(pNum);
+            if (pCls.valid && (isWholeDayOutCategory(pCls.cat) || pCls.cat === 'PART_TIME')) {
+              outSet.add(pNum);
+              (pCls.periodsOut || []).forEach(op => outSet.add(+op));
+            } else if (pCls.valid) {
+              outSet.delete(pNum);
+            }
+          });
+          (inc.periodsOut || []).forEach(op => {
+            const pNum = +op;
+            if (pNum >= 1 && pNum <= 6 && inc.periods?.[String(pNum)] !== '/') outSet.add(pNum);
           });
           const nextOut = Array.from(outSet).sort((a, b) => a - b);
           const keepFullDay = !prev.partialPeriodsOnly;
@@ -43930,6 +44033,7 @@ initPaperworkSection();
     });
     st.cfg.lastVerifiedIso = new Date().toISOString();
     if (opts.watchedFileMeta) st.cfg.watchedFileMeta = opts.watchedFileMeta;
+    if (opts.pcWatcherMeta) st.cfg.pcWatcherMeta = opts.pcWatcherMeta;
     writeRegAttendanceStore(st);
 
     const todayIso = dateISO(new Date());
@@ -45817,7 +45921,7 @@ initPaperworkSection();
 
   async function tryAutoCatchRegisterClipboardOnFocus(){
     const st = readRegAttendanceStore();
-    if (st.cfg.autoCatchFocus === false || isPrivacyShieldActive()) return { caught: false, reason: 'disabled' };
+    if (st.cfg.autoCatchFocus === false) return { caught: false, reason: 'disabled' };
     const clip = await readClipboardHtmlAndText();
     const combined = ((clip.html || '') + '\n' + (clip.text || '')).trim();
     if (!combined || combined.length < 12) return { caught: false, reason: 'empty' };
@@ -46129,7 +46233,180 @@ initPaperworkSection();
     if ($('aaaTriPasteArea')) $('aaaTriPasteArea').value = '';
   });
 
-  // --- 20-Second Watched Folder Poller + 09:40 AM & 13:20 PM Intraday Checkpoints ---
+  // --- Zero-Click Local PC System-Tray Watcher Loopback Connector (http://127.0.0.1:17840) ---
+  const PC_WATCHER_BASE_URL = 'http://127.0.0.1:17840';
+  const pcWatcherBridgeState = {
+    connected: false,
+    busy: false,
+    lastRosterSig: '',
+    readyPupilCount: 0,
+    pupilCount: 0,
+    mismatchCount: 0
+  };
+
+  function isDesktopEligibleForPcWatcher(){
+    if (typeof navigator === 'undefined') return false;
+    return !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+  }
+
+  function updatePcWatcherUiBadge(){
+    const badge = $('aaaPcWatcherLinkBadge');
+    const pullBtn = $('aaaPcWatcherPullBtn');
+    const mapBtn = $('aaaPcWatcherMapperBtn');
+    const linked = !!pcWatcherBridgeState.connected;
+    if (badge) {
+      badge.hidden = !linked;
+      if (linked) {
+        if (pcWatcherBridgeState.mismatchCount > 0) {
+          badge.className = 'pill warn';
+          badge.textContent = '⚠️ PC Tray Watcher: Check Pupil #s (' + pcWatcherBridgeState.mismatchCount + ')';
+        } else {
+          badge.className = 'pill ok';
+          const cntTxt = pcWatcherBridgeState.pupilCount > 0
+            ? (' · ' + pcWatcherBridgeState.readyPupilCount + '/' + pcWatcherBridgeState.pupilCount + ' #s ready')
+            : '';
+          badge.textContent = '🟢 PC Tray Watcher Linked' + cntTxt;
+        }
+      }
+    }
+    if (pullBtn) pullBtn.hidden = !linked;
+    if (mapBtn) mapBtn.hidden = !linked;
+  }
+
+  async function fetchPcWatcherJson(path, method = 'GET', bodyObj = null, timeoutMs = 1300){
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const tId = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, timeoutMs) : 0;
+    try {
+      const init = {
+        method,
+        mode: 'cors',
+        cache: 'no-store',
+        signal: ctrl ? ctrl.signal : undefined
+      };
+      if (bodyObj !== null) {
+        init.headers = { 'Content-Type': 'application/json' };
+        init.body = JSON.stringify(bodyObj);
+      }
+      const r = await fetch((window.__mbmPcWatcherUrlOverride || PC_WATCHER_BASE_URL) + path, init);
+      if (!r.ok) return null;
+      return await r.json();
+    } catch (e) {
+      return null;
+    } finally {
+      if (tId) clearTimeout(tId);
+    }
+  }
+
+  async function pushRosterToPcTrayWatcher(roster = buildRoster(), force = false){
+    const shieldOn = isPrivacyShieldActive();
+    const payload = {
+      pupilCount: roster.allPupils.length,
+      starts: Array.isArray(times?.starts) ? times.starts : [],
+      ends: Array.isArray(times?.ends) ? times.ends : [],
+      pupils: roster.allPupils.map(n => ({
+        n,
+        pathway: roster.groupByNum?.[n] || '',
+        initials: (roster.initialsByNum?.[n] && !/^P\d+$/i.test(roster.initialsByNum[n])) ? roster.initialsByNum[n] : '',
+        name: (!shieldOn && roster.keyByNum?.[n]) ? String(roster.keyByNum[n]).trim() : ''
+      }))
+    };
+    const sig = JSON.stringify(payload);
+    if (!force && sig === pcWatcherBridgeState.lastRosterSig) return null;
+    const resp = await fetchPcWatcherJson('/roster', 'POST', payload, 1500);
+    if (resp && resp.ok) {
+      pcWatcherBridgeState.lastRosterSig = sig;
+      pcWatcherBridgeState.readyPupilCount = +resp.readyPupilCount || 0;
+      pcWatcherBridgeState.pupilCount = +resp.pupilCount || roster.allPupils.length;
+      pcWatcherBridgeState.mismatchCount = +resp.mismatchCount || 0;
+      updatePcWatcherUiBadge();
+    }
+    return resp;
+  }
+
+  async function ingestPcWatcherSnapshotPayload(data, opts = {}){
+    if (!data || !data.ok || !data.hasSnapshot || !data.htmlDocument) {
+      return { ok: true, ingested: false, reason: 'no_snapshot' };
+    }
+    const st = readRegAttendanceStore();
+    const snapSig = String(data.hash || '') + '|' + String(data.seq || 0);
+    if (!opts.force && st.cfg.pcWatcherMeta?.sig === snapSig) {
+      return { ok: true, ingested: false, reason: 'already_synced' };
+    }
+    const parsed = parseRegisterClipboardOrHtml({
+      html: data.htmlDocument,
+      text: '',
+      source: 'pc_tray_watcher',
+      fileName: data.lessonName || ''
+    });
+    if (!parsed.ok) {
+      return { ok: false, ingested: false, msg: 'PC Watcher saw register rows, but 0 pupils matched #1–#' + buildRoster().allPupils.length + ' — click "🔢 PC Pupil # Checker" to verify names!' };
+    }
+    const res = mergeParsedRegisterResult(parsed, {
+      pcWatcherMeta: { sig: snapSig, hash: data.hash || '', seq: +data.seq || 0, syncedAt: new Date().toISOString() }
+    });
+    if (res.ok) {
+      const slotNote = data.slotHeader ? (' (' + data.slotHeader + ')') : '';
+      const statusMsg = '⚡ Auto-synced from PC Tray Watcher' + slotNote + ' — ' + res.msg.replace(/^✓\s*/, '');
+      if ($('aaaPostReg940Status')) $('aaaPostReg940Status').textContent = statusMsg;
+      if ($('aaaTriStatus')) $('aaaTriStatus').textContent = statusMsg;
+      return { ok: true, ingested: true, msg: statusMsg, details: res };
+    }
+    return { ok: false, ingested: false, msg: res.msg };
+  }
+
+  async function pollPcTrayWatcherBridge(opts = {}){
+    if (!opts.force && !isDesktopEligibleForPcWatcher()) return { ok: false, connected: false };
+    if (pcWatcherBridgeState.busy && !opts.force) return { ok: true, connected: pcWatcherBridgeState.connected };
+    pcWatcherBridgeState.busy = true;
+    try {
+      const endpoint = opts.snapNow ? '/snap-now' : '/latest-register';
+      const method = opts.snapNow ? 'POST' : 'GET';
+      const data = await fetchPcWatcherJson(endpoint, method, opts.snapNow ? {} : null, opts.snapNow ? 3500 : 1200);
+      if (!data || !data.ok || data.app !== 'mbm-register-watcher') {
+        if (pcWatcherBridgeState.connected) {
+          pcWatcherBridgeState.connected = false;
+          pcWatcherBridgeState.lastRosterSig = '';
+          updatePcWatcherUiBadge();
+        }
+        return { ok: false, connected: false };
+      }
+      const wasConnected = pcWatcherBridgeState.connected;
+      pcWatcherBridgeState.connected = true;
+      pcWatcherBridgeState.readyPupilCount = +data.readyPupilCount || 0;
+      pcWatcherBridgeState.pupilCount = +data.pupilCount || 0;
+      pcWatcherBridgeState.mismatchCount = +data.mismatchCount || 0;
+      updatePcWatcherUiBadge();
+
+      await pushRosterToPcTrayWatcher(buildRoster(), !wasConnected);
+      const ing = await ingestPcWatcherSnapshotPayload(data, { force: !!opts.force });
+      if (opts.manual && !ing.ingested && $('aaaPostReg940Status')) {
+        $('aaaPostReg940Status').textContent = ing.msg || (data.hasSnapshot
+          ? '✓ Already up to date with your PC Tray Watcher (' + (data.capturedAt || 'latest') + ').'
+          : '🟢 PC Tray Watcher is linked! Open your school register tab in Chrome/Edge and mark pupils (or press Ctrl+Alt+R).');
+      }
+      return { ok: true, connected: true, ...ing };
+    } finally {
+      pcWatcherBridgeState.busy = false;
+    }
+  }
+
+  $('aaaPcWatcherPullBtn')?.addEventListener('click', async () => {
+    if ($('aaaPostReg940Status')) $('aaaPostReg940Status').textContent = '⚡ Reading & verifying your open register tab via PC Tray Watcher…';
+    await pushRosterToPcTrayWatcher(buildRoster(), true);
+    await pollPcTrayWatcherBridge({ snapNow: true, force: true, manual: true });
+  });
+
+  $('aaaPcWatcherMapperBtn')?.addEventListener('click', async () => {
+    await pushRosterToPcTrayWatcher(buildRoster(), true);
+    const r = await fetchPcWatcherJson('/show-pupil-mapper', 'POST', {}, 1500);
+    if ($('aaaPostReg940Status')) {
+      $('aaaPostReg940Status').textContent = r?.ok
+        ? '🔢 Opened the Pupil Names ↔ #1–#N Checker window from your PC System-Tray Watcher!'
+        : 'Start the PC System-Tray Register Watcher first to open the Pupil # Checker.';
+    }
+  });
+
+  // --- 20-Second Watched Folder Poller + 3.5-Second Live PC Tray Watcher Link + 09:40 AM & 13:20 PM Intraday Checkpoints ---
   async function tickPostReg940Watcher(opts = {}){
     const now = new Date();
     const st = readRegAttendanceStoreCached();
@@ -46141,22 +46418,26 @@ initPaperworkSection();
     const todayIso = dateISO(now);
 
     if (opts.fromFocus) {
+      await pollPcTrayWatcherBridge();
       await tryAutoCatchRegisterClipboardOnFocus();
     }
 
     if (now.getDay() >= 1 && now.getDay() <= 5 && nowMins >= closeMins && reg940BellHandledDate !== todayIso) {
       reg940BellHandledDate = todayIso;
       renderPostReg940Strip(now, buildRoster());
+      await pollPcTrayWatcherBridge();
       await pollWatchedRegisterFiles({ reason: '0940_bell' });
       return;
     }
     if (now.getDay() >= 1 && now.getDay() <= 5 && nowMins >= pmCloseMins && regPmBellHandledDate !== todayIso) {
       regPmBellHandledDate = todayIso;
       renderPostReg940Strip(now, buildRoster());
+      await pollPcTrayWatcherBridge();
       await pollWatchedRegisterFiles({ reason: '1320_pm_bell' });
       return;
     }
     if (document.visibilityState === 'visible') {
+      await pollPcTrayWatcherBridge();
       await pollWatchedRegisterFiles({ reason: 'interval' });
       renderPostReg940Strip(now, buildRoster());
     }
@@ -46164,6 +46445,11 @@ initPaperworkSection();
 
   setTimeout(() => { tickPostReg940Watcher(); }, 900);
   setInterval(() => { tickPostReg940Watcher(); }, 20000);
+  setInterval(() => {
+    if (pcWatcherBridgeState.connected && document.visibilityState === 'visible') {
+      pollPcTrayWatcherBridge();
+    }
+  }, 3500);
   window.addEventListener('focus', () => { tickPostReg940Watcher({ fromFocus: true }); });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') tickPostReg940Watcher({ fromFocus: true });
@@ -47595,6 +47881,9 @@ initPaperworkSection();
     parseSchoolRegisterRows,
     parseRegisterClipboardOrHtml,
     extractRowsFromRegisterHtml,
+    matchRegisterPupilText,
+    pollPcTrayWatcherBridge,
+    pushRosterToPcTrayWatcher,
     compileIntradayRegisterVerification,
     tryAutoCatchRegisterClipboardOnFocus,
     ingestRegisterFile,
