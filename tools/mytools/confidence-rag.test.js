@@ -72,11 +72,25 @@ let fails = 0; const check = (n, g, w) => { const ok = JSON.stringify(g) === JSO
     const rec = Object.values(JSON.parse(localStorage.getItem('mbm_confidence_v1')).lessons)[0];
     return { t, chips, after: li2 ? li2.textContent : '', action: rec.action, actionAt: !!rec.actionAt };
   });
-  check('reds flagged at the next lesson', /Felt red last lesson:/.test(r2.t) && /1 amber too/.test(r2.t) && /No action recorded yet/.test(r2.t), true);
+  check('reds flagged at the next lesson', /Felt red at the last confidence check \(.+ P\d\): /.test(r2.t) && /1 amber too/.test(r2.t) && /No action recorded yet/.test(r2.t), true);
   check('action chips offered', r2.chips >= 4, true);
   check('chip records the action on last lesson', [r2.action, r2.actionAt], ['Recap at next Arrival', true]);
   check('flag then shows the action taken', /Action taken: Recap at next Arrival\./.test(r2.after), true);
 
+  const shield = await p.evaluate(async () => {
+    const w = ms => new Promise(r => setTimeout(r, ms));
+    localStorage.setItem('mbm_sync_passthrough_v1', JSON.stringify({ data: { pupilInitials: { '1': 'QZ', '2': 'QY', '3': 'QX', '4': 'QW', '5': 'QV', '6': 'QU', '7': 'QT', '8': 'QS', '9': 'QR', '10': 'QQ', '11': 'QP', '12': 'QO' } } }));
+    try { mbmDataVer++; } catch (e) {}
+    const panel = document.getElementById('midPanel');
+    if (panel.dataset.mode !== 'rag' || panel.hidden) { document.getElementById('midRagBtn').click(); await w(20); }
+    const before = [...panel.querySelectorAll('[data-mid-rag-pupil] strong')].map(x => x.textContent).join(' ');
+    document.documentElement.dataset.privacyShield = 'on'; await w(50);
+    const after = [...panel.querySelectorAll('[data-mid-rag-pupil] strong')].map(x => x.textContent).join(' ');
+    delete document.documentElement.dataset.privacyShield; await w(50);
+    localStorage.removeItem('mbm_sync_passthrough_v1'); try { mbmDataVer++; } catch (e) {}
+    return { hadInitials: /\bQ[A-Z]\b/.test(before), shieldInitials: /\bQ[A-Z]\b/.test(after) };
+  });
+  check('panel shows initials, then numbers once the shield is on', [shield.hadInitials, shield.shieldInitials], [true, false]);
   // Free-text action from the panel, then the sync/backup file and the day pack
   const r3 = await p.evaluate(async () => {
     const w = ms => new Promise(r => setTimeout(r, ms));
@@ -84,32 +98,46 @@ let fails = 0; const check = (n, g, w) => { const ok = JSON.stringify(g) === JSO
     if (document.getElementById('midPanel').dataset.mode !== 'rag') { document.getElementById('midRagBtn').click(); await w(20); }
     const rows = [...document.querySelectorAll('[data-mid-rag-pupil]')];
     rows[0].querySelector('[data-rag="R"]').click(); await w(20);
-    const inp = document.getElementById('midRagAction'); inp.value = '=Paired them with a partner'; 
+    localStorage.setItem('mbm_sync_passthrough_v1', JSON.stringify({ data: { pupilInitials: { [String(+rows[0].dataset.midRagPupil)]: 'QZ' } } }));
+    if (typeof mbmDataVer !== 'undefined') { try { mbmDataVer++; } catch (e) {} }
+    const inp = document.getElementById('midRagAction'); inp.value = '\t=Paired them with a partner, QZ chose the partner'; 
     document.getElementById('midRagSaveAction').click(); await w(20);
     const store = JSON.parse(localStorage.getItem('mbm_confidence_v1'));
+    // an action with no colours, in a lesson of its own
+    const s0 = currentActiveSlot(new Date()).slot; const eff0 = s0.path === 'ALL' ? sharedPath : s0.path;
+    const otherP = s0.p === 1 ? 2 : 1;
+    __mbmRag.setAction(__mbmRag.id({ ...s0, p: otherP }, eff0), 'One-to-one check-in', { term: 'A2', w: s0.w, day: s0.day, p: otherP, path: eff0, subj: s0.subject, code: '', iso: dateISO(lessonDate(s0.w, s0.day)), rag: {} });
     const bk = buildFullSafeBackup(buildRoster());
     const inUndo = typeof ALL_BACKUP_UNDO_KEYS !== 'undefined' && ALL_BACKUP_UNDO_KEYS.includes('mbm_confidence_v1');
     const bkLessons = bk.data.confidence ? Object.keys(bk.data.confidence.lessons).length : 0;
     // restore onto a cleared store
-    localStorage.removeItem('mbm_confidence_v1');
+    // restore keeps this device's other lessons and never wipes on an unreadable file
+    const keepOnly = { version: 1, lessons: { '2026-01-05|1|BUILD': { path: 'BUILD', subj: 'Science', iso: '2026-01-05', p: 1, rag: { 1: 'G' }, updatedAt: '2026-01-05T10:00:00Z' } } };
+    localStorage.setItem('mbm_confidence_v1', JSON.stringify(keepOnly));
     window.aaaRestoreSafeBackupObject(JSON.parse(JSON.stringify(bk)), document.createElement('p'));
     const back = JSON.parse(localStorage.getItem('mbm_confidence_v1') || 'null');
+    const keptLocal = !!back.lessons['2026-01-05|1|BUILD'];
+    const bad = JSON.parse(JSON.stringify(bk)); bad.data.confidence = { version: 1, lessons: { x: 'nonsense' } };
+    window.aaaRestoreSafeBackupObject(bad, document.createElement('p'));
+    const afterBad = Object.keys(JSON.parse(localStorage.getItem('mbm_confidence_v1')).lessons).length;
     window.aaaSkipPackDownload = true;
     await saveTodaysPack();
     const zip = window.aaaLastDayPackFile;
     const txt = zip ? new TextDecoder('latin1').decode(new Uint8Array(await zip.arrayBuffer())) : '';
     const m = txt.match(/Evidence\/confidence_check_2026-\d\d-\d\d\.csv/);
     const csvStart = txt.indexOf('"date","week","day","period","pathway","subject","lesson","pupil","confidence"');
-    const csv = csvStart >= 0 ? txt.slice(csvStart, csvStart + 1500) : '';
-    return { lessons: Object.keys(store.lessons).length, inUndo, bkLessons, restored: back ? Object.keys(back.lessons).length : 0, file: !!m, csv, status: document.getElementById('eodStatus')?.textContent || '' };
+    const csvEnd = txt.indexOf('PK', csvStart); const csv = csvStart >= 0 ? txt.slice(csvStart, csvEnd > 0 ? csvEnd : undefined) : '';
+    return { lessons: Object.keys(store.lessons).length, inUndo, bkLessons, restored: back ? Object.keys(back.lessons).length : 0, keptLocal, afterBad, file: !!m, csv, status: document.getElementById('eodStatus')?.textContent || '' };
   });
   check('two lessons stored', r3.lessons, 2);
   check('backup/undo list carries the key', r3.inUndo, true);
-  check('backup and sync file carry the records', r3.bkLessons, 2);
-  check('restore brings them back', r3.restored, 2);
+  check('backup and sync file carry the records', r3.bkLessons, 3);
+  check('restore merges in and keeps this device\'s other lessons', [r3.restored, r3.keptLocal], [4, true]);
+  check('an unreadable confidence section changes nothing', r3.afterBad, 4);
   check('day pack has the evidence file', r3.file, true);
-  check('evidence rows use Pupil N, colour and action', /"Pupil \d+","Red","'=Paired them with a partner"/.test(r3.csv) && /"Recap at next Arrival"/.test(r3.csv), true);
-  check('no initials in the evidence file', /"[A-Z]{2}"/.test(r3.csv.replace(/"(BUILD|GROW|LAUNCH|RE|DT|ICT|Red)"/g, '')), false);
+  check('evidence rows use Pupil N, colour and action', /"Pupil \d+","Red","'=Paired them with a partner, Pupil \d+ chose the partner"/.test(r3.csv) && /"Recap at next Arrival"/.test(r3.csv), true);
+  check('no initials in the evidence file, even inside a sentence', /\bQZ\b/.test(r3.csv), false);
+  check('an action with no colours still has a row', /"","none given","One-to-one check-in"/.test(r3.csv), true);
   check('pack status mentions it', /confidence check evidence/.test(r3.status), true);
   check('no page errors', errs, []);
   await b.close();

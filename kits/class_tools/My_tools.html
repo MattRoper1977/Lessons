@@ -11638,15 +11638,30 @@ async function saveTodaysPack(){
     const cols = ['date', 'week', 'day', 'period', 'pathway', 'subject', 'lesson', 'pupil', 'confidence', 'action_taken', 'action_recorded'];
     const words = { R: 'Red', A: 'Amber', G: 'Green' };
     const out = [cols];
-    ragLessons.filter(r => r && r.rag && (r.iso === todayIso || String(r.actionAt || '').slice(0, 10) === todayIso))
+    const localDay = t => { const d = t ? new Date(t) : null; return d && !isNaN(d) ? dateISO(d) : ''; };
+    const localStamp = t => { const d = t ? new Date(t) : null; return d && !isNaN(d) ? (dateISO(d) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes())) : ''; };
+    // Free text goes through the usual redaction, then any saved initials become Pupil N too
+    // (the usual pass only knows initials for pupils with a full name saved on this device).
+    const cleanText = t => {
+      let x = redactPublic(t || '', roster);
+      for (let n = 1; n <= 20; n++) {
+        const ini = roster.initialsByNum?.[n];
+        if (ini && ini.length >= 2 && !/^P\d+$/i.test(ini)) x = x.replace(new RegExp('(^|[^\\p{L}\\p{N}])' + ini.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?=$|[^\\p{L}\\p{N}])', 'gu'), '$1Pupil ' + n);
+      }
+      return x.replace(/^[\s\x00-\x1f]+/, '');
+    };
+    ragLessons.filter(r => r && r.rag && (r.iso === todayIso || localDay(r.actionAt) === todayIso))
       .sort((a, b) => String(a.iso).localeCompare(String(b.iso)) || (+a.p - +b.p))
       .forEach(r => {
-        const act = redactPublic(r.action || '', roster), actAt = r.actionAt ? String(r.actionAt).slice(0, 16).replace('T', ' ') : '';
+        const act = cleanText(r.action), actAt = localStamp(r.actionAt);
+        const before = ragRows;
         Object.entries(r.rag).map(([n, v]) => [+n, v]).filter(([n, v]) => Number.isInteger(n) && n >= 1 && n <= 20 && words[v]).sort((a, b) => a[0] - b[0])
           .forEach(([n, v]) => { out.push([r.iso || '', r.w || '', r.day || '', r.p || '', r.path || '', r.subj || '', r.code || '', 'Pupil ' + n, words[v], act, actAt]); ragRows++; });
+        // An action saved with no colours still counts as evidence: one row for the lesson.
+        if (ragRows === before && act) { out.push([r.iso || '', r.w || '', r.day || '', r.p || '', r.path || '', r.subj || '', r.code || '', '', 'none given', act, actAt]); ragRows++; }
       });
     if (ragRows) files.push(new File(['\uFEFF' + out.map(row => row.map(csvCell).join(',')).join('\r\n') + '\r\n'], 'Evidence/confidence_check_' + todayIso + '.csv', { type: 'text/csv;charset=utf-8' }));
-  } catch (e) {}
+  } catch (e) { console.warn('Confidence check evidence was not added to the day pack', e); }
 
   // 7. Zero-PII absence & tracker export (mbm-absence-export-1: pupil numbers, codes, day, week, period, time, done/given — no notes, no names)
   const packDate = todayLessons[0]?.date ? todayLessons[0].date.replace(/-/g, '') : dateStamp(now);
@@ -13969,9 +13984,16 @@ window.aaaRestoreSafeBackupObject = function(parsed, statusEl = $('backupStatus'
   if (d.taMoment && typeof d.taMoment === 'object' && !Array.isArray(d.taMoment)) write('mbm_ta_moment_v1', d.taMoment);
   if (d.packCheck && typeof d.packCheck === 'object' && !Array.isArray(d.packCheck) && d.packCheck.sets && typeof d.packCheck.sets === 'object') write('mbm_pack_check_v1', { version: 1, sets: d.packCheck.sets });
   if (d.confidence && typeof d.confidence === 'object' && d.confidence.lessons && typeof d.confidence.lessons === 'object' && !Array.isArray(d.confidence.lessons)) {
-    const okRag = {};
-    Object.entries(d.confidence.lessons).forEach(([id, r]) => { if (r && typeof r === 'object' && r.path && r.rag && typeof r.rag === 'object') okRag[id] = r; });
-    write('mbm_confidence_v1', { version: 1, lessons: okRag });
+    // Merge by lesson, newer edit wins; this device's other lessons are kept and an unreadable file changes nothing.
+    const curRag = read('mbm_confidence_v1', null);
+    const okRag = (curRag && curRag.lessons && typeof curRag.lessons === 'object' && !Array.isArray(curRag.lessons)) ? { ...curRag.lessons } : {};
+    let took = 0;
+    Object.entries(d.confidence.lessons).forEach(([id, r]) => {
+      if (!(r && typeof r === 'object' && r.path && r.rag && typeof r.rag === 'object' && !Array.isArray(r.rag))) return;
+      const mine = okRag[id];
+      if (!mine || String(r.updatedAt || '') >= String(mine.updatedAt || '')) { okRag[id] = r; took++; }
+    });
+    if (took) write('mbm_confidence_v1', { version: 1, lessons: okRag });
   }
   // Merge public group, initials & adapt into local profile while preserving any local private .note!
   const normSyncIni = v => {
@@ -23775,7 +23797,10 @@ initPaperworkSection();
     if (ragPrev) {
       const rr = ragPrev.rec, reds = Object.entries(rr.rag).filter(([, v]) => v === 'R').map(([n]) => +n).sort((a, b) => a - b);
       const ambers = Object.values(rr.rag).filter(v => v === 'A').length;
-      if (reds.length) items.push({ rank: 9.6, kind: 'rag', who: reds, rag: ragPrev, title: 'Felt red last lesson: ' + tag(reds), why: (ambers ? (ambers + ' amber too. ') : '') + (rr.action ? ('Action taken: ' + rr.action + '.') : 'No action recorded yet. Tap what you are doing:'), act: rr.action ? 'brief' : 'rag', btn: 'Room brief' });
+      const ragWhen = (naDateWords(rr.iso) || rr.iso || '') + ' P' + rr.p;
+      const shieldOn = document.documentElement.dataset.privacyShield === 'on';
+      const actShown = rr.action && (!shieldOn || ragActionList().includes(rr.action)) ? rr.action : 'recorded (hidden while the screen is shielded)';
+      if (reds.length) items.push({ rank: 9.6, kind: 'rag', who: reds, rag: ragPrev, title: 'Felt red at the last confidence check (' + ragWhen + '): ' + tag(reds), why: (ambers ? (ambers + ' amber too. ') : '') + (rr.action ? ('Action taken: ' + actShown + '.') : 'No action recorded yet. Tap what you are doing:'), act: rr.action ? 'brief' : 'rag', btn: 'Room brief' });
     }
     // Release 25: what the TA saw against the shared success picture becomes the next teaching point.
     try {
@@ -25395,7 +25420,9 @@ initPaperworkSection();
   function ragWord(v){ return ({ R: 'Red', A: 'Amber', G: 'Green' })[v] || ''; }
   function ragActionList(){ return ['Recap at next Arrival', 'One-to-one check-in', 'Changed their level', 'Re-taught the step', 'Worked example with the TA']; }
   function ragRead(){ const r = read(ragKey(), null); return (r && r.lessons && typeof r.lessons === 'object' && !Array.isArray(r.lessons)) ? r : { version: 1, lessons: {} }; }
-  function ragId(s, eff){ return [termCfg.termCode || 'A2', s.w, s.day, s.p, eff].join('|'); }
+  // Keyed by the real lesson date, so a term code used again next year never mixes years.
+  function ragId(s, eff){ return [dateISO(lessonDate(s.w, s.day)), s.p, eff].join('|'); }
+  function ragCleanAction(t){ return String(t || '').replace(/^[\s\x00-\x1f]+/, '').replace(/[\x00-\x1f]+/g, ' ').trim().slice(0, 240); }
   function ragSave(label, store){
     const res = mbmBatchWrite(label, [{ key: ragKey(), value: store }]);
     try { if (res && res.ok !== false && typeof scheduleAutoPhoneSync === 'function') scheduleAutoPhoneSync(); } catch (e) {}
@@ -25417,7 +25444,7 @@ initPaperworkSection();
     const store = ragRead();
     const rec = { ...(base || {}), ...(store.lessons[id] || {}) };
     if (!rec.path) return false;
-    rec.action = String(text || '').trim().slice(0, 240);
+    rec.action = ragCleanAction(text);
     rec.actionAt = rec.action ? new Date().toISOString() : '';
     rec.updatedAt = new Date().toISOString();
     store.lessons[id] = rec;
@@ -25449,14 +25476,16 @@ initPaperworkSection();
     return wrap;
   }
   function midRag(panel, ctx){
+    let draft = null;
     const draw = msg => {
       panel.replaceChildren();
       const roster = buildRoster();
       const grp = roster.groups[ctx.eff] || [];
       const id = ragId(ctx.s, ctx.eff);
       const rec = ragRead().lessons[id] || ragBase(ctx.s, ctx.eff, ctx.code);
-      const c = ragCounts(rec);
-      panel.append(el('h3', { style: 'margin:0 0 4px' }, 'Confidence check (optional) · P' + ctx.s.p + ' ' + ctx.eff + ' ' + ctx.subj));
+      const c = { R: 0, A: 0, G: 0 };
+      grp.forEach(n => { const v = (rec.rag || {})[String(n)]; if (Object.hasOwn(c, v)) c[v]++; });
+      panel.append(el('h3', { style: 'margin:0 0 4px' }, 'Confidence check (optional) · ' + ctx.s.day + ' P' + ctx.s.p + ' ' + ctx.eff + ' ' + ctx.subj));
       panel.append(el('p', { class: 'hint', style: 'margin:0 0 6px' }, 'End of lesson: each pupil shows how sure they feel. Tap their colour. If you use it, record the action you take.'));
       panel.append(el('p', { id: 'midRagSummary', class: 'hint', style: 'margin:0 0 6px;font-weight:600' }, c.R + ' red · ' + c.A + ' amber · ' + c.G + ' green · ' + Math.max(0, grp.length - c.R - c.A - c.G) + ' not given'));
       const list = el('div', { style: 'display:grid;gap:6px' });
@@ -25478,8 +25507,9 @@ initPaperworkSection();
       const act = el('div', { 'data-rag-action-box': '', style: 'margin-top:8px' });
       act.append(el('b', {}, 'Action taken: '));
       const inp = el('input', { type: 'text', id: 'midRagAction', maxlength: '240', 'aria-label': 'Action taken on the confidence check', placeholder: 'e.g. recap at next Arrival for the reds', style: 'min-width:240px;min-height:38px' });
-      inp.value = rec.action || '';
-      const saveA = text => { const ok = ragSetAction(id, text, ragBase(ctx.s, ctx.eff, ctx.code)); draw(ok ? (text ? '✓ Action saved.' : 'Action cleared.') : 'This device could not save that. Nothing changed.'); };
+      inp.value = draft !== null ? draft : (rec.action || '');
+      inp.addEventListener('input', () => { draft = inp.value; });
+      const saveA = text => { draft = null; const ok = ragSetAction(id, text, ragBase(ctx.s, ctx.eff, ctx.code)); draw(ok ? (text ? '✓ Action saved.' : 'Action cleared.') : 'This device could not save that. Nothing changed.'); };
       act.append(ragActionPicker(a => saveA(a), rec.action), el('br'), inp);
       const sb = el('button', { type: 'button', id: 'midRagSaveAction', class: 'primary', style: 'min-height:38px;margin-left:6px' }, 'Save action');
       sb.onclick = () => saveA(inp.value);
@@ -25487,7 +25517,11 @@ initPaperworkSection();
       panel.append(act, el('p', { id: 'midRagStatus', class: 'hint', role: 'status', style: 'margin:6px 0 0' }, msg || (rec.actionAt ? ('Action recorded ' + new Date(rec.actionAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '.') : 'Reds show at the start of this group\'s next lesson.')));
     };
     draw();
+    // Privacy Shield switched while the panel is open: redraw so initials become numbers straight away.
+    panel.__ragRedraw = () => { if (panel.dataset.mode === 'rag' && !panel.hidden) draw(); };
   }
+  new MutationObserver(() => { try { $('midPanel')?.__ragRedraw?.(); } catch (e) { console.warn('confidence panel redraw', e); } })
+    .observe(document.documentElement, { attributes: true, attributeFilter: ['data-privacy-shield'] });
   $('midRagBtn')?.addEventListener('click', () => midOpen('rag', midRag));
   window.__mbmRag = { read: ragRead, id: ragId, setPupil: ragSetPupil, setAction: ragSetAction, prevFor: ragPrevFor, key: ragKey() };
   // Release 17: a plan for the adults actually in the room, for a lesson all three groups share.
