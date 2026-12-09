@@ -5554,7 +5554,11 @@ function runDictionaryRedaction(text, mode, roster = buildRoster()){
       const cw = w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
       if (cw.length >= 2 && !SAFE_WORDS.has(cw.toUpperCase())) add(cw, rep, 'part');
     });
-    if (mode === 'public') {
+  }
+  // Initials go to Pupil N for every pupil who has them, including a device that only holds initials
+  // (from a sync file) and no full name: before, those initials passed through public exports untouched.
+  if (mode === 'public') {
+    for (let n = 1; n <= 20; n++) {
       const ini = roster.initialsByNum[n];
       if (ini && ini.length >= 2 && !/^P\d+$/i.test(ini) && !SAFE_WORDS.has(ini.toUpperCase())) add(ini, 'Pupil ' + n, 'initials');
     }
