@@ -1649,6 +1649,7 @@ header.mbm-slim > #pageTourHelp{display:none}
     <button type="button" id="midHingeBtn" aria-expanded="false" aria-controls="midPanel">Hinge question</button>
     <button type="button" id="midAdultsBtn" aria-expanded="false" aria-controls="midPanel" hidden>Adults in the room</button>
     <button type="button" id="midTallyBtn" aria-expanded="false" aria-controls="midPanel">Quick tally</button>
+    <button type="button" id="midRagBtn" aria-expanded="false" aria-controls="midPanel">Confidence RAG</button>
   </div>
   <div id="midPanel" class="nu-mid-panel" hidden role="region" aria-live="polite"></div>
   <p class="nu-reg" id="aaaNextUpReg" data-attention="0"><span id="aaaNextUpRegText">Register: checking…</span> <button type="button" id="aaaNextUpRegBtn" aria-controls="dayLauncher" aria-expanded="false">Show</button></p>
@@ -5867,7 +5868,7 @@ const ALL_BACKUP_UNDO_KEYS = [
   'mbm_assessments_v1', 'mbm_effort_log_v1', 'mbm_interventions_v1', 'mbm_subject_queue_v1', 'mbm_next_actions_v1', 'mbm_register_map_v1', 'mbm_followups_v1', 'mbm_observations_v1',
   'mbm_lesson_stops_v1', 'mbm_kept_wording_v1', 'mbm_hinge_v1', 'mbm_watch_skill_v1', 'mbm_chances_v1', 'mbm_voice_carry_v1',
   'mbm_deferred_steps_v1', 'mbm_task_codes_v1', 'mbm_recap_queue_v1', 'mbm_book_voice_v1', 'mbm_trials_v1', 'mbm_kit_v1',
-  'mbm_ta_moment_v1', 'mbm_pack_check_v1'
+  'mbm_ta_moment_v1', 'mbm_pack_check_v1', 'mbm_confidence_v1'
 ];
 
 function resolveValidPracticalPupil(rawPupil, roster = buildRoster()){
@@ -11628,6 +11629,25 @@ async function saveTodaysPack(){
     files.push(new File([JSON.stringify({ date: dateISO(now), praise: cleanPraise }, null, 2) + '\n'], 'Backup/praise_radar_' + dateISO(now) + '.json', { type: 'application/json;charset=utf-8' }));
   }
 
+  // 6b. Confidence check evidence (optional RAG): today's lessons and any action recorded today. Pupil N only.
+  let ragRows = 0;
+  try {
+    const ragStore = read('mbm_confidence_v1', null);
+    const todayIso = dateISO(now);
+    const ragLessons = (ragStore && ragStore.lessons && typeof ragStore.lessons === 'object') ? Object.values(ragStore.lessons) : [];
+    const cols = ['date', 'week', 'day', 'period', 'pathway', 'subject', 'lesson', 'pupil', 'confidence', 'action_taken', 'action_recorded'];
+    const words = { R: 'Red', A: 'Amber', G: 'Green' };
+    const out = [cols];
+    ragLessons.filter(r => r && r.rag && (r.iso === todayIso || String(r.actionAt || '').slice(0, 10) === todayIso))
+      .sort((a, b) => String(a.iso).localeCompare(String(b.iso)) || (+a.p - +b.p))
+      .forEach(r => {
+        const act = redactPublic(r.action || '', roster), actAt = r.actionAt ? String(r.actionAt).slice(0, 16).replace('T', ' ') : '';
+        Object.entries(r.rag).map(([n, v]) => [+n, v]).filter(([n, v]) => Number.isInteger(n) && n >= 1 && n <= 20 && words[v]).sort((a, b) => a[0] - b[0])
+          .forEach(([n, v]) => { out.push([r.iso || '', r.w || '', r.day || '', r.p || '', r.path || '', r.subj || '', r.code || '', 'Pupil ' + n, words[v], act, actAt]); ragRows++; });
+      });
+    if (ragRows) files.push(new File(['\uFEFF' + out.map(row => row.map(csvCell).join(',')).join('\r\n') + '\r\n'], 'Evidence/confidence_check_' + todayIso + '.csv', { type: 'text/csv;charset=utf-8' }));
+  } catch (e) {}
+
   // 7. Zero-PII absence & tracker export (mbm-absence-export-1: pupil numbers, codes, day, week, period, time, done/given — no notes, no names)
   const packDate = todayLessons[0]?.date ? todayLessons[0].date.replace(/-/g, '') : dateStamp(now);
   const absExport = buildAbsenceExportObject(now, roster);
@@ -11645,7 +11665,7 @@ async function saveTodaysPack(){
 
   const pracStatusBit = pracCount ? (', ' + pracCount + ' practical row(s) exported') : '';
   const pracWarnBit = pracUnresolvedCount ? (', ' + pracUnresolvedCount + ' unresolved practical row(s) kept locally for correction') : '';
-  $('eodStatus').textContent = 'Saved ' + zipFile.name + ' (' + tallyCount + ' tally CSV' + (tallyCount === 1 ? '' : 's') + ', ' + absCount + ' absence request' + (absCount === 1 ? '' : 's') + ', 1 absence export' + pracStatusBit + ', 1 tracker backup' + (awardsCount ? ', 1 awards backup' : '') + ').' + pracWarnBit + ' No photos included.';
+  $('eodStatus').textContent = 'Saved ' + zipFile.name + ' (' + tallyCount + ' tally CSV' + (tallyCount === 1 ? '' : 's') + ', ' + absCount + ' absence request' + (absCount === 1 ? '' : 's') + ', 1 absence export' + pracStatusBit + ', 1 tracker backup' + (awardsCount ? ', 1 awards backup' : '') + (ragRows ? ', confidence check evidence' : '') + ').' + pracWarnBit + ' No photos included.';
   renderAll();
   if (window.aaaHooks?.updateDataHealthUI) await window.aaaHooks.updateDataHealthUI();
 }
@@ -13811,7 +13831,8 @@ function buildFullSafeBackup(roster = buildRoster()){
       followUps: (() => { const v = read('mbm_followups_v1', null); return v && typeof v === 'object' && !Array.isArray(v) && Array.isArray(v.items) ? deepRedactObjectPublic(v, roster) : null; })(),
       regAttendance: (() => { const v = read('mbm_reg_attendance_v1', null); return v && typeof v === 'object' && !Array.isArray(v) && v.days && typeof v.days === 'object' ? deepRedactObjectPublic({ version: 1, cfg: { closeTime: String(v.cfg?.closeTime || '09:40').slice(0, 5), autoApplyToday: v.cfg?.autoApplyToday !== false }, days: v.days }, roster) : null; })(),
       taMoment: (() => { const v = read('mbm_ta_moment_v1', null); return v && typeof v === 'object' && !Array.isArray(v) ? deepRedactObjectPublic(v, roster) : null; })(),
-      packCheck: (() => { const v = read('mbm_pack_check_v1', null); return v && typeof v === 'object' && !Array.isArray(v) && v.sets ? deepRedactObjectPublic(v, roster) : null; })()
+      packCheck: (() => { const v = read('mbm_pack_check_v1', null); return v && typeof v === 'object' && !Array.isArray(v) && v.sets ? deepRedactObjectPublic(v, roster) : null; })(),
+      confidence: (() => { const v = read('mbm_confidence_v1', null); return v && typeof v === 'object' && v.lessons && typeof v.lessons === 'object' && !Array.isArray(v.lessons) ? deepRedactObjectPublic(v, roster) : null; })()
     }
   };
 }
@@ -13947,6 +13968,11 @@ window.aaaRestoreSafeBackupObject = function(parsed, statusEl = $('backupStatus'
   }
   if (d.taMoment && typeof d.taMoment === 'object' && !Array.isArray(d.taMoment)) write('mbm_ta_moment_v1', d.taMoment);
   if (d.packCheck && typeof d.packCheck === 'object' && !Array.isArray(d.packCheck) && d.packCheck.sets && typeof d.packCheck.sets === 'object') write('mbm_pack_check_v1', { version: 1, sets: d.packCheck.sets });
+  if (d.confidence && typeof d.confidence === 'object' && d.confidence.lessons && typeof d.confidence.lessons === 'object' && !Array.isArray(d.confidence.lessons)) {
+    const okRag = {};
+    Object.entries(d.confidence.lessons).forEach(([id, r]) => { if (r && typeof r === 'object' && r.path && r.rag && typeof r.rag === 'object') okRag[id] = r; });
+    write('mbm_confidence_v1', { version: 1, lessons: okRag });
+  }
   // Merge public group, initials & adapt into local profile while preserving any local private .note!
   const normSyncIni = v => {
     const s = String(v ?? '').trim();
@@ -23716,7 +23742,7 @@ initPaperworkSection();
   function sinceLastModel(s, effPath){
     const prev = sinceLastPrevSlot(s, effPath);
     const fromBrief = typeof naForBrief === 'function' ? naForBrief(s, effPath) : null;
-    if (!prev && !fromBrief && !mbmFindStop(effPath, s.subject) && !vcFor(effPath, s.subject).length && !obsRead().items.some(x => x.saw && x.path === effPath && x.subj === s.subject) && !dfOpenFor(effPath, s.subject, s).length && !trDueFor(effPath, s.subject).length) return null;
+    if (!prev && !fromBrief && !mbmFindStop(effPath, s.subject) && !vcFor(effPath, s.subject).length && !obsRead().items.some(x => x.saw && x.path === effPath && x.subj === s.subject) && !dfOpenFor(effPath, s.subject, s).length && !trDueFor(effPath, s.subject).length && !ragPrevFor(s, effPath)) return null;
     const roster = buildRoster();
     const tag = list => list.slice(0, 4).map(n => pupilTag(n, roster)).join(', ') + (list.length > 4 ? (' +' + (list.length - 4)) : '');
     const items = [];
@@ -23744,6 +23770,13 @@ initPaperworkSection();
       }
     });
     vcFor(effPath, s.subject).forEach(v => items.push({ rank: 9.5, kind: 'voice', who: [v.n], voice: v, title: 'First on the board: ' + v.ask, why: pupilTag(v.n, roster) + ' asked for this' + (v.reply ? ('. Your reply: "' + v.reply + '"') : '') + '. Afterwards, ask them:', act: 'voice', btn: '' }));
+    // Release 28: reds from the last confidence check, with the action taken (or a quick way to record one).
+    const ragPrev = ragPrevFor(s, effPath);
+    if (ragPrev) {
+      const rr = ragPrev.rec, reds = Object.entries(rr.rag).filter(([, v]) => v === 'R').map(([n]) => +n).sort((a, b) => a - b);
+      const ambers = Object.values(rr.rag).filter(v => v === 'A').length;
+      if (reds.length) items.push({ rank: 9.6, kind: 'rag', who: reds, rag: ragPrev, title: 'Felt red last lesson: ' + tag(reds), why: (ambers ? (ambers + ' amber too. ') : '') + (rr.action ? ('Action taken: ' + rr.action + '.') : 'No action recorded yet. Tap what you are doing:'), act: rr.action ? 'brief' : 'rag', btn: 'Room brief' });
+    }
     // Release 25: what the TA saw against the shared success picture becomes the next teaching point.
     try {
       const sawList = obsRead().items.filter(x => x.saw && x.path === effPath && x.subj === s.subject && x.iso < dateISO(new Date())).sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
@@ -23787,6 +23820,11 @@ initPaperworkSection();
           db.onclick = () => { dfMarkDone(it.defer.id, n); renderNextUpStrip(); };
           li.append(document.createTextNode(' '), db);
         });
+        list.append(li);
+        return;
+      }
+      if (it.act === 'rag') {
+        li.append(ragActionPicker(a => { ragSetAction(it.rag.id, a, it.rag.rec); renderNextUpStrip(); }, ''));
         list.append(li);
         return;
       }
@@ -25035,7 +25073,7 @@ initPaperworkSection();
   }
   function midOpen(which, build){
     const panel = $('midPanel');
-    const btns = { join: 'midJoinBtn', short: 'midShortBtn', word: 'midWordBtn', hinge: 'midHingeBtn', adults: 'midAdultsBtn', tally: 'midTallyBtn' };
+    const btns = { join: 'midJoinBtn', short: 'midShortBtn', word: 'midWordBtn', hinge: 'midHingeBtn', adults: 'midAdultsBtn', tally: 'midTallyBtn', rag: 'midRagBtn' };
     const already = !panel.hidden && panel.dataset.mode === which;
     Object.entries(btns).forEach(([k, id]) => $(id)?.setAttribute('aria-expanded', String(!already && k === which)));
     if (already) { panel.hidden = true; panel.dataset.mode = ''; return; }
@@ -25349,6 +25387,109 @@ initPaperworkSection();
     draw();
   }
   $('midTallyBtn')?.addEventListener('click', () => midOpen('tally', midQuickTally));
+  // Release 28: optional end-of-lesson confidence check (red / amber / green), shown by initials like the
+  // quick tally, plus the action taken on it. If the school's RAG is used, the action is the evidence.
+  // Kept on this device and in the sync file only (Pupil N in every export), never sent anywhere else.
+  // Function declarations (not consts) so the next lesson box can use them while the page is still starting.
+  function ragKey(){ return 'mbm_confidence_v1'; }
+  function ragWord(v){ return ({ R: 'Red', A: 'Amber', G: 'Green' })[v] || ''; }
+  function ragActionList(){ return ['Recap at next Arrival', 'One-to-one check-in', 'Changed their level', 'Re-taught the step', 'Worked example with the TA']; }
+  function ragRead(){ const r = read(ragKey(), null); return (r && r.lessons && typeof r.lessons === 'object' && !Array.isArray(r.lessons)) ? r : { version: 1, lessons: {} }; }
+  function ragId(s, eff){ return [termCfg.termCode || 'A2', s.w, s.day, s.p, eff].join('|'); }
+  function ragSave(label, store){
+    const res = mbmBatchWrite(label, [{ key: ragKey(), value: store }]);
+    try { if (res && res.ok !== false && typeof scheduleAutoPhoneSync === 'function') scheduleAutoPhoneSync(); } catch (e) {}
+    return !res || res.ok !== false;
+  }
+  function ragBase(s, eff, code){
+    return { term: termCfg.termCode || 'A2', w: +s.w, day: s.day, p: +s.p, path: eff, subj: s.subject, code: code || '', iso: dateISO(lessonDate(s.w, s.day)), rag: {}, action: '', actionAt: '' };
+  }
+  function ragSetPupil(s, eff, code, n, val){
+    const store = ragRead(), id = ragId(s, eff);
+    const rec = { ...ragBase(s, eff, code), ...(store.lessons[id] || {}) };
+    rec.rag = { ...(rec.rag || {}) };
+    if (val && ragWord(val)) rec.rag[String(n)] = val; else delete rec.rag[String(n)];
+    rec.updatedAt = new Date().toISOString();
+    store.lessons[id] = rec;
+    return ragSave('Confidence ' + (ragWord(val) || 'cleared'), store);
+  }
+  function ragSetAction(id, text, base){
+    const store = ragRead();
+    const rec = { ...(base || {}), ...(store.lessons[id] || {}) };
+    if (!rec.path) return false;
+    rec.action = String(text || '').trim().slice(0, 240);
+    rec.actionAt = rec.action ? new Date().toISOString() : '';
+    rec.updatedAt = new Date().toISOString();
+    store.lessons[id] = rec;
+    return ragSave('Action taken saved', store);
+  }
+  function ragCounts(rec){
+    const c = { R: 0, A: 0, G: 0 };
+    Object.values((rec && rec.rag) || {}).forEach(v => { if (Object.hasOwn(c, v)) c[v]++; });
+    return c;
+  }
+  // The latest earlier confidence check for this group and subject (any earlier date, or earlier today).
+  function ragPrevFor(s, eff){
+    const curIso = dateISO(lessonDate(s.w, s.day)), curKey = curIso + '|' + s.p;
+    let best = null, bestKey = '';
+    Object.entries(ragRead().lessons).forEach(([id, r]) => {
+      if (!r || r.path !== eff || r.subj !== s.subject || !r.rag || !Object.keys(r.rag).length) return;
+      const k = String(r.iso || '') + '|' + r.p;
+      if (k < curKey && k > bestKey) { bestKey = k; best = { id, rec: r }; }
+    });
+    return best;
+  }
+  function ragActionPicker(onPick, current){
+    const wrap = el('span', { class: 'rag-actions', role: 'group', 'aria-label': 'Action taken' });
+    ragActionList().forEach(a => {
+      const b = el('button', { type: 'button', 'data-rag-action': a, 'aria-pressed': String(current === a) }, a);
+      b.onclick = () => onPick(a);
+      wrap.append(document.createTextNode(' '), b);
+    });
+    return wrap;
+  }
+  function midRag(panel, ctx){
+    const draw = msg => {
+      panel.replaceChildren();
+      const roster = buildRoster();
+      const grp = roster.groups[ctx.eff] || [];
+      const id = ragId(ctx.s, ctx.eff);
+      const rec = ragRead().lessons[id] || ragBase(ctx.s, ctx.eff, ctx.code);
+      const c = ragCounts(rec);
+      panel.append(el('h3', { style: 'margin:0 0 4px' }, 'Confidence check (optional) · P' + ctx.s.p + ' ' + ctx.eff + ' ' + ctx.subj));
+      panel.append(el('p', { class: 'hint', style: 'margin:0 0 6px' }, 'End of lesson: each pupil shows how sure they feel. Tap their colour. If you use it, record the action you take.'));
+      panel.append(el('p', { id: 'midRagSummary', class: 'hint', style: 'margin:0 0 6px;font-weight:600' }, c.R + ' red · ' + c.A + ' amber · ' + c.G + ' green · ' + Math.max(0, grp.length - c.R - c.A - c.G) + ' not given'));
+      const list = el('div', { style: 'display:grid;gap:6px' });
+      grp.forEach(n => {
+        const cur = (rec.rag || {})[String(n)] || '';
+        const row = el('div', { class: 'roll-row', 'data-mid-rag-pupil': String(n), style: 'flex-wrap:wrap;gap:6px;padding:6px 8px' });
+        row.append(el('strong', { style: 'min-width:90px' }, (t => t === 'P' + n ? t : (t + ' (P' + n + ')'))(pupilTag(n, roster))));
+        const bw = el('div', { class: 'row', style: 'margin:0;gap:5px;flex-wrap:wrap', role: 'group', 'aria-label': 'Confidence for ' + pupilTag(n, roster) });
+        [['R', '#b3261e'], ['A', '#8a5a00'], ['G', '#1e6b34']].forEach(([v, col]) => {
+          const on = cur === v;
+          const b = el('button', { type: 'button', 'data-rag': v, 'aria-pressed': String(on), style: 'min-height:42px;padding:4px 12px;font-size:13.5px;border:2px solid ' + col + ';' + (on ? ('background:' + col + ';color:#fff;font-weight:700') : ('color:' + col)) }, ragWord(v));
+          b.onclick = () => { const ok = ragSetPupil(ctx.s, ctx.eff, ctx.code, n, on ? '' : v); draw(ok ? '' : 'This device could not save that. Nothing changed.'); };
+          bw.append(b);
+        });
+        row.append(bw);
+        list.append(row);
+      });
+      panel.append(list);
+      const act = el('div', { 'data-rag-action-box': '', style: 'margin-top:8px' });
+      act.append(el('b', {}, 'Action taken: '));
+      const inp = el('input', { type: 'text', id: 'midRagAction', maxlength: '240', 'aria-label': 'Action taken on the confidence check', placeholder: 'e.g. recap at next Arrival for the reds', style: 'min-width:240px;min-height:38px' });
+      inp.value = rec.action || '';
+      const saveA = text => { const ok = ragSetAction(id, text, ragBase(ctx.s, ctx.eff, ctx.code)); draw(ok ? (text ? '✓ Action saved.' : 'Action cleared.') : 'This device could not save that. Nothing changed.'); };
+      act.append(ragActionPicker(a => saveA(a), rec.action), el('br'), inp);
+      const sb = el('button', { type: 'button', id: 'midRagSaveAction', class: 'primary', style: 'min-height:38px;margin-left:6px' }, 'Save action');
+      sb.onclick = () => saveA(inp.value);
+      act.append(sb);
+      panel.append(act, el('p', { id: 'midRagStatus', class: 'hint', role: 'status', style: 'margin:6px 0 0' }, msg || (rec.actionAt ? ('Action recorded ' + new Date(rec.actionAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '.') : 'Reds show at the start of this group\'s next lesson.')));
+    };
+    draw();
+  }
+  $('midRagBtn')?.addEventListener('click', () => midOpen('rag', midRag));
+  window.__mbmRag = { read: ragRead, id: ragId, setPupil: ragSetPupil, setAction: ragSetAction, prevFor: ragPrevFor, key: ragKey() };
   // Release 17: a plan for the adults actually in the room, for a lesson all three groups share.
   // Each group: first task, who can start alone, where an adult is needed. Clash and "Just me" come from that.
   function arModel(slot, mode){
