@@ -47009,6 +47009,8 @@ initPaperworkSection();
   // --- Browser-Relayed School-PC Cloud Bridge v2.6 (Zero Google Drive Desktop Needed!) ---
   const cloudRelayState = {
     lastSyncPushSig: '',
+    lastSyncPushVer: -1,
+    lastSyncPushAt: 0,
     lastDigestSha: '',
     lastDriveCmdId: '',
     lastDriveCmdMod: '',
@@ -47022,8 +47024,17 @@ initPaperworkSection();
   async function pushLiveSyncToPcCache(force = false){
     if (cloudRelayState.busySync || !pcWatcherBridgeState.connected || !pcWatcherBridgeState.syncCacheArmed) return false;
     if (!window.__mbmApkBridge || typeof window.__mbmApkBridge.exportLiveJson !== 'function') return false;
+    // The export carries a fresh time stamp, so the text never matches the last push. Check the saved-data
+    // counter first: nothing saved since the last push means nothing to build or send. At most one
+    // unforced push every 15 s.
+    const dataVer = typeof window.mbmDataVer === 'number' ? window.mbmDataVer : null;
+    if (!force) {
+      if (dataVer !== null && dataVer === cloudRelayState.lastSyncPushVer) return false;
+      if (Date.now() - cloudRelayState.lastSyncPushAt < 15000) return false;
+    }
     cloudRelayState.busySync = true;
     try {
+      cloudRelayState.lastSyncPushAt = Date.now();
       const jsonText = await window.__mbmApkBridge.exportLiveJson();
       if (!jsonText || jsonText.length < 20) return false;
       const sig = jsonText.length + ':' + jsonText.slice(0, 120) + ':' + jsonText.slice(-120);
@@ -47037,6 +47048,9 @@ initPaperworkSection();
       });
       if (r && r.ok) {
         cloudRelayState.lastSyncPushSig = sig;
+        // Record the counter as it stood BEFORE the export: a save made while this push was in flight is
+        // not in the text just sent, so it must still count as unsent.
+        cloudRelayState.lastSyncPushVer = dataVer !== null ? dataVer : -1;
         return true;
       }
       return false;
