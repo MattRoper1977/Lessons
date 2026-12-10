@@ -46853,7 +46853,9 @@ initPaperworkSection();
       });
       if (r && r.ok) {
         cloudRelayState.lastSyncPushSig = sig;
-        cloudRelayState.lastSyncPushVer = typeof window.mbmDataVer === 'number' ? window.mbmDataVer : -1;
+        // Record the counter as it stood BEFORE the export: a save made while this push was in flight is
+        // not in the text just sent, so it must still count as unsent.
+        cloudRelayState.lastSyncPushVer = dataVer !== null ? dataVer : -1;
         return true;
       }
       return false;
