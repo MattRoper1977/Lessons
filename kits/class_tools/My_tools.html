@@ -3263,6 +3263,7 @@ body.hc #mbmMockTTOpen{background:#000;color:#fff;border:2px solid #fff}
           <div class="mbm-bridge-bar">
             <label for="mbmBridgeOneDriveSearchInp" class="sr-only">Filter School OneDrive folder</label>
             <input type="search" id="mbmBridgeOneDriveSearchInp" placeholder="Filter OneDrive files…" autocomplete="off">
+            <button type="button" id="mbmBridgeOneDriveSearchAllBtn" hidden data-tip="Recursively searches every folder across your Windows School OneDrive via the PC Desk bridge.">🔎 All PC</button>
             <label class="check" style="min-height:36px;gap:6px;font-size:13.5px">
               <input type="checkbox" id="mbmBridgeOneDriveSelectAllChk">
               <span>All</span>
@@ -46270,6 +46271,9 @@ initPaperworkSection();
     hasOneDrive: false,
     oneDriveName: '',
     remoteArmed: false,
+    syncCacheArmed: false,
+    remoteExecArmed: false,
+    aiBridgeRelayArmed: false,
     manualUnlinkSession: false,
     manualLocalSubfolderSession: false
   };
@@ -46479,7 +46483,9 @@ initPaperworkSection();
           const cntTxt = pcWatcherBridgeState.pupilCount > 0
             ? (' · ' + pcWatcherBridgeState.readyPupilCount + '/' + pcWatcherBridgeState.pupilCount + ' #s ready')
             : '';
-          const remTxt = pcWatcherBridgeState.remoteArmed ? ' · Remote' : '';
+          const remTxt = pcWatcherBridgeState.syncCacheArmed
+            ? ' · Cloud Relay'
+            : (pcWatcherBridgeState.remoteArmed ? ' · Remote' : '');
           badge.textContent = '🟢 PC Desk Linked' + cntTxt + remTxt;
         }
       }
@@ -46598,7 +46604,13 @@ initPaperworkSection();
       pcWatcherBridgeState.hasOneDrive = !!data.hasOneDrive;
       pcWatcherBridgeState.oneDriveName = String(data.oneDriveName || '');
       pcWatcherBridgeState.remoteArmed = !!data.remoteArmed;
+      pcWatcherBridgeState.syncCacheArmed = !!data.syncCacheArmed;
+      pcWatcherBridgeState.remoteExecArmed = !!data.remoteExecArmed;
+      pcWatcherBridgeState.aiBridgeRelayArmed = !!data.aiBridgeRelayArmed;
       updatePcWatcherUiBadge();
+      if (!wasConnected && pcWatcherBridgeState.syncCacheArmed) {
+        setTimeout(() => { pushLiveSyncToPcCache(true); }, 600);
+      }
 
       if (pcWatcherBridgeState.hasOneDrive) {
         await mountPcLoopbackOneDriveRoot({ force: false });
@@ -46799,6 +46811,161 @@ initPaperworkSection();
   }
   window.__mbmExecuteClassroomRemote = executePcClassroomRemoteCommand;
 
+  // --- Browser-Relayed School-PC Cloud Bridge v2.6 (Zero Google Drive Desktop Needed!) ---
+  const cloudRelayState = {
+    lastSyncPushSig: '',
+    lastDigestSha: '',
+    lastDriveCmdId: '',
+    lastDriveCmdMod: '',
+    remoteFolderId: '',
+    aiBridgeFolderId: '',
+    busyRemote: false,
+    busySync: false,
+    busyAi: false
+  };
+
+  async function pushLiveSyncToPcCache(force = false){
+    if (cloudRelayState.busySync || !pcWatcherBridgeState.connected || !pcWatcherBridgeState.syncCacheArmed) return false;
+    if (!window.__mbmApkBridge || typeof window.__mbmApkBridge.exportLiveJson !== 'function') return false;
+    cloudRelayState.busySync = true;
+    try {
+      const jsonText = await window.__mbmApkBridge.exportLiveJson();
+      if (!jsonText || jsonText.length < 20) return false;
+      const sig = jsonText.length + ':' + jsonText.slice(0, 120) + ':' + jsonText.slice(-120);
+      if (!force && sig === cloudRelayState.lastSyncPushSig) return false;
+      const r = await fetch(getPcWatcherBaseUrl() + '/sync/cache', {
+        method: 'POST',
+        mode: 'cors',
+        cache: 'no-store',
+        headers: { 'Content-Type': 'application/json' },
+        body: jsonText
+      });
+      if (r && r.ok) {
+        cloudRelayState.lastSyncPushSig = sig;
+        return true;
+      }
+      return false;
+    } catch (e) {
+      return false;
+    } finally {
+      cloudRelayState.busySync = false;
+    }
+  }
+
+  async function executeRelayedRemoteCommand(cmd){
+    if (!cmd || !cmd.action) return { ok: false, message: 'Empty command' };
+    const act = String(cmd.action);
+    const lbl = String(cmd.label || act);
+    const boardActs = new Set(['timer_toggle', 'timer_add_min', 'timer_reset', 'board_visual_starter', 'board_blank_toggle']);
+    const pcActs = new Set(['slide_next', 'slide_prev', 'snap_arbor_register', 'wrap_up', 'morning_brief', 'sidekick_open']);
+    let ackMsg = 'Executed: ' + lbl;
+    if (boardActs.has(act)) {
+      executePcClassroomRemoteCommand(cmd);
+      ackMsg = 'Board · ' + lbl;
+    } else if (act === 'calm_chime') {
+      executePcClassroomRemoteCommand(cmd);
+      if (pcWatcherBridgeState.connected && pcWatcherBridgeState.remoteExecArmed) {
+        await fetchPcWatcherJson('/remote/exec', 'POST', cmd, 2500);
+      }
+      ackMsg = 'Chime · ' + lbl;
+    } else if (pcActs.has(act)) {
+      if (pcWatcherBridgeState.connected && pcWatcherBridgeState.remoteExecArmed) {
+        const res = await fetchPcWatcherJson('/remote/exec', 'POST', cmd, 4500);
+        ackMsg = (res && res.message) ? res.message : ('PC Desk · ' + lbl);
+        showRemoteBoardToast(lbl);
+      } else {
+        ackMsg = 'PC Desk watcher not running on this computer';
+      }
+    } else {
+      executePcClassroomRemoteCommand(cmd);
+    }
+    return { ok: true, id: String(cmd.id || ''), action: act, message: ackMsg, executedAtLocal: new Date().toTimeString().slice(0, 8) };
+  }
+
+  async function pollDriveRemoteRelay(){
+    if (cloudRelayState.busyRemote) return;
+    const dl = window.__mbmDriveLive;
+    if (!dl || typeof dl.getState !== 'function') return;
+    const st = dl.getState();
+    if (!st || !st.hasTokenInMemory || !st.cfg || !st.cfg.folderId) return;
+    cloudRelayState.busyRemote = true;
+    try {
+      if (!cloudRelayState.remoteFolderId) {
+        const rf = await dl.findOrCreateDriveSubfolder(st.cfg.folderId, 'Remote_Control');
+        if (rf && rf.id) cloudRelayState.remoteFolderId = rf.id;
+      }
+      if (!cloudRelayState.remoteFolderId) return;
+      const items = await dl.listDriveFolderItems(cloudRelayState.remoteFolderId);
+      const cmdFile = (items || []).find(f => f && f.name === 'REMOTE_CMD.json');
+      if (!cmdFile || !cmdFile.id) return;
+      const modKey = String(cmdFile.modifiedTime || '') + '|' + String(cmdFile.version || '');
+      if (modKey && modKey === cloudRelayState.lastDriveCmdMod) return;
+      cloudRelayState.lastDriveCmdMod = modKey;
+
+      const raw = await dl.downloadDriveText(cmdFile.id);
+      if (!raw || !raw.trim()) return;
+      const cmd = JSON.parse(raw);
+      const cid = String(cmd.id || '');
+      if (!cid || cid === cloudRelayState.lastDriveCmdId) return;
+      cloudRelayState.lastDriveCmdId = cid;
+      const sentAt = Number(cmd.sentAtMs || 0);
+      if (sentAt > 0 && (Date.now() - sentAt) > 120000) return;
+
+      const ack = await executeRelayedRemoteCommand(cmd);
+      const ackFile = (items || []).find(f => f && f.name === 'REMOTE_ACK.json');
+      await dl.uploadBinaryToDriveFolder(
+        cloudRelayState.remoteFolderId,
+        'REMOTE_ACK.json',
+        JSON.stringify(ack),
+        'application/json',
+        ackFile ? ackFile.id : ''
+      );
+    } catch (e) {
+    } finally {
+      cloudRelayState.busyRemote = false;
+    }
+  }
+
+  async function relayPcAiBridgeToDrive(){
+    if (cloudRelayState.busyAi || !pcWatcherBridgeState.connected || !pcWatcherBridgeState.aiBridgeRelayArmed) return false;
+    const dl = window.__mbmDriveLive;
+    if (!dl || typeof dl.getState !== 'function') return false;
+    const st = dl.getState();
+    if (!st || !st.hasTokenInMemory || !st.cfg || !st.cfg.folderId) return false;
+    cloudRelayState.busyAi = true;
+    try {
+      const latest = await fetchPcWatcherJson('/ai-bridge/latest', 'GET', null, 1800);
+      if (!latest || !latest.ok || !latest.hasDigest || !latest.content) return false;
+      const sha = String(latest.sha256 || '');
+      if (sha && sha === cloudRelayState.lastDigestSha) return false;
+      if (!cloudRelayState.aiBridgeFolderId) {
+        const af = await dl.findOrCreateDriveSubfolder(st.cfg.folderId, 'AI_Bridge');
+        if (af && af.id) cloudRelayState.aiBridgeFolderId = af.id;
+      }
+      if (!cloudRelayState.aiBridgeFolderId) return false;
+      await dl.uploadBinaryToDriveFolder(
+        cloudRelayState.aiBridgeFolderId,
+        String(latest.filename || 'LIVE_PC_EMAIL_DIGEST.md'),
+        String(latest.content),
+        'text/markdown'
+      );
+      cloudRelayState.lastDigestSha = sha;
+      return true;
+    } catch (e) {
+      return false;
+    } finally {
+      cloudRelayState.busyAi = false;
+    }
+  }
+
+  window.__mbmCloudRelay = {
+    pushLiveSyncToPcCache,
+    pollDriveRemoteRelay,
+    relayPcAiBridgeToDrive,
+    executeRelayedRemoteCommand,
+    getState: () => ({ ...cloudRelayState, pcConnected: pcWatcherBridgeState.connected, syncCacheArmed: pcWatcherBridgeState.syncCacheArmed, remoteExecArmed: pcWatcherBridgeState.remoteExecArmed })
+  };
+
   setTimeout(() => { tickPostReg940Watcher(); }, 900);
   setInterval(() => { tickPostReg940Watcher(); }, 20000);
   setInterval(() => {
@@ -46811,6 +46978,28 @@ initPaperworkSection();
       pollPcClassroomRemoteCommands();
     }
   }, 1600);
+  setInterval(() => {
+    if (document.visibilityState === 'visible') {
+      pollDriveRemoteRelay();
+    }
+  }, 3500);
+  setInterval(() => {
+    if (pcWatcherBridgeState.connected && pcWatcherBridgeState.syncCacheArmed && document.visibilityState === 'visible') {
+      pushLiveSyncToPcCache(false);
+    }
+    if (pcWatcherBridgeState.connected && pcWatcherBridgeState.aiBridgeRelayArmed && document.visibilityState === 'visible') {
+      relayPcAiBridgeToDrive();
+    }
+  }, 20000);
+  setTimeout(() => {
+    if (window.__mbmDriveLive && typeof window.__mbmDriveLive.onStateChange === 'function') {
+      window.__mbmDriveLive.onStateChange(() => {
+        if (pcWatcherBridgeState.connected && pcWatcherBridgeState.syncCacheArmed) {
+          setTimeout(() => { pushLiveSyncToPcCache(false); }, 800);
+        }
+      });
+    }
+  }, 1200);
   window.addEventListener('focus', () => { tickPostReg940Watcher({ fromFocus: true }); });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') tickPostReg940Watcher({ fromFocus: true });
@@ -51806,6 +51995,7 @@ initPaperworkSection();
     if ($('mbmBridgeOneDriveRefreshBtn')) $('mbmBridgeOneDriveRefreshBtn').hidden = !hasOd;
     if ($('mbmBridgeOneDriveNewFolderBtn')) $('mbmBridgeOneDriveNewFolderBtn').hidden = !writable;
     if ($('mbmBridgeOneDriveUploadBtn')) $('mbmBridgeOneDriveUploadBtn').hidden = !writable;
+    if ($('mbmBridgeOneDriveSearchAllBtn')) $('mbmBridgeOneDriveSearchAllBtn').hidden = !isPcOd;
     if ($('mbmBridgeMsPinFolderBtn')) $('mbmBridgeMsPinFolderBtn').hidden = !(hasOd && cur.mode === 'graph' && writable);
     syncOneDriveWebUrlUi();
     if (!box) return;
@@ -52073,8 +52263,111 @@ initPaperworkSection();
         acts.appendChild(dlOdBtn);
       }
 
+      if (item.handle && item.handle.isPcOneDriveLive && item.handle._relPath) {
+        var pcBase = String(window.__mbmPcWatcherUrlOverride || 'http://127.0.0.1:17840').replace(/\/+$/, '');
+        var renBtn = document.createElement('button');
+        renBtn.type = 'button';
+        renBtn.textContent = '🏷️';
+        renBtn.setAttribute('data-tip', 'Rename "' + item.name + '" in School OneDrive');
+        renBtn.addEventListener('click', async function(){
+          var nextName = window.prompt('Rename "' + item.name + '" to:', item.name);
+          if (!nextName || !nextName.trim() || nextName.trim() === item.name) return;
+          var cleanNext = nextName.trim().replace(/[\\/:*?"<>|]/g, '_');
+          var oldRel = String(item.handle._relPath);
+          var slashIdx = oldRel.lastIndexOf('/');
+          var newRel = slashIdx >= 0 ? (oldRel.slice(0, slashIdx + 1) + cleanNext) : cleanNext;
+          try {
+            var r = await fetch(pcBase + '/onedrive/rename?from=' + encodeURIComponent(oldRel) + '&to=' + encodeURIComponent(newRel), { method: 'POST', mode: 'cors', cache: 'no-store' });
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            setBridgeStatus('✓ Renamed "' + item.name + '" → "' + cleanNext + '".');
+            await refreshOneDrivePane();
+          } catch (e) {
+            setBridgeStatus('Rename failed: ' + (e.message || e));
+          }
+        });
+        acts.appendChild(renBtn);
+
+        var delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.textContent = '🗑️';
+        delBtn.setAttribute('data-tip', 'Safe-trash "' + item.name + '" (moves to _My_Tools_Trash, never permanently deletes)');
+        delBtn.addEventListener('click', async function(){
+          if (!window.confirm('Move "' + item.name + '" safely into _My_Tools_Trash in School OneDrive?')) return;
+          try {
+            var r = await fetch(pcBase + '/onedrive/delete?path=' + encodeURIComponent(item.handle._relPath), { method: 'POST', mode: 'cors', cache: 'no-store' });
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            setBridgeStatus('✓ Moved "' + item.name + '" safely to _My_Tools_Trash.');
+            await refreshOneDrivePane();
+          } catch (e) {
+            setBridgeStatus('Safe-trash failed: ' + (e.message || e));
+          }
+        });
+        acts.appendChild(delBtn);
+      }
+
       row.appendChild(acts);
       listEl.appendChild(row);
+    });
+  }
+
+  if ($('mbmBridgeOneDriveSearchAllBtn')) {
+    $('mbmBridgeOneDriveSearchAllBtn').addEventListener('click', async function(){
+      var q = String($('mbmBridgeOneDriveSearchInp')?.value || '').trim();
+      if (!q) {
+        setBridgeStatus('Type a filename keyword in the OneDrive search box first, then click 🔎 All PC.');
+        return;
+      }
+      var pcBase = String(window.__mbmPcWatcherUrlOverride || 'http://127.0.0.1:17840').replace(/\/+$/, '');
+      try {
+        setBridgeStatus('🔎 Searching across your entire School OneDrive for "' + q + '"…');
+        var r = await fetch(pcBase + '/onedrive/search?q=' + encodeURIComponent(q), { method: 'GET', mode: 'cors', cache: 'no-store' });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        var data = await r.json();
+        var matches = Array.isArray(data && data.matches) ? data.matches : [];
+        var listEl = $('mbmBridgeOneDriveList');
+        if (!listEl) return;
+        listEl.textContent = '';
+        if (!matches.length) {
+          var p = document.createElement('p');
+          p.className = 'hint';
+          p.style.padding = '10px';
+          p.textContent = 'No matching files found across School OneDrive for "' + q + '".';
+          listEl.appendChild(p);
+          setBridgeStatus('No OneDrive matches for "' + q + '".');
+          return;
+        }
+        matches.forEach(function(m){
+          var row = document.createElement('div');
+          row.className = 'mbm-bridge-item';
+          var tw = document.createElement('div');
+          tw.className = 'mbm-bridge-title';
+          var nm = document.createElement('span');
+          nm.className = 'mbm-bridge-name';
+          nm.textContent = (m.kind === 'directory' ? '📁 ' : '📄 ') + m.name;
+          var sb = document.createElement('span');
+          sb.className = 'mbm-bridge-sub';
+          sb.textContent = String(m.path || '') + (m.size ? (' · ' + formatBytes(m.size)) : '');
+          tw.appendChild(nm);
+          tw.appendChild(sb);
+          row.appendChild(tw);
+          if (m.kind !== 'directory') {
+            var dl = document.createElement('button');
+            dl.type = 'button';
+            dl.textContent = '⬇️';
+            dl.addEventListener('click', async function(){
+              var rr = await fetch(pcBase + '/onedrive/read?path=' + encodeURIComponent(m.path), { method: 'GET', mode: 'cors', cache: 'no-store' });
+              if (!rr.ok) return;
+              var blob = await rr.blob();
+              triggerBrowserDownload(blob, m.name, 'application/octet-stream');
+            });
+            row.appendChild(dl);
+          }
+          listEl.appendChild(row);
+        });
+        setBridgeStatus('✓ Found ' + matches.length + ' match(es) across School OneDrive (click 🔄 Refresh to return to folder view).');
+      } catch (e) {
+        setBridgeStatus('OneDrive PC Search error: ' + (e.message || e));
+      }
     });
   }
 
