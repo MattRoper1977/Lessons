@@ -1564,6 +1564,8 @@ header.mbm-slim > #pageTourHelp{display:none}
       <button type="button" id="headerLiveSyncBtn" class="aaa-sync-pill-btn" aria-label="Two-way device sync status and instant pull/push" title="Click to pull &amp; push latest sync across linked folder or sync file">🔄 Sync</button>
       <button type="button" id="headerLockShieldBtn" class="aaa-shield-btn" aria-pressed="false" aria-label="Toggle classroom privacy shield (hides all names as Pupil N)" title="Instant classroom privacy shield: hides all names and cloud files on shared screens">🔒 Shield</button>
       <button type="button" id="openCmdPaletteBtn" aria-label="Open quick jump command palette (Ctrl+K)" title="Quick jump to any tool, pupil or action (Ctrl+K)">🔍 Jump</button>
+      <button type="button" id="openQuickRegBtn" class="mbm-reg-header-btn" aria-label="Open Quick Register drawer (Alt+R)" title="Fast 1-tap attendance register: In, Late, Left Early, Removed, Out of Class &amp; Absent (Alt+R)">📋 Reg</button>
+      <button type="button" id="openAiCopilotBtn" class="mbm-ai-header-btn" aria-label="Open integrated AI Copilot drawer (Alt+I)" title="Instant Claude &amp; Gemini classroom copilot using live Pupil N context (Alt+I)">✨ AI</button>
       <button type="button" id="openBoardBtn" aria-label="Open projector-safe classroom board">Board</button>
       <button type="button" id="mbmMoreBtn" aria-haspopup="true" aria-expanded="false" aria-controls="mbmMoreMenu" aria-label="More: sync, theme, tips, names, Paperwork, School Cloud, help">☰ More</button>
       <div id="mbmMoreMenu" role="group" aria-label="More controls" hidden>
@@ -6195,6 +6197,15 @@ function pupilSlotsForDay(n, w, day, timesObj, roster = buildRoster()){
 }
 
 function isPupilAbsentInSlot(n, w, day, p, tallies, tracker, roster){
+  // Explicit register attendance (mbm_reg_attendance_v1) is authoritative for physical classroom presence —
+  // logging work attainment (Got it / Partly / Not yet) NEVER erases Removed, Left Early, Out of Class, or Absent!
+  try {
+    if (window.__mbmRegApi && typeof window.__mbmRegApi.getEffectivePeriodStatus === 'function') {
+      const slotIso = dateISO(lessonDate(w, day));
+      const eff = window.__mbmRegApi.getEffectivePeriodStatus(n, slotIso, p);
+      if (eff && eff.hasExplicitReg) return !eff.inRoom;
+    }
+  } catch (e) {}
   const tk = [w, day, p, n].join('|');
   if (tallies[tk]?.state === 'absent') return true;
   if (tallies[tk] && ['got', 'nearly', 'again'].includes(tallies[tk].state)) return false;
@@ -6248,8 +6259,8 @@ function markPupilOutToday(n, w, day, sourceKind = 'brief'){
   pSlots.forEach(s => {
     const tk = [s.w, s.day, s.p, n].join('|');
     const existingTally = tallies[tk];
-    // Preserve an earlier completed period if pupil was marked Got it/Partly/Not yet before leaving mid-day
-    if (sameCalendarDay && now >= s.end && existingTally && ['got', 'nearly', 'again'].includes(existingTally.state)) return;
+    // Never clobber work attainment marks (Got it / Partly / Not yet) — physical attendance is tracked in mbm_reg_attendance_v1
+    if (existingTally && ['got', 'nearly', 'again'].includes(existingTally.state)) return;
     const code = lessonCode(s.w, grp, s.subject, s.lesson);
     if (mockNoCatchup) {
       // Mock week (7–14 Dec): log attendance Out today without adding catch-up debt for usual lessons that did not run
@@ -12888,6 +12899,7 @@ function mbmFlushDeferredPanels(){
   if (dayVis) {
     if (mbmDirtyPanels.delete('morningCheckin')) renderMorningCheckin(now, roster);
     if (mbmDirtyPanels.delete('eod')) renderEndOfDayPack(now, roster);
+    if (mbmDirtyPanels.delete('tomorrow')) renderTomorrowDrawer(now, roster);
     if (mbmDirtyPanels.has('pastDays') && $('pastDaysDetails')?.open) {
       mbmDirtyPanels.delete('pastDays');
       if (typeof c3RenderPastDays === 'function') c3RenderPastDays(roster);
@@ -12913,11 +12925,13 @@ function renderAllCore(){
     renderMorningCheckin(now, roster);
     mbmDirtyPanels.delete('eod');
     renderEndOfDayPack(now, roster);
+    mbmDirtyPanels.delete('tomorrow');
+    renderTomorrowDrawer(now, roster);
   } else {
     mbmDirtyPanels.add('morningCheckin');
     mbmDirtyPanels.add('eod');
+    mbmDirtyPanels.add('tomorrow');
   }
-  renderTomorrowDrawer(now, roster);
   if (typeof c3RenderPastDays === 'function') {
     if (dayVis && $('pastDaysDetails')?.open) {
       mbmDirtyPanels.delete('pastDays');
@@ -25477,7 +25491,7 @@ initPaperworkSection();
     ['morningListCounts', 'nowLesson', 'nowWhen'].forEach(id => { if ($(id)) mo.observe($(id), { childList: true, characterData: true, subtree: true }); });
     if ($('nowCard')) mo.observe($('nowCard'), { attributes: true, attributeFilter: ['hidden'] });
   } catch (e) {}
-  setInterval(renderNextUpStrip, 30000);
+  setInterval(() => { if (!document.hidden) renderNextUpStrip(); }, 30000);
   $('aaaTuckMorningBtn')?.addEventListener('click', () => {
     const currentlyTucked = $('dayLauncher')?.classList.contains('aaa-tucked');
     owlState.morningTucked = !currentlyTucked;
@@ -36812,7 +36826,7 @@ initPaperworkSection();
     }
     return false;
   }
-  setInterval(checkIdleAutoShield, 10000);
+  setInterval(() => { if (!document.hidden) checkIdleAutoShield(); }, 10000);
 
   // Zero-click background auto-pull every 25s + instant check on window focus / tab visibility
   async function mbmCheckAutoResumeSyncBanner(){
@@ -40657,7 +40671,11 @@ initPaperworkSection();
         const badgeInfo = activeSlot ? getPupilSlotRegisterBadgeInfo(n, activeSlot.w, activeSlot.day, activeSlot.p, now) : null;
         if (badgeInfo && badgeInfo.pillText) {
           const pill = el('span', {
-            class: 'aaa-brief-reg-pill' + (badgeInfo.kind === 'late' ? ' is-late' : (badgeInfo.kind === 'parttime' ? ' is-pt' : '')),
+            class: 'aaa-brief-reg-pill'
+              + (badgeInfo.kind === 'late' ? ' is-late'
+                : (badgeInfo.kind === 'parttime' ? ' is-pt'
+                  : (badgeInfo.kind === 'removed' ? ' is-rem'
+                    : (badgeInfo.kind === 'leftearly' ? ' is-early' : '')))),
             'data-brief-reg940-pill': String(n),
             title: badgeInfo.title || badgeInfo.pillText
           }, badgeInfo.pillText);
@@ -42518,7 +42536,14 @@ initPaperworkSection();
     pastoral: 'Pastoral / Key-adult check-in',
     part_time: 'Agreed part-time timetable (C2)',
     trip: 'Approved educational visit / sport (V/P/W)',
-    ap: 'Approved off-site / dual-reg provision (B/D/K)'
+    ap: 'Approved off-site / dual-reg provision (B/D/K)',
+    removed: 'Removed from class',
+    internal_excl: 'Internal exclusion / reset room',
+    suspended: 'Suspended / Excluded (E)',
+    early_finish: 'Left early / Early finish',
+    parent_pickup: 'Parent / carer pick-up',
+    late_start: 'Late start / staggered arrival',
+    mock_exam: 'Mock / Exam / Off-timetable'
   };
 
   let regAttendanceRoCache = { ver: -1, val: null };
@@ -42551,9 +42576,10 @@ initPaperworkSection();
 
   function sanitiseSingleRegRecord(rec, roster){
     if (!rec || typeof rec !== 'object') return null;
-    const validCats = new Set(['IN', 'LATE', 'ELSEWHERE', 'PART_TIME', 'OFFSITE_TRIP', 'OFFSITE_AP', 'ABS_MED', 'ABS_ILL', 'ABS_AUTH', 'ABS_OUT']);
+    const validCats = new Set(['IN', 'LATE', 'LEFT_EARLY', 'REMOVED', 'ELSEWHERE', 'PART_TIME', 'OFFSITE_TRIP', 'OFFSITE_AP', 'ABS_MED', 'ABS_ILL', 'ABS_AUTH', 'ABS_OUT']);
     const cat = validCats.has(rec.cat) ? rec.cat : 'IN';
-    const cleanCode = v => String(v || '').trim().replace(/[^A-Za-z0-9/\\#-]/g, '').slice(0, 6);
+    const cleanCode = v => String(v || '').trim().replace(/[^A-Za-z0-9/\\#-]/g, '').slice(0, 8);
+    const cleanTime = v => (/^\d{2}:\d{2}$/.test(String(v || '').trim()) ? String(v).trim() : '');
     const whereRaw = String(rec.whereTag || '').trim().toLowerCase();
     const whereTag = Object.prototype.hasOwnProperty.call(WHERE_TAG_LABELS, whereRaw) ? whereRaw : '';
     const periodsOut = Array.isArray(rec.periodsOut)
@@ -42567,16 +42593,57 @@ initPaperworkSection();
         if (Number.isInteger(pNum) && pNum >= 1 && pNum <= 6 && cc) cleanPeriods[String(pNum)] = cc;
       });
     }
+    const cleanPeriodMeta = {};
+    if (rec.periodMeta && typeof rec.periodMeta === 'object' && !Array.isArray(rec.periodMeta)) {
+      Object.entries(rec.periodMeta).forEach(([pk, pm]) => {
+        const pNum = +pk;
+        if (!(Number.isInteger(pNum) && pNum >= 1 && pNum <= 6) || !pm || typeof pm !== 'object') return;
+        const st = validCats.has(pm.status) ? pm.status : '';
+        if (!st) return;
+        const rRaw = String(pm.reason || '').trim().toLowerCase();
+        const reason = Object.prototype.hasOwnProperty.call(WHERE_TAG_LABELS, rRaw) ? rRaw : '';
+        const t = cleanTime(pm.time);
+        const note = pm.note ? redactPublic(String(pm.note).slice(0, 70), roster) : '';
+        const src = ['manual', 'arbor', 'paste', 'file', 'watched_folder', 'sync'].includes(pm.source) ? pm.source : 'manual';
+        cleanPeriodMeta[String(pNum)] = {
+          status: st,
+          ...(t ? { time: t } : {}),
+          ...(reason ? { reason } : {}),
+          ...(note ? { note } : {}),
+          ...(pm.missedPeriod ? { missedPeriod: true } : {}),
+          source: src
+        };
+      });
+    }
+    const cleanEvents = [];
+    if (Array.isArray(rec.events)) {
+      rec.events.slice(-20).forEach(ev => {
+        if (!ev || typeof ev !== 'object') return;
+        const st = validCats.has(ev.status) ? ev.status : '';
+        if (!st) return;
+        const t = cleanTime(ev.t);
+        const pNum = Number.isInteger(+ev.p) && +ev.p >= 0 && +ev.p <= 6 ? +ev.p : 0;
+        const rRaw = String(ev.reason || '').trim().toLowerCase();
+        const reason = Object.prototype.hasOwnProperty.call(WHERE_TAG_LABELS, rRaw) ? rRaw : '';
+        cleanEvents.push({ t, p: pNum, status: st, ...(reason ? { reason } : {}) });
+      });
+    }
+    const arrivedAt = cleanTime(rec.arrivedAt);
+    const leftAt = cleanTime(rec.leftAt);
     return {
-      am: cleanCode(rec.am || (cat === 'IN' ? '/' : '')),
+      am: cleanCode(rec.am || (cat === 'IN' ? '/' : (cat === 'REMOVED' ? 'E' : (cat === 'LEFT_EARLY' ? 'LE' : '')))),
       pm: cleanCode(rec.pm || ''),
       cat,
       minsLate: Math.max(0, Math.min(300, Math.round(Number(rec.minsLate) || 0))),
+      ...(arrivedAt ? { arrivedAt } : {}),
+      ...(leftAt ? { leftAt } : {}),
       whereTag,
       periodsOut,
       ...(Object.keys(cleanPeriods).length ? { periods: cleanPeriods } : {}),
+      ...(Object.keys(cleanPeriodMeta).length ? { periodMeta: cleanPeriodMeta } : {}),
+      ...(cleanEvents.length ? { events: cleanEvents } : {}),
       ...(rec.partialPeriodsOnly ? { partialPeriodsOnly: true } : {}),
-      source: ['paste', 'file', 'watched_folder', 'manual', 'sync'].includes(rec.source) ? rec.source : 'manual',
+      source: ['paste', 'file', 'watched_folder', 'pc_tray_watcher', 'manual', 'sync'].includes(rec.source) ? rec.source : 'manual',
       note: rec.note ? redactPublic(String(rec.note).slice(0, 90), roster) : '',
       updatedAt: typeof rec.updatedAt === 'string' && rec.updatedAt ? rec.updatedAt : new Date().toISOString()
     };
@@ -42711,10 +42778,13 @@ initPaperworkSection();
     if (/\b(SENSORY|REGULATION|RESET|CALM\s*ROOM)/i.test(t)) return { code: '/', cat: 'ELSEWHERE', whereTag: 'sensory' };
     if (/\b(PASTORAL|MENTOR|SAFEGUARD|WELFARE|KEY\s*ADULT)/i.test(t)) return { code: '/', cat: 'ELSEWHERE', whereTag: 'pastoral' };
     if (/\b(EXAM|MOCK|ACCESS\s*ARR)/i.test(t)) return { code: '/', cat: 'ELSEWHERE', whereTag: 'exam' };
+    if (up === 'LE' || /\b(LEFT\s*EARLY|EARLY\s*FINISH|SENT\s*HOME|PARENT\s*PICK[\s-]*UP)\b/i.test(t)) return { code: 'LE', cat: 'LEFT_EARLY', whereTag: 'early_finish' };
+    if (up === 'REM' || up === 'REMOVED' || /\b(REMOVED|SENT\s*OUT|INTERNAL\s*EXCLU|ISOLATION|ON\s*CALL)\b/i.test(t)) return { code: 'REM', cat: 'REMOVED', whereTag: /internal|isolation/i.test(t) ? 'internal_excl' : 'removed' };
+    if (up === 'E' || /\b(EXCLU|SUSPEN)\b/i.test(t)) return { code: 'E', cat: 'REMOVED', whereTag: 'suspended' };
     if (up === 'M' || /\b(MEDICAL|DENTAL|HOSPITAL|CLINIC|APPOINTMENT|APPT)\b/i.test(t)) return { code: 'M', cat: 'ABS_MED', whereTag: 'medical' };
     if (up === 'I' || /\b(ILL|ILLNESS|SICK|UNWELL)\b/i.test(t)) return { code: 'I', cat: 'ABS_ILL', whereTag: '' };
-    if (['C', 'C1', 'H', 'R', 'S', 'T', 'E', 'J'].includes(up) || /\b(AUTHORISED|AUTH\s*ABS|EXCLU|SUSPEN|RELIGIOUS|STUDY\s*LEAVE)\b/i.test(t)) {
-      return { code: ['C', 'C1', 'H', 'R', 'S', 'T', 'E', 'J'].includes(up) ? up : 'C', cat: 'ABS_AUTH', whereTag: '' };
+    if (['C', 'C1', 'H', 'R', 'S', 'T', 'J'].includes(up) || /\b(AUTHORISED|AUTH\s*ABS|RELIGIOUS|STUDY\s*LEAVE)\b/i.test(t)) {
+      return { code: ['C', 'C1', 'H', 'R', 'S', 'T', 'J'].includes(up) ? up : 'C', cat: 'ABS_AUTH', whereTag: '' };
     }
     if (['G', 'N', 'O'].includes(up) || /^(ABSENT|ABS|OUT|NO|UNAUTHORISED|MISSING)$/i.test(t)) {
       return { code: ['G', 'N', 'O'].includes(up) ? up : 'N', cat: 'ABS_OUT', whereTag: '' };
@@ -42743,11 +42813,15 @@ initPaperworkSection();
     let minsLate = 0;
     const minMatch = /(\d{1,3})\s*(?:m|min|mins|minutes)\b/i.exec(rawStr + ' ' + pmStr);
     if (minMatch) minsLate = +minMatch[1] || 0;
+    let arrivedAt = '';
+    const arrMatch = /\(\s*([01]?\d|2[0-3]):([0-5]\d)\s*\)/.exec(rawStr);
+    if (arrMatch) arrivedAt = String(arrMatch[1]).padStart(2, '0') + ':' + arrMatch[2];
 
-    // Strip parenthetical minutes or code wrapper like "Present (/)" or "Late (L - 12 mins)"
+    // Strip parenthetical minutes, arrival time, or code wrapper like "Present (/)" or "Late (L - 12 mins)" or "L (09:22)"
     const parenCodeMatch = /\(([A-Za-z0-9/\\]{1,2})(?:\s*[-–:]\s*\d+\s*m(?:in(?:ute)?s?)?)?\)/.exec(rawStr);
     const cleanedMain = rawStr
       .replace(/\(\s*\d+\s*m(?:in(?:ute)?s?)?\s*\)/gi, '')
+      .replace(/\(\s*(?:[01]?\d|2[0-3]):[0-5]\d\s*\)/g, '')
       .replace(/\(\s*(?:P(?:eriod)?\s*[1-6][\s,;/&-]*)+(?:\d{1,2}:\d{2}\s*[-–]\s*\d{1,2}:\d{2})?\s*\)/gi, '')
       .trim();
 
@@ -42774,6 +42848,9 @@ initPaperworkSection();
       if (!amParsed) {
         // Scan multi-word cell (e.g. "Late - 14 mins" or "Illness - parent phoned" or "In - Speech Therapy P3")
         const wordChecks = [
+          [/\b(LEFT\s*EARLY|EARLY\s*FINISH|SENT\s*HOME|PARENT\s*PICK[\s-]*UP)\b/i, { code: 'LE', cat: 'LEFT_EARLY', whereTag: 'early_finish' }],
+          [/\b(REMOVED|SENT\s*OUT|INTERNAL\s*EXCLU|ISOLATION|ON\s*CALL)\b/i, { code: 'REM', cat: 'REMOVED', whereTag: 'removed' }],
+          [/\b(EXCLU|SUSPEN)\b/i, { code: 'E', cat: 'REMOVED', whereTag: 'suspended' }],
           [/\b(THERAPY|SALT|SPEECH|OT)\b/i, { code: '/', cat: 'ELSEWHERE', whereTag: 'therapy' }],
           [/\b(INTERVENTION|1:1|BOOSTER|PHONICS)\b/i, { code: '/', cat: 'ELSEWHERE', whereTag: 'intervention' }],
           [/\b(SENSORY|REGULATION|RESET)\b/i, { code: '/', cat: 'ELSEWHERE', whereTag: 'sensory' }],
@@ -42833,6 +42910,7 @@ initPaperworkSection();
       pm,
       cat,
       minsLate,
+      ...(arrivedAt ? { arrivedAt } : {}),
       whereTag,
       periodsOut: Array.from(new Set(periodsOut)).sort((a, b) => a - b)
     };
@@ -43876,6 +43954,112 @@ initPaperworkSection();
     return ['PART_TIME', 'OFFSITE_TRIP', 'OFFSITE_AP'].includes(cat);
   }
 
+  function getEffectiveRegPeriodStatus(pupilNum, dateIso, p, regStore = null){
+    const st = regStore || readRegAttendanceStoreCached();
+    const rec = st?.days?.[dateIso]?.[String(pupilNum)] || null;
+    if (!rec) return { hasExplicitReg: false, status: '', inRoom: true, reason: '', time: '', note: '', rec: null };
+    const pNum = +p;
+    const pm = (pNum >= 1 && pNum <= 6 && rec.periodMeta) ? rec.periodMeta[String(pNum)] : null;
+    if (pm && pm.status) {
+      const inRoom = (pm.status === 'IN') || (pm.status === 'LATE' && !pm.missedPeriod);
+      return {
+        hasExplicitReg: true,
+        status: pm.status,
+        inRoom,
+        reason: pm.reason || rec.whereTag || '',
+        time: pm.time || (pm.status === 'LATE' ? (rec.arrivedAt || '') : (pm.status === 'LEFT_EARLY' ? (rec.leftAt || '') : '')),
+        note: pm.note || rec.note || '',
+        source: pm.source || rec.source || 'manual',
+        rec
+      };
+    }
+    if (pNum >= 1 && pNum <= 6 && rec.periods && Object.prototype.hasOwnProperty.call(rec.periods, String(pNum))) {
+      const pCls = classifyRegisterMarkCell(rec.periods[String(pNum)]);
+      if (pCls && pCls.valid) {
+        const inRoom = pCls.cat === 'IN' || pCls.cat === 'LATE';
+        return {
+          hasExplicitReg: true,
+          status: pCls.cat,
+          inRoom,
+          reason: pCls.whereTag || rec.whereTag || '',
+          time: pCls.arrivedAt || (pCls.cat === 'LATE' ? (rec.arrivedAt || '') : ''),
+          note: rec.note || '',
+          source: rec.source || 'manual',
+          rec
+        };
+      }
+    }
+    const specOut = Array.isArray(rec.periodsOut) && rec.periodsOut.includes(pNum);
+    if (specOut) {
+      const stOut = ['PART_TIME', 'REMOVED', 'LEFT_EARLY', 'OFFSITE_AP', 'OFFSITE_TRIP', 'ABS_MED', 'ABS_ILL', 'ABS_OUT', 'ABS_AUTH'].includes(rec.cat)
+        ? rec.cat : 'ELSEWHERE';
+      return {
+        hasExplicitReg: true,
+        status: stOut,
+        inRoom: false,
+        reason: rec.whereTag || '',
+        time: stOut === 'LEFT_EARLY' ? (rec.leftAt || '') : '',
+        note: rec.note || '',
+        source: rec.source || 'manual',
+        rec
+      };
+    }
+    if (rec.partialPeriodsOnly) {
+      return { hasExplicitReg: false, status: '', inRoom: true, reason: '', time: '', note: '', rec };
+    }
+    if (rec.cat === 'LEFT_EARLY') {
+      // If leftAt is recorded, only periods at/after departure are out; earlier periods were IN!
+      let afterLeft = true;
+      if (rec.leftAt && pNum >= 1 && pNum <= 6 && Array.isArray(times?.ends) && times.ends[pNum - 1]) {
+        afterLeft = times.ends[pNum - 1] > rec.leftAt;
+      }
+      return {
+        hasExplicitReg: true,
+        status: afterLeft ? 'LEFT_EARLY' : 'IN',
+        inRoom: !afterLeft,
+        reason: afterLeft ? (rec.whereTag || 'early_finish') : '',
+        time: afterLeft ? (rec.leftAt || '') : '',
+        note: rec.note || '',
+        source: rec.source || 'manual',
+        rec
+      };
+    }
+    if (rec.cat === 'REMOVED') {
+      return {
+        hasExplicitReg: true,
+        status: 'REMOVED',
+        inRoom: false,
+        reason: rec.whereTag || 'removed',
+        time: '',
+        note: rec.note || '',
+        source: rec.source || 'manual',
+        rec
+      };
+    }
+    if (isWholeDayOutCategory(rec.cat) || (rec.cat === 'PART_TIME' && (!rec.periodsOut || !rec.periodsOut.length))) {
+      return {
+        hasExplicitReg: true,
+        status: rec.cat,
+        inRoom: false,
+        reason: rec.whereTag || '',
+        time: '',
+        note: rec.note || '',
+        source: rec.source || 'manual',
+        rec
+      };
+    }
+    return {
+      hasExplicitReg: true,
+      status: rec.cat || 'IN',
+      inRoom: rec.cat === 'IN' || rec.cat === 'LATE',
+      reason: rec.whereTag || '',
+      time: rec.cat === 'LATE' ? (rec.arrivedAt || '') : '',
+      note: rec.note || '',
+      source: rec.source || 'manual',
+      rec
+    };
+  }
+
   function applyDayRegisterToRoll(dateIso, opts = {}){
     const roster = buildRoster();
     const st = readRegAttendanceStore();
@@ -43904,7 +44088,7 @@ initPaperworkSection();
     const sendQueue = read(KEYS.qcQueue, {}) || {};
     const now = new Date();
     const sameCalendarDay = todayIso === dateISO(lessonDate(w, day));
-    let inCount = 0, outCount = 0, lateCount = 0, elsewhereCount = 0, waivedCount = 0;
+    let inCount = 0, outCount = 0, lateCount = 0, elsewhereCount = 0, removedCount = 0, leftEarlyCount = 0, waivedCount = 0;
 
     Object.entries(dayRecs).forEach(([pnStr, rec]) => {
       const n = +pnStr;
@@ -43915,35 +44099,43 @@ initPaperworkSection();
 
       const isPartialOnly = !!rec.partialPeriodsOnly;
       const wholeOut = !isPartialOnly && (isWholeDayOutCategory(rec.cat) || (rec.cat === 'PART_TIME' && (!rec.periodsOut || !rec.periodsOut.length)));
-      const waiveSlot = isAuthorisedWaiveCategory(rec.cat);
       const specPeriods = new Set(Array.isArray(rec.periodsOut) ? rec.periodsOut : []);
+      const hasRemMeta = rec.cat === 'REMOVED' || Object.values(rec.periodMeta || {}).some(m => m && m.status === 'REMOVED');
+      const hasEarlyMeta = rec.cat === 'LEFT_EARLY' || Object.values(rec.periodMeta || {}).some(m => m && m.status === 'LEFT_EARLY');
 
       if (wholeOut) outCount++;
+      else if (hasRemMeta) { inCount++; removedCount++; }
+      else if (hasEarlyMeta) { inCount++; leftEarlyCount++; }
       else if (rec.cat === 'LATE') { inCount++; lateCount++; }
       else if (rec.cat === 'ELSEWHERE' || specPeriods.size > 0) { inCount++; elsewhereCount++; }
       else inCount++;
 
       pSlots.forEach(s => {
-        if (isPartialOnly && (!rec.periods || !Object.prototype.hasOwnProperty.call(rec.periods, String(s.p)))) return;
+        const eff = getEffectiveRegPeriodStatus(n, dateIso, s.p, st);
+        if (!eff.hasExplicitReg) return;
         const tk = [s.w, s.day, s.p, n].join('|');
         const existingTally = tallies[tk];
-        const slotIsOut = wholeOut || specPeriods.has(s.p);
+        const hasWorkMark = !!(existingTally && ['got', 'nearly', 'again'].includes(existingTally.state));
+        const slotIsOut = !eff.inRoom;
+        const waiveSlot = isAuthorisedWaiveCategory(eff.status) || eff.reason === 'mock_exam' || eff.reason === 'part_time';
         const code = lessonCode(s.w, grp, s.subject, s.lesson);
         const mk = trackerRowKeyFor(tracker, s.w, s.day, s.p, n, grp, roster);
 
         if (slotIsOut) {
-          // Do not overwrite an earlier lesson already taught & marked Got it/Partly/Not yet on the same live day
-          if (sameCalendarDay && now >= s.end && existingTally && ['got', 'nearly', 'again'].includes(existingTally.state)) return;
-          const safeNote = rec.cat === 'PART_TIME'
+          const safeNote = eff.status === 'PART_TIME'
             ? 'Authorised: Part-time timetable (C2)'
-            : (rec.cat === 'OFFSITE_TRIP' ? 'Authorised: Educational visit / off-site'
-              : (rec.cat === 'OFFSITE_AP' ? 'Authorised: Approved off-site provision'
-                : (specPeriods.has(s.p) && !wholeOut ? ('In school: ' + (WHERE_TAG_LABELS[rec.whereTag] || 'Extraction')) : (existingTally?.note || ''))));
+            : (eff.status === 'OFFSITE_TRIP' ? 'Authorised: Educational visit / off-site'
+              : (eff.status === 'OFFSITE_AP' ? 'Authorised: Approved off-site provision'
+                : (eff.status === 'REMOVED' ? ('Removed / Excluded: ' + (WHERE_TAG_LABELS[eff.reason] || 'Removed from class') + (eff.time ? (' (' + eff.time + ')') : ''))
+                  : (eff.status === 'LEFT_EARLY' ? ('Left early: ' + (WHERE_TAG_LABELS[eff.reason] || 'Early finish') + (eff.time ? (' (' + eff.time + ')') : ''))
+                    : (eff.status === 'ELSEWHERE' ? ('In school: ' + (WHERE_TAG_LABELS[eff.reason] || 'Out of class')) : (existingTally?.note || ''))))));
 
           if (isMockWeekNoCatchupDate(dateIso)) {
             clearMockWeekPhantomAbsentMark(tracker, s.w, s.day, s.p, n, roster);
-            tallies[tk] = { ...(existingTally || {}), code, path: grp, subj: s.subject, state: 'absent', mockWeekNoCatchup: true, note: safeNote, ts: now.toISOString(), updatedAt: now.toISOString() };
-            delete tallies[tk].tracker;
+            if (!hasWorkMark) {
+              tallies[tk] = { ...(existingTally || {}), code, path: grp, subj: s.subject, state: 'absent', mockWeekNoCatchup: true, note: safeNote, ts: now.toISOString(), updatedAt: now.toISOString() };
+              delete tallies[tk].tracker;
+            }
             return;
           }
 
@@ -43955,14 +44147,14 @@ initPaperworkSection();
               waiveReason: safeNote, doneAt: dateIso, note: safeNote
             };
             waivedCount++;
-          } else {
+          } else if (!hasWorkMark) {
             const prevMark = tracker.marks[mk];
             if (!prevMark || (!prevMark.done && prevMark.state !== 'done')) {
               const fl = typeof c1CardFlags === 'function' ? c1CardFlags(code) : { hands_on: false, evidence: false };
               tracker.marks[mk] = {
                 ...(prevMark || {}),
                 path: grp, subj: s.subject, lesson: s.lesson, code,
-                reason: specPeriods.has(s.p) && !wholeOut ? 'elsewhere' : 'absent',
+                reason: (eff.status === 'ELSEWHERE' || eff.status === 'REMOVED' || eff.status === 'LEFT_EARLY') ? 'elsewhere' : 'absent',
                 state: 'missed', done: false,
                 given: Number(prevMark?.given) || 0,
                 givenIn: Array.isArray(prevMark?.givenIn) ? prevMark.givenIn : [],
@@ -43971,13 +44163,16 @@ initPaperworkSection();
               };
             }
           }
-          tallies[tk] = { ...(existingTally || {}), code, path: grp, subj: s.subject, state: 'absent', note: safeNote, ts: now.toISOString(), updatedAt: now.toISOString() };
-          enqueueLessonInQC(sendQueue, s.w, s.day, s.p, grp, s.subject, s.lesson, code);
+          // NEVER clobber Got it / Partly / Not yet work marks in KEYS.tally! Physical attendance lives safely in mbm_reg_attendance_v1.
+          if (!hasWorkMark) {
+            tallies[tk] = { ...(existingTally || {}), code, path: grp, subj: s.subject, state: 'absent', note: safeNote, ts: now.toISOString(), updatedAt: now.toISOString() };
+            enqueueLessonInQC(sendQueue, s.w, s.day, s.p, grp, s.subject, s.lesson, code);
+          }
         } else {
-          // Pupil is confirmed IN for this period: clear any morning absent hold (preserving earlier ended missed periods on live day unless explicitly in P1..P6)
-          const canClearSlot = !sameCalendarDay || s.end > now || !specPeriods.size;
+          // Pupil is confirmed IN for this period: clear any absent tally hold (never touching work marks)
+          const canClearSlot = !sameCalendarDay || s.end > now || !specPeriods.size || !!(rec.periodMeta && rec.periodMeta[String(s.p)]);
           if (canClearSlot && existingTally?.state === 'absent') {
-            if (existingTally.note && !/^Authorised:|^In school:/.test(existingTally.note)) {
+            if (existingTally.note && !/^Authorised:|^In school:|^Removed|^Left early/.test(existingTally.note)) {
               delete existingTally.state;
               delete existingTally.tracker;
             } else {
@@ -43999,16 +44194,20 @@ initPaperworkSection();
     write(KEYS.tracker, tracker);
     write(KEYS.tally, tallies);
     write(KEYS.qcQueue, sendQueue);
-    renderAll();
-    window.mbmRefreshPacks?.();
-    if (typeof scheduleAutoPhoneSync === 'function') scheduleAutoPhoneSync();
+    if (!opts.deferRender) {
+      renderAll();
+      window.mbmRefreshPacks?.();
+      if (typeof scheduleAutoPhoneSync === 'function') scheduleAutoPhoneSync();
+    }
 
-    const msg = '✓ Synced 09:40 register for ' + ukDateFormat(dateIso) + ' (W' + w + ' ' + day + '): '
+    const msg = '✓ Synced register for ' + ukDateFormat(dateIso) + ' (W' + w + ' ' + day + '): '
       + inCount + ' in' + (lateCount ? (' (' + lateCount + ' late)') : '')
-      + (elsewhereCount ? (', ' + elsewhereCount + ' with period extraction') : '')
-      + ', ' + outCount + ' out'
+      + (removedCount ? (', ' + removedCount + ' removed/excl') : '')
+      + (leftEarlyCount ? (', ' + leftEarlyCount + ' left early') : '')
+      + (elsewhereCount ? (', ' + elsewhereCount + ' out of class') : '')
+      + ', ' + outCount + ' absent'
       + (waivedCount ? (' · ' + waivedCount + ' part-time/off-site slot(s) auto-waived') : '') + '.';
-    return { ok: true, w, day, inCount, outCount, lateCount, elsewhereCount, waivedCount, msg };
+    return { ok: true, w, day, inCount, outCount, lateCount, removedCount, leftEarlyCount, elsewhereCount, waivedCount, msg };
   }
 
   function mergeParsedRegisterResult(parsed, opts = {}){
@@ -44020,38 +44219,71 @@ initPaperworkSection();
       const prevDay = { ...(st.days[dIso] || {}) };
       Object.entries(pMap || {}).forEach(([pnStr, inc]) => {
         const prev = prevDay[pnStr];
+        const prevMeta = (prev && prev.periodMeta && typeof prev.periodMeta === 'object') ? { ...prev.periodMeta } : {};
+        const prevEvents = (prev && Array.isArray(prev.events)) ? prev.events.slice() : [];
+        const isManualProtected = m => !!(m && m.source === 'manual' && ['REMOVED', 'LEFT_EARLY', 'ELSEWHERE', 'PART_TIME', 'OFFSITE_AP', 'LATE'].includes(m.status));
+
         if (prev && inc && inc.partialPeriodsOnly) {
-          // Non-destructive period merge: update only the imported lesson period(s) without wiping morning/earlier periods!
+          // Non-destructive period merge: update only the imported lesson period(s) and NEVER wipe manual Removed / Left Early / Out of Class marks!
           const mergedPeriods = { ...(prev.periods || {}), ...(inc.periods || {}) };
+          const mergedMeta = { ...prevMeta };
           const outSet = new Set(Array.isArray(prev.periodsOut) ? prev.periodsOut : []);
           Object.entries(inc.periods || {}).forEach(([pKey, pCode]) => {
             const pNum = +pKey;
             const pCls = classifyRegisterMarkCell(pCode);
-            if (pCls.valid && (isWholeDayOutCategory(pCls.cat) || pCls.cat === 'PART_TIME')) {
+            // If teacher manually logged Removed / Left Early / Out of Class for this exact period, keep it!
+            if (isManualProtected(mergedMeta[pKey]) && pCls.valid && pCls.cat === 'IN') {
+              return;
+            }
+            if (pCls.valid && (isWholeDayOutCategory(pCls.cat) || pCls.cat === 'PART_TIME' || pCls.cat === 'REMOVED' || pCls.cat === 'LEFT_EARLY' || pCls.cat === 'ELSEWHERE')) {
               outSet.add(pNum);
               (pCls.periodsOut || []).forEach(op => outSet.add(+op));
+              if (!isManualProtected(mergedMeta[pKey])) {
+                mergedMeta[pKey] = { status: pCls.cat, ...(pCls.whereTag ? { reason: pCls.whereTag } : {}), ...(pCls.arrivedAt ? { time: pCls.arrivedAt } : {}), source: 'arbor' };
+              }
             } else if (pCls.valid) {
               outSet.delete(pNum);
+              if (!isManualProtected(mergedMeta[pKey])) {
+                mergedMeta[pKey] = { status: pCls.cat, ...(pCls.arrivedAt ? { time: pCls.arrivedAt } : {}), source: 'arbor' };
+              }
             }
           });
           (inc.periodsOut || []).forEach(op => {
             const pNum = +op;
-            if (pNum >= 1 && pNum <= 6 && inc.periods?.[String(pNum)] !== '/') outSet.add(pNum);
+            if (pNum >= 1 && pNum <= 6 && inc.periods?.[String(pNum)] !== '/' && !isManualProtected(mergedMeta[String(pNum)])) outSet.add(pNum);
           });
           const nextOut = Array.from(outSet).sort((a, b) => a - b);
           const keepFullDay = !prev.partialPeriodsOnly;
-          let nextCat = keepFullDay ? prev.cat : (isAuthorisedWaiveCategory(inc.cat) && nextOut.length ? inc.cat : (nextOut.length ? 'ELSEWHERE' : 'IN'));
-          if (keepFullDay && prev.cat === 'IN' && nextOut.length > 0) nextCat = isAuthorisedWaiveCategory(inc.cat) ? inc.cat : 'ELSEWHERE';
+          let nextCat = keepFullDay ? prev.cat : (isAuthorisedWaiveCategory(inc.cat) && nextOut.length ? inc.cat : (inc.cat === 'REMOVED' || inc.cat === 'LEFT_EARLY' ? inc.cat : (nextOut.length ? 'ELSEWHERE' : 'IN')));
+          if (keepFullDay && prev.cat === 'IN' && nextOut.length > 0) nextCat = isAuthorisedWaiveCategory(inc.cat) ? inc.cat : (inc.cat === 'REMOVED' || inc.cat === 'LEFT_EARLY' ? inc.cat : 'ELSEWHERE');
+          if (prev.cat === 'REMOVED' || prev.cat === 'LEFT_EARLY') nextCat = prev.cat;
           prevDay[pnStr] = sanitiseSingleRegRecord({
             ...prev,
             cat: nextCat,
             whereTag: prev.whereTag || inc.whereTag || '',
             minsLate: Math.max(prev.minsLate || 0, inc.minsLate || 0),
+            arrivedAt: prev.arrivedAt || inc.arrivedAt || '',
+            leftAt: prev.leftAt || inc.leftAt || '',
             periods: mergedPeriods,
+            periodMeta: mergedMeta,
+            events: prevEvents,
             periodsOut: nextOut,
             partialPeriodsOnly: !keepFullDay,
-            source: inc.source || prev.source,
+            source: prev.source === 'manual' ? 'manual' : (inc.source || prev.source),
             updatedAt: inc.updatedAt || new Date().toISOString()
+          }, roster);
+        } else if (prev && (Object.keys(prevMeta).length || prevEvents.length || prev.cat === 'REMOVED' || prev.cat === 'LEFT_EARLY')) {
+          // Preserve manual intraday timeline & per-period marks even on full-day MIS re-import!
+          const keepCat = (prev.source === 'manual' && ['REMOVED', 'LEFT_EARLY'].includes(prev.cat) && inc.cat === 'IN') ? prev.cat : inc.cat;
+          prevDay[pnStr] = sanitiseSingleRegRecord({
+            ...inc,
+            cat: keepCat,
+            arrivedAt: prev.arrivedAt || inc.arrivedAt || '',
+            leftAt: prev.leftAt || inc.leftAt || '',
+            whereTag: (keepCat === prev.cat && prev.whereTag) ? prev.whereTag : (inc.whereTag || prev.whereTag || ''),
+            periodMeta: prevMeta,
+            events: prevEvents,
+            periodsOut: Array.from(new Set([...(inc.periodsOut || []), ...Object.entries(prevMeta).filter(([, m]) => m && m.status !== 'IN' && m.status !== 'LATE').map(([pk]) => +pk)])).sort((a, b) => a - b)
           }, roster);
         } else {
           prevDay[pnStr] = inc;
@@ -44377,32 +44609,48 @@ initPaperworkSection();
   function getPupilSlotRegisterBadgeInfo(pupilNum, w, day, p, now = new Date()){
     const slotIso = dateISO(lessonDate(w, day));
     const st = readRegAttendanceStoreCached();
-    const rec = st.days[slotIso]?.[String(pupilNum)];
-    if (rec) {
-      if (Array.isArray(rec.periodsOut) && rec.periodsOut.includes(+p) && !isWholeDayOutCategory(rec.cat)) {
-        const lbl = WHERE_TAG_LABELS[rec.whereTag] || 'Planned extraction';
+    const eff = getEffectiveRegPeriodStatus(pupilNum, slotIso, p, st);
+    const rec = eff.rec;
+    if (eff.hasExplicitReg) {
+      if (eff.status === 'REMOVED') {
+        const lbl = WHERE_TAG_LABELS[eff.reason] || 'Removed / Excluded';
+        const tTxt = eff.time ? (' · ' + eff.time) : '';
         return {
-          kind: rec.cat === 'PART_TIME' ? 'parttime' : 'elsewhere',
-          pillText: rec.cat === 'PART_TIME' ? ('🕒 Part-time (P' + p + ')') : ('🟣 P' + p + ': ' + lbl.split('/')[0].trim()),
-          title: lbl,
-          huddleCue: lbl
+          kind: 'removed',
+          pillText: '⚠ ' + (eff.reason === 'suspended' ? 'Excluded (E)' : ('P' + p + ' Removed')) + tTxt,
+          title: lbl + tTxt,
+          huddleCue: lbl + tTxt
         };
       }
-      if (rec.cat === 'LATE') {
-        const mTxt = rec.minsLate ? (' +' + rec.minsLate + 'm') : '';
+      if (eff.status === 'LEFT_EARLY') {
+        const lbl = WHERE_TAG_LABELS[eff.reason] || 'Left early';
+        const tTxt = eff.time ? (' · ' + eff.time) : '';
+        return {
+          kind: 'leftearly',
+          pillText: '🚪 Left Early' + tTxt,
+          title: lbl + tTxt,
+          huddleCue: lbl + tTxt
+        };
+      }
+      if (eff.status === 'PART_TIME') {
+        return { kind: 'parttime', pillText: '🕒 Part-time (P' + p + ')', title: 'Agreed part-time timetable (C2)', huddleCue: 'Part-time timetable' };
+      }
+      if (eff.status === 'OFFSITE_AP' || eff.status === 'OFFSITE_TRIP') {
+        const lbl = WHERE_TAG_LABELS[eff.reason] || 'Approved off-site';
+        return { kind: 'elsewhere', pillText: '🔵 ' + lbl.split('/')[0].trim(), title: lbl, huddleCue: lbl };
+      }
+      if (eff.status === 'ELSEWHERE') {
+        const lbl = WHERE_TAG_LABELS[eff.reason] || 'Out of class';
+        return { kind: 'elsewhere', pillText: '🟣 P' + p + ': ' + lbl.split('/')[0].trim(), title: lbl, huddleCue: lbl };
+      }
+      if (eff.status === 'LATE') {
+        const tTxt = eff.time ? (' ' + eff.time) : (rec?.minsLate ? (' +' + rec.minsLate + 'm') : '');
         return {
           kind: 'late',
-          pillText: '🟠 Late 09:40' + mTxt,
-          title: 'Arrived after morning register' + mTxt,
-          huddleCue: 'Arrived late' + mTxt + ' — calm settle first'
+          pillText: '🟠 Late' + tTxt,
+          title: 'Arrived late' + tTxt,
+          huddleCue: 'Arrived late' + tTxt + ' — calm settle first'
         };
-      }
-      if (rec.cat === 'PART_TIME') {
-        return { kind: 'parttime', pillText: '🕒 Part-time (C2)', title: 'Agreed part-time timetable', huddleCue: 'Part-time timetable' };
-      }
-      if (rec.cat === 'ELSEWHERE' && rec.whereTag) {
-        const lbl = WHERE_TAG_LABELS[rec.whereTag] || 'Extraction';
-        return { kind: 'elsewhere', pillText: '🟣 ' + lbl.split('/')[0].trim(), title: lbl, huddleCue: lbl };
       }
     }
     // Check if pupil is IN today and returning with open missed-lesson catch-ups
@@ -44411,7 +44659,7 @@ initPaperworkSection();
       const tracker = ensureTrackerState(roster);
       const hasOpenMissed = Object.entries(tracker.marks || {}).some(([mk, m]) => m && !m.done && m.state !== 'done' && !m.waived && matchTrackerPupilNumber(mk.split('|').slice(3).join('|'), tracker, roster) === +pupilNum);
       if (hasOpenMissed && rec && (rec.cat === 'IN' || rec.cat === 'LATE')) {
-        return { kind: 'returning', pillText: '🎒 Confirmed IN · Catch-up ready', title: 'Confirmed present at 09:40 with open catch-up bridge', huddleCue: 'Confirmed IN today — 5-min arrival bridge ready' };
+        return { kind: 'returning', pillText: '🎒 Confirmed IN · Catch-up ready', title: 'Confirmed present with open catch-up bridge', huddleCue: 'Confirmed IN today — 5-min arrival bridge ready' };
       }
     }
     return null;
@@ -44439,18 +44687,36 @@ initPaperworkSection();
     const activeInts = (ctx.interventions[String(n)] || []).filter(it => it && it.title);
 
     const inSchoolFootprint = [];
-    if (sameDayPresentPeriods.length) inSchoolFootprint.push('Tallied IN: ' + sameDayPresentPeriods.map(x => 'P' + x).join(', '));
+    if (sameDayPresentPeriods.length) inSchoolFootprint.push('Work logged: ' + sameDayPresentPeriods.map(x => 'P' + x).join(', '));
     if (pausesThatDay.length) inSchoolFootprint.push('Reg pause logged (' + pausesThatDay.reduce((a, b) => a + (+b.durationMin || 0), 0) + 'm)');
     if (pracThatDay) inSchoolFootprint.push('Practical logged');
     if (bookThatDay) inSchoolFootprint.push('Book marked');
 
+    const slotEff = getEffectiveRegPeriodStatus(n, dIso, p, ctx.regStore);
     let verdictCode = 'absent';
     let verdictPillClass = 'v-absent';
     let verdictLabel = '🔴 Truly Absent (Out of school)';
-    let whereTag = regRec?.whereTag || '';
+    let whereTag = slotEff.reason || regRec?.whereTag || '';
 
+    // 0. Explicit per-period Removed / Excluded or Left Early wins immediately (even if work was done!)
+    if (slotEff.hasExplicitReg && slotEff.status === 'REMOVED') {
+      verdictCode = 'removed';
+      verdictPillClass = 'v-absent';
+      const lbl = WHERE_TAG_LABELS[whereTag] || 'Removed / Excluded';
+      verdictLabel = '⚠ ' + lbl + (slotEff.time ? (' (' + slotEff.time + ')') : '');
+    } else if (slotEff.hasExplicitReg && slotEff.status === 'LEFT_EARLY') {
+      verdictCode = 'leftearly';
+      verdictPillClass = 'v-parttime';
+      const lbl = WHERE_TAG_LABELS[whereTag] || 'Left early';
+      verdictLabel = '🚪 ' + lbl + (slotEff.time ? (' (' + slotEff.time + ')') : '');
+    } else if (slotEff.hasExplicitReg && isWholeDayOutCategory(slotEff.status) && !['OFFSITE_TRIP', 'OFFSITE_AP'].includes(slotEff.status)) {
+      // Explicit absent register wins over work logged elsewhere (Got it != physically in class!)
+      verdictCode = 'absent';
+      verdictPillClass = 'v-absent';
+      const codeNice = slotEff.status === 'ABS_ILL' ? 'Illness (I)' : (slotEff.status === 'ABS_MED' ? 'Medical (M)' : ('Register ' + (regRec?.am || 'Out')));
+      verdictLabel = '🔴 Confirmed Absent (' + codeNice + ')';
     // 1. Explicit Part-Time (C2) or Off-Site (V/B/W/D)
-    if (regRec && (regRec.cat === 'PART_TIME' || whereTag === 'part_time')) {
+    } else if ((slotEff.hasExplicitReg && slotEff.status === 'PART_TIME') || (regRec && (regRec.cat === 'PART_TIME' || whereTag === 'part_time'))) {
       verdictCode = 'parttime';
       verdictPillClass = 'v-parttime';
       verdictLabel = '🕒 Part-Time Timetable (' + (regRec.am || 'C2') + ')';
@@ -46985,22 +47251,22 @@ initPaperworkSection();
   };
 
   setTimeout(() => { tickPostReg940Watcher(); }, 900);
-  setInterval(() => { tickPostReg940Watcher(); }, 20000);
+  setInterval(() => { if (!document.hidden) tickPostReg940Watcher(); }, 20000);
   setInterval(() => {
     if (pcWatcherBridgeState.connected && document.visibilityState === 'visible') {
       pollPcTrayWatcherBridge();
     }
-  }, 3500);
+  }, 4000);
   setInterval(() => {
     if (pcWatcherBridgeState.connected && pcWatcherBridgeState.remoteArmed && document.visibilityState === 'visible') {
       pollPcClassroomRemoteCommands();
     }
-  }, 1600);
+  }, 2000);
   setInterval(() => {
     if (document.visibilityState === 'visible') {
       pollDriveRemoteRelay();
     }
-  }, 3500);
+  }, 8000);
   setInterval(() => {
     if (pcWatcherBridgeState.connected && pcWatcherBridgeState.syncCacheArmed && document.visibilityState === 'visible') {
       pushLiveSyncToPcCache(false);
@@ -47858,9 +48124,9 @@ initPaperworkSection();
     boardPopoutWin = null;
   }
   $('boardPopoutBtn')?.addEventListener('click', () => { openPupilBoardPopout(); });
-  // Periodically sync countdown digits when board is open and running
+  // Periodically sync countdown digits ONLY when tab is visible and board dialog is actually open
   setInterval(() => {
-    if ($('boardDialog')?.open && (boardPopoutWin && !boardPopoutWin.closed || boardLiveBc)) {
+    if (!document.hidden && $('boardDialog')?.open && (boardPopoutWin && !boardPopoutWin.closed || boardLiveBc)) {
       broadcastBoardLiveState();
     }
   }, 1000);
@@ -48490,6 +48756,21 @@ initPaperworkSection();
     hydrateCloudHandles: hydratePersistedCloudHandles,
     getSyncDeviceRole
   };
+  window.__mbmRegApi = {
+    REG_ATTENDANCE_KEY,
+    WHERE_TAG_LABELS,
+    readStore: readRegAttendanceStore,
+    readStoreCached: readRegAttendanceStoreCached,
+    writeStore: writeRegAttendanceStore,
+    sanitiseRecord: sanitiseSingleRegRecord,
+    getEffectivePeriodStatus: getEffectiveRegPeriodStatus,
+    applyDayToRoll: applyDayRegisterToRoll,
+    mergeParsed: mergeParsedRegisterResult,
+    classifyToken: classifySingleSessionToken,
+    openTriangulation: openTriangulationModal,
+    isShieldOn: isPrivacyShieldActive,
+    scheduleSync: () => { if (typeof scheduleAutoPhoneSync === 'function') scheduleAutoPhoneSync(); }
+  };
   const initRoster = buildRoster();
   if (!$('wsSectionDay')?.hidden) {
     renderMorningDriftRadar(initRoster, mbmReadCached(KEYS.tally, {}));
@@ -48514,7 +48795,7 @@ initPaperworkSection();
   var IS_MY_TOOLS = true;
   var PAGE_FILE = "My_tools.html";
   var TIP_STORE_KEY = 'mbm_hover_tips_v1';
-  var TIPS_MAP = {"tabBtnNow": ["Now workspace", "Shows your current lesson, period strip, room brief, and quick mid-lesson actions."], "tabBtnDay": ["Day routines", "Morning check-in, end-of-day pack, tomorrow prep, past days, and School Cloud."], "tabBtnAid": ["Pupil aids", "Projector-safe classroom board, timers, and printable Card A–E desk scaffolds."], "tabBtnTools": ["All tools & sync", "Opens every tool tile, offline sync hub, safe backups, Drive folders, and settings."], "jumpPaperworkBtn": ["Paperwork drawer", "Jumps straight to weekly planning sheets and IEDP target wording."], "jumpSchoolCloudBtn": ["School Cloud folder", "Opens your linked local/Drive folder viewer to browse, search, and preview files."], "headerLiveSyncBtn": ["Sync across devices", "Pulls the newest backup from your linked Drive folder and pushes any edits from this device."], "headerLockShieldBtn": ["Privacy Shield", "Instantly hides all pupil names as Pupil 1, Pupil 2… for shared desks or projectors."], "openCmdPaletteBtn": ["Quick Jump (Ctrl+K)", "Search and jump straight to any tool, report, graph, or pupil screen from the keyboard."], "openBoardBtn": ["Classroom Board", "Opens a projector-safe board view with timers and prompts — never shows private names."], "showTags": ["Pupil label display", "Choose whether pupils appear as Initials, First names, or Pupil Numbers on screen."], "mbmOpenGuideBtn": ["Inbuilt Guide (?)", "Opens step-by-step instructions for daily flow, 3-device sync, privacy shield, and every tool."], "mbmToggleTipsBtn": ["Hover explanations", "Turns these helpful hover explanations on or off (saved on this device)."], "mbmAutoResumeSyncBtn": ["Load Latest Backup & Resume Sync", "Unlocks your linked sync folder in one click and loads whichever backup is newest across your devices."], "mbmAutoResumeDismissBtn": ["Hide for now", "Dismisses this reminder until next time you reload (you can still click Sync in the top bar anytime)."], "aaaNextUpOpenBtn": ["Open lesson", "Opens the current or next scheduled lesson page ready to teach."], "aaaNextUpPrintBtn": ["Print lesson packs", "Opens the print pack options for this lesson's pupil sheets."], "aaaNextUpBriefBtn": ["Room brief", "Opens the Room brief showing who is in, adaptations, and watch-skills for this lesson."], "midJoinBtn": ["Join us here", "Generates a quick re-entry line or slip for a pupil arriving partway through the lesson."], "midShortBtn": ["Minutes left", "Shows pacing prompts to wrap up cleanly with the minutes remaining."], "midWordBtn": ["Keep that wording", "Saves a great pupil quote or teacher wording straight into your wording bank."], "midHingeBtn": ["Hinge question", "Shows a quick whole-class check question to test understanding before moving on."], "midAdultsBtn": ["Adults in the room", "Opens the TA / second-adult view showing focus pupils and prompt lines."], "midTallyBtn": ["Quick tally", "Opens fast exit-tally buttons for this lesson right inside the Now view."], "aaaNextUpRegBtn": ["Show register", "Expands the Morning list and register panel to check who is in or out today."], "aaaTuckMorningBtn": ["Tuck / expand morning banner", "Collapses or expands the Start my day panel to give you more vertical room."], "c2NoSecondAdultBtn": ["No second adult toggle", "Switches Part 2 prompts between solo-teacher mode and two-adult mode."], "c2LoadManifestBtn": ["Load manifest (.json)", "Loads an evening lesson manifest JSON file so packs and PDFs appear in your morning list."], "c2PickFolderBtn": ["Open set folder", "Links the local lesson folder containing today's printable PDF packs."], "c2CheckPdfsBtn": ["Check PDFs", "Checks that every lesson pack listed in today's manifest has its matching PDF ready."], "aaaLinkDriveBtn": ["Link Drive folder", "Links your Drive Tools folder on this PC for automatic live backup sync."], "aaaAutoManifestBtn": ["Auto-load manifest", "Reads the latest lesson manifest automatically from your linked Drive folder."], "c2ClearManifestBtn": ["Clear manifest", "Clears the currently loaded morning manifest from this screen."], "aaaOpenRegPortalBtn": ["Open Registers tab", "Opens or focuses your saved Registers By Date browser link on this PC."], "aaaSetRegPortalInlineBtn": ["Save Registers URL", "Stores your school's Registers By Date link on this PC only (never synced or uploaded)."], "aaaPasteReg940Btn": ["Paste & Verify Register", "Reads copied register cells from your clipboard (Ctrl+A, Ctrl+C, then click here or Ctrl+V) to update attendance."], "aaaQuickRoll940Btn": ["Quick Roll & P1–P6", "Opens visual roll call and period-by-period attendance tags for today."], "aaaLoadRegFileBtn": ["Load saved register file", "Imports a saved register webpage (.html) or spreadsheet (.csv / .xlsx)."], "aaaWatchRegFolderBtn": ["Watch Downloads folder", "Watches your Downloads folder every 20 seconds to pick up newly saved register files."], "aaaOpenTriangulatorBtn": ["Triangulate Dates", "Cross-checks previous days across AM/PM marks, tallies, and catch-ups to spot missed work."], "aaaOpenReturningSlipsBtn": ["Returning Today slips", "Creates 5-minute arrival catch-up slips for pupils confirmed IN today who missed earlier lessons."], "aaaShowFirstRunBtn": ["First-run setup checklist", "Shows the quick first-time setup banner with key shortcuts."], "toggleAllInOneLayoutBtn": ["Switch layout mode", "Toggles between the tidy 4-tab view and showing every workspace section on one long page."], "copySyncCodeBtn": ["Copy sync code", "Copies a compact offline sync code (Pupil N codes only) you can paste into another device."], "toggleSyncQrBtn": ["Show sync QR", "Displays a scannable QR code to move today's tallies offline between phone and laptop."], "applySyncCodeBtn": ["Apply sync code", "Applies a pasted MBM1-... sync code from your other device."], "exportSafeBackupBtn": ["Save safe backup (.json)", "Downloads a full backup of tallies, catch-ups, targets, and settings using Pupil N codes only."], "importSafeBackupLabel": ["Restore backup (.json)", "Loads a previously saved safe backup JSON file onto this device."], "aaaSaveVaultNowBtn": ["Save vault snapshot", "Creates a local safety snapshot inside this browser so you can undo changes anytime."], "aaaRestoreLatestVaultBtn": ["Restore last snapshot", "Rolls back to your most recent automatic local vault snapshot."], "aaaRequestPersistBtn": ["Lock browser storage", "Asks the browser not to auto-clear your saved class data when disk space gets low."], "aaaRestoreSelectedVaultBtn": ["Restore chosen day", "Restores your class data from the selected earlier daily snapshot."], "saveQuickReqBtn": ["Save request (.txt)", "Saves a plain-text request file (auto-scrubbed to Pupil N) ready for your _INBOX folder."], "aaaSavePassphraseBtn": ["Enable sync encryption", "Encrypts synced JSON backups with AES-256-GCM using a passphrase stored only on this device."], "aaaClearPassphraseBtn": ["Clear passphrase", "Removes the encryption passphrase from this device."], "aaaSaveShieldPinBtn": ["Set unshield PIN", "Requires a 4–8 digit PIN before anyone can unhide pupil names on a shared desk."], "aaaClearShieldPinBtn": ["Remove unshield PIN", "Clears the optional privacy-shield unlock PIN."], "graphsTileLink": ["Visual graphs & trends", "Opens interactive print-ready attainment, attendance, and effort graphs by pupil, group, or class."], "matrixTileLink": ["Attainment & effort matrix", "Whole-class RAG mastery heatmap, 1–4 effort log, checkpoint scores, and Excel (.xlsx) export."], "pupil360TileLink": ["Pupil 360° console", "One-screen view of each pupil's evidence freshness, SMART IEDP targets, and interventions."], "qaPackTileLink": ["Leadership & QA pack", "Anonymised group equity, IEDP currency, and barrier audit ready for moderation or SLT."], "weeklyReportsTileLink": ["Weekly pupil reports", "Generates printable one-page pupil reports with graphs, effort, IEDP, and attendance."], "termReviewTileLink": ["Half-term APDR pack", "Weeks 1–7 trajectory bars, IEDP sign-offs, and review paragraphs per pupil."], "postcardsTileLink": ["Good news postcards", "4-per-A4 praise slips, parent call scripts, and family contact tracker."], "reportStudioTileLink": ["Report Prompt Studio", "Privacy-safe report drafting with offline local name/pronoun re-stitching to Word (.docx)."], "storySheetTileLink": ["What Works Story Sheet", "One-click Annual Review / Parents' Evening story sheet with Word (.docx) export."], "visualiserTileLink": ["USB Visualiser & Doc Cam", "Zero-driver webcam/document camera viewer with rotate, zoom, freeze-frame, and ink drawing."], "cockpitTileLink": ["Morning Desk Cockpit", "Creates a Windows launcher script (.bat) to open your morning teaching tabs and folders."], "schoolCloudTileLink": ["School Cloud folder", "Browse, search, and preview files from your linked local/Drive folder inside My tools."], "tomorrowTile": ["Tomorrow pack folder", "Opens your _OUTBOX / Tomorrow Drive folder (or searches Drive until you save its direct link)."], "openKey": ["Pupil key", "Edit your private Pupil 1–20 initials and names stored strictly on this device."], "openSettings": ["Capture settings", "Adjust class group, display mode, and backup options for Quick capture."], "openCustomQr": ["QR Board", "Shows a scannable QR code to share catch-up sheets or transfer data offline."], "tab-add": ["Add a lesson", "Log a completed lesson and exit outcomes in under a minute."], "tab-sheet": ["My sheet", "View, filter, and print your saved class record table."], "mbmTopBtn": ["Back to top", "Scrolls smoothly back to the top header bar."], "mbmFloatGuideBtn": ["Open Guide", "Opens the inbuilt offline instructions and cheat sheet."]};
+  var TIPS_MAP = {"tabBtnNow": ["Now workspace", "Shows your current lesson, period strip, room brief, and quick mid-lesson actions."], "tabBtnDay": ["Day routines", "Morning check-in, end-of-day pack, tomorrow prep, past days, and School Cloud."], "tabBtnAid": ["Pupil aids", "Projector-safe classroom board, timers, and printable Card A–E desk scaffolds."], "tabBtnTools": ["All tools & sync", "Opens every tool tile, offline sync hub, safe backups, Drive folders, and settings."], "jumpPaperworkBtn": ["Paperwork drawer", "Jumps straight to weekly planning sheets and IEDP target wording."], "jumpSchoolCloudBtn": ["School Cloud folder", "Opens your linked local/Drive folder viewer to browse, search, and preview files."], "headerLiveSyncBtn": ["Sync across devices", "Pulls the newest backup from your linked Drive folder and pushes any edits from this device."], "headerLockShieldBtn": ["Privacy Shield", "Instantly hides all pupil names as Pupil 1, Pupil 2… for shared desks or projectors."], "openCmdPaletteBtn": ["Quick Jump (Ctrl+K)", "Search and jump straight to any tool, report, graph, or pupil screen from the keyboard."], "openBoardBtn": ["Classroom Board", "Opens a projector-safe board view with timers and prompts — never shows private names."], "showTags": ["Pupil label display", "Choose whether pupils appear as Initials, First names, or Pupil Numbers on screen."], "mbmOpenGuideBtn": ["Inbuilt Guide (?)", "Opens step-by-step instructions for daily flow, 3-device sync, privacy shield, and every tool."], "mbmToggleTipsBtn": ["Hover explanations", "Turns these helpful hover explanations on or off (saved on this device)."], "mbmAutoResumeSyncBtn": ["Load Latest Backup & Resume Sync", "Unlocks your linked sync folder in one click and loads whichever backup is newest across your devices."], "mbmAutoResumeDismissBtn": ["Hide for now", "Dismisses this reminder until next time you reload (you can still click Sync in the top bar anytime)."], "aaaNextUpOpenBtn": ["Open lesson", "Opens the current or next scheduled lesson page ready to teach."], "aaaNextUpPrintBtn": ["Print lesson packs", "Opens the print pack options for this lesson's pupil sheets."], "aaaNextUpBriefBtn": ["Room brief", "Opens the Room brief showing who is in, adaptations, and watch-skills for this lesson."], "midJoinBtn": ["Join us here", "Generates a quick re-entry line or slip for a pupil arriving partway through the lesson."], "midShortBtn": ["Minutes left", "Shows pacing prompts to wrap up cleanly with the minutes remaining."], "midWordBtn": ["Keep that wording", "Saves a great pupil quote or teacher wording straight into your wording bank."], "midHingeBtn": ["Hinge question", "Shows a quick whole-class check question to test understanding before moving on."], "midAdultsBtn": ["Adults in the room", "Opens the TA / second-adult view showing focus pupils and prompt lines."], "midTallyBtn": ["Quick tally", "Opens fast exit-tally buttons for this lesson right inside the Now view."], "aaaNextUpRegBtn": ["Show register", "Expands the Morning list and register panel to check who is in or out today."], "aaaTuckMorningBtn": ["Tuck / expand morning banner", "Collapses or expands the Start my day panel to give you more vertical room."], "c2NoSecondAdultBtn": ["No second adult toggle", "Switches Part 2 prompts between solo-teacher mode and two-adult mode."], "c2LoadManifestBtn": ["Load manifest (.json)", "Loads an evening lesson manifest JSON file so packs and PDFs appear in your morning list."], "c2PickFolderBtn": ["Open set folder", "Links the local lesson folder containing today's printable PDF packs."], "c2CheckPdfsBtn": ["Check PDFs", "Checks that every lesson pack listed in today's manifest has its matching PDF ready."], "aaaLinkDriveBtn": ["Link Drive folder", "Links your Drive Tools folder on this PC for automatic live backup sync."], "aaaAutoManifestBtn": ["Auto-load manifest", "Reads the latest lesson manifest automatically from your linked Drive folder."], "c2ClearManifestBtn": ["Clear manifest", "Clears the currently loaded morning manifest from this screen."], "aaaOpenRegPortalBtn": ["Open Registers tab", "Opens or focuses your saved Registers By Date browser link on this PC."], "aaaSetRegPortalInlineBtn": ["Save Registers URL", "Stores your school's Registers By Date link on this PC only (never synced or uploaded)."], "aaaPasteReg940Btn": ["Paste & Verify Register", "Reads copied register cells from your clipboard (Ctrl+A, Ctrl+C, then click here or Ctrl+V) to update attendance."], "aaaQuickRoll940Btn": ["Quick Roll & P1–P6", "Opens visual roll call and period-by-period attendance tags for today."], "aaaLoadRegFileBtn": ["Load saved register file", "Imports a saved register webpage (.html) or spreadsheet (.csv / .xlsx)."], "aaaWatchRegFolderBtn": ["Watch Downloads folder", "Watches your Downloads folder every 20 seconds to pick up newly saved register files."], "aaaOpenTriangulatorBtn": ["Triangulate Dates", "Cross-checks previous days across AM/PM marks, tallies, and catch-ups to spot missed work."], "aaaOpenReturningSlipsBtn": ["Returning Today slips", "Creates 5-minute arrival catch-up slips for pupils confirmed IN today who missed earlier lessons."], "aaaShowFirstRunBtn": ["First-run setup checklist", "Shows the quick first-time setup banner with key shortcuts."], "toggleAllInOneLayoutBtn": ["Switch layout mode", "Toggles between the tidy 4-tab view and showing every workspace section on one long page."], "copySyncCodeBtn": ["Copy sync code", "Copies a compact offline sync code (Pupil N codes only) you can paste into another device."], "toggleSyncQrBtn": ["Show sync QR", "Displays a scannable QR code to move today's tallies offline between phone and laptop."], "applySyncCodeBtn": ["Apply sync code", "Applies a pasted MBM1-... sync code from your other device."], "exportSafeBackupBtn": ["Save safe backup (.json)", "Downloads a full backup of tallies, catch-ups, targets, and settings using Pupil N codes only."], "importSafeBackupLabel": ["Restore backup (.json)", "Loads a previously saved safe backup JSON file onto this device."], "aaaSaveVaultNowBtn": ["Save vault snapshot", "Creates a local safety snapshot inside this browser so you can undo changes anytime."], "aaaRestoreLatestVaultBtn": ["Restore last snapshot", "Rolls back to your most recent automatic local vault snapshot."], "aaaRequestPersistBtn": ["Lock browser storage", "Asks the browser not to auto-clear your saved class data when disk space gets low."], "aaaRestoreSelectedVaultBtn": ["Restore chosen day", "Restores your class data from the selected earlier daily snapshot."], "saveQuickReqBtn": ["Save request (.txt)", "Saves a plain-text request file (auto-scrubbed to Pupil N) ready for your _INBOX folder."], "aaaSavePassphraseBtn": ["Enable sync encryption", "Encrypts synced JSON backups with AES-256-GCM using a passphrase stored only on this device."], "aaaClearPassphraseBtn": ["Clear passphrase", "Removes the encryption passphrase from this device."], "aaaSaveShieldPinBtn": ["Set unshield PIN", "Requires a 4–8 digit PIN before anyone can unhide pupil names on a shared desk."], "aaaClearShieldPinBtn": ["Remove unshield PIN", "Clears the optional privacy-shield unlock PIN."], "graphsTileLink": ["Visual graphs & trends", "Opens interactive print-ready attainment, attendance, and effort graphs by pupil, group, or class."], "matrixTileLink": ["Attainment & effort matrix", "Whole-class RAG mastery heatmap, 1–4 effort log, checkpoint scores, and Excel (.xlsx) export."], "pupil360TileLink": ["Pupil 360° console", "One-screen view of each pupil's evidence freshness, SMART IEDP targets, and interventions."], "qaPackTileLink": ["Leadership & QA pack", "Anonymised group equity, IEDP currency, and barrier audit ready for moderation or SLT."], "weeklyReportsTileLink": ["Weekly pupil reports", "Generates printable one-page pupil reports with graphs, effort, IEDP, and attendance."], "termReviewTileLink": ["Half-term APDR pack", "Weeks 1–7 trajectory bars, IEDP sign-offs, and review paragraphs per pupil."], "postcardsTileLink": ["Good news postcards", "4-per-A4 praise slips, parent call scripts, and family contact tracker."], "reportStudioTileLink": ["Report Prompt Studio", "Privacy-safe report drafting with offline local name/pronoun re-stitching to Word (.docx)."], "storySheetTileLink": ["What Works Story Sheet", "One-click Annual Review / Parents' Evening story sheet with Word (.docx) export."], "visualiserTileLink": ["USB Visualiser & Doc Cam", "Zero-driver webcam/document camera viewer with rotate, zoom, freeze-frame, and ink drawing."], "cockpitTileLink": ["Morning Desk Cockpit", "Creates a Windows launcher script (.bat) to open your morning teaching tabs and folders."], "schoolCloudTileLink": ["School Cloud folder", "Browse, search, and preview files from your linked local/Drive folder inside My tools."], "tomorrowTile": ["Tomorrow pack folder", "Opens your _OUTBOX / Tomorrow Drive folder (or searches Drive until you save its direct link)."], "openKey": ["Pupil key", "Edit your private Pupil 1–20 initials and names stored strictly on this device."], "openSettings": ["Capture settings", "Adjust class group, display mode, and backup options for Quick capture."], "openCustomQr": ["QR Board", "Shows a scannable QR code to share catch-up sheets or transfer data offline."], "tab-add": ["Add a lesson", "Log a completed lesson and exit outcomes in under a minute."], "tab-sheet": ["My sheet", "View, filter, and print your saved class record table."], "mbmTopBtn": ["Back to top", "Scrolls smoothly back to the top header bar."], "mbmFloatAiBtn": ["AI Copilot (Alt+I)", "Opens the live Claude & Gemini classroom copilot drawer without leaving your screen."], "openAiCopilotBtn": ["AI Copilot (Alt+I)", "Opens the slide-over Claude & Gemini copilot pre-loaded with your live lesson, register, and Pupil N data (zero real names sent)."], "mbmFloatGuideBtn": ["Open Guide", "Opens the inbuilt offline instructions and cheat sheet."]};
   var GUIDE_TITLE = "📖 My tools — Quick Guide";
   var GUIDE_BODY = "\n<div class=\"mbm-gd-tabs\" role=\"tablist\" aria-label=\"Guide sections\">\n  <button type=\"button\" role=\"tab\" class=\"mbm-gd-tab\" data-gd-tab=\"start\" aria-selected=\"true\">🚀 Quick Start</button>\n  <button type=\"button\" role=\"tab\" class=\"mbm-gd-tab\" data-gd-tab=\"sync\" aria-selected=\"false\">🔄 3-Device Sync</button>\n  <button type=\"button\" role=\"tab\" class=\"mbm-gd-tab\" data-gd-tab=\"privacy\" aria-selected=\"false\">🔒 Privacy &amp; Initials</button>\n  <button type=\"button\" role=\"tab\" class=\"mbm-gd-tab\" data-gd-tab=\"tools\" aria-selected=\"false\">🧰 Tools &amp; Shortcuts</button>\n</div>\n<div class=\"mbm-gd-body\">\n  <div data-gd-pane=\"start\">\n    <div class=\"mbm-gd-card\">\n      <h3>1 · Start of day (1 minute)</h3>\n      <p>Click <b>🔄 Sync</b> in the top bar (or the yellow <b>Load Latest Backup &amp; Resume Sync</b> bar if shown) so this computer loads whichever device saved last. Then open <b>Day → Morning check-in</b> to confirm who is in today.</p>\n      <button type=\"button\" class=\"mbm-gd-jump\" data-gd-jump=\"day-morning\">Open Morning check-in →</button>\n    </div>\n    <div class=\"mbm-gd-card\">\n      <h3>2 · During lessons</h3>\n      <p>Stay on the <b>⏱️ Now</b> tab for your active period, <b>Room brief</b>, and fast mid-lesson buttons (<i>Quick tally, Join us here, Minutes left</i>). Tap <b>Board</b> whenever projecting on the classroom screen.</p>\n      <button type=\"button\" class=\"mbm-gd-jump\" data-gd-jump=\"now\">Go to Now view →</button>\n      <button type=\"button\" class=\"mbm-gd-jump\" data-gd-jump=\"board\">Open Projector Board →</button>\n    </div>\n    <div class=\"mbm-gd-card\">\n      <h3>3 · End of day (1 minute)</h3>\n      <p>Open <b>📅 Day → End-of-day pack</b> to finish any unlogged tallies and check tomorrow's print list. Click <b>🔄 Sync</b> once so your phone app and home laptop receive today's updates.</p>\n      <button type=\"button\" class=\"mbm-gd-jump\" data-gd-jump=\"day-eod\">Open End-of-day pack →</button>\n    </div>\n    <div class=\"mbm-gd-card\">\n      <h3>Tip: hover any button for help</h3>\n      <p>Hover your mouse over (or Tab onto) <b>any button, tab, tile, or menu</b> to see a plain-English explanation of what it does. Use <b>💬 Tips</b> in the top bar to switch hover tips on or off anytime.</p>\n    </div>\n  </div>\n\n  <div data-gd-pane=\"sync\" hidden>\n    <div class=\"mbm-gd-card\">\n      <h3>How School PC, Home Laptop &amp; Android App stay in step</h3>\n      <ol>\n        <li>All three devices share the same live file: <b>MY_TOOLS_LIVE_SYNC.json</b> inside your Drive <b>Tools</b> folder.</li>\n        <li><b>On a school computer:</b> paste your Google Drive <b>Tools</b> folder web address once and click <b>Connect Folder &amp; Restore</b> — it loads whichever backup is newest, saves edits automatically, and lets you copy files between Google Drive <b>Tools</b> and <b>School OneDrive</b> right in the browser.</li>\n        <li>When you reopen My tools on that school computer, automatic Drive sync silently reconnects and loads your latest changes with zero tokens stored on disk.</li>\n        <li>Whenever you finish editing, tap <b>🔄 Sync</b> in the top bar (or let auto-sync save to your linked folder).</li>\n      </ol>\n      <button type=\"button\" class=\"mbm-gd-jump\" data-gd-jump=\"sync-hub\">Open Sync &amp; Backup hub →</button>\n    </div>\n    <div class=\"mbm-gd-card\">\n      <h3>Offline safety &amp; Undo snapshots</h3>\n      <ul>\n        <li><b>Works 100% offline:</b> Everything saves directly inside your browser first — nothing is lost if Wi-Fi drops.</li>\n        <li><b>Vault Time-Machine:</b> Under <i>All tools → Offline hub</i>, you can save or restore earlier daily snapshots in one click.</li>\n        <li><b>No Drive access?</b> Use <b>Copy today's sync code / Show sync QR</b> to move tallies between phone and laptop with zero internet.</li>\n      </ul>\n    </div>\n  </div>\n\n  <div data-gd-pane=\"privacy\" hidden>\n    <div class=\"mbm-gd-card\">\n      <h3>Pupil labels: Initials, First name, or Number</h3>\n      <p>Use the <b>Show</b> dropdown in the top right to switch instantly between <b>Initials</b> (easiest to scan quickly), <b>First name</b> (stored on this device only), or <b>Number</b> (<i>Pupil 1…</i>).</p>\n    </div>\n    <div class=\"mbm-gd-card\">\n      <h3>🔒 Instant Privacy Shield</h3>\n      <p>Click <b>🔒 Shield</b> anytime someone walks up to your desk or before sharing your screen. Every name immediately switches to <b>Pupil N</b> codes and cloud file previews hide. You can also set an optional <b>Auto-shield idle timer</b> or <b>Unlock PIN</b> under <i>All tools → Offline hub → Security</i>.</p>\n      <button type=\"button\" class=\"mbm-gd-jump\" data-gd-jump=\"security\">Open Security &amp; Idle Shield →</button>\n    </div>\n    <div class=\"mbm-gd-card\">\n      <h3>What leaves this device?</h3>\n      <p>Synced JSON files, backups, and QR codes store <b>Pupil N codes and initials only</b> — private full names and local URLs stay strictly on your own device.</p>\n    </div>\n  </div>\n\n  <div data-gd-pane=\"tools\" hidden>\n    <div class=\"mbm-gd-grid\">\n      <div class=\"mbm-gd-card\">\n        <h3>Main tabs</h3>\n        <ul>\n          <li><b>⏱️ Now</b> — Current lesson, room brief &amp; fast mid-lesson helpers.</li>\n          <li><b>📅 Day</b> — Morning roll, End-of-day pack, Tomorrow prep &amp; School Cloud.</li>\n          <li><b>🎯 Pupil aids</b> — Projector board &amp; printable Card A–E desk scaffolds.</li>\n          <li><b>🧰 All tools</b> — Full launcher, Graphs, Reports, Backups &amp; Drive links.</li>\n          <li><b>📋 Paperwork</b> — Weekly plan &amp; IEDP target wording bank.</li>\n          <li><b>☁️ School Cloud</b> — Browse &amp; preview your attached Drive/local folder.</li>\n        </ul>\n      </div>\n      <div class=\"mbm-gd-card\">\n        <h3>Companion pages</h3>\n        <ul>\n          <li><a href=\"Quick_capture.html\">⚡ Quick capture</a> — Fast exit tally &amp; evidence notes.</li>\n          <li><a href=\"Catch_up_Tracker.html\">🔁 Catch-up tracker</a> — Missed lessons &amp; catch-up sheets.</li>\n          <li><a href=\"Class_record.html\">📋 Class record</a> — Central class log &amp; exports.</li>\n          <li><a href=\"Pupil_overview.html\">👤 Pupil overview</a> — One-page printable pupil summary.</li>\n          <li><a href=\"Award_tracker.html\">🏆 Awards tracker</a> — Entry Level &amp; unit credits.</li>\n          <li><a href=\"Practical_log.html\">🧪 Practical log</a> — Science practical tick grid.</li>\n          <li><a href=\"How_to_use.html\">📘 Full printable manual</a> — Extended reference sheet.</li>\n        </ul>\n      </div>\n    </div>\n    <div class=\"mbm-gd-card\">\n      <h3>Handy keyboard shortcuts</h3>\n      <p>\n        <span class=\"mbm-kbd\">Ctrl+K</span> Quick Jump palette &nbsp;·&nbsp;\n        <span class=\"mbm-kbd\">/</span> Search All tools &nbsp;·&nbsp;\n        <span class=\"mbm-kbd\">?</span> Open/close this Guide &nbsp;·&nbsp;\n        <span class=\"mbm-kbd\">Esc</span> Close dialogs\n      </p>\n    </div>\n  </div>\n</div>\n";
 
@@ -48810,10 +49091,18 @@ initPaperworkSection();
   dock.className = 'noprint';
   dock.innerHTML =
     '<button type="button" id="mbmTopBtn" data-tip="Scrolls smoothly back to the top bar.">↑ Top</button>' +
+    '<button type="button" id="mbmFloatRegBtn" data-tip="Opens the fast Quick Register drawer: In, Late, Left Early, Removed, Out of Class &amp; Absent (shortcut: Alt+R).">📋 Reg</button>' +
+    '<button type="button" id="mbmFloatAiBtn" data-tip="Opens the integrated Claude &amp; Gemini AI Copilot drawer (shortcut: Alt+I).">✨ AI</button>' +
     '<button type="button" id="mbmFloatGuideBtn" class="is-primary" data-tip="Opens the inbuilt offline instructions (shortcut: ?).">📖 Guide</button>';
   document.body.appendChild(dock);
   document.getElementById('mbmTopBtn').addEventListener('click', function(){
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  document.getElementById('mbmFloatRegBtn').addEventListener('click', function(){
+    if (window.__mbmQuickReg && typeof window.__mbmQuickReg.open === 'function') window.__mbmQuickReg.open();
+  });
+  document.getElementById('mbmFloatAiBtn').addEventListener('click', function(){
+    if (window.__mbmAiCopilot && typeof window.__mbmAiCopilot.open === 'function') window.__mbmAiCopilot.open();
   });
   document.getElementById('mbmFloatGuideBtn').addEventListener('click', function(){ openGuide(); });
   window.addEventListener('scroll', function(){
@@ -48842,6 +49131,22 @@ initPaperworkSection();
     } else if (dest === 'now-brief') {
       var b1 = document.getElementById('tabBtnNow'); if (b1) b1.click();
       setTimeout(function(){ revealAndScroll('#roomBriefSummary', true); }, 40);
+    } else if (dest === 'register') {
+      // Register: Now tab, Room brief open on Teach & tally, then the first Out today / Back in now button.
+      var br = document.getElementById('tabBtnNow'); if (br) br.click();
+      var rbd = document.getElementById('roomBriefDetails'); if (rbd) rbd.open = true;
+      var tp = document.querySelector('[data-brief-pane="teach"]');
+      if (tp && tp.getAttribute('aria-selected') !== 'true') tp.click();
+      var regTries = 0;
+      var goToRegister = function(){
+        var outBtn = document.querySelector('#briefPupils [data-brief-out]');
+        if (!outBtn && regTries++ < 12) { setTimeout(goToRegister, 60); return; }
+        var target = outBtn || document.getElementById('briefPupils') || document.getElementById('roomBriefSummary');
+        if (!target) return;
+        target.scrollIntoView({ behavior: 'smooth', block: outBtn ? 'center' : 'start' });
+        if (outBtn) { try { outBtn.focus({ preventScroll: true }); } catch (e) {} }
+      };
+      setTimeout(goToRegister, 40);
     } else if (dest === 'board') {
       var bb = document.getElementById('openBoardBtn'); if (bb) bb.click();
     } else if (dest === 'graphs') {
@@ -48901,6 +49206,7 @@ initPaperworkSection();
 
   var CTX_ITEMS = {
     now: [
+      { label: '📋 Register', jump: 'register', tip: 'Opens the Room brief and goes straight to the register: Out today / Back in now for each pupil in this lesson.' },
       { label: '🌅 Start my day', jump: 'now-start', tip: 'Jumps to the Morning list and live Registers By Date bridge.' },
       { label: '⏱️ Current lesson', jump: 'now', tip: 'Jumps straight to your active lesson card and mid-lesson tools.' },
       { label: '👥 Room brief', jump: 'now-brief', tip: 'Expands the Room brief showing pupil cards, adaptations, and watch-skills.' },
@@ -48909,6 +49215,7 @@ initPaperworkSection();
       { label: '🔁 Catch-up ↗', href: 'Catch_up_Tracker.html', tip: 'Opens the Catch-up tracker to see missed lessons and sheets.' }
     ],
     day: [
+      { label: '📋 Register', jump: 'register', tip: 'Opens the Room brief and goes straight to the register: Out today / Back in now for each pupil in this lesson.' },
       { label: '☀️ Morning check-in', jump: 'day-morning', tip: 'Opens the Morning check-in roll and catch-up list.' },
       { label: '🌇 End-of-day pack', jump: 'day-eod', tip: 'Opens End-of-day tallies, summary, and close-out pack.' },
       { label: '🖨️ Tomorrow', jump: 'day-tomorrow', tip: 'Opens tomorrow copier, reteach, and prep checklist.' },
@@ -48917,12 +49224,14 @@ initPaperworkSection();
       { label: '🕘 Register bridge', jump: 'day-reg', tip: 'Jumps to the live Registers By Date paste & verify bridge.' }
     ],
     aid: [
+      { label: '📋 Register', jump: 'register', tip: 'Opens the Room brief and goes straight to the register: Out today / Back in now for each pupil in this lesson.' },
       { label: '📺 Classroom board', jump: 'board', tip: 'Opens the projector-safe Classroom board with timers and scaffolds.' },
       { label: '🃏 Desk cards A–E', jump: 'aid-cards', tip: 'Jumps to printable Card A–E desk scaffolds.' },
       { label: '📷 Visualiser', jump: 'visualiser', tip: 'Opens the zero-driver USB Visualiser / Document Camera.' },
       { label: '👤 Pupil overview ↗', href: 'Pupil_overview.html', tip: 'Opens read-only printable one-page summaries per pupil.' }
     ],
     tools: [
+      { label: '📋 Register', jump: 'register', tip: 'Opens the Room brief and goes straight to the register: Out today / Back in now for each pupil in this lesson.' },
       { label: '🔄 Sync & Backup', jump: 'sync-hub', tip: 'Opens the Offline hub for 3-device sync, safe backups, and vault snapshots.' },
       { label: '📌 Teach today', jump: 'tools-cat:today', tip: 'Filters All tools to everyday teaching tools.' },
       { label: '📈 Reports & Graphs', jump: 'tools-cat:week', tip: 'Filters All tools to graphs, matrix, reports, and Pupil 360°.' },
@@ -53943,9 +54252,23 @@ initPaperworkSection();
 
   var radarReceiptRaw = null, radarReceiptObj = {};
   var radarTallyRaw = null, radarTallyDay = '', radarTallyCount = 0;
+  var radarRegRaw = null, radarRegObj = { active: {}, log: [] };
   var radarLastRosterSig = '';
+  var radarTickHandle = null;
+  function readRegStateCached(){
+    var raw = localStorage.getItem(REG_KEY);
+    if (raw === radarRegRaw) return radarRegObj;
+    radarRegRaw = raw;
+    radarRegObj = readRegState();
+    return radarRegObj;
+  }
+  function scheduleNextRadarTick(hasActivePause){
+    if (radarTickHandle) { clearTimeout(radarTickHandle); radarTickHandle = null; }
+    // Run every 1s ONLY while a Reg Pause stopwatch is ticking; calm 10s cadence otherwise!
+    radarTickHandle = setTimeout(renderRadarAndRegPause, hasActivePause ? 1000 : 10000);
+  }
   function renderRadarAndRegPause(){
-    if (document.hidden) return;
+    if (document.hidden) { scheduleNextRadarTick(false); return; }
     var curRosterSig = (typeof mbmDataVer === 'number' ? mbmDataVer : 0) + '|' + (document.documentElement.dataset.privacyShield || '');
     if (curRosterSig !== radarLastRosterSig) {
       radarLastRosterSig = curRosterSig;
@@ -54000,12 +54323,13 @@ initPaperworkSection();
       dstSolo.textContent = on ? '👤 Solo: On (No 2nd Adult)' : '👤 Solo: Off';
     }
 
-    // 4. Reg Pause active list + today summary
-    var reg = readRegState();
+    // 4. Reg Pause active list + today summary (zero JSON.parse when unchanged!)
+    var reg = readRegStateCached();
     var today = todayIsoLocal();
     var todayLogs = reg.log.filter(function(x){ return x && x.date === today; });
     var totalMin = todayLogs.reduce(function(acc, x){ return acc + (parseInt(x.durationMin || 0, 10) || 0); }, 0);
     var activeKeys = Object.keys(reg.active || {});
+    scheduleNextRadarTick(activeKeys.length > 0);
     var ptEl = document.getElementById('mbmRadarPauseToday');
     if (ptEl) {
       ptEl.textContent = 'Reg Pauses today: ' + todayLogs.length
@@ -54160,7 +54484,7 @@ initPaperworkSection();
   populatePupilSelect();
   updateThemeButtonAndMeta();
   renderRadarAndRegPause();
-  setInterval(renderRadarAndRegPause, 1000);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) renderRadarAndRegPause(); });
 
   window.__mbmCockpitAlign = {
     getTheme: effectiveTheme,
@@ -54196,6 +54520,1642 @@ initPaperworkSection();
   function measure(){ document.documentElement.style.setProperty('--mbm-head-h', Math.round(header.getBoundingClientRect().height) + 'px'); }
   measure();
   if (window.ResizeObserver) new ResizeObserver(measure).observe(header); else window.addEventListener('resize', measure);
+})();
+</script>
+
+<style id="mbmAiCopilotStyle">
+/* === MBM Integrated AI Copilot Slide-Over Drawer (v2.7) === */
+.mbm-ai-header-btn{
+  background:linear-gradient(135deg,#0f766e,#1d4ed8) !important;
+  color:#ffffff !important;
+  border:1.5px solid rgba(255,255,255,.22) !important;
+  font-weight:750 !important;
+  box-shadow:0 3px 10px rgba(15,118,110,.26);
+  transition:transform .14s ease, box-shadow .14s ease, filter .14s ease;
+}
+.mbm-ai-header-btn:hover{filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 6px 16px rgba(29,78,216,.32)}
+#mbmFloatAiBtn{
+  background:linear-gradient(135deg,#0f766e,#1d4ed8) !important;
+  color:#ffffff !important;
+  border-color:rgba(255,255,255,.24) !important;
+  font-weight:750 !important;
+}
+#mbmAiCopilotDialog{
+  margin:0 0 0 auto;
+  padding:0;
+  width:min(540px,100vw);
+  max-width:100vw;
+  height:100dvh;
+  max-height:100dvh;
+  border:none;
+  border-left:1.5px solid var(--line,#cbd5e1);
+  background:var(--bg,#ffffff);
+  color:var(--ink,#14212b);
+  box-shadow:-18px 0 48px rgba(10,18,32,.32);
+  font:15px/1.46 system-ui,-apple-system,Segoe UI,sans-serif;
+  overflow:hidden;
+  opacity:0;
+  transform:translateX(36px);
+  transition:opacity .22s ease, transform .24s cubic-bezier(.2,.8,.2,1), overlay .24s allow-discrete, display .24s allow-discrete;
+}
+#mbmAiCopilotDialog[open]{
+  display:flex;
+  flex-direction:column;
+  opacity:1;
+  transform:translateX(0);
+}
+@starting-style{
+  #mbmAiCopilotDialog[open]{
+    opacity:0;
+    transform:translateX(36px);
+  }
+}
+#mbmAiCopilotDialog::backdrop{
+  background:rgba(15,23,42,.48);
+  backdrop-filter:blur(4px);
+  opacity:0;
+  transition:opacity .22s ease, overlay .24s allow-discrete, display .24s allow-discrete;
+}
+#mbmAiCopilotDialog[open]::backdrop{opacity:1}
+@starting-style{
+  #mbmAiCopilotDialog[open]::backdrop{opacity:0}
+}
+@media (prefers-reduced-motion: reduce){
+  #mbmAiCopilotDialog,#mbmAiCopilotDialog::backdrop{transition:none !important;transform:none !important}
+}
+html[data-theme="dark"] #mbmAiCopilotDialog{
+  background:#0f172a;
+  color:#e2e8f0;
+  border-left-color:#334155;
+  box-shadow:-18px 0 56px rgba(0,0,0,.68);
+}
+.mbm-ai-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:15px 18px;
+  background:linear-gradient(135deg,#0b3b38 0%,#0f766e 52%,#1d4ed8 100%);
+  color:#ffffff;
+  flex:0 0 auto;
+}
+.mbm-ai-head-title{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mbm-ai-head-title h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-.01em;color:#ffffff}
+.mbm-ai-head-sub{font-size:12.5px;color:rgba(255,255,255,.88)}
+.mbm-ai-close{
+  min-width:38px;min-height:38px;border-radius:10px;
+  border:1px solid rgba(255,255,255,.32);
+  background:rgba(255,255,255,.14);color:#ffffff;
+  font-size:17px;font-weight:700;cursor:pointer;
+}
+.mbm-ai-close:hover{background:rgba(255,255,255,.26)}
+.mbm-ai-ctx{
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px;
+  padding:10px 16px;
+  background:var(--soft,#f1f5f9);
+  border-bottom:1px solid var(--line,#cbd5e1);
+  flex:0 0 auto;
+}
+html[data-theme="dark"] .mbm-ai-ctx{background:#162235;border-bottom-color:#26364d}
+.mbm-ai-pill{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;
+  background:var(--bg,#ffffff);color:var(--ink,#1e293b);
+  border:1px solid var(--line,#cbd5e1);
+}
+html[data-theme="dark"] .mbm-ai-pill{background:#0f172a;color:#e2e8f0;border-color:#334155}
+.mbm-ai-pill.is-safe{background:#e6f6ef;color:#0f5132;border-color:#86efac}
+html[data-theme="dark"] .mbm-ai-pill.is-safe{background:#0b3428;color:#6ee7b7;border-color:#15803d}
+.mbm-ai-pill.is-pc{background:#e0f2fe;color:#075985;border-color:#7dd3fc;cursor:pointer}
+html[data-theme="dark"] .mbm-ai-pill.is-pc{background:#0c2d48;color:#7dd3fc;border-color:#0284c7}
+.mbm-ai-body{
+  flex:1 1 auto;overflow-y:auto;padding:14px 16px 20px;
+  display:flex;flex-direction:column;gap:12px;
+}
+.mbm-ai-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+}
+@media (max-width:440px){.mbm-ai-grid{grid-template-columns:1fr}}
+.mbm-ai-card{
+  display:flex;flex-direction:column;align-items:flex-start;gap:3px;
+  padding:10px 12px;border-radius:12px;text-align:left;cursor:pointer;
+  background:var(--soft,#f8fafc);color:var(--ink,#14212b);
+  border:1.5px solid var(--line,#cbd5e1);
+  transition:border-color .14s ease, background .14s ease, transform .1s ease, box-shadow .14s ease;
+}
+.mbm-ai-card:hover{border-color:#0f766e;transform:translateY(-1px);box-shadow:0 4px 12px rgba(15,118,110,.12)}
+.mbm-ai-card[aria-pressed="true"]{
+  background:linear-gradient(135deg,rgba(15,118,110,.13),rgba(29,78,216,.11));
+  border-color:#0f766e;box-shadow:0 0 0 2px rgba(15,118,110,.18);
+}
+html[data-theme="dark"] .mbm-ai-card{background:#162235;color:#e2e8f0;border-color:#2c3e58}
+html[data-theme="dark"] .mbm-ai-card[aria-pressed="true"]{background:linear-gradient(135deg,rgba(20,184,166,.22),rgba(59,130,246,.2));border-color:#2dd4bf}
+.mbm-ai-card-t{font-size:13.8px;font-weight:750;line-height:1.22}
+.mbm-ai-card-d{font-size:12px;opacity:.8;line-height:1.3}
+.mbm-ai-subbar{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+  padding:9px 11px;border-radius:11px;
+  background:var(--soft,#f1f5f9);border:1px solid var(--line,#cbd5e1);
+}
+html[data-theme="dark"] .mbm-ai-subbar{background:#162235;border-color:#2c3e58}
+.mbm-ai-subbar[hidden]{display:none !important}
+.mbm-ai-subbar select,.mbm-ai-subbar input,.mbm-ai-subbar textarea{
+  font:inherit;border-radius:8px;border:1px solid var(--line,#cbd5e1);
+  background:var(--bg,#ffffff);color:var(--ink,#14212b);padding:6px 9px;
+}
+html[data-theme="dark"] .mbm-ai-subbar select,
+html[data-theme="dark"] .mbm-ai-subbar input,
+html[data-theme="dark"] .mbm-ai-subbar textarea{
+  background:#0b1322;color:#f1f5f9;border-color:#334155;
+}
+.mbm-ai-prompt-wrap{display:flex;flex-direction:column;gap:6px}
+.mbm-ai-prompt-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:700}
+#mbmAiPromptBox{
+  width:100%;min-height:165px;resize:vertical;box-sizing:border-box;
+  padding:11px 12px;border-radius:12px;
+  border:1.5px solid var(--line,#cbd5e1);
+  background:var(--bg,#ffffff);color:var(--ink,#14212b);
+  font:13.5px/1.46 ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+html[data-theme="dark"] #mbmAiPromptBox{background:#09111e;color:#e2e8f0;border-color:#334155}
+.mbm-ai-launch{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;
+}
+.mbm-ai-btn-claude{
+  min-height:44px;padding:9px 12px;border-radius:11px;border:none;cursor:pointer;
+  background:linear-gradient(135deg,#c25934,#d97706);color:#ffffff;font-weight:800;font-size:14px;
+}
+.mbm-ai-btn-gemini{
+  min-height:44px;padding:9px 12px;border-radius:11px;border:none;cursor:pointer;
+  background:linear-gradient(135deg,#1d4ed8,#0284c7);color:#ffffff;font-weight:800;font-size:14px;
+}
+.mbm-ai-btn-sec{
+  min-height:38px;padding:6px 11px;border-radius:10px;cursor:pointer;
+  border:1.5px solid var(--line,#cbd5e1);background:var(--soft,#f8fafc);color:var(--ink,#14212b);
+  font-weight:700;font-size:13px;
+}
+html[data-theme="dark"] .mbm-ai-btn-sec{background:#162235;color:#e2e8f0;border-color:#334155}
+.mbm-ai-status{
+  min-height:20px;font-size:12.8px;font-weight:700;color:#0f766e;
+}
+html[data-theme="dark"] .mbm-ai-status{color:#2dd4bf}
+.mbm-ai-stitch{
+  border-radius:12px;border:1.5px solid var(--line,#cbd5e1);
+  background:var(--soft,#f8fafc);padding:10px 12px;
+}
+html[data-theme="dark"] .mbm-ai-stitch{background:#162235;border-color:#2c3e58}
+.mbm-ai-stitch summary{cursor:pointer;font-weight:750;font-size:13.5px;user-select:none}
+.mbm-ai-stitch textarea{
+  width:100%;min-height:86px;margin-top:8px;box-sizing:border-box;
+  padding:8px 10px;border-radius:9px;border:1px solid var(--line,#cbd5e1);
+  background:var(--bg,#ffffff);color:var(--ink,#14212b);font:13.5px/1.42 system-ui,sans-serif;
+}
+html[data-theme="dark"] .mbm-ai-stitch textarea{background:#09111e;color:#f1f5f9;border-color:#334155}
+</style>
+
+<dialog id="mbmAiCopilotDialog" class="noprint" closedby="any" aria-labelledby="mbmAiDialogTitle">
+  <div class="mbm-ai-head">
+    <div class="mbm-ai-head-title">
+      <h2 id="mbmAiDialogTitle">✨ Classroom AI Copilot</h2>
+      <span class="mbm-ai-head-sub" id="mbmAiLessonSub">Live context from your active screen · zero real names sent</span>
+    </div>
+    <button type="button" id="mbmAiCloseBtn" class="mbm-ai-close" aria-label="Close AI Copilot drawer">✕</button>
+  </div>
+  <div class="mbm-ai-ctx" id="mbmAiCtxBar">
+    <span class="mbm-ai-pill is-safe">🛡️ Pupil N Safe</span>
+    <span class="mbm-ai-pill" id="mbmAiCtxAttendance">Register: checking…</span>
+    <span class="mbm-ai-pill" id="mbmAiCtxRadar">Praise radar: —</span>
+    <button type="button" class="mbm-ai-pill is-pc" id="mbmAiPcSidekickBtn" hidden>💻 Launch PC Email Sidekick</button>
+  </div>
+  <div class="mbm-ai-body">
+    <div class="mbm-ai-grid" role="group" aria-label="One-tap AI teacher actions">
+      <button type="button" class="mbm-ai-card" data-ai-action="starter" aria-pressed="true">
+        <span class="mbm-ai-card-t">⚡ 60s Lesson Starter</span>
+        <span class="mbm-ai-card-d">Starter, hinge check &amp; misconceptions for Now</span>
+      </button>
+      <button type="button" class="mbm-ai-card" data-ai-action="scaffold" aria-pressed="false">
+        <span class="mbm-ai-card-t">🧩 3-Step Visual Scaffold</span>
+        <span class="mbm-ai-card-d">BUILD / GROW / LAUNCH low-load steps</span>
+      </button>
+      <button type="button" class="mbm-ai-card" data-ai-action="morning" aria-pressed="false">
+        <span class="mbm-ai-card-t">🌅 Morning Game Plan</span>
+        <span class="mbm-ai-card-d">Welcome-backs, praise radar &amp; catch-ups</span>
+      </button>
+      <button type="button" class="mbm-ai-card" data-ai-action="handover" aria-pressed="false">
+        <span class="mbm-ai-card-t">📋 15:15 Handover / SENCO</span>
+        <span class="mbm-ai-card-d">Today's register, exit tallies &amp; Reg Pauses</span>
+      </button>
+      <button type="button" class="mbm-ai-card" data-ai-action="report" aria-pressed="false">
+        <span class="mbm-ai-card-t">📝 Pupil N Report Draft</span>
+        <span class="mbm-ai-card-d">Pulls live progress, supports &amp; IEDP</span>
+      </button>
+      <button type="button" class="mbm-ai-card" data-ai-action="email" aria-pressed="false">
+        <span class="mbm-ai-card-t">✉️ Scrub &amp; Reply Email</span>
+        <span class="mbm-ai-card-d">Strips names, emails &amp; phones before AI</span>
+      </button>
+    </div>
+
+    <div class="mbm-ai-subbar" id="mbmAiPupilBar" hidden>
+      <label for="mbmAiPupilSel" style="font-weight:700;font-size:13px">Target:</label>
+      <select id="mbmAiPupilSel" aria-label="Choose Pupil number"></select>
+      <select id="mbmAiReportPreset" aria-label="Report style">
+        <option value="annual">Annual / End-of-Term Report</option>
+        <option value="apdr">SENCO / APDR Summary</option>
+        <option value="home">Short Positive Home Update</option>
+      </select>
+    </div>
+
+    <div class="mbm-ai-subbar" id="mbmAiEmailBar" hidden style="flex-direction:column;align-items:stretch">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <label for="mbmAiEmailInput" style="font-weight:700;font-size:13px">Paste work email text (auto-scrubbed immediately):</label>
+        <select id="mbmAiEmailTone" aria-label="Reply tone">
+          <option value="calm">Warm, calm &amp; concise</option>
+          <option value="deescalate">Parent de-escalation</option>
+          <option value="senco">SENCO / pastoral update</option>
+          <option value="holding">Polite 2-line holding reply</option>
+        </select>
+      </div>
+      <textarea id="mbmAiEmailInput" rows="3" placeholder="Paste email here — names, emails, UK phone numbers &amp; postcodes are scrubbed automatically…"></textarea>
+    </div>
+
+    <div class="mbm-ai-prompt-wrap">
+      <div class="mbm-ai-prompt-meta">
+        <span id="mbmAiPromptLabel">Ready-to-send scrubbed prompt</span>
+        <span style="display:flex;gap:6px;align-items:center">
+          <span id="mbmAiCharCount" style="opacity:.7;font-weight:600">0 chars</span>
+          <button type="button" class="mbm-ai-btn-sec" id="mbmAiRescrubBtn" style="min-height:28px;padding:3px 8px;font-size:12px">🛡️ Re-Scrub</button>
+        </span>
+      </div>
+      <textarea id="mbmAiPromptBox" aria-label="Editable AI prompt"></textarea>
+    </div>
+
+    <div class="mbm-ai-launch">
+      <button type="button" class="mbm-ai-btn-claude" id="mbmAiOpenClaudeBtn">✦ Open in Claude (Pre-Filled)</button>
+      <button type="button" class="mbm-ai-btn-gemini" id="mbmAiOpenGeminiBtn">✨ Open in Gemini (Copied)</button>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+      <button type="button" class="mbm-ai-btn-sec" id="mbmAiCopyBtn">📋 Copy Prompt</button>
+      <button type="button" class="mbm-ai-btn-sec" id="mbmAiRefreshBtn">↻ Refresh Live Context</button>
+      <span class="mbm-ai-status" id="mbmAiStatus" role="status" aria-live="polite"></span>
+    </div>
+
+    <details class="mbm-ai-stitch" id="mbmAiStitchDetails">
+      <summary>🔁 Restore Local Names After AI Reply (2-Way Strictly In-Browser)</summary>
+      <textarea id="mbmAiStitchInput" placeholder="Paste Claude or Gemini's [Pupil N] draft here to restore first names locally on this device…"></textarea>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px">
+        <select id="mbmAiStitchMode" aria-label="Name restore mode" style="border-radius:8px;padding:5px 8px;border:1px solid var(--line,#cbd5e1);background:var(--bg,#fff);color:var(--ink,#14212b)">
+          <option value="first">First names (default)</option>
+          <option value="initials">Initials</option>
+          <option value="full">Full local names</option>
+        </select>
+        <button type="button" class="mbm-ai-btn-sec" id="mbmAiStitchRunBtn">✨ Restore Names Locally</button>
+        <button type="button" class="mbm-ai-btn-sec" id="mbmAiStitchCopyBtn">📋 Copy Restored</button>
+      </div>
+      <textarea id="mbmAiStitchOutput" readonly placeholder="Restored version appears here (never uploaded or sent to AI)…"></textarea>
+    </details>
+  </div>
+</dialog>
+
+<script id="mbmAiCopilotScript">
+/* === MBM Integrated Classroom AI Copilot Drawer (v2.7) === */
+(function(){
+  var dlg = document.getElementById('mbmAiCopilotDialog');
+  if (!dlg) return;
+
+  var activeAction = 'starter';
+  var cachedLiveSnap = null;
+
+  var pupilSel = document.getElementById('mbmAiPupilSel');
+  if (pupilSel && !pupilSel.options.length) {
+    for (var i = 1; i <= 13; i++) {
+      var opt = document.createElement('option');
+      opt.value = String(i);
+      opt.textContent = 'Pupil ' + i;
+      pupilSel.appendChild(opt);
+    }
+  }
+
+  function scrubPiiText(raw) {
+    var txt = String(raw || '');
+    if (!txt) return '';
+    // 1. Run built-in local roster name scrubber if available
+    try {
+      if (window.__mbmReportStudio && typeof window.__mbmReportStudio.scrubAllLocalNames === 'function') {
+        txt = window.__mbmReportStudio.scrubAllLocalNames(txt);
+      }
+    } catch (e) {}
+    // 2. Scrub email addresses, UK phone numbers, UK postcodes
+    txt = txt.replace(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, '[EMAIL]');
+    txt = txt.replace(/(?:\+44\s?|0)(?:\d\s?){9,10}\b/g, '[PHONE]');
+    txt = txt.replace(/\b[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2}\b/gi, '[POSTCODE]');
+    return txt;
+  }
+
+  function readNowLessonSummary() {
+    var nowCard = document.getElementById('nowCard');
+    if (!nowCard) return 'Current classroom lesson (BUILD / GROW / LAUNCH pathways)';
+    var heading = nowCard.querySelector('h2, h3, .now-title, .lesson-title');
+    var headingTxt = heading ? heading.textContent.trim() : '';
+    var rawText = (nowCard.innerText || nowCard.textContent || '').replace(/\s+/g, ' ').trim();
+    var snippet = headingTxt ? (headingTxt + ' — ' + rawText.slice(0, 260)) : rawText.slice(0, 280);
+    return scrubPiiText(snippet || 'Current classroom lesson');
+  }
+
+  async function readLiveSnapshot() {
+    var fallback = {
+      inCount: 0, outCount: 0, lateCount: 0, leftEarlyCount: 0, removedCount: 0, elsewhereCount: 0, overrideNote: '',
+      quietCount: 0, quietPupils: [], regPausesToday: 0, regPauseMin: 0,
+      catchupCount: 0, talliesToday: 0, pcConnected: false
+    };
+    try {
+      if (window.__mbmCloudRelay && typeof window.__mbmCloudRelay.getState === 'function') {
+        fallback.pcConnected = !!window.__mbmCloudRelay.getState().pcConnected;
+      }
+    } catch (e) {}
+    // Read authoritative live Quick Register / mbm_reg_attendance_v1 counts directly!
+    try {
+      if (window.__mbmRegApi && typeof window.__mbmRegApi.readStoreCached === 'function') {
+        var todayLocal = typeof dateISO === 'function' ? dateISO(new Date()) : new Date().toISOString().slice(0, 10);
+        var regToday = window.__mbmRegApi.readStoreCached().days?.[todayLocal] || null;
+        if (regToday && typeof regToday === 'object') {
+          Object.values(regToday).forEach(function(r){
+            if (!r) return;
+            if (r.cat === 'IN') fallback.inCount++;
+            else if (r.cat === 'LATE') { fallback.inCount++; fallback.lateCount++; }
+            else if (r.cat === 'LEFT_EARLY') { fallback.inCount++; fallback.leftEarlyCount++; }
+            else if (r.cat === 'REMOVED') { fallback.removedCount++; }
+            else if (r.cat === 'ELSEWHERE' || r.cat === 'PART_TIME' || r.cat === 'OFFSITE_AP' || r.cat === 'OFFSITE_TRIP') { fallback.elsewhereCount++; }
+            else fallback.outCount++;
+          });
+        }
+      }
+    } catch (e) {}
+    try {
+      if (window.__mbmApkBridge && typeof window.__mbmApkBridge.exportLiveJson === 'function') {
+        var raw = await window.__mbmApkBridge.exportLiveJson();
+        var data = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        if (data && typeof data === 'object') {
+          var today = new Date().toISOString().slice(0, 10);
+          var regDay = (data.register && data.register[today]) || (data.attendance && data.attendance[today]) || null;
+          if (!fallback.inCount && !fallback.outCount && !fallback.removedCount && !fallback.elsewhereCount && regDay && typeof regDay === 'object') {
+            var statuses = regDay.pupils || regDay;
+            Object.keys(statuses).forEach(function(k){
+              var v = String((statuses[k] && statuses[k].status) || statuses[k] || '').toLowerCase();
+              if (v === 'in' || v === 'present') fallback.inCount++;
+              else if (v === 'late') { fallback.inCount++; fallback.lateCount++; }
+              else if (v === 'out' || v === 'absent' || v === 'off') fallback.outCount++;
+            });
+            if (regDay.overrideNote || regDay.note) fallback.overrideNote = scrubPiiText(regDay.overrideNote || regDay.note);
+          }
+          var tallyObj = data.tallies || data.exitTallies || {};
+          if (tallyObj && typeof tallyObj === 'object') {
+            fallback.talliesToday = Object.keys(tallyObj).filter(function(k){
+              var row = tallyObj[k];
+              return row && String(row.ts || row.updatedAt || row.date || '').slice(0, 10) === today;
+            }).length;
+          }
+          var regPause = data.regPause || data.regPauses || null;
+          if (regPause && Array.isArray(regPause.log)) {
+            var todays = regPause.log.filter(function(x){ return x && x.date === today; });
+            fallback.regPausesToday = todays.length;
+            fallback.regPauseMin = todays.reduce(function(acc, x){ return acc + (parseInt(x.durationMin || 0, 10) || 0); }, 0);
+          }
+          if (Array.isArray(data.catchups)) {
+            fallback.catchupCount = data.catchups.filter(function(c){ return c && !c.done; }).length;
+          }
+        }
+      }
+    } catch (e) {}
+    // Also read quiet-pupil radar chips visible on page
+    try {
+      var qText = '';
+      var qChips = document.querySelectorAll('#aaaQuietRadarChips button, [data-quiet-pupil]');
+      if (qChips && qChips.length) {
+        fallback.quietCount = qChips.length;
+        Array.prototype.forEach.call(qChips, function(c){
+          var m = String(c.textContent || '').match(/P(\d+)/i);
+          if (m) fallback.quietPupils.push('Pupil ' + m[1]);
+        });
+      } else {
+        var rEl = document.getElementById('mbmRadarPauseToday');
+        if (rEl) qText = rEl.textContent || '';
+      }
+    } catch (e) {}
+    cachedLiveSnap = fallback;
+    return fallback;
+  }
+
+  function updateContextBadges(snap, lessonText) {
+    var sub = document.getElementById('mbmAiLessonSub');
+    if (sub) sub.textContent = lessonText.slice(0, 74) + (lessonText.length > 74 ? '…' : '');
+    var att = document.getElementById('mbmAiCtxAttendance');
+    if (att) {
+      var parts = [];
+      if (snap.inCount) parts.push(snap.inCount + ' in');
+      if (snap.lateCount) parts.push(snap.lateCount + ' late');
+      if (snap.leftEarlyCount) parts.push(snap.leftEarlyCount + ' early');
+      if (snap.removedCount) parts.push(snap.removedCount + ' removed');
+      if (snap.elsewhereCount) parts.push(snap.elsewhereCount + ' out-of-class');
+      if (snap.outCount) parts.push(snap.outCount + ' absent');
+      att.textContent = parts.length ? ('Register: ' + parts.join(' · ')) : 'Register: ready (Pupil 1–13)';
+    }
+    var rad = document.getElementById('mbmAiCtxRadar');
+    if (rad) {
+      rad.textContent = snap.quietCount
+        ? ('Praise radar: ' + snap.quietCount + ' due')
+        : ('Marks today: ' + snap.talliesToday + ' · Reg Pauses: ' + snap.regPausesToday);
+    }
+    var pcBtn = document.getElementById('mbmAiPcSidekickBtn');
+    if (pcBtn) pcBtn.hidden = !snap.pcConnected;
+  }
+
+  function buildPromptForAction(action, snap) {
+    var lesson = readNowLessonSummary();
+    var todayLabel = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+    var ctxLines = [
+      'Date: ' + todayLabel + ' (UK secondary SEND / AP setting, pathways BUILD / GROW / LAUNCH).',
+      'PRIVACY RULE: Never invent or ask for real pupil names. Refer strictly to [Pupil 1]–[Pupil 13].',
+      'Active lesson context: ' + lesson
+    ];
+    if (snap.inCount || snap.outCount || snap.removedCount || snap.elsewhereCount) {
+      ctxLines.push('Today\'s register: ' + snap.inCount + ' present'
+        + (snap.lateCount ? (', ' + snap.lateCount + ' late') : '')
+        + (snap.leftEarlyCount ? (', ' + snap.leftEarlyCount + ' left early') : '')
+        + (snap.removedCount ? (', ' + snap.removedCount + ' removed/excluded') : '')
+        + (snap.elsewhereCount ? (', ' + snap.elsewhereCount + ' out of class') : '')
+        + (snap.outCount ? (', ' + snap.outCount + ' absent') : '') + '.');
+    }
+    if (snap.overrideNote) ctxLines.push('Timetable note: ' + snap.overrideNote);
+
+    if (action === 'starter') {
+      return [
+        'TASK: Create a punchy 60-second classroom starter, ONE quick diagnostic hinge question (with 3 multiple-choice answers revealing common misconceptions), and a 2-minute calm plenary for this lesson.',
+        'Format: clean bullet points, British English, dyslexia-friendly plain language, ready to read straight off the board.',
+        '',
+        ctxLines.join('\n')
+      ].join('\n');
+    }
+    if (action === 'scaffold') {
+      return [
+        'TASK: Write a low-cognitive-load 3-Step Visual Scaffold for this lesson across three pathways:',
+        '- BUILD (short concrete steps + sentence starter + 1 worked example)',
+        '- GROW (guided method + prompt question)',
+        '- LAUNCH (independent challenge + reasoning extension)',
+        'Keep each step under 12 words in clear British English.',
+        '',
+        ctxLines.join('\n')
+      ].join('\n');
+    }
+    if (action === 'morning') {
+      var extra = [];
+      if (snap.quietPupils.length) extra.push('Pupils due a positive praise check-in this week: ' + snap.quietPupils.slice(0, 8).join(', ') + '.');
+      if (snap.catchupCount) extra.push('Open catch-up items: ' + snap.catchupCount + '.');
+      return [
+        'TASK: Build a calm 5-bullet Morning Teacher Game Plan for today:',
+        '1. Warm low-demand welcome-back lines for returning or unsettled pupils.',
+        '2. Specific micro-praise opportunities using the radar list below.',
+        '3. Smart catch-up pacing without overwhelming learners.',
+        'Keep it brief, practical, and British English.',
+        '',
+        ctxLines.join('\n'),
+        extra.join('\n')
+      ].filter(Boolean).join('\n');
+    }
+    if (action === 'handover') {
+      return [
+        'TASK: Draft a concise 15:15 End-of-Day Handover / SENCO Summary in British English (max 180 words) using ONLY these verified facts (no invented details, keep [Pupil N] codes):',
+        '',
+        ctxLines.join('\n'),
+        '- Exit tallies logged today: ' + snap.talliesToday,
+        '- Calm Regulation Pauses today: ' + snap.regPausesToday + (snap.regPauseMin ? (' (' + snap.regPauseMin + ' mins total)') : ''),
+        '- Open catch-up actions: ' + snap.catchupCount,
+        '',
+        'Include: (1) Snapshot of the day, (2) Positive wins, (3) 2 practical priorities for tomorrow morning.'
+      ].join('\n');
+    }
+    if (action === 'report') {
+      var pn = parseInt((pupilSel && pupilSel.value) || '1', 10) || 1;
+      var preset = (document.getElementById('mbmAiReportPreset') && document.getElementById('mbmAiReportPreset').value) || 'annual';
+      try {
+        if (window.__mbmReportStudio && typeof window.__mbmReportStudio.buildSafeReportPrompt === 'function') {
+          return window.__mbmReportStudio.buildSafeReportPrompt({ pupils: [pn], preset: preset });
+        }
+      } catch (e) {}
+      return [
+        'TASK: Write a warm, honest ~140-word UK school report paragraph for [Pupil ' + pn + '] using [they]/[them]/[their] placeholders so I can restore names offline.',
+        ctxLines.join('\n')
+      ].join('\n');
+    }
+    if (action === 'email') {
+      var rawEmail = (document.getElementById('mbmAiEmailInput') && document.getElementById('mbmAiEmailInput').value) || '';
+      var scrubbedEmail = scrubPiiText(rawEmail).trim();
+      var tone = (document.getElementById('mbmAiEmailTone') && document.getElementById('mbmAiEmailTone').value) || 'calm';
+      var toneDesc = tone === 'deescalate'
+        ? 'a calm, empathetic, de-escalating parent/carer reply that validates concerns and suggests a clear next step'
+        : tone === 'senco'
+        ? 'a clear, objective SENCO / pastoral staff email highlighting observations, supports in place, and next steps'
+        : tone === 'holding'
+        ? 'a polite 2-sentence holding reply confirming receipt and when I will respond properly'
+        : 'a warm, calm, concise UK secondary teacher email reply';
+      return [
+        'TASK: Draft ' + toneDesc + ' in British English.',
+        'Put "Subject: Re: ..." on line 1, then a blank line, then the reply body. Keep all pupils strictly as [Pupil N].',
+        '',
+        '--- SCRUBBED EMAIL CONTEXT ---',
+        scrubbedEmail || '(Paste the work email above — names, email addresses, UK phone numbers & postcodes will be scrubbed automatically.)'
+      ].join('\n');
+    }
+    return ctxLines.join('\n');
+  }
+
+  function updateCharCount() {
+    var box = document.getElementById('mbmAiPromptBox');
+    var cc = document.getElementById('mbmAiCharCount');
+    if (box && cc) cc.textContent = String(box.value.length) + ' chars';
+  }
+
+  function setStatus(msg) {
+    var el = document.getElementById('mbmAiStatus');
+    if (el) el.textContent = msg || '';
+  }
+
+  async function selectAction(action) {
+    activeAction = action || 'starter';
+    var cards = dlg.querySelectorAll('[data-ai-action]');
+    Array.prototype.forEach.call(cards, function(c){
+      c.setAttribute('aria-pressed', c.getAttribute('data-ai-action') === activeAction ? 'true' : 'false');
+    });
+    var pBar = document.getElementById('mbmAiPupilBar');
+    var eBar = document.getElementById('mbmAiEmailBar');
+    if (pBar) pBar.hidden = activeAction !== 'report';
+    if (eBar) eBar.hidden = activeAction !== 'email';
+
+    var snap = cachedLiveSnap || await readLiveSnapshot();
+    updateContextBadges(snap, readNowLessonSummary());
+    var box = document.getElementById('mbmAiPromptBox');
+    if (box) {
+      box.value = scrubPiiText(buildPromptForAction(activeAction, snap));
+      updateCharCount();
+    }
+    setStatus('');
+  }
+
+  async function openDrawer(initialAction) {
+    var snap = await readLiveSnapshot();
+    updateContextBadges(snap, readNowLessonSummary());
+    await selectAction(initialAction || activeAction || 'starter');
+    if (!dlg.open) dlg.showModal();
+  }
+
+  function closeDrawer() {
+    if (dlg.open) dlg.close();
+  }
+
+  async function copyPromptText(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (e) {}
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // Wire triggers
+  var headerBtn = document.getElementById('openAiCopilotBtn');
+  if (headerBtn) headerBtn.addEventListener('click', function(){ openDrawer(); });
+  var closeBtn = document.getElementById('mbmAiCloseBtn');
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  // Backdrop click light-dismiss fallback for browsers without closedby="any"
+  dlg.addEventListener('click', function(e){
+    if (e.target === dlg) closeDrawer();
+  });
+
+  Array.prototype.forEach.call(dlg.querySelectorAll('[data-ai-action]'), function(btn){
+    btn.addEventListener('click', function(){ selectAction(btn.getAttribute('data-ai-action')); });
+  });
+
+  if (pupilSel) pupilSel.addEventListener('change', function(){ if (activeAction === 'report') selectAction('report'); });
+  var repPreset = document.getElementById('mbmAiReportPreset');
+  if (repPreset) repPreset.addEventListener('change', function(){ if (activeAction === 'report') selectAction('report'); });
+  var emailIn = document.getElementById('mbmAiEmailInput');
+  if (emailIn) emailIn.addEventListener('input', function(){ if (activeAction === 'email') selectAction('email'); });
+  var emailTone = document.getElementById('mbmAiEmailTone');
+  if (emailTone) emailTone.addEventListener('change', function(){ if (activeAction === 'email') selectAction('email'); });
+
+  var promptBox = document.getElementById('mbmAiPromptBox');
+  if (promptBox) promptBox.addEventListener('input', updateCharCount);
+
+  var rescrubBtn = document.getElementById('mbmAiRescrubBtn');
+  if (rescrubBtn && promptBox) {
+    rescrubBtn.addEventListener('click', function(){
+      promptBox.value = scrubPiiText(promptBox.value);
+      updateCharCount();
+      setStatus('🛡️ Verified — names, emails, phones & postcodes scrubbed.');
+    });
+  }
+
+  var refreshBtn = document.getElementById('mbmAiRefreshBtn');
+  if (refreshBtn) {
+    refreshBtn.addEventListener('click', async function(){
+      cachedLiveSnap = null;
+      await selectAction(activeAction);
+      setStatus('↻ Refreshed from live classroom screen.');
+    });
+  }
+
+  var copyBtn = document.getElementById('mbmAiCopyBtn');
+  if (copyBtn && promptBox) {
+    copyBtn.addEventListener('click', async function(){
+      var safe = scrubPiiText(promptBox.value);
+      promptBox.value = safe;
+      await copyPromptText(safe);
+      setStatus('✓ Scrubbed prompt copied to clipboard.');
+    });
+  }
+
+  var claudeBtn = document.getElementById('mbmAiOpenClaudeBtn');
+  if (claudeBtn && promptBox) {
+    claudeBtn.addEventListener('click', async function(){
+      var safe = scrubPiiText(promptBox.value);
+      promptBox.value = safe;
+      await copyPromptText(safe);
+      var url = 'https://claude.ai/new?q=' + encodeURIComponent(safe.slice(0, 3200));
+      window.open(url, '_blank', 'noopener,noreferrer');
+      setStatus('✦ Opened Claude (pre-filled + full prompt copied).');
+    });
+  }
+
+  var geminiBtn = document.getElementById('mbmAiOpenGeminiBtn');
+  if (geminiBtn && promptBox) {
+    geminiBtn.addEventListener('click', async function(){
+      var safe = scrubPiiText(promptBox.value);
+      promptBox.value = safe;
+      await copyPromptText(safe);
+      window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
+      setStatus('✨ Prompt copied! Press Ctrl+V in Gemini.');
+    });
+  }
+
+  var pcSidekickBtn = document.getElementById('mbmAiPcSidekickBtn');
+  if (pcSidekickBtn) {
+    pcSidekickBtn.addEventListener('click', async function(){
+      try {
+        if (window.__mbmCloudRelay && typeof window.__mbmCloudRelay.executeRelayedRemoteCommand === 'function') {
+          await window.__mbmCloudRelay.executeRelayedRemoteCommand({ action: 'sidekick_open', label: 'Work-Email AI Sidekick' });
+          setStatus('💻 Launched PC Work-Email AI Sidekick!');
+        }
+      } catch (e) {
+        setStatus('PC Desk not responding — open 7_ASK_AI_WORK_EMAIL.bat on your PC.');
+      }
+    });
+  }
+
+  // Local 2-way name re-stitcher
+  function runStitch() {
+    var inp = document.getElementById('mbmAiStitchInput');
+    var out = document.getElementById('mbmAiStitchOutput');
+    var mode = (document.getElementById('mbmAiStitchMode') && document.getElementById('mbmAiStitchMode').value) || 'first';
+    if (!inp || !out) return '';
+    var src = inp.value || '';
+    var res = src;
+    try {
+      if (window.__mbmReportStudio && typeof window.__mbmReportStudio.restitchLocalReport === 'function') {
+        res = window.__mbmReportStudio.restitchLocalReport(src, mode);
+      }
+    } catch (e) {}
+    out.value = res;
+    setStatus('🔁 Restored locally on this device (never uploaded).');
+    return res;
+  }
+  var stitchRun = document.getElementById('mbmAiStitchRunBtn');
+  if (stitchRun) stitchRun.addEventListener('click', runStitch);
+  var stitchCopy = document.getElementById('mbmAiStitchCopyBtn');
+  if (stitchCopy) {
+    stitchCopy.addEventListener('click', async function(){
+      var out = document.getElementById('mbmAiStitchOutput');
+      if (out && out.value) {
+        await copyPromptText(out.value);
+        setStatus('✓ Copied restored text.');
+      }
+    });
+  }
+
+  // Alt+I keyboard shortcut
+  document.addEventListener('keydown', function(e){
+    if (e.altKey && !e.ctrlKey && !e.metaKey && String(e.key || '').toLowerCase() === 'i') {
+      e.preventDefault();
+      if (dlg.open) closeDrawer();
+      else openDrawer();
+    }
+  });
+
+  window.__mbmAiCopilot = {
+    open: openDrawer,
+    close: closeDrawer,
+    selectAction: selectAction,
+    scrubText: scrubPiiText,
+    restitch: runStitch,
+    getPrompt: function(){ return promptBox ? promptBox.value : ''; },
+    getState: function(){ return { open: dlg.open, activeAction: activeAction, pcConnected: !!(cachedLiveSnap && cachedLiveSnap.pcConnected) }; }
+  };
+})();
+</script>
+
+<style id="mbmQuickRegStyle">
+/* === MBM Fast Quick Register Slide-Over Drawer + Speed Hints (v2.8) === */
+#pastDaysDetails, #offlineHubDetails, #tomorrowDetails {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 240px;
+}
+@media print {
+  #pastDaysDetails, #offlineHubDetails, #tomorrowDetails {
+    content-visibility: visible !important;
+  }
+}
+.mbm-reg-header-btn{
+  background:linear-gradient(135deg,#047857,#0f766e) !important;
+  color:#ffffff !important;
+  border:1.5px solid rgba(255,255,255,.22) !important;
+  font-weight:750 !important;
+  box-shadow:0 3px 10px rgba(4,120,87,.24);
+  transition:transform .14s ease, box-shadow .14s ease, filter .14s ease;
+}
+.mbm-reg-header-btn:hover{filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 6px 14px rgba(4,120,87,.3)}
+#mbmFloatRegBtn{
+  background:linear-gradient(135deg,#047857,#0f766e) !important;
+  color:#ffffff !important;
+  border-color:rgba(255,255,255,.24) !important;
+  font-weight:750 !important;
+}
+.aaa-brief-reg-pill.is-rem{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+.aaa-brief-reg-pill.is-early{background:#e0e7ff;color:#3730a3;border-color:#a5b4fc}
+#mbmQuickRegDialog{
+  margin:0 0 0 auto;
+  padding:0;
+  width:min(610px,100vw);
+  max-width:100vw;
+  height:100dvh;
+  max-height:100dvh;
+  border:none;
+  border-left:1.5px solid var(--line,#cbd5e1);
+  background:var(--bg,#ffffff);
+  color:var(--ink,#14212b);
+  box-shadow:-18px 0 48px rgba(10,18,32,.32);
+  font:14.5px/1.42 system-ui,-apple-system,Segoe UI,sans-serif;
+  overflow:hidden;
+  opacity:0;
+  transform:translateX(36px);
+  transition:opacity .2s ease, transform .22s cubic-bezier(.2,.8,.2,1), overlay .22s allow-discrete, display .22s allow-discrete;
+}
+#mbmQuickRegDialog[open]{display:flex;flex-direction:column;opacity:1;transform:translateX(0)}
+@starting-style{#mbmQuickRegDialog[open]{opacity:0;transform:translateX(36px)}}
+#mbmQuickRegDialog::backdrop{
+  background:rgba(15,23,42,.46);
+  backdrop-filter:blur(4px);
+  opacity:0;
+  transition:opacity .2s ease, overlay .22s allow-discrete, display .22s allow-discrete;
+}
+#mbmQuickRegDialog[open]::backdrop{opacity:1}
+@starting-style{#mbmQuickRegDialog[open]::backdrop{opacity:0}}
+@media (prefers-reduced-motion: reduce){
+  #mbmQuickRegDialog,#mbmQuickRegDialog::backdrop{transition:none !important;transform:none !important}
+}
+html[data-theme="dark"] #mbmQuickRegDialog{background:#0f172a;color:#e2e8f0;border-left-color:#334155;box-shadow:-18px 0 56px rgba(0,0,0,.68)}
+.mbm-qr-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:13px 16px;
+  background:linear-gradient(135deg,#064e3b 0%,#047857 52%,#0f766e 100%);
+  color:#ffffff;flex:0 0 auto;
+}
+.mbm-qr-head h2{margin:0;font-size:17.5px;font-weight:800;letter-spacing:-.01em;color:#ffffff}
+.mbm-qr-head-sub{font-size:12px;color:rgba(255,255,255,.88)}
+.mbm-qr-close{
+  min-width:36px;min-height:36px;border-radius:10px;
+  border:1px solid rgba(255,255,255,.32);background:rgba(255,255,255,.14);color:#ffffff;
+  font-size:16px;font-weight:700;cursor:pointer;
+}
+.mbm-qr-close:hover{background:rgba(255,255,255,.26)}
+.mbm-qr-top{
+  display:flex;flex-direction:column;gap:8px;
+  padding:10px 14px;background:var(--soft,#f1f5f9);
+  border-bottom:1px solid var(--line,#cbd5e1);flex:0 0 auto;
+}
+html[data-theme="dark"] .mbm-qr-top{background:#162235;border-bottom-color:#26364d}
+.mbm-qr-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.mbm-qr-date{
+  font:inherit;font-weight:700;font-size:13px;padding:4px 8px;border-radius:8px;
+  border:1px solid var(--line,#cbd5e1);background:var(--bg,#ffffff);color:var(--ink,#14212b);
+}
+html[data-theme="dark"] .mbm-qr-date{background:#0b1322;color:#f1f5f9;border-color:#334155}
+.mbm-qr-kpi{
+  display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;
+  font-size:11.8px;font-weight:750;border:1px solid transparent;
+}
+.mbm-qr-kpi.k-in{background:#dcfce7;color:#166534;border-color:#86efac}
+.mbm-qr-kpi.k-late{background:#fef3c7;color:#92400e;border-color:#fcd34d}
+.mbm-qr-kpi.k-early{background:#e0e7ff;color:#3730a3;border-color:#a5b4fc}
+.mbm-qr-kpi.k-rem{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+.mbm-qr-kpi.k-out{background:#f3e8ff;color:#6b21a8;border-color:#d8b4fe}
+.mbm-qr-kpi.k-abs{background:#ffe4e6;color:#9f1239;border-color:#fda4af}
+html[data-theme="dark"] .mbm-qr-kpi.k-in{background:#0b3428;color:#6ee7b7;border-color:#15803d}
+html[data-theme="dark"] .mbm-qr-kpi.k-late{background:#422006;color:#fde68a;border-color:#b45309}
+html[data-theme="dark"] .mbm-qr-kpi.k-early{background:#1e1b4b;color:#c7d2fe;border-color:#4f46e5}
+html[data-theme="dark"] .mbm-qr-kpi.k-rem{background:#450a0a;color:#fecaca;border-color:#b91c1c}
+html[data-theme="dark"] .mbm-qr-kpi.k-out{background:#3b0764;color:#e9d5ff;border-color:#7e22ce}
+html[data-theme="dark"] .mbm-qr-kpi.k-abs{background:#4c0519;color:#fecdd3;border-color:#be123c}
+.mbm-qr-pbar{display:flex;flex-wrap:wrap;gap:5px}
+.mbm-qr-pbtn{
+  min-height:30px;padding:3px 9px;border-radius:8px;cursor:pointer;
+  border:1.5px solid var(--line,#cbd5e1);background:var(--bg,#ffffff);color:var(--ink,#14212b);
+  font-size:12.5px;font-weight:750;
+}
+.mbm-qr-pbtn[aria-pressed="true"]{background:#047857;color:#ffffff;border-color:#047857}
+html[data-theme="dark"] .mbm-qr-pbtn{background:#0f172a;color:#e2e8f0;border-color:#334155}
+html[data-theme="dark"] .mbm-qr-pbtn[aria-pressed="true"]{background:#10b981;color:#052e16;border-color:#10b981}
+.mbm-qr-act{
+  min-height:30px;padding:4px 9px;border-radius:8px;cursor:pointer;
+  border:1.5px solid var(--line,#cbd5e1);background:var(--bg,#ffffff);color:var(--ink,#14212b);
+  font-size:12.5px;font-weight:700;
+}
+.mbm-qr-act.is-primary{background:#047857;color:#ffffff;border-color:#047857}
+.mbm-qr-act:hover{filter:brightness(1.05)}
+html[data-theme="dark"] .mbm-qr-act{background:#0f172a;color:#e2e8f0;border-color:#334155}
+html[data-theme="dark"] .mbm-qr-act.is-primary{background:#059669;color:#ffffff;border-color:#059669}
+.mbm-qr-list{
+  flex:1 1 auto;overflow-y:auto;padding:10px 12px 18px;
+  display:flex;flex-direction:column;gap:7px;contain:content;
+}
+.mbm-qr-card{
+  border-radius:12px;border:1.5px solid var(--line,#cbd5e1);
+  background:var(--bg,#ffffff);padding:8px 10px;
+  display:flex;flex-direction:column;gap:6px;
+}
+html[data-theme="dark"] .mbm-qr-card{background:#131f33;border-color:#26364d}
+.mbm-qr-card[data-st="IN"]{border-left:4px solid #16a34a}
+.mbm-qr-card[data-st="LATE"]{border-left:4px solid #d97706}
+.mbm-qr-card[data-st="LEFT_EARLY"]{border-left:4px solid #4f46e5}
+.mbm-qr-card[data-st="REMOVED"]{border-left:4px solid #dc2626}
+.mbm-qr-card[data-st="ELSEWHERE"],.mbm-qr-card[data-st="PART_TIME"],.mbm-qr-card[data-st="OFFSITE_AP"],.mbm-qr-card[data-st="OFFSITE_TRIP"]{border-left:4px solid #7c3aed}
+.mbm-qr-card[data-st="ABS_OUT"],.mbm-qr-card[data-st="ABS_ILL"],.mbm-qr-card[data-st="ABS_MED"],.mbm-qr-card[data-st="ABS_AUTH"]{border-left:4px solid #be123c}
+.mbm-qr-main{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.mbm-qr-who{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:130px}
+.mbm-qr-name{font-weight:800;font-size:14px}
+.mbm-qr-path{font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:6px;background:var(--soft,#f1f5f9);color:var(--ink,#334155);border:1px solid var(--line,#cbd5e1)}
+html[data-theme="dark"] .mbm-qr-path{background:#1e293b;color:#cbd5e1;border-color:#334155}
+.mbm-qr-work{font-size:11px;font-weight:750;padding:1px 6px;border-radius:999px;background:#e0f2fe;color:#075985;border:1px solid #7dd3fc}
+html[data-theme="dark"] .mbm-qr-work{background:#0c2d48;color:#7dd3fc;border-color:#0284c7}
+.mbm-qr-btns{display:flex;flex-wrap:wrap;gap:4px}
+.mbm-qr-stbtn{
+  min-height:32px;padding:3px 8px;border-radius:8px;cursor:pointer;
+  border:1.5px solid var(--line,#cbd5e1);background:var(--soft,#f8fafc);color:var(--ink,#1e293b);
+  font-size:12px;font-weight:750;transition:background .1s ease,color .1s ease,border-color .1s ease;
+}
+html[data-theme="dark"] .mbm-qr-stbtn{background:#0f172a;color:#cbd5e1;border-color:#334155}
+.mbm-qr-stbtn[aria-pressed="true"][data-s="IN"]{background:#15803d;color:#ffffff;border-color:#15803d}
+.mbm-qr-stbtn[aria-pressed="true"][data-s="LATE"]{background:#d97706;color:#ffffff;border-color:#d97706}
+.mbm-qr-stbtn[aria-pressed="true"][data-s="LEFT_EARLY"]{background:#4338ca;color:#ffffff;border-color:#4338ca}
+.mbm-qr-stbtn[aria-pressed="true"][data-s="REMOVED"]{background:#dc2626;color:#ffffff;border-color:#dc2626}
+.mbm-qr-stbtn[aria-pressed="true"][data-s="ELSEWHERE"]{background:#7c3aed;color:#ffffff;border-color:#7c3aed}
+.mbm-qr-stbtn[aria-pressed="true"][data-s="ABS_OUT"]{background:#be123c;color:#ffffff;border-color:#be123c}
+.mbm-qr-detail{
+  display:flex;flex-wrap:wrap;align-items:center;gap:5px;
+  padding:6px 8px;border-radius:9px;background:var(--soft,#f8fafc);border:1px solid var(--line,#cbd5e1);
+}
+html[data-theme="dark"] .mbm-qr-detail{background:#0b1322;border-color:#26364d}
+.mbm-qr-chip{
+  min-height:26px;padding:2px 8px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--line,#cbd5e1);background:var(--bg,#ffffff);color:var(--ink,#1e293b);
+  font-size:11.5px;font-weight:700;
+}
+.mbm-qr-chip[aria-pressed="true"]{background:#0f766e;color:#ffffff;border-color:#0f766e}
+html[data-theme="dark"] .mbm-qr-chip{background:#162235;color:#e2e8f0;border-color:#334155}
+html[data-theme="dark"] .mbm-qr-chip[aria-pressed="true"]{background:#14b8a6;color:#042f2e;border-color:#14b8a6}
+.mbm-qr-time{
+  width:78px;padding:3px 6px;border-radius:7px;font:inherit;font-size:12px;font-weight:700;
+  border:1px solid var(--line,#cbd5e1);background:var(--bg,#ffffff);color:var(--ink,#14212b);
+}
+html[data-theme="dark"] .mbm-qr-time{background:#131f33;color:#f1f5f9;border-color:#334155}
+.mbm-qr-trail{font-size:11.5px;opacity:.82;line-height:1.3;padding-left:2px}
+.mbm-qr-foot{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:8px 14px;border-top:1px solid var(--line,#cbd5e1);
+  background:var(--soft,#f1f5f9);font-size:12.3px;font-weight:700;flex:0 0 auto;
+}
+html[data-theme="dark"] .mbm-qr-foot{background:#162235;border-top-color:#26364d}
+</style>
+
+<dialog id="mbmQuickRegDialog" class="noprint" closedby="any" aria-labelledby="mbmQrTitle">
+  <div class="mbm-qr-head">
+    <div>
+      <h2 id="mbmQrTitle">📋 Quick Register</h2>
+      <div class="mbm-qr-head-sub">Separate from Got it work marks · In, Late, Left Early, Removed, Out of Class &amp; Absent</div>
+    </div>
+    <button type="button" id="mbmQrCloseBtn" class="mbm-qr-close" aria-label="Close Quick Register drawer">✕</button>
+  </div>
+  <div class="mbm-qr-top">
+    <div class="mbm-qr-row">
+      <label for="mbmQrDateInput" style="font-weight:750;font-size:12.5px">Date:</label>
+      <input type="date" id="mbmQrDateInput" class="mbm-qr-date" aria-label="Register date">
+      <button type="button" id="mbmQrTodayBtn" class="mbm-qr-act" hidden>Today</button>
+      <div id="mbmQrKpiBar" class="mbm-qr-row" style="margin-left:auto" aria-live="polite"></div>
+    </div>
+    <div class="mbm-qr-pbar" id="mbmQrPeriodBar" role="group" aria-label="Period scope">
+      <button type="button" class="mbm-qr-pbtn" data-qr-p="0" aria-pressed="false">Whole Day</button>
+      <button type="button" class="mbm-qr-pbtn" data-qr-p="1" aria-pressed="false">P1</button>
+      <button type="button" class="mbm-qr-pbtn" data-qr-p="2" aria-pressed="false">P2</button>
+      <button type="button" class="mbm-qr-pbtn" data-qr-p="3" aria-pressed="false">P3</button>
+      <button type="button" class="mbm-qr-pbtn" data-qr-p="4" aria-pressed="false">P4</button>
+      <button type="button" class="mbm-qr-pbtn" data-qr-p="5" aria-pressed="false">P5</button>
+      <button type="button" class="mbm-qr-pbtn" data-qr-p="6" aria-pressed="false">P6</button>
+    </div>
+    <div class="mbm-qr-row">
+      <button type="button" id="mbmQrAllInBtn" class="mbm-qr-act is-primary">✓ Mark All Unmarked In</button>
+      <button type="button" id="mbmQrUndoBtn" class="mbm-qr-act" hidden>↩ Undo</button>
+      <button type="button" id="mbmQrCopyBtn" class="mbm-qr-act">📋 Copy Scrubbed Summary</button>
+      <button type="button" id="mbmQrTriBtn" class="mbm-qr-act" style="margin-left:auto">⚖️ Arbor / Triangulator</button>
+    </div>
+  </div>
+  <div id="mbmQrList" class="mbm-qr-list" aria-label="Pupil quick register list"></div>
+  <div class="mbm-qr-foot">
+    <span id="mbmQrStatus" role="status" aria-live="polite">Ready — tap any pupil status (saves instantly).</span>
+    <span style="opacity:.75">Shortcut: Alt+R</span>
+  </div>
+</dialog>
+
+<script id="mbmQuickRegScript">
+/* === MBM Standalone Ultra-Fast Quick Register Drawer (v2.8) === */
+(function(){
+  var dlg = document.getElementById('mbmQuickRegDialog');
+  if (!dlg) return;
+
+  var listEl = document.getElementById('mbmQrList');
+  var kpiEl = document.getElementById('mbmQrKpiBar');
+  var statusEl = document.getElementById('mbmQrStatus');
+  var dateInp = document.getElementById('mbmQrDateInput');
+  var todayBtn = document.getElementById('mbmQrTodayBtn');
+  var undoBtn = document.getElementById('mbmQrUndoBtn');
+
+  var activeDateIso = '';
+  var activePeriod = 0; // 0 = Whole Day, 1..6 = specific period
+  var expandedPupil = 0;
+  var undoSnapshotRaw = null;
+  var undoLabel = '';
+  var syncFlushTimer = null;
+  var syncDirtyDate = '';
+
+  var STATUS_BUTTONS = [
+    { key: 'IN',         label: 'In' },
+    { key: 'LATE',       label: 'Late' },
+    { key: 'LEFT_EARLY', label: 'Early' },
+    { key: 'REMOVED',    label: 'Rem' },
+    { key: 'ELSEWHERE',  label: 'Out' },
+    { key: 'ABS_OUT',    label: 'Abs' }
+  ];
+
+  var REASON_CHIPS = {
+    LATE: [
+      { reason: 'late_start', label: 'Late start' },
+      { reason: 'sensory',    label: 'Morning reset' },
+      { reason: 'medical',    label: 'Medical appt' }
+    ],
+    LEFT_EARLY: [
+      { reason: 'early_finish',  label: 'Early finish' },
+      { reason: 'parent_pickup', label: 'Parent pick-up' },
+      { reason: 'part_time',     label: 'Part-time (C2)', catOverride: 'PART_TIME' },
+      { reason: 'medical',       label: 'Medical (M)' }
+    ],
+    REMOVED: [
+      { reason: 'removed',       label: 'Removed from class' },
+      { reason: 'internal_excl', label: 'Internal exclusion' },
+      { reason: 'suspended',     label: 'Suspended (E)' },
+      { reason: 'sensory',       label: 'Calm reset' }
+    ],
+    ELSEWHERE: [
+      { reason: 'pastoral',     label: 'Pastoral / 1:1' },
+      { reason: 'intervention', label: 'Intervention' },
+      { reason: 'therapy',      label: 'Therapy / EHCP' },
+      { reason: 'ap',           label: 'Off-site (B)', catOverride: 'OFFSITE_AP' },
+      { reason: 'part_time',    label: 'Part-time (C2)', catOverride: 'PART_TIME' },
+      { reason: 'mock_exam',    label: 'Mock / Exam' },
+      { reason: 'medical',      label: 'Medical (M)' }
+    ],
+    ABS_OUT: [
+      { reason: '',        label: 'Absent (N)',  catOverride: 'ABS_OUT' },
+      { reason: '',        label: 'Illness (I)', catOverride: 'ABS_ILL' },
+      { reason: 'medical', label: 'Medical (M)', catOverride: 'ABS_MED' }
+    ]
+  };
+
+  function nowHm(){
+    var d = new Date();
+    return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+  function todayIso(){
+    return typeof dateISO === 'function' ? dateISO(new Date()) : new Date().toISOString().slice(0, 10);
+  }
+  function detectLivePeriod(){
+    try {
+      if (typeof currentActiveSlot === 'function') {
+        var cur = currentActiveSlot(new Date());
+        if (cur && cur.slot && cur.slot.p >= 1 && cur.slot.p <= 6) {
+          var now = new Date();
+          if (cur.slot.start && cur.slot.end && now >= new Date(cur.slot.start.getTime() - 15 * 60000) && now <= new Date(cur.slot.end.getTime() + 15 * 60000)) {
+            return cur.slot.p;
+          }
+        }
+      }
+    } catch (e) {}
+    return 0;
+  }
+  function api(){ return window.__mbmRegApi || null; }
+
+  function mapStatusToButtonKey(st){
+    if (!st) return '';
+    if (st === 'IN') return 'IN';
+    if (st === 'LATE') return 'LATE';
+    if (st === 'LEFT_EARLY') return 'LEFT_EARLY';
+    if (st === 'REMOVED') return 'REMOVED';
+    if (st === 'ELSEWHERE' || st === 'PART_TIME' || st === 'OFFSITE_AP' || st === 'OFFSITE_TRIP') return 'ELSEWHERE';
+    return 'ABS_OUT';
+  }
+  function shortStatusLabel(st, reason){
+    var labels = (api() && api().WHERE_TAG_LABELS) || {};
+    if (st === 'IN') return 'In';
+    if (st === 'LATE') return 'Late';
+    if (st === 'LEFT_EARLY') return reason === 'parent_pickup' ? 'Pick-up' : 'Early';
+    if (st === 'REMOVED') return reason === 'suspended' ? 'Excl (E)' : (reason === 'internal_excl' ? 'Int Excl' : 'Removed');
+    if (st === 'PART_TIME') return 'Part-time';
+    if (st === 'OFFSITE_AP') return 'Off-site';
+    if (st === 'OFFSITE_TRIP') return 'Trip';
+    if (st === 'ELSEWHERE') return (labels[reason] || 'Out').split('/')[0].trim();
+    if (st === 'ABS_ILL') return 'Ill (I)';
+    if (st === 'ABS_MED') return 'Med (M)';
+    return 'Absent';
+  }
+  function codeForStatus(st, reason){
+    if (st === 'IN') return '/';
+    if (st === 'LATE') return 'L';
+    if (st === 'LEFT_EARLY') return 'LE';
+    if (st === 'REMOVED') return reason === 'suspended' ? 'E' : 'REM';
+    if (st === 'PART_TIME') return 'C2';
+    if (st === 'OFFSITE_AP') return 'B';
+    if (st === 'OFFSITE_TRIP') return 'V';
+    if (st === 'ELSEWHERE') return 'OUT';
+    if (st === 'ABS_ILL') return 'I';
+    if (st === 'ABS_MED') return 'M';
+    return 'N';
+  }
+
+  function pupilDisplayName(n, roster){
+    var shieldOn = !!(api() && typeof api().isShieldOn === 'function' && api().isShieldOn());
+    if (shieldOn) return 'Pupil ' + n;
+    try {
+      if (typeof pupilTag === 'function') return pupilTag(n, roster);
+    } catch (e) {}
+    return 'Pupil ' + n;
+  }
+
+  function getWorkTallyForScope(n, dateIso, p, tallies){
+    try {
+      if (typeof lessonDate !== 'function' || typeof DAYS === 'undefined') return '';
+      var wMax = (typeof termCfg !== 'undefined' && termCfg.weeksCount) ? termCfg.weeksCount : 7;
+      var target = null;
+      for (var w = 1; w <= wMax && !target; w++) {
+        for (var di = 0; di < DAYS.length; di++) {
+          if (dateISO(lessonDate(w, DAYS[di])) === dateIso) { target = { w: w, day: DAYS[di] }; break; }
+        }
+      }
+      if (!target) return '';
+      if (p >= 1 && p <= 6) {
+        var t = tallies[[target.w, target.day, p, n].join('|')];
+        if (t && ['got', 'nearly', 'again'].includes(t.state)) return t.state;
+        return '';
+      }
+      var gotC = 0, anyC = 0;
+      for (var pi = 1; pi <= 6; pi++) {
+        var tp = tallies[[target.w, target.day, pi, n].join('|')];
+        if (tp && ['got', 'nearly', 'again'].includes(tp.state)) { anyC++; if (tp.state === 'got') gotC++; }
+      }
+      return anyC ? (gotC + '/' + anyC + ' Got it') : '';
+    } catch (e) { return ''; }
+  }
+
+  function captureUndo(label){
+    var a = api();
+    if (!a) return;
+    undoSnapshotRaw = localStorage.getItem(a.REG_ATTENDANCE_KEY);
+    undoLabel = label || 'last change';
+    if (undoBtn) {
+      undoBtn.hidden = false;
+      undoBtn.textContent = '↩ Undo';
+      undoBtn.title = 'Undo: ' + undoLabel;
+    }
+  }
+
+  function flushBackgroundSyncNow(){
+    if (syncFlushTimer) { clearTimeout(syncFlushTimer); syncFlushTimer = null; }
+    var d = syncDirtyDate;
+    syncDirtyDate = '';
+    if (!d) return;
+    var a = api();
+    if (!a) return;
+    try {
+      a.applyDayToRoll(d, { skipUndo: true, deferRender: true, fallbackToActiveToday: true });
+      if (typeof renderAll === 'function') renderAll();
+      if (window.mbmRefreshPacks) window.mbmRefreshPacks();
+      a.scheduleSync();
+      updateHeaderRegBadge();
+    } catch (e) {}
+  }
+
+  function scheduleCoalescedSync(dIso){
+    syncDirtyDate = dIso || activeDateIso;
+    if (syncFlushTimer) clearTimeout(syncFlushTimer);
+    syncFlushTimer = setTimeout(flushBackgroundSyncNow, 180);
+  }
+
+  function setStatusText(msg){
+    if (statusEl) statusEl.textContent = msg || '';
+  }
+
+  function getRowStatusForScope(n, dateIso, p, store){
+    var a = api();
+    var rec = store && store.days && store.days[dateIso] ? store.days[dateIso][String(n)] : null;
+    if (!rec) return { has: false, status: '', reason: '', time: '', rec: null };
+    if (p >= 1 && p <= 6 && a && typeof a.getEffectivePeriodStatus === 'function') {
+      var eff = a.getEffectivePeriodStatus(n, dateIso, p, store);
+      return { has: !!eff.hasExplicitReg, status: eff.status || '', reason: eff.reason || '', time: eff.time || '', rec: rec };
+    }
+    return {
+      has: true,
+      status: rec.cat || 'IN',
+      reason: rec.whereTag || '',
+      time: rec.cat === 'LATE' ? (rec.arrivedAt || '') : (rec.cat === 'LEFT_EARLY' ? (rec.leftAt || '') : ''),
+      rec: rec
+    };
+  }
+
+  function updateHeaderRegBadge(){
+    var btn = document.getElementById('openQuickRegBtn');
+    var a = api();
+    if (!btn || !a) return;
+    try {
+      var st = a.readStoreCached();
+      var day = st.days[todayIso()] || null;
+      if (!day) { btn.textContent = '📋 Reg'; return; }
+      var roster = typeof buildRoster === 'function' ? buildRoster() : { allPupils: [] };
+      var inC = 0, total = roster.allPupils.length || 13;
+      roster.allPupils.forEach(function(n){
+        var r = day[String(n)];
+        if (r && (r.cat === 'IN' || r.cat === 'LATE' || r.cat === 'LEFT_EARLY')) inC++;
+      });
+      btn.textContent = Object.keys(day).length ? ('📋 Reg · ' + inC + '/' + total) : '📋 Reg';
+    } catch (e) {}
+  }
+
+  function updateKpiBar(roster, store){
+    if (!kpiEl) return;
+    var c = { in: 0, late: 0, early: 0, rem: 0, out: 0, abs: 0 };
+    roster.allPupils.forEach(function(n){
+      var s = getRowStatusForScope(n, activeDateIso, activePeriod, store);
+      if (!s.has) return;
+      var k = mapStatusToButtonKey(s.status);
+      if (k === 'IN') c.in++;
+      else if (k === 'LATE') { c.in++; c.late++; }
+      else if (k === 'LEFT_EARLY') c.early++;
+      else if (k === 'REMOVED') c.rem++;
+      else if (k === 'ELSEWHERE') c.out++;
+      else if (k === 'ABS_OUT') c.abs++;
+    });
+    kpiEl.textContent = '';
+    var items = [
+      ['k-in', c.in + ' In'],
+      c.late ? ['k-late', c.late + ' Late'] : null,
+      c.early ? ['k-early', c.early + ' Early'] : null,
+      c.rem ? ['k-rem', c.rem + ' Rem'] : null,
+      c.out ? ['k-out', c.out + ' Out'] : null,
+      c.abs ? ['k-abs', c.abs + ' Abs'] : null
+    ];
+    items.forEach(function(it){
+      if (!it) return;
+      var sp = document.createElement('span');
+      sp.className = 'mbm-qr-kpi ' + it[0];
+      sp.textContent = it[1];
+      kpiEl.appendChild(sp);
+    });
+  }
+
+  function applyQuickMark(n, btnKey, opts){
+    opts = opts || {};
+    var a = api();
+    if (!a) return;
+    var roster = typeof buildRoster === 'function' ? buildRoster() : { allPupils: [] };
+    if (!opts.skipUndo) captureUndo('Pupil ' + n + ' → ' + btnKey);
+
+    var st = a.readStore();
+    st.days[activeDateIso] = st.days[activeDateIso] || {};
+    var prev = st.days[activeDateIso][String(n)] || null;
+    var targetCat = opts.catOverride || btnKey;
+    var reason = opts.reason !== undefined ? opts.reason : (
+      btnKey === 'LATE' ? 'late_start'
+        : btnKey === 'LEFT_EARLY' ? 'early_finish'
+        : btnKey === 'REMOVED' ? 'removed'
+        : btnKey === 'ELSEWHERE' ? 'pastoral'
+        : ''
+    );
+    var stamp = opts.time !== undefined ? opts.time : ((btnKey === 'LATE' || btnKey === 'LEFT_EARLY' || btnKey === 'REMOVED') ? nowHm() : '');
+
+    var periods = Object.assign({}, prev && prev.periods ? prev.periods : {});
+    var periodMeta = Object.assign({}, prev && prev.periodMeta ? prev.periodMeta : {});
+    var outSet = new Set(Array.isArray(prev && prev.periodsOut) ? prev.periodsOut : []);
+    var events = Array.isArray(prev && prev.events) ? prev.events.slice() : [];
+    var code = codeForStatus(targetCat, reason);
+
+    if (activePeriod >= 1 && activePeriod <= 6) {
+      var targetPeriods = (btnKey === 'LEFT_EARLY' && opts.cascadeRemaining !== false)
+        ? [activePeriod, 2, 3, 4, 5, 6].filter(function(x){ return x >= activePeriod; })
+        : [activePeriod];
+      targetPeriods.forEach(function(pp){
+        periods[String(pp)] = code;
+        periodMeta[String(pp)] = {
+          status: targetCat,
+          time: stamp,
+          reason: reason,
+          source: 'manual'
+        };
+        if (targetCat === 'IN' || targetCat === 'LATE') outSet.delete(pp);
+        else outSet.add(pp);
+      });
+    } else {
+      // Whole Day scope
+      if (btnKey === 'IN') {
+        outSet.clear();
+        for (var p1 = 1; p1 <= 6; p1++) {
+          if (periodMeta[String(p1)] && periodMeta[String(p1)].status !== 'IN') delete periodMeta[String(p1)];
+        }
+      } else if (btnKey === 'LEFT_EARLY') {
+        var curP = detectLivePeriod() || 5;
+        for (var p2 = curP; p2 <= 6; p2++) {
+          periods[String(p2)] = code;
+          periodMeta[String(p2)] = { status: targetCat, time: stamp, reason: reason, source: 'manual' };
+          outSet.add(p2);
+        }
+      } else if (btnKey !== 'LATE') {
+        for (var p3 = 1; p3 <= 6; p3++) {
+          periods[String(p3)] = code;
+          periodMeta[String(p3)] = { status: targetCat, time: stamp, reason: reason, source: 'manual' };
+          outSet.add(p3);
+        }
+      }
+    }
+
+    // Record compact intraday movement trail (dedupe consecutive identical scope/status)
+    var evT = stamp || nowHm();
+    var lastEv = events.length ? events[events.length - 1] : null;
+    if (lastEv && lastEv.p === activePeriod && lastEv.status === targetCat) {
+      lastEv.t = evT;
+      lastEv.reason = reason;
+    } else {
+      events.push({ t: evT, p: activePeriod, status: targetCat, reason: reason });
+    }
+
+    var nextCat = activePeriod === 0
+      ? targetCat
+      : (btnKey === 'LEFT_EARLY' ? 'LEFT_EARLY'
+          : (prev && !prev.partialPeriodsOnly && prev.cat && prev.cat !== 'ABS_OUT' ? prev.cat
+              : (targetCat === 'REMOVED' ? 'REMOVED' : (targetCat === 'LATE' ? 'LATE' : (outSet.size ? 'ELSEWHERE' : 'IN')))));
+
+    var nextRec = a.sanitiseRecord({
+      am: (prev && prev.am && activePeriod > 0) ? prev.am : code,
+      pm: (prev && prev.pm) || '',
+      cat: nextCat,
+      minsLate: (prev && prev.minsLate) || 0,
+      arrivedAt: btnKey === 'LATE' ? (stamp || (prev && prev.arrivedAt) || '') : ((prev && prev.arrivedAt) || ''),
+      leftAt: btnKey === 'LEFT_EARLY' ? (stamp || (prev && prev.leftAt) || '') : ((prev && prev.leftAt) || ''),
+      whereTag: reason || (prev && prev.whereTag) || '',
+      periods: periods,
+      periodMeta: periodMeta,
+      periodsOut: Array.from(outSet).sort(function(x, y){ return x - y; }),
+      events: events.slice(-20),
+      source: 'manual',
+      note: (prev && prev.note) || '',
+      updatedAt: new Date().toISOString()
+    }, roster);
+
+    st.days[activeDateIso][String(n)] = nextRec;
+    a.writeStore(st);
+
+    expandedPupil = (btnKey === 'IN') ? 0 : n;
+    // Instant in-place single-row update (<3ms!)
+    var existingCard = listEl.querySelector('.mbm-qr-card[data-n="' + n + '"]');
+    var tallies = typeof mbmReadCached === 'function' ? (mbmReadCached(KEYS.tally, {}) || {}) : {};
+    if (existingCard) {
+      var prevExpanded = listEl.querySelector('.mbm-qr-detail');
+      if (prevExpanded && prevExpanded.parentElement !== existingCard) prevExpanded.remove();
+      existingCard.replaceWith(buildPupilRow(n, roster, st, tallies));
+    } else {
+      renderQuickRegList();
+    }
+    updateKpiBar(roster, st);
+    updateHeaderRegBadge();
+    setStatusText('✓ ' + pupilDisplayName(n, roster) + ' → ' + shortStatusLabel(targetCat, reason) + (stamp ? (' (' + stamp + ')') : '') + (activePeriod ? (' · P' + activePeriod) : ' · Whole Day'));
+    scheduleCoalescedSync(activeDateIso);
+  }
+
+  function buildPupilRow(n, roster, store, tallies){
+    var s = getRowStatusForScope(n, activeDateIso, activePeriod, store);
+    var activeBtnKey = s.has ? mapStatusToButtonKey(s.status) : '';
+    var card = document.createElement('div');
+    card.className = 'mbm-qr-card';
+    card.setAttribute('data-n', String(n));
+    if (s.has) card.setAttribute('data-st', s.status);
+
+    var main = document.createElement('div');
+    main.className = 'mbm-qr-main';
+
+    var who = document.createElement('div');
+    who.className = 'mbm-qr-who';
+    var nameEl = document.createElement('span');
+    nameEl.className = 'mbm-qr-name';
+    nameEl.textContent = pupilDisplayName(n, roster);
+    who.appendChild(nameEl);
+
+    var path = (roster.groupByNum && roster.groupByNum[n]) || '';
+    if (path) {
+      var pEl = document.createElement('span');
+      pEl.className = 'mbm-qr-path';
+      pEl.textContent = path;
+      who.appendChild(pEl);
+    }
+
+    var workSt = getWorkTallyForScope(n, activeDateIso, activePeriod, tallies);
+    if (workSt) {
+      var wEl = document.createElement('span');
+      wEl.className = 'mbm-qr-work';
+      wEl.title = 'Work attainment in KEYS.tally — tracked separately from physical presence';
+      wEl.textContent = '✓ Work: ' + (workSt === 'got' ? 'Got it' : (workSt === 'nearly' ? 'Partly' : (workSt === 'again' ? 'Not yet' : workSt)));
+      who.appendChild(wEl);
+    }
+    main.appendChild(who);
+
+    var btns = document.createElement('div');
+    btns.className = 'mbm-qr-btns';
+    btns.setAttribute('role', 'group');
+    btns.setAttribute('aria-label', 'Status for Pupil ' + n);
+    STATUS_BUTTONS.forEach(function(sb){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'mbm-qr-stbtn';
+      b.setAttribute('data-s', sb.key);
+      b.setAttribute('aria-pressed', activeBtnKey === sb.key ? 'true' : 'false');
+      b.textContent = sb.label;
+      b.addEventListener('click', function(){
+        if (activeBtnKey === sb.key && sb.key !== 'IN') {
+          expandedPupil = (expandedPupil === n) ? 0 : n;
+          card.replaceWith(buildPupilRow(n, roster, api().readStore(), typeof mbmReadCached === 'function' ? (mbmReadCached(KEYS.tally, {}) || {}) : {}));
+        } else {
+          applyQuickMark(n, sb.key);
+        }
+      });
+      btns.appendChild(b);
+    });
+    main.appendChild(btns);
+    card.appendChild(main);
+
+    // Inline contextual reason + time picker for the actively expanded non-In pupil
+    if (expandedPupil === n && activeBtnKey && activeBtnKey !== 'IN' && REASON_CHIPS[activeBtnKey]) {
+      var det = document.createElement('div');
+      det.className = 'mbm-qr-detail';
+      if (activeBtnKey === 'LATE' || activeBtnKey === 'LEFT_EARLY' || activeBtnKey === 'REMOVED') {
+        var tInp = document.createElement('input');
+        tInp.type = 'time';
+        tInp.className = 'mbm-qr-time';
+        tInp.value = s.time || nowHm();
+        tInp.setAttribute('aria-label', 'Timestamp for Pupil ' + n);
+        tInp.addEventListener('change', function(){
+          applyQuickMark(n, activeBtnKey, { time: tInp.value, reason: s.reason, catOverride: s.status, skipUndo: true });
+        });
+        det.appendChild(tInp);
+      }
+      REASON_CHIPS[activeBtnKey].forEach(function(rc){
+        var cb = document.createElement('button');
+        cb.type = 'button';
+        cb.className = 'mbm-qr-chip';
+        var isSel = rc.catOverride ? (s.status === rc.catOverride && (!rc.reason || s.reason === rc.reason)) : (s.reason === rc.reason);
+        cb.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+        cb.textContent = rc.label;
+        cb.addEventListener('click', function(){
+          applyQuickMark(n, activeBtnKey, { reason: rc.reason, catOverride: rc.catOverride || activeBtnKey, time: s.time || nowHm(), skipUndo: true });
+        });
+        det.appendChild(cb);
+      });
+      card.appendChild(det);
+    }
+
+    // Intraday movement trail pill (if movements logged today)
+    var evs = s.rec && Array.isArray(s.rec.events) ? s.rec.events : [];
+    if (evs.length) {
+      var trail = document.createElement('div');
+      trail.className = 'mbm-qr-trail';
+      trail.textContent = '🕒 ' + evs.slice(-6).map(function(ev){
+        var pTxt = ev.p ? ('P' + ev.p + ' ') : '';
+        return (ev.t ? (ev.t + ' ') : '') + pTxt + shortStatusLabel(ev.status, ev.reason);
+      }).join(' → ');
+      card.appendChild(trail);
+    }
+    return card;
+  }
+
+  function renderQuickRegList(){
+    var a = api();
+    if (!a || !listEl) return;
+    var roster = typeof buildRoster === 'function' ? buildRoster() : { allPupils: [] };
+    var st = a.readStore();
+    var tallies = typeof mbmReadCached === 'function' ? (mbmReadCached(KEYS.tally, {}) || {}) : {};
+    var frag = document.createDocumentFragment();
+    roster.allPupils.forEach(function(n){
+      frag.appendChild(buildPupilRow(n, roster, st, tallies));
+    });
+    listEl.textContent = '';
+    listEl.appendChild(frag);
+    updateKpiBar(roster, st);
+    Array.prototype.forEach.call(document.querySelectorAll('#mbmQrPeriodBar [data-qr-p]'), function(b){
+      b.setAttribute('aria-pressed', Number(b.getAttribute('data-qr-p')) === activePeriod ? 'true' : 'false');
+    });
+    if (dateInp) dateInp.value = activeDateIso;
+    if (todayBtn) todayBtn.hidden = (activeDateIso === todayIso());
+  }
+
+  function openQuickReg(opts){
+    opts = opts || {};
+    activeDateIso = opts.dateIso || activeDateIso || todayIso();
+    activePeriod = (typeof opts.period === 'number') ? opts.period : detectLivePeriod();
+    expandedPupil = 0;
+    renderQuickRegList();
+    setStatusText('Ready · ' + (activePeriod ? ('Period ' + activePeriod) : 'Whole Day') + ' — 1 tap saves immediately.');
+    if (!dlg.open) dlg.showModal();
+  }
+
+  function closeQuickReg(){
+    flushBackgroundSyncNow();
+    if (dlg.open) dlg.close();
+  }
+
+  function markAllUnmarkedIn(){
+    var a = api();
+    if (!a) return;
+    var roster = typeof buildRoster === 'function' ? buildRoster() : { allPupils: [] };
+    captureUndo('Mark all unmarked In');
+    var st = a.readStore();
+    st.days[activeDateIso] = st.days[activeDateIso] || {};
+    var count = 0;
+    var stamp = nowHm();
+    roster.allPupils.forEach(function(n){
+      var cur = getRowStatusForScope(n, activeDateIso, activePeriod, st);
+      if (cur.has) return;
+      var prev = st.days[activeDateIso][String(n)] || null;
+      var periods = Object.assign({}, prev && prev.periods ? prev.periods : {});
+      var periodMeta = Object.assign({}, prev && prev.periodMeta ? prev.periodMeta : {});
+      var events = Array.isArray(prev && prev.events) ? prev.events.slice() : [];
+      if (activePeriod >= 1 && activePeriod <= 6) {
+        periods[String(activePeriod)] = '/';
+        periodMeta[String(activePeriod)] = { status: 'IN', source: 'manual' };
+      }
+      events.push({ t: stamp, p: activePeriod, status: 'IN' });
+      st.days[activeDateIso][String(n)] = a.sanitiseRecord({
+        am: (prev && prev.am) || '/',
+        pm: (prev && prev.pm) || '\\',
+        cat: (prev && prev.cat) || 'IN',
+        periods: periods,
+        periodMeta: periodMeta,
+        periodsOut: (prev && prev.periodsOut) || [],
+        events: events.slice(-20),
+        source: 'manual',
+        updatedAt: new Date().toISOString()
+      }, roster);
+      count++;
+    });
+    a.writeStore(st);
+    renderQuickRegList();
+    updateHeaderRegBadge();
+    setStatusText(count ? ('✓ Marked ' + count + ' unmarked pupil(s) In.') : 'Everyone already has a register mark for this scope.');
+    if (count) scheduleCoalescedSync(activeDateIso);
+  }
+
+  function buildScrubbedSummary(){
+    var a = api();
+    if (!a) return '';
+    var roster = typeof buildRoster === 'function' ? buildRoster() : { allPupils: [] };
+    var st = a.readStore();
+    var lines = ['Quick Register Summary · ' + activeDateIso + (activePeriod ? (' (P' + activePeriod + ')') : ' (Whole Day)') + ' [Pupil N Safe]'];
+    roster.allPupils.forEach(function(n){
+      var s = getRowStatusForScope(n, activeDateIso, activePeriod, st);
+      var lbl = s.has ? (shortStatusLabel(s.status, s.reason) + (s.time ? (' ' + s.time) : '')) : 'Unmarked';
+      var evs = s.rec && Array.isArray(s.rec.events) && s.rec.events.length
+        ? (' | Log: ' + s.rec.events.map(function(ev){ return (ev.t ? ev.t + ' ' : '') + (ev.p ? 'P' + ev.p + ' ' : '') + shortStatusLabel(ev.status, ev.reason); }).join(' → '))
+        : '';
+      lines.push('• Pupil ' + n + ': ' + lbl + evs);
+    });
+    return lines.join('\n');
+  }
+
+  // Wire controls
+  var hdrBtn = document.getElementById('openQuickRegBtn');
+  if (hdrBtn) hdrBtn.addEventListener('click', function(){ openQuickReg(); });
+  var closeBtn = document.getElementById('mbmQrCloseBtn');
+  if (closeBtn) closeBtn.addEventListener('click', closeQuickReg);
+  dlg.addEventListener('click', function(e){ if (e.target === dlg) closeQuickReg(); });
+  dlg.addEventListener('close', flushBackgroundSyncNow);
+
+  Array.prototype.forEach.call(document.querySelectorAll('#mbmQrPeriodBar [data-qr-p]'), function(b){
+    b.addEventListener('click', function(){
+      activePeriod = Number(b.getAttribute('data-qr-p')) || 0;
+      expandedPupil = 0;
+      renderQuickRegList();
+      setStatusText('Viewing ' + (activePeriod ? ('Period ' + activePeriod) : 'Whole Day') + '.');
+    });
+  });
+  if (dateInp) {
+    dateInp.addEventListener('change', function(){
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dateInp.value)) {
+        activeDateIso = dateInp.value;
+        expandedPupil = 0;
+        renderQuickRegList();
+      }
+    });
+  }
+  if (todayBtn) {
+    todayBtn.addEventListener('click', function(){
+      activeDateIso = todayIso();
+      expandedPupil = 0;
+      renderQuickRegList();
+    });
+  }
+  var allInBtn = document.getElementById('mbmQrAllInBtn');
+  if (allInBtn) allInBtn.addEventListener('click', markAllUnmarkedIn);
+  if (undoBtn) {
+    undoBtn.addEventListener('click', function(){
+      var a = api();
+      if (!a || undoSnapshotRaw === undefined) return;
+      if (undoSnapshotRaw === null) localStorage.removeItem(a.REG_ATTENDANCE_KEY);
+      else localStorage.setItem(a.REG_ATTENDANCE_KEY, undoSnapshotRaw);
+      undoBtn.hidden = true;
+      renderQuickRegList();
+      setStatusText('↩ Reverted: ' + undoLabel + '.');
+      scheduleCoalescedSync(activeDateIso);
+    });
+  }
+  var copyBtn = document.getElementById('mbmQrCopyBtn');
+  if (copyBtn) {
+    copyBtn.addEventListener('click', async function(){
+      var txt = buildScrubbedSummary();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(txt);
+      } catch (e) {}
+      setStatusText('✓ Copied Pupil-N-safe attendance & movement summary.');
+    });
+  }
+  var triBtn = document.getElementById('mbmQrTriBtn');
+  if (triBtn) {
+    triBtn.addEventListener('click', function(){
+      closeQuickReg();
+      if (api() && typeof api().openTriangulation === 'function') api().openTriangulation('roll940');
+    });
+  }
+
+  // Alt+R shortcut
+  document.addEventListener('keydown', function(e){
+    if (e.altKey && !e.ctrlKey && !e.metaKey && String(e.key || '').toLowerCase() === 'r') {
+      e.preventDefault();
+      if (dlg.open) closeQuickReg();
+      else openQuickReg();
+    }
+  });
+
+  // Update badge once lazily after boot (zero interval timers!)
+  setTimeout(updateHeaderRegBadge, 600);
+
+  window.__mbmQuickReg = {
+    open: openQuickReg,
+    close: closeQuickReg,
+    mark: applyQuickMark,
+    markAllIn: markAllUnmarkedIn,
+    setPeriod: function(p){ activePeriod = Number(p) || 0; if (dlg.open) renderQuickRegList(); },
+    setDate: function(dIso){ if (/^\d{4}-\d{2}-\d{2}$/.test(dIso)) { activeDateIso = dIso; if (dlg.open) renderQuickRegList(); } },
+    buildSummary: buildScrubbedSummary,
+    flushSync: flushBackgroundSyncNow,
+    getState: function(){ return { open: dlg.open, dateIso: activeDateIso, period: activePeriod, rowsRendered: listEl ? listEl.children.length : 0 }; }
+  };
 })();
 </script>
 
