@@ -3637,7 +3637,7 @@ CATALOGUE_PINS = {
         "kits/class_tools/Class_names.html": "c49a82f1e057978c5d3d371138a47f0cf74c0c75cbe947e660eca89daa27cbee",
         "kits/class_tools/Class_record.html": "17c0a2fbd13d0b07cd6b2df2e6dfb768922c9bae6b045bc7839f9a90e27c26ba",
         "kits/class_tools/How_to_use.html": "d7752357380c632a86fb194ee24b46e39fb827daffbd433dbe733b1cca2f795f",
-        "kits/class_tools/My_tools.html": "909cd16e6347ac516c656a09fe55cab09121764c78f6c68bd57717f48d2f1799",
+        "kits/class_tools/My_tools.html": "c2f064dd11ec51054056d9895448942ebf4b55d838611cbf18a342122a41d3b0",
         "kits/class_tools/Practical_log.html": "e542c91f95588f5963509a0382380a1f4ff2501277d3ae8dcd281ea5baae5050",
         "kits/class_tools/Requests.html": "93f718e9e8c2db81cf2914cbd78562f73099d98bcf91ae6e95c56a6b3fa2cc25",
         "kits/class_tools/Missed_last_week.html": "69896c1c90dbb3acea79e91005d1b9095a352409e27b098bd5deba75c597a741",
@@ -4478,7 +4478,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # Re-cut 2026-11-13 (pin edit on this branch, made by the ruling side at the owner's word): the carrier moves to Site main 80069b0f, the merge of Site #639 (admission of the class tools tabs and books update with a home-screen manifest and three icons); no other line of the caller file changes.
 # Re-cut 2026-11-13 (second pin edit of the day, made by the ruling side at the owner's word): the carrier moves to Site main db52baa4, the merge of Site #641 (admission of the class tools prompt studio on three unlisted staff pages), carrying Site #640; no other line of the caller file changes.
 # Re-cut 2026-11-14 (pin edit on this branch, made at the owner's word): the carrier moves to Site main 2f12d3cf, the merge of Site #642 (security hardening and transition admission pairs); no other line of the caller file changes.
-    "lessons": "98be2d19f228950956a7e0d73636582e18f41eb42444dd6e152a1ab1e29f878d",
+    "lessons": "4224d26eb18fd2e8ce607de36a88695de0816c8076b7653609149034607a4e0b",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
@@ -4821,9 +4821,9 @@ M1_RENAME_EXACT_SHA256 = {
     "tools/hum/arrival_week_exceptions.json": "ad0e1a8fea71ecccfb3707cefa423af4d027c02cd0602a4c4f6d67339aad3e87",
     "tools/hum/check_arrival_surfaces.py": "3aa54c8ab3946d2c078eca0073bb9a9369325d5f968e2e7e347e23b1e1431c34",
     "tools/hum/check_carrier_pure.py": "ca86a43031c4bfec0e559759d020ec5ef9029b56b16310cbe0fe57d381500ba6",
-    "tools/hum/check_dialog_audience.cjs": "f9fa4688772bb012a73d614a4799aa36667aca2d9562fbcd7cc030bf3f10018c",
+    "tools/hum/check_dialog_audience.cjs": "1a5eeb7f3ba5612bcaaecb8ed66c848917344185285fdab5df51889e83cbee52",
     "tools/hum/check_lesson_floor.cjs": "76bbb898e50f26e24c0f1a7a67c1246eeb114454745a9e834bd8d681352e9d87",
-    "tools/hum/dialog_audience_exceptions.json": "66986cf0f627b6dc78094cbbef889e396ced511a1a11edaa14fffd074a0856e0",
+    "tools/hum/dialog_audience_exceptions.json": "65189ba6d94051d6a5fe098baac154dee4f7f6b0888cf7e3b3aa5cf80b3e2440",
     "tools/hum/fix_dialog_audience.py": "ebe88f05eb8cc8ee4ff7214e720e33ac1c4f2bdfcdc1d8f05876b7a868222f36",
     "tools/hum/lesson_floor_known_red.json": "2a3795e23fbd1d77bcd313ef2b60555ac1a716328ecc269625faf387ac12014f",
     "tools/humanities_resources/STATIC_CHECK_RESULTS.json": "d8512ae1801218656d880ae9cc2d54603633f074d1d5ad8dde52c35f95b5fae0",
