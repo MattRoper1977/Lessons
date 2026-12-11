@@ -4849,6 +4849,7 @@ const LEGACY_ADAPT = {
 
 // Release 4: a cheap "has saved data changed?" counter, so the dashboard only rebuilds when something changed.
 var mbmDataVer = 0;
+var mbmSlotOvVer = 0; // moves only when the slot settings store (mbm_slot_overrides_v1) is written
 window.__mbmSilentUiWrite = false;
 const MBM_UI_ONLY_KEYS = new Set([
   'mbm_owl_ui_v1', 'mbm_hover_tips_v1', 'mbm_page_tour_done_v1', 'mbm_tour_seen_v1',
@@ -4864,6 +4865,7 @@ const MBM_UI_ONLY_KEYS = new Set([
       try { same = this.getItem(k) === String(v); } catch(e) {}
       const r = oSet.call(this, k, v);
       if (!same && !window.__mbmSilentUiWrite && !MBM_UI_ONLY_KEYS.has(String(k))) mbmDataVer++;
+      if (!same && String(k) === 'mbm_slot_overrides_v1') mbmSlotOvVer++;
       return r;
     };
     SP.removeItem = function(k){
@@ -4871,10 +4873,11 @@ const MBM_UI_ONLY_KEYS = new Set([
       try { had = this.getItem(k) !== null; } catch(e) {}
       const r = oRem.call(this, k);
       if (had && !window.__mbmSilentUiWrite && !MBM_UI_ONLY_KEYS.has(String(k))) mbmDataVer++;
+      if (had && String(k) === 'mbm_slot_overrides_v1') mbmSlotOvVer++;
       return r;
     };
-    SP.clear = function(){ mbmDataVer++; return oClr.call(this); };
-    window.addEventListener('storage', () => { mbmDataVer++; });
+    SP.clear = function(){ mbmDataVer++; mbmSlotOvVer++; return oClr.call(this); };
+    window.addEventListener('storage', () => { mbmDataVer++; mbmSlotOvVer++; });
   } catch(e) {}
 })();
 let mbmReadCacheVer = -1;
@@ -6266,11 +6269,21 @@ function mbmOffTimetableDate(dateIso){
   var iso = String(dateIso || '').slice(0, 10);
   return (iso >= '2026-12-08' && iso <= '2026-12-11') || (iso >= '2026-12-14' && iso <= '2026-12-18');
 }
+/* The saved slot settings, re-read only when that store itself has been written (mbmSlotOvVer), so an idle screen reads nothing. */
+var mbmOffTtStoreVer = -1, mbmOffTtStore = {};
+function mbmOffTimetableSaved(){
+  if (mbmOffTtStoreVer !== mbmSlotOvVer) {
+    var raw = null;
+    try { raw = JSON.parse(localStorage.getItem('mbm_slot_overrides_v1') || 'null'); } catch (e) { raw = null; }
+    mbmOffTtStore = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+    mbmOffTtStoreVer = mbmSlotOvVer;
+  }
+  return mbmOffTtStore;
+}
 function mbmOffTimetableSlot(w, dayName, p){
   if (!w || DAYS.indexOf(dayName) < 0) return false;
   if (!mbmOffTimetableDate(dateISO(lessonDate(+w, dayName)))) return false;
-  var store = mbmReadCached('mbm_slot_overrides_v1', {});
-  if (!store || typeof store !== 'object' || Array.isArray(store)) return true;
+  var store = mbmOffTimetableSaved();
   var tc = termCfg.termCode || 'A2';
   var pRec = +p ? store[tc + '|W' + (+w) + '|' + dayName + '|P' + (+p)] : null;
   var dRec = store[tc + '|W' + (+w) + '|' + dayName + '|*'];
