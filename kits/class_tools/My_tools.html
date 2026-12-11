@@ -49127,6 +49127,22 @@ initPaperworkSection();
     } else if (dest === 'now-brief') {
       var b1 = document.getElementById('tabBtnNow'); if (b1) b1.click();
       setTimeout(function(){ revealAndScroll('#roomBriefSummary', true); }, 40);
+    } else if (dest === 'register') {
+      // Register: Now tab, Room brief open on Teach & tally, then the first Out today / Back in now button.
+      var br = document.getElementById('tabBtnNow'); if (br) br.click();
+      var rbd = document.getElementById('roomBriefDetails'); if (rbd) rbd.open = true;
+      var tp = document.querySelector('[data-brief-pane="teach"]');
+      if (tp && tp.getAttribute('aria-selected') !== 'true') tp.click();
+      var regTries = 0;
+      var goToRegister = function(){
+        var outBtn = document.querySelector('#briefPupils [data-brief-out]');
+        if (!outBtn && regTries++ < 12) { setTimeout(goToRegister, 60); return; }
+        var target = outBtn || document.getElementById('briefPupils') || document.getElementById('roomBriefSummary');
+        if (!target) return;
+        target.scrollIntoView({ behavior: 'smooth', block: outBtn ? 'center' : 'start' });
+        if (outBtn) { try { outBtn.focus({ preventScroll: true }); } catch (e) {} }
+      };
+      setTimeout(goToRegister, 40);
     } else if (dest === 'board') {
       var bb = document.getElementById('openBoardBtn'); if (bb) bb.click();
     } else if (dest === 'graphs') {
@@ -49186,6 +49202,7 @@ initPaperworkSection();
 
   var CTX_ITEMS = {
     now: [
+      { label: '📋 Register', jump: 'register', tip: 'Opens the Room brief and goes straight to the register: Out today / Back in now for each pupil in this lesson.' },
       { label: '🌅 Start my day', jump: 'now-start', tip: 'Jumps to the Morning list and live Registers By Date bridge.' },
       { label: '⏱️ Current lesson', jump: 'now', tip: 'Jumps straight to your active lesson card and mid-lesson tools.' },
       { label: '👥 Room brief', jump: 'now-brief', tip: 'Expands the Room brief showing pupil cards, adaptations, and watch-skills.' },
@@ -49194,6 +49211,7 @@ initPaperworkSection();
       { label: '🔁 Catch-up ↗', href: 'Catch_up_Tracker.html', tip: 'Opens the Catch-up tracker to see missed lessons and sheets.' }
     ],
     day: [
+      { label: '📋 Register', jump: 'register', tip: 'Opens the Room brief and goes straight to the register: Out today / Back in now for each pupil in this lesson.' },
       { label: '☀️ Morning check-in', jump: 'day-morning', tip: 'Opens the Morning check-in roll and catch-up list.' },
       { label: '🌇 End-of-day pack', jump: 'day-eod', tip: 'Opens End-of-day tallies, summary, and close-out pack.' },
       { label: '🖨️ Tomorrow', jump: 'day-tomorrow', tip: 'Opens tomorrow copier, reteach, and prep checklist.' },
@@ -49202,12 +49220,14 @@ initPaperworkSection();
       { label: '🕘 Register bridge', jump: 'day-reg', tip: 'Jumps to the live Registers By Date paste & verify bridge.' }
     ],
     aid: [
+      { label: '📋 Register', jump: 'register', tip: 'Opens the Room brief and goes straight to the register: Out today / Back in now for each pupil in this lesson.' },
       { label: '📺 Classroom board', jump: 'board', tip: 'Opens the projector-safe Classroom board with timers and scaffolds.' },
       { label: '🃏 Desk cards A–E', jump: 'aid-cards', tip: 'Jumps to printable Card A–E desk scaffolds.' },
       { label: '📷 Visualiser', jump: 'visualiser', tip: 'Opens the zero-driver USB Visualiser / Document Camera.' },
       { label: '👤 Pupil overview ↗', href: 'Pupil_overview.html', tip: 'Opens read-only printable one-page summaries per pupil.' }
     ],
     tools: [
+      { label: '📋 Register', jump: 'register', tip: 'Opens the Room brief and goes straight to the register: Out today / Back in now for each pupil in this lesson.' },
       { label: '🔄 Sync & Backup', jump: 'sync-hub', tip: 'Opens the Offline hub for 3-device sync, safe backups, and vault snapshots.' },
       { label: '📌 Teach today', jump: 'tools-cat:today', tip: 'Filters All tools to everyday teaching tools.' },
       { label: '📈 Reports & Graphs', jump: 'tools-cat:week', tip: 'Filters All tools to graphs, matrix, reports, and Pupil 360°.' },
@@ -54232,7 +54252,7 @@ initPaperworkSection();
   var radarLastRosterSig = '';
   var radarTickHandle = null;
   function readRegStateCached(){
-    var raw = localStorage.getItem(REG_PAUSE_KEY);
+    var raw = localStorage.getItem(REG_KEY);
     if (raw === radarRegRaw) return radarRegObj;
     radarRegRaw = raw;
     radarRegObj = readRegState();
