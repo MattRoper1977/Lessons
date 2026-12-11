@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Build the Pupils' Quiz · Tue 15 Dec P6</title>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--ink:#16202b;--soft:#51606f;--line:#cfd8e3;--a:#0b5cab;--a2:#e6f0fb;--go:#17794a;--go2:#e4f5ec;--warn:#8a5300;--warn2:#fff3d6;--fs:19px}
+body.cream{--bg:#f6efdf;--card:#fffaf0;--line:#dccfb4}
+body.big{--fs:23px}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:var(--fs)/1.45 Verdana,Arial,sans-serif}
+button{font:inherit;cursor:pointer;border-radius:10px;border:2px solid var(--a);background:var(--card);color:var(--a);padding:.35em .8em;min-height:44px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px solid #f0a500;outline-offset:2px}
+button.on{background:var(--a);color:#fff}
+button.go{border-color:var(--go);background:var(--go);color:#fff}
+header{display:flex;flex-wrap:wrap;gap:.5em;align-items:center;padding:.5em .9em;background:var(--card);border-bottom:3px solid var(--a)}
+header h1{font-size:1.25em;margin:0;flex:1 1 14em}
+header .tag{font-size:.8em;color:var(--soft)}
+.tools button{font-size:.8em;padding:.2em .6em}
+nav{display:flex;gap:.4em;padding:.5em .9em;flex-wrap:wrap}
+nav button{flex:1 1 8em;text-align:left;line-height:1.2}
+nav small{display:block;font-size:.72em;opacity:.85}
+main{padding:0 .9em 5em;max-width:1500px;margin:0 auto}
+section{display:none}
+section.show{display:block}
+.grid{display:grid;grid-template-columns:2fr 1fr;gap:.8em;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:.7em 1em;margin:.6em 0}
+.card h2{font-size:1.15em;margin:.1em 0 .4em}
+.do{border-color:var(--go);background:var(--go2)}
+.do h2::before{content:"Pupils do: ";color:var(--go)}
+.adult{border-color:var(--warn);background:var(--warn2);font-size:.88em}
+ol.steps{margin:.2em 0;padding-left:1.4em}
+ol.steps li{margin:.45em 0;font-size:1.08em}
+ul{margin:.2em 0;padding-left:1.2em}
+.timer{font-size:2.6em;font-weight:bold;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:.03em}
+.timer.low{color:#b3261e}
+.trow{display:flex;gap:.4em;justify-content:center;flex-wrap:wrap}
+.jobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:.5em}
+.jobs button{text-align:left;min-height:4.6em}
+.jobs button b{display:block}
+.jobs button span{font-size:.78em}
+.q{border-top:2px dashed var(--line);padding:.5em 0}
+.q:first-of-type{border-top:0}
+.ans{display:none;color:var(--go);font-weight:bold}
+.q.open .ans{display:block}
+table{border-collapse:collapse;width:100%}
+th,td{border:2px solid var(--line);padding:.3em .45em;text-align:left}
+td input{width:100%;font:inherit;border:0;background:transparent;color:inherit;min-height:36px}
+.say{display:flex;gap:.6em;flex-wrap:wrap}
+.say button{flex:1 1 8em;font-size:1.15em;min-height:4em}
+.say b{display:block;font-size:1.5em}
+textarea{width:100%;font:inherit;min-height:3.2em;border:2px solid var(--line);border-radius:8px;background:var(--card);color:inherit}
+.fig{text-align:center}
+.fig svg{max-width:100%;height:auto;max-height:46vh}
+details summary{cursor:pointer;font-weight:bold;min-height:44px;display:flex;align-items:center}
+#calm{position:fixed;inset:0;background:#10202e;color:#e8f1f8;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;z-index:9;font-size:1.3em}
+#calm.show{display:flex}
+#calm .ring{width:9em;height:9em;border-radius:50%;border:.5em solid #7fb6e6;margin:1em;animation:br 8s ease-in-out infinite}
+@keyframes br{0%,100%{transform:scale(.7)}50%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#calm .ring{animation:none}}
+footer{font-size:.75em;color:var(--soft);text-align:center;padding:1em}
+#sheet{display:none}
+@media print{
+ header .tools,nav,main,#calm,footer{display:none!important}
+ body{background:#fff;font-size:12pt}
+ #sheet{display:block;padding:0 6mm}
+ #sheet h1{font-size:16pt;margin:0 0 4mm}
+ #sheet td,#sheet th{border:1px solid #444;padding:2mm}
+ #sheet .line{border-bottom:1px solid #444;height:9mm}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="ttl"></h1>
+  <span class="tag" id="tag"></span>
+  <span class="tools">
+    <button id="bAa" aria-pressed="false">Aa bigger</button>
+    <button id="bCream" aria-pressed="false">Cream page</button>
+    <button id="bCalm">Calm 60 s</button>
+  </span>
+</header>
+<nav id="nav" aria-label="The five beats"></nav>
+<main id="main"></main>
+<div id="calm" role="dialog" aria-label="Calm minute"><div>Breathe with the ring. In as it grows, out as it shrinks.</div><div class="ring"></div><div id="calmT">60</div><button id="calmX">Back to the board</button></div>
+<div id="sheet"></div>
+<footer>Made by Matt · Countdown week · runs offline, nothing is saved or sent · same colour, same page</footer>
+<script>
+"use strict";
+var D={"when": "Tue 15 Dec P6", "group": "★", "subject": "ICT", "title": "Build the Pupils' Quiz", "skill": "Enter, check and test data for a real audience.", "hook": "Thursday's quiz is written by pupils and it runs off the file you build today. If a question is wrong or unclear on the day, that is on the build team.", "targets": ["2 rounds built and tested", "3 rounds built and tested", "4 rounds built and tested"], "spec": "Every question has been read by a second person and the file plays through with no errors.", "kit": ["The page \"Pupils Quiz Builder.html\" open on each computer", "The question slips the adult has already read and passed", "A memory stick or the shared folder for the saved file"], "levels": ["Types in the slips for one round with a partner checking each one against the slip.", "Builds a round alone, then swaps computers and tests someone else's round using the checklist.", "Builds a round, writes five new questions for a round of their own choice, and is the final tester who merges the files."], "safety": "Only slips the adult has passed go in. No questions about anyone in school.", "late": "Be a tester: play a finished round and note anything unclear.", "warm": {"title": "Spot the bad question", "how": "What is wrong with it? Say it to the person next to you, then we share.", "items": [["\"What is the biggest animal?\"", "Unclear: biggest by weight or length? On land or in the sea? A good question has one answer."], ["\"Who won the match on Saturday?\"", "Goes out of date, and which match? A good question still works next week."], ["\"What colour is a polar bear's skin?\" Answer on the slip: white.", "Wrong answer. The fur looks white but the skin is black. Check every answer."]]}, "main": {"title": "enter, check, test, save", "steps": ["Open the Quiz Builder. Type your <b>round name<\/b>.", "For each slip: type the <b>question<\/b>, then the <b>answer<\/b>. Fix spelling. Keep the pupil's idea.", "Swap seats. <b>Check<\/b> your partner's round against the checklist.", "Press <b>Play<\/b> and run the round. Does every answer show properly?", "Press <b>Save quiz file<\/b>. Give the file to the adult."], "rules": ["One clear answer per question.", "No names of people in school.", "A question you cannot check gets left out."], "know": "<p><b>Checklist:<\/b> one answer only · spelled right · still true next week · you checked the answer · you would be happy to be asked it.<\/p>", "early": "Design the title screen wording and the tie-break question (nearest number wins).", "adult": "<p>Read and pass the slips before the lesson. The builder saves one small file; \"Add a file\" merges rounds from different computers. Nothing goes online. If there are few slips, the starter bank in the builder has 20 general questions the team can edit.<\/p>"}, "bank": {"cols": ["Round name", "Questions in", "Checked by", "Plays OK?"], "say": "\"I checked the data by ___.\""}, "next": "Thursday afternoon: your quiz runs for the whole class."};
+var $=function(i){return document.getElementById(i)};
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function list(a,ord){return "<"+(ord?"ol class='steps'":"ul")+">"+a.map(function(x){return "<li>"+x+"</li>"}).join("")+"</"+(ord?"ol":"ul")+">"}
+$("ttl").textContent=D.title;
+$("tag").textContent=D.when+" · "+D.group+" · "+D.subject;
+var BEATS=D.custom?D.custom.map(function(c){return [c.name,c.sub||""]}):[["Arrive","Pick a job"],["Warm-up","On the board, no writing"],["Main challenge",D.title],["Bank it","Result + one photo"],["Your say","Keep, change or bin"]];
+var MIN=D.custom?D.custom.map(function(c){return c.mins}):(D.mins||[3,5,22,6,4]);
+var nav=$("nav"),main=$("main"),secs=[],btns=[],cur=0;
+BEATS.forEach(function(b,i){
+  var bt=el("button",null,(i+1)+" "+esc(b[0])+"<small>"+MIN[i]+" min · "+esc(b[1])+"</small>");
+  bt.onclick=function(){show(i)};nav.appendChild(bt);btns.push(bt);
+  var s=el("section");s.setAttribute("aria-label",b[0]);main.appendChild(s);secs.push(s);
+});
+function show(i){cur=i;secs.forEach(function(s,k){s.classList.toggle("show",k===i)});btns.forEach(function(b,k){b.classList.toggle("on",k===i);b.setAttribute("aria-current",k===i?"step":"false")});setT(MIN[i]*60);window.scrollTo(0,0)}
+/* timer */
+var left=0,tick=null;
+function fmt(s){var m=Math.floor(s/60),r=s%60;return m+":"+(r<10?"0":"")+r}
+function paint(){document.querySelectorAll(".timer").forEach(function(t){t.textContent=fmt(left);t.classList.toggle("low",left<=30&&left>0)})}
+function setT(s){stopT();left=s;paint()}
+function stopT(){if(tick){clearInterval(tick);tick=null}document.querySelectorAll(".tgo").forEach(function(b){b.textContent="Start"})}
+function goT(){if(tick){stopT();return}if(left<=0)return;document.querySelectorAll(".tgo").forEach(function(b){b.textContent="Pause"});tick=setInterval(function(){left--;paint();if(left<=0){stopT()}},1000)}
+function timerCard(extra){var c=el("div","card");c.innerHTML="<div class='timer' aria-live='off'>0:00</div><div class='trow'><button class='tgo go'>Start</button><button class='tre'>Reset</button>"+(extra||[]).map(function(x){return "<button class='tset' data-s='"+x[1]+"'>"+x[0]+"</button>"}).join("")+"</div>";
+  c.querySelector(".tgo").onclick=goT;c.querySelector(".tre").onclick=function(){setT(MIN[cur]*60)};
+  c.querySelectorAll(".tset").forEach(function(b){b.onclick=function(){setT(+b.dataset.s)}});return c}
+function adult(html){var c=el("details","card adult");c.innerHTML="<summary>For the adult (tap to open)</summary>"+html;return c}
+/* custom */
+if(D.custom){D.custom.forEach(function(c,i){var s=secs[i],g=el("div","grid"),L=el("div"),R=el("div");(c.cards||[]).forEach(function(k){var d=el("div","card"+(k.cls?" "+k.cls:""));d.innerHTML="<h2>"+esc(k.h)+"</h2>"+k.html;L.appendChild(d)});R.appendChild(timerCard(c.clocks||[]));(c.side||[]).forEach(function(k){var d=el("div","card"+(k.cls?" "+k.cls:""));d.innerHTML="<h2>"+esc(k.h)+"</h2>"+k.html;R.appendChild(d)});if(c.adult)R.appendChild(adult(c.adult));g.appendChild(L);g.appendChild(R);s.appendChild(g)})}
+else{
+/* 1 arrive */
+(function(){var s=secs[0],g=el("div","grid"),L=el("div"),R=el("div");
+  var c=el("div","card do");c.innerHTML="<h2>pick up a job card</h2><p>The adult shares the jobs out from your preference slips. Jobs swap next lesson. Having no job today is always fine.</p>";
+  var j=el("div","jobs");
+  (D.jobs||[["Host","Reads each step from the board"],["Timekeeper","Starts the clock, calls 1 minute left"],["Kit lead","Gives out and collects the kit"],["Scorer","Writes results in the table"],["Checker","Checks the rules are kept, fairly"]]).forEach(function(x){var b=el("button",null,"<b>"+esc(x[0])+"</b><span>"+esc(x[1])+"</span>");b.setAttribute("aria-pressed","false");b.onclick=function(){var on=b.classList.toggle("on");b.setAttribute("aria-pressed",on)};j.appendChild(b)});
+  c.appendChild(j);L.appendChild(c);
+  var t=el("div","card");t.innerHTML="<h2>Today</h2><p><b>"+esc(D.title)+".</b> "+D.hook+"</p><p><b>Pick today's target</b> (the class chooses one):</p><div class='trow' id='tg'></div><p style='font-size:.85em;color:var(--soft)'>You said, so today: <span id='ys' contenteditable='true' role='textbox' aria-label='You said, so today' style='border-bottom:2px dashed var(--line);min-width:12em;display:inline-block'>"+esc(D.yousaid||"")+"</span></p>";L.appendChild(t);
+  D.targets.forEach(function(x){var b=el("button",null,esc(x));b.setAttribute("aria-pressed","false");b.onclick=function(){t.querySelectorAll("#tg button").forEach(function(o){o.classList.remove("on");o.setAttribute("aria-pressed","false")});b.classList.add("on");b.setAttribute("aria-pressed","true");picked=x};t.querySelector("#tg").appendChild(b)});
+  R.appendChild(timerCard());
+  var k=el("div","card");k.innerHTML="<h2>Kit on the table</h2>"+list(D.kit);R.appendChild(k);
+  R.appendChild(adult("<p><b>Three ways in. You pick for each pupil; give only their own card or instruction.</b></p><ul><li><b>SUPPORTED:</b> "+D.levels[0]+"</li><li><b>GUIDED:</b> "+D.levels[1]+"</li><li><b>INDEPENDENT:</b> "+D.levels[2]+"</li></ul>"+(D.safety?"<p><b>Keep it safe:</b> "+D.safety+"</p>":"")+"<p><b>Always allowed:</b> working solo, the Checker job instead of performing, a calm minute. Nobody is picked on to speak.</p>"+(D.late?"<p><b>Joining late:</b> "+D.late+"</p>":"")));
+  g.appendChild(L);g.appendChild(R);s.appendChild(g)})();
+/* 2 warm-up */
+(function(){var s=secs[1],g=el("div","grid"),L=el("div"),R=el("div");
+  var c=el("div","card do");c.innerHTML="<h2>"+esc(D.warm.title)+"</h2><p>"+D.warm.how+"</p>";
+  D.warm.items.forEach(function(q,i){var d=el("div","q");d.innerHTML="<div><b>"+(i+1)+".</b> "+q[0]+"</div><div class='ans'>"+q[1]+"</div>";var b=el("button",null,"Show");b.onclick=function(){var o=d.classList.toggle("open");b.textContent=o?"Hide":"Show"};d.appendChild(b);c.appendChild(d)});
+  L.appendChild(c);R.appendChild(timerCard());g.appendChild(L);g.appendChild(R);s.appendChild(g)})();
+/* 3 main */
+(function(){var s=secs[2],g=el("div","grid"),L=el("div"),R=el("div");
+  var c=el("div","card do");c.innerHTML="<h2>"+esc(D.main.title)+"</h2>"+list(D.main.steps,true);L.appendChild(c);
+  if(D.main.fig){var f=el("div","card fig",D.main.fig);L.appendChild(f)}
+  if(D.main.rules){var r=el("div","card");r.innerHTML="<h2>Rules the Checker checks</h2>"+list(D.main.rules);L.appendChild(r)}
+  R.appendChild(timerCard(D.main.clocks||[]));
+  if(D.main.know){var k=el("div","card");k.innerHTML="<h2>What you need to know</h2>"+D.main.know;R.appendChild(k)}
+  if(D.main.early){var e=el("div","card");e.innerHTML="<h2>Done early?</h2><p>"+D.main.early+"</p>";R.appendChild(e)}
+  if(D.main.adult)R.appendChild(adult(D.main.adult));
+  g.appendChild(L);g.appendChild(R);s.appendChild(g)})();
+/* 4 bank */
+var resIn=[],picked="",stars=[false,false,false];
+(function(){var s=secs[3],g=el("div","grid"),L=el("div"),R=el("div");
+  var c=el("div","card do");c.innerHTML="<h2>the Scorer fills this in</h2>";
+  var t=el("table"),h="<tr><th>Table or pupil (initials only)</th>";D.bank.cols.forEach(function(x){h+="<th>"+esc(x)+"</th>"});t.innerHTML=h+"</tr>";
+  for(var i=0;i<(D.bank.rows||5);i++){var tr=el("tr"),row=[];for(var k=0;k<=D.bank.cols.length;k++){var td=el("td"),inp=el("input");inp.setAttribute("aria-label",(k?D.bank.cols[k-1]:"Crew")+" row "+(i+1));if(k===0)inp.maxLength=3;td.appendChild(inp);tr.appendChild(td);row.push(inp)}t.appendChild(tr);resIn.push(row)}
+  c.appendChild(t);L.appendChild(c);
+  var p=el("div","card");p.innerHTML="<h2>Stars for the class total (up to 3)</h2><p>It does not matter how many people are in today. Tap each star the room earned.</p><div class='jobs' id='st'></div><p>The Scorer colours today's stars on the Class Total poster.</p>";L.appendChild(p);
+  [["Everyone here had a go",""],["The spec was met",D.spec],["We beat the target we picked",""]].forEach(function(x,i){var b=el("button",null,"<b>\u2605 "+esc(x[0])+"</b><span>"+esc(x[1])+"</span>");b.setAttribute("aria-pressed","false");b.onclick=function(){stars[i]=b.classList.toggle("on");b.setAttribute("aria-pressed",stars[i])};p.querySelector("#st").appendChild(b)});
+  R.appendChild(timerCard());
+  var e=el("div","card");e.innerHTML="<h2>Evidence</h2><p>"+(D.bank.photo||"One photo of the finished work with the result card next to it. Hands and work only, no faces.")+"</p><p><b>Say it:</b> "+D.bank.say+"</p>";R.appendChild(e);
+  g.appendChild(L);g.appendChild(R);s.appendChild(g)})();
+/* 5 say */
+var votes=[0,0,0];
+(function(){var s=secs[4],g=el("div","grid"),L=el("div"),R=el("div");
+  var c=el("div","card do");c.innerHTML="<h2>one tap each on the way out (30 seconds)</h2><p>Was today's challenge a keep, a change or a bin?</p>";
+  var d=el("div","say");["Keep it","Change it","Bin it"].forEach(function(n,i){var b=el("button",null,esc(n)+"<b id='v"+i+"'>0</b>");b.onclick=function(){votes[i]++;$("v"+i).textContent=votes[i]};d.appendChild(b)});c.appendChild(d);
+  var u=el("button",null,"Undo last tap");u.style.marginTop=".5em";u.onclick=function(){for(var i=2;i>=0;i--){if(votes[i]>0&&u.dataset.l==i){votes[i]--;$("v"+i).textContent=votes[i];break}}};
+  d.querySelectorAll("button").forEach(function(b,i){b.addEventListener("click",function(){u.dataset.l=i})});c.appendChild(u);L.appendChild(c);
+  var q=el("div","card");q.innerHTML="<h2>Question Factory</h2><p>"+(D.say||"Know something most people in this room do not? Write one question and its answer on a slip and post it in the box. The adult reads every slip first. The best ones go in the Pupils' Quiz on Thursday.")+"</p>";L.appendChild(q);
+  R.appendChild(timerCard());
+  var a=el("div","card adult");a.innerHTML="<p><b>For the adult.</b> If the class said change, what changed? One line:</p><textarea id='act' aria-label='Action taken'></textarea><p><button id='bPrint' class='go'>Print today's record (1 page)</button></p>";R.appendChild(a);
+  var n=el("div","card");n.innerHTML="<h2>Next time</h2><p>"+D.next+"</p>";R.appendChild(n);
+  g.appendChild(L);g.appendChild(R);s.appendChild(g)})();
+}
+function sheet(){if(D.custom){$("sheet").innerHTML="<h1>"+esc(D.title)+" · "+esc(D.when)+"</h1><p>"+esc(D.skill||"")+"</p><p><b>Notes and action taken:</b></p><div class='line'></div><div class='line'></div><div class='line'></div>";return}var h="<h1>"+esc(D.title)+" · "+esc(D.when)+" · "+esc(D.group)+" "+esc(D.subject)+"</h1><p><b>Skill:</b> "+esc(D.skill)+"</p><table><tr><th>Table or pupil</th>"+D.bank.cols.map(function(x){return "<th>"+esc(x)+"</th>"}).join("")+"</tr>";
+  resIn.forEach(function(r){if(r.some(function(i){return i.value.trim()})){h+="<tr>"+r.map(function(i){return "<td>"+esc(i.value)+"</td>"}).join("")+"</tr>"}});
+  h+="</table><p><b>Target the class picked:</b> "+esc(picked||"____")+" · <b>Stars banked:</b> "+stars.filter(Boolean).length+" of 3 · <b>You said, so today:</b> "+esc($("ys").textContent)+"</p><p><b>Pupil voice:</b> keep "+votes[0]+" · change "+votes[1]+" · bin "+votes[2]+"</p><p><b>Action taken:</b> "+esc($("act").value||"")+"</p><div class='line'></div><p><b>Help level per pupil (adult writes):</b> S = supported, G = guided, I = independent</p><div class='line'></div><div class='line'></div><p>Photo of the work is on the class device. Made by Matt.</p>";
+  $("sheet").innerHTML=h}
+if($("bPrint"))$("bPrint").onclick=function(){sheet();window.print()};
+$("bAa").onclick=function(){var o=document.body.classList.toggle("big");this.setAttribute("aria-pressed",o)};
+$("bCream").onclick=function(){var o=document.body.classList.toggle("cream");this.setAttribute("aria-pressed",o)};
+var cT=null;function calmOff(){$("calm").classList.remove("show");clearInterval(cT)}
+$("bCalm").onclick=function(){var n=60;$("calmT").textContent=n;$("calm").classList.add("show");$("calmX").focus();clearInterval(cT);cT=setInterval(function(){n--;$("calmT").textContent=n;if(n<=0)calmOff()},1000)};
+$("calmX").onclick=calmOff;
+document.addEventListener("keydown",function(e){if(e.key==="Escape")calmOff()});
+if(!D.custom)window.addEventListener("beforeunload",function(e){if(resIn.some(function(r){return r.some(function(i){return i.value})})){e.preventDefault();e.returnValue=""}});
+show(0);
+</script>
+</body>
+</html>
