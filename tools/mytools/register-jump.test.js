@@ -1,4 +1,4 @@
-// Register button in the Quick jump row: on every tab (Now, Day, Pupil aids, All tools), on a laptop and a
+// Register button in the Quick jump row (and the row stays on one line on a laptop): on every tab (Now, Day, Pupil aids, All tools), on a laptop and a
 // phone, one tap opens the Now tab, opens Room brief on Teach & tally and brings the first Out today /
 // Back in now button into view with focus. Tapping it changes no saved data. Fictional data only.
 const { chromium } = require('playwright');
@@ -7,7 +7,7 @@ const TARGET = process.argv[2] ? path.resolve(process.argv[2]) : path.resolve(__
 let fails = 0; const check = (n, ok, got) => { if (!ok) fails++; console.log((ok ? 'PASS ' : 'FAIL ') + n + ' -> ' + JSON.stringify(got).slice(0, 220)); };
 (async () => {
   const b = await chromium.launch(); const errs = [];
-  for (const [w, h] of [[1366, 768], [412, 880]]) {
+  for (const [w, h] of [[1366, 768], [1024, 768], [412, 880]]) {
     const ctx = await b.newContext({ viewport: { width: w, height: h } });
     const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
     // A school day mid-morning (the usual timetable, after mock week).
@@ -27,6 +27,11 @@ let fails = 0; const check = (n, ok, got) => { if (!ok) fails++; console.log((ok
         return { label: c.textContent.trim(), visible: r.width > 0 && r.height > 0 && r.left >= bar.left - 1 && r.right <= Math.min(bar.right, innerWidth) + 1 };
       });
       check(w + ' ' + tab + ': Quick jump has a Register button on screen', !!chip && chip.visible, chip);
+      if (w >= 1024) {
+        const row = await p.evaluate(() => { const bar = document.getElementById('mbmContextBar'); const chips = [...bar.querySelectorAll('.mbm-ctx-chip')];
+          const tops = new Set(chips.map(c => Math.round(c.getBoundingClientRect().top))); return { rows: tops.size, sw: bar.scrollWidth, cw: bar.clientWidth }; });
+        check(w + ' ' + tab + ': Quick jump fits on one line with nothing hidden', row.rows === 1 && row.sw <= row.cw + 1, row);
+      }
       if (!chip) continue;
       const before = await p.evaluate(() => JSON.stringify(Object.keys(localStorage).sort().map(k => { let v = localStorage.getItem(k); if (k === 'mbm_owl_aids_v1') { try { const o = JSON.parse(v); delete o.tab; v = JSON.stringify(o); } catch (e) {} } return [k, v]; })));
       await p.evaluate(() => [...document.querySelectorAll('#mbmContextBar .mbm-ctx-chip')].find(x => /Register$/.test(x.textContent.trim())).click());
