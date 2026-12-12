@@ -303,6 +303,7 @@ footer {
   <section id="panelSpec" role="tabpanel" aria-labelledby="tabBtnSpec">
     <div class="card">
       <h2>Specification points</h2>
+      <p class="hint">These dates come from the timetable. Confirm actual teaching from the lesson record.</p>
       <div class="stats" id="summaryStats"></div>
       <div class="action-row noprint">
         <button type="button" id="btnExportCsv" class="primary">Export coverage.csv</button>
@@ -314,7 +315,7 @@ footer {
       </details>
       <div class="filter-row noprint" id="specFilterRow">
         <button type="button" data-filter="all" aria-pressed="true">All points</button>
-        <button type="button" data-filter="taught" aria-pressed="false">Taught</button>
+        <button type="button" data-filter="taught" aria-pressed="false">Scheduled</button>
         <button type="button" data-filter="partly" aria-pressed="false">Partly</button>
         <button type="button" data-filter="not yet" aria-pressed="false">Not yet</button>
       </div>
@@ -324,7 +325,9 @@ footer {
 
   <section id="panelPupils" role="tabpanel" aria-labelledby="tabBtnPupils" hidden>
     <div class="card">
-      <h2>Missed specification points by pupil</h2>
+      <h2>Staff review by pupil</h2>
+      <a class="btn noprint" href="My_tools.html#start-here">Open Arrival &amp; Starter →</a>
+      <p class="hint">Records below include open learning checks. A lesson link alone cannot confirm absence. Check uncertain lesson codes in My tools before changing the record.</p>
       <p class="hint">Reads <code>tally_record.csv</code> and local device storage (<code>mbm_exit_tally_v1</code>, <code>mbm_catchup_tracker_v1</code>, <code>mbm_pupil_key_v1</code>). Screen labels stay on this device only; every copied list and exported file uses <b>Pupil N</b> only.</p>
       <div class="action-row noprint">
         <label for="showTags" style="display:inline-flex;align-items:center;gap:8px;font-weight:600">Show: <select id="showTags"><option value="initials">Initials</option><option value="first">First name</option><option value="number">Number</option></select></label>
@@ -364,6 +367,55 @@ footer {
     tracker: 'mbm_catchup_tracker_v1',
     covAbsences: 'mbm_coverage_absences_v1'
   };
+  const SLOT_CODES = {"4|LAUNCH|Science|1":"SCI_LAUNCH_A2_W03_L2","4|LAUNCH|Science|2":"SCI_LAUNCH_A2_W03_L3","4|LAUNCH|Science|3":"SCI_LAUNCH_A2_W04_L1","5|LAUNCH|Science|1":"SCI_LAUNCH_A2_W04_L1","5|LAUNCH|Science|2":"SCI_LAUNCH_A2_W04_L2","5|LAUNCH|Science|3":"SCI_LAUNCH_A2_W05_L1","6|LAUNCH|Science|1":"SCI_LAUNCH_A2_W05_L2","6|LAUNCH|Science|2":"SCI_LAUNCH_A2_W05_L3","6|LAUNCH|Science|3":"SCI_LAUNCH_A2_W06_L1","7|LAUNCH|Science|1":"SCI_LAUNCH_A2_W06_L2","7|LAUNCH|Science|2":"SCI_LAUNCH_A2_W06_L3","7|LAUNCH|Science|3":"SCI_LAUNCH_A2_W07_L1"};
+// Shared with the companion page. The two files run independently when offline.
+// Recorded lesson IDs outrank timetable estimates. Do not clear a disputed code.
+function scienceContext(){
+  function stored(key){
+    try { return JSON.parse(localStorage.getItem(key)||'null') || {}; } catch (_) { return {}; }
+  }
+  const term=stored('mbm_term_config_v1'), pack=stored('mbm_term_pack_override_v1');
+  const bySlot=new Map(), tallies=stored('mbm_exit_tally_v1');
+  function add(slot,code) {
+    if (!code) return;
+    if (!bySlot.has(slot)) bySlot.set(slot,new Set());
+    bySlot.get(slot).add(String(code).trim());
+  }
+  Object.values(stored('mbm_qc_queue_v1')).forEach(row=>{
+    const c=row?.c;
+    if (c && (c.path==='LAUNCH'||c.path==='SUMMIT')) add([c.w,c.d,c.p].join('|'),c.code);
+  });
+  Object.entries(tallies).forEach(([k,r])=>{
+    if(r && (r.path==='LAUNCH'||r.path==='SUMMIT')) add(k.split('|').slice(0,3).join('|'),r.code);
+  });
+  return {tallies, bySlot, slots:stored('mbm_subject_queue_v1').slots||{}, term,
+    plan: (!pack.termCode || pack.termCode===(term.termCode||'A2')) && pack.slotCodes || SLOT_CODES};
+}
+function resolveScience(ctx,w,d,per,n,record,lesson){
+  const key=[+w,d,+per].join('|'), tally=ctx.tallies[key+'|'+n] || {};
+  const explicit=[record?.code,tally.code].filter(Boolean).map(x=>String(x).trim());
+  const choices=new Set(explicit.length ? explicit : ctx.bySlot.get(key));
+  const check={code:'',kind:'check'};
+  const result=(code,kind)=> /^SCI_LAUNCH_[A-Z0-9_]+$/.test(code||'') ? {code,kind} : check;
+  if(choices.size>1) return check;
+  if(choices.size===1) return result([...choices][0],'recorded');
+  const lnum=({'Monday|4':1,'Wednesday|2':2,'Friday|4':3})[d+'|'+per] || +lesson;
+  if(!(w>=1 && w<=7 && lnum>=1 && lnum<=3) || (ctx.term.termCode && ctx.term.termCode!=='A2')) return check;
+  const index=['Monday','Tuesday','Wednesday','Thursday','Friday'].indexOf(d);
+  if(index>=0){
+    const day=new Date((ctx.term.w1Monday||'2026-11-02')+'T12:00:00Z');
+    if(!Number.isFinite(+day)) return check;
+    day.setUTCDate(day.getUTCDate()+(+w-1)*7+index);
+    const entry=ctx.slots[day.toISOString().slice(0,10)+'|'+per+'|LAUNCH|Science'];
+    if(entry && entry.src==='off-timetable') return check;
+    if(entry?.code && (entry.src==='manual'||entry.src==='tally')) return result(entry.code,'recorded');
+  }
+  // From 7 December the group can repeat a lesson. The calendar alone is ambiguous.
+  if(+w>=6) return check;
+  const planned=ctx.plan[w+'|LAUNCH|Science|'+lnum] || 'SCI_LAUNCH_A2_W'+String(w).padStart(2,'0')+'_L'+lnum;
+  return result(planned,'planned');
+}
+
   const SLOTS = {
     1: { day: 'Monday', period: 4, offset: 0 },
     2: { day: 'Wednesday', period: 2, offset: 2 },
@@ -400,7 +452,8 @@ footer {
   function safeWriteStorage(key, val) {
     try {
       localStorage.setItem(key, JSON.stringify(val));
-    } catch (e) {}
+      return true;
+    } catch (e) {showStatus('Could not save the coverage change. Check storage and retry.');return false;}
   }
 
   function pad(n) { return String(n).padStart(2, '0'); }
@@ -693,7 +746,7 @@ footer {
     return 'LAUNCH';
   }
 
-  function collectAbsencesForPupil(n) {
+  function collectAbsencesForPupil(n,ctx=scienceContext(),pending=new Set()) {
     const missed = new Map();
     const embedded = (DATA.absences && DATA.absences[String(n)]) || {};
     Object.entries(embedded).forEach(([code, info]) => {
@@ -706,7 +759,7 @@ footer {
     });
 
     // Read mbm_exit_tally_v1 from Quick_capture.html
-    const tallies = safeReadStorage(KEYS.tally, {});
+    const tallies = ctx.tallies;
     Object.entries(tallies).forEach(([k, rec]) => {
       if (!rec || typeof rec !== 'object') return;
       const parts = k.split('|');
@@ -718,7 +771,10 @@ footer {
           ln => SLOTS[ln].day === dName && SLOTS[ln].period === pNum
         );
         if (lnum && w >= 1 && w <= 7) {
-          const code = 'SCI_LAUNCH_A2_W' + pad(w) + '_L' + lnum;
+          if(rec.path && !['LAUNCH','SUMMIT'].includes(rec.path)) return;
+          if(rec.subj && rec.subj!=='Science') return;
+          const {code}=resolveScience(ctx,w,dName,pNum,n,rec,lnum);
+          if(!code){if(rec.state==='absent')pending.add('W'+w+' '+dName+' P'+pNum);return;}
           if (rec.state === 'absent') {
             missed.set(code, {
               code,
@@ -757,8 +813,11 @@ footer {
         ) || (rec.lesson >= 1 && rec.lesson <= 3 ? rec.lesson : null);
         const wNum = Number(wStr);
         if (lnum && wNum >= 1 && wNum <= 7) {
-          const code = 'SCI_LAUNCH_A2_W' + pad(wNum) + '_L' + lnum;
+          if(rec.waived || rec.state==='unchecked')return;
+          const {code}=resolveScience(ctx,wNum,dName,pStr,n,rec,lnum);
+          if(!code){if(!rec.done)pending.add('W'+wNum+' '+dName+' P'+pStr);return;}
           const st = rec.st || rec.state || (rec.done ? 'done' : 'missed');
+          if(st==='unchecked')return;
           if (st !== 'done' && rec.cst !== 'done' && !rec.done) {
             openInTracker.add(code);
             missed.set(code, {
@@ -767,7 +826,7 @@ footer {
               source: 'Catch-up tracker',
               status: 'Needs catch-up'
             });
-          } else if (st === 'done' || rec.cst === 'done' || rec.done) {
+          } else if (!openInTracker.has(code)) {
             missed.delete(code);
           }
         }
@@ -825,7 +884,7 @@ footer {
       const candidateCodes = Array.isArray(sp.candidate_codes) ? sp.candidate_codes : teachCodes;
       const taughtCodes = teachCodes.filter(c => isLessonTaught(c, dateISO));
       let status = 'not yet';
-      let csvTaught = 'no (0/' + teachCodes.length + ' taught by ' + dateISO + ')';
+      let csvTaught = 'no (0/' + teachCodes.length + ' scheduled by ' + dateISO + ')';
       if (teachCodes.length === 0) {
         status = 'not yet';
         if (sp.not_yet_reason === 'file_found_topic_mismatch' && candidateCodes.length) {
@@ -835,10 +894,10 @@ footer {
         }
       } else if (taughtCodes.length === teachCodes.length) {
         status = 'taught';
-        csvTaught = 'yes (' + taughtCodes.length + '/' + teachCodes.length + ' taught by ' + dateISO + ')';
+        csvTaught = 'yes (' + taughtCodes.length + '/' + teachCodes.length + ' scheduled by ' + dateISO + ')';
       } else if (taughtCodes.length > 0) {
         status = 'partly';
-        csvTaught = 'partly (' + taughtCodes.length + '/' + teachCodes.length + ' taught by ' + dateISO + ')';
+        csvTaught = 'partly (' + taughtCodes.length + '/' + teachCodes.length + ' scheduled by ' + dateISO + ')';
       }
       return {
         ...sp,
@@ -871,7 +930,7 @@ footer {
 
   function generateCoverageCsvText(dateISO) {
     const evaluated = evaluateSpecPoints(dateISO);
-    const rows = [['spec point', 'lessons that teach it', 'lesson that assesses it', 'taught yes/no by date run']];
+    const rows = [['spec point', 'lessons that teach it', 'lesson that assesses it', 'scheduled yes/no by date run']];
     evaluated.forEach(r => {
       rows.push([
         r.specPointLabel,
@@ -960,17 +1019,18 @@ footer {
   }
 
   function buildPupilCatchupText(n, evaluated) {
-    const missedMap = collectAbsencesForPupil(n);
+    const pending=new Set(), missedMap = collectAbsencesForPupil(n,scienceContext(),pending);
     const missedCodes = [...missedMap.keys()].sort();
     const lines = [
-      'Catch-up list for Pupil ' + n + ' (' + pupilGroup(n) + ' · Exam science coverage map)',
+      'Private staff review for Pupil ' + n + ' (' + pupilGroup(n) + ' · Exam science coverage map)',
       'Date calculated: ' + activeDateISO
     ];
+    if(pending.size)lines.push('Check lesson in My tools · '+[...pending].join(', '));
     if (!missedCodes.length) {
-      lines.push('No exam science (LAUNCH) lessons recorded as missed for Pupil ' + n + '.');
+      lines.push('No linked Science checks for Pupil ' + n + '.');
       return lines.join('\n');
     }
-    lines.push('Missed lessons (' + missedCodes.length + '):');
+    lines.push('Lessons to review (' + missedCodes.length + ')');
     missedCodes.forEach(code => {
       const l = DATA.lessons[code] || {};
       const info = missedMap.get(code) || {};
@@ -979,14 +1039,14 @@ footer {
       const safeNote = redactNote(info.note || '');
       lines.push('- ' + code + (l.date ? ' (' + l.date + ')' : '') + ': ' + (l.title || 'Science lesson') + ' -> Sheet: ' + sheet + ' [' + folder + ']' + (safeNote ? ' · Note: ' + safeNote : ''));
     });
-    lines.push('Specification points missed through absence:');
+    lines.push('Specification points to review');
     evaluated.forEach(sp => {
       const missedForSp = sp.teachCodes.filter(c => missedMap.has(c));
       const missedAssess = sp.assessCodes.filter(c => missedMap.has(c));
       if (missedForSp.length || missedAssess.length) {
         const tag = missedForSp.length === sp.teachCodes.length && sp.teachCodes.length > 0
-          ? 'all teaching lessons missed'
-          : (missedForSp.length > 0 ? (missedForSp.length + '/' + sp.teachCodes.length + ' teaching lessons missed') : 'assessment lesson missed');
+          ? 'all teaching lessons flagged'
+          : (missedForSp.length > 0 ? (missedForSp.length + '/' + sp.teachCodes.length + ' teaching lessons flagged') : 'assessment lesson flagged');
         lines.push('* ' + sp.specPointLabel + ' [' + tag + ': ' + missedForSp.concat(missedAssess).join(', ') + ']');
       }
     });
@@ -1023,9 +1083,9 @@ footer {
     const statsBox = $('summaryStats');
     statsBox.replaceChildren();
     [
-      ['Taught', counts.taught, 'All lessons taught by date'],
-      ['Partly', counts.partly, 'Some lessons taught by date'],
-      ['Not yet', counts['not yet'], 'Future or untaught points'],
+      ['Scheduled', counts.taught, 'All lessons scheduled by date'],
+      ['Partly', counts.partly, 'Some lessons scheduled by date'],
+      ['Not yet', counts['not yet'], 'No scheduled date reached'],
       ['Scheme gaps', counts.gap, 'Points with no lesson in set']
     ].forEach(([label, num, desc]) => {
       const card = el('div', { class: 'stat' });
@@ -1042,7 +1102,7 @@ footer {
       const head = el('div', { class: 'spec-head' });
       head.append(el('h3', {}, r.specPointLabel));
       const badgeClass = r.teachCodes.length === 0 ? 'gap' : (r.status === 'not yet' ? 'not-yet' : r.status);
-      const badgeText = r.teachCodes.length === 0 ? 'Not yet (no lesson)' : (r.status.charAt(0).toUpperCase() + r.status.slice(1));
+      const badgeText = r.teachCodes.length === 0 ? 'Not yet (no lesson)' : r.status==='taught' ? 'Scheduled' : (r.status.charAt(0).toUpperCase() + r.status.slice(1));
       head.append(el('span', { class: 'badge ' + badgeClass }, badgeText));
       card.append(head);
       card.append(el('p', { class: 'hint' }, r.topic + ' · Scheme outcome: ' + r.sow_outcome));
@@ -1056,7 +1116,7 @@ footer {
         r.teachCodes.forEach(c => {
           const l = DATA.lessons[c] || {};
           const done = isLessonTaught(c, activeDateISO);
-          pills.append(el('span', { class: 'pill' + (done ? ' done' : '') }, c + (l.date ? ' (' + l.date + (done ? ' · taught' : ' · not yet') + ')' : '')));
+          pills.append(el('span', { class: 'pill' + (done ? ' done' : '') }, c + (l.date ? ' (' + l.date + (done ? ' · scheduled' : ' · not yet') + ')' : '')));
         });
         teachRow.append(pills);
       }
@@ -1081,22 +1141,24 @@ footer {
     $('btnFilterAllPupils').textContent = 'All pupils (Pupil 1 to Pupil ' + maxP + ')';
     const pupilOrder = showAllPupils ? allNums : launchNums;
 
+    const ctx=scienceContext();
     pupilOrder.forEach(n => {
-      const missedMap = collectAbsencesForPupil(n);
+      const pending=new Set(), missedMap = collectAbsencesForPupil(n,ctx,pending);
       const missedCodes = [...missedMap.keys()].sort();
-      const card = el('article', { class: 'card pupil-card' + (missedCodes.length ? ' has-missed' : ''), 'data-pupil': 'Pupil ' + n });
+      const card = el('article', { class: 'card pupil-card' + (missedCodes.length||pending.size ? ' has-missed' : ''), 'data-pupil': 'Pupil ' + n });
       const head = el('div', { class: 'spec-head' });
       head.append(
         pupilHeadingNode(n),
-        el('span', { class: 'badge ' + (missedCodes.length ? 'partly' : 'taught') },
-           pupilGroup(n) + ' · ' + (missedCodes.length ? (missedCodes.length + ' lesson(s) missed') : 'No missed lessons'))
+        el('span', { class: 'badge ' + (missedCodes.length||pending.size ? 'partly' : 'taught') },
+           pupilGroup(n) + ' · ' + (missedCodes.length ? (missedCodes.length + ' linked lesson(s)') : pending.size ? 'Check lesson' : 'No open checks'))
       );
       card.append(head);
 
+      if(pending.size)card.append(el('p',{class:'pending-lessons'},'Check lesson in My tools · '+[...pending].join(', ')));
       if (!missedCodes.length) {
-        card.append(el('p', { class: 'hint' }, 'No LAUNCH Science absences recorded for Pupil ' + n + '.'));
+        if(!pending.size)card.append(el('p',{class:'hint'},'No linked Science checks for Pupil '+n+'.'));
       } else {
-        card.append(el('p', {}, 'Missed lessons: ' + missedCodes.join(', ')));
+        card.append(el('p', {}, 'Lessons to review · ' + missedCodes.join(', ')));
         const ul = el('ul', { class: 'missed-list' });
         evaluated.forEach(sp => {
           const missedTeach = sp.teachCodes.filter(c => missedMap.has(c));
@@ -1109,7 +1171,7 @@ footer {
             }).join('; ');
             li.append(
               el('strong', {}, sp.specPointLabel),
-              document.createTextNode(' — missed via ' + codesStr)
+              document.createTextNode(' — check ' + codesStr)
             );
             ul.append(li);
           }
@@ -1118,9 +1180,9 @@ footer {
       }
 
       const actions = el('div', { class: 'action-row' });
-      const copyBtn = el('button', { type: 'button', class: 'primary', 'data-copy-pupil': n }, 'Copy catch-up list (Pupil ' + n + ')');
+      const copyBtn = el('button', { type: 'button', class: 'primary', 'data-copy-pupil': n }, 'Copy staff review (Pupil ' + n + ')');
       copyBtn.onclick = () => copyPlainText(buildPupilCatchupText(n, evaluated), 'catch-up list for Pupil ' + n);
-      const shareBtn = el('button', { type: 'button' }, 'Share / save catch-up file');
+      const shareBtn = el('button', { type: 'button' }, 'Share / save staff review');
       shareBtn.onclick = () => {
         const stamp = activeDateISO.replace(/-/g, '');
         const txt = buildPupilCatchupText(n, evaluated) + '\r\n';
@@ -1254,7 +1316,8 @@ footer {
     if (!f) return;
     try {
       const raw = (await f.text()).replace(/^\uFEFF/, '');
-      let count = 0;
+      let count = 0, unresolved = 0;
+      const ctx=scienceContext();
       if (f.name.toLowerCase().endsWith('.json')) {
         const data = JSON.parse(raw);
         const marks = data.marks || data;
@@ -1275,10 +1338,11 @@ footer {
           const n = resolvePupilNumber(pupStr);
           const w = Number(wStr);
           if (normPath === 'LAUNCH' && String(subjStr).toLowerCase() === 'science' && n >= 1 && n <= 20 && w >= 1 && w <= 7) {
-            const lnum = Object.keys(SLOTS).find(ln => SLOTS[ln].day === dName && SLOTS[ln].period === Number(pStr)) || (v.lesson >= 1 && v.lesson <= 3 ? v.lesson : 1);
-            const code = 'SCI_LAUNCH_A2_W' + pad(w) + '_L' + lnum;
+            const lnum = Object.keys(SLOTS).find(ln => SLOTS[ln].day === dName && SLOTS[ln].period === Number(pStr)) || (v.lesson >= 1 && v.lesson <= 3 ? v.lesson : null);
+            const {code}=resolveScience(ctx,w,dName,pStr,n,v,lnum);
+            if(!code){unresolved++;return;}
             const st = v.st || v.state || (v.done ? 'done' : 'missed');
-            if (st !== 'done' && v.cst !== 'done' && !v.done) {
+            if (['missed','absent','partial','more'].includes(st) && v.cst !== 'done' && !v.done && !v.waived) {
               if (!customAbsences[String(n)]) customAbsences[String(n)] = {};
               customAbsences[String(n)][code] = { code, note: redactNote(v.note || ''), source: f.name, status: 'Needs catch-up' };
               count++;
@@ -1296,10 +1360,14 @@ footer {
             const n = resolvePupilNumber(row.pupil || '');
             if (n < 1 || n > 20) continue;
             let code = String(row.code || row.lesson || '').toUpperCase();
+            if (row.code && !code.startsWith('SCI_LAUNCH_')) continue;
             if (!code.startsWith('SCI_LAUNCH_') && String(row.pathway || '').toUpperCase() === 'LAUNCH' && String(row.subject || '').toLowerCase() === 'science') {
               const w = Number((String(row.week || '').match(/(\d)/) || [])[1] || 0);
               const l = Number((String(row.lesson || '').match(/(\d)/) || [])[1] || 0);
-              if (w >= 1 && w <= 7 && l >= 1 && l <= 3) code = 'SCI_LAUNCH_A2_W' + pad(w) + '_L' + l;
+              if (w >= 1 && w <= 7 && l >= 1 && l <= 3) {
+                code=resolveScience(ctx,w,row.day||SLOTS[l].day,row.period||SLOTS[l].period,n,{},l).code;
+                if(!code){unresolved++;continue;}
+              }
             }
             if (!code.startsWith('SCI_LAUNCH_')) continue;
             const st = String(row.state || row.status || '').toLowerCase();
@@ -1313,8 +1381,8 @@ footer {
           }
         }
       }
-      safeWriteStorage(KEYS.covAbsences, customAbsences);
-      showStatus('Loaded ' + count + ' LAUNCH Science absence record(s) from ' + f.name + '.');
+      if(!safeWriteStorage(KEYS.covAbsences, customAbsences)){renderAll();return;}
+      showStatus('Loaded ' + count + ' LAUNCH Science absence record(s) from ' + f.name + '.' + (unresolved?' Check '+unresolved+' unmatched lesson(s) in My tools.':''));
       renderAll();
     } catch (err) {
       showStatus('Could not read file: ' + f.name);

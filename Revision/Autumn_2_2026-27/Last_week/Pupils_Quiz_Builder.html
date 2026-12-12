@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Pupils' Quiz Builder</title>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--ink:#16202b;--soft:#51606f;--line:#cfd8e3;--a:#0b5cab;--go:#17794a;--go2:#e4f5ec;--bad:#b3261e;--fs:19px}
+body.cream{--bg:#f6efdf;--card:#fffaf0;--line:#dccfb4}
+body.big{--fs:23px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.45 Verdana,Arial,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:.5em;align-items:center;padding:.5em .9em;background:var(--card);border-bottom:3px solid var(--a)}
+header h1{font-size:1.25em;margin:0;flex:1 1 12em}
+button,.fbtn{font:inherit;cursor:pointer;border-radius:10px;border:2px solid var(--a);background:var(--card);color:var(--a);padding:.35em .8em;min-height:44px;display:inline-flex;align-items:center}
+button.go{background:var(--go);border-color:var(--go);color:#fff}
+button.del{border-color:var(--bad);color:var(--bad)}
+button:focus-visible,input:focus-visible,.fbtn:focus-within{outline:4px solid #f0a500;outline-offset:2px}
+main{max-width:1200px;margin:0 auto;padding:.6em .9em 4em}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:.7em 1em;margin:.6em 0}
+.row{display:flex;gap:.5em;flex-wrap:wrap;align-items:center;margin:.35em 0}
+input[type=text]{font:inherit;flex:1 1 12em;min-height:44px;border:2px solid var(--line);border-radius:8px;padding:.2em .5em;background:var(--card);color:inherit}
+label{font-size:.85em;color:var(--soft);flex:0 0 5.5em}
+.round h2{margin:.1em 0;font-size:1.1em;flex:1}
+.qrow{border-top:2px dashed var(--line);padding:.4em 0}
+.qn{flex:0 0 2em;font-weight:bold}
+#play{display:none}
+#play.show{display:block}
+#edit.hide{display:none}
+#pq{font-size:1.9em;min-height:4em;margin:.4em 0}
+#pa{font-size:1.7em;color:var(--go);font-weight:bold;min-height:2em;visibility:hidden}
+#pa.show{visibility:visible}
+#pr{color:var(--soft)}
+.msg{color:var(--go);font-weight:bold;min-height:1.4em}
+.small{font-size:.85em;color:var(--soft)}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Pupils' Quiz Builder</h1>
+  <button id="bAa" aria-pressed="false">Aa bigger</button>
+  <button id="bCream" aria-pressed="false">Cream page</button>
+  <button id="bMode" class="go">Play the quiz</button>
+</header>
+<main>
+<div id="edit">
+  <div class="card">
+    <p><b>Build team checklist.</b> One clear answer · spelled right · still true next week · you checked the answer · no names of people in school.</p>
+    <div class="row">
+      <button id="bAddR" class="go">+ New round</button>
+      <button id="bSave">Save quiz file</button>
+      <label class="fbtn" style="flex:0 0 auto;font-size:1em;color:var(--a)">Open a file<input type="file" id="fOpen" accept=".json,application/json"></label>
+      <label class="fbtn" style="flex:0 0 auto;font-size:1em;color:var(--a)">Add a file (merge)<input type="file" id="fAdd" accept=".json,application/json"></label>
+      <button id="bBank">Add the starter round</button>
+    </div>
+    <div class="msg" id="msg" role="status"></div>
+    <p class="small">Nothing is saved until you press <b>Save quiz file</b>. The file stays on this computer or your memory stick. Nothing goes online.</p>
+  </div>
+  <div id="rounds"></div>
+</div>
+<div id="play" class="card">
+  <div class="row"><span id="pr"></span></div>
+  <div id="pq" aria-live="polite"></div>
+  <div id="pa"></div>
+  <div class="row">
+    <button id="bPrev">Back</button>
+    <button id="bShow" class="go">Show answer</button>
+    <button id="bNext" class="go">Next question</button>
+  </div>
+  <p class="small">Boards up together before the answer is shown. If it is your question, sit it out and take a point for writing it.</p>
+</div>
+</main>
+<script>
+"use strict";
+var Q={title:"Pupils' Quiz",rounds:[]};
+var BANK={name:"Starter round (edit or delete these)",qs:[
+["How many arms does a snowflake usually have?","Six"],
+["Which planet is closest to the Sun?","Mercury"],
+["What gas do plants take in from the air to make food?","Carbon dioxide"],
+["How many minutes are there in two and a half hours?","150"],
+["Which is the largest ocean on Earth?","The Pacific"],
+["What is frozen water called?","Ice"],
+["How many sides does a hexagon have?","Six"],
+["What is the hardest natural material?","Diamond"],
+["Which organ pumps blood around the body?","The heart"],
+["What do you call an animal that eats only plants?","A herbivore"],
+["How many players are on the pitch for one football team at kick-off?","Eleven"],
+["What is the boiling point of water at sea level, in degrees Celsius?","100"],
+["Which month has the shortest day of the year in the UK?","December"],
+["What is 15% of 200?","30"],
+["How many strings does a standard guitar have?","Six"],
+["Which force pulls objects towards the centre of the Earth?","Gravity"],
+["What colour do you get when you mix blue and yellow paint?","Green"],
+["How many days are there in a leap year?","366"],
+["What is the chemical symbol for water?","H2O"],
+["Tie-break: how many bones are in an adult human body? Nearest wins.","206"]]};
+var $=function(i){return document.getElementById(i)};
+function el(t,c){var e=document.createElement(t);if(c)e.className=c;return e}
+function say(m){$("msg").textContent=m;setTimeout(function(){if($("msg").textContent===m)$("msg").textContent=""},4000)}
+function draw(){
+  var box=$("rounds");box.textContent="";
+  Q.rounds.forEach(function(r,ri){
+    var c=el("div","card round");
+    var top=el("div","row");var lab=el("label");lab.textContent="Round "+(ri+1);lab.htmlFor="rn"+ri;
+    var name=el("input");name.type="text";name.id="rn"+ri;name.value=r.name;name.maxLength=60;name.oninput=function(){r.name=name.value};
+    var del=el("button","del");del.textContent="Delete round";del.onclick=function(){if(confirm("Delete this whole round?")){Q.rounds.splice(ri,1);draw()}};
+    top.appendChild(lab);top.appendChild(name);top.appendChild(del);c.appendChild(top);
+    r.qs.forEach(function(q,qi){
+      var w=el("div","qrow");
+      var a=el("div","row"),n=el("span","qn");n.textContent=(qi+1)+".";
+      var qi1=el("input");qi1.type="text";qi1.value=q[0];qi1.maxLength=200;qi1.setAttribute("aria-label","Round "+(ri+1)+" question "+(qi+1));qi1.placeholder="Question";qi1.oninput=function(){q[0]=qi1.value};
+      a.appendChild(n);a.appendChild(qi1);
+      var b=el("div","row"),sp=el("span","qn");sp.textContent="";
+      var ai=el("input");ai.type="text";ai.value=q[1];ai.maxLength=120;ai.setAttribute("aria-label","Round "+(ri+1)+" answer "+(qi+1));ai.placeholder="Answer";ai.oninput=function(){q[1]=ai.value};
+      var x=el("button","del");x.textContent="Remove";x.onclick=function(){r.qs.splice(qi,1);draw()};
+      b.appendChild(sp);b.appendChild(ai);b.appendChild(x);
+      w.appendChild(a);w.appendChild(b);c.appendChild(w);
+    });
+    var add=el("button");add.textContent="+ Question";add.onclick=function(){r.qs.push(["",""]);draw();var ins=c.querySelectorAll("input[placeholder=Question]");ins[ins.length-1].focus()};
+    c.appendChild(add);box.appendChild(c);
+  });
+  if(!Q.rounds.length){var e=el("div","card");e.textContent="No rounds yet. Press \"+ New round\" to start, or \"Open a file\".";box.appendChild(e)}
+}
+function clean(o){var out={title:"Pupils' Quiz",rounds:[]};if(!o||!Array.isArray(o.rounds))throw new Error("not a quiz file");
+  o.rounds.slice(0,20).forEach(function(r){var R={name:String(r.name||"Round").slice(0,60),qs:[]};(Array.isArray(r.qs)?r.qs:[]).slice(0,40).forEach(function(q){if(Array.isArray(q))R.qs.push([String(q[0]||"").slice(0,200),String(q[1]||"").slice(0,120)])});out.rounds.push(R)});return out}
+function readFile(inp,merge){var f=inp.files[0];if(!f)return;var fr=new FileReader();fr.onload=function(){try{var o=clean(JSON.parse(fr.result));if(merge){Q.rounds=Q.rounds.concat(o.rounds);say("Added "+o.rounds.length+" round(s).")}else{Q=o;say("Opened "+o.rounds.length+" round(s).")}draw()}catch(e){say("That is not a quiz file.")}inp.value=""};fr.readAsText(f)}
+$("fOpen").onchange=function(){readFile(this,false)};
+$("fAdd").onchange=function(){readFile(this,true)};
+$("bAddR").onclick=function(){Q.rounds.push({name:"Round "+(Q.rounds.length+1),qs:[["",""]]});draw()};
+$("bBank").onclick=function(){Q.rounds.push({name:BANK.name,qs:BANK.qs.map(function(q){return q.slice()})});draw();say("Starter round added.")};
+$("bSave").onclick=function(){var blob=new Blob([JSON.stringify(Q,null,1)],{type:"application/json"});var a=el("a");a.href=URL.createObjectURL(blob);a.download="pupils_quiz.json";document.body.appendChild(a);a.click();a.remove();dirty=false;say("Saved as pupils_quiz.json in Downloads.")};
+var dirty=false;document.addEventListener("input",function(){dirty=true});
+window.addEventListener("beforeunload",function(e){if(dirty){e.preventDefault();e.returnValue=""}});
+/* play */
+var flat=[],pi=0;
+function build(){flat=[];Q.rounds.forEach(function(r,ri){r.qs.forEach(function(q,qi){if(q[0].trim())flat.push({r:r.name,ri:ri,n:qi+1,of:r.qs.length,q:q[0],a:q[1]})})})}
+function showQ(){var x=flat[pi];if(!x){$("pr").textContent="";$("pq").textContent="No questions yet. Go back and add some.";$("pa").textContent="";return}
+  $("pr").textContent=x.r+" · question "+x.n+" of "+x.of+" · "+(pi+1)+" of "+flat.length+" in all";$("pq").textContent=x.q;$("pa").textContent=x.a||"(no answer typed)";$("pa").classList.remove("show")}
+$("bShow").onclick=function(){$("pa").classList.add("show")};
+$("bNext").onclick=function(){if(pi<flat.length-1){pi++;showQ()}else{$("pr").textContent="That is the end of the quiz.";$("pq").textContent="Scores in. Thank the question writers.";$("pa").classList.remove("show")}};
+$("bPrev").onclick=function(){if(pi>0){pi--;showQ()}};
+$("bMode").onclick=function(){var on=$("play").classList.toggle("show");$("edit").classList.toggle("hide",on);this.textContent=on?"Back to building":"Play the quiz";if(on){build();pi=0;showQ();$("bShow").focus()}};
+$("bAa").onclick=function(){var o=document.body.classList.toggle("big");this.setAttribute("aria-pressed",o)};
+$("bCream").onclick=function(){var o=document.body.classList.toggle("cream");this.setAttribute("aria-pressed",o)};
+document.addEventListener("keydown",function(e){if(!$("play").classList.contains("show"))return;if(e.key==="ArrowRight")$("bNext").click();if(e.key==="ArrowLeft")$("bPrev").click();if(e.key===" "&&e.target.tagName!=="BUTTON"){e.preventDefault();$("bShow").click()}});
+draw();
+</script>
+</body>
+</html>
