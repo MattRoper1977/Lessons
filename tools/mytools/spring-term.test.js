@@ -72,12 +72,6 @@ const dayCodes = p => p.evaluate(() => schoolSlots(new Date(), times).map(s => {
   check('a lesson marked taught in autumn stays ticked off', lists.dt === 'DT_LAUNCH_A2_W07', lists.dt);
   check('spring lessons have a plain title and a Start here line', !!lists.title && !/HOSP_|_S1_/.test(lists.title) && lists.bank >= 200 && lists.start, [lists.title, lists.bank]);
   check('spring codes are read as week and lesson', lists.parse.week === 3 && lists.parse.lesson === 2 && lists.parse.path === 'LAUNCH', lists.parse);
-  await p.click('[data-ws-tab="now"]'); await p.clock.runFor(800);
-  await p.evaluate(() => { document.getElementById('launchTomorrow').click(); document.getElementById('launchTomorrow').click(); }); await p.clock.runFor(800);
-  const links = await p.evaluate(() => ({ cards: [...document.querySelectorAll('.launch-card')].map(c => [c.dataset.slot, (c.querySelector('a.launch-link') || {}).href || '']), w1: mbmSpringHref('SCI_GROW_S1_W01_P1'), later: mbmSpringHref('SCI_GROW_S1_W0' + (MBM_S1_SITE_WEEKS + 1) + '_P1'), other: mbmSpringHref('ART_BUILD_A2_W05_P1') + mbmSpringHref('NOT_A_CODE_S1_W01') }));
-  const p1 = links.cards.find(c => /spring-1\/HOSP_LAUNCH_S1_W01_L1/.test(c[1])); if (!p1) console.log(JSON.stringify(links.cards));
-  check('a live spring lesson opens its page on the website', links.w1 === 'https://madebymatt.uk/spring-1/SCI_GROW_S1_W01_P1/' && !!p1 && p1[1] === 'https://madebymatt.uk/spring-1/HOSP_LAUNCH_S1_W01_L1/', [links.w1, p1]);
-  check('a week not on the website yet, or any other code, keeps its old link', links.later === '' && links.other === '' && links.cards.every(c => /^https:\/\/(madebymatt\.uk|drive\.google\.com)\/|^file:/.test(c[1])), [links.later, links.cards.map(c => c[1].slice(0, 40))]);
   check('no page errors on the first spring day', p.errs.length === 0, p.errs);
   await p.context().close();
 

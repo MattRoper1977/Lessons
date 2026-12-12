@@ -6551,6 +6551,36 @@ function mbmSpringHref(code){
   var m = /_S1_W0*(\d+)(?:_[LP]\d+)?$/.exec(String(code || ''));
   return m && +m[1] >= 1 && +m[1] <= MBM_S1_SITE_WEEKS && Object.hasOwn(MBM_S1_BANK, code) ? 'https://madebymatt.uk/spring-1/' + encodeURIComponent(code) + '/' : '';
 }
+/* The adapted work for a spring lesson (give-out cards for each level, quick start card, staff sheet saying who gets
+   which card) is filed in the lessons Drive, one folder per unit. These are folder ids only: nothing about a pupil. */
+var MBM_S1_DRIVE = { f02: '1C0acgzVdCra9wytNCJh9DLO4Bs-AnRK-', f03: '1ZjSripk2Fwsf7mb_ac-DDq7ISqgNWEhu',
+  s1: { HOSP_LAUNCH: '1ks9A2oZM-gaRkjbKEjj0FY10FUipxHeB', SCI_GROW: '1ugEv6MPGgGJF9wROsZvacmYygrT-Ltc-', SCI_BUILD: '1mFsgi5pBjA1MKIibVMmNfKckau0Y0TKw',
+    ART_BUILD: '1x4axUGZ7LfykATMr53GNO7NvxEu53N_q', ART_GROW: '1rzoHvbK_ooN0z0onx4Ohj799sn1gK4te', HUM_LAUNCH: '1bahbOlRENjnzGDouyX8zCnxCpOTnyKTx',
+    CAREERS_BUILD: '1TUykGq9kC8cLAeZ01k-SEBWuGK_up6ZJ', ICT_LAUNCH: '1OeUH4U5pJSEqzAK1sTouSQSoNOBFWeaA', RSHE_BUILD: '1tyV5TjV2hV86yfCNwhWzWvfbLQk53e3J',
+    PSHE_GROW: '1Vbb3GSdkXV_cazoflYh5tONCryRegNda', DT_LAUNCH: '1V6DOP55P0ePAUTkrwrUNavdMmvI5v3qT', HUM_BUILD: '10es_rdFf51cC92CBGKdOXSTJ6zql3IA5',
+    RSE_LAUNCH: '1ry0WQEtfv0M6nGijyHye-3TwZ1966Fr4', CHALLENGE_ALL: '1q-Hnfj5eHNrk9lCq3Gp7LE_0ZScCGquh', CAREERS_LAUNCH: '1oH5J5Dped4TWWhHEXddORhh25hXtXwbU',
+    HUM_GROW: '1gEc3UvehKIzP8aJn0d8lVy_U7joVNtnB' },
+  a2: { ART_BUILD: '1R9uaFZdambi6hA3i3-Znv4TtPTPpYLid', ART_GROW: '1GCdpojIOoK3uVd5XRAKlb2mSCWDvrLyo', BUILD_RE: '18Vto4Qrni5EpC0pjCcKb6sivqawOKzyP',
+    CAREERS_BUILD: '1aEMCzbUUTjinCMNIDhu5uRqx7gE60GBE', CAREERS_LAUNCH: '1-2_QARj3HrICEjwEWMGO2IiI1EmarzH7', COMMUNITY: '1ZI16cvovkg9Opl7xg4BoxrqfIgqEeeyz',
+    DT_LAUNCH: '17T5JaWk--jz5Nb8tRhNlMxfST1lACn7v', GROW_RE: '1cZaX8aq2IY1L8Wa522Ql6YkL6Ji21QwF', GROW_SCI: '1LUBQL9rIhjqyOhka6ZqN3bvJhHBHtfGA',
+    HUM_BUILD: '1JL5RVar-888qQOJZsDez_DoF6kDTaLo3', HUM_GROW: '1LBz0_FCs6O-INfqtHRCHk5vn5Lxb6KVo', HUM_LAUNCH: '1b0Fdkj3u9W_2tuRHIEAQJocmTmfEjOyc',
+    ICT_LAUNCH: '10EPNEjPQmwpPYwZls8uMgGM01LArHdKy', PSHE_GROW: '1iNHgRCdiBI-wI8Itxsu7C-NQsi6ht7N0', RSE_LAUNCH: '1FxnuFIuEYKJDuqz5HHyLvn0AJh3VLtHj',
+    RSHE_BUILD: '116zf2UftUfNHnfor-MkXzQR1_0mzaVDk', SCI_BUILD: '1c2U5hUGY0OvByvIF5dj-5uKBhsofXe62', SCI_LAUNCH: '1BpSN26cn_ZlgceU5-9ddFXCmxQXOwd40',
+    VOC_BUILD: '1_wPWfaIOHrvvtgFboAFupw9vQxCXoUaq', VOC_LAUNCH_HOSP: '1XKWzeBP2dnIozJ2FehviqZvHNvjwkZ1r' } };
+function mbmSpringWorkHref(code){
+  var c = String(code || ''), m = /^([A-Z]+(?:_[A-Z]+)*)_(A2|S1)_W0*(\d+)(?:_([LP])0*(\d+))?$/.exec(c);
+  if (!m || !Object.hasOwn(MBM_S1_BANK, c)) return '';
+  var unit = m[1], w = +m[3], n = +(m[5] || 1), id = '';
+  if (m[2] === 'A2') id = MBM_S1_DRIVE.a2[unit] || '';
+  else if (unit === 'SCI_GROW') id = w === 1 ? MBM_S1_DRIVE.s1.SCI_GROW : MBM_S1_DRIVE.f02;
+  else if (unit === 'SCI_BUILD') id = (w === 1 || (w === 2 && m[4] === 'P' && n === 2)) ? MBM_S1_DRIVE.s1.SCI_BUILD : MBM_S1_DRIVE.f02;
+  else if (unit === 'SCI_LAUNCH') id = w === 1 ? MBM_S1_DRIVE.f03 : MBM_S1_DRIVE.f02;
+  else if (unit === 'RSE_LAUNCH') id = (w === 4 || w === 5) ? MBM_S1_DRIVE.f02 : MBM_S1_DRIVE.s1.RSE_LAUNCH;
+  else if (unit === 'VOC_BUILD') id = MBM_S1_DRIVE.f02;
+  else if (unit === 'BUILD_RE' || unit === 'GROW_RE' || unit === 'COMMUNITY_GROW') id = MBM_S1_DRIVE.f03;
+  else id = MBM_S1_DRIVE.s1[unit] || '';
+  return id ? 'https://drive.google.com/drive/folders/' + id : '';
+}
 var QQ_BASE = null;
 function mbmApplyTermData(){
   try {
@@ -17883,7 +17913,8 @@ function initDayLauncher() {
     const file = lessonFiles[fileCode(code)];
     const slotPreloadKey = slot.w + '|' + path + '|' + slot.subject + '|' + (slot.lessonNum || 1);
     const driveFallback = (typeof getPreloadMap === 'function' ? getPreloadMap()[slotPreloadKey] : '') || 'https://drive.google.com/drive/folders/15p2-m_HWjQPRGt2SUHHrW5NlVy2FpB9I';
-    const href = file ? '../../' + file.split('/').map(encodeURIComponent).join('/') : (mbmSpringHref(code) || driveFallback);
+    const work = termCfg.termCode === 'S1' ? mbmSpringWorkHref(code) : '';
+    const href = file ? '../../' + file.split('/').map(encodeURIComponent).join('/') : (mbmSpringHref(code) || work || driveFallback);
     const groups = slot.path === 'ALL' ? Object.keys(roster.groups) : [path];
     const adapted = [];
     const missedN = [], owedN = [], skip = [];
@@ -17945,8 +17976,10 @@ function initDayLauncher() {
     const owed = [...new Set(owedN)].filter(n => !skipSet.has(n)).sort((a, b) => a - b).map(n => owedMap.get(n));
     const held = [...new Set(heldN)].sort((a, b) => a - b).map(n => boardTag(n, roster));
     const packPath = slot.path === 'ALL' ? path : undefined;
-    const packHref = href ? href + packHash({ path: packPath, skip, cu }) : '';
-    return { path, code, file, href, groups, adapted, missed, owed, held, skip, cu, packHref };
+    // A spring lesson's adapted work is its Drive folder (cards for each level, quick start card, staff sheet).
+    const springWork = !file && !!work;
+    const packHref = springWork ? work : (href ? href + packHash({ path: packPath, skip, cu }) : '');
+    return { path, code, file, href, groups, adapted, missed, owed, held, skip, cu, packHref, work, packLabel: springWork ? 'Cards and staff sheet (Drive)' : 'Print pupil packs' };
   }
   function logPupilNum(raw){
     if (typeof raw === 'number') return Number.isInteger(raw) && raw >= 1 && raw <= 99 ? raw : null;
@@ -17992,7 +18025,7 @@ function initDayLauncher() {
     const info = slotInfo(s, roster, tallies, tracker, coverage);
     if (btn) {
       if (!info.packHref) { btn.hidden = true; btn.href = '#'; }
-      else { btn.href = info.packHref; btn.hidden = false; }
+      else { btn.href = info.packHref; btn.textContent = info.packLabel || 'Print pupil packs'; btn.hidden = false; }
     }
     if (printedEl) {
       printedEl.replaceChildren(
@@ -18987,6 +19020,7 @@ function initDayLauncher() {
     (later ? [...slots,next] : slots).forEach(slot => {
       const info = slotInfo(slot, roster, tallies, tracker, coverage);
       const { path, code, href, adapted, missed, owed, held, packHref } = info;
+      const packLabel = info.packLabel || 'Print pupil packs';
       const isNext = next && +slot.start === +next.start;
       if (isNext) openHref = href;
       if (later && isNext) fragment.append(el('h3',{},'Next lesson · '+slot.start.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'})));
@@ -19025,8 +19059,9 @@ function initDayLauncher() {
       strip.append(el('a',{href:'Quick_capture.html?'+params},'Quick capture'));
       card.append(strip);
       if (href) card.append(el('a',{class:'launch-link',href,target:'_blank',rel:'noopener noreferrer'},'Open lesson'),
-        el('a',{class:'launch-link',href:packHref,target:'_blank',rel:'noopener noreferrer'},'Print pupil packs'));
+        el('a',{class:'launch-link',href:packHref,target:'_blank',rel:'noopener noreferrer'},packLabel));
       else card.append(el('strong',{},'No linked lesson'),el('p',{},'Check the pathway code for this group in Class names.'));
+      if (href && info.work && info.work !== packHref) card.append(el('a',{class:'launch-link','data-spring-work':'1',href:info.work,target:'_blank',rel:'noopener noreferrer'},'Rebuilt cards and staff sheet (Drive)'));
       // Item 6: Lesson card bridge & kit/demo alert line directly under Print pupil packs (both Start my day & See next school day)
       const bridgeSummary = c1ResolveLessonBridgeSummary(slot, path, code, roster, tallies, roster.tracker || tracker);
       const bridgeLine = el('p', { class: 'launch-bridge-line', 'data-bridge-line': code });
