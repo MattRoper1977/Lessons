@@ -717,7 +717,7 @@ body.hc #aaaNextUpStrip .nu-since{background:#000;color:#fff;border-color:#fff}
 .aaa-conflict-acts button{min-height:44px;font-size:14.5px;padding:4px 10px}
 .aaa-arrival-cue{margin:4px 0 0;padding:4px 8px;border-left:3px solid var(--warn);background:var(--warn-bg);color:var(--ink);border-radius:6px;font-size:14px}
 .aaa-before-bar{margin:6px 0 8px;padding:7px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);font-size:14.5px;font-weight:600}
-html[data-privacy-shield="on"] :is([data-ta-target],#aaaPasteTargetSel,[for="aaaPasteTargetSel"],.aaa-ev-pin-box,[data-past-obs-target]){display:none!important}
+html[data-privacy-shield="on"] :is([data-pupil-pack],[data-ta-target],#aaaPasteTargetSel,[for="aaaPasteTargetSel"],.aaa-ev-pin-box,[data-past-obs-target]){display:none!important}
 .aaa-ev-pin-box{margin-top:8px;padding:8px 10px;border:1.5px dashed var(--line);border-radius:10px;background:var(--bg);display:grid;gap:6px}
 .aaa-ev-pin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:6px}
 .aaa-ev-list{margin-top:8px;display:grid;gap:6px}
@@ -6580,6 +6580,21 @@ function mbmSpringWorkHref(code){
   else if (unit === 'BUILD_RE' || unit === 'GROW_RE' || unit === 'COMMUNITY_GROW') id = MBM_S1_DRIVE.f03;
   else id = MBM_S1_DRIVE.s1[unit] || '';
   return id ? 'https://drive.google.com/drive/folders/' + id : '';
+}
+var MBM_S1_PACKS = {
+  ART_BUILD_S1_W01_P1: '1gC5SUdP8qZmSKHpaOO2rFHVMcIH5Z2fu', ART_BUILD_S1_W01_P2: '188cN6YfB_uc5s42-tGmPt5t7bYnjr_N1', ART_GROW_S1_W01_P1: '14xk5FzMWrNzUmrA6gC-2cMCpXr6p69Ad',
+  ART_GROW_S1_W01_P2: '1wtokldcK5iYDsIs0M1POwwAtpc79LUkb', BUILD_RE_S1_W01: '1N9tOQkcuwjcDPN5MlbTo8XNdgVqn2Yap', CAREERS_BUILD_S1_W01: '1JgZOpd0pm0F1lYvqbEed6oh6M1sWVw1h',
+  CAREERS_LAUNCH_S1_W01: '1KAFywUtV1BFglRjWwR7ABKmWfibz8rWB', CHALLENGE_ALL_S1_W01: '1QFHrVymI4WnHbxTy_2nd24ZwPen5-d7a', COMMUNITY_GROW_S1_W01_L1: '1_reHwNThCgBV7FuAo5VNksUes5JNpwVR',
+  COMMUNITY_GROW_S1_W01_L2: '1DCJ00jYhA7f0ieVhksJIWrvHiKquZGys', DT_LAUNCH_S1_W01: '1L3QFXtiotdbw8Jg4-YqI6VVXm55FVMtp', GROW_RE_S1_W01: '1Mxq4wW0ZZHRIcyoQLbxThwnf3VwsABMw',
+  HOSP_LAUNCH_S1_W01_L1: '11L9BkpMs-FYPwGhES0ix9CIJ_NpYeB4x', HOSP_LAUNCH_S1_W01_L2: '1giGVeH-HaLq0kdpO1um4rKwx6i8vOGE1', HUM_BUILD_S1_W01: '1t5TVfW_3E8sKlyCj7o065Bz463zqiten',
+  HUM_GROW_S1_W01: '1lkXWAZ4tw5fdQUHWHfzrMDtlMmd_EO_E', HUM_LAUNCH_S1_W01: '1L3_iOvkToIldAtKvz6iFNqTaex-JirF5', ICT_LAUNCH_S1_W01: '1BveNW6rKjLyQO1NWgwAXjgiUeHiHxiw5',
+  PSHE_GROW_S1_W01: '1TjQFxE7CntXsVAPGnWrmw2hd7euzVqD9', RSE_LAUNCH_S1_W01: '1QyH7g2HZg5hTmFs19i0OiVFUkaVdg9bo', RSHE_BUILD_S1_W01: '15S8llyvar96cJZ2enbrTkRsssG2NOGV1',
+  SCI_BUILD_S1_W01_P1: '1Rcp9UJNH1UQeEvblBv_ghbKRL4O3R4yQ', SCI_BUILD_S1_W01_P2: '1QylnHiQ0mPop-Xz0cMntjUFoZY2VZ-Ti', SCI_GROW_S1_W01_P1: '1Kyz110YXIZihOZZxm2rh9nmdsRJqRLCr',
+  SCI_GROW_S1_W01_P2: '1MlSqCtsn2qejvxS2y3ozUjPWhMkVeA3w', SCI_LAUNCH_S1_W01_L1: '1RYVXid9cuId3C973he_NEf2-ErlfuFav', SCI_LAUNCH_S1_W01_L2: '16VNkBDEBB86hU7_FtvKldv59e7TIXg33',
+  SCI_LAUNCH_S1_W01_L3: '1X-rWHOoLQhrKRDuRmxOxoOdlKSZUoyO6', VOC_BUILD_S1_W01: '1dDd1VnnjKwvsewWqRwrpd-OZA16NC1wz' };
+function mbmSpringPackHref(code){
+  var c = String(code || '');
+  return Object.hasOwn(MBM_S1_PACKS, c) ? 'https://drive.google.com/file/d/' + MBM_S1_PACKS[c] + '/view' : '';
 }
 var QQ_BASE = null;
 function mbmApplyTermData(){
@@ -17979,7 +17994,7 @@ function initDayLauncher() {
     // A spring lesson's adapted work is its Drive folder (cards for each level, quick start card, staff sheet).
     const springWork = !file && !!work;
     const packHref = springWork ? work : (href ? href + packHash({ path: packPath, skip, cu }) : '');
-    return { path, code, file, href, groups, adapted, missed, owed, held, skip, cu, packHref, work, packLabel: springWork ? 'Cards and staff sheet (Drive)' : 'Print pupil packs' };
+    return { path, code, file, href, groups, adapted, missed, owed, held, skip, cu, packHref, work, pupilPack: termCfg.termCode === 'S1' ? mbmSpringPackHref(code) : '', packLabel: springWork ? 'Cards and staff sheet (Drive)' : 'Print pupil packs' };
   }
   function logPupilNum(raw){
     if (typeof raw === 'number') return Number.isInteger(raw) && raw >= 1 && raw <= 99 ? raw : null;
@@ -18026,6 +18041,11 @@ function initDayLauncher() {
     if (btn) {
       if (!info.packHref) { btn.hidden = true; btn.href = '#'; }
       else { btn.href = info.packHref; btn.textContent = info.packLabel || 'Print pupil packs'; btn.hidden = false; }
+      let pp = document.getElementById('nowPupilPacks');
+      if (info.pupilPack) {
+        if (!pp) { pp = document.createElement('a'); pp.id = 'nowPupilPacks'; pp.className = btn.className; pp.target = '_blank'; pp.rel = 'noopener noreferrer'; pp.dataset.pupilPack = '1'; pp.textContent = 'Pupil packs (private)'; btn.after(pp); }
+        pp.href = info.pupilPack; pp.hidden = false;
+      } else if (pp) { pp.hidden = true; pp.href = '#'; }
     }
     if (printedEl) {
       printedEl.replaceChildren(
@@ -19061,6 +19081,7 @@ function initDayLauncher() {
       if (href) card.append(el('a',{class:'launch-link',href,target:'_blank',rel:'noopener noreferrer'},'Open lesson'),
         el('a',{class:'launch-link',href:packHref,target:'_blank',rel:'noopener noreferrer'},packLabel));
       else card.append(el('strong',{},'No linked lesson'),el('p',{},'Check the pathway code for this group in Class names.'));
+      if (info.pupilPack) card.append(el('a',{class:'launch-link','data-pupil-pack':'1',href:info.pupilPack,target:'_blank',rel:'noopener noreferrer'},'Pupil packs (private)'));
       if (href && info.work && info.work !== packHref) card.append(el('a',{class:'launch-link','data-spring-work':'1',href:info.work,target:'_blank',rel:'noopener noreferrer'},'Rebuilt cards and staff sheet (Drive)'));
       // Item 6: Lesson card bridge & kit/demo alert line directly under Print pupil packs (both Start my day & See next school day)
       const bridgeSummary = c1ResolveLessonBridgeSummary(slot, path, code, roster, tallies, roster.tracker || tracker);
