@@ -16935,7 +16935,9 @@ if (mbmRecoveredSave) {
     const slots = schoolSlots(nowD, times);
     if (!slots.length || owlState.allInOne) return;
     const first = slots[0]?.start, last = slots[slots.length - 1]?.end;
-    if (first && last && nowD >= new Date(first.getTime() - 30 * 60000) && nowD < last) owlState.tab = 'now';
+    // From 07:00 on a school day until 18:00: the morning prompt, the lesson, then the end-of-day prompt all live on Now.
+    const dayOpen = new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate(), 7, 0), dayShut = new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate(), 18, 0);
+    if (first && last && nowD >= dayOpen && nowD < dayShut) owlState.tab = 'now';
   } catch (e) {}
 })();
 applyWorkspaceView(owlState.tab);
@@ -44308,6 +44310,7 @@ initPaperworkSection();
 
   /* What the AI Copilot may know about the lesson on screen: fixed classroom text shipped with the page, plus counts
      and Pupil N numbers from this device's saved marks. Never a name, a note or anything typed about a pupil. */
+  window.mbmSlotIsOffTimetable=function(w,day,p){try{return !!resolveSlotOverride(w,day,p);}catch(e){return false;}};
   window.mbmAiLessonContext=function(){
     const out={hasLesson:false,lessons:[],starts:[],today:[]};
     try{
@@ -67543,6 +67546,152 @@ html[data-theme="dark"] #mbmProof .mo-send{background:#182742;border-color:#3149
   window.__mbmBuildTodaySchoolCsv = buildTodaySchoolCsv;
 })();
 </script>
+
+<!-- MBM-DAYPROMPT:START (one "do this now" line at the top of Now that follows the school day; counts only, no pupil shown) -->
+<style id="mbmDayPromptStyle">
+#mbmNowTop>#mbmDayPrompt{order:-3}
+#mbmDayPrompt{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 10px;padding:9px 12px;border:2px solid var(--accent,#17606a);border-left-width:7px;border-radius:12px;background:var(--panel,var(--bg,#fff));color:var(--ink,#14212b)}
+#mbmDayPrompt[hidden]{display:none!important}
+#mbmDayPrompt .dp-when{font-size:13px;font-weight:750;letter-spacing:.03em;text-transform:uppercase;opacity:.8;flex:0 0 auto}
+#mbmDayPrompt .dp-text{flex:1 1 260px;min-width:0;font-weight:650}
+#mbmDayPrompt .dp-acts{display:flex;flex-wrap:wrap;gap:6px}
+#mbmDayPrompt button{min-height:44px}
+#mbmDayPrompt .dp-x{min-width:44px;border-color:transparent;background:transparent;font-size:18px}
+@media print{#mbmDayPrompt{display:none!important}}
+</style>
+<script id="mbmDayPromptScript">
+(function(){
+  'use strict';
+  var top = document.getElementById('mbmNowTop');
+  if (!top || typeof schoolSlots !== 'function') return;
+  var box = document.createElement('div');
+  box.id = 'mbmDayPrompt'; box.className = 'noprint'; box.hidden = true;
+  box.setAttribute('role', 'status'); box.setAttribute('aria-live', 'polite'); box.setAttribute('aria-label', 'What to do now');
+  top.insertBefore(box, top.firstChild);
+  var byId = function(id){ return document.getElementById(id); };
+  var hhmm = function(d){ return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+  var SHORT_DAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  function dismissedKey(phase){ return 'mbm_day_prompt_x|' + dateISO(new Date()) + '|' + phase; }
+  function isDismissed(phase){ try { return sessionStorage.getItem(dismissedKey(phase)) === '1'; } catch (e) { return false; } }
+  function press(id){ var b = byId(id); if (b) b.click(); }
+  function openEod(){
+    try { owlState.allInOne = false; applyWorkspaceView('day'); } catch (e) {}
+    var d = byId('endOfDayDetails'); if (d) { d.open = true; d.scrollIntoView({ block: 'start' }); }
+  }
+  // The next date with lessons, looking further ahead than the page's own 11 days (so a holiday can name the day back).
+  function nextSchoolDay(from){
+    for (var i = 1; i <= 45; i++) {
+      var d = new Date(from.getFullYear(), from.getMonth(), from.getDate() + i);
+      var s = schoolSlots(d, times);
+      if (s.length) return { date: d, slots: s, days: i };
+    }
+    return null;
+  }
+  function offTT(s){ try { return !!window.mbmSlotIsOffTimetable(s.w, s.day, s.p); } catch (e) { return false; } }
+  function slotName(s){ return offTT(s) ? ('P' + s.p + ' off timetable') : ('P' + s.p + ' ' + (s.path === 'ALL' ? 'All groups' : s.path) + ' ' + s.subject); }
+  // How many of the group have no saved mark for this period (a count; nobody is named).
+  function unmarked(slot){
+    try {
+      var roster = buildRoster(), tallies = mbmReadCached(KEYS.tally, {}) || {};
+      var groups = slot.path === 'ALL' ? PATHWAYS : [slot.path], total = 0, open = 0;
+      groups.forEach(function(g){ (roster.groups[g] || []).forEach(function(n){
+        total++;
+        var rec = tallies[[slot.w, slot.day, slot.p, n].join('|')];
+        if (!rec || !rec.state || rec.state === 'unchecked' || (rec.termCode && rec.termCode !== (termCfg.termCode || 'A2'))) open++;
+      }); });
+      return { total: total, open: open };
+    } catch (e) { return { total: 0, open: 0 }; }
+  }
+  function differentStarts(slot){
+    try { var m = buildBriefModel(slot); return ((m && m.rows) || []).filter(function(r){ return r.watch; }).length; } catch (e) { return 0; }
+  }
+  function decide(now){
+    var today = schoolSlots(now, times);
+    if (!today.length) {
+      var nx = nextSchoolDay(now);
+      if (!nx) return { phase: 'none', when: 'No lessons', text: 'No lessons in the saved timetable for the next six weeks. Check the term dates when the next half term is set up.', acts: [['Term dates', function(){ location.hash = '#period-times'; if (typeof checkHashTarget === 'function') checkHashTarget(); }]] };
+      var away = nx.days > 3;
+      return { phase: 'off', when: away ? 'School is closed' : 'No lessons today',
+        text: 'Back on ' + SHORT_DAY[nx.date.getDay()] + ' ' + nx.date.getDate() + ' ' + MONTHS_SHORT[nx.date.getMonth()] + ': ' + slotName(nx.slots[0]) + ' at ' + hhmm(nx.slots[0].start) + ', ' + nx.slots.length + ' lessons.',
+        acts: [['Prepare that day', function(){ try { window.mbmNextPrep.open(); } catch (e) { press('mbmPrepOpen'); } }]] };
+    }
+    var first = today[0], last = today[today.length - 1];
+    var live = today.filter(function(s){ return now >= s.start && now < s.end; })[0];
+    var next = today.filter(function(s){ return s.start > now; })[0];
+    var mins = now.getHours() * 60 + now.getMinutes();
+    if (live) {
+      if (offTT(live)) return null;
+      var gone = Math.floor((now - live.start) / 60000), left = Math.ceil((live.end - now) / 60000);
+      if (gone < 6) {
+        var ds = differentStarts(live);
+        if (ds) return { phase: 'arr' + live.p, when: 'Arrival', text: ds + ' pupil' + (ds === 1 ? ' has' : 's have') + ' a different start this lesson. Cards on desks before they sit; nothing announced.', acts: [['Start here', function(){ press('startHereNow'); }]] };
+        return null;
+      }
+      if (left <= 8) {
+        var u = unmarked(live);
+        if (u.open) return { phase: 'exit' + live.p, when: left + ' min left', text: u.open + ' of ' + u.total + ' not marked yet for ' + slotName(live) + '.', acts: [['Quick tally', function(){ press('midTallyBtn'); }]] };
+      }
+      return null;
+    }
+    if (now < first.start) {
+      if (mins >= 540) return { phase: 'reg', when: 'Check-in', text: 'Register, then ' + slotName(first) + ' at ' + hhmm(first.start) + '.', acts: [['Register', function(){ press('openQuickRegBtn'); }]] };
+      return { phase: 'am', when: 'Before school', text: today.length + ' lessons today. First: ' + slotName(first) + ' at ' + hhmm(first.start) + '.', acts: [['Morning briefing', function(){ try { window.mbmMorningBrief.open(); } catch (e) { press('nowMorningBrief'); } }]] };
+    }
+    if (next) {
+      // Between lessons: say so only when the lesson just gone has marks missing.
+      var prev = today.filter(function(s){ return s.end <= now; }).pop();
+      var pu = prev ? unmarked(prev) : { open: 0, total: 0 };
+      if (prev && !offTT(prev) && pu.open && pu.open < pu.total) return { phase: 'gap' + prev.p, when: 'Before ' + 'P' + next.p, text: pu.open + ' of ' + pu.total + ' not marked for ' + slotName(prev) + '. The end-of-day pack lists them.', acts: [['End-of-day pack', openEod]] };
+      return null;
+    }
+    if (now >= last.end && mins < 18 * 60) {
+      var taught = today.filter(function(s){ return !offTT(s); }), doneL = 0;
+      taught.forEach(function(s){ var x = unmarked(s); if (x.total && x.open < x.total) doneL++; });
+      var nd = nextSchoolDay(now);
+      var nextBit = !nd ? ' That was the last day in the saved timetable.' : (' Then set up ' + (nd.days === 1 ? 'tomorrow' : (SHORT_DAY[nd.date.getDay()] + ' ' + nd.date.getDate() + ' ' + MONTHS_SHORT[nd.date.getMonth()])) + '.');
+      var acts = [['End-of-day pack', openEod]];
+      if (nd) acts.push(['Prepare next day', function(){ try { window.mbmNextPrep.open(); } catch (e) { press('mbmPrepOpen'); } }]);
+      var lead = taught.length ? (doneL + ' of ' + taught.length + ' lessons have marks saved. Save today’s pack.') : 'Off timetable today, so there is nothing to tally.';
+      return { phase: 'eod', when: 'End of day', text: lead + nextBit, acts: acts };
+    }
+    return null;
+  }
+  var lastSig = '';
+  function render(){
+    try {
+      var onNow = !byId('nowCard') || !byId('nowCard').hidden;
+      var d = onNow ? decide(new Date()) : null;
+      if (d && isDismissed(d.phase)) d = null;
+      var sig = d ? (d.phase + '|' + d.when + '|' + d.text) : '';
+      if (sig === lastSig) { box.hidden = !d; return; }
+      lastSig = sig;
+      box.replaceChildren();
+      if (!d) { box.hidden = true; return; }
+      var w = document.createElement('span'); w.className = 'dp-when'; w.textContent = d.when;
+      var t = document.createElement('span'); t.className = 'dp-text'; t.textContent = d.text;
+      var a = document.createElement('span'); a.className = 'dp-acts';
+      d.acts.forEach(function(pair, i){
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = pair[0]; if (i === 0) b.className = 'primary';
+        b.setAttribute('data-day-prompt-act', String(i));
+        b.addEventListener('click', pair[1]); a.appendChild(b);
+      });
+      var x = document.createElement('button'); x.type = 'button'; x.className = 'dp-x'; x.textContent = '×'; x.setAttribute('aria-label', 'Hide this prompt for now');
+      x.addEventListener('click', function(){ try { sessionStorage.setItem(dismissedKey(d.phase), '1'); } catch (e) {} lastSig = ''; render(); });
+      a.appendChild(x);
+      box.dataset.phase = d.phase;
+      box.append(w, t, a);
+      box.hidden = false;
+    } catch (e) { box.hidden = true; }
+  }
+  window.mbmDayPrompt = { render: render, decide: decide };
+  render();
+  setInterval(render, 20000);
+  var soon = 0;
+  document.addEventListener('click', function(){ clearTimeout(soon); soon = setTimeout(render, 350); }, true);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) render(); });
+})();
+</script>
+<!-- MBM-DAYPROMPT:END -->
 
 </body>
 </html>
