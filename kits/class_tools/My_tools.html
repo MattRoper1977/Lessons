@@ -6225,6 +6225,11 @@ const SAFE_WORDS = new Set([
   'MR','MRS','MS','MISS','MX','DR',
   'AN','AS','AT','BE','BY','DO','GO','HE','IF','IN','IS','IT','ME','MY','NO','OF','OK','ON','OR','SO','TO','UP','US','WE'
 ]);
+/* Names that are also everyday words (a first name such as Will, Mark or Rose, a surname such as Brown or Field).
+   Redaction only takes these when they are written as a name, with a capital first letter, so "I will write" and
+   "brown paper" are left alone. Other names are still caught in any letter case. */
+const EVERYDAY_NAME_WORDS = new Set('able ace all always amber angel angle another any apple april archer art ash august autumn back bacon baker banks basil bay beach bean bear bell ben berry best better bill bird bishop black bliss bloom blossom blunt bob bold bond booth both bottom bowl bowler branch brand brave bridge bright broad brook brown buck bud bull burn burns bush butler calm can candy cape carpenter carter case cash castle centre chad chalk chance chandler chant chase cherry chester child childs china chip christian church circle clay clean clear cliff coal coin cold cole colt cook cool cooper cord court crane cross crow daisy dale dan dark dawn day dean deep destiny devon different don dot dove drake draper drew dry dyer each earl early east edge eve even ever every fair fairly faith falconer farmer fast few field finch fine first fish fisher flat flo flood florence flower ford forest fort fowler fox frank free front frost full gale garden gardener gate gay gene georgia ginger glad glen glover good goodman grace grand grant gray great green grey grove gus guy hail hall happy harbour hard hare harmony harper hart hawk hazel heath heather heavy herb heron high hill hog holly home honey hooper hope hot house hunter india iris island isle ivy jack jade jay jean jet jim jolly jordan journey joy june just kay kent kidd kind king kit knight lake lamb lance lane lark last late law leaf least lee left lemon less light lily lincoln line little long lou loud love low lucky lyon main major many mark marsh martin mason max may meadow merry middle mild miles miller mint moon moor more moss most much nan narrow ned never new next nice nick nightingale noble norm north ocean old olive only open other pace page paris park parker parks partridge pat peach peacock pearl peg penny pepper phoenix pierce pike plum point pond pool poor poppy port porter potter power precious price prince princess proud queen quick quiet rain raven ray read reader reads ready real reed rice rich right river roach road rob robin rock ron rook root rose round rowan ruby rush rusty sad safe sage salmon sam same sand sands sandy sawyer sea seed sharp shaw shepherd shore short shy sid side sky slater slow small smith snow soft some soon south sparrow spring square stan star starling still stone storm street strong such sue summer sunny sure swallow swan swift sydney tame tanner taylor ted thatcher thick thin thorn tide tiger tim tom top tower trinity trout true turner tyler val very victor violet wade walker wall walt warm waters wave way weaver wells wes west wet whale wheeler white wide wild will win winter wise wolf wood woods wren wright write young'.split(' '));
+function mbmWrittenAsName(found){ return /^\p{Lu}\p{Ll}/u.test(String(found || '')) || (String(found || '').length > 1 && found === found.toLocaleUpperCase('en-GB') && /\p{Lu}/u.test(found)); }
 const LEGACY_ADAPT = {
   large_print:'Large print', chunked:'One task at a time', sentence_starters:'Sentence starters',
   word_bank:'Word bank', fewer_questions:'Fewer questions', read_aloud:'Read aloud',
@@ -7007,6 +7012,7 @@ function runDictionaryRedaction(text, mode, roster = buildRoster()){
     const entry = dict.get(m[2].toLocaleLowerCase('en-GB'));
     if (entry.kind === 'initials' && m[2] !== m[2].toLocaleUpperCase('en-GB')) continue;
     if (entry.kind === 'part' && m[2].length <= 2 && !/^\p{Lu}/u.test(m[2])) continue;
+    if (entry.kind !== 'initials' && !/\s/.test(m[2]) && EVERYDAY_NAME_WORDS.has(m[2].toLocaleLowerCase('en-GB')) && !mbmWrittenAsName(m[2])) continue;
     const start = m.index + m[1].length, end = m.index + m[0].length;
     out += s.slice(last, start) + entry.rep + (m[3] || '');
     last = end;
@@ -44300,6 +44306,81 @@ initPaperworkSection();
   }
   function compileArrivalCatchupSnapshots(opts={}){return startPlan(opts).rows;}
 
+  /* What the AI Copilot may know about the lesson on screen: fixed classroom text shipped with the page, plus counts
+     and Pupil N numbers from this device's saved marks. Never a name, a note or anything typed about a pupil. */
+  window.mbmAiLessonContext=function(){
+    const out={hasLesson:false,lessons:[],starts:[],today:[]};
+    try{
+      const now=new Date(), roster=buildRoster(), tallies=mbmReadCached(KEYS.tally,{})||{}, tracker=ensureTrackerStateReadOnly(roster);
+      const term=termCfg.termCode||'A2';
+      const active=currentActiveSlot(now), slot=active&&active.slot;
+      readBoardPresets();
+      const pres=mbmEmbeddedPresetsCache||{};
+      const clip=(t,n)=>{t=String(t||'').replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n-1).trim()+'…':t;};
+      const pupils=list=>list.length?list.map(n=>'Pupil '+n).join(', '):'none';
+      if(slot){
+        out.hasLesson=true;
+        out.live=!!(slot.start&&slot.end&&now>=slot.start&&now<slot.end);
+        out.when=slot.day+' P'+slot.p+(slot.start?(' ('+String(slot.start.getHours()).padStart(2,'0')+':'+String(slot.start.getMinutes()).padStart(2,'0')+')'):'');
+        out.minutesLeft=out.live?Math.max(0,Math.round((slot.end-now)/60000)):null;
+        out.subject=slot.subject;
+        let offTimetable=false;
+        try{offTimetable=!!resolveSlotOverride(slot.w,slot.day,slot.p);}catch(e){}
+        out.offTimetable=offTimetable;
+        const groups=slot.path==='ALL'?PATHWAYS.filter(g=>(roster.groups[g]||[]).length):[slot.path];
+        groups.forEach(grp=>{
+          const info=c1SlotTaughtInfo(slot,grp,null,tallies), code=info.taughtCode||info.plannedCode||'';
+          const p=pres[code]||{}, bank=!offTimetable&&Object.hasOwn(startBank,code)?startBank[code]:null;
+          const members=(roster.groups[grp]||[]).slice();
+          const last={indep:[],support:[],nearly:[],again:[],out:[],none:[]};
+          members.forEach(n=>{
+            const r=lastSubjectTallyForPupil(n,grp,info.taughtSubj||slot.subject,slot.w,slot.day,slot.p,tallies);
+            const rec=r&&(r.rec||r);
+            const st=rec&&rec.state;
+            if(!st)last.none.push(n);
+            else if(st==='absent')last.out.push(n);
+            else if(st==='again')last.again.push(n);
+            else if(st==='nearly')last.nearly.push(n);
+            else if(st==='got'&&(rec.support==='WS'||rec.support==='SC'))last.support.push(n);
+            else if(st==='got')last.indep.push(n);
+            else last.none.push(n);
+          });
+          const adapt={};
+          members.forEach(n=>pupilAdapt(n,roster).forEach(a=>{const k=clip(a,40);(adapt[k]=adapt[k]||[]).push(n);}));
+          out.lessons.push({group:grp,size:members.length,members,code:offTimetable?'':code,
+            title:offTimetable?clip(String(($('nowCode')||{}).textContent||'').split(' · ')[0],90):clip(c1PlainTitle(code)||p.title||'',90),
+            skill:bank?clip(bank.skill,60):'',start:bank?clip(bank.start,80):'',check:bank?clip(bank.check,90):'',
+            keyWords:offTimetable?'':clip(p.keyWords,110),iCan:offTimetable?'':clip(p.stem,200),
+            steps:offTimetable?[]:extractCoreChunksForSnapshot(p.chunks,roster).filter(t=>!/route|in the same colour|https?:|@/i.test(t)).slice(0,4).map(t=>clip(t,90)),
+            last,adapt:Object.entries(adapt).sort((a,b)=>b[1].length-a[1].length).slice(0,5).map(([k,v])=>k+' ('+pupils(v)+')')});
+        });
+        try{
+          const plan=startPlan({forceAnon:true});
+          out.starts=(plan.rows||[]).slice(0,8).map(r=>({n:r.pupilNum,skill:clip(r.skill,60),from:clip(c1PlainTitle(r.code)||'',70),why:r.state==='absent'?'was out':r.state==='again'?'not yet last time':'partly last time',model:!!r.model}));
+        }catch(e){}
+      }
+      // Today so far, period by period: counts and Pupil N numbers only.
+      const dayName=DAYS[now.getDay()-1], todayISO=dateISO(now);
+      const w=dayName?WEEKS.map(x=>+x[0]).find(k=>dateISO(lessonDate(k,dayName))===todayISO):0;
+      if(dayName&&w){
+        slotsOnDay(w,dayName,times).forEach(sl=>{
+          const groups=sl.path==='ALL'?PATHWAYS:[sl.path];
+          const row={p:sl.p,label:'P'+sl.p+' '+(sl.path==='ALL'?'All groups':sl.path)+' '+sl.subject,indep:[],support:[],got:[],nearly:[],again:[],out:[],unchecked:0,done:sl.end<=now};
+          groups.forEach(g=>(roster.groups[g]||[]).forEach(n=>{
+            const rec=tallies[[w,dayName,sl.p,n].join('|')];
+            if(!rec||(rec.termCode&&rec.termCode!==term)||!rec.state||rec.state==='unchecked'){row.unchecked++;return;}
+            if(rec.state==='absent')row.out.push(n);
+            else if(rec.state==='again')row.again.push(n);
+            else if(rec.state==='nearly')row.nearly.push(n);
+            else if(rec.state==='got'){(rec.support==='I'?row.indep:(rec.support==='WS'||rec.support==='SC')?row.support:row.got).push(n);}
+          }));
+          out.today.push(row);
+        });
+      }
+    }catch(e){out.error=String(e&&e.message||e).slice(0,120);}
+    return out;
+  };
+
 
   // This renderer uses only fixed classroom content. It cannot read the register, staff labels or notes.
   function prepDnaDiagram(i){
@@ -49516,11 +49597,24 @@ initPaperworkSection();
     const pushTerm = (term, repl, caseSensitive) => {
       const t = String(term || '').trim();
       if (!t || t.length < 2) return;
-      if (!caseSensitive && STOP.has(t.toLowerCase())) return;
-      const k = (caseSensitive ? 'CS:' : 'CI:') + t.toLowerCase();
+      const low = t.toLowerCase(), single = !/\s/.test(t);
+      // Initials (two letters, or a short all-capitals tag) only ever match in capitals, and never when they spell an everyday word (DO, AN, IS).
+      const initialsLike = single && (t.length <= 2 || (t.length <= 4 && t === t.toUpperCase() && /^[A-Z]+$/.test(t)));
+      if (initialsLike) {
+        const up = t.toUpperCase();
+        if (typeof SAFE_WORDS !== 'undefined' && SAFE_WORDS.has(up)) return;
+        const ki = 'CS:' + up;
+        if (seen.has(ki)) return;
+        seen.add(ki);
+        entries.push({ t: up, repl, cs: true });
+        return;
+      }
+      // A name that is also an everyday word (Will, Mark, Rose) only matches when written as a name.
+      const everyday = single && (STOP.has(low) || (typeof EVERYDAY_NAME_WORDS !== 'undefined' && EVERYDAY_NAME_WORDS.has(low)));
+      const k = (caseSensitive ? 'CS:' : (everyday ? 'NM:' : 'CI:')) + low;
       if (seen.has(k)) return;
       seen.add(k);
-      entries.push({ t, repl, cs: !!caseSensitive });
+      entries.push({ t, repl, cs: !!caseSensitive, nameCase: everyday && !caseSensitive });
     };
     Object.entries(roster.keyByNum || {}).forEach(([n, full]) => {
       const lbl = String(full || '').trim();
@@ -49584,10 +49678,10 @@ initPaperworkSection();
 
     // Sort longest first so full names replace before single words
     entries.sort((a, b) => b.t.length - a.t.length);
-    entries.forEach(({ t, repl, cs }) => {
+    entries.forEach(({ t, repl, cs, nameCase }) => {
       const escRe = t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const re = new RegExp('(^|[^A-Za-z0-9_])' + escRe + '(?=$|[^A-Za-z0-9_])', cs ? 'g' : 'gi');
-      out = out.replace(re, '$1' + repl);
+      const re = new RegExp('(^|[^A-Za-z0-9_])(' + escRe + ')(?=$|[^A-Za-z0-9_])', cs ? 'g' : 'gi');
+      out = out.replace(re, (whole, lead, found) => (nameCase && !mbmWrittenAsName(found)) ? whole : (lead + repl));
     });
     // Final pass through redactPublic
     out = redactPublic(out, roster);
@@ -64618,9 +64712,13 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
         <span class="mbm-ai-card-t">⚡ 60s Lesson Starter</span>
         <span class="mbm-ai-card-d">Starter, hinge check &amp; misconceptions for Now</span>
       </button>
+      <button type="button" class="mbm-ai-card" data-ai-action="arrival" aria-pressed="false">
+        <span class="mbm-ai-card-t">🚪 Arrival catch-up</span>
+        <span class="mbm-ai-card-d">First 5 minutes for anyone who missed last lesson</span>
+      </button>
       <button type="button" class="mbm-ai-card" data-ai-action="scaffold" aria-pressed="false">
         <span class="mbm-ai-card-t">🧩 3-Step Visual Scaffold</span>
-        <span class="mbm-ai-card-d">BUILD / GROW / LAUNCH low-load steps</span>
+        <span class="mbm-ai-card-d">Supported / Guided / Independent, one skill</span>
       </button>
       <button type="button" class="mbm-ai-card" data-ai-action="morning" aria-pressed="false">
         <span class="mbm-ai-card-t">🌅 Morning Game Plan</span>
@@ -64821,6 +64919,7 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
   if (!dlg) return;
 
   var activeAction = 'starter';
+  var userPickedAction = false;
   var activeStyle = 'concise';
   var cachedLiveSnap = null;
 
@@ -64877,7 +64976,83 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
     if (document.getElementById('mbmMorning')?.open) return 'morning';
     if (document.getElementById('mbmQuickRegDialog')?.open) return 'chronology';
     if (document.getElementById('mbmProof')?.open) return 'handover';
+    if (userPickedAction) return activeAction || 'starter';
+    // Nothing chosen yet: pick the job that fits the time of day.
+    try {
+      var c = readLessonCtx();
+      var now = new Date(), mins = now.getHours() * 60 + now.getMinutes();
+      if (c && c.hasLesson && c.live) {
+        var total = (c.minutesLeft == null) ? 40 : c.minutesLeft;
+        if (total >= 30) return (c.starts && c.starts.length) ? 'arrival' : 'starter';
+        var cur = (c.today || []).filter(function(r){ return c.when.indexOf(' P' + r.p + ' ') > -1 || c.when.indexOf(' P' + r.p) === c.when.length - (' P' + r.p).length; })[0];
+        if (cur && (cur.nearly.length || cur.again.length)) return 'adaptive';
+        return 'scaffold';
+      }
+      var dayRows = (c && c.today) || [];
+      if (dayRows.length && dayRows.every(function(r){ return r.done; })) return 'handover';
+      if (dayRows.length && !dayRows.some(function(r){ return r.done; }) && mins < 12 * 60) return 'morning';
+    } catch (e) {}
     return activeAction || 'starter';
+  }
+
+  // The lesson on screen, from the page's own classroom text and saved marks (Pupil N numbers only).
+  function readLessonCtx() {
+    try { return (typeof window.mbmAiLessonContext === 'function') ? window.mbmAiLessonContext() : null; } catch (e) { return null; }
+  }
+  function pupilList(arr) { return (arr && arr.length) ? arr.map(function(n){ return '[Pupil ' + n + ']'; }).join(', ') : 'none'; }
+  var HOUSE_RULES = [
+    'HOW THIS CLASSROOM WORKS (keep to it):',
+    '- Year 11, ages 15 to 16, small groups with SEMH and other SEND. Respectful and age-appropriate: nothing babyish.',
+    '- 40-minute lessons in this order: Arrival, Starter, I do, We do, Independent, Check, Exit.',
+    '- One or two instructions at a time, each one taught, tried and checked before the next.',
+    '- Every pupil works on the same skill. There are three levels of help (Supported, Guided, Independent). Those level names are for staff only and never appear on anything a pupil sees.',
+    '- No cold-calling: think, then pair, then volunteers. Nobody is singled out for having missed work.',
+    '- Plain British English, short sentences, no real brand, place or people names.'
+  ].join('\n');
+  function lessonBriefLines(ctx, opts) {
+    opts = opts || {};
+    var lines = [];
+    if (!ctx || !ctx.hasLesson || !ctx.lessons.length) return lines;
+    lines.push('LESSON ON SCREEN: ' + ctx.when + ', ' + ctx.subject + (ctx.live ? (', on now with ' + ctx.minutesLeft + ' minutes left') : ', coming next') + (ctx.offTimetable ? ' (off-timetable activity this week)' : '') + '.');
+    ctx.lessons.forEach(function(L){
+      var head = (ctx.lessons.length > 1 ? (L.group + ' group: ') : '');
+      if (L.title) lines.push(head + 'Lesson title: ' + L.title + '.');
+      if (L.skill) lines.push('Skill for today: ' + L.skill + '.');
+      if (L.keyWords) lines.push('Key words: ' + L.keyWords + '.');
+      if (L.iCan) lines.push('I can line on the board: ' + L.iCan);
+      if (L.steps && L.steps.length) lines.push('Lesson steps: ' + L.steps.map(function(t, i){ return (i + 1) + ') ' + t; }).join(' '));
+      if (L.start) lines.push('Start here line already planned: ' + L.start + (L.check ? (' Quick check: ' + L.check) : ''));
+      lines.push('Group: ' + L.size + ' pupils (' + pupilList(L.members) + ').');
+      var last = L.last || {};
+      var bits = [];
+      if (last.indep && last.indep.length) bits.push('on their own: ' + pupilList(last.indep));
+      if (last.support && last.support.length) bits.push('with support: ' + pupilList(last.support));
+      if (last.nearly && last.nearly.length) bits.push('partly: ' + pupilList(last.nearly));
+      if (last.again && last.again.length) bits.push('not yet: ' + pupilList(last.again));
+      if (last.out && last.out.length) bits.push('out of the room: ' + pupilList(last.out));
+      if (bits.length) lines.push('Last lesson in this subject: ' + bits.join('; ') + '.');
+      if (opts.adapt !== false && L.adapt && L.adapt.length) lines.push('What already helps: ' + L.adapt.join('; ') + '.');
+    });
+    if (ctx.starts && ctx.starts.length) {
+      lines.push('Different start planned for: ' + ctx.starts.map(function(r){ return '[Pupil ' + r.n + '] (' + r.why + (r.skill ? ('; skill: ' + r.skill) : '') + ')'; }).join(', ') + '.');
+    }
+    return lines;
+  }
+  function todayLines(ctx) {
+    var out = [];
+    ((ctx && ctx.today) || []).forEach(function(r){
+      var marked = r.indep.length + r.support.length + r.got.length + r.nearly.length + r.again.length + r.out.length;
+      if (!marked) { if (r.done) out.push('- ' + r.label + ': nothing recorded.'); return; }
+      var bits = [];
+      if (r.indep.length) bits.push('got it on their own: ' + pupilList(r.indep));
+      if (r.support.length) bits.push('got it with support: ' + pupilList(r.support));
+      if (r.got.length) bits.push('got it: ' + pupilList(r.got));
+      if (r.nearly.length) bits.push('partly: ' + pupilList(r.nearly));
+      if (r.again.length) bits.push('not yet: ' + pupilList(r.again));
+      if (r.out.length) bits.push('out of the room: ' + pupilList(r.out));
+      out.push('- ' + r.label + ': ' + bits.join('; ') + (r.unchecked ? ('; not checked: ' + r.unchecked) : '') + '.');
+    });
+    return out;
   }
 
   async function readLiveSnapshot() {
@@ -65038,9 +65213,15 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
     var todayLabel = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
     var ctxLines = [
       'Date: ' + todayLabel + ' (UK secondary SEND / AP setting, pathways BUILD / GROW / LAUNCH).',
-      'PRIVACY RULE: Never invent or ask for real pupil names. Refer strictly to [Pupil 1]–[Pupil 13].',
-      'Active lesson context: ' + lesson
+      'PRIVACY RULE: Never invent or ask for real pupil names. Refer to pupils only by the [Pupil N] codes given here.'
     ];
+    var lctx = readLessonCtx();
+    var teaching = action === 'starter' || action === 'scaffold' || action === 'adaptive' || action === 'arrival';
+    var brief = lessonBriefLines(lctx, { adapt: teaching });
+    if (brief.length && action !== 'chronology' && action !== 'handover') ctxLines = ctxLines.concat(brief);
+    else if (action !== 'handover') ctxLines.push('Active lesson context: ' + lesson);
+    if (teaching) ctxLines.push(HOUSE_RULES);
+    if (teaching && !(lctx && lctx.lessons && lctx.lessons.some(function(L){ return L.title || L.skill; }))) ctxLines.push('The lesson content is not on this screen: ask me for the topic in one line before you write anything.');
     if (snap.inCount || snap.outCount || snap.removedCount || snap.elsewhereCount) {
       ctxLines.push('Today\'s register: ' + snap.inCount + ' present'
         + (snap.lateCount ? (', ' + snap.lateCount + ' late') : '')
@@ -65052,7 +65233,35 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
     if (snap.overrideNote) ctxLines.push('Timetable note: ' + snap.overrideNote);
     ctxLines.push(styleInstructionLine());
 
+    if (action === 'arrival') {
+      var whoStart = (lctx && lctx.starts && lctx.starts.length)
+        ? lctx.starts.map(function(r){ return '[Pupil ' + r.n + ']'; }).join(', ')
+        : 'anyone who was out of the room or did not yet secure it last lesson (listed above)';
+      return [
+        'TASK: Write the first 5 minutes of this lesson so pupils who missed or did not yet secure the last lesson can join in today without being singled out.',
+        'A. ARRIVAL (everyone, silent, about 3 minutes, no adult needed): one recall task with the answer for staff.',
+        'B. START HERE card for ' + whoStart + ': it must look the same as the Arrival task everyone has. Give: "Last lesson in one line", two key points, ONE fresh quick check that is not the Arrival answer, and the answer for staff. No more than 60 words a card.',
+        'C. One sentence the adult says to the whole room first, so nothing is announced about who missed what.',
+        'D. One line telling staff what to look for to know the pupil is ready for the main task.',
+        'If I gave no details of the last lesson, write the card from today\'s skill and key words only, and say so.',
+        '',
+        ctxLines.join('\n')
+      ].join('\n');
+    }
     if (action === 'adaptive') {
+      var nowRow = null;
+      try { nowRow = ((lctx && lctx.today) || []).filter(function(r){ return lctx.live && lctx.when.indexOf(' P' + r.p) > -1; })[0] || null; } catch (e) {}
+      var nowSplit = nowRow ? todayLines({ today: [nowRow] })[0] : '';
+      if (nowRow && nowSplit) return [
+        'TASK: Build a 3-minute mid-lesson change of plan from the checks I have just recorded. Work only with the time left.',
+        '1. For the pupils marked partly or not yet: one two-step reteach with a concrete worked example, taught at the table, with no shame attached.',
+        '2. For the pupils who got it on their own: one task that runs itself and asks them to reason or apply the same skill.',
+        '3. One quick check question (with the answer) to ask before the class moves on.',
+        '',
+        ctxLines.join('\n'),
+        'Checks recorded this period:',
+        nowSplit
+      ].join('\n');
       return [
         'TASK: Build a 3-minute Mid-Lesson Adaptive Pivot for this lesson based on live classroom checks:',
         '1. One visual 2-step hinge reteach for learners needing support or still working (zero shame, concrete example).',
@@ -65082,19 +65291,20 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
 
     if (action === 'starter') {
       return [
-        'TASK: Create a punchy 60-second classroom starter, ONE quick diagnostic hinge question (with 3 multiple-choice answers revealing common misconceptions), and a 2-minute calm plenary for this lesson.',
-        'Format: clean bullet points, British English, dyslexia-friendly plain language, ready to read straight off the board.',
+        'TASK: For the lesson described below write (1) a 60-second starter pupils can do alone, (2) ONE hinge question with three answers, where each wrong answer shows a believable slip and you say what that slip tells me, and (3) a calm two-minute Exit check.',
+        'Use the lesson title, skill and key words given: do not change the topic. Give answers for staff on a separate line.',
+        'Format: short bullet points, British English, dyslexia-friendly plain language, ready to read straight off the board.',
         '',
         ctxLines.join('\n')
       ].join('\n');
     }
     if (action === 'scaffold') {
       return [
-        'TASK: Write a low-cognitive-load 3-Step Visual Scaffold for this lesson across three pathways:',
-        '- BUILD (short concrete steps + sentence starter + 1 worked example)',
-        '- GROW (guided method + prompt question)',
-        '- LAUNCH (independent challenge + reasoning extension)',
-        'Keep each step under 12 words in clear British English.',
+        'TASK: Write a low-load 3-step visual scaffold for the main task of the lesson described below, at three levels of help for the SAME skill:',
+        '- Supported: short concrete steps, a sentence starter and one worked example.',
+        '- Guided: the method with one prompt question.',
+        '- Independent: the task with one reasoning question to stretch it.',
+        'Keep each step under 12 words. Label the three versions with a shape only (circle, square, plus) so the level names stay with staff.',
         '',
         ctxLines.join('\n')
       ].join('\n');
@@ -65102,7 +65312,11 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
     if (action === 'morning') {
       var extra = [];
       if (snap.quietPupils.length) extra.push('Pupils due a positive praise check-in this week: ' + snap.quietPupils.slice(0, 8).join(', ') + '.');
-      if (snap.catchupCount) extra.push('Open catch-up items: ' + snap.catchupCount + '.');
+      try {
+        var dayList = ((lctx && lctx.today) || []).map(function(r){ return r.label; });
+        if (dayList.length) extra.push('Today\'s lessons in order: ' + dayList.join('; ') + '.');
+        if (lctx && lctx.starts && lctx.starts.length) extra.push('First lesson: a different start is planned for ' + lctx.starts.map(function(r){ return '[Pupil ' + r.n + '] (' + r.why + ')'; }).join(', ') + '.');
+      } catch (e) {}
       return [
         'TASK: Build a calm 5-bullet Morning Teacher Game Plan for today:',
         '1. Warm low-demand welcome-back lines for returning or unsettled pupils.',
@@ -65119,9 +65333,10 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
         'TASK: Draft a concise 15:15 End-of-Day Handover / SENCO Summary in British English (max 180 words) using ONLY these verified facts (no invented details, keep [Pupil N] codes):',
         '',
         ctxLines.join('\n'),
-        '- Exit tallies logged today: ' + snap.talliesToday,
+        'Lesson by lesson (from the checks saved today):',
+        (todayLines(lctx).join('\n') || '- No lesson checks saved today.'),
         '- Calm Regulation Pauses today: ' + snap.regPausesToday + (snap.regPauseMin ? (' (' + snap.regPauseMin + ' mins total)') : ''),
-        '- Open catch-up actions: ' + snap.catchupCount,
+        'Where nothing was recorded say so plainly; do not fill the gap.',
         '',
         'Include: (1) Snapshot of the day, (2) Positive wins, (3) 2 practical priorities for tomorrow morning.'
       ].join('\n');
@@ -65190,7 +65405,9 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
       box.value = scrubPiiText(buildPromptForAction(activeAction, snap));
       updateCharCount();
     }
-    setStatus('');
+    setStatus((activeAction === 'report' || activeAction === 'chronology')
+      ? 'This one is about a real child, by number. Check your school\'s rules on AI tools before it leaves this device.'
+      : '');
   }
 
   async function openDrawer(initialAction, initialTab) {
@@ -65243,7 +65460,7 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
   });
 
   Array.prototype.forEach.call(dlg.querySelectorAll('[data-ai-action]'), function(btn){
-    btn.addEventListener('click', function(){ selectAction(btn.getAttribute('data-ai-action')); });
+    btn.addEventListener('click', function(){ userPickedAction = true; selectAction(btn.getAttribute('data-ai-action')); });
   });
   Array.prototype.forEach.call(dlg.querySelectorAll('[data-ai-style]'), function(btn){
     btn.addEventListener('click', function(){
