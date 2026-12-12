@@ -8,6 +8,9 @@ on:
       - 'tools/catalogue/preview_download_split.py'
       - 'tools/catalogue/download_allowlist.tsv.gz'
       - 'resources.json'
+      - 'assets/catalogue/lesson-order.json'
+      - 'tools/catalogue/TERM_AND_STYLE_EVIDENCE.json'
+      - '**/Public/*.html'
       - 'kits/class_tools/*.html'
       - '**/START_HERE.html'
   workflow_dispatch:
@@ -87,6 +90,12 @@ jobs:
           python -I -B Lessons/tools/catalogue/preview_download_split.py "$work/split" --verify
           jq '{scope,summary,scenarios}' "$work/split/preview.json" | tee health/split.json
           jq -r '"### Rehearsal only · original URLs tested locally\n\n" + (.summary.downloads|tostring) + " downloads verified. The staged core uses " + ((.summary.core_bytes / 1000 | round) / 1000 | tostring) + " MB. Both stores are required."' health/split.json >> "$GITHUB_STEP_SUMMARY"
+      - name: Check catalogue entries and the paired publication inputs
+        run: |
+          python Lessons/tools/catalogue/check_catalogue_static.py
+          npm install --prefix "$RUNNER_TEMP/catalogue" --ignore-scripts --no-save --no-package-lock linkedom@0.18.12
+          NODE_PATH="$RUNNER_TEMP/catalogue/node_modules" node Lessons/tools/catalogue/check_catalogue_dom.cjs
+          python Lessons/tools/catalogue/verify_catalogue_contract_controls.py --lessons Lessons --apps Apps --canonical Site
       - name: Save the small audit report only
         if: always()
         uses: actions/upload-artifact@v4

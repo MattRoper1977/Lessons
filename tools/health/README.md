@@ -18,3 +18,5 @@ Place the four checkouts in sibling folders called Site, Lessons, Apps and Games
     python Lessons/tools/health/centre.py --root . --out health --build-status unknown --reserve-mb 200
 
 Only reports belong in the output directory. They contain source paths, so keep them with the maintainer. The report is separate from the pupil site.
+
+The final catalogue checks use both project checkouts and the exact Site publisher. They verify lesson evidence, exercise the catalogue and run the existing preservation controls in temporary fixtures. A failed catalogue step blocks a green check even if the size report and download rehearsal succeeded. Check the workflow result alongside the report.
