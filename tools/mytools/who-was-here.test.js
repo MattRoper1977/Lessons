@@ -89,8 +89,10 @@ let fails = 0; const check = (n, g, w) => { const ok = JSON.stringify(g) === JSO
     localStorage.setItem('mbm_lesson_presence_v1', JSON.stringify(keep));
     window.aaaRestoreSafeBackupObject(JSON.parse(JSON.stringify(bk)), document.createElement('p'));
     const back = JSON.parse(localStorage.getItem('mbm_lesson_presence_v1'));
-    window.aaaSkipPackDownload = true;
+    // Main's preview mode returns before the status line, so hand the pack to a no-op folder writer instead.
+    window.writeArchive = async () => {};
     await saveTodaysPack();
+    delete window.writeArchive;
     const txt = new TextDecoder('utf-8').decode(new Uint8Array(await window.aaaLastDayPackFile.arrayBuffer()));
     const st = txt.indexOf('"date","week","day","period","pathway","subject","lesson","pupil","room"');
     const csv = st >= 0 ? txt.slice(st, txt.indexOf('PK', st)) : '';

@@ -167,26 +167,37 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
 <div class="row actions lesson-actions"><button id="today" aria-label="Today / latest lesson">Today</button><a class="button" href="Catch_up_Tracker.html">Open tracker</a></div></div>
 </section></dialog>
 <section id="tally" role="tabpanel" aria-labelledby="tab-tally">
-<div class="batch row"><button id="allGot" class="primary" title="Saves blank pupils as Not checked — never assumes Got it">Save remaining as not checked</button><button id="chosenGotBtn" type="button">Got it for chosen…</button><button id="allHere">All present</button><span id="saved" role="status">✓ Saved</span></div><div id="qcChosenGotPanel" class="panel" hidden aria-label="Choose pupils who got it"></div><p id="tallySummary" role="status"></p><p id="lastTime" hidden></p><div id="tallyRows"></div><div id="tallySendPanel"><button class="primary" id="finishLesson">Finish lesson</button><button id="sendToday">Send today <span id="queueCount">0</span></button></div><aside id="firstHelp" class="panel" hidden><p id="stepClass">1. Add your class</p><p id="stepTally">2. Tally a lesson</p><p id="stepSend">3. Send today</p><button id="dismissHelp">Got it</button></aside><p id="homeTip" class="callout" hidden>Add to Home screen for one-tap opening. <button id="dismissHome">Got it</button></p><div id="finishResult" class="panel" hidden><h2>Who needs catch-up</h2><p id="catchupTags"></p><div class="row actions"><button id="sendTally">Send this tally</button><a class="button" id="logPractical" href="Practical_log.html">Log as practical</a></div><p>Files say Pupil N. Save in _INBOX / Tally.</p></div><details id="sendHistory"><summary>Sent lessons / re-send</summary><div id="sentLessons"></div></details>
+<div class="batch row"><button id="allGot" class="primary" title="Saves blank pupils as Not checked — never assumes Got it">Save remaining as not checked</button><button id="chosenGotBtn" type="button">Got it for chosen…</button><button id="allHere">Remaining present</button><span id="saved" role="status">✓ Saved</span></div><div id="qcChosenGotPanel" class="panel" hidden aria-label="Choose pupils who got it"></div><p id="tallySummary" role="status"></p><p id="lastTime" hidden></p><div id="tallyRows"></div><div id="tallySendPanel"><button class="primary" id="finishLesson">Finish lesson</button><button id="sendToday">Send today <span id="queueCount">0</span></button></div><aside id="firstHelp" class="panel" hidden><p id="stepClass">1. Add your class</p><p id="stepTally">2. Tally a lesson</p><p id="stepSend">3. Send today</p><button id="dismissHelp">Got it</button></aside><p id="homeTip" class="callout" hidden>Add to Home screen for one-tap opening. <button id="dismissHome">Got it</button></p><div id="finishResult" class="panel" hidden><h2>Who needs catch-up</h2><p id="catchupTags"></p><div class="row actions"><button id="sendTally">Send this tally</button><a class="button" id="logPractical" href="Practical_log.html">Log as practical</a></div><p>Files say Pupil N. Save in _INBOX / Tally.</p></div><details id="sendHistory"><summary>Sent lessons / re-send</summary><div id="sentLessons"></div></details>
 <section class="panel" aria-labelledby="weeklyTitle"><h2 id="weeklyTitle">This week</h2><p class="hint">All subjects in the selected week. Counts are Got it / Partly / Not yet.</p><div id="weekCounts" class="counts"></div></section>
 </section>
 <section id="books" role="tabpanel" aria-labelledby="tab-books" hidden>
 <h2>90-second book-marking pass</h2>
 <p class="hint">Walk the desks and tap Loop Key stamps (VF · WS · I · NS+ · E · R · // · ?). Saves as Pupil N for <b>_INBOX / Marking</b> (and bundles into My tools End-of-day pack), or prints 8-up 99 × 67 mm stickers right now.</p>
 <div class="batch row">
-  <button type="button" class="primary" id="booksAllIndepBtn">Stamp present: I + ✓</button>
+  <button type="button" class="primary" id="booksAllIndepBtn">Choose independent books…</button>
+  <button type="button" id="undoBookStamp" hidden>Undo book stamps</button>
   <button type="button" id="saveBookmarksJsonBtn">Save BOOKMARK (.json)</button>
   <button type="button" id="printBookStickersNowBtn">Print 8-up stickers</button>
 </div>
+<div id="bookPickPanel" class="panel" hidden></div>
 <p id="booksSummary" class="hint" role="status" aria-live="polite"></p>
 <div id="booksList"></div>
 </section>
 <section id="evidence" role="tabpanel" aria-labelledby="tab-evidence" hidden>
 <h2>Evidence snap</h2><p class="hint">Tap a pupil to open the camera. Then check the tags and tap Done.</p><div id="evidencePupils" class="pupils" aria-label="Evidence pupil"></div>
 <div id="photoEditor" class="panel"><h3 id="photoPupil">Photo details</h3><div class="tags" id="evidenceTags" aria-label="Feedback loop tags"></div><label class="field"><span>One-line evidence note (optional)</span><input id="evidenceNote" type="text" maxlength="1500"></label><label class="check" style="margin-top:8px"><input id="docContrastToggle" type="checkbox" checked><span>Clean book page (auto-contrast &amp; shadow lift)</span></label><button class="primary" id="takePhoto" style="width:100%;margin-top:8px">Take photo</button><input id="evidenceInput" class="sr-only" tabindex="-1" aria-label="Take or choose evidence photo" type="file" accept="image/*" capture="environment"><p id="photoBusy" class="hint" role="status"></p><div class="row"><button id="nextPhoto">Next pupil</button><button id="donePhoto">Done</button></div></div><p id="noEvidence"></p>
-<div class="callout warning">Photos may show labels on books. Send photos and their text sidecars only to <b>MBM private tracker (do not share) / Evidence inbox</b>. Choose that private folder in the share sheet. Downloads contain a ZIP to extract into that folder.</div>
+<div class="callout warning">Photos may show labels on books. Send photos and their text sidecars only to <b>MBM private tracker (do not share) / Evidence inbox</b>. Choose that private folder in the share sheet. If you download a ZIP, extract it into that folder.</div>
 <section class="panel"><h3>Ready to send</h3><p class="hint">Photos stay in memory until handed off or removed. Closing this page loses unsent photos.</p><div id="evidenceQueue"></div><p id="evidenceShareNotice" role="status"></p><div class="row actions"><button id="sendEvidence" class="primary" disabled>Send photos and sidecars</button><button id="splitEvidence" disabled>Send photos, then text</button></div></section>
-<section class="panel"><h3>Evidence for this lesson</h3><p class="hint">Counts show photos handed off from this device. Check the private folder after sending.</p><div id="evidenceCounts" class="counts"></div></section>
+<section class="panel"><h3>Evidence for this lesson</h3><p class="hint">Each photo stays with the pupil and lesson chosen when it was taken.</p><div id="evidenceCounts" class="counts"></div></section>
+<section id="receipts" class="panel" tabindex="-1" aria-labelledby="receiptTitle">
+<h3 id="receiptTitle">Check evidence receipts</h3>
+<p id="receiptSummary"></p>
+<p class="hint">Extract any ZIP first. Select the JPEG and TXT files together from your private Evidence inbox. You can check several pairs at once.</p>
+<label class="field"><span>Choose pairs to check</span><input type="file" id="receiptFiles" multiple accept=".jpg,.txt" style="min-width:0;max-width:100%"></label>
+<p id="receiptStatus" role="status"></p>
+<p class="hint">Only matching names and file contents count as received. Checks stay on this browser. They cannot confirm the folder location or cloud sync.</p>
+<details><summary>Pending checks and last 10 matches</summary><ul id="receiptRows" style="padding-left:18px;overflow-wrap:anywhere"></ul></details>
+</section>
 </section>
 <section id="iedp" role="tabpanel" aria-labelledby="tab-iedp" hidden>
 <h2>IEDP helper</h2><label class="field"><span>Pupil for IEDP and targets</span><select id="iedpPupil"></select></label>
@@ -199,7 +210,10 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
 
 <section id="absence-panel" role="tabpanel" aria-labelledby="tab-absent" hidden>
   <h2>Absent and catch-up</h2><label class="check"><input id="autoCatchup" type="checkbox" checked> Add absent pupils to catch-up</label>
-  <p class="absence-hint">All missed lessons, newest week first. Use the buttons beside each pupil.</p>
+  <p class="absence-hint">Returning today? Use one prompt from the current lesson. A late arrival can join the current step.</p>
+  <p><a class="button" id="arrivalStart" href="My_tools.html#start-here">Open Arrival &amp; Starter →</a></p>
+  <details id="absenceHistory"><summary>Staff history and optional bundles</summary>
+  <p class="absence-hint">Missed lessons, newest week first. Keep the full history with staff.</p>
   <div id="absenceCards"></div><details id="absenceOther"><summary>Other pupil or week</summary><div class="absence-pickers">
     <label for="absence-pupil">Pupil<select id="absence-pupil"></select></label>
     <label for="absence-week">Week<select id="absence-week"></select></label>
@@ -210,13 +224,13 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
   <button type="button" id="absence-refresh" class="secondary">Refresh preview</button>
   <p class="absence-hint">Send the latest tally or tracker export first. Save the request in <strong>_INBOX / Requests</strong>. The laptop checks those saved records on its next 15-minute run. Tracker records can add lessons that are not shown in this preview.</p>
   <button type="button" id="absence-save">Ask the laptop for the full bundle</button>
-  <p id="absence-status" role="status" aria-live="polite"></p></details></section>
+  <p id="absence-status" role="status" aria-live="polite"></p></details></details></section>
 
 
 <footer><p id="clockHint" class="hint"></p><a class="button" href="My_tools.html">My tools</a><p style="margin-top:12px">Staff tools · Offline after opening · No online storage or automatic uploads. File sharing opens your device’s share sheet; you choose the folder. Keep these pages and the tracker on the same origin for shared browser storage.</p></footer></div>
 <dialog id="keyDialog" aria-labelledby="keyTitle"><div class="row spread"><h2 id="keyTitle">Pupil key</h2><button id="closeKey">Close</button></div><p class="hint">Labels appear only on this device. Leave a box empty to show its number. Groups use the tracker list or the groups set in Class names. Pupil numbers stay the same. Use a different label for every pupil.</p><button id="fillClass">Fill from my class list</button><div id="classProposal" hidden></div><form id="keyForm"><div id="keyGroups" class="key-grid"></div><div class="row actions" style="margin-top:14px"><button type="submit" class="primary">Save key on this device</button></div></form><p id="keyStatus" role="status" class="hint"></p><p class="callout">For the laptop, open <a class="button" id="privateProfileLink" href="Class_names.html">Class names</a> and choose <b>Save private copy</b> (profile.txt). Save it only in your private folder.</p><details><summary>Other names to remove</summary><p class="hint">The saved Class names list is read automatically. Choose an extra names.txt file for other words to hide. These extra words stay in this browser and become [name]. The supplied fixture contains placeholders only.</p><input id="namesFile" type="file" accept=".txt,text/plain" aria-label="Load local names.txt"><p id="namesStatus" class="hint"></p></details><p class="callout">Period times are edited in one place: <a class="button" id="periodTimesLink" href="My_tools.html#period-times">Period times in My tools</a></p></dialog>
 
-<div id="undoBar" hidden role="status"><span id="undoText">Result saved</span><button id="undo">Undo</button></div><dialog id="choiceDialog" aria-label="Choose result"><h2 id="choiceTitle">Choose result</h2><div id="directChoices" class="choice-grid"></div><button id="choiceNote">Add a note</button><button id="closeChoice">Close</button></dialog><dialog id="adaptDialog" aria-label="Adaptations"><h2 id="adaptTitle">Adaptations</h2><ul id="adaptLines"></ul><button id="closeAdapt">Close</button></dialog><dialog id="settingsDialog" aria-label="Settings"><div class="row spread"><h2>Settings</h2><button id="closeSettings">Close</button></div><label>Show pupils as<select id="showAs"><option value="initials">Initials</option><option value="first">First name</option><option value="number">Number</option></select></label><p class="lock-line">Names stay on this phone. Files say Pupil N.</p><p id="headerQueue">0 lessons to send</p><p id="keyPrompt" hidden>Add your class once: <button id="promptKey">Pupil key</button></p><h3>Quick notes</h3><div id="noteSettings"></div><label class="check"><input id="vibration" type="checkbox"> Vibration on tap</label><a class="button" id="settingsTimes" href="My_tools.html#period-times">Period times in My tools</a><button id="clearPhone">Clear this phone</button><p id="clearHint" role="status"></p></dialog><dialog id="slipDialog" aria-label="Private catch-up slip"><h2>Private: keep this copy</h2><label for="slipCopy">Copy</label><select id="slipCopy"><option value="initials">Initials and adaptations</option><option value="number">Number only (Pupil N, no adaptations)</option></select><div id="slipPreview"></div><p>Keep this copy for yourself. Files and shared copies use Pupil N.</p><button id="printSlip">Print private slip</button><button id="closeSlip">Close</button></dialog><div id="printSheet"></div><script>
+<div id="undoBar" hidden role="status"><span id="undoText">Result saved</span><button id="undo">Undo</button></div><dialog id="choiceDialog" aria-label="Choose result"><h2 id="choiceTitle">Choose result</h2><div id="directChoices" class="choice-grid"></div><button id="choiceNote">Add a note</button><button id="closeChoice">Close</button></dialog><dialog id="adaptDialog" aria-label="Adaptations"><h2 id="adaptTitle">Adaptations</h2><ul id="adaptLines"></ul><button id="closeAdapt">Close</button></dialog><dialog id="settingsDialog" aria-label="Settings"><div class="row spread"><h2>Settings</h2><button id="closeSettings">Close</button></div><label>Show pupils as<select id="showAs"><option value="initials">Initials</option><option value="first">First name</option><option value="number">Number</option></select></label><p class="lock-line">Names stay on this phone. Files say Pupil N.</p><p id="headerQueue">0 lessons to send</p><p id="keyPrompt" hidden>Add your class once: <button id="promptKey">Pupil key</button></p><h3>Quick notes</h3><div id="noteSettings"></div><label class="check"><input id="vibration" type="checkbox"> Vibration on tap</label><a class="button" id="settingsTimes" href="My_tools.html#period-times">Period times in My tools</a><button id="clearPhone">Clear this phone</button><p id="clearHint" role="status"></p></dialog><dialog id="slipDialog" aria-label="Staff history"><h2>Private: keep this copy</h2><label for="slipCopy">Copy</label><select id="slipCopy"><option value="initials">Initials and adaptations</option><option value="number">Number only (Pupil N, no adaptations)</option></select><div id="slipPreview"></div><p>Keep this copy for yourself. Files and shared copies use Pupil N.</p><button id="printSlip">Print staff history</button><button id="closeSlip">Close</button></dialog><div id="printSheet"></div><script>
 (function(){
 'use strict';
 const GROUPS={BUILD:[1,4,7,9,12],GROW:[3,5,8,11],LAUNCH:[2,6,10]};
@@ -422,7 +436,7 @@ function storedContext(c){return {...c,date:dateISO(c.date)};}
 function liveContext(c){return {...c,date:new Date(c.date+'T12:00:00')};}
 function enqueue(c){const id=queueID(c),existing=sendQueue[id]||{};sendQueue[id]={...existing,c:storedContext(c),changed:new Date().toISOString()};write(V2.queue,sendQueue);renderSendQueue();}
 function isUnsent(entry){return entry&&entry.c&&entry.sentCSV!==tallyCSV(liveContext(entry.c));}
-function currentHasResults(c){return tallyPupils(c).some(n=>STATES.slice(1).some(s=>s[0]===tallies[tallyKey(c,n)]?.state));}
+function currentHasResults(c){return tallyPupils(c).some(n=>STATES.slice(1).some(s=>s[0]===tallyFor(c,n)?.state));}
 function pendingLessons(){return Object.entries(sendQueue).filter(([,e])=>e?.c&&GROUPS[e.c.path]&&currentHasResults(liveContext(e.c))&&isUnsent(e));}
 
 function label(n){return String(pupilKey[n]||'Pupil '+n);}
@@ -464,8 +478,26 @@ function readSessionOverrideFor(w, d, p, path){
  }catch(e){}
  return null;
 }
-function context(){const w=+$('week').value,d=$('day').value,p=+$('period').value,l=TT[d].find(x=>x[0]===p),path=l[1]==='ALL'?$('pathway').value:l[1],lesson=LN[d+'|'+p],plannedCode=lessonCode(w,path,l[2],lesson,+$('communityPart').value),ov=readSessionOverrideFor(w,d,p,path),sub=(activeSessionSub&&+activeSessionSub.w===w&&activeSessionSub.d===d&&+activeSessionSub.p===p&&activeSessionSub.path===path)?activeSessionSub:ov,code=(sub&&(sub.code||sub.taughtCode))||plannedCode,subj=(sub&&(sub.subj||sub.taughtSubj))||l[2];return {w,d,p,path,subj,lesson,code,plannedCode,substituted:code!==plannedCode,date:lessonDate(w,d)};}
+function context(){
+ const w=+$('week').value,d=$('day').value,p=+$('period').value,l=TT[d].find(x=>x[0]===p),path=l[1]==='ALL'?$('pathway').value:l[1],lesson=LN[d+'|'+p],plannedCode=lessonCode(w,path,l[2],lesson,+$('communityPart').value),part=+($('communityPart').value||1),twoParts=w===4&&l[2]==='Community Projects',ov=readSessionOverrideFor(w,d,p,path);
+ const sub=(activeSessionSub&&+activeSessionSub.w===w&&activeSessionSub.d===d&&+activeSessionSub.p===p&&activeSessionSub.path===path&&(!twoParts||activeSessionSub.part===part))?activeSessionSub:(!twoParts||ov?.plannedCode===plannedCode||+ov?.part===part||(!ov?.plannedCode&&!ov?.part&&part===1)?ov:null),code=(sub&&(sub.code||sub.taughtCode))||plannedCode,subj=(sub&&(sub.subj||sub.taughtSubj))||l[2];
+ return {w,d,p,path,subj,lesson,code,plannedCode,part,twoParts,substituted:code!==plannedCode,date:lessonDate(w,d)};
+}
 function tallyKey(c,n){return [c.w,c.d,c.p,n].join('|');}
+// Keep the latest record in the shared slot. Preserve each Community part independently for reopening and CSV export.
+function twoPartSlot(c){return +c.w===4&&c.d==='Thursday'&&+c.p===5;}
+function tallyFor(c,n){
+ const row=tallies[tallyKey(c,n)];
+ if(!row||(row.lessonDate&&row.lessonDate!==dateISO(c.date)))return;
+ if(!twoPartSlot(c)||row.code===c.code)return row;
+ return row.communityParts?.[c.code];
+}
+function flatPart(row){const {communityParts,...part}=row;return part;}
+function absentInSlot(c,n){
+ const row=tallies[tallyKey(c,n)];
+ return tallyFor(c,n)?.state==='absent'||(twoPartSlot(c)&&(!row?.lessonDate||row.lessonDate===dateISO(c.date))&&
+    (row?.state==='absent'||Object.values(row?.communityParts||{}).some(p=>p.state==='absent')));
+}
 function escapeRE(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
 function redaction(text,extra=[]){
  text=String(text);const dict=new Map();
@@ -496,14 +528,14 @@ function cleanPrivateText(text){
  return out+text.slice(last);
 }
 function practicalHref(c=context()){
- const results=(GROUPS[c.path]||[]).map(n=>tallies[tallyKey(c,n)]?.state==='absent'?(n+':Absent'):'').filter(Boolean).join(',');
- const q=new URLSearchParams({from:'tally',date:dateISO(c.date),path:c.path,subj:c.subj,lesson:c.code,results});
+ const results=(GROUPS[c.path]||[]).map(n=>absentInSlot(c,n)?(n+':Absent'):'').filter(Boolean).join(',');
+ const q=new URLSearchParams({from:'tally',date:dateISO(c.date),period:String(c.p),path:c.path,subj:c.subj,lesson:c.code,results});
  return 'Practical_log.html#'+q.toString();
 }
 function syncPracticalLink(c=context()){const link=$('logPractical');if(link)link.href=practicalHref(c);}
 function uncertainWords(raw,result){const found=new Set();for(const m of raw.matchAll(/(^|[^\p{L}\p{N}_])(\p{Lu}[\p{L}\p{M}'’\-]*)/gu)){const index=m.index+m[1].length;if(result.ranges.some(([a,b])=>index>=a&&index<b))continue;const before=raw.slice(0,index);if(!before.trim()||/[.!?]\s*["'“‘(]*$/.test(before)||/\n\s*$/.test(before))continue;found.add(m[2]);}return [...found];}
 function csvCell(s){s=String(s??'');if(/^[=+\-@\t\r]/.test(s)||/^[\s]*[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
-function tallyCSV(c){const rows=[['date','week','day','period','pathway','subject','code','pupil','state','note']];tallyPupils(c).forEach(n=>{const r=tallies[tallyKey(c,n)];if(r&&['got','nearly','again','absent'].includes(r.state))rows.push([dateISO(c.date),c.w,c.d,c.p,c.path,c.subj,c.code,'Pupil '+n,r.state,redact(r.note||'')]);});return '\uFEFF'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n')+'\r\n';}
+function tallyCSV(c){const rows=[['date','week','day','period','pathway','subject','code','pupil','state','note']];tallyPupils(c).forEach(n=>{const r=tallyFor(c,n);if(r&&['got','nearly','again','absent'].includes(r.state))rows.push([dateISO(c.date),c.w,c.d,c.p,c.path,c.subj,c.code,'Pupil '+n,r.state,redact(r.note||'')]);});return '\uFEFF'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n')+'\r\n';}
 function same(a,b){return JSON.stringify(a)===JSON.stringify(b);}
 function computeTrackerPatch(c,n,record){
  let s;try{const raw=localStorage.getItem(KEYS.tracker);if(!raw)return null; s=JSON.parse(raw);if(!s||!s.pupils||!s.marks||typeof s.marks!=='object'||Array.isArray(s.marks))return null;}catch(e){return null;}
@@ -521,16 +553,29 @@ function computeTrackerPatch(c,n,record){
  return s;
 }
 function setTally(n,state,note){
- const c=context(),k=tallyKey(c,n),slotDateStr=dateISO(c.date),nowIso=new Date().toISOString(),existing=tallies[k];
+ const c=context(),k=tallyKey(c,n),slotDateStr=dateISO(c.date),nowIso=new Date().toISOString(),slot=tallies[k],existing=tallyFor(c,n);
  const nextTallies=clone(tallies);
- if(existing&&existing.lessonDate&&existing.lessonDate!==slotDateStr){const arch=k+'|'+existing.lessonDate;if(!nextTallies[arch])nextTallies[arch]={...existing,archivedAt:nowIso};}
+ if(slot&&slot.lessonDate&&slot.lessonDate!==slotDateStr){const arch=k+'|'+slot.lessonDate;if(!nextTallies[arch])nextTallies[arch]={...slot,archivedAt:nowIso};}
  const sitting=[slotDateStr,c.w,c.d,c.p,c.path].join('|');
- const r={...(existing||{}),code:c.code,path:c.path,subj:c.subj,date:slotDateStr,sitting,lessonDate:existing?.lessonDate||slotDateStr,editedAt:nowIso,note:note??existing?.note??'',ts:nowIso};
+ const r={...(existing||{}),code:c.code,path:c.path,subj:c.subj,date:slotDateStr,sitting,lessonDate:slotDateStr,editedAt:nowIso,note:note??existing?.note??'',ts:nowIso};
+ if((existing?.code&&existing.code!==c.code)||(state!==undefined&&state!==existing?.state)){
+  delete r.support;delete r.scribed;
+ }
  if(state!==undefined){if(state)r.state=state;else delete r.state;}
  nextTallies[k]=r;
  let nextTracker=null;
  if(r.state!=='absent'||$('autoCatchup').checked)nextTracker=computeTrackerPatch(c,n,r);
  else if(r.tracker){const cleared={...r,state:'unchecked'};nextTracker=computeTrackerPatch(c,n,cleared);if(!cleared.tracker)delete r.tracker;}
+ if(twoPartSlot(c)){
+  const parts={};
+  if(slot&&(!slot.lessonDate||slot.lessonDate===slotDateStr)){
+   Object.assign(parts,slot.communityParts||{});
+   if(validCode(slot.code))parts[slot.code]=flatPart(slot);
+  }
+  // The active part is already stored at the top level, avoiding duplicate assessment counts.
+  delete parts[c.code];
+  r.communityParts=parts;
+ }
  const nextQueue=clone(sendQueue),qid=queueID(c);
  nextQueue[qid]={...(nextQueue[qid]||{}),c:storedContext(c),changed:nowIso};
  const batch=[{key:KEYS.tally,value:nextTallies},{key:V2.queue,value:nextQueue}];
@@ -544,7 +589,7 @@ function setTally(n,state,note){
 
 function renderTallies(){
  const c=context(),box=$('tallyRows');box.replaceChildren();
- GROUPS[c.path].forEach(n=>{const r=tallies[tallyKey(c,n)]||{},state=STATES.find(s=>s[0]===(r.state||''))||STATES[0],row=el('article',{class:'pupil-row','data-pupil':n});
+ GROUPS[c.path].forEach(n=>{const r=tallyFor(c,n)||{},state=STATES.find(s=>s[0]===(r.state||''))||STATES[0],row=el('article',{class:'pupil-row','data-pupil':n});
  const cycle=el('button',{class:'cycle','data-state':r.state||'',...tagAttrs(n)});cycle.append(badge(n));const result=el('span',{class:'result-word'});result.append(el('span',{class:'result-shape','aria-hidden':'true'},state[1]),el('span',{},state[2]));cycle.append(result);cycle.setAttribute('aria-label',tagAttrs(n)['aria-label']+' · '+state[2]+'. Tap to choose a result.');
  cycle.onclick=()=>openChoices(n);
  longPress(cycle,()=>openChoices(n));cycle.oncontextmenu=e=>{e.preventDefault();openChoices(n);};cycle.onkeydown=e=>{if(e.key==='F2'||(e.shiftKey&&e.key==='F10')){e.preventDefault();openChoices(n);}};
@@ -556,10 +601,10 @@ function renderTallies(){
  });renderWeekCounts();renderSummary();renderLastTime();
 }
 
-function renderWeekCounts(){const c=context(),box=$('weekCounts');box.replaceChildren();GROUPS[c.path].forEach(n=>{const sum={got:0,nearly:0,again:0};Object.entries(tallies).forEach(([k,r])=>{const bits=k.split('|');if(r&&+bits[0]===c.w&&+bits[3]===n&&Object.hasOwn(sum,r.state))sum[r.state]++;});const item=el('div',{class:'count'});item.append(el('b',tagAttrs(n),pupilTag(n)),el('span',{},sum.got+' got it · '+sum.nearly+' partly · '+sum.again+' not yet'));box.append(item);});}
+function renderWeekCounts(){const c=context(),box=$('weekCounts');box.replaceChildren();GROUPS[c.path].forEach(n=>{const sum={got:0,nearly:0,again:0};Object.entries(tallies).forEach(([k,r])=>{const bits=k.split('|');if(r&&bits.length===4&&+bits[0]===c.w&&+bits[3]===n)for(const rec of [r,...Object.values(r.communityParts||{})])if(Object.hasOwn(sum,rec.state))sum[rec.state]++;});const item=el('div',{class:'count'});item.append(el('b',tagAttrs(n),pupilTag(n)),el('span',{},sum.got+' got it · '+sum.nearly+' partly · '+sum.again+' not yet'));box.append(item);});}
 function selectPeriods(preferred){const box=$('period');box.replaceChildren();TT[$('day').value].forEach(l=>box.append(el('option',{value:l[0]},'P'+l[0])));box.value=String(preferred||TT[$('day').value][0][0]);if(!box.value)box.selectedIndex=box.options.length-1;}
 function allSlots(){const a=[];for(let w=1;w<=7;w++)availableDaysForWeek(w).forEach(d=>TT[d].forEach(l=>a.push({w,d,p:l[0]})));return a;}
-function renderLesson(){const c=context();status('');$('lessonPanel').className='panel lesson '+c.path;$('sharedOptions').hidden=c.subj!=='Community Projects';$('communityPartField').hidden=c.subj!=='Community Projects'||c.w!==4;$('pathTag').textContent=c.path;$('lessonName').textContent=c.subj+(c.subj==='Community Projects'?'':' · Lesson '+c.lesson)+(c.substituted?' (substituted)':'');$('lessonCode').textContent=c.substituted?(c.code+' (Planned: '+c.plannedCode+')'):c.code;$('lessonDate').textContent=c.d+' · '+times.starts[c.p-1]+' to '+times.ends[c.p-1];const slots=allSlots(),i=slots.findIndex(x=>x.w===c.w&&x.d===c.d&&x.p===c.p);$('prevPeriod').disabled=i===0;$('nextPeriod').disabled=i===slots.length-1;if(!GROUPS[c.path].includes(evidencePupil))evidencePupil=GROUPS[c.path][0];renderTallies();renderEvidence();if(typeof renderBooksPass==='function')renderBooksPass();$('lessonSummary').textContent=c.d+' P'+c.p+' · '+c.path+' · '+c.subj;renderSendQueue();syncPracticalLink(c);$('finishResult').hidden=true;}
+function renderLesson(){const c=context();status('');if(lastBookStamp&&queueID(c)!==queueID(lastBookStamp.c)){lastBookStamp=null;$('undoBookStamp').hidden=true;}$('lessonPanel').className='panel lesson '+c.path;$('qcChosenGotPanel').hidden=true;$('bookPickPanel').hidden=true;$('sharedOptions').hidden=TT[c.d].find(x=>x[0]===c.p)[1]!=='ALL';$('communityPartField').hidden=!c.twoParts;$('pathTag').textContent=c.path;$('lessonName').textContent=c.subj+(c.subj==='Community Projects'?'':' · Lesson '+c.lesson)+(c.substituted?' (substituted)':'');$('lessonCode').textContent=c.substituted?(c.code+' (Planned: '+c.plannedCode+')'):c.code;$('lessonDate').textContent=c.d+' · '+times.starts[c.p-1]+' to '+times.ends[c.p-1];const slots=allSlots(),i=slots.findIndex(x=>x.w===c.w&&x.d===c.d&&x.p===c.p);$('prevPeriod').disabled=i===0;$('nextPeriod').disabled=i===slots.length-1;if(!GROUPS[c.path].includes(evidencePupil))evidencePupil=GROUPS[c.path][0];renderTallies();renderEvidence();if(typeof renderBooksPass==='function')renderBooksPass();$('lessonSummary').textContent=c.d+' P'+c.p+' · '+c.path+' · '+c.subj+(c.twoParts?' · Part '+c.part:'');renderSendQueue();syncPracticalLink(c);$('finishResult').hidden=true;}
 function movePeriod(delta,c=context()){const slots=allSlots(),i=slots.findIndex(x=>x.w===c.w&&x.d===c.d&&x.p===c.p),next=slots[i+delta];if(!next)return false;$('week').value=next.w;selectDays(next.d);selectPeriods(next.p);$('communityPart').value='1';renderLesson();return true;}
 function today(now=new Date()){
  const chosen=schoolContext(now,times),slot=chosen.slot;
@@ -569,26 +614,230 @@ function today(now=new Date()){
 }
 
 function showTab(name){
+ const receiptsRequested=name==='receipts';if(receiptsRequested)name='evidence';
  if(!['tally','books','evidence','iedp','absent'].includes(name))name='tally';status('');const previous=document.body.dataset.captureTab;
  if(view.date===dateISO())view.scroll={...(view.scroll||{}),[previous]:$('pageContent').scrollTop};else view={date:dateISO(),scroll:{}};
  document.body.dataset.captureTab=name;document.querySelectorAll('[role=tab]').forEach(b=>{const active=b.dataset.tab===name;b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;});['tally','books','evidence','iedp'].forEach(id=>$(id).hidden=id!==name);$('absence-panel').hidden=name!=='absent';
- view.date=dateISO();view.tab=name;write(V2.view,view);if(name==='absent')renderAbsence();if(name==='evidence')renderQueue();if(name==='books'&&typeof renderBooksPass==='function')renderBooksPass();const hash=name==='evidence'?'evidence':name;history.replaceState(null,'','#'+hash);requestAnimationFrame(()=>$('pageContent').scrollTo(0,name==='absent'?0:view.scroll?.[name]||0));
+ view.date=dateISO();view.tab=name;write(V2.view,view);if(name==='absent'){$('absenceHistory').open=false;renderAbsence();}if(name==='evidence')renderQueue();if(name==='books'&&typeof renderBooksPass==='function')renderBooksPass();const hash=receiptsRequested?'receipts':name;history.replaceState(null,'','#'+hash);requestAnimationFrame(()=>receiptsRequested?showReceiptPanel():$('pageContent').scrollTo(0,name==='absent'?0:view.scroll?.[name]||0));
 }
 
+// The browser keeps a reference to each pair, never an image or the text of the note.
+const RECEIPT_KEY='mbm_evidence_receipts_v1';
+// Do not let an arbitrary query-string value become a filename or an indexed note.
+const receiptCodeOK=v=>validCode(v)&&/^(?:(?:SCI|ART|VOC|HUM|CAREERS|ICT|RSHE|PSHE|DT|RSE)_(?:BUILD|GROW|LAUNCH)|(?:BUILD|GROW|LAUNCH)_(?:SCI|RE|ICT)|COMMUNITY|VOC_LAUNCH_HOSP|CREATIVE_ARTS)_A2_W\d\d(?:[_ ][LP][1-6])?$/.test(v);
+const receiptHashOK=v=>typeof v==='string'&&/^(?:sha256:[a-f0-9]{64}|crc32:[a-f0-9]{1,8})$/.test(v);
+function receiptContext(c){
+ if(!receiptCodeOK(c.code)||!Object.hasOwn(PREFIX,c.subj)||!Object.hasOwn(GROUPS,c.path))throw new Error('Check the lesson code, group and subject before taking a photo.');
+ const iso=dateISO(c.date),w=+c.w,day=c.d,p=+c.p,path=c.path;
+ return {iso,w,day,p,path,subj:c.subj,code:c.code,sitting:[iso,w,day,p,path].join('|')};
+}
+function receiptId(){
+ return Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('');
+}
+function evidenceFiles(q){
+ // Cache the exact files for the whole handover, including cancelled shares and split retries.
+ if(q.pair)return q.pair;
+ if(!q.id)q.id=receiptId();
+ const stem='EV_'+fileCode(q.code)+'_P'+q.n+'_'+dateStamp(q.at)+'_'+timeStamp(q.at)+'_'+q.id;
+ const note=['code\t'+q.code,'pupil\tPupil '+q.n,'tags\t'+q.tags.join(','),
+   'note\t'+redact(q.note).replace(/[\r\n\t]+/g,' '),'captureId\t'+q.id];
+ if(q.ctx)note.push('lessonDate\t'+q.ctx.iso,'period\t'+q.ctx.p,'pathway\t'+q.ctx.path,'subject\t'+q.ctx.subj,'sitting\t'+q.ctx.sitting);
+ q.pair=[new File([q.blob],stem+'.jpg',{type:'image/jpeg'}),new File([note.join('\n')+'\n'],stem+'.txt',{type:'text/plain'})];
+ return q.pair;
+}
+function readReceipts(raw=localStorage.getItem(RECEIPT_KEY)){
+ if(raw===null)return {v:1,items:[]};
+ const data=JSON.parse(raw),ids=new Set();
+ if(!data||data.v!==1||!Array.isArray(data.items))throw new Error('Unrecognised evidence index');
+ for(const r of data.items){
+   if(!r||!/^[a-f0-9]{24}$/.test(r.id)||ids.has(r.id)||!receiptCodeOK(r.code)||!Number.isInteger(r.n)||r.n<1||r.n>20||
+      !/^\d{4}-\d{2}-\d{2}$/.test(r.iso)||!Object.hasOwn(GROUPS,r.path)||!Object.hasOwn(PREFIX,r.subj)||
+      !DAYS.includes(r.day)||!Number.isInteger(r.w)||!Number.isInteger(r.p)||r.sitting!==[r.iso,r.w,r.day,r.p,r.path].join('|')||
+      !['pending','received'].includes(r.status)||!['photos','both'].includes(r.handoff)||!Number.isInteger(r.jpgBytes)||!Number.isInteger(r.txtBytes)||
+      !receiptHashOK(r.jpgHash)||!receiptHashOK(r.txtHash)||r.jpgBytes<=0||r.txtBytes<=0||
+      (r.status==='received'&&(r.handoff!=='both'||!r.receivedAt))||
+      !/^EV_[A-Z0-9_]+_P\d+_\d{8}_\d{6}_[a-f0-9]{24}\.jpg$/.test(r.jpg)||
+      !r.jpg.startsWith('EV_'+fileCode(r.code)+'_P'+r.n+'_')||!r.jpg.endsWith('_'+r.id+'.jpg')||r.txt!==r.jpg.slice(0,-4)+'.txt')throw new Error('Check stored receipt');
+   ids.add(r.id);
+ }
+ return data;
+}
+async function fingerprint(f,kind=''){
+ const bytes=await f.arrayBuffer();
+ if(kind==='crc32'||(!kind&&!crypto.subtle))return 'crc32:'+crc32(new Uint8Array(bytes)).toString(16);
+ const hash=await crypto.subtle.digest('SHA-256',bytes);
+ return 'sha256:'+Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('');
+}
+function withReceiptLock(task){
+ return navigator.locks?.request?navigator.locks.request(RECEIPT_KEY,task):task();
+}
+function handoverCounts(){
+ const saved=read(KEYS.counts,{});
+ if(blocked.has(KEYS.counts))throw new Error('Counts unavailable');
+ return saved;
+}
+function countPair(data,r){
+ const k=r.code+'|'+r.n;
+ data[k]=(+data[k]||0)+1;
+}
+async function recordHandover(batch,mode){
+ const rows=[];
+ for(const q of batch){
+   const [jpg,txt]=evidenceFiles(q);
+   if(!q.ctx||!Number.isInteger(q.n)||q.n<1||q.n>20)throw new Error('No pupil or lesson');
+   if(!q.fingerprints)q.fingerprints=[await fingerprint(jpg),await fingerprint(txt)];
+   rows.push({...q.ctx,id:q.id,n:q.n,jpg:jpg.name,txt:txt.name,jpgBytes:jpg.size,txtBytes:txt.size,jpgHash:q.fingerprints[0],txtHash:q.fingerprints[1],
+      status:'pending',capturedAt:q.at.toISOString(),handedAt:new Date().toISOString(),receivedAt:'',handoff:mode});
+ }
+ return withReceiptLock(()=>{
+   const data=readReceipts(),allCounts=handoverCounts();
+   const byId=new Map(data.items.map(x=>[x.id,x]));
+   let increment=false,edited=false;
+   for(const row of rows){
+     const old=byId.get(row.id);
+     if(old&&(old.jpgHash!==row.jpgHash||old.txtHash!==row.txtHash||old.sitting!==row.sitting||old.n!==row.n))throw new Error('Capture conflict');
+     if(old&&(old.handoff==='both'||old.handoff===mode))continue;
+     if(!old){data.items.push(row);byId.set(row.id,row);}
+     else{old.handoff=mode;old.handedAt=row.handedAt;}
+     if(mode==='both'){
+       countPair(allCounts,row);
+       increment=true;
+     }
+     edited=true;
+   }
+   if(!edited)return;
+   const changes=[{key:RECEIPT_KEY,value:data}];
+   if(increment)changes.push({key:KEYS.counts,value:allCounts});
+   if(!mbmBatchWrite('Evidence handover',changes).ok)throw new Error('Could not save receipt');
+   counts=allCounts;
+ });
+}
+let checkingReceipts=false;
+async function verifyReceipts(files){
+ if(checkingReceipts||!files.length)return;
+ checkingReceipts=true;
+ const box=$('receiptStatus'),input=$('receiptFiles');
+ input.disabled=true;box.textContent='Comparing the selected files on this device…';
+ try {
+   const names=new Map();
+   for(const f of files)names.set(f.name,names.has(f.name)?null:f);
+   const matches=new Map();
+   let partial=0,mismatch=0,seen=0;
+   for(const r of readReceipts().items){
+     if(!names.has(r.jpg)&&!names.has(r.txt))continue;
+     const jpg=names.get(r.jpg),txt=names.get(r.txt);
+     if(!jpg||!txt||(r.handoff==='photos'&&queue.some(q=>q.id===r.id))){partial++;continue;}
+     if(jpg.size!==r.jpgBytes||txt.size!==r.txtBytes||await fingerprint(jpg,r.jpgHash.split(':')[0])!==r.jpgHash||await fingerprint(txt,r.txtHash.split(':')[0])!==r.txtHash){mismatch++;continue;}
+     if(r.status==='received')seen++;
+     else matches.set(r.id,r);
+   }
+   const done=await withReceiptLock(()=>{
+     // File reads are asynchronous. Re-read so newer handovers and checks in another tab survive.
+     const latest=readReceipts();let changed=0,recovered=null;
+     for(const r of latest.items){
+       const checked=matches.get(r.id);
+       if(!checked||r.status!=='pending'||checked.jpgHash!==r.jpgHash||checked.txtHash!==r.txtHash||checked.sitting!==r.sitting||checked.n!==r.n)continue;
+       // A restart after the second share can leave only the first handover recorded.
+       // Both original fingerprints must match before repairing the missing count.
+       if(r.handoff==='photos'){
+         if(!recovered)recovered=handoverCounts();
+         countPair(recovered,r);r.handoff='both';
+       }
+       r.status='received';r.receivedAt=new Date().toISOString();changed++;
+     }
+     const writes=[{key:RECEIPT_KEY,value:latest}];
+     if(recovered)writes.push({key:KEYS.counts,value:recovered});
+     if(changed&&!mbmBatchWrite('Match evidence pairs',writes).ok)throw new Error('Saving failed');
+     if(recovered)counts=recovered;
+     return changed;
+   });
+   box.textContent=(done?'New pairs matched · '+done+'. ':'No new pairs matched. ')+(partial?'Incomplete or duplicate selections · '+partial+'. ':'')+
+     (mismatch?'Changed files · '+mismatch+'. ':'')+(seen?'Already matched · '+seen+'. ':'')+
+     (!done&&!partial&&!mismatch&&!seen?'Select matching JPEG and TXT files from the private inbox on this browser. Extract any ZIP first.':'');
+ }catch(e){
+   box.textContent='Could not complete the check. Keep the files and try again. No new receipt was confirmed.';
+ }finally{
+   checkingReceipts=false;input.disabled=false;renderEvidence();
+ }
+}
+let receiptView=null;
+function refreshReceipts(){
+ const rows=$('receiptRows'),summary=$('receiptSummary');
+ let data;
+ try{
+   // Camera controls redraw repeatedly. Only parse and build the list when it changes.
+   const raw=localStorage.getItem(RECEIPT_KEY);
+   if(receiptView?.raw===raw)return receiptView.rows;
+   data=readReceipts(raw).items;
+   receiptView={raw,rows:data};
+ }catch(e){
+   receiptView=null;rows.replaceChildren();
+   summary.textContent='The local receipt list could not be read. Existing records have been kept.';return [];
+ }
+ const pending=data.filter(x=>x.status==='pending'),confirmed=data.length-pending.length;
+ summary.textContent=pending.length+' awaiting a pair check · '+confirmed+' matched on this browser';
+ const fragment=document.createDocumentFragment();
+ const matched=data.filter(x=>x.status==='received').sort((a,b)=>String(b.receivedAt).localeCompare(String(a.receivedAt)));
+ for(const r of [...pending.reverse(),...matched.slice(0,10)]){
+   const item=el('li');
+   item.append(el('b',{},'Pupil '+r.n+' · '+r.iso+' P'+r.p+' · '+r.subj),
+     el('div',{},r.status==='received'?'Matched both files':r.handoff==='photos'?'Check the missing text file':'Awaiting a pair check'),
+     el('small',{},r.jpg.slice(0,-4)+' · jpg + txt'));
+   fragment.append(item);
+ }
+ if(!data.length)fragment.append(el('li',{},'New handovers appear here. Older photo counts cannot verify receipt.'));
+ rows.replaceChildren(fragment);return data;
+}
+function currentEvidence(c,rows,n){
+ const iso=dateISO(c.date),sitting=[iso,c.w,c.d,c.p,c.path].join('|');
+ const matches=rows.filter(x=>x.sitting===sitting&&x.code===c.code&&x.n===n);
+ const sent=matches.filter(x=>x.handoff==='both').length;
+ const partial=new Set(matches.filter(x=>x.handoff==='photos').map(x=>x.id));
+ const ready=queue.filter(q=>q.ctx?.sitting===sitting&&q.n===n&&q.code===c.code&&!partial.has(q.id)).length;
+ const confirmed=matches.filter(x=>x.status==='received').length;
+ return {sent,ready,confirmed,partial:partial.size};
+}
 function renderEvidence(){
  const c=context(),box=$('evidencePupils');box.replaceChildren();
- GROUPS[c.path].forEach(n=>{const lab=el('label',{class:'photo-badge',...tagAttrs(n)}),input=el('input',{type:'file',accept:'image/*',capture:'environment',...tagAttrs(n)});lab.append(badge(n));const count=(+counts[c.code+'|'+n]||0)+queue.filter(q=>q.code===c.code&&q.n===n).length;if(count)lab.append(el('span',{class:'dot'},String(count)+' photos'));input.onchange=e=>{evidencePupil=n;handlePhoto(e);};lab.append(input);box.append(lab);});renderEvidenceCounts();
+ const rows=refreshReceipts();
+ GROUPS[c.path].forEach(n=>{
+   const lab=el('label',{class:'photo-badge',...tagAttrs(n)}),input=el('input',{type:'file',accept:'image/*',capture:'environment',...tagAttrs(n)});
+   lab.append(badge(n));const {sent,ready,partial}=currentEvidence(c,rows,n);
+   if(sent+ready+partial)lab.append(el('span',{class:'dot'},String(sent+ready+partial)+' photos'));
+   input.disabled=sending||!!evidenceStage||photoInFlight;
+   input.onchange=e=>{commitPhoto();evidencePupil=n;handlePhoto(e);};lab.append(input);box.append(lab);
+ });
+ renderEvidenceCounts(rows);
 }
-
-function renderEvidenceCounts(){
+function renderEvidenceCounts(rows=refreshReceipts()){
  const c=context(),box=$('evidenceCounts');box.replaceChildren();const missing=[];
- GROUPS[c.path].forEach(n=>{const sent=+counts[c.code+'|'+n]||0,pending=queue.filter(q=>q.code===c.code&&q.n===n).length,item=el('div',{class:'count'});item.append(el('b',tagAttrs(n),pupilTag(n)),el('span',{},sent+' sent · '+pending+' waiting'));if(!sent&&!pending)missing.push(pupilTag(n));box.append(item);});$('noEvidence').textContent=missing.length?'No evidence yet: '+missing.join(', '):'✓ Every pupil has evidence.';renderSendQueue();
+ for(const n of GROUPS[c.path]){
+   const {sent,ready,confirmed,partial}=currentEvidence(c,rows,n),item=el('div',{class:'count'});
+   item.append(el('b',tagAttrs(n),pupilTag(n)),el('span',{},confirmed+' matched · '+(sent-confirmed)+' to check · '+ready+' queued'));
+   if(partial)item.append(el('div',{class:'hint'},'Waiting for text · '+partial));
+   const historic=+counts[c.code+'|'+n]||0;
+   if(historic>sent)item.append(el('div',{class:'hint'},'Earlier or other handovers for this code · '+(historic-sent)));
+   if(!ready&&!sent&&!partial)missing.push(pupilTag(n));box.append(item);
+ }
+ $('noEvidence').textContent=missing.length?'No local photo logged for this sitting · '+missing.join(', '):'Check the matched pairs below.';
+ renderSendQueue();
 }
+function showReceiptPanel(){
+ const panel=$('receipts');panel.style.scrollMarginTop=($('mbmSuiteNav')?.offsetHeight||0)+'px';panel.focus({preventScroll:true});panel.scrollIntoView({block:'start'});
+}
+$('receiptFiles').onchange=e=>{
+ const files=Array.from(e.target.files||[]);e.target.value='';verifyReceipts(files);
+};
+window.addEventListener('storage',e=>{if(!e.key||e.key===RECEIPT_KEY){counts=read(KEYS.counts,{});renderEvidence();}});
 
-function renderQueue(){const box=$('evidenceQueue');box.replaceChildren();if(!queue.length)box.append(el('p',{class:'hint'},'No photos waiting.'));queue.forEach((q,i)=>{const row=el('div',{class:'pending'}),b=el('button',{'aria-label':'Remove pending photo '+(i+1)},'Remove photo');b.disabled=sending||!!evidenceStage;b.onclick=()=>{URL.revokeObjectURL(q.preview);queue.splice(i,1);renderQueue();};row.append(el('b',tagAttrs(q.n),pupilTag(q.n)+' · '+q.code),el('img',{src:q.preview,alt:'Pending evidence photo '+(i+1)}),el('p',{class:'hint'},(q.tags.join(', ')||'No tags')+' · '+redact(q.note)),b);box.append(row);});$('sendEvidence').disabled=!queue.length||sending||photoInFlight;$('sendEvidence').textContent=evidenceStage?(evidenceStage.phase==='photos'?'Send photos first':'Send text files'):'Send photos and sidecars';$('splitEvidence').hidden=!!evidenceStage;$('splitEvidence').disabled=!queue.length||sending||photoInFlight;$('takePhoto').disabled=sending||!!evidenceStage||photoInFlight;renderEvidenceCounts();}
+
+function renderQueue(){const box=$('evidenceQueue');box.replaceChildren();if(!queue.length)box.append(el('p',{class:'hint'},'No photos waiting.'));queue.forEach((q,i)=>{const row=el('div',{class:'pending'}),b=el('button',{'aria-label':'Remove pending photo '+(i+1)},'Remove photo');b.disabled=sending||!!evidenceStage;b.onclick=()=>{if(q===activePhoto)activePhoto=null;URL.revokeObjectURL(q.preview);queue.splice(i,1);renderQueue();renderEvidence();};row.append(el('b',tagAttrs(q.n),pupilTag(q.n)+' · '+q.code),el('img',{src:q.preview,alt:'Pending evidence photo '+(i+1)}),el('p',{class:'hint'},(q.tags.join(', ')||'No tags')+' · '+redact(q.note)),b);box.append(row);});$('sendEvidence').disabled=!queue.length||sending||photoInFlight;$('sendEvidence').textContent=evidenceStage?(evidenceStage.phase==='receipt'?'Retry saving receipt':evidenceStage.phase==='photos'?'Send photos first':'Send text files'):'Send photos and sidecars';$('splitEvidence').hidden=!!evidenceStage;$('splitEvidence').disabled=!queue.length||sending||photoInFlight;const busy=sending||!!evidenceStage||photoInFlight;
+ $('takePhoto').disabled=$('nextPhoto').disabled=$('donePhoto').disabled=busy;
+ document.querySelectorAll('#evidencePupils input').forEach(input=>input.disabled=busy);
+ renderEvidenceCounts();}
 function photoDate(){const ms=Math.max(Math.floor(Date.now()/1000)*1000,lastPhotoSecond+1000);lastPhotoSecond=ms;return new Date(ms);}
 async function jpeg(file){if(!file||!file.type.startsWith('image/'))throw Error('Choose an image file.');const url=URL.createObjectURL(file),img=new Image();try{await new Promise((ok,fail)=>{img.onload=ok;img.onerror=()=>fail(Error('This image could not be opened. Try a JPEG photo.'));img.src=url;});const scale=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);if($('docContrastToggle')?.checked)ctx.filter='contrast(1.16) brightness(1.05)';ctx.drawImage(img,0,0,canvas.width,canvas.height);ctx.filter='none';return await new Promise((ok,fail)=>canvas.toBlob(b=>b?ok(b):fail(Error('This image could not be converted.')),'image/jpeg',.88));}finally{URL.revokeObjectURL(url);}}
-function evidenceFiles(q){const stem='EV_'+fileCode(q.code)+'_P'+q.n+'_'+dateStamp(q.at)+'_'+timeStamp(q.at);return [new File([q.blob],stem+'.jpg',{type:'image/jpeg'}),new File(['code\t'+q.code+'\npupil\tPupil '+q.n+'\ntags\t'+q.tags.join(',')+'\nnote\t'+redact(q.note).replace(/[\r\n\t]+/g,' ')+'\n'],stem+'.txt',{type:'text/plain'})];}
+
 // Small store-only ZIP writer: one ordinary offline download keeps each JPEG with its sidecar.
 const CRC_TABLE=Uint32Array.from({length:256},(_,n)=>{for(let j=0;j<8;j++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0;});
 function crc32(bytes){let n=0xffffffff;for(const b of bytes)n=CRC_TABLE[(n^b)&255]^(n>>>8);return (n^0xffffffff)>>>0;}
@@ -600,25 +849,57 @@ async function handOff(files,folder,bundleName){
  const file=files.length===1?files[0]:await zip(files,bundleName);download(file);status('Download prepared: '+file.name+'\nSave '+(files.length>1?'and extract it':'it')+' in '+folder+'. Check that the download completed.');return true;
 }
 function canShareFiles(files){try{return !!navigator.share&&(!navigator.canShare||navigator.canShare({files}));}catch(e){return false;}}
-function finishEvidence(batch){batch.forEach(q=>{counts[q.code+'|'+q.n]=(+counts[q.code+'|'+q.n]||0)+1;URL.revokeObjectURL(q.preview);});write(KEYS.counts,counts);queue=queue.filter(q=>!batch.includes(q));evidenceStage=null;$('evidenceShareNotice').textContent='Photos and text files handed off. Check the private Evidence inbox.';}
-async function sendEvidence(split=false){
- if(!queue.length||sending||photoInFlight)return;sending=true;renderQueue();
- const folder='MBM private tracker (do not share) / Evidence inbox',batch=evidenceStage?evidenceStage.batch:queue.slice(),files=batch.flatMap(evidenceFiles),photos=files.filter(f=>f.type==='image/jpeg'),texts=files.filter(f=>f.type==='text/plain'),at=new Date(),bundle='EVIDENCE_'+dateStamp(at)+'_'+timeStamp(at);
+async function finishEvidence(batch){
  try{
+   await recordHandover(batch,'both');
+ }catch(e){
+   evidenceStage={batch,phase:'receipt'};
+   $('evidenceShareNotice').textContent='Handover requested, but the receipt could not be saved. Keep this page open and retry saving. This will not send the files again.';
+   status('Receipt still to save. Check local storage and retry.');
+   return;
+ }
+ for(const q of batch)URL.revokeObjectURL(q.preview);
+ if(evidenceStage?.phase==='receipt')status('Receipt saved. Check both files below.');
+ queue=queue.filter(q=>!batch.includes(q));evidenceStage=null;
+ if(!queue.length){$('evidenceNote').value='';$('photoBusy').textContent='';}
+ $('evidenceShareNotice').textContent='Handover requested. Select both files from the private Evidence inbox below to check receipt.';
+}
+async function sendEvidence(split=false){
+ if(!queue.length||sending||photoInFlight)return;
+ sending=true;renderQueue();$('evidenceShareNotice').textContent='';
+ const folder='MBM private tracker (do not share) / Evidence inbox',batch=evidenceStage?evidenceStage.batch:queue.slice();
+ try{
+  if(evidenceStage?.phase==='receipt'){await finishEvidence(batch);return;}
+  const files=batch.flatMap(evidenceFiles),photos=files.filter(f=>f.type==='image/jpeg'),texts=files.filter(f=>f.type==='text/plain'),at=new Date(),bundle='EVIDENCE_'+dateStamp(at)+'_'+timeStamp(at);
   if(split&&!evidenceStage)evidenceStage={batch,phase:'photos'};
   if(!evidenceStage&&navigator.share&&canShareFiles(files)){
-   try{await navigator.share({files});finishEvidence(batch);status('Evidence handed off. Check the private Evidence inbox.');return;}
-   catch(e){if(e.name==='AbortError'){status('Share cancelled. Photos and text files are still waiting.');return;}
-    // share() consumes the tap. A fresh tap starts the separate photo share.
-    evidenceStage={batch,phase:'photos'};$('evidenceShareNotice').textContent='This share did not accept photos and text together. Tap Send photos first. Then send the text files to the same private Evidence inbox.';status('Mixed-file share failed. Photos and text are kept for separate sharing.');return;}
+   try{await navigator.share({files});}
+   catch(e){
+    if(e.name==='AbortError'){status('Share cancelled. Photos and text files are still waiting.');return;}
+    // A second tap is required for another native share.
+    evidenceStage={batch,phase:'photos'};
+    $('evidenceShareNotice').textContent='This share did not accept photos and text together. Tap Send photos first. Then send the text files to the same private Evidence inbox.';
+    status('Mixed-file share failed. Photos and text are kept for separate sharing.');return;
+   }
+   status('Share requested. Check both files in the private Evidence inbox.');
+   await finishEvidence(batch);return;
   }
   if(!evidenceStage&&navigator.share&&canShareFiles(photos))evidenceStage={batch,phase:'photos'};
   if(evidenceStage){
-   const phase=evidenceStage.phase,ok=await handOff(phase==='photos'?photos:texts,folder,bundle+'_'+phase+'.zip');if(!ok)return;
-   if(phase==='photos'){evidenceStage.phase='texts';$('evidenceShareNotice').textContent='Photos handed off. Now tap Send text files and choose the same private Evidence inbox. The text files have the matching photo names.';status('Photos handed off · Next: send text files.');}
-   else{finishEvidence(batch);status('Photos and text files handed off. Check the private Evidence inbox.');}
-  }else if(await handOff(files,folder,bundle+'.zip'))finishEvidence(batch);
- }catch(e){status('The hand-off failed. Unfinished files are still waiting on this page.');}
+   const phase=evidenceStage.phase,ok=await handOff(phase==='photos'?photos:texts,folder,bundle+'_'+phase+'.zip');
+   if(!ok){if(phase==='photos')evidenceStage=null;return;}
+   if(phase==='photos'){
+    evidenceStage.phase='texts';
+    let warning='';
+    try{await recordHandover(batch,'photos');}catch(e){warning='The local record could not be saved yet. ';}
+    $('evidenceShareNotice').textContent=warning+'Tap Send text files and choose the same private Evidence inbox. Keep this page open until you finish.';
+    status('Photo handover requested. Next, send text files.');
+   }else await finishEvidence(batch);
+  }else if(await handOff(files,folder,bundle+'.zip'))await finishEvidence(batch);
+ }catch(e){
+  if(evidenceStage?.phase==='photos')evidenceStage=null;
+  status('The handover failed. Unfinished files are still waiting on this page.');
+ }
  finally{sending=false;renderQueue();}
 }
 async function copyText(text){try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);status('Copied.');return;}}catch(e){}const t=el('textarea',{'aria-label':'Text ready to copy',readonly:'readonly'});t.value=text;document.body.append(t);t.select();let ok=false;try{ok=document.execCommand('copy');}catch(e){}if(ok){t.remove();status('Copied.');}else{t.style.position='fixed';t.style.inset='10%';t.style.width='80%';t.style.height='60%';t.focus();status('Select and copy the text in the temporary box, then tap outside it.');t.onblur=()=>t.remove();}}
@@ -654,7 +935,7 @@ function changeResult(n,state){rememberUndo([n],'Result saved');setTally(n,state
 function batchResults(kind){
  const c=context(),ns=GROUPS[c.path];
  if(kind==='unchecked'){
-  const blank=ns.filter(n=>!tallies[tallyKey(c,n)]?.state);
+  const blank=ns.filter(n=>!tallyFor(c,n)?.state&&!absentInSlot(c,n));
   if(!blank.length){status('Every pupil already has a saved result.');return;}
   rememberUndo(blank,'Saved remaining as not checked');
   blank.forEach(n=>setTally(n,'unchecked'));
@@ -662,8 +943,8 @@ function batchResults(kind){
   return;
  }
  if(kind==='here'){
-  const targets=ns.filter(n=>{const st=tallies[tallyKey(c,n)]?.state;return !st||st==='absent';});
-  if(!targets.length){status('All pupils are already marked present.');return;}
+  const targets=ns.filter(n=>!tallyFor(c,n)?.state&&!absentInSlot(c,n));
+  if(!targets.length){status('No blank rows. Existing results and absences stay unchanged.');return;}
   rememberUndo(targets,'Marked remaining present (not checked)');
   targets.forEach(n=>setTally(n,'unchecked'));
   sealUndo();feedback();renderTallies();status('Marked '+targets.length+' pupil(s) present (not checked).');
@@ -679,14 +960,15 @@ function openQcChosenGotPanel(){
  ns.forEach(n=>{
   const lbl=el('label',{class:'check',style:'border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px'});
   const cb=el('input',{type:'checkbox',value:String(n),'data-qc-chosen':String(n)});
-  cb.checked=false;
+  cb.checked=false;cb.disabled=absentInSlot(c,n)||!['','unchecked'].includes(tallyFor(c,n)?.state||'');
   lbl.append(cb,document.createTextNode(' '+pupilTag(n)+' (P'+n+')'));
   grid.append(lbl);
  });
  const acts=el('div',{class:'row'});
  const apply=el('button',{type:'button',class:'primary',id:'qcApplyChosenGotBtn'},'Mark chosen Got it');
  apply.onclick=()=>{
-  const picked=[...panel.querySelectorAll('input[data-qc-chosen]:checked')].map(i=>+i.value);
+  if(queueID(context())!==queueID(c)){panel.hidden=true;return;}
+  const picked=[...panel.querySelectorAll('input[data-qc-chosen]:checked')].map(i=>+i.value).filter(n=>ns.includes(n)&&!absentInSlot(c,n)&&['','unchecked'].includes(tallyFor(c,n)?.state||''));
   if(!picked.length){status('Tick at least one pupil first.');return;}
   rememberUndo(picked,'Marked '+picked.length+' chosen pupil(s) Got it');
   picked.forEach(n=>setTally(n,'got'));
@@ -698,7 +980,7 @@ function openQcChosenGotPanel(){
  panel.append(grid,acts);
  panel.hidden=false;
 }
-function renderSummary(){const c=context(),sum={got:0,nearly:0,again:0,absent:0,unchecked:0};GROUPS[c.path].forEach(n=>{const s=tallies[tallyKey(c,n)]?.state;if(Object.hasOwn(sum,s))sum[s]++;});$('tallySummary').textContent=sum.got+' got it, '+sum.nearly+' partly, '+sum.again+' not yet, '+sum.absent+' absent'+(sum.unchecked?(', '+sum.unchecked+' not checked'):'');}
+function renderSummary(){const c=context(),sum={got:0,nearly:0,again:0,absent:0,unchecked:0};GROUPS[c.path].forEach(n=>{const s=tallyFor(c,n)?.state;if(Object.hasOwn(sum,s))sum[s]++;});$('tallySummary').textContent=sum.got+' got it, '+sum.nearly+' partly, '+sum.again+' not yet, '+sum.absent+' absent'+(sum.unchecked?(', '+sum.unchecked+' not checked'):'');}
 function renderLastTime(){const c=context(),previous=Object.entries(tallies).map(([k,r])=>({bits:k.split('|'),r})).filter(x=>x.r&&x.r.path===c.path&&x.r.subj===c.subj&&(Number(x.bits[0])<c.w||(+x.bits[0]===c.w&&(DAYS.indexOf(x.bits[1])<DAYS.indexOf(c.d)||(x.bits[1]===c.d&&+x.bits[2]<c.p)))));previous.sort((a,b)=>+b.bits[0]-a.bits[0]||DAYS.indexOf(b.bits[1])-DAYS.indexOf(a.bits[1])||+b.bits[2]-a.bits[2]);const last=previous[0],pupils=last?previous.filter(x=>x.bits.slice(0,3).join('|')===last.bits.slice(0,3).join('|')&&['again','nearly'].includes(x.r.state)).map(x=>pupilTag(+x.bits[3])):[];$('lastTime').hidden=!pupils.length;$('lastTime').textContent='Last time · '+pupils.join(', ');}
 function openChoices(n){choicePupil=n;$('choiceTitle').textContent=pupilTag(n)+' · choose result';const box=$('directChoices');box.replaceChildren();STATES.slice(1).forEach(([state,shape,word])=>{const b=el('button',{},shape+' '+word);b.onclick=()=>{changeResult(n,state);$('choiceDialog').close();};box.append(b);});const clear=el('button',{},'○ Clear result');clear.onclick=()=>{changeResult(n,'');$('choiceDialog').close();};box.append(clear);const adapt=pupilAdapt(n);if(adapt.length){const a=el('button',{class:'adapt-choice'},'A+ Adaptations');a.onclick=()=>{$('choiceDialog').close();showAdapt(n,adapt);};box.append(a);}if(!$('choiceDialog').open)$('choiceDialog').showModal();}
 function showAdapt(n,lines){$('adaptTitle').textContent=pupilTag(n)+' · adaptations';$('adaptLines').replaceChildren(...lines.map(s=>el('li',{},s)));$('adaptDialog').showModal();}
@@ -724,7 +1006,7 @@ async function sendToday(){
  // The existing tally reader consumes CSV files, so the fallback never makes a tally ZIP.
  dayBatch=entries.slice();status('This device sends one tally at a time. Tap Send today for each of '+dayBatch.length+' files.');
 }
-function finishLesson(){const c=context();if(!currentHasResults(c)){status('Choose a pupil result or tap Save remaining as not checked first.');return;}const ok=write(KEYS.tally,tallies);$('saved').textContent=ok?'✓ Saved':'! Not saved';enqueue(c);syncPracticalLink(c);$('finishResult').hidden=false;const tags=GROUPS[c.path].filter(n=>['again','nearly','absent'].includes(tallies[tallyKey(c,n)]?.state)).map(pupilTag);const blank=GROUPS[c.path].filter(n=>{const st=tallies[tallyKey(c,n)]?.state;return !st||st==='unchecked';}).map(pupilTag);const parts=[];if(tags.length)parts.push(tags.join(', '));if(blank.length)parts.push('Still to check: '+blank.join(', ')+' (no result yet, so no catch-up decided).');$('catchupTags').textContent=parts.length?parts.join(' · '):'Everyone got it. No catch-up needed.';$('sendTally').focus();}
+function finishLesson(){const c=context();if(!currentHasResults(c)){status('Choose a pupil result or tap Save remaining as not checked first.');return;}const ok=write(KEYS.tally,tallies);$('saved').textContent=ok?'✓ Saved':'! Not saved';enqueue(c);syncPracticalLink(c);$('finishResult').hidden=false;const tags=GROUPS[c.path].filter(n=>['again','nearly','absent'].includes(tallyFor(c,n)?.state)).map(pupilTag);const blank=GROUPS[c.path].filter(n=>{const st=tallyFor(c,n)?.state;return !st||st==='unchecked';}).map(pupilTag);const parts=[];if(tags.length)parts.push(tags.join(', '));if(blank.length)parts.push('Still to check: '+blank.join(', ')+' (no result yet, so no catch-up decided).');$('catchupTags').textContent=parts.length?parts.join(' · '):'Everyone got it. No catch-up needed.';$('sendTally').focus();}
 function trackerData(){return read(KEYS.tracker,{});}
 function adaptations(n){const s=trackerData(),a=s.adapt?.[label(n)]||{},legacy=Array.isArray(a.t)?a.t.map(k=>ADAPT[k]||k):[];if(typeof a.note==='string'&&a.note.trim())legacy.push(a.note.trim());return [...new Set([...pupilAdapt(n),...legacy])];}
 var PRELOAD={"1|BUILD|Careers|1":"https://drive.google.com/file/d/12_FTWVGiu3KHfoqvsBjYUbu1pD_vGGJH/view","1|BUILD|Community Projects|1":"https://drive.google.com/file/d/1MC9bSGY3jHqbYaabK24kuB-BWbibOvQt/view","1|BUILD|Creative Arts|2":"https://madebymatt.uk/Lessons/Art/Build/ART_BUILD_A2_W01_P2.html","1|BUILD|Humanities|1":"https://madebymatt.uk/Lessons/Humanities/Teaching_Packs/HUM_Autumn_2_BUILD_Reviewed/BUILD/Autumn_2/W01/HUM_BUILD_A2_W01.html","1|BUILD|RE|1":"https://drive.google.com/file/d/1SkPmEr3WPZkQPxX4OUGMlGIzttDvfVQY/view","1|BUILD|RSHE|1":"https://madebymatt.uk/Lessons/RSHE/Build/Autumn_2_2026-27/RSHE_BUILD_A2_W01/RSHE_BUILD_A2_W01.html","1|BUILD|Science|2":"https://drive.google.com/file/d/1hPblolxDdgVivOeGaqLGkHFZahmZKJz_/view","1|BUILD|Vocational|1":"https://madebymatt.uk/Lessons/Vocational/Build/Autumn_2_2026-27/VOC_BUILD_A2_W01/VOC_BUILD_A2_W01.html","1|GROW|Community Projects|1":"https://drive.google.com/file/d/1IGp-aBbURiHWsM0oQHnz7jRIUF3m1tV_/view","1|GROW|Creative Arts|2":"https://madebymatt.uk/Lessons/Art/Grow/ART_GROW_A2_W01_P2.html","1|GROW|Humanities|1":"https://madebymatt.uk/Lessons/Humanities/Teaching_Packs/HUM_Autumn_2_GROW_Reviewed/GROW/Autumn_2/W01/HUM_GROW_A2_W01.html","1|GROW|PSHE|1":"https://madebymatt.uk/Lessons/PSHE/Grow/Autumn_2_2026-27/PSHE_GROW_A2_W01/PSHE_GROW_A2_W01.html","1|GROW|RE|1":"https://drive.google.com/file/d/1_y-Gqw80BKzrLpg8bmg-8xRgqu08Hkxk/view","1|GROW|Science|2":"https://madebymatt.uk/Lessons/Science/Grow/Autumn_2_2026-27/GROW_SCI_A2_W01/GROW_SCI_A2_W01_P2.html","1|LAUNCH|Careers|1":"https://madebymatt.uk/Lessons/Careers/Launch/Autumn_2_2026-27/CAREERS_LAUNCH_A2_W01/CAREERS_LAUNCH_A2_W01.html","1|LAUNCH|Community Projects|1":"https://drive.google.com/file/d/11S5mUzEwQ2eQhbHYSaQm_DsS68tGSnvQ/view","1|LAUNCH|DT|1":"https://madebymatt.uk/Lessons/DT/Launch/Autumn_2_2026-27/DT_LAUNCH_A2_W01/DT_LAUNCH_A2_W01.html","1|LAUNCH|Humanities|1":"https://madebymatt.uk/Lessons/Humanities/Teaching_Packs/HUM_Autumn_2_LAUNCH_Reviewed/LAUNCH/Autumn_2/W01/HUM_LAUNCH_A2_W01.html","1|LAUNCH|ICT|1":"https://madebymatt.uk/Lessons/LAUNCH_ASDAN/W7-W12_2026-27/lessons/ICT/LAUNCH_ICT_A2_W01/Public/ICT_LAUNCH_A2_W01.html","1|LAUNCH|RSE|1":"https://madebymatt.uk/Lessons/RSE/Launch/Autumn_2_2026-27/RSE_LAUNCH_A2_W01/RSE_LAUNCH_A2_W01.html","1|LAUNCH|Science|2":"https://madebymatt.uk/Lessons/Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W01/SCI_LAUNCH_A2_W01_L2.html","1|LAUNCH|Science|3":"https://madebymatt.uk/Lessons/Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W01/SCI_LAUNCH_A2_W01_L3.html","1|LAUNCH|Vocational|2":"https://madebymatt.uk/Lessons/Vocational/Launch/Autumn_2_2026-27/VOC_LAUNCH_A2_W01/VOC_LAUNCH_A2_W01.html","2|BUILD|Careers|1":"https://madebymatt.uk/Lessons/Careers/Build/Autumn_2_2026-27/CAREERS_BUILD_A2_W02/CAREERS_BUILD_A2_W02.html","2|BUILD|Community Projects|1":"https://drive.google.com/file/d/1MC9bSGY3jHqbYaabK24kuB-BWbibOvQt/view","2|BUILD|Creative Arts|1":"https://madebymatt.uk/Lessons/Art/Build/CREATIVE_ARTS_A2_W02/Public/ART_BUILD_A2_W02_P1.html","2|BUILD|Creative Arts|2":"https://madebymatt.uk/Lessons/Art/Build/CREATIVE_ARTS_A2_W02/Public/ART_BUILD_A2_W02_P2.html","2|BUILD|Humanities|1":"https://madebymatt.uk/Lessons/Humanities/Teaching_Packs/HUM_Autumn_2_BUILD_Reviewed/BUILD/Autumn_2/W02/HUM_BUILD_A2_W02.html","2|BUILD|RE|1":"https://drive.google.com/file/d/1-d4OQMxPZBVvEXON8FeyZxMGHJtdN5BX/view","2|BUILD|RSHE|1":"https://madebymatt.uk/Lessons/RSHE/Build/Autumn_2_2026-27/RSHE_BUILD_A2_W02/RSHE_BUILD_A2_W02.html","2|BUILD|Science|1":"https://madebymatt.uk/Lessons/Science/Build/Autumn_2_2026-27/SCI_BUILD_A2_W02/SCI_BUILD_A2_W02_L1.html","2|BUILD|Science|2":"https://madebymatt.uk/Lessons/Science/Build/Autumn_2_2026-27/SCI_BUILD_A2_W02/SCI_BUILD_A2_W02_L2.html","2|BUILD|Vocational|1":"https://madebymatt.uk/Lessons/Vocational/Build/Autumn_2_2026-27/VOC_BUILD_A2_W02/VOC_BUILD_A2_W02.html","2|GROW|Community Projects|1":"https://drive.google.com/file/d/1IGp-aBbURiHWsM0oQHnz7jRIUF3m1tV_/view","2|GROW|Creative Arts|1":"https://madebymatt.uk/Lessons/Art/Grow/CREATIVE_ARTS_A2_W02/Public/ART_GROW_A2_W02_P1.html","2|GROW|Creative Arts|2":"https://madebymatt.uk/Lessons/Art/Grow/CREATIVE_ARTS_A2_W02/Public/ART_GROW_A2_W02_P2.html","2|GROW|Humanities|1":"https://madebymatt.uk/Lessons/Humanities/Teaching_Packs/HUM_Autumn_2_GROW_Reviewed/GROW/Autumn_2/W02/HUM_GROW_A2_W02.html","2|GROW|PSHE|1":"https://madebymatt.uk/Lessons/PSHE/Grow/Autumn_2_2026-27/PSHE_GROW_A2_W02/PSHE_GROW_A2_W02.html","2|GROW|RE|1":"https://drive.google.com/file/d/1dXGtKSzKBt1gZbxZ2hA_oVauLHyYjUur/view","2|GROW|Science|1":"https://madebymatt.uk/Lessons/Science/Grow/Autumn_2_2026-27/GROW_SCI_A2_W02/GROW_SCI_A2_W02_P1.html","2|GROW|Science|2":"https://madebymatt.uk/Lessons/Science/Grow/Autumn_2_2026-27/GROW_SCI_A2_W02/GROW_SCI_A2_W02_P2.html","2|LAUNCH|Careers|1":"https://madebymatt.uk/Lessons/Careers/Launch/Autumn_2_2026-27/CAREERS_LAUNCH_A2_W02/CAREERS_LAUNCH_A2_W02.html","2|LAUNCH|Community Projects|1":"https://drive.google.com/file/d/11S5mUzEwQ2eQhbHYSaQm_DsS68tGSnvQ/view","2|LAUNCH|DT|1":"https://madebymatt.uk/Lessons/DT/Launch/Autumn_2_2026-27/DT_LAUNCH_A2_W02/DT_LAUNCH_A2_W02.html","2|LAUNCH|Humanities|1":"https://madebymatt.uk/Lessons/Humanities/Teaching_Packs/HUM_Autumn_2_LAUNCH_Reviewed/LAUNCH/Autumn_2/W02/HUM_LAUNCH_A2_W02.html","2|LAUNCH|ICT|1":"https://madebymatt.uk/Lessons/LAUNCH_ASDAN/W7-W12_2026-27/lessons/ICT/LAUNCH_ICT_A2_W02/Public/ICT_LAUNCH_A2_W02.html","2|LAUNCH|RSE|1":"https://madebymatt.uk/Lessons/RSE/Launch/Autumn_2_2026-27/RSE_LAUNCH_A2_W02/RSE_LAUNCH_A2_W02.html","2|LAUNCH|Science|1":"https://madebymatt.uk/Lessons/Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W02/SCI_LAUNCH_A2_W02_L1.html","2|LAUNCH|Science|2":"https://madebymatt.uk/Lessons/Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W02/SCI_LAUNCH_A2_W02_L2.html","2|LAUNCH|Science|3":"https://madebymatt.uk/Lessons/Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W02/SCI_LAUNCH_A2_W02_L3.html","2|LAUNCH|Vocational|1":"https://drive.google.com/file/d/170TrV9PjSA0OVOUbvaiKtE5hKyndfaHI/view","2|LAUNCH|Vocational|2":"https://drive.google.com/file/d/1bKfwx8Ga0L1ObfG1uVn3-wWPaKXbdt-c/view","3|BUILD|Careers|1":"https://madebymatt.uk/Lessons/Careers/Build/Autumn_2_2026-27/CAREERS_BUILD_A2_W03/CAREERS_BUILD_A2_W03.html","3|BUILD|Community Projects|1":"https://drive.google.com/file/d/1UJfQfSW7VJNyd-1me8-xKyUBQ2QkHBWZ/view","3|BUILD|Creative Arts|1":"https://madebymatt.uk/Lessons/Art/Build/CREATIVE_ARTS_A2_W03/Public/ART_BUILD_A2_W03_P1.html","3|BUILD|Creative Arts|2":"https://madebymatt.uk/Lessons/Art/Build/CREATIVE_ARTS_A2_W03/Public/ART_BUILD_A2_W03_P2.html","3|BUILD|Humanities|1":"https://madebymatt.uk/Lessons/Humanities/Teaching_Packs/HUM_Autumn_2_BUILD_Reviewed/BUILD/Autumn_2/W03/HUM_BUILD_A2_W03.html","3|BUILD|RE|1":"https://drive.google.com/file/d/1ujGFBK-jB-NT5XuZD0UcBdePJ4JrCLga/view","3|BUILD|RSHE|1":"https://madebymatt.uk/Lessons/RSHE/Build/Autumn_2_2026-27/RSHE_BUILD_A2_W03/RSHE_BUILD_A2_W03.html","3|BUILD|Science|1":"https://madebymatt.uk/Lessons/Science/Build/Autumn_2_2026-27/SCI_BUILD_A2_W03/SCI_BUILD_A2_W03_L1.html","3|BUILD|Science|2":"https://madebymatt.uk/Lessons/Science/Build/Autumn_2_2026-27/SCI_BUILD_A2_W03/SCI_BUILD_A2_W03_L2.html","3|BUILD|Vocational|1":"https://madebymatt.uk/Lessons/Vocational/Build/Autumn_2_2026-27/VOC_BUILD_A2_W03/VOC_BUILD_A2_W03.html","3|GROW|Community Projects|1":"https://drive.google.com/file/d/1rdG4KNHjQHVrmSImuPepBXh49ufaQvM3/view","3|GROW|Creative Arts|1":"https://madebymatt.uk/Lessons/Art/Grow/CREATIVE_ARTS_A2_W03/Public/ART_GROW_A2_W03_P1.html","3|GROW|Creative Arts|2":"https://madebymatt.uk/Lessons/Art/Grow/CREATIVE_ARTS_A2_W03/Public/ART_GROW_A2_W03_P2.html","3|GROW|Humanities|1":"https://madebymatt.uk/Lessons/Humanities/Teaching_Packs/HUM_Autumn_2_GROW_Reviewed/GROW/Autumn_2/W03/HUM_GROW_A2_W03.html","3|GROW|PSHE|1":"https://madebymatt.uk/Lessons/PSHE/Grow/Autumn_2_2026-27/PSHE_GROW_A2_W03/PSHE_GROW_A2_W03.html","3|GROW|RE|1":"https://drive.google.com/file/d/1whCXKxzKiW-poDrFv2ZRIrFZgCVowjci/view","3|GROW|Science|1":"https://madebymatt.uk/Lessons/Science/Grow/Autumn_2_2026-27/GROW_SCI_A2_W03/GROW_SCI_A2_W03_P1.html","3|GROW|Science|2":"https://madebymatt.uk/Lessons/Science/Grow/Autumn_2_2026-27/GROW_SCI_A2_W03/GROW_SCI_A2_W03_P2.html","3|LAUNCH|Careers|1":"https://madebymatt.uk/Lessons/Careers/Launch/Autumn_2_2026-27/CAREERS_LAUNCH_A2_W03/CAREERS_LAUNCH_A2_W03.html","3|LAUNCH|Community Projects|1":"https://drive.google.com/file/d/1kYj1TD-mxfliGqXVs3fyDbWlcZCdMDpI/view","3|LAUNCH|DT|1":"https://madebymatt.uk/Lessons/DT/Launch/Autumn_2_2026-27/DT_LAUNCH_A2_W03/DT_LAUNCH_A2_W03.html","3|LAUNCH|Humanities|1":"https://madebymatt.uk/Lessons/Humanities/Teaching_Packs/HUM_Autumn_2_LAUNCH_Reviewed/LAUNCH/Autumn_2/W03/HUM_LAUNCH_A2_W03.html","3|LAUNCH|ICT|1":"https://madebymatt.uk/Lessons/LAUNCH_ASDAN/W7-W12_2026-27/lessons/ICT/LAUNCH_ICT_A2_W03/Public/ICT_LAUNCH_A2_W03.html","3|LAUNCH|RSE|1":"https://madebymatt.uk/Lessons/RSE/Launch/Autumn_2_2026-27/RSE_LAUNCH_A2_W03/RSE_LAUNCH_A2_W03.html","3|LAUNCH|Science|1":"https://madebymatt.uk/Lessons/Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W03/SCI_LAUNCH_A2_W03_L1.html","3|LAUNCH|Science|2":"https://madebymatt.uk/Lessons/Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W03/SCI_LAUNCH_A2_W03_L2.html","3|LAUNCH|Science|3":"https://madebymatt.uk/Lessons/Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W03/SCI_LAUNCH_A2_W03_L3.html","3|LAUNCH|Vocational|1":"https://drive.google.com/file/d/15cuhKd10BsGPQw8k9qyBKriqAnSHRmth/view","3|LAUNCH|Vocational|2":"https://drive.google.com/file/d/1SDp0Zqu-eKVeIxun55mqKPaQrpojTKnP/view","4|BUILD|Careers|1":"https://madebymatt.uk/Lessons/Careers/Build/Autumn_2_2026-27/CAREERS_BUILD_A2_W04/CAREERS_BUILD_A2_W04.html","4|BUILD|Community Projects|2":"https://drive.google.com/file/d/1ZzjvFvXlh0joQdA7o9yfzbiGlGKun4jH/view","4|GROW|Community Projects|2":"https://drive.google.com/file/d/1HaQltoAYXuwhYPnc6kBH6xmUths9QHTQ/view","4|LAUNCH|Community Projects|2":"https://drive.google.com/file/d/16NXXJB-jpXd0uyFm41D_yoTbeDsDZOJx/view","4|BUILD|Community Projects|1":"https://drive.google.com/file/d/1lgkTXaYcr30PF01Lco5qSB7EsFMr_zmn/view","4|BUILD|Creative Arts|1":"https://madebymatt.uk/Lessons/Art/Build/CREATIVE_ARTS_A2_W04/Public/ART_BUILD_A2_W04_P1.html","4|BUILD|Creative Arts|2":"https://madebymatt.uk/Lessons/Art/Build/CREATIVE_ARTS_A2_W04/Public/ART_BUILD_A2_W04_P2.html","4|BUILD|Humanities|1":"https://madebymatt.uk/Lessons/Humanities/Teaching_Packs/HUM_Autumn_2_BUILD_Reviewed/BUILD/Autumn_2/W04/HUM_BUILD_A2_W04.html","4|BUILD|RE|1":"https://drive.google.com/file/d/1dOusCE9mmYToRMCY-fDSretLj0CErU4-/view","4|BUILD|RSHE|1":"https://madebymatt.uk/Lessons/RSHE/Build/Autumn_2_2026-27/RSHE_BUILD_A2_W04/RSHE_BUILD_A2_W04.html","4|BUILD|Science|1":"https://madebymatt.uk/Lessons/Science/Build/Autumn_2_2026-27/SCI_BUILD_A2_W04/SCI_BUILD_A2_W04_L1.html","4|BUILD|Science|2":"https://madebymatt.uk/Lessons/Science/Build/Autumn_2_2026-27/SCI_BUILD_A2_W04/SCI_BUILD_A2_W04_L2.html","4|BUILD|Vocational|1":"https://madebymatt.uk/Lessons/Vocational/Build/Autumn_2_2026-27/VOC_BUILD_A2_W04/VOC_BUILD_A2_W04.html","4|GROW|Community Projects|1":"https://drive.google.com/file/d/1tMul0PETqYALiGkSInf9I_MRaGaSY8Hx/view","4|GROW|Creative Arts|1":"https://madebymatt.uk/Lessons/Art/Grow/CREATIVE_ARTS_A2_W04/Public/ART_GROW_A2_W04_P1.html","4|GROW|Creative Arts|2":"https://madebymatt.uk/Lessons/Art/Grow/CREATIVE_ARTS_A2_W04/Public/ART_GROW_A2_W04_P2.html","4|GROW|Humanities|1":"https://madebymatt.uk/Lessons/Humanities/Teaching_Packs/HUM_Autumn_2_GROW_Reviewed/GROW/Autumn_2/W04/HUM_GROW_A2_W04.html","4|GROW|PSHE|1":"https://madebymatt.uk/Lessons/PSHE/Grow/Autumn_2_2026-27/PSHE_GROW_A2_W04/PSHE_GROW_A2_W04.html","4|GROW|RE|1":"https://drive.google.com/file/d/14Mg-M8J-Hs1JE63_r6p7CV4EO87RRz6A/view","4|GROW|Science|1":"https://madebymatt.uk/Lessons/Science/Grow/Autumn_2_2026-27/GROW_SCI_A2_W04/GROW_SCI_A2_W04_P1.html","4|GROW|Science|2":"https://madebymatt.uk/Lessons/Science/Grow/Autumn_2_2026-27/GROW_SCI_A2_W04/GROW_SCI_A2_W04_P2.html","4|LAUNCH|Careers|1":"https://madebymatt.uk/Lessons/Careers/Launch/Autumn_2_2026-27/CAREERS_LAUNCH_A2_W04/CAREERS_LAUNCH_A2_W04.html","4|LAUNCH|Community Projects|1":"https://drive.google.com/file/d/1klo_7Si-fXmrGJBuIRyCVcTdymOhh878/view","4|LAUNCH|DT|1":"https://madebymatt.uk/Lessons/DT/Launch/Autumn_2_2026-27/DT_LAUNCH_A2_W04/DT_LAUNCH_A2_W04.html","4|LAUNCH|Humanities|1":"https://madebymatt.uk/Lessons/Humanities/Teaching_Packs/HUM_Autumn_2_LAUNCH_Reviewed/LAUNCH/Autumn_2/W04/HUM_LAUNCH_A2_W04.html","4|LAUNCH|ICT|1":"https://madebymatt.uk/Lessons/LAUNCH_ASDAN/W7-W12_2026-27/lessons/ICT/LAUNCH_ICT_A2_W04/Public/ICT_LAUNCH_A2_W04.html","4|LAUNCH|RSE|1":"https://madebymatt.uk/Lessons/RSE/Launch/Autumn_2_2026-27/RSE_LAUNCH_A2_W04/RSE_LAUNCH_A2_W04.html","4|LAUNCH|Science|1":"https://madebymatt.uk/Lessons/Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W04/SCI_LAUNCH_A2_W04_L1.html","4|LAUNCH|Science|2":"https://madebymatt.uk/Lessons/Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W04/SCI_LAUNCH_A2_W04_L2.html","4|LAUNCH|Science|3":"https://madebymatt.uk/Lessons/Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W04/SCI_LAUNCH_A2_W04_L3.html","4|LAUNCH|Vocational|1":"https://madebymatt.uk/Lessons/Vocational/Launch/Autumn_2_2026-27/VOC_LAUNCH_HOSP_A2_W04_L1/VOC_LAUNCH_HOSP_A2_W04_L1.html","4|LAUNCH|Vocational|2":"https://madebymatt.uk/Lessons/Vocational/Launch/Autumn_2_2026-27/VOC_LAUNCH_HOSP_A2_W04_L2/VOC_LAUNCH_HOSP_A2_W04_L2.html","5|BUILD|Careers|1":"https://madebymatt.uk/Lessons/Careers/Build/Autumn_2_2026-27/CAREERS_BUILD_A2_W04/CAREERS_BUILD_A2_W04.html","5|BUILD|Community Projects|1":"https://drive.google.com/file/d/144j93PHeAH8kc9lvpUIkmPW8Vn19PylT/view","5|BUILD|Creative Arts|1":"https://madebymatt.uk/Lessons/Art/Build/ART_BUILD_A2_W05_P1/Public/ART_BUILD_A2_W05_P1.html","5|BUILD|Creative Arts|2":"https://madebymatt.uk/Lessons/Art/Build/ART_BUILD_A2_W05_P1/Public/ART_BUILD_A2_W05_P1.html","5|BUILD|Humanities|1":"https://madebymatt.uk/Lessons/Humanities/Teaching_Packs/HUM_Autumn_2_BUILD_Reviewed/BUILD/Autumn_2/W05/HUM_BUILD_A2_W05.html","5|BUILD|RE|1":"https://drive.google.com/file/d/1dOusCE9mmYToRMCY-fDSretLj0CErU4-/view","5|BUILD|RSHE|1":"https://madebymatt.uk/Lessons/RSHE/Build/Autumn_2_2026-27/RSHE_BUILD_A2_W05/RSHE_BUILD_A2_W05.html","5|BUILD|Science|1":"https://madebymatt.uk/Lessons/Science/Build/Autumn_2_2026-27/SCI_BUILD_A2_W05/SCI_BUILD_A2_W05_L1.html","5|BUILD|Science|2":"https://madebymatt.uk/Lessons/Science/Build/Autumn_2_2026-27/SCI_BUILD_A2_W05/SCI_BUILD_A2_W05_L1.html","5|BUILD|Vocational|1":"https://madebymatt.uk/Lessons/Vocational/Build/Autumn_2_2026-27/VOC_BUILD_A2_W04/VOC_BUILD_A2_W04.html","5|GROW|Community Projects|1":"https://drive.google.com/file/d/12t4z6ijbaHlZ411uRC30JXqshTOyV6K8/view","5|GROW|Creative Arts|1":"https://madebymatt.uk/Lessons/Art/Grow/ART_GROW_A2_W05_P1/Public/ART_GROW_A2_W05_P1.html","5|GROW|Creative Arts|2":"https://madebymatt.uk/Lessons/Art/Grow/ART_GROW_A2_W05_P2/Public/ART_GROW_A2_W05_P2.html","5|GROW|Humanities|1":"https://madebymatt.uk/Lessons/Humanities/Teaching_Packs/HUM_Autumn_2_GROW_Reviewed/GROW/Autumn_2/W05/HUM_GROW_A2_W05.html","5|GROW|PSHE|1":"https://madebymatt.uk/Lessons/PSHE/Grow/Autumn_2_2026-27/PSHE_GROW_A2_W05/PSHE_GROW_A2_W05.html","5|GROW|RE|1":"https://drive.google.com/file/d/14Mg-M8J-Hs1JE63_r6p7CV4EO87RRz6A/view","5|GROW|Science|1":"https://madebymatt.uk/Lessons/Science/Grow/Autumn_2_2026-27/GROW_SCI_A2_W04/GROW_SCI_A2_W04_P2.html","5|GROW|Science|2":"https://madebymatt.uk/Lessons/Science/Grow/Autumn_2_2026-27/GROW_SCI_A2_W05/GROW_SCI_A2_W05_P1.html","5|LAUNCH|Careers|1":"https://madebymatt.uk/Lessons/Careers/Launch/Autumn_2_2026-27/CAREERS_LAUNCH_A2_W05/CAREERS_LAUNCH_A2_W05.html","5|LAUNCH|Community Projects|1":"https://drive.google.com/file/d/1ojxfEcwGc86nPsKAN-TTsGyrvEUNkZtE/view","5|LAUNCH|DT|1":"https://madebymatt.uk/Lessons/DT/Launch/Autumn_2_2026-27/DT_LAUNCH_A2_W05/DT_LAUNCH_A2_W05.html","5|LAUNCH|Humanities|1":"https://madebymatt.uk/Lessons/Humanities/Teaching_Packs/HUM_Autumn_2_LAUNCH_Reviewed/LAUNCH/Autumn_2/W05/HUM_LAUNCH_A2_W05.html","5|LAUNCH|ICT|1":"https://madebymatt.uk/Lessons/LAUNCH_ASDAN/W7-W12_2026-27/lessons/ICT/LAUNCH_ICT_A2_W05/Public/ICT_LAUNCH_A2_W05.html","5|LAUNCH|RSE|1":"https://madebymatt.uk/Lessons/RSE/Launch/Autumn_2_2026-27/RSE_LAUNCH_A2_W05/RSE_LAUNCH_A2_W05.html","5|LAUNCH|Science|1":"https://madebymatt.uk/Lessons/Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W04/SCI_LAUNCH_A2_W04_L3.html","5|LAUNCH|Science|2":"https://madebymatt.uk/Lessons/Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W05/SCI_LAUNCH_A2_W05_L1.html","5|LAUNCH|Science|3":"https://madebymatt.uk/Lessons/Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W05/SCI_LAUNCH_A2_W05_L3.html","5|LAUNCH|Vocational|1":"https://madebymatt.uk/Lessons/Vocational/Launch/Autumn_2_2026-27/VOC_LAUNCH_HOSP_A2_W04_L2/VOC_LAUNCH_HOSP_A2_W04_L2.html","5|LAUNCH|Vocational|2":"https://madebymatt.uk/Lessons/Vocational/Launch/Autumn_2_2026-27/VOC_LAUNCH_HOSP_A2_W05_L1/VOC_LAUNCH_HOSP_A2_W05_L1.html","6|BUILD|Careers|1":"https://madebymatt.uk/Lessons/Careers/Build/Autumn_2_2026-27/CAREERS_BUILD_A2_W06/CAREERS_BUILD_A2_W06.html","6|BUILD|Community Projects|1":"https://drive.google.com/file/d/1yTd8nPtFevqeSEYFlDwnk7drU0g5j21O/view","6|BUILD|Creative Arts|1":"https://madebymatt.uk/Lessons/Art/Build/ART_BUILD_A2_W06_P1/Public/ART_BUILD_A2_W06_P1.html","6|BUILD|Creative Arts|2":"https://madebymatt.uk/Lessons/Art/Build/ART_BUILD_A2_W06_P2/Public/ART_BUILD_A2_W06_P2.html","6|BUILD|Humanities|1":"https://madebymatt.uk/Lessons/Humanities/Teaching_Packs/HUM_Autumn_2_BUILD_Reviewed/BUILD/Autumn_2/W06/HUM_BUILD_A2_W06.html","6|BUILD|RE|1":"https://drive.google.com/file/d/1vIGR8zMNZr_-HXLzH1a0wHKcn1BYUzJD/view","6|BUILD|RSHE|1":"https://madebymatt.uk/Lessons/RSHE/Build/Autumn_2_2026-27/RSHE_BUILD_A2_W06/RSHE_BUILD_A2_W06.html","6|BUILD|Science|1":"https://madebymatt.uk/Lessons/Science/Build/Autumn_2_2026-27/SCI_BUILD_A2_W06/SCI_BUILD_A2_W06_L1.html","6|BUILD|Science|2":"https://madebymatt.uk/Lessons/Science/Build/Autumn_2_2026-27/SCI_BUILD_A2_W06/SCI_BUILD_A2_W06_L2.html","6|BUILD|Vocational|1":"https://madebymatt.uk/Lessons/Vocational/Build/Autumn_2_2026-27/VOC_BUILD_A2_W05/VOC_BUILD_A2_W05.html","6|GROW|Community Projects|1":"https://drive.google.com/file/d/1h787KoA0oEn8Wcpvtu_fzxAYCxPjsO22/view","6|GROW|Creative Arts|1":"https://madebymatt.uk/Lessons/Art/Grow/ART_GROW_A2_W06_P1/Public/ART_GROW_A2_W06_P1.html","6|GROW|Creative Arts|2":"https://madebymatt.uk/Lessons/Art/Grow/ART_GROW_A2_W06_P2/Public/ART_GROW_A2_W06_P2.html","6|GROW|Humanities|1":"https://madebymatt.uk/Lessons/Humanities/Teaching_Packs/HUM_Autumn_2_GROW_Reviewed/GROW/Autumn_2/W06/HUM_GROW_A2_W06.html","6|GROW|PSHE|1":"https://madebymatt.uk/Lessons/PSHE/Grow/Autumn_2_2026-27/PSHE_GROW_A2_W06/PSHE_GROW_A2_W06.html","6|GROW|RE|1":"https://drive.google.com/file/d/1cpR31LCkRJEzVCvpnCd8HEbrQ8KJRQIy/view","6|GROW|Science|1":"https://madebymatt.uk/Lessons/Science/Grow/Autumn_2_2026-27/GROW_SCI_A2_W05/GROW_SCI_A2_W05_P2.html","6|GROW|Science|2":"https://madebymatt.uk/Lessons/Science/Grow/Autumn_2_2026-27/GROW_SCI_A2_W06/GROW_SCI_A2_W06_P1.html","6|LAUNCH|Careers|1":"https://madebymatt.uk/Lessons/Careers/Launch/Autumn_2_2026-27/CAREERS_LAUNCH_A2_W06/CAREERS_LAUNCH_A2_W06.html","6|LAUNCH|Community Projects|1":"https://drive.google.com/file/d/1BSuaq0edonClUyzVkBtiCIdO1xJ1Y1p6/view","6|LAUNCH|DT|1":"https://madebymatt.uk/Lessons/DT/Launch/Autumn_2_2026-27/DT_LAUNCH_A2_W06/DT_LAUNCH_A2_W06.html","6|LAUNCH|Humanities|1":"https://madebymatt.uk/Lessons/Humanities/Teaching_Packs/HUM_Autumn_2_LAUNCH_Reviewed/LAUNCH/Autumn_2/W06/HUM_LAUNCH_A2_W06.html","6|LAUNCH|ICT|1":"https://madebymatt.uk/Lessons/LAUNCH_ASDAN/W7-W12_2026-27/lessons/ICT/LAUNCH_ICT_A2_W06/Public/ICT_LAUNCH_A2_W06.html","6|LAUNCH|RSE|1":"https://madebymatt.uk/Lessons/RSE/Launch/Autumn_2_2026-27/RSE_LAUNCH_A2_W06/RSE_LAUNCH_A2_W06.html","6|LAUNCH|Science|1":"https://madebymatt.uk/Lessons/Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W06/SCI_LAUNCH_A2_W06_L1.html","6|LAUNCH|Science|2":"https://madebymatt.uk/Lessons/Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W06/SCI_LAUNCH_A2_W06_L2.html","6|LAUNCH|Science|3":"https://madebymatt.uk/Lessons/Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W06/SCI_LAUNCH_A2_W06_L3.html","6|LAUNCH|Vocational|1":"https://madebymatt.uk/Lessons/Vocational/Launch/Autumn_2_2026-27/VOC_LAUNCH_HOSP_A2_W05_L2/VOC_LAUNCH_HOSP_A2_W05_L2.html","6|LAUNCH|Vocational|2":"https://madebymatt.uk/Lessons/Vocational/Launch/Autumn_2_2026-27/VOC_LAUNCH_HOSP_A2_W06_L2/VOC_LAUNCH_HOSP_A2_W06_L2.html","7|BUILD|Careers|1":"https://madebymatt.uk/Lessons/Careers/Build/Autumn_2_2026-27/CAREERS_BUILD_A2_W07/CAREERS_BUILD_A2_W07.html","7|BUILD|Community Projects|1":"https://drive.google.com/file/d/1sBJTHz7tTWt3db9osCj97IHVJiNCO_zv/view","7|BUILD|Creative Arts|1":"https://madebymatt.uk/Lessons/Art/Build/CREATIVE_ARTS_A2_W07/Public/ART_BUILD_A2_W07_P1.html","7|BUILD|Creative Arts|2":"https://madebymatt.uk/Lessons/Art/Build/CREATIVE_ARTS_A2_W07/Public/ART_BUILD_A2_W07_P2.html","7|BUILD|Humanities|1":"https://madebymatt.uk/Lessons/Humanities/Teaching_Packs/HUM_Autumn_2_BUILD_Reviewed/BUILD/Autumn_2/W07/HUM_BUILD_A2_W07.html","7|BUILD|RE|1":"https://drive.google.com/file/d/1_8omLkuaSO7xXeGnS6lfazbumtbL1-_t/view","7|BUILD|RSHE|1":"https://madebymatt.uk/Lessons/RSHE/Build/Autumn_2_2026-27/RSHE_BUILD_A2_W07/RSHE_BUILD_A2_W07.html","7|BUILD|Science|1":"https://madebymatt.uk/Lessons/Science/Build/Autumn_2_2026-27/SCI_BUILD_A2_W07/SCI_BUILD_A2_W07_L1.html","7|BUILD|Science|2":"https://madebymatt.uk/Lessons/Science/Build/Autumn_2_2026-27/SCI_BUILD_A2_W07/SCI_BUILD_A2_W07_L2.html","7|BUILD|Vocational|1":"https://madebymatt.uk/Lessons/Vocational/Build/Autumn_2_2026-27/VOC_BUILD_A2_W07/VOC_BUILD_A2_W07.html","7|GROW|Community Projects|1":"https://drive.google.com/file/d/11e9MyjZNj6YBBFa9tXLBg9nbTrinVbOx/view","7|GROW|Creative Arts|1":"https://madebymatt.uk/Lessons/Art/Grow/ART_GROW_A2_W07_P1/Public/ART_GROW_A2_W07_P1.html","7|GROW|Creative Arts|2":"https://madebymatt.uk/Lessons/Art/Grow/ART_GROW_A2_W07_P2/Public/ART_GROW_A2_W07_P2.html","7|GROW|Humanities|1":"https://madebymatt.uk/Lessons/Humanities/Teaching_Packs/HUM_Autumn_2_GROW_Reviewed/GROW/Autumn_2/W07/HUM_GROW_A2_W07.html","7|GROW|PSHE|1":"https://madebymatt.uk/Lessons/PSHE/Grow/Autumn_2_2026-27/PSHE_GROW_A2_W07/PSHE_GROW_A2_W07.html","7|GROW|RE|1":"https://drive.google.com/file/d/1YRNgFWOyYw7_oGEJHsCZQ0C4vuLs6Bld/view","7|GROW|Science|1":"https://madebymatt.uk/Lessons/Science/Grow/Autumn_2_2026-27/GROW_SCI_A2_W07/GROW_SCI_A2_W07_P1.html","7|GROW|Science|2":"https://madebymatt.uk/Lessons/Science/Grow/Autumn_2_2026-27/GROW_SCI_A2_W07/GROW_SCI_A2_W07_P2.html","7|LAUNCH|Careers|1":"https://madebymatt.uk/Lessons/Careers/Launch/Autumn_2_2026-27/CAREERS_LAUNCH_A2_W07/CAREERS_LAUNCH_A2_W07.html","7|LAUNCH|Community Projects|1":"https://drive.google.com/file/d/1ENV031013oo452fiQvJJ9fCmRhn3m0a8/view","7|LAUNCH|DT|1":"https://madebymatt.uk/Lessons/DT/Launch/Autumn_2_2026-27/DT_LAUNCH_A2_W07/DT_LAUNCH_A2_W07.html","7|LAUNCH|Humanities|1":"https://madebymatt.uk/Lessons/Humanities/Teaching_Packs/HUM_Autumn_2_LAUNCH_Reviewed/LAUNCH/Autumn_2/W07/HUM_LAUNCH_A2_W07.html","7|LAUNCH|ICT|1":"https://madebymatt.uk/Lessons/LAUNCH_ASDAN/W7-W12_2026-27/lessons/ICT/LAUNCH_ICT_A2_W07/Public/ICT_LAUNCH_A2_W07.html","7|LAUNCH|RSE|1":"https://madebymatt.uk/Lessons/RSE/Launch/Autumn_2_2026-27/RSE_LAUNCH_A2_W07/RSE_LAUNCH_A2_W07.html","7|LAUNCH|Science|1":"https://madebymatt.uk/Lessons/Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W07/SCI_LAUNCH_A2_W07_L1.html","7|LAUNCH|Science|2":"https://madebymatt.uk/Lessons/Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W07/SCI_LAUNCH_A2_W07_L2.html","7|LAUNCH|Science|3":"https://madebymatt.uk/Lessons/Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W07/SCI_LAUNCH_A2_W07_L3.html","7|LAUNCH|Vocational|1":"https://madebymatt.uk/Lessons/Vocational/Launch/Autumn_2_2026-27/VOC_LAUNCH_HOSP_A2_W06_L1/VOC_LAUNCH_HOSP_A2_W06_L1.html","7|LAUNCH|Vocational|2":"https://madebymatt.uk/Lessons/Vocational/Launch/Autumn_2_2026-27/VOC_LAUNCH_HOSP_A2_W07_L2/VOC_LAUNCH_HOSP_A2_W07_L2.html"};
@@ -742,7 +1024,7 @@ function renderAbsence(){
   const lessons=missedLessons(pupil,week);if(!lessons.length)continue;const card=el('article',{class:'panel','data-pupil':pupil,'data-week':week}),heading=el('div',{class:'absence-heading'});heading.append(el('h3',{'aria-label':'Pupil '+pupil+' · '+pupilInitials(pupil)},pupilInitials(pupil)+' · Pupil '+pupil+' · Week '+week));
   const lines=adaptations(pupil);if(lines.length){const list=el('ul',{class:'adapt-lines','aria-label':'Adaptations'});lines.forEach(text=>list.append(el('li',{},text)));heading.append(list);}else heading.append(el('p',{},'No adaptations saved.'));card.append(heading);
   const list=el('ol');lessons.forEach(r=>{const li=el('li',{},r.day+' P'+r.p+' · '+r.subj+' · '+r.code),url=safeSheetURL(r.url);if(url){const b=el('a',{class:'button',href:url,target:'_blank',rel:'noopener noreferrer'},'Open sheet');li.append(b,el('span',{},' Open this catch-up sheet.'));}list.append(li);});card.append(list);
-  const actions=el('div',{class:'absence-actions'}),slip=el('button',{'aria-label':'Catch-up slip · Pupil '+pupil+' · Week '+week},'Catch-up slip'),request=el('button',{'aria-label':'Ask the laptop · Pupil '+pupil+' · Week '+week},'Ask the laptop');slip.onclick=()=>openSlip(pupil,week,lessons);request.onclick=()=>absenceRequest(pupil,week).catch(()=>status('The request could not be saved. Tap Ask the laptop to try again.'));actions.append(slip,request);card.append(actions);box.append(card);
+  const actions=el('div',{class:'absence-actions'}),slip=el('button',{'aria-label':'Staff history · Pupil '+pupil+' · Week '+week},'Staff history'),request=el('button',{'aria-label':'Ask the laptop · Pupil '+pupil+' · Week '+week},'Ask the laptop');slip.onclick=()=>openSlip(pupil,week,lessons);request.onclick=()=>absenceRequest(pupil,week).catch(()=>status('The request could not be saved. Tap Ask the laptop to try again.'));actions.append(slip,request);card.append(actions);box.append(card);
  }
  if(!box.children.length)box.append(el('p',{},'No missed lessons saved here. Mark a pupil absent in Tally, or ask the laptop to check its records.'));
 }
@@ -750,7 +1032,7 @@ function renderAbsence(){
 let slipContext=null;
 function openSlip(n,w,lessons){slipContext={n,w,lessons};$('slipCopy').value='initials';renderSlip();$('slipDialog').showModal();}
 function renderSlip(){
- if(!slipContext)return;const {n,w,lessons}=slipContext,number=$('slipCopy').value==='number',content=el('section');content.append(el('p',{class:'private'},'Private: keep this copy'),el('h1',{},'Catch-up for '+(number?'Pupil '+n:pupilInitials(n))),el('p',{},'Week '+w),el('h2',{},'Start here'),el('p',{},'Do the first lesson. Tick it when you finish.'));const list=el('ol');lessons.forEach(r=>list.append(el('li',{},'☐ '+r.day+' P'+r.p+' · '+r.subj+' · '+r.code)));content.append(list);if(!number)content.append(el('p',{},'For the adult · Adaptations: '+(adaptations(n).map(cleanPrivateText).join('; ')||'None saved.')));$('slipPreview').replaceChildren(content);$('printSheet').replaceChildren(content.cloneNode(true));
+ if(!slipContext)return;const {n,w,lessons}=slipContext,number=$('slipCopy').value==='number',content=el('section');content.append(el('p',{class:'private'},'Private: keep this copy'),el('h1',{},'Staff record for '+(number?'Pupil '+n:pupilInitials(n))),el('p',{},'Week '+w),el('h2',{},'Missed lessons'),el('p',{},'Use today’s first task to decide which skill would help. Keep this list with staff.'));const list=el('ol');lessons.forEach(r=>list.append(el('li',{},r.day+' P'+r.p+' · '+r.subj+' · '+r.code)));content.append(list);if(!number)content.append(el('p',{},'For the adult · Adaptations: '+(adaptations(n).map(cleanPrivateText).join('; ')||'None saved.')));$('slipPreview').replaceChildren(content);$('printSheet').replaceChildren(content.cloneNode(true));
 }
 
 async function absenceRequest(n=+$('absence-pupil').value,w=+$('absence-week').value){if(!Number.isInteger(n)||n<1||n>20||!Number.isInteger(w)||w<1||w>7)return;const text='absence-v1\npupil=Pupil '+n+'\nweek='+w+'\ncreated='+new Date().toISOString()+'\n';await handOff([new File([text],'ABSENT_P'+n+'_W'+pad(w)+'.txt',{type:'text/plain;charset=utf-8'})],'_INBOX / Requests');}
@@ -758,7 +1040,9 @@ async function absenceRequest(n=+$('absence-pupil').value,w=+$('absence-week').v
 function classListLabels(){try{const raw=localStorage.getItem(KEYS.classNames)||'';let value;try{value=JSON.parse(raw);}catch(e){value=raw;}const lines=[];function collect(v){if(typeof v==='string')lines.push(...v.split(/\r?\n/));else if(Array.isArray(v))v.forEach(collect);else if(v&&typeof v==='object')Object.values(v).forEach(collect);}collect(value);return [...new Set(lines.map(s=>s.trim()).filter(s=>s&&!s.startsWith('#')))];}catch(e){return [];}}
 function fillClass(){const s=trackerData(),available=classListLabels();proposal={};Object.entries(GROUPS).forEach(([path,ns])=>{proposal[path]=ns.map((n,i)=>String(s.pupils?.[path]?.[i]||pupilKey[n]||available[n-1]||''));});renderProposal();}
 function renderProposal(){const box=$('classProposal');box.hidden=false;box.replaceChildren();Object.entries(GROUPS).forEach(([path,ns])=>{box.append(el('h3',{},path));ns.forEach((n,i)=>{const row=el('div',{class:'proposal-row'});row.append(el('span',{},'Pupil '+n+' · '+(proposal[path][i]||'No label found')));[-1,1].forEach(delta=>{const b=el('button',{'aria-label':(delta<0?'Move up':'Move down')+' · Pupil '+n},delta<0?'↑':'↓');b.disabled=i+delta<0||i+delta>=ns.length;b.onclick=()=>{[proposal[path][i],proposal[path][i+delta]]=[proposal[path][i+delta],proposal[path][i]];renderProposal();};row.append(b);});box.append(row);});});const save=el('button',{class:'primary'},'Save proposal');save.onclick=()=>{Object.entries(GROUPS).forEach(([path,ns])=>ns.forEach((n,i)=>$('key-'+n).value=proposal[path][i]));if(saveKey()){box.hidden=true;renderHelp();}};box.append(save);}
-async function handlePhoto(e){const f=e.target.files?.[0];e.target.value='';if(!f||photoInFlight)return;const c=context(),n=evidencePupil;photoInFlight=true;$('photoBusy').textContent='Preparing photo on this phone…';renderQueue();try{const blob=await jpeg(f);activePhoto={blob,preview:URL.createObjectURL(blob),code:c.code,n,tags:prefs.lastTags||[],note:'',at:photoDate()};queue.push(activePhoto);$('photoPupil').textContent=pupilTag(n)+' · photo ready';$('evidenceNote').value='';document.querySelectorAll('#evidenceTags button').forEach(b=>b.setAttribute('aria-pressed',String(activePhoto.tags.includes(b.dataset.tag))));$('photoBusy').textContent='Photo ready. Check the tags, then tap Done.';}catch(err){$('photoBusy').textContent=err.message+' Tap the pupil to try again.';}finally{photoInFlight=false;renderQueue();renderEvidence();}}
+async function handlePhoto(e){const f=e.target.files?.[0];e.target.value='';if(!f||photoInFlight||sending||evidenceStage)return;const c=context(),n=evidencePupil;photoInFlight=true;$('photoBusy').textContent='Preparing photo on this phone…';renderQueue();try{const ctx=receiptContext(c);
+ if(!GROUPS[c.path].includes(n))throw Error('Select an active pupil.');
+ const blob=await jpeg(f);activePhoto={id:receiptId(),ctx,blob,preview:URL.createObjectURL(blob),code:c.code,n,tags:prefs.lastTags||[],note:'',at:new Date()};queue.push(activePhoto);$('photoPupil').textContent=pupilTag(n)+' · photo ready';$('evidenceNote').value='';document.querySelectorAll('#evidenceTags button').forEach(b=>b.setAttribute('aria-pressed',String(activePhoto.tags.includes(b.dataset.tag))));$('photoBusy').textContent='Photo ready. Check the tags, then tap Done.';}catch(err){$('photoBusy').textContent=err.message+' Tap the pupil to try again.';}finally{photoInFlight=false;renderQueue();renderEvidence();}}
 function commitPhoto(){if(activePhoto){activePhoto.tags=[...$('evidenceTags').querySelectorAll('[aria-pressed=true]')].map(b=>b.dataset.tag);activePhoto.note=$('evidenceNote').value;prefs.lastTags=activePhoto.tags;write(V2.prefs,prefs);activePhoto=null;renderQueue();}}
 function openSettings(){const box=$('noteSettings');box.replaceChildren();noteChips().forEach((text,i)=>{const label=el('label',{},'Note '+(i+1)),input=el('input',{type:'text',maxlength:'80','data-note-chip':i});input.value=text;input.onchange=()=>{prefs.notes=[...box.querySelectorAll('input')].map(n=>n.value.trim()).map((s,i)=>s||noteChips()[i]);write(V2.prefs,prefs);renderTallies();};label.append(input);box.append(label);});$('showAs').value=currentMode();$('vibration').checked=prefs.vibration!==false;$('settingsDialog').showModal();}
 
@@ -768,14 +1052,18 @@ Object.entries(GROUPS).forEach(([path,ns])=>{const set=el('fieldset');set.append
 {const more=el('fieldset');more.append(el('legend',{},'More pupils, up to 20'));for(let n=1;n<=20;n++)if(!$('key-'+n)){const label=el('label',{},'Pupil '+n),input=el('input',{id:'key-'+n,type:'text',maxlength:'100',autocomplete:'off'});input.value=String(pupilKey[n]||'');label.append(input);more.append(label);}if(more.children.length>1)$('keyGroups').append(more);}
 ['VF','WS','I','NS+','E','R'].forEach(tag=>{const b=el('button',{'aria-pressed':'false','data-tag':tag},tag);b.onclick=()=>b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));$('evidenceTags').append(b);});
 document.querySelectorAll('[role=tab]').forEach((b,i)=>{b.onclick=()=>showTab(b.dataset.tab);b.onkeydown=e=>{let j;if(e.key==='ArrowRight')j=(i+1)%3;else if(e.key==='ArrowLeft')j=(i+2)%3;else if(e.key==='Home')j=0;else if(e.key==='End')j=2;else return;e.preventDefault();const next=document.querySelectorAll('[role=tab]')[j];showTab(next.dataset.tab);next.focus();};});
-$('week').onchange=()=>{selectDays($('day').value);selectPeriods(+$('period').value);$('communityPart').value='1';renderLesson();};$('day').onchange=()=>{selectPeriods(+$('period').value);$('communityPart').value='1';renderLesson();};$('period').onchange=()=>{$('communityPart').value='1';renderLesson();};$('pathway').onchange=renderLesson;$('communityPart').onchange=renderLesson;$('prevPeriod').onclick=()=>movePeriod(-1);$('nextPeriod').onclick=()=>movePeriod(1);$('today').onclick=()=>today();
+$('week').onchange=()=>{selectDays($('day').value);selectPeriods(+$('period').value);$('communityPart').value='1';renderLesson();};$('day').onchange=()=>{selectPeriods(+$('period').value);$('communityPart').value='1';renderLesson();};$('period').onchange=()=>{$('communityPart').value='1';renderLesson();};$('pathway').onchange=renderLesson;$('communityPart').onchange=()=>{
+ const c=context();
+ $('clockHint').textContent=c.substituted?'Teaching '+c.code+' in place of '+c.plannedCode+'.':'Part '+c.part+' · '+c.code;
+ renderLesson();
+};$('prevPeriod').onclick=()=>movePeriod(-1);$('nextPeriod').onclick=()=>movePeriod(1);$('today').onclick=()=>today();
 $('allGot').onclick=()=>batchResults('unchecked');
-$('sendTally').onclick=async()=>{const c=context();if(!GROUPS[c.path].some(n=>tallies[tallyKey(c,n)]?.state)){status('Choose at least one result before sending.');return;}$('sendTally').disabled=true;try{const ok=await handOff([new File([tallyCSV(c)],'TALLY_'+dateStamp(c.date)+'_'+fileCode(c.code)+'.csv',{type:'text/csv'})],'_INBOX / Tally');if(ok){const moved=movePeriod(1,c),next=context();status('Tally handed off · '+(moved?'Next: '+next.d+' P'+next.p:'Last timetable period.'));}}catch(e){status('Could not prepare the tally. Your saved results are still on this device.');}finally{$('sendTally').disabled=false;}};
+$('sendTally').onclick=async()=>{const c=context();if(!GROUPS[c.path].some(n=>tallyFor(c,n)?.state)){status('Choose at least one result before sending.');return;}$('sendTally').disabled=true;try{const ok=await handOff([new File([tallyCSV(c)],'TALLY_'+dateStamp(c.date)+'_'+fileCode(c.code)+'.csv',{type:'text/csv'})],'_INBOX / Tally');if(ok){const moved=movePeriod(1,c),next=context();status('Tally handed off · '+(moved?'Next: '+next.d+' P'+next.p:'Last timetable period.'));}}catch(e){status('Could not prepare the tally. Your saved results are still on this device.');}finally{$('sendTally').disabled=false;}};
 $('openKey').onclick=()=>{$('keyDialog').showModal();$('namesStatus').textContent=names.length+' extra words loaded on this device.';};$('closeKey').onclick=()=>$('keyDialog').close();$('keyForm').onsubmit=e=>{e.preventDefault();saveKey();};
 $('namesFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const raw=await f.text();names=[...new Set(raw.split(/\r?\n/).filter(s=>!s.trim().startsWith('#')).flatMap(s=>s.trim().split(/\s+/)).filter(Boolean))];const saved=write(KEYS.names,names);$('namesStatus').textContent=names.length+' extra words loaded'+(saved?' on this device.':' in memory only.');invalidateSafe();}catch(err){$('namesStatus').textContent='The names file could not be read.';}e.target.value='';};
 
-$('takePhoto').onclick=()=>$('evidenceInput').click();
-$('evidenceInput').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||photoInFlight)return;const c=context(),n=evidencePupil,tags=[...$('evidenceTags').querySelectorAll('[aria-pressed=true]')].map(x=>x.dataset.tag),note=$('evidenceNote').value;photoInFlight=true;$('takePhoto').disabled=true;$('photoBusy').textContent='Preparing JPEG on this device…';renderQueue();try{const blob=await jpeg(f);queue.push({blob,preview:URL.createObjectURL(blob),code:c.code,n,tags,note,at:photoDate()});$('photoBusy').textContent='Photo ready for private hand-off.';}catch(err){$('photoBusy').textContent=err.message;}finally{photoInFlight=false;$('takePhoto').disabled=false;renderQueue();}};
+
+
 $('sendEvidence').onclick=()=>sendEvidence();$('splitEvidence').onclick=()=>sendEvidence(true);
 $('iedpPupil').onchange=()=>{iedpPupil=+$('iedpPupil').value;$('iedpRaw').value='';hiddenWords=[];invalidateSafe();renderTargets();};$('iedpRaw').oninput=()=>{hiddenWords=[];invalidateSafe();};$('removeNames').onclick=removeNames;$('safeReviewed').onchange=updateSafeActions;$('copySafe').onclick=()=>{if(safeApproved())copyText(safeText());};$('saveSafe').onclick=async()=>{if(safeApproved())await handOff([new File([safeText()+'\n'],'IEDP_P'+iedpPupil+'_'+dateStamp()+'.txt',{type:'text/plain'})],'_INBOX / IEDP');};
 $('targets').oninput=()=>{const value=$('targets').value,start=$('targets').selectionStart,end=$('targets').selectionEnd;targets[iedpPupil]=value;write(KEYS.targets,targets);renderTargets();$('targets').setSelectionRange(start,end);};
@@ -783,7 +1071,7 @@ function discardIedp(){if(iedpPhoto)URL.revokeObjectURL(iedpPhoto.preview);iedpP
 $('takeIedpPhoto').onclick=()=>$('iedpPhotoInput').click();$('discardIedpPhoto').onclick=()=>{discardIedp();$('iedpPhotoStatus').textContent='Photo removed from memory.';};
 $('iedpPhotoInput').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const n=iedpPupil;$('takeIedpPhoto').disabled=true;$('iedpPhotoStatus').textContent='Preparing the private photo…';try{const blob=await jpeg(f);discardIedp();const at=photoDate();iedpPhoto={file:new File([blob],'IEDPPHOTO_P'+n+'_'+dateStamp(at)+'_'+timeStamp(at)+'.jpg',{type:'image/jpeg'}),preview:URL.createObjectURL(blob),n};$('iedpPreview').src=iedpPhoto.preview;$('iedpPreview').hidden=false;$('sendIedpPhoto').disabled=$('discardIedpPhoto').disabled=false;$('iedpPhotoStatus').textContent='Pupil '+n+' photo ready. It is kept in memory only.';}catch(err){$('iedpPhotoStatus').textContent=err.message;}finally{$('takeIedpPhoto').disabled=false;}};
 $('sendIedpPhoto').onclick=async()=>{if(!iedpPhoto)return;const snapshot=iedpPhoto;$('sendIedpPhoto').disabled=$('discardIedpPhoto').disabled=$('takeIedpPhoto').disabled=true;try{if(await handOff([snapshot.file],'MBM private tracker (do not share) / IEDP photo inbox')){discardIedp();$('iedpPhotoStatus').textContent='Photo handed off. Check the private folder.';}}catch(e){status('The hand-off failed. The photo is still waiting.');}finally{$('takeIedpPhoto').disabled=false;$('sendIedpPhoto').disabled=$('discardIedpPhoto').disabled=!iedpPhoto;}};
-window.addEventListener('storage',e=>{if(e.key===KEYS.tally){tallies=read(KEYS.tally,{});renderTallies();}if(e.key===KEYS.counts){counts=read(KEYS.counts,{});renderEvidenceCounts();}if(e.key===KEYS.key){pupilKey=read(KEYS.key,{});for(let n=1;n<=20;n++)$('key-'+n).value=String(pupilKey[n]||'');refreshLabels();}if(e.key===KEYS.names){names=read(KEYS.names,[]);invalidateSafe();}if(e.key===KEYS.classNames){classNames=readClassNames();invalidateSafe();}if(e.key===KEYS.targets){targets=read(KEYS.targets,{});renderTargets();}if(e.key===KEYS.times){const v=read(KEYS.times,{});if(validSchoolTimes(v)){times=v;timesMigrated=false;today();}}});
+window.addEventListener('storage',e=>{if(e.key===KEYS.tally){tallies=read(KEYS.tally,{});$('bookPickPanel').hidden=true;$('qcChosenGotPanel').hidden=true;renderTallies();}if(e.key===BOOK_KEY&&!same(bookStore,read(BOOK_KEY,{}))){bookStore=read(BOOK_KEY,{});lastBookStamp=null;$('undoBookStamp').hidden=true;$('bookPickPanel').hidden=true;renderBooksPass();}if(e.key===KEYS.counts){counts=read(KEYS.counts,{});renderEvidenceCounts();}if(e.key===KEYS.key){pupilKey=read(KEYS.key,{});for(let n=1;n<=20;n++)$('key-'+n).value=String(pupilKey[n]||'');refreshLabels();}if(e.key===KEYS.names){names=read(KEYS.names,[]);invalidateSafe();}if(e.key===KEYS.classNames){classNames=readClassNames();invalidateSafe();}if(e.key===KEYS.targets){targets=read(KEYS.targets,{});renderTargets();}if(e.key===KEYS.times){const v=read(KEYS.times,{});if(validSchoolTimes(v)){times=v;timesMigrated=false;today();}}});
 window.addEventListener('beforeunload',e=>{if(queue.length||iedpPhoto||photoInFlight){e.preventDefault();e.returnValue='';}});
 // Exposes pure helpers for the supplied same-origin fixture checks; no network calls.
 $('allGot').onclick=()=>batchResults('unchecked');$('chosenGotBtn').onclick=openQcChosenGotPanel;$('allHere').onclick=()=>batchResults('here');$('undo').onclick=undoLast;
@@ -803,7 +1091,7 @@ $('nextPhoto').onclick=()=>{commitPhoto();const ns=GROUPS[context().path];eviden
 $('evidenceNote').oninput=()=>{if(activePhoto)activePhoto.note=$('evidenceNote').value;};document.querySelectorAll('#evidenceTags button').forEach(b=>{const original=b.onclick;b.onclick=()=>{original();if(activePhoto){activePhoto.tags=[...$('evidenceTags').querySelectorAll('[aria-pressed=true]')].map(x=>x.dataset.tag);prefs.lastTags=activePhoto.tags;write(V2.prefs,prefs);}};});
 const originalSendEvidence=sendEvidence;sendEvidence=async function(split=false){commitPhoto();await originalSendEvidence(split);renderEvidence();renderSendQueue();};
 document.querySelectorAll('[role=tab]').forEach((b,i)=>{b.onclick=()=>showTab(b.dataset.tab);b.onkeydown=e=>{const tabs=[...document.querySelectorAll('[role=tab]')];let j;if(e.key==='ArrowRight')j=(i+1)%tabs.length;else if(e.key==='ArrowLeft')j=(i+tabs.length-1)%tabs.length;else if(e.key==='Home')j=0;else if(e.key==='End')j=tabs.length-1;else return;e.preventDefault();showTab(tabs[j].dataset.tab);tabs[j].focus();};});
-$('clearPhone').onclick=()=>{if(!clearStep){clearStep=true;$('clearHint').textContent='This clears saved Quick capture results, labels, profiles, photos and settings. Tap Clear this phone again to continue.';clearTimeout(clearTimer);clearTimer=setTimeout(()=>{clearStep=false;$('clearHint').textContent='';},15000);return;}clearStep=false;if(!confirm('Clear the Quick capture data on this phone now? This cannot be undone. Class list and tracker are kept.'))return;[KEYS.key,KEYS.tally,KEYS.counts,KEYS.targets,KEYS.names,KEYS.times,...Object.values(V2),'mbm_qc_lesson_v1'].forEach(key=>localStorage.removeItem(key));queue.forEach(q=>URL.revokeObjectURL(q.preview));queue=[];discardIedp();location.reload();};
+$('clearPhone').onclick=()=>{if(!clearStep){clearStep=true;$('clearHint').textContent='This clears saved Quick capture results, labels, profiles, photos, receipts and settings. Tap Clear this phone again to continue.';clearTimeout(clearTimer);clearTimer=setTimeout(()=>{clearStep=false;$('clearHint').textContent='';},15000);return;}clearStep=false;if(!confirm('Clear the Quick capture data on this phone now? This cannot be undone. Class list and tracker are kept.'))return;[KEYS.key,KEYS.tally,KEYS.counts,RECEIPT_KEY,KEYS.targets,KEYS.names,KEYS.times,...Object.values(V2),'mbm_qc_lesson_v1'].forEach(key=>localStorage.removeItem(key));queue.forEach(q=>URL.revokeObjectURL(q.preview));queue=[];discardIedp();location.reload();};
 window.addEventListener('storage',e=>{if([V2.profile,V2.show,KEYS.tracker].includes(e.key)){refreshLabels();}if(e.key===V2.queue){sendQueue=read(V2.queue,{});renderSendQueue();}});
 window.addEventListener('hashchange',()=>{const hash=location.hash.slice(1);if(hash==='key'){$('keyDialog').showModal();}else showTab(hash==='absence-panel'?'absent':hash);});
 let scrollTimer=null;$('pageContent').addEventListener('scroll',()=>{clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>{view.date=dateISO();view.scroll={...(view.scroll||{}),[document.body.dataset.captureTab]:$('pageContent').scrollTop};write(V2.view,view);},150);},{passive:true});
@@ -825,24 +1113,49 @@ const BOOK_EDITS=[
 const PATH_DEFAULT_ROUTE={BUILD:'Supported',GROW:'Independent',LAUNCH:'Aspire'};
 let bookStore=read(BOOK_KEY,{});
 
+// Existing book keys stay in place. Store a different sitting separately, keeping the original code inside each row.
+function bookMapKey(c){
+ const first=bookStore[c.code],day=dateISO(c.date);
+ if(!first||(first.date===day&&+first.period===c.p&&first.pathway===c.path))return c.code;
+ return [c.code,day,c.p,c.path].join('|');
+}
 function ensureLessonBookMap(c){
- if(!bookStore[c.code]||typeof bookStore[c.code]!=='object'){
-  bookStore[c.code]={code:c.code,date:dateISO(c.date),week:c.w,day:c.d,period:c.p,pathway:c.path,subject:c.subj,books:{}};
+ const k=bookMapKey(c);
+ if(!bookStore[k]||typeof bookStore[k]!=='object'){
+  bookStore[k]={code:c.code,date:dateISO(c.date),week:c.w,day:c.d,period:c.p,pathway:c.path,subject:c.subj,books:{}};
  }
- return bookStore[c.code];
+ return bookStore[k];
 }
 function ensurePupilBookEntry(c,n){
  const lm=ensureLessonBookMap(c);
  if(!lm.books[n]||typeof lm.books[n]!=='object'){
-  lm.books[n]={route:PATH_DEFAULT_ROUTE[c.path]||'Independent',tags:[],strength:'',edit_prompt:'',voice_reply:'',reply_owed:false};
+  lm.books[n]={route:PATH_DEFAULT_ROUTE[c.path]||'Independent',tags:[],strength:'',edit_prompt:'',voice_ask:'',voice_reply:'',pupil_response:'',book_ref:'',reply_owed:false,r_gate:1};
  }
  return lm.books[n];
 }
-function saveBookStore(){write(BOOK_KEY,bookStore);renderBooksSummary();}
+const BOOK_FEEDBACK_FIELDS={voice_ask:'pupil request',voice_reply:'adult reply',edit_prompt:'one next step',pupil_response:'pupil response'};
+const missingBookFeedback=b=>Object.keys(BOOK_FEEDBACK_FIELDS).filter(k=>typeof b[k]!=='string'||!b[k].trim());
+const historicBookR=b=>!b.r_gate&&(b.tags||[]).includes('R');
+function updateBookFeedback(b){
+ // Never regrade old work as a side effect of saving another pupil.
+ if(!b.r_gate)return;
+ const complete=!missingBookFeedback(b).length;
+ const tags=new Set(b.tags||[]);
+ if(complete)tags.add('R');else tags.delete('R');
+ b.tags=[...tags];
+}
+let lastBookStamp=null;
+function saveBookStore(){
+ lastBookStamp=null;$('undoBookStamp').hidden=true;
+ // Include group stamps, edit chips and undo as well as typed changes.
+ const c=context();
+ for(const b of Object.values(bookStore[bookMapKey(c)]?.books||{}))if(b&&typeof b==='object')updateBookFeedback(b);
+ const ok=write(BOOK_KEY,bookStore);renderBooksSummary();return ok;
+}
 
 function renderBooksSummary(){
  const elSum=$('booksSummary');if(!elSum)return;
- const c=context(),lm=bookStore[c.code]?.books||{},ns=GROUPS[c.path]||[];
+ const c=context(),lm=bookStore[bookMapKey(c)]?.books||{},ns=GROUPS[c.path]||[];
  let marked=0,edits=0,replies=0;
  ns.forEach(n=>{const b=lm[n];if(!b)return;if((b.tags&&b.tags.length)||b.strength||b.edit_prompt||b.voice_reply){marked++;}if((b.tags||[]).includes('//')||b.edit_prompt)edits++;if(b.reply_owed&&!b.voice_reply)replies++;});
  elSum.textContent=marked+' of '+ns.length+' books stamped · '+edits+' margin edit(s) (//) · '+replies+' open Your voice reply.';
@@ -854,6 +1167,7 @@ function renderBooksPass(){
  const c=context(),ns=GROUPS[c.path]||[];
  ns.forEach(n=>{
   const entry=ensurePupilBookEntry(c,n);
+  if(entry.r_gate)updateBookFeedback(entry);
   const card=el('article',{class:'book-card','data-book-pupil':n});
   const head=el('div',{class:'book-head'});
   const who=el('div',{class:'row'});
@@ -868,19 +1182,41 @@ function renderBooksPass(){
   card.append(head);
 
   const lgrid=el('div',{class:'loop-grid',role:'group','aria-label':'Loop key stamps for Pupil '+n});
+  const progress=el('p',{class:'hint',id:'book-r-'+n,'data-book-r':n,role:'status'});
+  function saveFeedback(){
+   if(!historicBookR(entry))entry.r_gate=1;
+   saveBookStore();feedbackProgress();
+  }
+  function feedbackProgress(){
+   const missing=missingBookFeedback(entry);
+   progress.textContent=historicBookR(entry)?'Earlier R retained.':missing.length
+     ?'R still needs '+missing.map(k=>BOOK_FEEDBACK_FIELDS[k]).join(', ')+'.'
+     :entry.r_gate?'R complete. All four parts are recorded.':'Earlier entry retained. Tap R to check the four parts.';
+   for(const tb of lgrid.querySelectorAll('button'))tb.setAttribute('aria-pressed',String((entry.tags||[]).includes(tb.textContent)));
+  }
   BOOK_LOOPS.forEach(codeTag=>{
    const on=(entry.tags||[]).includes(codeTag);
    const tb=el('button',{type:'button','aria-pressed':String(on),'data-book-loop':n+':'+codeTag},codeTag);
+   if(codeTag==='R'){
+    tb.title='R is automatic. Jump to the first missing part.';
+    tb.setAttribute('aria-describedby',progress.id);
+    tb.onclick=()=>{
+     if(historicBookR(entry))return;
+     const field=missingBookFeedback(entry)[0];
+     if(!field&&!entry.r_gate){saveFeedback();return;}
+     ({voice_ask:askIn,voice_reply:replyIn,edit_prompt:editIn,pupil_response:respIn})[field]?.focus();
+    };
+    lgrid.append(tb);return;
+   }
    tb.onclick=()=>{
     const cur=new Set(entry.tags||[]);
     if(cur.has(codeTag))cur.delete(codeTag);else cur.add(codeTag);
     entry.tags=[...cur];
-    if(codeTag==='R'&&cur.has('R')&&!entry.voice_reply)entry.reply_owed=true;
     saveBookStore();renderBooksPass();
    };
    lgrid.append(tb);
   });
-  card.append(lgrid);
+  card.append(lgrid,progress);
 
   const sChips=el('div',{class:'edit-chips'});
   BOOK_STRENGTHS.forEach(st=>{
@@ -896,40 +1232,43 @@ function renderBooksPass(){
    eb.onclick=()=>{
     entry.edit_prompt=entry.edit_prompt===ed?'':ed;
     if(entry.edit_prompt&&!(entry.tags||[]).includes('//'))entry.tags=[...(entry.tags||[]),'//'];
-    saveBookStore();renderBooksPass();
+    saveFeedback();renderBooksPass();
    };
    eChips.append(eb);
   });
   card.append(eChips);
 
-  const editIn=el('input',{type:'text',maxlength:'140',placeholder:'// Margin edit (in the same colour, on the same page)…','aria-label':'Margin edit for Pupil '+n});
+  const editIn=el('input',{type:'text',maxlength:'140',placeholder:'// One next step, same colour and page…','aria-label':'Margin edit for Pupil '+n,'data-book-edit':n});
   editIn.value=entry.edit_prompt||'';
   editIn.oninput=()=>{
    entry.edit_prompt=editIn.value;
    if(editIn.value.trim()&&!(entry.tags||[]).includes('//'))entry.tags=[...(entry.tags||[]),'//'];
-   saveBookStore();
+   saveFeedback();
   };
 
-  const replyIn=el('input',{type:'text',maxlength:'140',style:'margin-top:6px',placeholder:'R · Written adult reply to Your voice (optional)…','aria-label':'Your voice reply for Pupil '+n});
+  const replyIn=el('input',{type:'text',maxlength:'140',style:'margin-top:6px',placeholder:'Adult reply to the request…','aria-label':'Your voice reply for Pupil '+n,'data-book-reply':n});
   replyIn.value=entry.voice_reply||'';
-  // The adult's reply and what the pupil then did are kept apart: R goes on only for the pupil's response.
   replyIn.oninput=()=>{
    entry.voice_reply=replyIn.value;
-   if(replyIn.value.trim())entry.reply_owed=false;
-   saveBookStore();
+   entry.reply_owed=!!entry.voice_ask?.trim()&&!replyIn.value.trim();
+   saveFeedback();
   };
-  const respIn=el('input',{type:'text',maxlength:'140',style:'margin-top:6px',placeholder:'What the pupil did after the reply (adds R)…','aria-label':'Pupil response for Pupil '+n,'data-book-response':n});
+  const respIn=el('input',{type:'text',maxlength:'140',style:'margin-top:6px',placeholder:'What the pupil did or said next…','aria-label':'Pupil response for Pupil '+n,'data-book-response':n});
   respIn.value=entry.pupil_response||'';
   respIn.oninput=()=>{
    entry.pupil_response=respIn.value;
-   const has=!!respIn.value.trim(),tags=new Set(entry.tags||[]);
-   if(has)tags.add('R');
-   entry.tags=[...tags];
-   saveBookStore();
+   saveFeedback();
   };
   const askIn=el('input',{type:'text',maxlength:'100',style:'margin-top:6px',placeholder:'Their ask in a few words, e.g. let me see a finished one first','aria-label':'What Pupil '+n+' asked for','data-book-ask':n});
   askIn.value=entry.voice_ask||'';
-  askIn.oninput=()=>{entry.voice_ask=askIn.value;saveBookStore();};
+  askIn.oninput=()=>{
+   entry.voice_ask=askIn.value;
+   entry.reply_owed=!!askIn.value.trim()&&!entry.voice_reply?.trim();
+   saveFeedback();
+  };
+  const refIn=el('input',{type:'text',maxlength:'48',style:'margin-top:6px',placeholder:'Private book reference, e.g. page 14 (optional)','aria-label':'Private book reference for Pupil '+n,'data-book-ref':n});
+  refIn.value=entry.book_ref||'';
+  refIn.oninput=()=>{entry.book_ref=refIn.value.slice(0,48);saveBookStore();feedbackProgress();};
   const carry=el('button',{type:'button','data-book-carry':n},'Use next '+c.subj+' lesson');
   const carryNote=el('span',{class:'hint',role:'status'});
   carry.onclick=()=>{
@@ -937,13 +1276,14 @@ function renderBooksPass(){
    if(!ask){carryNote.textContent=' Type their ask first.';askIn.focus();return;}
    const store=read('mbm_voice_carry_v1',{});const items=Array.isArray(store.items)?store.items:[];
    const next=items.filter(x=>!(x&&+x.n===n&&x.subj===c.subj&&x.status==='waiting'));
-   next.push({n,subj:c.subj,path:c.path,ask,reply:(entry.voice_reply||'').trim(),from:{w:c.w,d:c.d,p:c.p,code:c.code},made:new Date().toISOString(),status:'waiting'});
-   write('mbm_voice_carry_v1',{version:1,items:next.slice(-100)});
+   next.push({n,subj:c.subj,path:c.path,ask,reply:(entry.voice_reply||'').trim(),bookRef:(entry.book_ref||'').trim().slice(0,48),nextStep:(entry.edit_prompt||'').trim(),from:{w:c.w,d:c.d,p:c.p,code:c.code},made:new Date().toISOString(),status:'waiting'});
+   if(!write('mbm_voice_carry_v1',{version:1,items:next.slice(-100)})){carryNote.textContent=' Could not save this reminder. Please retry.';return;}
    carryNote.textContent=' ✓ It will be first in the next '+c.subj+' lesson, with a private reminder why.';
   };
   const carryRow=el('div',{class:'row',style:'margin-top:6px'});carryRow.append(carry,carryNote);
 
-  card.append(editIn,replyIn,respIn,askIn,carryRow);
+  feedbackProgress();
+  card.append(editIn,askIn,replyIn,respIn,refIn,carryRow);
   box.append(card);
  });
  renderBooksSummary();
@@ -968,18 +1308,51 @@ function buildPublicBookmarkPayload(c){
  return {schema:'mbm_bookmark_v1',code:c.code,date:dateISO(c.date),week:c.w,day:c.d,period:c.p,pathway:c.path,subject:c.subj,books:rows};
 }
 
+function canStampBook(c,n){
+ const entry=ensurePupilBookEntry(c,n),r=tallyFor(c,n);
+ // Group stamps only cover checked work. An observed practical, book or verbal response can be recorded individually.
+ return !absentInSlot(c,n)&&r?.state==='got'&&r.code===c.code&&r.path===c.path&&!r.scribed&&(!r.support||r.support==='I')
+   &&!(entry.tags||[]).some(t=>t==='WS'||t==='I');
+}
 $('booksAllIndepBtn').onclick=()=>{
- const c=context(),ns=GROUPS[c.path]||[];
- ns.forEach(n=>{
-  const st=tallies[tallyKey(c,n)]?.state;
-  if(st==='absent')return;
-  const entry=ensurePupilBookEntry(c,n);
-  if(!entry.tags.includes('I'))entry.tags=[...entry.tags,'I'];
-  if(!entry.strength)entry.strength='Clear steps shown';
- });
- saveBookStore();renderBooksPass();status('Stamped present books with I + strength.');
+ const panel=$('bookPickPanel'),c=context();
+ if(!panel.hidden){panel.hidden=true;return;}
+ panel.replaceChildren(el('p',{class:'hint'},'Tick the books you saw completed independently. Only checked Got it results without recorded help are eligible. Use individual stamps for other evidence.'));
+ const grid=el('div',{class:'row'});
+ const apply=el('button',{type:'button',class:'primary',id:'applyBookStamp'},'Stamp I · 0 selected'),cancel=el('button',{type:'button'},'Cancel');
+ const selected=()=>[...grid.querySelectorAll('input:checked')].map(x=>+x.value);
+ apply.disabled=true;
+ for(const n of GROUPS[c.path]||[]){
+  const label=el('label',{class:'check'}),check=el('input',{type:'checkbox','data-book-select':n,value:n});
+  check.disabled=!canStampBook(c,n);
+  check.onchange=()=>{const count=selected().length;apply.disabled=!count;apply.textContent='Stamp I · '+count+' selected';};
+  label.append(check,document.createTextNode(' '+pupilTag(n)+' (P'+n+')'));grid.append(label);
+ }
+ cancel.onclick=()=>panel.hidden=true;
+ apply.onclick=()=>{
+  const picked=selected();
+  panel.hidden=true;
+  if(!picked.length||queueID(context())!==queueID(c)||!picked.every(n=>GROUPS[c.path].includes(n)&&canStampBook(c,n))){status('Results changed. Check your selection again.');return;}
+  for(const n of picked)ensurePupilBookEntry(c,n).tags.push('I');
+  if(!saveBookStore()){
+   for(const n of picked)ensurePupilBookEntry(c,n).tags.pop();
+   renderBooksPass();status('Could not save the book stamps.');return;
+  }
+  lastBookStamp={c,picked};$('undoBookStamp').hidden=false;
+  renderBooksPass();status('Stamped I on '+picked.length+' selected book(s).');
+ };
+ panel.append(grid,apply,cancel);panel.hidden=false;
 };
-
+$('undoBookStamp').onclick=()=>{
+ if(!lastBookStamp)return;
+ const {c,picked}=lastBookStamp;
+ for(const n of picked){const b=ensurePupilBookEntry(c,n);b.tags=b.tags.filter(t=>t!=='I');}
+ if(!saveBookStore()){
+  for(const n of picked)ensurePupilBookEntry(c,n).tags.push('I');
+  lastBookStamp={c,picked};$('undoBookStamp').hidden=false;status('Could not undo. Please retry.');
+ }else status('Book stamps undone.');
+ renderBooksPass();
+};
 $('saveBookmarksJsonBtn').onclick=async()=>{
  const c=context(),payload=buildPublicBookmarkPayload(c);
  if(!payload.books.length){status('Stamp at least one book before saving.');return;}
@@ -1003,7 +1376,7 @@ $('printBookStickersNowBtn').onclick=()=>{
    el('div',{},'Loop: '+(b.tags.join(' · ')||'I')),
    el('div',{},'✓ '+(b.strength||'Clear effort on lesson steps.')),
    el('div',{},'// '+(b.edit_prompt||'Complete the highlighted check step.')),
-   ...(b.voice_reply?[el('div',{},'R: '+b.voice_reply)]:[]),
+   ...(b.voice_reply?[el('div',{},'Adult reply · '+b.voice_reply)]:[]),
    el('div',{class:'stk-foot'},'An edit in the margin, in the same colour, on the same page.')
   );
   grid.append(box);
@@ -1038,7 +1411,7 @@ function openRequestedPeriod() {
   $('communityPart').value=q.get('part')==='2'?'2':'1';
   const reqCode = q.get('code'), reqSubj = q.get('subj'), reqPlanned = q.get('planned'), effPath = $('pathway').value;
   if (reqCode) {
-    activeSessionSub = { w: +week, d: day, p, path: effPath, code: reqCode, planned: reqPlanned || '', subj: reqSubj || '' };
+    activeSessionSub = { w: +week, d: day, p, part: +$('communityPart').value, path: effPath, code: reqCode, planned: reqPlanned || '', subj: reqSubj || '' };
   }
   $('clockHint').textContent = reqCode && reqPlanned && reqCode !== reqPlanned
     ? ('Substituted from Start my day: ' + reqCode + ' (Planned: ' + reqPlanned + ').')
@@ -1047,7 +1420,7 @@ function openRequestedPeriod() {
 }
 refreshLabels();renderTargets();if (!openRequestedPeriod()) today();$('absence-week').value=context().w;renderQueue();
 Object.entries(tallies).forEach(([key,r])=>{const [w,d,p,n]=key.split('|');if(!r?.state||!DAYS.includes(d)||!TT[d].some(l=>l[0]===+p)||!GROUPS[r.path]||!validCode(r.code))return;const c={w:+w,d,p:+p,path:r.path,subj:r.subj,lesson:LN[d+'|'+p],code:r.code,date:lessonDate(w,d)};if(!sendQueue[queueID(c)])sendQueue[queueID(c)]={c:storedContext(c)};});write(V2.queue,sendQueue);
-const requested=location.hash.slice(1),last=view.date===dateISO()?view.tab:'tally',initial=requested==='key'?'tally':requested==='absence-panel'?'absent':requested||last;const rememberedScroll=clone(view.scroll||{});showTab(initial);view.scroll=rememberedScroll;requestAnimationFrame(()=>$('pageContent').scrollTo(0,view.scroll?.[initial]||0));if(requested==='key')$('keyDialog').showModal();
+const requested=location.hash.slice(1),last=view.date===dateISO()?view.tab:'tally',initial=requested==='key'?'tally':requested==='absence-panel'?'absent':requested||last;const rememberedScroll=clone(view.scroll||{});showTab(initial);view.scroll=rememberedScroll;if(initial!=='receipts')requestAnimationFrame(()=>$('pageContent').scrollTo(0,view.scroll?.[initial]||0));if(requested==='key')$('keyDialog').showModal();
 renderHelp();renderAbsence();renderSendQueue();
 
 })();
@@ -1163,7 +1536,7 @@ html[data-theme="dark"] #mbmAutoSyncPill.is-synced{border-color:#a8edb9;color:#a
   const PASS_DEVICE_KEY = 'mbm_sync_pass_device_v1';
   const PBKDF2_ITERS = 210000;
   const IGNORED_KEYS = new Set([
-    PREF_KEY, PASS_DEVICE_KEY, 'mbm_security_prefs_v1', 'mbm_vault_last_ts_v1',
+    PREF_KEY, PASS_DEVICE_KEY, 'mbm_evidence_receipts_v1', 'mbm_security_prefs_v1', 'mbm_vault_last_ts_v1',
     'mbm_last_mutation_ts_v1', 'mbm_tour_seen_v1', 'mbm_pupil_key_v1',
     'mbm_class_names_v1', 'mbm_names_list_v1', 'mbm_register_portal_url_v1', 'mbm_local_pronouns_v1', 'mbm_txn_journal_v1', 'mbm_sync_state_v1'
   ]);
@@ -1514,6 +1887,8 @@ html[data-theme="dark"] #mbmAutoSyncPill.is-synced{border-color:#a8edb9;color:#a
           Object.keys(locB[sk]?.books || {}).forEach(pn => {
             const lb = locB[sk].books[pn], ib = bMap[pn];
             if (!ib || tsMs(lb) > tsMs(ib) || (lb?.voice_reply && !ib?.voice_reply)) bMap[pn] = lb;
+            else if (lb?.book_ref && !ib?.book_ref && ['code','date','period','pathway','subject'].every(k =>
+              locB[sk]?.[k] != null && locB[sk][k] === outB[sk]?.[k])) bMap[pn] = { ...ib, book_ref: lb.book_ref };
           });
           outB[sk] = { ...outB[sk], books: bMap };
         }
@@ -1778,6 +2153,12 @@ html[data-theme="dark"] #mbmAutoSyncPill.is-synced{border-color:#a8edb9;color:#a
       const bm = readLS('mbm_book_marking_v1', null);
       if (bm && typeof bm === 'object') {
         const cleanBm = redact(bm, 0);
+        // The optional page reference stays in the local record and private reminder.
+        for (const lesson of Object.values(cleanBm)) {
+          for (const book of Object.values(lesson?.books || {})) {
+            if (book && typeof book === 'object') delete book.book_ref;
+          }
+        }
         const outBm = { ...(bd.bookMarking || {}) };
         Object.keys(cleanBm).forEach(sk => {
           if (!outBm[sk]) outBm[sk] = cleanBm[sk];
