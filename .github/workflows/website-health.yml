@@ -93,7 +93,8 @@ jobs:
       - name: Check catalogue entries and the paired publication inputs
         run: |
           python Lessons/tools/catalogue/check_catalogue_static.py
-          npm install --prefix "$RUNNER_TEMP/catalogue" --ignore-scripts --no-save --no-package-lock linkedom@0.18.12
+          npm install --prefix "$RUNNER_TEMP/catalogue" --ignore-scripts --no-save --no-package-lock linkedom@0.18.12 playwright@1.54.2
+          "$RUNNER_TEMP/catalogue/node_modules/.bin/playwright" install --with-deps chromium
           NODE_PATH="$RUNNER_TEMP/catalogue/node_modules" node Lessons/tools/catalogue/check_catalogue_dom.cjs
           python Lessons/tools/catalogue/verify_catalogue_contract_controls.py --lessons Lessons --apps Apps --canonical Site
       - name: Save the small audit report only
