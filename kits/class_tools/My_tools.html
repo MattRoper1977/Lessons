@@ -6657,7 +6657,7 @@ function mbmTermDialog(toCode){
   var n = mbmTermCount();
   var list = el('ol', {});
   list.append(el('li', {}, 'A safe backup file is saved to this device first. Keep it: it is your ' + fromName + ' record.'));
-  list.append(el('li', {}, n + ' ' + fromName + ' lesson marks (tallies, catch-up marks, lesson links) are filed under ' + fromName + '. Nothing is deleted, and "Open ' + fromName + ' again" below Term dates brings them back.'));
+  list.append(el('li', {}, n + ' ' + fromName + ' lesson marks (tallies, catch-up marks, lesson links) are filed under ' + fromName + '. They stay in every later safe backup. Nothing is deleted, and "Open ' + fromName + ' again" below Term dates brings them back.'));
   list.append(el('li', {}, goingBack ? (name + ' opens with its own marks back in place.') : (name + ' opens clean: week 1, the new timetable, each subject\'s carried lessons first.')));
   var status = el('p', { class: 'hint', role: 'status', id: 'mbmTermDialogStatus' }, 'Targets, class names, adaptations and observations stay as they are.');
   var go = el('button', { type: 'button', class: 'primary', id: 'mbmTermGo' }, 'Save backup and ' + (goingBack ? 'open ' : 'start ') + name);
@@ -6692,6 +6692,58 @@ function mbmTermButtons(){
     box.append(b, ' ');
   });
   box.append('Use these rather than changing the term code by hand: they file the old term\'s marks first.');
+}
+/* The filed terms inside the safe backup: Pupil N only, cleaned exactly as the live tallies and tracker marks are.
+   Week-numbered entries from any other store cannot be cleaned by a known rule, so they stay on the device and in the
+   sync file, and the backup lists their store names under leftOut. */
+function mbmTermArchiveForBackup(roster, tracker){
+  var arch = read(MBM_TERM_ARCHIVE_KEY, null);
+  if (!mbmTermPlain(arch) || !mbmTermPlain(arch.terms) || !Object.keys(arch.terms).length) return null;
+  var out = { v: 1, terms: {} };
+  Object.keys(arch.terms).forEach(function(code){
+    var t = arch.terms[code]; if (!t || !mbmTermPlain(t.stores)) return;
+    var tally = {}, marks = {}, links = {}, leftOut = [];
+    Object.keys(t.stores).forEach(function(k){
+      (t.stores[k] || []).forEach(function(part){
+        var where = (part.path || []).join('.');
+        if (k === KEYS.tally && where === '') Object.assign(tally, part.entries);
+        else if (k === KEYS.tracker && where === 'marks') Object.assign(marks, part.entries);
+        else if (k === KEYS.tracker && where === 'links') Object.assign(links, part.entries);
+        else if (Object.keys(part.entries || {}).length && leftOut.indexOf(k) < 0) leftOut.push(k);
+      });
+    });
+    var cleanTally = {};
+    Object.keys(tally).forEach(function(k){
+      var v = tally[k]; if (!v || typeof v !== 'object') return;
+      var copy = Object.assign({}, v);
+      if (typeof copy.note === 'string') copy.note = redactPublic(copy.note, roster);
+      if (copy.tracker) delete copy.tracker;
+      cleanTally[k] = copy;
+    });
+    var pub = buildPublicTrackerBackupObject(Object.assign({}, tracker, { marks: marks, links: links, assessMarks: {}, pins: [] }), roster);
+    out.terms[code] = { filedAt: t.filedAt || '', w1Monday: t.w1Monday || '', weeksCount: t.weeksCount, skipW1Mon: !!t.skipW1Mon,
+      tally: cleanTally, trackerMarks: pub.marks || {}, trackerLinks: pub.links || {}, leftOut: leftOut };
+  });
+  return Object.keys(out.terms).length ? out : null;
+}
+function mbmTermArchiveFromBackup(saved, localRoster, localTracker){
+  if (!mbmTermPlain(saved) || !mbmTermPlain(saved.terms)) return false;
+  var arch = read(MBM_TERM_ARCHIVE_KEY, null);
+  if (!mbmTermPlain(arch) || !mbmTermPlain(arch.terms)) arch = { v: 1, terms: {} };
+  Object.keys(saved.terms).forEach(function(code){
+    var t = saved.terms[code]; if (!VALID_TERM_CODES.has(code) || !mbmTermPlain(t)) return;
+    var named = keepLocalNamesOnRestore({ pupils: (localTracker && localTracker.pupils) || {}, marks: mbmTermPlain(t.trackerMarks) ? t.trackerMarks : {}, links: mbmTermPlain(t.trackerLinks) ? t.trackerLinks : {} }, localRoster, localTracker);
+    var stores = {};
+    if (mbmTermPlain(t.tally) && Object.keys(t.tally).length) stores[KEYS.tally] = [{ path: [], entries: t.tally }];
+    var parts = [];
+    if (Object.keys(named.marks || {}).length) parts.push({ path: ['marks'], entries: named.marks });
+    if (Object.keys(named.links || {}).length) parts.push({ path: ['links'], entries: named.links });
+    if (parts.length) stores[KEYS.tracker] = parts;
+    var old = arch.terms[code]; // week-numbered entries from other stores were never in the backup: keep this device's copy
+    if (old && mbmTermPlain(old.stores)) Object.keys(old.stores).forEach(function(k){ if (k !== KEYS.tally && k !== KEYS.tracker) stores[k] = old.stores[k]; });
+    arch.terms[code] = { filedAt: t.filedAt || '', w1Monday: t.w1Monday || '', weeksCount: +t.weeksCount || 7, skipW1Mon: !!t.skipW1Mon, stores: stores };
+  });
+  return write(MBM_TERM_ARCHIVE_KEY, arch);
 }
 window.mbmTerm = { next: mbmTermNext, open: mbmTermDialog, switchTo: mbmTermSwitch, count: mbmTermCount };
 document.addEventListener('DOMContentLoaded', mbmTermButtons);
@@ -7470,7 +7522,7 @@ const ALL_BACKUP_UNDO_KEYS = [
   'mbm_assessments_v1', 'mbm_effort_log_v1', 'mbm_interventions_v1', 'mbm_subject_queue_v1', 'mbm_next_actions_v1', 'mbm_register_map_v1', 'mbm_followups_v1', 'mbm_observations_v1',
   'mbm_lesson_stops_v1', 'mbm_kept_wording_v1', 'mbm_hinge_v1', 'mbm_watch_skill_v1', 'mbm_chances_v1', 'mbm_voice_carry_v1',
   'mbm_deferred_steps_v1', 'mbm_task_codes_v1', 'mbm_recap_queue_v1', 'mbm_book_voice_v1', 'mbm_trials_v1', 'mbm_kit_v1',
-  'mbm_ta_moment_v1', 'mbm_pack_check_v1'
+  'mbm_ta_moment_v1', 'mbm_pack_check_v1', 'mbm_term_archive_v1'
 ];
 
 function resolveValidPracticalPupil(rawPupil, roster = buildRoster()){
@@ -15696,6 +15748,7 @@ function buildFullSafeBackup(roster = buildRoster()){
       profilePublic: { version: 1, show: roster.show, pupils: cleanProfilePupils },
       tally: cleanTallies,
       tracker: buildPublicTrackerBackupObject(tracker, roster),
+      termArchive: mbmTermArchiveForBackup(roster, tracker),
       covAbs: deepRedactObjectPublic(read(KEYS.covAbs, {}) || {}, roster),
       targets: cleanTargets,
       practical: cleanPractical,
@@ -15818,6 +15871,7 @@ window.aaaRestoreSafeBackupObject = function(parsed, statusEl = $('backupStatus'
   if (d.board && typeof d.board === 'object') write(KEYS.board, d.board);
   if (d.tally && typeof d.tally === 'object') write(KEYS.tally, d.tally);
   if (d.tracker && typeof d.tracker === 'object') write(KEYS.tracker, keepLocalNamesOnRestore(d.tracker, localRoster, localTracker));
+  if (d.termArchive && typeof d.termArchive === 'object') mbmTermArchiveFromBackup(d.termArchive, localRoster, localTracker);
   if (d.covAbs && typeof d.covAbs === 'object') write(KEYS.covAbs, d.covAbs);
   if (d.targets && typeof d.targets === 'object') write(KEYS.targets, d.targets);
   if (Array.isArray(d.practical)) write(KEYS.practical, d.practical);

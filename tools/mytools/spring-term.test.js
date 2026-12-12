@@ -96,6 +96,30 @@ const dayCodes = p => p.evaluate(() => schoolSlots(new Date(), times).map(s => {
   check('no page errors', p.errs.length === 0, p.errs);
   await p.context().close();
 
+  // The filed term is in every later safe backup (Pupil N only), and comes back after a wipe and restore.
+  p = await page(b, '2026-12-21T10:00:00'); await seed(p);
+  const made = await p.evaluate(() => {
+    const r = buildRoster(), t = ensureTrackerState(r), label = r.trackerRefByNum[1];
+    t.marks['5|Tuesday|1|' + label] = { state: 'missed', reason: 'absent', note: 'Aria Fenwick left early' };
+    write(KEYS.tracker, t);
+    const tl = JSON.parse(localStorage.getItem('mbm_exit_tally_v1')); tl['5|Tuesday|1|1'].note = 'Fenwick at the dentist'; localStorage.setItem('mbm_exit_tally_v1', JSON.stringify(tl));
+    const sw = mbmTerm.switchTo('S1');
+    const bk = buildFullSafeBackup(buildRoster());
+    return { label, sw, bk };
+  });
+  const ta = made.bk.data.termArchive, a2b = ta && ta.terms && ta.terms.A2;
+  check('the switch filed the tracker mark too', made.sw.ok && made.sw.filed === 7, made.sw);
+  check('a safe backup made in spring holds the autumn marks', !!a2b && Object.keys(a2b.tally).length === 6 && Object.keys(a2b.trackerMarks).length === 1 && a2b.w1Monday === '2026-11-02', a2b && [Object.keys(a2b.tally).length, Object.keys(a2b.trackerMarks)]);
+  check('with no name in it', !/Fenwick|Aria/.test(JSON.stringify(made.bk)) && Object.keys(a2b.trackerMarks)[0] === '5|Tuesday|1|Pupil 1', Object.keys(a2b.trackerMarks));
+  await p.evaluate(names => { localStorage.clear(); localStorage.setItem('mbm_page_tour_done_v1', '1'); localStorage.setItem('mbm_pupil_key_v1', JSON.stringify(names)); }, NAMES);
+  await p.reload(); await p.clock.runFor(3000);
+  const wiped = await p.evaluate(() => ({ arch: localStorage.getItem('mbm_term_archive_v1'), term: termCfg.termCode }));
+  const rest = await p.evaluate(bk => { window.aaaRestoreSafeBackupObject(bk, null); const a = JSON.parse(localStorage.getItem('mbm_term_archive_v1') || 'null'); const r = { term: termCfg.termCode, has: !!(a && a.terms && a.terms.A2), live: Object.keys(JSON.parse(localStorage.getItem('mbm_exit_tally_v1') || '{}')).length }; r.back = mbmTerm.switchTo('A2'); r.tally = Object.keys(JSON.parse(localStorage.getItem('mbm_exit_tally_v1'))).length; r.marks = Object.keys(JSON.parse(localStorage.getItem('mbm_catchup_tracker_v1')).marks); r.t1 = JSON.parse(localStorage.getItem('mbm_exit_tally_v1'))['5|Tuesday|1|4']; return r; }, made.bk);
+  check('after a wipe and a restore the autumn marks are still filed', wiped.arch === null && rest.term === 'S1' && rest.has && rest.live === 0, [wiped, rest.term, rest.has, rest.live]);
+  check('and Open Autumn 2 again brings them back', rest.back.ok && rest.back.restored === 7 && rest.tally === 6 && rest.marks.length === 1 && /^5\|Tuesday\|1\|/.test(rest.marks[0]) && rest.t1 && rest.t1.state === 'absent', [rest.back, rest.marks]);
+  check('no page errors through backup and restore', p.errs.length === 0, p.errs);
+  await p.context().close();
+
   await b.close();
   console.log(fails ? fails + ' FAILED' : 'ALL PASS');
   process.exit(fails ? 1 : 0);
