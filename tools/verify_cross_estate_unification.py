@@ -262,7 +262,7 @@ CATALOGUE_PINS = {
         "Science/Grow/W8-W13_2026-27/SCI_G_W9_Turn_Earth_explain_the_sky_Classic.html": "178c695fe2dc166a80abfd26e41174e28ecfa39d4700db0870d7ee27bbffd6e8",
         "Science/Build/W8-W13_2026-27/SCI_B_W12_Give_a_rock_a_job_Classic.html": "509f38056bd09e903c70b0426ac55ab7ff73f7da10261a97eec11d49d7b27d1c",
         ".github/workflows/glv3-verify.yml": "4bf27ca7471a21359e35d1bc7277c5fa0adeb5f31a47c769f192165796037088",
-        "_glv3/tools/verify_change_boundary.py": "550242f1ad181fd1aa4c87a6ae411c9e7adcb398e99e1213dca7c810e0242d6b",
+        "_glv3/tools/verify_change_boundary.py": "e06489afb728c2af415a004a2e6894867ec142b7ddb39b856e9ae180aaa1f479",
         "_glv3/tools/browser_verify.mjs": "737ad30f297e061407161743f017614179cc6c56f1c9a3904bbe7c98df38c888",
         "_glv3/tools/chip_gate.mjs": "6e5d07c0c4a4855442c09c4c6ae259acfbbe123c8bbb9e643eb21c980c562a67",
         "_glv3/tools/catalogue_membership.mjs": "4d7ab03e23ee0d3c3fc934f4f0a901afc61169754db099f4f5c24dd9cce058ec",
@@ -2656,8 +2656,8 @@ CATALOGUE_PINS = {
         "Art/Launch/Autumn_1_2026-27/manifest_a1_aaa.json": "d42816956781ac206a57e208e1aa2a736d365e36176b2c306992566e3ac4ef62",
         "Art/Build/CREATIVE_ARTS_A2_W02/Public/ART_BUILD_A2_W02_P1.html": "fe1d0c7a92cab6b53ca2457a4bee2c33ff87e952bab43bcdda698d7f0d0e75f4",
         "Art/Build/CREATIVE_ARTS_A2_W02/Public/ART_BUILD_A2_W02_P2.html": "d968244b64a4680e395f18d079114c247f994e880938e9689515926de589d20b",
-        "Art/Grow/CREATIVE_ARTS_A2_W02/Public/ART_GROW_A2_W02_P1.html": "82090b2fe08ba8cccc03240aabd092821e5188e99b85396419d6008e76d4e1db",
-        "Art/Grow/CREATIVE_ARTS_A2_W02/Public/ART_GROW_A2_W02_P2.html": "4337d09f387ffa58e0622947f2a2b0c35e4028c03113df58f684cd40a52488f3",
+        "Art/Grow/CREATIVE_ARTS_A2_W02/Public/ART_GROW_A2_W02_P1.html": "66bf01b8ac6f340d4872d667d8fc6d3c794ef681789dc703a7150efcd5cc9249",
+        "Art/Grow/CREATIVE_ARTS_A2_W02/Public/ART_GROW_A2_W02_P2.html": "c18e9583320f10686de1798f26aeec3002b94f5d4eb73a6474aaf3ae26e92e06",
         "Humanities/Teaching_Packs/HUM_Autumn_2_GROW_Reviewed/GROW/Autumn_2/W02/GROW_A2_W02_Knowledge_Organiser.html": "1e3fbe313eeacabd4ae52029e8d46eb95b64f4a95b2fdd7b95da4712aab73d9d",
         "Humanities/Teaching_Packs/HUM_Autumn_2_GROW_Reviewed/GROW/Autumn_2/W02/GROW_A2_W02_Model_Transcript.txt": "bc1ff074a178966b13ebd461b7bfbcb23fef49f56b7a9817f2942575f3e9c03d",
         "Humanities/Teaching_Packs/HUM_Autumn_2_GROW_Reviewed/GROW/Autumn_2/W02/GROW_A2_W02_Pupil_Resources.html": "d7371ae139cd65d66fe9d82ad6dcdda72b860e142221f446a04ad1c0717a99cb",
@@ -4490,7 +4490,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # Re-cut 2026-11-13 (pin edit on this branch, made by the ruling side at the owner's word): the carrier moves to Site main 80069b0f, the merge of Site #639 (admission of the class tools tabs and books update with a home-screen manifest and three icons); no other line of the caller file changes.
 # Re-cut 2026-11-13 (second pin edit of the day, made by the ruling side at the owner's word): the carrier moves to Site main db52baa4, the merge of Site #641 (admission of the class tools prompt studio on three unlisted staff pages), carrying Site #640; no other line of the caller file changes.
 # Re-cut 2026-11-14 (pin edit on this branch, made at the owner's word): the carrier moves to Site main 2f12d3cf, the merge of Site #642 (security hardening and transition admission pairs); no other line of the caller file changes.
-    "lessons": "649a0581a309305f227c4689b2f28f9511b39104a40decaa96787d2f4f690776",
+    "lessons": "a8e95c8ee9609e2fa43c6a8f0cd5d86eedfc23b606e29e289da1780989808cea",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
