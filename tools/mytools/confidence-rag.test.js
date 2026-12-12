@@ -120,8 +120,10 @@ let fails = 0; const check = (n, g, w) => { const ok = JSON.stringify(g) === JSO
     const bad = JSON.parse(JSON.stringify(bk)); bad.data.confidence = { version: 1, lessons: { x: 'nonsense' } };
     window.aaaRestoreSafeBackupObject(bad, document.createElement('p'));
     const afterBad = Object.keys(JSON.parse(localStorage.getItem('mbm_confidence_v1')).lessons).length;
-    window.aaaSkipPackDownload = true;
+    // Main's preview mode returns before the status line, so hand the pack to a no-op folder writer instead.
+    window.writeArchive = async () => {};
     await saveTodaysPack();
+    delete window.writeArchive;
     const zip = window.aaaLastDayPackFile;
     const txt = zip ? new TextDecoder('latin1').decode(new Uint8Array(await zip.arrayBuffer())) : '';
     const m = txt.match(/Evidence\/confidence_check_2026-\d\d-\d\d\.csv/);
