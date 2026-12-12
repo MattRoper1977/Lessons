@@ -86,6 +86,21 @@ button:disabled{opacity:.55;cursor:not-allowed}
 #summary{font-weight:700;font-size:17px;margin:12px 0;color:var(--ink)}
 .pupil-list{display:grid;gap:14px}
 .pupil-card{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:10px}
+.staff-timeline{padding:0 12px;background:var(--soft);border-radius:10px;border-left:4px solid var(--accent);font-size:16px;overflow-wrap:anywhere}
+.pupil-card,.staff-timeline,.staff-timeline .ctrl-group,.staff-skill{min-width:0}
+.staff-timeline summary{cursor:pointer;min-height:48px;padding:10px 0;color:var(--accent)}
+.staff-next{display:block;color:var(--ink);margin-top:3px}
+.staff-actions{display:flex;align-items:center;flex-wrap:wrap;gap:4px 20px}
+.staff-actions a{color:var(--accent);font-weight:700;padding:12px 0}
+@media screen and (max-width:600px){
+  body #mbmSuiteNav{position:relative}
+  .staff-actions{padding-bottom:44px}
+}
+.staff-checks{list-style:none;padding:0;margin:8px 0;background:var(--card);border-radius:8px}
+.staff-checks li{padding:10px 14px}
+.staff-checks li+li{border-top:1px solid var(--line)}
+.staff-checks strong{display:block}
+.staff-transfer{color:var(--ok);font-weight:700}
 .card-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;border-bottom:1.5px solid var(--line);padding-bottom:10px}
 .card-title-wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .card-head h2{margin:0;font-size:21px;color:var(--accent)}
@@ -343,12 +358,16 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
         <option value="LAUNCH">LAUNCH</option>
       </select>
     </div>
+    <div class="ctrl-group">
+      <label for="timelinePupil">Pupil</label>
+      <select id="timelinePupil"><option value="">All pupils</option></select>
+    </div>
     <label class="tick">
       <input type="checkbox" id="onlyOwed">
       <span>Only pupils with catch-up owed</span>
     </label>
-    <button type="button" id="printAllBtn">Print every IEDP review</button>
-    <button type="button" id="printAllApdrBtn" class="ghost">Print all APDR sheets</button>
+    <button type="button" id="printAllBtn">Print visible IEDP reviews</button>
+    <button type="button" id="printAllApdrBtn" class="ghost">Print visible APDR sheets</button>
     <button type="button" id="printAllParentBtn" class="ghost">Print parent strengths</button>
     <button type="button" id="poOpenStorySheetBtn" class="ghost">📋 Story Sheet (.docx)</button>
     <button type="button" id="poOpenReportStudioBtn">📝 Report Prompt Studio</button>
@@ -385,6 +404,7 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
     regAttendance: 'mbm_reg_attendance_v1',
     termConfig: 'mbm_term_config_v1',
     observations: 'mbm_observations_v1',
+    receipts: 'mbm_evidence_receipts_v1',
     voiceCarry: 'mbm_voice_carry_v1',
     bookVoice: 'mbm_book_voice_v1',
     trials: 'mbm_trials_v1',
@@ -436,13 +456,33 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
     other: 'Other help'
   };
 
+// Recording mode and the amount of thinking support are separate observations.
+function recordedSupport(record){
+  return record?.support === 'I' ? 'I' : record?.support === 'WS' ? 'WS' : '';
+}
+function responseScribed(record){
+  return record?.scribed === true || record?.support === 'SC';
+}
+
+  // Pack rows are preparation evidence. Only pair records with explicit, matching
+  // sitting, task and skill identities. A date or a saved-at timestamp alone is insufficient.
+  function packTaskKey(row, iso, period) {
+    const code = String(row.taughtCode || row.code || '').trim();
+    const task = String(row.taskId || '').trim();
+    const skill = String(row.skillId || '').trim();
+    const sitting = String(row.sittingId || row.sitting || '').trim();
+    if (!iso || !code || !skill || !task || (!sitting && !(+period > 0))) return '';
+    return JSON.stringify([iso, code, sitting || ('P' + Number(period)), task, skill]);
+  }
+
   const EXIT_LABELS = {
     got: 'Got it',
     nearly: 'Nearly',
     again: 'Not yet',
-    absent: 'Absent'
+    absent: 'Absent',
+    unchecked: 'Present, unchecked'
   };
-  const EXIT_ORDER = ['got', 'nearly', 'again', 'absent'];
+  const EXIT_ORDER = ['got', 'nearly', 'again', 'absent', 'unchecked'];
 
   const DAY_ORDER = { mon: 1, monday: 1, tue: 2, tuesday: 2, wed: 3, wednesday: 3, thu: 4, thursday: 4, fri: 5, friday: 5 };
   const DAY_SHORT = { mon: 'Mon', monday: 'Mon', tue: 'Tue', tuesday: 'Tue', wed: 'Wed', wednesday: 'Wed', thu: 'Thu', thursday: 'Thu', fri: 'Fri', friday: 'Fri' };
@@ -615,6 +655,228 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
     return ini ? ('Pupil ' + n + ' · ' + ini) : ('Pupil ' + n);
   }
 
+  // Keep the staff evidence view separate from all print, story and prompt builders.
+  const staffCheck = o => o && (o.origin === 'arrival-v2' || o.origin === 'team-v2');
+  const checkLabels = new Map([
+    ['indep','Independent'],['prompt','After a prompt'],['adult','Adult model or support'],
+    ['unsure','Still unsure'],['notseen','Not seen'],['complete','Completed only']
+  ]);
+  const checkText = v => typeof v === 'string' ? v.trim() : '';
+  const checkResult = o => o.eventType === 'completion' || o.arrivalResult === 'complete' ? 'complete' : o.how;
+  function uniqueStaffRecords(rows) {
+    const indexed = new Map();
+    for (const row of rows) {
+      if (!row || !checkText(row.id)) continue;
+      // An ambiguous ID must never connect two pupils or two sittings.
+      indexed.set(row.id, indexed.has(row.id) ? null : row);
+    }
+    return [...indexed.values()].filter(Boolean);
+  }
+
+  // Mirror the teaching hub's local roster change check. Never write the identifier or names.
+  function staffRosterBindings(monday, labels, profiles, tracker, checks) {
+    const needed = new Set(checks.filter(o => staffCheck(o) && o.binding).map(o => +o.n));
+    if (!needed.size) return new Map();
+    const paths = ['BUILD','GROW','LAUNCH'], names = {...labels}, assigned = new Map();
+    const norm = s => String(s || '').trim().replace(/\s+/g,' ').toLocaleLowerCase('en-GB');
+    const code = /^(?:pupil\s*|p)?(\d+)$/i;
+    const listed = paths.flatMap(path => (Array.isArray(tracker?.[path]) ? tracker[path] : [])
+      .map(s => ({path,label:String(s || '').trim()})).filter(x => x.label));
+    listed.forEach(({path,label},i) => {
+      const number = norm(label).match(code), keys = Object.keys(names);
+      const full = keys.filter(k => norm(names[k]) === norm(label));
+      const first = keys.filter(k => norm(names[k]).split(' ')[0] === norm(label));
+      const n = number ? +number[1] : full.length === 1 ? +full[0] : first.length === 1 ? +first[0] : i + 1;
+      if (n < 1 || n > 20 || assigned.has(n)) return;
+      assigned.set(n,path);
+      if (!names[n] && !code.test(label)) names[n] = label;
+    });
+    for (let n = 1; n <= 20; n++) if (paths.includes(profiles[n]?.group)) assigned.set(n,profiles[n].group);
+    if (!listed.length && !assigned.size) {
+      const defaults = {BUILD:[1,4,7,9,12], GROW:[3,5,8,11], LAUNCH:[2,6,10]};
+      for (const path of paths) defaults[path].forEach(n => assigned.set(n,path));
+    }
+    const sync = [...needed].some(n => !names[n] && !profiles[n]?.initials) ? readJson('mbm_sync_passthrough_v1') : null;
+    const shared = sync?.data?.pupilInitials || sync?.extra?.pupilInitials || sync?.data?.profilePublic?.pupils;
+    const clean = v => checkText(v) && !code.test(checkText(v)) ? v.trim().toUpperCase().slice(0,4) : '';
+    const bindings = new Map();
+    for (const [n,path] of assigned) {
+      if (!needed.has(n)) continue;
+      const v = Array.isArray(shared) ? shared.find((x,i) => x && +(x.pupilNumber ?? x.number ?? x.n ?? (i + 1)) === n) : shared?.[n];
+      const label = names[n] || clean(profiles[n]?.initials) || clean(typeof v === 'string' ? v : v?.initials) || 'P' + n;
+      const seed = [monday,path,n,label].join('|');
+      let hash = 2166136261;
+      for (let i = 0; i < seed.length; i++) hash = Math.imul(hash ^ seed.charCodeAt(i),16777619);
+      bindings.set(n,{path,hash:(hash >>> 0).toString(36)});
+    }
+    return bindings;
+  }
+
+  function indexStaffEvidence(obs, receipts, books, practicals, cfg, monday, roster) {
+    const term = ['A1','A2','S1','S2','SU1','SU2'].includes(cfg.termCode) ? cfg.termCode : 'A2';
+    const weeks = /^[5-8]$/.test(cfg.weeksCount) ? +cfg.weeksCount : 7;
+    const start = Date.parse(monday + 'T00:00Z');
+    const days = ['Monday','Tuesday','Wednesday','Thursday','Friday'];
+    const perPupil = new Map(), bookIndex = new Set(), practicalIndex = new Set(), files = new Map();
+    function validSlot(r) {
+      if (!r || (r.termCode && r.termCode !== term) || !checkText(r.code) ||
+          !['BUILD','GROW','LAUNCH'].includes(r.path) || !/^[1-8]$/.test(r.w) || +r.w > weeks ||
+          !/^[1-6]$/.test(r.p) || !days.includes(r.day) || !/^\d{4}-\d{2}-\d{2}$/.test(r.iso)) return false;
+      const codeTerm = r.code.match(/_(A[12]|S[12]|SU[12])_W\d+/);
+      if (codeTerm && codeTerm[1] !== term) return false;
+      const offset = (+r.w - 1) * 7 + days.indexOf(r.day);
+      return (offset !== 0 || cfg.skipW1Mon === false) && new Date(start).getUTCDay() === 1 &&
+        new Date(start + offset * 86400000).toISOString().slice(0, 10) === r.iso &&
+        r.sitting === [r.iso,+r.w,r.day,+r.p,r.path].join('|');
+    }
+    function key(n,sitting,code,subject) { return JSON.stringify([String(n),sitting,code,subject]); }
+    function group(r) {
+      if (!Number.isSafeInteger(+r.n) || !/^[1-9]\d*$/.test(String(r.n)) || !validSlot(r)) return null;
+      const n = +r.n;
+      if (!perPupil.has(n)) perPupil.set(n, {checks:[],pending:[]});
+      return perPupil.get(n);
+    }
+
+    for (const r of uniqueStaffRecords(receipts)) {
+      if (!['received','pending'].includes(r.status) || !checkText(r.jpg) || !checkText(r.txt) || !checkText(r.subj)) continue;
+      const pupil = group(r);
+      if (!pupil) continue;
+      files.set(r.id,r);
+      if (r.status === 'pending') pupil.pending.push(r);
+    }
+    // Book marking records use separate fields for the full sitting.
+    for (const b of Object.values(books)) {
+      if (!b || !b.books || Array.isArray(b.books)) continue;
+      const sitting = [b.date,b.week,b.day,b.period,b.pathway].join('|');
+      if ((b.sitting && b.sitting !== sitting) || (b.termCode && b.termCode !== term)) continue;
+      for (const [n,row] of Object.entries(b.books)) {
+        if (row && ((Array.isArray(row.tags) && row.tags.length) || row.strength || row.edit_prompt || row.voice_reply))
+          bookIndex.add(key(n,sitting,b.code,b.subject));
+      }
+    }
+    for (const row of practicals) {
+      if (!row || !checkText(row.sitting) || !['Did it','Partly','Watched'].includes(row.result) ||
+          (row.termCode && row.termCode !== term) || !/^Pupil [1-9]\d*$/.test(row.pupil)) continue;
+      const [iso,,,period,path] = row.sitting.split('|');
+      if (iso === row.date && period === String(row.period) && path === row.pathway)
+        practicalIndex.add(key(row.pupil.slice(6),row.sitting,row.lesson,row.subject));
+    }
+    for (const o of uniqueStaffRecords(obs.filter(staffCheck))) {
+      if (!checkText(o.skillId) || !checkText(o.skill) || !checkText(o.subj) || !checkLabels.has(checkResult(o))) continue;
+      const current = roster.get(+o.n);
+      if (o.termCode !== term || (o.binding && (current?.hash !== o.binding || current?.path !== o.path))) continue;
+      const pupil = group(o);
+      if (!pupil) continue;
+      const source = key(o.n,o.sitting,o.code,o.subj);
+      const linked = [...new Set(Array.isArray(o.evidenceIds) ? o.evidenceIds : [])]
+        .map(id => files.get(id)).filter(r => r && key(r.n,r.sitting,r.code,r.subj) === source);
+      pupil.checks.push({o, result:checkResult(o), book:bookIndex.has(source), practical:practicalIndex.has(source),
+        received:linked.filter(r => r.status === 'received').length,
+        waitingText:linked.filter(r => r.status === 'pending' && r.handoff === 'photos').length,
+        pending:linked.filter(r => r.status === 'pending' && r.handoff !== 'photos').length});
+    }
+    return perPupil;
+  }
+
+  const skillViews = new Map();
+  const staffDate = new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+  function staffTimeline(p) {
+    const box = el('details','staff-timeline noprint');
+    const summary = el('summary');
+    const title = el('strong',null,'Skill timeline · Staff only');
+    const latest = el('span','staff-next');
+    summary.append(title,latest);
+    box.append(summary);
+    const saved = skillViews.get(p.n) || {};
+    const checks = p.staffEvidence.checks.filter(c => !p.group || c.o.path === p.group)
+      .sort((a,b) => b.o.iso.localeCompare(a.o.iso) || b.o.p - a.o.p || String(b.o.ts || '').localeCompare(String(a.o.ts || '')));
+    const pending = p.staffEvidence.pending.filter(r => !p.group || r.path === p.group).length;
+    const skills = new Map();
+    for (const c of checks) if (!skills.has(c.o.skillId)) skills.set(c.o.skillId,c.o.skill);
+    const picker = el('select','staff-skill');
+    picker.setAttribute('aria-label','Skill for Pupil ' + p.n);
+    for (const [id,label] of skills) picker.add(new Option(label,id));
+    if (skills.has(saved.skill)) picker.value = saved.skill;
+    if (skills.size) {
+      const filter = el('label','ctrl-group','Skill');
+      filter.append(picker);
+      box.append(filter);
+    }
+    const report = el('div','staff-report');
+    report.setAttribute('aria-live','polite');
+    const actions = el('div','staff-actions');
+    const team = el('a',null,'Open team checks');
+    team.href = 'My_tools.html#team';
+    actions.append(team);
+    if (pending) {
+      const link = el('a',null,'Pending files (' + pending + ')');
+      link.href = 'Quick_capture.html#receipts';
+      actions.append(link);
+    }
+    box.append(report,actions);
+    const date = o => staffDate.format(new Date(o.iso+'T12:00Z')) + ' · P' + o.p;
+    function draw() {
+      const rows = checks.filter(c => c.o.skillId === picker.value);
+      const first = rows[0];
+      report.replaceChildren();
+      if (!first) {
+        latest.textContent = 'No recorded skill checks this term.' + (pending ? ' Review pending files.' : '');
+        report.append(el('p','ov-empty','Record what you saw at the next suitable opportunity. Files alone do not establish a skill.'));
+        return;
+      }
+      const suggestion = first.result === 'indep' ? 'Check a fresh example later.' :
+        first.result === 'unsure' ? 'Model one step and check again.' : 'Offer a fresh attempt when ready.';
+      latest.textContent = date(first.o) + ' · ' + first.o.subj + ' · ' + first.o.skill + ' · ' + checkLabels.get(first.result);
+      const next = el('span','staff-next','Next — ' + (checkText(first.o.next) || suggestion));
+      latest.append(next);
+      if (!box.open) return;
+      const independent = rows.find(c => c.result === 'indep');
+      const occasions = new Set(rows.filter(c => c.result === 'indep').map(c => c.o.sitting)).size;
+      report.append(el('p','ov-text',first === independent ?
+        'Shown independently in ' + occasions + ' lesson' + (occasions === 1 ? '' : 's') + ' this term.' : independent ?
+        'Last independent check · ' + date(independent.o) + ' · ' + independent.o.subj : 'No independent check recorded for this skill this term.'));
+      const list = el('ol','staff-checks');
+      const byId = new Map(rows.map(row => [row.o.id,row]));
+      for (const c of rows) {
+        const o = c.o;
+        const item = el('li');
+        const role = o.origin === 'arrival-v2' ? 'Starter' : ['TA','Teacher'].includes(o.recordedByRole) ? o.recordedByRole : 'Staff';
+        item.append(el('span','ov-empty',[date(o),o.subj,role,o.code].join(' · ')));
+        item.append(el('strong',null,checkLabels.get(c.result) + (checkText(o.responseMode) ? ' · ' + o.responseMode : '')));
+        const prev = byId.get(o.transferFrom);
+        const earlier = c.result === 'indep' && prev &&
+          ['indep','prompt'].includes(prev.result) && prev.o.path === o.path &&
+          prev.o.subj.trim().toLowerCase() !== o.subj.trim().toLowerCase() &&
+          (prev.o.iso < o.iso || (prev.o.iso === o.iso && +prev.o.p < +o.p));
+        if (earlier) item.append(el('div','staff-transfer','Staff linked this to ' + prev.o.subj + ' · ' + date(prev.o)));
+        if (checkText(o.saw)) item.append(el('div',null,o.saw));
+        if (Array.isArray(o.sources) && o.sources.length) item.append(el('div','ov-empty','Staff reviewed another account of this attempt.'));
+        if (c !== first && checkText(o.next)) item.append(el('div',null,'Planned next · ' + o.next));
+        const supports = Array.isArray(o.helped) ? o.helped.map(checkText).filter(Boolean) : [];
+        if (supports.length && ['indep','prompt','adult','unsure'].includes(c.result)) item.append(el('div',null,'Helped · ' + supports.join(', ')));
+        if (checkText(o.bookRef)) item.append(el('div',null,'Book reference · ' + o.bookRef));
+        const context = [];
+        if (c.book) context.push('Book marking');
+        if (c.practical) context.push('Practical log');
+        if (c.received) context.push('Matched both files (' + c.received + ')');
+        if (c.waitingText) context.push('Waiting for text (' + c.waitingText + ')');
+        if (c.pending) context.push('Awaiting a pair check (' + c.pending + ')');
+        if (context.length) item.append(el('div','ov-empty','Same lesson · ' + context.join(' · ')));
+        list.append(item);
+      }
+      report.append(list,el('p','ov-empty','Staff observations this term. Linked records give context only. Nothing here changes targets or prints.'));
+    }
+    function refresh() {
+      skillViews.set(p.n,{open:box.open,skill:picker.value});
+      draw();
+    }
+    box.open = Boolean(saved.open);
+    picker.addEventListener('change',refresh);
+    box.addEventListener('toggle',refresh);
+    draw();
+    return box;
+  }
+
   function loadAllData() {
     const profRaw = readJson(STORAGE_KEYS.profile);
     const profile = (profRaw && typeof profRaw === 'object') ? profRaw : {};
@@ -694,6 +956,7 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
 
     const obsRaw = readJson(STORAGE_KEYS.observations);
     const obsItems = (obsRaw && Array.isArray(obsRaw.items)) ? obsRaw.items.filter(x => x && typeof x === 'object') : [];
+    const receipts = readJson(STORAGE_KEYS.receipts);
     const vcRaw = readJson(STORAGE_KEYS.voiceCarry);
     const vcItems = (vcRaw && Array.isArray(vcRaw.items)) ? vcRaw.items.filter(x => x && typeof x === 'object') : [];
     const bvRaw = readJson(STORAGE_KEYS.bookVoice);
@@ -726,6 +989,9 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
       });
     }
 
+    const bindings = staffRosterBindings(w1MondayIso,keyByNum,profileByNum,trackerStore.pupils,obsItems);
+    const staffIndex = indexStaffEvidence(obsItems, receipts?.v === 1 && Array.isArray(receipts.items) ? receipts.items : [],
+      bookStore, pracRows, termRaw || {}, w1MondayIso, bindings);
     // Collect every pupil number appearing across all stores
     const numSet = new Set();
     Object.keys(profileByNum).forEach(k => numSet.add(parseInt(k, 10)));
@@ -822,7 +1088,8 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
       }
     });
 
-    obsItems.forEach(x => { const n = normPupilNum(x.n); if (n !== null) numSet.add(n); });
+    staffIndex.forEach((data,n) => numSet.add(n));
+    obsItems.filter(o => !staffCheck(o)).forEach(x => { const n = normPupilNum(x.n); if (n !== null) numSet.add(n); });
     bvApprovedItems.forEach(x => { const n = normPupilNum(x.n); if (n !== null) numSet.add(n); });
     trItems.forEach(x => { const n = normPupilNum(x.n); if (n !== null) numSet.add(n); });
     Object.keys(effStore).forEach(k => { const n = normPupilNum(k.split('|')[0]); if (n !== null) numSet.add(n); });
@@ -832,8 +1099,9 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
 
     const now = new Date();
     const todayMidMs = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0, 0).getTime();
-    const cutoff28Ms = todayMidMs - 28 * 86400000;
-    const nowMs = Date.now();
+    const cutoffDate = new Date(todayMidMs);
+    cutoffDate.setDate(cutoffDate.getDate() - 27);
+    const cutoff28Ms = cutoffDate.getTime();
 
     const pupils = pupilNums.map(n => {
       const rec = profileByNum[n] || {};
@@ -956,7 +1224,8 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
 
       // Exit results (all, sorted newest first; last 8 for overview, last 4 weeks counts for review)
       const exitRecords = [];
-      const gotDates = new Set();
+      const gotTaskKeys = new Set();
+      let gotUnknown = 0, gotScribed = 0;
       let amGot = 0, amTotal = 0, pmGot = 0, pmTotal = 0, gotI = 0, gotWS = 0;
       const barriers = { concept: 0, vocab: 0, stamina: 0, regulation: 0 };
       Object.keys(exitStore).forEach(k => {
@@ -977,7 +1246,7 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
         const isoDate = tsToIsoDate(NaN, er.lessonDate || er.date) || tsToIsoDate(ts, '');
         const dateMsFromIso = isoDate ? parseIsoDateMs(isoDate) : NaN;
         const recordMs = Number.isFinite(dateMsFromIso) ? dateMsFromIso : (ts > 0 ? ts : NaN);
-        const support = er.support === 'WS' ? 'WS' : (er.support === 'I' ? 'I' : '');
+        const support = recordedSupport(er);
         const barrier = String(er.barrier || '').trim().toLowerCase();
         if (st === 'got' || st === 'nearly' || st === 'again') {
           if (perNum >= 1 && perNum <= 4) {
@@ -990,8 +1259,11 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
         }
         if (st === 'got') {
           if (support === 'WS') gotWS += 1;
-          else gotI += 1;
-          if (isoDate) gotDates.add(isoDate);
+          else if (support === 'I') gotI += 1;
+          else gotUnknown += 1;
+          if (responseScribed(er)) gotScribed += 1;
+          const taskKey = packTaskKey(er, tsToIsoDate(NaN, er.lessonDate || er.date), perNum);
+          if (taskKey) gotTaskKeys.add(taskKey);
         }
         if ((st === 'nearly' || st === 'again') && Object.prototype.hasOwnProperty.call(barriers, barrier)) {
           barriers[barrier] += 1;
@@ -1007,6 +1279,7 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
           dRank: dayRank(dayStr),
           perNum: perNum,
           support: support,
+          scribed: responseScribed(er),
           barrier: barrier
         });
       });
@@ -1019,14 +1292,15 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
         return b.perNum - a.perNum;
       });
       const exitLast8 = exitRecords.slice(0, 8);
-      const exit4wCounts = { got: 0, nearly: 0, again: 0, absent: 0 };
+      const exit4wCounts = { got: 0, nearly: 0, again: 0, absent: 0, unchecked: 0, gotI: 0 };
       let exitUndatedCount = 0;
       exitRecords.forEach(er => {
         if (!Number.isFinite(er.recordMs)) {
           exitUndatedCount += 1;
           return;
         }
-        if (nowMs - er.recordMs <= 28 * 86400000 && er.recordMs <= nowMs + 86400000) {
+        if (er.recordMs >= cutoff28Ms && er.recordMs <= todayMidMs) {
+          if (er.state === 'got' && er.support === 'I') exit4wCounts.gotI++;
           exit4wCounts[er.state] = (exit4wCounts[er.state] || 0) + 1;
         }
       });
@@ -1041,6 +1315,7 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
         const pn = parts.length >= 4 ? normPupilNum(parts[3]) : null;
         if (pn !== n) return;
         const st = String(m.state || '').trim().toLowerCase();
+        if (m.waived) return;
         if (m.done === true || st === 'done') {
           catchupDoneCount += 1;
           return;
@@ -1066,24 +1341,29 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
       });
       catchupOwed.sort((a, b) => a.wNum - b.wNum || a.subj.localeCompare(b.subj));
 
-      // Adaptation log (last 28 days) + helps active on Got it days
+      // Adaptation log for the last 28 calendar days. Printing cannot prove a strategy helped.
       const routeCounts = { CATCHUP: 0, FIXIT: 0, EXIT_AGAIN: 0, RECALL_STRETCH: 0, DEFAULT: 0 };
       const lineCounts = {};
-      const gotDayLineCounts = {};
+      const gotTaskLineCounts = Object.create(null);
+      const pairedLines = new Set();
       let packCount28 = 0;
       let lastPackDate = '';
       logRows.forEach(r => {
         if (!r || typeof r !== 'object') return;
         if (normPupilNum(r.n) !== n) return;
         const dStr = String(r.d || '').trim();
-        if (dStr && gotDates.has(dStr) && Array.isArray(r.lines)) {
+        const dMs = parseIsoDateMs(dStr);
+        if (!Number.isFinite(dMs) || dMs < cutoff28Ms || dMs > todayMidMs) return;
+        const taskKey = packTaskKey(r, dStr, r.p || r.period);
+        if (taskKey && gotTaskKeys.has(taskKey) && Array.isArray(r.lines)) {
           r.lines.forEach(id => {
             const key = String(id || '').trim();
-            if (key) gotDayLineCounts[key] = (gotDayLineCounts[key] || 0) + 1;
+            const pair = JSON.stringify([taskKey, key]);
+            if (!key || pairedLines.has(pair)) return;
+            pairedLines.add(pair);
+            gotTaskLineCounts[key] = (gotTaskLineCounts[key] || 0) + 1;
           });
         }
-        const dMs = parseIsoDateMs(dStr);
-        if (Number.isFinite(dMs) && dMs < cutoff28Ms) return;
         packCount28 += 1;
         if (dStr && (!lastPackDate || dStr > lastPackDate)) lastPackDate = dStr;
         const rt = ROUTE_LABELS[r.route] ? r.route : 'DEFAULT';
@@ -1104,7 +1384,7 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
         gotI: gotI,
         gotWS: gotWS,
         barriers: barriers,
-        gotDayLineCounts: gotDayLineCounts
+        gotUnknown, gotScribed, gotTaskLineCounts
       };
 
       // Suite evidence: Class record, Book marking, Practicals, Evidence photos, Awards
@@ -1269,9 +1549,9 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
         ? rec.note.trim()
         : '';
 
-      const pObs = obsItems.filter(x => normPupilNum(x.n) === n).sort((a, b) => String(b.ts || b.iso || '').localeCompare(String(a.ts || a.iso || '')));
+      const pObs = obsItems.filter(x => !staffCheck(x) && normPupilNum(x.n) === n).sort((a, b) => String(b.ts || b.iso || '').localeCompare(String(a.ts || a.iso || '')));
       const pHelpedMap = {};
-      pObs.forEach(x => { (Array.isArray(x.helped) ? x.helped : []).forEach(h => { const t = String(h || '').trim(); if (t) pHelpedMap[t] = (pHelpedMap[t] || 0) + 1; }); });
+      pObs.forEach(x => { if (x.how === 'notseen') return; (Array.isArray(x.helped) ? x.helped : []).forEach(h => { const t = String(h || '').trim(); if (t) pHelpedMap[t] = (pHelpedMap[t] || 0) + 1; }); });
       const pWhatHelped = Object.entries(pHelpedMap).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([k, c]) => ({ label: k, count: c }));
       const pVoiceCarry = vcItems.filter(x => normPupilNum(x.n) === n);
       const pApprovedVoice = bvApprovedItems.filter(x => normPupilNum(x.n) === n).sort((a, b) => String(b.iso || '').localeCompare(String(a.iso || '')));
@@ -1283,6 +1563,7 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
 
       return {
         n: n,
+        staffEvidence: staffIndex.get(n) || {checks:[],pending:[]},
         observations: pObs,
         whatHelped: pWhatHelped,
         voiceCarry: pVoiceCarry,
@@ -1411,7 +1692,7 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
       leftPanel.appendChild(el('p', null, 'Routes: ' + routeTxt));
     }
     const plReview = summarizePatternLens(pupil);
-    leftPanel.appendChild(el('p', null, 'Seen in use & effect: ' + plReview.splitText + (plReview.gotHelps.length ? (' · Present on Got it days: ' + plReview.gotHelps.slice(0, 4).join(', ')) : '')));
+    leftPanel.appendChild(el('p', null, 'All recorded checks · ' + plReview.splitText + (plReview.gotHelps.length ? (' · Prepared for matching tasks · ' + plReview.gotHelps.slice(0, 4).join(', ')) : '')));
     const revDirect = (pupil.suiteEvidence && pupil.suiteEvidence.iedpSteps && Array.isArray(pupil.suiteEvidence.iedpSteps.directEvidence))
       ? pupil.suiteEvidence.iedpSteps.directEvidence : [];
     if (revDirect.length) {
@@ -1486,21 +1767,22 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
   }
 
   function summarizePatternLens(p) {
-    const pl = p.patternLens || { amGot: 0, amTotal: 0, pmGot: 0, pmTotal: 0, gotI: 0, gotWS: 0, barriers: {}, gotDayLineCounts: {} };
+    const pl = p.patternLens || { amGot: 0, amTotal: 0, pmGot: 0, pmTotal: 0, gotI: 0, gotWS: 0, barriers: {}, gotTaskLineCounts: {} };
     const amPct = pl.amTotal ? Math.round((pl.amGot / pl.amTotal) * 100) : null;
     const pmPct = pl.pmTotal ? Math.round((pl.pmGot / pl.pmTotal) * 100) : null;
     const timingText = 'AM (P1–P4): ' + (pl.amTotal ? (pl.amGot + '/' + pl.amTotal + ' (' + amPct + '%)') : 'No data')
       + ' · PM (P5–P6): ' + (pl.pmTotal ? (pl.pmGot + '/' + pl.pmTotal + ' (' + pmPct + '%)') : 'No data');
-    const splitText = 'Independent (I): ' + pl.gotI + ' · With support (WS): ' + pl.gotWS;
+    const splitText = 'Recorded successes · Independent (I) ' + pl.gotI + ' · With support (WS) ' + pl.gotWS
+      + ' · Support unknown ' + (pl.gotUnknown || 0) + (pl.gotScribed ? ' · Including ' + pl.gotScribed + ' scribed' : '');
     const barrierList = Object.entries(pl.barriers || {})
       .filter(([, cnt]) => cnt > 0)
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
       .map(([k, cnt]) => (BARRIER_LABELS[k] || k) + ' ×' + cnt);
-    const gotHelps = Object.entries(pl.gotDayLineCounts || {})
+    const gotHelps = Object.entries(pl.gotTaskLineCounts || {})
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
       .slice(0, 6)
       .map(([id, cnt]) => (HELP_ID_LABELS[id] || id) + ' ×' + cnt);
-    const hasData = (pl.amTotal + pl.pmTotal + pl.gotI + pl.gotWS + barrierList.length + gotHelps.length) > 0;
+    const hasData = (pl.amTotal + pl.pmTotal + pl.gotI + pl.gotWS + (pl.gotUnknown || 0) + barrierList.length + gotHelps.length) > 0;
     return { hasData: hasData, timingText: timingText, splitText: splitText, barrierList: barrierList, gotHelps: gotHelps };
   }
 
@@ -1610,7 +1892,7 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
     const doBox = el('div', 'apdr-box');
     doBox.appendChild(el('h2', 'pr-sec-title', '3 · Do (adaptations & evidence in practice)'));
     doBox.appendChild(el('p', null, 'Adapted packs (28d): ' + pupil.packCount28 + (pupil.lastPackDate ? (' (last: ' + pupil.lastPackDate + ')') : '')));
-    doBox.appendChild(el('p', null, 'Helps present on Got it days: ' + (pl.gotHelps.length ? pl.gotHelps.join(', ') : 'Not yet paired with daily packs')));
+    doBox.appendChild(el('p', null, 'Prepared on matching tasks in 28 days · ' + (pl.gotHelps.length ? pl.gotHelps.join(', ') : 'No exact links')));
     if (pupil.subjectSettings.length) {
       doBox.appendChild(el('p', null, 'Subject tiers: ' + pupil.subjectSettings.map(s => s.text).join(' · ')));
     }
@@ -1678,7 +1960,7 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
   function buildParentStrengthsSheet(pupil, labelText, dateStr) {
     const art = el('article', 'parent-sheet');
     const se = pupil.suiteEvidence || {};
-    const pl = pupil.patternLens || { gotI: 0, gotWS: 0, gotDayLineCounts: {} };
+    const recentI = pupil.exit4wCounts?.gotI || 0;
     const st = se.iedpSteps || { met: 0, partly: 0, notyet: 0, total: 0, activeTitles: [] };
     const bk = se.bookSummary || { strengths: [] };
 
@@ -1696,7 +1978,7 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
 
     const banner = el('section', 'parent-banner');
     banner.appendChild(el('h2', 'pr-sec-title', 'Celebrating calm effort and progress in class'));
-    banner.appendChild(el('p', null, 'This note highlights what helps your young person feel confident and succeed in lessons, written in plain English without internal school lesson codes.'));
+    banner.appendChild(el('p', null, 'These notes can help us talk about learning and what to try next.'));
     art.appendChild(banner);
 
     // Strengths & recent wins (strictly positive, zero internal codes)
@@ -1704,8 +1986,8 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
     winCard.appendChild(el('h2', 'pr-sec-title', 'Recent strengths and proud moments'));
     const wins = [];
     const totalGot = (pupil.exit4wCounts && pupil.exit4wCounts.got) || 0;
-    if (pl.gotI > 0) wins.push('Completed ' + pl.gotI + ' lesson check(s) calmly and independently over recent weeks.');
-    else if (totalGot > 0) wins.push('Achieved the main learning goal in ' + totalGot + ' lesson check(s) over recent weeks.');
+    if (recentI > 0) wins.push('Recorded ' + recentI + ' successful independent lesson check(s) in the last four weeks.');
+    else if (totalGot > 0) wins.push('Succeeded in ' + totalGot + ' lesson check(s) over recent weeks.');
     if (st.met > 0) wins.push('Achieved ' + st.met + ' individual learning step(s) towards personal goals.');
     if (se.practicalCount > 0) wins.push('Took part in ' + se.practicalCount + ' hands-on practical activity task(s)' + (se.practicalDidIt > 0 ? (' (completing ' + se.practicalDidIt + ' independently).') : '.'));
     if (bk.strengths && bk.strengths.length) {
@@ -1721,7 +2003,7 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
       if (cleanAw.length) wins.push('Working steadily towards coursework & practical milestones: ' + cleanAw.join('; ') + '.');
     }
     if (!wins.length) {
-      wins.push('Turned up and engaged steadily with classroom routines and guided activities.');
+      wins.push('Which piece of work would you like us to celebrate together?');
     }
     const winUl = el('ul');
     wins.forEach(w => winUl.appendChild(el('li', null, sanitizePlainEnglish(w) || w)));
@@ -1739,7 +2021,7 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
       .filter(Boolean)
       .slice(0, 3);
     cleanTitles.forEach(t => goalLines.push(t));
-    if (!goalLines.length) goalLines.push('Building steady confidence with key words and independent starts in lessons.');
+    if (!goalLines.length) goalLines.push('Let’s agree the next small step together.');
     const goalUl = el('ul');
     goalLines.forEach(g => goalUl.appendChild(el('li', null, g)));
     focusCard.appendChild(goalUl);
@@ -1747,18 +2029,14 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
 
     // What helps them thrive
     const helpCard = el('section', 'parent-card');
-    helpCard.appendChild(el('h2', 'pr-sec-title', 'Classroom supports that help them succeed'));
+    helpCard.appendChild(el('h2', 'pr-sec-title', 'Classroom support'));
     const helpfulLabels = [];
     const seenH = new Set();
-    Object.keys(pl.gotDayLineCounts || {}).forEach(id => {
-      const lbl = sanitizePlainEnglish(HELP_ID_LABELS[id] || id);
-      if (lbl && !seenH.has(lbl.toLowerCase())) { seenH.add(lbl.toLowerCase()); helpfulLabels.push(lbl); }
-    });
     pupil.helpLines.forEach(h => {
       const lbl = sanitizePlainEnglish(h);
       if (lbl && !seenH.has(lbl.toLowerCase())) { seenH.add(lbl.toLowerCase()); helpfulLabels.push(lbl); }
     });
-    helpCard.appendChild(el('p', null, helpfulLabels.length ? ('Helpful approaches in lessons: ' + helpfulLabels.slice(0, 6).join(', ') + '.') : 'Clear step-by-step instructions, calm check-ins, and regular encouragement.'));
+    helpCard.appendChild(el('p', null, helpfulLabels.length ? ('Planned support includes ' + helpfulLabels.slice(0, 6).join(', ') + '.') : 'What would make the next lesson easier to start?'));
     art.appendChild(helpCard);
 
     // Home conversation & signature
@@ -1779,6 +2057,7 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
 
   const showSel = document.getElementById('showTags');
   const pathSel = document.getElementById('pathFilter');
+  const pupilSel = document.getElementById('timelinePupil');
   const onlyOwedCb = document.getElementById('onlyOwed');
   const printAllBtn = document.getElementById('printAllBtn');
   const printAllApdrBtn = document.getElementById('printAllApdrBtn');
@@ -1824,6 +2103,13 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
       return true;
     });
 
+    const chosen = pupilSel.value;
+    pupilSel.replaceChildren(new Option('All pupils',''));
+    visiblePupils.forEach(p => pupilSel.add(new Option(formatPupilLabel(p.n,state.keyByNum,state.initialsByNum,currentShow),p.n)));
+    if (visiblePupils.some(p => String(p.n) === chosen)) {
+      pupilSel.value = chosen;
+      visiblePupils = visiblePupils.filter(p => String(p.n) === chosen);
+    }
     const owedCount = visiblePupils.filter(p => p.catchupOwed.length > 0).length;
     if (!state.pupils.length) {
       summaryEl.textContent = '0 pupils · 0 with catch-up owed';
@@ -1879,6 +2165,7 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
       actions.appendChild(repBtn);
       head.appendChild(actions);
       card.appendChild(head);
+      card.appendChild(staffTimeline(p));
 
       const grid = el('div', 'ov-grid');
 
@@ -1930,6 +2217,10 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
         const chips = el('div', 'chips');
         p.exitLast8.forEach(er => {
           const bits = [er.label];
+          if (er.state === 'got') {
+            bits.push(er.support || 'Support unknown');
+            if (er.scribed) bits.push('Scribed');
+          }
           if (er.wl) bits.push(er.wl);
           if (er.day) bits.push(er.day);
           chips.appendChild(el('span', 'chip chip-' + er.state, bits.join(' · ')));
@@ -1952,9 +2243,9 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
       }
       grid.appendChild(cuSec);
 
-      // What the print gave them (last 28 days)
+      // Support prepared (last 28 days)
       const logSec = el('div', 'ov-sec');
-      logSec.appendChild(el('div', 'ov-label', 'What the print gave them (last 28 days)'));
+      logSec.appendChild(el('div', 'ov-label', 'Support prepared (last 28 days)'));
       if (p.packCount28 === 0) {
         logSec.appendChild(el('p', 'ov-empty', 'Nothing saved yet'));
       } else {
@@ -1973,7 +2264,7 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
       }
       grid.appendChild(logSec);
 
-      // Pattern lens (AM/PM mastery, I vs WS split, barriers, helps on Got it days)
+      // Pattern lens (AM/PM mastery, I vs WS split, barriers, matched preparation)
       const patSec = el('div', 'ov-sec full');
       patSec.appendChild(el('div', 'ov-label', 'Pattern lens (when and how they succeed)'));
       const patSum = summarizePatternLens(p);
@@ -1989,12 +2280,12 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
         const m2 = el('div', 'ov-mini');
         m2.appendChild(el('p', 'ov-text', 'Barriers when not secure: ' + (patSum.barrierList.length ? patSum.barrierList.join(' · ') : 'None logged')));
         if (patSum.gotHelps.length) {
-          m2.appendChild(el('p', 'ov-text', 'Helps present on Got it days:'));
+          m2.appendChild(el('p', 'ov-text', 'Prepared on matching tasks in 28 days · use unconfirmed'));
           const gc = el('div', 'chips');
           patSum.gotHelps.forEach(h => gc.appendChild(el('span', 'chip chip-got', h)));
           m2.appendChild(gc);
         } else {
-          m2.appendChild(el('p', 'ov-empty', 'Helps present on Got it days: Not yet logged alongside packs'));
+          m2.appendChild(el('p', 'ov-empty', 'No successful checks linked to specific pack tasks in 28 days. Prepared support is listed separately.'));
         }
         sub.appendChild(m2);
         patSec.appendChild(sub);
@@ -2019,7 +2310,7 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
       wvSec.appendChild(el('div', 'ov-label', 'What works, observations, trials & approved pupil voice'));
       const hasWv = (p.whatHelped && p.whatHelped.length) || (p.observations && p.observations.length) || (p.trials && p.trials.length) || (p.approvedVoice && p.approvedVoice.length) || (p.voiceCarry && p.voiceCarry.length) || (p.effortEntries && p.effortEntries.length);
       if (!hasWv) {
-        wvSec.appendChild(el('p', 'ov-empty', 'No observations, trials, approved own words or effort grades logged yet'));
+        wvSec.appendChild(el('p', 'ov-empty', 'No other observations, trials, approved own words or effort grades logged yet'));
       } else {
         if (p.whatHelped && p.whatHelped.length) {
           const hc = el('div', 'chips');
@@ -2059,6 +2350,7 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
     render();
   });
   pathSel.addEventListener('change', render);
+  pupilSel.addEventListener('change', render);
   onlyOwedCb.addEventListener('change', render);
   printAllBtn.addEventListener('click', () => triggerSheetPrint(visiblePupils, 'review'));
   if (printAllApdrBtn) printAllApdrBtn.addEventListener('click', () => triggerSheetPrint(visiblePupils, 'apdr'));
@@ -2301,9 +2593,9 @@ dialog.po-dlg button.primary{background:#153e64;color:#fff}
     const checked = got + nearly + again;
     const pct = checked ? Math.round((got / checked) * 100) : null;
     const adapts = (Array.isArray(r.prof.pupils?.[num]?.adapt) ? r.prof.pupils[num].adapt : []).map(clean).filter(Boolean);
-    const obs = (readJ('mbm_observations_v1', {})?.items || []).filter(x => +x.n === num);
+    const obs = (readJ('mbm_observations_v1', {})?.items || []).filter(x => x && +x.n === num && !['arrival-v2','team-v2'].includes(x.origin));
     const helpC = {};
-    obs.forEach(o => (Array.isArray(o.helped) ? o.helped : []).forEach(h => { if (h) helpC[h] = (helpC[h] || 0) + 1; }));
+    obs.forEach(o => (o.how !== 'notseen' && Array.isArray(o.helped) ? o.helped : []).forEach(h => { if (h) helpC[h] = (helpC[h] || 0) + 1; }));
     const helped = Object.entries(helpC).sort((a, b) => b[1] - a[1]).map(([l, c]) => ({ l: clean(l), c }));
     const trials = (readJ('mbm_trials_v1', {})?.items || []).filter(x => +x.n === num && (x.status === 'kept' || x.status === 'established')).map(x => clean(x.what));
     const voice = (readJ('mbm_book_voice_v1', {})?.items || []).filter(x => +x.n === num && x.review === true && x.text).map(x => clean(x.text));
@@ -2392,7 +2684,8 @@ dialog.po-dlg button.primary{background:#153e64;color:#fff}
       const bits = [st.checked ? ('[Pupil ' + n + '] [has/have] secured ' + st.got + ' of ' + st.checked + ' checked lessons (' + st.pct + '%).') : ('[Pupil ' + n + '] [has/have] been engaging on the ' + st.pubPath + ' pathway.')];
       const eff = st.effs[0] ? String(st.effs[0].g) : poRep.eff;
       if (eff && EFF_WORDS[eff]) bits.push('Recorded effort [is/are] ' + EFF_WORDS[eff].toLowerCase() + '.');
-      if (st.helped.length || st.adapts.length) bits.push('[They] [works/work] best with ' + [...st.helped.map(h => h.l.toLowerCase()), ...st.adapts].slice(0, 3).join(', ') + '.');
+      if (st.helped.length) bits.push('Recorded as helpful in lessons — ' + st.helped.map(h => h.l.toLowerCase()).slice(0, 3).join(', ') + '.');
+      if (st.adapts.length) bits.push('Planned support includes ' + st.adapts.slice(0, 3).join(', ') + '.');
       if (st.voice.length) bits.push('In [their] own words: "' + st.voice[0] + '".');
       return scrubLocalNames('[Pupil ' + n + '] — Report Draft\n' + bits.join(' '));
     }).join('\n\n');
