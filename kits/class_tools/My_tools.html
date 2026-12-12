@@ -2922,7 +2922,7 @@ html[data-privacy-shield=on] #mbmTeam[open]{display:none!important}
 
 <section class="now panel" id="nowCard" aria-labelledby="nowTitle">
 <div class="section-head"><h2 id="nowTitle">Now</h2><span id="nowState" class="badge">Checking clock</span></div>
-<p class="noprint" style="margin:0 0 8px"><button type="button" id="nowAhead" aria-haspopup="dialog">Plan next week</button> <button type="button" id="nowMonday" aria-haspopup="dialog">Monday planner</button> <button type="button" id="nowDetective" aria-haspopup="dialog">Evidence Detective</button> <button type="button" id="nowAdaptive" aria-haspopup="dialog">Adaptive lesson</button> <button type="button" id="nowMorningBrief" aria-haspopup="dialog">Morning briefing</button> <button type="button" id="nowLessonTeam">Lesson team</button> <button type="button" id="nowNextDay">See next school day’s lessons</button></p>
+<div class="noprint" style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;margin:0 0 8px"><button type="button" id="nowNextDay">See next school day’s lessons</button><details id="nowPlanMore" style="flex:1 1 220px;min-width:0"><summary style="cursor:pointer;font-weight:600;min-height:32px">Plan and review</summary><p style="margin:6px 0 0"><button type="button" id="nowAhead" aria-haspopup="dialog">Plan next week</button> <button type="button" id="nowMonday" aria-haspopup="dialog">Monday planner</button> <button type="button" id="nowDetective" aria-haspopup="dialog">Evidence Detective</button> <button type="button" id="nowAdaptive" aria-haspopup="dialog">Adaptive lesson</button> <button type="button" id="nowMorningBrief" aria-haspopup="dialog">Morning briefing</button> <button type="button" id="nowLessonTeam">Lesson team</button></p></details></div>
 <div id="nowProgressWrap" class="now-progress" hidden role="progressbar" aria-label="Current period time elapsed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="nowProgressBar" class="now-progress-bar"></div></div>
 <p id="nowWhen" class="hint"></p><h3 id="nowLesson"></h3><p id="nowCode" class="code"></p>
 <p id="nowHint" class="hint"></p>
@@ -13428,7 +13428,7 @@ function findNextSchoolDaySlots(now = new Date()){
   for (let offset = 1; offset <= 10; offset++) {
     const cand = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
     const s = schoolSlots(cand, times);
-    const taught = s.filter(x => !window.aaaHooks?.resolveSlotOverride?.(x.w,x.day,x.p));
+    const taught = s.filter(x => { const ov = window.aaaHooks?.resolveSlotOverride?.(x.w,x.day,x.p); return !ov || ov.builtIn; });
     if (taught.length) return { date: cand, slots: taught, w:taught[0].w, dayName:taught[0].day };
   }
   return null;
@@ -25965,9 +25965,11 @@ initPaperworkSection();
   function tcOpenToday(){
     const all = read('mbm_ta_moment_v1', null) || {};
     const today = dateISO(new Date());
+    // The teacher's own "Didn't get to see it" closes the line for that pupil. The TA can still record a result later.
+    const later = new Set(obsRead().items.filter(x => x.source === 'Teacher' && x.how === 'notseen' && x.check && x.iso === today).map(x => x.sitting + '|' + (+x.n)));
     return Object.entries(all).filter(([, r]) => r && r.iso === today && r.pinned)
       .map(([sitting, rec]) => ({ sitting, rec, st: tcStatus(sitting, rec) }))
-      .filter(x => x.st.open)
+      .filter(x => x.st.open && x.st.who.some(n => !x.st.done.includes(n) && !later.has(x.sitting + '|' + (+n))))
       .sort((a, b) => String(b.rec.ts).localeCompare(String(a.rec.ts)));
   }
   function renderOpenCheck(){
