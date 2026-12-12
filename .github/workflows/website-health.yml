@@ -1,0 +1,91 @@
+name: Website Health Centre
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/website-health.yml
+      - 'tools/health/**'
+      - 'tools/catalogue/preview_download_split.py'
+      - 'tools/catalogue/download_allowlist.tsv.gz'
+      - 'resources.json'
+      - 'kits/class_tools/*.html'
+      - '**/START_HERE.html'
+  workflow_dispatch:
+  schedule:
+    - cron: '25 6 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-health-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: Lessons
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test the accounting and link checks
+        run: |
+          python -m pip install lxml==6.0.1
+          python -m unittest discover -s Lessons/tools/health -p 'test_*.py'
+      - name: Read the same Site revision used by the Lessons publisher
+        id: builder
+        run: |
+          python Lessons/tools/health/revisions.py site Lessons/.github/workflows/education-pages.yml >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: MattRoper1977/mattroper1977.github.io
+          ref: ${{ steps.builder.outputs.revision }}
+          path: Site
+          persist-credentials: false
+      - name: Read the Apps fallback for this publisher
+        id: apps
+        run: |
+          python Lessons/tools/health/revisions.py apps Site/.github/workflows/education-publication.yml >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: MattRoper1977/Matt-s-Apps-
+          ref: ${{ steps.apps.outputs.revision }}
+          path: Apps
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: MattRoper1977/Games
+          path: Games
+          persist-credentials: false
+      - name: Rebuild education in a disposable workspace, including admission checks
+        id: build
+        run: |
+          python Site/domain-split/build_publications.py --lessons Lessons
+          python Site/domain-split/build_education.py --lessons Lessons --apps Apps
+      - name: Measure output and report discrepancies even if admission failed
+        if: always() && steps.build.outcome != 'skipped'
+        env:
+          BUILD_STATUS: ${{ steps.build.outcome }}
+        run: |
+          python Lessons/tools/health/centre.py --root . --out health --build-status "$BUILD_STATUS"
+          cat health/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Rehearse the download split without publishing it
+        if: success() && hashFiles('Lessons/tools/catalogue/preview_download_split.py') != ''
+        run: |
+          python Lessons/tools/catalogue/preview_download_split.py Site/domain-split/output/education-lessons --output "$RUNNER_TEMP/split" --scope all-non-spring
+      - name: Save the small audit report only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: website-health-${{ github.run_id }}-${{ github.run_attempt }}
+          path: health/
+          retention-days: 14
+          if-no-files-found: warn
