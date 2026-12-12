@@ -44220,6 +44220,8 @@ initPaperworkSection();
       if(!f.n||!f.code||!['absent','again','nearly'].includes(f.state)||!DAYS.includes(f.day)||!f.p||!f.w)return;
       if(startOrder(f)>=startOrder(slot)||resolveSlotOverride(f.w,f.day,f.p)||isSlotAuthorisedSkipByRegister(f.w,f.day,f.p,f.n))return;
       if(f.termCode&&f.termCode!==term)return;
+      // Mock week: pupils were out for exams, so those lessons never ask for a different start.
+      try{if(isMockWeekNoCatchupDate(dateISO(lessonDate(f.w,f.day))))return;}catch(e){}
       if(eod&&(f.w!==sourceW||f.day!==sourceDay))return;
       const key=[f.w,f.day,f.p,f.n].join('|');
       if(!past.has(key))past.set(key,{...f,uKey:key});
