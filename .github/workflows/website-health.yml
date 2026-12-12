@@ -80,7 +80,12 @@ jobs:
       - name: Rehearse the download split without publishing it
         if: success() && hashFiles('Lessons/tools/catalogue/preview_download_split.py') != ''
         run: |
-          python Lessons/tools/catalogue/preview_download_split.py Site/domain-split/output/education-lessons --output "$RUNNER_TEMP/split" --scope all-non-spring
+          work=$(mktemp -d "$RUNNER_TEMP/lessons.XXXXXX")
+          python -m unittest discover -s Lessons/tools/catalogue -p test_download_split.py
+          python -I -B Lessons/tools/catalogue/preview_download_split.py Site/domain-split/output/education-lessons --output "$work/split" --scope all-non-spring
+          python -I -B Lessons/tools/catalogue/preview_download_split.py "$work/split" --verify
+          jq '{scope,summary,scenarios}' "$work/split/preview.json" | tee health/split.json
+          jq -r '"### Rehearsal only · original URLs tested locally\n\n" + (.summary.downloads|tostring) + " downloads verified. The staged core uses " + ((.summary.core_bytes / 1000 | round) / 1000 | tostring) + " MB. Both stores are required."' health/split.json >> "$GITHUB_STEP_SUMMARY"
       - name: Save the small audit report only
         if: always()
         uses: actions/upload-artifact@v4
