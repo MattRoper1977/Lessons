@@ -91,7 +91,7 @@ const noNames = t => !/Fenwick|Bodhi|Castellan|Juno|Nakamura|Marchetti/.test(t);
   await p.context().close();
   p = await open(b, '2026-12-22T10:00:00', null, { width: 390, height: 844 });
   d = await read(p);
-  check('in a holiday it shows a plain message and no error', d && !d.hidden && (d.phase === 'off' || d.phase === 'none') && p.errs.length === 0, [d, p.errs]);
+  check('in a holiday it shows a plain message and no error', d && !d.hidden && (d.phase === 'off' || d.phase === 'none' || d.phase === 'term') && p.errs.length === 0, [d, p.errs]);
   const wide = await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
   check('it fits a phone screen', wide, 0);
   await p.context().close();

@@ -1,0 +1,102 @@
+// Starting a new term. Week numbers start again each term, so autumn marks must not show up as spring ones.
+// "Start Spring 1" saves a backup, files every week-numbered entry under Autumn 2 (nothing deleted), and opens the
+// spring timetable: Thursday Period 6, carried autumn lessons first, spring Start here lines. "Open Autumn 2 again"
+// puts everything back exactly. The autumn term itself is unchanged. Fictional data only.
+const { chromium } = require('playwright');
+const path = require('path');
+const TARGET = process.argv[2] ? path.resolve(process.argv[2]) : path.resolve(__dirname, '../../kits/class_tools/My_tools.html');
+let fails = 0; const check = (n, ok, got) => { if (!ok) fails++; console.log((ok ? 'PASS ' : 'FAIL ') + n + ' -> ' + String(JSON.stringify(got)).slice(0, 260)); };
+const NAMES = { 1: 'Aria Fenwick', 2: 'Bodhi Castellan', 3: 'Cleo Marchetti', 4: 'Dara Oyelaran', 5: 'Ezra Lindqvist', 6: 'Freya Nakamura', 7: 'Gus Thornbury', 8: 'Hana Vasquez', 9: 'Idris Calloway', 10: 'Juno Pemberton', 11: 'Kit Abernathy', 12: 'Luca Montrose' };
+const TALLY = {};
+[1, 4, 7, 9, 12].forEach(n => { TALLY['5|Tuesday|1|' + n] = { state: 'absent', path: 'BUILD', subj: 'Creative Arts', code: 'ART_BUILD_A2_W04_P2', lessonDate: '2026-12-01', termCode: 'A2', ts: '2026-12-01T10:05:00.000Z' }; });
+TALLY['1|Tuesday|2|2'] = { state: 'got', support: 'I', path: 'LAUNCH', subj: 'Humanities' }; // an old record with no term or date on it
+const OTHER = { mbm_iedp_targets_v1: { 1: { t: 'kept' } }, mbm_subject_queue_v1: { v: 1, slots: { '2026-12-03|1|LAUNCH|DT': { iso: '2026-12-03', p: 1, path: 'LAUNCH', subj: 'DT', code: 'DT_LAUNCH_A2_W05', verdict: 'moved', src: 'manual' } } } };
+async function page(b, when){
+  const ctx = await b.newContext({ viewport: { width: 1366, height: 768 }, acceptDownloads: true });
+  const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
+  await p.clock.install({ time: new Date(when) });
+  await p.goto('file://' + TARGET);
+  return p;
+}
+const seed = async p => { await p.evaluate(([names, tally, other]) => {
+  localStorage.clear(); sessionStorage.clear(); localStorage.setItem('mbm_page_tour_done_v1', '1');
+  localStorage.setItem('mbm_pupil_key_v1', JSON.stringify(names)); localStorage.setItem('mbm_exit_tally_v1', JSON.stringify(tally));
+  Object.keys(other).forEach(k => localStorage.setItem(k, JSON.stringify(other[k])));
+}, [NAMES, TALLY, OTHER]); await p.reload(); await p.clock.runFor(3000); };
+const prompt = p => p.evaluate(() => { const x = document.getElementById('mbmDayPrompt'); return x.hidden ? '' : x.innerText.replace(/\s+/g, ' ').trim(); });
+const dayCodes = p => p.evaluate(() => schoolSlots(new Date(), times).map(s => { const path = s.path === 'ALL' ? sharedPath : s.path; return 'P' + s.p + ' ' + s.path + ' ' + s.subject + ' ' + lessonCode(s.w, path, s.subject, s.lesson); }));
+(async () => {
+  const b = await chromium.launch();
+  // Autumn is unchanged.
+  let p = await page(b, '2026-12-17T09:35:00'); await seed(p);
+  const a2 = await p.evaluate(() => ({ thu: TT.Thursday.length, voc: !!QQ['LAUNCH|Vocational'], sci: QQ['BUILD|Science'].join(','), term: termCfg.termCode, slots: schoolSlots(new Date(), times).length, box: (document.getElementById('mbmTermBox') || {}).innerText || '' }));
+  check('in autumn Thursday still has five lessons and the lists are the autumn ones', a2.thu === 5 && !a2.voc && a2.slots === 5 && a2.term === 'A2' && !/S1/.test(a2.sci), a2);
+  check('in term time the day prompt does not offer a new term', !/New term/i.test(await prompt(p)), await prompt(p));
+  check('Term dates has a Start Spring 1 button', /Start Spring 1/.test(a2.box), a2.box);
+  await p.context().close();
+
+  // In the holiday the prompt offers Spring 1.
+  p = await page(b, '2026-12-21T10:00:00'); await seed(p);
+  const pr = await prompt(p);
+  check('after the last day the prompt offers Spring 1', /^New term Spring 1 starts Mon 4 Jan\./i.test(pr) && /Start Spring 1/.test(pr), pr);
+  await p.click('#mbmDayPrompt [data-day-prompt-act="0"]'); await p.clock.runFor(400);
+  const dlg = await p.evaluate(() => { const d = document.getElementById('mbmTermDialog'); return d && d.open ? d.innerText.replace(/\s+/g, ' ') : ''; });
+  check('the dialog says what will happen, in plain words', /backup file is saved/.test(dlg) && /6 Autumn 2 lesson marks/.test(dlg) && /Nothing is deleted/.test(dlg), dlg.slice(0, 200));
+  await p.click('#mbmTermNo'); await p.clock.runFor(300);
+  check('Not now changes nothing', await p.evaluate(() => termCfg.termCode === 'A2' && Object.keys(JSON.parse(localStorage.getItem('mbm_exit_tally_v1'))).length === 6 && !localStorage.getItem('mbm_term_archive_v1')), 0);
+  await p.click('#mbmDayPrompt [data-day-prompt-act="0"]'); await p.clock.runFor(400);
+  const dl = p.waitForEvent('download', { timeout: 15000 }).catch(() => null);
+  await p.click('#mbmTermGo'); await p.clock.runFor(800);
+  const got = await dl;
+  check('a safe backup is saved first', !!got && /^MY_TOOLS_SAFE_BACKUP_/.test(got.suggestedFilename()), got && got.suggestedFilename());
+  await p.clock.runFor(2500);
+  await p.waitForFunction(() => window.mbmDayPrompt && document.readyState === 'complete' && termCfg.termCode === 'S1', null, { timeout: 20000 }).catch(() => {});
+  await p.clock.runFor(3000);
+  const s1 = await p.evaluate(() => { const a = JSON.parse(localStorage.getItem('mbm_term_archive_v1') || 'null'); return { term: termCfg, live: Object.keys(JSON.parse(localStorage.getItem('mbm_exit_tally_v1'))).length, filed: a && a.terms.A2 ? Object.keys(a.terms.A2.stores.mbm_exit_tally_v1[0].entries).length : -1, names: Object.keys(JSON.parse(localStorage.getItem('mbm_pupil_key_v1'))).length, targets: localStorage.getItem('mbm_iedp_targets_v1'), queue: !!JSON.parse(localStorage.getItem('mbm_subject_queue_v1')).slots['2026-12-03|1|LAUNCH|DT'] }; });
+  check('Spring 1 is open from Mon 4 Jan for six weeks, Monday taught', s1.term.termCode === 'S1' && s1.term.w1Monday === '2027-01-04' && s1.term.weeksCount === 6 && s1.term.skipW1Mon === false, s1.term);
+  check('every autumn mark is filed, none left live, none lost', s1.live === 0 && s1.filed === 6, [s1.live, s1.filed]);
+  check('names, targets and the subject lists are untouched', s1.names === 12 && s1.targets === JSON.stringify(OTHER.mbm_iedp_targets_v1) && s1.queue, [s1.names, s1.queue]);
+  check('the holiday prompt now names the first spring day', /Back on Mon 4 Jan: P1 LAUNCH Vocational at 09:30, 6 lessons/i.test(await prompt(p)), await prompt(p));
+  const store = await p.evaluate(() => Object.fromEntries(Object.keys(localStorage).map(k => [k, localStorage.getItem(k)])));
+  check('no page errors through the switch', p.errs.length === 0, p.errs);
+  await p.context().close();
+
+  // Spring days on the same saved data.
+  const spring = async when => { const q = await page(b, when); await q.evaluate(s => { localStorage.clear(); Object.keys(s).forEach(k => localStorage.setItem(k, s[k])); }, store); await q.reload(); await q.clock.runFor(3000); return q; };
+  p = await spring('2027-01-04T09:35:00');
+  let codes = await dayCodes(p);
+  check('Mon 4 Jan has six lessons, and LAUNCH Vocational opens the first spring lesson', codes.length === 6 && codes[0] === 'P1 LAUNCH Vocational HOSP_LAUNCH_S1_W01_L1', codes);
+  check('a carried autumn lesson comes before the spring ones', codes[4] === 'P5 BUILD Creative Arts ART_BUILD_A2_W05_P1', codes[4]);
+  const lists = await p.evaluate(() => ({ art: QQ['BUILD|Creative Arts'].slice(0, 5), dt: lessonCode(1, 'LAUNCH', 'DT', 1), title: c1PlainTitle('HOSP_LAUNCH_S1_W01_L1'), bank: Object.keys(MBM_S1_BANK).length, start: !!(MBM_S1_BANK.SCI_GROW_S1_W01_P1 && MBM_S1_BANK.SCI_GROW_S1_W01_P1.start), parse: c1ParseCode('SCI_LAUNCH_S1_W03_L2') }));
+  check('lists hold carried lessons then spring lessons in order', lists.art.join() === 'ART_BUILD_A2_W05_P1,ART_BUILD_A2_W06_P2,ART_BUILD_A2_W07_P1,ART_BUILD_S1_W01_P1,ART_BUILD_S1_W01_P2', lists.art);
+  check('a lesson marked taught in autumn stays ticked off', lists.dt === 'DT_LAUNCH_A2_W07', lists.dt);
+  check('spring lessons have a plain title and a Start here line', !!lists.title && !/HOSP_|_S1_/.test(lists.title) && lists.bank >= 200 && lists.start, [lists.title, lists.bank]);
+  check('spring codes are read as week and lesson', lists.parse.week === 3 && lists.parse.lesson === 2 && lists.parse.path === 'LAUNCH', lists.parse);
+  check('no page errors on the first spring day', p.errs.length === 0, p.errs);
+  await p.context().close();
+
+  p = await spring('2027-01-07T13:35:00');
+  codes = await dayCodes(p);
+  check('Thursday has Period 6, the Challenge award for all groups', codes.length === 6 && /^P6 ALL Challenge award CHALLENGE_ALL_S1_W01$/.test(codes[5]) && /^P5 ALL Community Projects COMMUNITY_GROW_S1_W01_L1$/.test(codes[4]), codes.slice(4));
+  check('the Now screen shows it', /Period 6, 13:30 to 14:10, All groups Challenge award/.test(await p.evaluate(() => document.getElementById('nowCard').innerText.replace(/\s+/g, ' '))), 0);
+  check('no page errors on a spring Thursday', p.errs.length === 0, p.errs);
+  await p.context().close();
+
+  // Tue 2 Feb is week 5 Tuesday, the same week number as the autumn absences that were seeded.
+  p = await spring('2027-02-02T09:35:00');
+  await p.click('[data-ws-tab="now"]'); await p.clock.runFor(800);
+  const feb = await p.evaluate(() => ({ live: Object.keys(mbmReadCached(KEYS.tally, {}) || {}).length, text: (document.querySelector('main') || document.body).innerText }));
+  check('autumn absences do not show up in spring week 5', feb.live === 0 && !/Run it again|Nobody was in|bridge first/.test(feb.text), feb.live);
+  // Open Autumn 2 again: everything comes back exactly.
+  const back = await p.evaluate(() => { const r = mbmTerm.switchTo('A2'); return { r, tally: localStorage.getItem('mbm_exit_tally_v1'), term: termCfg.termCode, w1: termCfg.w1Monday, thu: TT.Thursday.length, voc: !!QQ['LAUNCH|Vocational'] }; });
+  // Every seeded record is back with every field it had (the page may add its own record id).
+  const same = (a, c) => Object.keys(a).length === Object.keys(c).length && Object.keys(c).every(k => a[k] && Object.keys(c[k]).every(f => a[k][f] === c[k][f]));
+  check('Open Autumn 2 again brings every mark back unchanged', back.r.ok && back.r.restored === 6 && same(JSON.parse(back.tally), TALLY), back.r);
+  check('and the autumn dates, timetable and lists', back.term === 'A2' && back.w1 === '2026-11-02' && back.thu === 5 && !back.voc, [back.term, back.w1, back.thu]);
+  check('no page errors', p.errs.length === 0, p.errs);
+  await p.context().close();
+
+  await b.close();
+  console.log(fails ? fails + ' FAILED' : 'ALL PASS');
+  process.exit(fails ? 1 : 0);
+})();
