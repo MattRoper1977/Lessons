@@ -1511,12 +1511,8 @@ header.app-header.mbm-slim{padding:6px 12px!important}
   .mbm-slim .top-controls > button{padding-inline:5px!important}
 }
 @media(max-width:640px){
-  .mbm-slim .top-controls{max-width:100%;flex-wrap:wrap}
   .mbm-slim .top-controls > button{padding-inline:4px!important}
   .tc-evidence .row input[type=text]{min-width:0;max-width:100%}
-}
-@media(max-width:480px){
-  .mbm-slim .top-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 #mbmMoreBtn[aria-expanded="true"]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
 .mbm-slim .top-controls:has(#mbmDriveLiveChip[data-state="reconnect"]) #mbmMoreBtn::after,
@@ -11211,6 +11207,26 @@ function setBriefPupilMeta(slot, effPath, n, patch){
   window.mbmRefreshPacks?.();
 }
 
+// Got it marks with no support level become Independent in one checked save. WS marks and scribed flags are left alone.
+function markBriefRestIndependent(slot, pupils){
+  const tallies = read(KEYS.tally, {}) || {};
+  const stamp = new Date().toISOString();
+  let changed = 0;
+  pupils.forEach(n => {
+    const tk = [slot.w, slot.day, slot.p, n].join('|');
+    const prev = tallies[tk];
+    if (!prev || prev.state !== 'got' || recordedSupport(prev)) return;
+    tallies[tk] = { ...prev, support: 'I', ts: stamp };
+    if (tallies[tk].support === 'I' && prev.support === 'SC') tallies[tk].scribed = true;
+    changed++;
+  });
+  if (!changed) return;
+  const saved = write(KEYS.tally, tallies);
+  if ($('briefStatus')) $('briefStatus').textContent = saved ? (changed + ' marked Independent (I).') : 'Could not save. Nothing changed.';
+  renderAll();
+  window.mbmRefreshPacks?.();
+}
+
 // --- Batch 3: Finish lesson -> next actions -> next Room brief ---
 // Reuses the marks already tapped. One next action per pupil from the approved catch-up rules:
 // whole class out = run again; a few out = bridge; present but not seen = one observation next lesson
@@ -11954,6 +11970,12 @@ function renderRoomBrief(activeCtx, roster = buildRoster()){
     + checkedNow + ' checked (' + gotICnt + ' independent, ' + gotWSCnt + ' with support' + (gotScCnt ? (', ' + gotScCnt + ' of these scribed') : '') + (gotUCnt ? (', ' + gotUCnt + ' support not recorded') : '') + (partCnt ? (', ' + partCnt + ' follow-up') : '') + ') · '
     + unchkCnt + ' present, not checked · '
     + m.outCount + ' absent.';
+  // A plain Got it tap records no support level. One tap settles the rest once WS and scribed are marked.
+  if (gotUCnt) {
+    const restBtn = el('button', { type: 'button', id: 'briefRestIndependent', style: 'margin-left:8px' }, 'Mark the other ' + gotUCnt + ' Independent');
+    restBtn.onclick = () => markBriefRestIndependent(slot, m.rows.filter(r => !r.out && r.curState === 'got' && !r.curSupport).map(r => r.n));
+    beforeBar.append(restBtn);
+  }
   window.aaaHooks?.renderBriefTaClusterAndNudge?.(m, beforeBar);
   naRenderBrief(m);
 
