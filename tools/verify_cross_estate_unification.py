@@ -99,7 +99,7 @@ MORE_ROUTES = ["/stats/", "/members/", "/#about", "/privacy/"]
 #
 # resources.json keeps the blanket rule. Only apps.json was ruled on.
 MANIFEST_PINS = {
-    "apps.json": "cdd7516c4b02f343ab86b2297b29f6bf0e25db5af07b1c07d5e387614bf97b57",
+    "apps.json": "bf2b9813c812f43847cc1b731766242fc316144b93592957e7cef0324b3b31fb",
     # Ruled onto the pin 2026-08-12 (Ruling 3): the deck install is a
     # resources.json edit, and the blanket rule forbade it the same way it
     # once forbade studio adds. Same pattern, same tool, same commit rule.
@@ -120,6 +120,14 @@ APPS_HUB_REVIEWED_WORDING_SHA256 = "a199b801acd0b9ec09a2c42309f857d02cc3e253e79b
 CATALOGUE_PINS = {
     "visible_body_sha256": "65c630ee60d2fac8a0392b7e1a7326acd5ad8d7f6b4de746838fd9ded04b93e8",
     "files": {
+        # The health check found links into private source folders and an absent mark.
+        "DT_Textiles/Teaching_Packs/BUILD/SOURCES.html": "ff1e3bdd288dc70fd9ff0843e7410f5a4bdd8a1c2545a4887746bbf8fb5a2d34",
+        "DT_Textiles/Teaching_Packs/BUILD/Teacher_Notes.html": "5c0f91a284a9236db82507c53c2f1c5821ee3f1650aefa528540634e050b3146",
+        "DT_Textiles/Teaching_Packs/GROW/SOURCES.html": "ff1e3bdd288dc70fd9ff0843e7410f5a4bdd8a1c2545a4887746bbf8fb5a2d34",
+        "DT_Textiles/Teaching_Packs/GROW/Teacher_Notes.html": "f266637ae6dba9efa8776165073e269b4ece30e76334cd4c247e91682bcca9df",
+        "GROW_Estate_v3/GROW_ASDAN/index.html": "a46beca4d48e04e84badcd837373e23156558af0e2ff39349da37f206b7e18df",
+        "LAUNCH_Estate_v3/LAUNCH_ASDAN/index.html": "83960320a04fd256226c84726bb573c4c676aea1bc00f505026f0714118737f3",
+        "Tutor_Time/Autumn_2_2026-27/approved-mark.jpg": "f1095531d88d17f20c7464c62887703321a0872f108d3fb78a4afc0226dac2a7",
         # Classroom routes and BUILD pack checks, 12 December 2026.
         "hub-health.html": "4d2c16cd367c6ac86a5dd505e63ca57186adf85ae30dad1de084e0603d6d9161",
         "BUILD_ASDAN/Autumn1_W1-W7_2026-27/SHA256SUMS.txt": "2adab33aa1576f91ad6769bf4551420a048bac22b9cddae6184b5c09f335b850",
@@ -1589,9 +1597,9 @@ CATALOGUE_PINS = {
         "Careers/Teaching_Packs/DOWNLOADS_MANIFEST.json": "5590c0d9996a17bba2bba981f68d45612dd5845b070417da4e3ea07610aac3a9",
         "Careers/Teaching_Packs/GROW/SHA256SUMS.txt": "a0f67cdc5dd04ea632369655185a71d50f370c11a035a19044c3850806502650",
         "Careers/Teaching_Packs/index.html": "38a590db2d2a8eb62941dced4603ff8dfe2064b244503f26a6f0817ba9d7ffa4",
-        "DT_Textiles/Teaching_Packs/BUILD/SHA256SUMS.txt": "7be9ae481f7dbb9693afa7a600f7d7922d9bdc82e1d34db780272612e8c346fb",
+        "DT_Textiles/Teaching_Packs/BUILD/SHA256SUMS.txt": "e751e3edfa8741cd54ff137d5d5881e9147bfd160bc1e106d916af50e5deb2b1",
         "DT_Textiles/Teaching_Packs/DOWNLOADS_MANIFEST.json": "fc17200e5551a215a79b906e9cf55b31310b03836039b777fbb3b0aad55ca3b9",
-        "DT_Textiles/Teaching_Packs/GROW/SHA256SUMS.txt": "e4c41c8799701b85f1e605fe3730ab9dba8f0e44836e66bc7f322958193010e9",
+        "DT_Textiles/Teaching_Packs/GROW/SHA256SUMS.txt": "1846cab6591d268c8ba885aa7e06e8a8c631cfda5ec4fa580011cdcef0057581",
         "DT_Textiles/Teaching_Packs/index.html": "0ca9d944edf8cc9ca90bc076b3e368a0e0847eaeb805e3259842ccd24cff2cc7",
         "GROW_FoodWise/Teaching_Packs/DOWNLOADS_MANIFEST.json": "b4de1de95a6079bc61169c795177028d6f4a5c104a9fdc91db42ab4861488476",
         "GROW_FoodWise/Teaching_Packs/GROW/SHA256SUMS.txt": "061d2fa95fbe65bbe567b00d21d45baa563a31ffd1ac66eccb414c2bdc80ffe9",
@@ -2648,8 +2656,8 @@ CATALOGUE_PINS = {
         "Art/Launch/Autumn_1_2026-27/manifest_a1_aaa.json": "d42816956781ac206a57e208e1aa2a736d365e36176b2c306992566e3ac4ef62",
         "Art/Build/CREATIVE_ARTS_A2_W02/Public/ART_BUILD_A2_W02_P1.html": "fe1d0c7a92cab6b53ca2457a4bee2c33ff87e952bab43bcdda698d7f0d0e75f4",
         "Art/Build/CREATIVE_ARTS_A2_W02/Public/ART_BUILD_A2_W02_P2.html": "d968244b64a4680e395f18d079114c247f994e880938e9689515926de589d20b",
-        "Art/Grow/CREATIVE_ARTS_A2_W02/Public/ART_GROW_A2_W02_P1.html": "ca1f0751e0468f4fdbb9b704d092a177a3d80301c91ae22169b412a21d5dd217",
-        "Art/Grow/CREATIVE_ARTS_A2_W02/Public/ART_GROW_A2_W02_P2.html": "7682e8254eff47f426f74941f1de57e258796fb6308570fcf77200a3ffc60083",
+        "Art/Grow/CREATIVE_ARTS_A2_W02/Public/ART_GROW_A2_W02_P1.html": "82090b2fe08ba8cccc03240aabd092821e5188e99b85396419d6008e76d4e1db",
+        "Art/Grow/CREATIVE_ARTS_A2_W02/Public/ART_GROW_A2_W02_P2.html": "4337d09f387ffa58e0622947f2a2b0c35e4028c03113df58f684cd40a52488f3",
         "Humanities/Teaching_Packs/HUM_Autumn_2_GROW_Reviewed/GROW/Autumn_2/W02/GROW_A2_W02_Knowledge_Organiser.html": "1e3fbe313eeacabd4ae52029e8d46eb95b64f4a95b2fdd7b95da4712aab73d9d",
         "Humanities/Teaching_Packs/HUM_Autumn_2_GROW_Reviewed/GROW/Autumn_2/W02/GROW_A2_W02_Model_Transcript.txt": "bc1ff074a178966b13ebd461b7bfbcb23fef49f56b7a9817f2942575f3e9c03d",
         "Humanities/Teaching_Packs/HUM_Autumn_2_GROW_Reviewed/GROW/Autumn_2/W02/GROW_A2_W02_Pupil_Resources.html": "d7371ae139cd65d66fe9d82ad6dcdda72b860e142221f446a04ad1c0717a99cb",
@@ -4482,7 +4490,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # Re-cut 2026-11-13 (pin edit on this branch, made by the ruling side at the owner's word): the carrier moves to Site main 80069b0f, the merge of Site #639 (admission of the class tools tabs and books update with a home-screen manifest and three icons); no other line of the caller file changes.
 # Re-cut 2026-11-13 (second pin edit of the day, made by the ruling side at the owner's word): the carrier moves to Site main db52baa4, the merge of Site #641 (admission of the class tools prompt studio on three unlisted staff pages), carrying Site #640; no other line of the caller file changes.
 # Re-cut 2026-11-14 (pin edit on this branch, made at the owner's word): the carrier moves to Site main 2f12d3cf, the merge of Site #642 (security hardening and transition admission pairs); no other line of the caller file changes.
-    "lessons": "a7d0db78904e12f753e0d4221f4adecc024954ca9df255a7ec3e6b61e0f1dcb2",
+    "lessons": "649a0581a309305f227c4689b2f28f9511b39104a40decaa96787d2f4f690776",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
@@ -4494,7 +4502,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # Re-cut 2026-11-01 (Merge Letters A1-A6, LD28 standing step): the Apps repository moves its own publisher pin cfc92e84 -> e25aa76a,
 # the squash merge of Site #533. Digest derived with sha256 over the edited file, never transcribed.
 # Re-cut 2026-11-14: the Apps repository moves its own publisher pin e25aa76a -> 2f12d3cf, the merge of Site #642. Digest derived with sha256 over the edited file, never transcribed.
-    "apps": "a45cb563082a264192de486c9f0fdd82f8d15776a2537e5eb816b5c4aff02ba5"
+    "apps": "64f878dcbb895f5b592430ba6162b62a6bd7869a34b802545bb9ea8bd25d72f5"
 }
 PUBLICATION_GATE_WORKFLOW_PATH = ".github/workflows/mbm-cross-estate-unification.yml"
 
@@ -4511,7 +4519,7 @@ LUNDYLOOP_CI_PINS = {
     # Re-cut 2026-10-22 (ruling ty, ty-2, option A): PUBLISHED re-derived from the Site cfc92e84 registry, the one
     # builder both estates now publish with (lessons "" d74addfa, subject.html b2a6f3cb, apps "" 53d82c52); digest
     # taken from the edited file, never typed.
-    "tools/sw2/check_tokens_inert.cjs": "4e52b917e475ff4de2bca91ace010e437f3d1738c86610367dfb4867bbfa90af",
+    "tools/sw2/check_tokens_inert.cjs": "2e2e3b51fe6f908076f4c43ebff0b4a4387b77cb87ff05a6a710c474a4b302f7",
     ".github/workflows/verify-lundyloop-professional-os.yml": "db2f0404944884869d84349a68b80858f81af8dbfb7eb64ddec71151f7928256",
     "tools/lundyloop/verify_live_bytes.py": "a27f791633260e7e2d8ba7ca2abe5a35db105b9ccbf96d26205628dcc1e636ad",
     "tools/lundyloop/test_live_bytes.py": "972ca2ae06da44722bfd011fda03a361c6011c699f95bb6ce78bca95b71f2e77"
