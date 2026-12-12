@@ -243,7 +243,49 @@ function guard(fn){return async event=>{try{await fn(event)}catch{resetResult();
 $('bankFile').addEventListener('change',guard(async e=>{resetResult();bank.lessons=[];bank=validateBank(JSON.parse(await e.target.files[0].text()));demoMode=!!bank.demo;modeHeading();weekOptions();if(bank.demo)$('week').value=bank.settings.demo_week||info(bank.demo_targets[0]).week;$('bankStatus').textContent=bank.lessons.length+' lesson pages loaded.'}));
 $('lessonFiles').addEventListener('change',guard(async e=>{resetResult();bank.lessons=[];const lessons=[];for(const file of e.target.files){const lesson=parseLesson(await file.text());if(lessons.some(l=>l.code===lesson.code))fail('Duplicate lesson code.');lessons.push(lesson)}bank={...bank,lessons,demo:false,demo_targets:[]};demoMode=false;modeHeading();$('bankStatus').textContent=lessons.length+' lesson pages loaded.'}));
 for(const [id,fields,label] of [['reteachFile',RETEACH,'reteach_next.csv'],['summaryFile',SUMMARY,'tally_summary.csv']])$(id).addEventListener('change',guard(async e=>{resetResult();if(id==='reteachFile')reteach=[];else summary=[];issues[label]=[label+': input rejected; check columns and pupil codes.'];const inputNeeds=[];const rows=table(await e.target.files[0].text(),fields,label,inputNeeds);issues[label]=inputNeeds;if(id==='reteachFile')reteach=rows;else summary=rows;$('tallyStatus').textContent=issues[label].length?issues[label].join(' '):label+' loaded.'}));
-$('deviceTally').addEventListener('click',guard(()=>{resetResult();reteach=[];summary=[];issues={'reteach_next.csv':['Saved tally: input rejected; check pupil codes.'],'tally_summary.csv':[]};const raw=JSON.parse(localStorage.getItem('mbm_exit_tally_v1')||'{}'),records=[];for(const [key,r] of Object.entries(raw)){if(!r||!r.state)continue;const parts=key.split('|');if(parts.length!==4||!/^\d+$/.test(parts[0])||!DAYS.includes(parts[1])||!/^\d+$/.test(parts[2])||!/^([1-9]|1\d|20)$/.test(parts[3])||!['got','nearly','again','absent'].includes(r.state))fail('Invalid device tally.');const n=+parts[3],meta=info(r.code);if(!inPathwayGroup(meta.pathway,n)||meta.pathway!==r.path||meta.subject!==r.subj)fail('Invalid class group.');if(+parts[0]<1||+parts[0]>7||!matchingLessons(r.code,schedule(+parts[0])).some(s=>s.sessions.some(x=>x.day===parts[1]&&x.period===+parts[2])))fail('Saved tally slot does not match the timetable.');records.push({code:r.code,path:r.path,subject:r.subj,state:r.state,pupil:'Pupil '+n,week:+parts[0],day:parts[1],period:+parts[2]})}const totals=new Map(),needs=new Map(),all=Array.from({length:7},(_,i)=>schedule(i+1)).flat();for(const r of records){const k=r.pupil+'|'+r.subject;if(!totals.has(k))totals.set(k,{pupil:r.pupil,subject:r.subject,got:0,nearly:0,again:0,absent:0,'last 3 states':''});totals.get(k)[r.state]++;if(['again','nearly'].includes(r.state)){if(!needs.has(r.code))needs.set(r.code,new Set());needs.get(r.code).add(r.pupil)}}summary=[...totals.values()].map(r=>Object.fromEntries(Object.entries(r).map(([k,v])=>[k,String(v)])));reteach=[...needs].map(([code,pupils])=>{const index=all.findIndex(l=>matchingLessons(code,all).some(m=>m.code===l.code)),meta=info(code),next=index<0?null:all.slice(index+1).find(l=>l.subject===meta.subject&&l.pathway===meta.pathway);return {code,pupils:[...pupils].sort((a,b)=>pupil(a)-pupil(b)).join('; '),'next lesson code':next?.code||'No later lesson in timetable'}});issues={'reteach_next.csv':[],'tally_summary.csv':[]};$('tallyStatus').textContent=records.length+' saved pupil outcomes read. Notes were ignored.'}));
+$('deviceTally').addEventListener('click',guard(()=>{
+ const raw=JSON.parse(localStorage.getItem('mbm_exit_tally_v1')||'{}');
+ if(!raw||typeof raw!=='object'||Array.isArray(raw))fail('Invalid device tally.');
+ const records=[],skipped=[];
+ let unchecked=0,archived=0;
+ function accept(key,r){
+  const parts=key.split('|');
+  if(parts.length!==4||!/^[1-7]$/.test(parts[0])||!DAYS.includes(parts[1])||!/^\d+$/.test(parts[2])||!/^([1-9]|1\d|20)$/.test(parts[3]))fail('invalid slot or pupil code');
+  const [w,day,p,n]=[+parts[0],parts[1],+parts[2],+parts[3]];
+  const slot=TT[DAYS.indexOf(day)][p-1];
+  if(!slot)fail('unknown period');
+  if(!r||typeof r!=='object'||Array.isArray(r))fail('invalid entry');
+  if(!r.state)return; // A note by itself is not a judgement.
+  if(!['got','nearly','again','absent','unchecked'].includes(r.state))fail('unrecognised outcome');
+  const meta=info(r.code),group=meta.pathway==='ALL'?r.path:meta.pathway;
+  if(![...Object.keys(GROUPS),'ALL'].includes(group)||!inPathwayGroup(group,n)||group!==r.path||meta.subject!==r.subj)fail('check group or subject');
+  // A rerun can legitimately carry an earlier week's code. Check the actual group and subject for this slot.
+  if(meta.pathway!==slot[0]||meta.subject!==slot[1])fail('check timetable or substitution');
+  if(r.state==='unchecked'){unchecked++;return;}
+  records.push({code:r.code,path:r.path,subject:r.subj,state:r.state,pupil:'Pupil '+n,week:w,day,period:p});
+ }
+ Object.entries(raw).forEach(([key,r],i)=>{
+  if(/^\d+\|[A-Za-z]+\|\d+\|\d+\|\d{4}-\d\d-\d\d$/.test(key)&&r?.archivedAt){archived++;return;}
+  const readOne=(row,part='')=>{try{accept(key,row);}catch(e){skipped.push('Row '+(i+1)+part+' — '+e.message);}};
+  readOne(r);
+  if(key.startsWith('4|Thursday|5|')&&r?.communityParts){
+   for(const [code,part] of Object.entries(r.communityParts)){
+    if(part?.code===code&&part.code!==r.code)readOne(part,' (other part)');
+    else skipped.push('Row '+(i+1)+' — check the other part');
+   }
+  }
+ });
+ const preview=records.length+' assessed or absent · '+unchecked+' awaiting observation · '+skipped.length+' skipped'+(archived?' · '+archived+' archived':'');
+ if(skipped.length){
+  const message=preview+'\n'+skipped.slice(0,8).join('\n')+(skipped.length>8?'\nMore rows need review.':'');
+  if(!records.length&&!unchecked){$('tallyStatus').textContent=message+' Previous input retained.';return;}
+  if(!confirm(message+'\nUse the valid rows only? Saved data stays unchanged.')){$('tallyStatus').textContent='Import cancelled. Previous input retained.';return;}
+ }
+ resetResult();
+ const totals=new Map(),needs=new Map(),all=Array.from({length:7},(_,i)=>schedule(i+1)).flat();for(const r of records){const k=r.pupil+'|'+r.subject;if(!totals.has(k))totals.set(k,{pupil:r.pupil,subject:r.subject,got:0,nearly:0,again:0,absent:0,'last 3 states':''});totals.get(k)[r.state]++;if(['again','nearly'].includes(r.state)){if(!needs.has(r.code))needs.set(r.code,new Set());needs.get(r.code).add(r.pupil)}}summary=[...totals.values()].map(r=>Object.fromEntries(Object.entries(r).map(([k,v])=>[k,String(v)])));reteach=[...needs].map(([code,pupils])=>{const index=all.findIndex(l=>matchingLessons(code,all).some(m=>m.code===l.code)),meta=info(code),next=index<0?null:all.slice(index+1).find(l=>l.subject===meta.subject&&l.pathway===meta.pathway);return {code,pupils:[...pupils].sort((a,b)=>pupil(a)-pupil(b)).join('; '),'next lesson code':next?.code||'No later lesson in timetable'}});issues={'reteach_next.csv':skipped,'tally_summary.csv':[]};
+ $('tallyStatus').textContent=preview+'. Unchecked entries stay outside outcome totals. Notes ignored.';
+ $('message').textContent=skipped.length?'Review skipped rows in the needs list after building.':'Device tally ready.';
+}));
 $('build').addEventListener('click',guard(()=>{const week=+$('week').value;if(!week)fail('Choose a school week.');const needs=Object.values(issues).flat();if(!('reteach_next.csv' in issues))needs.push('reteach_next.csv: missing file.');if(!('tally_summary.csv' in issues))needs.push('tally_summary.csv: missing file.');for(const r of reteach)if(!matchingLessons(r.code,bank.lessons).length)needs.push(r.code+': reteach source lesson is missing.');result=build(bank,reteach,summary,week,needs);$('results').hidden=false;$('needsPanel').hidden=!result.needs.length;$('needs').innerHTML=result.needs.map(n=>'<li>'+esc(n)+'</li>').join('');$('message').textContent=(result.demo?'DEMO. ':'')+`${result.slides.filter(s=>s.complete).length} of ${result.slides.length} arrivals have all four source questions. ${result.needs.length} items need checking.`;display()}));
 $('demo').addEventListener('click',()=>{resetResult();const lessons=[1,3,4,5].map(week=>{const code=`SCI_BUILD_A2_W${String(week).padStart(2,'0')}_L1`;return {...info(code),exit:[1,2,3].map((n,i)=>({id:code+':E'+(i+1),text:`Which made-up shape has ${week+n} sides?`,answer:`The sample shape labelled ${week+n}.`})),bridge:{text:'How could we compare two made-up shapes?',answer:'Use the same feature for each shape.'},source_sha256:''}});bank={...bank,lessons,demo:true,demo_targets:['SCI_BUILD_A2_W05_L1']};modeHeading();reteach=[{code:'SCI_BUILD_A2_W04_L1',pupils:'Pupil 4; Pupil 7; Pupil 9','next lesson code':'SCI_BUILD_A2_W04_L2'}];summary=[{pupil:'Pupil 4',subject:'Science',got:'1',nearly:'1',again:'1',absent:'0','last 3 states':'got;nearly;again'}];issues={'reteach_next.csv':[],'tally_summary.csv':[]};demoMode=true;$('week').value='5';$('bankStatus').textContent='DEMO questions loaded. One sample arrival is included.';$('tallyStatus').textContent='DEMO tally loaded.';$('message').textContent='DEMO ready. Choose Build arrivals.';});
 $('classFilter').addEventListener('change',display);$('week').addEventListener('change',resetResult);

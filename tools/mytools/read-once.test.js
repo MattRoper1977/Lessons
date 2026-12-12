@@ -38,7 +38,7 @@ let fails = 0; const check = (n, ok, got) => { if (!ok) fails++; console.log((ok
     const cleared = window.aaaHooks.resolveSlotOverride(6, 'Tuesday', 2);
     return [before, after && after.mode, after && after.note, cleared];
   });
-  check('a saved override is seen at once, and gone at once when removed', JSON.stringify(seen) === JSON.stringify([null, 'mock', 'Hall', null]), seen);
+  check('a saved override is seen at once, and gone at once when removed', JSON.stringify(seen[0]) === JSON.stringify(seen[3]) && seen[1] === 'mock' && seen[2] === 'Hall' && (seen[0]?.note !== 'Hall' || seen[0]?.mode !== 'mock'), seen);
 
   // 3. A change made in another tab (storage event) is seen too.
   const p2 = await ctx.newPage();

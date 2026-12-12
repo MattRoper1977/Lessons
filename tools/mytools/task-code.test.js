@@ -2,11 +2,14 @@
 // the code opens "record against this task" with the lesson and task already chosen. Fictional pupils.
 const { chromium } = require('playwright');
 const path = require('path');
-const TARGET = process.argv[2] || path.resolve(__dirname, '../../kits/class_tools/My_tools.html');
+const defaultFile = require('fs').existsSync(path.resolve(__dirname, '../Lessons/kits/class_tools/My_tools.html'))
+  ? '../Lessons/kits/class_tools/My_tools.html' : '../../kits/class_tools/My_tools.html';
+const TARGET = process.argv[2] || path.resolve(__dirname, defaultFile);
 let fails=0; const check=(n,g,w)=>{const ok=JSON.stringify(g)===JSON.stringify(w); if(!ok)fails++; console.log((ok?'PASS ':'FAIL ')+n+' -> '+JSON.stringify(g).slice(0,400)+(ok?'':' want '+JSON.stringify(w)));};
 (async () => {
-  const b = await chromium.launch(); const errs=[];
+  const b = await chromium.launch({executablePath: process.env.MBM_CHROMIUM || undefined}); const errs=[];
   const p = await b.newPage({viewport:{width:1366,height:768}, acceptDownloads:true}); p.on('pageerror', e=>errs.push(e.message));
+  await p.route(/^https?:/, r=>r.abort());
   await p.clock.install({ time: new Date('2026-12-07T09:10:00') });
   await p.goto('file://' + path.resolve(TARGET));
   await p.evaluate(() => { localStorage.clear(); localStorage.setItem('mbm_page_tour_done_v1','1'); localStorage.setItem('mbm_catchup_tracker_v1', JSON.stringify({pupils:{BUILD:['Pupil 1','Pupil 2','Pupil 3'],GROW:['Pupil 4','Pupil 5','Pupil 6'],LAUNCH:['Pupil 7','Pupil 8']}})); });
@@ -14,18 +17,20 @@ let fails=0; const check=(n,g,w)=>{const ok=JSON.stringify(g)===JSON.stringify(w
   const r1 = await p.evaluate(() => ({
     a: __mbmTask.short('GROW_SCI_A2_W04_P2', 1), b: __mbmTask.short('VOC_LAUNCH_HOSP_A2_W05_L2', 2), c: __mbmTask.short('COMMUNITY_A2_W05', 1), d: __mbmTask.short('SCI_BUILD_A2_W04_L2', 3)
   }));
-  check('short codes are readable and stable', r1, { a: 'G-SCI-W4P2-T1', b: 'L-VOCHOS-W5L2-T2', c: 'C-COMMUN-W5-T1', d: 'B-SCI-W4L2-T3' });
+  check('short codes are readable and stable', r1, { a: 'G-SCI-A2-W4P2-T1', b: 'L-VOCHOS-A2-W5L2-T2', c: 'C-COMMUN-A2-W5-T1', d: 'B-SCI-A2-W4L2-T3' });
+  const legacy = await p.evaluate(() => [__mbmTask.resolve('G-SCI-W4P2-T1'), __mbmTask.resolve('C-COMMUN-W5-T1')?.code]);
+  check('old cards require a choice for ambiguous codes only', legacy, [null,'COMMUNITY_A2_W05']);
   const r2 = await p.evaluate(() => {
     const ok = x => { const r = __mbmTask.resolve(x); return r ? r.code + '.' + r.t : null; };
-    return [ok('G-SCI-W4P2-T1'), ok('g sci w4p2 t1'), ok('GSCIW4P2T1'), ok('https://madebymatt.uk/Lessons/help/answer/?t=G-SCI-W4P2-T1#tw-3'), ok('GROW_SCI_A2_W04_P2.T1'), ok('X-NOPE-T9')];
+    return [ok('G-SCI-A2-W4P2-T1'), ok('g sci a2 w4p2 t1'), ok('GSCIA2W4P2T1'), ok('https://madebymatt.uk/Lessons/help/answer/?t=G-SCI-A2-W4P2-T1#tw-3'), ok('GROW_SCI_A2_W04_P2.T1'), ok('X-NOPE-T9')];
   });
   check('typed, squashed, scanned or full codes all find the task', r2, ['GROW_SCI_A2_W04_P2.1','GROW_SCI_A2_W04_P2.1','GROW_SCI_A2_W04_P2.1','GROW_SCI_A2_W04_P2.1','GROW_SCI_A2_W04_P2.1', null]);
-  const r3 = await p.evaluate(() => { const r = __mbmTask.resolve('G-SCI-W4P2-T1'); return [__mbmTask.helpUrl(r, false), __mbmTask.helpUrl(r, true)]; });
-  check('pupil types the existing help address; the QR carries the task code', r3, ['madebymatt.uk/Lessons/help/answer/', 'https://madebymatt.uk/Lessons/help/answer/?t=G-SCI-W4P2-T1']);
+  const r3 = await p.evaluate(() => { const r = __mbmTask.resolve('G-SCI-A2-W4P2-T1'); return [__mbmTask.helpUrl(r, false), __mbmTask.helpUrl(r, true)]; });
+  check('pupil types the existing help address; the QR carries the task code', r3, ['madebymatt.uk/Lessons/help/answer/', 'https://madebymatt.uk/Lessons/help/answer/?t=GROW_SCI_A2_W04_P2.T1']);
   // Open the evidence screen from the typed code and record
   const r4 = await p.evaluate(async () => {
     document.getElementById('obsDetails').open = true;
-    document.getElementById('tcCodeInput').value = 'g-sci-w4p2-t1';
+    document.getElementById('tcCodeInput').value = 'g-sci-a2-w4p2-t1';
     document.getElementById('tcCodeGo').click();
     await new Promise(r=>setTimeout(r,30));
     const head = document.querySelector('[data-tc-open]')?.textContent || '';
@@ -37,8 +42,8 @@ let fails=0; const check=(n,g,w)=>{const ok=JSON.stringify(g)===JSON.stringify(w
     const undo = !!document.getElementById('tcUndoBtn');
     return { head, pupils: pupils.length, ob: { code: ob.code, task: ob.task, taskCode: ob.taskCode, how: ob.how, saw: ob.saw, iso: ob.iso, path: ob.path }, undo };
   });
-  check('code opens the lesson and task already chosen, GROW pupils only', [/G-SCI-W4P2-T1 · GROW .*Independent task/.test(r4.head), r4.pupils], [true, 3]);
-  check('tap pupil, tap what you saw: dated observation against the task', r4.ob, { code: 'GROW_SCI_A2_W04_P2', task: 1, taskCode: 'G-SCI-W4P2-T1', how: 'indep', saw: 'Divided by the before value first time', iso: '2026-12-07', path: 'GROW' });
+  check('code opens the lesson and task already chosen, GROW pupils only', [/G-SCI-A2-W4P2-T1 · GROW .*Independent task/.test(r4.head), r4.pupils], [true, 3]);
+  check('tap pupil, tap what you saw: dated observation against the task', r4.ob, { code: 'GROW_SCI_A2_W04_P2', task: 1, taskCode: 'G-SCI-A2-W4P2-T1', how: 'indep', saw: 'Divided by the before value first time', iso: '2026-12-07', path: 'GROW' });
   const r5 = await p.evaluate(() => { const n = __mbmObs.read().items.length; document.getElementById('tcUndoBtn').click(); return [n, __mbmObs.read().items.length]; });
   check('Undo removes it', r5[1], r5[0] - 1);
   const r6 = await p.evaluate(async () => { document.getElementById('tcCodeInput').value = 'Z-ZZZ-T1'; document.getElementById('tcCodeGo').click(); return document.getElementById('tcCodeNote').textContent; });
@@ -49,7 +54,7 @@ let fails=0; const check=(n,g,w)=>{const ok=JSON.stringify(g)===JSON.stringify(w
     const h = __mbmTask.cardsHtml('GROW_SCI_A2_W04_P2'); const k = __mbmTask.kitLabelsHtml();
     return { codes: (h.match(/class="code">[^<]+/g) || []).map(x => x.slice(13)), step: /go to step 3/.test(h), kit: /Kit help: <b>madebymatt.uk\/Lessons\/help\/scales/.test(h), qr: (h.match(/<svg/g) || []).length, names: /Pupil \d/.test(h), kitQr: (k.match(/<svg/g) || []).length, kitAddr: /madebymatt.uk\/Lessons\/help\/measure/.test(k) };
   });
-  check('cards: one per task, typed address, step, kit address, QR, no names', r7, { codes: ['G-SCI-W4P2-T1', 'G-SCI-W4P2-T2'], step: true, kit: true, qr: 2, names: false, kitQr: 3, kitAddr: true });
+  check('cards: one per task, typed address, step, kit address, QR, no names', r7, { codes: ['G-SCI-A2-W4P2-T1', 'G-SCI-A2-W4P2-T2'], step: true, kit: true, qr: 2, names: false, kitQr: 3, kitAddr: true });
   // Editor saves; #task= opens straight to it
   const r8 = await p.evaluate(async () => {
     document.getElementById('tcCodesEdit').open = true; await new Promise(r=>setTimeout(r,20));
@@ -57,9 +62,9 @@ let fails=0; const check=(n,g,w)=>{const ok=JSON.stringify(g)===JSON.stringify(w
     return has;
   });
   check('task code editor renders', r8, true);
-  await p.goto('file://' + path.resolve(TARGET) + '#task=G-SCI-W4P2-T2'); await p.waitForTimeout(800);
+  await p.goto('file://' + path.resolve(TARGET) + '#task=G-SCI-A2-W4P2-T2'); await p.waitForTimeout(800);
   const r9 = await p.evaluate(() => ({ open: document.getElementById('obsDetails').open, head: document.querySelector('[data-tc-open]')?.textContent || '' }));
-  check('#task= opens the record screen on that task', [r9.open, /G-SCI-W4P2-T2 · .*Bench test/.test(r9.head)], [true, true]);
+  check('#task= opens the record screen on that task', [r9.open, /G-SCI-A2-W4P2-T2 · .*Bench test/.test(r9.head)], [true, true]);
   check('no page errors', errs, []);
   await b.close();
   console.log(fails ? fails + ' FAILED' : 'ALL PASS'); process.exit(fails ? 1 : 0);
