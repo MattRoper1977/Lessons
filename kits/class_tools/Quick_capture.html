@@ -160,8 +160,8 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
 <p id="status" role="status" aria-live="polite"></p><p id="ungroupedPrompt" class="hint" role="status" hidden></p>
 <nav class="tabs" role="tablist" aria-label="Capture tools"><button id="tab-tally" role="tab" aria-controls="tally" aria-selected="true" data-tab="tally">Tally</button><button id="tab-books" role="tab" aria-controls="books" aria-selected="false" data-tab="books">Books</button><button id="tab-evidence" role="tab" aria-controls="evidence" aria-selected="false" data-tab="evidence">Photo</button><button id="tab-absent" role="tab" aria-controls="absence-panel" aria-selected="false" data-tab="absent">Absent</button><button id="tab-iedp" role="tab" aria-controls="iedp" aria-selected="false" data-tab="iedp">IEDP</button><span id="tabQueue" class="sr-only"></span></nav>
 <dialog id="lessonDialog" aria-label="Choose lesson"><div class="row spread"><h2>Choose lesson</h2><button id="closeLesson">Done</button></div><section id="lessonPanel" class="panel lesson" aria-label="Selected lesson">
-<div class="row lesson-fields"><label class="field"><span>Autumn 2 week</span><select id="week" aria-label="Autumn 2 week"></select></label><label class="field"><span>Day</span><select id="day" aria-label="Day"></select></label><label class="field"><span>Period</span><select id="period" aria-label="Period"></select></label></div>
-<p id="lessonDate"></p><div class="row"><strong id="lessonName"></strong><span id="pathTag" class="tag"></span></div><code id="lessonCode"></code>
+<div class="row lesson-fields"><label class="field"><span id="qcTermLabel">Autumn 2 week</span><select id="week" aria-label="Autumn 2 week"></select></label><label class="field"><span>Day</span><select id="day" aria-label="Day"></select></label><label class="field"><span>Period</span><select id="period" aria-label="Period"></select></label></div>
+<p id="lessonDate"></p><div class="row"><strong id="lessonName"></strong><span id="pathTag" class="tag"></span></div><code id="lessonCode"></code> <a class="button" id="qcSpringOpen" target="_blank" rel="noopener noreferrer" hidden>Open Spring lesson</a>
 <div id="sharedOptions" class="row" hidden><label id="sharedPath" class="field"><span>Pathway</span><select id="pathway" aria-label="Community Projects pathway"><option>BUILD</option><option>GROW</option><option>LAUNCH</option></select></label><label id="communityPartField" class="field" hidden><span>Two-part session</span><select id="communityPart" aria-label="Community Projects part"><option value="1">Part 1 · W03</option><option value="2">Part 2 · W04</option></select></label></div>
 <div class="lesson-footer"><div class="period-nav"><button id="prevPeriod" aria-label="Previous period">Previous</button><button id="nextPeriod" aria-label="Next period">Next</button></div>
 <div class="row actions lesson-actions"><button id="today" aria-label="Today / latest lesson">Today</button><a class="button" href="Catch_up_Tracker.html">Open tracker</a></div></div>
@@ -278,7 +278,7 @@ function readTermConfig(){
     if (raw && typeof raw.w1Monday === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.w1Monday)) {
       const [y, m, d] = raw.w1Monday.split('-').map(Number);
       const dt = new Date(y, m - 1, d, 12);
-      if (!Number.isNaN(dt.getTime())) return { w1Monday: raw.w1Monday, y, m, d, skipW1Mon: raw.skipW1Mon !== false };
+      if (!Number.isNaN(dt.getTime())) return { w1Monday: raw.w1Monday, y, m, d, skipW1Mon: raw.skipW1Mon !== false, termCode:raw.termCode, weeksCount:raw.weeksCount };
     }
   } catch (e) {}
   return { w1Monday: '2026-11-02', y: 2026, m: 11, d: 2, skipW1Mon: true };
@@ -297,7 +297,27 @@ var TT={
  Thursday:[[1,"LAUNCH","DT"],[2,"GROW","RE"],[3,"BUILD","Humanities"],[4,"LAUNCH","RSE"],[5,"ALL","Community Projects"]],
  Friday:[[1,"LAUNCH","Careers"],[2,"GROW","Humanities"],[3,"BUILD","Vocational"],[4,"LAUNCH","Science"]]
 };
-const PREFIX={Science:'SCI',Vocational:'VOC','Creative Arts':'ART',Humanities:'HUM',Careers:'CAREERS',RE:'RE',ICT:'ICT',RSHE:'RSHE',PSHE:'PSHE',DT:'DT',RSE:'RSE','Community Projects':'COMM'};
+// BEGIN WEEK 1 PUBLIC ROUTES. Only exact reviewed codes may be sent to the public page.
+const SPRING_PUBLIC_CODES = new Set(["ART_BUILD_S1_W01_P1","ART_BUILD_S1_W01_P2","ART_GROW_S1_W01_P1","ART_GROW_S1_W01_P2","BUILD_RE_S1_W01","CAREERS_BUILD_S1_W01","CAREERS_LAUNCH_S1_W01","CHALLENGE_ALL_S1_W01","COMMUNITY_GROW_S1_W01_L1","COMMUNITY_GROW_S1_W01_L2","DT_LAUNCH_S1_W01","GROW_RE_S1_W01","HOSP_LAUNCH_S1_W01_L1","HOSP_LAUNCH_S1_W01_L2","HUM_BUILD_S1_W01","HUM_GROW_S1_W01","HUM_LAUNCH_S1_W01","ICT_LAUNCH_S1_W01","PSHE_GROW_S1_W01","RSE_LAUNCH_S1_W01","RSHE_BUILD_S1_W01","SCI_BUILD_S1_W01_P1","SCI_BUILD_S1_W01_P2","SCI_GROW_S1_W01_P1","SCI_GROW_S1_W01_P2","SCI_LAUNCH_S1_W01_L1","SCI_LAUNCH_S1_W01_L2","SCI_LAUNCH_S1_W01_L3","VOC_BUILD_S1_W01"]);
+function publicSpringLesson(code) {
+  return SPRING_PUBLIC_CODES.has(code) ? 'https://madebymatt.uk/spring-1/?lesson=' + encodeURIComponent(code) : '';
+}
+// END WEEK 1 PUBLIC ROUTES
+// Follow the configured term. The teacher's explicit handover below wins over the dated list.
+const QC_S1 = typeof termCfg !== 'undefined' && termCfg.termCode === 'S1';
+const QC_WEEKS = QC_S1 ? 6 : 7;
+const QC_SPRING = {"LAUNCH|Vocational":["HOSP_LAUNCH_S1_W01_L1","HOSP_LAUNCH_S1_W01_L2","HOSP_LAUNCH_S1_W02_L1","HOSP_LAUNCH_S1_W02_L2","HOSP_LAUNCH_S1_W03_L1","HOSP_LAUNCH_S1_W03_L2","HOSP_LAUNCH_S1_W04_L1","HOSP_LAUNCH_S1_W04_L2","HOSP_LAUNCH_S1_W05_L1","HOSP_LAUNCH_S1_W05_L2","HOSP_LAUNCH_S1_W06_L1","HOSP_LAUNCH_S1_W06_L2"],"GROW|Science":["SCI_GROW_S1_W01_P1","SCI_GROW_S1_W01_P2","SCI_GROW_S1_W02_P1","SCI_GROW_S1_W02_P2","SCI_GROW_S1_W03_P1","SCI_GROW_S1_W03_P2","SCI_GROW_S1_W04_P1","SCI_GROW_S1_W04_P2","SCI_GROW_S1_W05_P1","SCI_GROW_S1_W05_P2","SCI_GROW_S1_W06_P1","SCI_GROW_S1_W06_P2"],"BUILD|Science":["SCI_BUILD_S1_W01_P1","SCI_BUILD_S1_W01_P2","SCI_BUILD_S1_W02","SCI_BUILD_S1_W02_P2","SCI_BUILD_S1_W03_P1","SCI_BUILD_S1_W03_P2","SCI_BUILD_S1_W04_P1","SCI_BUILD_S1_W04_P2","SCI_BUILD_S1_W05_P1","SCI_BUILD_S1_W05_P2","SCI_BUILD_S1_W06_P1","SCI_BUILD_S1_W06_P2"],"LAUNCH|Science":["SCI_LAUNCH_S1_W01_L1","SCI_LAUNCH_S1_W01_L2","SCI_LAUNCH_S1_W01_L3","SCI_LAUNCH_S1_W02_L1","SCI_LAUNCH_S1_W02_L2","SCI_LAUNCH_S1_W02_L3","SCI_LAUNCH_S1_W03_L1","SCI_LAUNCH_S1_W03_L2","SCI_LAUNCH_S1_W03_L3","SCI_LAUNCH_S1_W04_L1","SCI_LAUNCH_S1_W04_L2","SCI_LAUNCH_S1_W04_L3","SCI_LAUNCH_S1_W05_L1","SCI_LAUNCH_S1_W05_L2","SCI_LAUNCH_S1_W05_L3","SCI_LAUNCH_S1_W06_L1","SCI_LAUNCH_S1_W06_L2","SCI_LAUNCH_S1_W06_L3"],"BUILD|Creative Arts":["ART_BUILD_S1_W01_P1","ART_BUILD_S1_W01_P2","ART_BUILD_S1_W02_P1","ART_BUILD_S1_W02_P2","ART_BUILD_S1_W03_P1","ART_BUILD_S1_W03_P2","ART_BUILD_S1_W04_P1","ART_BUILD_S1_W04_P2","ART_BUILD_S1_W05_P1","ART_BUILD_S1_W05_P2","ART_BUILD_S1_W06_P1","ART_BUILD_S1_W06_P2"],"GROW|Creative Arts":["ART_GROW_S1_W01_P1","ART_GROW_S1_W01_P2","ART_GROW_S1_W02_P1","ART_GROW_S1_W02_P2","ART_GROW_S1_W03_P1","ART_GROW_S1_W03_P2","ART_GROW_S1_W04_P1","ART_GROW_S1_W04_P2","ART_GROW_S1_W05_P1","ART_GROW_S1_W05_P2","ART_GROW_S1_W06_P1","ART_GROW_S1_W06_P2"],"LAUNCH|Humanities":["HUM_LAUNCH_S1_W01","HUM_LAUNCH_S1_W02","HUM_LAUNCH_S1_W03","HUM_LAUNCH_S1_W04","HUM_LAUNCH_S1_W05","HUM_LAUNCH_S1_W06"],"BUILD|Careers":["CAREERS_BUILD_S1_W01","CAREERS_BUILD_S1_W02","CAREERS_BUILD_S1_W03","CAREERS_BUILD_S1_W04","CAREERS_BUILD_S1_W05","CAREERS_BUILD_S1_W06"],"BUILD|RE":["BUILD_RE_S1_W01","BUILD_RE_S1_W02","BUILD_RE_S1_W03","BUILD_RE_S1_W04","BUILD_RE_S1_W05","BUILD_RE_S1_W06"],"LAUNCH|ICT":["ICT_LAUNCH_S1_W01","ICT_LAUNCH_S1_W02","ICT_LAUNCH_S1_W03","ICT_LAUNCH_S1_W04","ICT_LAUNCH_S1_W05","ICT_LAUNCH_S1_W06"],"BUILD|RSHE":["RSHE_BUILD_S1_W01","RSHE_BUILD_S1_W02","RSHE_BUILD_S1_W03","RSHE_BUILD_S1_W04","RSHE_BUILD_S1_W05","RSHE_BUILD_S1_W06"],"GROW|PSHE":["PSHE_GROW_S1_W01","PSHE_GROW_S1_W02","PSHE_GROW_S1_W03","PSHE_GROW_S1_W04","PSHE_GROW_S1_W05","PSHE_GROW_S1_W06"],"LAUNCH|DT":["DT_LAUNCH_S1_W01","DT_LAUNCH_S1_W02","DT_LAUNCH_S1_W03","DT_LAUNCH_S1_W04","DT_LAUNCH_S1_W05","DT_LAUNCH_S1_W06"],"GROW|RE":["GROW_RE_S1_W01","GROW_RE_S1_W02","GROW_RE_S1_W03","GROW_RE_S1_W04","GROW_RE_S1_W05","GROW_RE_S1_W06"],"BUILD|Humanities":["HUM_BUILD_S1_W01","HUM_BUILD_S1_W02","HUM_BUILD_S1_W03","HUM_BUILD_S1_W04","HUM_BUILD_S1_W05","HUM_BUILD_S1_W06"],"LAUNCH|RSE":["RSE_LAUNCH_S1_W01","RSE_LAUNCH_S1_W02","RSE_LAUNCH_S1_W03","RSE_LAUNCH_S1_W04","RSE_LAUNCH_S1_W05","RSE_LAUNCH_S1_W06"],"LAUNCH|Careers":["CAREERS_LAUNCH_S1_W01","CAREERS_LAUNCH_S1_W02","CAREERS_LAUNCH_S1_W03","CAREERS_LAUNCH_S1_W04","CAREERS_LAUNCH_S1_W05","CAREERS_LAUNCH_S1_W06"],"GROW|Humanities":["HUM_GROW_S1_W01","HUM_GROW_S1_W02","HUM_GROW_S1_W03","HUM_GROW_S1_W04","HUM_GROW_S1_W05","HUM_GROW_S1_W06"],"BUILD|Vocational":["VOC_BUILD_S1_W01","VOC_BUILD_S1_W02","VOC_BUILD_S1_W03","VOC_BUILD_S1_W04","VOC_BUILD_S1_W05","VOC_BUILD_S1_W06"]};
+const QC_CARRIED = {"ART_BUILD_A2_W05_P1":"Art/Build/ART_BUILD_A2_W05_P1/Public/ART_BUILD_A2_W05_P1.html","ART_BUILD_A2_W06_P2":"Art/Build/ART_BUILD_A2_W06_P2/Public/ART_BUILD_A2_W06_P2.html","ART_BUILD_A2_W07_P1":"Art/Build/CREATIVE_ARTS_A2_W07/Public/ART_BUILD_A2_W07_P1.html","ART_GROW_A2_W05_P2":"Art/Grow/ART_GROW_A2_W05_P2/Public/ART_GROW_A2_W05_P2.html","ART_GROW_A2_W06_P2":"Art/Grow/ART_GROW_A2_W06_P2/Public/ART_GROW_A2_W06_P2.html","ART_GROW_A2_W07_P1":"Art/Grow/ART_GROW_A2_W07_P1/Public/ART_GROW_A2_W07_P1.html","BUILD_RE_A2_W07":"Humanities/Teaching_Packs/RE_Autumn_BUILD_Reviewed/BUILD/Autumn_2/W07/BUILD_RE_A2_W07.html","CAREERS_BUILD_A2_W07":"Careers/Build/Autumn_2_2026-27/CAREERS_BUILD_A2_W07/CAREERS_BUILD_A2_W07.html","CAREERS_LAUNCH_A2_W06":"Careers/Launch/Autumn_2_2026-27/CAREERS_LAUNCH_A2_W06/CAREERS_LAUNCH_A2_W06.html","CAREERS_LAUNCH_A2_W07":"Careers/Launch/Autumn_2_2026-27/CAREERS_LAUNCH_A2_W07/CAREERS_LAUNCH_A2_W07.html","COMMUNITY_A2_W07":"Community_Projects/Autumn_2_2026-27/COMMUNITY_A2_W07/COMMUNITY_A2_W07.html","DT_LAUNCH_A2_W07":"DT/Launch/Autumn_2_2026-27/DT_LAUNCH_A2_W07/DT_LAUNCH_A2_W07.html","GROW_RE_A2_W07":"Humanities/Teaching_Packs/RE_Autumn_GROW_Reviewed/GROW/Autumn_2/W07/GROW_RE_A2_W07.html","GROW_SCI_A2_W05_P1":"Science/Grow/Autumn_2_2026-27/GROW_SCI_A2_W05/GROW_SCI_A2_W05_P1.html","GROW_SCI_A2_W06_P2":"Science/Grow/Autumn_2_2026-27/GROW_SCI_A2_W06/GROW_SCI_A2_W06_P2.html","GROW_SCI_A2_W07_P1":"Science/Grow/Autumn_2_2026-27/GROW_SCI_A2_W07/GROW_SCI_A2_W07_P1.html","HUM_BUILD_A2_W07":"Humanities/Teaching_Packs/HUM_Autumn_2_BUILD_Reviewed/BUILD/Autumn_2/W07/HUM_BUILD_A2_W07.html","HUM_GROW_A2_W07":"Humanities/Teaching_Packs/HUM_Autumn_2_GROW_Reviewed/GROW/Autumn_2/W07/HUM_GROW_A2_W07.html","HUM_LAUNCH_A2_W07":"Humanities/Teaching_Packs/HUM_Autumn_2_LAUNCH_Reviewed/LAUNCH/Autumn_2/W07/HUM_LAUNCH_A2_W07.html","ICT_LAUNCH_A2_W07":"LAUNCH_ASDAN/W7-W12_2026-27/lessons/ICT/LAUNCH_ICT_A2_W07/Public/ICT_LAUNCH_A2_W07.html","PSHE_GROW_A2_W07":"PSHE/Grow/Autumn_2_2026-27/PSHE_GROW_A2_W07/PSHE_GROW_A2_W07.html","RSE_LAUNCH_A2_W07":"RSE/Launch/Autumn_2_2026-27/RSE_LAUNCH_A2_W07/RSE_LAUNCH_A2_W07.html","RSHE_BUILD_A2_W07":"RSHE/Build/Autumn_2_2026-27/RSHE_BUILD_A2_W07/RSHE_BUILD_A2_W07.html","SCI_BUILD_A2_W05_L1":"Science/Build/Autumn_2_2026-27/SCI_BUILD_A2_W05/SCI_BUILD_A2_W05_L1.html","SCI_BUILD_A2_W06_L2":"Science/Build/Autumn_2_2026-27/SCI_BUILD_A2_W06/SCI_BUILD_A2_W06_L2.html","SCI_BUILD_A2_W07_L1":"Science/Build/Autumn_2_2026-27/SCI_BUILD_A2_W07/SCI_BUILD_A2_W07_L1.html","SCI_LAUNCH_A2_W05_L2":"Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W05/SCI_LAUNCH_A2_W05_L2.html","SCI_LAUNCH_A2_W06_L2":"Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W06/SCI_LAUNCH_A2_W06_L2.html","SCI_LAUNCH_A2_W06_L3":"Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W06/SCI_LAUNCH_A2_W06_L3.html","SCI_LAUNCH_A2_W07_L1":"Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W07/SCI_LAUNCH_A2_W07_L1.html","VOC_BUILD_A2_W04":"Vocational/Build/Autumn_2_2026-27/VOC_BUILD_A2_W04/VOC_BUILD_A2_W04.html","VOC_BUILD_A2_W05":"Vocational/Build/Autumn_2_2026-27/VOC_BUILD_A2_W05/VOC_BUILD_A2_W05.html","VOC_BUILD_A2_W07":"Vocational/Build/Autumn_2_2026-27/VOC_BUILD_A2_W07/VOC_BUILD_A2_W07.html","VOC_LAUNCH_HOSP_A2_W07_L2":"Vocational/Launch/Autumn_2_2026-27/VOC_LAUNCH_HOSP_A2_W07_L2/VOC_LAUNCH_HOSP_A2_W07_L2.html"};
+const QC_SPRING_CODES = new Set(Object.values(QC_SPRING).flat());
+for(let w=1;w<=6;w++){
+ const week='W0'+w;
+ QC_SPRING_CODES.add('CHALLENGE_ALL_S1_'+week);
+ for(const n of [1,2])QC_SPRING_CODES.add('COMMUNITY_GROW_S1_'+week+'_L'+n);
+ // The earlier collector used L1/L2 for BUILD Science. Retain the original ID for its receipts.
+ for(const n of [1,2])QC_SPRING_CODES.add('SCI_BUILD_S1_'+week+'_L'+n);
+}
+if(QC_S1)TT.Thursday.push([6,'ALL','Challenge award']);
+const PREFIX={'Challenge award':'CHALLENGE',Science:'SCI',Vocational:'VOC','Creative Arts':'ART',Humanities:'HUM',Careers:'CAREERS',RE:'RE',ICT:'ICT',RSHE:'RSHE',PSHE:'PSHE',DT:'DT',RSE:'RSE','Community Projects':'COMM'};
 const LN={};{const c={};DAYS.forEach(d=>TT[d].forEach(l=>{const k=l[1]+'|'+l[2];LN[d+'|'+l[0]]=c[k]=(c[k]||0)+1;}));}
 const KEYS={key:'mbm_pupil_key_v1',tally:'mbm_exit_tally_v1',tracker:'mbm_catchup_tracker_v1',counts:'mbm_evidence_counts_v1',targets:'mbm_iedp_targets_v1',names:'mbm_names_list_v1',classNames:'mbm_class_names_v1',times:'mbm_period_times_v1'};
 const $=id=>document.getElementById(id), blocked=new Set();
@@ -388,7 +408,7 @@ function validSchoolTimes(value){
 }
 function schoolWeek(date){ return 1 + Math.round((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate() - (date.getDay() + 6) % 7) - Date.UTC(termCfg.y, termCfg.m - 1, termCfg.d)) / 604800000); }
 function schoolSlots(date,times){
- const w=schoolWeek(date),day=['Monday','Tuesday','Wednesday','Thursday','Friday'][date.getDay()-1];if(w<1||w>7||!day||(termCfg.skipW1Mon&&w===1&&day==='Monday'))return [];
+ const w=schoolWeek(date),day=['Monday','Tuesday','Wednesday','Thursday','Friday'][date.getDay()-1];if(w<1||w>QC_WEEKS||!day||(termCfg.skipW1Mon&&w===1&&day==='Monday'))return [];
  const clock=text=>{const [h,m]=text.split(':').map(Number);return new Date(date.getFullYear(),date.getMonth(),date.getDate(),h,m);};
  return TT[day].map(row=>({w,day,p:row[0],path:row[1],subject:row[2],lesson:LN[day+'|'+row[0]],start:clock(times.starts[row[0]-1]),end:clock(times.ends[row[0]-1])}));
 }
@@ -449,6 +469,12 @@ function lessonDate(w,d){return new Date(termCfg.y,termCfg.m-1,termCfg.d+(+w-1)*
 /* Weeks 4 to 7 slot codes, from the school by-day folders (19 Nov listing) with the 19 Nov scheme-of-work filing applied. Key: calendar week|group|subject|lesson number in the week. Only slots that differ from the calendar rule are listed. */
 const SLOT_CODES={"4|BUILD|Careers|1":"CAREERS_BUILD_A2_W03","4|BUILD|Creative Arts|1":"ART_BUILD_A2_W03_P2","4|BUILD|Creative Arts|2":"ART_BUILD_A2_W04_P1","4|BUILD|Humanities|1":"HUM_BUILD_A2_W03","4|BUILD|RE|1":"BUILD_RE_A2_W03","4|BUILD|RSHE|1":"RSHE_BUILD_A2_W03","4|BUILD|Science|1":"SCI_BUILD_A2_W03_L2","4|BUILD|Science|2":"SCI_BUILD_A2_W04_L1","4|BUILD|Vocational|1":"VOC_BUILD_A2_W02","4|GROW|Creative Arts|1":"ART_GROW_A2_W03_P2","4|GROW|Creative Arts|2":"ART_GROW_A2_W04_P1","4|GROW|PSHE|1":"PSHE_GROW_A2_W03","4|GROW|RE|1":"GROW_RE_A2_W03","4|GROW|Science|1":"GROW_SCI_A2_W03_P2","4|GROW|Science|2":"GROW_SCI_A2_W04_P1","4|LAUNCH|Science|1":"SCI_LAUNCH_A2_W03_L2","4|LAUNCH|Science|2":"SCI_LAUNCH_A2_W03_L3","4|LAUNCH|Science|3":"SCI_LAUNCH_A2_W04_L1","4|LAUNCH|Vocational|1":"VOC_LAUNCH_HOSP_A2_W04_L1","4|LAUNCH|Vocational|2":"VOC_LAUNCH_HOSP_A2_W04_L2","5|BUILD|Careers|1":"CAREERS_BUILD_A2_W03","5|BUILD|Creative Arts|1":"ART_BUILD_A2_W04_P2","5|BUILD|Creative Arts|2":"ART_BUILD_A2_W04_P2","5|BUILD|Humanities|1":"HUM_BUILD_A2_W04","5|BUILD|RE|1":"BUILD_RE_A2_W03","5|BUILD|RSHE|1":"RSHE_BUILD_A2_W04","5|BUILD|Science|1":"SCI_BUILD_A2_W04_L2","5|BUILD|Science|2":"SCI_BUILD_A2_W04_L2","5|BUILD|Vocational|1":"VOC_BUILD_A2_W02","5|GROW|Creative Arts|1":"ART_GROW_A2_W04_P2","5|GROW|Creative Arts|2":"ART_GROW_A2_W05_P1","5|GROW|PSHE|1":"PSHE_GROW_A2_W04","5|GROW|RE|1":"GROW_RE_A2_W03","5|GROW|Science|1":"GROW_SCI_A2_W04_P1","5|GROW|Science|2":"GROW_SCI_A2_W04_P2","5|LAUNCH|Science|1":"SCI_LAUNCH_A2_W04_L1","5|LAUNCH|Science|2":"SCI_LAUNCH_A2_W04_L2","5|LAUNCH|Science|3":"SCI_LAUNCH_A2_W05_L1","5|LAUNCH|Vocational|1":"VOC_LAUNCH_HOSP_A2_W04_L2","5|LAUNCH|Vocational|2":"VOC_LAUNCH_HOSP_A2_W05_L1","6|BUILD|Careers|1":"CAREERS_BUILD_A2_W05","6|BUILD|Creative Arts|1":"ART_BUILD_A2_W05_P2","6|BUILD|Creative Arts|2":"ART_BUILD_A2_W06_P1","6|BUILD|Humanities|1":"HUM_BUILD_A2_W05","6|BUILD|RE|1":"BUILD_RE_A2_W05","6|BUILD|RSHE|1":"RSHE_BUILD_A2_W05","6|BUILD|Science|1":"SCI_BUILD_A2_W05_L2","6|BUILD|Science|2":"SCI_BUILD_A2_W06_L1","6|BUILD|Vocational|1":"VOC_BUILD_A2_W03","6|GROW|Creative Arts|1":"ART_GROW_A2_W05_P2","6|GROW|Creative Arts|2":"ART_GROW_A2_W06_P1","6|GROW|PSHE|1":"PSHE_GROW_A2_W05","6|GROW|RE|1":"GROW_RE_A2_W04","6|GROW|Science|1":"GROW_SCI_A2_W05_P1","6|GROW|Science|2":"GROW_SCI_A2_W05_P2","6|LAUNCH|Science|1":"SCI_LAUNCH_A2_W05_L2","6|LAUNCH|Science|2":"SCI_LAUNCH_A2_W05_L3","6|LAUNCH|Science|3":"SCI_LAUNCH_A2_W06_L1","6|LAUNCH|Vocational|1":"VOC_LAUNCH_HOSP_A2_W05_L2","6|LAUNCH|Vocational|2":"VOC_LAUNCH_HOSP_A2_W06_L2","7|BUILD|Creative Arts|1":"ART_BUILD_A2_W06_P2","7|BUILD|Creative Arts|2":"ART_BUILD_A2_W07_P1","7|BUILD|Science|1":"SCI_BUILD_A2_W06_L2","7|BUILD|Science|2":"SCI_BUILD_A2_W07_L1","7|BUILD|Vocational|1":"VOC_BUILD_A2_W07","7|GROW|Creative Arts|1":"ART_GROW_A2_W06_P2","7|GROW|Creative Arts|2":"ART_GROW_A2_W07_P1","7|GROW|Humanities|1":"HUM_GROW_A2_W07","7|GROW|Science|1":"GROW_SCI_A2_W06_P2","7|GROW|Science|2":"GROW_SCI_A2_W07_P1","7|LAUNCH|Careers|1":"CAREERS_LAUNCH_A2_W07","7|LAUNCH|Science|1":"SCI_LAUNCH_A2_W06_L2","7|LAUNCH|Science|2":"SCI_LAUNCH_A2_W06_L3","7|LAUNCH|Science|3":"SCI_LAUNCH_A2_W07_L1","7|LAUNCH|Vocational|1":"VOC_LAUNCH_HOSP_A2_W06_L1","7|LAUNCH|Vocational|2":"VOC_LAUNCH_HOSP_A2_W07_L2","7|GROW|RE|1":"GROW_RE_A2_W05"};
 function lessonCode(w,path,subj,n,part=1){
+ if(QC_S1){
+  if(subj==='Challenge award')return 'CHALLENGE_ALL_S1_W'+pad(w);
+  if(subj==='Community Projects')return 'COMMUNITY_GROW_S1_W'+pad(w)+'_L'+(+part===2?2:1);
+  const codes=QC_SPRING[path+'|'+subj]||[];
+  return codes[(+w-1)*(codes.length/6)+(+n-1)]||'';
+ }
  const fixed=SLOT_CODES[w+'|'+path+'|'+subj+'|'+n];if(fixed)return fixed;
  /* Sticker table (school week w is two digits):
     Science GROW: GROW_SCI_A2_Wnn_Pn; BUILD/LAUNCH: SCI_PATH_A2_Wnn_Ln.
@@ -479,16 +505,18 @@ function readSessionOverrideFor(w, d, p, path){
  return null;
 }
 function context(){
- const w=+$('week').value,d=$('day').value,p=+$('period').value,l=TT[d].find(x=>x[0]===p),path=l[1]==='ALL'?$('pathway').value:l[1],lesson=LN[d+'|'+p],plannedCode=lessonCode(w,path,l[2],lesson,+$('communityPart').value),part=+($('communityPart').value||1),twoParts=w===4&&l[2]==='Community Projects',ov=readSessionOverrideFor(w,d,p,path);
+ const w=+$('week').value,d=$('day').value,p=+$('period').value,l=TT[d].find(x=>x[0]===p),path=l[1]==='ALL'?$('pathway').value:l[1],lesson=LN[d+'|'+p],plannedCode=lessonCode(w,path,l[2],lesson,+$('communityPart').value),part=+($('communityPart').value||1),twoParts=!QC_S1&&w===4&&l[2]==='Community Projects',ov=readSessionOverrideFor(w,d,p,path);
  const sub=(activeSessionSub&&+activeSessionSub.w===w&&activeSessionSub.d===d&&+activeSessionSub.p===p&&activeSessionSub.path===path&&(!twoParts||activeSessionSub.part===part))?activeSessionSub:(!twoParts||ov?.plannedCode===plannedCode||+ov?.part===part||(!ov?.plannedCode&&!ov?.part&&part===1)?ov:null),code=(sub&&(sub.code||sub.taughtCode))||plannedCode,subj=(sub&&(sub.subj||sub.taughtSubj))||l[2];
- return {w,d,p,path,subj,lesson,code,plannedCode,part,twoParts,substituted:code!==plannedCode,date:lessonDate(w,d)};
+ // A carried lesson can be the intended plan. Keep the desk's verified plan with its taught ID.
+ const intended=(sub&&sub===activeSessionSub&&sub.planned)||plannedCode;
+ return {w,d,p,path,subj,lesson,code,plannedCode:intended,part,twoParts,substituted:code!==intended,date:lessonDate(w,d)};
 }
 function tallyKey(c,n){return [c.w,c.d,c.p,n].join('|');}
 // Keep the latest record in the shared slot. Preserve each Community part independently for reopening and CSV export.
-function twoPartSlot(c){return +c.w===4&&c.d==='Thursday'&&+c.p===5;}
+function twoPartSlot(c){return !QC_S1&&+c.w===4&&c.d==='Thursday'&&+c.p===5;}
 function tallyFor(c,n){
  const row=tallies[tallyKey(c,n)];
- if(!row||(row.lessonDate&&row.lessonDate!==dateISO(c.date)))return;
+ if(!row||row.archivedAt||(row.termCode&&row.termCode!==(QC_S1?'S1':'A2'))||(row.lessonDate&&row.lessonDate!==dateISO(c.date)))return;
  if(!twoPartSlot(c)||row.code===c.code)return row;
  return row.communityParts?.[c.code];
 }
@@ -548,7 +576,7 @@ function computeTrackerPatch(c,n,record){
  const pupilLabel=trackerPupilLabel(s,n,c.path),knownGroup=read(V2.profile,{}).pupils?.[n]?.group;if(!pupilLabel&&knownGroup!==c.path)return null;
  const key=trackerRowKey(s,c,n,pupilLabel||'Pupil '+n),existing=s.marks[key],owned=ownership&&ownership.key===key&&same(existing,ownership.written);
  const before=owned?ownership.before:(existing===undefined?null:structuredClone(existing));
- const mark={...(existing||{}),path:c.path,subj:c.subj,lesson:c.lesson,state,done:false,note:record.note||'',updatedAt:new Date().toISOString()};
+ const mark={...(existing||{}),...(QC_S1?{code:c.code,termCode:'S1',lessonDate:dateISO(c.date)}:{}),path:c.path,subj:c.subj,lesson:c.lesson,state,done:false,note:record.note||'',updatedAt:new Date().toISOString()};
  s.marks[key]=mark;record.tracker={key,before,written:structuredClone(mark)};
  return s;
 }
@@ -557,7 +585,7 @@ function setTally(n,state,note){
  const nextTallies=clone(tallies);
  if(slot&&slot.lessonDate&&slot.lessonDate!==slotDateStr){const arch=k+'|'+slot.lessonDate;if(!nextTallies[arch])nextTallies[arch]={...slot,archivedAt:nowIso};}
  const sitting=[slotDateStr,c.w,c.d,c.p,c.path].join('|');
- const r={...(existing||{}),code:c.code,path:c.path,subj:c.subj,date:slotDateStr,sitting,lessonDate:slotDateStr,editedAt:nowIso,note:note??existing?.note??'',ts:nowIso};
+ const r={...(existing||{}),...(QC_S1?{termCode:'S1'}:{}),code:c.code,path:c.path,subj:c.subj,date:slotDateStr,sitting,lessonDate:slotDateStr,editedAt:nowIso,note:note??existing?.note??'',ts:nowIso};
  if((existing?.code&&existing.code!==c.code)||(state!==undefined&&state!==existing?.state)){
   delete r.support;delete r.scribed;
  }
@@ -603,13 +631,15 @@ function renderTallies(){
 
 function renderWeekCounts(){const c=context(),box=$('weekCounts');box.replaceChildren();GROUPS[c.path].forEach(n=>{const sum={got:0,nearly:0,again:0};Object.entries(tallies).forEach(([k,r])=>{const bits=k.split('|');if(r&&bits.length===4&&+bits[0]===c.w&&+bits[3]===n)for(const rec of [r,...Object.values(r.communityParts||{})])if(Object.hasOwn(sum,rec.state))sum[rec.state]++;});const item=el('div',{class:'count'});item.append(el('b',tagAttrs(n),pupilTag(n)),el('span',{},sum.got+' got it · '+sum.nearly+' partly · '+sum.again+' not yet'));box.append(item);});}
 function selectPeriods(preferred){const box=$('period');box.replaceChildren();TT[$('day').value].forEach(l=>box.append(el('option',{value:l[0]},'P'+l[0])));box.value=String(preferred||TT[$('day').value][0][0]);if(!box.value)box.selectedIndex=box.options.length-1;}
-function allSlots(){const a=[];for(let w=1;w<=7;w++)availableDaysForWeek(w).forEach(d=>TT[d].forEach(l=>a.push({w,d,p:l[0]})));return a;}
-function renderLesson(){const c=context();status('');if(lastBookStamp&&queueID(c)!==queueID(lastBookStamp.c)){lastBookStamp=null;$('undoBookStamp').hidden=true;}$('lessonPanel').className='panel lesson '+c.path;$('qcChosenGotPanel').hidden=true;$('bookPickPanel').hidden=true;$('sharedOptions').hidden=TT[c.d].find(x=>x[0]===c.p)[1]!=='ALL';$('communityPartField').hidden=!c.twoParts;$('pathTag').textContent=c.path;$('lessonName').textContent=c.subj+(c.subj==='Community Projects'?'':' · Lesson '+c.lesson)+(c.substituted?' (substituted)':'');$('lessonCode').textContent=c.substituted?(c.code+' (Planned: '+c.plannedCode+')'):c.code;$('lessonDate').textContent=c.d+' · '+times.starts[c.p-1]+' to '+times.ends[c.p-1];const slots=allSlots(),i=slots.findIndex(x=>x.w===c.w&&x.d===c.d&&x.p===c.p);$('prevPeriod').disabled=i===0;$('nextPeriod').disabled=i===slots.length-1;if(!GROUPS[c.path].includes(evidencePupil))evidencePupil=GROUPS[c.path][0];renderTallies();renderEvidence();if(typeof renderBooksPass==='function')renderBooksPass();$('lessonSummary').textContent=c.d+' P'+c.p+' · '+c.path+' · '+c.subj+(c.twoParts?' · Part '+c.part:'');renderSendQueue();syncPracticalLink(c);$('finishResult').hidden=true;}
+function allSlots(){const a=[];for(let w=1;w<=QC_WEEKS;w++)availableDaysForWeek(w).forEach(d=>TT[d].forEach(l=>a.push({w,d,p:l[0]})));return a;}
+function renderLesson(){const c=context();status('');if(lastBookStamp&&queueID(c)!==queueID(lastBookStamp.c)){lastBookStamp=null;$('undoBookStamp').hidden=true;}$('lessonPanel').className='panel lesson '+c.path;$('qcChosenGotPanel').hidden=true;$('bookPickPanel').hidden=true;$('sharedOptions').hidden=TT[c.d].find(x=>x[0]===c.p)[1]!=='ALL';$('communityPartField').hidden=!c.twoParts;$('pathTag').textContent=c.path;$('lessonName').textContent=c.subj+(c.subj==='Community Projects'?'':' · Lesson '+c.lesson)+(c.substituted?' (substituted)':'');const springEl=$('qcSpringOpen'),springHref=QC_S1?publicSpringLesson(c.code):'';
+ springEl.hidden=!springHref;if(springHref)springEl.href=springHref;else springEl.removeAttribute('href');
+ $('lessonCode').textContent=c.substituted?(c.code+' (Planned: '+c.plannedCode+')'):c.code;$('lessonDate').textContent=c.d+' · '+times.starts[c.p-1]+' to '+times.ends[c.p-1];const slots=allSlots(),i=slots.findIndex(x=>x.w===c.w&&x.d===c.d&&x.p===c.p);$('prevPeriod').disabled=i===0;$('nextPeriod').disabled=i===slots.length-1;if(!GROUPS[c.path].includes(evidencePupil))evidencePupil=GROUPS[c.path][0];renderTallies();renderEvidence();if(typeof renderBooksPass==='function')renderBooksPass();$('lessonSummary').textContent=c.d+' P'+c.p+' · '+c.path+' · '+c.subj+(c.twoParts?' · Part '+c.part:'');renderSendQueue();syncPracticalLink(c);$('finishResult').hidden=true;}
 function movePeriod(delta,c=context()){const slots=allSlots(),i=slots.findIndex(x=>x.w===c.w&&x.d===c.d&&x.p===c.p),next=slots[i+delta];if(!next)return false;$('week').value=next.w;selectDays(next.d);selectPeriods(next.p);$('communityPart').value='1';renderLesson();return true;}
 function today(now=new Date()){
  const chosen=schoolContext(now,times),slot=chosen.slot;
  if(slot){$('week').value=String(slot.w);selectDays(slot.day);selectPeriods(slot.p);$('clockHint').textContent=schoolNowText(chosen,times,now)+(timesMigrated?' · Period times set to your school day':'');renderLesson();}
- else{const week=Math.max(1,Math.min(7,schoolWeek(now)));$('week').value=String(week);selectDays(DAYS[Math.max(0,Math.min(4,now.getDay()-1))]);selectPeriods(1);$('clockHint').textContent='Choose the week and lesson. This date is outside the saved timetable.';renderLesson();const stored=read('mbm_qc_lesson_v1',{});if(new URLSearchParams(location.search).get('now')!=='1'&&stored.date===dateISO(now)&&stored.confirmed&&stored.w>=1&&stored.w<=7&&availableDaysForWeek(stored.w).includes(stored.d)&&TT[stored.d].some(l=>l[0]===stored.p)){$('week').value=stored.w;selectDays(stored.d);selectPeriods(stored.p);$('pathway').value=stored.path||'BUILD';$('communityPart').value=stored.part||'1';renderLesson();}else if(!$('lessonDialog').open){$('lessonDialog').showModal();status('Check this lesson once, then tap Done.');}}
+ else{const week=Math.max(1,Math.min(QC_WEEKS,schoolWeek(now)));$('week').value=String(week);selectDays(DAYS[Math.max(0,Math.min(4,now.getDay()-1))]);selectPeriods(1);$('clockHint').textContent='Choose the week and lesson. This date is outside the saved timetable.';renderLesson();const stored=read('mbm_qc_lesson_v1',{});if(new URLSearchParams(location.search).get('now')!=='1'&&stored.date===dateISO(now)&&stored.confirmed&&stored.w>=1&&stored.w<=QC_WEEKS&&availableDaysForWeek(stored.w).includes(stored.d)&&TT[stored.d].some(l=>l[0]===stored.p)){$('week').value=stored.w;selectDays(stored.d);selectPeriods(stored.p);$('pathway').value=stored.path||'BUILD';$('communityPart').value=stored.part||'1';renderLesson();}else if(!$('lessonDialog').open){$('lessonDialog').showModal();status('Check this lesson once, then tap Done.');}}
  renderHelp();
 }
 
@@ -624,7 +654,7 @@ function showTab(name){
 // The browser keeps a reference to each pair, never an image or the text of the note.
 const RECEIPT_KEY='mbm_evidence_receipts_v1';
 // Do not let an arbitrary query-string value become a filename or an indexed note.
-const receiptCodeOK=v=>validCode(v)&&/^(?:(?:SCI|ART|VOC|HUM|CAREERS|ICT|RSHE|PSHE|DT|RSE)_(?:BUILD|GROW|LAUNCH)|(?:BUILD|GROW|LAUNCH)_(?:SCI|RE|ICT)|COMMUNITY|VOC_LAUNCH_HOSP|CREATIVE_ARTS)_A2_W\d\d(?:[_ ][LP][1-6])?$/.test(v);
+const receiptCodeOK=v=>QC_SPRING_CODES.has(v)||validCode(v)&&/^(?:(?:SCI|ART|VOC|HUM|CAREERS|ICT|RSHE|PSHE|DT|RSE)_(?:BUILD|GROW|LAUNCH)|(?:BUILD|GROW|LAUNCH)_(?:SCI|RE|ICT)|COMMUNITY|VOC_LAUNCH_HOSP|CREATIVE_ARTS)_A2_W\d\d(?:[_ ][LP][1-6])?$/.test(v);
 const receiptHashOK=v=>typeof v==='string'&&/^(?:sha256:[a-f0-9]{64}|crc32:[a-f0-9]{1,8})$/.test(v);
 function receiptContext(c){
  if(!receiptCodeOK(c.code)||!Object.hasOwn(PREFIX,c.subj)||!Object.hasOwn(GROUPS,c.path))throw new Error('Check the lesson code, group and subject before taking a photo.');
@@ -1026,6 +1056,11 @@ for (const url of [
 // Keep staff choices, Drive links, custom packs and the original fallback for unknown codes.
 function catchupSheetLink(key, code, links, preload = PRELOAD){
   if (links?.[key]) return links[key];
+  if (QC_S1) {
+    const ov=read('mbm_term_pack_override_v1',{});
+    if (ov?.termCode==='S1' && typeof ov.preload?.[key]==='string' && ov.preload[key].trim()) return ov.preload[key];
+    return publicSpringLesson(code) || (Object.hasOwn(QC_CARRIED,code)?'https://madebymatt.uk/Lessons/'+QC_CARRIED[code]:'');
+  }
   const slot = preload[key] || '';
   if (typeof code !== 'string' || typeof slot !== 'string' || catchupSheets.get(slot.split('/').pop()) !== slot) return slot;
   const name = code.trim().replace(/ /g, '_') + '.html';
@@ -1036,17 +1071,21 @@ function missedLessons(n,w){
  Object.entries(tallies).forEach(([key,r])=>{
   const [week,day,period,pupil]=key.split('|');
   if(+week!==+w||+pupil!==n||r?.state!=='absent'||!DAYS.includes(day)||!TT[day].some(l=>l[0]===+period))return;
+  if(QC_S1 && (r.mockWeekNoCatchup || r.archivedAt || (r.termCode && r.termCode!=='S1') ||
+      (r.lessonDate && r.lessonDate!==dateISO(lessonDate(w,day)))))return;
   const lesson=LN[day+'|'+period];
   if(validCode(r.code))result.push({day,p:+period,code:r.code,path:r.path,subj:r.subj,lesson});
  });
  Object.entries(s.marks||{}).forEach(([key,r])=>{
   const [week,day,period,...who]=key.split('|');
   if(+week!==+w||pupilMatchNumber(who.join('|'),s.pupils||{},pupilKey)!==+n||(r?.state||(r?.done?'done':'missed'))!=='missed'||r.done||!DAYS.includes(day)||!TT[day].some(l=>l[0]===+period))return;
+  if(QC_S1 && (r.mockWeekNoCatchup || r.archivedAt || (r.termCode && r.termCode!=='S1') ||
+      (r.lessonDate && r.lessonDate!==dateISO(lessonDate(w,day)))))return;
   const path=r.path||group(n),lesson=r.lesson||LN[day+'|'+period];
   const saved=typeof r.code==='string'?r.code.trim():'';
   // A tracker mark without a code can mirror a substitution already recorded in the tally.
   const tally=tallies[[w,day,period,n].join('|')];
-  if(!validCode(saved)&&tally?.state==='absent'&&tally.path===path&&tally.subj===r.subj&&validCode(tally.code))return;
+  if(!validCode(saved)&&(!QC_S1||(!tally?.mockWeekNoCatchup&&!tally?.archivedAt&&(!tally?.termCode||tally.termCode==='S1')&&(!tally?.lessonDate||tally.lessonDate===dateISO(lessonDate(w,day)))))&&tally?.state==='absent'&&tally.path===path&&tally.subj===r.subj&&validCode(tally.code))return;
   const code=validCode(saved)?saved:lessonCode(w,path,r.subj,lesson);
   if(validCode(code))result.push({day,p:+period,code,path,subj:r.subj,lesson});
  });
@@ -1055,12 +1094,12 @@ function missedLessons(n,w){
  return result.filter(r=>{if(seen.has(r.code))return false;seen.add(r.code);return true;})
   .map(r=>({...r,url:catchupSheetLink([w,r.path,r.subj,r.lesson].join('|'),r.code,s.links)}));
 }
-function validCode(code){return typeof code==='string'&&code.length<=80&&/^[A-Z][A-Z0-9_]*(?: L[1-6])?$/.test(code)&&/_A2_W\d{2}/.test(code);}
+function validCode(code){return QC_SPRING_CODES.has(code)||typeof code==='string'&&code.length<=80&&/^[A-Z][A-Z0-9_]*(?: L[1-6])?$/.test(code)&&/_A2_W\d{2}/.test(code);}
 function safeSheetURL(value){if(!value)return '';try{const u=new URL(value,location.href);return !u.username&&!u.password&&['https:','file:'].includes(u.protocol)?u.href:'';}catch(e){return '';}}
 function renderAbsence(){
  const selectedWeek=+$('absence-week').value||context().w,selectedPupil=+$('absence-pupil').value||1,preview=missedLessons(selectedPupil,selectedWeek);$('absence-lessons').replaceChildren(...preview.map(r=>el('li',{},r.day+' P'+r.p+' · '+r.code)));$('absence-count').textContent=preview.length?preview.length+' missed lessons for '+pupilInitials(selectedPupil)+' · Pupil '+selectedPupil:'No missed lessons for this pupil and week. The laptop can check its saved records.';
  const box=$('absenceCards');box.replaceChildren();
- for(let week=7;week>=1;week--)for(let pupil=1;pupil<=20;pupil++){
+ for(let week=QC_WEEKS;week>=1;week--)for(let pupil=1;pupil<=20;pupil++){
   const lessons=missedLessons(pupil,week);if(!lessons.length)continue;const card=el('article',{class:'panel','data-pupil':pupil,'data-week':week}),heading=el('div',{class:'absence-heading'});heading.append(el('h3',{'aria-label':'Pupil '+pupil+' · '+pupilInitials(pupil)},pupilInitials(pupil)+' · Pupil '+pupil+' · Week '+week));
   const lines=adaptations(pupil);if(lines.length){const list=el('ul',{class:'adapt-lines','aria-label':'Adaptations'});lines.forEach(text=>list.append(el('li',{},text)));heading.append(list);}else heading.append(el('p',{},'No adaptations saved.'));card.append(heading);
   const list=el('ol');lessons.forEach(r=>{const li=el('li',{},r.day+' P'+r.p+' · '+r.subj+' · '+r.code),url=safeSheetURL(r.url);if(url){const b=el('a',{class:'button',href:url,target:'_blank',rel:'noopener noreferrer'},'Open sheet');li.append(b,el('span',{},' Open this catch-up sheet.'));}list.append(li);});card.append(list);
@@ -1075,7 +1114,7 @@ function renderSlip(){
  if(!slipContext)return;const {n,w,lessons}=slipContext,number=$('slipCopy').value==='number',content=el('section');content.append(el('p',{class:'private'},'Private: keep this copy'),el('h1',{},'Staff record for '+(number?'Pupil '+n:pupilInitials(n))),el('p',{},'Week '+w),el('h2',{},'Missed lessons'),el('p',{},'Use today’s first task to decide which skill would help. Keep this list with staff.'));const list=el('ol');lessons.forEach(r=>list.append(el('li',{},r.day+' P'+r.p+' · '+r.subj+' · '+r.code)));content.append(list);if(!number)content.append(el('p',{},'For the adult · Adaptations: '+(adaptations(n).map(cleanPrivateText).join('; ')||'None saved.')));$('slipPreview').replaceChildren(content);$('printSheet').replaceChildren(content.cloneNode(true));
 }
 
-async function absenceRequest(n=+$('absence-pupil').value,w=+$('absence-week').value){if(!Number.isInteger(n)||n<1||n>20||!Number.isInteger(w)||w<1||w>7)return;const text='absence-v1\npupil=Pupil '+n+'\nweek='+w+'\ncreated='+new Date().toISOString()+'\n';await handOff([new File([text],'ABSENT_P'+n+'_W'+pad(w)+'.txt',{type:'text/plain;charset=utf-8'})],'_INBOX / Requests');}
+async function absenceRequest(n=+$('absence-pupil').value,w=+$('absence-week').value){if(!Number.isInteger(n)||n<1||n>20||!Number.isInteger(w)||w<1||w>QC_WEEKS)return;const text='absence-v1\npupil=Pupil '+n+'\nweek='+w+'\ncreated='+new Date().toISOString()+'\n';await handOff([new File([text],'ABSENT_P'+n+'_W'+pad(w)+'.txt',{type:'text/plain;charset=utf-8'})],'_INBOX / Requests');}
 
 function classListLabels(){try{const raw=localStorage.getItem(KEYS.classNames)||'';let value;try{value=JSON.parse(raw);}catch(e){value=raw;}const lines=[];function collect(v){if(typeof v==='string')lines.push(...v.split(/\r?\n/));else if(Array.isArray(v))v.forEach(collect);else if(v&&typeof v==='object')Object.values(v).forEach(collect);}collect(value);return [...new Set(lines.map(s=>s.trim()).filter(s=>s&&!s.startsWith('#')))];}catch(e){return [];}}
 function fillClass(){const s=trackerData(),available=classListLabels();proposal={};Object.entries(GROUPS).forEach(([path,ns])=>{proposal[path]=ns.map((n,i)=>String(s.pupils?.[path]?.[i]||pupilKey[n]||available[n-1]||''));});renderProposal();}
@@ -1086,7 +1125,12 @@ async function handlePhoto(e){const f=e.target.files?.[0];e.target.value='';if(!
 function commitPhoto(){if(activePhoto){activePhoto.tags=[...$('evidenceTags').querySelectorAll('[aria-pressed=true]')].map(b=>b.dataset.tag);activePhoto.note=$('evidenceNote').value;prefs.lastTags=activePhoto.tags;write(V2.prefs,prefs);activePhoto=null;renderQueue();}}
 function openSettings(){const box=$('noteSettings');box.replaceChildren();noteChips().forEach((text,i)=>{const label=el('label',{},'Note '+(i+1)),input=el('input',{type:'text',maxlength:'80','data-note-chip':i});input.value=text;input.onchange=()=>{prefs.notes=[...box.querySelectorAll('input')].map(n=>n.value.trim()).map((s,i)=>s||noteChips()[i]);write(V2.prefs,prefs);renderTallies();};label.append(input);box.append(label);});$('showAs').value=currentMode();$('vibration').checked=prefs.vibration!==false;$('settingsDialog').showModal();}
 
-for(let w=1;w<=7;w++)$('week').append(el('option',{value:w},'Week '+w));DAYS.forEach(d=>$('day').append(el('option',{value:d},d)));
+if(QC_S1){
+ $('qcTermLabel').textContent='Spring 1 week';
+ $('week').setAttribute('aria-label','Spring 1 week');
+ $('pathway').setAttribute('aria-label','Shared lesson group');
+}
+for(let w=1;w<=QC_WEEKS;w++)$('week').append(el('option',{value:w},'Week '+w));DAYS.forEach(d=>$('day').append(el('option',{value:d},d)));
 Object.entries(GROUPS).forEach(([path,ns])=>{const set=el('fieldset');set.append(el('legend',{},path));ns.forEach(n=>{const l=el('label'),i=el('input',{id:'key-'+n,type:'text',maxlength:'100',autocomplete:'off'});i.value=String(pupilKey[n]||'');l.append(el('span',{},'Pupil '+n),i);set.append(l);});$('keyGroups').append(set);});
 
 {const more=el('fieldset');more.append(el('legend',{},'More pupils, up to 20'));for(let n=1;n<=20;n++)if(!$('key-'+n)){const label=el('label',{},'Pupil '+n),input=el('input',{id:'key-'+n,type:'text',maxlength:'100',autocomplete:'off'});input.value=String(pupilKey[n]||'');label.append(input);more.append(label);}if(more.children.length>1)$('keyGroups').append(more);}
@@ -1441,7 +1485,7 @@ $('openPromptStudio').onclick=()=>{
 };
 window.PhoneTools=Object.freeze({TT,LN,GROUPS,PREFIX,lessonCode,fileCode,redaction,redact,uncertainWords,context,tallyCSV,evidenceFiles,jpeg,zip,crc32,dateISO,dateStamp,timeStamp,lessonDate,today,setTally,keyFile});
 selectDays('Monday');selectPeriods(1);
-for(let w=1;w<=7;w++)$('absence-week').append(el('option',{value:w},'Week '+w));
+for(let w=1;w<=QC_WEEKS;w++)$('absence-week').append(el('option',{value:w},'Week '+w));
 function openRequestedPeriod() {
   const q = new URLSearchParams(location.search), week = q.get('week'), day = q.get('day'), p = +q.get('period');
   if (!Array.from($('week').options).some(o=>o.value===week) || !availableDaysForWeek(+week).includes(day) ||
@@ -1450,6 +1494,19 @@ function openRequestedPeriod() {
   if (Array.from($('pathway').options).some(o=>o.value===q.get('path'))) $('pathway').value=q.get('path');
   $('communityPart').value=q.get('part')==='2'?'2':'1';
   const reqCode = q.get('code'), reqSubj = q.get('subj'), reqPlanned = q.get('planned'), effPath = $('pathway').value;
+  const requestedDate = q.get('date');
+  const pathExpected=TT[day].find(row=>row[0]===p)[1];
+  if (q.has('term') && (q.get('term') !== (QC_S1?'S1':'A2') || requestedDate!==dateISO(lessonDate(+week,day)) ||
+      q.get('path')!==effPath || (pathExpected!=='ALL'&&effPath!==pathExpected))) return false;
+  if (reqCode && (!receiptCodeOK(reqCode) || (reqPlanned && !receiptCodeOK(reqPlanned)) ||
+      (QC_SPRING_CODES.has(reqCode) && !QC_S1) || (reqSubj && !Object.hasOwn(PREFIX,reqSubj)))) return false;
+  if (QC_S1 && reqCode) {
+    // The public scheme includes shared periods. Other dated handovers must match this group.
+    const here=code=>(QC_SPRING_CODES.has(code) || (q.get('term')==='S1' && Object.hasOwn(QC_CARRIED,code))) &&
+      (code.startsWith('COMMUNITY_') || code.startsWith('CHALLENGE_ALL_') || code.split('_').includes(effPath));
+    if (!here(reqCode) || (reqPlanned&&!here(reqPlanned)) || q.get('path')!==effPath ||
+        (pathExpected!=='ALL' && effPath!==pathExpected) || (requestedDate && requestedDate!==dateISO(lessonDate(+week,day)))) return false;
+  }
   if (reqCode) {
     activeSessionSub = { w: +week, d: day, p, part: +$('communityPart').value, path: effPath, code: reqCode, planned: reqPlanned || '', subj: reqSubj || '' };
   }
@@ -1458,8 +1515,11 @@ function openRequestedPeriod() {
     : 'Period chosen in Start my day.';
   renderLesson(); return true;
 }
-refreshLabels();renderTargets();if (!openRequestedPeriod()) today();$('absence-week').value=context().w;renderQueue();
-Object.entries(tallies).forEach(([key,r])=>{const [w,d,p,n]=key.split('|');if(!r?.state||!DAYS.includes(d)||!TT[d].some(l=>l[0]===+p)||!GROUPS[r.path]||!validCode(r.code))return;const c={w:+w,d,p:+p,path:r.path,subj:r.subj,lesson:LN[d+'|'+p],code:r.code,date:lessonDate(w,d)};if(!sendQueue[queueID(c)])sendQueue[queueID(c)]={c:storedContext(c)};});write(V2.queue,sendQueue);
+refreshLabels();renderTargets();if (!openRequestedPeriod()) {
+  today();
+  if (new URLSearchParams(location.search).has('code')) status('That lesson link did not match this timetable. Check the term, date and group before recording.');
+}$('absence-week').value=context().w;renderQueue();
+Object.entries(tallies).forEach(([key,r])=>{const [w,d,p,n]=key.split('|');if(!r?.state||r.archivedAt||!DAYS.includes(d)||(r.lessonDate && r.lessonDate!==dateISO(lessonDate(w,d)))||(r.termCode && r.termCode!==(QC_S1?'S1':'A2'))||!TT[d].some(l=>l[0]===+p)||!GROUPS[r.path]||!validCode(r.code))return;const c={w:+w,d,p:+p,path:r.path,subj:r.subj,lesson:LN[d+'|'+p],code:r.code,date:lessonDate(w,d)};if(!sendQueue[queueID(c)])sendQueue[queueID(c)]={c:storedContext(c)};});write(V2.queue,sendQueue);
 const requested=location.hash.slice(1),last=view.date===dateISO()?view.tab:'tally',initial=requested==='key'?'tally':requested==='absence-panel'?'absent':requested||last;const rememberedScroll=clone(view.scroll||{});showTab(initial);view.scroll=rememberedScroll;if(initial!=='receipts')requestAnimationFrame(()=>$('pageContent').scrollTo(0,view.scroll?.[initial]||0));if(requested==='key')$('keyDialog').showModal();
 renderHelp();renderAbsence();renderSendQueue();
 

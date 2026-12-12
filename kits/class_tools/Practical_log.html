@@ -441,8 +441,8 @@ try{
    subject:redactText(r.subject||""),
    lesson:redactText(r.lesson||""),
    practical:redactText(r.practical||""),
-   pupil:/^Pupil\s+\d{1,2}$/.test(String(r.pupil||""))?r.pupil:"Pupil 1",
-   result:r.result||"Did it",
+   pupil:/^Pupil\s+(?:[1-9]|1\d|20)$/.test(String(r.pupil||""))?r.pupil:"Unassigned",
+   result:["Did it","Partly","Watched","Absent"].includes(r.result)?r.result:"Unconfirmed",
    skills:redactText(r.skills||""),
    note:redactText(r.note||"")
   };
@@ -460,7 +460,8 @@ function store(){
 }
 function draw(){
  $("n").textContent=rows.length;
- var h="",seen={};
+ var pending=rows.filter(function(r){return r.result==="Unconfirmed"||r.pupil==="Unassigned";}).length;
+ var h=pending?"<p>"+pending+" incomplete log row(s) need checking. They cannot confirm participation.</p>":"",seen={};
  rows.forEach(function(r){
   var k=r.date+(r.period?" · P"+r.period:"")+" · "+r.pathway+" · "+redactText(r.practical);
   seen[k]=(seen[k]||0)+1;

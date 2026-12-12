@@ -180,12 +180,15 @@ dialog p{margin:9px 0 15px}
     <div class="mast-inner">
       <div class="mast-title"><span class="badge" aria-hidden="true">CV</span><h1>My CV Builder</h1></div>
       <div class="mast-actions">
+        <button id="saveFinish" type="button">Save and finish</button>
         <button id="practice" type="button">Practice person</button>
         <button id="reset" type="button">Start again</button>
       </div>
     </div>
   </header>
 
+  <div id="unlinked" hidden role="status">Earlier lesson answers are not linked to this CV. They stay hidden. New lesson answers stay on screen only until cleared.
+   <button id="discardOld" type="button">Start fresh lesson notes</button></div>
   <nav id="lessonBar" aria-label="Lesson steps"><ol id="lessonList"></ol></nav>
   <div id="lessonStages" class="workspace">
     <section class="lesson-card" data-lstage="1" aria-labelledby="l1t" hidden>
@@ -241,7 +244,17 @@ dialog p{margin:9px 0 15px}
       </ul>
       <div class="lfield"><label for="l-before">My line before</label><textarea id="l-before" data-l="before" maxlength="250" rows="2"></textarea></div>
       <div><button type="button" id="lCopyLine">Copy my first skill line here</button></div>
-      <div class="lfield"><label for="l-after">My line after I improved it</label><textarea id="l-after" data-l="after" maxlength="250" rows="2"></textarea></div>
+      <div class="lfield"><label for="l-after">My line after I improved it</label><textarea id="l-after" data-l="after" maxlength="225" rows="2"></textarea></div>
+      <div>
+       <label for="targetSkill">Which skill?</label>
+       <select id="targetSkill"><option value="0">First</option><option value="1">Second</option><option value="2">Third</option></select>
+       <button type="button" id="previewLine">Preview this line in my CV</button>
+       <button type="button" id="undoLine" disabled>Undo last change</button>
+      </div>
+      <div id="lineTrial" hidden>
+       <p id="trialStatus" role="status"></p><div id="trialCV"></div>
+       <button id="applyLine" type="button" class="primary">Use this line in my CV</button>
+      </div>
       <div class="lnav"><button type="button" data-lgo="4">◀ Back to my CV</button><button type="button" class="primary" data-lgo="6">Next: Exit and my voice ▶</button></div>
     </section>
 
@@ -546,6 +559,8 @@ const practiceDraft = () => ({
 });
 
 const key = 'careers-cv-w01-v1';
+const draftToken=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('');
+let draftId=draftToken(),lineTrial=null,undoLine=null,olderNotes=false;
 let draft = emptyDraft();
 let storageWorks = true;
 let step = 0, route = 1, target = 'name';
@@ -579,6 +594,7 @@ try {
   if (raw) {
     const cache = JSON.parse(raw);
     draft = validate(cache.draft);
+    if (typeof cache.draftId==='string' && /^[0-9a-f]{32}$/.test(cache.draftId)) draftId=cache.draftId;
     saved = typeof cache.saved === 'string' ? cache.saved : '';
     printed = typeof cache.printed === 'string' ? cache.printed : '';
   }
@@ -590,7 +606,7 @@ updateStorageStatus();
 
 function persist() {
   try {
-    localStorage.setItem(key,JSON.stringify({draft,saved,printed}));
+    localStorage.setItem(key,JSON.stringify({draft,saved,printed,draftId}));
     if (!storageWorks) {
       storageWorks = true;
       updateStorageStatus();
@@ -786,7 +802,7 @@ for (const toggle of document.querySelectorAll('[data-route]')) {
 }
 
 function exampleLine(value) {
-  return !value || /^I showed this when\b/iu.test(value) ? value : 'I showed this when '+value;
+  return !value || /^I\b/iu.test(value) ? value : 'I showed this when '+value;
 }
 function buildCv(showEmpty) {
   const cv = make('article',undefined,'cv-page');
@@ -873,17 +889,23 @@ function refresh() {
 
 function replaceDraft(next, message, wasSaved = false) {
   draft = next;
+  draftId=draftToken();
+  olderNotes=false; $('unlinked').hidden=true;
+  lesson=lessonBlank();undoLine=null;lineTrial=null;$('undoLine').disabled=true;
+  $('lineTrial').hidden=true;$('trialCV').replaceChildren();$('trialStatus').textContent='';
+  $('targetSkill').value='0';$('lessonStatus').textContent='';$('printRecord').replaceChildren();
+  printing='';paintLesson();paintSummary();
   improve.clear();
   saved = wasSaved ? signature() : '';
   printed = '';
-  persist();
+  persist();saveLesson();
   go(0,false);
   refresh();
   tell(message);
   $('stepTitle').focus();
 }
 $('practice').onclick = () => confirmChoice('Use a practice person?',
-  'This replaces the current draft with a fictional CV. Save your work first if you want to keep it.',
+  'This replaces the current CV and lesson notes with a fresh practice copy. Save or print anything you want to keep first.',
   'Keep my draft','Use practice person',() => replaceDraft(practiceDraft(),'Practice CV loaded. All its details are fictional.'));
 $('reset').onclick = () => confirmChoice('Start again?',
   'This clears the draft from this browser. Files you downloaded are kept.',
@@ -987,8 +1009,8 @@ $('cvFile').onchange = async () => {
     if (payload.version!==1) throw new Error('Unknown version');
     const next = validate(payload.draft);
     const load = () => replaceDraft(next,'Saved CV opened. You can carry on editing.',true);
-    if (signature()!==JSON.stringify(emptyDraft()) && signature()!==JSON.stringify(next)) {
-      confirmChoice('Open the saved CV?','This replaces the draft on this screen.','Keep this draft','Open saved CV',load);
+    if (olderNotes || JSON.stringify(lesson)!==JSON.stringify(lessonBlank()) || (signature()!==JSON.stringify(emptyDraft()) && signature()!==JSON.stringify(next))) {
+      confirmChoice('Open the saved CV?','This replaces the CV and clears the previous lesson notes. Save or print them first if needed.','Keep this draft','Open saved CV',load);
     } else load();
   } catch {
     tell('That file could not be opened. Choose a file downloaded from My CV Builder. Your current draft is still here.');
@@ -1034,7 +1056,7 @@ try {
   const raw = localStorage.getItem(lessonKey);
   if (raw) {
     const cache = JSON.parse(raw), next = lessonBlank();
-    if (cache && typeof cache === 'object') {
+    if (cache && cache.draftId===draftId) {
       for (const name of lessonText) if (typeof cache[name] === 'string') next[name] = cache[name].slice(0,250);
       for (const name of ['start','pick','conf']) if (typeof cache[name] === 'string') next[name] = cache[name].slice(0,40);
       if (Array.isArray(cache.review)) next.review = next.review.map((_,i) => cache.review[i] === true);
@@ -1042,14 +1064,22 @@ try {
       next.checked = cache.checked === true;
       if (Number.isInteger(cache.stage) && cache.stage >= 1 && cache.stage <= 7) next.stage = cache.stage;
       lesson = next;
-    }
+    } else { olderNotes=true;$('unlinked').hidden=false; }
   }
 } catch {
-  // Storage may be unavailable for local files: answers then last until the page is closed.
+  olderNotes=true;$('unlinked').hidden=false;
 }
 function saveLesson() {
-  try { localStorage.setItem(lessonKey,JSON.stringify(lesson)); } catch { /* shown by the builder's storage line */ }
+  if (olderNotes) return;
+  try {
+    if (!localStorage.getItem(key) || !JSON.parse(localStorage.getItem(key)).draftId) persist();
+    if (JSON.parse(localStorage.getItem(key)).draftId!==draftId) throw new Error();
+    localStorage.setItem(lessonKey,JSON.stringify({...lesson,draftId}));
+  } catch { storageWorks=false; updateStorageStatus(); }
 }
+$('discardOld').onclick=()=>confirmChoice('Clear the unlinked notes?', 'Only the previous lesson notes will be cleared. Your current CV stays here.', 'Keep them hidden','Clear old notes',()=>{
+  olderNotes=false;$('unlinked').hidden=true;saveLesson();
+});
 const lessonNames = ['Arrival','Starter','We do','Build my CV','Check and improve','Exit and my voice','Print all my work'];
 const cvReady = () => complete('name') && skills.every((_,i) => complete('skill'+i) && complete('example'+i));
 const lessonDone = () => [
@@ -1117,6 +1147,37 @@ $('lCopyLine').onclick = () => {
   const line = [0,1,2].map(i => exampleLine(text('example'+i))).find(Boolean);
   if (!line) { $('l-before').placeholder = 'Add a skill example in Build my CV first.'; return; }
   lesson.before = line.slice(0,250); saveLesson(); paintLesson(); $('l-after').focus();
+};
+function clearTrial(){
+  lineTrial=null;$('lineTrial').hidden=true;$('trialCV').replaceChildren();$('trialStatus').textContent='';
+}
+$('l-after').addEventListener('input',clearTrial);
+$('targetSkill').onchange=clearTrial;
+$('previewLine').onclick=()=>{
+  const value=lesson.after.trim(),field='example'+$('targetSkill').value;
+  if(!limits[field]||!value||value.length>limits[field]){clearTrial();$('lessonStatus').textContent='Use one line of up to 225 characters.';$('l-after').focus();return;}
+  const old=draft[field],before=signature();
+  let preview,fitMessage;
+  try {
+    draft[field]=value;
+    preview=buildCv(false);
+    $('printProbe').replaceChildren(preview.cloneNode(true));fitPrint();
+    fitMessage=$('fitStatus').textContent;
+  } finally { draft[field]=old;refresh(); }
+  $('trialCV').replaceChildren(preview);
+  $('trialStatus').textContent='Before · '+(exampleLine(old)||'No example yet')+'   After · '+exampleLine(value)+'   '+fitMessage;
+  $('applyLine').hidden=false;$('lineTrial').hidden=false;lineTrial={field,value,before,old};
+};
+$('applyLine').onclick=()=>{
+  const proposal=lineTrial;
+  if(!proposal||proposal.before!==signature()||lesson.after.trim()!==proposal.value||proposal.field!=='example'+$('targetSkill').value){clearTrial();return;}
+  draft[proposal.field]=proposal.value;undoLine=proposal;$('undoLine').disabled=false;
+  clearTrial();persist();renderStep();refresh();paintBar();$('lineTrial').hidden=false;$('applyLine').hidden=true;
+  $('trialStatus').textContent='Line added. '+$('fitStatus').textContent;
+};
+$('undoLine').onclick=()=>{
+  if(undoLine&&draft[undoLine.field]===undoLine.value){draft[undoLine.field]=undoLine.old;persist();renderStep();refresh();paintBar();}
+  undoLine=null;$('undoLine').disabled=true;clearTrial();
 };
 function summaryRows() {
   const done = lessonDone();
@@ -1194,12 +1255,28 @@ function printEverything() {
     'Keep editing','Print anyway',send);
 }
 window.addEventListener('afterprint',() => document.body.classList.remove('print-all'));
+$('saveFinish').onclick=()=>{
+  download(false);
+  const started=signature(),token=draftId;
+  confirmChoice('Have you checked your saved CV?', 'Open the downloaded CV and check it first. It does not include your private lesson notes. Print any notes you need before clearing both views. Your download stays on this device until moved or removed.', 'Keep working','I checked it. Clear both views',()=>{
+    if(started!==signature()||token!==draftId)return;
+    try {
+      const live=JSON.parse(localStorage.getItem(key)||'null');
+      if(live && live.draftId!==draftId)throw new Error();
+    } catch { alert('Cannot confirm this is the current draft. Check storage before handing over.');return; }
+    replaceDraft(emptyDraft(),'Cleared for the next user.');showStage(1);
+    try {
+      localStorage.removeItem(lessonKey);localStorage.removeItem(key);
+      if(localStorage.getItem(lessonKey)||localStorage.getItem(key))throw new Error();
+    } catch { alert('The screen was cleared. Browser storage could not be cleared. Get help before sharing this device.'); }
+  });
+};
 $('printAll').onclick = printEverything;
 $('printCvOnly').onclick = () => $('printCv').click();
 $('saveHtml2').onclick = () => { download(false); $('lessonStatus').textContent = 'CV download started. Look in Downloads.'; };
 $('clearLesson').onclick = () => confirmChoice('Clear my lesson answers?',
   'This clears the answers for steps 1, 2, 3, 5 and 6 from this browser. Your CV draft is kept.',
-  'Keep my answers','Clear answers',() => { lesson = lessonBlank(); lesson.stage = 7; saveLesson(); paintLesson(); paintSummary();
+  'Keep my answers','Clear answers',() => { clearTrial();undoLine=null;$('undoLine').disabled=true;$('printRecord').replaceChildren();olderNotes=false;$('unlinked').hidden=true; lesson = lessonBlank(); lesson.stage = 7; saveLesson(); paintLesson(); paintSummary();
     $('lessonStatus').textContent = 'Lesson answers cleared.'; });
 $('reset').onclick = () => confirmChoice('Start again?',
   'This clears your CV draft and your lesson answers from this browser. Files you downloaded are kept.',

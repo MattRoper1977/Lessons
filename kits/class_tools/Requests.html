@@ -406,6 +406,12 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
   color:var(--accent);
   margin-bottom:5px;
 }
+#reviewedPanel summary{padding:9px 2px;cursor:pointer;min-height:44px}
+#reviewedPanel p,#reviewedLevels ol{margin:.5em 0}
+#reviewedPanel select{width:100%;max-width:100%;text-overflow:ellipsis}
+#reviewedPanel,#reviewedActive{overflow-wrap:anywhere}
+#reviewedPanel .row{margin:.7em 0}
+#reviewedPanel li+li{margin-top:.35em}
 #exactCopyPreview{
   margin:0;
   font:15px/1.42 ui-monospace,Consolas,monospace;
@@ -816,7 +822,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
 
   <p id="storageWarning" class="storage-warn noprint" hidden></p>
 
-  <!-- TAB 1: PROMPTS (PHONE-FIRST FOLD) -->
+  <!-- TAB 1: PROMPTS -->
   <section class="panel noprint" id="studioPanePrompts" aria-labelledby="tabBtnPrompts">
     <div id="slotLine" class="slot-line">
       <div class="slot-line-text" aria-live="polite">
@@ -840,7 +846,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
         </select>
       </div>
       <div class="field">
-        <label for="pupilSelect">Pupil code</label>
+        <label for="pupilSelect">Pupil code for local slip only</label>
         <select id="pupilSelect"></select>
       </div>
       <div class="field">
@@ -856,6 +862,28 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
       </div>
     </div>
 
+    <details class="callout" id="reviewedPanel">
+      <summary><strong>Spring 1 · Week 1</strong> · Build three levels from a reviewed lesson</summary>
+      <div class="field">
+        <label for="reviewedCode">Choose the lesson you are teaching</label>
+        <select id="reviewedCode"><option value="">Use the timetable without extra material</option></select>
+        <p class="slot-sub" id="reviewedHint">Choose a lesson here to use its public examples. This leaves the timetable unchanged.</p>
+      </div>
+      <div id="reviewedDetail" hidden>
+        <p><strong>Shared objective</strong><br><span id="reviewedAim"></span></p>
+        <p><strong>Worked example</strong><br><span id="reviewedExample"></span></p>
+        <p><strong>Misconception to check</strong><br><span id="reviewedError"></span></p>
+        <p><strong>What to look for</strong><br><span id="reviewedWhy"></span></p>
+        <details><summary>Source material and three levels</summary><ul id="reviewedFacts"></ul><div id="reviewedLevels"></div></details>
+        <div class="row">
+          <button type="button" class="primary" id="reviewedMake">Make three slips here</button>
+          <button type="button" id="reviewedPreview">Preview assistant prompt</button>
+          <a class="btn" target="_blank" rel="noopener noreferrer" id="reviewedLink">Open public lesson</a>
+        </div>
+        <p class="slot-sub">The slips use the same task and success check. Display the source material alongside them. No assistant or connection is needed to make them.</p>
+      </div>
+    </details>
+    <p id="reviewedActive" class="callout" hidden></p>
     <div id="starterChipWrap" class="starter-wrap" hidden>
       <button type="button" class="chip-btn starter-chip" id="starterChipBtn" data-chip="starter" aria-pressed="false">Starter for next lesson</button>
     </div>
@@ -869,6 +897,22 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
       <button type="button" class="chip-btn" data-chip="catchup" aria-pressed="false">Catch-up arrival task</button>
     </div>
 
+    <p class="slot-sub">Choosing a chip or lesson replaces the draft. Class records stay here. Check any edits before copying.</p>
+    <div class="field" style="margin-top:8px">
+      <label for="promptInput">Edit the prompt · keep personal details out</label>
+      <textarea id="promptInput" spellcheck="true"></textarea>
+    </div>
+
+    <div class="exact-box">
+      <div class="exact-box-head">
+        <span>Exact text to copy</span>
+        <span id="charCount">0 chars</span>
+      </div>
+      <pre id="exactCopyPreview" tabindex="0" aria-live="polite"></pre>
+    </div>
+    <label id="reviewedEditsLabel" class="callout" hidden>
+      <input type="checkbox" id="reviewedEdits"> I have checked my edits and removed names, personal histories and contact details.
+    </label>
     <div id="copyActionRow" class="copy-bar">
       <button type="button" class="primary" id="copyPromptBtn">Copy prompt</button>
       <span id="copiedBadge" class="copied-badge" role="status" aria-live="polite" hidden>Copied</span>
@@ -886,18 +930,6 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
 
     <p id="promptStatus" class="status-line" aria-live="polite"></p>
 
-    <div class="field" style="margin-top:8px">
-      <label for="promptInput">Editable prompt (age 14 to 16; fixed reply shape)</label>
-      <textarea id="promptInput" spellcheck="true"></textarea>
-    </div>
-
-    <div class="exact-box">
-      <div class="exact-box-head">
-        <span>Exact text that will be copied (codes only)</span>
-        <span id="charCount">0 chars</span>
-      </div>
-      <pre id="exactCopyPreview" aria-live="polite"></pre>
-    </div>
   </section>
 
   <!-- TAB 2: PASTE REPLY, MAKE SLIP (SINGLE A5 OR THREE-TIER A4 SPLITTER) -->
@@ -925,7 +957,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
 
       <div id="splitterSlipControls" class="callout" hidden>
         <p style="margin:0 0 6px"><b>Three-tier A4 splitter:</b> paste one task (or a three-tier reply) below to print <b>one A4 page</b> with three horizontal slips — <b>Supported</b>, <b>Independent</b>, <b>Aspire</b> — sharing the same title and topic, with no pupil code.</p>
-        <button type="button" id="copySplitterPromptBtn">Copy 3-tier task prompt</button>
+        <button type="button" id="copySplitterPromptBtn">Preview three-level prompt</button>
       </div>
 
       <div class="field" style="margin-top:8px">
@@ -1020,7 +1052,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
   <!-- TAB 4: MY ASSISTANTS SETTINGS (DEVICE ONLY, KEY mbm_assistants_v1) -->
   <section class="panel noprint" id="studioPaneAssistants" aria-labelledby="tabBtnAssistants" hidden>
     <h2>My assistants</h2>
-    <p class="callout">Type up to three button labels and plain home page addresses. Saved on this device only (<code>mbm_assistants_v1</code>). Any query string or fragment is removed so prompt text never enters a web address.</p>
+    <p class="callout">Type up to three button labels and plain home page addresses. Saved on this device only (<code>mbm_assistants_v1</code>). Only the site’s home address is used. The browser removes paths, account details, queries and fragments. Paste your reviewed prompt yourself.</p>
     <div class="assistant-slot-row">
       <div class="field">
         <label for="astLabel1">Button 1 label</label>
@@ -1192,6 +1224,11 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
     RSE:'RSE', 'Community Projects':'COMM'
   };
   var ONE_BEHIND = { 'LAUNCH|Careers':1, 'GROW|Humanities':1, 'BUILD|Vocational':1 };
+  // Match the six-week Spring timetable. Keep Autumn codes for earlier terms.
+  var studioSpring=getTermConfig().termCode==='S1';
+  var studioWeeks=studioSpring?6:7;
+  var studioOrder={"LAUNCH|Vocational":["HOSP_LAUNCH_S1_W01_L1","HOSP_LAUNCH_S1_W01_L2","HOSP_LAUNCH_S1_W02_L1","HOSP_LAUNCH_S1_W02_L2","HOSP_LAUNCH_S1_W03_L1","HOSP_LAUNCH_S1_W03_L2","HOSP_LAUNCH_S1_W04_L1","HOSP_LAUNCH_S1_W04_L2","HOSP_LAUNCH_S1_W05_L1","HOSP_LAUNCH_S1_W05_L2","HOSP_LAUNCH_S1_W06_L1","HOSP_LAUNCH_S1_W06_L2"],"GROW|Science":["SCI_GROW_S1_W01_P1","SCI_GROW_S1_W01_P2","SCI_GROW_S1_W02_P1","SCI_GROW_S1_W02_P2","SCI_GROW_S1_W03_P1","SCI_GROW_S1_W03_P2","SCI_GROW_S1_W04_P1","SCI_GROW_S1_W04_P2","SCI_GROW_S1_W05_P1","SCI_GROW_S1_W05_P2","SCI_GROW_S1_W06_P1","SCI_GROW_S1_W06_P2"],"BUILD|Science":["SCI_BUILD_S1_W01_P1","SCI_BUILD_S1_W01_P2","SCI_BUILD_S1_W02","SCI_BUILD_S1_W02_P2","SCI_BUILD_S1_W03_P1","SCI_BUILD_S1_W03_P2","SCI_BUILD_S1_W04_P1","SCI_BUILD_S1_W04_P2","SCI_BUILD_S1_W05_P1","SCI_BUILD_S1_W05_P2","SCI_BUILD_S1_W06_P1","SCI_BUILD_S1_W06_P2"],"LAUNCH|Science":["SCI_LAUNCH_S1_W01_L1","SCI_LAUNCH_S1_W01_L2","SCI_LAUNCH_S1_W01_L3","SCI_LAUNCH_S1_W02_L1","SCI_LAUNCH_S1_W02_L2","SCI_LAUNCH_S1_W02_L3","SCI_LAUNCH_S1_W03_L1","SCI_LAUNCH_S1_W03_L2","SCI_LAUNCH_S1_W03_L3","SCI_LAUNCH_S1_W04_L1","SCI_LAUNCH_S1_W04_L2","SCI_LAUNCH_S1_W04_L3","SCI_LAUNCH_S1_W05_L1","SCI_LAUNCH_S1_W05_L2","SCI_LAUNCH_S1_W05_L3","SCI_LAUNCH_S1_W06_L1","SCI_LAUNCH_S1_W06_L2","SCI_LAUNCH_S1_W06_L3"],"BUILD|Creative Arts":["ART_BUILD_S1_W01_P1","ART_BUILD_S1_W01_P2","ART_BUILD_S1_W02_P1","ART_BUILD_S1_W02_P2","ART_BUILD_S1_W03_P1","ART_BUILD_S1_W03_P2","ART_BUILD_S1_W04_P1","ART_BUILD_S1_W04_P2","ART_BUILD_S1_W05_P1","ART_BUILD_S1_W05_P2","ART_BUILD_S1_W06_P1","ART_BUILD_S1_W06_P2"],"GROW|Creative Arts":["ART_GROW_S1_W01_P1","ART_GROW_S1_W01_P2","ART_GROW_S1_W02_P1","ART_GROW_S1_W02_P2","ART_GROW_S1_W03_P1","ART_GROW_S1_W03_P2","ART_GROW_S1_W04_P1","ART_GROW_S1_W04_P2","ART_GROW_S1_W05_P1","ART_GROW_S1_W05_P2","ART_GROW_S1_W06_P1","ART_GROW_S1_W06_P2"],"LAUNCH|Humanities":["HUM_LAUNCH_S1_W01","HUM_LAUNCH_S1_W02","HUM_LAUNCH_S1_W03","HUM_LAUNCH_S1_W04","HUM_LAUNCH_S1_W05","HUM_LAUNCH_S1_W06"],"BUILD|Careers":["CAREERS_BUILD_S1_W01","CAREERS_BUILD_S1_W02","CAREERS_BUILD_S1_W03","CAREERS_BUILD_S1_W04","CAREERS_BUILD_S1_W05","CAREERS_BUILD_S1_W06"],"BUILD|RE":["BUILD_RE_S1_W01","BUILD_RE_S1_W02","BUILD_RE_S1_W03","BUILD_RE_S1_W04","BUILD_RE_S1_W05","BUILD_RE_S1_W06"],"LAUNCH|ICT":["ICT_LAUNCH_S1_W01","ICT_LAUNCH_S1_W02","ICT_LAUNCH_S1_W03","ICT_LAUNCH_S1_W04","ICT_LAUNCH_S1_W05","ICT_LAUNCH_S1_W06"],"BUILD|RSHE":["RSHE_BUILD_S1_W01","RSHE_BUILD_S1_W02","RSHE_BUILD_S1_W03","RSHE_BUILD_S1_W04","RSHE_BUILD_S1_W05","RSHE_BUILD_S1_W06"],"GROW|PSHE":["PSHE_GROW_S1_W01","PSHE_GROW_S1_W02","PSHE_GROW_S1_W03","PSHE_GROW_S1_W04","PSHE_GROW_S1_W05","PSHE_GROW_S1_W06"],"LAUNCH|DT":["DT_LAUNCH_S1_W01","DT_LAUNCH_S1_W02","DT_LAUNCH_S1_W03","DT_LAUNCH_S1_W04","DT_LAUNCH_S1_W05","DT_LAUNCH_S1_W06"],"GROW|RE":["GROW_RE_S1_W01","GROW_RE_S1_W02","GROW_RE_S1_W03","GROW_RE_S1_W04","GROW_RE_S1_W05","GROW_RE_S1_W06"],"BUILD|Humanities":["HUM_BUILD_S1_W01","HUM_BUILD_S1_W02","HUM_BUILD_S1_W03","HUM_BUILD_S1_W04","HUM_BUILD_S1_W05","HUM_BUILD_S1_W06"],"LAUNCH|RSE":["RSE_LAUNCH_S1_W01","RSE_LAUNCH_S1_W02","RSE_LAUNCH_S1_W03","RSE_LAUNCH_S1_W04","RSE_LAUNCH_S1_W05","RSE_LAUNCH_S1_W06"],"LAUNCH|Careers":["CAREERS_LAUNCH_S1_W01","CAREERS_LAUNCH_S1_W02","CAREERS_LAUNCH_S1_W03","CAREERS_LAUNCH_S1_W04","CAREERS_LAUNCH_S1_W05","CAREERS_LAUNCH_S1_W06"],"GROW|Humanities":["HUM_GROW_S1_W01","HUM_GROW_S1_W02","HUM_GROW_S1_W03","HUM_GROW_S1_W04","HUM_GROW_S1_W05","HUM_GROW_S1_W06"],"BUILD|Vocational":["VOC_BUILD_S1_W01","VOC_BUILD_S1_W02","VOC_BUILD_S1_W03","VOC_BUILD_S1_W04","VOC_BUILD_S1_W05","VOC_BUILD_S1_W06"]};
+  if(studioSpring)TT.Thursday.push([6,'ALL','Challenge award']);
   var LN = {};
   (function(){
     var counts = {};
@@ -1252,7 +1289,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
     var raw = readJSON(KEYS.term, null);
     if (raw && typeof raw.w1Monday === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.w1Monday)){
       var parts = raw.w1Monday.split('-').map(Number);
-      return { y:parts[0], m:parts[1], d:parts[2], skipW1Mon:raw.skipW1Mon !== false };
+      return { y:parts[0], m:parts[1], d:parts[2], skipW1Mon:raw.skipW1Mon !== false,termCode:raw.termCode };
     }
     return { y:2026, m:11, d:2, skipW1Mon:true };
   }
@@ -1266,6 +1303,12 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
   /* Weeks 4 to 7 slot codes, from the school by-day folders (19 Nov listing) with the 19 Nov scheme-of-work filing applied. Key: calendar week|group|subject|lesson number in the week. Only slots that differ from the calendar rule are listed. */
   var SLOT_CODES = {"4|BUILD|Careers|1":"CAREERS_BUILD_A2_W03","4|BUILD|Creative Arts|1":"ART_BUILD_A2_W03_P2","4|BUILD|Creative Arts|2":"ART_BUILD_A2_W04_P1","4|BUILD|Humanities|1":"HUM_BUILD_A2_W03","4|BUILD|RE|1":"BUILD_RE_A2_W03","4|BUILD|RSHE|1":"RSHE_BUILD_A2_W03","4|BUILD|Science|1":"SCI_BUILD_A2_W03_L2","4|BUILD|Science|2":"SCI_BUILD_A2_W04_L1","4|BUILD|Vocational|1":"VOC_BUILD_A2_W02","4|GROW|Creative Arts|1":"ART_GROW_A2_W03_P2","4|GROW|Creative Arts|2":"ART_GROW_A2_W04_P1","4|GROW|PSHE|1":"PSHE_GROW_A2_W03","4|GROW|RE|1":"GROW_RE_A2_W03","4|GROW|Science|1":"GROW_SCI_A2_W03_P2","4|GROW|Science|2":"GROW_SCI_A2_W04_P1","4|LAUNCH|Science|1":"SCI_LAUNCH_A2_W03_L2","4|LAUNCH|Science|2":"SCI_LAUNCH_A2_W03_L3","4|LAUNCH|Science|3":"SCI_LAUNCH_A2_W04_L1","4|LAUNCH|Vocational|1":"VOC_LAUNCH_HOSP_A2_W04_L1","4|LAUNCH|Vocational|2":"VOC_LAUNCH_HOSP_A2_W04_L2","5|BUILD|Careers|1":"CAREERS_BUILD_A2_W03","5|BUILD|Creative Arts|1":"ART_BUILD_A2_W04_P2","5|BUILD|Creative Arts|2":"ART_BUILD_A2_W04_P2","5|BUILD|Humanities|1":"HUM_BUILD_A2_W04","5|BUILD|RE|1":"BUILD_RE_A2_W03","5|BUILD|RSHE|1":"RSHE_BUILD_A2_W04","5|BUILD|Science|1":"SCI_BUILD_A2_W04_L2","5|BUILD|Science|2":"SCI_BUILD_A2_W04_L2","5|BUILD|Vocational|1":"VOC_BUILD_A2_W02","5|GROW|Creative Arts|1":"ART_GROW_A2_W04_P2","5|GROW|Creative Arts|2":"ART_GROW_A2_W05_P1","5|GROW|PSHE|1":"PSHE_GROW_A2_W04","5|GROW|RE|1":"GROW_RE_A2_W03","5|GROW|Science|1":"GROW_SCI_A2_W04_P1","5|GROW|Science|2":"GROW_SCI_A2_W04_P2","5|LAUNCH|Science|1":"SCI_LAUNCH_A2_W04_L1","5|LAUNCH|Science|2":"SCI_LAUNCH_A2_W04_L2","5|LAUNCH|Science|3":"SCI_LAUNCH_A2_W05_L1","5|LAUNCH|Vocational|1":"VOC_LAUNCH_HOSP_A2_W04_L2","5|LAUNCH|Vocational|2":"VOC_LAUNCH_HOSP_A2_W05_L1","6|BUILD|Careers|1":"CAREERS_BUILD_A2_W05","6|BUILD|Creative Arts|1":"ART_BUILD_A2_W05_P2","6|BUILD|Creative Arts|2":"ART_BUILD_A2_W06_P1","6|BUILD|Humanities|1":"HUM_BUILD_A2_W05","6|BUILD|RE|1":"BUILD_RE_A2_W05","6|BUILD|RSHE|1":"RSHE_BUILD_A2_W05","6|BUILD|Science|1":"SCI_BUILD_A2_W05_L2","6|BUILD|Science|2":"SCI_BUILD_A2_W06_L1","6|BUILD|Vocational|1":"VOC_BUILD_A2_W03","6|GROW|Creative Arts|1":"ART_GROW_A2_W05_P2","6|GROW|Creative Arts|2":"ART_GROW_A2_W06_P1","6|GROW|PSHE|1":"PSHE_GROW_A2_W05","6|GROW|RE|1":"GROW_RE_A2_W04","6|GROW|Science|1":"GROW_SCI_A2_W05_P1","6|GROW|Science|2":"GROW_SCI_A2_W05_P2","6|LAUNCH|Science|1":"SCI_LAUNCH_A2_W05_L2","6|LAUNCH|Science|2":"SCI_LAUNCH_A2_W05_L3","6|LAUNCH|Science|3":"SCI_LAUNCH_A2_W06_L1","6|LAUNCH|Vocational|1":"VOC_LAUNCH_HOSP_A2_W05_L2","6|LAUNCH|Vocational|2":"VOC_LAUNCH_HOSP_A2_W06_L2","7|BUILD|Creative Arts|1":"ART_BUILD_A2_W06_P2","7|BUILD|Creative Arts|2":"ART_BUILD_A2_W07_P1","7|BUILD|Science|1":"SCI_BUILD_A2_W06_L2","7|BUILD|Science|2":"SCI_BUILD_A2_W07_L1","7|BUILD|Vocational|1":"VOC_BUILD_A2_W07","7|GROW|Creative Arts|1":"ART_GROW_A2_W06_P2","7|GROW|Creative Arts|2":"ART_GROW_A2_W07_P1","7|GROW|Humanities|1":"HUM_GROW_A2_W07","7|GROW|Science|1":"GROW_SCI_A2_W06_P2","7|GROW|Science|2":"GROW_SCI_A2_W07_P1","7|LAUNCH|Careers|1":"CAREERS_LAUNCH_A2_W07","7|LAUNCH|Science|1":"SCI_LAUNCH_A2_W06_L2","7|LAUNCH|Science|2":"SCI_LAUNCH_A2_W06_L3","7|LAUNCH|Science|3":"SCI_LAUNCH_A2_W07_L1","7|LAUNCH|Vocational|1":"VOC_LAUNCH_HOSP_A2_W06_L1","7|LAUNCH|Vocational|2":"VOC_LAUNCH_HOSP_A2_W07_L2","7|GROW|RE|1":"GROW_RE_A2_W05"};
   function lessonCode(w, path, subj, n, part){
+    if(studioSpring){
+      if(subj==='Challenge award')return 'CHALLENGE_ALL_S1_W'+pad(w);
+      if(subj==='Community Projects')return 'COMMUNITY_GROW_S1_W'+pad(w)+'_L1';
+      var list=studioOrder[path+'|'+subj]||[];
+      return list[(+w-1)*(list.length/6)+(+n-1)]||'';
+    }
     var fixed = SLOT_CODES[w + '|' + path + '|' + subj + '|' + n];
     if (fixed) return fixed;
     var effPart = part || getCommPart();
@@ -1296,7 +1339,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
     var tc = cfg || getTermConfig();
     var w = schoolWeek(date, tc);
     var day = DAYS[date.getDay() - 1];
-    if (w < 1 || w > 7 || !day || (tc.skipW1Mon && w === 1 && day === 'Monday')) return [];
+    if (w < 1 || w > studioWeeks || !day || (tc.skipW1Mon && w === 1 && day === 'Monday')) return [];
     var mkClock = function(hm){
       var parts = hm.split(':').map(Number);
       return new Date(date.getFullYear(), date.getMonth(), date.getDate(), parts[0], parts[1]);
@@ -1332,7 +1375,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
     var upcoming = candidates.filter(function(s){ return s.start > now; });
     var chosen = current || upcoming[0] || null;
     if (!chosen){
-      var fallbackW = Math.min(7, Math.max(1, schoolWeek(now, cfg) || 2));
+      var fallbackW = Math.min(studioWeeks, Math.max(1, schoolWeek(now, cfg) || 2));
       var fallbackDay = (cfg.skipW1Mon && fallbackW === 1) ? 'Tuesday' : 'Monday';
       var r = TT[fallbackDay][0];
       var n = LN[fallbackDay + '|' + r[0]];
@@ -1534,6 +1577,11 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
       if (k.indexOf(prefix) !== 0) return;
       var n = +k.slice(prefix.length);
       var rec = tallies[k];
+      if(rec?.archivedAt||rec?.mockWeekNoCatchup||(rec?.termCode&&rec.termCode!==(studioSpring?'S1':'A2')))return;
+      if(rec?.lessonDate){
+        var cfg=getTermConfig(),date=new Date(cfg.y,cfg.m-1,cfg.d+7*(slot.w-1)+DAYS.indexOf(slot.day),12);
+        if(rec.lessonDate!==date.getFullYear()+'-'+pad(date.getMonth()+1)+'-'+pad(date.getDate()))return;
+      }
       if (n >= 1 && n <= 20 && rec && typeof rec === 'object'){
         var st = normalTallyState(rec.state);
         if (st) out[n] = st;
@@ -1618,11 +1666,11 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
     sel.replaceChildren();
     allSlots = [];
     var targetIndex = 0;
-    var matchW = (navHandoff && +navHandoff.w >= 1 && +navHandoff.w <= 7) ? +navHandoff.w : (liveInfo.slot ? liveInfo.slot.w : 2);
+    var matchW = (navHandoff && +navHandoff.w >= 1 && +navHandoff.w <= studioWeeks) ? +navHandoff.w : (liveInfo.slot ? liveInfo.slot.w : 2);
     var matchDay = (navHandoff && DAYS.indexOf(navHandoff.day) !== -1) ? navHandoff.day : (liveInfo.slot ? liveInfo.slot.day : 'Monday');
     var matchP = (navHandoff && +navHandoff.p >= 1 && +navHandoff.p <= 6) ? +navHandoff.p : (liveInfo.slot ? liveInfo.slot.p : 1);
 
-    for (var w = 1; w <= 7; w++){
+    for (var w = 1; w <= studioWeeks; w++){
       for (var dIdx = 0; dIdx < DAYS.length; dIdx++){
         var day = DAYS[dIdx];
         if (cfg.skipW1Mon && w === 1 && day === 'Monday') continue;
@@ -1762,120 +1810,178 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
     catchup:   { label:'Catch-up arrival task', defaultTime:'10 minutes' }
   };
 
+  // REVIEWED_LESSONS_START
+  // Public teaching material only. No pupil records, assistant replies or URLs in this bank.
+  var REVIEWED = {"ART_BUILD_S1_W01_P1":{"subject":"Art","title":"The colour of waiting","aim":"Use a change in one colour to suggest a feeling.","cards":["Closed · a small strip of colour shows","Half open · more colour appears","Open · the colour fills the space"],"show":"A pale blue strip becomes dark blue as a paper flap opens. I keep its shape the same so the change in colour is easy to spot.","help":"Use a pencil. Press lightly for one patch and more firmly for the next.","task":"Make a tiny opening shutter with a folded page. Put two strengths of one colour beneath it. Show waiting and release. Add a short reason for the change.","start":"Make two marks with one pencil, one faint and one strong. Put the marks side by side.","deepen":"Make the same two patches suggest the opposite mood by reversing the reveal. Judge which order reads more clearly.","review":"Show the reveal before saying the feeling. Compare what was noticed with what you intended. Change one patch.","question":"Which trial isolates the effect of colour?","wrong":"Change shape, size and colour","why":"One change makes the effect easier to interpret."},"ART_BUILD_S1_W01_P2":{"subject":"Art","title":"A four-beat door","aim":"Join a sound and a colour change to suggest one feeling.","cards":["Beat 1 · closed","Beat 2 · a thin line shows","Beat 3 · half open","Beat 4 · full colour"],"show":"My page stays still for two beats. On beat three I show a dark patch and tap once. I leave the last beat silent so the change stands out.","help":"Use one dot for a tap and a dash for quiet. A silent hand cue works too.","task":"Draw four boxes. Show the colour in each and mark one sound or silent cue. Perform twice, moving just that cue. Circle the version that best shows your feeling.","start":"Choose a quiet tap or a silent finger movement. Try one cue across four even beats.","deepen":"Place the sound just before the colour in one version and just after in the other. Explain which creates more suspense.","review":"Perform your favourite score once from the boxes. Edit a sign a second performer might misread.","question":"What should stay the same when testing the timing of the tap?","wrong":"Nothing at all","why":"Keeping the reveal steady lets you hear what the timing changes."},"ART_GROW_S1_W01_P1":{"subject":"Art","title":"A pattern that carries on","aim":"Show how one repeated shape can adapt to a break in its path.","cards":["Start · three upright bars with even gaps","Break · a block interrupts the next space","Return · the bars lean around it, then stand upright again"],"show":"I repeat three circles, squeeze one into an oval beside a barrier and repeat the circle beyond it. The return helps the viewer recognise the original form.","help":"Start with a row of short lines. Keep the line length and vary the angle.","task":"Make two strips with the same repeating form. Interrupt both in the same place. Change how the form continues. Mark which reads most clearly as carrying on.","start":"Repeat a simple mark four times. Change just the last one. Which feature still connects them?","deepen":"Keep the marks fixed in a second trial. Use only spacing to alter how long the interruption feels.","review":"Ask a viewer to trace the movement, or trace it yourself after a pause. Edit the point where the path becomes unclear.","question":"Which sequence makes adaptation easiest to spot?","wrong":"Each mark is unrelated","why":"A recognisable form lets a viewer follow the change across the break."},"ART_GROW_S1_W01_P2":{"subject":"Art","title":"A moving line","aim":"Adapt a gesture across three still images to show persistence.","cards":["Frame 1 · a figure reaches across a gap","Frame 2 · a barrier interrupts the reach","Frame 3 · the direction changes and the reach continues"],"show":"I draw a figure leaning forward. In the middle frame the elbows fold. In the last frame one arm reaches above the barrier. The raised arm connects the attempt to its result.","help":"Use one line for the arm in each frame. Mark the same starting point every time.","task":"Make three still frames using drawn figures, paper shapes or comfortable hand positions. Show a reach, a pause and a new route. Repeat after changing just one angle.","start":"Draw the same simple figure twice. Alter one angle. What movement do you read?","deepen":"Keep the angle and alter only the distance between frames. Compare the effect on perceived pace.","review":"Ask a viewer to point to the moment the plan changes, or check it yourself. Edit a line to make that moment clearer.","question":"Which trial tests the middle gesture?","wrong":"Change the entire sequence","why":"The fixed ends help a viewer judge the effect of the new gesture."},"CAREERS_BUILD_S1_W01":{"subject":"Careers","title":"Where did the coins go?","aim":"Track spending and check the money left in a practice purse.","cards":["Start · £10.00","First day · £2.40 for travel","Next day · £1.35 for a snack","Last day · set £2.00 aside inside the purse"],"show":"A purse holds £6. I pay £1.50. It now holds £4.50. I put £1 into a pocket inside it. The purse still holds £4.50, with £3.50 free to spend.","help":"Start in pence with 1000. Cross out 240 and 135 in turn. Ring 200 of what remains.","task":"Make a three-line spending diary. Show what left, the balance and the amount free to use. Check by adding spent, saved and free money back to £10.","start":"Make £1 with two different sets of pretend coins. Check both totals.","deepen":"Find the mistake in a diary that counts saved money as spent and subtracts it again.","review":"Check the purse contains £6.25, including £2 set aside. Show the £4.25 that is free. Correct one line if needed.","question":"Does setting £2 aside inside the purse count as paying a shop?","wrong":"Yes, it has gone","why":"It is saved inside the purse. It is unavailable for other spending but has not left."},"CAREERS_LAUNCH_S1_W01":{"subject":"Careers","title":"Ready for the shift","aim":"Plan a reliable arrival and apply the rules in a fictional workplace.","cards":["Shift · 09:00, arrive 15 minutes early","Journey · 25 minutes plus 5 minutes to walk in","Site rule · closed shoes and personal devices in a locker. Keep rota details private","If absent · call the shift lead before the shift"],"show":"A shift starts at 11:00 and asks for arrival at 10:45. Travel takes 20 minutes. Leaving at 10:25 meets that target with no travel delay.","help":"Start at 08:45. Subtract 5 minutes, then 25. Add a locker symbol and a short absence line.","task":"Make a ready-for-work strip with departure, arrival, clothing and device rules. Add a response to an absence and a request for a photo of a private rota. Follow the fictional rules.","start":"Work backwards 15 minutes from 10:00. How would a delayed journey affect the plan?","deepen":"A bus could be ten minutes late. Revise the departure and explain how the extra time differs from the arrival buffer.","review":"Check the strip against all four cards. Remove any sharing of rota details. Use the approved contact route.","question":"What is the latest departure that meets the arrival target with no delay?","wrong":"08:30","why":"The target is 08:45. The two journey parts take 30 minutes in total."},"CHALLENGE_ALL_S1_W01":{"subject":"Challenge","title":"Build a £12 kit tray","aim":"Choose a kit within a limit, prove the change and set a goal.","cards":["Budget · £12.00 in practice money","Required · notebook £3.40 and pencils £2.60","Optional · ruler £1.25 or marker set £4.75","Challenge · buy both required items and at least one extra"],"show":"A practice basket costs £8.70. I count 30p to £9 and £3 to £12. The change is £3.30. I check by adding the change back.","help":"Start at £6. Add your extra. Draw jumps from that total to £12.","task":"Build a tray using the required pair and one extra. Record the total and show exact change with practice coins. Prove it by adding back. Set a checkable goal for a repeat.","start":"Write £12 in pence. Make £1.25 in two ways using pretend coins or drawings.","deepen":"Swap the extra and work out how much the change moves without starting the whole calculation again.","review":"Check that your goal describes a visible action, such as checking the change twice. Correct any missing coin.","question":"The required pair costs £6. What happens if both extras are added?","wrong":"The order goes over budget","why":"£1.25 plus £4.75 equals £6. Together with the pair that makes £12."},"COMMUNITY_GROW_S1_W01_L1":{"subject":"Community","title":"What worked in the project?","aim":"Use evidence to decide what to keep or check next.","cards":["Brief · make a shared box easier to use","Trial A · three of five people found the tape without help","Change · a picture label was added","Trial B · four of five people found it without help"],"show":"A group added a handle to a tray. Four people could lift it before. Four could lift it after. The result gives no evidence of an increase in that trial.","help":"Use two rows of five dots. Shade three, then four. Point to the difference.","task":"Draw a before-and-after review of this fictional box. Mark the action, one result and one feature to keep or test again. Add how you could check the choice.","start":"Sketch a picture label for one everyday object. How could you see whether it helped?","deepen":"Explain how repeating the task could itself improve performance. Propose a fairer comparison.","review":"Underline the number that supports your decision. If the number is missing, add it.","question":"Which statement stays close to the evidence?","wrong":"Everyone found the tape","why":"Four out of five is one more than three out of five. It still leaves one person needing help."},"COMMUNITY_GROW_S1_W01_L2":{"subject":"Community","title":"Two ideas, one need","aim":"Compare two responses to a shared need and propose a small trial.","cards":["Need · make a shared shelf easier to use","Idea A · picture labels on each tray","Idea B · one large shelf map","Trial limit · ten minutes and one sheet of paper"],"show":"A queue needs clearer directions. I compare a single sign with arrows on the floor. A sign uses less paper, but people who pass it might miss the clue.","help":"Use four boxes, need, two choices, decision and check. A partner can read your decision aloud.","task":"Make a one-page proposal. Compare both ideas against the need and the time limit. Sketch your preferred option and explain a fair test. Share by showing, pointing or speaking.","start":"Choose one thing you could count to see whether finding an item becomes easier.","deepen":"Choose a result that would make you change your recommendation. Explain why.","review":"Check that the proposal includes one reason for each option. Let feedback change one detail and mark the edit.","question":"Which result would help judge the trial?","wrong":"The number of colours on the map","why":"Finding the right tray matches the need. A colour count alone cannot show whether the map helped."},"DT_LAUNCH_S1_W01":{"subject":"Design and technology","title":"Two bowls, one budget","aim":"Plan two equal bowls with three food groups and check the cost.","cards":["Per bowl · rice 35p or pasta 45p","Per bowl · beans 40p or lentils 50p","Per bowl · carrots 20p or peas 30p","Budget · £2.20 for two bowls"],"show":"In a practice order a wrap costs 40p, a filling 30p and some salad 15p. One costs 85p. Two cost £1.70. I check the total against the whole order.","help":"Set out three prices in pence. Add once, then double. Check the total is at most 220p.","task":"Sketch a different pair of identical bowls. Use one item from each group. Show one-bowl cost, double it and calculate what remains from £2.20.","start":"Show £2.20 in pence. Estimate half of the total. What can one bowl cost at most?","deepen":"Change one ingredient to improve variety without breaking the budget. Show the price difference for two.","review":"Check that both bowls have the same portions. Exchange the cost line with a partner or recalculate in a different order.","question":"How much do two rice, bean and carrot bowls cost?","wrong":"95p","why":"One bowl costs 95p. The order asks for two equal servings."},"HOSP_LAUNCH_S1_W01_L1":{"subject":"Hospitality","title":"Four journeys to a table","aim":"Show how a guest gets food and drink in four different businesses.","cards":["Dining car · choose at a table, a server brings the meal","Kiosk · pay at the hatch, take the bag","Buffet · fill a plate from a shared counter","Hotel · order from a room, a tray arrives at the door"],"show":"At a counter the guest orders, pays and collects. I draw the handover at the counter because that is where the food changes hands.","help":"Draw two boxes first. Label who has the food in each.","task":"Make a four-frame travel guide. For each business show the order, the handover and a food or drink. Caption each final arrow.","start":"Draw two arrows for a snack from a machine. Who collects it?","deepen":"Change one service so a guest can stay seated. Explain which arrow moves and why.","review":"Cover the business names. Can a partner identify each service from the arrows alone? Repair one unclear caption.","question":"A guest fills a plate from a display. Which detail identifies self-service?","wrong":"A price is displayed","why":"A guest choosing and serving the food is the deciding clue. A price can appear in any service."},"HOSP_LAUNCH_S1_W01_L2":{"subject":"Hospitality","title":"Four menus, one carriage","aim":"Compare four food and drink offers and recommend an item for a small café car.","cards":["Counter · cold wrap and bottled water · £4","Dining room · hot bowl and tea · £6","Kiosk · fruit pot and juice · £3","Room tray · soup and hot drink · £5"],"show":"A mobile stall has no heater and needs a light snack. A cold fruit pot fits those needs. The price alone cannot tell me whether it fits the service.","help":"Cross out any offer above £4. Then check the remaining offers against the lunch brief.","task":"Create a four-row comparison. Record food, drink, service needs and cost. Recommend one pair for the carriage and explain why the closest alternative loses.","start":"Sort the menus by food type and drink type. Choose a symbol for food that needs heating.","deepen":"Change the brief to a light snack under £4. Show which evidence now changes your decision.","review":"Check that the recommendation covers a drink, the food type and a price. Replace a vague opinion with a menu detail.","question":"Which pair best matches the filling cold lunch brief?","wrong":"Hot bowl and tea","why":"The wrap is cold and the pair costs exactly £4. The bowl is hot and costs more."},"HUM_BUILD_S1_W01":{"subject":"Humanities","title":"A week in three moments","aim":"Put three events in order and use before and after.","cards":["Friday · the poster goes on display","Monday · the artist sketches a shape","Wednesday · the artist adds colour"],"show":"A maker folds a page, draws on it and then shows it. Drawing comes after folding and before showing.","help":"Copy one symbol per card. Try pencil, colour, wall. Point to them in order.","task":"Make a three-picture strip for this made-up week. Put a day under each picture. Tell the story using before and after.","start":"Show first, next and last with three fingers. Put the days in order.","deepen":"Tell the same story starting with the last picture. Use earlier to keep the order clear.","review":"Check your middle picture against both ends. Fix one time word if it points the wrong way.","question":"What happens just before the poster is displayed in this story?","wrong":"The artist starts a sketch","why":"Wednesday is the middle event. It comes before Friday and after Monday."},"HUM_LAUNCH_S1_W01":{"subject":"Humanities","title":"Why did a crisis spread?","aim":"Link long-term tensions to the immediate trigger of the First World War.","cards":["Before 1914 · rival powers built up forces and made alliances","June 1914 · an assassination triggered a crisis","July 1914 · demands, rejected terms and a declaration of war followed","Early August · mobilisation and further declarations widened the conflict"],"show":"Two rival groups already mistrust each other. A sudden dispute leads one to call for support. The dispute explains timing. The older mistrust helps explain the response.","help":"Start with mistrust. Continue with the crisis, the response and the effect. Use because once.","task":"Create a four-link account. Use one long-term tension, the trigger, a decision and a widening effect. Finish with why the trigger alone is an incomplete explanation.","start":"Sort three words into background and action. Use rivalry, mistrust and mobilisation. Explain one decision.","deepen":"Identify a point where an alternative decision might have changed the outcome. Make the uncertainty clear.","review":"Underline one cause and box the action it influenced. Replace any claim that every alliance automatically led to war.","question":"Which explains why the conflict widened?","wrong":"June came before July","why":"Dates establish sequence. Decisions and existing commitments help explain escalation."},"HUM_GROW_S1_W01":{"subject":"Humanities","title":"Votes and voices","aim":"Use dates to order events, calculate gaps and test a claim about causes.","cards":["1918 · some women gained the parliamentary vote","1832 · reform extended voting rights to more men","1928 · women and men could vote on equal terms","1838 · a charter called for wider political rights"],"show":"An event in 1880 came 15 years before one in 1895. Both were in the nineteenth century. The order alone does not establish a cause.","help":"Order the two dates starting 18 first. Use later year minus earlier year for each gap.","task":"Draw a British voting rights timeline with all four dates. Mark both centuries and calculate each gap. Explain why the 1838 demand cannot have caused the 1832 reform.","start":"Place 1900 and 1901 on opposite sides of a century boundary. Which begins the twentieth century?","deepen":"Explain what additional evidence could support a claim that a campaign influenced a later reform.","review":"Check for gaps of 6, 80 and 10 years. Mark uneven spacing if your line is only a sequence rather than a scale.","question":"Which gap is correct?","wrong":"1832 to 1838 is eight years","why":"1928 minus 1918 is 10. The earlier gap is six years."},"ICT_LAUNCH_S1_W01":{"subject":"ICT","title":"Which shelf needs attention?","aim":"Sort stock records and use the result to give a precise instruction.","cards":["Shelf C · clips · 18","Shelf A · pens · 5","Shelf D · pads · 12","Shelf B · tape · 3"],"show":"A row says shelf F, folders, 4. When the count moves to the top, the shelf and item must travel with it. I check the row against the original slip.","help":"Copy each row onto a strip. Move the strips as whole pieces before writing the table.","task":"Show the sorted table. Write a two-line restock message for the two lowest counts. Give the item, shelf and count. Check each against the slips.","start":"Make three headings for a stock grid. Point along one row to show a complete record.","deepen":"A delivery adds 10 rolls of tape. Repeat the sort and explain how the first two instructions change.","review":"Touch each original count and trace across its new row. Correct any item that lost its shelf.","question":"What is the first complete record after sorting?","wrong":"Shelf C, clips, 3","why":"Three belongs to the tape on B. Moving the count alone breaks the record."},"PSHE_GROW_S1_W01":{"subject":"PSHE","title":"Notice the first clue","aim":"Use a fictional situation to plan a calm next action.","cards":["Before · the maker is following a drawing","Change · several requests come at once","Clue · the maker grips the pencil and goes quiet","Choice · pause or ask for one instruction"],"show":"A traveller checks the clock three times after a delay. I can see the checking. They might be worried, but I cannot tell for certain.","help":"Choose one clue and one action from the cards. Finish the line, When this happens, the maker could…","task":"Create a three-part plan for the maker. Show a possible trigger, a visible clue and a helpful pause. Add how to return to one small task or ask for support.","start":"Find the difference between a body clue and a guess about a feeling. Point or pass.","deepen":"Give a second possible interpretation and a check that leaves the character in control.","review":"Remove any claim that guesses a feeling as fact. Add a way to ask a trusted adult for help if the problem continues.","question":"What can we say for certain?","wrong":"The maker is angry","why":"A tight grip is visible. Different feelings can look similar."},"BUILD_RE_S1_W01":{"subject":"RE","title":"Where is the care?","aim":"Find an act of care in a story and show how it helps.","cards":["A traveller is hurt and left alone","Two people see the traveller and pass by","Someone from another community stops to help","The helper finds a safe place for the traveller to rest"],"show":"In a short story a stranger carries a heavy bag for someone. Carrying is the action. A lighter load is the effect.","help":"Begin with the hurt traveller. Point to the helper. Show where the traveller can rest.","task":"Draw or tell the story in three moments. Mark the need, the action and the difference it made. Finish with what the story might teach about neighbours.","start":"Choose an action from the story and show it with your hands. A quiet pointing choice is fine.","deepen":"Explain why the helper coming from another community might matter to a listener.","review":"Check that your middle picture shows an action. Add an arrow to the change it caused.","question":"Which clue shows practical care?","wrong":"The path is long","why":"The place to rest meets a need. A long path describes the setting."},"GROW_RE_S1_W01":{"subject":"RE","title":"When a plan changes","aim":"Explain how a belief or value could guide a response to change.","cards":["Plan · an outdoor garden gathering","Change · heavy rain closes the outdoor space","View A · caring for neighbours matters in a Christian tradition","View B · humanists can use reason and care for others to guide decisions"],"show":"A group values welcoming others. When a venue closes, it could move an activity indoors so more people can join. A value can guide the response without removing the problem.","help":"Try, Someone who values … could … because … . One limit is …","task":"Choose a view on the cards. Explain a possible action, who it helps and one limit. Give another response that could fit the same value. Use the fictional event only.","start":"Separate a belief, an action and a result. Try kindness, offering shelter and people staying dry.","deepen":"Compare two different reasons for choosing the same action. Identify what extra information would help decide.","review":"Check the chain from value to action to effect. Soften any sweeping claim about an entire community.","question":"Which statement leaves room for different choices?","wrong":"Everyone who shares a belief must act alike","why":"The word could connects a value with one possible response without speaking for everyone."},"RSE_LAUNCH_S1_W01":{"subject":"RSE","title":"Reading the pattern","aim":"Use fictional clues over time to choose an early support step.","cards":["Log A · one busy evening and a late finish","Log A · rest and usual routine return the next day","Log B · repeated late work, less sleep and low mood","Log B · usual activities are getting harder"],"show":"A person is tired after a late trip and feels rested the next day. That tells me about a short period. It cannot tell me everything about their wellbeing.","help":"Use A changed for … . B continued … . One person they could approach is … . You may point or pass.","task":"Create a two-line comparison using one clue from each log. Suggest two routine anchors for B, such as a work stopping point and a planned check-in with a trusted adult. Keep the case invented.","start":"Sort the phrases one evening, repeated and harder to join in. Which describe duration and which describe impact?","deepen":"Explain what these logs cannot tell you. Add an open question that would give the person a choice about help.","review":"Check that your plan offers support now, makes no diagnosis and avoids asking anyone to share personal experiences.","question":"Which clue gives the strongest reason to offer support early in B?","wrong":"A single busy evening","why":"Repetition and impact matter together. A short log cannot establish a diagnosis."},"RSHE_BUILD_S1_W01":{"subject":"RSHE","title":"A choice that counts","aim":"Tell respect from pressure in a made-up friendship.","cards":["One person wants to sit out a game","A friend offers a quiet seat and accepts the answer","Another person keeps asking and threatens to leave them out","A trusted adult is available"],"show":"Someone says they do not want to share a drawing. A friend says fine and changes the subject. Accepting the answer shows respect.","help":"Choose between accepts and pressures. Point to the action that gave you the clue.","task":"Make two speech bubbles for the story. Show one respectful response and one warning sign. Add how the character could step away and ask a trusted adult for help. Passing is fine.","start":"Point to the words that show a decision. Show a pause with an open hand if you prefer.","deepen":"A person apologises and then repeats the threat. Explain why the repeated action matters.","review":"Check that your answer uses the fictional situation only. A character can ask for help without confronting anyone.","question":"Which response respects a choice?","wrong":"Do it or you are out","why":"Accepting an answer leaves the choice with that person. A threat creates pressure."},"SCI_BUILD_S1_W01_P1":{"subject":"Science","title":"A shell in stone","aim":"Order the steps that can turn a buried shell into a fossil.","cards":["A shell settles on a muddy bed","More sediment covers the shell","Pressure and minerals help turn sediment into rock","Waves wear away rock and expose the fossil"],"show":"A leaf falls into mud. More mud covers it. A mark can stay as the mud becomes rock. A fossil can form even if the leaf is gone.","help":"Draw the same shell in each box. Change the layers around it.","task":"Draw four boxes from shell to visible fossil. Use arrows and the words cover, rock and uncover. Add one clue a fossil collector could record from a picture.","start":"Draw three thin layers. Mark the oldest one if the layers have stayed the right way up.","deepen":"Explain why a fossil can be much older than the day it becomes visible.","review":"Point to burial and then erosion. Fix an arrow if those stages appear in the wrong order.","question":"What can expose a fossil after it forms?","wrong":"New mud covering it","why":"Erosion removes material. Burial adds a cover and can help preserve remains."},"SCI_BUILD_S1_W01_P2":{"subject":"Science","title":"A track or a shell?","aim":"Tell a body fossil from a trace and distinguish a mould from a cast.","cards":["Specimen A · a preserved piece of shell","Specimen B · a track left in mud","Specimen C · a hollow in rock where a shell once lay","Specimen D · material fills that hollow and hardens"],"show":"An ancient footprint shows what an animal did. It is a trace. A preserved tooth was part of the animal. It is a body fossil.","help":"Match the track and shell first. A mould is a hollow. A cast fills the hollow.","task":"Make four museum labels from the cards. Use body, trace, mould and cast. Add one observation a fossil collector should record about the layer around a find.","start":"Trace a fingertip around an imaginary shell. Point to the inside and the outside of its shape.","deepen":"Explain why body or trace describes what is preserved, while mould or cast describes how a shape is preserved.","review":"Swap the hollow and filled labels on purpose. Point to the clue that lets you put them back.","question":"Which specimen shows an activity?","wrong":"A, the shell piece","why":"The track records movement. The shell was part of the animal."},"SCI_LAUNCH_S1_W01_L1":{"subject":"Science","title":"How a trait spreads","aim":"Connect inherited variation, survival and reproduction to a population change.","cards":["Start · some beetles have dark shells and some have pale shells","Habitat · dark bark makes dark beetles harder for birds to see","Inheritance · shell shade can pass to offspring","Evidence · more dark beetles survive to reproduce"],"show":"In a windy habitat, some plants inherit shorter stems. If fewer short stems break, more short plants may set seed. After many generations the proportion with short stems may rise.","help":"Begin with two shell colours. Use hidden, survives, offspring and generations as stepping stones.","task":"Build a five-arrow explanation from variation to a higher proportion of dark shells. Use the habitat and evidence cards. Add one limit to this model.","start":"Make two headings, one beetle and many generations. Where does a change in the proportion belong?","deepen":"Change the background to pale bark. Predict a possible reversal and state what else you would need to know.","review":"Read the chain backwards. Mark the link that needs inheritance. Replace any suggestion that an animal chooses its traits.","question":"What can make the inherited dark trait more common?","wrong":"Each beetle chooses to darken","why":"The population changes through differences in reproductive success. The useful shade already varies."},"SCI_LAUNCH_S1_W01_L2":{"subject":"Science","title":"What the counts show","aim":"Compare population data and separate a measured change from a possible cause.","cards":["Survey A · generation 1 · 8 dark beetles in 40","Survey B · generation 5 · 20 dark beetles in 40","Survey C · generation 9 · 36 dark beetles in 60","Field note · the bark became darker"],"show":"For a new sample, 18 dark beetles out of 30 gives 60%. That is an observation. A suggestion about why the beetles were hard to see is an explanation to test.","help":"For each survey divide the dark count by the total and multiply by 100. Keep the generation on the horizontal axis.","task":"Plot the three proportions against generation. State the change from A to C in percentage points. Suggest a possible explanation using the field note and identify missing evidence.","start":"Convert 10 out of 50 to a percentage. Show the numerator and denominator.","deepen":"Explain why 36 compared with 20 overstates the relative change. Suggest a fair repeat sample.","review":"Check your points are 20%, 50% and 60%. The change from A to C is 40 percentage points. Mark the sentence that remains a hypothesis.","question":"Which statement describes an observation?","wrong":"Dark beetles rose because birds missed them","why":"The percentages come from the survey. There are no bird observations in these records."},"SCI_LAUNCH_S1_W01_L3":{"subject":"Science","title":"Repair the explanation","aim":"Build a five-link explanation of natural selection and state a limit of the evidence.","cards":["A · two inherited wing patterns are present before the habitat changes","B · on pale ground, spotted insects are easier to see","C · plain insects leave more surviving offspring on average","D · over many generations the plain pattern rises from 30% to 65%"],"show":"In a model population some plants already flower earlier. If early flowering is inherited and those plants leave more seed, early flowering can become more common over generations.","help":"Use one card letter under each link. Finish with a change in the proportion and include both percentages.","task":"Draw a chain of variation, environmental pressure, reproductive difference, inheritance and population change. Cite A to D. Correct the claim that all insects changed and add one limit.","start":"Repair this claim, Each insect decided to change its pattern. Which card challenges it?","deepen":"Ask whether migration could also change the proportion. Describe one extra observation that would test that alternative.","review":"Count five linked steps and check the difference is 35 percentage points. Mark where the model goes beyond direct evidence.","question":"Which link is essential to the proposed explanation?","wrong":"Individuals learn a new wing pattern","why":"The trait needs to be passed to offspring for selection on that trait to explain a change across generations."},"SCI_GROW_S1_W01_P1":{"subject":"Science","title":"Two tests, two properties","aim":"Use fair test results to compare scratch hardness and electrical conductivity.","cards":["Strip A · scratched, lamp off","Strip B · no scratch, lamp on","Strip C · scratched, lamp on","Each trial · same point and force, same working test circuit"],"show":"Two samples meet the same point with equal force. One shows a line and one stays smooth. The smooth sample resists this scratch better. Its electrical result is still unknown.","help":"Use two headings, mark and lamp. Tick each requirement separately.","task":"Complete the two-property table. A maker wants a strip that lights the lamp and resists the point. Recommend one using both results. Sketch a fair repeat.","start":"Sketch a table with one column per test. What would make a scratch comparison unfair?","deepen":"Give a reason why a lamp might stay dark even with a conductor. Propose a control check.","review":"Try to disprove your choice with the third strip. Keep or edit your reason using a result.","question":"Which pair lets you compare scratch results while both conduct in this test?","wrong":"A and B","why":"B and C both light the lamp. A and B change both properties at once."},"SCI_GROW_S1_W01_P2":{"subject":"Science","title":"Choose a material that fits","aim":"Combine three test results to judge a material against a brief.","cards":["P · resists the mark, conducts, does not dissolve","Q · resists the mark, does not conduct, does not dissolve","R · marks easily, does not conduct, dissolves","Brief · a hard, insulating label that stays intact in water"],"show":"For a different brief I need a conductor that stays solid in water. I keep P after the electrical test and check its water result before recommending it.","help":"Give each requirement a tick or cross. A choice must have three ticks.","task":"Draw a three-column test grid for P, Q and R. Recommend a label. Give a test result that rules out each other option. Add a fair way to repeat the water test.","start":"Plan a fair comparison using equal masses of sample. What should stay the same about the water?","deepen":"Explain why a short test cannot prove how a label will behave over a year. Suggest one further comparison.","review":"Read the brief against each result, one word at a time. Check that dissolving and melting have separate meanings.","question":"Which material meets all three label tests?","wrong":"P","why":"P conducts. Q resists the mark, insulates in this test and stays undissolved."},"VOC_BUILD_S1_W01":{"subject":"Vocational","title":"Folder or tray?","aim":"Choose a holder for two sheets and explain a practical trade-off.","cards":["Job · keep two sheets together","Move · slide the holder across a clear table","Find · take the top sheet out again","Options · a folder with a flap or a low open tray"],"show":"A closed box keeps cards together on a short move. The lid adds a step when I need the top card. One good result can come with a drawback.","help":"Point to the strongest result in your grid. Try, I choose … because … . The drawback is …","task":"Test or model both holders. Give each a result for keeping, sliding and finding. Choose one for frequent moves. State one reason and one cost of your choice.","start":"List three actions, keep, slide and find. Make a simple tick grid.","deepen":"Change the job to frequent access with no moving. Use the same results to reconsider your choice.","review":"Separate what you observed from what you predicted. Mark a result that supports your reason.","question":"Which comparison is fairer?","wrong":"Move only the tray and leave the folder still","why":"Both holders need to face the same job for a useful comparison."}};
+  var selectedPublicCode='', splitterSource='', generatedPrompt='', requestCode='';
+  function selectedLesson(code){
+    return typeof code==='string'&&Object.hasOwn(REVIEWED,code)?REVIEWED[code]:null;
+  }
+  function cleanTime(){
+    var t=$('timeSelect').value;
+    return ['3 minutes','5 minutes','10 minutes','15 minutes','20 minutes','35 minutes'].includes(t)?t:'10 minutes';
+  }
+  function cleanTier(){
+    return TIER_LEVELS.includes($('tierSelect').value)?$('tierSelect').value:'Independent';
+  }
+  function promptSource(){
+    var lesson=selectedLesson(selectedPublicCode);
+    if(!lesson){
+      var slot=currentSlot();
+      return ['Timetable lesson · '+slot.code+' · '+slot.subject,
+        'No reviewed example is selected. Ask for any missing teaching material before assuming a particular topic.'];
+    }
+    return [
+      'Lesson · '+lesson.title,
+      'Shared objective · '+lesson.aim,
+      'Source material · '+lesson.cards.join(' / '),
+      'Worked example · '+lesson.show,
+      'Same core task · '+lesson.task,
+      'Check this misconception · '+lesson.question+' An incorrect choice is “'+lesson.wrong+'”.',
+      'Explanation · '+lesson.why,
+      'Success check · '+lesson.review
+    ];
+  }
+  function lessonLevels(lesson){
+    return {
+      Supported:[lesson.help,lesson.task,lesson.review],
+      Independent:[lesson.start,lesson.task,lesson.review],
+      Aspire:[lesson.task,lesson.deepen,lesson.review]
+    };
+  }
+  function localSlips(code){
+    var lesson=selectedLesson(code);
+    if(!lesson)return null;
+    var levels=lessonLevels(lesson),lines=['Title: '+lesson.title],tiers={};
+    TIER_LEVELS.forEach(function(tier){
+      var steps=levels[tier];
+      lines.push(tier+':');
+      steps.forEach(function(step,i){lines.push((i+1)+'. '+step);});
+      lines.push('Done when: '+lesson.aim);
+      tiers[tier]={steps:steps,doneWhen:lesson.aim};
+    });
+    return {text:lines.join('\n'),sheet:{topic:code+' · '+lesson.subject,title:lesson.title,tiers:tiers}};
+  }
+  function displayReviewed(){
+    var code=selectedPublicCode,lesson=selectedLesson(code);
+    $('reviewedDetail').hidden=$('reviewedActive').hidden=!lesson;
+    $('reviewedLink').removeAttribute('href');
+    if(!lesson)return;
+    $('reviewedActive').textContent='Prompt lesson · '+lesson.title+' · '+code;
+    $('reviewedAim').textContent=lesson.aim;
+    $('reviewedExample').textContent=lesson.show;
+    $('reviewedError').textContent=lesson.question+' Incorrect choice · '+lesson.wrong;
+    $('reviewedWhy').textContent=lesson.why;
+    $('reviewedLink').href='https://madebymatt.uk/spring-1/?lesson='+encodeURIComponent(code);
+    var facts=$('reviewedFacts'),levels=$('reviewedLevels');
+    facts.replaceChildren();levels.replaceChildren();
+    function line(parent,tag,text){var item=document.createElement(tag);item.textContent=text;parent.appendChild(item);return item;}
+    lesson.cards.forEach(function(x){line(facts,'li',x);});
+    var variants=lessonLevels(lesson);
+    TIER_LEVELS.forEach(function(name){
+      line(levels,'h3',name);
+      var list=line(levels,'ol','');
+      variants[name].forEach(function(x){line(list,'li',x);});
+    });
+  }
+  function refreshReviewedChoice(){
+    var slot=currentSlot(),match=selectedLesson(slot.code);
+    selectedPublicCode='';$('reviewedCode').value='';displayReviewed();
+    $('reviewedHint').textContent=match?'Timetable suggestion · '+match.title+'. Check the taught lesson before choosing.':
+      'Choose a reviewed lesson to use its public examples. This leaves the timetable unchanged.';
+  }
+  function prepareReviewed(){
+    var select=$('reviewedCode');
+    Object.keys(REVIEWED).forEach(function(code){
+      var o=document.createElement('option'),lesson=REVIEWED[code];
+      o.value=code;o.textContent=lesson.subject+' · '+lesson.title+' · '+code;
+      select.appendChild(o);
+    });
+    refreshReviewedChoice();
+    select.addEventListener('change',function(){
+      selectedPublicCode=selectedLesson(select.value)?select.value:'';
+      displayReviewed();
+      selectChip(activeChip,false,true);
+      setStatus('promptStatus','Preview updated. Review the exact text before copying.','');
+    });
+    $('reviewedMake').addEventListener('click',function(){
+      var generated=localSlips(selectedPublicCode);
+      if(!generated)return;
+      var existing=$('replyInput').value.trim();
+      if(existing&&existing!==generated.text&&!window.confirm('Replace the current slip draft with the three public examples?'))return;
+      splitterSource=selectedPublicCode;
+      $('replyInput').value=generated.text;
+      showAllSections=false;applyStudioTab('slip');applySlipMode('splitter');
+      setStatus('slipStatus','Three slips ready. Check the print preview and show the source material alongside them.','ok');
+      $('printSlipBtn').focus();
+    });
+    $('reviewedPreview').addEventListener('click',previewLevels);
+    $('reviewedEdits').addEventListener('change',syncExactPreview);
+  }
+  function previewLevels(){
+    selectChip('splitter',false,true);
+    showAllSections=false;applyStudioTab('prompts');
+    setStatus('promptStatus','Three levels ready to review. Copy only after checking the exact text.','');
+    $('exactCopyPreview').focus();
+  }
   function buildChipPrompt(chipKey){
-    var slot = currentSlot();
-    var tier = $('tierSelect').value || 'Independent';
-    var timeAvail = $('timeSelect').value || '10 minutes';
-    var pupilVal = $('pupilSelect').value;
-    var tMap = slotTallyMap(slot);
-    var tallyLine = tallySummaryText(tMap);
-    var counts = tallyCountsForMap(tMap);
-
-    if (chipKey === 'starter'){
-      var classGroup = slot.path === 'ALL' ? (slot.effPath || 'ALL') : slot.path;
-      var starterLines = [
-        'Request type: Starter for next lesson',
-        'Lesson code: ' + slot.code + ' (' + slot.subject + ')',
-        'Target: Class (' + classGroup + ')',
-        'Tier: ' + tier,
-        'Pupil age range: 14 to 16',
-        'Time available: 3 minutes',
-        'Adaptation tags: Calm retrieval check',
-        'Tally state: ' + counts.nearly + ' partly, ' + counts.again + ' not yet (' + tallyLine + ')',
-        '',
-        'Write a calm three-minute retrieval starter for the next ' + slot.subject + ' lesson following ' + slot.code + ' at the ' + tier + ' tier (ages 14 to 16, 3 minutes). Revisit and check the key idea where ' + (counts.nearly + counts.again) + ' pupils recorded Partly or Not yet, with short clear lines and no heavy copying.',
-        '',
-        'Use plain UK English and pupil codes only (never any person name). Reply in this exact shape:',
-        'Title: <clear short starter title>',
-        '1. <retrieval check one — one instruction on one line>',
-        '2. <retrieval check two — one instruction on one line>',
-        '3. <quick self-check step — one instruction on one line>',
-        'Done when: <one concrete 3-minute check line at the foot>'
-      ];
-      return redact(starterLines.join('\n'));
-    }
-
-    var targetCode = pupilVal === 'group' ? ('Group (' + tier + ')') : ('Pupil ' + (+pupilVal));
-    var pupilTally = (pupilVal !== 'group' && tMap[+pupilVal]) ? TALLY_WORDS[tMap[+pupilVal]] : '';
-    var adaptList = pupilVal !== 'group' ? pupilAdaptTags(+pupilVal) : [];
-
-    var lines = [
-      'Request type: ' + (CHIP_META[chipKey] ? CHIP_META[chipKey].label : 'Classroom task'),
-      'Lesson code: ' + slot.code + ' (' + slot.subject + ')',
-      'Target: ' + targetCode,
-      'Tier: ' + tier,
-      'Pupil age range: 14 to 16',
-      'Time available: ' + timeAvail,
-      'Adaptation tags: ' + (adaptList.length ? adaptList.join('; ') : 'None set'),
-      'Tally state: ' + (pupilTally ? (targetCode + ' — ' + pupilTally + ' (class: ' + tallyLine + ')') : tallyLine),
-      ''
-    ];
-
-    if (chipKey === 'stretch'){
-      lines.push('Create a calm stretch task for ' + targetCode + ' on ' + slot.code + ' (' + slot.subject + ') pitched at the ' + tier + ' tier for ages 14 to 16 in ' + timeAvail + '. Deepen thinking on today\'s core idea without adding long reading.');
-    } else if (chipKey === 'unstick'){
-      lines.push('Break the main task of ' + slot.code + ' (' + slot.subject + ') into smaller, low-overload micro-steps for ' + targetCode + ' at the ' + tier + ' tier (ages 14 to 16, ' + timeAvail + '). Keep sentences short and concrete, one action per step.');
-    } else if (chipKey === 'hinge'){
-      lines.push('Write a quick mid-lesson hinge check for ' + slot.code + ' (' + slot.subject + ') at the ' + tier + ' tier (ages 14 to 16, ' + timeAvail + ') so the teacher can spot the main misconception in under two minutes and pupils know what to fix.');
-    } else if (chipKey === 'extension'){
-      var pCode = pupilVal === 'group' ? ('Pupil ' + (+$('slipPupilSelect').value || 1)) : ('Pupil ' + (+pupilVal));
-      lines.push('Write a self-directed one-pupil extension desk slip for ' + pCode + ' on ' + slot.code + ' (' + slot.subject + ') at the ' + tier + ' tier (ages 14 to 16, ' + timeAvail + '). Make it achievable independently with zero extra teacher explanation.');
-    } else if (chipKey === 'upgrade'){
-      lines.push('Draft a calm upgrade spine for lesson file ' + slot.code + ' (' + slot.subject + ') at the ' + tier + ' tier (ages 14 to 16, ' + timeAvail + '), tightening the core pupil task into clear plain-English instructions and an independent completion check.');
-    } else if (chipKey === 'catchup'){
-      lines.push('Create a calm catch-up arrival task for ' + targetCode + ' joining or catching up on ' + slot.code + ' (' + slot.subject + ') at the ' + tier + ' tier (ages 14 to 16, ' + timeAvail + '), needing no prior board talk to begin.');
-    }
-
-    lines.push('');
-    lines.push('Use plain UK English and pupil codes only (never any person name). Reply in this exact shape:');
-    lines.push('Title: <clear short title>');
-    lines.push('1. <step one — one instruction on one line>');
-    lines.push('2. <step two — one instruction on one line>');
-    lines.push('3. <step three — one instruction on one line>');
-    lines.push('Done when: <one concrete check line at the foot>');
-
-    return redact(lines.join('\n'));
+    if(chipKey==='splitter')return buildThreeTierSplitterPrompt();
+    var requests={
+      starter:'Make a short, low-pressure retrieval starter using one fresh example.',
+      stretch:'Deepen the same task by asking for one reason. Keep the reading short.',
+      unstick:'Break the task into small steps with one optional cue at a time.',
+      hinge:'Ask a two-choice question that reveals the misconception. Include one step to try again.',
+      extension:'Create a self-directed desk task that can be started without a further explanation.',
+      upgrade:'Improve the lesson instructions and keep the success check aligned to the same objective.',
+      catchup:'Make a joining slip with a worked step and a way to return to the shared task.'
+    };
+    return promptSource().concat([
+      '',Object.hasOwn(requests,chipKey)?requests[chipKey]:requests.stretch,
+      'For ages 14 to 16 · '+cleanTier()+' · '+cleanTime()+'. Use plain UK English. Use invented examples only. Omit personal details.',
+      'Use this reply format.',
+      'Title: <short title>',
+      '1. <one action>',
+      '2. <one action>',
+      '3. <one action>',
+      'Done when: <one observable success check>'
+    ]).join('\n');
   }
-
   function buildThreeTierSplitterPrompt(){
-    var slot = currentSlot();
-    var timeAvail = $('timeSelect').value || '10 minutes';
-    var lines = [
-      'Request type: Three-tier A4 slip splitter',
-      'Lesson code: ' + slot.code + ' (' + slot.subject + ')',
-      'Levels: Supported, Independent, Aspire',
-      'Pupil age range: 14 to 16',
-      'Time available: ' + timeAvail,
-      '',
-      'Write ONE shared classroom task for ' + slot.code + ' (' + slot.subject + ') in ' + timeAvail + ' (ages 14 to 16) split into three versions — Supported, Independent, Aspire — with the exact same Title and topic so no pupil is singled out. Include no pupil codes or names.',
-      '',
-      'Reply in this exact shape:',
-      'Title: <shared short title>',
-      'Supported:',
-      '1. <step one>',
-      '2. <step two>',
-      '3. <step three>',
-      'Done when: <check line>',
-      'Independent:',
-      '1. <step one>',
-      '2. <step two>',
-      '3. <step three>',
-      'Done when: <check line>',
-      'Aspire:',
-      '1. <step one>',
-      '2. <step two>',
-      '3. <step three>',
-      'Done when: <check line>'
-    ];
-    return redact(lines.join('\n'));
+    var lines=promptSource().concat(['',
+      'Create three versions of one task for ages 14 to 16 in '+cleanTime()+'. Use plain UK English and no personal information.',
+      'Keep the objective, core task and final check identical in all three versions.',
+      'Supported gives one worked step and a cue. Independent allows an unaided first try. Aspire asks for a fresh example with a reason.',
+      'Keep each step under 120 characters. Reply in this exact shape:',
+      'Title: <shared short title>'
+    ]);
+    TIER_LEVELS.forEach(function(name){lines.push(name+':','1. <one action>','2. <same task>','3. <one action>','Done when: <same success check>');});
+    return lines.join('\n');
   }
-
+  function setGenerated(text){
+    generatedPrompt=text;
+    $('promptInput').value=text;
+    syncExactPreview();
+  }
+  // Handwritten additions get a separate preview. The generated lesson text never reads the roster.
+  function outgoingText(text){
+    var value=String(text||'').trim();
+    if(value===generatedPrompt)return value;
+    return redact(value)
+      .replace(/\b(?:Pupil\s*|P)0*\d{1,3}\b/gi,'[learner]')
+      .replace(/\b[\w.+-]+@[\w.-]+\.[a-z]{2,}\b/gi,'[address]')
+      .replace(/(?:\+?\d[ ()-]*){9,}/g,'[number]')
+      .replace(/^\s*(?:Tally state|Adaptation tags|Pupil history)\s*:.*$/gim,'[private line removed]');
+  }
   function syncExactPreview(){
-    var clean = redact($('promptInput').value.trim());
-    $('exactCopyPreview').textContent = clean;
-    $('charCount').textContent = clean.length + ' chars';
+    var raw=$('promptInput').value,clean=outgoingText(raw),custom=raw.trim()!==generatedPrompt;
+    if(!custom||$('exactCopyPreview').textContent!==clean)$('reviewedEdits').checked=false;
+    $('reviewedEditsLabel').hidden=!custom;
+    $('exactCopyPreview').textContent=clean;
+    $('charCount').textContent=clean.length+' chars';
+    $('copyPromptBtn').disabled=!clean||(custom&&!$('reviewedEdits').checked);
     return clean;
   }
+  // REVIEWED_LESSONS_END
 
   function setStatus(id, msg, cls){
     var node = $(id);
@@ -1912,15 +2018,16 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
   }
 
   function copyTextImmediate(text, statusTargetId, statusMessage){
-    var clean = redact(String(text || '').trim());
+    var clean = String(text || '').trim();
     if (!clean){
       setStatus(statusTargetId || 'promptStatus', 'Write or choose a prompt chip first.', 'warn');
       return;
     }
     var syncCopied = execCommandCopyFallback(clean);
-    flashCopiedBadge();
+    if(syncCopied)flashCopiedBadge();
     if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function'){
       navigator.clipboard.writeText(clean).then(function(){
+        if(!syncCopied)flashCopiedBadge();
         setStatus(statusTargetId || 'promptStatus', statusMessage || 'Copied codes-only prompt to clipboard.', 'ok');
       }).catch(function(){
         if (syncCopied){
@@ -1936,9 +2043,10 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
     }
   }
 
-  function copyExactPrompt(reasonLabel){
-    var exact = syncExactPreview();
-    copyTextImmediate(exact, 'promptStatus', (reasonLabel || 'Copied') + ' — exact codes-only prompt is on the clipboard.');
+  function copyExactPrompt(){
+    var before=$('exactCopyPreview').textContent,exact=syncExactPreview();
+    if(before!==exact||$('copyPromptBtn').disabled){setStatus('promptStatus','The preview changed. Review it before copying.','warn');return;}
+    copyTextImmediate(exact,'promptStatus','Copied the preview. Paste it when ready.');
   }
 
   // My assistants settings (mbm_assistants_v1): plain home page addresses only, zero query or fragment
@@ -1957,7 +2065,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
     if (!parsed.hostname){
       return { ok:false, error:'Include a valid host name in the address.' };
     }
-    var hadExtra = Boolean(parsed.search || parsed.hash || parsed.username || parsed.password);
+    var hadExtra = Boolean(parsed.pathname!=='/' || parsed.search || parsed.hash || parsed.username || parsed.password);
     parsed.username = '';
     parsed.password = '';
     parsed.search = '';
@@ -1965,7 +2073,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
     return {
       ok: true,
       empty: false,
-      url: parsed.origin + parsed.pathname,
+      url: parsed.origin + '/',
       stripped: hadExtra
     };
   }
@@ -2028,7 +2136,11 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
     row.replaceChildren();
     if (!list.length){
       emptyMsg.hidden = false;
-      emptyMsg.textContent = 'Add an assistant in settings';
+      emptyMsg.replaceChildren();
+      var home=document.createElement('a');
+      home.href='https://chatgpt.com/';home.rel='noopener noreferrer';home.target='_blank';
+      home.className='btn assistant-open-btn';home.textContent='Open ChatGPT';
+      emptyMsg.appendChild(home);
       row.hidden = true;
     } else {
       emptyMsg.hidden = true;
@@ -2073,7 +2185,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
     populateAssistantInputs(next);
     renderAssistantsBar();
     var msg = next.length
-      ? ('Saved ' + next.length + ' assistant button' + (next.length === 1 ? '' : 's') + ' on this device.' + (strippedAny ? ' Query/fragment removed to keep a plain address.' : ''))
+      ? ('Saved ' + next.length + ' assistant button' + (next.length === 1 ? '' : 's') + ' on this device.' + (strippedAny ? ' Saved the home address only.' : ''))
       : 'No assistants entered. Add an assistant in settings when ready.';
     setStatus('assistantsStatus', msg, 'ok');
   }
@@ -2156,6 +2268,8 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
   }
 
   function parseSplitterReply(rawText){
+    var draft=localSlips(splitterSource);
+    if(draft&&draft.text===String(rawText||'').trim())return draft.sheet;
     var scrubbed = redact(String(rawText || '').replace(/```[\s\S]*?```/g, function(block){
       return block.replace(/```[a-zA-Z]*\r?\n?/g, '');
     }));
@@ -2240,7 +2354,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
 
     return {
       title: finalTitle,
-      topic: slot.code + ' · ' + slot.subject,
+      topic: selectedLesson(splitterSource)?splitterSource+' · '+selectedLesson(splitterSource).subject:slot.code+' · '+slot.subject,
       tiers: outTiers
     };
   }
@@ -2425,10 +2539,10 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
       entry = {
         savedAt: new Date().toISOString().slice(0, 16).replace('T', ' '),
         mode: 'splitter',
-        lesson: redact(slot.code),
+        lesson: selectedLesson(splitterSource)?splitterSource:redact(slot.code),
         time: redact(timeAvail),
         title: splitData.title,
-        rawText: redact(raw)
+        rawText: localSlips(splitterSource)?.text===raw?raw:redact(raw)
       };
     } else {
       var parsed = parseSingleReply(raw);
@@ -2468,7 +2582,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
   }
 
   function saveRequestBoxFile(){
-    var t = redact($('req').value.trim());
+    var t = outgoingText($('req').value);
     if (!t){
       setStatus('msg', 'Type your request first.', 'warn');
       return;
@@ -2479,14 +2593,14 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
     var lines = [
       'Needed by: ' + redact($('when').value),
       'Lane: ' + redact(lane),
-      'Lesson: ' + redact(slot.code),
+      'Lesson: ' + (requestCode||redact(slot.code)),
       '',
       t
     ];
     var body = lines.join('\r\n').replace(/\r?\n/g, '\r\n') + '\r\n';
     var fname = 'request_' + now.toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.txt';
     downloadTextFile(fname, body);
-    $('req').value = '';
+    $('req').value = '';requestCode='';
     setStatus('msg', 'Saved. Put it in your synced folder: _INBOX \u203a Requests.', 'ok');
   }
 
@@ -2507,7 +2621,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
     renderSlotLine();
   }
 
-  function selectChip(chipKey, doCopy, keepCurrentTime){
+  function selectChip(chipKey, announce, keepCurrentTime){
     activeChip = chipKey;
     document.querySelectorAll('[data-chip]').forEach(function(b){
       b.setAttribute('aria-pressed', String(b.getAttribute('data-chip') === chipKey));
@@ -2527,20 +2641,11 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
       var autoPupil = pickHelpfulPupil(slot, preferred);
       $('pupilSelect').value = String(autoPupil);
       $('slipPupilSelect').value = String(autoPupil);
-      var groups = getCodedGroups();
-      var pPath = pupilPathway(autoPupil, groups);
-      if (pPath && PATH_TO_TIER[pPath]){
-        $('tierSelect').value = PATH_TO_TIER[pPath];
-      }
     }
     renderSlotLine();
-    var built = buildChipPrompt(chipKey);
-    $('promptInput').value = built;
-    syncExactPreview();
+    setGenerated(buildChipPrompt(chipKey));
     refreshSlipPreview(false);
-    if (doCopy){
-      copyExactPrompt(CHIP_META[chipKey].label);
-    }
+    if(announce)setStatus('promptStatus','Preview updated. Check the exact text, then tap Copy prompt.','');
   }
 
   // Event listeners
@@ -2567,6 +2672,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
 
   $('slotSelect').addEventListener('change', function(){
     applySlotDefaults(currentSlot(), false, null);
+    refreshReviewedChoice();
     if (activeChip === 'starter' && $('starterChipWrap').hidden){
       activeChip = 'stretch';
     }
@@ -2575,8 +2681,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
 
   $('tierSelect').addEventListener('change', function(){
     renderSlotLine();
-    $('promptInput').value = buildChipPrompt(activeChip);
-    syncExactPreview();
+    setGenerated(buildChipPrompt(activeChip));
     refreshSlipPreview(false);
   });
 
@@ -2585,22 +2690,15 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
     var v = $('pupilSelect').value;
     if (v !== 'group'){
       $('slipPupilSelect').value = v;
-      var groups = getCodedGroups();
-      var pPath = pupilPathway(+v, groups);
-      if (pPath && PATH_TO_TIER[pPath]){
-        $('tierSelect').value = PATH_TO_TIER[pPath];
-      }
     }
     renderSlotLine();
-    $('promptInput').value = buildChipPrompt(activeChip);
-    syncExactPreview();
+    setGenerated(buildChipPrompt(activeChip));
     refreshSlipPreview(false);
   });
 
   $('timeSelect').addEventListener('change', function(){
     renderSlotLine();
-    $('promptInput').value = buildChipPrompt(activeChip);
-    syncExactPreview();
+    setGenerated(buildChipPrompt(activeChip));
     refreshSlipPreview(false);
   });
 
@@ -2611,12 +2709,16 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
   });
 
   $('copyPromptBtn').addEventListener('click', function(){
-    copyExactPrompt('Copied');
+    copyExactPrompt();
   });
 
   $('goMakeSlipBtn').addEventListener('click', function(){
     showAllSections = false;
     applyStudioTab('slip');
+    if(activeChip==='splitter'){
+      if(!$('replyInput').value.trim())splitterSource=selectedPublicCode;
+      applySlipMode('splitter');
+    }
     $('replyInput').focus();
   });
 
@@ -2628,17 +2730,14 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
 
   $('promptInput').addEventListener('input', function(){
     syncExactPreview();
-    setStatus('promptStatus', 'Preview updated below. Tap Copy prompt when ready.', '');
+    setStatus('promptStatus', 'Check the preview below. Remove any personal details before copying.', '');
   });
 
   $('modeSingleBtn').addEventListener('click', function(){ applySlipMode('single'); });
   $('modeSplitterBtn').addEventListener('click', function(){ applySlipMode('splitter'); });
 
   $('copySplitterPromptBtn').addEventListener('click', function(){
-    var pText = buildThreeTierSplitterPrompt();
-    $('promptInput').value = pText;
-    syncExactPreview();
-    copyTextImmediate(pText, 'slipStatus', 'Copied 3-tier splitter prompt to clipboard.');
+    previewLevels();
   });
 
   $('slipPupilSelect').addEventListener('change', function(){ refreshSlipPreview(false); });
@@ -2659,6 +2758,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
     var list = loadSavedSlips();
     var rec = list[+($('savedSlipsSelect').value || 0)];
     if (!rec) return;
+    splitterSource=selectedLesson(rec.lesson)?rec.lesson:'';
     if (rec.mode === 'splitter'){
       applySlipMode('splitter');
       $('replyInput').value = rec.rawText || ('Title: ' + rec.title);
@@ -2683,6 +2783,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
 
   $('fillReqFromPromptBtn').addEventListener('click', function(){
     $('req').value = syncExactPreview();
+    requestCode=selectedPublicCode||currentSlot().code;
     setStatus('msg', 'Filled request box with current codes-only prompt.', 'ok');
   });
 
@@ -2703,11 +2804,11 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
   window.addEventListener('beforeprint', function(){
     if ($('req').value) $('req').value = redact($('req').value);
     if ($('promptInput').value){
-      $('promptInput').value = redact($('promptInput').value);
+      $('promptInput').value = outgoingText($('promptInput').value);
       syncExactPreview();
     }
     if ($('replyInput').value){
-      $('replyInput').value = redact($('replyInput').value);
+      if(localSlips(splitterSource)?.text!==$('replyInput').value)$('replyInput').value = redact($('replyInput').value);
     }
     refreshSlipPreview(false);
   });
@@ -2716,6 +2817,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
   applyBackLink();
   buildSlotOptions();
   applySlotDefaults(currentSlot(), false, navHandoff);
+  prepareReviewed();
   var initialAssistants = loadAssistants();
   populateAssistantInputs(initialAssistants);
   renderAssistantsBar();

@@ -834,6 +834,8 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
           <label for="bioStatusSelect">Status</label>
           <select id="bioStatusSelect">
             <option value="not done">not done</option>
+            <option value="partly">partly</option>
+            <option value="watched">watched</option>
             <option value="done in class">done in class</option>
             <option value="absent">absent</option>
             <option value="caught up">caught up</option>
@@ -856,7 +858,7 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
       </div>
     </div>
 
-    <p class="hint">Tap a status button to cycle: <strong>not done &rarr; done in class &rarr; absent &rarr; caught up &rarr; watched demo + own write-up</strong>. Tick <strong>In book</strong> when evidenced, or tap <strong>Date / edit</strong> to set a specific date.</p>
+    <p class="hint">Tap a practical status to edit the observation. Keep Partly and Watched open. Choose “watched demo + own write-up” only after seeing the learner’s own work. Mark <strong>In book</strong> separately when you see the evidence.</p>
     <div id="bioGridWrap"></div>
 
     <div class="panel">
@@ -1151,6 +1153,8 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
 
   var BIO_STATUS_CYCLE = [
     "not done",
+    "partly",
+    "watched",
     "done in class",
     "absent",
     "caught up",
@@ -2113,19 +2117,14 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
     var allAccountedAndRecorded = launchPupils.length > 0 && pracs.length > 0;
 
     pracs.forEach(function (cp) {
-      var anyDone = false;
+      var wholeGroup = launchPupils.length > 0;
       launchPupils.forEach(function (n) {
         var c = getBioCell(n, cp.id);
-        var completed = (c.status === "done in class" || c.status === "caught up" || c.status === "watched demo + own write-up");
-        if (completed) anyDone = true;
-        if (c.status === "not done") {
-          allAccountedAndRecorded = false;
-        } else if (completed && !c.inBook) {
-          allAccountedAndRecorded = false;
-        }
+        var completed = c.status === "done in class" || c.status === "caught up";
+        if (!completed) wholeGroup = false;
+        if (!completed || !c.inBook) allAccountedAndRecorded = false;
       });
-      if (anyDone) doneCount++;
-      else allAccountedAndRecorded = false;
+      if (wholeGroup) doneCount++;
     });
 
     return {
@@ -2494,7 +2493,7 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
   // --- TAB 2: BIOLOGY PRACTICALS ---
   function computePracLogMatches() {
     var pLog = readLS(KEYS.pracLog, []);
-    if (!Array.isArray(pLog) || !pLog.length) return { hasLog: false, matches: [] };
+    if (!Array.isArray(pLog) || !pLog.length) return { hasLog: false, matches: [], held: 0 };
     var kwMap = {
       "CP1.6": ["1.6", "microscop", "magnification", "slide"],
       "CP1.10": ["1.10", "enzyme", "amylase", "ph on enzyme"],
@@ -2505,51 +2504,59 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
       "CP8.11": ["8.11", "respiration", "respirometer"],
       "CP9.5": ["9.5", "quadrat", "transect", "fieldwork"]
     };
-    var matches = [];
+    var matches = [], held = 0, seen = new Set();
+    var observations = new Map([["Did it","done in class"],["Partly","partly"],["Watched","watched"],["Absent","absent"]]);
     pLog.forEach(function (r) {
       if (!r || typeof r !== "object") return;
       var pNumStr = parsePupilNumberKey(r.pupil);
-      if (!pNumStr) return;
+      if (!pNumStr || Number(pNumStr) > activeClassSize() || !observations.has(r.result)) { held++; return; }
       var hay = (String(r.practical || "") + " " + String(r.lesson || "") + " " + String(r.subject || "")).toLowerCase();
-      var matchedCp = null;
+      var exact = [], slot = [], topic = [];
       (BIO_AWARD.corePracticals || []).forEach(function (cp) {
-        if (matchedCp) return;
-        if (cp.sowSlot && hay.indexOf(cp.sowSlot.toLowerCase()) !== -1) {
-          matchedCp = cp;
-          return;
-        }
-        var kws = kwMap[cp.id] || [];
-        for (var i = 0; i < kws.length; i++) {
-          if (hay.indexOf(kws[i]) !== -1) {
-            matchedCp = cp;
-            break;
-          }
-        }
+        var terms = hay.split(/[^a-z0-9.]+/).map(function (t) { return t.replace(/[.]+$/, ""); });
+        if (terms.includes(cp.id.toLowerCase())) exact.push(cp);
+        if (cp.sowSlot && hay.indexOf(cp.sowSlot.toLowerCase()) !== -1) slot.push(cp);
+        if ((kwMap[cp.id] || []).some(function (kw) {
+          if (/^\d/.test(kw)) return terms.includes(kw);
+          return hay.indexOf(kw) !== -1;
+        })) topic.push(cp);
       });
-      if (!matchedCp) return;
-      var mappedStatus = "done in class";
-      if (r.result === "Absent") mappedStatus = "absent";
-      else if (r.result === "Watched") mappedStatus = "watched demo + own write-up";
+      var choices = exact.length ? exact : topic;
+      // A timetable week alone does not identify a practical. Hold ambiguity for a manual check.
+      if (choices.length !== 1 || (!exact.length && slot.length && slot.indexOf(choices[0]) < 0)) { held++; return; }
+      var matchedCp = choices[0], mappedStatus = observations.get(r.result);
+      var date = String(r.date || "");
+      if (date && (!/^\d{4}-\d\d-\d\d$/.test(date) || !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0,10) !== date)) { held++; return; }
       var cur = getBioCell(Number(pNumStr), matchedCp.id);
-      if (cur.status !== mappedStatus || (r.date && cur.date !== r.date)) {
-        matches.push({
-          pupil: Number(pNumStr),
-          cpId: matchedCp.id,
-          cpName: matchedCp.name,
-          oldStatus: cur.status,
-          newStatus: mappedStatus,
-          date: String(r.date || todayISO()).slice(0, 10)
-        });
-      }
+      if (cur.status === mappedStatus && (!date || cur.date === date)) return;
+      var fingerprint = JSON.stringify([pNumStr, matchedCp.id, mappedStatus, date]);
+      if (seen.has(fingerprint)) return;
+      seen.add(fingerprint);
+      matches.push({pupil:Number(pNumStr), cpId:matchedCp.id, cpName:matchedCp.name,
+        oldStatus:cur.status, oldDate:cur.date, oldInBook:cur.inBook, newStatus:mappedStatus, date:date});
     });
-    return { hasLog: true, matches: matches };
+    return {hasLog:true, matches:matches, held:held};
+  }
+
+  function preparePracticalChanges(selected, current) {
+    var keys = new Set(), changes = [];
+    for (var i=0; i<selected.length; i++) {
+      var m=selected[i], pk=String(m.pupil), key=pk+"|"+m.cpId;
+      if (keys.has(key)) return {error:"Choose one observation per pupil and practical."};
+      keys.add(key);
+      if (!current.some(function (r) { return JSON.stringify(r)===JSON.stringify(m); }))
+        return {error:"The log or record has changed. Open a fresh preview."};
+      // A previous record's evidence cannot establish the new observation.
+      changes.push({pk:pk, cpId:m.cpId, cell:{status:m.newStatus,date:m.date,inBook:false}});
+    }
+    return {changes:changes};
   }
 
   function renderBioTab() {
     var stats = calcBioClassStats();
     var sumLine = $("bioClassSummaryLine");
     sumLine.className = "status-banner " + (stats.statementReady ? "ok" : "warn");
-    sumLine.textContent = stats.doneCount + " of " + stats.totalPracticals + " practicals done by the class; statement ready: " + (stats.statementReady ? "yes" : "no");
+    sumLine.textContent = stats.doneCount + " of " + stats.totalPracticals + " practicals completed by the whole group. " + (stats.statementReady ? "Records ready for staff review." : "Check participation and book evidence.");
 
     $("bioHow").textContent = BIO_AWARD.how || "";
 
@@ -2572,6 +2579,7 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
     // Pull from practical log banner
     var logInfo = computePracLogMatches();
     $("bioPullWrap").hidden = !logInfo.hasLog;
+    $("bioPullPreview").hidden = true;
 
     // 8 Core Practical Cards
     var pcBox = $("bioPracCards");
@@ -2633,27 +2641,16 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
         var cls = "cell-btn";
         var sym = "○ ";
         if (c.status === "done in class" || c.status === "caught up") { cls += " has-val"; sym = "✓ "; }
-        else if (c.status === "watched demo + own write-up") { cls += " has-warn"; sym = "◐ "; }
+        else if (c.status === "partly" || c.status === "watched" || c.status === "watched demo + own write-up") { cls += " has-warn"; sym = "◐ "; }
         else if (c.status === "absent") { cls += " has-miss"; sym = "△ "; }
 
         var cycBtn = el("button", {
           type: "button",
           class: cls,
           "data-bio-cycle": n + ":" + cp.id,
-          "aria-label": "Cycle status for Pupil " + n + " " + cp.id + " (currently " + c.status + ")"
+          "aria-label":  "Edit status for Pupil " + n + " " + cp.id + " (currently " + c.status + ")"
         }, sym + c.status + (c.date ? " (" + c.date + ")" : ""));
-        cycBtn.onclick = function () {
-          var idx = BIO_STATUS_CYCLE.indexOf(c.status);
-          var nextStatus = BIO_STATUS_CYCLE[(idx + 1) % BIO_STATUS_CYCLE.length];
-          if (!state.bioPracticals[String(n)]) state.bioPracticals[String(n)] = {};
-          state.bioPracticals[String(n)][cp.id] = {
-            status: nextStatus,
-            date: nextStatus === "not done" ? "" : (c.date || todayISO()),
-            inBook: nextStatus === "not done" ? false : c.inBook
-          };
-          saveState();
-          renderBioTab();
-        };
+        cycBtn.onclick = function () { editBtn.click(); };
         td.appendChild(cycBtn);
 
         var bookId = "book_" + n + "_" + cp.id.replace(/\W/g, "_");
@@ -2665,8 +2662,8 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
           if (!state.bioPracticals[String(n)]) state.bioPracticals[String(n)] = {};
           var cur = getBioCell(n, cp.id);
           state.bioPracticals[String(n)][cp.id] = {
-            status: (this.checked && cur.status === "not done") ? "done in class" : cur.status,
-            date: cur.date || (this.checked ? todayISO() : ""),
+            status: cur.status,
+            date: cur.date,
             inBook: this.checked
           };
           saveState();
@@ -3501,21 +3498,23 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
     } else if (spec.kind === "bioClass") {
       var stats = calcBioClassStats();
       doc.appendChild(el("h2", { text: "GCSE Biology — Class Practical Science Statement Summary" }));
-      doc.appendChild(el("p", { text: "Date printed: " + datePrinted + " · " + stats.doneCount + " of " + stats.totalPracticals + " practicals done by the class · Statement ready: " + (stats.statementReady ? "YES" : "NO") }));
+      doc.appendChild(el("p", { text: "Date printed: " + datePrinted + " · " + stats.doneCount + " of " + stats.totalPracticals + " practicals completed by the whole group · Records ready for staff review: " + (stats.statementReady ? "YES" : "NO") }));
       var cTbl = el("table");
       cTbl.appendChild(el("thead", {}, [el("tr", {}, [
         el("th", { text: "Core practical" }),
         el("th", { text: "Planned week" }),
-        el("th", { text: "Completed / caught up / demo" }),
+        el("th", { text: "Completed / caught up" }),
+        el("th", { text: "Other observations to review" }),
         el("th", { text: "Absent (pending)" }),
         el("th", { text: "In book count" })
       ])]));
       var cBody = el("tbody");
       (BIO_AWARD.corePracticals || []).forEach(function (cp) {
-        var doneN = 0, absN = 0, bookN = 0;
+        var doneN = 0, absN = 0, bookN = 0, pendingN = 0;
         stats.launchPupils.forEach(function (pNum) {
           var cell = getBioCell(pNum, cp.id);
-          if (cell.status === "done in class" || cell.status === "caught up" || cell.status === "watched demo + own write-up") doneN++;
+          if (cell.status === "done in class" || cell.status === "caught up") doneN++;
+          else if (cell.status !== "absent") pendingN++;
           if (cell.status === "absent") absN++;
           if (cell.inBook) bookN++;
         });
@@ -3524,6 +3523,7 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
           el("td", { text: cp.id + " — " + cp.name }),
           el("td", { text: wKeys.length ? WEEK_BY_KEY[wKeys[0]].week : "no slot yet" }),
           el("td", { text: doneN + " / " + stats.launchPupils.length }),
+          el("td", { text: String(pendingN) }),
           el("td", { text: String(absN) }),
           el("td", { text: bookN + " / " + stats.launchPupils.length })
         ]));
@@ -3940,33 +3940,53 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
     box.hidden = false;
     box.textContent = "";
     var res = computePracLogMatches();
+    if (res.held) box.appendChild(el("p", {class:"small",text:res.held+" log row(s) unmatched or unclear. Check these manually."}));
     if (!res.matches.length) {
-      box.appendChild(el("p", { class: "small", text: "No new Biology core practical changes to pull (all matching entries are already recorded)." }));
+      box.appendChild(el("p", { class: "small", text: "No new unambiguous Biology observations to apply." }));
       return;
     }
-    box.appendChild(el("p", {}, [el("strong", { text: "Preview — " + res.matches.length + " matching practical log record(s) will update:" })]));
-    var ul = el("ul");
+    box.appendChild(el("p", {}, [el("strong", { text: "Select only the observations you have checked." })]));
+    box.appendChild(el("p", {class:"small",text:"Check the practical and date for each person. Replacing a record clears its book tick. Check the learner’s own evidence separately. Unticked records stay as they are."}));
+    var ul = el("ul"), options=[];
+    var savedAtPreview;
+    try { savedAtPreview=localStorage.getItem(STORE_KEY); }
+    catch (e) { box.appendChild(el("p",{text:"Cannot check local records. Nothing changed."})); return; }
+    var applyBtn = el("button", { type: "button", class: "primary", id: "btnApplyPracLog", text: "Apply checked observations" });
+    applyBtn.disabled=true;
     res.matches.forEach(function (m) {
-      ul.appendChild(el("li", { text: "Pupil " + m.pupil + " · " + m.cpId + ": " + m.oldStatus + " → " + m.newStatus + " (" + m.date + ")" }));
+      var check=el("input",{type:"checkbox"});
+      var label="Pupil "+m.pupil+" · "+m.cpId+" · "+m.cpName+" · "+m.oldStatus+(m.oldDate?" ("+m.oldDate+")":"")+(m.oldInBook?" · book tick":"")+" → "+m.newStatus+" ("+(m.date||"undated")+")";
+      ul.appendChild(el("li", {}, [el("label",{class:"check"},[check,el("span",{text:label})])]));
+      options.push({check:check,match:m});
+      check.onchange=function(){
+        var n=options.filter(function(o){return o.check.checked;}).length;
+        applyBtn.disabled=!n;
+        applyBtn.textContent=n?"Apply "+n+" checked observation(s)":"Apply checked observations";
+      };
     });
     box.appendChild(ul);
     var row = el("div", { class: "row" });
-    var applyBtn = el("button", { type: "button", class: "primary", id: "btnApplyPracLog", text: "Apply " + res.matches.length + " change(s)" });
     applyBtn.onclick = function () {
-      res.matches.forEach(function (m) {
-        var pk = String(m.pupil);
-        if (!state.bioPracticals[pk]) state.bioPracticals[pk] = {};
-        var old = getBioCell(m.pupil, m.cpId);
-        state.bioPracticals[pk][m.cpId] = {
-          status: m.newStatus,
-          date: m.date,
-          inBook: old.inBook
-        };
+      var selected=options.filter(function(o){return o.check.checked;}).map(function(o){return o.match;});
+      if (!selected.length) return;
+      var result=preparePracticalChanges(selected,computePracLogMatches().matches);
+      if (result.error) { announce(result.error,"warn"); return; }
+      var next=Object.assign({},state.bioPracticals);
+      result.changes.forEach(function(m){
+        next[m.pk]=Object.assign({},next[m.pk]||{});
+        next[m.pk][m.cpId]=m.cell;
       });
-      box.hidden = true;
-      saveState();
+      try {
+        if (localStorage.getItem(STORE_KEY)!==savedAtPreview) {
+          announce("Local records changed. Reload before reviewing this log.","warn");return;
+        }
+        localStorage.setItem(STORE_KEY,JSON.stringify(Object.assign({},state,{bioPracticals:next})));
+      } catch(e) { announce("Could not save the observations. Nothing applied.","warn");return; }
+      state.bioPracticals=next;
+      box.hidden=true;
+      updateFirstRunBanner();
       renderBioTab();
-      announce("Applied " + res.matches.length + " practical log record(s).", "ok");
+      announce("Applied "+selected.length+" checked observation(s). Review book evidence separately.","ok");
     };
     var cancelBtn = el("button", { type: "button", text: "Cancel" });
     cancelBtn.onclick = function () { box.hidden = true; };
