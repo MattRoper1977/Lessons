@@ -120,6 +120,10 @@ APPS_HUB_REVIEWED_WORDING_SHA256 = "a199b801acd0b9ec09a2c42309f857d02cc3e253e79b
 CATALOGUE_PINS = {
     "visible_body_sha256": "65c630ee60d2fac8a0392b7e1a7326acd5ad8d7f6b4de746838fd9ded04b93e8",
     "files": {
+        # Classroom routes and BUILD pack checks, 12 December 2026.
+        "hub-health.html": "4d2c16cd367c6ac86a5dd505e63ca57186adf85ae30dad1de084e0603d6d9161",
+        "BUILD_ASDAN/Autumn1_W1-W7_2026-27/SHA256SUMS.txt": "2adab33aa1576f91ad6769bf4551420a048bac22b9cddae6184b5c09f335b850",
+        "BUILD_ASDAN/Autumn1_W1-W7_2026-27/START_HERE.html": "a7b353fc28dc688b91cc34c48bd00352c66a18895ce33a7cdcc9c86450bfc5a6",
         "_sownb/CALENDAR_SPINE.json": "607ebb2e358b4c872de473444bdee1cd112677759af392e68137ecfb7023e489",
         "_sx3/SX3_PASSES_LEDGER.md": "5ea492a8cbc2d6f1108ceedeec6d0b80bc662467183f30e69850e7cfd2c0cc25",
         "tools/sx3/pre_ci_catalogue_sweep.sh": "9848b9e4e9ccab0bd8225d26d7ffa4683c59c249bff688f33c5d665671d9f818",
@@ -3637,11 +3641,11 @@ CATALOGUE_PINS = {
         "kits/class_tools/Class_names.html": "c49a82f1e057978c5d3d371138a47f0cf74c0c75cbe947e660eca89daa27cbee",
         "kits/class_tools/Class_record.html": "17c0a2fbd13d0b07cd6b2df2e6dfb768922c9bae6b045bc7839f9a90e27c26ba",
         "kits/class_tools/How_to_use.html": "d7752357380c632a86fb194ee24b46e39fb827daffbd433dbe733b1cca2f795f",
-        "kits/class_tools/My_tools.html": "5cabd66b88e74d379b777091c8e448830c482ca31a48a7c79375778b2bf4f33e",
+        "kits/class_tools/My_tools.html": "2ee244427216158cef08561f5f2f81f9ca7ac64860baf46daf679fffd0a328e4",
         "kits/class_tools/Practical_log.html": "7ad716b55f80ea0f0988009e19656a177f894ac9dee651635cbd8cc0b55467f6",
         "kits/class_tools/Requests.html": "93f718e9e8c2db81cf2914cbd78562f73099d98bcf91ae6e95c56a6b3fa2cc25",
         "kits/class_tools/Missed_last_week.html": "69896c1c90dbb3acea79e91005d1b9095a352409e27b098bd5deba75c597a741",
-        "kits/class_tools/Quick_capture.html": "e1c87dad0e36d55b32887caaa66b25e30b82b3c5d65a38cb4e5d74cc8492ec67",
+        "kits/class_tools/Quick_capture.html": "5c6f384828e13d53d4a5198554bd6c8d0b56b29dfe6540025a0d2872e52f4b60",
         "kits/class_tools/Lesson_extras.html": "4dc981ca2602188b4fbf81451fdb5050d48a84f1bff9594eefbab01bb9fc9e06",
         "kits/class_tools/Retrieval_builder.html": "0ef6d4a92c727521f47347dd9e4537731ed52445432db10a641de6924d0ff411",
         "kits/class_tools/Coverage_map.html": "e678268771c146b5ce0b42b8d1c6eb785b9d8c15d3c9c137ce0418e03fa494e8",
@@ -4478,7 +4482,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # Re-cut 2026-11-13 (pin edit on this branch, made by the ruling side at the owner's word): the carrier moves to Site main 80069b0f, the merge of Site #639 (admission of the class tools tabs and books update with a home-screen manifest and three icons); no other line of the caller file changes.
 # Re-cut 2026-11-13 (second pin edit of the day, made by the ruling side at the owner's word): the carrier moves to Site main db52baa4, the merge of Site #641 (admission of the class tools prompt studio on three unlisted staff pages), carrying Site #640; no other line of the caller file changes.
 # Re-cut 2026-11-14 (pin edit on this branch, made at the owner's word): the carrier moves to Site main 2f12d3cf, the merge of Site #642 (security hardening and transition admission pairs); no other line of the caller file changes.
-    "lessons": "e3376c1a16a9a9f4cbb9d9f1a4653b77ab505b24d25fe9363dc901768b9de5a9",
+    "lessons": "a7d0db78904e12f753e0d4221f4adecc024954ca9df255a7ec3e6b61e0f1dcb2",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.

@@ -12522,9 +12522,38 @@ $('morningCheckinDetails').addEventListener('toggle', () => {
   if ($('morningCheckinDetails').open && $('morningReadyList').dataset.pending) renderMorningCheckin(new Date(), buildRoster());
 });
 
-function safeCatchupSheetUrl(w, path, subj, lesson, tracker){
+// Share the day launcher's verified paths. Do not download a catalogue or send pupil data.
+const launcherLessonFiles = buildLauncherLessonFiles();
+const catchupSheets = new Map();
+for (const [code, file] of Object.entries(launcherLessonFiles)) {
+  if (code.includes('_A2_')) catchupSheets.set(code + '.html', 'https://madebymatt.uk/Lessons/' + file);
+}
+for (const url of Object.values(PRELOAD)) {
+  if (url.startsWith('https://madebymatt.uk/Lessons/')) catchupSheets.set(url.split('/').pop(), url);
+}
+// A saved or queued lesson can differ from the calendar. Only remap known public sheets.
+// Keep staff choices, Drive links, custom packs and the original fallback for unknown codes.
+function catchupSheetLink(key, code, links, preload = PRELOAD){
+  if (links?.[key]) return links[key];
+  const slot = preload[key] || '';
+  if (typeof code !== 'string' || typeof slot !== 'string' || catchupSheets.get(slot.split('/').pop()) !== slot) return slot;
+  const name = code.trim().replace(/ /g, '_') + '.html';
+  return catchupSheets.get(name) || slot;
+}
+function catchupLessonCode(w, d, p, n, path, subj, lesson, recorded){
+  const saved = String(recorded || '').trim();
+  if (saved) return saved;
+  // Quick Capture can save the actual lesson on the tally only.
+  const tally = mbmReadCached(KEYS.tally, {})?.[[w, d, p, n].join('|')];
+  if (tally?.state === 'absent' && typeof tally.code === 'string' && !tally.mockWeekNoCatchup && tally.path === path && tally.subj === subj &&
+      (!tally.lessonDate || tally.lessonDate === dateISO(lessonDate(w, d))) && catchupSheets.has(tally.code + '.html')) {
+    return tally.code;
+  }
+  return path && subj ? lessonCode(w, path, subj, lesson) : '';
+}
+function safeCatchupSheetUrl(w, path, subj, lesson, tracker, code){
   const lk = [w, path, subj, lesson].join('|');
-  const raw = tracker?.links?.[lk] || activePreload()[lk] || '';
+  const raw = catchupSheetLink(lk, code, tracker?.links, activePreload());
   if (!raw) return '';
   try {
     const u = new URL(raw, location.href);
@@ -12622,7 +12651,7 @@ function c2CollectAllTrackerRows(tracker, roster, presentSet){
     const path = m.path || roster.groupByNum[n] || 'BUILD';
     const subj = m.subj || '';
     const lesson = parseInt(String(m.lesson || '').replace(/\D+/g, ''), 10) || LN[d + '|' + p] || 1;
-    const code = String(m.code || '').trim() || (path && subj ? lessonCode(w, path, subj, lesson) : '');
+    const code = catchupLessonCode(w, d, p, n, path, subj, lesson, m.code);
     const st = String(m.state || 'missed').trim().toLowerCase();
     const isDone = m.done === true || st === 'done';
     const evidenceOwed = m.evidenceOwed === true || c1CardFlags(code).evidence;
@@ -12864,7 +12893,7 @@ function renderMorningCheckin(now = new Date(), roster = buildRoster()){
     meta.append(el('div', { class: 'hint' }, item.plainTitle + (item.code ? (' (' + item.code + ')') : '') + (ns ? (' · ' + ns) : '')));
 
     const acts = el('div', { class: 'c2-cu-acts', role: 'group', 'aria-label': 'Catch-up actions for Pupil ' + item.n });
-    const url = safeCatchupSheetUrl(item.w, item.path, item.subj, item.lesson, tracker);
+    const url = safeCatchupSheetUrl(item.w, item.path, item.subj, item.lesson, tracker, item.code);
     if (url) acts.append(el('a', { class: 'btn', href: url, target: '_blank', rel: 'noopener noreferrer' }, 'Open sheet'));
     const givenBtn = el('button', { type: 'button', 'data-cu-act': 'given', 'data-cu-key': item.key, 'aria-pressed': String(item.given > 0) }, 'Given');
     givenBtn.onclick = () => c2UpdateCatchupMark(item.key, item, 'given');
@@ -15793,7 +15822,7 @@ document.querySelectorAll('[data-req-chip]').forEach(btn => {
       const codes = new Set();
       PATHWAYS.flatMap(p => roster.groups[p] || []).forEach(n => {
         openCatchupsForPupil(n, tracker, roster).forEach(item => {
-          if (!safeCatchupSheetUrl(item.w, item.path, item.subj, item.lesson, tracker)) {
+          if (!safeCatchupSheetUrl(item.w, item.path, item.subj, item.lesson, tracker, item.code)) {
             codes.add(lessonCode(item.w, item.path, item.subj, item.lesson));
           }
         });
@@ -16946,7 +16975,7 @@ namesCopyReminder();
 checkHashTarget();
 // Include earlier terms in task lookup even when the current card pack omits them.
 let tcLauncherCodes = [];
-function initDayLauncher() {
+function buildLauncherLessonFiles() {
   const lessonFiles = {
   "ART_BUILD_A1_W01_P1": "Art/Build/Autumn_1_2026-27/ART_BUILD_A1_W01/ART_BUILD_A1_W01_P1.html",
   "ART_BUILD_A1_W01_P2": "Art/Build/Autumn_1_2026-27/ART_BUILD_A1_W01/ART_BUILD_A1_W01_P2.html",
@@ -17343,6 +17372,10 @@ function initDayLauncher() {
   "VOC_LAUNCH_HOSP_A2_W07_L1": "Vocational/Launch/Autumn_2_2026-27/VOC_LAUNCH_HOSP_A2_W07_L1/VOC_LAUNCH_HOSP_A2_W07_L1.html",
   "VOC_LAUNCH_HOSP_A2_W07_L2": "Vocational/Launch/Autumn_2_2026-27/VOC_LAUNCH_HOSP_A2_W07_L2/VOC_LAUNCH_HOSP_A2_W07_L2.html"
 };
+  return lessonFiles;
+}
+function initDayLauncher() {
+  const lessonFiles = launcherLessonFiles;
   tcLauncherCodes = Object.freeze(Object.keys(lessonFiles));
   const panel = $('dayLauncher'), list = $('launchList'), details = $('launchDetails');
   let viewNext = false;

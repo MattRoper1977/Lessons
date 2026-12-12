@@ -44,6 +44,15 @@ class HealthTests(unittest.TestCase):
             self.assertGreater(sizes["lessons"], 0)
             self.assertEqual(centre.inspect_pages(files, issues)["Local references"], 3)
             self.assertEqual(len(issues), 3)
+            shadow = root / "education-site/Lessons/index.html"
+            shadow.parent.mkdir()
+            shadow.write_text("old forwarder")
+            registry["trees"]["education-site"]["Lessons/index.html"] = centre.fingerprint(shadow)
+            merged, totals, _, drift = centre.summarise(root, registry, issues)
+            self.assertEqual(merged["/Lessons/index.html"], root / "education-lessons/index.html")
+            self.assertFalse(drift)
+            self.assertGreater(totals["site"], totals["lessons"])
+            self.assertTrue(any(row[0] == "Overlapping route" for row in issues))
             registry["trees"]["education-site"]["index.html"] = "0" * 64
             self.assertTrue(centre.summarise(root, registry, issues)[3])
 

@@ -97,7 +97,10 @@ def summarise(tree, registry, issues):
             actual.add(rel)
             path = prefix + rel
             if path in files:
-                raise ValueError("Two publications share " + path)
+                # The main site contains historic Games forwarders below /Lessons/.
+                # The mounted project is the authoritative tree for that namespace.
+                # Keep both measured and report the overlap for a maintainer.
+                issues.add(("Overlapping route", path, "Checked the mounted project copy"))
             files[path] = obj
             n = obj.stat().st_size
             digest = fingerprint(obj)
@@ -187,7 +190,11 @@ def inspect_pages(files, issues):
         if not src.strip():
             issues.add(("Empty page", path, "No HTML"))
             continue
-        doc = html.document_fromstring(src, parser=parser)
+        try:
+            doc = html.document_fromstring(src, parser=parser)
+        except (ValueError, html.etree.ParserError) as exc:
+            issues.add(("HTML parse", path, type(exc).__name__))
+            continue
         base = doc.find(".//base[@href]")
         origin = path
         if base is not None:

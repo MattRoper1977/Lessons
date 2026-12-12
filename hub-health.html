@@ -16,61 +16,162 @@
   .pill{font-size:.66rem;font-weight:800;border-radius:999px;padding:2px 9px;background:#334155}
   button{background:#6366f1;border:0;color:#fff;font-weight:800;border-radius:10px;padding:12px 20px;cursor:pointer;font-size:.9rem}
   progress{width:100%;height:8px;margin-top:12px}
-  a{color:#93c5fd}
+  a{color:#93c5fd} td{overflow-wrap:anywhere} .results{overflow-x:auto} table{min-width:560px}
 </style>
 </head>
 <body>
 <h1>🩺 Hub Health</h1>
-<p class="sub">Teacher diagnostic — checks every catalogue entry against the live site: broken links, missing descriptions, missing dates, duplicate ids. Run me after any upload.</p>
+<p class="sub">Check local catalogue links, page sections, dates, descriptions and duplicate IDs. Open archived files and planning folders manually to check access. An interrupted request is marked unverified.</p>
 <button id="run">▶ Run full check</button>
-<progress id="prog" value="0" max="100" style="display:none"></progress>
-<div class="cards" id="cards"></div>
-<table id="tbl" style="display:none"><thead><tr><th>Status</th><th>Title</th><th>File</th><th>Issues</th></tr></thead><tbody id="rows"></tbody></table>
+<progress aria-label="Catalogue check" id="prog" value="0" max="100" style="display:none"></progress>
+<div class="cards" id="cards" role="status"></div>
+<div class="results"><table id="tbl" style="display:none"><thead><tr><th>Status</th><th>Title</th><th>File</th><th>Issues</th></tr></thead><tbody id="rows"></tbody></table></div>
 <script>
 "use strict";
-document.getElementById('run').addEventListener('click', async function(){
-  const btn=this; btn.disabled=true; btn.textContent='Checking…';
-  const prog=document.getElementById('prog'); prog.style.display='block';
-  let data;
+const byId=id=>document.getElementById(id);
+const lessonsRoot=new URL('.',location.href);
+
+// Follow the same member override as assets/catalogue/hub.js. Only link a
+// repository download when its immutable revision and exact member path agree.
+function catalogueTarget(row){
+  const file=row.file || row.url;
+  if(typeof file!=='string' || !file.trim()) return null;
+  const member=row.kind==='pack' && Array.isArray(row.files) && row.files.find(f=>f?.path===file);
+  const raw=member?.download || file;
+  if(typeof raw!=='string' || /[\u0000-\u001f\\]/.test(raw) || raw.startsWith('//')) return null;
   try{
-    const r=await fetch('resources.json',{cache:'no-store'});
-    data=await r.json();
-  }catch(e){ btn.textContent='Could not load resources.json'; return; }
-  const rows=document.getElementById('rows'); rows.innerHTML='';
-  document.getElementById('tbl').style.display='table';
-  let dead=0, warned=0, okc=0;
-  const ids=new Set(), dupes=new Set();
-  data.forEach(x=>{ if(ids.has(x.id)) dupes.add(x.id); ids.add(x.id); });
-  for(let i=0;i<data.length;i++){
-    const x=data[i]; const issues=[];
-    let status='✅';
-    if(/^https?:/.test(x.file)){ issues.push('external — not checked'); }
-    else{
-      try{
-        const r=await fetch(encodeURI(x.file),{method:'HEAD',cache:'no-store'});
-        if(!r.ok){ status='💀'; issues.push('HTTP '+r.status+' — file missing'); }
-      }catch(e){ status='💀'; issues.push('unreachable'); }
+    const url=new URL(raw,lessonsRoot);
+    if(url.username || url.password) return null;
+    if(url.origin==='https://github.com' && !url.search && !url.hash){
+      if(member?.download){
+        const pinned=/^\/MattRoper1977\/Lessons\/raw\/[0-9a-f]{40}\/(.+)$/i.exec(url.pathname);
+        if(pinned && decodeURIComponent(pinned[1])===file) return {url,kind:'Archive'};
+      }else if(/^\/MattRoper1977\/Lessons\/tree\/main\/Planning\/(BUILD|GROW|LAUNCH)\/?$/i.test(url.pathname)){
+        return {url,kind:'Planning'};
+      }
+      return null;
     }
-    if(!x.desc) issues.push('no desc (empty preview)');
-    if(!x.added) issues.push('no added date (never shows NEW)');
-    if(dupes.has(x.id)) issues.push('duplicate id');
-    const isDead=status==='💀';
-    const isWarn=!isDead && issues.length>0;
-    if(isDead) dead++; else if(isWarn) warned++; else okc++;
-    if(isDead||isWarn){
-      const tr=document.createElement('tr');
-      tr.className=isDead?'dead':'warned';
-      tr.innerHTML='<td>'+status+'</td><td>'+x.title+'</td><td><a href="'+encodeURI(x.file)+'" target="_blank" rel="noopener">'+x.file+'</a></td><td>'+issues.join(' · ')+'</td>';
-      rows.appendChild(tr);
+    if(!member?.download && /^https?:$/.test(url.protocol) && url.origin===lessonsRoot.origin &&
+       url.pathname.startsWith(lessonsRoot.pathname) && url.pathname!==lessonsRoot.pathname){
+      return {url,kind:'Local'};
     }
-    prog.value=Math.round((i+1)/data.length*100);
+  }catch{ /* A malformed URL is listed without an active link. */ }
+  return null;
+}
+
+async function localCheck(url,cache){
+  const request=new URL(url);
+  request.hash='';
+  const method=url.hash?'GET':'HEAD';
+  const key=method+' '+request.href;
+  if(!cache.has(key)) cache.set(key,(async()=>{
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),15000);
+    try{
+      const response=await fetch(request.href,{method,mode:'same-origin',cache:'no-store',signal:controller.signal});
+      if(!response.ok){
+        const missing=response.status===404 || response.status===410;
+        return {status:missing?'Missing':'Unverified',issue:'HTTP '+response.status};
+      }
+      if(method==='GET') return {page:new DOMParser().parseFromString(await response.text(),'text/html')};
+      return {};
+    }catch{
+      return {status:'Unverified',issue:'Request failed or timed out'};
+    }finally{
+      clearTimeout(timer);
+    }
+  })());
+  const result=await cache.get(key);
+  if(result.page){
+    let id;
+    try{ id=decodeURIComponent(url.hash.slice(1)); }
+    catch{ return {status:'Invalid',issue:'Malformed section address'}; }
+    if(!result.page.getElementById(id)) return {status:'Missing',issue:'Section '+url.hash+' is missing'};
   }
-  document.getElementById('cards').innerHTML=
-    '<div class="stat ok"><b>'+okc+'</b>healthy</div>'+
-    '<div class="stat warn"><b>'+warned+'</b>warnings</div>'+
-    '<div class="stat bad"><b>'+dead+'</b>dead links</div>'+
-    '<div class="stat"><b>'+data.length+'</b>total entries</div>';
-  btn.disabled=false; btn.textContent='▶ Run again';
+  return result;
+}
+
+function addRow(row,target,status,issues){
+  const tr=document.createElement('tr');
+  tr.className=status==='Missing'||status==='Invalid'?'dead':'warned';
+  const cell=text=>{
+    const td=document.createElement('td');
+    td.textContent=text;
+    tr.appendChild(td);
+    return td;
+  };
+  cell(status);
+  cell(row.title || 'Untitled');
+  if(target){
+    const anchor=document.createElement('a');
+    anchor.href=target.url.href;
+    anchor.target='_blank';
+    anchor.rel='noopener noreferrer';
+    anchor.textContent=target.kind==='Local'?row.file || row.url:target.url.href;
+    cell('').appendChild(anchor);
+  }else cell(row.file || row.url || 'No file');
+  cell(issues.join(' · '));
+  byId('rows').appendChild(tr);
+}
+
+byId('run').addEventListener('click',async function(){
+  const prog=byId('prog'), cards=byId('cards');
+  this.disabled=true;
+  this.textContent='Checking…';
+  byId('rows').replaceChildren();
+  byId('tbl').style.display='none';
+  cards.textContent='';
+  prog.value=0;
+  prog.style.display='block';
+  try{
+    const response=await fetch('resources.json',{mode:'same-origin',cache:'no-store'});
+    if(!response.ok) throw new Error('Catalogue unavailable');
+    const data=await response.json();
+    if(!Array.isArray(data) || !data.length || data.some(x=>!x || typeof x!=='object')) throw new Error('Invalid catalogue');
+    const ids=new Set(), dupes=new Set(), cache=new Map();
+    for(const row of data){
+      if(ids.has(row.id)) dupes.add(row.id);
+      ids.add(row.id);
+    }
+    let next=0,complete=0;
+    const results=[];
+    async function checkRows(){
+      while(next<data.length){
+        const i=next++, row=data[i], target=catalogueTarget(row);
+        let result;
+        if(!target) result={status:'Invalid',issue:'Check the catalogue address or download override'};
+        else if(target.kind==='Local') result=await localCheck(target.url,cache);
+        else result={status:target.kind,issue:'External link · check manually'};
+        const issues=result.issue?[result.issue]:[];
+        if(!row.desc) issues.push('Missing description');
+        if(!row.added) issues.push('Missing date');
+        if(!row.id) issues.push('Missing ID');
+        else if(dupes.has(row.id)) issues.push('Duplicate ID');
+        results[i]={row,target,status:result.status || (issues.length?'Warning':'Healthy'),issues};
+        prog.value=Math.round(++complete/data.length*100);
+      }
+    }
+    await Promise.all(Array.from({length:4},checkRows));
+    const counts={Healthy:0,Warning:0,Archive:0,Planning:0,Unverified:0,Invalid:0,Missing:0};
+    for(const {row,target,status,issues} of results){
+      counts[status]++;
+      if(issues.length) addRow(row,target,status,issues);
+    }
+    for(const [label,count] of Object.entries({...counts,Total:data.length})){
+      const card=document.createElement('div'), number=document.createElement('b');
+      card.className='stat '+({Healthy:'ok',Warning:'warn',Unverified:'warn',Invalid:'bad',Missing:'bad'}[label] || '');
+      number.textContent=count;
+      card.append(number,label);
+      cards.appendChild(card);
+    }
+    if(byId('rows').childElementCount) byId('tbl').style.display='table';
+  }catch{
+    cards.textContent='The check could not finish. Open this page on the Lessons website and try again.';
+  }finally{
+    this.disabled=false;
+    this.textContent='▶ Run again';
+    prog.style.display='none';
+  }
 });
 </script>
 </body>
