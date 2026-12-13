@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self' data:; connect-src http://127.0.0.1:* http://localhost:* https://www.googleapis.com https://graph.microsoft.com https://login.microsoftonline.com https://*.sharepoint.com https://*.1drv.com https://1drv.ms https://generativelanguage.googleapis.com https://api.anthropic.com; font-src 'none'; object-src 'none'; frame-src 'none'; media-src 'none'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self' data:; connect-src http://127.0.0.1:* http://localhost:* https://www.googleapis.com https://graph.microsoft.com https://login.microsoftonline.com https://*.sharepoint.com https://*.1drv.com https://1drv.ms https://generativelanguage.googleapis.com https://api.anthropic.com https://api.openai.com; font-src 'none'; object-src 'none'; frame-src 'none'; media-src 'none'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="author" content="Lesson resource">
 <meta name="creator" content="Lesson resource">
@@ -64934,15 +64934,20 @@ html[data-theme="dark"] .mbm-ai-subbar textarea{
 }
 html[data-theme="dark"] #mbmAiPromptBox{background:#09111e;color:#e2e8f0;border-color:#334155}
 .mbm-ai-launch{
-  display:grid;grid-template-columns:1fr 1fr;gap:8px;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
 }
+@media (max-width:480px){.mbm-ai-launch{grid-template-columns:1fr}}
 .mbm-ai-btn-claude{
-  min-height:44px;padding:9px 12px;border-radius:11px;border:none;cursor:pointer;
-  background:linear-gradient(135deg,#c25934,#d97706);color:#ffffff;font-weight:800;font-size:14px;
+  min-height:44px;padding:9px 10px;border-radius:11px;border:none;cursor:pointer;
+  background:linear-gradient(135deg,#c25934,#d97706);color:#ffffff;font-weight:800;font-size:13.5px;
 }
 .mbm-ai-btn-gemini{
-  min-height:44px;padding:9px 12px;border-radius:11px;border:none;cursor:pointer;
-  background:linear-gradient(135deg,#1d4ed8,#0284c7);color:#ffffff;font-weight:800;font-size:14px;
+  min-height:44px;padding:9px 10px;border-radius:11px;border:none;cursor:pointer;
+  background:linear-gradient(135deg,#1d4ed8,#0284c7);color:#ffffff;font-weight:800;font-size:13.5px;
+}
+.mbm-ai-btn-chatgpt{
+  min-height:44px;padding:9px 10px;border-radius:11px;border:none;cursor:pointer;
+  background:linear-gradient(135deg,#047857,#0d9488);color:#ffffff;font-weight:800;font-size:13.5px;
 }
 .mbm-ai-btn-sec{
   min-height:38px;padding:6px 11px;border-radius:10px;cursor:pointer;
@@ -64950,7 +64955,7 @@ html[data-theme="dark"] #mbmAiPromptBox{background:#09111e;color:#e2e8f0;border-
   font-weight:700;font-size:13px;
 }
 html[data-theme="dark"] .mbm-ai-btn-sec{background:#162235;color:#e2e8f0;border-color:#334155}
-.mbm-ai-btn-claude:disabled,.mbm-ai-btn-gemini:disabled,.mbm-ai-btn-sec:disabled{opacity:.58;cursor:wait}
+.mbm-ai-btn-claude:disabled,.mbm-ai-btn-gemini:disabled,.mbm-ai-btn-chatgpt:disabled,.mbm-ai-btn-sec:disabled{opacity:.58;cursor:wait}
 .mbm-ai-od-bar{
   display:flex;flex-wrap:wrap;gap:6px;align-items:center;
   padding:7px 10px;border-radius:10px;border:1px dashed var(--line,#cbd5e1);background:var(--soft,#f8fafc);
@@ -65102,12 +65107,14 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
     </div>
 
     <div class="mbm-ai-launch">
-      <button type="button" class="mbm-ai-btn-claude" id="mbmAiAskClaudeLiveBtn">⚡ Ask Claude Here (Live)</button>
-      <button type="button" class="mbm-ai-btn-gemini" id="mbmAiAskGeminiLiveBtn">⚡ Ask Gemini Here (Live)</button>
+      <button type="button" class="mbm-ai-btn-claude" id="mbmAiAskClaudeLiveBtn">⚡ Ask Claude (Live)</button>
+      <button type="button" class="mbm-ai-btn-gemini" id="mbmAiAskGeminiLiveBtn">⚡ Ask Gemini (Live)</button>
+      <button type="button" class="mbm-ai-btn-chatgpt" id="mbmAiAskChatgptLiveBtn">⚡ Ask ChatGPT (Live)</button>
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
       <button type="button" class="mbm-ai-btn-sec" id="mbmAiOpenClaudeBtn">↗ Open Claude Tab</button>
       <button type="button" class="mbm-ai-btn-sec" id="mbmAiOpenGeminiBtn">↗ Open Gemini Tab</button>
+      <button type="button" class="mbm-ai-btn-sec" id="mbmAiOpenChatgptBtn">↗ Open ChatGPT Tab</button>
       <button type="button" class="mbm-ai-btn-sec" id="mbmAiCopyBtn">📋 Copy Prompt</button>
       <button type="button" class="mbm-ai-btn-sec" id="mbmAiRefreshBtn">↻ Refresh Live Context</button>
       <button type="button" class="mbm-ai-btn-sec" id="mbmAiToBridgeBtn" title="Open PC &amp; Phone AI Bridge and Optional Local API Keys">📤 Bridge &amp; Keys →</button>
@@ -65116,7 +65123,7 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
 
     <details class="mbm-ai-stitch" id="mbmAiStitchDetails">
       <summary>🔁 Live AI Reply &amp; Local Name Restore (Strictly On-Device — Never Uploaded)</summary>
-      <textarea id="mbmAiStitchInput" placeholder="Live Claude/Gemini reply lands here automatically (or paste any [Pupil N] draft)…"></textarea>
+      <textarea id="mbmAiStitchInput" placeholder="Live Claude / Gemini / ChatGPT reply lands here automatically (or paste any [Pupil N] draft)…"></textarea>
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px">
         <select id="mbmAiStitchMode" aria-label="Name restore mode" style="border-radius:8px;padding:5px 8px;border:1px solid var(--line,#cbd5e1);background:var(--bg,#fff);color:var(--ink,#14212b)">
           <option value="first">First names (default)</option>
@@ -65148,7 +65155,7 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
           <span>⚡ Zero-Paste Live AI &amp; Optional API Key Turbo</span>
           <span class="mbm-br-meta">This device only · never synced or exported</span>
         </div>
-        <div class="mbm-br-meta">On your School PC, <strong>0_START_ALL_MORNING_DESK.bat</strong> links your logged-in Claude/Gemini, Outlook (:17841) &amp; School OneDrive (:17840) automatically with zero tokens or copy-paste. Optionally save an API key strictly on this device for instant 1-second direct replies anywhere.</div>
+        <div class="mbm-br-meta">On your School PC, <strong>0_START_ALL_MORNING_DESK.bat</strong> links your logged-in Claude, Gemini &amp; ChatGPT, Outlook (:17841) &amp; School OneDrive (:17840) automatically with zero tokens or copy-paste. Optionally save an API key strictly on this device for instant 1-second direct replies anywhere.</div>
         <div class="mbm-br-field">
           <label for="mbmAiGeminiKeyInput">Optional Gemini API Key (local device only)</label>
           <input type="password" class="mbm-br-input" id="mbmAiGeminiKeyInput" autocomplete="off" spellcheck="false" placeholder="AIza... (kept strictly in localStorage on this browser)">
@@ -65156,6 +65163,10 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
         <div class="mbm-br-field">
           <label for="mbmAiClaudeKeyInput">Optional Claude API Key (local device only)</label>
           <input type="password" class="mbm-br-input" id="mbmAiClaudeKeyInput" autocomplete="off" spellcheck="false" placeholder="sk-ant-... (kept strictly in localStorage on this browser)">
+        </div>
+        <div class="mbm-br-field">
+          <label for="mbmAiOpenaiKeyInput">Optional ChatGPT / OpenAI API Key (local device only)</label>
+          <input type="password" class="mbm-br-input" id="mbmAiOpenaiKeyInput" autocomplete="off" spellcheck="false" placeholder="sk-... (kept strictly in localStorage on this browser)">
         </div>
         <div class="mbm-br-row">
           <button type="button" class="mbm-br-btn-pri" id="mbmAiSaveKeysBtn">💾 Save Local Keys</button>
@@ -65935,6 +65946,24 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
     });
   }
 
+  var chatgptBtn = document.getElementById('mbmAiOpenChatgptBtn');
+  if (chatgptBtn && promptBox) {
+    chatgptBtn.addEventListener('click', async function(){
+      var ag = checkAiAirGap(promptBox.value);
+      if (ag.length) {
+        setStatus('🛑 Safeguarding Air-Gap blocked outbound AI prompt (' + ag.join(', ') + '). Keep Level-3 safeguarding records human-only.');
+        return;
+      }
+      var safe = scrubPiiText(promptBox.value);
+      promptBox.value = safe;
+      updateCharCount();
+      await copyPromptText(safe);
+      var url = 'https://chatgpt.com/?q=' + encodeURIComponent(safe.slice(0, 3200));
+      window.open(url, '_blank', 'noopener,noreferrer');
+      setStatus('🟢 Opened ChatGPT (pre-filled + full prompt copied).');
+    });
+  }
+
   var pcSidekickBtn = document.getElementById('mbmAiPcSidekickBtn');
   if (pcSidekickBtn) {
     pcSidekickBtn.addEventListener('click', async function(){
@@ -66072,10 +66101,11 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
       var raw = JSON.parse(localStorage.getItem(LOCAL_AI_KEYS_STORE) || '{}');
       return {
         gemini: (raw && typeof raw.gemini === 'string') ? raw.gemini.trim() : '',
-        claude: (raw && typeof raw.claude === 'string') ? raw.claude.trim() : ''
+        claude: (raw && typeof raw.claude === 'string') ? raw.claude.trim() : '',
+        openai: (raw && typeof raw.openai === 'string') ? raw.openai.trim() : ''
       };
     } catch (e) {
-      return { gemini: '', claude: '' };
+      return { gemini: '', claude: '', openai: '' };
     }
   }
 
@@ -66083,38 +66113,42 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
     var cur = readLocalApiKeys();
     var next = {
       gemini: (opts && typeof opts.gemini === 'string') ? opts.gemini.trim() : cur.gemini,
-      claude: (opts && typeof opts.claude === 'string') ? opts.claude.trim() : cur.claude
+      claude: (opts && typeof opts.claude === 'string') ? opts.claude.trim() : cur.claude,
+      openai: (opts && typeof opts.openai === 'string') ? opts.openai.trim() : cur.openai
     };
     try {
-      if (!next.gemini && !next.claude) localStorage.removeItem(LOCAL_AI_KEYS_STORE);
+      if (!next.gemini && !next.claude && !next.openai) localStorage.removeItem(LOCAL_AI_KEYS_STORE);
       else localStorage.setItem(LOCAL_AI_KEYS_STORE, JSON.stringify(next));
     } catch (e) {}
     refreshLocalKeyInputs();
-    return { hasGemini: Boolean(next.gemini), hasClaude: Boolean(next.claude) };
+    return { hasGemini: Boolean(next.gemini), hasClaude: Boolean(next.claude), hasOpenai: Boolean(next.openai) };
   }
 
   function clearLocalApiKeys() {
     try { localStorage.removeItem(LOCAL_AI_KEYS_STORE); } catch (e) {}
     refreshLocalKeyInputs();
-    return { hasGemini: false, hasClaude: false };
+    return { hasGemini: false, hasClaude: false, hasOpenai: false };
   }
 
   function getLocalApiKeysStatus() {
     var k = readLocalApiKeys();
-    return { hasGemini: Boolean(k.gemini), hasClaude: Boolean(k.claude) };
+    return { hasGemini: Boolean(k.gemini), hasClaude: Boolean(k.claude), hasOpenai: Boolean(k.openai) };
   }
 
   function refreshLocalKeyInputs() {
     var k = readLocalApiKeys();
     var gInp = document.getElementById('mbmAiGeminiKeyInput');
     var cInp = document.getElementById('mbmAiClaudeKeyInput');
+    var oInp = document.getElementById('mbmAiOpenaiKeyInput');
     var kSt = document.getElementById('mbmAiKeyStatus');
     if (gInp) gInp.value = k.gemini;
     if (cInp) cInp.value = k.claude;
+    if (oInp) oInp.value = k.openai;
     if (kSt) {
       var parts = [];
       if (k.gemini) parts.push('Gemini Turbo ready');
       if (k.claude) parts.push('Claude Turbo ready');
+      if (k.openai) parts.push('ChatGPT Turbo ready');
       kSt.textContent = parts.length
         ? ('✓ ' + parts.join(' · ') + ' (stored strictly on this device; excluded from all backups & sync).')
         : 'Optional: no local API keys saved on this device.';
@@ -66165,7 +66199,7 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
       setBridgeUiState('ok', '🟢 PC AI Hub Live', '✓ Linked to School PC AI & Outlook Hub (' + hubBase + ').');
     } else if (odOk) {
       setBridgeUiState('ok', '🟢 PC OneDrive Live', '✓ Linked to School OneDrive (' + (odInfo.oneDriveName || odBase) + '). Launch 8_OPEN_SCHOOL_MAIL_AI_APP.bat (or save an optional API key above) for in-drawer Live AI.');
-    } else if (ks.hasGemini || ks.hasClaude) {
+    } else if (ks.hasGemini || ks.hasClaude || ks.hasOpenai) {
       setBridgeUiState('ok', '⚡ API Key Turbo Live', '✓ Direct local API Key Turbo ready on this device (PC connectors offline).');
     } else {
       setBridgeUiState('idle', '🔌 PC Connector: Offline', 'On School PC, run 0_START_ALL_MORNING_DESK.bat for zero-paste Live AI, Outlook & OneDrive — or add an optional local API key above.');
@@ -66304,6 +66338,26 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
   }
 
   async function callDirectBrowserAi(provider, safePrompt, apiKey) {
+    if (provider === 'chatgpt') {
+      var oResp = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + apiKey
+        },
+        body: JSON.stringify({
+          model: 'gpt-4o-mini',
+          max_tokens: 1200,
+          messages: [{ role: 'user', content: safePrompt }]
+        })
+      });
+      var oData = await oResp.json().catch(function(){ return {}; });
+      if (!oResp.ok) throw new Error((oData.error && oData.error.message) || ('OpenAI HTTP ' + oResp.status));
+      var oMsg = (((oData.choices || [])[0] || {}).message || {}).content || '';
+      var oText = String(oMsg || '').trim();
+      if (!oText) throw new Error('ChatGPT returned an empty response.');
+      return oText;
+    }
     if (provider === 'gemini') {
       var gResp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', {
         method: 'POST',
@@ -66345,8 +66399,9 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
   }
 
   async function askLiveAi(opts) {
-    var prov = (opts && String(opts.provider || '').toLowerCase() === 'gemini') ? 'gemini' : 'claude';
-    var provLabel = prov === 'gemini' ? 'Gemini' : 'Claude';
+    var rawProv = String((opts && opts.provider) || '').toLowerCase();
+    var prov = (rawProv === 'gemini') ? 'gemini' : ((rawProv === 'chatgpt' || rawProv === 'openai') ? 'chatgpt' : 'claude');
+    var provLabel = (prov === 'gemini') ? 'Gemini' : ((prov === 'chatgpt') ? 'ChatGPT' : 'Claude');
     var rawPrompt = (opts && opts.prompt != null) ? String(opts.prompt) : (promptBox ? promptBox.value : '');
     if (!String(rawPrompt || '').trim()) {
       setStatus('Write or choose a prompt first.');
@@ -66373,13 +66428,15 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
 
     var btnC = document.getElementById('mbmAiAskClaudeLiveBtn');
     var btnG = document.getElementById('mbmAiAskGeminiLiveBtn');
+    var btnO = document.getElementById('mbmAiAskChatgptLiveBtn');
     if (btnC) btnC.disabled = true;
     if (btnG) btnG.disabled = true;
+    if (btnO) btnO.disabled = true;
     setStatus('⏳ Asking ' + provLabel + ' live (zero real names sent)…');
 
     try {
       var keys = readLocalApiKeys();
-      var localKey = prov === 'gemini' ? keys.gemini : keys.claude;
+      var localKey = (prov === 'gemini') ? keys.gemini : ((prov === 'chatgpt') ? keys.openai : keys.claude);
       var hubBase = getAiHubBaseUrl();
       var replyText = '';
       var routeUsed = '';
@@ -66442,6 +66499,7 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
     } finally {
       if (btnC) btnC.disabled = false;
       if (btnG) btnG.disabled = false;
+      if (btnO) btnO.disabled = false;
     }
   }
 
@@ -66647,6 +66705,8 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
   if (askClaudeLiveBtn) askClaudeLiveBtn.addEventListener('click', function(){ askLiveAi({ provider: 'claude' }); });
   var askGeminiLiveBtn = document.getElementById('mbmAiAskGeminiLiveBtn');
   if (askGeminiLiveBtn) askGeminiLiveBtn.addEventListener('click', function(){ askLiveAi({ provider: 'gemini' }); });
+  var askChatgptLiveBtn = document.getElementById('mbmAiAskChatgptLiveBtn');
+  if (askChatgptLiveBtn) askChatgptLiveBtn.addEventListener('click', function(){ askLiveAi({ provider: 'chatgpt' }); });
 
   var pullOutlookBtn = document.getElementById('mbmAiPullOutlookBtn');
   if (pullOutlookBtn) {
@@ -66721,9 +66781,11 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
     saveKeysBtn.addEventListener('click', function(){
       var gInp = document.getElementById('mbmAiGeminiKeyInput');
       var cInp = document.getElementById('mbmAiClaudeKeyInput');
+      var oInp = document.getElementById('mbmAiOpenaiKeyInput');
       saveLocalApiKeys({
         gemini: gInp ? gInp.value : '',
-        claude: cInp ? cInp.value : ''
+        claude: cInp ? cInp.value : '',
+        openai: oInp ? oInp.value : ''
       });
       probeLocalConnectors();
     });
