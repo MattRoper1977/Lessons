@@ -1529,6 +1529,11 @@ header.mbm-slim > #pageTourHelp{display:none}
 #mbmContextBar{margin:0 0 10px}
 .mbm-off-tab{display:none!important}
 @media (min-width:641px){html{scroll-padding-top:calc(var(--mbm-head-h,78px) + 14px)}}
+/* Small phones: six top bar buttons share one row, so trim the side padding and type a touch to keep every label whole. */
+@media (max-width:380px){
+  header.mbm-slim .top-controls{gap:3px}
+  header.mbm-slim .top-controls > button{padding-inline:2px!important;font-size:12.5px!important;min-width:0}
+}
 @media (max-width:980px){
   .mbm-slim .top-bar{flex-wrap:wrap;row-gap:6px}
   .mbm-slim .title-cluster{flex-direction:row;align-items:center;gap:6px}
@@ -25919,15 +25924,19 @@ initPaperworkSection();
       : ((sameDay ? 'Next lesson · ' : 'Next school day · ') + (s.start ? ('starts ' + hhmm(s.start)) : ''));
     $('aaaNextUpTitle').textContent = s.day + ' P' + s.p + ' · ' + effPath + ' ' + s.subject;
     // Who needs a different start: same rule as the Room brief's "to watch".
+    let offTT = false;
+    try { offTT = !!mbmOffTimetableSlot(s.w, s.day, s.p); } catch (e) { offTT = false; }
     const startsBox = $('aaaNextUpStarts');
     try {
       const m = buildBriefModel(s);
-      const need = (m?.rows || []).filter(r => r.watch);
+      // Off timetable the usual lesson is not running, so a missed or shaky usual lesson is not a reason for a
+      // different start. A pupil picked as the TA focus for this slot still shows.
+      const need = (m?.rows || []).filter(r => r.watch && (!offTT || r.taFocus));
       startsBox.replaceChildren();
       if (need.length) {
         startsBox.append(el('li', { style: 'list-style:none;margin-left:-18px;font-weight:600' }, 'Different start for ' + need.length + ':'));
         need.slice(0, 4).forEach(r => {
-          const why = r.subjCatchups.length
+          const why = offTT ? 'TA focus' : r.subjCatchups.length
             ? ('missed ' + r.subjCatchups.length + ' ' + s.subject + ' lesson' + (r.subjCatchups.length === 1 ? '' : 's') + ' · bridge first')
             : (r.last && r.last.state === 'again' ? 'Not yet last time · recap first'
               : (r.last && r.last.state === 'nearly' ? 'Partly last time · recap first' : 'TA focus'));
@@ -25977,7 +25986,11 @@ initPaperworkSection();
     return { w: best.w, day: best.day, p: best.p, path: row ? row[1] : effPath, subject: subj, lesson: (typeof LN !== 'undefined' ? LN[best.day + '|' + best.p] : '') };
   }
   function sinceLastModel(s, effPath){
-    const prev = sinceLastPrevSlot(s, effPath);
+    // In an off-timetable slot the usual lesson is not running, so last lesson's re-checks, bridges and re-runs
+    // do not apply. Things a pupil is still owed (a step that ran out of time, a pupil's ask) stay.
+    let offTT = false;
+    try { offTT = !!mbmOffTimetableSlot(s.w, s.day, s.p); } catch (e) { offTT = false; }
+    const prev = offTT ? null : sinceLastPrevSlot(s, effPath);
     const fromBrief = typeof naForBrief === 'function' ? naForBrief(s, effPath) : null;
     if (!prev && !fromBrief && !mbmFindStop(effPath, s.subject) && !vcFor(effPath, s.subject, s).length && !obsRead().items.some(x => x.saw && x.path === effPath && x.subj === s.subject) && !dfOpenFor(effPath, s.subject, s).length && !trDueFor(effPath, s.subject).length) return null;
     const roster = buildRoster();
@@ -37486,9 +37499,14 @@ initPaperworkSection();
     }
     const hdrBtn = $('headerLiveSyncBtn');
     if (hdrBtn) {
+      if (!hdrBtn.dataset.baseLabel) hdrBtn.dataset.baseLabel = hdrBtn.getAttribute('aria-label') || 'Sync';
+      hdrBtn.setAttribute('aria-label', hdrBtn.dataset.baseLabel);
       if (rec.unsyncedEdits > 0 && !hasLiveLink) {
         hdrBtn.classList.remove('is-synced');
-        hdrBtn.textContent = '🟠 Sync (' + rec.unsyncedEdits + ')';
+        // On a phone the six top bar buttons only just fit, and "Sync (48)" pushed Shield and Jump out of their boxes.
+        const narrowBar = typeof matchMedia === 'function' && matchMedia('(max-width: 430px)').matches;
+        hdrBtn.textContent = narrowBar ? ('🟠 ' + rec.unsyncedEdits) : ('🟠 Sync (' + rec.unsyncedEdits + ')');
+        if (narrowBar) hdrBtn.setAttribute('aria-label', 'Sync: ' + rec.unsyncedEdits + ' edit' + (rec.unsyncedEdits === 1 ? '' : 's') + ' not yet saved. ' + hdrBtn.dataset.baseLabel);
         hdrBtn.title = rec.unsyncedEdits + ' local edit(s) on ' + getSyncDeviceLabel(role) + ' not yet saved to your Tools folder';
       } else if (pref.lastSyncIso) {
         const d = new Date(Date.parse(pref.lastSyncIso));
