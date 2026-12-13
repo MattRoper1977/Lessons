@@ -4383,6 +4383,8 @@ body.hc #mbmMockTTOpen{background:#000;color:#fff;border:2px solid #fff}
       <style>html[data-privacy-shield="on"] #mbmDeskReceiptPanel{display:none!important}@media print{#mbmDeskReceiptPanel{display:none!important}}</style>
       <details class="noprint" id="mbmDeskReceiptPanel">
         <summary>Last remote check · staff screen</summary>
+        <button type="button" id="mbmVerifyBoard">Check pupil window</button>
+        <p class="hint">Checks the paired browser window. Check the physical screen separately.</p>
         <p id="mbmDeskReceiptStatus" class="hint" role="status" aria-live="polite">No remote checks yet.</p>
       </details>
       <p id="mbmDriveLiveMeta" class="mbm-dl-meta" role="status" aria-live="polite">Status: Not connected yet. Paste your Tools Drive folder address above, or use your local folder / Link Sync File route below.</p>
@@ -4427,7 +4429,7 @@ body.hc #mbmMockTTOpen{background:#000;color:#fff;border:2px solid #fff}
         </div>
         <div class="mbm-dl-row" style="margin-top:6px">
           <button type="button" id="mbmExportSetupPackBtn" data-tip="Builds a zero-PII MBM_SETUP_PACK.json from your live term dates and timetable. Updates Tools/MBM_SETUP_PACK.json straight in Google Drive when connected (preserving phone settings), or downloads offline for Class Tools &amp; Today School.">📱 Update Phone Setup Pack (MBM_SETUP_PACK.json)</button>
-          <button type="button" id="mbmCopyTodayCsvBtn" data-tip="Copies the 32-slot weekly timetable CSV for 1-tap paste into Today School.">📋 Copy Today School CSV</button>
+          <button type="button" id="mbmCopyTodayCsvBtn" data-tip="Copies the weekly timetable CSV for 1-tap paste into Today School.">📋 Copy Today School CSV</button>
         </div>
         <p id="mbmSetupPackStatusMsg" class="hint" role="status" aria-live="polite" style="margin:4px 0"></p>
         <p id="mbmDriveSetupCopyMsg" class="hint" role="status" style="margin:4px 0"></p>
@@ -7004,12 +7006,69 @@ function validSchoolTimes(value){
   return !!value && value.v === 2 && Array.isArray(value.starts) && Array.isArray(value.ends) && value.starts.length === 6 && value.ends.length === 6 && value.starts.every((start, i) => format(start) && format(value.ends[i]) && value.ends[i] > start && (!i || start >= value.ends[i - 1]));
 }
 function schoolWeek(date){ return 1 + Math.round((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate() - (date.getDay() + 6) % 7) - Date.UTC(termCfg.y, termCfg.m - 1, termCfg.d)) / 604800000); }
+// The Countdown Finale occupies both afternoon periods. Preserve the
+// normal end time if this slot or the day has a manual timetable change.
+function mbmCountdownEnd(date, period, times) {
+  if (+period === 5 && date instanceof Date && dateISO(date) === '2026-12-17' &&
+      times.ends[5] && !TT.Thursday.some(row => +row[0] === 6)) {
+    try { if (mbmOffTimetableSlot(schoolWeek(date), 'Thursday', 5)) return times.ends[5]; }
+    catch (_) { /* The saved timetable is still initialising. */ }
+  }
+  return times.ends[period - 1];
+}
+const mbmWeekRecords = {"2026-12-14|1":{"title":"Fold-Off","code":"VOC_LAUNCH_A2_W07_CD_MON_P1","subject":"Vocational","path":"LAUNCH"},"2026-12-14|2":{"title":"Drop Zone","code":"SCI_GROW_A2_W07_CD_MON_P2","subject":"Science","path":"GROW"},"2026-12-14|3":{"title":"Drop Zone","code":"SCI_BUILD_A2_W07_CD_MON_P3","subject":"Science","path":"BUILD"},"2026-12-14|4":{"title":"Reaction Lab","code":"SCI_LAUNCH_A2_W07_CD_MON_P4","subject":"Science","path":"LAUNCH"},"2026-12-14|5":{"title":"Mystery Mural (tiles 1 to 4)","code":"ART_BUILD_A2_W07_CD_MON_P5","subject":"Creative Arts","path":"BUILD"},"2026-12-14|6":{"title":"Mystery Mural (tiles 5 to 8)","code":"ART_GROW_A2_W07_CD_MON_P6","subject":"Creative Arts","path":"GROW"},"2026-12-15|1":{"title":"No-Look Studio","code":"ART_BUILD_A2_W07_CD_TUE_P1","subject":"Creative Arts","path":"BUILD"},"2026-12-15|2":{"title":"Map from Memory","code":"HUM_LAUNCH_A2_W07_CD_TUE_P2","subject":"Humanities","path":"LAUNCH"},"2026-12-15|3":{"title":"What’s My Job?","code":"CAREERS_BUILD_A2_W07_CD_TUE_P3","subject":"Careers","path":"BUILD"},"2026-12-15|4":{"title":"Ten-Sheet Tower","code":"SCI_GROW_A2_W07_CD_TUE_P4","subject":"Science","path":"GROW"},"2026-12-15|5":{"title":"The Giving Table","code":"RE_BUILD_A2_W07_CD_TUE_P5","subject":"RE","path":"BUILD"},"2026-12-15|6":{"title":"Build the Pupils Quiz","code":"ICT_LAUNCH_A2_W07_CD_TUE_P6","subject":"ICT","path":"LAUNCH"},"2026-12-16|1":{"title":"Stranded Station","code":"RSHE_BUILD_A2_W07_CD_WED_P1","subject":"RSHE","path":"BUILD"},"2026-12-16|2":{"title":"Trick Your Brain Lab","code":"SCI_LAUNCH_A2_W07_CD_WED_P2","subject":"Science","path":"LAUNCH"},"2026-12-16|3":{"title":"Two Truths and a Fake","code":"PSHE_GROW_A2_W07_CD_WED_P3","subject":"PSHE","path":"GROW"},"2026-12-16|4":{"title":"Counter Bridge","code":"SCI_BUILD_A2_W07_CD_WED_P4","subject":"Science","path":"BUILD"},"2026-12-16|5":{"title":"No-Look Studio","code":"ART_GROW_A2_W07_CD_WED_P5","subject":"Creative Arts","path":"GROW"},"2026-12-16|6":{"title":"Portfolio then Order for Six","code":"VOC_LAUNCH_A2_W07_CD_WED_P6","subject":"Vocational","path":"LAUNCH"},"2026-12-17|1":{"title":"Bridge Works · Last delivery","code":"DT_LAUNCH_A2_W07_CD_THU_P1","subject":"DT","path":"LAUNCH"},"2026-12-17|2":{"title":"Lights in the Dark (pupil hosts)","code":"RE_GROW_A2_W07_CD_THU_P2","subject":"RE","path":"GROW"},"2026-12-17|3":{"title":"Map from Memory","code":"HUM_BUILD_A2_W07_CD_THU_P3","subject":"Humanities","path":"BUILD"},"2026-12-17|4":{"title":"Price Check","code":"RSE_LAUNCH_A2_W07_CD_THU_P4","subject":"RSE","path":"LAUNCH"},"2026-12-17|5":{"title":"Countdown Finale","code":"COMMUNITY_A2_W07_CD_THU_P5","subject":"Community Projects","path":"ALL"},"2026-12-18|1":{"title":"Invention Desk","code":"CAREERS_LAUNCH_A2_W07_CD_FRI_P1","subject":"Careers","path":"LAUNCH"},"2026-12-18|2":{"title":"Before or After","code":"HUM_GROW_A2_W07_CD_FRI_P2","subject":"Humanities","path":"GROW"},"2026-12-18|3":{"title":"Gift-Box Line","code":"VOC_BUILD_A2_W07_CD_FRI_P3","subject":"Vocational","path":"BUILD"},"2026-12-18|4":{"title":"The Reveal","code":"SCI_LAUNCH_A2_W07_CD_FRI_P4","subject":"Science","path":"LAUNCH"}};
+function mbmWeekCode(code){
+  return typeof code==='string' && code.includes('_A2_W07_CD_') &&
+    Object.values(mbmWeekRecords).some(v=>v.code===code);
+}
+function mbmWeekRecord(w,day,p,path,subject){
+  if(+w!==7 || termCfg.w1Monday!=='2026-11-02' || (termCfg.termCode && termCfg.termCode!=='A2'))return null;
+  const iso=dateISO(lessonDate(w,day)), key=iso+'|'+p, row=mbmWeekRecords[key];
+  if(!row || (row.path!=='ALL' && row.path!==path) || row.subject!==subject)return null;
+  try {
+    const saved=JSON.parse(localStorage.getItem('mbm_slot_overrides_v1')||'{}');
+    const prefix='A2|W7|'+day+'|';
+    if(saved[prefix+'P'+p]?.mode || saved[prefix+'*']?.mode)return null;
+    const chosen=JSON.parse(localStorage.getItem('mbm_session_overrides_v1')||'{}');
+    if(chosen[[iso,7,day,p,path].join('|')]?.taughtCode)return null;
+  }catch(_){return null;}
+  return {...row,key,iso};
+}
+function mbmCaptureEnd(date,p,times){
+  return +p===5 && dateISO(date)==='2026-12-17' && mbmWeekRecord(7,'Thursday',5,'ALL','Community Projects')
+    ? times.ends[5] : times.ends[p-1];
+}
+
+const mbmWeekPrint = {"2026-12-14|1":{"skill":"Follow a restaurant’s standard, check a place setting and fix a fault.","cols":["Folds passed","Fault spotted","What fixed it"],"say":"“It passed when we ___.”"},"2026-12-14|2":{"skill":"Test how the number of clips affects a spinner’s fall. Compare the middle times.","cols":["A · middle (s)","B · middle (s)","Longer fall or tie?"],"say":"“Our times suggest ___ because ___.”"},"2026-12-14|3":{"skill":"Test how the number of clips affects a spinner’s fall. Compare the middle times.","cols":["A · middle (s)","B · middle (s)","Longer fall or tie?"],"say":"“We took two clips off. It stayed up for ___.”"},"2026-12-14|4":{"skill":"Check a reaction test, repeat it and compare one change.","cols":["What changed?","Shorter, longer or similar?","Possible reason"],"say":"“When we changed ___, the reaction time was ___.”"},"2026-12-14|5":{"skill":"Enlarge an image accurately using a grid.","cols":["Tile number","Edge checked?","Colour checked?"],"say":"“I matched the line by ___.”"},"2026-12-14|6":{"skill":"Enlarge an image accurately using a grid.","cols":["Tile number","Edge checked?","Colour checked?"],"say":"“I matched the line by ___.”"},"2026-12-15|1":{"skill":"Follow the edge of an object with one continuous line.","cols":["Rounds tried","Line worth keeping","What helped?"],"say":"“I noticed ___ when I looked closely.”"},"2026-12-15|2":{"skill":"Use map symbols, directions and landmarks to rebuild a map together.","cols":["In place / 14","Useful look","Next time"],"say":"“We spent ___ looks on ___ because ___.”"},"2026-12-15|3":{"skill":"Ask useful questions and match skills to job roles.","cols":["Job solved","Useful question","Skill needed"],"say":"“We ruled out ___ when we heard ___.”"},"2026-12-15|4":{"skill":"Use what you know about forces and shape to make a structure stable.","cols":["Height (cm) or retry","Stood 10 s?","Repair tried"],"say":"“We changed ___ and the tower ___.”"},"2026-12-15|5":{"skill":"Give a reason for a choice about giving and consider a different view.","cols":["Cause","Our credits","Extra gift","Reasons or other view"],"say":"“One reason to choose ___ is ___. Another view is ___.”"},"2026-12-15|6":{"skill":"Enter, check and test quiz questions for Thursday’s audience.","cols":["Round title","Questions","Second check?","Plays OK?"],"say":"“We knew the round was ready when ___.”"},"2026-12-16|1":{"skill":"Listen, give a reason, and reach a decision as a group.","cols":["First three","Kept or swapped?","One reason"],"say":"“We kept or changed ___ because ___.”"},"2026-12-16|2":{"skill":"Explain how the eye and brain build what we see, using evidence from tests.","cols":["Effect","Yes","No","Clue or reason"],"say":"“Choose ___. It worked for ___ out of ___ because ___.”"},"2026-12-16|3":{"skill":"Judge how far to trust a claim by checking its source.","cols":["Edition","First pick","Final HOLD","Source clue"],"say":"“We kept or moved HOLD because the source ___.”"},"2026-12-16|4":{"skill":"Show how changing a material's shape changes its strength (structures).","cols":["Flat","Edges up","Zig-zag","Keep which?"],"say":"“We kept ___ because it held ___ counters.”"},"2026-12-16|5":{"skill":"Draw from looking, using one continuous line (observation).","cols":["Round chosen","Edge detail","Two title words"],"say":"“The line looks ___ so I called it ___.”"},"2026-12-16|6":{"skill":"Match a hospitality skill to real evidence and cost a menu for six.","cols":["Skill I used","Evidence","Cost for six"],"say":""},"2026-12-17|1":{"sheet":"https://madebymatt.uk/Lessons/Revision/Autumn_2_2026-27/Last_week/Bridge_Works_Class_Sheet.pdf"},"2026-12-17|2":{"skill":"Use a detail in an object or a story to compare festivals of light.","cols":["Object or story","Clue I used","Link or difference"],"say":""},"2026-12-17|3":{"skill":"Read a map carefully and rebuild it as a team (symbols, direction, position).","cols":["In place out of 14","What helped?","Next place to check"],"say":"“We found the ___ by looking near the ___.”"},"2026-12-17|4":{"skill":"Estimate everyday costs and plan a week's spending to a limit.","cols":["What changed?","Total (£)","Left or over?"],"say":"“We swapped ___ for ___. That saved ___.”"},"2026-12-17|5":{"skill":"Put the work together, share choices and recognise a contribution.","cols":["What I helped with","Choice I made","One thing to keep"],"say":""},"2026-12-18|1":{"skill":"Present an idea clearly: the problem, the selling points and the price.","cols":["Invention","Customer need","Feature that helps"],"say":"“It helps ___ because ___.”"},"2026-12-18|2":{"skill":"Put events in order and use evidence to place them (chronology).","cols":["In place out of 12","Surprising pair","Clue that helped"],"say":"“We put ___ before ___ because ___.”"},"2026-12-18|3":{"skill":"Work on a production line to a spec, with quality control.","cols":["Boxes passed","Fix that helped","Where did work pile up?"],"say":"“We checked ___. We fixed ___.”"},"2026-12-18|4":{"skill":"Review what worked and choose a practical to try again.","cols":["What worked","How I know","What I would repeat"],"say":""}};
+function mbmWeekFor(s){
+  if(!s || !s.day || !s.p || +s.w!==7)return null;
+  return mbmWeekRecord(s.w,s.day,s.p,s.path,s.subject);
+}
+const mbmWeekSheets=new Map();
+function mbmWeekSheet(cd){
+  const d=mbmWeekPrint[cd.key];
+  if(d.sheet)return d.sheet;
+  if(mbmWeekSheets.has(cd.key))return mbmWeekSheets.get(cd.key);
+  const esc=v=>String(v||'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+  const day=new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long'}).format(new Date(cd.iso+'T12:00:00'));
+  const cols=['Pupil',...d.cols.slice(0,4),'Next step'];
+  const rows=Array.from({length:12},(_,i)=>'<tr><th>'+(i+1)+'</th>'+'<td></td>'.repeat(cols.length-1)+'</tr>').join('');
+  const page='<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(cd.title)+' · Class record</title>'+
+    '<style>@page{size:A4 portrait;margin:12mm}body{font:16px/1.4 system-ui;color:#0e3041;margin:auto;max-width:900px;padding:18px}h1{margin:6px 0}header{font-size:14px;font-weight:700;color:#075b56}button{font:inherit;background:#075b56;color:white;padding:12px 24px;border:none;border-radius:10px}table{border-collapse:collapse;table-layout:fixed;width:100%;margin:16px 0}th,td{border:1px solid #637885;overflow-wrap:anywhere;padding:5px}th{font-size:14px;background:#f1f8f8}tr th:first-child{width:12%}td{height:33px}small{font:12px monospace}@media print{button{display:none}body{padding:0;font-size:11pt}td{height:10mm}th{font-size:10pt}tr{break-inside:avoid}}</style>'+
+    '<header>COUNTDOWN WEEK &nbsp; / &nbsp; '+esc(day)+' · '+esc(cd.path)+' · '+esc(cd.subject)+'</header><h1>'+esc(cd.title)+'</h1><small>'+esc(cd.code)+'</small><p>'+esc(d.skill)+'</p>'+
+    '<p>Ask for a word, a choice or a demonstration. Record what you saw. Use pupil numbers only.</p><button onclick="window.print()">Print class record</button><table><thead><tr>'+cols.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+rows+
+    '</tbody></table><p>'+esc(d.say||'What worked? What would you change next time?')+'</p><p><b>VF</b> verbal feedback &nbsp; <b>WS</b> worked with support &nbsp; <b>I</b> independent &nbsp; <b>NS</b> next step</p></html>';
+  const href=URL.createObjectURL(new Blob([page],{type:'text/html;charset=utf-8'}));
+  mbmWeekSheets.set(cd.key,href);
+  return href;
+}
+
 function schoolSlots(date, times){
   const w = schoolWeek(date), day = DAYS[date.getDay() - 1];
   const wc = Number.isInteger(+termCfg?.weeksCount) ? +termCfg.weeksCount : 7;
   if (w < 1 || w > wc || !day || (termCfg.skipW1Mon && w === 1 && day === 'Monday')) return [];
   const clock = text => { const [h, m] = text.split(':').map(Number); return new Date(date.getFullYear(), date.getMonth(), date.getDate(), h, m); };
-  return TT[day].map(row => ({ w, day, p: row[0], path: row[1], subject: row[2], lesson: LN[day + '|' + row[0]], start: clock(times.starts[row[0] - 1]), end: clock(times.ends[row[0] - 1]) }));
+  return TT[day].map(row => ({ w, day, p: row[0], path: row[1], subject: row[2], lesson: LN[day + '|' + row[0]], start: clock(times.starts[row[0] - 1]), end: clock(mbmCountdownEnd(date, row[0], times)) }));
 }
 function schoolContext(now, times){
   const candidates = [];
@@ -7017,7 +7076,7 @@ function schoolContext(now, times){
   const current = candidates.find(s => now >= s.start && now < s.end), upcoming = candidates.filter(s => s.start > now), slot = current || upcoming[0] || null;
   return { slot, current: !!current, next: current ? upcoming[0] : upcoming[1] };
 }
-function schoolSlotText(slot, times){ return slot.day + ' · Period ' + slot.p + ', ' + times.starts[slot.p - 1] + ' to ' + times.ends[slot.p - 1] + ', ' + (slot.path === 'ALL' ? 'All groups' : slot.path) + ' ' + slot.subject; }
+function schoolSlotText(slot, times){ return slot.day + ' · Period ' + slot.p + ', ' + times.starts[slot.p - 1] + ' to ' + mbmCountdownEnd(slot.start, slot.p, times) + ', ' + (slot.path === 'ALL' ? 'All groups' : slot.path) + ' ' + slot.subject; }
 function schoolNowText(context, times, now){
   if (!context.slot) return 'No lesson in the saved timetable';
   const minute = now.getHours() * 60 + now.getMinutes(), checkIn = now.getDay() > 0 && now.getDay() < 6 && minute >= 540 && minute < 570 && schoolSlots(now, times).length > 0;
@@ -8378,7 +8437,7 @@ function currentActiveSlot(now = new Date()){
     if (row) {
       const d = lessonDate(w, day);
       const mk = txt => { const [h, m] = txt.split(':').map(Number); return new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m); };
-      return { slot: { w: +w, day, p: +p, path: row[1], subject: row[2], lesson: LN[day + '|' + p], start: mk(times.starts[p - 1]), end: mk(times.ends[p - 1]) }, current: false, next: null, isPreview: true };
+      return { slot: { w: +w, day, p: +p, path: row[1], subject: row[2], lesson: LN[day + '|' + p], start: mk(times.starts[p - 1]), end: mk(mbmCountdownEnd(d, p, times)) }, current: false, next: null, isPreview: true };
     }
   }
   const c = schoolContext(now, times);
@@ -8481,6 +8540,8 @@ function c1CardFlags(code){
 }
 
 function c1PlainTitle(code){
+  const weekCard = Object.values(mbmWeekRecords).find(v => v.code === code);
+  if (weekCard) return weekCard.title;
   const k = String(code || '').trim();
   const meta = c1CardMeta(k);
   let t = String(meta?.t || '').trim();
@@ -8577,6 +8638,8 @@ function c1SubjectForCode(code, fallbackSubject = ''){
 
 function c1SlotTaughtInfo(slot, effPath, sendQueue, tallies){
   const plannedCode = activeLessonCode(slot, effPath);
+  const cd = mbmWeekFor(slot);
+  if (cd) return {plannedCode, taughtCode:cd.code, taughtSubj:slot.subject, taughtMode:'different',lessonOpen:false};
   const q = sendQueue || mbmReadCached(KEYS.qcQueue, {}) || {};
   const qBucket = mbmGetQueueSlotIndex(q).get([+slot.w, slot.day, +slot.p, effPath].join('|'));
   if (qBucket && qBucket.length) {
@@ -17931,6 +17994,8 @@ function initDayLauncher() {
     candidates.sort((a, b) => b.w - a.w || b.dIdx - a.dIdx || b.p - a.p);
     return candidates[0] || null;
   }
+  // Keep the file table scoped to this launcher. Phone links can look up a reviewed path.
+  window.mbmLocalLessonPath = code => Object.hasOwn(lessonFiles,fileCode(code)) ? lessonFiles[fileCode(code)] : '';
   function slotInfo(slot, roster, tallies, tracker, coverage){
     const path = slot.path === 'ALL' ? sharedPath : slot.path;
     const code = activeLessonCode(slot, path);
@@ -18047,6 +18112,14 @@ function initDayLauncher() {
     const roster = buildRoster(), tallies = mbmReadCached(KEYS.tally, {}) || {}, sendQueue = mbmReadCached(KEYS.qcQueue, {}) || {};
     const tracker = dayTracker(roster.tracker), coverage = mbmReadCached(KEYS.covAbs, {}) || {};
     const info = slotInfo(s, roster, tallies, tracker, coverage);
+    const cd=mbmWeekFor(s);
+    if ($('aaaNextUpPrintBtn')) $('aaaNextUpPrintBtn').textContent=cd?'Print record':'Print packs';
+    if (btn && cd) {
+      btn.href=mbmWeekSheet(cd);btn.textContent='Print record · '+cd.title;btn.hidden=false;
+      if ($('nowPupilPacks')) $('nowPupilPacks').hidden=true;
+      if (printedEl) printedEl.hidden=true;
+      return;
+    }
     if (btn) {
       if (!info.packHref) { btn.hidden = true; btn.href = '#'; }
       else { btn.href = info.packHref; btn.textContent = info.packLabel || 'Print pupil packs'; btn.hidden = false; }
@@ -19051,18 +19124,25 @@ function initDayLauncher() {
       const { path, code, href, adapted, missed, owed, held, packHref } = info;
       const packLabel = info.packLabel || 'Print pupil packs';
       const isNext = next && +slot.start === +next.start;
-      // Only the dated LAUNCH DT override. Normal timetable selections and private records keep their own lesson.
-      const handover = +slot.p === 1 && slot.path === 'LAUNCH' && slot.subject === 'DT' &&
-        dateISO(slot.start) === '2026-12-17' && mbmOffTimetableSlot(slot.w, slot.day, slot.p)
-        ? window.__mbmMockWeek?.data?.days?.['2026-12-17']?.find(r => r.p === 1 && r.openLabel) : null;
+      // Start my day follows the same dated public board as Open page.
+      // Keep the ordinary route for other weeks and personal overrides.
+      const handoverDate = dateISO(slot.start);
+      const matching = handoverDate >= '2026-12-14' && handoverDate <= '2026-12-18' &&
+        mbmOffTimetableSlot(slot.w, slot.day, slot.p)
+        ? (window.__mbmMockWeek?.data?.days?.[handoverDate] || []).filter(r =>
+            r.p === +slot.p && typeof r.l === 'string' &&
+            r.l.startsWith('https://madebymatt.uk/Lessons/Revision/Autumn_2_2026-27/Last_week/'))
+        : [];
+      const cd = mbmWeekFor(slot);
+      const handover = cd && matching.length === 1 ? matching[0] : null;
       if (isNext) openHref = handover?.l || href;
       if (later && isNext) fragment.append(el('h3',{},'Next lesson · '+slot.start.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'})));
       const card = el('article',{class:'launch-card'+(isNext ? ' due' : ''),'data-slot':slot.day+'|'+slot.p});
       const state = isNext ? (live.current ? 'Now' : 'Next') : '';
-      const time = times.starts[slot.p-1]+'–'+times.ends[slot.p-1];
+      const time = times.starts[slot.p-1]+'–'+mbmCountdownEnd(slot.start, slot.p, times);
       card.append(el('h3',{},'Period '+slot.p+' · '+time+(state ? ' · '+state : '')),
         el('p',{},slot.subject+' · '+(slot.path === 'ALL' ? 'All groups' : path)),
-        el('p',{class:'launch-code'},code));
+        el('p',{class:'launch-code'},cd ? cd.title+' · '+cd.code : code));
       if (mbmOffTimetableSlot(slot.w, slot.day, slot.p)) card.append(el('p',{class:'launch-offtt','data-off-timetable':slot.day+'|'+slot.p},MBM_OFF_TT_TEXT));
       const queueLine = qqCardLine(slot, path);
       if (queueLine) card.append(queueLine);
@@ -19075,7 +19155,7 @@ function initDayLauncher() {
         heldRow.append(el('b', {}, 'Held '), held.join(', '));
         strip.append(heldRow);
       }
-      const printedRow = el('span', {}); printedRow.append(el('b', {}, 'Packs printed today: '), el('span', {}, printedTodayText(todayISO, code, roster))); strip.append(printedRow);
+      const printedRow = el('span', {}); printedRow.append(el('b', {}, 'Packs printed today: '), el('span', {}, printedTodayText(todayISO, code, roster))); if (!handover) strip.append(printedRow);
       const tInfoDay = c1SlotTaughtInfo(slot, path, sendQueue, tallies);
       const effDayCode = tInfoDay.taughtCode || code;
       const params = new URLSearchParams({
@@ -19084,15 +19164,21 @@ function initDayLauncher() {
         period: slot.p,
         path,
         part: commPart,
-        date: todayISO,
+        date: handoverDate,
         code: effDayCode,
         planned: tInfoDay.plannedCode || code,
         subj: tInfoDay.taughtSubj || slot.subject
       });
       strip.append(el('a',{href:'Quick_capture.html?'+params},'Quick capture'));
       card.append(strip);
-      if (handover) card.append(el('a',{class:'launch-link',href:handover.l,target:'_blank',rel:'noopener noreferrer'},handover.openLabel));
-      if (href) card.append(el('a',{class:'launch-link',href,target:'_blank',rel:'noopener noreferrer'},handover ? 'Usual DT lesson' : 'Open lesson'),
+      if (handover) card.append(el('a',{class:'launch-link',href:handover.l,target:'_blank',rel:'noopener noreferrer'},handover.openLabel || 'Open ' + handover.t));
+      if (handover) {
+        card.append(el('a',{class:'launch-link',href:mbmWeekSheet(cd),target:'_blank',rel:'noopener noreferrer'},'Print record'));
+        if (href) card.append(el('a',{class:'launch-link',href,target:'_blank',rel:'noopener noreferrer'},'Usual '+slot.subject+' lesson'));
+        fragment.append(card);
+        return;
+      }
+      if (href) card.append(el('a',{class:'launch-link',href,target:'_blank',rel:'noopener noreferrer'},'Open lesson'),
         el('a',{class:'launch-link',href:packHref,target:'_blank',rel:'noopener noreferrer'},packLabel));
       else card.append(el('strong',{},'No linked lesson'),el('p',{},'Check the pathway code for this group in Class names.'));
       if (info.pupilPack) card.append(el('a',{class:'launch-link','data-pupil-pack':'1',href:info.pupilPack,target:'_blank',rel:'noopener noreferrer'},'Pupil packs (private)'));
@@ -19174,7 +19260,12 @@ function initDayLauncher() {
   $('launchStart').addEventListener('click', () => {
     setViewNext(false);
     details.hidden = false; renderDay();
-    if (openHref) mbmSafeOpenUrl(openHref);
+    const now=new Date(), iso=dateISO(now), hm=pad(now.getHours())+':'+pad(now.getMinutes());
+    const tutor=iso>='2026-12-14' && iso<='2026-12-18' && hm>=SCHOOL_DAY[0].start &&
+      hm<SCHOOL_DAY[0].end && mbmOffTimetableIso(iso,0)
+      ? window.__mbmMockWeek?.data?.days?.[iso]?.find(r=>r.p===0 && r.l) : null;
+    if(tutor)mbmSafeOpenUrl(tutor.l);
+    else if (openHref) mbmSafeOpenUrl(openHref);
     panel.dispatchEvent(new Event('launcheropened'));
   });
   $('launchShow').addEventListener('click', () => {
@@ -49675,6 +49766,7 @@ initPaperworkSection();
         c.style.display = 'none';
       };
       c.addEventListener('click', hideCurtain);
+      c.addEventListener('close', () => broadcastBoardLiveState());
       c.addEventListener('cancel', () => { c.hidden = true; c.style.display = 'none'; });
       window.addEventListener('keydown', e => { if (e.key === 'Escape' && (c.open || c.style.display !== 'none')) hideCurtain(); });
       document.body.appendChild(c);
@@ -49735,7 +49827,8 @@ initPaperworkSection();
       return true;
     }
     if (act === 'board_blank_toggle') {
-      const on = toggleRemoteBlankCurtain();
+      toggleRemoteBlankCurtain();
+      broadcastBoardLiveState();
       return true;
     }
     return false;
@@ -49837,12 +49930,14 @@ initPaperworkSection();
 
   const classroomReceipt = MbmDisplayReceipt.makeRelay({
     legacy: executeLegacyRemoteCommand,
-    watcherState: () => pcWatcherBridgeState
+    watcherState: () => pcWatcherBridgeState,
+    readDisplay: readPairedBoard
   });
   const executeRelayedRemoteCommand = async cmd => {
     const receipt = await classroomReceipt(cmd);
     const staff = document.getElementById("mbmDeskReceiptStatus");
     if (staff) staff.textContent = receipt.message;
+    if(cmd?.action==='board_blank_toggle') setTimeout(checkPupilWindow,150);
     return receipt;
   };
 
@@ -50673,6 +50768,72 @@ initPaperworkSection();
 
   // --- Trick #7: Dual-Screen Interactive Whiteboard Pupil Board Pop-Out + Live Remote + Screen Wake Lock ---
   let boardPopoutWin = null;
+  let pairedBoard=null;
+  function trackPupilBoard(s){
+    if(!pairedBoard)return;
+    const {heading,stage,chunks,keyWords,stem,nnt,voice,paused,timerLabel}=s;
+    const signature=JSON.stringify([heading,stage,chunks,keyWords,stem,nnt,voice,paused,timerLabel]);
+    if(signature!==pairedBoard.signature)pairedBoard.revision++;
+    pairedBoard.signature=signature;
+    pairedBoard.expected=s;
+  }
+  // Only inspect the same document this desk created. No data from the command
+  // can assert that a window is paired, visible, or showing the intended view.
+  function readPairedBoard(){
+    try {
+      const pair=pairedBoard, w=boardPopoutWin;
+      if(!pair || !w || w.closed || w.opener!==window || w.document!==pair.doc || !pair.expected)return null;
+      const d=pair.doc, s=pair.expected;
+      if(d.visibilityState!=='visible'||d.readyState!=='complete'||d.getElementById('pbHeading')!==pair.heading)return null;
+      const element=id=>d.getElementById(id);
+      const val=id=>element(id)?.textContent;
+      const hasLayout=e=>{
+        if(!e || !e.isConnected || e.hidden)return false;
+        const css=w.getComputedStyle(e),box=e.getBoundingClientRect();
+        return css.visibility==='visible' && +css.opacity>0 && box.width>0 && box.height>0 && box.bottom>0 && box.top<w.innerHeight;
+      };
+      const cover=element('pauseOv');
+      if(!cover || !hasLayout(d.body))return null;
+      const desired=buildBoardLiveSnapshot();
+      if(['heading','digits','stage','paused','voice','timerLabel','stem','keyWords'].some(k=>desired[k]!==s[k]) ||
+         JSON.stringify([desired.chunks,desired.nnt])!==JSON.stringify([s.chunks,s.nnt]))return null;
+      const paused=hasLayout(cover);
+      const target=s.paused?'CURTAIN':'PUBLIC_BOARD';
+      const observed=paused?'CURTAIN':'PUBLIC_BOARD';
+      if(paused){
+        if(!cover.contains(d.elementFromPoint(w.innerWidth/2,w.innerHeight/2)) || !cover.innerText.includes('Calm Pause'))return null;
+      }else{
+        if(!cover.hidden || !hasLayout(pair.heading) || !hasLayout(element('pbDigits')) ||
+           val('pbHeading')!==s.heading || val('pbStage')!==s.stage || val('pbDigits')!==s.digits ||
+           val('pbKw')!=='Key words: '+s.keyWords || val('pbStem')!==s.stem ||
+           val('pbVoice')!=='Voice: '+s.voice || val('pbTimerLbl')!==s.timerLabel ||
+           s.nnt.some((t,i)=>val('pbN'+i)!==t))return null;
+        const lines=Array.from(element('pbChunks').children);
+        if(lines.length!==s.chunks.length || lines.some((e,i)=>!e.textContent.endsWith(s.chunks[i].text) ||
+          e.classList.contains('done')!==!!s.chunks[i].done))return null;
+        const b=element('pbDigits').getBoundingClientRect();
+        if(!element('pbDigits').contains(d.elementFromPoint(b.left+b.width/2,b.top+b.height/2)))return null;
+      }
+      return {paired:true,visible:true,resourceVerified:true,sessionId:pair.id,revision:pair.revision,target,observed,observedAtMs:Date.now()};
+    } catch(_){return null;}
+  }
+  function checkPupilWindow(){
+    const sample=readPairedBoard();
+    const ok=sample && sample.target===sample.observed;
+    const msg=ok ? (sample.observed==='CURTAIN'?'Pause visible in pupil window.':'Pupil window matches the board.') : 'Pupil window unconfirmed. Check the classroom screen.';
+    const label=$('mbmDeskReceiptStatus');
+    if(label)label.textContent=new Date().toLocaleTimeString('en-GB')+' · '+msg;
+    if($('mbmBoardWindowStatus'))$('mbmBoardWindowStatus').textContent=msg;
+    return ok ? {sessionId:sample.sessionId,revision:sample.revision,target:sample.target}:null;
+  }
+  $('mbmVerifyBoard')?.addEventListener('click',checkPupilWindow);
+  if($('boardPopoutBtn')){
+    const btn=document.createElement('button'), label=document.createElement('span');
+    btn.type='button';btn.textContent='Check pupil window';btn.id='mbmCheckPupilWindow';
+    label.id='mbmBoardWindowStatus';label.setAttribute('role','status');
+    btn.addEventListener('click',checkPupilWindow);$('boardPopoutBtn').after(btn,label);
+  }
+
   let boardLiveBc = null;
   let boardWakeSentinel = null;
   let boardSoundState = { active: false, levelPct: 12, zone: 'Calm & Quiet', color: '#0f766e' };
@@ -50724,17 +50885,20 @@ initPaperworkSection();
       stem: safe(owlState.stem, 'Check your answer in the same colour, on the same page.'),
       nnt: [0, 1, 2].map(i => safe($('nntText' + i)?.textContent, '')),
       voice: safe(activeVoiceBtn?.dataset?.voice || activeVoiceBtn?.textContent || 'Silent solo', 'Silent solo'),
-      paused: !!boardVisualPauseOn,
+      paused: !!boardVisualPauseOn || !!document.getElementById('mbmRemoteBlankCurtain')?.open,
       sound: { ...boardSoundState }
     };
   }
 
   function broadcastBoardLiveState(){
     const snap = buildBoardLiveSnapshot();
+    trackPupilBoard(snap);
     try { boardLiveBc?.postMessage(snap); } catch (e) {}
     try {
       if (boardPopoutWin && !boardPopoutWin.closed) {
-        boardPopoutWin.postMessage(snap, '*');
+        if (pairedBoard && boardPopoutWin.document === pairedBoard.doc) {
+          boardPopoutWin.postMessage(snap, location.origin === 'null' ? '*' : location.origin);
+        }
       }
     } catch (e) {}
     return snap;
@@ -50780,8 +50944,7 @@ initPaperworkSection();
       + 'const sb=$("pbSoundBox");if(s.sound&&s.sound.active){sb.hidden=false;$("pbSoundZone").textContent=s.sound.zone||"";$("pbSoundFill").style.width=(s.sound.levelPct||10)+"%";$("pbSoundFill").style.background=s.sound.color||"#0f766e";}else{sb.hidden=true;}'
       + '}'
       + 'render(' + initJson + ');'
-      + 'try{if("BroadcastChannel"in window){const bc=new BroadcastChannel("mbm_board_live_v1");bc.onmessage=e=>render(e.data);}}catch(e){}'
-      + 'window.addEventListener("message",e=>render(e.data));'
+      + 'window.addEventListener("message",e=>{if(window.opener && e.source===window.opener && e.origin===window.origin)render(e.data)});'
       + '})();<\/script></body></html>';
   }
 
@@ -50799,12 +50962,18 @@ initPaperworkSection();
       }
     } catch (e) {}
     try {
-      boardPopoutWin = window.open('', 'mbm_pupil_board_2nd', feat);
+      let reuse=false;
+      try { reuse=!!(pairedBoard && boardPopoutWin && !boardPopoutWin.closed && boardPopoutWin.document===pairedBoard.doc); }catch(_){}
+      if (!reuse)
+        boardPopoutWin = window.open('', '_blank', feat);
       if (boardPopoutWin && boardPopoutWin.document) {
         const snap = buildBoardLiveSnapshot();
         boardPopoutWin.document.open();
         boardPopoutWin.document.write(buildPupilBoardPopoutHtml(snap));
         boardPopoutWin.document.close();
+        const doc=boardPopoutWin.document;
+        pairedBoard={doc, heading:doc.getElementById('pbHeading'), id:crypto.randomUUID(), revision:0, signature:'', expected:null};
+        broadcastBoardLiveState();
         await requestBoardWakeLock();
         broadcastBoardLiveState();
         return true;
@@ -50815,6 +50984,7 @@ initPaperworkSection();
   function closePupilBoardPopout(){
     try { if (boardPopoutWin && !boardPopoutWin.closed) boardPopoutWin.close(); } catch (e) {}
     boardPopoutWin = null;
+    pairedBoard = null;
   }
   $('boardPopoutBtn')?.addEventListener('click', () => { openPupilBoardPopout(); });
   // Periodically sync countdown digits ONLY when tab is visible and board dialog is actually open
@@ -50834,6 +51004,7 @@ initPaperworkSection();
     open: openPupilBoardPopout,
     close: closePupilBoardPopout,
     snapshot: buildBoardLiveSnapshot,
+    verify: checkPupilWindow,
     broadcast: broadcastBoardLiveState,
     buildHtml: buildPupilBoardPopoutHtml,
     requestWakeLock: requestBoardWakeLock,
@@ -65263,7 +65434,7 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
           <option value="initials">Initials</option>
           <option value="full">Full local names</option>
         </select>
-        <label style="display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;cursor:pointer" title="Keeps [Pupil N] masked when an AI reply arrives so real names never flash on a mirrored projector"><input type="checkbox" id="mbmAiHoldNamesMaskedChk"> 🔒 Hold names masked until Reveal</label>
+        <label style="display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;cursor:pointer" title="Keeps [Pupil N] masked when an AI reply arrives so real names never flash on a mirrored projector"><input type="checkbox" id="mbmAiHoldNamesMaskedChk" checked> 🔒 Hold names masked until Reveal</label>
         <button type="button" class="mbm-ai-btn-sec" id="mbmAiStitchRunBtn">✨ Restore Names Locally</button>
         <button type="button" class="mbm-ai-btn-sec" id="mbmAiStitchCopyBtn">📋 Copy Restored</button>
         <button type="button" class="mbm-ai-btn-sec" id="mbmAiSaveOneDriveBtn">💾 Save to OneDrive (.docx)</button>
@@ -65899,7 +66070,7 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
   function currentRouteSummaryLabel() {
     var keys = readLocalApiKeys();
     var hasAnyKey = !!(keys.gemini || keys.claude || keys.openai);
-    if (bridgeState && bridgeState.aiHubOnline) return '(Route: School PC AI Hub :17841)';
+    if (connectorStatus && connectorStatus.aiHubOnline) return '(Route: School PC AI Hub :17841)';
     if (hasAnyKey) return '(Route: Local API Key Turbo if PC Hub offline)';
     return '(Route: Browser Tab or start PC Morning Desk)';
   }
@@ -66152,12 +66323,31 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
   }
 
   // Local 2-way name re-stitcher (handles [Pupil N], bare Pupil N, possessives, & initials-only fallback!)
+  // Bind a received reply to the pupil mapping used when the prompt left.
+  // Keep that mapping in this tab only. Re-check even on manual restore.
+  var receivedRoster = null;
+  function rosterForReply() {
+    try {
+      var r = buildRoster({});
+      return r && r.keyByNum ? JSON.stringify([r.keyByNum, r.initialsByNum || {}]) : '';
+    } catch (e) { return ''; }
+  }
   function runStitch() {
     var inp = document.getElementById('mbmAiStitchInput');
     var out = document.getElementById('mbmAiStitchOutput');
     var mode = (document.getElementById('mbmAiStitchMode') && document.getElementById('mbmAiStitchMode').value) || 'first';
     if (!inp || !out) return '';
     var src = inp.value || '';
+    if (receivedRoster !== null && (!receivedRoster || receivedRoster !== rosterForReply())) {
+      out.value = src;
+      setStatus('The pupil list changed or could not be checked. Keep this draft masked and generate a new one.');
+      return src;
+    }
+    if (document.documentElement.getAttribute('data-privacy-shield') === 'on') {
+      out.value = src;
+      setStatus('Privacy shield is on. Only restore names on a private screen.');
+      return src;
+    }
     var res = src;
     try {
       if (window.__mbmReportStudio && typeof window.__mbmReportStudio.restitchLocalReport === 'function') {
@@ -66187,6 +66377,22 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
   }
   var stitchRun = document.getElementById('mbmAiStitchRunBtn');
   if (stitchRun) stitchRun.addEventListener('click', runStitch);
+  function hideRevealedDraft(){
+    var output=document.getElementById('mbmAiStitchOutput');
+    var draft=document.getElementById('mbmAiStitchInput');
+    if(output)output.value=receivedRoster!==null && draft ? draft.value : '';
+  }
+  var maskReplies=document.getElementById('mbmAiHoldNamesMaskedChk');
+  if(maskReplies)maskReplies.addEventListener('change',function(){if(maskReplies.checked)hideRevealedDraft();});
+  new MutationObserver(function(){
+    if(document.documentElement.dataset.privacyShield==='on'){
+      if(maskReplies)maskReplies.checked=true;
+      hideRevealedDraft();
+    }
+  }).observe(document.documentElement,{attributes:true,attributeFilter:['data-privacy-shield']});
+  window.addEventListener('storage',function(e){
+    if(receivedRoster!==null && receivedRoster!==rosterForReply())hideRevealedDraft();
+  });
   var stitchCopy = document.getElementById('mbmAiStitchCopyBtn');
   if (stitchCopy) {
     stitchCopy.addEventListener('click', async function(){
@@ -66362,6 +66568,8 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
       }
     } catch (e) {}
     connectorStatus.aiHubOnline = hubOk;
+    var routeBadge = document.getElementById('mbmAiOutgoingRouteBadge');
+    if (routeBadge) routeBadge.textContent = currentRouteSummaryLabel();
     connectorStatus.oneDriveOnline = odOk;
     connectorStatus.webviewReady = Boolean(hubInfo.webviewReady);
     connectorStatus.outlookReady = Boolean(hubInfo.outlookWindowFound);
@@ -66605,7 +66813,8 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
     if (btnC) btnC.disabled = true;
     if (btnG) btnG.disabled = true;
     if (btnO) btnO.disabled = true;
-    var reqMapSig = (function(){ try { return (typeof buildRoster === 'function') ? JSON.stringify((buildRoster({}) || {}).keyByNum || {}) : ''; } catch (e) { return ''; } })();
+    hideRevealedDraft();
+    var reqMapSig = rosterForReply();
     setStatus('⏳ Asking ' + provLabel + ' live (zero real names sent)…');
 
     try {
@@ -66664,14 +66873,15 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
       var stitchOut = document.getElementById('mbmAiStitchOutput');
       var holdChk = document.getElementById('mbmAiHoldNamesMaskedChk');
       var shieldOn = document.documentElement.getAttribute('data-privacy-shield') === 'on';
-      var curMapSig = (function(){ try { return (typeof buildRoster === 'function') ? JSON.stringify((buildRoster({}) || {}).keyByNum || {}) : ''; } catch (e) { return ''; } })();
-      var mapChangedMidFlight = curMapSig !== reqMapSig;
+      var curMapSig = rosterForReply();
+      var mapChangedMidFlight = !reqMapSig || curMapSig !== reqMapSig;
+      receivedRoster = mapChangedMidFlight ? '' : reqMapSig;
       if (stitchDetails) stitchDetails.open = true;
       if (stitchInp) stitchInp.value = replyText;
-      if ((holdChk && holdChk.checked) || shieldOn || mapChangedMidFlight) {
+      if (!holdChk || holdChk.checked || shieldOn || mapChangedMidFlight) {
         if (stitchOut) stitchOut.value = replyText;
         var maskReason = mapChangedMidFlight
-          ? 'Roster changed while waiting — names kept masked ([Pupil N]). Click "✨ Restore Names Locally" on a private screen to verify.'
+          ? 'Pupil list changed or could not be checked. Keep this draft masked and generate a new one.'
           : 'Draft ready — names kept masked ([Pupil N]). Click "✨ Restore Names Locally" when off the projector.';
         setStatus('🔒 ' + maskReason);
         return { ok: true, provider: prov, route: routeUsed, reply: replyText, restored: replyText, masked: true };
@@ -68532,6 +68742,11 @@ html[data-theme="dark"] #mbmProof .mo-send{background:#182742;border-color:#3149
     var tutorStart = (dayExtras[0] && dayExtras[0].start) || '09:00';
     var tutorEnd = (dayExtras[0] && dayExtras[0].end) || '09:30';
     var week = [];
+    // A recurring link resolves on the device. Never bake December into a weekly plan.
+    function slotLink(shortDay, p) {
+      return webAppUrl === 'https://madebymatt.uk/Lessons/kits/class_tools/My_tools.html'
+        ? webAppUrl+'#today-'+shortDay+'-'+p : webAppUrl;
+    }
     daysList.forEach(function(dayFull){
       var shortDay = DAY_SHORT[dayFull] || dayFull.slice(0, 3);
       week.push({
@@ -68541,7 +68756,7 @@ html[data-theme="dark"] #mbmProof .mo-send{background:#182742;border-color:#3149
         end: tutorEnd,
         subject: 'Tutor time',
         group: '',
-        link: webAppUrl
+        link: slotLink(shortDay,0)
       });
       var slots = Array.isArray(ttSrc[dayFull]) ? ttSrc[dayFull] : [];
       var hasP6 = slots.some(function(s){ return s && Number(s[0]) === 6; });
@@ -68563,7 +68778,7 @@ html[data-theme="dark"] #mbmProof .mo-send{background:#182742;border-color:#3149
           end: endTime,
           subject: subj,
           group: grp,
-          link: webAppUrl
+          link: slotLink(shortDay,pNum)
         });
       });
     });
@@ -68665,19 +68880,91 @@ html[data-theme="dark"] #mbmProof .mo-send{background:#182742;border-color:#3149
         var csvText = buildTodaySchoolCsv();
         if (navigator.clipboard && navigator.clipboard.writeText) {
           await navigator.clipboard.writeText(csvText);
-          if (statusMsg) statusMsg.textContent = '✓ Copied Today School timetable CSV (32 slots, zero PII) — paste straight into Today School Setup.';
+          if (statusMsg) statusMsg.textContent = '✓ Copied Today School timetable CSV (' + (csvText.trim().split('\n').length-1) + ' slots, no pupil data). Check the timetable before pasting into Today School Setup.';
         } else {
           downloadFileText('TODAY_SCHOOL_TIMETABLE_PASTE.txt', csvText, 'text/plain;charset=utf-8');
-          if (statusMsg) statusMsg.textContent = '✓ Downloaded TODAY_SCHOOL_TIMETABLE_PASTE.txt (clipboard unavailable).';
+          if (statusMsg) statusMsg.textContent = 'Download requested. Open TODAY_SCHOOL_TIMETABLE_PASTE.txt to check the timetable.';
         }
       } catch (err) {
-        if (statusMsg) statusMsg.textContent = 'Could not copy CSV: ' + (err && err.message ? err.message : String(err));
+        downloadFileText('TODAY_SCHOOL_TIMETABLE_PASTE.txt', buildTodaySchoolCsv(), 'text/plain;charset=utf-8');
+        if (statusMsg) statusMsg.textContent = 'Clipboard unavailable. Download requested. Check the timetable before pasting.';
       }
     });
   }
 
   window.__mbmBuildSetupPack = buildSetupPackObject;
   window.__mbmBuildTodaySchoolCsv = buildTodaySchoolCsv;
+  // A phone link selects a day and period, never an arbitrary URL or a saved mark.
+  function showTodayPeriod(){
+    const hit=/^#today-(Mon|Tue|Wed|Thu|Fri)-([0-6])$/.exec(location.hash);
+    if(!hit)return;
+    const day=Object.keys(DAY_SHORT).find(k=>DAY_SHORT[k]===hit[1]), p=Number(hit[2]);
+    const dateText=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+    const part=k=>Number(dateText.find(x=>x.type===k).value);
+    const date=new Date(part('year'),part('month')-1,part('day'),12);
+    const dow=date.getDay()||7;
+    date.setDate(date.getDate()+DAYS.indexOf(day)+1-dow+(dow>5?7:0));
+    const iso=dateISO(date), slots=schoolSlots(date,times);
+    const slot=slots.find(s=>s.p===p), path=slot?.path==='ALL'?sharedPath:slot?.path;
+    if(!day || (p && !TT[day]?.some(row=>row[0]===p)))return;
+    let panel=document.getElementById('mbmTodaySlot');
+    if(!panel){
+      panel=document.createElement('dialog'); panel.id='mbmTodaySlot';
+      panel.setAttribute('aria-labelledby','mbmTodayTitle');
+      panel.style.cssText='border:1px solid #9ab4af;border-radius:20px;color:#12352f;background:#f6faf8;padding:24px;width:min(90vw,460px);max-height:88vh;overflow:auto;box-sizing:border-box;font:17px/1.45 system-ui';
+      document.body.appendChild(panel);
+      panel.addEventListener('close',()=>{if(location.hash.startsWith('#today-'))history.replaceState(null,'',location.pathname+location.search)});
+    }
+    panel.replaceChildren();
+    const add=(tag,txt)=>{const e=document.createElement(tag);e.textContent=txt;panel.append(e);return e};
+    const button=(txt,href)=>{
+      const e=add(href?'a':'button',txt);
+      e.style.cssText='display:block;text-align:center;padding:13px 12px;background:#0b6055;color:white;min-height:48px;border:0;font:600 16px/1.4 system-ui;text-decoration:none;border-radius:12px;box-sizing:border-box;margin:10px 0;width:100%;cursor:pointer';
+      if(href){e.href=href;e.target='_blank';e.rel='noopener noreferrer'}
+      return e;
+    };
+    const head=add('h2',day+' '+date.getDate()+' '+date.toLocaleDateString('en-GB',{month:'short'})+' · '+(p?'P'+p:'Tutor time'));
+    head.id='mbmTodayTitle';head.style.cssText='font:bold 24px/1.25 system-ui;margin:0 0 12px;color:inherit';
+    const resources=window.__mbmMockWeek?.data?.days?.[iso]||[];
+    const cd=slot && mbmWeekFor(slot);
+    const row=resources.find(r=>r.p===p && r.l && r.l.startsWith('https://madebymatt.uk/Lessons/Revision/Autumn_2_2026-27/Last_week/'));
+    if(slot){
+      add('p',times.starts[p-1]+'–'+mbmCountdownEnd(date,p,times)+' · '+slot.path+' · '+slot.subject);
+      if(cd && row){
+        button('Open '+cd.title,row.l);
+        button('Print class record',mbmWeekSheet(cd)).style.background='#234561';
+        const cap=new URLSearchParams({date:iso,week:slot.w,day,period:p,path,part:1,code:cd.code,planned:activeLessonCode(slot,path),subj:slot.subject});
+        button('Quick capture','Quick_capture.html?'+cap).style.background='#234561';
+      }else{
+        const off=mbmOffTimetableSlot(slot.w,day,p);
+        const info=c1SlotTaughtInfo(slot,path);
+        const code=info?.taughtCode;
+        const local=code && window.mbmLocalLessonPath?.(code);
+        const dest=code && (mbmSpringHref(code) || (local?'../../'+local.split('/').map(encodeURIComponent).join('/'):''));
+        const saved=mbmOffTimetableSaved(), prefix=termCfg.termCode+'|W'+slot.w+'|'+day+'|';
+        const mode=(saved[prefix+'P'+p]||saved[prefix+'*'])?.mode;
+        if(!off && (!mode||mode==='normal') && dest){
+          if(termCfg.termCode==='S1' && code.includes('_A2_'))add('p','Carried forward from autumn · '+code);
+          button('Open '+(c1PlainTitle(code)||code),dest);
+        }
+        else add('p','Check the slot in My Tools before opening a board.');
+      }
+      button('Preview this period in My Tools').onclick=()=>{
+        panel.close();
+        previewOverride={w:slot.w,day,p};owlState.allInOne=false;applyWorkspaceView('now');renderAll();
+        document.getElementById('nowCard')?.scrollIntoView({block:'start'});
+      };
+    }else if(!p && slots.length){
+      add('p',SCHOOL_DAY[0].start+'–'+SCHOOL_DAY[0].end+' · Tutor time');
+      if(row)button('Open '+row.t,row.l);
+      else add('p','Morning check-in · no scheduled board.');
+    }else add('p','No lesson in the saved term for this date. Check the term dates in My Tools.');
+    const done=button('Close and return to My Tools');done.style.background='#435664';done.onclick=()=>panel.close();
+    if(!panel.open)panel.showModal();
+  }
+  window.addEventListener('hashchange',showTodayPeriod);
+  if(location.hash.startsWith('#today-'))setTimeout(showTodayPeriod,0);
+
 })();
 </script>
 
@@ -68868,7 +69155,7 @@ html[data-theme="dark"] #mbmProof .mo-send{background:#182742;border-color:#3149
     Monday:['The Deal','Fold Off','Drop Zone','Drop Zone','Reaction Lab','Mystery Mural · 1–4','Mystery Mural · 5–8'],
     Tuesday:[null,'No Look Studio','Map from Memory','What’s My Job?','Ten Sheet Tower','The Giving Table','Build the Pupils’ Quiz'],
     Wednesday:['Real or Scam?','Stranded Station','Trick Your Brain Lab','Two Truths and a Fake','Counter Bridge','No Look Studio','Portfolio · Order for Six'],
-    Thursday:['Wrap Spec','Paper Table','Lights in the Dark','Map from Memory','Price Check','Countdown Finale'],
+    Thursday:['Wrap Spec','Bridge Works · Last delivery','Lights in the Dark','Map from Memory','Price Check','Countdown Finale'],
     Friday:['Count the Vote','Invention Desk','Before or After?','Gift Box Line','The Reveal']
   };
 
@@ -69457,7 +69744,15 @@ html[data-theme="dark"] #mbmProof .mo-send{background:#182742;border-color:#3149
       check(linked.length === day.slots.filter(s => s.boardUrl).length, mismatch);
       for (const slot of day.slots) {
         const hits = linked.filter(r => r.p === slot.period);
-        check(slot.boardUrl ? hits.length === 1 && hits[0].l === slot.boardUrl : !hits.length, mismatch);
+        // The v1 Desk readers require the original URL. Online it redirects to
+        // Bridge Works. Check the published timetable against its direct URL.
+        const bridge = date === '2026-12-17' && slot.period === 1 &&
+          slot.pathway === 'LAUNCH' && slot.subject === 'DT' &&
+          slot.boardUrl === 'https://madebymatt.uk/Lessons/Revision/Autumn_2_2026-27/Last_week/Thu_P1_LAUNCH_DT_Paper_Table.html';
+        const expected = bridge
+          ? 'https://madebymatt.uk/Lessons/Revision/Autumn_2_2026-27/Last_week/Bridge_Works.html'
+          : slot.boardUrl;
+        check(slot.boardUrl ? hits.length === 1 && hits[0].l === expected : !hits.length, mismatch);
       }
     } else {
       for (const slot of day.slots) {
