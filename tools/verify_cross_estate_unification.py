@@ -3596,7 +3596,11 @@ CATALOGUE_PINS = {
         "help/toptip/index.html": "7c9c1592ed8272e43f14a7787428b888bb91a7306aa4d2ce7d03755ed51573ae",
         "help/roleplay/index.html": "007e47d9538ed0d33eb60d791d8285205f3fefbf58bb0b4fceebc785f4c4c619",
         "help/scales/index.html": "83286ac4ca4aa3b0f3ed7762646d3fc8dbb604b2b9ca96f30dd041abe4e4b182",
-        "Revision/Autumn_2_2026-27/Last_week/Countdown_Week_Offline.html": "d9fca520d26b97584a7ad6080cebf67c1d2cb65e7423fa751028b61192ce2d55",
+        "Revision/Autumn_2_2026-27/Last_week/Bridge_Works.html": "3df7ef29757cbdbce24b05a0915b25c369e2955c52a32b38fc4bf59eb23bde77",
+        "Revision/Autumn_2_2026-27/Last_week/Bridge_Works_Cards.pdf": "b0348bea523cfc0e597c5acaa7a973ec9966f9d58f838e7cffff2db7ced056da",
+        "Revision/Autumn_2_2026-27/Last_week/Bridge_Works_Class_Sheet.pdf": "6ca9546d6802e6b9ea48edda4819f4980e6bb599aa396a2c1a2bf79243d0353f",
+        "Revision/Autumn_2_2026-27/Last_week/Bridge_Works_Teacher.pdf": "6743ed9b586047618255caed84982c6ecf9842ff1ef5ff2e8614e6055ab16c0b",
+        "Revision/Autumn_2_2026-27/Last_week/Countdown_Week_Offline.html": "e014b41f9580ca3e0eb6aa194af7d55904944b5faf9654f1f90d40b7d92e81e6",
         "Revision/Autumn_2_2026-27/Last_week/Fri_09_00_Tutor_Count_the_Vote.html": "3adc897cfd3cf928f3e3205581b6e4a681f5b64189567916041a4724a63f1981",
         "Revision/Autumn_2_2026-27/Last_week/Fri_P1_LAUNCH_Careers_Invention_Desk.html": "30c4bf5de2338fd3d9c3153ec1c23ae20fe548c53f7a6f9d99d7b7992f210d6b",
         "Revision/Autumn_2_2026-27/Last_week/Fri_P2_GROW_Humanities_Before_or_After.html": "de087b64d751b8a306fc9650f5a702b2ccbc5dae919df9bb8929366ceb39aa6f",
@@ -3611,7 +3615,7 @@ CATALOGUE_PINS = {
         "Revision/Autumn_2_2026-27/Last_week/Mon_P6_GROW_Art_Mystery_Mural_tiles_5_to_8.html": "c97dd4fa19e0e7eb1a2898890d3fa7d0dee08ee825fc164620ce0ad7e85d29bb",
         "Revision/Autumn_2_2026-27/Last_week/Pupils_Quiz_Builder.html": "9b2f8ab433727341762d17a20f9b2ff5de08d71756c68fb88b1fe086ff6ed297",
         "Revision/Autumn_2_2026-27/Last_week/Thu_09_00_Tutor_Wrap_Spec.html": "d5cb20cc442fc54239a062899333d4f9b1df2395af543ab9c05ba2cb1f68711d",
-        "Revision/Autumn_2_2026-27/Last_week/Thu_P1_LAUNCH_DT_Paper_Table.html": "0f220cbc19670bdf4b739d62ddd5d5422c5644511589b927460439e60434a2df",
+        "Revision/Autumn_2_2026-27/Last_week/Thu_P1_LAUNCH_DT_Paper_Table.html": "a576a862a4634eb3bfe91562f24fb3c5181e84191f2725e4def90bf48b14233e",
         "Revision/Autumn_2_2026-27/Last_week/Thu_P2_GROW_RE_Lights_in_the_Dark_pupil_hosts.html": "a42fcffbaff215d52d29667ede66c38dab6ea0d897cce0e89e21b3e9b6945bf4",
         "Revision/Autumn_2_2026-27/Last_week/Thu_P3_BUILD_Humanities_Map_from_Memory.html": "717b76f955a364409247cbd9529c9596adcecdd9703d9ce4219e77c889083a76",
         "Revision/Autumn_2_2026-27/Last_week/Thu_P4_LAUNCH_RSE_Price_Check.html": "d3d20e99ac1f36329be9718e39a2254dc14cb8cbf14842df28ca761f6780c3b6",
@@ -3670,7 +3674,7 @@ CATALOGUE_PINS = {
         "kits/class_tools/Class_names.html": "c49a82f1e057978c5d3d371138a47f0cf74c0c75cbe947e660eca89daa27cbee",
         "kits/class_tools/Class_record.html": "17c0a2fbd13d0b07cd6b2df2e6dfb768922c9bae6b045bc7839f9a90e27c26ba",
         "kits/class_tools/How_to_use.html": "d7752357380c632a86fb194ee24b46e39fb827daffbd433dbe733b1cca2f795f",
-        "kits/class_tools/My_tools.html": "cf1728916e8c9e876038e71cea642a8ecac938729fcdcc6573678e583e7e4661",
+        "kits/class_tools/My_tools.html": "e1ce2acdfc22d645491d693226f7cfbc53efbe5c34a0535d5ae6db450e9c6aa3",
         "kits/class_tools/Practical_log.html": "7ad716b55f80ea0f0988009e19656a177f894ac9dee651635cbd8cc0b55467f6",
         "kits/class_tools/Requests.html": "93f718e9e8c2db81cf2914cbd78562f73099d98bcf91ae6e95c56a6b3fa2cc25",
         "kits/class_tools/Missed_last_week.html": "69896c1c90dbb3acea79e91005d1b9095a352409e27b098bd5deba75c597a741",
@@ -4511,7 +4515,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # Re-cut 2026-11-13 (pin edit on this branch, made by the ruling side at the owner's word): the carrier moves to Site main 80069b0f, the merge of Site #639 (admission of the class tools tabs and books update with a home-screen manifest and three icons); no other line of the caller file changes.
 # Re-cut 2026-11-13 (second pin edit of the day, made by the ruling side at the owner's word): the carrier moves to Site main db52baa4, the merge of Site #641 (admission of the class tools prompt studio on three unlisted staff pages), carrying Site #640; no other line of the caller file changes.
 # Re-cut 2026-11-14 (pin edit on this branch, made at the owner's word): the carrier moves to Site main 2f12d3cf, the merge of Site #642 (security hardening and transition admission pairs); no other line of the caller file changes.
-    "lessons": "04cd7d23dbb39b6c200b492b1e33787b5b965014e831a782dbffd3ddabc44d57",
+    "lessons": "bca0045b1f107fd8aee0b4040eb15b90bd93dcb80b6bb56d0e6150d91de5214b",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
