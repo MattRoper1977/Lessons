@@ -4380,6 +4380,11 @@ body.hc #mbmMockTTOpen{background:#000;color:#fff;border:2px solid #fff}
         </label>
         <p id="mbmDriveUnlockMsg" class="hint" role="status" style="margin:4px 0 0;color:var(--warn)"></p>
       </div>
+      <style>html[data-privacy-shield="on"] #mbmDeskReceiptPanel{display:none!important}@media print{#mbmDeskReceiptPanel{display:none!important}}</style>
+      <details class="noprint" id="mbmDeskReceiptPanel">
+        <summary>Last remote check · staff screen</summary>
+        <p id="mbmDeskReceiptStatus" class="hint" role="status" aria-live="polite">No remote checks yet.</p>
+      </details>
       <p id="mbmDriveLiveMeta" class="mbm-dl-meta" role="status" aria-live="polite">Status: Not connected yet. Paste your Tools Drive folder address above, or use your local folder / Link Sync File route below.</p>
       <div class="mbm-dl-row">
         <button type="button" class="primary" id="mbmDriveConnectBtn" data-tip="Signs in with Google (pop-up on desktop, seamless same-tab on phone) and keeps the short-lived token in memory only.">☁️ Connect Drive</button>
@@ -25665,6 +25670,105 @@ function initPaperworkSection() {
   pwBriefRefreshOnly();
 }
 initPaperworkSection();
+</script>
+<script id="mbmDisplayReceipt">
+/* Staging companion for My_tools.html. No network, DOM, storage or script execution. */
+(function (scope) {
+  'use strict';
+  const board = new Set(['timer_toggle', 'timer_add_min', 'timer_reset',
+                         'board_visual_starter', 'board_blank_toggle', 'calm_chime']);
+  const pc = new Set(['slide_next', 'slide_prev', 'snap_arbor_register',
+                      'wrap_up', 'morning_brief', 'sidekick_open']);
+  const targets = new Set(['CURTAIN', 'PUBLIC_BOARD', 'PUBLIC_BACKUP']);
+  const uuid = x => typeof x === 'string' &&
+    /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(x);
+  const safeId = id => typeof id === 'string' && /^[a-zA-Z0-9_.:-]{1,128}$/.test(id) ? id : '';
+  const messages = {
+    UNAVAILABLE: 'No confirmation. Check the classroom screen.',
+    PENDING: 'Unconfirmed. Check locally before trying again.',
+    EXPIRED: 'Request expired. Check the classroom screen.',
+    SUPERSEDED: 'Lesson or display changed. Check locally.',
+    APPLIED: 'Paired board view verified.'
+  };
+
+  function reply(id, action, status, fields = {}) {
+    return Object.freeze({
+      id, action, ok: status === 'APPLIED', status, message: messages[status],
+      observed: null, ...fields
+    });
+  }
+
+  // A passive query only. The paired receiver must independently observe content.
+  // Never take observed, paired or visible from the incoming command or legacy ACK.
+  function displayCheck(cmd, readDisplay, clock) {
+    const id = safeId(cmd.id);
+    const p = cmd.payload;
+    const fail = () => reply(id, 'display_check_v1', 'UNAVAILABLE');
+    if (!uuid(id) || !p || !uuid(p.sessionId) ||
+        !Number.isSafeInteger(p.revision) || p.revision < 0 || !targets.has(p.target) ||
+        !Number.isSafeInteger(cmd.sentAtMs) || cmd.sentAtMs <= 0 ||
+        !Number.isSafeInteger(p.timeoutMs) || p.timeoutMs < 1 || p.timeoutMs > 120000) return fail();
+
+    const fields = { sessionId: p.sessionId, revision: p.revision, target: p.target };
+    const finish = status => reply(id, 'display_check_v1', status, {
+      ...fields, observed: status === 'APPLIED' ? fields.target : null
+    });
+    const stale = t => !Number.isSafeInteger(t) || t < cmd.sentAtMs ||
+                        t - cmd.sentAtMs >= p.timeoutMs;
+    try {
+      const before = clock();
+      if (stale(before)) return finish('EXPIRED');
+      if (typeof readDisplay !== 'function') return finish('UNAVAILABLE');
+      // Synchronous sample of the authenticated local receiver. No request data passed.
+      const sample = readDisplay();
+      const now = clock();
+      if (stale(now) || now < before) return finish('EXPIRED');
+      if (!sample || sample.paired !== true || sample.visible !== true ||
+          sample.resourceVerified !== true || !targets.has(sample.observed) ||
+          !Number.isSafeInteger(sample.observedAtMs) ||
+          sample.observedAtMs < before || sample.observedAtMs > now) return finish('UNAVAILABLE');
+      if (sample.sessionId !== fields.sessionId || sample.revision !== fields.revision ||
+          sample.target !== fields.target) return finish('SUPERSEDED');
+      if (sample.observed !== fields.target) return finish('UNAVAILABLE');
+      return finish('APPLIED');
+    } catch (_) {
+      return finish('UNAVAILABLE');
+    }
+  }
+
+  function makeRelay({ legacy, watcherState, readDisplay, clock = Date.now } = {}) {
+    return async function executeRelayedRemoteCommand(cmd) {
+      const id = safeId(cmd && cmd.id);
+      const act = cmd && cmd.action;
+      if (act === 'display_check_v1') return displayCheck(cmd, readDisplay, clock);
+      if (!board.has(act) && !pc.has(act)) return reply(id, '', 'UNAVAILABLE');
+      // Never interpret a handler return, HTTP response, toast or watcher flag
+      // as evidence of delivery. Legacy calls retain their existing behaviour.
+      const unavailable = () => reply(id, act, 'UNAVAILABLE');
+      const armed = () => {
+        const state = typeof watcherState === 'function' && watcherState();
+        return state && state.connected === true && state.remoteExecArmed === true;
+      };
+      try {
+        if (typeof legacy !== 'function' || (pc.has(act) && !armed())) return unavailable();
+        const result = await legacy(cmd);
+        if (!result || result.ok !== true || result.action !== act ||
+            result.id !== id || (pc.has(act) && !armed()) ||
+            result.message === 'PC Desk watcher not running on this computer') return unavailable();
+        // The current legacy implementation can return ok even on a missing
+        // button, an unplayed sound, a null watcher response or watcher failure.
+        return reply(id, act, 'PENDING');
+      } catch (_) {
+        return unavailable();
+      }
+    };
+  }
+
+  const api = Object.freeze({ makeRelay });
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else scope.MbmDisplayReceipt = api;
+})(globalThis);
+
 </script>
 <script id="aaaUpgradeScript">
 (function(){
@@ -49608,39 +49712,32 @@ initPaperworkSection();
     if (act === 'timer_toggle') {
       if (typeof openBoardDialog === 'function') openBoardDialog();
       $('boardStartPauseBtn')?.click();
-      showRemoteBoardToast('Board Timer: Start / Pause');
       return true;
     }
     if (act === 'timer_add_min') {
       const mins = Math.max(1, Math.min(15, +(cmd.payload && cmd.payload.minutes) || 2));
       if (typeof openBoardDialog === 'function') openBoardDialog();
       for (let i = 0; i < mins; i++) $('boardPlusMinBtn')?.click();
-      showRemoteBoardToast('Board Timer: +' + mins + ' min');
       return true;
     }
     if (act === 'timer_reset') {
       if (typeof openBoardDialog === 'function') openBoardDialog();
       $('boardResetBtn')?.click();
-      showRemoteBoardToast('Board Timer Reset');
       return true;
     }
     if (act === 'calm_chime') {
       playRemoteSoftChimeNow();
-      showRemoteBoardToast('Calm Transition Chime');
       return true;
     }
     if (act === 'board_visual_starter') {
       if (typeof openBoardDialog === 'function') openBoardDialog();
       try { document.querySelector('#boardDialog .nnt-grid')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
-      showRemoteBoardToast('3-Step Visual Starter Opened');
       return true;
     }
     if (act === 'board_blank_toggle') {
       const on = toggleRemoteBlankCurtain();
-      showRemoteBoardToast(on ? 'Board Blanked' : 'Board Resumed');
       return true;
     }
-    showRemoteBoardToast(lbl);
     return false;
   }
 
@@ -49709,7 +49806,7 @@ initPaperworkSection();
     }
   }
 
-  async function executeRelayedRemoteCommand(cmd){
+  async function executeLegacyRemoteCommand(cmd){
     if (!cmd || !cmd.action) return { ok: false, message: 'Empty command' };
     const act = String(cmd.action);
     const lbl = String(cmd.label || act);
@@ -49729,7 +49826,6 @@ initPaperworkSection();
       if (pcWatcherBridgeState.connected && pcWatcherBridgeState.remoteExecArmed) {
         const res = await fetchPcWatcherJson('/remote/exec', 'POST', cmd, 4500);
         ackMsg = (res && res.message) ? res.message : ('PC Desk · ' + lbl);
-        showRemoteBoardToast(lbl);
       } else {
         ackMsg = 'PC Desk watcher not running on this computer';
       }
@@ -49738,6 +49834,17 @@ initPaperworkSection();
     }
     return { ok: true, id: String(cmd.id || ''), action: act, message: ackMsg, executedAtLocal: new Date().toTimeString().slice(0, 8) };
   }
+
+  const classroomReceipt = MbmDisplayReceipt.makeRelay({
+    legacy: executeLegacyRemoteCommand,
+    watcherState: () => pcWatcherBridgeState
+  });
+  const executeRelayedRemoteCommand = async cmd => {
+    const receipt = await classroomReceipt(cmd);
+    const staff = document.getElementById("mbmDeskReceiptStatus");
+    if (staff) staff.textContent = receipt.message;
+    return receipt;
+  };
 
   async function pollDriveRemoteRelay(){
     if (cloudRelayState.busyRemote) return;
@@ -62808,21 +62915,50 @@ function pfSchoolRead(db){
     }
   }
 
-  async function downloadSingleDriveItem(item){
+  // Classroom browser review begins
+  var bridgeRequestBusy = false;
+  async function requestBridgeDownloads(selection) {
+    if (bridgeRequestBusy) {
+      setBridgeStatus('A download request is in progress. Check Downloads before trying again.');
+      return 0;
+    }
+    bridgeRequestBusy = true;
     try {
-      setBridgeStatus('Downloading "' + item.name + '" from Google Drive…');
-      var dl = await window.__mbmDriveLive.downloadDriveFileForCopy(item);
-      if (dl.skipped) {
-        setBridgeStatus('Skipped "' + item.name + '": ' + dl.reason + '.');
-        return;
+      var picks = Array.from(selection || []);
+      var seen = new Set(), names = new Set();
+      var requested = 0, skipped = 0, conflicts = 0, failed = 0;
+      for (var i = 0; i < picks.length; i++) {
+        var item = picks[i];
+        if (!item || !item.id || item.mimeType === FOLDER_MIME) { skipped++; continue; }
+        if (seen.has(item.id)) { conflicts++; continue; }
+        seen.add(item.id);
+        setBridgeStatus('Preparing file ' + (i + 1) + ' of ' + picks.length + ' for Downloads…');
+        try {
+          var dl = await window.__mbmDriveLive.downloadDriveFileForCopy(item);
+          if (dl && dl.skipped) { skipped++; continue; }
+          if (!dl || !(dl.bytes instanceof Uint8Array) || typeof dl.fileName !== 'string' ||
+              !dl.fileName.trim() || /[\/\\\x00-\x1f]/.test(dl.fileName)) { failed++; continue; }
+          var key = dl.fileName.normalize('NFC').trim().toLowerCase();
+          if (names.has(key)) { conflicts++; continue; }
+          names.add(key);
+          triggerBrowserDownload(dl.bytes, dl.fileName, dl.mimeType);
+          requested++;
+        } catch (e) { failed++; }
       }
-      triggerBrowserDownload(dl.bytes, dl.fileName, dl.mimeType);
-      logRecentCopy('⬇️', dl.fileName, 'Browser Downloads (for OneDrive window)');
-      setBridgeStatus('✓ Downloaded "' + dl.fileName + '" — drag it straight into your open School OneDrive window!');
-    } catch (e) {
-      setBridgeStatus('Could not download "' + item.name + '": ' + (e.message || e));
+      setBridgeStatus('Downloads requested ' + requested + ' · skipped ' + skipped +
+        ' · repeated ID or name ' + conflicts + ' · failed ' + failed + '. ' +
+        (requested ? 'Check Downloads, then add files to the chosen School OneDrive folder and verify there.'
+                   : 'Check the selection. Choose a writable destination to copy folders.'));
+      return requested;
+    } finally {
+      bridgeRequestBusy = false;
     }
   }
+
+  async function downloadSingleDriveItem(item) {
+    return requestBridgeDownloads([item]);
+  }
+  // Classroom browser review ends
 
   async function copyDriveItemsToOneDrive(itemsToCopy){
     if (!itemsToCopy || !itemsToCopy.length) {
@@ -62831,19 +62967,7 @@ function pfSchoolRead(db){
     }
     var curOd = currentOneDriveFolder();
     if (!curOd || !isCurrentOdWritableFolder()) {
-      var dlCount = 0;
-      for (var d = 0; d < itemsToCopy.length; d++) {
-        if (itemsToCopy[d].mimeType !== FOLDER_MIME) {
-          await downloadSingleDriveItem(itemsToCopy[d]);
-          dlCount++;
-        }
-      }
-      if (!dlCount) {
-        setBridgeStatus('Open a writable School OneDrive folder on the right first to copy whole folders in one click.');
-      } else {
-        setBridgeStatus('✓ Downloaded ' + dlCount + ' file(s) ready to drag into your School OneDrive window (or sign into OneDrive Cloud on the right for direct 1-click cloud copy).');
-      }
-      return dlCount;
+      return requestBridgeDownloads(itemsToCopy);
     }
 
     if (curOd.mode === 'local' && window.aaaHooks && typeof window.aaaHooks.verifyCloudPerm === 'function' && !curOd.handle.isSnapshot) {
@@ -63477,7 +63601,7 @@ function pfSchoolRead(db){
       setBridgeStatus('Tick one or more Google Drive files to download.');
       return;
     }
-    for (var i = 0; i < picked.length; i++) await downloadSingleDriveItem(picked[i]);
+    await requestBridgeDownloads(picked);
   });
 
   // 1-Click Direct PC School OneDrive Link & Unlink Local Folder
@@ -65109,6 +65233,10 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
         </span>
       </div>
       <textarea id="mbmAiPromptBox" aria-label="Editable AI prompt"></textarea>
+      <details class="mbm-ai-stitch" id="mbmAiOutgoingPreviewDetails" style="margin-top:6px;padding:7px 10px">
+        <summary style="font-size:12.5px">👁 Preview exact outgoing scrubbed text &amp; route <span id="mbmAiOutgoingRouteBadge" style="opacity:.75;font-weight:600"></span></summary>
+        <textarea id="mbmAiOutgoingPreviewBox" readonly rows="3" aria-label="Exact outgoing scrubbed text preview" style="min-height:64px;font-size:12.5px" placeholder="Exact scrubbed text leaving this browser appears here…"></textarea>
+      </details>
     </div>
 
     <div class="mbm-ai-launch">
@@ -65135,6 +65263,7 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
           <option value="initials">Initials</option>
           <option value="full">Full local names</option>
         </select>
+        <label style="display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;cursor:pointer" title="Keeps [Pupil N] masked when an AI reply arrives so real names never flash on a mirrored projector"><input type="checkbox" id="mbmAiHoldNamesMaskedChk"> 🔒 Hold names masked until Reveal</label>
         <button type="button" class="mbm-ai-btn-sec" id="mbmAiStitchRunBtn">✨ Restore Names Locally</button>
         <button type="button" class="mbm-ai-btn-sec" id="mbmAiStitchCopyBtn">📋 Copy Restored</button>
         <button type="button" class="mbm-ai-btn-sec" id="mbmAiSaveOneDriveBtn">💾 Save to OneDrive (.docx)</button>
@@ -65596,7 +65725,7 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
         : ('Marks today: ' + snap.talliesToday + ' · Reg Pauses: ' + snap.regPausesToday);
     }
     var pcBtn = document.getElementById('mbmAiPcSidekickBtn');
-    if (pcBtn) pcBtn.hidden = !snap.pcConnected;
+    if (pcBtn) pcBtn.hidden = !snap.pcConnected || !deskSidekickReady();
   }
 
   function buildPromptForAction(action, snap) {
@@ -65767,10 +65896,21 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
     return ctxLines.join('\n');
   }
 
+  function currentRouteSummaryLabel() {
+    var keys = readLocalApiKeys();
+    var hasAnyKey = !!(keys.gemini || keys.claude || keys.openai);
+    if (bridgeState && bridgeState.aiHubOnline) return '(Route: School PC AI Hub :17841)';
+    if (hasAnyKey) return '(Route: Local API Key Turbo if PC Hub offline)';
+    return '(Route: Browser Tab or start PC Morning Desk)';
+  }
   function updateCharCount() {
     var box = document.getElementById('mbmAiPromptBox');
     var cc = document.getElementById('mbmAiCharCount');
     if (box && cc) cc.textContent = String(box.value.length) + ' chars';
+    var prevBox = document.getElementById('mbmAiOutgoingPreviewBox');
+    var prevBadge = document.getElementById('mbmAiOutgoingRouteBadge');
+    if (box && prevBox) prevBox.value = scrubPiiText(box.value);
+    if (prevBadge) prevBadge.textContent = currentRouteSummaryLabel();
   }
 
   function setStatus(msg) {
@@ -65829,9 +65969,9 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
       ta.style.opacity = '0';
       document.body.appendChild(ta);
       ta.select();
-      document.execCommand('copy');
+      var copiedOk = !!document.execCommand('copy');
       ta.remove();
-      return true;
+      return copiedOk;
     } catch (e) {
       return false;
     }
@@ -65911,8 +66051,8 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
       var safe = scrubPiiText(promptBox.value);
       promptBox.value = safe;
       updateCharCount();
-      await copyPromptText(safe);
-      setStatus('✓ Scrubbed prompt copied to clipboard.');
+      var okCopy = await copyPromptText(safe);
+      setStatus(okCopy ? '✓ Scrubbed prompt copied to clipboard.' : '⚠️ Clipboard blocked by browser — select and copy from the box above.');
     });
   }
 
@@ -65927,10 +66067,13 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
       var safe = scrubPiiText(promptBox.value);
       promptBox.value = safe;
       updateCharCount();
-      await copyPromptText(safe);
-      var url = 'https://claude.ai/new?q=' + encodeURIComponent(safe.slice(0, 3200));
+      var okCopy = await copyPromptText(safe);
+      var isLong = safe.length > 3000;
+      var url = isLong ? 'https://claude.ai/new' : ('https://claude.ai/new?q=' + encodeURIComponent(safe));
       window.open(url, '_blank', 'noopener,noreferrer');
-      setStatus('✦ Opened Claude (pre-filled + full prompt copied).');
+      setStatus(!okCopy
+        ? '✦ Opened Claude — clipboard was blocked, so copy the scrubbed prompt above manually.'
+        : (isLong ? ('✦ Opened Claude (prompt is ' + safe.length + ' chars, not truncated in URL — press Ctrl+V to paste full prompt).') : '✦ Opened Claude (pre-filled + full prompt copied).'));
     });
   }
 
@@ -65945,9 +66088,9 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
       var safe = scrubPiiText(promptBox.value);
       promptBox.value = safe;
       updateCharCount();
-      await copyPromptText(safe);
+      var okCopy = await copyPromptText(safe);
       window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
-      setStatus('✨ Prompt copied! Press Ctrl+V in Gemini.');
+      setStatus(okCopy ? '✨ Full scrubbed prompt copied! Press Ctrl+V in Gemini.' : '✨ Opened Gemini — clipboard was blocked, so copy from the box above.');
     });
   }
 
@@ -65962,23 +66105,48 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
       var safe = scrubPiiText(promptBox.value);
       promptBox.value = safe;
       updateCharCount();
-      await copyPromptText(safe);
-      var url = 'https://chatgpt.com/?q=' + encodeURIComponent(safe.slice(0, 3200));
+      var okCopy = await copyPromptText(safe);
+      var isLong = safe.length > 3000;
+      var url = isLong ? 'https://chatgpt.com/' : ('https://chatgpt.com/?q=' + encodeURIComponent(safe));
       window.open(url, '_blank', 'noopener,noreferrer');
-      setStatus('🟢 Opened ChatGPT (pre-filled + full prompt copied).');
+      setStatus(!okCopy
+        ? '🟢 Opened ChatGPT — clipboard was blocked, so copy the scrubbed prompt above manually.'
+        : (isLong ? ('🟢 Opened ChatGPT (prompt is ' + safe.length + ' chars, not truncated in URL — press Ctrl+V to paste full prompt).') : '🟢 Opened ChatGPT (pre-filled + full prompt copied).'));
     });
   }
 
+  // Show only a usable PC link. Network delivery and the desktop window are distinct.
+  function deskSidekickReady() {
+    try {
+      var relay = window.__mbmCloudRelay;
+      if (!relay || typeof relay.getState !== 'function' ||
+          typeof relay.executeRelayedRemoteCommand !== 'function') return false;
+      var state = relay.getState();
+      return !!state && state.pcConnected === true && state.remoteExecArmed === true;
+    } catch (e) { return false; }
+  }
   var pcSidekickBtn = document.getElementById('mbmAiPcSidekickBtn');
   if (pcSidekickBtn) {
     pcSidekickBtn.addEventListener('click', async function(){
+      if (pcSidekickBtn.disabled || pcSidekickBtn.hidden) return;
+      if (!deskSidekickReady()) {
+        pcSidekickBtn.hidden = true;
+        setStatus('PC Sidekick unavailable. Check the PC connection and controls.');
+        return;
+      }
+      var uncertain = 'No confirmation. Check the PC before trying again.';
+      pcSidekickBtn.disabled = true;
+      setStatus('Requesting Sidekick. Check the PC for confirmation.');
       try {
-        if (window.__mbmCloudRelay && typeof window.__mbmCloudRelay.executeRelayedRemoteCommand === 'function') {
-          await window.__mbmCloudRelay.executeRelayedRemoteCommand({ action: 'sidekick_open', label: 'Work-Email AI Sidekick' });
-          setStatus('💻 Launched PC Work-Email AI Sidekick!');
-        }
+        var reply = await window.__mbmCloudRelay.executeRelayedRemoteCommand({ action: 'sidekick_open', label: 'Work-Email AI Sidekick' });
+        var pending = reply && reply.action === 'sidekick_open' && reply.status === 'PENDING' &&
+                      reply.ok === false && reply.observed === null;
+        setStatus(pending ? 'Request pending. Check the PC before trying again.' : uncertain);
       } catch (e) {
-        setStatus('PC Desk not responding — open 7_ASK_AI_WORK_EMAIL.bat on your PC.');
+        setStatus(uncertain);
+      } finally {
+        pcSidekickBtn.disabled = false;
+        if (!deskSidekickReady()) pcSidekickBtn.hidden = true;
       }
     });
   }
@@ -66437,6 +66605,7 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
     if (btnC) btnC.disabled = true;
     if (btnG) btnG.disabled = true;
     if (btnO) btnO.disabled = true;
+    var reqMapSig = (function(){ try { return (typeof buildRoster === 'function') ? JSON.stringify((buildRoster({}) || {}).keyByNum || {}) : ''; } catch (e) { return ''; } })();
     setStatus('⏳ Asking ' + provLabel + ' live (zero real names sent)…');
 
     try {
@@ -66492,11 +66661,24 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
 
       var stitchDetails = document.getElementById('mbmAiStitchDetails');
       var stitchInp = document.getElementById('mbmAiStitchInput');
+      var stitchOut = document.getElementById('mbmAiStitchOutput');
+      var holdChk = document.getElementById('mbmAiHoldNamesMaskedChk');
+      var shieldOn = document.documentElement.getAttribute('data-privacy-shield') === 'on';
+      var curMapSig = (function(){ try { return (typeof buildRoster === 'function') ? JSON.stringify((buildRoster({}) || {}).keyByNum || {}) : ''; } catch (e) { return ''; } })();
+      var mapChangedMidFlight = curMapSig !== reqMapSig;
       if (stitchDetails) stitchDetails.open = true;
       if (stitchInp) stitchInp.value = replyText;
+      if ((holdChk && holdChk.checked) || shieldOn || mapChangedMidFlight) {
+        if (stitchOut) stitchOut.value = replyText;
+        var maskReason = mapChangedMidFlight
+          ? 'Roster changed while waiting — names kept masked ([Pupil N]). Click "✨ Restore Names Locally" on a private screen to verify.'
+          : 'Draft ready — names kept masked ([Pupil N]). Click "✨ Restore Names Locally" when off the projector.';
+        setStatus('🔒 ' + maskReason);
+        return { ok: true, provider: prov, route: routeUsed, reply: replyText, restored: replyText, masked: true };
+      }
       var restored = runStitch();
       setStatus('✨ Live ' + provLabel + ' reply ready & local names restored below (' + (routeUsed === 'direct_apikey' ? 'API Key Turbo' : 'PC Logged-In Session') + ').');
-      return { ok: true, provider: prov, route: routeUsed, reply: replyText, restored: restored };
+      return { ok: true, provider: prov, route: routeUsed, reply: replyText, restored: restored, masked: false };
     } catch (err) {
       var errTxt = String(err && err.message ? err.message : err);
       setStatus('⚠️ ' + errTxt);
@@ -68647,5 +68829,860 @@ html[data-theme="dark"] #mbmProof .mo-send{background:#182742;border-color:#3149
 </script>
 <!-- MBM-DAYPROMPT:END -->
 
+
+<script id="mbmSchoolDayBridge">
+/*
+ * My Tools • classroom day handoff, version 1.
+ * The data contract is deliberately closed. No dynamic URL creation, remote
+ * calls, attendance writes, queue advancement or pupil-facing actions.
+ * Node: require('./school-day.js'). Browser: window.MBMSchoolDay.mount().
+ */
+(function (root, factory) {
+  'use strict';
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.MBMSchoolDay = api;
+})(typeof window === 'object' ? window : globalThis, function () {
+  'use strict';
+  const schema = 'mbm_school_day_v1';
+  const zone = 'Europe/London';
+  const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+  const terms = {
+    A2: {first:'2026-12-14', last:'2026-12-18', w1Monday:'2026-11-02', weeksCount:7, skipW1Mon:true},
+    S1: {first:'2027-01-04', last:'2027-02-12', w1Monday:'2027-01-04', weeksCount:6, skipW1Mon:false}
+  };
+  // The five published days in My Tools. Spring adds Challenge award on Thursday.
+  const timetable = {
+    Monday:    [[1,'LAUNCH','Vocational'],[2,'GROW','Science'],[3,'BUILD','Science'],[4,'LAUNCH','Science'],[5,'BUILD','Creative Arts'],[6,'GROW','Creative Arts']],
+    Tuesday:   [[1,'BUILD','Creative Arts'],[2,'LAUNCH','Humanities'],[3,'BUILD','Careers'],[4,'GROW','Science'],[5,'BUILD','RE'],[6,'LAUNCH','ICT']],
+    Wednesday: [[1,'BUILD','RSHE'],[2,'LAUNCH','Science'],[3,'GROW','PSHE'],[4,'BUILD','Science'],[5,'GROW','Creative Arts'],[6,'LAUNCH','Vocational']],
+    Thursday:  [[1,'LAUNCH','DT'],[2,'GROW','RE'],[3,'BUILD','Humanities'],[4,'LAUNCH','RSE'],[5,'ALL','Community Projects']],
+    Friday:    [[1,'LAUNCH','Careers'],[2,'GROW','Humanities'],[3,'BUILD','Vocational'],[4,'LAUNCH','Science']]
+  };
+  const defaultClock = {
+    starts:['09:30','10:10','11:00','11:40','12:50','13:30'],
+    ends:  ['10:10','10:50','11:40','12:20','13:30','14:10']
+  };
+  // Short captions for preview only. No title or notes field goes in a day file.
+  const captions = {
+    Monday:['The Deal','Fold Off','Drop Zone','Drop Zone','Reaction Lab','Mystery Mural · 1–4','Mystery Mural · 5–8'],
+    Tuesday:[null,'No Look Studio','Map from Memory','What’s My Job?','Ten Sheet Tower','The Giving Table','Build the Pupils’ Quiz'],
+    Wednesday:['Real or Scam?','Stranded Station','Trick Your Brain Lab','Two Truths and a Fake','Counter Bridge','No Look Studio','Portfolio · Order for Six'],
+    Thursday:['Wrap Spec','Paper Table','Lights in the Dark','Map from Memory','Price Check','Countdown Finale'],
+    Friday:['Count the Vote','Invention Desk','Before or After?','Gift Box Line','The Reveal']
+  };
+
+  // Embedded so the builder can inline one offline script. The Node tests check
+  // these against approved-resources.json and all five dated example files.
+  const approved = {
+    "countdown": {
+      "2026-12-14": {
+        "0": "https://madebymatt.uk/Lessons/Revision/Autumn_2_2026-27/Last_week/Mon_09_00_Tutor_The_Deal.html",
+        "1": "https://madebymatt.uk/Lessons/Revision/Autumn_2_2026-27/Last_week/Mon_P1_LAUNCH_Vocational_Fold_Off.html",
+        "2": "https://madebymatt.uk/Lessons/Revision/Autumn_2_2026-27/Last_week/Mon_P2_GROW_Science_Drop_Zone.html",
+        "3": "https://madebymatt.uk/Lessons/Revision/Autumn_2_2026-27/Last_week/Mon_P3_BUILD_Science_Drop_Zone.html",
+        "4": "https://madebymatt.uk/Lessons/Revision/Autumn_2_2026-27/Last_week/Mon_P4_LAUNCH_Science_Reaction_Lab.html",
+        "5": "https://madebymatt.uk/Lessons/Revision/Autumn_2_2026-27/Last_week/Mon_P5_BUILD_Art_Mystery_Mural_tiles_1_to_4.html",
+        "6": "https://madebymatt.uk/Lessons/Revision/Autumn_2_2026-27/Last_week/Mon_P6_GROW_Art_Mystery_Mural_tiles_5_to_8.html"
+      },
+      "2026-12-15": {
+        "1": "https://madebymatt.uk/Lessons/Revision/Autumn_2_2026-27/Last_week/Tue_P1_BUILD_Art_No_Look_Studio.html",
+        "2": "https://madebymatt.uk/Lessons/Revision/Autumn_2_2026-27/Last_week/Tue_P2_LAUNCH_Humanities_Map_from_Memory.html",
+        "3": "https://madebymatt.uk/Lessons/Revision/Autumn_2_2026-27/Last_week/Tue_P3_BUILD_Careers_Whats_My_Job.html",
+        "4": "https://madebymatt.uk/Lessons/Revision/Autumn_2_2026-27/Last_week/Tue_P4_GROW_Science_Ten_Sheet_Tower.html",
+        "5": "https://madebymatt.uk/Lessons/Revision/Autumn_2_2026-27/Last_week/Tue_P5_BUILD_RE_The_Giving_Table.html",
+        "6": "https://madebymatt.uk/Lessons/Revision/Autumn_2_2026-27/Last_week/Tue_P6_LAUNCH_ICT_Build_the_Pupils_Quiz.html"
+      },
+      "2026-12-16": {
+        "0": "https://madebymatt.uk/Lessons/Revision/Autumn_2_2026-27/Last_week/Wed_09_00_Tutor_Real_or_Scam.html",
+        "1": "https://madebymatt.uk/Lessons/Revision/Autumn_2_2026-27/Last_week/Wed_P1_BUILD_RSHE_Stranded_Station.html",
+        "2": "https://madebymatt.uk/Lessons/Revision/Autumn_2_2026-27/Last_week/Wed_P2_LAUNCH_Science_Trick_Your_Brain_Lab.html",
+        "3": "https://madebymatt.uk/Lessons/Revision/Autumn_2_2026-27/Last_week/Wed_P3_GROW_PSHE_Two_Truths_and_a_Fake.html",
+        "4": "https://madebymatt.uk/Lessons/Revision/Autumn_2_2026-27/Last_week/Wed_P4_BUILD_Science_Counter_Bridge.html",
+        "5": "https://madebymatt.uk/Lessons/Revision/Autumn_2_2026-27/Last_week/Wed_P5_GROW_Art_No_Look_Studio.html",
+        "6": "https://madebymatt.uk/Lessons/Revision/Autumn_2_2026-27/Last_week/Wed_P6_LAUNCH_Vocational_Portfolio_then_Order_for_Six.html"
+      },
+      "2026-12-17": {
+        "0": "https://madebymatt.uk/Lessons/Revision/Autumn_2_2026-27/Last_week/Thu_09_00_Tutor_Wrap_Spec.html",
+        "1": "https://madebymatt.uk/Lessons/Revision/Autumn_2_2026-27/Last_week/Thu_P1_LAUNCH_DT_Paper_Table.html",
+        "2": "https://madebymatt.uk/Lessons/Revision/Autumn_2_2026-27/Last_week/Thu_P2_GROW_RE_Lights_in_the_Dark_pupil_hosts.html",
+        "3": "https://madebymatt.uk/Lessons/Revision/Autumn_2_2026-27/Last_week/Thu_P3_BUILD_Humanities_Map_from_Memory.html",
+        "4": "https://madebymatt.uk/Lessons/Revision/Autumn_2_2026-27/Last_week/Thu_P4_LAUNCH_RSE_Price_Check.html",
+        "5": "https://madebymatt.uk/Lessons/Revision/Autumn_2_2026-27/Last_week/Thu_P5_6_Community_Countdown_Finale.html"
+      },
+      "2026-12-18": {
+        "0": "https://madebymatt.uk/Lessons/Revision/Autumn_2_2026-27/Last_week/Fri_09_00_Tutor_Count_the_Vote.html",
+        "1": "https://madebymatt.uk/Lessons/Revision/Autumn_2_2026-27/Last_week/Fri_P1_LAUNCH_Careers_Invention_Desk.html",
+        "2": "https://madebymatt.uk/Lessons/Revision/Autumn_2_2026-27/Last_week/Fri_P2_GROW_Humanities_Before_or_After.html",
+        "3": "https://madebymatt.uk/Lessons/Revision/Autumn_2_2026-27/Last_week/Fri_P3_BUILD_Vocational_Gift_Box_Line.html",
+        "4": "https://madebymatt.uk/Lessons/Revision/Autumn_2_2026-27/Last_week/Fri_P4_LAUNCH_Science_The_Reveal.html"
+      }
+    },
+    "spring": {
+      "ART_BUILD_S1_W01_P1": "https://madebymatt.uk/spring-1/ART_BUILD_S1_W01_P1/",
+      "ART_BUILD_S1_W01_P2": "https://madebymatt.uk/spring-1/ART_BUILD_S1_W01_P2/",
+      "ART_BUILD_S1_W02_P1": "https://madebymatt.uk/spring-1/ART_BUILD_S1_W02_P1/",
+      "ART_BUILD_S1_W02_P2": "https://madebymatt.uk/spring-1/ART_BUILD_S1_W02_P2/",
+      "ART_BUILD_S1_W03_P1": "https://madebymatt.uk/spring-1/ART_BUILD_S1_W03_P1/",
+      "ART_BUILD_S1_W03_P2": "https://madebymatt.uk/spring-1/ART_BUILD_S1_W03_P2/",
+      "ART_BUILD_S1_W04_P1": "https://madebymatt.uk/spring-1/ART_BUILD_S1_W04_P1/",
+      "ART_BUILD_S1_W04_P2": "https://madebymatt.uk/spring-1/ART_BUILD_S1_W04_P2/",
+      "ART_BUILD_S1_W05_P1": "https://madebymatt.uk/spring-1/ART_BUILD_S1_W05_P1/",
+      "ART_BUILD_S1_W05_P2": "https://madebymatt.uk/spring-1/ART_BUILD_S1_W05_P2/",
+      "ART_BUILD_S1_W06_P1": "https://madebymatt.uk/spring-1/ART_BUILD_S1_W06_P1/",
+      "ART_BUILD_S1_W06_P2": "https://madebymatt.uk/spring-1/ART_BUILD_S1_W06_P2/",
+      "ART_GROW_S1_W01_P1": "https://madebymatt.uk/spring-1/ART_GROW_S1_W01_P1/",
+      "ART_GROW_S1_W01_P2": "https://madebymatt.uk/spring-1/ART_GROW_S1_W01_P2/",
+      "ART_GROW_S1_W02_P1": "https://madebymatt.uk/spring-1/ART_GROW_S1_W02_P1/",
+      "ART_GROW_S1_W02_P2": "https://madebymatt.uk/spring-1/ART_GROW_S1_W02_P2/",
+      "ART_GROW_S1_W03_P1": "https://madebymatt.uk/spring-1/ART_GROW_S1_W03_P1/",
+      "ART_GROW_S1_W03_P2": "https://madebymatt.uk/spring-1/ART_GROW_S1_W03_P2/",
+      "ART_GROW_S1_W04_P1": "https://madebymatt.uk/spring-1/ART_GROW_S1_W04_P1/",
+      "ART_GROW_S1_W04_P2": "https://madebymatt.uk/spring-1/ART_GROW_S1_W04_P2/",
+      "ART_GROW_S1_W05_P1": "https://madebymatt.uk/spring-1/ART_GROW_S1_W05_P1/",
+      "ART_GROW_S1_W05_P2": "https://madebymatt.uk/spring-1/ART_GROW_S1_W05_P2/",
+      "ART_GROW_S1_W06_P1": "https://madebymatt.uk/spring-1/ART_GROW_S1_W06_P1/",
+      "ART_GROW_S1_W06_P2": "https://madebymatt.uk/spring-1/ART_GROW_S1_W06_P2/",
+      "BUILD_RE_S1_W01": "https://madebymatt.uk/spring-1/BUILD_RE_S1_W01/",
+      "BUILD_RE_S1_W02": "https://madebymatt.uk/spring-1/BUILD_RE_S1_W02/",
+      "BUILD_RE_S1_W03": "https://madebymatt.uk/spring-1/BUILD_RE_S1_W03/",
+      "BUILD_RE_S1_W04": "https://madebymatt.uk/spring-1/BUILD_RE_S1_W04/",
+      "BUILD_RE_S1_W05": "https://madebymatt.uk/spring-1/BUILD_RE_S1_W05/",
+      "BUILD_RE_S1_W06": "https://madebymatt.uk/spring-1/BUILD_RE_S1_W06/",
+      "CAREERS_BUILD_S1_W01": "https://madebymatt.uk/spring-1/CAREERS_BUILD_S1_W01/",
+      "CAREERS_BUILD_S1_W02": "https://madebymatt.uk/spring-1/CAREERS_BUILD_S1_W02/",
+      "CAREERS_BUILD_S1_W03": "https://madebymatt.uk/spring-1/CAREERS_BUILD_S1_W03/",
+      "CAREERS_BUILD_S1_W04": "https://madebymatt.uk/spring-1/CAREERS_BUILD_S1_W04/",
+      "CAREERS_BUILD_S1_W05": "https://madebymatt.uk/spring-1/CAREERS_BUILD_S1_W05/",
+      "CAREERS_BUILD_S1_W06": "https://madebymatt.uk/spring-1/CAREERS_BUILD_S1_W06/",
+      "CAREERS_LAUNCH_S1_W01": "https://madebymatt.uk/spring-1/CAREERS_LAUNCH_S1_W01/",
+      "CAREERS_LAUNCH_S1_W02": "https://madebymatt.uk/spring-1/CAREERS_LAUNCH_S1_W02/",
+      "CAREERS_LAUNCH_S1_W03": "https://madebymatt.uk/spring-1/CAREERS_LAUNCH_S1_W03/",
+      "CAREERS_LAUNCH_S1_W04": "https://madebymatt.uk/spring-1/CAREERS_LAUNCH_S1_W04/",
+      "CAREERS_LAUNCH_S1_W05": "https://madebymatt.uk/spring-1/CAREERS_LAUNCH_S1_W05/",
+      "CAREERS_LAUNCH_S1_W06": "https://madebymatt.uk/spring-1/CAREERS_LAUNCH_S1_W06/",
+      "CHALLENGE_ALL_S1_W01": "https://madebymatt.uk/spring-1/CHALLENGE_ALL_S1_W01/",
+      "CHALLENGE_ALL_S1_W02": "https://madebymatt.uk/spring-1/CHALLENGE_ALL_S1_W02/",
+      "CHALLENGE_ALL_S1_W03": "https://madebymatt.uk/spring-1/CHALLENGE_ALL_S1_W03/",
+      "CHALLENGE_ALL_S1_W04": "https://madebymatt.uk/spring-1/CHALLENGE_ALL_S1_W04/",
+      "CHALLENGE_ALL_S1_W05": "https://madebymatt.uk/spring-1/CHALLENGE_ALL_S1_W05/",
+      "CHALLENGE_ALL_S1_W06": "https://madebymatt.uk/spring-1/CHALLENGE_ALL_S1_W06/",
+      "COMMUNITY_GROW_S1_W01_L1": "https://madebymatt.uk/spring-1/COMMUNITY_GROW_S1_W01_L1/",
+      "COMMUNITY_GROW_S1_W01_L2": "https://madebymatt.uk/spring-1/COMMUNITY_GROW_S1_W01_L2/",
+      "COMMUNITY_GROW_S1_W02_L1": "https://madebymatt.uk/spring-1/COMMUNITY_GROW_S1_W02_L1/",
+      "COMMUNITY_GROW_S1_W02_L2": "https://madebymatt.uk/spring-1/COMMUNITY_GROW_S1_W02_L2/",
+      "COMMUNITY_GROW_S1_W03_L1": "https://madebymatt.uk/spring-1/COMMUNITY_GROW_S1_W03_L1/",
+      "COMMUNITY_GROW_S1_W03_L2": "https://madebymatt.uk/spring-1/COMMUNITY_GROW_S1_W03_L2/",
+      "COMMUNITY_GROW_S1_W04_L1": "https://madebymatt.uk/spring-1/COMMUNITY_GROW_S1_W04_L1/",
+      "COMMUNITY_GROW_S1_W04_L2": "https://madebymatt.uk/spring-1/COMMUNITY_GROW_S1_W04_L2/",
+      "COMMUNITY_GROW_S1_W05_L1": "https://madebymatt.uk/spring-1/COMMUNITY_GROW_S1_W05_L1/",
+      "COMMUNITY_GROW_S1_W05_L2": "https://madebymatt.uk/spring-1/COMMUNITY_GROW_S1_W05_L2/",
+      "COMMUNITY_GROW_S1_W06_L1": "https://madebymatt.uk/spring-1/COMMUNITY_GROW_S1_W06_L1/",
+      "COMMUNITY_GROW_S1_W06_L2": "https://madebymatt.uk/spring-1/COMMUNITY_GROW_S1_W06_L2/",
+      "DT_LAUNCH_S1_W01": "https://madebymatt.uk/spring-1/DT_LAUNCH_S1_W01/",
+      "DT_LAUNCH_S1_W02": "https://madebymatt.uk/spring-1/DT_LAUNCH_S1_W02/",
+      "DT_LAUNCH_S1_W03": "https://madebymatt.uk/spring-1/DT_LAUNCH_S1_W03/",
+      "DT_LAUNCH_S1_W04": "https://madebymatt.uk/spring-1/DT_LAUNCH_S1_W04/",
+      "DT_LAUNCH_S1_W05": "https://madebymatt.uk/spring-1/DT_LAUNCH_S1_W05/",
+      "DT_LAUNCH_S1_W06": "https://madebymatt.uk/spring-1/DT_LAUNCH_S1_W06/",
+      "GROW_RE_S1_W01": "https://madebymatt.uk/spring-1/GROW_RE_S1_W01/",
+      "GROW_RE_S1_W02": "https://madebymatt.uk/spring-1/GROW_RE_S1_W02/",
+      "GROW_RE_S1_W03": "https://madebymatt.uk/spring-1/GROW_RE_S1_W03/",
+      "GROW_RE_S1_W04": "https://madebymatt.uk/spring-1/GROW_RE_S1_W04/",
+      "GROW_RE_S1_W05": "https://madebymatt.uk/spring-1/GROW_RE_S1_W05/",
+      "GROW_RE_S1_W06": "https://madebymatt.uk/spring-1/GROW_RE_S1_W06/",
+      "HOSP_LAUNCH_S1_W01_L1": "https://madebymatt.uk/spring-1/HOSP_LAUNCH_S1_W01_L1/",
+      "HOSP_LAUNCH_S1_W01_L2": "https://madebymatt.uk/spring-1/HOSP_LAUNCH_S1_W01_L2/",
+      "HOSP_LAUNCH_S1_W02_L1": "https://madebymatt.uk/spring-1/HOSP_LAUNCH_S1_W02_L1/",
+      "HOSP_LAUNCH_S1_W02_L2": "https://madebymatt.uk/spring-1/HOSP_LAUNCH_S1_W02_L2/",
+      "HOSP_LAUNCH_S1_W03_L1": "https://madebymatt.uk/spring-1/HOSP_LAUNCH_S1_W03_L1/",
+      "HOSP_LAUNCH_S1_W03_L2": "https://madebymatt.uk/spring-1/HOSP_LAUNCH_S1_W03_L2/",
+      "HOSP_LAUNCH_S1_W04_L1": "https://madebymatt.uk/spring-1/HOSP_LAUNCH_S1_W04_L1/",
+      "HOSP_LAUNCH_S1_W04_L2": "https://madebymatt.uk/spring-1/HOSP_LAUNCH_S1_W04_L2/",
+      "HOSP_LAUNCH_S1_W05_L1": "https://madebymatt.uk/spring-1/HOSP_LAUNCH_S1_W05_L1/",
+      "HOSP_LAUNCH_S1_W05_L2": "https://madebymatt.uk/spring-1/HOSP_LAUNCH_S1_W05_L2/",
+      "HOSP_LAUNCH_S1_W06_L1": "https://madebymatt.uk/spring-1/HOSP_LAUNCH_S1_W06_L1/",
+      "HOSP_LAUNCH_S1_W06_L2": "https://madebymatt.uk/spring-1/HOSP_LAUNCH_S1_W06_L2/",
+      "HUM_BUILD_S1_W01": "https://madebymatt.uk/spring-1/HUM_BUILD_S1_W01/",
+      "HUM_BUILD_S1_W02": "https://madebymatt.uk/spring-1/HUM_BUILD_S1_W02/",
+      "HUM_BUILD_S1_W03": "https://madebymatt.uk/spring-1/HUM_BUILD_S1_W03/",
+      "HUM_BUILD_S1_W04": "https://madebymatt.uk/spring-1/HUM_BUILD_S1_W04/",
+      "HUM_BUILD_S1_W05": "https://madebymatt.uk/spring-1/HUM_BUILD_S1_W05/",
+      "HUM_BUILD_S1_W06": "https://madebymatt.uk/spring-1/HUM_BUILD_S1_W06/",
+      "HUM_GROW_S1_W01": "https://madebymatt.uk/spring-1/HUM_GROW_S1_W01/",
+      "HUM_GROW_S1_W02": "https://madebymatt.uk/spring-1/HUM_GROW_S1_W02/",
+      "HUM_GROW_S1_W03": "https://madebymatt.uk/spring-1/HUM_GROW_S1_W03/",
+      "HUM_GROW_S1_W04": "https://madebymatt.uk/spring-1/HUM_GROW_S1_W04/",
+      "HUM_GROW_S1_W05": "https://madebymatt.uk/spring-1/HUM_GROW_S1_W05/",
+      "HUM_GROW_S1_W06": "https://madebymatt.uk/spring-1/HUM_GROW_S1_W06/",
+      "HUM_LAUNCH_S1_W01": "https://madebymatt.uk/spring-1/HUM_LAUNCH_S1_W01/",
+      "HUM_LAUNCH_S1_W02": "https://madebymatt.uk/spring-1/HUM_LAUNCH_S1_W02/",
+      "HUM_LAUNCH_S1_W03": "https://madebymatt.uk/spring-1/HUM_LAUNCH_S1_W03/",
+      "HUM_LAUNCH_S1_W04": "https://madebymatt.uk/spring-1/HUM_LAUNCH_S1_W04/",
+      "HUM_LAUNCH_S1_W05": "https://madebymatt.uk/spring-1/HUM_LAUNCH_S1_W05/",
+      "HUM_LAUNCH_S1_W06": "https://madebymatt.uk/spring-1/HUM_LAUNCH_S1_W06/",
+      "ICT_LAUNCH_S1_W01": "https://madebymatt.uk/spring-1/ICT_LAUNCH_S1_W01/",
+      "ICT_LAUNCH_S1_W02": "https://madebymatt.uk/spring-1/ICT_LAUNCH_S1_W02/",
+      "ICT_LAUNCH_S1_W03": "https://madebymatt.uk/spring-1/ICT_LAUNCH_S1_W03/",
+      "ICT_LAUNCH_S1_W04": "https://madebymatt.uk/spring-1/ICT_LAUNCH_S1_W04/",
+      "ICT_LAUNCH_S1_W05": "https://madebymatt.uk/spring-1/ICT_LAUNCH_S1_W05/",
+      "ICT_LAUNCH_S1_W06": "https://madebymatt.uk/spring-1/ICT_LAUNCH_S1_W06/",
+      "PSHE_GROW_S1_W01": "https://madebymatt.uk/spring-1/PSHE_GROW_S1_W01/",
+      "PSHE_GROW_S1_W02": "https://madebymatt.uk/spring-1/PSHE_GROW_S1_W02/",
+      "PSHE_GROW_S1_W03": "https://madebymatt.uk/spring-1/PSHE_GROW_S1_W03/",
+      "PSHE_GROW_S1_W04": "https://madebymatt.uk/spring-1/PSHE_GROW_S1_W04/",
+      "PSHE_GROW_S1_W05": "https://madebymatt.uk/spring-1/PSHE_GROW_S1_W05/",
+      "PSHE_GROW_S1_W06": "https://madebymatt.uk/spring-1/PSHE_GROW_S1_W06/",
+      "RSE_LAUNCH_S1_W01": "https://madebymatt.uk/spring-1/RSE_LAUNCH_S1_W01/",
+      "RSE_LAUNCH_S1_W02": "https://madebymatt.uk/spring-1/RSE_LAUNCH_S1_W02/",
+      "RSE_LAUNCH_S1_W03": "https://madebymatt.uk/spring-1/RSE_LAUNCH_S1_W03/",
+      "RSE_LAUNCH_S1_W04": "https://madebymatt.uk/spring-1/RSE_LAUNCH_S1_W04/",
+      "RSE_LAUNCH_S1_W05": "https://madebymatt.uk/spring-1/RSE_LAUNCH_S1_W05/",
+      "RSE_LAUNCH_S1_W06": "https://madebymatt.uk/spring-1/RSE_LAUNCH_S1_W06/",
+      "RSHE_BUILD_S1_W01": "https://madebymatt.uk/spring-1/RSHE_BUILD_S1_W01/",
+      "RSHE_BUILD_S1_W02": "https://madebymatt.uk/spring-1/RSHE_BUILD_S1_W02/",
+      "RSHE_BUILD_S1_W03": "https://madebymatt.uk/spring-1/RSHE_BUILD_S1_W03/",
+      "RSHE_BUILD_S1_W04": "https://madebymatt.uk/spring-1/RSHE_BUILD_S1_W04/",
+      "RSHE_BUILD_S1_W05": "https://madebymatt.uk/spring-1/RSHE_BUILD_S1_W05/",
+      "RSHE_BUILD_S1_W06": "https://madebymatt.uk/spring-1/RSHE_BUILD_S1_W06/",
+      "SCI_BUILD_S1_W01_P1": "https://madebymatt.uk/spring-1/SCI_BUILD_S1_W01_P1/",
+      "SCI_BUILD_S1_W01_P2": "https://madebymatt.uk/spring-1/SCI_BUILD_S1_W01_P2/",
+      "SCI_BUILD_S1_W02": "https://madebymatt.uk/spring-1/SCI_BUILD_S1_W02/",
+      "SCI_BUILD_S1_W02_P2": "https://madebymatt.uk/spring-1/SCI_BUILD_S1_W02_P2/",
+      "SCI_BUILD_S1_W03_P1": "https://madebymatt.uk/spring-1/SCI_BUILD_S1_W03_P1/",
+      "SCI_BUILD_S1_W03_P2": "https://madebymatt.uk/spring-1/SCI_BUILD_S1_W03_P2/",
+      "SCI_BUILD_S1_W04_P1": "https://madebymatt.uk/spring-1/SCI_BUILD_S1_W04_P1/",
+      "SCI_BUILD_S1_W04_P2": "https://madebymatt.uk/spring-1/SCI_BUILD_S1_W04_P2/",
+      "SCI_BUILD_S1_W05_P1": "https://madebymatt.uk/spring-1/SCI_BUILD_S1_W05_P1/",
+      "SCI_BUILD_S1_W05_P2": "https://madebymatt.uk/spring-1/SCI_BUILD_S1_W05_P2/",
+      "SCI_BUILD_S1_W06_P1": "https://madebymatt.uk/spring-1/SCI_BUILD_S1_W06_P1/",
+      "SCI_BUILD_S1_W06_P2": "https://madebymatt.uk/spring-1/SCI_BUILD_S1_W06_P2/",
+      "SCI_GROW_S1_W01_P1": "https://madebymatt.uk/spring-1/SCI_GROW_S1_W01_P1/",
+      "SCI_GROW_S1_W01_P2": "https://madebymatt.uk/spring-1/SCI_GROW_S1_W01_P2/",
+      "SCI_GROW_S1_W02_P1": "https://madebymatt.uk/spring-1/SCI_GROW_S1_W02_P1/",
+      "SCI_GROW_S1_W02_P2": "https://madebymatt.uk/spring-1/SCI_GROW_S1_W02_P2/",
+      "SCI_GROW_S1_W03_P1": "https://madebymatt.uk/spring-1/SCI_GROW_S1_W03_P1/",
+      "SCI_GROW_S1_W03_P2": "https://madebymatt.uk/spring-1/SCI_GROW_S1_W03_P2/",
+      "SCI_GROW_S1_W04_P1": "https://madebymatt.uk/spring-1/SCI_GROW_S1_W04_P1/",
+      "SCI_GROW_S1_W04_P2": "https://madebymatt.uk/spring-1/SCI_GROW_S1_W04_P2/",
+      "SCI_GROW_S1_W05_P1": "https://madebymatt.uk/spring-1/SCI_GROW_S1_W05_P1/",
+      "SCI_GROW_S1_W05_P2": "https://madebymatt.uk/spring-1/SCI_GROW_S1_W05_P2/",
+      "SCI_GROW_S1_W06_P1": "https://madebymatt.uk/spring-1/SCI_GROW_S1_W06_P1/",
+      "SCI_GROW_S1_W06_P2": "https://madebymatt.uk/spring-1/SCI_GROW_S1_W06_P2/",
+      "SCI_LAUNCH_S1_W01_L1": "https://madebymatt.uk/spring-1/SCI_LAUNCH_S1_W01_L1/",
+      "SCI_LAUNCH_S1_W01_L2": "https://madebymatt.uk/spring-1/SCI_LAUNCH_S1_W01_L2/",
+      "SCI_LAUNCH_S1_W01_L3": "https://madebymatt.uk/spring-1/SCI_LAUNCH_S1_W01_L3/",
+      "SCI_LAUNCH_S1_W02_L1": "https://madebymatt.uk/spring-1/SCI_LAUNCH_S1_W02_L1/",
+      "SCI_LAUNCH_S1_W02_L2": "https://madebymatt.uk/spring-1/SCI_LAUNCH_S1_W02_L2/",
+      "SCI_LAUNCH_S1_W02_L3": "https://madebymatt.uk/spring-1/SCI_LAUNCH_S1_W02_L3/",
+      "SCI_LAUNCH_S1_W03_L1": "https://madebymatt.uk/spring-1/SCI_LAUNCH_S1_W03_L1/",
+      "SCI_LAUNCH_S1_W03_L2": "https://madebymatt.uk/spring-1/SCI_LAUNCH_S1_W03_L2/",
+      "SCI_LAUNCH_S1_W03_L3": "https://madebymatt.uk/spring-1/SCI_LAUNCH_S1_W03_L3/",
+      "SCI_LAUNCH_S1_W04_L1": "https://madebymatt.uk/spring-1/SCI_LAUNCH_S1_W04_L1/",
+      "SCI_LAUNCH_S1_W04_L2": "https://madebymatt.uk/spring-1/SCI_LAUNCH_S1_W04_L2/",
+      "SCI_LAUNCH_S1_W04_L3": "https://madebymatt.uk/spring-1/SCI_LAUNCH_S1_W04_L3/",
+      "SCI_LAUNCH_S1_W05_L1": "https://madebymatt.uk/spring-1/SCI_LAUNCH_S1_W05_L1/",
+      "SCI_LAUNCH_S1_W05_L2": "https://madebymatt.uk/spring-1/SCI_LAUNCH_S1_W05_L2/",
+      "SCI_LAUNCH_S1_W05_L3": "https://madebymatt.uk/spring-1/SCI_LAUNCH_S1_W05_L3/",
+      "SCI_LAUNCH_S1_W06_L1": "https://madebymatt.uk/spring-1/SCI_LAUNCH_S1_W06_L1/",
+      "SCI_LAUNCH_S1_W06_L2": "https://madebymatt.uk/spring-1/SCI_LAUNCH_S1_W06_L2/",
+      "SCI_LAUNCH_S1_W06_L3": "https://madebymatt.uk/spring-1/SCI_LAUNCH_S1_W06_L3/",
+      "VOC_BUILD_S1_W01": "https://madebymatt.uk/spring-1/VOC_BUILD_S1_W01/",
+      "VOC_BUILD_S1_W02": "https://madebymatt.uk/spring-1/VOC_BUILD_S1_W02/",
+      "VOC_BUILD_S1_W03": "https://madebymatt.uk/spring-1/VOC_BUILD_S1_W03/",
+      "VOC_BUILD_S1_W04": "https://madebymatt.uk/spring-1/VOC_BUILD_S1_W04/",
+      "VOC_BUILD_S1_W05": "https://madebymatt.uk/spring-1/VOC_BUILD_S1_W05/",
+      "VOC_BUILD_S1_W06": "https://madebymatt.uk/spring-1/VOC_BUILD_S1_W06/"
+    },
+    "queues": {
+      "LAUNCH|Vocational": [
+        "HOSP_LAUNCH_S1_W01_L1",
+        "HOSP_LAUNCH_S1_W01_L2",
+        "HOSP_LAUNCH_S1_W02_L1",
+        "HOSP_LAUNCH_S1_W02_L2",
+        "HOSP_LAUNCH_S1_W03_L1",
+        "HOSP_LAUNCH_S1_W03_L2",
+        "HOSP_LAUNCH_S1_W04_L1",
+        "HOSP_LAUNCH_S1_W04_L2",
+        "HOSP_LAUNCH_S1_W05_L1",
+        "HOSP_LAUNCH_S1_W05_L2",
+        "HOSP_LAUNCH_S1_W06_L1",
+        "HOSP_LAUNCH_S1_W06_L2"
+      ],
+      "GROW|Science": [
+        "SCI_GROW_S1_W01_P1",
+        "SCI_GROW_S1_W01_P2",
+        "SCI_GROW_S1_W02_P1",
+        "SCI_GROW_S1_W02_P2",
+        "SCI_GROW_S1_W03_P1",
+        "SCI_GROW_S1_W03_P2",
+        "SCI_GROW_S1_W04_P1",
+        "SCI_GROW_S1_W04_P2",
+        "SCI_GROW_S1_W05_P1",
+        "SCI_GROW_S1_W05_P2",
+        "SCI_GROW_S1_W06_P1",
+        "SCI_GROW_S1_W06_P2"
+      ],
+      "BUILD|Science": [
+        "SCI_BUILD_S1_W01_P1",
+        "SCI_BUILD_S1_W01_P2",
+        "SCI_BUILD_S1_W02",
+        "SCI_BUILD_S1_W02_P2",
+        "SCI_BUILD_S1_W03_P1",
+        "SCI_BUILD_S1_W03_P2",
+        "SCI_BUILD_S1_W04_P1",
+        "SCI_BUILD_S1_W04_P2",
+        "SCI_BUILD_S1_W05_P1",
+        "SCI_BUILD_S1_W05_P2",
+        "SCI_BUILD_S1_W06_P1",
+        "SCI_BUILD_S1_W06_P2"
+      ],
+      "LAUNCH|Science": [
+        "SCI_LAUNCH_S1_W01_L1",
+        "SCI_LAUNCH_S1_W01_L2",
+        "SCI_LAUNCH_S1_W01_L3",
+        "SCI_LAUNCH_S1_W02_L1",
+        "SCI_LAUNCH_S1_W02_L2",
+        "SCI_LAUNCH_S1_W02_L3",
+        "SCI_LAUNCH_S1_W03_L1",
+        "SCI_LAUNCH_S1_W03_L2",
+        "SCI_LAUNCH_S1_W03_L3",
+        "SCI_LAUNCH_S1_W04_L1",
+        "SCI_LAUNCH_S1_W04_L2",
+        "SCI_LAUNCH_S1_W04_L3",
+        "SCI_LAUNCH_S1_W05_L1",
+        "SCI_LAUNCH_S1_W05_L2",
+        "SCI_LAUNCH_S1_W05_L3",
+        "SCI_LAUNCH_S1_W06_L1",
+        "SCI_LAUNCH_S1_W06_L2",
+        "SCI_LAUNCH_S1_W06_L3"
+      ],
+      "BUILD|Creative Arts": [
+        "ART_BUILD_S1_W01_P1",
+        "ART_BUILD_S1_W01_P2",
+        "ART_BUILD_S1_W02_P1",
+        "ART_BUILD_S1_W02_P2",
+        "ART_BUILD_S1_W03_P1",
+        "ART_BUILD_S1_W03_P2",
+        "ART_BUILD_S1_W04_P1",
+        "ART_BUILD_S1_W04_P2",
+        "ART_BUILD_S1_W05_P1",
+        "ART_BUILD_S1_W05_P2",
+        "ART_BUILD_S1_W06_P1",
+        "ART_BUILD_S1_W06_P2"
+      ],
+      "GROW|Creative Arts": [
+        "ART_GROW_S1_W01_P1",
+        "ART_GROW_S1_W01_P2",
+        "ART_GROW_S1_W02_P1",
+        "ART_GROW_S1_W02_P2",
+        "ART_GROW_S1_W03_P1",
+        "ART_GROW_S1_W03_P2",
+        "ART_GROW_S1_W04_P1",
+        "ART_GROW_S1_W04_P2",
+        "ART_GROW_S1_W05_P1",
+        "ART_GROW_S1_W05_P2",
+        "ART_GROW_S1_W06_P1",
+        "ART_GROW_S1_W06_P2"
+      ],
+      "LAUNCH|Humanities": [
+        "HUM_LAUNCH_S1_W01",
+        "HUM_LAUNCH_S1_W02",
+        "HUM_LAUNCH_S1_W03",
+        "HUM_LAUNCH_S1_W04",
+        "HUM_LAUNCH_S1_W05",
+        "HUM_LAUNCH_S1_W06"
+      ],
+      "BUILD|Careers": [
+        "CAREERS_BUILD_S1_W01",
+        "CAREERS_BUILD_S1_W02",
+        "CAREERS_BUILD_S1_W03",
+        "CAREERS_BUILD_S1_W04",
+        "CAREERS_BUILD_S1_W05",
+        "CAREERS_BUILD_S1_W06"
+      ],
+      "BUILD|RE": [
+        "BUILD_RE_S1_W01",
+        "BUILD_RE_S1_W02",
+        "BUILD_RE_S1_W03",
+        "BUILD_RE_S1_W04",
+        "BUILD_RE_S1_W05",
+        "BUILD_RE_S1_W06"
+      ],
+      "LAUNCH|ICT": [
+        "ICT_LAUNCH_S1_W01",
+        "ICT_LAUNCH_S1_W02",
+        "ICT_LAUNCH_S1_W03",
+        "ICT_LAUNCH_S1_W04",
+        "ICT_LAUNCH_S1_W05",
+        "ICT_LAUNCH_S1_W06"
+      ],
+      "BUILD|RSHE": [
+        "RSHE_BUILD_S1_W01",
+        "RSHE_BUILD_S1_W02",
+        "RSHE_BUILD_S1_W03",
+        "RSHE_BUILD_S1_W04",
+        "RSHE_BUILD_S1_W05",
+        "RSHE_BUILD_S1_W06"
+      ],
+      "GROW|PSHE": [
+        "PSHE_GROW_S1_W01",
+        "PSHE_GROW_S1_W02",
+        "PSHE_GROW_S1_W03",
+        "PSHE_GROW_S1_W04",
+        "PSHE_GROW_S1_W05",
+        "PSHE_GROW_S1_W06"
+      ],
+      "LAUNCH|DT": [
+        "DT_LAUNCH_S1_W01",
+        "DT_LAUNCH_S1_W02",
+        "DT_LAUNCH_S1_W03",
+        "DT_LAUNCH_S1_W04",
+        "DT_LAUNCH_S1_W05",
+        "DT_LAUNCH_S1_W06"
+      ],
+      "GROW|RE": [
+        "GROW_RE_S1_W01",
+        "GROW_RE_S1_W02",
+        "GROW_RE_S1_W03",
+        "GROW_RE_S1_W04",
+        "GROW_RE_S1_W05",
+        "GROW_RE_S1_W06"
+      ],
+      "BUILD|Humanities": [
+        "HUM_BUILD_S1_W01",
+        "HUM_BUILD_S1_W02",
+        "HUM_BUILD_S1_W03",
+        "HUM_BUILD_S1_W04",
+        "HUM_BUILD_S1_W05",
+        "HUM_BUILD_S1_W06"
+      ],
+      "LAUNCH|RSE": [
+        "RSE_LAUNCH_S1_W01",
+        "RSE_LAUNCH_S1_W02",
+        "RSE_LAUNCH_S1_W03",
+        "RSE_LAUNCH_S1_W04",
+        "RSE_LAUNCH_S1_W05",
+        "RSE_LAUNCH_S1_W06"
+      ],
+      "LAUNCH|Careers": [
+        "CAREERS_LAUNCH_S1_W01",
+        "CAREERS_LAUNCH_S1_W02",
+        "CAREERS_LAUNCH_S1_W03",
+        "CAREERS_LAUNCH_S1_W04",
+        "CAREERS_LAUNCH_S1_W05",
+        "CAREERS_LAUNCH_S1_W06"
+      ],
+      "GROW|Humanities": [
+        "HUM_GROW_S1_W01",
+        "HUM_GROW_S1_W02",
+        "HUM_GROW_S1_W03",
+        "HUM_GROW_S1_W04",
+        "HUM_GROW_S1_W05",
+        "HUM_GROW_S1_W06"
+      ],
+      "BUILD|Vocational": [
+        "VOC_BUILD_S1_W01",
+        "VOC_BUILD_S1_W02",
+        "VOC_BUILD_S1_W03",
+        "VOC_BUILD_S1_W04",
+        "VOC_BUILD_S1_W05",
+        "VOC_BUILD_S1_W06"
+      ],
+      "ALL|Community Projects": [
+        "COMMUNITY_GROW_S1_W01_L1",
+        "COMMUNITY_GROW_S1_W01_L2",
+        "COMMUNITY_GROW_S1_W02_L1",
+        "COMMUNITY_GROW_S1_W02_L2",
+        "COMMUNITY_GROW_S1_W03_L1",
+        "COMMUNITY_GROW_S1_W03_L2",
+        "COMMUNITY_GROW_S1_W04_L1",
+        "COMMUNITY_GROW_S1_W04_L2",
+        "COMMUNITY_GROW_S1_W05_L1",
+        "COMMUNITY_GROW_S1_W05_L2",
+        "COMMUNITY_GROW_S1_W06_L1",
+        "COMMUNITY_GROW_S1_W06_L2"
+      ],
+      "ALL|Challenge award": [
+        "CHALLENGE_ALL_S1_W01",
+        "CHALLENGE_ALL_S1_W02",
+        "CHALLENGE_ALL_S1_W03",
+        "CHALLENGE_ALL_S1_W04",
+        "CHALLENGE_ALL_S1_W05",
+        "CHALLENGE_ALL_S1_W06"
+      ]
+    }
+  };
+
+  class DayError extends Error {}
+  function check(ok, message) {
+    if (!ok) throw new DayError(message || 'The day file does not match the approved format.');
+  }
+  const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  const plain = o => !!o && (Object.getPrototypeOf(o) === Object.prototype || Object.getPrototypeOf(o) === null);
+  const time = t => typeof t === 'string' && t.length === 5 && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(t);
+  function fields(o, keys) {
+    check(plain(o) && Reflect.ownKeys(o).length === keys.length &&
+      keys.every(k => Object.prototype.propertyIsEnumerable.call(o, k) && has(Object.getOwnPropertyDescriptor(o,k), 'value')));
+  }
+  function isoDay(s) {
+    check(typeof s === 'string' && s.length === 10 && /^\d{4}-\d\d-\d\d$/.test(s), 'Choose a school date.');
+    const d = new Date(s + 'T00:00:00Z');
+    check(Number.isFinite(d.getTime()) && d.toISOString().slice(0,10) === s, 'Check the school date.');
+    return d;
+  }
+  function calendar(date) {
+    const d = isoDay(date);
+    const name = days[d.getUTCDay() - 1];
+    const term = Object.keys(terms).find(k => date >= terms[k].first && date <= terms[k].last);
+    check(name && term, 'Choose a weekday in Countdown Week or Spring 1.');
+    const week = 1 + Math.floor((d - isoDay(terms[term].w1Monday)) / 604800000);
+    const lessons = timetable[name].slice();
+    if (term === 'S1' && name === 'Thursday') lessons.push([6,'ALL','Challenge award']);
+    return {name, term, week, rows:[[0,'','Tutor time'], ...lessons]};
+  }
+  function codes(pathway, subject) {
+    const key = pathway + '|' + subject;
+    return has(approved.queues, key) ? approved.queues[key] : [];
+  }
+  function urlFor(date, period, pathway, subject, lessonCode) {
+    if (has(approved.countdown, date)) {
+      check(lessonCode === null);
+      const links = approved.countdown[date];
+      return has(links, period) ? links[period] : null;
+    }
+    if (lessonCode === null) return null;
+    check(codes(pathway, subject).includes(lessonCode) && has(approved.spring, lessonCode),
+      'Select a listed Spring board for the matching subject and pathway.');
+    return approved.spring[lessonCode];
+  }
+
+  // Validate the parsed JSON at the receiving end, before displaying any fields.
+  // An allowed origin alone never authorises a URL.
+  function checkClosures(date, closedDates) {
+    check(Array.isArray(closedDates) && closedDates.every(d => !!isoDay(d)) && !closedDates.includes(date),
+      'This date is marked as closed.');
+  }
+  function validate(day, {closedDates = []} = {}) {
+    fields(day, ['schema','date','zone','slots']);
+    check(day.schema === schema && day.zone === zone);
+    const {rows} = calendar(day.date);
+    checkClosures(day.date, closedDates);
+    check(Array.isArray(day.slots) && day.slots.length === rows.length &&
+      Reflect.ownKeys(day.slots).length === rows.length + 1);
+    let prev = '';
+    for (const [period,pathway,subject] of rows) {
+      check(has(day.slots, period));
+      const slot = day.slots[period];
+      fields(slot, ['period','start','end','subject','pathway','lessonCode','boardUrl']);
+      check(slot.period === period && slot.subject === subject && slot.pathway === pathway);
+      check(time(slot.start) && time(slot.end) && slot.start >= prev && slot.end > slot.start,
+        'Check for missing or overlapping period times.');
+      if (!period) check(slot.start === '09:00' && slot.end === '09:30');
+      prev = slot.end;
+      check(slot.boardUrl === urlFor(day.date, period, pathway, subject, slot.lessonCode),
+        'The board link does not match this slot.');
+    }
+    return true;
+  }
+
+  function checkClock(clock) {
+    const problem = 'Check the six period times in My Tools.';
+    check(clock && Array.isArray(clock.starts) && Array.isArray(clock.ends) &&
+          clock.starts.length === 6 && clock.ends.length === 6, problem);
+    let prev = '09:30';
+    for (let i = 0; i < 6; i++) {
+      const start = clock.starts[i], end = clock.ends[i];
+      check(time(start) && time(end) && start >= prev && start < end, problem);
+      prev = end;
+    }
+  }
+  function build(options) {
+    check(plain(options));
+    const {date, term, clock = defaultClock, closedDates = [], springCodes = {}} = options;
+    const info = calendar(date);
+    check(term === undefined || term === info.term, 'Choose a date in the active term.');
+    checkClosures(date, closedDates);
+    checkClock(clock);
+    check(plain(springCodes));
+    for (const key of Object.keys(springCodes)) {
+      check(info.term === 'S1' && info.rows.some(row => row[0] > 0 && key === String(row[0])));
+    }
+    const slots = info.rows.map(([period,pathway,subject]) => {
+      const double = info.term === 'A2' && info.name === 'Thursday' && period === 5;
+      const start = period ? clock.starts[period-1] : '09:00';
+      const end = period ? clock.ends[double ? 5 : period-1] : '09:30';
+      const lessonCode = has(springCodes, period) ? springCodes[period] : null;
+      const boardUrl = urlFor(date, period, pathway, subject, lessonCode);
+      return {period, start, end, subject, pathway, lessonCode, boardUrl};
+    });
+    const result = {schema, date, zone, slots};
+    validate(result);
+    return result;
+  }
+
+  // My Tools adapter. Read the public timetable and compare it with the pinned
+  // snapshot. Changed rows, manual substitutions and closures require review.
+  function activeTerm() {
+    const error = 'Use the published Countdown Week or Spring 1 dates in My Tools.';
+    check(typeof termCfg === 'object' && termCfg && has(terms, termCfg.termCode), error);
+    const term = terms[termCfg.termCode];
+    check(termCfg.w1Monday === term.w1Monday && termCfg.weeksCount === term.weeksCount &&
+          termCfg.skipW1Mon === term.skipW1Mon, error);
+    return termCfg.termCode;
+  }
+  function pageDay(date, closedDates, springCodes) {
+    const term = activeTerm();
+    const info = calendar(date);
+    check(typeof times === 'object' && times && times.v === 2 && times.confirmed !== false,
+      'Check the saved period times in My Tools.');
+    const day = build({date, term, clock:times, closedDates, springCodes});
+    const rows = TT[info.name];
+    check(Array.isArray(rows) && rows.length === day.slots.length - 1 &&
+      info.rows.slice(1).every(([p,g,s],i) => Array.isArray(rows[i]) &&
+        rows[i][0] === p && rows[i][1] === g && rows[i][2] === s),
+      'The My Tools timetable has changed. Check the date and timetable.');
+    check(SCHOOL_DAY[0].start === day.slots[0].start && SCHOOL_DAY[0].end === day.slots[0].end,
+      'Check the tutor times in My Tools.');
+    const prefix = term + '|W' + info.week + '|' + info.name + '|';
+    const saved = mbmOffTimetableSaved();
+    check(!Object.keys(saved).some(k => k.startsWith(prefix)),
+      'This day has a saved timetable change. Check it in My Tools before using a desk file.');
+    if (term === 'A2') {
+      const source = document.getElementById('mbmMockWeekData');
+      const resources = source && JSON.parse(source.textContent).days[date];
+      const mismatch = 'The Countdown Week links have changed. Check the published version.';
+      check(Array.isArray(resources), mismatch);
+      const linked = resources.filter(r => r && r.p >= 0 && r.l);
+      check(linked.length === day.slots.filter(s => s.boardUrl).length, mismatch);
+      for (const slot of day.slots) {
+        const hits = linked.filter(r => r.p === slot.period);
+        check(slot.boardUrl ? hits.length === 1 && hits[0].l === slot.boardUrl : !hits.length, mismatch);
+      }
+    } else {
+      for (const slot of day.slots) {
+        if (slot.lessonCode) check(mbmSpringHref(slot.lessonCode) === slot.boardUrl,
+          'The Spring link has changed. Choose timetable only or check My Tools.');
+      }
+    }
+    return day;
+  }
+
+  // qqPlan can write to the teacher's queue. Only look at an already computed,
+  // current queue entry. A carry-over or absent result stays timetable-only.
+  function suggestion(slot, date) {
+    if (!slot.period) return null;
+    const {week,name} = calendar(date);
+    const key = slot.pathway + '|' + slot.subject;
+    const candidates = codes(slot.pathway, slot.subject);
+    const suffix = '_S1_W' + String(week).padStart(2,'0');
+    if (slot.pathway === 'ALL') {
+      // These two fixed lessons use lessonCodeCalendar, never a subject queue.
+      return candidates.find(c => c.endsWith(suffix) || c.endsWith(suffix + '_L1')) || null;
+    }
+    if (typeof qqCache !== 'object' || !qqCache ||
+        qqCache.cfg !== [termCfg.w1Monday,termCfg.termCode,termCfg.weeksCount].join('|') ||
+        qqCache.ver !== mbmDataVer || qqCache.min !== Math.floor(Date.now() / 60000)) return null;
+    const n = LN[name + '|' + slot.period];
+    const plan = qqCache.plans && qqCache.plans[key];
+    const row = plan && plan.byWN && plan.byWN[week + '|' + n];
+    return row && row.iso === date && row.p === slot.period && row.queueDriven &&
+      candidates.includes(row.code) ? row.code : null;
+  }
+
+  function londonDate() {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      year:'numeric', month:'2-digit', day:'2-digit', timeZone:zone
+    }).formatToParts(new Date());
+    return ['year','month','day'].map(k => parts.find(p => p.type === k).value).join('-');
+  }
+
+  // Explicit opt-in mounting keeps the validation API usable by the desk too.
+  function mount({closedDates = []} = {}) {
+    const byId = id => document.getElementById(id);
+    if (byId('mbmDeskDayButton')) return;
+    const anchor = byId('launchTomorrow');
+    check(anchor, 'The My Tools morning controls are missing.');
+    const make = (tag, text, id) => {
+      const el = document.createElement(tag);
+      if (text) el.textContent = text;
+      if (id) el.id = id;
+      if (tag === 'button') el.type = 'button';
+      return el;
+    };
+    const trigger = make('button','Desk handoff','mbmDeskDayButton');
+    trigger.setAttribute('aria-haspopup', 'dialog');
+    const dialog = make('dialog', '', 'mbmDeskDay');
+    dialog.className = 'noprint';
+    dialog.setAttribute('aria-labelledby','mbmDeskHeading');
+    const style = make('style');
+    style.textContent = [
+      '#mbmDeskDay{background:#f7faf9;color:#12352e;color-scheme:light;border:1px solid #8daea4;border-radius:18px;width:min(94vw,640px);max-width:none;max-height:92vh;box-sizing:border-box;padding:clamp(12px,3vw,22px);font:16px/1.38 system-ui,sans-serif;overflow:auto}',
+      '#mbmDeskDay::backdrop{background:#102d3dd9}',
+      '#mbmDeskDay h2,#mbmDeskDay p,#mbmDeskDay label{color:inherit;margin:0 0 10px}',
+      '#mbmDeskDay h2{font-size:1.5rem;line-height:1.16}',
+      '#mbmDeskDay select,#mbmDeskDay button{margin:0;min-height:44px;border:1px solid #52766b;border-radius:9px;background:white;color:#153e33;font:inherit;max-width:100%;padding:7px 10px;box-sizing:border-box}',
+      '#mbmDeskDay select{display:block;width:100%;font-size:16px}',
+      '#mbmDeskDay :focus-visible{outline:3px solid #155393;outline-offset:2px}',
+      '#mbmDeskDay header,#mbmDeskDay footer,#mbmDeskDay .mdRow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:none;padding:0;margin:0;position:static;color:inherit}',
+      '#mbmDeskDay .mdRow{padding:9px 0;border-top:1px solid #c7d9d2;font-size:15px}',
+      '#mbmDeskDay .mdRow strong{display:block;font-weight:700}',
+      '#mbmDeskDay .mdRow select{width:280px;font:14px/1.35 ui-monospace,monospace}',
+      '#mbmDeskDayDate{margin-bottom:14px!important;font-weight:700!important}',
+      '#mbmDeskDayStatus{margin:10px 0;padding:10px;background:#e5efeb;border-radius:8px}',
+      '#mbmDeskDayStatus[data-error]{background:#ffecda;color:#683400}',
+      '#mbmDeskDay #mbmDeskSave{background:#104c40;color:white;font-weight:700;width:100%}',
+      '#mbmDeskDay #mbmDeskSave:disabled{background:#526962;cursor:not-allowed}',
+      '@media(max-width:590px){#mbmDeskDay .mdRow select{width:100%}}'
+    ].join('\n');
+    const head = make('header');
+    const close = make('button', 'Close');
+    head.append(make('h2','Desk handoff','mbmDeskHeading'), close);
+    const label = make('label', 'School day · London time');
+    label.htmlFor = 'mbmDeskDayDate';
+    const chooser = make('select', '', label.htmlFor);
+    const instructions = make('p');
+    const list = make('div');
+    const status = make('p', '', 'mbmDeskDayStatus');
+    status.setAttribute('role','status');
+    const save = make('button','Download day file','mbmDeskSave');
+    save.disabled = true;
+    dialog.append(head, label, chooser, instructions, list, status, save);
+    document.head.appendChild(style);
+    document.body.appendChild(dialog);
+    anchor.after(document.createTextNode(' '), trigger);
+
+    let preview = null;
+    const selectors = new Map();
+    function message(text, error) {
+      status.textContent = text;
+      status.toggleAttribute('data-error', !!error);
+    }
+    function fail(error) {
+      save.disabled = true;
+      preview = null;
+      message(error instanceof DayError ? error.message : 'Check the My Tools version, dates and timetable.', true);
+    }
+    function clear() {
+      preview = null;
+      save.disabled = true;
+      selectors.clear();
+      list.replaceChildren();
+      instructions.textContent = '';
+    }
+    function selections() {
+      const selected = {};
+      for (const [p, box] of selectors) if (box.value) selected[p] = box.value;
+      return selected;
+    }
+    function summary() {
+      if (!preview) return;
+      const linked = preview.slots.filter(s => s.boardUrl).length + Object.keys(selections()).length;
+      const unlinked = preview.slots.length - linked;
+      message(linked + ' public board' + (linked === 1 ? '' : 's') +
+        (unlinked ? ' · ' + unlinked + ' timetable only' : '') +
+        '. The file has no names, room details or notes. Save it in your approved staff folder.');
+    }
+    function review() {
+      clear();
+      dialog.scrollTop = 0;
+      if (!chooser.value) return message('Choose the teaching day you want to prepare.');
+      try {
+        const date = chooser.value;
+        preview = pageDay(date, closedDates, {});
+        const {term, name} = calendar(date);
+        const spring = term === 'S1';
+        instructions.textContent = spring
+          ? 'Check the codes against My Tools. Leave carry-over lessons on timetable only. This does not advance your queues.'
+          : 'Check the times and boards before downloading.' +
+            (name === 'Tuesday' ? ' Tutor time has no published board.' : '');
+        for (const slot of preview.slots) {
+          const row = make('div');
+          row.className = 'mdRow';
+          const title = slot.period
+            ? 'P' + slot.period + (slot.period === 5 && date === '2026-12-17' ? '–6' : '') +
+              ' · ' + slot.pathway + ' ' + slot.subject
+            : slot.subject;
+          const desc = make('div');
+          desc.append(make('strong',title), document.createTextNode(slot.start + '–' + slot.end));
+          row.appendChild(desc);
+          if (spring && slot.period) {
+            const select = make('select');
+            select.setAttribute('aria-label', 'Board for ' + title);
+            select.add(new Option('Timetable only', ''));
+            const proposed = suggestion(slot, date);
+            for (const code of codes(slot.pathway, slot.subject)) {
+              if (mbmSpringHref(code) === approved.spring[code]) {
+                select.add(new Option(code, code, false, code === proposed));
+              }
+            }
+            select.addEventListener('change', summary);
+            selectors.set(slot.period, select);
+            row.appendChild(select);
+          } else {
+            row.appendChild(make('span', slot.boardUrl ? captions[name][slot.period] : 'Timetable only'));
+          }
+          list.appendChild(row);
+        }
+        summary();
+        save.disabled = false;
+      } catch (error) { fail(error); }
+    }
+    function open() {
+      clear();
+      chooser.replaceChildren(new Option('Choose a school day', ''));
+      try {
+        const t = terms[activeTerm()];
+        const today = londonDate();
+        const dateFormat = new Intl.DateTimeFormat('en-GB', {dateStyle:'full', timeZone:zone});
+        let nearest = '';
+        for (let d = isoDay(t.first); d <= isoDay(t.last); d.setUTCDate(d.getUTCDate()+1)) {
+          const date = d.toISOString().slice(0,10);
+          if (!days[d.getUTCDay()-1] || closedDates.includes(date)) continue;
+          chooser.add(new Option(dateFormat.format(d), date));
+          if (!nearest && date >= today && d - isoDay(today) <= 2 * 86400000) nearest = date;
+        }
+        chooser.value = nearest;
+        review();
+      } catch (error) { fail(error); }
+      if (!dialog.open) dialog.showModal();
+      chooser.focus();
+    }
+    function download() {
+      if (!preview || save.disabled) return;
+      try {
+        // Re-read the timetable and closures at the point of download.
+        const date = chooser.value;
+        check(JSON.stringify(pageDay(date, closedDates, {})) === JSON.stringify(preview),
+          'The timetable changed. Reopen Desk handoff to check the new times.');
+        const day = pageDay(date, closedDates, selections());
+        const json = JSON.stringify(day, null, 2) + '\n';
+        validate(JSON.parse(json));
+        const blob = new Blob([json], {type:'application/json'});
+        const url = URL.createObjectURL(blob);
+        const link = make('a');
+        link.href = url;
+        link.download = day.date + '.json';
+        link.hidden = true;
+        document.body.appendChild(link);
+        try { link.click(); }
+        finally {
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 60000);
+        }
+        message('Download requested for ' + link.download + '. Open the dated file on the staff computer.');
+      } catch (error) { fail(error); }
+    }
+    trigger.addEventListener('click', open);
+    close.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', clear);
+    chooser.addEventListener('change', review);
+    save.addEventListener('click', download);
+  }
+  return Object.freeze({build, validate, mount});
+});
+
+window.MBMSchoolDay.mount({"closedDates":[]});
+</script>
 </body>
 </html>
