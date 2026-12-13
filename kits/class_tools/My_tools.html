@@ -50817,14 +50817,28 @@ initPaperworkSection();
       return {paired:true,visible:true,resourceVerified:true,sessionId:pair.id,revision:pair.revision,target,observed,observedAtMs:Date.now()};
     } catch(_){return null;}
   }
+  // The countdown ticks between the one-second syncs, so a first look can land in the gap
+  // and read as a mismatch. Send the board state again and look once more before saying so.
+  let pupilWindowRecheck=0;
   function checkPupilWindow(){
-    const sample=readPairedBoard();
-    const ok=sample && sample.target===sample.observed;
-    const msg=ok ? (sample.observed==='CURTAIN'?'Pause visible in pupil window.':'Pupil window matches the board.') : 'Pupil window unconfirmed. Check the classroom screen.';
-    const label=$('mbmDeskReceiptStatus');
-    if(label)label.textContent=new Date().toLocaleTimeString('en-GB')+' · '+msg;
-    if($('mbmBoardWindowStatus'))$('mbmBoardWindowStatus').textContent=msg;
-    return ok ? {sessionId:sample.sessionId,revision:sample.revision,target:sample.target}:null;
+    clearTimeout(pupilWindowRecheck);
+    const look=()=>{
+      const sample=readPairedBoard();
+      return sample && sample.target===sample.observed ? sample : null;
+    };
+    const show=sample=>{
+      const msg=sample ? (sample.observed==='CURTAIN'?'Pause visible in pupil window.':'Pupil window matches the board.') : 'Pupil window unconfirmed. Check the classroom screen.';
+      const label=$('mbmDeskReceiptStatus');
+      if(label)label.textContent=new Date().toLocaleTimeString('en-GB')+' · '+msg;
+      if($('mbmBoardWindowStatus'))$('mbmBoardWindowStatus').textContent=msg;
+    };
+    const sample=look();
+    show(sample);
+    if(!sample && pairedBoard && boardPopoutWin && !boardPopoutWin.closed){
+      try { broadcastBoardLiveState(); } catch(_){}
+      pupilWindowRecheck=setTimeout(()=>{ const again=look(); if(again)show(again); },150);
+    }
+    return sample ? {sessionId:sample.sessionId,revision:sample.revision,target:sample.target}:null;
   }
   $('mbmVerifyBoard')?.addEventListener('click',checkPupilWindow);
   if($('boardPopoutBtn')){
@@ -50897,7 +50911,7 @@ initPaperworkSection();
     try {
       if (boardPopoutWin && !boardPopoutWin.closed) {
         if (pairedBoard && boardPopoutWin.document === pairedBoard.doc) {
-          boardPopoutWin.postMessage(snap, location.origin === 'null' ? '*' : location.origin);
+          boardPopoutWin.postMessage(snap, (location.origin === 'null' || location.protocol === 'file:') ? '*' : location.origin);
         }
       }
     } catch (e) {}
@@ -50944,7 +50958,7 @@ initPaperworkSection();
       + 'const sb=$("pbSoundBox");if(s.sound&&s.sound.active){sb.hidden=false;$("pbSoundZone").textContent=s.sound.zone||"";$("pbSoundFill").style.width=(s.sound.levelPct||10)+"%";$("pbSoundFill").style.background=s.sound.color||"#0f766e";}else{sb.hidden=true;}'
       + '}'
       + 'render(' + initJson + ');'
-      + 'window.addEventListener("message",e=>{if(window.opener && e.source===window.opener && e.origin===window.origin)render(e.data)});'
+      + 'window.addEventListener("message",e=>{const sameFile=window.origin==="null"&&(e.origin==="null"||e.origin==="file://");if(window.opener && e.source===window.opener && (e.origin===window.origin||sameFile))render(e.data)});'
       + '})();<\/script></body></html>';
   }
 
