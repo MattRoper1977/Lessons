@@ -3596,6 +3596,7 @@ CATALOGUE_PINS = {
         "help/toptip/index.html": "7c9c1592ed8272e43f14a7787428b888bb91a7306aa4d2ce7d03755ed51573ae",
         "help/roleplay/index.html": "007e47d9538ed0d33eb60d791d8285205f3fefbf58bb0b4fceebc785f4c4c619",
         "help/scales/index.html": "83286ac4ca4aa3b0f3ed7762646d3fc8dbb604b2b9ca96f30dd041abe4e4b182",
+        "Revision/Autumn_2_2026-27/Last_week/Countdown_Week_Offline.html": "d9fca520d26b97584a7ad6080cebf67c1d2cb65e7423fa751028b61192ce2d55",
         "Revision/Autumn_2_2026-27/Last_week/Fri_09_00_Tutor_Count_the_Vote.html": "3adc897cfd3cf928f3e3205581b6e4a681f5b64189567916041a4724a63f1981",
         "Revision/Autumn_2_2026-27/Last_week/Fri_P1_LAUNCH_Careers_Invention_Desk.html": "30c4bf5de2338fd3d9c3153ec1c23ae20fe548c53f7a6f9d99d7b7992f210d6b",
         "Revision/Autumn_2_2026-27/Last_week/Fri_P2_GROW_Humanities_Before_or_After.html": "de087b64d751b8a306fc9650f5a702b2ccbc5dae919df9bb8929366ceb39aa6f",
@@ -3669,7 +3670,7 @@ CATALOGUE_PINS = {
         "kits/class_tools/Class_names.html": "c49a82f1e057978c5d3d371138a47f0cf74c0c75cbe947e660eca89daa27cbee",
         "kits/class_tools/Class_record.html": "17c0a2fbd13d0b07cd6b2df2e6dfb768922c9bae6b045bc7839f9a90e27c26ba",
         "kits/class_tools/How_to_use.html": "d7752357380c632a86fb194ee24b46e39fb827daffbd433dbe733b1cca2f795f",
-        "kits/class_tools/My_tools.html": "30093467cf6adefc19f1121500b8a38404826e9fba220e89ccd1a03a61d5873e",
+        "kits/class_tools/My_tools.html": "ce6577aea25685e75785d44c89678530fb7abb1ce28df89efda3bf8e8769ce83",
         "kits/class_tools/Practical_log.html": "7ad716b55f80ea0f0988009e19656a177f894ac9dee651635cbd8cc0b55467f6",
         "kits/class_tools/Requests.html": "93f718e9e8c2db81cf2914cbd78562f73099d98bcf91ae6e95c56a6b3fa2cc25",
         "kits/class_tools/Missed_last_week.html": "69896c1c90dbb3acea79e91005d1b9095a352409e27b098bd5deba75c597a741",
@@ -4510,7 +4511,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # Re-cut 2026-11-13 (pin edit on this branch, made by the ruling side at the owner's word): the carrier moves to Site main 80069b0f, the merge of Site #639 (admission of the class tools tabs and books update with a home-screen manifest and three icons); no other line of the caller file changes.
 # Re-cut 2026-11-13 (second pin edit of the day, made by the ruling side at the owner's word): the carrier moves to Site main db52baa4, the merge of Site #641 (admission of the class tools prompt studio on three unlisted staff pages), carrying Site #640; no other line of the caller file changes.
 # Re-cut 2026-11-14 (pin edit on this branch, made at the owner's word): the carrier moves to Site main 2f12d3cf, the merge of Site #642 (security hardening and transition admission pairs); no other line of the caller file changes.
-    "lessons": "fc28fe9bd2d3dd3e743a132d4fb504e8abf0634c5b145f178f715f42a28f649f",
+    "lessons": "3dd9e98f92ac61e6c63c1d104ac01f4a8ec1ad76092af56d7d9b0249a86e63fb",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
