@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self' data:; connect-src http://127.0.0.1:* https://www.googleapis.com https://graph.microsoft.com https://login.microsoftonline.com https://*.sharepoint.com https://*.1drv.com https://1drv.ms; font-src 'none'; object-src 'none'; frame-src 'none'; media-src 'none'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self' data:; connect-src http://127.0.0.1:* http://localhost:* https://www.googleapis.com https://graph.microsoft.com https://login.microsoftonline.com https://*.sharepoint.com https://*.1drv.com https://1drv.ms https://generativelanguage.googleapis.com https://api.anthropic.com https://api.openai.com; font-src 'none'; object-src 'none'; frame-src 'none'; media-src 'none'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="author" content="Lesson resource">
 <meta name="creator" content="Lesson resource">
@@ -6627,7 +6627,7 @@ var MBM_TERM_ARCHIVE_KEY = 'mbm_term_archive_v1';
 var MBM_TERM_NAMES = { A1: 'Autumn 1', A2: 'Autumn 2', S1: 'Spring 1', S2: 'Spring 2', SU1: 'Summer 1', SU2: 'Summer 2' };
 var MBM_TERM_ORDER = ['A2', 'S1'];
 var MBM_TERM_LEAVE = ['mbm_term_archive_v1', 'mbm_adaptive_v1', 'mbm_proof_v1', 'mbm_monday_actions_v1', 'mbm_pupil_voice_actions_v1', 'mbm_starter_print_v1',
-  'mbm_team_handover_v2', 'mbm_evidence_receipts_v1', 'mbm_sync_journal_v1', 'mbm_txn_journal_v1', 'mbm_sync_state_v1', 'mbm_term_config_v1'];
+  'mbm_team_handover_v2', 'mbm_evidence_receipts_v1', 'mbm_sync_journal_v1', 'mbm_txn_journal_v1', 'mbm_sync_state_v1', 'mbm_term_config_v1', 'mbm_local_ai_keys_v1'];
 var MBM_WEEK_KEY = /^\d{1,2}\|(?:Monday|Tuesday|Wednesday|Thursday|Friday|BUILD|GROW|LAUNCH|ALL)\|/;
 function mbmTermPlain(v){ return !!v && typeof v === 'object' && !Array.isArray(v); }
 function mbmTermCollect(){
@@ -37782,7 +37782,7 @@ initPaperworkSection();
     'mbm_tools_drive_url_v1', 'mbm_companion_apk_url_v1', 'mbm_sync_device_role_v1',
     'mbm_sync_receipt_v1', 'mbm_gdrive_live_cfg_v1', 'mbm_school_onedrive_web_url_v1',
     'mbm_hover_tips_v1', 'mbm_sync_passthrough_v1', 'mbm_sync_journal_v1',
-    'mbm_owl_ui_v1', 'mbm_page_tour_done_v1', 'mbm_tour_seen_v1'
+    'mbm_owl_ui_v1', 'mbm_page_tour_done_v1', 'mbm_tour_seen_v1', 'mbm_local_ai_keys_v1'
   ]);
   const SYNC_STAMP_RE = /^(updatedAt|updated|ts|savedAt|modifiedAt|lastSeen|stamp|at|doneAt|exportedAt)$/i;
   const SYNC_READ_FAIL = new Set(['unreadable', 'needs_passphrase', 'unwrap_failed', 'no_valid_file']);
@@ -64934,15 +64934,20 @@ html[data-theme="dark"] .mbm-ai-subbar textarea{
 }
 html[data-theme="dark"] #mbmAiPromptBox{background:#09111e;color:#e2e8f0;border-color:#334155}
 .mbm-ai-launch{
-  display:grid;grid-template-columns:1fr 1fr;gap:8px;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
 }
+@media (max-width:480px){.mbm-ai-launch{grid-template-columns:1fr}}
 .mbm-ai-btn-claude{
-  min-height:44px;padding:9px 12px;border-radius:11px;border:none;cursor:pointer;
-  background:linear-gradient(135deg,#c25934,#d97706);color:#ffffff;font-weight:800;font-size:14px;
+  min-height:44px;padding:9px 10px;border-radius:11px;border:none;cursor:pointer;
+  background:linear-gradient(135deg,#c25934,#d97706);color:#ffffff;font-weight:800;font-size:13.5px;
 }
 .mbm-ai-btn-gemini{
-  min-height:44px;padding:9px 12px;border-radius:11px;border:none;cursor:pointer;
-  background:linear-gradient(135deg,#1d4ed8,#0284c7);color:#ffffff;font-weight:800;font-size:14px;
+  min-height:44px;padding:9px 10px;border-radius:11px;border:none;cursor:pointer;
+  background:linear-gradient(135deg,#1d4ed8,#0284c7);color:#ffffff;font-weight:800;font-size:13.5px;
+}
+.mbm-ai-btn-chatgpt{
+  min-height:44px;padding:9px 10px;border-radius:11px;border:none;cursor:pointer;
+  background:linear-gradient(135deg,#047857,#0d9488);color:#ffffff;font-weight:800;font-size:13.5px;
 }
 .mbm-ai-btn-sec{
   min-height:38px;padding:6px 11px;border-radius:10px;cursor:pointer;
@@ -64950,6 +64955,17 @@ html[data-theme="dark"] #mbmAiPromptBox{background:#09111e;color:#e2e8f0;border-
   font-weight:700;font-size:13px;
 }
 html[data-theme="dark"] .mbm-ai-btn-sec{background:#162235;color:#e2e8f0;border-color:#334155}
+.mbm-ai-btn-claude:disabled,.mbm-ai-btn-gemini:disabled,.mbm-ai-btn-chatgpt:disabled,.mbm-ai-btn-sec:disabled{opacity:.58;cursor:wait}
+.mbm-ai-od-bar{
+  display:flex;flex-wrap:wrap;gap:6px;align-items:center;
+  padding:7px 10px;border-radius:10px;border:1px dashed var(--line,#cbd5e1);background:var(--soft,#f8fafc);
+}
+html[data-theme="dark"] .mbm-ai-od-bar{background:#111c2e;border-color:#2c3e58}
+.mbm-ai-od-bar select{
+  flex:1 1 200px;min-height:32px;padding:4px 8px;border-radius:8px;
+  border:1px solid var(--line,#cbd5e1);background:var(--bg,#ffffff);color:var(--ink,#14212b);font-size:12.8px;
+}
+html[data-theme="dark"] .mbm-ai-od-bar select{background:#09111e;color:#f1f5f9;border-color:#334155}
 .mbm-ai-status{
   min-height:20px;font-size:12.8px;font-weight:700;color:#0f766e;
 }
@@ -64991,7 +65007,7 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
     <span class="mbm-ai-pill is-safe">🛡️ Pupil N Safe</span>
     <span class="mbm-ai-pill" id="mbmAiCtxAttendance">Register: checking…</span>
     <span class="mbm-ai-pill" id="mbmAiCtxRadar">Praise radar: —</span>
-    <button type="button" class="mbm-ai-pill is-pc" id="mbmAiBridgePill" title="Paste Session Token from start_webapp_bridge.bat to link School Mail &amp; OneDrive (shortcut: Alt+B)">🔌 PC Bridge: Paste Token</button>
+    <button type="button" class="mbm-ai-pill is-pc" id="mbmAiBridgePill" title="Zero-paste School PC AI, Outlook &amp; OneDrive connector status (shortcut: Alt+B)">🔌 PC AI + OneDrive: Checking…</button>
     <button type="button" class="mbm-ai-pill is-pc" id="mbmAiPcSidekickBtn" hidden>💻 Launch PC Email Sidekick</button>
   </div>
   <div class="mbm-ai-tabs" role="tablist" aria-label="AI Copilot views">
@@ -65058,15 +65074,25 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
 
     <div class="mbm-ai-subbar" id="mbmAiEmailBar" hidden style="flex-direction:column;align-items:stretch">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-        <label for="mbmAiEmailInput" style="font-weight:700;font-size:13px">Paste work email text (auto-scrubbed immediately):</label>
-        <select id="mbmAiEmailTone" aria-label="Reply tone">
-          <option value="calm">Warm, calm &amp; concise</option>
-          <option value="deescalate">Parent de-escalation</option>
-          <option value="senco">SENCO / pastoral update</option>
-          <option value="holding">Polite 2-line holding reply</option>
-        </select>
+        <label for="mbmAiEmailInput" style="font-weight:700;font-size:13px">Work email text (1-click pull or paste — auto-scrubbed):</label>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          <button type="button" class="mbm-ai-btn-sec" id="mbmAiPullOutlookBtn" style="min-height:32px;padding:4px 10px;font-size:12.5px">✉️ Pull Open Outlook Email</button>
+          <select id="mbmAiEmailTone" aria-label="Reply tone">
+            <option value="calm">Warm, calm &amp; concise</option>
+            <option value="deescalate">Parent de-escalation</option>
+            <option value="senco">SENCO / pastoral update</option>
+            <option value="holding">Polite 2-line holding reply</option>
+          </select>
+        </div>
       </div>
-      <textarea id="mbmAiEmailInput" rows="3" placeholder="Paste email here — names, emails, UK phone numbers &amp; postcodes are scrubbed automatically…"></textarea>
+      <textarea id="mbmAiEmailInput" rows="3" placeholder="Click 'Pull Open Outlook Email' on your School PC, or paste email here — names, emails, UK phone numbers &amp; postcodes are scrubbed automatically…"></textarea>
+    </div>
+
+    <div class="mbm-ai-od-bar" id="mbmAiOneDriveAttachBar">
+      <button type="button" class="mbm-ai-btn-sec" id="mbmAiAttachOneDriveBtn" style="min-height:32px;padding:4px 10px;font-size:12.5px">📁 + Attach OneDrive Doc</button>
+      <select id="mbmAiOneDriveSel" aria-label="School OneDrive document" hidden></select>
+      <button type="button" class="mbm-ai-btn-sec" id="mbmAiOneDriveInsertBtn" style="min-height:32px;padding:4px 10px;font-size:12.5px" hidden>➕ Insert Scrubbed</button>
+      <span id="mbmAiOneDriveHint" style="font-size:12px;opacity:.78">Zero copy-paste: pulls .docx / .xlsx / .pptx / .md straight from School OneDrive &amp; scrubs names first</span>
     </div>
 
     <div class="mbm-ai-prompt-wrap">
@@ -65081,19 +65107,23 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
     </div>
 
     <div class="mbm-ai-launch">
-      <button type="button" class="mbm-ai-btn-claude" id="mbmAiOpenClaudeBtn">✦ Open in Claude (Pre-Filled)</button>
-      <button type="button" class="mbm-ai-btn-gemini" id="mbmAiOpenGeminiBtn">✨ Open in Gemini (Copied)</button>
+      <button type="button" class="mbm-ai-btn-claude" id="mbmAiAskClaudeLiveBtn">⚡ Ask Claude (Live)</button>
+      <button type="button" class="mbm-ai-btn-gemini" id="mbmAiAskGeminiLiveBtn">⚡ Ask Gemini (Live)</button>
+      <button type="button" class="mbm-ai-btn-chatgpt" id="mbmAiAskChatgptLiveBtn">⚡ Ask ChatGPT (Live)</button>
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+      <button type="button" class="mbm-ai-btn-sec" id="mbmAiOpenClaudeBtn">↗ Open Claude Tab</button>
+      <button type="button" class="mbm-ai-btn-sec" id="mbmAiOpenGeminiBtn">↗ Open Gemini Tab</button>
+      <button type="button" class="mbm-ai-btn-sec" id="mbmAiOpenChatgptBtn">↗ Open ChatGPT Tab</button>
       <button type="button" class="mbm-ai-btn-sec" id="mbmAiCopyBtn">📋 Copy Prompt</button>
       <button type="button" class="mbm-ai-btn-sec" id="mbmAiRefreshBtn">↻ Refresh Live Context</button>
-      <button type="button" class="mbm-ai-btn-sec" id="mbmAiToBridgeBtn" title="Send current prompt or restored reply to the PC &amp; Phone AI Bridge tab">📤 To Bridge →</button>
+      <button type="button" class="mbm-ai-btn-sec" id="mbmAiToBridgeBtn" title="Open PC &amp; Phone AI Bridge and Optional Local API Keys">📤 Bridge &amp; Keys →</button>
       <span class="mbm-ai-status" id="mbmAiStatus" role="status" aria-live="polite"></span>
     </div>
 
     <details class="mbm-ai-stitch" id="mbmAiStitchDetails">
-      <summary>🔁 Restore Local Names After AI Reply (2-Way Strictly In-Browser)</summary>
-      <textarea id="mbmAiStitchInput" placeholder="Paste Claude or Gemini's [Pupil N] draft here to restore first names locally on this device…"></textarea>
+      <summary>🔁 Live AI Reply &amp; Local Name Restore (Strictly On-Device — Never Uploaded)</summary>
+      <textarea id="mbmAiStitchInput" placeholder="Live Claude / Gemini / ChatGPT reply lands here automatically (or paste any [Pupil N] draft)…"></textarea>
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px">
         <select id="mbmAiStitchMode" aria-label="Name restore mode" style="border-radius:8px;padding:5px 8px;border:1px solid var(--line,#cbd5e1);background:var(--bg,#fff);color:var(--ink,#14212b)">
           <option value="first">First names (default)</option>
@@ -65102,8 +65132,10 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
         </select>
         <button type="button" class="mbm-ai-btn-sec" id="mbmAiStitchRunBtn">✨ Restore Names Locally</button>
         <button type="button" class="mbm-ai-btn-sec" id="mbmAiStitchCopyBtn">📋 Copy Restored</button>
+        <button type="button" class="mbm-ai-btn-sec" id="mbmAiSaveOneDriveBtn">💾 Save to OneDrive (.docx)</button>
+        <button type="button" class="mbm-ai-btn-sec" id="mbmAiPushOutlookBtn">✉️ Put Reply in Outlook</button>
       </div>
-      <textarea id="mbmAiStitchOutput" readonly placeholder="Restored version appears here (never uploaded or sent to AI)…"></textarea>
+      <textarea id="mbmAiStitchOutput" readonly placeholder="Restored version appears here automatically (never uploaded or sent to AI)…"></textarea>
     </details>
     </div>
 
@@ -65118,27 +65150,52 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
         </div>
       </div>
 
-      <section class="mbm-br-card" aria-label="Connect local PC bridge">
+      <section class="mbm-br-card" aria-label="Zero-paste connector and optional local API keys">
         <div class="mbm-br-card-head">
-          <span>1. Connect Local PC Bridge</span>
-          <span class="mbm-br-meta">start_webapp_bridge.bat (Toolkit v1.2)</span>
+          <span>⚡ Zero-Paste Live AI &amp; Optional API Key Turbo</span>
+          <span class="mbm-br-meta">This device only · never synced or exported</span>
+        </div>
+        <div class="mbm-br-meta">On your School PC, <strong>0_START_ALL_MORNING_DESK.bat</strong> links your logged-in Claude, Gemini &amp; ChatGPT, Outlook (:17841) &amp; School OneDrive (:17840) automatically with zero tokens or copy-paste. Optionally save an API key strictly on this device for instant 1-second direct replies anywhere.</div>
+        <div class="mbm-br-field">
+          <label for="mbmAiGeminiKeyInput">Optional Gemini API Key (local device only)</label>
+          <input type="password" class="mbm-br-input" id="mbmAiGeminiKeyInput" autocomplete="off" spellcheck="false" placeholder="AIza... (kept strictly in localStorage on this browser)">
         </div>
         <div class="mbm-br-field">
-          <label for="mbmBridgeTokenInput">Session Token (from your black bridge window)</label>
+          <label for="mbmAiClaudeKeyInput">Optional Claude API Key (local device only)</label>
+          <input type="password" class="mbm-br-input" id="mbmAiClaudeKeyInput" autocomplete="off" spellcheck="false" placeholder="sk-ant-... (kept strictly in localStorage on this browser)">
+        </div>
+        <div class="mbm-br-field">
+          <label for="mbmAiOpenaiKeyInput">Optional ChatGPT / OpenAI API Key (local device only)</label>
+          <input type="password" class="mbm-br-input" id="mbmAiOpenaiKeyInput" autocomplete="off" spellcheck="false" placeholder="sk-... (kept strictly in localStorage on this browser)">
+        </div>
+        <div class="mbm-br-row">
+          <button type="button" class="mbm-br-btn-pri" id="mbmAiSaveKeysBtn">💾 Save Local Keys</button>
+          <button type="button" class="mbm-br-btn-sec" id="mbmAiClearKeysBtn">🗑️ Forget Keys</button>
+        </div>
+        <div class="mbm-ai-status" id="mbmAiKeyStatus" role="status" aria-live="polite"></div>
+      </section>
+
+      <section class="mbm-br-card" aria-label="Connect local PC bridge">
+        <div class="mbm-br-card-head">
+          <span>1. School PC Connector &amp; Optional Digest Bridge</span>
+          <span class="mbm-br-meta">Auto-links :17841 &amp; :17840 (zero token needed)</span>
+        </div>
+        <div class="mbm-br-field">
+          <label for="mbmBridgeTokenInput">Optional Session Token (only needed for legacy start_webapp_bridge.bat)</label>
           <div class="mbm-br-row" style="flex-wrap:nowrap">
-            <input type="password" class="mbm-br-input" id="mbmBridgeTokenInput" autocomplete="off" spellcheck="false" placeholder="Paste Session Token here…">
+            <input type="password" class="mbm-br-input" id="mbmBridgeTokenInput" autocomplete="off" spellcheck="false" placeholder="Leave blank for School PC Suite v2.9…">
             <button type="button" class="mbm-br-btn-sec" id="mbmBridgeToggleTokBtn" aria-pressed="false" style="flex:0 0 auto">Show</button>
           </div>
         </div>
         <div class="mbm-br-field">
-          <label for="mbmBridgeUrlInput">Local PC Bridge Address (127.0.0.1 / localhost only)</label>
-          <input type="url" class="mbm-br-input" id="mbmBridgeUrlInput" value="http://127.0.0.1:8765" placeholder="http://127.0.0.1:8765">
+          <label for="mbmBridgeUrlInput">Local PC AI Hub / Bridge Address (127.0.0.1 / localhost only — never :8765)</label>
+          <input type="url" class="mbm-br-input" id="mbmBridgeUrlInput" value="http://127.0.0.1:17841" placeholder="http://127.0.0.1:17841">
         </div>
         <div class="mbm-br-row">
-          <button type="button" class="mbm-br-btn-pri" id="mbmBridgeSaveBtn">🔌 Connect &amp; Test</button>
+          <button type="button" class="mbm-br-btn-pri" id="mbmBridgeSaveBtn">🔌 Probe &amp; Connect</button>
           <button type="button" class="mbm-br-btn-sec" id="mbmBridgeClearBtn">Clear Token</button>
         </div>
-        <div class="mbm-ai-status" id="mbmBridgeConnStatus" role="status" aria-live="polite">Paste the token from start_webapp_bridge.bat and tap Connect &amp; Test. Kept in this browser session only.</div>
+        <div class="mbm-ai-status" id="mbmBridgeConnStatus" role="status" aria-live="polite">Auto-probing School PC AI Hub (:17841) and OneDrive Watcher (:17840)…</div>
       </section>
 
       <section class="mbm-br-card" aria-label="Pull live digests">
@@ -65226,19 +65283,55 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
     }
   }
 
+  var AIR_GAP_RULES = [
+    { label: 'CPOMS', re: /\bCPOMS\b/i },
+    { label: 'DSL', re: /\bDSL\b/i },
+    { label: 'LADO', re: /\bLADO\b/i },
+    { label: 'MASH', re: /\bMASH\b/i },
+    { label: 'Child Protection', re: /\bchild\s+protection\b/i },
+    { label: 'Section 47', re: /\bsection\s+47\b/i },
+    { label: 'Section 17', re: /\bsection\s+17\b/i },
+    { label: 'EHCP', re: /\bEHCP\b/i },
+    { label: 'SEN Tribunal', re: /\bsen\s+tribunal\b/i },
+    { label: 'Looked After Child', re: /\blooked\s+after\s+child\b/i },
+    { label: 'LAC', re: /\bLAC\b/i },
+    { label: 'CIN', re: /\bCIN\b/i },
+    { label: 'Child in Need', re: /\bchild\s+in\s+need\b/i },
+    { label: 'Safeguarding', re: /\bsafeguarding\b/i },
+    { label: 'Social Worker', re: /\bsocial\s+worker\b/i },
+    { label: 'CAMHS', re: /\bCAMHS\b/i },
+    { label: 'MARAC', re: /\bMARAC\b/i },
+    { label: 'Domestic Abuse', re: /\bdomestic\s+abuse\b/i },
+    { label: 'Early Help', re: /\bearly\s+help\b/i }
+  ];
+
+  function checkAiAirGap(raw) {
+    var txt = String(raw || '');
+    if (!txt) return [];
+    var hits = [];
+    for (var i = 0; i < AIR_GAP_RULES.length; i++) {
+      if (AIR_GAP_RULES[i].re.test(txt)) hits.push(AIR_GAP_RULES[i].label);
+    }
+    return hits;
+  }
+
   function scrubPiiText(raw) {
     var txt = String(raw || '');
     if (!txt) return '';
+    var freshRoster = null;
+    try { if (typeof buildRoster === 'function') freshRoster = buildRoster({}); } catch (e) {}
     // 1. Run dictionary public redactor first (handles full names AND synced initials-only devices!)
     try {
       if (typeof redactPublic === 'function') {
-        txt = redactPublic(txt);
+        txt = freshRoster ? redactPublic(txt, freshRoster) : redactPublic(txt);
       }
     } catch (e) {}
     // 2. Run built-in local roster name scrubber if available
     try {
       if (window.__mbmReportStudio && typeof window.__mbmReportStudio.scrubAllLocalNames === 'function') {
-        txt = window.__mbmReportStudio.scrubAllLocalNames(txt);
+        txt = freshRoster
+          ? window.__mbmReportStudio.scrubAllLocalNames(txt, freshRoster)
+          : window.__mbmReportStudio.scrubAllLocalNames(txt);
       }
     } catch (e) {}
     // 3. Scrub email addresses, UK phone numbers, UK postcodes
@@ -65574,7 +65667,7 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
         logLines.push('Recorded Calm Regulation Pauses:\n- ' + snap.regPauseDetails.slice(0, 10).join('\n- '));
       }
       return [
-        'TASK: Draft a concise, strictly factual UK CPOMS / MyConcern pastoral chronology note in British English using ONLY the verified entries below.',
+        'TASK: Draft a concise, strictly factual UK pastoral movement & regulation chronology note in British English using ONLY the verified entries below.',
         'Rules: Zero speculation or diagnostic labels; separate observable facts from supportive staff actions taken; keep all learners strictly as [Pupil N] so names can be restored offline.',
         '',
         ctxLines.join('\n'),
@@ -65707,10 +65800,7 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
     var chosenAction = initialAction || detectSmartAction();
     switchCopilotTab(initialTab === 'bridge' ? 'bridge' : 'prompts');
     if (!dlg.open) dlg.showModal();
-    if (initialTab === 'bridge' && !bridgeState.token) {
-      var ti = document.getElementById('mbmBridgeTokenInput');
-      if (ti) ti.focus({ preventScroll: true });
-    }
+    probeLocalConnectors();
     var snap = await readLiveSnapshot();
     updateContextBadges(snap, readNowLessonSummary());
     await selectAction(chosenAction);
@@ -65808,8 +65898,14 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
   var copyBtn = document.getElementById('mbmAiCopyBtn');
   if (copyBtn && promptBox) {
     copyBtn.addEventListener('click', async function(){
+      var ag = checkAiAirGap(promptBox.value);
+      if (ag.length) {
+        setStatus('🛑 Safeguarding Air-Gap blocked outbound AI prompt (' + ag.join(', ') + '). Keep Level-3 safeguarding records human-only.');
+        return;
+      }
       var safe = scrubPiiText(promptBox.value);
       promptBox.value = safe;
+      updateCharCount();
       await copyPromptText(safe);
       setStatus('✓ Scrubbed prompt copied to clipboard.');
     });
@@ -65818,8 +65914,14 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
   var claudeBtn = document.getElementById('mbmAiOpenClaudeBtn');
   if (claudeBtn && promptBox) {
     claudeBtn.addEventListener('click', async function(){
+      var ag = checkAiAirGap(promptBox.value);
+      if (ag.length) {
+        setStatus('🛑 Safeguarding Air-Gap blocked outbound AI prompt (' + ag.join(', ') + '). Keep Level-3 safeguarding records human-only.');
+        return;
+      }
       var safe = scrubPiiText(promptBox.value);
       promptBox.value = safe;
+      updateCharCount();
       await copyPromptText(safe);
       var url = 'https://claude.ai/new?q=' + encodeURIComponent(safe.slice(0, 3200));
       window.open(url, '_blank', 'noopener,noreferrer');
@@ -65830,11 +65932,35 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
   var geminiBtn = document.getElementById('mbmAiOpenGeminiBtn');
   if (geminiBtn && promptBox) {
     geminiBtn.addEventListener('click', async function(){
+      var ag = checkAiAirGap(promptBox.value);
+      if (ag.length) {
+        setStatus('🛑 Safeguarding Air-Gap blocked outbound AI prompt (' + ag.join(', ') + '). Keep Level-3 safeguarding records human-only.');
+        return;
+      }
       var safe = scrubPiiText(promptBox.value);
       promptBox.value = safe;
+      updateCharCount();
       await copyPromptText(safe);
       window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
       setStatus('✨ Prompt copied! Press Ctrl+V in Gemini.');
+    });
+  }
+
+  var chatgptBtn = document.getElementById('mbmAiOpenChatgptBtn');
+  if (chatgptBtn && promptBox) {
+    chatgptBtn.addEventListener('click', async function(){
+      var ag = checkAiAirGap(promptBox.value);
+      if (ag.length) {
+        setStatus('🛑 Safeguarding Air-Gap blocked outbound AI prompt (' + ag.join(', ') + '). Keep Level-3 safeguarding records human-only.');
+        return;
+      }
+      var safe = scrubPiiText(promptBox.value);
+      promptBox.value = safe;
+      updateCharCount();
+      await copyPromptText(safe);
+      var url = 'https://chatgpt.com/?q=' + encodeURIComponent(safe.slice(0, 3200));
+      window.open(url, '_blank', 'noopener,noreferrer');
+      setStatus('🟢 Opened ChatGPT (pre-filled + full prompt copied).');
     });
   }
 
@@ -65867,7 +65993,7 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
     } catch (e) {}
     try {
       if (typeof buildRoster === 'function') {
-        var r = buildRoster();
+        var r = buildRoster({});
         res = res.replace(/\[?Pupil\s+([1-9]|1\d|20)(['’]s)?\]?/gi, function(match, numStr, poss){
           var n = parseInt(numStr, 10);
           var full = r && r.keyByNum && r.keyByNum[n] ? String(r.keyByNum[n]).trim() : '';
@@ -65914,10 +66040,10 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
     }
   });
 
-  // === PC & Phone AI Bridge (integrated v2.9, sessionStorage-only, loopback-only) ===
+  // === PC & Phone AI Bridge + Option A Zero-Copy-Paste Connector (:17841 AI/Mail + :17840 OneDrive + Local API Key Turbo) ===
   var BRIDGE_SESSION_KEY = 'mbm_ai_bridge_session_v1';
+  var LOCAL_AI_KEYS_STORE = 'mbm_local_ai_keys_v1';
   var activeTab = 'prompts';
-  var bridgeState = { baseUrl: 'http://127.0.0.1:8765', token: '' };
   var currentDigestText = '';
   var currentDigestTitle = '';
   var currentTaskText = '';
@@ -65925,17 +66051,38 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
   var currentHandoffText = '';
   var currentHandoffTitle = '';
   var bridgeSendMode = 'mail';
+  var connectorStatus = { aiHubOnline: false, oneDriveOnline: false, webviewReady: false, outlookReady: false };
 
   function sanitizeBridgeUrl(raw) {
     var clean = String(raw || '').trim().replace(/\/+$/, '');
     return /^http:\/\/(127\.0\.0\.1|localhost)(:\d{2,5})?$/i.test(clean) ? clean : null;
   }
 
+  function getAiHubBaseUrl() {
+    var ov = (typeof window !== 'undefined' && window.__mbmAiHubUrlOverride) ? sanitizeBridgeUrl(window.__mbmAiHubUrlOverride) : null;
+    if (ov) return ov;
+    var cur = sanitizeBridgeUrl(bridgeState && bridgeState.baseUrl);
+    if (cur && !/:8765$/i.test(cur)) return cur;
+    return 'http://127.0.0.1:17841';
+  }
+
+  function getOneDriveBaseUrl() {
+    var ov = (typeof window !== 'undefined' && window.__mbmPcWatcherUrlOverride) ? sanitizeBridgeUrl(window.__mbmPcWatcherUrlOverride) : null;
+    return ov || 'http://127.0.0.1:17840';
+  }
+
+  var bridgeState = { baseUrl: (sanitizeBridgeUrl(window.__mbmAiHubUrlOverride) || 'http://127.0.0.1:17841'), token: '' };
+
   function loadBridgeSession() {
     try {
       var saved = JSON.parse(sessionStorage.getItem(BRIDGE_SESSION_KEY) || '{}');
       var okUrl = sanitizeBridgeUrl(saved && saved.baseUrl);
-      if (okUrl) bridgeState.baseUrl = okUrl;
+      if (okUrl && !(!saved.token && /:8765$/i.test(okUrl))) {
+        bridgeState.baseUrl = okUrl;
+      }
+      if (window.__mbmAiHubUrlOverride && sanitizeBridgeUrl(window.__mbmAiHubUrlOverride)) {
+        bridgeState.baseUrl = sanitizeBridgeUrl(window.__mbmAiHubUrlOverride);
+      }
       if (saved && typeof saved.token === 'string') bridgeState.token = saved.token.trim();
     } catch (e) {}
   }
@@ -65947,6 +66094,117 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
         token: bridgeState.token
       }));
     } catch (e) {}
+  }
+
+  function readLocalApiKeys() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(LOCAL_AI_KEYS_STORE) || '{}');
+      return {
+        gemini: (raw && typeof raw.gemini === 'string') ? raw.gemini.trim() : '',
+        claude: (raw && typeof raw.claude === 'string') ? raw.claude.trim() : '',
+        openai: (raw && typeof raw.openai === 'string') ? raw.openai.trim() : ''
+      };
+    } catch (e) {
+      return { gemini: '', claude: '', openai: '' };
+    }
+  }
+
+  function saveLocalApiKeys(opts) {
+    var cur = readLocalApiKeys();
+    var next = {
+      gemini: (opts && typeof opts.gemini === 'string') ? opts.gemini.trim() : cur.gemini,
+      claude: (opts && typeof opts.claude === 'string') ? opts.claude.trim() : cur.claude,
+      openai: (opts && typeof opts.openai === 'string') ? opts.openai.trim() : cur.openai
+    };
+    try {
+      if (!next.gemini && !next.claude && !next.openai) localStorage.removeItem(LOCAL_AI_KEYS_STORE);
+      else localStorage.setItem(LOCAL_AI_KEYS_STORE, JSON.stringify(next));
+    } catch (e) {}
+    refreshLocalKeyInputs();
+    return { hasGemini: Boolean(next.gemini), hasClaude: Boolean(next.claude), hasOpenai: Boolean(next.openai) };
+  }
+
+  function clearLocalApiKeys() {
+    try { localStorage.removeItem(LOCAL_AI_KEYS_STORE); } catch (e) {}
+    refreshLocalKeyInputs();
+    return { hasGemini: false, hasClaude: false, hasOpenai: false };
+  }
+
+  function getLocalApiKeysStatus() {
+    var k = readLocalApiKeys();
+    return { hasGemini: Boolean(k.gemini), hasClaude: Boolean(k.claude), hasOpenai: Boolean(k.openai) };
+  }
+
+  function refreshLocalKeyInputs() {
+    var k = readLocalApiKeys();
+    var gInp = document.getElementById('mbmAiGeminiKeyInput');
+    var cInp = document.getElementById('mbmAiClaudeKeyInput');
+    var oInp = document.getElementById('mbmAiOpenaiKeyInput');
+    var kSt = document.getElementById('mbmAiKeyStatus');
+    if (gInp) gInp.value = k.gemini;
+    if (cInp) cInp.value = k.claude;
+    if (oInp) oInp.value = k.openai;
+    if (kSt) {
+      var parts = [];
+      if (k.gemini) parts.push('Gemini Turbo ready');
+      if (k.claude) parts.push('Claude Turbo ready');
+      if (k.openai) parts.push('ChatGPT Turbo ready');
+      kSt.textContent = parts.length
+        ? ('✓ ' + parts.join(' · ') + ' (stored strictly on this device; excluded from all backups & sync).')
+        : 'Optional: no local API keys saved on this device.';
+    }
+  }
+
+  async function fetchJsonWithTimeout(url, options, timeoutMs) {
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function(){ try { ctrl.abort(); } catch (e) {} }, timeoutMs || 1500) : null;
+    try {
+      var resp = await fetch(url, Object.assign({}, options || {}, ctrl ? { signal: ctrl.signal } : {}));
+      var data = await resp.json().catch(function(){ return {}; });
+      return { ok: resp.ok, status: resp.status, data: data };
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  async function probeLocalConnectors() {
+    var hubBase = getAiHubBaseUrl();
+    var odBase = getOneDriveBaseUrl();
+    var hubOk = false, odOk = false, hubInfo = {}, odInfo = {};
+    try {
+      var r1 = await fetchJsonWithTimeout(hubBase + '/api/status', {
+        method: 'GET',
+        headers: bridgeState.token ? { Authorization: 'Bearer ' + bridgeState.token } : {}
+      }, 1400);
+      if (r1.ok && r1.data && r1.data.ok !== false) {
+        hubOk = true;
+        hubInfo = r1.data;
+      }
+    } catch (e) {}
+    try {
+      var r2 = await fetchJsonWithTimeout(odBase + '/status', { method: 'GET' }, 1400);
+      if (r2.ok && r2.data && r2.data.ok !== false) {
+        odOk = true;
+        odInfo = r2.data;
+      }
+    } catch (e) {}
+    connectorStatus.aiHubOnline = hubOk;
+    connectorStatus.oneDriveOnline = odOk;
+    connectorStatus.webviewReady = Boolean(hubInfo.webviewReady);
+    connectorStatus.outlookReady = Boolean(hubInfo.outlookWindowFound);
+    var ks = getLocalApiKeysStatus();
+    if (hubOk && odOk) {
+      setBridgeUiState('ok', '🟢 PC AI + OneDrive Live', '✓ Linked to School PC AI & Outlook Hub (' + hubBase + ') + School OneDrive (' + (odInfo.oneDriveName || odBase) + '). Zero tokens or copy-paste needed.');
+    } else if (hubOk) {
+      setBridgeUiState('ok', '🟢 PC AI Hub Live', '✓ Linked to School PC AI & Outlook Hub (' + hubBase + ').');
+    } else if (odOk) {
+      setBridgeUiState('ok', '🟢 PC OneDrive Live', '✓ Linked to School OneDrive (' + (odInfo.oneDriveName || odBase) + '). Launch 8_OPEN_SCHOOL_MAIL_AI_APP.bat (or save an optional API key above) for in-drawer Live AI.');
+    } else if (ks.hasGemini || ks.hasClaude || ks.hasOpenai) {
+      setBridgeUiState('ok', '⚡ API Key Turbo Live', '✓ Direct local API Key Turbo ready on this device (PC connectors offline).');
+    } else {
+      setBridgeUiState('idle', '🔌 PC Connector: Offline', 'On School PC, run 0_START_ALL_MORNING_DESK.bat for zero-paste Live AI, Outlook & OneDrive — or add an optional local API key above.');
+    }
+    return { aiHubOnline: hubOk, oneDriveOnline: odOk, hubInfo: hubInfo, odInfo: odInfo };
   }
 
   function setBridgeUiState(mode, pillText, statusMsg) {
@@ -66079,6 +66337,293 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
     return !cancelled || true;
   }
 
+  async function callDirectBrowserAi(provider, safePrompt, apiKey) {
+    if (provider === 'chatgpt') {
+      var oResp = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + apiKey
+        },
+        body: JSON.stringify({
+          model: 'gpt-4o-mini',
+          max_tokens: 1200,
+          messages: [{ role: 'user', content: safePrompt }]
+        })
+      });
+      var oData = await oResp.json().catch(function(){ return {}; });
+      if (!oResp.ok) throw new Error((oData.error && oData.error.message) || ('OpenAI HTTP ' + oResp.status));
+      var oMsg = (((oData.choices || [])[0] || {}).message || {}).content || '';
+      var oText = String(oMsg || '').trim();
+      if (!oText) throw new Error('ChatGPT returned an empty response.');
+      return oText;
+    }
+    if (provider === 'gemini') {
+      var gResp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey
+        },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: safePrompt }] }]
+        })
+      });
+      var gData = await gResp.json().catch(function(){ return {}; });
+      if (!gResp.ok) throw new Error((gData.error && gData.error.message) || ('Gemini HTTP ' + gResp.status));
+      var gParts = (((gData.candidates || [])[0] || {}).content || {}).parts || [];
+      var gText = gParts.map(function(p){ return p && p.text ? p.text : ''; }).join('').trim();
+      if (!gText) throw new Error('Gemini returned an empty response.');
+      return gText;
+    }
+    var cResp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-5',
+        max_tokens: 1200,
+        messages: [{ role: 'user', content: safePrompt }]
+      })
+    });
+    var cData = await cResp.json().catch(function(){ return {}; });
+    if (!cResp.ok) throw new Error((cData.error && cData.error.message) || ('Claude HTTP ' + cResp.status));
+    var cBlocks = Array.isArray(cData.content) ? cData.content : [];
+    var cText = cBlocks.map(function(b){ return b && b.text ? b.text : ''; }).join('').trim();
+    if (!cText) throw new Error('Claude returned an empty response.');
+    return cText;
+  }
+
+  async function askLiveAi(opts) {
+    var rawProv = String((opts && opts.provider) || '').toLowerCase();
+    var prov = (rawProv === 'gemini') ? 'gemini' : ((rawProv === 'chatgpt' || rawProv === 'openai') ? 'chatgpt' : 'claude');
+    var provLabel = (prov === 'gemini') ? 'Gemini' : ((prov === 'chatgpt') ? 'ChatGPT' : 'Claude');
+    var rawPrompt = (opts && opts.prompt != null) ? String(opts.prompt) : (promptBox ? promptBox.value : '');
+    if (!String(rawPrompt || '').trim()) {
+      setStatus('Write or choose a prompt first.');
+      return { ok: false, error: 'Prompt is empty' };
+    }
+    // Pass 0 Safeguarding Air-Gap BEFORE scrubbing or sending any packet anywhere
+    var agHits = checkAiAirGap(rawPrompt);
+    if (agHits.length) {
+      var agMsg = '🛑 Safeguarding Air-Gap blocked outbound AI prompt (' + agHits.join(', ') + '). Keep Level-3 safeguarding records human-only.';
+      setStatus(agMsg);
+      return { ok: false, airGapBlocked: true, airGapHits: agHits, error: agMsg };
+    }
+    var safe = scrubPiiText(rawPrompt);
+    if (promptBox && (!opts || opts.prompt == null)) {
+      promptBox.value = safe;
+      updateCharCount();
+    }
+    var agHitsAfter = checkAiAirGap(safe);
+    if (agHitsAfter.length) {
+      var agMsg2 = '🛑 Safeguarding Air-Gap blocked outbound AI prompt (' + agHitsAfter.join(', ') + ').';
+      setStatus(agMsg2);
+      return { ok: false, airGapBlocked: true, airGapHits: agHitsAfter, error: agMsg2 };
+    }
+
+    var btnC = document.getElementById('mbmAiAskClaudeLiveBtn');
+    var btnG = document.getElementById('mbmAiAskGeminiLiveBtn');
+    var btnO = document.getElementById('mbmAiAskChatgptLiveBtn');
+    if (btnC) btnC.disabled = true;
+    if (btnG) btnG.disabled = true;
+    if (btnO) btnO.disabled = true;
+    setStatus('⏳ Asking ' + provLabel + ' live (zero real names sent)…');
+
+    try {
+      var keys = readLocalApiKeys();
+      var localKey = (prov === 'gemini') ? keys.gemini : ((prov === 'chatgpt') ? keys.openai : keys.claude);
+      var hubBase = getAiHubBaseUrl();
+      var replyText = '';
+      var routeUsed = '';
+      var hubReachable = true;
+
+      try {
+        var hubResp = await fetch(hubBase + '/api/ai/ask', {
+          method: 'POST',
+          headers: Object.assign(
+            { 'Content-Type': 'application/json' },
+            bridgeState.token ? { Authorization: 'Bearer ' + bridgeState.token } : {}
+          ),
+          body: JSON.stringify({
+            provider: prov,
+            prompt: safe,
+            mode: 'auto',
+            apiKey: localKey || ''
+          })
+        });
+        var hubData = await hubResp.json().catch(function(){ return {}; });
+        if (hubResp.status === 422 && hubData && hubData.airGapBlocked) {
+          var srvAg = hubData.error || '🛑 Safeguarding Air-Gap blocked outbound AI prompt.';
+          setStatus(srvAg);
+          return { ok: false, airGapBlocked: true, error: srvAg };
+        }
+        if (hubResp.ok && hubData && hubData.ok && hubData.reply) {
+          replyText = String(hubData.reply);
+          routeUsed = hubData.route || 'pc_webview';
+          setBridgeUiState('ok', '🟢 PC AI Hub Live', '✓ Live reply received via School PC AI Hub (' + routeUsed + ').');
+        } else if (!localKey) {
+          throw new Error((hubData && hubData.error) || ('PC AI Hub HTTP ' + hubResp.status));
+        } else {
+          hubReachable = false;
+        }
+      } catch (hubErr) {
+        if (!localKey) {
+          var offMsg = '🔌 PC AI Hub (:17841) not running — start 0_START_ALL_MORNING_DESK.bat (or 8_OPEN_SCHOOL_MAIL_AI_APP.bat), save an optional API key in Bridge & Keys, or tap ↗ Open ' + provLabel + ' Tab.';
+          setStatus(offMsg);
+          return { ok: false, offline: true, error: String(hubErr && hubErr.message ? hubErr.message : offMsg) };
+        }
+        hubReachable = false;
+      }
+
+      if (!replyText && !hubReachable && localKey) {
+        replyText = await callDirectBrowserAi(prov, safe, localKey);
+        routeUsed = 'direct_apikey';
+      }
+
+      var stitchDetails = document.getElementById('mbmAiStitchDetails');
+      var stitchInp = document.getElementById('mbmAiStitchInput');
+      if (stitchDetails) stitchDetails.open = true;
+      if (stitchInp) stitchInp.value = replyText;
+      var restored = runStitch();
+      setStatus('✨ Live ' + provLabel + ' reply ready & local names restored below (' + (routeUsed === 'direct_apikey' ? 'API Key Turbo' : 'PC Logged-In Session') + ').');
+      return { ok: true, provider: prov, route: routeUsed, reply: replyText, restored: restored };
+    } catch (err) {
+      var errTxt = String(err && err.message ? err.message : err);
+      setStatus('⚠️ ' + errTxt);
+      return { ok: false, error: errTxt };
+    } finally {
+      if (btnC) btnC.disabled = false;
+      if (btnG) btnG.disabled = false;
+      if (btnO) btnO.disabled = false;
+    }
+  }
+
+  async function listOneDriveFiles(subDir) {
+    var odBase = getOneDriveBaseUrl();
+    var q = subDir ? ('?path=' + encodeURIComponent(subDir)) : '';
+    var r = await fetch(odBase + '/onedrive/list' + q, { method: 'GET' });
+    var d = await r.json().catch(function(){ return {}; });
+    if (!r.ok || d.ok === false) throw new Error(d.error || ('OneDrive list HTTP ' + r.status));
+    return Array.isArray(d.entries) ? d.entries : [];
+  }
+
+  async function extractOneDriveText(relPath, insertIntoPrompt) {
+    var cleanRel = String(relPath || '').trim();
+    if (!cleanRel) throw new Error('Select a School OneDrive document first.');
+    var odBase = getOneDriveBaseUrl();
+    var r = await fetch(odBase + '/onedrive/extract-text?path=' + encodeURIComponent(cleanRel) + '&maxChars=24000', { method: 'GET' });
+    var d = await r.json().catch(function(){ return {}; });
+    if (!r.ok || d.ok === false) throw new Error(d.error || ('OneDrive extract HTTP ' + r.status));
+    var agHits = checkAiAirGap(d.text || '');
+    if (agHits.length) {
+      var agErr = '🛑 Safeguarding Air-Gap blocked OneDrive file (' + agHits.join(', ') + ') from entering AI prompt.';
+      setStatus(agErr);
+      return { ok: false, airGapBlocked: true, airGapHits: agHits, error: agErr };
+    }
+    var scrubbed = scrubPiiText(d.text || '').trim();
+    if (insertIntoPrompt && promptBox && scrubbed) {
+      var header = '--- SCHOOL ONEDRIVE DOC (' + scrubPiiText(d.name || cleanRel) + ') ---\n' + scrubbed;
+      var cur = promptBox.value ? promptBox.value.trimEnd() : '';
+      promptBox.value = cur ? (cur + '\n\n' + header) : header;
+      updateCharCount();
+      setStatus('📁 Attached & scrubbed ' + (d.name || cleanRel) + ' from School OneDrive (zero real names).');
+    }
+    return { ok: true, name: d.name || cleanRel, path: d.path || cleanRel, text: scrubbed, truncated: Boolean(d.truncated) };
+  }
+
+  async function saveToOneDrive(opts) {
+    var o = opts || {};
+    var stitchOut = document.getElementById('mbmAiStitchOutput');
+    var stitchIn = document.getElementById('mbmAiStitchInput');
+    var content = String(o.content != null ? o.content : ((stitchOut && stitchOut.value) || (stitchIn && stitchIn.value) || '')).trim();
+    if (!content) throw new Error('Generate or restore an AI output before saving to OneDrive.');
+    var fmt = String(o.format || 'docx').toLowerCase() === 'md' ? 'md' : 'docx';
+    var todayIso = (typeof dateISO === 'function') ? dateISO(new Date()) : new Date().toISOString().slice(0, 10);
+    var title = String(o.title || ('ClassTools_' + (activeAction || 'AI') + '_' + todayIso)).trim();
+    var relPath = String(o.relPath || ('ClassTools_AI/' + title.replace(/[^A-Za-z0-9._-]+/g, '_') + '.' + fmt)).trim();
+    var ow = o.overwrite ? '1' : '0';
+    var odBase = getOneDriveBaseUrl();
+    try {
+      var r = await fetch(odBase + '/onedrive/save-doc?path=' + encodeURIComponent(relPath) + '&format=' + encodeURIComponent(fmt) + '&overwrite=' + ow, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: title, content: content })
+      });
+      var d = await r.json().catch(function(){ return {}; });
+      if (r.status === 409 && d && d.exists) {
+        return { ok: false, exists: true, path: relPath, error: d.error || 'File already exists' };
+      }
+      if (!r.ok || d.ok === false) throw new Error(d.error || ('OneDrive save HTTP ' + r.status));
+      setStatus('💾 Saved directly to School OneDrive: ' + (d.path || relPath));
+      return d;
+    } catch (netErr) {
+      if (o.allowDownloadFallback !== false) {
+        var dlName = relPath.split(/[\\/]/).pop().replace(/\.docx$/i, '.md');
+        var fb = downloadMarkdownFallback(dlName, '# ' + title + '\n\n' + content + '\n');
+        setStatus('💾 PC OneDrive watcher offline — downloaded ' + dlName + ' locally instead.');
+        return fb;
+      }
+      throw netErr;
+    }
+  }
+
+  async function pullOpenOutlookEmail() {
+    var hubBase = getAiHubBaseUrl();
+    var r = await fetch(hubBase + '/api/mail/open-email', {
+      method: 'GET',
+      headers: bridgeState.token ? { Authorization: 'Bearer ' + bridgeState.token } : {}
+    });
+    var d = await r.json().catch(function(){ return {}; });
+    if (!r.ok || d.ok === false) throw new Error(d.error || 'Could not read open Outlook email — keep Outlook open on your School PC.');
+    if (d.airGapBlocked) {
+      var agMsg = '🛑 Safeguarding Air-Gap blocked this Outlook email (' + (d.airGapReason || 'Safeguarding') + ').';
+      setStatus(agMsg);
+      return { ok: false, airGapBlocked: true, error: agMsg };
+    }
+    var combined = (d.subject ? ('Subject: ' + d.subject + '\n\n') : '') + (d.scrubbedBody || d.body || '');
+    var safeMail = scrubPiiText(combined).trim();
+    var emailBox = document.getElementById('mbmAiEmailInput');
+    if (emailBox) emailBox.value = safeMail;
+    if (activeAction === 'email') await selectAction('email');
+    setStatus('✉️ Pulled & scrubbed open Outlook email (' + (d.subject ? scrubPiiText(d.subject).slice(0, 44) : 'ready') + ').');
+    return { ok: true, subject: scrubPiiText(d.subject || ''), scrubbedBody: safeMail };
+  }
+
+  async function insertOutlookReply(opts) {
+    var o = opts || {};
+    var stitchOut = document.getElementById('mbmAiStitchOutput');
+    var bodyTxt = String(o.body != null ? o.body : ((stitchOut && stitchOut.value) || '')).trim();
+    if (!bodyTxt) throw new Error('Generate or restore a reply first before putting it into Outlook.');
+    var subj = String(o.subject || '').trim();
+    if (!subj) {
+      var m = bodyTxt.match(/^Subject:\s*(.+)$/im);
+      if (m) {
+        subj = m[1].trim();
+        bodyTxt = bodyTxt.replace(/^Subject:\s*.+\r?\n(\r?\n)?/i, '').trim();
+      } else {
+        subj = 'Re: Follow-up';
+      }
+    }
+    var hubBase = getAiHubBaseUrl();
+    var r = await fetch(hubBase + '/api/mail/insert-reply', {
+      method: 'POST',
+      headers: Object.assign(
+        { 'Content-Type': 'application/json' },
+        bridgeState.token ? { Authorization: 'Bearer ' + bridgeState.token } : {}
+      ),
+      body: JSON.stringify({ subject: subj, body: bodyTxt })
+    });
+    var d = await r.json().catch(function(){ return {}; });
+    if (!r.ok || d.ok === false) throw new Error(d.error || ('Outlook insert HTTP ' + r.status));
+    setStatus('✉️ Reply placed into Outlook for your review (never auto-sent).');
+    return d;
+  }
+
   var bridgeClientApi = {
     configure: function(opts) {
       if (opts && opts.baseUrl) {
@@ -66096,8 +66641,19 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
       if (tInp) tInp.value = bridgeState.token;
       return { baseUrl: bridgeState.baseUrl, token: bridgeState.token };
     },
-    getConfig: function() { return { baseUrl: bridgeState.baseUrl, token: bridgeState.token }; },
+    getConfig: function() { return { baseUrl: bridgeState.baseUrl, token: bridgeState.token, oneDriveUrl: getOneDriveBaseUrl() }; },
     isDesktopBridgeOnline: bridgeHealthOk,
+    probeLocalConnectors: probeLocalConnectors,
+    checkAiAirGap: checkAiAirGap,
+    askLiveAi: askLiveAi,
+    listOneDriveFiles: listOneDriveFiles,
+    extractOneDriveText: extractOneDriveText,
+    saveToOneDrive: saveToOneDrive,
+    pullOpenOutlookEmail: pullOpenOutlookEmail,
+    insertOutlookReply: insertOutlookReply,
+    saveLocalApiKeys: saveLocalApiKeys,
+    clearLocalApiKeys: clearLocalApiKeys,
+    getLocalApiKeysStatus: getLocalApiKeysStatus,
     parseIncomingWebHandoff: parseIncomingWebHandoff,
     getStatus: function() { return bridgeFetch('/api/status', { method: 'GET' }); },
     readMailDigest: function() { return bridgeFetch('/api/mail/digest', { method: 'GET' }); },
@@ -66139,10 +66695,108 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
   };
 
   loadBridgeSession();
+  refreshLocalKeyInputs();
   var brUrlInput = document.getElementById('mbmBridgeUrlInput');
   var brTokInput = document.getElementById('mbmBridgeTokenInput');
   if (brUrlInput) brUrlInput.value = bridgeState.baseUrl;
   if (brTokInput && bridgeState.token) brTokInput.value = bridgeState.token;
+
+  var askClaudeLiveBtn = document.getElementById('mbmAiAskClaudeLiveBtn');
+  if (askClaudeLiveBtn) askClaudeLiveBtn.addEventListener('click', function(){ askLiveAi({ provider: 'claude' }); });
+  var askGeminiLiveBtn = document.getElementById('mbmAiAskGeminiLiveBtn');
+  if (askGeminiLiveBtn) askGeminiLiveBtn.addEventListener('click', function(){ askLiveAi({ provider: 'gemini' }); });
+  var askChatgptLiveBtn = document.getElementById('mbmAiAskChatgptLiveBtn');
+  if (askChatgptLiveBtn) askChatgptLiveBtn.addEventListener('click', function(){ askLiveAi({ provider: 'chatgpt' }); });
+
+  var pullOutlookBtn = document.getElementById('mbmAiPullOutlookBtn');
+  if (pullOutlookBtn) {
+    pullOutlookBtn.addEventListener('click', async function(){
+      try { await pullOpenOutlookEmail(); }
+      catch (err) { setStatus('⚠️ ' + String(err && err.message ? err.message : err)); }
+    });
+  }
+  var pushOutlookBtn = document.getElementById('mbmAiPushOutlookBtn');
+  if (pushOutlookBtn) {
+    pushOutlookBtn.addEventListener('click', async function(){
+      try { await insertOutlookReply({}); }
+      catch (err) { setStatus('⚠️ ' + String(err && err.message ? err.message : err)); }
+    });
+  }
+
+  var attachOdBtn = document.getElementById('mbmAiAttachOneDriveBtn');
+  var odSel = document.getElementById('mbmAiOneDriveSel');
+  var odInsBtn = document.getElementById('mbmAiOneDriveInsertBtn');
+  var odHint = document.getElementById('mbmAiOneDriveHint');
+  if (attachOdBtn && odSel && odInsBtn) {
+    attachOdBtn.addEventListener('click', async function(){
+      try {
+        var entries = await listOneDriveFiles('');
+        var docs = entries.filter(function(e){
+          return e && e.kind === 'file' && /\.(docx|xlsx|pptx|md|txt|csv)$/i.test(String(e.name || ''));
+        });
+        while (odSel.firstChild) odSel.removeChild(odSel.firstChild);
+        if (!docs.length) {
+          setStatus('📁 Connected to School OneDrive — no .docx/.xlsx/.pptx/.md files in root folder yet.');
+          return;
+        }
+        docs.forEach(function(f){
+          var o = document.createElement('option');
+          o.value = f.path || f.name;
+          o.textContent = f.name;
+          odSel.appendChild(o);
+        });
+        odSel.hidden = false;
+        odInsBtn.hidden = false;
+        if (odHint) odHint.hidden = true;
+        setStatus('📁 Loaded ' + docs.length + ' School OneDrive file(s) — pick one & click Insert Scrubbed.');
+      } catch (err) {
+        setStatus('⚠️ School OneDrive (:17840) not running — start 0_START_ALL_MORNING_DESK.bat on your School PC.');
+      }
+    });
+    odInsBtn.addEventListener('click', async function(){
+      if (!odSel.value) return;
+      try { await extractOneDriveText(odSel.value, true); }
+      catch (err) { setStatus('⚠️ ' + String(err && err.message ? err.message : err)); }
+    });
+  }
+
+  var saveOdBtn = document.getElementById('mbmAiSaveOneDriveBtn');
+  if (saveOdBtn) {
+    saveOdBtn.addEventListener('click', async function(){
+      try {
+        var res = await saveToOneDrive({ format: 'docx', overwrite: false });
+        if (res && res.exists) {
+          if (window.confirm('File ' + res.path + ' already exists in School OneDrive. Overwrite it?')) {
+            await saveToOneDrive({ relPath: res.path, format: 'docx', overwrite: true });
+          }
+        }
+      } catch (err) {
+        setStatus('⚠️ ' + String(err && err.message ? err.message : err));
+      }
+    });
+  }
+
+  var saveKeysBtn = document.getElementById('mbmAiSaveKeysBtn');
+  if (saveKeysBtn) {
+    saveKeysBtn.addEventListener('click', function(){
+      var gInp = document.getElementById('mbmAiGeminiKeyInput');
+      var cInp = document.getElementById('mbmAiClaudeKeyInput');
+      var oInp = document.getElementById('mbmAiOpenaiKeyInput');
+      saveLocalApiKeys({
+        gemini: gInp ? gInp.value : '',
+        claude: cInp ? cInp.value : '',
+        openai: oInp ? oInp.value : ''
+      });
+      probeLocalConnectors();
+    });
+  }
+  var clearKeysBtn = document.getElementById('mbmAiClearKeysBtn');
+  if (clearKeysBtn) {
+    clearKeysBtn.addEventListener('click', function(){
+      clearLocalApiKeys();
+      probeLocalConnectors();
+    });
+  }
 
   var brTabPrompts = document.getElementById('mbmAiTabPrompts');
   var brTabBridge = document.getElementById('mbmAiTabBridge');
@@ -66189,17 +66843,20 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
         return;
       }
       var tok = brTokInput ? brTokInput.value.trim() : '';
-      if (!tok) {
-        setBridgeUiState('warn', '🔌 PC Bridge: Paste Token', 'Paste the Session Token printed in your start_webapp_bridge.bat window first.');
-        if (brTokInput) brTokInput.focus();
-        return;
-      }
       bridgeState.baseUrl = safeUrl;
       bridgeState.token = tok;
       saveBridgeSession();
-      setBridgeUiState('warn', '🔌 PC Bridge: Testing…', 'Testing local bridge connection…');
+      setBridgeUiState('warn', '🔌 PC Connector: Probing…', 'Testing School PC AI Hub & OneDrive connection…');
+      if (!tok) {
+        await probeLocalConnectors();
+        return;
+      }
       try {
         var st = await bridgeClientApi.getStatus();
+        if (st && st.service === 'mbm-school-ai-hub') {
+          await probeLocalConnectors();
+          return;
+        }
         var root = String(st.bridge_root || '');
         var hasDigest = Boolean(st.mail_digest_present || st.onedrive_digest_present);
         var msg = '✓ Connected to ' + root +
