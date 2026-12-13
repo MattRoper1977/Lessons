@@ -65887,8 +65887,14 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
   var copyBtn = document.getElementById('mbmAiCopyBtn');
   if (copyBtn && promptBox) {
     copyBtn.addEventListener('click', async function(){
+      var ag = checkAiAirGap(promptBox.value);
+      if (ag.length) {
+        setStatus('🛑 Safeguarding Air-Gap blocked outbound AI prompt (' + ag.join(', ') + '). Keep Level-3 safeguarding records human-only.');
+        return;
+      }
       var safe = scrubPiiText(promptBox.value);
       promptBox.value = safe;
+      updateCharCount();
       await copyPromptText(safe);
       setStatus('✓ Scrubbed prompt copied to clipboard.');
     });
@@ -65897,8 +65903,14 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
   var claudeBtn = document.getElementById('mbmAiOpenClaudeBtn');
   if (claudeBtn && promptBox) {
     claudeBtn.addEventListener('click', async function(){
+      var ag = checkAiAirGap(promptBox.value);
+      if (ag.length) {
+        setStatus('🛑 Safeguarding Air-Gap blocked outbound AI prompt (' + ag.join(', ') + '). Keep Level-3 safeguarding records human-only.');
+        return;
+      }
       var safe = scrubPiiText(promptBox.value);
       promptBox.value = safe;
+      updateCharCount();
       await copyPromptText(safe);
       var url = 'https://claude.ai/new?q=' + encodeURIComponent(safe.slice(0, 3200));
       window.open(url, '_blank', 'noopener,noreferrer');
@@ -65909,8 +65921,14 @@ html[data-theme="dark"] .mbm-ai-style-pill[aria-pressed="true"]{background:#14b8
   var geminiBtn = document.getElementById('mbmAiOpenGeminiBtn');
   if (geminiBtn && promptBox) {
     geminiBtn.addEventListener('click', async function(){
+      var ag = checkAiAirGap(promptBox.value);
+      if (ag.length) {
+        setStatus('🛑 Safeguarding Air-Gap blocked outbound AI prompt (' + ag.join(', ') + '). Keep Level-3 safeguarding records human-only.');
+        return;
+      }
       var safe = scrubPiiText(promptBox.value);
       promptBox.value = safe;
+      updateCharCount();
       await copyPromptText(safe);
       window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
       setStatus('✨ Prompt copied! Press Ctrl+V in Gemini.');
