@@ -3180,6 +3180,7 @@ body.hc #mbmMockWeek .mw-days button[aria-pressed="true"]{background:#fff;color:
 </style>
 <div class="mw-head">
   <h2 id="mbmMockWeekTitle">Mock week</h2>
+  <a class="mw-btn" id="mbmCountdownOpen" href="https://madebymatt.uk/Lessons/Revision/Autumn_2_2026-27/Last_week/Countdown_Week_Offline.html" target="_blank" rel="noopener noreferrer" hidden>Countdown Week · 31 boards</a>
   <button type="button" id="mbmMockWeekToggle" aria-expanded="false" aria-controls="mbmMockWeekBody">Show files</button>
 </div>
 <div class="mw-body" id="mbmMockWeekBody">
@@ -3327,6 +3328,9 @@ body.hc #mbmMockWeek .mw-days button[aria-pressed="true"]{background:#fff;color:
     if (nowP != null) { var nx = rows.filter(function(r){ return r.p > nowP; })[0]; if (nx) first = first.concat(rows.filter(function(r){ return r.p === nx.p; })); }
     var rest = rows.filter(function(r){ return first.indexOf(r) < 0; });
     var lastWeek = day >= LW;
+    var allBoards = document.getElementById('mbmCountdownOpen');
+    allBoards.hidden = !lastWeek;
+    allBoards.hash = lastWeek && picked ? ['sun','mon','tue','wed','thu','fri','sat'][new Date(day + 'T12:00:00').getDay()] : '';
     document.getElementById('mbmMockWeekTitle').textContent = (lastWeek ? 'Last week · ' : 'Mock week · ') + longLabel(day) + (day === today ? ' (today)' : '');
     fill(document.getElementById('mbmMockWeekNow'), first, nowP);
     fill(document.getElementById('mbmMockWeekRestList'), rest, null);
@@ -44007,6 +44011,7 @@ initPaperworkSection();
       { id: 'pattern_detective', label: '🚨 Attendance Pattern Detective & Register Mismatch Alerts', tag: 'Safeguarding', run: () => openTriangulationModal('patterns') },
       { id: 'returning_slips', label: 'Start here · returning pupils', tag: 'Catch-Up', run: () => openArrivalCatchupModal({ source: 'returning_today' }) },
       { id: 'board', label: '🖥️ Launch Projector Classroom Board (Calm 60 + 2m Reset + Roles)', tag: 'Board', run: () => $('openBoardBtn')?.click() },
+      { id: 'countdown_week', label: 'Countdown Week · all 31 boards', tag: 'Last week · December', run: () => document.getElementById('mbmCountdownOpen').click() },
       { id: 'seating', label: '🪑 Open Interactive Room & Seating Plan (Desks, Swap & 1-Tap Tally)', tag: 'Classroom', run: () => openSeatingModal() },
       { id: 'ta_huddle', label: '🤝 Toggle 30-Second TA Doorway Huddle Card', tag: 'Room Brief', run: () => { applyWorkspaceView('now'); if ($('roomBriefDetails')) $('roomBriefDetails').open = true; taHuddleOpen = true; renderTaDoorwayHuddleCard(new Date(), buildRoster()); $('aaaTaHuddleMount')?.scrollIntoView({ block: 'center' }); } },
       { id: 'sheet_linker', label: '🔗 Link Two-Way School Assessment Spreadsheet (.xlsx / .csv)', tag: 'Assessment', run: () => openSheetLinkerModal() },
