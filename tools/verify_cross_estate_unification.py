@@ -3596,7 +3596,7 @@ CATALOGUE_PINS = {
         "help/toptip/index.html": "7c9c1592ed8272e43f14a7787428b888bb91a7306aa4d2ce7d03755ed51573ae",
         "help/roleplay/index.html": "007e47d9538ed0d33eb60d791d8285205f3fefbf58bb0b4fceebc785f4c4c619",
         "help/scales/index.html": "83286ac4ca4aa3b0f3ed7762646d3fc8dbb604b2b9ca96f30dd041abe4e4b182",
-        "Revision/Autumn_2_2026-27/Last_week/Bridge_Works.html": "3df7ef29757cbdbce24b05a0915b25c369e2955c52a32b38fc4bf59eb23bde77",
+        "Revision/Autumn_2_2026-27/Last_week/Bridge_Works.html": "d5a04c32ab9e64303c2299fef31805769ffc1c023043fc9feb78de700e1f349a",
         "Revision/Autumn_2_2026-27/Last_week/Bridge_Works_Cards.pdf": "b0348bea523cfc0e597c5acaa7a973ec9966f9d58f838e7cffff2db7ced056da",
         "Revision/Autumn_2_2026-27/Last_week/Bridge_Works_Class_Sheet.pdf": "6ca9546d6802e6b9ea48edda4819f4980e6bb599aa396a2c1a2bf79243d0353f",
         "Revision/Autumn_2_2026-27/Last_week/Bridge_Works_Teacher.pdf": "6743ed9b586047618255caed84982c6ecf9842ff1ef5ff2e8614e6055ab16c0b",
@@ -4515,7 +4515,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # Re-cut 2026-11-13 (pin edit on this branch, made by the ruling side at the owner's word): the carrier moves to Site main 80069b0f, the merge of Site #639 (admission of the class tools tabs and books update with a home-screen manifest and three icons); no other line of the caller file changes.
 # Re-cut 2026-11-13 (second pin edit of the day, made by the ruling side at the owner's word): the carrier moves to Site main db52baa4, the merge of Site #641 (admission of the class tools prompt studio on three unlisted staff pages), carrying Site #640; no other line of the caller file changes.
 # Re-cut 2026-11-14 (pin edit on this branch, made at the owner's word): the carrier moves to Site main 2f12d3cf, the merge of Site #642 (security hardening and transition admission pairs); no other line of the caller file changes.
-    "lessons": "bca0045b1f107fd8aee0b4040eb15b90bd93dcb80b6bb56d0e6150d91de5214b",
+    "lessons": "8887708b4bb0c4e483cf2865f3f8def0551cf2a46cee232fa105b677f72886b9",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
