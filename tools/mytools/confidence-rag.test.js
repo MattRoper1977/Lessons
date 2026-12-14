@@ -135,7 +135,7 @@ let fails = 0; const check = (n, g, w) => { const ok = JSON.stringify(g) === JSO
     rows[0].querySelector('[data-rag="R"]').click(); await w(20);
     localStorage.setItem('mbm_sync_passthrough_v1', JSON.stringify({ data: { pupilInitials: { [String(+rows[0].dataset.midRagPupil)]: 'QZ' } } }));
     if (typeof mbmDataVer !== 'undefined') { try { mbmDataVer++; } catch (e) {} }
-    const inp = document.getElementById('midRagAction'); inp.value = '\t=Paired them with a partner, QZ chose the partner'; 
+    const inp = document.getElementById('midRagAction'); inp.value = '\t=Paired them with a partner, QZ chose the partner';
     document.getElementById('midRagSaveAction').click(); await w(20);
     const store = JSON.parse(localStorage.getItem('mbm_confidence_v1'));
     // an action with no colours, in a lesson of its own
