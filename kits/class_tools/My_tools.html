@@ -70678,7 +70678,7 @@ function teaching(p,ctx){
      const rf=window.__mbmRag?.flagFor(s,path);if(!rf)continue;
      const rl=box(panel);rl.dataset.ragFlag=path;
      text(rl,'Felt red at the end of last lesson ('+rf.when+') · '+rf.reds.map(n=>'P'+n).join(', ')+(rf.ambers?' · '+rf.ambers+' amber':''),'td-warn');
-     if(rf.rec.action)text(rl,'Action taken · '+(isPrivacyShieldActive()&&!window.__mbmRag.actions().includes(rf.rec.action)?'recorded':rf.rec.action),'');
+     if(rf.rec.action)text(rl,'Action taken · '+(document.documentElement.dataset.privacyShield==='on'&&!window.__mbmRag.actions().includes(rf.rec.action)?'recorded':rf.rec.action),'');
      else{text(rl,'No action recorded yet. Tap what you are doing:','');const ab=row(rl);for(const act of window.__mbmRag.actions())btn(ab,act,()=>{window.__mbmRag.setAction(rf.prev.id,act,rf.rec);draw('Action saved for last lesson.')})}
    }
    const a2=row(p);
