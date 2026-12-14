@@ -26008,7 +26008,7 @@ initPaperworkSection();
     try { offTT = !!mbmOffTimetableSlot(s.w, s.day, s.p); } catch (e) { offTT = false; }
     const prev = offTT ? null : sinceLastPrevSlot(s, effPath);
     const fromBrief = typeof naForBrief === 'function' ? naForBrief(s, effPath) : null;
-    if (!prev && !fromBrief && !mbmFindStop(effPath, s.subject) && !vcFor(effPath, s.subject, s).length && !obsRead().items.some(x => x.saw && x.path === effPath && x.subj === s.subject) && !dfOpenFor(effPath, s.subject, s).length && !trDueFor(effPath, s.subject).length && (offTT || (!ragPrevFor(s, effPath) && !wwhPrevFor(s, effPath)))) return null;
+    if (!prev && !fromBrief && !mbmFindStop(effPath, s.subject) && !vcFor(effPath, s.subject, s).length && !obsRead().items.some(x => x.saw && x.path === effPath && x.subj === s.subject) && !dfOpenFor(effPath, s.subject, s).length && !trDueFor(effPath, s.subject).length && (offTT || !ragPrevFor(s, effPath))) return null;
     const roster = buildRoster();
     const tag = list => list.slice(0, 4).map(n => pupilTag(n, roster)).join(', ') + (list.length > 4 ? (' +' + (list.length - 4)) : '');
     const items = [];
@@ -26040,22 +26040,23 @@ initPaperworkSection();
       '. Afterwards, ask them:', act: 'voice', btn: '' }));
     // Release 28: reds from the last confidence check, with the action taken (or a quick way to record one).
     // Off-timetable slot: last lesson's check does not apply here; it waits for the next usual lesson.
+    // Same rule as the Arrival check: the previous matching lesson only; nothing when this lesson runs it again;
+    // only pupils in the room now and not on planned time out.
     const ragPrev = offTT ? null : ragPrevFor(s, effPath);
-    if (ragPrev) {
-      const rr = ragPrev.rec, reds = Object.entries(rr.rag).filter(([, v]) => v === 'R').map(([n]) => +n).sort((a, b) => a - b);
+    let ragRerun = false;
+    if (ragPrev && ragPrev.rec.code) { try { ragRerun = c1SlotTaughtInfo(s, effPath, read(KEYS.qcQueue, {}) || {}, read(KEYS.tally, {}) || {}).taughtCode === ragPrev.rec.code; } catch (e) { ragRerun = false; } }
+    if (ragPrev && !ragRerun) {
+      const ragTal = read(KEYS.tally, {}) || {}, ragTr = ensureTrackerStateReadOnly(roster);
+      const ragHere = n => { try { return !isPupilAbsentInSlot(n, s.w, s.day, s.p, ragTal, ragTr, roster) && !(typeof mbmPlannedTime === 'function' && mbmPlannedTime(s, n, effPath)); } catch (e) { return true; } };
+      const rr = ragPrev.rec, reds = Object.entries(rr.rag).filter(([n, v]) => v === 'R' && ragHere(+n)).map(([n]) => +n).sort((a, b) => a - b);
       const ambers = Object.values(rr.rag).filter(v => v === 'A').length;
       const ragWhen = (naDateWords(rr.iso) || rr.iso || '') + ' P' + rr.p;
       const shieldOn = document.documentElement.dataset.privacyShield === 'on';
       const actShown = rr.action && (!shieldOn || ragActionList().includes(rr.action)) ? rr.action : 'recorded (hidden while the screen is shielded)';
-      if (reds.length) items.push({ rank: 9.6, kind: 'rag', who: reds, rag: ragPrev, title: 'Felt red at the last confidence check (' + ragWhen + '): ' + tag(reds), why: (ambers ? (ambers + ' amber too. ') : '') + (rr.action ? ('Action taken: ' + actShown + '.') : 'No action recorded yet. Tap what you are doing:'), act: rr.action ? 'brief' : 'rag', btn: 'Room brief' });
+      if (reds.length) items.push({ rank: 9.6, kind: 'rag', who: reds, rag: ragPrev, title: 'Felt red at the end of last lesson (' + ragWhen + '): ' + tag(reds), why: (ambers ? (ambers + ' amber too. ') : '') + (rr.action ? ('Action taken: ' + actShown + '.') : 'No action recorded yet. Tap what you are doing:'), act: rr.action ? 'brief' : 'rag', btn: 'Room brief' });
     }
-    // Release 29: work left unfinished last time (part done / not done), with lateness or leaving early beside it.
-    const wwhPrev = offTT ? null : wwhPrevFor(s, effPath);
-    if (wwhPrev) {
-      const wr = wwhPrev.rec, flagged = Object.entries(wr.pupils).filter(([, v]) => wwhFlagged(v)).map(([n, v]) => [+n, v]).sort((a, b) => a[0] - b[0]);
-      const line = flagged.map(([n, v]) => pupilTag(n, roster) + ' ' + wwhWord('work', v.work).toLowerCase() + (v.room && v.room !== 'in' ? (' (' + wwhWord('room', v.room).toLowerCase() + ')') : '')).join(' · ');
-      items.push({ rank: 9.55, kind: 'unfinished', who: flagged.map(x => x[0]), title: 'Unfinished last time (' + ((naDateWords(wr.iso) || wr.iso || '') + ' P' + wr.p) + '): ' + tag(flagged.map(x => x[0])), why: line + '. Give them the quick start or the bit they missed first.', act: 'print', btn: 'Print packs' });
-    }
+    // Release 29: Part done / Not done are saved as the usual tally (Partly / Not yet), so the next lesson's
+    // one Arrival check (startPlan) picks them up by its own rules. No second catch-up line here.
     // Release 25: what the TA saw against the shared success picture becomes the next teaching point.
     try {
       const sawList = obsRead().items.filter(x => x.saw && x.path === effPath && x.subj === s.subject && x.iso < dateISO(new Date())).sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
@@ -27803,16 +27804,26 @@ initPaperworkSection();
     Object.values((rec && rec.rag) || {}).forEach(v => { if (Object.hasOwn(c, v)) c[v]++; });
     return c;
   }
-  // The latest earlier confidence check for this group and subject (any earlier date, or earlier today).
+  // The previous timetabled lesson for this group and subject this term, skipping slots that did not run as the
+  // usual lesson (off timetable, collapsed, moved). Same rule as the one Arrival check.
+  function ragPrevMatchSlot(s, eff){
+    const ov = (w, d, p) => { try { return window.aaaHooks?.resolveSlotOverride?.(w, d, p) || null; } catch (e) { return null; } };
+    for (let w = +s.w; w >= 1; w--) {
+      for (let di = (w === +s.w ? DAYS.indexOf(s.day) : DAYS.length - 1); di >= 0; di--) {
+        const day = DAYS[di];
+        const cands = slotsOnDay(w, day, times).filter(x => (x.path === eff || x.path === 'ALL') && x.subject === s.subject && !(w === +s.w && day === s.day && x.p >= +s.p)).sort((a, b) => b.p - a.p);
+        for (const x of cands) if (!ov(w, day, x.p)) return x;
+      }
+    }
+    return null;
+  }
+  // The confidence check from that lesson, if one was done.
   function ragPrevFor(s, eff){
-    const curIso = dateISO(lessonDate(s.w, s.day)), curKey = curIso + '|' + s.p;
-    let best = null, bestKey = '';
-    Object.entries(ragRead().lessons).forEach(([id, r]) => {
-      if (!r || r.path !== eff || r.subj !== s.subject || !r.rag || !Object.keys(r.rag).length) return;
-      const k = String(r.iso || '') + '|' + r.p;
-      if (k < curKey && k > bestKey) { bestKey = k; best = { id, rec: r }; }
-    });
-    return best;
+    const prev = ragPrevMatchSlot(s, eff);
+    if (!prev) return null;
+    const id = ragId(prev, eff), r = ragRead().lessons[id];
+    if (!r || r.path !== eff || r.subj !== s.subject || !r.rag || !Object.keys(r.rag).length) return null;
+    return { id, rec: r };
   }
   function ragActionPicker(onPick, current){
     const wrap = el('span', { class: 'rag-actions', role: 'group', 'aria-label': 'Action taken' });
@@ -27896,17 +27907,21 @@ initPaperworkSection();
     return !res || res.ok !== false;
   }
   function wwhFlagged(p){ return !!p && (p.work === 'part' || p.work === 'not'); }
-  // The latest earlier lesson for this group and subject with work left unfinished.
-  function wwhPrevFor(s, eff){
-    const curKey = dateISO(lessonDate(s.w, s.day)) + '|' + s.p;
-    let best = null, bestKey = '';
-    Object.entries(wwhRead().lessons).forEach(([id, r]) => {
-      if (!r || r.path !== eff || r.subj !== s.subject || !r.pupils) return;
-      const k = String(r.iso || '') + '|' + r.p;
-      if (k < curKey && k > bestKey) { bestKey = k; best = { id, rec: r }; }
-    });
-    if (!best || !Object.values(best.rec.pupils).some(wwhFlagged)) return null;
-    return best;
+  // Part done / Not done go into the usual tally as Partly / Not yet: the one record the next lesson's Arrival
+  // check, the tracker and the plans read. Never lowers a stronger mark the teacher made; Done or clearing
+  // puts back what was there, but only if the tally still shows the mark this panel set.
+  function wwhSetWork(ctx, n, p, nv){
+    const rank = { nearly: 1, again: 2 }, want = nv === 'part' ? 'nearly' : (nv === 'not' ? 'again' : '');
+    const st = ((read(KEYS.tally, {}) || {})[[ctx.s.w, ctx.s.day, ctx.s.p, n].join('|')] || {}).state || '';
+    const ours = !!p.tallySet && st === p.tallySet, was = ours ? (p.tallyWas || '') : st;
+    const patch = { work: nv };
+    let tally;
+    if (want && st !== 'absent' && st !== want && (ours || (rank[st] || 0) < rank[want])) { tally = want; patch.tallySet = want; patch.tallyWas = was; }
+    else if (!want && ours) { tally = was; patch.tallySet = ''; patch.tallyWas = ''; }
+    else if (!ours) { patch.tallySet = ''; patch.tallyWas = ''; }
+    const ok = wwhSet(ctx.s, ctx.eff, ctx.code, n, patch);
+    if (ok && tally !== undefined) setBriefPupilTally(ctx.s, ctx.eff, n, tally, undefined, false, false);
+    return ok;
   }
   function midWho(panel, ctx){
     const notes = {};
@@ -27938,7 +27953,8 @@ initPaperworkSection();
         rw.append(el('span', { class: 'hint', style: 'margin:0 2px 0 0;min-width:40px' }, 'Room'));
         wwhRooms().forEach(([v, label]) => rw.append(btn(label, room === v, roomCol(v), { 'data-who-room': v }, () => {
           if (out) markPupilBackInNow(n, ctx.s.w, ctx.s.day, 'brief');
-          const ok = wwhSet(ctx.s, ctx.eff, ctx.code, n, { room: v, ...(v === 'notin' || v === 'elsewhere' ? { work: '' } : {}) });
+          if (v === 'elsewhere' && p.work) wwhSetWork(ctx, n, p, '');
+          const ok = wwhSet(ctx.s, ctx.eff, ctx.code, n, { room: v, ...(v === 'notin' || v === 'elsewhere' ? { work: '', tallySet: '', tallyWas: '' } : {}) });
           const st = (read(KEYS.tally, {}) || {})[[ctx.s.w, ctx.s.day, ctx.s.p, n].join('|')]?.state;
           // Didn't come in = missed this lesson (catch-up as usual). Anything else undoes a missed mark made here.
           if (v === 'notin' && st !== 'absent') setBriefPupilTally(ctx.s, ctx.eff, n, 'absent', undefined, false, false);
@@ -27953,8 +27969,8 @@ initPaperworkSection();
         if (!out && room !== 'notin' && room !== 'elsewhere') {
           const ww = el('div', { class: 'row', style: 'margin:0;gap:5px;flex-wrap:wrap;align-items:center', role: 'group', 'aria-label': 'Work for ' + pupilTag(n, roster) });
           ww.append(el('span', { class: 'hint', style: 'margin:0 2px 0 0;min-width:40px' }, 'Work'));
-          wwhWorks().forEach(([v, label]) => ww.append(btn(label, p.work === v, workCol(v), { 'data-who-work': v }, () => { const ok = wwhSet(ctx.s, ctx.eff, ctx.code, n, { work: p.work === v ? '' : v }); draw(ok ? '' : 'This device could not save that. Nothing changed.'); })));
-          if (wwhFlagged(p)) ww.append(el('span', { class: 'hint', style: 'margin:0;color:#b3261e;font-weight:600' }, '→ next lesson’s list'));
+          wwhWorks().forEach(([v, label]) => ww.append(btn(label, p.work === v, workCol(v), { 'data-who-work': v }, () => draw(wwhSetWork(ctx, n, p, p.work === v ? '' : v) ? '' : 'This device could not save that. Nothing changed.'))));
+          if (wwhFlagged(p)) ww.append(el('span', { class: 'hint', style: 'margin:0;color:#b3261e;font-weight:600' }, '→ tally: ' + (p.work === 'not' ? 'Not yet' : 'Partly')));
           box.append(ww);
         }
         const ni = el('input', { type: 'text', maxlength: '120', 'data-who-note': String(n), 'aria-label': 'Note for ' + pupilTag(n, roster), placeholder: 'Note (optional), e.g. came at 11:20', style: 'min-width:220px;min-height:34px;font-size:13.5px' });
@@ -27965,13 +27981,13 @@ initPaperworkSection();
         row.append(box);
         list.append(row);
       });
-      panel.append(list, el('p', { id: 'midWhoStatus', class: 'hint', role: 'status', style: 'margin:6px 0 0' }, msg || 'Part done and not done show at the start of this group’s next lesson. Notes leave this device as Pupil N only.'));
+      panel.append(list, el('p', { id: 'midWhoStatus', class: 'hint', role: 'status', style: 'margin:6px 0 0' }, msg || 'Part done and Not done are saved in the tally as Partly and Not yet, so the next lesson’s one Arrival check can pick them up. Notes leave this device as Pupil N only.'));
     };
     draw();
     panel.__ragRedraw = () => { if (panel.dataset.mode === 'who' && !panel.hidden) draw(); };
   }
   $('midWhoBtn')?.addEventListener('click', () => midOpen('who', midWho));
-  window.__mbmWho = { read: wwhRead, set: wwhSet, prevFor: wwhPrevFor, key: wwhKey() };
+  window.__mbmWho = { read: wwhRead, set: wwhSet, setWork: wwhSetWork, key: wwhKey() };
   window.__mbmRag = { read: ragRead, id: ragId, setPupil: ragSetPupil, setAction: ragSetAction, prevFor: ragPrevFor, key: ragKey() };
   // Release 17: a plan for the adults actually in the room, for a lesson all three groups share.
   // Each group: first task, who can start alone, where an adult is needed. Clash and "Just me" come from that.
