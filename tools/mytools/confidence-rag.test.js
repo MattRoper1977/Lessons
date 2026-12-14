@@ -8,7 +8,7 @@ let fails = 0; const check = (n, g, w) => { const ok = JSON.stringify(g) === JSO
 (async () => {
   const b = await chromium.launch(); const errs = [];
   const ctx = await b.newContext({ viewport: { width: 1366, height: 768 } });
-  const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
+  const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); const warns = []; p.on('console', m => { if (/Teaching day unavailable/.test(m.text())) warns.push(m.text()); });
   await p.clock.install({ time: new Date('2026-12-15T08:00:00') });
   await p.goto('file://' + path.resolve(TARGET)); await p.waitForTimeout(600);
   // Two lessons of the same subject for the same group, after mock week
@@ -138,6 +138,35 @@ let fails = 0; const check = (n, g, w) => { const ok = JSON.stringify(g) === JSO
   check('action chips offered', r2.chips >= 4, true);
   check('chip records the action on last lesson', [r2.action, r2.actionAt], ['Recap at next Arrival', true]);
   check('flag then shows the action taken', /Action taken: Recap at next Arrival\./.test(r2.after), true);
+  // Desk again: an action already saved, a chip pressed on the desk, and the privacy shield. The desk must keep
+  // its Lesson view (its own script scope: a name from the main script would throw and blank the desk).
+  await p.reload(); await p.waitForTimeout(700);
+  const deskAfter = await p.evaluate(async () => {
+    window.isMockWeekNoCatchupDate = () => false;
+    const w = ms => new Promise(r => setTimeout(r, ms));
+    const td = () => document.getElementById('teachingDay');
+    const flagText = () => td().querySelector('[data-rag-flag]')?.textContent || '';
+    const broken = () => /Full view is available/.test(td().textContent);
+    const tab = () => [...td().querySelectorAll('button')].find(b => b.textContent === 'Lesson');
+    window.mbmTeaching.refresh(); await w(250); tab()?.click(); await w(80);
+    const saved = { text: flagText(), broken: broken() };
+    const sl = currentActiveSlot(new Date()).slot, eff = sl.path === 'ALL' ? sharedPath : sl.path, f = window.__mbmRag.flagFor(sl, eff);
+    window.__mbmRag.setAction(f.prev.id, '', f.rec); window.mbmTeaching.refresh(); await w(250); tab()?.click(); await w(80);
+    const chip = [...td().querySelectorAll('[data-rag-flag] button')].find(b => b.textContent === 'One-to-one check-in');
+    chip?.click(); await w(120);
+    const pressed = { had: !!chip, text: flagText(), broken: broken(), lesson: !!tab(), stored: window.__mbmRag.read().lessons[f.prev.id].action };
+    window.__mbmRag.setAction(f.prev.id, 'Paired them with a partner', f.rec);
+    document.documentElement.dataset.privacyShield = 'on'; await w(120);
+    window.mbmTeaching.refresh(); await w(250);
+    document.documentElement.dataset.privacyShield = 'off'; await w(120); tab()?.click(); await w(80);
+    const shieldBack = { text: flagText(), broken: broken() };
+    window.__mbmRag.setAction(f.prev.id, 'Recap at next Arrival', f.rec);
+    return { saved, pressed, shieldBack };
+  });
+  check('desk shows an action saved before it drew', [deskAfter.saved.broken, /Action taken · Recap at next Arrival/.test(deskAfter.saved.text)], [false, true]);
+  check('desk chip saves and the desk keeps its Lesson view', [deskAfter.pressed.had, deskAfter.pressed.broken, deskAfter.pressed.lesson, /Action taken · One-to-one check-in/.test(deskAfter.pressed.text), deskAfter.pressed.stored], [true, false, true, true, 'One-to-one check-in']);
+  check('desk survives the privacy shield with a typed action', [deskAfter.shieldBack.broken, /Action taken · Paired them with a partner/.test(deskAfter.shieldBack.text)], [false, true]);
+  check('no "Teaching day unavailable" warning logged', warns, []);
   // Full view still has both, visible.
   await p.evaluate(() => localStorage.setItem('mbm_workload_mode_v1', 'false')); await p.reload(); await p.waitForTimeout(700);
   const full = await p.evaluate(() => {
