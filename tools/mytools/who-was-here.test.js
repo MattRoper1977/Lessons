@@ -47,6 +47,7 @@ let fails = 0; const check = (n, g, w) => { const ok = JSON.stringify(g) === JSO
     q(ns[0], '[data-who-room="late"]').click(); await w(20);
     q(ns[0], '[data-who-work="part"]').click(); await w(20);
     q(ns[1], '[data-who-work="not"]').click(); await w(20);
+    const partTally = tal(ns[0]), notTally = tal(ns[1]);
     q(ns[2], '[data-who-room="notin"]').click(); await w(20);
     const absentAfterNotin = tal(ns[2]);
     const workHidden = !q(ns[2], '[data-who-work]');
@@ -57,41 +58,60 @@ let fails = 0; const check = (n, g, w) => { const ok = JSON.stringify(g) === JSO
     const elsewhereTally = tal(ns[1]);
     const elsewhereRoom = Object.values(JSON.parse(localStorage.getItem('mbm_lesson_presence_v1')).lessons)[0].pupils[ns[1]].room;
     q(ns[1], '[data-who-room="in"]').click(); await w(20);
-    q(ns[1], '[data-who-work="not"]').click(); await w(20);
     q(ns[1], '[data-who-out]').click(); await w(40);
     const outLabel = q(ns[1], '[data-who-out]').textContent;
     q(ns[1], '[data-who-out]').click(); await w(40);
     const backLabel = q(ns[1], '[data-who-out]').textContent;
+    q(ns[1], '[data-who-work="not"]').click(); await w(20);
     const note = q(ns[0], '[data-who-note]'); note.value = '=came at 11:20'; note.dispatchEvent(new Event('change')); await w(20);
     const rec = Object.values(JSON.parse(localStorage.getItem('mbm_lesson_presence_v1')).lessons)[0];
-    return { ns, startsIn, absentAfterNotin, workHidden, clearedAfterIn, elsewhereTally, elsewhereRoom, outLabel, backLabel, pupils: rec.pupils, summary: document.getElementById('midWhoSummary').textContent };
+    return { ns, partTally, notTally, startsIn, absentAfterNotin, workHidden, clearedAfterIn, elsewhereTally, elsewhereRoom, outLabel, backLabel, pupils: rec.pupils, summary: document.getElementById('midWhoSummary').textContent };
   });
   const P = r1.pupils, n = r1.ns;
   check('everyone starts as In', r1.startsIn, 'true');
   check('late + part done saved', [P[n[0]].room, P[n[0]].work], ['late', 'part']);
   check('not done saved', P[n[1]].work, 'not');
+  check('part done / not done go into the usual tally as Partly / Not yet', [r1.partTally, r1.notTally], ['nearly', 'again']);
   check('didn\'t come in = missed lesson (tally absent), no work row', [r1.absentAfterNotin, r1.workHidden], ['absent', true]);
   check('back to In undoes the missed mark', r1.clearedAfterIn, '');
-  check('elsewhere owes no catch-up', [r1.elsewhereRoom, r1.elsewhereTally], ['elsewhere', '']);
+  check('elsewhere owes no catch-up (and takes back the Not yet this panel set)', [r1.elsewhereRoom, r1.elsewhereTally], ['elsewhere', '']);
   check('Out today toggles the whole-day mark', [r1.outLabel, r1.backLabel], ['Back in now', 'Out today']);
   check('note saved, cleaned', P[n[0]].note, '=came at 11:20');
   check('summary counts', /1 late · 0 left early · 1 didn’t come in · 0 elsewhere · 0 out today · Work: 0 done, 1 part, 1 not done/.test(r1.summary), true);
 
+  // Done puts back what was there; a stronger mark the teacher made is never lowered or removed.
+  const r1b = await p.evaluate(async n0 => {
+    const w = ms => new Promise(r => setTimeout(r, ms));
+    const q = sel => document.querySelector('[data-who-pupil="' + n0 + '"] ' + sel);
+    const ctx = currentActiveSlot(new Date()).slot, eff = ctx.path === 'ALL' ? sharedPath : ctx.path;
+    const tal = () => (JSON.parse(localStorage.getItem('mbm_exit_tally_v1') || '{}')[[ctx.w, ctx.day, ctx.p, n0].join('|')] || {}).state || '';
+    q('[data-who-work="done"]').click(); await w(20);
+    const afterDone = tal();
+    setBriefPupilTally(ctx, eff, n0, 'again', undefined, true, false); window.__mbmWhoRedraw?.();
+    document.getElementById('midWhoBtn').click(); await w(30); document.getElementById('midWhoBtn').click(); await w(30);
+    if (!q('[data-who-work]')) { document.getElementById('midWhoBtn').click(); await w(30); }
+    q('[data-who-work="part"]').click(); await w(20);
+    const teacherKept = tal();
+    q('[data-who-work="done"]').click(); await w(20);
+    const teacherKeptAfterDone = tal();
+    q('[data-who-work="part"]').click(); await w(20);
+    return { afterDone, teacherKept, teacherKeptAfterDone };
+  }, n[0]);
+  check('Done takes back the Partly this panel set', r1b.afterDone, '');
+  check('a teacher\'s Not yet is never lowered by Part done or removed by Done', [r1b.teacherKept, r1b.teacherKeptAfterDone], ['again', 'again']);
+
   await go(pair[1]);
-  const offTT = await p.evaluate(() => {
-    const real = window.mbmOffTimetableSlot;
-    window.mbmOffTimetableSlot = () => true; aaaRenderNextUpStrip();
-    const hidden = !document.querySelector('#aaaSinceLastList [data-since-kind="unfinished"]');
-    window.mbmOffTimetableSlot = real;
-    return hidden;
-  });
-  check('no unfinished flag in an off-timetable slot (it waits for the usual lesson)', offTT, true);
-  const r2 = await p.evaluate(() => {
+  const r2 = await p.evaluate(at => {
     aaaRenderNextUpStrip();
-    const li = document.querySelector('#aaaSinceLastList [data-since-kind="unfinished"]');
-    return li ? li.textContent : '';
-  });
-  check('unfinished work flagged next lesson', /Unfinished last time \(.+ P\d\): /.test(r2) && /part done \(late\)/.test(r2) && /not done/.test(r2), true);
+    const tr = JSON.parse(localStorage.getItem('mbm_catchup_tracker_v1') || '{}').marks || {};
+    const prev = Object.entries(tr).filter(([k, m]) => k.startsWith(at.w + '|' + at.day + '|' + at.p + '|')).map(([, m]) => m.state).sort();
+    const plan = window.aaaHooks?.startPlan ? window.aaaHooks.startPlan({ forceAnon: true }) : null;
+    return { second: !!document.querySelector('#aaaSinceLastList [data-since-kind="unfinished"]'), prev, planned: !!plan && Array.isArray(plan.rows) };
+  }, await p.evaluate(at => { const d = new Date(at.y, at.m, at.d, 12); return { w: schoolWeek(d), day: DAYS[(d.getDay() + 6) % 7], p: at.p }; }, pair[0]));
+  check('no second catch-up line at the next lesson (the one Arrival check reads the tally)', r2.second, false);
+  // (The test week is in the no-catch-up dates, so Didn't come in leaves no missed mark there, by Matt's rule.)
+  check('Not done reaches the tracker the Arrival plan reads (More needed)', r2.prev.includes('more'), true);
+  check('Arrival plan runs on it without error', r2.planned, true);
 
   await go(pair[0]);
   const r3 = await p.evaluate(async n0 => {
