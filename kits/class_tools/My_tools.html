@@ -6657,7 +6657,7 @@ mbmApplyTermData();
 var MBM_TERM_ARCHIVE_KEY = 'mbm_term_archive_v1';
 var MBM_TERM_NAMES = { A1: 'Autumn 1', A2: 'Autumn 2', S1: 'Spring 1', S2: 'Spring 2', SU1: 'Summer 1', SU2: 'Summer 2' };
 var MBM_TERM_ORDER = ['A2', 'S1'];
-var MBM_TERM_LEAVE = ['mbm_term_archive_v1', 'mbm_adaptive_v1', 'mbm_proof_v1', 'mbm_monday_actions_v1', 'mbm_pupil_voice_actions_v1', 'mbm_starter_print_v1',
+var MBM_TERM_LEAVE = ['mbm_arrival_slots_v1', 'mbm_teaching_day_v1', 'mbm_workload_mode_v1','mbm_term_archive_v1', 'mbm_adaptive_v1', 'mbm_proof_v1', 'mbm_monday_actions_v1', 'mbm_pupil_voice_actions_v1', 'mbm_starter_print_v1',
   'mbm_team_handover_v2', 'mbm_evidence_receipts_v1', 'mbm_sync_journal_v1', 'mbm_txn_journal_v1', 'mbm_sync_state_v1', 'mbm_term_config_v1', 'mbm_local_ai_keys_v1'];
 var MBM_WEEK_KEY = /^\d{1,2}\|(?:Monday|Tuesday|Wednesday|Thursday|Friday|BUILD|GROW|LAUNCH|ALL)\|/;
 function mbmTermPlain(v){ return !!v && typeof v === 'object' && !Array.isArray(v); }
@@ -7656,6 +7656,7 @@ function enqueueLessonInQC(sendQueue, w, d, p, path, subj, lesson, code){
 const REQUEST_LEDGER_KEY = 'mbm_request_ledger_v1';
 const FIRST_RUN_SEEN_KEY = 'mbm_first_run_seen_v1';
 const ALL_BACKUP_UNDO_KEYS = [
+  'mbm_arrival_slots_v1', 'mbm_teaching_day_v1',
   TIMES, KEYS.term, KEYS.theme, KEYS.sharedPath, KEYS.commPart, PINS, RECENT,
   KEYS.brief, KEYS.board, KEYS.tally, KEYS.tracker, KEYS.covAbs, KEYS.targets,
   KEYS.practical, KEYS.awards, KEYS.lessonToday, KEYS.adaptLog, KEYS.targetWords,
@@ -8289,7 +8290,7 @@ function markPupilBackInNow(n, w, day, sourceKind = 'brief'){
       if (!k.startsWith(prefix)) return;
       if (matchTrackerPupilNumber(k.slice(prefix.length), tracker, roster) !== +n) return;
       const m = tracker.marks[k];
-      if (m && !m.done && (m.state || 'missed') === 'missed') delete tracker.marks[k];
+      if (m && !m.done && !m.evidenceRequested && !m.assessmentRequired && (m.state || 'missed') === 'missed') delete tracker.marks[k];
     });
     const code = lessonCode(s.w, grp, s.subject, s.lesson);
     const qid = queueIDFor(s.w, s.day, s.p, grp, code);
@@ -8417,6 +8418,81 @@ function c1MarkKeysForPupil(tracker, roster, n){
   return idx.byNum.get(+n) || [];
 }
 // Arrival support is derived for this lesson. Never use it to change a register or sign off work.
+// Teaching day. Timetable preferences are separate from attendance and attainment.
+function tdClean(key,v){
+  if(!v||v.v!==1||!Array.isArray(v.items))return null;
+  const rule=/^(?:A[12]|Sp?[12]|Su[12]|[A-Z][A-Z0-9]{0,5})\|\d{4}-\d\d-\d\d\|(?:LAUNCH|BUILD|GROW)\|\d{1,3}\|(Monday|Tuesday|Wednesday|Thursday|Friday)\|[1-6]$/;
+  const dig=s=>typeof s==='string'&&/^[0-9a-f]{32}$/.test(s);
+  const valid=x=>key==='mbm_arrival_slots_v1'?typeof x==='string'&&rule.test(x):
+    x&&Object.keys(x).length===2&&dig(x.id)&&typeof x.value==='string'&&/^(?:skip|need|\d{4}-\d\d-\d\d)$/.test(x.value)||
+    x&&Object.keys(x).length===4&&['source','stamp','target','before'].every(k=>dig(x[k]));
+  return v.items.every(valid)?{v:1,items:v.items}:null;
+}
+function tdRead(key='mbm_teaching_day_v1'){
+  const raw=localStorage.getItem(key);
+  if(raw===null)return {v:1,items:[]};
+  const data=tdClean(key,JSON.parse(raw));
+  if(!data)throw Error('Settings could not be read. No changes made.');
+  return data;
+}
+function tdID(n,path,what){
+  const r=buildRoster();
+  return window.mbmTeachingHash?.([termCfg.termCode,termCfg.w1Monday,path,n,r.keyByNum[n]||r.initialsByNum[n]||'',what]);
+}
+function tdPref(n,path,what){
+  if(!window.mbmTeachingHash||!localStorage.getItem('mbm_teaching_day_v1'))return '';
+  try{return tdRead().items.find(x=>x.id===tdID(n,path,what))?.value||''}catch{return ''}
+}
+function tdPeriodIn(r,p){
+  return !!(r?.hasExplicitReg&&r.inRoom&&(r.rec?.periodMeta?.[p]?.status||r.rec?.periods?.[p]));
+}
+function tdHeld(s,n,held){
+  return !!(held?.has(+n)&&!tdPeriodIn(mbmStartReg(s,n),s.p));
+}
+function tdProtected(n,iso,p,path,bulk=false){
+  const dt=new Date(iso+'T12:00:00'),day=DAYS[dt.getDay()-1],w=schoolWeek(dt);
+  if(!day||w<1||w>termCfg.weeksCount)return false;
+  const tallies=mbmReadCached(KEYS.tally,{})||{},rules=mbmStartRules();
+  return (+p?[+p]:[1,2,3,4,5,6]).some(q=>{
+    const s={w,day,p:q},r=mbmStartReg(s,n);
+    return mbmPlannedTime(s,n,path,rules)||bulk&&((r?.hasExplicitReg&&!r.inRoom)||tallies[[w,day,q,n].join('|')]?.state==='absent');
+  });
+}
+function tdReturn(n,path,iso){
+  const from=tdPref(n,path,'return');
+  if(!from||from>iso||from<termCfg.w1Monday)return 0;
+  const t=mbmReadCached(KEYS.tally,{})||{};
+  let count=0;
+  for(let d=new Date(from+'T12:00:00');dateISO(d)<iso&&count<2;d.setDate(d.getDate()+1)){
+    const day=DAYS[d.getDay()-1],w=schoolWeek(d);
+    if(!day||w<1||w>termCfg.weeksCount)continue;
+    if([1,2,3,4,5,6].some(p=>{
+      const s={w,day,p},r=mbmStartReg(s,n);
+      return !mbmPlannedTime(s,n,path)&&(r?.hasExplicitReg?r.inRoom:['got','nearly','again','unchecked'].includes(t[[w,day,p,n].join('|')]?.state));
+    }))count++;
+  }
+  return count+1;
+}
+function tdPriorProof(n,path,subj,skill,slot,iso){
+  const floor=new Date(iso+'T12:00:00');floor.setDate(floor.getDate()-21);
+  try{
+    const rows=[...obsRead().items,...(read('mbm_adaptive_v1',{})?.items||[])],hits=[];
+    for(const x of rows){
+      if(!x||x.termCode!==termCfg.termCode||+x.n!==+n||x.skillId!==skill||x.subj!==subj||!x.how)continue;
+      if(x.origin&&(!['arrival-v2','team-v2'].includes(x.origin)||x.eventType!=='observation'))continue;
+      if(/^(pupil|student)$/i.test(x.source||''))continue;
+      const [dt,w,day,p,group]=String(x.sitting||'').split('|');
+      if(group!==path||dt<dateISO(floor)||dt>iso||dt===iso&&+p>=slot.p||!DAYS.includes(day)||dt!==dateISO(lessonDate(+w,day)))continue;
+      const s=slotsOnDay(+w,day,times).find(t=>t.p===+p);
+      if(!s||s.start>new Date()||mbmStartReg(s,n)?.inRoom===false||mbmPlannedTime(s,n,path)||x.code!==c1SlotTaughtInfo(s,path).taughtCode)continue;
+      if(x.binding&&x.binding!==window.mbmTeachingBinding?.(n,path,buildRoster()))continue;
+      hits.push({order:dt+'-'+p+'-'+(x.round??0),how:x.how});
+    }
+    hits.sort((a,b)=>b.order.localeCompare(a.order));
+    return !!hits.length&&hits.filter(x=>x.order===hits[0].order).every(x=>x.how==='indep');
+  }catch{return false}
+}
+
 function mbmStartRuleKey(slot,n,path) {
   return [termCfg.termCode,termCfg.w1Monday,path,n,slot.day,+slot.p].join('|');
 }
@@ -8455,10 +8531,10 @@ function mbmStartFocusBox(plan,box){
  const msg=!slot?'Choose a lesson to plan its first step.':
   plan.offWeek?'Use the activity on the timetable. This week adds no catch-up.':
   !first?'Use the class Arrival. No extra task to hand out.':
-  'One check during Arrival. '+first.start;
+  'One check during Arrival. '+first.start+(plan.rows.some(x=>x.skillId!==first.skillId)?' Other groups have a different first step. Open Start here.':'');
  box.append(el('div',{class:'hint'},msg));
  if(first){
-   const pupils=plan.rows.map(r=>'P'+r.n).join(', ');
+   const pupils=plan.rows.filter(r=>r.skillId===first.skillId).map(r=>'P'+r.n).join(', ');
    box.append(el('div',{class:'hint'},pupils+' · Check once in the lesson. Use the shared example if several pupils need it.'));
  }
 }
@@ -8476,7 +8552,11 @@ function mbmStartEvidence(rows,plan){
    // A later decision supersedes older reminders for this pupil and subject.
    if(r.done||m.historyOnly){unique.add(r.n);continue;}
    if(!r.evidenceOwed||(!['more','partial'].includes(r.state)&&!m.evidenceRequested))continue;
-   if(mbmStartReg(s,r.n)?.inRoom===false)continue;
+   if(mbmStartReg(s,r.n)?.inRoom===false||tdReturn(r.n,r.path,day)===1)continue;
+   if(!m.evidenceRequested){
+     const prev=window.aaaHooks?.previousForArrival?.(s,r.path,r.subj,mbmReadCached(KEYS.qcQueue,{})||{},mbmReadCached(KEYS.tally,{})||{});
+     if(!prev||prev.w!==+r.w||prev.day!==r.d||prev.p!==+r.p||prev.code!==r.code)continue;
+   }
    unique.add(r.n);out.push(r);
  }
  return out;
@@ -8995,7 +9075,7 @@ function c1EvaluateAutoCloseGuards({ n, todayCode, plannedCode, missedCode, exit
   const noAdultHelp = !c1HasTodayAdultHelp(todayStore, todayCode, plannedCode, n, tallyRec);
   const exitTests = logRow?.cuExitTests === true;
   const fl = c1CardFlags(missedCode);
-  const isHandsOnOrEv = fl.hands_on || fl.evidence || trackerMark?.evidenceOwed === true || trackerMark?.handsOn === true;
+  const isHandsOnOrEv = fl.hands_on || fl.evidence || trackerMark?.evidenceRequested || trackerMark?.assessmentRequired || trackerMark?.evidenceOwed === true || trackerMark?.handsOn === true;
   const notHandsOnOrEvidence = !isHandsOnOrEv;
   const pass = heavy && inCuCodes && exitGot && noAdultHelp && exitTests && notHandsOnOrEvidence;
   return { pass, guards: { heavy, inCuCodes, exitGot, noAdultHelp, exitTests, notHandsOnOrEvidence } };
@@ -11459,8 +11539,9 @@ function setBriefPupilTally(slot, effPath, n, nextState, nextNote, skipUndo = fa
   }
   // Sync tracker ownership identically to Quick_capture.html; never create catch-up for 'unchecked'
   const ownership = rec.tracker;
+  const skipSpecial=opts.teaching&&isMockWeekNoCatchupDate(slotDateStr);
   const mockSkipAbsentCatchup = rec.state === 'absent' && isMockWeekNoCatchupDate(slotDateStr);
-  if (ownership && (!rec.state || rec.state === 'got' || rec.state === 'unchecked' || mockSkipAbsentCatchup)) {
+  if(skipSpecial){/* A special activity is never an automatic recovery assignment. */} else if (ownership && (!rec.state || rec.state === 'got' || rec.state === 'unchecked' || mockSkipAbsentCatchup)) {
     if (JSON.stringify(tracker.marks?.[ownership.key]) === JSON.stringify(ownership.written)) {
       if (ownership.before === null) delete tracker.marks[ownership.key];
       else tracker.marks[ownership.key] = ownership.before;
@@ -11499,19 +11580,19 @@ function setBriefPupilTally(slot, effPath, n, nextState, nextNote, skipUndo = fa
     tracker.dirtySinceBackup = true;
     rec.tracker = { key: mk, before, written: structuredClone(written) };
   }
-  if (rec.state === 'got') {
+  if (!skipSpecial&&rec.state === 'got') {
     const prefix = [slot.w, slot.day, slot.p].join('|') + '|';
     Object.keys(tracker.marks || {}).forEach(k => {
       if (!k.startsWith(prefix)) return;
       if (matchTrackerPupilNumber(k.slice(prefix.length), tracker, roster) !== +n) return;
       const m = tracker.marks[k];
-      if (m && !m.done && (m.state || 'missed') === 'missed') { delete tracker.marks[k]; tracker.dirtySinceBackup = true; }
+      if (m && !m.done && !m.evidenceRequested && !m.assessmentRequired && (m.state || 'missed') === 'missed') { delete tracker.marks[k]; tracker.dirtySinceBackup = true; }
     });
   }
   if (!rec.state && !rec.note) delete tallies[tk];
   else writeTallyEntrySafe(tallies, slot.w, slot.day, slot.p, n, rec, slotDateStr);
 
-  if (rec.state === 'got') {
+  if (!skipSpecial&&rec.state === 'got') {
     const closed = c1RunAutoCloseForPupil(slot, effPath, n, 'got', code, tallies, tracker, roster);
     if (closed.length && $('briefStatus')) {
       $('briefStatus').textContent = pupilTag(n, roster) + ': auto-closed ' + closed.map(x => x.title).join(', ') + '.';
@@ -11521,6 +11602,7 @@ function setBriefPupilTally(slot, effPath, n, nextState, nextNote, skipUndo = fa
   enqueueLessonInQC(sendQueue, slot.w, slot.day, slot.p, effPath, effSubj, slot.lesson, code);
   // Tally, tracker and queue are saved together or not at all.
   const tapRes = mbmBatchWrite(tapUndoLabel || 'Tally', [{ key: KEYS.tracker, value: tracker }, { key: KEYS.tally, value: tallies }, { key: KEYS.qcQueue, value: sendQueue }]);
+  if(tapRes.ok&&opts.teaching)window.mbmTeaching?.record('Exit · P'+n,tapRes);
   if (!tapRes.ok) {
     if ($('briefStatus')) $('briefStatus').textContent = 'Not saved: this device could not save ' + pupilTag(n, roster) + "'s mark, so nothing was changed. Tap the mark again to retry.";
     notice('This device could not save that mark. Nothing was changed; tap it again to retry.');
@@ -11651,7 +11733,8 @@ function naPrevSubjectRecord(n, subj, slot, tallies){
   return best;
 }
 function naBuild(slot, effPath, roster = buildRoster()){
-  const m = buildBriefModel(slot, roster);
+  const m = buildBriefModel(slot, roster, effPath);
+  const heldNext=dateISO(lessonDate(slot.w,slot.day))===dateISO(new Date())?c2HeldPupilsSet():new Set(); m.rows=m.rows.filter(r=>!mbmPlannedTime(slot,r.n,effPath)&&!tdHeld(slot,r.n,heldNext));
   const iso = dateISO(lessonDate(slot.w, slot.day));
   const subj = m.taughtInfo?.taughtSubj || slot.subject;
   const skill = c1PlainTitle(m.code) || subj;
@@ -11673,7 +11756,7 @@ function naBuild(slot, effPath, roster = buildRoster()){
     let action, reason, rank = 0, moment = '';
     if (st === 'absent') {
       if (rerun) { action = 'Joins the re-run of this lesson.'; reason = 'Out, and the class runs it again.'; }
-      else { action = 'Bridge at the start of the next lesson.'; reason = 'Out for this lesson.'; }
+      else { action = 'Use a short Arrival check only if the next lesson needs this step.'; reason = 'Out for this lesson.'; }
     } else if (st === 'unchecked') {
       action = 'One observation next lesson. Attainment unchanged.'; reason = 'Present but not seen.';
       rank = 1; moment = 'in the first independent step';
@@ -11691,7 +11774,7 @@ function naBuild(slot, effPath, roster = buildRoster()){
         action = 'Worked example with the TA before the task.'; reason = 'Same slip twice (' + b + ').';
         rank = 4; moment = 'before the new task starts';
       } else {
-        action = 'Re-check at the start of the next lesson.';
+        action = 'Check during the next relevant task.';
         reason = (st === 'again' ? 'Not yet' : 'Nearly') + (b ? ' (' + b + ')' : '') + '.';
         rank = st === 'again' ? 3 : 2; moment = 'in the opening re-check';
       }
@@ -11717,7 +11800,7 @@ function naBuild(slot, effPath, roster = buildRoster()){
   const anyUnseen = Object.values(pupils).some(p => p.state === 'unchecked');
   if (rerun) adjust = 'Run this lesson again: ' + (present ? 'only ' + present + ' of ' + size + ' were in.' : 'nobody was in.');
   else if (topBarrier && NA_BARRIER_ADJUST[topBarrier]) adjust = NA_BARRIER_ADJUST[topBarrier];
-  else if (anyStuck) adjust = 'Open with a 3-minute re-check of the key step from this lesson.';
+  else if (anyStuck) adjust = 'Model the step if the next task uses it.';
   else if (anyUnseen) adjust = 'Check the pupils you did not see first.';
   else adjust = 'No change needed. Move to the next lesson.';
   return {
@@ -11754,7 +11837,7 @@ function naForBrief(slot, effPath){
   const asked = store.recheck.filter(x => x.subj === subj && group.has(+x.n) && String(x.addedISO || '') <= iso)
     .map(x => ({ n: +x.n, skill: x.skill || subj, moment: 'in the first independent step', reason: 'You asked to check again (' + naDateWords(x.addedISO) + ').' }));
   const watch = [];
-  asked.concat(last ? (last.watch || []) : []).forEach(wt => { if (watch.length < 2 && !watch.some(x => x.n === wt.n)) watch.push(wt); });
+  asked.concat(last ? (last.watch || []) : []).forEach(wt => { if (!mbmPlannedTime(slot,wt.n,effPath)&&mbmStartReg(slot,wt.n)?.inRoom!==false&&watch.length < 2 && !watch.some(x => x.n === wt.n)) watch.push(wt); });
   if (!last && !watch.length) return null;
   return { last, adjust: last ? last.adjust : '', watch };
 }
@@ -12140,9 +12223,9 @@ function aaaPupilSubjectHistoryMetrics(n, slot, effPath, tallies){
   return { recallDue: hadOldStruggle && hadLaterGot, taStreak };
 }
 
-function buildBriefModel(slot, roster = buildRoster()){
+function buildBriefModel(slot, roster = buildRoster(), selectedPath = ''){
   if (!slot) return null;
-  const effPath = slot.path === 'ALL' ? sharedPath : slot.path;
+  const effPath = slot.path === 'ALL' ? (selectedPath || sharedPath) : slot.path;
   const sendQueue = mbmReadCached(KEYS.qcQueue, {}) || {};
   const tallies = mbmReadCached(KEYS.tally, {}) || {};
   const taughtInfo = c1SlotTaughtInfo(slot, effPath, sendQueue, tallies);
@@ -12163,7 +12246,7 @@ function buildBriefModel(slot, roster = buildRoster()){
     const curSupport = curRec.support === 'WS' ? 'WS' : (curState === 'got' && curRec.support === 'I' ? 'I' : '');
     const curBarrier = typeof curRec.barrier === 'string' ? curRec.barrier : '';
     const curScribed = curState === 'got' && responseScribed(curRec);
-    const out = isPupilAbsentInSlot(n, slot.w, slot.day, slot.p, tallies, tracker, roster);
+    const out = mbmPlannedTime(slot,n,effPath)||isPupilAbsentInSlot(n, slot.w, slot.day, slot.p, tallies, tracker, roster);
     const last = lastSubjectTallyForPupil(n, effPath, slot.subject, slot.w, slot.day, slot.p, tallies);
     const catchups = arrivals.filter(r=>r.n===n&&!out);
     const subjCatchups = catchups.filter(c => c.subj === slot.subject);
@@ -12193,7 +12276,7 @@ function buildObserverHTMLFragment(m){
     if (r.last && priorCounts[r.last.state] !== undefined) priorCounts[r.last.state]++;
     if (r.last?.state === 'got') {
       if (r.last.support === 'WS') wsCount++;
-      else indepCount++;
+      else if(r.last.support==='I') indepCount++;
     }
   });
   const rationaleBits = [];
@@ -13313,6 +13396,7 @@ function markLessonSafeAllGotIt(c, undoTarget = 'eod', opts = {}){
 
   pupils.forEach(n => {
     const tk = [c.w, c.d, c.p, n].join('|');
+    if(mbmPlannedTime(slotObj,n,c.path)||slotDateStr===dateISO(new Date())&&tdHeld(slotObj,n,c2HeldPupilsSet()))return;
     const absent = isPupilAbsentInSlot(n, c.w, c.d, c.p, tallies, tracker, roster);
     if (absent) {
       if (only) return; // chosen-pupil Got it only touches the chosen, present pupils
@@ -15896,6 +15980,8 @@ function buildFullSafeBackup(roster = buildRoster()){
       deferredSteps: (() => { const v = read('mbm_deferred_steps_v1', null); return v && Array.isArray(v.items) ? deepRedactObjectPublic(v, roster) : null; })(),
       ownWords: (() => { const v = read('mbm_book_voice_v1', null); return v && Array.isArray(v.items) ? deepRedactObjectPublic(v, roster) : null; })(),
       trials: (() => { const v = read('mbm_trials_v1', null); return v && Array.isArray(v.items) ? deepRedactObjectPublic(v, roster) : null; })(),
+      regularSlots: tdClean('mbm_arrival_slots_v1',read('mbm_arrival_slots_v1',null)),
+      teachingDay: tdClean('mbm_teaching_day_v1',read('mbm_teaching_day_v1',null)),
       kit: (() => { const v = read('mbm_kit_v1', null); return v && typeof v === 'object' ? deepRedactObjectPublic(v, roster) : null; })(),
       taskCodes: (() => { const v = read('mbm_task_codes_v1', null); return v && v.lessons && typeof v.lessons === 'object' ? deepRedactObjectPublic(v, roster) : null; })(),
       hinges: (() => { const v = read('mbm_hinge_v1', null); return v && v.lessons && typeof v.lessons === 'object' ? deepRedactObjectPublic(v, roster) : null; })(),
@@ -15948,6 +16034,8 @@ window.aaaRestoreSafeBackupObject = function(parsed, statusEl = $('backupStatus'
   }
   const d = parsed.data;
   const affectedSections = [];
+  if(tdClean('mbm_arrival_slots_v1',d.regularSlots))affectedSections.push('regular timetable');
+  if(tdClean('mbm_teaching_day_v1',d.teachingDay))affectedSections.push('return plans and evidence links');
   if (validTimes(d.times)) affectedSections.push('period times');
   if (d.term?.w1Monday) affectedSections.push('term dates');
   if (d.tally) affectedSections.push('tallies');
@@ -16027,6 +16115,9 @@ window.aaaRestoreSafeBackupObject = function(parsed, statusEl = $('backupStatus'
   if (d.deferredSteps && typeof d.deferredSteps === 'object' && Array.isArray(d.deferredSteps.items)) write('mbm_deferred_steps_v1', { version: 1, items: d.deferredSteps.items.filter(x => x && typeof x === 'object' && x.path && Array.isArray(x.waiting)).slice(-80) });
   if (d.ownWords && typeof d.ownWords === 'object' && Array.isArray(d.ownWords.items)) write('mbm_book_voice_v1', { version: 1, items: d.ownWords.items.filter(x => x && +x.n >= 1 && typeof x.text === 'string').slice(-300) });
   if (d.trials && typeof d.trials === 'object' && Array.isArray(d.trials.items)) write('mbm_trials_v1', { version: 1, items: d.trials.items.filter(x => x && +x.n >= 1 && typeof x.what === 'string').slice(-200) });
+  for(const [key,field] of [['mbm_arrival_slots_v1','regularSlots'],['mbm_teaching_day_v1','teachingDay']]){
+    const v=tdClean(key,d[field]);if(v)write(key,v);
+  }
   if (d.kit && typeof d.kit === 'object' && d.kit.have && typeof d.kit.have === 'object') write('mbm_kit_v1', { version: 1, have: d.kit.have, need: (d.kit.need && typeof d.kit.need === 'object') ? d.kit.need : {} });
   if (d.taskCodes && typeof d.taskCodes === 'object' && d.taskCodes.lessons && typeof d.taskCodes.lessons === 'object' && !Array.isArray(d.taskCodes.lessons)) write('mbm_task_codes_v1', { version: 1, lessons: d.taskCodes.lessons });
   if (d.hinges && typeof d.hinges === 'object' && d.hinges.lessons && typeof d.hinges.lessons === 'object' && !Array.isArray(d.hinges.lessons)) write('mbm_hinge_v1', { version: 1, lessons: d.hinges.lessons, log: Array.isArray(d.hinges.log) ? d.hinges.log.slice(-200) : [] });
@@ -17985,6 +18076,7 @@ function initDayLauncher() {
     return candidates[0] || null;
   }
   // Keep the file table scoped to this launcher. Phone links can look up a reviewed path.
+  window.mbmTeachingPupil=n=>openPupilPage(n);
   window.mbmLocalLessonPath = code => Object.hasOwn(lessonFiles,fileCode(code)) ? lessonFiles[fileCode(code)] : '';
   function slotInfo(slot, roster, tallies, tracker, coverage){
     const path = slot.path === 'ALL' ? sharedPath : slot.path;
@@ -18006,12 +18098,12 @@ function initDayLauncher() {
         const tag = boardTag(n, roster);
         if (pupilAdapt(n, roster).length || roster.profile?.pupils?.[n]?.tags?.length) adapted.push(tag);
         if (!inPackPath) continue;
-        if (tallies[[slot.w, slot.day, slot.p, n].join('|')]?.state === 'absent') skip.push(n);
+        if (mbmPlannedTime(slot,n,group)||isPupilAbsentInSlot(n,slot.w,slot.day,slot.p,tallies,tracker,roster)||dateISO(lessonDate(slot.w,slot.day))===dateISO(new Date())&&tdHeld(slot,n,c2HeldPupilsSet())) {skip.push(n);continue;}
         if (last) {
           const absence = isPupilAbsentInSlot(n, last.w, last.day, last.p, tallies, tracker, roster);
           const entry = coverage[n]?.[activeLessonCode(last, group)];
           const wasMissed = entry ? (!entry.cleared || (entry.source === 'tracker_sync' && absence)) : absence;
-          if (wasMissed) {
+          if (wasMissed&&!mbmPlannedTime(last,n,group)&&focusRows.some(x=>x.n===n)) {
             missedN.push(n);
             missedMap.set(n, tag);
           }
@@ -18046,7 +18138,7 @@ function initDayLauncher() {
     const heldSet = typeof c2HeldPupilsSet === 'function' ? c2HeldPupilsSet(new Date(), tallies, roster.tracker || tracker, roster) : new Set();
     const heldN = [];
     for (const n of (roster.groups[path] || [])) {
-      if (heldSet.has(n)) { skip.push(n); heldN.push(n); }
+      if (dateISO(lessonDate(slot.w,slot.day))===dateISO(new Date())&&tdHeld(slot,n,heldSet)) { skip.push(n); heldN.push(n); }
     }
     const skipSet = new Set(skip);
     const cu = [...new Set(owedN)].filter(n => !skipSet.has(n)).sort((a, b) => a - b);
@@ -27374,6 +27466,7 @@ initPaperworkSection();
     const start = 'Start here: ' + (ctx.board.nextStep || mbmStageStart(ctx.stage));
     return { doing, done, start, stage: ctx.stage };
   }
+  window.mbmTeachingJoin=panel=>{const ctx=midCtx();if(ctx)midJoin(panel,ctx)};
   function midJoin(panel, ctx){
     const m = midJoinModel(ctx);
     panel.append(el('h3', { style: 'margin:0' }, 'Join us here'),
@@ -27616,7 +27709,7 @@ initPaperworkSection();
       const saveRest = el('button', { type: 'button', id: 'midTallySaveRestBtn', class: 'primary', style: 'min-height:42px;font-size:13.5px' }, 'Save remaining as not checked');
       saveRest.onclick = () => {
         const curT = read(KEYS.tally, {}) || {};
-        const blanks = grp.filter(n => !curT[[ctx.s.w, ctx.s.day, ctx.s.p, n].join('|')]?.state);
+        const blanks = grp.filter(n => !mbmPlannedTime(ctx.s,n,ctx.eff)&&!tdHeld(ctx.s,n,c2HeldPupilsSet())&&!isPupilAbsentInSlot(n,ctx.s.w,ctx.s.day,ctx.s.p,curT,ensureTrackerStateReadOnly(roster),roster)&&!curT[[ctx.s.w, ctx.s.day, ctx.s.p, n].join('|')]?.state);
         if (!blanks.length) { $('midTallyStatus').textContent = 'Every pupil already has a saved result.'; return; }
         saveUndoSnapshot('brief', 'Saved ' + blanks.length + ' blank pupil(s) as not checked');
         blanks.forEach((n, idx) => setBriefPupilTally(ctx.s, ctx.eff, n, 'unchecked', undefined, true, idx === blanks.length - 1));
@@ -37917,7 +38010,7 @@ initPaperworkSection();
   const SYNC_BASE_IDB_KEY = 'mbm_sync_base_v1';
   const SYNC_STATE_KEY = 'mbm_sync_state_v1';
   const isTeamDeviceKey=k=>typeof k==='string'&&k.startsWith('mbm_next_prep_v1.');
-  const SYNC_DEVICE_ONLY = new Set([
+  const SYNC_DEVICE_ONLY = new Set(['mbm_teaching_day_v1', 'mbm_arrival_slots_v1', 'mbm_workload_mode_v1',
     'mbm_adaptive_v1', 'mbm_proof_v1', 'mbm_monday_actions_v1', 'mbm_pupil_voice_actions_v1', 'mbm_starter_print_v1',
     'mbm_team_handover_v2', 'mbm_evidence_receipts_v1',
     PHONE_SYNC_PREF_KEY, SYNC_PASS_DEVICE_KEY, SYNC_STATE_KEY, TXN_JOURNAL_KEY,
@@ -44406,7 +44499,7 @@ initPaperworkSection();
           starts.set(period,new Map(start.rows.map(r=>[r.n,r])));
         }
         for(const n of roster.groups[it.path]||[]){
-          if(held.has(n)||seen.has(period+'|'+n))continue;
+          if(tdHeld(sl,n,held)||mbmPlannedTime(sl,n,it.path)||seen.has(period+'|'+n))continue;
           seen.add(period+'|'+n);
           if(isPupilAbsentInSlot(n,sl.w,sl.day,period,tallies,tracker,roster)||isSlotAuthorisedSkipByRegister(sl.w,sl.day,period,n)){m.skipped++;continue;}
           const profile=roster.profile?.pupils?.[n]||{},prefs=subj?.items?.[n+'|'+String(it.subj||'').toLowerCase()];
@@ -44653,7 +44746,7 @@ initPaperworkSection();
         const fresh=mbmStartRules(),skip=!fresh.includes(key);
         const next={v:1,items:skip?[...fresh,key]:fresh.filter(x=>x!==key)};
         const saved=mbmBatchWrite('Update regular time out',[{key:'mbm_arrival_slots_v1',value:next}]);
-        if(!saved.ok){startStatus('Could not save. The register is unchanged.');return;}
+        if(!saved.ok){startStatus('Could not save. The register is unchanged.');return;}window.mbmTeaching?.record('Regular time out · P'+n,saved);
         renderArrivalCatchupModal();$('mbmRegularTime').open=true;
         $('mbmRegularTime').querySelector('[data-regular="'+n+'"]')?.focus({preventScroll:true});
         startStatus('Pupil '+n+(skip?' · regular time out saved.':' · regular time out removed.')+' Attendance unchanged.');
@@ -44715,7 +44808,11 @@ initPaperworkSection();
       if(!n||!roster.allPupils.includes(n)||!DAYS.includes(day)||w<1||w>7)continue;
       const k=[w,day,p,n].join('|');
       if(m.termCode&&m.termCode!==term||m.path&&m.path!=='ALL'&&m.path!==roster.groupByNum[n])continue;
-      if(m.done||m.state==='done'||m.waived||m.historyOnly||m.bridgeMovedToList){closed.add(k);continue;}
+      if(m.done||m.state==='done'||m.waived||m.historyOnly||m.bridgeMovedToList){
+        if(!m.waived||m.historyOnly||m.bridgeMovedToList||m.reason!=='authorised')closed.add(k);
+        else if(!mbmPlannedTime({w,day,p},n,roster.groupByNum[n],regular))closed.add(k);
+        continue;
+      }
       if(source==='eod')continue;
       const grp=roster.groupByNum[n], sl=slotsOnDay(w,day,times).find(s=>s.p===p);
 
@@ -44743,7 +44840,7 @@ initPaperworkSection();
       const info=byGroup.get(grp),code=info.taughtCode;
       titles.add(c1PlainTitle(code)||info.taughtSubj||slot.subject);
       const regNow=mbmStartReg(slot,n),present=regNow?.hasExplicitReg&&regNow.inRoom;
-      if(mbmPlannedTime(slot,n,grp,regular)||!present&&(held.has(n)||isPupilAbsentInSlot(n,slot.w,slot.day,slot.p,tallies,tracker,roster)))continue;
+      if(mbmPlannedTime(slot,n,grp,regular)||tdHeld(slot,n,held)||!present&&isPupilAbsentInSlot(n,slot.w,slot.day,slot.p,tallies,tracker,roster))continue;
       activeCount++;
       if(confirmed&&!confirmed.has(+n))continue;
       if(!code||String(c1GetTodayItem(overrides,code,n)?.route||'').toUpperCase()==='DEFAULT')continue;
@@ -44756,13 +44853,24 @@ initPaperworkSection();
       const prev=priorByGroup.get(grp);
       if(!prev||prev.end>now&&today)continue;
       const prevKey=[prev.w,prev.day,prev.p,n].join('|');
-      if(closed.has(prevKey)||mbmPlannedTime(prev,n,grp,regular))continue;
+      const planned=mbmPlannedTime(prev,n,grp,regular);
+      const preference=tdPref(n,grp,[sitting,code]);
+      if(preference==='skip'||closed.has(prevKey)||tdReturn(n,grp,iso)===1)continue;
+      if(tdReturn(n,grp,iso)===2){
+        if(events.some(x=>x.iso===iso&&x.termCode===term&&+x.n===n))continue;
+        if(!opts.returnScan&&startTimetable(slot.w,slot.day).some(earlier=>earlier.p<slot.p&&earlier.end>now&&
+          startPlan({w:slot.w,day:slot.day,p:earlier.p,forceAnon:true,returnScan:true}).rows.some(r=>r.n===n)))continue;
+      }
       const prevReg=mbmStartReg(prev,n),prevRec=tallies[prevKey];
       if(prevRec?.termCode&&prevRec.termCode!==term||prevRec?.path&&prevRec.path!=='ALL'&&prevRec.path!==grp)continue;
       if(prevReg?.hasExplicitReg&&!prevReg.inRoom&&['got','again','nearly'].includes(prevRec?.state))continue;
       // Register-only absence is a valid source. Unmarked attendance never creates a task.
       if((source==='both'||source==='returning_today'||source==='eod')&&prevReg?.hasExplicitReg&&!prevReg.inRoom&&!prevRec?.state)
         consider({n,w:prev.w,day:prev.day,p:prev.p,path:grp,subj:info.taughtSubj||slot.subject,code:prev.code,state:'absent',termCode:term});
+      // A regular placement may predict a need for access. It cannot create a mark.
+      if(planned&&['both','returning_today','eod'].includes(source)&&(!eod||prev.w===sourceW&&prev.day===sourceDay)&&
+         (!prevRec?.state||prevRec.state==='absent')&&prev.code)
+        past.set(prevKey,{n,w:prev.w,day:prev.day,p:prev.p,path:grp,subj:info.taughtSubj||slot.subject,code:prev.code,state:'access',termCode:term,uKey:prevKey,plannedAccess:true});
       const candidates=new Map();
       for(const f of [past.get(prevKey)]){
         if(!f||f.code!==prev.code||f.subj!==(info.taughtSubj||slot.subject))continue;
@@ -44772,6 +44880,7 @@ initPaperworkSection();
         // Published Spring openings have their own reviewed prompt. A missing prerequisite
         // graph allows a quiet check of today's first step, never a past worksheet.
         const entry=f.state==='absent'&&link.weight==='none'&&!meta?.p?.length&&Object.hasOwn(startBank,code);
+        if(preference==='need')link.weight='heavy';
         if(!entry&&link.weight!=='heavy'&&!link.part2)continue;
         if(entry)link.accessOnly=true;
         if(!link.accessOnly&&startRunsAgain(f,reruns)){repeats++;continue;}
@@ -44780,7 +44889,7 @@ initPaperworkSection();
         if(later)continue;
         const task=startContent(code,f.code,pres);
         const relevant=events.filter(x=>+x.n===n&&x.path===grp&&x.termCode===term&&x.skillId===task.skillId&&x.iso>=dateISO(lessonDate(f.w,f.day))&&x.iso<=iso&&startOrder(x)<=startOrder(slot));
-        if(relevant.some(x=>x.how==='indep'))continue;
+        if(tdPriorProof(n,grp,f.subj,task.skillId,slot,iso))continue;
         const attempts=relevant.filter(x=>['prompt','adult','unsure'].includes(x.arrivalResult)).length;
         const score=(link.weight==='heavy'?100:10)+(f.state==='again'?3:f.state==='nearly'?2:1);
         const old=candidates.get(task.skillId);
@@ -45050,7 +45159,7 @@ initPaperworkSection();
       store.items.push(rec);
       const r=mbmBatchWrite('Save starter check',[{key:OBS_KEY,value:store}]);
       if(!r.ok)return false;
-      startUndo={id,ref:JSON.stringify(rec)};setTimeout(()=>renderMorningCheckin(),0);return true;
+      startUndo={id,ref:JSON.stringify(rec)};window.mbmTeaching?.record('Arrival · P'+s.n,r);setTimeout(()=>renderMorningCheckin(),0);return true;
     }catch(e){return false;}
   }
   function startUndoResult(){
@@ -46911,6 +47020,8 @@ initPaperworkSection();
 
       pSlots.forEach(s => {
         const eff = getEffectiveRegPeriodStatus(n, dateIso, s.p, st);
+        // Planned time out is already recorded in the register. It must not manufacture a completed or missed lesson.
+        if(mbmPlannedTime(s,n,grp))return;
         if (!eff.hasExplicitReg) return;
         const tk = [s.w, s.day, s.p, n].join('|');
         const existingTally = tallies[tk];
@@ -46982,7 +47093,7 @@ initPaperworkSection();
               if (!k.startsWith(prefix)) return;
               if (matchTrackerPupilNumber(k.slice(prefix.length), tracker, roster) !== n) return;
               const m = tracker.marks[k];
-              if (m && !m.done && (m.state || 'missed') === 'missed') delete tracker.marks[k];
+              if (m && !m.done && !m.evidenceRequested && !m.assessmentRequired && (m.state || 'missed') === 'missed') delete tracker.marks[k];
             });
           }
         }
@@ -52527,6 +52638,7 @@ function lessonTeamStore(){
     const s=[dateISO(lessonDate(1,'Monday')),grp,n,r.keyByNum[n]||r.initialsByNum[n]||''].join('|');
     let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return (h>>>0).toString(36);
   };
+  window.mbmTeachingBinding=pupilKey;
   function calendar(){
     const roster=buildRoster(),t=mbmReadCached(KEYS.tally,{})||{},tracker=ensureTrackerStateReadOnly(roster);
     const q=mbmReadCached(KEYS.qcQueue,{})||{},now=new Date(),today=dateISO(now),all=[];
@@ -52538,7 +52650,7 @@ function lessonTeamStore(){
         const group=roster.groups[path]||[];if(!group.length)continue;
         const info=c1SlotTaughtInfo(s,path,q,t);
         if(!info?.taughtCode)continue;
-        const pupils=group.map(n=>({n:+n,binding:pupilKey(n,path,roster),out:!!((iso===today&&held.has(+n))||isPupilAbsentInSlot(n,s.w,s.day,s.p,t,tracker,roster)||isSlotAuthorisedSkipByRegister(s.w,s.day,s.p,n))}));
+        const pupils=group.map(n=>({n:+n,binding:pupilKey(n,path,roster),out:!!((iso===today&&tdHeld(s,n,held))||(s.end>now&&mbmPlannedTime(s,n,path))||isPupilAbsentInSlot(n,s.w,s.day,s.p,t,tracker,roster)||isSlotAuthorisedSkipByRegister(s.w,s.day,s.p,n))}));
         all.push({sitting:c1SittingId(s,path),w:s.w,day:s.day,p:s.p,path,iso,termCode:termCfg.termCode||'A2',
           plannedCode:info.plannedCode,code:info.taughtCode,title:c1PlainTitle(info.taughtCode)||s.subject,subj:info.taughtSubj||s.subject,
           pupils,begins:+s.start,ends:+s.end,started:!previewOverride&&s.start<=now,past:iso<today||s.end<=now,today:iso===today,solo:soloByDay.get(iso)});
@@ -58623,7 +58735,7 @@ function extPrint(page,ctx){
     store=pfStore(db,()=>pfSchoolRead(school));
     selected=opts.focus||null;week=opts.week||null;scope=opts.sitting||null;undo=null;
     if(opts.demo&&opts.plan)plExample();
-    tab=opts.ahead?'ahead':opts.follow?'follow':opts.monday?'monday':opts.plan?'plan':opts.weekly?'weekly':'detective';filter=opts.demo?'all':'focus';person='';openMobile=false;panelView='list';
+    tab=opts.ahead?'ahead':opts.follow?'follow':opts.monday?'monday':opts.plan?'plan':opts.weekly?'weekly':'detective';filter=opts.demo||opts.focus?'all':'focus';person='';openMobile=false;panelView='list';
     if(!root.open)root.showModal();
     refresh();
   }
@@ -58714,13 +58826,15 @@ function extPrint(page,ctx){
       if(!db.demo)btn(a,'Try a practice week',()=>open({demo:true}),'pf-secondary','arrow','practice');
       return;
     }
-    const pending=m.cases.filter(c=>c.canReview&&!c.approved),gaps=m.cases.filter(c=>!c.canReview),approved=pfOutput(m.cases);
+    const linked=db.demo?new Set():window.mbmTeaching?.covered()||new Set();
+    const pending=m.cases.filter(c=>c.canReview&&!c.approved&&!linked.has(c.id)),gaps=m.cases.filter(c=>!c.canReview&&!linked.has(c.id)),approved=pfOutput(m.cases);
     const seenPupils=new Set();
     const focus=pending.slice().sort((a,b)=>String(b.last?.s?.iso||'').localeCompare(String(a.last?.s?.iso||''))).filter(c=>{if(seenPupils.has(c.n))return false;seenPupils.add(c.n);return true});
     const grid=el(body,'pf-grid'+(openMobile?' pf-show':''));
     const rail=el(grid,'pf-box pf-rail');
     const title=row(rail,'pf-split');h(title,'This week');
     el(title,'pf-count',approved.length+' reviewed','span');
+    if(m.cases.some(c=>linked.has(c.id)))el(rail,'pf-small','Earlier reminders linked to reviewed work are kept under All.');
     const filters=row(rail,'pf-filters');
     for(const [id,title,g] of [['focus','Review first',focus],['all','All',m.cases],['todo','Review',pending],['gap','Gaps',gaps],['done','Done',approved]]){
       const b=btn(filters,title+' '+g.length,()=>{filter=id;selected=null;openMobile=false;draw()});
@@ -58736,7 +58850,7 @@ function extPrint(page,ctx){
       b.dataset.case=c.id;b.dataset.n=c.n;b.setAttribute('aria-pressed',String(c.id===selected));
       const bubble=el(b,'pf-avatar pf-'+(c.approved?'good':c.style));ic(bubble,c.approved?'check':c.kind==='later'?'trend':c.kind==='retry'?'turn':c.kind==='prompt'?'bulb':c.canReview?'book':'wait');
       const line=el(b,'pf-case-text');el(line,'',pfNum(c.n)+' · '+c.subj,'strong');
-      el(line,'',c.stale?'Review again':c.approved?'Reviewed':c.title,'small');
+      el(line,'',linked.has(c.id)?'Linked to later work':c.stale?'Review again':c.approved?'Reviewed':c.title,'small');
       ic(b,'chev',true);
     }
     if(current){
@@ -58927,6 +59041,12 @@ function pfSchoolRead(db){
 }
 
     const adLive=adSchool();
+    window.mbmTeachingHash=pfStamp;
+    const liveDeskProof=pfStore(adLive,()=>pfSchoolRead(adLive)),deskSkills=createTransferSkills();
+    window.mbmTeachingData=()=>{
+      const env=liveDeskProof.snapshot(),model=pfBuild(env,null,true);
+      return {...model,env,skills:code=>deskSkills.forCode(code)};
+    };
     window.mbmAdaptive=mountAdaptive(adLive);
     window.mbmEvidence=mountProof(adLive);
     for(const id of ['nowDetective','pwDetective'])$(id).onclick=()=>window.mbmEvidence.open();
@@ -59059,7 +59179,7 @@ function pfSchoolRead(db){
     compileLearningWalkSnapshot,
     compileSltDeepAnalyticsModel,
     openCommandPalette,
-    startPlan, startBoard, startWriteRequest, openArrivalCatchupModal,
+    previousForArrival, startOpenBoard, startPlan, startBoard, startWriteRequest, openArrivalCatchupModal,
     compileArrivalCatchupSnapshots,
     buildArrivalCatchupSlipsHtml,
     buildArrivalAssistantPrompt,
@@ -67765,6 +67885,7 @@ html[data-theme="dark"] .mbm-qr-foot{background:#162235;border-top-color:#26364d
   var dateInp = document.getElementById('mbmQrDateInput');
   var todayBtn = document.getElementById('mbmQrTodayBtn');
   var undoBtn = document.getElementById('mbmQrUndoBtn');
+  var undoExpected,undoDay;
 
   var activeDateIso = '';
   var activePeriod = 0; // 0 = Whole Day, 1..6 = specific period
@@ -67915,6 +68036,7 @@ html[data-theme="dark"] .mbm-qr-foot{background:#162235;border-top-color:#26364d
     var a = api();
     if (!a) return;
     undoSnapshotRaw = localStorage.getItem(a.REG_ATTENDANCE_KEY);
+    undoDay=activeDateIso;undoExpected=undoSnapshotRaw;
     undoLabel = label || 'last change';
     if (undoBtn) {
       undoBtn.hidden = false;
@@ -68105,6 +68227,7 @@ html[data-theme="dark"] .mbm-qr-foot{background:#162235;border-top-color:#26364d
       leftAt: btnKey === 'LEFT_EARLY' ? (stamp || (prev && prev.leftAt) || '') : ((prev && prev.leftAt) || ''),
       whereTag: reason || (prev && prev.whereTag) || '',
       periods: periods,
+      partialPeriodsOnly: !!activePeriod&&(!!prev?.partialPeriodsOnly||(!prev&&opts.periodOnly)),
       periodMeta: periodMeta,
       periodsOut: Array.from(outSet).sort(function(x, y){ return x - y; }),
       events: events.slice(-20),
@@ -68114,7 +68237,7 @@ html[data-theme="dark"] .mbm-qr-foot{background:#162235;border-top-color:#26364d
     }, roster);
 
     st.days[activeDateIso][String(n)] = nextRec;
-    a.writeStore(st);
+    a.writeStore(st);undoExpected=localStorage.getItem(a.REG_ATTENDANCE_KEY);
 
     expandedPupil = (btnKey === 'IN') ? 0 : n;
     // Instant in-place single-row update (<3ms!)
@@ -68135,11 +68258,12 @@ html[data-theme="dark"] .mbm-qr-foot{background:#162235;border-top-color:#26364d
 
   function buildPupilRow(n, roster, store, tallies){
     var s = getRowStatusForScope(n, activeDateIso, activePeriod, store);
-    var activeBtnKey = s.has ? mapStatusToButtonKey(s.status) : '';
+    var planned=tdProtected(n,activeDateIso,activePeriod,roster.groupByNum[n]);
+    var activeBtnKey = s.has&&!planned ? mapStatusToButtonKey(s.status) : '';
     var card = document.createElement('div');
     card.className = 'mbm-qr-card';
     card.setAttribute('data-n', String(n));
-    if (s.has) card.setAttribute('data-st', s.status);
+    if (s.has&&(!planned||!s.rec?.cat||s.status!=='IN')) card.setAttribute('data-st', s.status);
 
     var main = document.createElement('div');
     main.className = 'mbm-qr-main';
@@ -68148,7 +68272,7 @@ html[data-theme="dark"] .mbm-qr-foot{background:#162235;border-top-color:#26364d
     who.className = 'mbm-qr-who';
     var nameEl = document.createElement('span');
     nameEl.className = 'mbm-qr-name';
-    nameEl.textContent = pupilDisplayName(n, roster);
+    nameEl.textContent = pupilDisplayName(n, roster);if(planned)nameEl.textContent+=' · Planned time out';
     who.appendChild(nameEl);
 
     var path = (roster.groupByNum && roster.groupByNum[n]) || '';
@@ -68283,7 +68407,7 @@ html[data-theme="dark"] .mbm-qr-foot{background:#162235;border-top-color:#26364d
     var stamp = nowHm();
     roster.allPupils.forEach(function(n){
       var cur = getRowStatusForScope(n, activeDateIso, activePeriod, st);
-      if (cur.has) return;
+      if (cur.has||tdProtected(n,activeDateIso,activePeriod,roster.groupByNum[n],true)||activeDateIso===todayIso()&&c2HeldPupilsSet().has(n)) return;
       var prev = st.days[activeDateIso][String(n)] || null;
       var periods = Object.assign({}, prev && prev.periods ? prev.periods : {});
       var periodMeta = Object.assign({}, prev && prev.periodMeta ? prev.periodMeta : {});
@@ -68298,6 +68422,7 @@ html[data-theme="dark"] .mbm-qr-foot{background:#162235;border-top-color:#26364d
         pm: (prev && prev.pm) || '\\',
         cat: (prev && prev.cat) || 'IN',
         periods: periods,
+        partialPeriodsOnly: !!activePeriod&&(!prev||!!prev.partialPeriodsOnly),
         periodMeta: periodMeta,
         periodsOut: (prev && prev.periodsOut) || [],
         events: events.slice(-20),
@@ -68306,10 +68431,10 @@ html[data-theme="dark"] .mbm-qr-foot{background:#162235;border-top-color:#26364d
       }, roster);
       count++;
     });
-    a.writeStore(st);
+    a.writeStore(st);undoExpected=localStorage.getItem(a.REG_ATTENDANCE_KEY);
     renderQuickRegList();
     updateHeaderRegBadge();
-    setStatusText(count ? ('✓ Marked ' + count + ' unmarked pupil(s) In.') : 'Everyone already has a register mark for this scope.');
+    setStatusText(count ? ('✓ Marked ' + count + ' unmarked pupil(s) In.') : 'No unmarked pupils to add. Planned time out and existing marks are protected.');
     if (count) scheduleCoalescedSync(activeDateIso);
   }
 
@@ -68368,6 +68493,7 @@ html[data-theme="dark"] .mbm-qr-foot{background:#162235;border-top-color:#26364d
     undoBtn.addEventListener('click', function(){
       var a = api();
       if (!a || undoSnapshotRaw === undefined) return;
+      if(undoDay!==activeDateIso||undoExpected!==localStorage.getItem(a.REG_ATTENDANCE_KEY)){setStatusText('Register changed. Check the original date and marks.');return;}
       if (undoSnapshotRaw === null) localStorage.removeItem(a.REG_ATTENDANCE_KEY);
       else localStorage.setItem(a.REG_ATTENDANCE_KEY, undoSnapshotRaw);
       undoBtn.hidden = true;
@@ -68415,6 +68541,7 @@ html[data-theme="dark"] .mbm-qr-foot{background:#162235;border-top-color:#26364d
     setDate: function(dIso){ if (/^\d{4}-\d{2}-\d{2}$/.test(dIso)) { activeDateIso = dIso; if (dlg.open) renderQuickRegList(); } },
     buildSummary: buildScrubbedSummary,
     flushSync: flushBackgroundSyncNow,
+    dismissUndo: function(){undoSnapshotRaw=undefined;if(undoBtn)undoBtn.hidden=true;},
     getState: function(){ return { open: dlg.open, dateIso: activeDateIso, period: activePeriod, rowsRendered: listEl ? listEl.children.length : 0 }; }
   };
 })();
@@ -70017,6 +70144,678 @@ html[data-theme="dark"] #mbmProof .mo-send{background:#182742;border-color:#3149
 });
 
 window.MBMSchoolDay.mount({"closedDates":[]});
+</script>
+<style id="mbmTeachingStyles">
+#teachingDay [hidden]{display:none!important}
+@media screen{
+html:not([data-privacy-shield=on]).td-simple :is(#mbmContextBar,#mbmCockpitRadarStrip,#mbmDayPrompt,#aaaNextUpStrip,#periodTimeline,#nowCard,#dayLauncher,#aaaWeeklyReportPromptBanner){display:none!important}
+html.td-simple #mbmNowTop:has(#nowCard[hidden]) #teachingDay,html[data-privacy-shield=on] #teachingDay{display:none!important}
+}
+#teachingDay{--td-bg:#fff;--td-fg:#142e35;--td-sub:#455f65;--td-edge:#cedbd8;--td-soft:#f0f6f4;--td-accent:#09675f;--td-tint:#ddf3eb;--td-alert:#fff1cf;order:-9;min-width:0;width:100%;box-sizing:border-box;background:var(--td-bg);color:var(--td-fg);border:1px solid var(--td-edge);border-radius:18px;box-shadow:0 6px 20px #1639320a;font:15px/1.45 system-ui,sans-serif;overflow-wrap:anywhere;margin:0 0 12px;isolation:isolate}
+html[data-theme=dark] #teachingDay{--td-bg:#132430;--td-fg:#effbf8;--td-sub:#b1cbd1;--td-edge:#405865;--td-soft:#1c3341;--td-accent:#7ee1ca;--td-tint:#184740;--td-alert:#49371c}
+#teachingDay *{box-sizing:border-box;min-width:0}
+#teachingDay :is(button,select,a){display:inline-flex;align-items:center;justify-content:center;min-height:41px;text-decoration:none;font:650 14px/1.2 system-ui,sans-serif;white-space:normal;max-width:100%;padding:8px 12px;border:1px solid var(--td-edge);border-radius:10px;color:var(--td-fg);background:var(--td-bg);box-shadow:none;cursor:pointer;letter-spacing:normal}
+#teachingDay select{display:block;width:auto}
+#teachingDay :is(button,a):hover{background:var(--td-tint);border-color:var(--td-accent)}
+#teachingDay :is(button,a,select,summary):focus-visible{outline:3px solid #da851c;outline-offset:2px}
+#teachingDay :is(button.hot,button[aria-pressed=true],a.hot){color:white;background:#08635e;border-color:#08635e}
+#teachingDay button:disabled{opacity:.62;cursor:default}
+#teachingDay .td-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#teachingDay .td-between{justify-content:space-between}
+#teachingDay .td-top{background:#123b43;color:white;border-radius:17px 17px 0 0;padding:15px 19px}
+#teachingDay .td-top button{border-color:#91bbb9;background:#214f57;color:white}
+#teachingDay .td-top button:hover{background:#29646e}
+#teachingDay .td-top small{color:#b9eddf;font-weight:750;letter-spacing:.09em;text-transform:uppercase}
+#teachingDay h2,#teachingDay h3,#teachingDay p{color:inherit;font-family:inherit;line-height:1.4;margin:0;letter-spacing:normal;text-transform:none}
+#teachingDay h2{font-weight:750;font-size:clamp(18px,3vw,23px)}
+#teachingDay h3{font-weight:720;font-size:18px}
+#teachingDay .td-nav{padding:10px 16px;background:var(--td-soft);gap:5px}
+#teachingDay .td-nav button{flex:1;border-color:transparent;background:transparent}
+#teachingDay .td-nav button[aria-pressed=true]{background:var(--td-bg);color:var(--td-accent);box-shadow:0 1px 4px #092c3520;border-color:var(--td-edge)}
+#teachingDay .td-body{display:grid;gap:13px;padding:17px}
+#teachingDay .td-box{border:1px solid var(--td-edge);border-radius:13px;display:grid;gap:8px;padding:13px}
+#teachingDay .td-line{display:grid;gap:9px;padding:11px 0;border-top:1px solid var(--td-edge)}
+#teachingDay .td-muted,#teachingDay small{color:var(--td-sub);font-size:13px}
+#teachingDay .td-good,#teachingDay .td-note,#teachingDay .td-warn{border-radius:10px;padding:10px 13px;background:var(--td-tint)}
+#teachingDay .td-note{background:var(--td-soft)}
+#teachingDay .td-warn{background:var(--td-alert)}
+#teachingDay .td-state{margin:0;padding:10px 16px;background:var(--td-tint);font-weight:650}
+#teachingDay .td-state:empty{display:none}
+#teachingDay .td-grid{display:grid;gap:7px;grid-template-columns:repeat(6,1fr)}
+#teachingDay .td-grid button{display:flex;flex-direction:column;gap:4px;padding:10px 3px;font-size:13px}
+#teachingDay .td-key{font-size:12px;font-weight:750;letter-spacing:.055em;text-transform:uppercase;color:var(--td-accent)}
+#teachingDay .td-cell{display:grid;gap:6px;grid-template-columns:minmax(45px,.9fr) repeat(6,1fr);align-items:center}
+#teachingDay .td-cell button{padding:6px 2px}
+#teachingDay summary{font-weight:660;cursor:pointer;padding:6px 0;color:var(--td-accent)}
+#teachingDay .td-foot{padding:10px 16px;border-top:1px solid var(--td-edge)}
+#teachingDay .td-slim{border-radius:17px;padding:9px 13px}
+@media(max-width:680px){
+#teachingDay .td-body,#teachingDay .td-box,#teachingDay .td-top,#teachingDay .td-foot{padding:10px}
+#teachingDay .td-nav{padding:6px;display:grid;grid-template-columns:repeat(3,1fr)}
+#teachingDay .td-nav button{padding:5px;font-size:13px}
+#teachingDay .td-grid{grid-template-columns:repeat(3,1fr)}
+#teachingDay .td-cell{gap:3px;grid-template-columns:38px repeat(6,1fr)}
+#teachingDay .td-cell button{font-size:12px}
+#teachingDay :is(button,a,select){min-height:44px;padding:8px;font-size:13px}
+}
+@media print{#teachingDay{display:none!important}}
+</style>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id),html=document.documentElement;
+const wrap=$('mbmNowTop'),desk=document.createElement('section');
+if(!wrap||!window.aaaHooks||!window.mbmTeachingData)return;
+desk.id='teachingDay';desk.className='noprint';desk.setAttribute('aria-label','Teaching day');wrap.prepend(desk);
+const key='mbm_teaching_day_v1',ruleKey='mbm_arrival_slots_v1',undo=[],modeKey='mbm_workload_mode_v1';
+let simple=read(modeKey,true)!==false,chosen='',person=0,manual='',stamp='',slotKey='',painted=-1,msg='',cache=null,cacheTime='',noticeEl,seq=0;
+const shield=()=>html.dataset.privacyShield==='on';
+const date=iso=>new Date(iso+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+const slotDate=s=>dateISO(lessonDate(s.w,s.day));
+const slotID=s=>s?[slotDate(s),s.p].join('|'):'';
+const sk=(s,n)=>[s.w,s.day,s.p,n].join('|');
+const stName=x=>({got:'Got it',nearly:'Nearly',again:'Again',absent:'Absent',unchecked:'Not checked'})[x]||'No exit';
+const item=(parent,tag,cls,text)=>{
+ const q=document.createElement(tag);if(cls)q.className=cls;if(text!=null)q.textContent=text;parent.append(q);return q;
+};
+const row=(p,cls='')=>item(p,'div','td-row '+cls);
+const split=p=>row(p,'td-between');
+const box=(p,c='td-box')=>item(p,'div',c);
+const head=(p,t)=>item(p,'h3','',t);
+const label=(p,t)=>item(p,'div','td-key',t);
+const text=(p,t,cl='td-muted')=>item(p,'p',cl,t);
+function more(p,title){const q=item(p,'details');item(q,'summary','',title);return q}
+function say(t){msg=t;if(noticeEl)noticeEl.textContent=t;}
+function btn(p,title,go,style='',pressed=null){
+ const b=item(p,'button',style,title);b.type='button';b.dataset.tid=String(++seq);
+ if(pressed!==null)b.setAttribute('aria-pressed',String(pressed));
+ b.onclick=()=>{if(shield())return;try{say('');go(b)}catch(e){say(e?.message||'Could not open this tool. Use Full view.')}};
+ return b;
+}
+function proof(fresh=false){
+ const k=[mbmDataVer,Math.floor(Date.now()/60000),termCfg.termCode,termCfg.w1Monday].join('|');
+ if(fresh||cacheTime!==k){cache=null;cacheTime=k;try{cache=mbmTeachingData()}catch{}}
+ return cache;
+}
+function pairs(m){
+ if(!m)return [];
+ const later=(a,b)=>a.n===b.n&&a.binding===b.binding&&a.path===b.path&&a.subj===b.subj&&a.skillId===b.skillId&&
+   a.last.s.termCode===b.events.at(-1).s.termCode&&a.last.s.begins>b.events.at(-1).s.begins;
+ const result=[],taken=new Set();
+ for(const a of m.cases.filter(a=>a.approved&&a.last?.how==='indep'&&a.kind!=='mixed'&&a.events.at(-1).how==='indep').sort((a,b)=>b.last.s.begins-a.last.s.begins)){
+   const earlier=m.cases.filter(b=>!taken.has(b.id)&&!b.approved&&!b.stale&&b.kind!=='mixed'&&b.events.at(-1)?.how!=='indep'&&later(a,b));
+   for(const b of earlier){taken.add(b.id);result.push({source:a.id,stamp:a.stamp,target:b.id,before:b.stamp})}
+ }
+ return result;
+}
+function links(m){
+ const candidates=pairs(m),covered=new Set(),pending=new Map();
+ let stored=[];try{stored=tdRead().items}catch{}
+ for(const a of candidates){
+   if(stored.some(b=>b.source===a.source&&b.target===a.target&&b.stamp===a.stamp&&b.before===a.before))covered.add(a.target);
+   else{if(!pending.has(a.source))pending.set(a.source,[]);pending.get(a.source).push(a)}
+ }
+ return {covered,pending};
+}
+function record(title,result){
+ if(!result?.ok||!result.changes?.length)return;
+ undo.push({title,changes:result.changes,proof:localStorage.getItem('mbm_proof_v1')});if(undo.length>15)undo.shift();
+ cacheTime='';
+}
+function save(title,value,k=key){
+ if(!tdClean(k,value))throw Error('Check the saved timetable before continuing.');
+ const result=mbmBatchWrite(title,[{key:k,value}]);
+ if(!result.ok)throw Error('Nothing saved. Check device storage and retry.');
+ record(title,result);renderAll();draw(title+' saved on this device.');
+}
+function pref(id,value,title){
+ const d=tdRead();d.items=d.items.filter(x=>x.id!==id);if(value)d.items.push({id,value});save(title,d);
+}
+function unchanged(changes){
+ return changes.every(c=>{
+   const raw=localStorage.getItem(c.key),now=raw===null?undefined:JSON.parse(raw);
+   return JSON.stringify(c.path.length?mbmGetPath(now,c.path):now)===JSON.stringify(c.after);
+ });
+}
+function undoLast(){
+ const u=undo.at(-1);if(!u)return;
+ if(!unchanged(u.changes)||u.title.startsWith('Arrival')&&u.proof!==localStorage.getItem('mbm_proof_v1')){
+   undo.pop();draw('A later change protects this record. Check the original tool.');return;
+ }
+ const result=mbmUndoScoped(u.changes);
+ if(!result.ok){say('Undo could not be saved. No change made.');return}
+ if(u.title.startsWith('Register')){__mbmRegApi.scheduleSync();__mbmQuickReg.dismissUndo()}
+ if(undoStack.at(-1)?.scoped===u.changes){undoStack.pop();refreshUndoBars()}
+ undo.pop();cacheTime='';renderAll();window.mbmRefreshPacks?.();draw('Undid '+u.title+'.');
+}
+function view(name){manual=name;chosen='';draw();desk.scrollIntoView({block:'nearest'})}
+function mode(v,persist=true){
+ simple=v;
+ if(persist)try{localStorage.setItem(modeKey,JSON.stringify(v))}catch{}
+ draw();
+}
+function original(id,expand=true){
+ const b=$(id);if(!b||b.disabled)throw Error('This action is unavailable for this lesson.');
+ if(expand)mode(false,false);
+ b.click();
+ if(expand)requestAnimationFrame(()=>{const target=id.startsWith('mid')?$('midPanel'):id.includes('Brief')?$('roomBriefDetails'):b;
+ target?.scrollIntoView({block:'center'})});
+}
+function pickPerson(p,r){
+ const a=split(p),sel=item(a,'select');sel.setAttribute('aria-label','Choose pupil');
+ if(!r.allPupils.includes(person))person=r.allPupils[0];
+ for(const n of r.allPupils){const o=item(sel,'option','',c2MorningPupilLabel(n,r)+' · '+r.groupByNum[n]);o.value=n;o.selected=n===person}
+ sel.onchange=()=>{person=+sel.value;draw()};
+ if(!person){text(a,'Set up your groups in Full view first.');return null}
+ btn(a,'Pupil 360',()=>aaaHooks.openPupil360Modal(person));
+ return person;
+}
+function timetable(p,r,today){
+ const n=pickPerson(p,r);if(!n)return;
+ const path=r.groupByNum[n],rules=tdRead(ruleKey).items;
+ head(p,'Regular time out · '+termCfg.termCode);
+ text(p,'Select the periods this pupil normally spends elsewhere. Each tap saves for this term on this device. Attendance stays unchanged. Use In for an individual period when they join you.');
+ const grid=box(p,'td-cell');
+ for(const day of DAYS.slice(0,5)){
+   item(grid,'strong','',day.slice(0,3));
+   for(let q=1;q<=6;q++){
+     const id=mbmStartRuleKey({day,p:q},n,path),on=rules.includes(id);
+     const b=btn(grid,'P'+q,()=>{
+       const data=tdRead(ruleKey);
+       if(data.items.includes(id)!==on) return draw('Timetable changed. Check the current choice.');
+       data.items=on?data.items.filter(x=>x!==id):data.items.concat(id);
+       save('P'+n+' · '+day+' P'+q+(on?' removed':' planned out'),data,ruleKey);
+     },'',on);
+     b.setAttribute('aria-label',day+' period '+q);
+   }
+ }
+ const panel=box(p),from=tdPref(n,path,'return'),stage=tdReturn(n,path,today);
+ head(panel,'Gentle return');
+ text(panel,'First day together, settle in with the class. Second day, one essential check at most. Then the usual first step. Only confirmed attendance or recorded participation moves the plan on.');
+ const a=row(panel);
+ if(from)text(panel,date(from)+' onwards · '+(['Scheduled','Settle in','One quiet check','Usual routine'][stage]),'td-good');
+ btn(a,from?'End gentle return':'Start today',()=>pref(tdID(n,path,'return'),from?'':today,'Gentle return · P'+n));
+ btn(a,'View pupil record',()=>view('Pupils'));
+}
+function review(c){mbmEvidence.open({week:c.week,focus:c.id})}
+function pupil(p,n,r,m,t,tracker){
+ const path=r.groupByNum[n],profile=pupilAdapt(n,r);
+ const panel=box(p);head(panel,'Support and targets');
+ text(panel,profile.length?profile.join(' · '):'Standard classroom support.');
+ for(const v of m?.env.targets[n]||[])text(panel,v.title,'td-note');
+ if(!m?.env.targets[n]?.length)text(panel,'No active individual target found.');
+ const a=row(panel);btn(a,'Regular time out',()=>view('Timetable'));
+ btn(a,'Edit pupil details',()=>window.mbmTeachingPupil(n));
+ const list=(m?.env.slots||[]).filter(s=>s.begins<=Date.now()&&s.path===path&&s.pupils.some(x=>x.n===n)).reverse();
+ const hist=box(p);head(hist,'Attendance, learning and evidence');
+ const seen=links(m).covered;
+ let count=0;
+ for(const s of list){
+   const reg=mbmStartReg(s,n),exit=t[sk(s,n)],cs=m.cases.filter(c=>c.n===n&&c.events.some(e=>e.s.sitting===s.sitting)),planned=mbmPlannedTime(s,n,path);
+   if(!reg?.hasExplicitReg&&!exit?.state&&!cs.length&&!planned)continue;
+   const line=box(hist,'td-line');
+   item(line,'strong','',date(s.iso)+' · P'+s.p+' '+s.subj);
+   text(line,[planned?'Planned time out':'',reg?.hasExplicitReg?reg.status:'Register unmarked',stName(exit?.state),exit?.support].filter(Boolean).join(' · '));
+   for(const c of cs)btn(line,(seen.has(c.id)?'Linked':c.approved?'Reviewed':c.title)+' · '+c.skill,()=>review(c));
+   if(++count===8)break;
+ }
+ if(!count)text(hist,'No recent attendance or lesson records for this pupil.');
+ text(hist,'Pupil 360 holds the full history. Old reminders stay there when their lesson has passed.');
+}
+function register(s){__mbmQuickReg.open({dateIso:slotDate(s),period:+s.p})}
+function captured(title,keys,fn){
+ const readKey=k=>{const raw=localStorage.getItem(k);return raw===null?undefined:JSON.parse(raw)};
+ const old=keys.map(readKey);
+ const result=fn();
+ const changes=keys.flatMap((key,i)=>mbmDiffPaths(old[i],readKey(key),2,[]).map(c=>({...c,key})));
+ if(changes.length)record(title,{ok:true,changes});
+ return result;
+}
+function attend(s,n,path){
+ if(previewOverride||slotDate(s)!==dateISO(new Date()))return say('Return to today before changing the register.');
+ const qr=window.__mbmQuickReg;
+ qr.flushSync();
+ captured('Register · P'+n,[__mbmRegApi.REG_ATTENDANCE_KEY,KEYS.tracker,KEYS.tally,KEYS.qcQueue],()=>{
+   qr.setDate(slotDate(s));qr.setPeriod(+s.p);qr.mark(n,'IN',{periodOnly:true,skipUndo:true});qr.flushSync();qr.dismissUndo();
+ });
+ draw(tdPeriodIn(mbmStartReg(s,n),s.p)?'P'+n+' marked In for P'+s.p+'.':'Check this entry in Register.');
+}
+function tally(s,path,n,state,support){
+ if(s.start>new Date()||slotDate(s)!==dateISO(new Date())||previewOverride||mbmPlannedTime(s,n,path)||mbmStartReg(s,n)?.inRoom===false||tdHeld(s,n,c2HeldPupilsSet()))return draw('Check the register and live lesson before marking.');
+ const u=undo.at(-1);
+ setBriefPupilTally(s,path,n,state,undefined,false,true,{teaching:true,support});
+ draw(u!==undo.at(-1)?'P'+n+' · '+stName(state)+(support?' · '+support:''):'No new mark saved.');
+}
+function exits(parent,s,path,n,t){
+ const rec=t[sk(s,n)]||{},bar=row(parent);
+ for(const [state,name] of [['got','Got it'],['nearly','Nearly'],['again','Again'],['unchecked','Not checked']]){
+   const b=btn(bar,name,()=>tally(s,path,n,state),'',state===rec.state);b.dataset.exit=state;
+ }
+ if(rec.state==='got')for(const [v,t] of [['I','Independent'],['WS','With support']])
+   btn(bar,t,()=>tally(s,path,n,'got',v),'',rec.support===v);
+}
+
+function link(parent,title,href,style=''){
+ if(!href)return;
+ const a=item(parent,'a',style,title);a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a;
+}
+function dayResource(s){return (window.__mbmMockWeek?.data?.days?.[slotDate(s)]||[]).find(r=>r.p===s.p&&r.l&&r.l.startsWith('https://madebymatt.uk/Lessons/Revision/'))}
+function launch(a,s,path,live){
+ const cd=mbmWeekFor(s),file=dayResource(s);
+ if(cd&&file){link(a,'Open activity',file.l,'hot');link(a,'Print class record',mbmWeekSheet(cd));return}
+ if(live&&!$('aaaNextUpOpenBtn').disabled&&!$('aaaNextUpStrip').hidden){
+   btn(a,'Open lesson',()=>original('aaaNextUpOpenBtn',false),'hot');return;
+ }
+ const code=c1SlotTaughtInfo(s,path).taughtCode,local=window.mbmLocalLessonPath?.(code);
+ const dst=file?.l||mbmSpringHref(code)||(local?'../../'+local.split('/').map(encodeURIComponent).join('/'):'');
+ if(dst)link(a,'Open lesson',dst,'hot');
+}
+function paths(s,r){return s.path==='ALL'?Object.keys(r.groups).filter(k=>r.groups[k]?.length):[s.path]}
+function groupFor(s,r){return r.allPupils.filter(n=>r.groupByNum[n]&&(s.path==='ALL'||s.path===r.groupByNum[n]))}
+function people(s,r,t,tracker){
+ const held=slotDate(s)===dateISO(new Date())?c2HeldPupilsSet(new Date(),t,tracker,r):new Set();
+ return groupFor(s,r).map(n=>{
+   const path=r.groupByNum[n],reg=mbmStartReg(s,n),planned=mbmPlannedTime(s,n,path),away=isPupilAbsentInSlot(n,s.w,s.day,s.p,t,tracker,r);
+   const heldOut=tdHeld(s,n,held),out=planned||away||heldOut,rec=t[sk(s,n)]||{};
+   const issue=out&&['got','nearly','again'].includes(rec.state)||reg?.hasExplicitReg&&reg.inRoom&&!planned&&rec.state==='absent';
+   return {n,path,reg,planned,heldOut,out,rec,issue};
+ });
+}
+function showCase(parent,c){
+ const a=split(parent);text(a,c.approved?'Reviewed for weekly draft':c.canReview?'Ready for staff review':'No evidence claim');
+ btn(a,c.approved?'View review':'Evidence Detective',()=>review(c));
+}
+function answer(p,q){
+ text(p,q.plannedAccess?'A planned session fell before this step. Check only what is needed here.':q.model?'Model the first step together.':'One check during the class start.','td-key');
+ item(p,'strong','',q.start);text(p,q.check,'');
+ const tips=more(p,'Clue and what to look for');text(tips,q.clue);text(tips,q.look);
+ const bar=row(p);
+ for(const [v,title] of [['indep','Independent'],['prompt','After a prompt'],['adult','I modelled'],['unsure','Unsure'],['notseen','Not seen'],['complete','Completed only']]){
+   const b=btn(bar,title,()=>{
+     const ok=aaaHooks.markArrivalSnapshotDone(q,v);
+     draw(ok?'Starter saved for P'+q.n+'. Whole-lesson exit unchanged.':'Check the lesson or register. No new starter saved.');
+   });b.dataset.check=v;
+ }
+}
+function teaching(p,ctx){
+ const {s,r,t,tracker,m,now,active,phase}=ctx;
+ if(!s){text(p,'No lesson scheduled. Choose Prepare or use Full view to check your term and timetable.','td-note');return}
+ const iso=slotDate(s),today=iso===dateISO(now),live=slotID(active.slot)===slotID(s),can=today&&s.start<=now&&!previewOverride;
+ const plan=mbmLessonStart(s),off=isMockWeekNoCatchupDate(iso),groups=paths(s,r),pupils=people(s,r,t,tracker);
+ const first=groups[0]||s.path,count=pupils.filter(x=>!x.out),pending=plan?.rows||[],actions=row(p);
+ if(!off&&(!plan?.slot||window.mbmSlotIsOffTimetable?.(s.w,s.day,s.p))){text(p,'This period has a timetable change. Check Full view before recording anything.','td-warn');return}
+ launch(actions,s,first,live);
+ if(today&&!previewOverride)btn(actions,'Register',()=>register(s));
+ if(!off){
+   btn(actions,'Start here',()=>aaaHooks.openArrivalCatchupModal({w:s.w,day:s.day,p:s.p}));
+   const board=plan?.boardCode||'';
+   if(board)btn(actions,'Pupil board',()=>aaaHooks.startOpenBoard(['SCI_LAUNCH_A2_W04_L2','SCI_LAUNCH_A2_W04_L3'].includes(board),0,board));
+ }
+ if(live&&active.current){
+   const join=box(p);join.hidden=true;
+   btn(actions,'Join us here',b=>{
+     join.hidden=!join.hidden;b.setAttribute('aria-expanded',String(!join.hidden));join.replaceChildren();
+     if(!join.hidden)window.mbmTeachingJoin(join);
+   });
+ }
+ const cd=mbmWeekFor(s);
+ if(off){
+   text(p,(cd?.title||dayResource(s)?.t||'Follow the special timetable')+' · No routine catch-up this week.','td-good');
+   if(cd&&mbmWeekPrint[cd.key])text(p,mbmWeekPrint[cd.key].skill,'');
+ }else{
+   const panel=box(p,'td-note'),a=split(panel);
+   item(a,'strong','',plan.title||s.subject);
+   text(a,count.length+' expected · '+count.filter(x=>x.reg?.hasExplicitReg).length+' confirmed in');
+   if(!pending.length)text(panel,plan.repeats?'Repeat together. Give a fresh example to anyone who has done it.':'Usual class start. No extra task needed.');
+   if(pending.length){
+     const bySkill=new Map();
+     for(const q of pending){if(!bySkill.has(q.skillId))bySkill.set(q.skillId,[]);bySkill.get(q.skillId).push(q)}
+     for(const list of bySkill.values()){
+       const q=list[0];
+       text(panel,(list.length>1?'One shared example · ':'Quiet prompt · ')+list.map(x=>'P'+x.n).join(', ')+' — '+q.start,'');
+       if(list.length>1)text(panel,'Model once. Check each pupil during normal work.');
+     }
+   }
+   const a2=row(p);
+   for(const path of groups){
+     const suffix=groups.length>1?' · '+path:'',sit=c1SittingId(s,path);
+     btn(a2,'Adapt now'+suffix,()=>mbmAdaptive.open(sit));
+     btn(a2,'Quick observation'+suffix,()=>mbmLessonTeam.open(sit));
+   }
+   if(live)btn(a2,'Print packs',()=>original('aaaNextUpPrintBtn',false));
+ }
+ if(live&&active.current){
+   const b=row(p);btn(b,phase==='Exit'?'Return to lesson':'Quick tally',()=>view(phase==='Exit'?'Lesson':'Exit'),phase==='Exit'?'':'hot');
+   btn(b,'Room brief',()=>original('aaaNextUpBriefBtn'));
+   if(!off)btn(b,'Hinge question',()=>original('midHingeBtn'));
+ }
+ if(previewOverride||!can)text(p,'Preview · No starter or exit marks can be saved here.','td-note');
+ if(!pupils.length)text(p,'No pupils assigned to this lesson. Set up groups in Full view.');
+ const list=box(p);
+ label(list,phase==='Exit'?'Whole-lesson exit · choose what you saw':'Pupils · tap a name for their record');
+ const present=pupils.filter(x=>!x.out).length;
+ text(list,pupils.filter(x=>!x.out&&x.rec.state).length+' of '+present+' exits recorded · '+(pupils.length-present)+' away or planned out');
+ pupils.sort((a,b)=>Number(a.out)-Number(b.out)||Number(pending.some(q=>q.n===b.n))-Number(pending.some(q=>q.n===a.n)));
+ for(const {n,path,planned,out,reg,issue,rec,heldOut} of pupils){
+   const line=box(list,'td-line');line.dataset.person=n;
+   const top=split(line),left=row(top),q=pending.find(x=>x.n===n),sit=c1SittingId(s,path),code=c1SlotTaughtInfo(s,path).taughtCode;
+   btn(left,c2MorningPupilLabel(n,r),()=>{person=n;view('Pupils')});
+   text(left,planned?'Planned out':heldOut?'Check return':out?'Out':reg?.hasExplicitReg?'In':'Unmarked');
+   if(issue)btn(top,'Check conflicting marks',()=>register(s));
+   if(out){
+     if(can&&!issue&&(planned||heldOut))btn(top,'Here this period',()=>attend(s,n,path));
+     continue;
+   }
+   if(!reg?.hasExplicitReg&&can&&!issue)btn(top,'In for P'+s.p,()=>attend(s,n,path));
+   const ev=m?.env.observations.find(x=>+x.n===n&&x.sitting===sit&&x.code===code&&(x.origin==='arrival-v2'||x.kind==='arrival'));
+   const cs=(m?.cases||[]).filter(x=>x.n===n&&x.events.some(e=>e.s.sitting===sit));
+   if(issue)text(line,'Check the register before changing this result.','td-warn');
+   if(!off&&phase!=='Exit'){
+     const stage=tdReturn(n,path,iso);
+     if(stage===1)text(line,'Gentle return · Settle in with the class.','td-good');
+     if(stage===2)text(line,'Gentle return · One essential check at most today.');
+     if(q&&can)answer(line,q);
+     else if(q)text(line,q.check);
+     if(ev)text(line,'Arrival · '+(ev.did||ev.how)+(ev.next?' · '+ev.next:''),'td-good');
+     for(const c of cs)showCase(line,c);
+     if(!ev&&!rec.state&&stage!==1){
+       const prefVal=tdPref(n,path,[sit,code]),a=more(line,prefVal==='skip'?'Usual start selected':prefVal==='need'?'Essential step selected':'Adjust this start');
+       text(a,'For this lesson only. A check still needs a missed or difficult prior step. Independent work and class repeats take priority.');
+       const bar=row(a);
+       for(const [v,name] of [['','Automatic'],['need','Essential today'],['skip','Usual start']])
+         btn(bar,name,()=>pref(tdID(n,path,[sit,code]),v,'First step · P'+n),'',prefVal===v);
+     }
+   }
+   if(can&&(phase==='Exit'||ev||cs.length))exits(line,s,path,n,t);
+   else if(rec.state)text(top,stName(rec.state));
+ }
+ if(!off&&can&&phase==='Exit')finish(p,s,r);
+}
+function finish(p,s,r){
+ for(const path of paths(s,r)){
+   const result=naBuild(s,path,r),saved=naRead().lessons[result.id];
+   if(!result.size)continue;
+   const line=box(p);
+   if(result.unknown.length){text(line,path+' · '+result.unknown.length+' blank. Use Not checked only for a pupil you saw in the room.');continue}
+   head(line,'Next steps · '+path);text(line,result.adjust,'');
+   for(const w of result.watch)text(line,'P'+w.n+' · '+w.moment);
+   const same=saved&&JSON.stringify(saved.pupils)===JSON.stringify(result.pupils)&&saved.code===result.code&&saved.adjust===result.adjust;
+   if(same)text(line,'Next steps saved.','td-good');
+   else btn(line,saved?'Update next steps':'Finish lesson',()=>{
+     const result=captured('Next steps · '+path,[NA_KEY],()=>naFinish(s,path));if(result.ok&&undoStack.at(-1)?.labelText?.startsWith('Finished ')){undoStack.pop();refreshUndoBars()}draw(result.ok?'Next steps ready for Room brief.':result.msg);
+   },'hot');
+ }
+}
+function dayTiles(p,ctx,slots){
+ const a=box(p,'td-grid');
+ for(const q of slots){
+   const b=btn(a,'P'+q.p+' · '+times.starts[q.p-1],()=>{chosen=slotID(q);manual='Lesson';draw()},'',slotID(ctx.s)===slotID(q));
+   item(b,'span','',q.subject);
+ }
+}
+function prepare(p,ctx,iso){
+ if(!iso){text(p,'No further teaching date in the selected term. Check the term in Full view.','td-note');return}
+ const slots=schoolSlots(new Date(iso+'T12:00:00'),times);
+ head(p,date(iso)+' · '+slots.length+' periods');
+ if(!slots.length){text(p,'No lessons on this date.');return}
+ dayTiles(p,ctx,slots);
+ if(isMockWeekNoCatchupDate(iso)){
+   text(p,'Special timetable · Activities and class records only. No routine catch-up.','td-good');
+   const used=new Set();
+   for(const s of slots){
+     const file=dayResource(s);if(!file||used.has(file.l))continue;
+     const a=split(p);text(a,'P'+s.p+' · '+(mbmWeekFor(s)?.title||file.t),'');launch(a,s,s.path,false);used.add(file.l);
+   }
+   return;
+ }
+ const plan=mbmNextPrep.model(iso);
+ if(plan.error){text(p,plan.error,'td-warn');return}
+ const fresh=plan.rows.filter(x=>x.status!=='unchanged'),activeRows=plan.rows.filter(x=>x.status!=='removed');
+ const a=split(p);head(a,'Print preparation');
+ btn(a,'Review and print',()=>mbmNextPrep.open(iso),'hot');
+ text(p,activeRows.length+' pack entries · '+fresh.length+' to review · '+plan.skipped+' skipped. Confirm printing in the preview.');
+ const checks=[];
+ for(const s of slots){
+   const arr=mbmLessonStart(s)?.rows||[];
+   for(const q of arr){
+     if(tdReturn(q.n,q.grp,iso)===2&&checks.some(r=>r.n===q.n))continue;
+     checks.push(q);
+   }
+ }
+ const list=box(p);
+ head(list,'Arrival essentials');
+ if(!checks.length)text(list,'Usual class starts. Nothing extra to prepare.');
+ const grouped=new Map();
+ for(const q of checks){
+   const id=q.slot.p+'|'+q.skillId;
+   if(!grouped.has(id))grouped.set(id,[]);grouped.get(id).push(q);
+ }
+ for(const qs of grouped.values()){
+   const q=qs[0],u=box(list,'td-line');
+   item(u,'strong','','Period '+q.slot.p+' · '+q.subj+' · '+qs.map(x=>'P'+x.n).join(', '));
+   text(u,(qs.length>1?'Model once together. ':'')+q.start,'');
+   btn(u,'Check this start',()=>aaaHooks.openArrivalCatchupModal({w:q.slot.w,day:q.slot.day,p:q.slot.p}));
+ }
+ const changed=more(p,'Adaptations and print changes · '+fresh.length);
+ for(const q of fresh){
+   const a=split(changed);text(a,['Period '+q.period,'P'+q.pupil,q.subject,q.paper,q.large?'Large print':'',q.wordBank?'Word bank':'',q.starter,q.action].filter(Boolean).join(' · '));
+   if(q.href&&q.href.startsWith('../../'))link(a,'View pack',q.href);
+ }
+ opportunities(p,ctx.m,iso);
+}
+
+function opportunities(p,m,iso=''){
+ if(!m)return;
+ const linked=links(m).covered,list=[],seen=new Set();
+ for(const c of [...m.cases].sort((a,b)=>b.events.at(-1).s.begins-a.events.at(-1).s.begins)){
+   if(c.approved||linked.has(c.id)||c.canReview&&c.last?.how==='indep'||c.stale||c.kind==='mixed'||seen.has(c.n))continue;
+   const s=m.env.slots.find(x=>x.begins>Date.now()&&(!iso||x.iso===iso)&&!isMockWeekNoCatchupDate(x.iso)&&x.path===c.path&&x.termCode===c.last.s.termCode&&x.subj===c.subj&&
+     x.pupils.some(y=>y.n===c.n&&y.binding===c.binding&&!y.out)&&tdReturn(c.n,c.path,x.iso)!==1&&
+     (m.env.tasks.get(x.sitting)?.skillId===c.skillId||m.skills(x.code).some(v=>v.id===c.skillId)));
+   if(s){list.push({s,c});seen.add(c.n)}
+ }
+ if(!list.length)return;
+ const a=box(p);head(a,'Opportunities in ordinary lessons');
+ for(const {s,c} of list.sort((a,b)=>a.s.begins-b.s.begins)){
+   const b=box(a,'td-line');
+   item(b,'strong','',date(s.iso)+' · P'+s.p+' '+s.subj+' · Pupil '+c.n);
+   text(b,c.skill+' · '+c.next,'');
+   const active=(m.env.targets[c.n]||[]).filter(t=>c.events.some(e=>e.oid&&t.linked.includes(e.oid)));
+   for(const t of active)text(b,'Linked target · '+t.title);
+   btn(b,'Plan this check',()=>mbmEvidence.open({monday:true,sitting:s.sitting}));
+ }
+}
+function evidence(p,ctx){
+ const {m,r,t,tracker}=ctx;
+ const a=row(p);
+ for(const [label,opt] of [['Evidence Detective',{}],['Weekly draft',{weekly:true}],['Fill weekly plan',{plan:true}],['Week ahead',{ahead:true}],['Monday planner',{monday:true}],['What stuck?',{follow:true}]]){
+   btn(a,label,()=>mbmEvidence.open(opt),label==='Evidence Detective'?'hot':'');
+ }
+ if(!m){text(p,'Evidence records could not be read. Open Evidence Detective to check the source.','td-warn');return}
+ const {covered,pending}=links(m);
+ const reviewable=m.cases.filter(c=>!c.approved&&!covered.has(c.id)&&(c.canReview||c.stale)).sort((a,b)=>b.last.s.begins-a.last.s.begins);
+ const summary=box(p,'td-note'),current=m.week;
+ const approved=m.cases.filter(x=>x.approved&&x.week===current?.id);
+ item(summary,'strong','',current?'Week of '+date(current.iso)+' · '+approved.length+' reviewed':'No week selected');
+ text(summary,'Only reviewed observations feed the weekly draft. Linking earlier reminders leaves the original responses and targets unchanged.');
+ const q=box(p);head(q,'Review first');
+ const shown=new Set();
+ for(const c of reviewable){
+   if(shown.has(c.n))continue;
+   const b=split(q);text(b,'P'+c.n+' · '+date(c.last.s.iso)+' · '+c.subj+' · '+c.skill,'');
+   btn(b,c.stale?'Review change':c.title,()=>review(c));shown.add(c.n);
+ }
+ if(!shown.size)text(q,'No unreviewed attempts to show.');
+ for(const [id,rows] of pending){
+   const c=m.cases.find(c=>c.id===id);
+   const b=box(p);label(b,'Reviewed independent work · P'+c.n);
+   head(b,c.skill);text(b,c.claim,'');
+   text(b,'Same skill and pupil · earlier checks on '+rows.map(x=>date(m.cases.find(d=>d.id===x.target).last.s.iso)).join(', '));
+   btn(b,'Link '+rows.length+' earlier reminder'+(rows.length>1?'s':''),()=>{
+     const fresh=links(proof(true)).pending.get(id);
+     if(!fresh||JSON.stringify(fresh)!==JSON.stringify(rows))return draw('Evidence changed. Review the updated suggestion.');
+     const data=tdRead();data.items=data.items.filter(x=>!rows.some(y=>y.target===x.target)).concat(rows);
+     save('Linked reminders · P'+c.n,data);
+   },'hot');
+ }
+ if(covered.size){
+   const details=more(p,'Linked reminders · '+covered.size);
+   for(const id of covered){
+     const c=m.cases.find(x=>x.id===id),line=split(details);
+     text(line,'P'+c.n+' · '+c.skill+' · '+date(c.last.s.iso));
+     btn(line,'Unlink',()=>{const d=tdRead();d.items=d.items.filter(x=>x.target!==id);save('Removed link',d)});
+   }
+ }
+ opportunities(p,m);
+ const required=c2CollectAllTrackerRows(tracker,r,new Set(r.allPupils)).openRows.filter(x=>{
+   const rec=x.record||{};
+   return !rec.waived&&!rec.historyOnly&&(!rec.termCode||rec.termCode===termCfg.termCode)&&
+     (rec.evidenceRequested===true||rec.assessmentRequired===true||rec.evidenceOwed&&c1CardFlags(x.code).evidence);
+ });
+ const staff=more(p,'Staff review · requested evidence and assessments ('+required.length+')');
+ text(staff,'These stay on file for your decision. They do not add pupil tasks.');
+ for(const x of required){
+   const b=split(staff);text(b,'P'+x.n+' · '+x.subj+' · W'+x.w+' '+x.d+' P'+x.p);
+   btn(b,'Pupil 360',()=>aaaHooks.openPupil360Modal(x.n));
+ }
+ const week=more(p,'Exit summary for planning');
+ const grouped=new Map();
+ for(const s of m.env.slots.filter(s=>s.begins<=Date.now()&&s.iso>=current?.iso&&s.begins<+new Date(current.iso+'T00:00:00')+7*86400000)){
+   for(const pupil of s.pupils){
+     if(pupil.out)continue;
+     const rec=t[sk(s,pupil.n)];
+     if(!rec||rec.code!==s.code||!['got','nearly','again','unchecked'].includes(rec.state))continue;
+     const k=s.subj+' · '+s.path;
+     if(!grouped.has(k))grouped.set(k,{got:0,nearly:0,again:0,unchecked:0});
+     grouped.get(k)[rec.state]++;
+   }
+ }
+ for(const [title,x] of grouped){
+   const b=box(week,'td-line');
+   item(b,'strong','',title);text(b,x.got+' got it · '+x.nearly+' nearly · '+x.again+' again · '+x.unchecked+' not checked');
+   text(b,x.again?'Model the first step on a fresh example.':x.nearly?'Start with a clue, then remove it.':x.unchecked?'Look for an ordinary opportunity to check.':'Move on to the next step.','');
+ }
+ if(!grouped.size)text(week,'No matching exit judgements in this week.');
+}
+function reconcile(p,ctx){
+ const {r,t,tracker,now,today,slots,m}=ctx;
+ const list=box(p);head(list,'Before you finish');
+ let count=0;
+ for(const s of slots){
+   if(s.end>now)continue;
+   const rows=people(s,r,t,tracker),issue=rows.filter(x=>x.issue),unmarked=rows.filter(x=>!x.out&&!x.rec.state);
+   const recorded=rows.some(x=>x.rec.state||x.reg?.hasExplicitReg)||m?.env.observations.some(x=>x.iso===today&&x.p===s.p);
+   const finished=paths(s,r).every(path=>{
+     if(!rows.some(x=>x.path===path&&!x.planned))return true;
+     const z=naBuild(s,path,r),stored=naRead().lessons[z.id];
+     return stored&&stored.code===z.code&&JSON.stringify(stored.pupils)===JSON.stringify(z.pupils);
+   });
+   if((!isMockWeekNoCatchupDate(today)&&window.mbmSlotIsOffTimetable?.(s.w,s.day,s.p))||!recorded||!unmarked.length&&!issue.length&&(finished||isMockWeekNoCatchupDate(today)))continue;
+   count++;const b=box(list,'td-line');item(b,'strong','','Period '+s.p+' · '+s.subject);
+   if(issue.length)text(b,'Attendance and exit differ · '+issue.map(x=>'P'+x.n).join(', '),'td-warn');
+   if(unmarked.length)text(b,'No exit · '+unmarked.map(x=>'P'+x.n).join(', '));
+   else if(!finished&&!isMockWeekNoCatchupDate(today))text(b,'Exits ready. Review the next steps.');
+   const a=row(b);btn(a,'Check exits',()=>{manual='Exit';chosen=slotID(s);draw()});
+   btn(a,'Check register',()=>register(s));
+ }
+ if(!count)text(list,'No unfinished marks found in recorded lessons so far. Unmarked lessons stay blank.');
+ const a=row(p);btn(a,'Attendance check',()=>aaaHooks.openTriangulationModal());
+ btn(a,'End of day',()=>aaaHooks.openEodPrintModal());
+ btn(a,'Save safe backup',()=>original('exportSafeBackupBtn',false));
+ btn(a,'Prepare next day',()=>view('Tomorrow'),'hot');
+ if(now.getDay()===5)btn(a,'Friday review',()=>view('Evidence'),'hot');
+}
+function draw(note){
+ try{
+   if(note!==undefined)msg=note;
+   const now=new Date(),today=dateISO(now),active=currentActiveSlot(now),slots=schoolSlots(now,times);
+   const auto=slots.length&&now<slots[0].start?'Prepare':active.current?(active.slot.end-now<=7*60000?'Exit':'Lesson'):slots.some(x=>x.start>now)?'Lesson':'Finish';
+   const signature=[today,slotID(active.slot),auto,!!previewOverride,termCfg.termCode,termCfg.w1Monday].join('/');
+   if(slotKey!==signature){manual='';chosen='';msg='';slotKey=signature}
+   const phase=manual||auto,hidden=$('nowCard').hidden||shield();
+   html.classList.toggle('td-simple',!!simple&&!hidden);
+   desk.hidden=hidden;
+   if(hidden){desk.replaceChildren();cache=null;cacheTime='';return}
+   const focused=desk.contains(document.activeElement)?document.activeElement:null,pos=focused?.dataset.tid;
+   const keyFor=v=>(v.closest('[data-person]')?.dataset.person||'')+'|'+v.querySelector('summary')?.textContent;
+   const oldOpen=new Set(Array.from(desk.querySelectorAll('details[open]')).map(keyFor));
+   const keep=desk.dataset.view===phase+'-'+person+'-'+chosen;
+   desk.dataset.view=phase+'-'+person+'-'+chosen;
+   desk.replaceChildren();noticeEl=null;seq=0;
+   if(!simple){
+     const bar=split(desk);bar.classList.add('td-top','td-slim');item(bar,'strong','','Full view · all original controls');btn(bar,'Workload mode',()=>mode(true));return;
+   }
+   let next=mbmNextPrep.nextISO();
+   for(let gap=1;gap<=10;gap++){
+     const d=new Date(now);d.setDate(d.getDate()+gap);
+     if(next&&dateISO(d)>=next)break;
+     if(isMockWeekNoCatchupDate(dateISO(d))&&schoolSlots(d,times).some(s=>dayResource(s))){next=dateISO(d);break}
+   }
+   const other=next?schoolSlots(new Date(next+'T12:00:00'),times):[];
+   const s=[...slots,...other].find(x=>slotID(x)===chosen)||active.slot;
+   const r=buildRoster(),t=mbmReadCached(KEYS.tally,{})||{},tracker=ensureTrackerStateReadOnly(r),m=proof();
+   const ctx={s,r,t,tracker,m,now,active,phase,today,next,slots};
+   const top=split(desk);top.classList.add('td-top');
+   const name=item(top,'div');
+   const teachingNow=['Lesson','Exit'].includes(phase)&&s;
+   item(name,'small','',teachingNow?date(slotDate(s))+' · P'+s.p+' · '+times.starts[s.p-1]+' · '+(previewOverride?'Preview':s.start>now?'Coming up':s.end<=now?'Earlier':'In progress'):date(today)+' · Staff only');
+   const titles={Prepare:'Before school',Tomorrow:'Next school day',Finish:'Finish the day',Timetable:'Weekly timetable',Pupils:'Pupil record',Evidence:'Evidence and planning'};
+   item(name,'h2','',teachingNow?s.subject+' · '+s.path+(phase==='Exit'?' · Exit':''):titles[phase]||'Teaching day');
+   const tools=row(top);
+   if(manual)btn(tools,'Back to now',()=>view(''));
+   btn(tools,'Full view',()=>mode(false));
+   const nav=row(desk,'td-nav');
+   for(const [title,id] of [['Today','Prepare'],['Lesson','Lesson'],['Finish','Finish'],['Tomorrow','Tomorrow'],['Pupils','Pupils'],['Evidence','Evidence']])
+     btn(nav,title,()=>view(id),'',phase===id||phase==='Exit'&&id==='Lesson'||phase==='Timetable'&&id==='Pupils');
+   noticeEl=item(desk,'div','td-state',msg);noticeEl.setAttribute('role','status');
+   const p=box(desk,'td-body');
+   if(undo.length){const a=split(p);text(a,'Last change · '+undo.at(-1).title);btn(a,'Undo last',undoLast)}
+   if(phase==='Timetable')timetable(p,r,today);
+   else if(phase==='Pupils'){const n=pickPerson(p,r);if(n)pupil(p,n,r,m,t,tracker)}
+   else if(phase==='Evidence')evidence(p,ctx);
+   else if(phase==='Prepare'||phase==='Tomorrow'){
+     const a=row(p);
+     btn(a,'Morning briefing',()=>mbmMorningBrief.open());
+     if(phase==='Prepare')btn(a,'Register',()=>__mbmQuickReg.open({dateIso:today,period:0}));
+     btn(a,'Regular time out',()=>view('Timetable'));
+     prepare(p,ctx,phase==='Prepare'?today:next);
+   }else if(phase==='Finish'){
+     reconcile(p,ctx);
+     if(next)prepare(p,ctx,next);
+     else text(p,'No further teaching day found in this term.','td-note');
+   }else teaching(p,ctx);
+   const foot=split(desk);foot.classList.add('td-foot');
+   if(!['Timetable','Prepare','Pupils','Tomorrow'].includes(phase))btn(foot,'Regular time out',()=>view('Timetable'));
+
+   btn(foot,'History',()=>{const d=$('tdHistory');d.hidden=!d.hidden});
+   const hist=box(desk,'td-body');hist.id='tdHistory';hist.hidden=true;hist.style.display='';
+   text(hist,'This visit · Undo the newest change first. Register and Evidence Detective keep their own undo controls.');
+   for(const u of undo.slice().reverse())text(hist,u.title);
+   if(keep)for(const d of desk.querySelectorAll('details'))if(oldOpen.has(keyFor(d)))d.open=true;
+   if(focused&&keep&&pos){const v=desk.querySelector('[data-tid="'+pos+'"]');if(v?.textContent===focused.textContent)v.focus({preventScroll:true})}
+   painted=mbmDataVer;stamp=signature;
+ }catch(e){
+   html.classList.remove('td-simple');desk.replaceChildren();desk.hidden=shield();
+   if(!shield()){const p=box(desk);text(p,'Full view is available. Check your timetable or saved records before opening the teaching day.','td-warn');btn(p,'Retry',()=>draw())}
+   console.warn('Teaching day unavailable',e);
+ }
+}
+let timer;
+function later(){clearTimeout(timer);timer=setTimeout(()=>draw(),100)}
+window.mbmTeaching={record,covered:()=>{try{return shield()?new Set():links(proof()).covered}catch{return new Set()}},refresh:later};
+new MutationObserver(later).observe($('nowCard'),{attributes:true,attributeFilter:['hidden']});
+new MutationObserver(()=>draw()).observe(html,{attributes:true,attributeFilter:['data-privacy-shield']});
+document.addEventListener('close',later,true);
+window.addEventListener('storage',()=>{cacheTime='';later()});
+window.addEventListener('focus',later);
+window.addEventListener('hashchange',later);
+setInterval(()=>{
+ if(document.hidden||document.querySelector('dialog[open]')||desk.hidden||!simple||document.activeElement?.tagName==='SELECT')return;
+ const now=new Date(),a=currentActiveSlot(now),s=a?.slot;
+ if(painted!==mbmDataVer||!stamp.includes('/'+slotID(s)+'/')||a.current&&s.end-now<=420000&&!stamp.includes('/Exit/'))draw();
+},15000);
+draw();
+})();
 </script>
 </body>
 </html>
