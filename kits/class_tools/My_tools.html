@@ -26056,7 +26056,7 @@ initPaperworkSection();
     try { offTT = !!mbmOffTimetableSlot(s.w, s.day, s.p); } catch (e) { offTT = false; }
     const prev = offTT ? null : sinceLastPrevSlot(s, effPath);
     const fromBrief = typeof naForBrief === 'function' ? naForBrief(s, effPath) : null;
-    if (!prev && !fromBrief && !mbmFindStop(effPath, s.subject) && !vcFor(effPath, s.subject, s).length && !obsRead().items.some(x => x.saw && x.path === effPath && x.subj === s.subject) && !dfOpenFor(effPath, s.subject, s).length && !trDueFor(effPath, s.subject).length && !ragPrevFor(s, effPath)) return null;
+    if (!prev && !fromBrief && !mbmFindStop(effPath, s.subject) && !vcFor(effPath, s.subject, s).length && !obsRead().items.some(x => x.saw && x.path === effPath && x.subj === s.subject) && !dfOpenFor(effPath, s.subject, s).length && !trDueFor(effPath, s.subject).length && (offTT || !ragPrevFor(s, effPath))) return null;
     const roster = buildRoster();
     const tag = list => list.slice(0, 4).map(n => pupilTag(n, roster)).join(', ') + (list.length > 4 ? (' +' + (list.length - 4)) : '');
     const items = [];
@@ -26087,7 +26087,8 @@ initPaperworkSection();
       [v.nextStep && 'Next step · '+v.nextStep, v.bookRef && 'Book · '+v.bookRef].filter(Boolean).map(x=>' · '+x).join('')) +
       '. Afterwards, ask them:', act: 'voice', btn: '' }));
     // Release 28: reds from the last confidence check, with the action taken (or a quick way to record one).
-    const ragPrev = ragPrevFor(s, effPath);
+    // Off-timetable slot: last lesson's check does not apply here; it waits for the next usual lesson.
+    const ragPrev = offTT ? null : ragPrevFor(s, effPath);
     if (ragPrev) {
       const rr = ragPrev.rec, reds = Object.entries(rr.rag).filter(([, v]) => v === 'R').map(([n]) => +n).sort((a, b) => a - b);
       const ambers = Object.values(rr.rag).filter(v => v === 'A').length;

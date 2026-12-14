@@ -61,6 +61,14 @@ let fails = 0; const check = (n, g, w) => { const ok = JSON.stringify(g) === JSO
 
   // Next lesson of that subject: the red is flagged with a way to record the action
   await go(pair[1]);
+  const offTT = await p.evaluate(() => {
+    const real = window.mbmOffTimetableSlot;
+    window.mbmOffTimetableSlot = () => true; aaaRenderNextUpStrip();
+    const hidden = !document.querySelector('#aaaSinceLastList [data-since-kind="rag"]');
+    window.mbmOffTimetableSlot = real; aaaRenderNextUpStrip();
+    return hidden;
+  });
+  check('no red flag in an off-timetable slot (it waits for the usual lesson)', offTT, true);
   const r2 = await p.evaluate(async () => {
     aaaRenderNextUpStrip();
     const li = document.querySelector('#aaaSinceLastList [data-since-kind="rag"]');
