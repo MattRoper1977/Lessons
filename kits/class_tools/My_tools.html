@@ -3151,6 +3151,8 @@ html[data-privacy-shield=on] #mbmTeam[open]{display:none!important}
 #mbmMockWeek .mw-links{display:flex;flex-wrap:wrap;gap:6px}
 #mbmMockWeek a.mw-btn{display:inline-flex;align-items:center;min-height:44px;padding:4px 12px;border-radius:8px;background:#1f4e79;color:#fff;text-decoration:none;font-weight:700}
 #mbmMockWeek a.mw-btn.mw-alt{background:#fff;color:#10243a;border:1px solid #1f4e79}
+#mbmMockWeek a.mw-btn.mw-alt.mw-desk-link{color:#114638;background:#c5f3e2;border:1px solid #236651;overflow-wrap:anywhere}
+body.hc #mbmMockWeek a.mw-btn.mw-alt.mw-desk-link{color:white;background:black;border:2px solid white}
 #mbmMockWeek a.mw-btn[hidden],#mbmMockWeek ul[hidden]{display:none}
 #mbmMockWeek a:focus-visible,#mbmMockWeek button:focus-visible,#mbmMockWeek summary:focus-visible{outline:3px solid #b45309;outline-offset:2px}
 #mbmMockWeek details{margin-top:4px}
@@ -3293,6 +3295,8 @@ body.hc #mbmMockWeek .mw-days button[aria-pressed="true"]{background:#fff;color:
       var ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; } ta.remove(); said(ok); }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s).then(function(){ said(true); }, old); else old();
   }
+  // Only these dated pupil pages have the interactive start and optional desk view.
+  var weekStarts = {"Mon_09_00_Tutor_The_Deal.html":["The Deal",null],"Mon_P1_LAUNCH_Vocational_Fold_Off.html":["Place settings","The wrong order"],"Mon_P2_GROW_Science_Drop_Zone.html":["Find the middle","The slow drop"],"Mon_P3_BUILD_Science_Drop_Zone.html":["Drop test","The slow drop"],"Mon_P4_LAUNCH_Science_Reaction_Lab.html":["Line up",null],"Mon_P5_BUILD_Art_Mystery_Mural_tiles_1_to_4.html":["Tile studio",null],"Mon_P6_GROW_Art_Mystery_Mural_tiles_5_to_8.html":["Join the line",null],"Tue_P1_BUILD_Art_No_Look_Studio.html":["Line studio",null],"Tue_P2_LAUNCH_Humanities_Map_from_Memory.html":["Map case","The lost venue"],"Tue_P3_BUILD_Careers_Whats_My_Job.html":["Question lab","Cover the shift"],"Tue_P4_GROW_Science_Ten_Sheet_Tower.html":["Wind test",null],"Tue_P5_BUILD_RE_The_Giving_Table.html":["Open doors","Three ways in"],"Tue_P6_LAUNCH_ICT_Build_the_Pupils_Quiz.html":["Fix the route","Human satnav"],"Fri_09_00_Tutor_Count_the_Vote.html":["Recount",null],"Fri_P1_LAUNCH_Careers_Invention_Desk.html":["Sketch lab","Cover the shift"],"Fri_P2_GROW_Humanities_Before_or_After.html":["Time machine",null],"Fri_P3_BUILD_Vocational_Gift_Box_Line.html":["Box check","The wrong order"],"Fri_P4_LAUNCH_Science_The_Reveal.html":["The Reveal","The slow drop"],"Thu_09_00_Tutor_Wrap_Spec.html":["Tape test",null],"Bridge_Works.html":["Ticket stand","The display stand"],"Thu_P2_GROW_RE_Lights_in_the_Dark_pupil_hosts.html":["Light studio","Three ways in"],"Thu_P3_BUILD_Humanities_Map_from_Memory.html":["Island scan","The lost venue"],"Thu_P4_LAUNCH_RSE_Price_Check.html":["Money tray",null],"Thu_P5_6_Community_Countdown_Finale.html":["Finale","The quiet pop-up"],"Wed_09_00_Tutor_Real_or_Scam.html":["Inbox check",null],"Wed_P1_BUILD_RSHE_Stranded_Station.html":["Storm radio","Out of shot"],"Wed_P2_LAUNCH_Science_Trick_Your_Brain_Lab.html":["Eye test",null],"Wed_P3_GROW_PSHE_Two_Truths_and_a_Fake.html":["Press desk","Out of shot"],"Wed_P4_BUILD_Science_Counter_Bridge.html":["Load test","The paper crossing"],"Wed_P5_GROW_Art_No_Look_Studio.html":["Slide reveal","The sleeve reveal"],"Wed_P6_LAUNCH_Vocational_Portfolio_then_Order_for_Six.html":["Portfolio","The wrong order"]};
   function row(r, now){
     var li = mk('li', now ? 'mw-now' : '');
     var txt = mk('div', 'mw-txt'); li.appendChild(txt);
@@ -3303,8 +3307,20 @@ body.hc #mbmMockWeek .mw-days button[aria-pressed="true"]{background:#fff;color:
     var board = r.b && D.board;
     if (r.f || r.l || loose || r.i || board || r.e) {
       var links = mk('div', 'mw-links');
-      if (r.f) links.appendChild(link(r.f, 'Open file', false));
-      if (r.l) { links.appendChild(link(r.l, r.openLabel || 'Pupil page (to share)', !r.openLabel)); links.appendChild(shareBtn(r.l, r.st || 'This lesson\'s page', /topic|assessment/i.test(r.kind))); }
+      var launch = r.l && r.l.indexOf('https://madebymatt.uk/Lessons/Revision/Autumn_2_2026-27/Last_week/')===0 && weekStarts[r.l.split('/').pop()];
+      if (launch) {
+        links.appendChild(link(r.l, r.openLabel || ('Play · ' + launch[0]), false));
+        if (launch[1]) {
+          var deskLink = link(r.l+'#hands-on', 'Desk · '+launch[1], true);
+          deskLink.classList.add('mw-desk-link');
+          links.appendChild(deskLink);
+        }
+        links.appendChild(shareBtn(r.l, r.st || 'Pupil page', false));
+        if (r.f) links.appendChild(link(r.f, 'Drive copy', true));
+      } else {
+        if (r.f) links.appendChild(link(r.f, 'Open file', false));
+        if (r.l) { links.appendChild(link(r.l, r.openLabel || 'Pupil page (to share)', !r.openLabel)); links.appendChild(shareBtn(r.l, r.st || 'This lesson\'s page', /topic|assessment/i.test(r.kind))); }
+      }
       if (board) links.appendChild(link(D.board, 'Board Club (led from the board)', true));
       if (board && D.showdown) links.appendChild(link(D.showdown, 'Class Showdown (whole class)', true));
       if (board && D.blizzard) links.appendChild(link(D.blizzard, 'Brain Blizzard quiz (whole class)', true));
