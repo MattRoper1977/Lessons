@@ -96,6 +96,33 @@ let fails = 0; const check = (n, g, w) => { const ok = JSON.stringify(g) === JSO
     return hidden;
   });
   check('no red flag in an off-timetable slot (it waits for the usual lesson)', offTT, true);
+  // Teaching day desk (the default Workload mode): the Confidence check button and the red line are on the desk itself.
+  // The test dates fall in the last week of term, which the desk treats as a special timetable (no routine
+  // catch-up). Treat them as a usual week here, then redraw the desk with its own Lesson tab.
+  await p.evaluate(async () => {
+    window.isMockWeekNoCatchupDate = () => false;
+    const tab = [...document.querySelectorAll('#teachingDay button')].find(b => b.textContent === 'Lesson'); if (tab) tab.click();
+    await new Promise(r => setTimeout(r, 60));
+  });
+  const desk = await p.evaluate(() => {
+    const vis = e => !!e && !!(e.offsetWidth || e.offsetHeight || e.getClientRects().length);
+    const td = document.getElementById('teachingDay');
+    const btn = td && [...td.querySelectorAll('button')].find(b => b.textContent === 'Confidence check');
+    const flag = td && td.querySelector('[data-rag-flag]');
+    return { simple: document.documentElement.classList.contains('td-simple'), deskVis: vis(td), btnVis: vis(btn), flagVis: vis(flag), flagText: flag ? flag.textContent : '',
+      chips: flag ? [...flag.querySelectorAll('button')].filter(b => window.__mbmRag.actions().includes(b.textContent)).length : 0, fullBtnVis: vis(document.getElementById('midRagBtn')) };
+  });
+  check('default view is the Workload desk (Full view controls hidden)', [desk.simple, desk.deskVis, desk.fullBtnVis], [true, true, false]);
+  check('desk shows a Confidence check button', desk.btnVis, true);
+  check('desk shows the red line with action chips', desk.flagVis && /Felt red at the end of last lesson \(.+ P\d\) · P\d/.test(desk.flagText) && desk.chips >= 4, true);
+  const deskOpen = await p.evaluate(async () => {
+    const td = document.getElementById('teachingDay');
+    [...td.querySelectorAll('button')].find(b => b.textContent === 'Confidence check').click();
+    await new Promise(r => setTimeout(r, 60));
+    const panel = document.getElementById('midPanel');
+    return { mode: panel.dataset.mode, shown: !panel.hidden && !!(panel.offsetWidth || panel.offsetHeight), rows: panel.querySelectorAll('[data-mid-rag-pupil]').length };
+  });
+  check('desk button opens the same confidence check', [deskOpen.mode, deskOpen.shown, deskOpen.rows > 0], ['rag', true, true]);
   const r2 = await p.evaluate(async () => {
     aaaRenderNextUpStrip();
     const li = document.querySelector('#aaaSinceLastList [data-since-kind="rag"]');
@@ -111,6 +138,15 @@ let fails = 0; const check = (n, g, w) => { const ok = JSON.stringify(g) === JSO
   check('action chips offered', r2.chips >= 4, true);
   check('chip records the action on last lesson', [r2.action, r2.actionAt], ['Recap at next Arrival', true]);
   check('flag then shows the action taken', /Action taken: Recap at next Arrival\./.test(r2.after), true);
+  // Full view still has both, visible.
+  await p.evaluate(() => localStorage.setItem('mbm_workload_mode_v1', 'false')); await p.reload(); await p.waitForTimeout(700);
+  const full = await p.evaluate(() => {
+    const vis = e => !!e && !!(e.offsetWidth || e.offsetHeight || e.getClientRects().length);
+    aaaRenderNextUpStrip();
+    return { btn: vis(document.getElementById('midRagBtn')), item: vis(document.querySelector('#aaaSinceLastList [data-since-kind="rag"]')) };
+  });
+  check('Full view: Confidence check button and red line visible', [full.btn, full.item], [true, true]);
+  await p.evaluate(() => localStorage.removeItem('mbm_workload_mode_v1')); await p.reload(); await p.waitForTimeout(700);
 
   const shield = await p.evaluate(async () => {
     const w = ms => new Promise(r => setTimeout(r, ms));
@@ -135,7 +171,7 @@ let fails = 0; const check = (n, g, w) => { const ok = JSON.stringify(g) === JSO
     rows[0].querySelector('[data-rag="R"]').click(); await w(20);
     localStorage.setItem('mbm_sync_passthrough_v1', JSON.stringify({ data: { pupilInitials: { [String(+rows[0].dataset.midRagPupil)]: 'QZ' } } }));
     if (typeof mbmDataVer !== 'undefined') { try { mbmDataVer++; } catch (e) {} }
-    const inp = document.getElementById('midRagAction'); inp.value = '\t=Paired them with a partner, QZ chose the partner'; 
+    const inp = document.getElementById('midRagAction'); inp.value = '\t=Paired them with a partner, QZ chose the partner';
     document.getElementById('midRagSaveAction').click(); await w(20);
     const store = JSON.parse(localStorage.getItem('mbm_confidence_v1'));
     // an action with no colours, in a lesson of its own
