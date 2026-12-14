@@ -25,6 +25,12 @@ let fails = 0; const check = (n, g, w) => { const ok = JSON.stringify(g) === JSO
     return null;
   });
   check('found two lessons of one subject for one group of 3+', !!pair, true);
+  // The last week of term is off-timetable by default (no last-lesson flags there); mark both slots as the usual lesson.
+  await p.evaluate(pr => {
+    const st = JSON.parse(localStorage.getItem('mbm_slot_overrides_v1') || '{}'), tc = termCfg.termCode || 'A2';
+    pr.forEach(at => { const d = new Date(at.y, at.m, at.d, 12); st[tc + '|W' + schoolWeek(d) + '|' + DAYS[(d.getDay() + 6) % 7] + '|P' + at.p] = { mode: 'normal', note: '', updatedAt: new Date().toISOString() }; });
+    localStorage.setItem('mbm_slot_overrides_v1', JSON.stringify(st));
+  }, pair);
   const go = async at => { const [hh, mm] = at.t.split(':').map(Number); await p.clock.setFixedTime(new Date(at.y, at.m, at.d, hh, mm + 2)); await p.reload(); await p.waitForTimeout(700); };
   await go(pair[0]);
   const r1 = await p.evaluate(async () => {
@@ -72,6 +78,14 @@ let fails = 0; const check = (n, g, w) => { const ok = JSON.stringify(g) === JSO
   check('summary counts', /1 late · 0 left early · 1 didn’t come in · 0 elsewhere · 0 out today · Work: 0 done, 1 part, 1 not done/.test(r1.summary), true);
 
   await go(pair[1]);
+  const offTT = await p.evaluate(() => {
+    const real = window.mbmOffTimetableSlot;
+    window.mbmOffTimetableSlot = () => true; aaaRenderNextUpStrip();
+    const hidden = !document.querySelector('#aaaSinceLastList [data-since-kind="unfinished"]');
+    window.mbmOffTimetableSlot = real;
+    return hidden;
+  });
+  check('no unfinished flag in an off-timetable slot (it waits for the usual lesson)', offTT, true);
   const r2 = await p.evaluate(() => {
     aaaRenderNextUpStrip();
     const li = document.querySelector('#aaaSinceLastList [data-since-kind="unfinished"]');
