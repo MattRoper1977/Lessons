@@ -608,7 +608,14 @@ function open(){
  if(!root.hasChildNodes())paint();
  root.focus({preventScroll:true});window.scrollTo(0,0)
 }
-if(cfg.auto)open();
+function fromDeskLink(){
+ if(location.hash!=='#hands-on')return false;
+ open();const section=root.querySelector('.cwdesk');if(section){more=true;section.open=true;
+ requestAnimationFrame(()=>{section.querySelector('summary').focus({preventScroll:true});section.scrollIntoView({block:'start'})})}
+ return true
+}
+if(!fromDeskLink()&&cfg.auto)open();
+window.addEventListener('hashchange',fromDeskLink);
 })();
 
 </script>
