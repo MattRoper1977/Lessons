@@ -27,6 +27,12 @@ let fails = 0; const check = (n, g, w) => { const ok = JSON.stringify(g) === JSO
     return null;
   });
   check('found two lessons of one subject for one group', !!pair, true);
+  // The last week of term is off-timetable by default (no last-lesson flags there); mark both slots as the usual lesson.
+  await p.evaluate(pr => {
+    const st = JSON.parse(localStorage.getItem('mbm_slot_overrides_v1') || '{}'), tc = termCfg.termCode || 'A2';
+    pr.forEach(at => { const d = new Date(at.y, at.m, at.d, 12); st[tc + '|W' + schoolWeek(d) + '|' + DAYS[(d.getDay() + 6) % 7] + '|P' + at.p] = { mode: 'normal', note: '', updatedAt: new Date().toISOString() }; });
+    localStorage.setItem('mbm_slot_overrides_v1', JSON.stringify(st));
+  }, pair);
   const go = async at => { const [hh, mm] = at.t.split(':').map(Number); await p.clock.setFixedTime(new Date(at.y, at.m, at.d, hh, mm + 2)); await p.reload(); await p.waitForTimeout(700); };
   await go(pair[0]);
   const r1 = await p.evaluate(async () => {
