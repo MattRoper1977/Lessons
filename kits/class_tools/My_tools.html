@@ -26106,21 +26106,11 @@ initPaperworkSection();
       [v.nextStep && 'Next step · '+v.nextStep, v.bookRef && 'Book · '+v.bookRef].filter(Boolean).map(x=>' · '+x).join('')) +
       '. Afterwards, ask them:', act: 'voice', btn: '' }));
     // Release 28: reds from the last confidence check, with the action taken (or a quick way to record one).
-    // Off-timetable slot: last lesson's check does not apply here; it waits for the next usual lesson.
-    // Same rule as the Arrival check: the previous matching lesson only; nothing when this lesson runs it again;
-    // only pupils in the room now and not on planned time out.
-    const ragPrev = offTT ? null : ragPrevFor(s, effPath);
-    let ragRerun = false;
-    if (ragPrev && ragPrev.rec.code) { try { ragRerun = c1SlotTaughtInfo(s, effPath, read(KEYS.qcQueue, {}) || {}, read(KEYS.tally, {}) || {}).taughtCode === ragPrev.rec.code; } catch (e) { ragRerun = false; } }
-    if (ragPrev && !ragRerun) {
-      const ragTal = read(KEYS.tally, {}) || {}, ragTr = ensureTrackerStateReadOnly(roster);
-      const ragHere = n => { try { return !isPupilAbsentInSlot(n, s.w, s.day, s.p, ragTal, ragTr, roster) && !(typeof mbmPlannedTime === 'function' && mbmPlannedTime(s, n, effPath)); } catch (e) { return true; } };
-      const rr = ragPrev.rec, reds = Object.entries(rr.rag).filter(([n, v]) => v === 'R' && ragHere(+n)).map(([n]) => +n).sort((a, b) => a - b);
-      const ambers = Object.values(rr.rag).filter(v => v === 'A').length;
-      const ragWhen = (naDateWords(rr.iso) || rr.iso || '') + ' P' + rr.p;
-      const shieldOn = document.documentElement.dataset.privacyShield === 'on';
+    const ragF = ragFlagFor(s, effPath, offTT);
+    if (ragF) {
+      const rr = ragF.rec, shieldOn = document.documentElement.dataset.privacyShield === 'on';
       const actShown = rr.action && (!shieldOn || ragActionList().includes(rr.action)) ? rr.action : 'recorded (hidden while the screen is shielded)';
-      if (reds.length) items.push({ rank: 9.6, kind: 'rag', who: reds, rag: ragPrev, title: 'Felt red at the end of last lesson (' + ragWhen + '): ' + tag(reds), why: (ambers ? (ambers + ' amber too. ') : '') + (rr.action ? ('Action taken: ' + actShown + '.') : 'No action recorded yet. Tap what you are doing:'), act: rr.action ? 'brief' : 'rag', btn: 'Room brief' });
+      items.push({ rank: 9.6, kind: 'rag', who: ragF.reds, rag: ragF.prev, title: 'Felt red at the end of last lesson (' + ragF.when + '): ' + tag(ragF.reds), why: (ragF.ambers ? (ragF.ambers + ' amber too. ') : '') + (rr.action ? ('Action taken: ' + actShown + '.') : 'No action recorded yet. Tap what you are doing:'), act: rr.action ? 'brief' : 'rag', btn: 'Room brief' });
     }
     // Release 25: what the TA saw against the shared success picture becomes the next teaching point.
     try {
@@ -27891,6 +27881,22 @@ initPaperworkSection();
     if (!r || r.path !== eff || r.subj !== s.subject || !r.rag || !Object.keys(r.rag).length) return null;
     return { id, rec: r };
   }
+  // The red flag for this lesson, by the same rule as the one Arrival check: the previous matching lesson only,
+  // nothing off timetable or when this lesson runs the same lesson again, only pupils in the room now and not on
+  // planned time out. Used by the Since-last list and the Teaching day desk.
+  function ragFlagFor(s, eff, offTT){
+    if (!s || !eff) return null;
+    if (offTT === undefined) { try { offTT = !!mbmOffTimetableSlot(s.w, s.day, s.p); } catch (e) { offTT = false; } }
+    const prev = offTT ? null : ragPrevFor(s, eff);
+    if (!prev) return null;
+    const rr = prev.rec, tal = read(KEYS.tally, {}) || {};
+    try { if (rr.code && c1SlotTaughtInfo(s, eff, read(KEYS.qcQueue, {}) || {}, tal).taughtCode === rr.code) return null; } catch (e) {}
+    const roster = buildRoster(), tr = ensureTrackerStateReadOnly(roster);
+    const here = n => { try { return !isPupilAbsentInSlot(n, s.w, s.day, s.p, tal, tr, roster) && !(typeof mbmPlannedTime === 'function' && mbmPlannedTime(s, n, eff)); } catch (e) { return true; } };
+    const reds = Object.entries(rr.rag).filter(([n, v]) => v === 'R' && here(+n)).map(([n]) => +n).sort((a, b) => a - b);
+    if (!reds.length) return null;
+    return { prev, rec: rr, reds, ambers: Object.values(rr.rag).filter(v => v === 'A').length, when: (naDateWords(rr.iso) || rr.iso || '') + ' P' + rr.p };
+  }
   function ragActionPicker(onPick, current){
     const wrap = el('span', { class: 'rag-actions', role: 'group', 'aria-label': 'Action taken' });
     ragActionList().forEach(a => {
@@ -27948,7 +27954,7 @@ initPaperworkSection();
   new MutationObserver(() => { try { $('midPanel')?.__ragRedraw?.(); } catch (e) { console.warn('confidence panel redraw', e); } })
     .observe(document.documentElement, { attributes: true, attributeFilter: ['data-privacy-shield'] });
   $('midRagBtn')?.addEventListener('click', () => midOpen('rag', midRag));
-  window.__mbmRag = { read: ragRead, id: ragId, setPupil: ragSetPupil, setAction: ragSetAction, prevFor: ragPrevFor, key: ragKey() };
+  window.__mbmRag = { read: ragRead, id: ragId, setPupil: ragSetPupil, setAction: ragSetAction, prevFor: ragPrevFor, flagFor: ragFlagFor, actions: ragActionList, key: ragKey() };
   // Release 17: a plan for the adults actually in the room, for a lesson all three groups share.
   // Each group: first task, who can start alone, where an adult is needed. Clash and "Just me" come from that.
   function arModel(slot, mode){
@@ -70668,6 +70674,13 @@ function teaching(p,ctx){
        if(list.length>1)text(panel,'Model once. Check each pupil during normal work.');
      }
    }
+   for(const path of groups){ // Confidence check: reds from the end of the previous matching lesson (same rule as Since last).
+     const rf=window.__mbmRag?.flagFor(s,path);if(!rf)continue;
+     const rl=box(panel);rl.dataset.ragFlag=path;
+     text(rl,'Felt red at the end of last lesson ('+rf.when+') · '+rf.reds.map(n=>'P'+n).join(', ')+(rf.ambers?' · '+rf.ambers+' amber':''),'td-warn');
+     if(rf.rec.action)text(rl,'Action taken · '+(isPrivacyShieldActive()&&!window.__mbmRag.actions().includes(rf.rec.action)?'recorded':rf.rec.action),'');
+     else{text(rl,'No action recorded yet. Tap what you are doing:','');const ab=row(rl);for(const act of window.__mbmRag.actions())btn(ab,act,()=>{window.__mbmRag.setAction(rf.prev.id,act,rf.rec);draw('Action saved for last lesson.')})}
+   }
    const a2=row(p);
    for(const path of groups){
      const suffix=groups.length>1?' · '+path:'',sit=c1SittingId(s,path);
@@ -70680,6 +70693,7 @@ function teaching(p,ctx){
    const b=row(p);btn(b,phase==='Exit'?'Return to lesson':'Quick tally',()=>view(phase==='Exit'?'Lesson':'Exit'),phase==='Exit'?'':'hot');
    btn(b,'Room brief',()=>original('aaaNextUpBriefBtn'));
    if(!off)btn(b,'Hinge question',()=>original('midHingeBtn'));
+   if(!off&&$('midRagBtn'))btn(b,'Confidence check',()=>original('midRagBtn'));
  }
  if(previewOverride||!can)text(p,'Preview · No starter or exit marks can be saved here.','td-note');
  if(!pupils.length)text(p,'No pupils assigned to this lesson. Set up groups in Full view.');
