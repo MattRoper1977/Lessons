@@ -3063,6 +3063,7 @@ html[data-privacy-shield=on] #mbmTeam[open]{display:none!important}
 
 <details id="obsDetails" class="noprint-off">
   <summary id="obsSummary">One good observation · record once, use three ways</summary>
+  <div id="mbmPhoneInbox" hidden class="panel" aria-live="polite"></div>
   <p class="hint">Capture one real moment in the room. It feeds the Friday follow-up for leaders, a cover sheet another teacher can open in ten seconds, and a parent update draft you read before sharing. Pupil N only in anything that leaves this device; nothing is sent.</p>
   <div id="tcEvidence" class="tc-evidence" role="region" aria-label="Record against a task code">
     <label for="tcCodeInput">Task code on the pupil's sheet (type it, or scan the help code)</label>
@@ -7814,6 +7815,7 @@ window.mbmTeamTargets = (() => {
       const rows = Array.isArray(store?.items) ? store.items.filter(x => x?.id === obsId) : [];
       if (rows.length !== 1 || !buildRoster().allPupils.includes(+rows[0].n))
         return error('This observation is missing or ambiguous. Refresh the list.');
+      if (!remove && window.mbmPhoneReview?.native(rows[0]) && !mbmPhoneReview.visible(rows).length) return error('Confirm the phone observation first.');
       const o = rows[0], rec = plan?.pupils?.[String(+o.n)];
       const t = mbmExplicitTargets(rec,!remove).find(x => x.id === targetId);
       if (!t) return error('Refresh the list and choose a saved target for this pupil.');
@@ -7964,6 +7966,8 @@ function mbmStampTallyUids(map){
 function mbmBatchWrite(label, entries, draft){
   let next;
   try {
+    entries=entries.map(e=>e?.key==='mbm_observations_v1'&&Array.isArray(e.value?.items)&&!mbmRestoringPhoneData&&window.mbmPhoneReview
+      ? {...e,value:mbmPhoneReview.protect(e.value)} : e);
     entries.forEach(e => { if (e && e.key === 'mbm_exit_tally_v1') mbmStampTallyUids(e.value); });
     next = entries.map(e => ({ key: e.key, raw: e.value === undefined ? null : JSON.stringify(e.value) }));
   } catch (err) { return { ok: false, stage: 'prepare', error: err }; }
@@ -11853,9 +11857,160 @@ function naAskRecheck(n, subj, skill){
 var OBS_KEY = 'mbm_observations_v1';
 var OBS_HELPED = ['Drew it / diagram', 'Talked it through', 'Worked example', 'Word bank', 'Sentence starter', 'One step at a time', 'Chose how to answer', 'Movement break', 'Worked with a peer'];
 var OBS_HOW = { indep: 'Showed it independently', prompt: 'Showed it after a prompt', adult: 'Adult gave the first answer', notseen: "Didn't get to check" };
+// Shared phone evidence. Unbound rows stay in the original store until checked on this device.
+window.mbmPhoneReview=(()=>{
+  const ACK='mbm_phone_observation_review_v1';
+  const shield=()=>document.documentElement.dataset.privacyShield==='on';
+  const id=r=>String(r?.uid||r?.id||'');
+  const native=r=>!!(r&&typeof r==='object'&&(r.sourceDevice==='class_tools' ||
+    (r.pupilNumber!=null && ('whatTheyDid' in r||'howItWent' in r||'whatHelped' in r))));
+  const parse=(key,empty)=>{const s=localStorage.getItem(key);return s===null?empty:JSON.parse(s)};
+  function store(){
+    const s=parse(OBS_KEY,{v:1,items:[]});
+    if(!mbmIsPlainObj(s)||!Array.isArray(s.items)||s.items.some(x=>!mbmIsPlainObj(x)))throw Error('Check saved observations before editing.');
+    return s;
+  }
+  function serial(x){
+    if(Array.isArray(x))return '['+x.map(serial).join(',')+']';
+    if(mbmIsPlainObj(x))return '{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+serial(x[k])).join(',')+'}';
+    return JSON.stringify(x);
+  }
+  function combine(a,b,strict=true){
+    if(!Array.isArray(a)||!Array.isArray(b))throw Error('Check the evidence file.');
+    const out=[],index=new Map();
+    for(const rows of [a,b]){
+      const seen=new Set();
+      for(const r of rows){
+        if(!mbmIsPlainObj(r))throw Error('Check the evidence record.');
+        const k=id(r)||('legacy|'+serial(r));
+        if(seen.has(k)){
+          if(id(r))throw Error('Duplicate evidence ID. Review the copies.');
+          if(rows===a)out.push(r);
+          continue;
+        }
+        seen.add(k);
+        if(!index.has(k)){index.set(k,out.length);out.push(r);continue}
+        const i=index.get(k),prev=out[i];
+        if(!strict&&!native(prev)&&!native(r)){out[i]=r;continue}
+        // A local approval adds optional web aliases. It never overrides a different original.
+        const extra=new Set(['targetIds','phoneTargetIds','webPhoneReview']);
+        for(const key of Object.keys(prev)){
+          if(!(key in r)||serial(prev[key])===serial(r[key]))continue;
+          if(native(prev)&&prev.webPhoneReview===true&&extra.has(key))continue;
+          throw Error('Two different versions of the same observation. Review the copies.');
+        }
+        out[i]={...r,...prev};
+      }
+    }
+    return out;
+  }
+  function liveRows(d){
+    const original=store(), other=d.observations;
+    if(other!=null&&(!mbmIsPlainObj(other)||!Array.isArray(other.items)))throw Error('Check incoming observations.');
+    const incoming=combine(other?.items||[],d.oneGoodObservations??[],false);
+    return {...original,...(other||{}),v:1,items:combine(original.items,incoming,false)};
+  }
+  function fingerprint(r){
+    const n=Number(r.pupilNumber),roster=buildRoster(),path=roster.groupByNum[n];
+    if(!id(r)||!path||!roster.allPupils.includes(n)||!window.mbmTeachingHash)return '';
+    return window.mbmTeachingHash([termCfg.termCode,termCfg.w1Monday,path,n,roster.keyByNum[n]||roster.initialsByNum[n]||'',
+      id(r),r.rosterBinding||'',r.date,r.period,r.taskCode,r.whatTheyDid,r.howItWent]);
+  }
+  function approved(r,claims){
+    if(!native(r))return true;
+    const token=claims?.[id(r)];
+    return !!token&&r.webPhoneReview===true&&+r.n===+r.pupilNumber&&token===fingerprint(r);
+  }
+  function pending(){
+    const claims=parse(ACK,{});
+    return store().items.filter(r=>native(r)&&!approved(r,claims));
+  }
+  function visible(items){
+    let claims;try{claims=parse(ACK,{})}catch{claims={}}
+    return items.filter(r=>r&&+r.n>=1&&approved(r,claims));
+  }
+  function protect(s){
+    const original=store(), ids=new Set(s.items.map(id).filter(Boolean));
+    const claims=parse(ACK,{});
+    const hidden=original.items.filter(r=>!ids.has(id(r))&&native(r)&&!approved(r,claims));
+    return {...original,...s,items:[...s.items,...hidden]};
+  }
+  const howMap={showed_independently:'indep',with_prompt:'prompt',notseen:'notseen'};
+  function accept(row,n){
+    if(shield()||!n||n!==Number(row.pupilNumber)||!id(row)||mbmRestoringPhoneData)return false;
+    const raw=store(),match=raw.items.filter(r=>id(r)===id(row));
+    if(match.length!==1||serial(match[0])!==serial(row))return false;
+    const r=match[0],iso=r.date,p=Number(r.period),dt=new Date(iso+'T12:00:00'),w=schoolWeek(dt),day=DAYS[dt.getDay()-1];
+    const roster=buildRoster(),path=roster.groupByNum[n],token=fingerprint(r);
+    if(!token||!path||!day||!Number.isInteger(p)||p<1||p>6||!Number.isFinite(dt.getTime())||
+       iso!==dateISO(dt)||iso>dateISO(new Date())||w<1||w>termCfg.weeksCount||(r.termCode&&r.termCode!==termCfg.termCode)||
+       (r.n!=null&&+r.n!==n)||(r.path&&r.path!==path)||r.deleted||r.excluded||r.conflict||r.cancelled||r.supersededBy)return false;
+    const ack=parse(ACK,{});if(!mbmIsPlainObj(ack)||approved(r,ack))return false;
+    if(r.targetIds?.length&&!r.webPhoneReview){r.phoneTargetIds=r.targetIds;r.targetIds=[]}
+    Object.assign(r,{id:r.id||id(r),n,iso,p,w,day,path,code:r.taskCode||'',subj:r.subj||r.subject||'',
+      did:r.whatTheyDid||'',helped:Array.isArray(r.whatHelped)?r.whatHelped:[],how:howMap[r.howItWent]||'',
+      words:r.theirOwnWords||'',next:r.nextStep||'',webPhoneReview:true});
+    if(!r.how)r.eventType='support-note';
+    const result=mbmBatchWrite('Confirm phone observation',[{key:OBS_KEY,value:raw},{key:ACK,value:{...ack,[id(r)]:token}}]);
+    return result.ok;
+  }
+  let offset=0;
+  function draw(){
+    const root=document.getElementById('mbmPhoneInbox'),details=document.getElementById('obsDetails');
+    if(!root||!details)return;
+    document.getElementById('mbmReviewCount')?.remove();
+    root.replaceChildren();root.hidden=true;
+    if(shield())return;
+    try{
+      const list=pending();
+      if(!list.length)return;
+      root.hidden=false;
+      $('obsSummary')?.append(el('span',{id:'mbmReviewCount'},' · Check phone ('+list.length+')'));
+      root.append(el('strong',{},'Phone observations to check · '+list.length));
+      if(!details.open)return;
+      root.append(el('p',{class:'hint'},'Confirm the original pupil and lesson before adding an observation to this device. Targets and exit grades stay unchanged.'));
+      const roster=buildRoster();
+      offset=Math.min(offset,Math.floor((list.length-1)/10)*10);
+      if(list.length>10){
+        const back=el('button',{type:'button'},'Previous 10'),next=el('button',{type:'button'},'Next 10');
+        back.disabled=offset===0;next.disabled=offset+10>=list.length;
+        back.onclick=()=>{offset-=10;draw()};next.onclick=()=>{offset+=10;draw()};
+        root.append(back,el('span',{},' '+(offset+1)+' to '+Math.min(offset+10,list.length)+' '),next);
+      }
+      for(const row of list.slice(offset,offset+10)){
+        const box=el('div',{class:'row'}),n=+row.pupilNumber;
+        const stamp=fingerprint(row);
+        box.append(el('span',{},['Pupil '+n,row.date,'P'+row.period,row.taskCode,row.whatTheyDid].filter(Boolean).join(' · ').slice(0,250)));
+        const select=document.createElement('select');select.setAttribute('aria-label','Check pupil and group for this phone entry');
+        select.add(new Option('Confirm pupil and group',''));
+        for(const k of roster.allPupils)select.add(new Option('Pupil '+k+' · '+(roster.groupByNum[k]||'Check group'),String(k)));
+        const b=el('button',{type:'button'},'Confirm observation');
+        const info=el('span',{role:'status',class:'hint'},'');
+        b.disabled=true;
+        select.onchange=()=>{b.disabled=+select.value!==n||!stamp;info.textContent=b.disabled?'Check the original roster and group.':''};
+        b.onclick=()=>{
+          try{
+            if(!shield()&&stamp&&stamp===fingerprint(row)&&accept(row,+select.value)){
+              draw();$('obsStatus').textContent='Observation confirmed. Check the target separately.';return;
+            }
+          }catch{}
+          info.textContent='Could not confirm. Check the date, roster, period and storage. Original kept.';
+        };
+        box.append(select,b,info);root.append(box);
+      }
+    }catch{root.hidden=false;root.textContent='Check local storage before changing phone observations.'}
+  }
+  const panel=$('obsDetails');
+  panel?.addEventListener('toggle',draw);
+  new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-privacy-shield']});
+  window.addEventListener('storage',e=>{if([ACK,OBS_KEY].includes(e.key))draw()});
+  window.addEventListener('load',draw);
+  return {pending,visible,protect,combine,liveRows,draw,native};
+})();
+
 function obsRead(){
   const raw = read(OBS_KEY, null);
-  return { v: 1, items: (raw && Array.isArray(raw.items)) ? raw.items.filter(x => x && typeof x === 'object' && +x.n >= 1) : [] };
+  return {v:1,items:Array.isArray(raw?.items)?mbmPhoneReview.visible(raw.items):[]};
 }
 // A TA correction replaces only its own observation in one checked write.
 function saveTaResult(current, rec){
@@ -15944,6 +16099,17 @@ function buildFullSafeBackup(roster = buildRoster()){
           }) : [],
           rating: typeof t.rating === 'string' ? redactPublic(t.rating, roster) : '',
           ...(t.ratingManual === true ? { ratingManual: true } : {}),
+          ...(Array.isArray(t.evidenceLog)?{evidenceLog:t.evidenceLog.map(e=>{
+            if(!mbmIsPlainObj(e))throw Error('Check the target evidence log before exporting.');
+            const out={};
+            for(const k of ['id','sourceObservationId','date','enteredLate','amendedAt','updatedAt','uid']){
+              if(['string','number','boolean'].includes(typeof e[k]))out[k]=e[k];
+            }
+            for(const k of ['action','prompt','ref','nextAction','code','subj']){
+              if(typeof e[k]==='string')out[k]=redactPublic(e[k],roster);
+            }
+            return out;
+          })}:{}),
           links: Array.isArray(t.links) ? t.links.filter(x => typeof x === 'string') : [],
           lastChanged: typeof t.lastChanged === 'string' ? t.lastChanged : '',
           lastCopied: typeof t.lastCopied === 'string' ? t.lastCopied : '',
@@ -16152,12 +16318,18 @@ window.aaaRestoreSafeBackupObject = function(parsed, statusEl = $('backupStatus'
   if (d.ownWords && typeof d.ownWords === 'object' && Array.isArray(d.ownWords.items)) write('mbm_book_voice_v1', { version: 1, items: d.ownWords.items.filter(x => x && +x.n >= 1 && typeof x.text === 'string').slice(-300) });
   if (d.trials && typeof d.trials === 'object' && Array.isArray(d.trials.items)) write('mbm_trials_v1', { version: 1, items: d.trials.items.filter(x => x && +x.n >= 1 && typeof x.what === 'string').slice(-200) });
   for(const [key,field] of [['mbm_arrival_slots_v1','regularSlots'],['mbm_teaching_day_v1','teachingDay']]){
+    // Weekly patterns and return plans belong to this device. A reviewed backup restore is separate.
+    if(mbmRestoringPhoneData)continue;
     const v=tdClean(key,d[field]);if(v)write(key,v);
   }
   if (d.kit && typeof d.kit === 'object' && d.kit.have && typeof d.kit.have === 'object') write('mbm_kit_v1', { version: 1, have: d.kit.have, need: (d.kit.need && typeof d.kit.need === 'object') ? d.kit.need : {} });
   if (d.taskCodes && typeof d.taskCodes === 'object' && d.taskCodes.lessons && typeof d.taskCodes.lessons === 'object' && !Array.isArray(d.taskCodes.lessons)) write('mbm_task_codes_v1', { version: 1, lessons: d.taskCodes.lessons });
   if (d.hinges && typeof d.hinges === 'object' && d.hinges.lessons && typeof d.hinges.lessons === 'object' && !Array.isArray(d.hinges.lessons)) write('mbm_hinge_v1', { version: 1, lessons: d.hinges.lessons, log: Array.isArray(d.hinges.log) ? d.hinges.log.slice(-200) : [] });
-  if (d.observations && typeof d.observations === 'object' && Array.isArray(d.observations.items)) write('mbm_observations_v1', { v: 1, items: d.observations.items.filter(x => x && typeof x === 'object' && !Array.isArray(x)).slice(-400) });
+  if(mbmRestoringPhoneData && (d.observations!=null||d.oneGoodObservations!=null)){
+    write('mbm_observations_v1',mbmPhoneReview.liveRows(d));
+  }else if(Array.isArray(d.observations?.items)){
+    if(!d.observations.items.every(mbmIsPlainObj)||!write('mbm_observations_v1',{...d.observations,v:1}))return false;
+  }
   if (d.registerMap && typeof d.registerMap === 'object' && Array.isArray(d.registerMap.headers) && Number.isInteger(d.registerMap.idCol) && Number.isInteger(d.registerMap.markCol)) write('mbm_register_map_v1', d.registerMap);
   if (d.followUps && typeof d.followUps === 'object' && !Array.isArray(d.followUps) && Array.isArray(d.followUps.items)) write('mbm_followups_v1', { v: 1, items: d.followUps.items.filter(x => x && typeof x === 'object' && typeof x.text === 'string').slice(0, 200) });
   if (d.regAttendance && typeof d.regAttendance === 'object' && !Array.isArray(d.regAttendance) && d.regAttendance.days && typeof d.regAttendance.days === 'object') {
@@ -26216,6 +26388,7 @@ initPaperworkSection();
       hw.append(b);
     });
     $('obsSummary').textContent = 'One good observation' + (ctx ? (' · ' + ctx.s.day + ' P' + ctx.s.p + ' ' + ctx.eff + ' ' + ctx.subj) : '') + ' · record once, use three ways';
+    window.mbmPhoneReview?.draw();
   }
   let obsNextTouched = false;
   function obsAutoNext(){
@@ -37303,6 +37476,7 @@ initPaperworkSection();
   }
 
   async function wrapSecurePayloadText(payloadObj, explicitPass = null){
+    if(payloadObj?.schema==='mbm_live_phone_sync_v1')await window.mbmSharedPhoneIO.enrich(payloadObj);
     const pass = explicitPass !== null ? String(explicitPass || '') : getSyncPassphrase();
     const clone = { ...payloadObj };
     delete clone.integritySha256;
@@ -37832,9 +38006,10 @@ initPaperworkSection();
       pupilCount: roster.allPupils.length,
       termWeek: tc + ' W' + activeW
     };
+    window.mbmSharedPhoneIO.prepare();
     const bk = buildFullSafeBackup(roster);
     bk.exportedAt = exportedIso;
-    return {
+    return window.mbmSharedPhoneIO.mark({
       schema: 'mbm_live_phone_sync_v1',
       exportedAt: exportedIso,
       termCode: tc,
@@ -37843,7 +38018,7 @@ initPaperworkSection();
       pupilCount: roster.allPupils.length,
       backup: bk,
       aaaExtra: extra
-    };
+    });
   }
 
   // Release 9: the phone page is a staff timetable and prep list only. Pupil records travel only inside the sync file
@@ -38208,7 +38383,7 @@ initPaperworkSection();
   const SYNC_BASE_IDB_KEY = 'mbm_sync_base_v1';
   const SYNC_STATE_KEY = 'mbm_sync_state_v1';
   const isTeamDeviceKey=k=>typeof k==='string'&&k.startsWith('mbm_next_prep_v1.');
-  const SYNC_DEVICE_ONLY = new Set(['mbm_teaching_day_v1', 'mbm_arrival_slots_v1', 'mbm_workload_mode_v1',
+  const SYNC_DEVICE_ONLY = new Set(['mbm_phone_observation_review_v1','mbm_teaching_day_v1', 'mbm_arrival_slots_v1', 'mbm_workload_mode_v1',
     'mbm_adaptive_v1', 'mbm_proof_v1', 'mbm_monday_actions_v1', 'mbm_pupil_voice_actions_v1', 'mbm_starter_print_v1',
     'mbm_team_handover_v2', 'mbm_evidence_receipts_v1',
     PHONE_SYNC_PREF_KEY, SYNC_PASS_DEVICE_KEY, SYNC_STATE_KEY, TXN_JOURNAL_KEY,
@@ -38220,7 +38395,7 @@ initPaperworkSection();
     'mbm_owl_ui_v1', 'mbm_page_tour_done_v1', 'mbm_tour_seen_v1', 'mbm_local_ai_keys_v1'
   ]);
   const SYNC_STAMP_RE = /^(updatedAt|updated|ts|savedAt|modifiedAt|lastSeen|stamp|at|doneAt|exportedAt)$/i;
-  const SYNC_READ_FAIL = new Set(['unreadable', 'needs_passphrase', 'unwrap_failed', 'no_valid_file']);
+  const SYNC_READ_FAIL = new Set(['apply_failed','unreadable', 'needs_passphrase', 'unwrap_failed', 'no_valid_file']);
   let syncPollCount = 0;
   let knownSyncEntry = null; // { handle, sourceName } found by a folder search, read directly after that
   function readSyncState(){
@@ -38378,6 +38553,14 @@ initPaperworkSection();
   }
   // Apply an incoming payload, then put back every field only this device changed since the last agreed state.
   async function applyPhoneSyncPayloadSafely(payload, statusEl, commitExtras = null){
+    if(payload?.schema==='mbm_live_phone_sync_v1'){
+      if(!window.mbmSharedPhoneIO.allowed(payload)){
+        if(statusEl)statusEl.textContent='This file needs a newer My Tools version. Nothing was imported.';
+        return false;
+      }
+      const after=commitExtras;
+      commitExtras=()=>{window.mbmSharedPhoneIO.commit(payload);if(after)after();};
+    }
     suppressStorageAutoPushUntil = Date.now() + 8000;
     try {
     const base = await syncBaseLoad();
@@ -38472,8 +38655,14 @@ initPaperworkSection();
           if (failed) notice('Could not restore every original record. Check storage and your last backup before syncing.');
         }
       } finally { mbmRestoringPhoneData = null; }
-      if (success) await syncBaseSave(theirsSnap);
+      if(success) await syncBaseSave(theirsSnap);
+      window.mbmPhoneReview?.draw();
     }
+    } catch(error) {
+      const msg='Sync paused. Check both copies for a conflicting record or a storage problem before retrying.';
+      if(statusEl) statusEl.textContent=msg;
+      notice(msg);
+      return false;
     } finally {
       suppressStorageAutoPushUntil = 0;
     }
@@ -38666,7 +38855,13 @@ initPaperworkSection();
           const it = tMap.get(tk);
           const lMs = Date.parse(String(lt.lastChanged || lt.updatedAt || '')) || 0;
           const iMs = Date.parse(String(it?.lastChanged || it?.updatedAt || '')) || 0;
-          if (!it || (lMs > 0 && lMs > iMs)) tMap.set(tk, lt);
+          let chosen=(!it || (lMs>0 && lMs>iMs))?lt:it;
+          if(it && lt.id && it.id===lt.id && (it.evidenceLog||lt.evidenceLog)){
+            if(it.title && lt.title && it.title!==lt.title && (it.evidenceLog?.length||lt.evidenceLog?.length))
+              throw Error('Check both versions of the target before syncing.');
+            chosen={...chosen,evidenceLog:mbmPhoneReview.combine(lt.evidenceLog||[],it.evidenceLog||[])};
+          }
+          tMap.set(tk,chosen);
         });
         mergedPupils[pn] = { ...incP, ...locP, targets: Array.from(tMap.values()) };
       });
@@ -38835,38 +39030,61 @@ initPaperworkSection();
       : read('mbm_reg_attendance_v1', null);
     if ((localRegAttBefore && typeof localRegAttBefore === 'object') || (incRegAtt && typeof incRegAtt === 'object')) {
       const mergedDays = {};
-      const applyDayMap = srcDays => {
-        if (!srcDays || typeof srcDays !== 'object' || Array.isArray(srcDays)) return;
-        Object.entries(srcDays).forEach(([dIso, pMap]) => {
-          if (!/^\d{4}-\d{2}-\d{2}$/.test(dIso) || !pMap || typeof pMap !== 'object' || Array.isArray(pMap)) return;
-          mergedDays[dIso] = mergedDays[dIso] || {};
-          Object.entries(pMap).forEach(([pn, rec]) => {
-            if (!(+pn >= 1 && +pn <= 20) || !rec || typeof rec !== 'object') return;
-            const ex = mergedDays[dIso][String(+pn)];
-            if (!ex || tsMs(rec) >= tsMs(ex)) mergedDays[dIso][String(+pn)] = rec;
-          });
-        });
+      function mergeDay(a,b){
+        if(!a)return b;
+        const [old,now]=tsMs(b)>=tsMs(a)?[a,b]:[b,a];
+        for(const r of [old,now]){
+          if([r.periods,r.periodMeta].some(v=>v!=null&&!mbmIsPlainObj(v))||
+             [r.periodsOut,r.events].some(v=>v!=null&&!Array.isArray(v)))throw Error('Check the register day.');
+        }
+        const result={...old,...now};
+        for(const k of ['note','am','pm','arrivedAt','leftAt'])if(!now[k]&&old[k])result[k]=old[k];
+        if(old.note && now.note && old.note!==now.note && ![old.note,now.note].some(x=>x===redactPublic(String(old.note),buildRoster())&&x===redactPublic(String(now.note),buildRoster())))
+          throw Error('Check conflicting register notes.');
+        const periods={...old.periods,...now.periods}, meta={...old.periodMeta,...now.periodMeta};
+        const out=new Set((old.periodsOut||[]).map(Number));
+        for(const k of new Set([...Object.keys(now.periods||{}),...Object.keys(now.periodMeta||{})])){
+          const prev=old.periods?.[k], curr=now.periods?.[k];
+          if(tsMs(old)===tsMs(now)&&((prev&&curr&&prev!==curr)||
+             (old.periodMeta?.[k]?.status && now.periodMeta?.[k]?.status && old.periodMeta[k].status!==now.periodMeta[k].status)))
+            throw Error('Check the period mark.');
+          if(curr&&prev!==curr&&!now.periodMeta?.[k])delete meta[k];
+          if(now.periodMeta?.[k]&&!curr&&old.periodMeta?.[k]?.status!==now.periodMeta[k].status)delete periods[k];
+          if(now.periodMeta?.[k]?.status==='IN'||curr==='/'||curr==='\\')out.delete(+k);
+        }
+        for(const k of now.periodsOut||[])out.add(+k);
+        if(Object.keys(periods).length)result.periods=periods;
+        if(Object.keys(meta).length)result.periodMeta=meta;
+        if(old.periodsOut||now.periodsOut)result.periodsOut=[...out].sort((l,r)=>l-r);
+        if(old.events||now.events){
+          const events=new Map();
+          for(const e of [...(old.events||[]),...(now.events||[])])events.set(JSON.stringify(e,Object.keys(e).sort()),e);
+          result.events=[...events.values()];
+        }
+        return result;
+      }
+      const applyDayMap=days=>{
+        if(days==null)return;
+        if(!mbmIsPlainObj(days))throw Error('Check register dates.');
+        for(const [iso,pMap] of Object.entries(days)){
+          if(!/^\d{4}-\d{2}-\d{2}$/.test(iso)||!mbmIsPlainObj(pMap))throw Error('Check register date.');
+          const day=mergedDays[iso]||(mergedDays[iso]={});
+          for(const [pn,r] of Object.entries(pMap)){
+            if(!/^(?:[1-9]|1[0-9]|20)$/.test(pn)||!mbmIsPlainObj(r))throw Error('Check register pupil.');
+            day[pn]=mergeDay(day[pn],r);
+          }
+        }
       };
+      applyDayMap(backupObj?.data?.regAttendance?.days);
       applyDayMap(incRegAtt?.days);
       applyDayMap(localRegAttBefore?.days);
-      // Let newer incoming records win over older local records too
-      if (incRegAtt?.days && typeof incRegAtt.days === 'object') {
-        Object.entries(incRegAtt.days).forEach(([dIso, pMap]) => {
-          if (!mergedDays[dIso] || !pMap || typeof pMap !== 'object') return;
-          Object.entries(pMap).forEach(([pn, rec]) => {
-            if (!(+pn >= 1 && +pn <= 20) || !rec || typeof rec !== 'object') return;
-            const ex = mergedDays[dIso][String(+pn)];
-            if (!ex || tsMs(rec) >= tsMs(ex)) mergedDays[dIso][String(+pn)] = rec;
-          });
-        });
-      }
       const nextCfg = {
         closeTime: '09:40',
         autoApplyToday: true,
         ...(incRegAtt?.cfg || {}),
         ...(localRegAttBefore?.cfg || {})
       };
-      write('mbm_reg_attendance_v1', { version: 1, cfg: nextCfg, days: mergedDays });
+      write('mbm_reg_attendance_v1', { ...incRegAtt,...localRegAttBefore,version: 1, cfg: nextCfg, days: mergedDays });
     }
 
     const writerInfo = detectIncomingSyncWriter(data, lastVerifiedSyncOrigin);
@@ -45723,7 +45941,7 @@ initPaperworkSection();
     }
     const cleanEvents = [];
     if (Array.isArray(rec.events)) {
-      rec.events.slice(-20).forEach(ev => {
+      rec.events.forEach(ev => {
         if (!ev || typeof ev !== 'object') return;
         const st = validCats.has(ev.status) ? ev.status : '';
         if (!st) return;
@@ -64578,7 +64796,8 @@ function pfSchoolRead(db){
 
   function captureUnknownFields(parsed){
     if (!parsed || typeof parsed !== 'object') return;
-    var pt = readJson(PASSTHROUGH_KEY, { root: {}, data: {}, extra: {} });
+    var pt = JSON.parse(localStorage.getItem(PASSTHROUGH_KEY)||'{"root":{},"data":{},"extra":{}}');
+    if(!mbmIsPlainObj(pt)||[pt.root,pt.data,pt.extra].some(v=>v!=null&&!mbmIsPlainObj(v)))throw Error('Check the stored sync data.');
     pt.root = pt.root || {};
     pt.data = pt.data || {};
     pt.extra = pt.extra || {};
@@ -64589,13 +64808,15 @@ function pfSchoolRead(db){
     var bData = parsed.backup && parsed.backup.data;
     if (bData && typeof bData === 'object') {
       Object.keys(bData).forEach(function(k){
-        if (!KNOWN_DATA_KEYS[k]) pt.data[k] = bData[k];
+        if(k==='oneGoodObservations' && bData[k]!=null)pt.data[k]=mbmPhoneReview.combine(pt.data[k]??[],bData[k]);
+        else if(k!=='oneGoodObservations'&&!KNOWN_DATA_KEYS[k])pt.data[k]=bData[k];
       });
     }
     var ex = parsed.aaaExtra;
     if (ex && typeof ex === 'object') {
       Object.keys(ex).forEach(function(k){
-        if (!KNOWN_EXTRA_KEYS[k]) pt.extra[k] = ex[k];
+        if(k==='targetEvidence' && ex[k]!=null)pt.extra[k]=mbmPhoneReview.combine(pt.extra[k]??[],ex[k]);
+        else if(k!=='targetEvidence'&&!KNOWN_EXTRA_KEYS[k])pt.extra[k]=ex[k];
       });
     }
     writeJsonRaw(PASSTHROUGH_KEY, pt);
@@ -64617,7 +64838,7 @@ function pfSchoolRead(db){
     });
     var merged = Object.keys(byId).map(function(id){ return byId[id]; });
     merged.sort(function(a, b){ return String(a.ts || '').localeCompare(String(b.ts || '')); });
-    if (merged.length > MAX_JOURNAL_ENTRIES) merged = merged.slice(merged.length - MAX_JOURNAL_ENTRIES);
+    // Retain the verified change history. Failed storage writes roll back the import.
     if (fresh.length) writeJsonRaw(JOURNAL_KEY, merged);
     return fresh;
   }
@@ -64659,7 +64880,7 @@ function pfSchoolRead(db){
           device: 'web_browser', entity: 'tally', key: key, uid: value.uid, op: 'upsert', value: value });
       });
       if (additions.length) rawSetItem.call(localStorage, JOURNAL_KEY,
-        JSON.stringify(cur.concat(additions).slice(-MAX_JOURNAL_ENTRIES)));
+        JSON.stringify(cur.concat(additions)));
       journalPending.clear();
       if (retry) retry.remove();
       return true;
@@ -64732,53 +64953,37 @@ function pfSchoolRead(db){
   function wrapApkBridge(){
     var bridge = window.__mbmApkBridge;
     if (!bridge || bridge.__engineRoomWrapped) return;
-    var origImport = bridge.importLiveJson.bind(bridge);
-    var origExport = bridge.exportLiveJson.bind(bridge);
 
-    bridge.importLiveJson = async function(rawJsonText, explicitPass){
-      var parsed = null;
-      try { parsed = mbmSafeJsonParse(String(rawJsonText || '')); } catch (e) {}
-      if (parsed && typeof parsed === 'object' && parsed.schema !== 'mbm_encrypted_envelope_v1') {
-        var minReader = parseInt(parsed.minReaderVersion || '1', 10) || 1;
-        if (minReader > SCHEMA_VER) {
-          schemaWriteBlockedReason = 'Newer sync file version (' + minReader + ') detected — refresh My tools before pushing.';
-          var stEl = document.getElementById('mbmDriveLiveMeta');
-          if (stEl) stEl.textContent = schemaWriteBlockedReason;
+    // Run once for every entry point, including linked files and encrypted snapshots.
+    const exports = new WeakSet();
+    window.mbmSharedPhoneIO = Object.freeze({
+      mark(payload){ exports.add(payload); return payload; },
+      allowed(payload) {
+        if ((parseInt(payload.minReaderVersion||1,10)||1)>SCHEMA_VER) {
+          schemaWriteBlockedReason='A newer My Tools version is needed before sending changes.';
           return false;
         }
-      }
-      var plain = parsed && typeof parsed === 'object' && parsed.schema !== 'mbm_encrypted_envelope_v1';
-      // Run only after validation and merge, inside the same rollback scope as the original marks.
-      var res = await origImport(rawJsonText, explicitPass, plain ? function(){
+        return true;
+      },
+      commit(parsed){
         captureUnknownFields(parsed);
-        if (Array.isArray(parsed.syncJournal)) {
-          var fresh = mergeJournalEntries(parsed.syncJournal);
-          applyJournalToLocalTallies(fresh);
-        }
-      } : null);
-      if (res !== true) return res;
-      if (plain) {
-        schemaWriteBlockedReason = '';
-        if (parsed.driveServerTime) lastDriveServerIso = String(parsed.driveServerTime);
-      }
-      ensureTallyUids();
-      return true;
-    };
-
-    bridge.exportLiveJson = async function(explicitPass){
-      if (schemaWriteBlockedReason) {
-        throw new Error(schemaWriteBlockedReason);
-      }
-      if (!flushLocalJournal()) throw new Error('Retry the sync log before exporting.');
-      ensureTallyUids();
-      var baseText = await origExport(explicitPass);
-      var parsed = null;
-      try { parsed = JSON.parse(baseText); } catch (e) { return baseText; }
-      // If encrypted envelope, leave intact (already authenticated AES-256-GCM)
-      if (!parsed || parsed.schema === 'mbm_encrypted_envelope_v1') return baseText;
-
-      var pt = readJson(PASSTHROUGH_KEY, { root: {}, data: {}, extra: {} });
-      var journal = readJson(JOURNAL_KEY, []);
+        if(parsed.syncJournal!=null&&!Array.isArray(parsed.syncJournal))throw Error('Check the sync log.');
+        if(Array.isArray(parsed.syncJournal))applyJournalToLocalTallies(mergeJournalEntries(parsed.syncJournal));
+        ensureTallyUids();
+        schemaWriteBlockedReason='';
+        lastDriveServerIso=String(parsed.driveServerTime||'');
+      },
+      prepare(){
+        if(schemaWriteBlockedReason)throw Error(schemaWriteBlockedReason);
+        if(!flushLocalJournal())throw Error('Retry the sync log before exporting.');
+        ensureTallyUids();
+      },
+      async enrich(parsed){
+        if(!exports.has(parsed))return;
+              var pt=JSON.parse(localStorage.getItem(PASSTHROUGH_KEY)||'{"root":{},"data":{},"extra":{}}');
+      if(!mbmIsPlainObj(pt)||[pt.root,pt.data,pt.extra].some(v=>v!=null&&!mbmIsPlainObj(v)))throw Error('Check the stored sync data.');
+      var journal=JSON.parse(localStorage.getItem(JOURNAL_KEY)||'[]');
+      if(!Array.isArray(journal))throw Error('Check the stored sync log.');
 
       // Re-attach preserved unknown fields without clobbering known live fields
       if (pt.data && parsed.backup && parsed.backup.data) {
@@ -64808,11 +65013,10 @@ function pfSchoolRead(db){
         delete parsed.backup.integritySha256;
         parsed.backup.integritySha256 = await sha256Hex(JSON.stringify(parsed.backup.data));
       }
-      parsed.integritySha256 = await sha256Hex(JSON.stringify(parsed));
-      return JSON.stringify(parsed);
-    };
 
-    bridge.__engineRoomWrapped = true;
+      }
+    });
+        bridge.__engineRoomWrapped = true;
   }
 
   wrapApkBridge();
