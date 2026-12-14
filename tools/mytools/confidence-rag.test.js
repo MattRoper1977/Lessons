@@ -27,6 +27,12 @@ let fails = 0; const check = (n, g, w) => { const ok = JSON.stringify(g) === JSO
     return null;
   });
   check('found two lessons of one subject for one group', !!pair, true);
+  // The last week of term is off-timetable by default (no last-lesson flags there); mark both slots as the usual lesson.
+  await p.evaluate(pr => {
+    const st = JSON.parse(localStorage.getItem('mbm_slot_overrides_v1') || '{}'), tc = termCfg.termCode || 'A2';
+    pr.forEach(at => { const d = new Date(at.y, at.m, at.d, 12); st[tc + '|W' + schoolWeek(d) + '|' + DAYS[(d.getDay() + 6) % 7] + '|P' + at.p] = { mode: 'normal', note: '', updatedAt: new Date().toISOString() }; });
+    localStorage.setItem('mbm_slot_overrides_v1', JSON.stringify(st));
+  }, pair);
   const go = async at => { const [hh, mm] = at.t.split(':').map(Number); await p.clock.setFixedTime(new Date(at.y, at.m, at.d, hh, mm + 2)); await p.reload(); await p.waitForTimeout(700); };
   await go(pair[0]);
   const r1 = await p.evaluate(async () => {
@@ -58,9 +64,30 @@ let fails = 0; const check = (n, g, w) => { const ok = JSON.stringify(g) === JSO
     return v === undefined;
   }, r1.ns[2]);
   check('second tap clears', cleared, true);
+  // In the last week of term both test slots plan the same lesson code; give the first one its own code so the
+  // next lesson is a new lesson, not a re-run (the re-run case is checked separately below).
+  await p.evaluate(() => { const st = JSON.parse(localStorage.getItem('mbm_confidence_v1')); Object.values(st.lessons)[0].code = 'TEST_EARLIER_LESSON'; localStorage.setItem('mbm_confidence_v1', JSON.stringify(st)); });
 
   // Next lesson of that subject: the red is flagged with a way to record the action
   await go(pair[1]);
+  // Same rule as the one Arrival check: nothing for a pupil out of the room now, nothing when the lesson runs again.
+  const rule = await p.evaluate(n => {
+    const sl = currentActiveSlot(new Date()).slot, eff = sl.path === 'ALL' ? sharedPath : sl.path;
+    const has = () => { aaaRenderNextUpStrip(); return !!document.querySelector('#aaaSinceLastList [data-since-kind="rag"]'); };
+    const shown = has();
+    setBriefPupilTally(sl, eff, n, 'absent', undefined, true, false);
+    const absentHidden = !has();
+    setBriefPupilTally(sl, eff, n, '', undefined, true, false);
+    const real = window.c1SlotTaughtInfo, prevCode = window.__mbmRag.prevFor(sl, eff).rec.code;
+    window.c1SlotTaughtInfo = (...a) => ({ ...real(...a), taughtCode: prevCode });
+    const rerunHidden = !has();
+    window.c1SlotTaughtInfo = real;
+    return { shown, absentHidden, rerunHidden, back: has() };
+  }, r1.ns[0]);
+  check('red shows at the previous matching lesson', rule.shown, true);
+  check('no red flag for a pupil not in the room now', rule.absentHidden, true);
+  check('no red flag when this lesson runs the same lesson again', rule.rerunHidden, true);
+  check('flag back once those clear', rule.back, true);
   const offTT = await p.evaluate(() => {
     const real = window.mbmOffTimetableSlot;
     window.mbmOffTimetableSlot = () => true; aaaRenderNextUpStrip();
@@ -80,7 +107,7 @@ let fails = 0; const check = (n, g, w) => { const ok = JSON.stringify(g) === JSO
     const rec = Object.values(JSON.parse(localStorage.getItem('mbm_confidence_v1')).lessons)[0];
     return { t, chips, after: li2 ? li2.textContent : '', action: rec.action, actionAt: !!rec.actionAt };
   });
-  check('reds flagged at the next lesson', /Felt red at the last confidence check \(.+ P\d\): /.test(r2.t) && /1 amber too/.test(r2.t) && /No action recorded yet/.test(r2.t), true);
+  check('reds flagged at the next lesson', /Felt red at the end of last lesson \(.+ P\d\): /.test(r2.t) && /1 amber too/.test(r2.t) && /No action recorded yet/.test(r2.t), true);
   check('action chips offered', r2.chips >= 4, true);
   check('chip records the action on last lesson', [r2.action, r2.actionAt], ['Recap at next Arrival', true]);
   check('flag then shows the action taken', /Action taken: Recap at next Arrival\./.test(r2.after), true);

@@ -26107,14 +26107,20 @@ initPaperworkSection();
       '. Afterwards, ask them:', act: 'voice', btn: '' }));
     // Release 28: reds from the last confidence check, with the action taken (or a quick way to record one).
     // Off-timetable slot: last lesson's check does not apply here; it waits for the next usual lesson.
+    // Same rule as the Arrival check: the previous matching lesson only; nothing when this lesson runs it again;
+    // only pupils in the room now and not on planned time out.
     const ragPrev = offTT ? null : ragPrevFor(s, effPath);
-    if (ragPrev) {
-      const rr = ragPrev.rec, reds = Object.entries(rr.rag).filter(([, v]) => v === 'R').map(([n]) => +n).sort((a, b) => a - b);
+    let ragRerun = false;
+    if (ragPrev && ragPrev.rec.code) { try { ragRerun = c1SlotTaughtInfo(s, effPath, read(KEYS.qcQueue, {}) || {}, read(KEYS.tally, {}) || {}).taughtCode === ragPrev.rec.code; } catch (e) { ragRerun = false; } }
+    if (ragPrev && !ragRerun) {
+      const ragTal = read(KEYS.tally, {}) || {}, ragTr = ensureTrackerStateReadOnly(roster);
+      const ragHere = n => { try { return !isPupilAbsentInSlot(n, s.w, s.day, s.p, ragTal, ragTr, roster) && !(typeof mbmPlannedTime === 'function' && mbmPlannedTime(s, n, effPath)); } catch (e) { return true; } };
+      const rr = ragPrev.rec, reds = Object.entries(rr.rag).filter(([n, v]) => v === 'R' && ragHere(+n)).map(([n]) => +n).sort((a, b) => a - b);
       const ambers = Object.values(rr.rag).filter(v => v === 'A').length;
       const ragWhen = (naDateWords(rr.iso) || rr.iso || '') + ' P' + rr.p;
       const shieldOn = document.documentElement.dataset.privacyShield === 'on';
       const actShown = rr.action && (!shieldOn || ragActionList().includes(rr.action)) ? rr.action : 'recorded (hidden while the screen is shielded)';
-      if (reds.length) items.push({ rank: 9.6, kind: 'rag', who: reds, rag: ragPrev, title: 'Felt red at the last confidence check (' + ragWhen + '): ' + tag(reds), why: (ambers ? (ambers + ' amber too. ') : '') + (rr.action ? ('Action taken: ' + actShown + '.') : 'No action recorded yet. Tap what you are doing:'), act: rr.action ? 'brief' : 'rag', btn: 'Room brief' });
+      if (reds.length) items.push({ rank: 9.6, kind: 'rag', who: reds, rag: ragPrev, title: 'Felt red at the end of last lesson (' + ragWhen + '): ' + tag(reds), why: (ambers ? (ambers + ' amber too. ') : '') + (rr.action ? ('Action taken: ' + actShown + '.') : 'No action recorded yet. Tap what you are doing:'), act: rr.action ? 'brief' : 'rag', btn: 'Room brief' });
     }
     // Release 25: what the TA saw against the shared success picture becomes the next teaching point.
     try {
@@ -27864,16 +27870,26 @@ initPaperworkSection();
     Object.values((rec && rec.rag) || {}).forEach(v => { if (Object.hasOwn(c, v)) c[v]++; });
     return c;
   }
-  // The latest earlier confidence check for this group and subject (any earlier date, or earlier today).
+  // The previous timetabled lesson for this group and subject this term, skipping slots that did not run as the
+  // usual lesson (off timetable, collapsed, moved). Same rule as the one Arrival check.
+  function ragPrevMatchSlot(s, eff){
+    const ov = (w, d, p) => { try { return window.aaaHooks?.resolveSlotOverride?.(w, d, p) || null; } catch (e) { return null; } };
+    for (let w = +s.w; w >= 1; w--) {
+      for (let di = (w === +s.w ? DAYS.indexOf(s.day) : DAYS.length - 1); di >= 0; di--) {
+        const day = DAYS[di];
+        const cands = slotsOnDay(w, day, times).filter(x => (x.path === eff || x.path === 'ALL') && x.subject === s.subject && !(w === +s.w && day === s.day && x.p >= +s.p)).sort((a, b) => b.p - a.p);
+        for (const x of cands) if (!ov(w, day, x.p)) return x;
+      }
+    }
+    return null;
+  }
+  // The confidence check from that lesson, if one was done.
   function ragPrevFor(s, eff){
-    const curIso = dateISO(lessonDate(s.w, s.day)), curKey = curIso + '|' + s.p;
-    let best = null, bestKey = '';
-    Object.entries(ragRead().lessons).forEach(([id, r]) => {
-      if (!r || r.path !== eff || r.subj !== s.subject || !r.rag || !Object.keys(r.rag).length) return;
-      const k = String(r.iso || '') + '|' + r.p;
-      if (k < curKey && k > bestKey) { bestKey = k; best = { id, rec: r }; }
-    });
-    return best;
+    const prev = ragPrevMatchSlot(s, eff);
+    if (!prev) return null;
+    const id = ragId(prev, eff), r = ragRead().lessons[id];
+    if (!r || r.path !== eff || r.subj !== s.subject || !r.rag || !Object.keys(r.rag).length) return null;
+    return { id, rec: r };
   }
   function ragActionPicker(onPick, current){
     const wrap = el('span', { class: 'rag-actions', role: 'group', 'aria-label': 'Action taken' });
