@@ -6657,7 +6657,7 @@ mbmApplyTermData();
 var MBM_TERM_ARCHIVE_KEY = 'mbm_term_archive_v1';
 var MBM_TERM_NAMES = { A1: 'Autumn 1', A2: 'Autumn 2', S1: 'Spring 1', S2: 'Spring 2', SU1: 'Summer 1', SU2: 'Summer 2' };
 var MBM_TERM_ORDER = ['A2', 'S1'];
-var MBM_TERM_LEAVE = ['mbm_arrival_slots_v1', 'mbm_teaching_day_v1', 'mbm_workload_mode_v1', 'mbm_term_archive_v1', 'mbm_adaptive_v1', 'mbm_proof_v1', 'mbm_monday_actions_v1', 'mbm_pupil_voice_actions_v1', 'mbm_starter_print_v1',
+var MBM_TERM_LEAVE = ['mbm_arrival_slots_v1', 'mbm_teaching_day_v1', 'mbm_workload_mode_v1','mbm_term_archive_v1', 'mbm_adaptive_v1', 'mbm_proof_v1', 'mbm_monday_actions_v1', 'mbm_pupil_voice_actions_v1', 'mbm_starter_print_v1',
   'mbm_team_handover_v2', 'mbm_evidence_receipts_v1', 'mbm_sync_journal_v1', 'mbm_txn_journal_v1', 'mbm_sync_state_v1', 'mbm_term_config_v1', 'mbm_local_ai_keys_v1'];
 var MBM_WEEK_KEY = /^\d{1,2}\|(?:Monday|Tuesday|Wednesday|Thursday|Friday|BUILD|GROW|LAUNCH|ALL)\|/;
 function mbmTermPlain(v){ return !!v && typeof v === 'object' && !Array.isArray(v); }
@@ -16033,7 +16033,7 @@ window.aaaRestoreSafeBackupObject = function(parsed, statusEl = $('backupStatus'
     return false;
   }
   const d = parsed.data;
-  const affectedSections = []; 
+  const affectedSections = [];
   if(tdClean('mbm_arrival_slots_v1',d.regularSlots))affectedSections.push('regular timetable');
   if(tdClean('mbm_teaching_day_v1',d.teachingDay))affectedSections.push('return plans and evidence links');
   if (validTimes(d.times)) affectedSections.push('period times');
@@ -38010,7 +38010,7 @@ initPaperworkSection();
   const SYNC_BASE_IDB_KEY = 'mbm_sync_base_v1';
   const SYNC_STATE_KEY = 'mbm_sync_state_v1';
   const isTeamDeviceKey=k=>typeof k==='string'&&k.startsWith('mbm_next_prep_v1.');
-  const SYNC_DEVICE_ONLY = new Set(['mbm_teaching_day_v1', 'mbm_arrival_slots_v1', 'mbm_workload_mode_v1', 
+  const SYNC_DEVICE_ONLY = new Set(['mbm_teaching_day_v1', 'mbm_arrival_slots_v1', 'mbm_workload_mode_v1',
     'mbm_adaptive_v1', 'mbm_proof_v1', 'mbm_monday_actions_v1', 'mbm_pupil_voice_actions_v1', 'mbm_starter_print_v1',
     'mbm_team_handover_v2', 'mbm_evidence_receipts_v1',
     PHONE_SYNC_PREF_KEY, SYNC_PASS_DEVICE_KEY, SYNC_STATE_KEY, TXN_JOURNAL_KEY,
@@ -59040,7 +59040,7 @@ function pfSchoolRead(db){
   return {...d,targets,todayISO:dateISO(new Date())};
 }
 
-    const adLive=adSchool(); 
+    const adLive=adSchool();
     window.mbmTeachingHash=pfStamp;
     const liveDeskProof=pfStore(adLive,()=>pfSchoolRead(adLive)),deskSkills=createTransferSkills();
     window.mbmTeachingData=()=>{
@@ -70788,7 +70788,7 @@ function draw(note){
    if(!['Timetable','Prepare','Pupils','Tomorrow'].includes(phase))btn(foot,'Regular time out',()=>view('Timetable'));
 
    btn(foot,'History',()=>{const d=$('tdHistory');d.hidden=!d.hidden});
-   const hist=box(desk,'td-body');hist.id='tdHistory';hist.hidden=true;hist.style.display=''; 
+   const hist=box(desk,'td-body');hist.id='tdHistory';hist.hidden=true;hist.style.display='';
    text(hist,'This visit · Undo the newest change first. Register and Evidence Detective keep their own undo controls.');
    for(const u of undo.slice().reverse())text(hist,u.title);
    if(keep)for(const d of desk.querySelectorAll('details'))if(oldOpen.has(keyFor(d)))d.open=true;
