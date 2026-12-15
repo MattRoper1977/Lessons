@@ -8,7 +8,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,7 +28,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: MattRoper1977/mattroper1977.github.io
-          ref: 86d3752bc871e63f8b910c641dc75ee3d398ce8b
+          ref: ad5ed82b4e4c578018f17abffe6080c4a8a5ee7e
           path: .test-site
           sparse-checkout: tools/lesson-storage
           persist-credentials: false
@@ -52,15 +52,21 @@ jobs:
           root=Path('downloads')
           check_http(LOCAL,inventory(root),root)
           PY
-      - name: Check the current education domain provider
-        if: always()
+      - name: Rehearse verifying the download ZIP with the offline recovery tool
         run: |
+          set -euo pipefail
+          git archive --format=zip -0 --prefix=Lessons-release/ --output="$RUNNER_TEMP/lessons.zip" HEAD downloads
           python - <<'PY'
-          import json, urllib.request
-          try:
-              q = 'https://dns.google/resolve?name=madebymatt.uk&type=NS'
-              with urllib.request.urlopen(q, timeout=12) as resp:
-                  print('Education nameservers', [r['data'] for r in json.load(resp).get('Answer', []) if r.get('type')==2])
-          except (OSError, ValueError):
-              print('Education DNS check unavailable')
+          import subprocess
+          from pathlib import Path
+          rows=[]
+          for record in subprocess.check_output(['git','ls-tree','-rlz','HEAD','downloads']).split(b'\x00'):
+              if not record:continue
+              meta,name=record.decode().split('\t',1)
+              _,_,oid,n=meta.split()
+              rows.append((name.removeprefix('downloads/'),n,oid))
+          Path('checks/downloads.tsv').write_text(''.join(f'{n}\t{oid}\t{p}\n' for p,n,oid in sorted(rows)),encoding='utf-8')
           PY
+          python checks/check_backup.py "$RUNNER_TEMP/lessons.zip"
+      - name: Compare the initial store with the original public downloads over HTTPS
+        run: python checks/baseline.py
