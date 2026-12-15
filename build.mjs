@@ -45,7 +45,7 @@ export function build(root, target, expected={tree:RELEASE,count:5086,bytes:1035
     }
     return git('tree',Buffer.concat(tree));
   }
-  const tree=walk('');
+  const tree=walk('').toString('hex');
   ASSERT(tree===expected.tree && seen.size===expected.count && total===expected.bytes,'Download tree, count or lengths differ from approved snapshot: '+tree);
   ASSERT(parts.size<=20000,'Review the hosting plan before adding more assets');
   const manifest={tree,source:SOURCE,chunk:CHUNK,count:seen.size,bytes:total,routes};
