@@ -1,12 +1,13 @@
-name: Read-only DNS and website check for the education domain
+name: Check live DNS, the classroom pages and the original lesson downloads
 on:
   push:
     branches: [check-service-records-745f3d13]
-permissions: {}
+permissions:
+  contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 30
     steps:
       - name: Install DNS client for the public resolver checks
         run: python3 -m pip install --quiet 'dnspython[doh]==2.8.0'
@@ -36,10 +37,16 @@ jobs:
                   for v in r:
                       values.append(b''.join(v.strings).decode() if t=='TXT' else ' '.join(v.to_text().lower().rstrip('.').split()))
               return sorted(values)
+          web_record=expected.pop('madebymatt.uk. A')
           def check_dns(server):
               provider=server.split('/')[2]
               ns=lookup(server,dom,'NS')
               summary(provider+' reports '+', '.join(ns))
+              assert ns==['john.ns.cloudflare.com','summer.ns.cloudflare.com']
+              addresses=lookup(server,dom,'A')
+              assert addresses
+              is_origin=sha256('\n'.join(addresses).encode()).hexdigest()==web_record
+              summary(provider+' answers for the site '+('original origin (cached)' if is_origin else 'changed to proxy')+' with '+str(len(addresses))+' A records.')
               changed=[]
               for key,wanted in expected.items():
                   name,t=key.split()
@@ -51,6 +58,8 @@ jobs:
               payload=response.read(3653181+1)
           assert len(payload)==3653181 and sha1(b'blob 3653181\0'+payload).hexdigest()=='f4f68adbbe8d852016f5f5536b617ce4ffcc02bf'
           published=json.loads(payload)['trees']['education-lessons']
+          seen_edge=[]
+          seen_store=[]
           def web(name):
               key=name.partition('?')[0]
               if not key or key.endswith('/'): key+='index.html'
@@ -61,6 +70,8 @@ jobs:
               with urlopen(req,timeout=45) as r:
                   body=r.read(16000000)
                   if r.status!=200 or r.geturl()!=url or not body:raise ValueError('HTTP check failed '+name)
+                  if r.headers.get('CF-Ray'): seen_edge.append(key)
+                  if r.headers.get('X-MBM-Store')=='87e6de2a582906be18dcef2738555de2ac24809d': seen_store.append(key)
                   same=sha256(body).hexdigest() in allowed
                   if not same: print('Served bytes differ from approved publication',name,flush=True)
                   return same
@@ -72,5 +83,31 @@ jobs:
           summary('The home page passed HTTPS verification.')
           with ThreadPoolExecutor(max_workers=2) as pool:
               records=list(pool.map(check_dns,['https://dns.google/dns-query','https://cloudflare-dns.com/dns-query']))
-          if not all(records) or not all(statuses): raise ValueError('Review differences before changing any route')
+          summary('Responses through the web proxy '+str(len(seen_edge))+'. Responses from the new store '+str(len(seen_store))+'.')
+          if not all(records) or not all(statuses): raise ValueError('Review published pages or DNS')
+          if len(seen_edge)!=30 or len(seen_store)!=3: raise ValueError('This resolver has not reached the new route for all addresses yet')
           PYTHON
+      - name: Read the verified download release
+        uses: actions/checkout@v4
+        with:
+          ref: 74664dfeba8bc6017240bec394bf9afdd5fafaa8
+          path: Store
+          persist-credentials: false
+      - name: Read the approved HTTP verifier
+        uses: actions/checkout@v4
+        with:
+          repository: MattRoper1977/mattroper1977.github.io
+          ref: ad5ed82b4e4c578018f17abffe6080c4a8a5ee7e
+          path: Site
+          sparse-checkout: tools/lesson-storage
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify every live file, its type and SHA-256, plus range, HEAD and conditional responses
+        run: |
+          set -euo pipefail
+          echo 'af9e21eb335d6f21d49bbef485ebea54a3a522b3856e83f4fd2f26163e68fb20  Site/tools/lesson-storage/store.py' | sha256sum -c -
+          node Store/build.mjs
+          python3 -I Site/tools/lesson-storage/store.py --store Store --origin https://madebymatt.uk | tee "$RUNNER_TEMP/verification.log"
+          grep 'HTTP PASS' "$RUNNER_TEMP/verification.log" >> "$GITHUB_STEP_SUMMARY"
