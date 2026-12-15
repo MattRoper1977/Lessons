@@ -1,12 +1,13 @@
-name: Record original HTML digests for the classroom and homepage
+name: Check live DNS, the classroom pages and the original lesson downloads
 on:
   push:
     branches: [check-service-records-745f3d13]
-permissions: {}
+permissions:
+  contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 30
     steps:
       - name: Install DNS client for the public resolver checks
         run: python3 -m pip install --quiet 'dnspython[doh]==2.8.0'
@@ -36,10 +37,16 @@ jobs:
                   for v in r:
                       values.append(b''.join(v.strings).decode() if t=='TXT' else ' '.join(v.to_text().lower().rstrip('.').split()))
               return sorted(values)
+          web_record=expected.pop('madebymatt.uk. A')
           def check_dns(server):
               provider=server.split('/')[2]
               ns=lookup(server,dom,'NS')
               summary(provider+' reports '+', '.join(ns))
+              assert ns==['john.ns.cloudflare.com','summer.ns.cloudflare.com']
+              addresses=lookup(server,dom,'A')
+              assert addresses
+              is_origin=sha256('\n'.join(addresses).encode()).hexdigest()==web_record
+              summary(provider+' answers for the site '+('original origin (cached)' if is_origin else 'changed to proxy')+' with '+str(len(addresses))+' A records.')
               changed=[]
               for key,wanted in expected.items():
                   name,t=key.split()
@@ -53,29 +60,37 @@ jobs:
           published=json.loads(payload)['trees']['education-lessons']
 
           import re
-          def signatures(body):
-              return dict(
-                  n=len(body), sha=sha256(body).hexdigest(),
-                  email=len(re.findall(rb'[\w.+-]+@[\w-]+\.[a-zA-Z]{2,}',body)),
-                  polyfill=body.count(b'polyfill.io'),
-                  scripts=len(re.findall(rb'<script\b',body,re.I)),
-                  cf=body.count(b'cdn-cgi/'), http=body.count(b'http://'),
-                  beacon=body.count(b'cloudflareinsights.com'),
-              )
+          baseline={'Humanities/Teaching_Packs/': [27768, '71a948714938a4519c86206fc79a9e1123f910092441de25128c6b04bb43bb81', 5], '': [19849, 'fa2735a9a45bf0464a9c1801be7629ab89dcec683a27b024479ea93ad7dd51a3', 10], 'Science/Teaching_Packs/': [75424, '6d56f27b89f69719e3a6e536b32fc7053526d74a3ba76a8953058dfaacc76485', 6], 'Careers/Teaching_Packs/': [17294, 'e2f67249bc6eb1f855ee861f79ea874ff4efe0bdf257ccdc8e7722b49cd686b8', 5], 'Teaching_Packs/': [8593, 'edaf8686d5a0ae72aa7eff679e0da1d783000b011d33cc9bef7b1666b4c7b806', 4], 'ICT/Teaching_Packs/': [17191, 'c4f534204f1484281fcb954e9aa555ff90fc2ea22835b9a975dece49ac3d4456', 5], 'DT_Textiles/Teaching_Packs/': [10374, 'dada300de2599df8cc8494467d3afadff10be3c46fc5084bf3cb65e650f8371d', 5], 'BUILD_ASDAN/FoodWise/Teaching_Packs/': [8488, '6b7a7c4a47910ca20c05934a5c4bfcf62deb99624991ff6ca49212d3b9cba6dc', 5], 'GROW_FoodWise/Teaching_Packs/': [6861, '05a53306356c52b498bcfeecedbbab351f10bbffc6cfc744ee62362edd15fde7', 5], 'Humanities/Teaching_Packs/web-slides.html': [13207, 'dbf557a41b4f58c0a1f8be9447bc082dea6251f6fa3c3ac9dff590659b5c7f04', 4], 'Science/Teaching_Packs/web-slides.html': [18683, '30af175ecbbe47845592db29a0b9879afa7641ca1348736735478ac146998a9c', 4], 'PSHE/Teaching_Packs/': [9402, 'eb0eb795305792bc2cce62c50e6499a7490f5021aea83514557af9f89defeee5', 5], 'BUILD_ASDAN/FoodWise/BUILD_FOOD_W1.html': [57805, '836810fb9d790df16aa138c9d4a4b144317063f41914279395ad876c05130036', 3], 'Careers/Teaching_Packs/BUILD/': [46731, '1808ea52e0604da07678246a2afa1edf53ef1000b2a8f4c18c0538c1f759400a', 1], 'subject.html?subject=science': [75954, 'd6ad63b050f7dd8ec3dc6049d538f130e5b9a009d898af6d8fffcb98c7186b55', 8], 'kits/class_tools/My_tools.html': [4422801, '8629f09b7cb4a806455eecae36d62e95e269e4f9d54257da820490126c7e677b', 29], '/': [50207, '0bd740a80c7827e4e2ce0d624bb03f0c75bbb485b255c18beb8df8a72f5145b2', 6]}
           headers={'Accept-Encoding':'identity','User-Agent':'MBM-site-migration-check/1.0'}
+          def check_page(name,body,head):
+              size,old,count=baseline[name]
+              if sha256(body).hexdigest()==old: return True
+              scripts=list(re.finditer(rb'<script\b[^>]*>.*?</script\s*>',body,re.I|re.S))
+              labels=[k for k in ['email-decode','email-protection','__cf_email__','cdn-cgi/','cf_chl','challenge-platform','cloudflareinsights','beacon.min.js','rocket-loader','speculationrules','cf-browser-verification','cfasync','cf-beacon','zaraz','cloudflare-static','fonts.cloudflare','cdn.jsdelivr.net','cdnjs.cloudflare.com'] if k.encode() in body]
+              inserted=[]
+              for m in scripts:
+                  if m.end()-m.start()==len(body)-size and sha256(body[:m.start()]+body[m.end():]).hexdigest()==old:
+                      inserted.append('one script before '+('end body' if body[m.end():].startswith(b'</body>') else str(m.start())))
+              label=(name or 'Lessons index')
+              print('DIAGNOSTIC',label,'length difference',len(body)-size,'script count difference',len(scripts)-count,'encoding',head.get('Content-Encoding','identity'),'features',labels,'exact if removed',inserted,flush=True)
+              return False
+          seen_edge=[]
+          seen_store=[]
           def web(name):
               key=name.partition('?')[0]
               if not key or key.endswith('/'): key+='index.html'
               digests=published[key]
               allowed=digests if isinstance(digests,list) else [digests]
               url='https://madebymatt.uk/Lessons/'+quote(name,safe='/?=')
-              req=Request(url,headers={'Accept-Encoding':'identity','User-Agent':'MBM-site-migration-check/1.0'})
+              req=Request(url,headers=headers)
               with urlopen(req,timeout=45) as r:
                   body=r.read(16000000)
                   if r.status!=200 or r.geturl()!=url or not body:raise ValueError('HTTP check failed '+name)
-                  if key.endswith('.html'):print('Baseline',json.dumps([name,signatures(body)],separators=(',',':')),flush=True)
+                  if r.headers.get('CF-Ray'): seen_edge.append(key)
+                  if r.headers.get('X-MBM-Store')=='87e6de2a582906be18dcef2738555de2ac24809d': seen_store.append(key)
                   same=sha256(body).hexdigest() in allowed
-                  if not same: print('Served bytes differ from approved publication',name,flush=True)
+                  if name in baseline: same=check_page(name,body,r.headers) and same
+                  if not same and name not in baseline:print('Served bytes differ from approved publication',name,flush=True)
                   return same
           with ThreadPoolExecutor(max_workers=3) as pool:
               statuses=list(pool.map(web,paths))
@@ -83,13 +98,40 @@ jobs:
           with urlopen(Request('https://madebymatt.uk/',headers=headers),timeout=25) as response:
               page=response.read(4000000)
               assert response.status==200 and page and response.geturl()=='https://madebymatt.uk/'
-              print('Baseline',json.dumps(['/',signatures(page)],separators=(',',':')),flush=True)
+              home_match=check_page('/',page,response.headers)
+              summary('The home page passed HTTPS verification. Exact match '+str(home_match)+'.')
           with urlopen(Request('https://www.madebymatt.uk/',headers=headers),timeout=25) as response:
-              expect=response.geturl()
-              assert response.status==200 and expect=='https://madebymatt.uk/' and response.read(4000000)==page
-              summary('The www homepage opens the same page at the root address.')
-          summary('The home page passed HTTPS verification.')
+              assert response.status==200 and response.geturl()=='https://madebymatt.uk/'
+              alias=sha256(response.read(4000000)).hexdigest()==baseline['/'][1]
+              summary('The www address still points to the HTTPS home page. Exact match '+str(alias)+'.')
+          statuses.extend([home_match,alias])
           with ThreadPoolExecutor(max_workers=2) as pool:
               records=list(pool.map(check_dns,['https://dns.google/dns-query','https://cloudflare-dns.com/dns-query']))
-          if not all(records) or not all(statuses): raise ValueError('Review differences before changing any route')
+          summary('Responses through the web proxy '+str(len(seen_edge))+'. Responses from the new store '+str(len(seen_store))+'.')
+          if not all(records) or not all(statuses): raise ValueError('Review published pages or DNS')
+          if len(seen_edge)!=30 or len(seen_store)!=3: raise ValueError('This resolver has not reached the new route for all addresses yet')
           PYTHON
+      - name: Read the verified download release
+        uses: actions/checkout@v4
+        with:
+          ref: 74664dfeba8bc6017240bec394bf9afdd5fafaa8
+          path: Store
+          persist-credentials: false
+      - name: Read the approved HTTP verifier
+        uses: actions/checkout@v4
+        with:
+          repository: MattRoper1977/mattroper1977.github.io
+          ref: ad5ed82b4e4c578018f17abffe6080c4a8a5ee7e
+          path: Site
+          sparse-checkout: tools/lesson-storage
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify every live file, its type and SHA-256, plus range, HEAD and conditional responses
+        run: |
+          set -euo pipefail
+          echo 'af9e21eb335d6f21d49bbef485ebea54a3a522b3856e83f4fd2f26163e68fb20  Site/tools/lesson-storage/store.py' | sha256sum -c -
+          node Store/build.mjs
+          python3 -I Site/tools/lesson-storage/store.py --store Store --origin https://madebymatt.uk | tee "$RUNNER_TEMP/verification.log"
+          grep 'HTTP PASS' "$RUNNER_TEMP/verification.log" >> "$GITHUB_STEP_SUMMARY"
