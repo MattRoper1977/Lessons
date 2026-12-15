@@ -1,72 +1,56 @@
-name: Verify independent Lessons downloads
+name: Check the public Lessons download store over HTTPS
 on:
   push:
-    branches: [downloads-20261215-745f3d13]
-  workflow_dispatch:
+    branches: [check-downloads-edge-745f3d13]
 permissions:
   contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 30
+    env:
+      ORIGIN: https://mbm-lesson-downloads.londonmatt1977.workers.dev
     steps:
-      - uses: actions/checkout@v4
+      - name: Read the exact published download objects
+        uses: actions/checkout@v4
         with:
+          ref: 74664dfeba8bc6017240bec394bf9afdd5fafaa8
+          path: Store
           persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Check the original tree and every served download
-        run: |
-          node build.mjs
-          node check.mjs
-      - name: Check the Worker bundle without deploying
-        env:
-          WRANGLER_SEND_METRICS: "false"
-        run: npx --yes wrangler@4.57.0 deploy --dry-run --outdir "$RUNNER_TEMP/worker"
-      - name: Read the HTTP verifier from the paired Site change
+      - name: Read the approved HTTP verifier
         uses: actions/checkout@v4
         with:
           repository: MattRoper1977/mattroper1977.github.io
           ref: ad5ed82b4e4c578018f17abffe6080c4a8a5ee7e
-          path: .test-site
+          path: Site
           sparse-checkout: tools/lesson-storage
           persist-credentials: false
-      - name: Verify all original download addresses against the actual local Worker runtime
-        env:
-          WRANGLER_SEND_METRICS: "false"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check manifest and verifier identity
+        run: |
+          echo 'af9e21eb335d6f21d49bbef485ebea54a3a522b3856e83f4fd2f26163e68fb20  Site/tools/lesson-storage/store.py' | sha256sum -c -
+          node Store/build.mjs
+      - name: Check the first path, an ordinary path and preview isolation
+        run: |
+          python3 - <<'PY'
+          import http.client, json, os, urllib.parse
+          routes=json.load(open("Store/dist/manifest.json"))["routes"]
+          host=urllib.parse.urlsplit(os.environ["ORIGIN"]).hostname
+          paths=[next(iter(routes)),next(k for k in routes if k.endswith(".pdf") and urllib.parse.quote(k)==k)]
+          for p in paths+["/Lessons/subject.html?subject=science","/"]:
+              url=urllib.parse.quote(p,safe="/?=")
+              c=http.client.HTTPSConnection(host,timeout=30)
+              c.request("HEAD",url,headers={"User-Agent":"MBM-download-validation/1","Accept-Encoding":"identity"})
+              r=c.getresponse()
+              print(r.status, url, r.getheader("Content-Type"),r.getheader("Content-Length"),r.getheader("X-MBM-Store"))
+              if p not in routes and r.status!=404:
+                  raise ValueError("Unlisted preview path did not return 404")
+              c.close()
+          PY
+      - name: Compare all 5086 original URLs by SHA-256 and check ranges, ETags and content types
         run: |
           set -euo pipefail
-          log="$RUNNER_TEMP/wrangler-local.log"
-          npx --yes wrangler@4.57.0 dev --local --ip 127.0.0.1 --port 8794 >"$log" 2>&1 &
-          pid=$!
-          trap 'kill "$pid" 2>/dev/null || true; tail -20 "$log"' EXIT
-          for i in {1..90}; do
-            if curl -s --max-time 3 -o /dev/null http://127.0.0.1:8794/; then break; fi
-            kill -0 "$pid"
-            sleep 1
-          done
-          PYTHONPATH=.test-site/tools/lesson-storage python - <<'PY'
-          from pathlib import Path
-          from store import check_http, LOCAL, inventory
-          root=Path('downloads')
-          check_http(LOCAL,inventory(root),root)
-          PY
-      - name: Rehearse verifying the download ZIP with the offline recovery tool
-        run: |
-          set -euo pipefail
-          git archive --format=zip -0 --prefix=Lessons-release/ --output="$RUNNER_TEMP/lessons.zip" HEAD downloads
-          python - <<'PY'
-          import subprocess
-          from pathlib import Path
-          rows=[]
-          for record in subprocess.check_output(['git','ls-tree','-rlz','HEAD','downloads']).split(b'\x00'):
-              if not record:continue
-              meta,name=record.decode().split('\t',1)
-              _,_,oid,n=meta.split()
-              rows.append((name.removeprefix('downloads/'),n,oid))
-          Path('checks/downloads.tsv').write_text(''.join(f'{n}\t{oid}\t{p}\n' for p,n,oid in sorted(rows)),encoding='utf-8')
-          PY
-          python checks/check_backup.py "$RUNNER_TEMP/lessons.zip"
-      - name: Compare the initial store with the original public downloads over HTTPS
-        run: python checks/baseline.py
+          python3 -I Site/tools/lesson-storage/store.py --store Store --origin "$ORIGIN" | tee "$RUNNER_TEMP/verification.log"
+          grep 'HTTP PASS' "$RUNNER_TEMP/verification.log" >> "$GITHUB_STEP_SUMMARY"
