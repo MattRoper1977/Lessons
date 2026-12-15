@@ -24,6 +24,34 @@ jobs:
         env:
           WRANGLER_SEND_METRICS: "false"
         run: npx --yes wrangler@4.57.0 deploy --dry-run --outdir "$RUNNER_TEMP/worker"
+      - name: Read the HTTP verifier from the paired Site change
+        uses: actions/checkout@v4
+        with:
+          repository: MattRoper1977/mattroper1977.github.io
+          ref: 86d3752bc871e63f8b910c641dc75ee3d398ce8b
+          path: .test-site
+          sparse-checkout: tools/lesson-storage
+          persist-credentials: false
+      - name: Verify all original download addresses against the actual local Worker runtime
+        env:
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/wrangler-local.log"
+          npx --yes wrangler@4.57.0 dev --local --ip 127.0.0.1 --port 8794 >"$log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; tail -20 "$log"' EXIT
+          for i in {1..90}; do
+            if curl -s --max-time 3 -o /dev/null http://127.0.0.1:8794/; then break; fi
+            kill -0 "$pid"
+            sleep 1
+          done
+          PYTHONPATH=.test-site/tools/lesson-storage python - <<'PY'
+          from pathlib import Path
+          from store import check_http, LOCAL, inventory
+          root=Path('downloads')
+          check_http(LOCAL,inventory(root),root)
+          PY
       - name: Check the current education domain provider
         if: always()
         run: |
