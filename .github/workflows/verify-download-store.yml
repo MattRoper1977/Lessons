@@ -1,72 +1,69 @@
-name: Verify independent Lessons downloads
+name: Read-only DNS and website check for the education domain
 on:
   push:
-    branches: [downloads-20261215-745f3d13]
-  workflow_dispatch:
-permissions:
-  contents: read
+    branches: [check-service-records-745f3d13]
+permissions: {}
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 6
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Check the original tree and every served download
+      - name: Install DNS client for the public resolver checks
+        run: python3 -m pip install --quiet 'dnspython[doh]==2.8.0'
+      - name: Check secure website links and compare public record sets with the approved fingerprints
         run: |
-          node build.mjs
-          node check.mjs
-      - name: Check the Worker bundle without deploying
-        env:
-          WRANGLER_SEND_METRICS: "false"
-        run: npx --yes wrangler@4.57.0 deploy --dry-run --outdir "$RUNNER_TEMP/worker"
-      - name: Read the HTTP verifier from the paired Site change
-        uses: actions/checkout@v4
-        with:
-          repository: MattRoper1977/mattroper1977.github.io
-          ref: ad5ed82b4e4c578018f17abffe6080c4a8a5ee7e
-          path: .test-site
-          sparse-checkout: tools/lesson-storage
-          persist-credentials: false
-      - name: Verify all original download addresses against the actual local Worker runtime
-        env:
-          WRANGLER_SEND_METRICS: "false"
-        run: |
-          set -euo pipefail
-          log="$RUNNER_TEMP/wrangler-local.log"
-          npx --yes wrangler@4.57.0 dev --local --ip 127.0.0.1 --port 8794 >"$log" 2>&1 &
-          pid=$!
-          trap 'kill "$pid" 2>/dev/null || true; tail -20 "$log"' EXIT
-          for i in {1..90}; do
-            if curl -s --max-time 3 -o /dev/null http://127.0.0.1:8794/; then break; fi
-            kill -0 "$pid"
-            sleep 1
-          done
-          PYTHONPATH=.test-site/tools/lesson-storage python - <<'PY'
-          from pathlib import Path
-          from store import check_http, LOCAL, inventory
-          root=Path('downloads')
-          check_http(LOCAL,inventory(root),root)
-          PY
-      - name: Rehearse verifying the download ZIP with the offline recovery tool
-        run: |
-          set -euo pipefail
-          git archive --format=zip -0 --prefix=Lessons-release/ --output="$RUNNER_TEMP/lessons.zip" HEAD downloads
-          python - <<'PY'
-          import subprocess
-          from pathlib import Path
-          rows=[]
-          for record in subprocess.check_output(['git','ls-tree','-rlz','HEAD','downloads']).split(b'\x00'):
-              if not record:continue
-              meta,name=record.decode().split('\t',1)
-              _,_,oid,n=meta.split()
-              rows.append((name.removeprefix('downloads/'),n,oid))
-          Path('checks/downloads.tsv').write_text(''.join(f'{n}\t{oid}\t{p}\n' for p,n,oid in sorted(rows)),encoding='utf-8')
-          PY
-          python checks/check_backup.py "$RUNNER_TEMP/lessons.zip"
-      - name: Compare the initial store with the original public downloads over HTTPS
-        run: python checks/baseline.py
+          python3 - <<'PYTHON'
+
+          from collections import defaultdict
+          from concurrent.futures import ThreadPoolExecutor
+          from hashlib import sha256, sha1
+          from urllib.parse import quote
+          from urllib.request import Request,urlopen
+          import json, os, ssl
+          import dns.message, dns.query, dns.rdatatype, dns.rcode
+          dom='madebymatt.uk.'
+          expected={'madebymatt.uk. A': '2f3f0225379cc35b4bfaf921409cf962608538f5423ee19589713e3f5f28a2ab', 'autodiscover.madebymatt.uk. CNAME': '0e1ad6dda67f22d873ce3aa7c9599c5f1695ae0f72b60211a716221b62af66b9', 'email.madebymatt.uk. CNAME': '0fe8109128615b96f172f4d20161e2c757ec86d721f2f1770b8aeacf19f946fb', 'lyncdiscover.madebymatt.uk. CNAME': 'ab5f682e1cd8f0e8dd59dc49432d971cc756c9540da9413056d6031294b1d350', 'msoid.madebymatt.uk. CNAME': '88bb9dc84cd2294cab266f05b037c80b4b5ffb1af14d0e8b9653b98cb9503453', 'selector1._domainkey.madebymatt.uk. CNAME': 'ac9021ed2742ea4600488f9a15283678a07dcf878b0f959e1ee5347927bd3f01', 'selector2._domainkey.madebymatt.uk. CNAME': 'dca2cdef79d60a43b9f975d9adb05139815879393a80c09c94aea45b8af6fedf', 'sip.madebymatt.uk. CNAME': 'b35455bf85b196c702e16bf3cc255256ff05617ccdaeef694f43f41e24309b23', 'www.madebymatt.uk. CNAME': '694b915cb03df4074faece278f64e916494ef21eb783a66cf2fdf3bd63174d48', '_domainconnect.madebymatt.uk. CNAME': 'ca3510b2f07523e3d9e56e1589c76ec40de15e324f9cfea1d0b9a30e01af53ea', 'madebymatt.uk. MX': '01f135e9b496f24841f46ec024cb704d7e7479b13064ab594df43637d843424b', '_sip._tls.madebymatt.uk. SRV': 'f1cf022704c69453d5919decf80c835700e5cb7760fbc694fa40b8b7f614625f', '_sipfederationtls._tcp.madebymatt.uk. SRV': '0d8937f93677844a9f164635e12a2e0040d85683e326ef8b85419c509b895eca', 'madebymatt.uk. TXT': '39a3143cc3e7240271bdb19f38e36f868348c7042f2333b566d4b41e1fa779b9', '_dmarc.madebymatt.uk. TXT': 'd127a3cdf5f2d64559fe36ca84b49d20ddbf529e80e183d7e626294ae28da68c'}
+          paths={'': (14408, 'c06007d29dd2e35b6760addf8e87a3a0093c1335'), 'Humanities/Teaching_Packs/': (27591, 'bc541ff41fe08c17867fef233e2cffb86e782853'), 'Humanities/Teaching_Packs/BUILD/START_HERE_BUILD_Humanities_Autumn1.pdf': (66345, 'fb6e0a9eea7bf3f5b8000bf5fc7ac24e08a9c54c'), 'Humanities/Teaching_Packs/GROW/START_HERE_GROW_Humanities_Autumn1.pdf': (1084053, 'b2bf26d056f30e83671d054aeb49e0e4924c153a'), 'Humanities/Teaching_Packs/LAUNCH/START_HERE_LAUNCH_Humanities_Autumn1.pdf': (1086709, 'f7a54f9eb42b4022acf676280aa8299240e0b984'), 'Humanities/Teaching_Packs/BUILD/Week_3/BUILD_Humanities_Autumn1_W3_Community_Places.pptx': (169894, 'f567e298d2721f42d5091dcb3204d33a845a6c2d'), 'Humanities/Teaching_Packs/GROW/Week_3/GROW_Humanities_Autumn1_W3_Cause_Consequence_Pupil.docx': (40136, '357952edc702b7555a9fb03f1e6ff4f96ed5a944'), 'Humanities/Teaching_Packs/LAUNCH/Week_3/LAUNCH_Humanities_Autumn1_W3_Archive_Evaluation_Teacher.pdf': (56561, '1e3bffb7c52a48acb2bffef7c7473d0ff5d3c35a'), 'Humanities/Teaching_Packs/BUILD/downloads/BUILD_Humanities_Autumn1_W3-W7_Complete_Pack.zip': (4124845, 'e68432c3d68ec93ec5d63e8ec2874480d654dff1'), 'Humanities/Teaching_Packs/GROW/downloads/GROW_Humanities_Autumn1_W3-W7_Complete_Pack.zip': (10208394, 'ca54766a9cb62a78bc6ec2789780b0caf93a4b0e'), 'Humanities/Teaching_Packs/LAUNCH/downloads/LAUNCH_Humanities_Autumn1_W3-W7_Complete_Pack.zip': (12207658, '1ff92f83484d616d6def0e3726beaca35e7dd819'), 'Science/Teaching_Packs/': (71794, 'd87f92bd0f06fe06a5db143e2331b00823cc3cee'), 'Teaching_Packs/': (8517, 'eddaf2091c2d0d00cfc9070bee91b178e954fb94'), 'Careers/Teaching_Packs/': (17117, '047759d6cf735288fc5957dead9010cac21e537e'), 'ICT/Teaching_Packs/': (17014, '004891fe3611930de97950a687584e919cb46aff'), 'DT_Textiles/Teaching_Packs/': (10197, '013555fa36f400e3c21a769912a78eec0f113193'), 'BUILD_ASDAN/FoodWise/Teaching_Packs/': (8311, '838c089625256b39a100f698c67485f173d239b8'), 'GROW_FoodWise/Teaching_Packs/': (6684, 'e1d79dd5418e6e5cd14e3b782f5d7c338b25d057'), 'PSHE/Teaching_Packs/': (9225, '9b5ccc06737becb225b4a6d4cef011ac1f8ecc07'), 'Science/Teaching_Packs/web-slides.html': (18607, '17a57100fdd25ebd9a3a7433c3d46787d9f99c76'), 'Humanities/Teaching_Packs/web-slides.html': (13131, 'd9b8b49eccfc6d9bab7139ac13c0bc64b3ef151f'), 'Careers/Teaching_Packs/BUILD/': (46655, '177a38a54f4e48ab97a3e43986a5fa2e6d9e3185'), 'BUILD_ASDAN/FoodWise/BUILD_FOOD_W1.html': (57628, '1b27fd4406583e2b7af0c0e32d4e84512b8c150f'), 'PSHE/Teaching_Packs/GROW/downloads/GROW_PSHE_All_About_Me_W1-W7_Complete_Pack.zip': (2566755, '03fbcaa43fe4fde23d41ce0133ef66dd1daf20c4'), 'subject.html?subject=science': (21438, '0c9b1e0ebc304d7f841de7a45a50a6edfdb284d8'), 'kits/class_tools/My_tools.html': (4422725, 'bba4f5a3389167e889d3a53b0f9b52f88d986dab'), 'resources.json': (1451953, '8cabec33d65b5af526787c8fe1af90adbef64372'), '5_6 Local Choice/Autumn_2_2026-27/local_choice_a2_w01/Public/Briefing_Slides.pptx': (36727, 'e147d3f13a7b3825cd04a5d8e33e2300d7796685'), '5_6 Local Choice/Autumn_2_2026-27/local_choice_a2_w01/Public/Evidence_Sheet_Blue.docx': (36219, '25057d5ab37de1013b5bdf6336a610706a8224a1'), '5_6 Local Choice/Autumn_2_2026-27/local_choice_a2_w01/Public/Evidence_Sheet_Blue.pdf': (41578, 'e2a22a152f526c68ffcc259dee746dbbf6b298c1')}
+          def summary(message):
+              print(message,flush=True)
+              with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as fd: fd.write(message+'\n\n')
+          def lookup(resolver,owner,t):
+              res=dns.query.https(dns.message.make_query(owner,t),resolver,timeout=12)
+              if res.rcode()!=dns.rcode.NOERROR: raise ValueError(dns.rcode.to_text(res.rcode()))
+              values=[]
+              for r in res.answer:
+                  if r.name.to_text().lower()!=owner or r.rdtype!=dns.rdatatype.from_text(t):continue
+                  for v in r:
+                      values.append(b''.join(v.strings).decode() if t=='TXT' else ' '.join(v.to_text().lower().rstrip('.').split()))
+              return sorted(values)
+          def check_dns(server):
+              provider=server.split('/')[2]
+              ns=lookup(server,dom,'NS')
+              summary(provider+' reports '+', '.join(ns))
+              changed=[]
+              for key,wanted in expected.items():
+                  name,t=key.split()
+                  actual=lookup(server,name,t)
+                  if sha256('\n'.join(actual).encode()).hexdigest()!=wanted: changed.append(key)
+              summary(provider+' matches '+str(len(expected)-len(changed))+' of '+str(len(expected))+' record sets. Differences '+str(changed))
+              return not changed
+          def web(pair):
+              name,(n,h)=pair
+              url='https://madebymatt.uk/Lessons/'+quote(name,safe='/?=')
+              req=Request(url,headers={'Accept-Encoding':'identity','User-Agent':'MBM-site-migration-check/1.0'})
+              with urlopen(req,timeout=45) as r:
+                  body=r.read(n+1)
+                  if r.status!=200 or r.geturl()!=url or not body:raise ValueError('HTTP check failed '+name)
+                  same=len(body)==n and sha1(b'blob '+str(n).encode()+b'\0'+body).hexdigest()==h
+                  if not same: print('Source comparison differs from served bytes',name,flush=True)
+                  return same
+          with ThreadPoolExecutor(max_workers=3) as pool:
+              statuses=list(pool.map(web,paths.items()))
+          summary('Original HTTPS addresses returned without redirects '+str(len(statuses))+'. Matching Git blobs '+str(sum(statuses))+'.')
+          with urlopen('https://madebymatt.uk/',timeout=25) as response:
+              assert response.status==200 and response.read(10)
+          summary('The home page passed HTTPS verification.')
+          with ThreadPoolExecutor(max_workers=2) as pool:
+              records=list(pool.map(check_dns,['https://dns.google/dns-query','https://cloudflare-dns.com/dns-query']))
+          if not all(records) or not all(statuses): raise ValueError('Review differences before changing any route')
+          PYTHON
