@@ -1,0 +1,37 @@
+name: Verify independent Lessons downloads
+on:
+  push:
+    branches: [downloads-20261215-745f3d13]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check the original tree and every served download
+        run: |
+          node build.mjs
+          node check.mjs
+      - name: Check the Worker bundle without deploying
+        env:
+          WRANGLER_SEND_METRICS: "false"
+        run: npx --yes wrangler@4.57.0 deploy --dry-run --outdir "$RUNNER_TEMP/worker"
+      - name: Check the current education domain provider
+        run: |
+          python - <<'PY'
+          import json, urllib.request
+          try:
+              q = 'https://dns.google/resolve?name=madebymatt.uk&type=NS'
+              with urllib.request.urlopen(q, timeout=12) as resp:
+                  print('Education nameservers', [r['data'] for r in json.load(resp).get('Answer', []) if r.get('type')==2])
+          except (OSError, ValueError):
+              print('Education DNS check unavailable')
+          PY
