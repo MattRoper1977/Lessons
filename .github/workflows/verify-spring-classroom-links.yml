@@ -1,0 +1,49 @@
+name: Check the live Spring classroom boards, cards and staff sheets
+on:
+  push:
+    branches: [check-spring-links-745f3d13]
+    paths: [.github/workflows/verify-spring-classroom-links.yml]
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Compare Spring 1 lesson pages and print packs against the approved education release
+        run: |
+          python3 - <<'PYTHON'
+          from concurrent.futures import ThreadPoolExecutor
+          from hashlib import sha256,sha1
+          import json,os,time
+          from urllib.request import Request,urlopen
+          from urllib.parse import quote
+          with urlopen('https://raw.githubusercontent.com/MattRoper1977/mattroper1977.github.io/ca79123c61d94c4e60532d63777119f1bb6c998d/domain-split/education-publication-admission.json',timeout=30) as response:
+              payload=response.read(3653181+1)
+          assert len(payload)==3653181 and sha1(b'blob 3653181\0'+payload).hexdigest()=='f4f68adbbe8d852016f5f5536b617ce4ffcc02bf'
+
+          published=json.loads(payload)['trees']['education-site']
+          paths=sorted(s for s in published if s.startswith('spring-1/'))
+          assert len(paths)==525 and sha256('\n'.join(paths).encode()).hexdigest()=='246783104e8e629686d198fd91720170527b2cf02017d545cd2e0953420820b4',('Check Spring 1 path list',len(paths))
+          assert sum(n.endswith('.pdf') for n in paths)==348
+          assert sum(n.endswith('/index.html') for n in paths)==175
+          def check(name):
+              expected=published[name]
+              if not isinstance(expected,list):expected=[expected]
+              uri='https://madebymatt.uk/'+quote(name,safe='/')
+              # Leave time between checks on each of three parallel connections.
+              time.sleep(.25)
+              with urlopen(Request(uri,headers={'Accept-Encoding':'identity','User-Agent':'MadeByMatt-Spring-Release-Check/1.0'}),timeout=30) as r:
+                  assert r.status==200 and r.geturl()==uri,('Redirected or unavailable',name)
+                  buf=r.read(16*1024*1024)
+                  assert buf and sha256(buf).hexdigest() in expected,('Published file differs',name)
+                  if name.endswith('.pdf'):assert buf.startswith(b'%PDF-') and r.headers.get_content_type()=='application/pdf',name
+                  if name.endswith('.html'):assert r.headers.get_content_type()=='text/html',name
+                  assert not r.headers.get('X-MBM-Store'),('Outside the lesson store',name)
+                  return bool(r.headers.get('CF-Ray'))
+          with ThreadPoolExecutor(max_workers=3) as pool:
+              results=list(pool.map(check,paths))
+          note='All 174 Spring 1 lesson boards, 348 PDFs, the Spring index and both shared assets matched the published SHA-256 values. '+str(sum(results))+' of 525 responses passed through Cloudflare. No redirects.'
+          print(note,flush=True)
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as out: out.write(note+'\n')
+          assert all(results),'Some requests still use the direct GitHub copy.'
+          PYTHON
