@@ -1,4 +1,4 @@
-name: Read-only DNS and website check for the education domain
+name: Record original HTML digests for the classroom and homepage
 on:
   push:
     branches: [check-service-records-745f3d13]
@@ -51,6 +51,18 @@ jobs:
               payload=response.read(3653181+1)
           assert len(payload)==3653181 and sha1(b'blob 3653181\0'+payload).hexdigest()=='f4f68adbbe8d852016f5f5536b617ce4ffcc02bf'
           published=json.loads(payload)['trees']['education-lessons']
+
+          import re
+          def signatures(body):
+              return dict(
+                  n=len(body), sha=sha256(body).hexdigest(),
+                  email=len(re.findall(rb'[\w.+-]+@[\w-]+\.[a-zA-Z]{2,}',body)),
+                  polyfill=body.count(b'polyfill.io'),
+                  scripts=len(re.findall(rb'<script\b',body,re.I)),
+                  cf=body.count(b'cdn-cgi/'), http=body.count(b'http://'),
+                  beacon=body.count(b'cloudflareinsights.com'),
+              )
+          headers={'Accept-Encoding':'identity','User-Agent':'MBM-site-migration-check/1.0'}
           def web(name):
               key=name.partition('?')[0]
               if not key or key.endswith('/'): key+='index.html'
@@ -61,14 +73,21 @@ jobs:
               with urlopen(req,timeout=45) as r:
                   body=r.read(16000000)
                   if r.status!=200 or r.geturl()!=url or not body:raise ValueError('HTTP check failed '+name)
+                  if key.endswith('.html'):print('Baseline',json.dumps([name,signatures(body)],separators=(',',':')),flush=True)
                   same=sha256(body).hexdigest() in allowed
                   if not same: print('Served bytes differ from approved publication',name,flush=True)
                   return same
           with ThreadPoolExecutor(max_workers=3) as pool:
               statuses=list(pool.map(web,paths))
           summary('Original HTTPS addresses returned without redirects '+str(len(statuses))+'. Matching published SHA-256 values '+str(sum(statuses))+'.')
-          with urlopen('https://madebymatt.uk/',timeout=25) as response:
-              assert response.status==200 and response.read(10)
+          with urlopen(Request('https://madebymatt.uk/',headers=headers),timeout=25) as response:
+              page=response.read(4000000)
+              assert response.status==200 and page and response.geturl()=='https://madebymatt.uk/'
+              print('Baseline',json.dumps(['/',signatures(page)],separators=(',',':')),flush=True)
+          with urlopen(Request('https://www.madebymatt.uk/',headers=headers),timeout=25) as response:
+              expect=response.geturl()
+              assert response.status==200 and expect=='https://madebymatt.uk/' and response.read(4000000)==page
+              summary('The www homepage opens the same page at the root address.')
           summary('The home page passed HTTPS verification.')
           with ThreadPoolExecutor(max_workers=2) as pool:
               records=list(pool.map(check_dns,['https://dns.google/dns-query','https://cloudflare-dns.com/dns-query']))
