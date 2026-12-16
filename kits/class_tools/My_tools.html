@@ -39039,8 +39039,8 @@ initPaperworkSection();
         }
         const result={...old,...now};
         for(const k of ['note','am','pm','arrivedAt','leftAt'])if(!now[k]&&old[k])result[k]=old[k];
-        if(old.note && now.note && old.note!==now.note && ![old.note,now.note].some(x=>x===redactPublic(String(old.note),buildRoster())&&x===redactPublic(String(now.note),buildRoster())))
-          throw Error('Check conflicting register notes.');
+        // Two different notes for one pupil and day: the newer edit wins (a tie keeps this device's note).
+        // Never pause sync over a note: that pause had no way to clear.
         const periods={...old.periods,...now.periods}, meta={...old.periodMeta,...now.periodMeta};
         const out=new Set((old.periodsOut||[]).map(Number));
         for(const k of new Set([...Object.keys(now.periods||{}),...Object.keys(now.periodMeta||{})])){
