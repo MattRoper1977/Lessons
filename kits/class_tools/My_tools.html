@@ -11959,6 +11959,7 @@ window.mbmPhoneReview=(()=>{
     const root=document.getElementById('mbmPhoneInbox'),details=document.getElementById('obsDetails');
     if(!root||!details)return;
     document.getElementById('mbmReviewCount')?.remove();
+    try{window.mbmTeaching?.refresh()}catch{} // the teaching day desk shows the same count
     root.replaceChildren();root.hidden=true;
     if(shield())return;
     try{
@@ -71173,6 +71174,14 @@ function draw(note){
    item(name,'h2','',teachingNow?s.subject+' · '+s.path+(phase==='Exit'?' · Exit':''):titles[phase]||'Teaching day');
    const tools=row(top);
    if(manual)btn(tools,'Back to now',()=>view(''));
+   // Phone observations wait in the observation panel, which Workload mode hides: show the count here.
+   let phoneWaiting=0;try{phoneWaiting=window.mbmPhoneReview?.pending().length||0}catch{}
+   if(phoneWaiting)btn(tools,'Check phone ('+phoneWaiting+')',()=>{
+     const d=$('obsDetails');if(!d)throw Error('Open Full view to check phone observations.');
+     mode(false,false);
+     for(let q=d.parentElement;q;q=q.parentElement)if(q.tagName==='DETAILS')q.open=true;
+     d.open=true;requestAnimationFrame(()=>$('mbmPhoneInbox')?.scrollIntoView({block:'center'}));
+   },'hot');
    btn(tools,'Full view',()=>mode(false));
    const nav=row(desk,'td-nav');
    for(const [title,id] of [['Today','Prepare'],['Lesson','Lesson'],['Finish','Finish'],['Tomorrow','Tomorrow'],['Pupils','Pupils'],['Evidence','Evidence']])
