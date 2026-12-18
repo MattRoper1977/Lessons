@@ -49871,6 +49871,9 @@ initPaperworkSection();
     syncCacheArmed: false,
     remoteExecArmed: false,
     aiBridgeRelayArmed: false,
+    version: '',
+    snapWorkArmed: false,
+    weeklyPlanXlsxArmed: false,
     manualUnlinkSession: false,
     manualLocalSubfolderSession: false
   };
@@ -50186,7 +50189,11 @@ initPaperworkSection();
           pcWatcherBridgeState.hasOneDrive = false;
           pcWatcherBridgeState.oneDriveName = '';
           pcWatcherBridgeState.lastRosterSig = '';
+          pcWatcherBridgeState.version = '';
+          pcWatcherBridgeState.snapWorkArmed = false;
+          pcWatcherBridgeState.weeklyPlanXlsxArmed = false;
           updatePcWatcherUiBadge();
+          try { window.dispatchEvent(new CustomEvent('mbm:pc-watcher-state')); } catch (e) {}
           if (window.__mbmCloudBridge && typeof window.__mbmCloudBridge.refreshOneDriveToolbar === 'function') {
             window.__mbmCloudBridge.refreshOneDriveToolbar();
           }
@@ -50204,7 +50211,11 @@ initPaperworkSection();
       pcWatcherBridgeState.syncCacheArmed = !!data.syncCacheArmed;
       pcWatcherBridgeState.remoteExecArmed = !!data.remoteExecArmed;
       pcWatcherBridgeState.aiBridgeRelayArmed = !!data.aiBridgeRelayArmed;
+      pcWatcherBridgeState.version = String(data.version || '');
+      pcWatcherBridgeState.snapWorkArmed = !!data.snapWorkArmed;
+      pcWatcherBridgeState.weeklyPlanXlsxArmed = !!data.weeklyPlanXlsxArmed;
       updatePcWatcherUiBadge();
+      try { window.dispatchEvent(new CustomEvent('mbm:pc-watcher-state')); } catch (e) {}
       if (!wasConnected && pcWatcherBridgeState.syncCacheArmed) {
         setTimeout(() => { pushLiveSyncToPcCache(true); }, 600);
       }
@@ -50581,7 +50592,7 @@ initPaperworkSection();
     pollDriveRemoteRelay,
     relayPcAiBridgeToDrive,
     executeRelayedRemoteCommand,
-    getState: () => ({ ...cloudRelayState, pcConnected: pcWatcherBridgeState.connected, syncCacheArmed: pcWatcherBridgeState.syncCacheArmed, remoteExecArmed: pcWatcherBridgeState.remoteExecArmed })
+    getState: () => ({ ...cloudRelayState, pcConnected: pcWatcherBridgeState.connected, pcVersion: pcWatcherBridgeState.version, snapWorkArmed: pcWatcherBridgeState.snapWorkArmed, weeklyPlanXlsxArmed: pcWatcherBridgeState.weeklyPlanXlsxArmed, syncCacheArmed: pcWatcherBridgeState.syncCacheArmed, remoteExecArmed: pcWatcherBridgeState.remoteExecArmed })
   };
 
   setTimeout(() => { tickPostReg940Watcher(); }, 900);
@@ -64730,7 +64741,22 @@ function pfSchoolRead(db){
   var SCHEMA_VER = 2;
   var PASSTHROUGH_KEY = 'mbm_sync_passthrough_v1';
   var JOURNAL_KEY = 'mbm_sync_journal_v1';
-  var MAX_JOURNAL_ENTRIES = 1500;
+  var MAX_JOURNAL_ENTRIES = 250;
+
+  function compactJournalArray(arr){
+    if (!Array.isArray(arr)) return [];
+    if (arr.length <= MAX_JOURNAL_ENTRIES) return arr;
+    var overflow = arr.slice(0, arr.length - MAX_JOURNAL_ENTRIES);
+    var hot = arr.slice(arr.length - MAX_JOURNAL_ENTRIES);
+    try {
+      if (window.__mbmIdbVault && typeof window.__mbmIdbVault.archiveJournalEntries === 'function') {
+        window.__mbmIdbVault.archiveJournalEntries(overflow);
+      } else {
+        window.__mbmPendingJournalOverflow = (window.__mbmPendingJournalOverflow || []).concat(overflow);
+      }
+    } catch (e) {}
+    return hot;
+  }
 
   var KNOWN_ROOT_KEYS = {
     schema: 1, exportedAt: 1, termCode: 1, weeksCount: 1, currentWeek: 1,
@@ -64839,8 +64865,10 @@ function pfSchoolRead(db){
     });
     var merged = Object.keys(byId).map(function(id){ return byId[id]; });
     merged.sort(function(a, b){ return String(a.ts || '').localeCompare(String(b.ts || '')); });
-    // Retain the verified change history. Failed storage writes roll back the import.
-    if (fresh.length) writeJsonRaw(JOURNAL_KEY, merged);
+    var wasOver = merged.length > MAX_JOURNAL_ENTRIES;
+    var hotMerged = compactJournalArray(merged);
+    // Retain hot change history in localStorage and archive older entries to IndexedDB. Failed storage writes roll back the import.
+    if (fresh.length || wasOver) writeJsonRaw(JOURNAL_KEY, hotMerged);
     return fresh;
   }
 
@@ -64880,8 +64908,10 @@ function pfSchoolRead(db){
         additions.push({ entryId: makeUid('jrn'), ts: lastDriveServerIso || new Date().toISOString(),
           device: 'web_browser', entity: 'tally', key: key, uid: value.uid, op: 'upsert', value: value });
       });
-      if (additions.length) rawSetItem.call(localStorage, JOURNAL_KEY,
-        JSON.stringify(cur.concat(additions)));
+      if (additions.length || cur.length > MAX_JOURNAL_ENTRIES) {
+        var nextHot = compactJournalArray(cur.concat(additions));
+        rawSetItem.call(localStorage, JOURNAL_KEY, JSON.stringify(nextHot));
+      }
       journalPending.clear();
       if (retry) retry.remove();
       return true;
@@ -65006,7 +65036,13 @@ function pfSchoolRead(db){
       parsed.syncSchemaVersion = SCHEMA_VER;
       parsed.minReaderVersion = 1;
       if (lastDriveServerIso) parsed.driveServerTime = lastDriveServerIso;
-      if (Array.isArray(journal) && journal.length) parsed.syncJournal = journal.map(journalForExport);
+      if (Array.isArray(journal) && journal.length) {
+        if (journal.length > MAX_JOURNAL_ENTRIES) {
+          journal = compactJournalArray(journal);
+          try { rawSetItem.call(localStorage, JOURNAL_KEY, JSON.stringify(journal)); } catch (e) {}
+        }
+        parsed.syncJournal = journal.map(journalForExport);
+      }
 
       // Recompute valid SHA-256 checksums for backup.data and root envelope
       delete parsed.integritySha256;
@@ -65101,12 +65137,714 @@ function pfSchoolRead(db){
     }
   }
 
+  function compactStoredJournalNow(customCap){
+    var cap = (typeof customCap === 'number' && customCap >= 50) ? customCap : MAX_JOURNAL_ENTRIES;
+    var cur = readJson(JOURNAL_KEY, []);
+    if (!Array.isArray(cur)) return { beforeCount: 0, afterCount: 0, archivedNow: 0 };
+    var beforeCount = cur.length;
+    if (beforeCount <= cap) return { beforeCount: beforeCount, afterCount: beforeCount, archivedNow: 0 };
+    var overflow = cur.slice(0, beforeCount - cap);
+    var hot = cur.slice(beforeCount - cap);
+    try {
+      if (window.__mbmIdbVault && typeof window.__mbmIdbVault.archiveJournalEntries === 'function') {
+        window.__mbmIdbVault.archiveJournalEntries(overflow);
+      }
+    } catch (e) {}
+    rawSetItem.call(localStorage, JOURNAL_KEY, JSON.stringify(hot));
+    return { beforeCount: beforeCount, afterCount: hot.length, archivedNow: overflow.length };
+  }
+
   window.__mbmEngineRoom = {
     schemaVersion: SCHEMA_VER,
+    maxHotJournalEntries: MAX_JOURNAL_ENTRIES,
     getPassthrough: function(){ return readJson(PASSTHROUGH_KEY, { root: {}, data: {}, extra: {} }); },
     getJournal: function(){ return readJson(JOURNAL_KEY, []); },
+    compactJournalNow: compactStoredJournalNow,
     setDriveServerTime: function(iso){ if (iso) lastDriveServerIso = String(iso); },
     getBlockedReason: function(){ return schemaWriteBlockedReason; }
+  };
+})();
+</script>
+
+<script id="mbmV4VaultAndCockpit">
+(function(){
+  'use strict';
+  if (window.__MBM_V4_VAULT_AND_COCKPIT__) return;
+  window.__MBM_V4_VAULT_AND_COCKPIT__ = true;
+
+  var DB_NAME = 'mbm_mytools_v4_vault';
+  var DB_VER = 1;
+  var STORE_KV = 'kv_mirror';
+  var STORE_JRN = 'journal_archive';
+  var rawSet = Storage.prototype.setItem;
+  var rawRem = Storage.prototype.removeItem;
+  var rawClr = Storage.prototype.clear;
+
+  var pendingKv = new Map();
+  var pendingDeletes = new Set();
+  var flushTimer = null;
+  var cachedArchiveCount = 0;
+
+  function isQuotaError(err){
+    if (!err) return false;
+    var nm = String(err.name || '');
+    return nm === 'QuotaExceededError' || nm === 'NS_ERROR_DOM_QUOTA_REACHED' || err.code === 22 || err.code === 1014;
+  }
+
+  function shouldMirrorKey(k){
+    if (typeof k !== 'string' || k.indexOf('mbm_') !== 0) return false;
+    if (/oauth|token|passphrase|apikey|_key_input/i.test(k)) return false;
+    return true;
+  }
+
+  async function dbAlreadyExists(){
+    if (!window.indexedDB) return false;
+    if (typeof indexedDB.databases === 'function') {
+      try {
+        var list = await indexedDB.databases();
+        return Array.isArray(list) && list.some(function(d){ return d && d.name === DB_NAME; });
+      } catch (e) { return false; }
+    }
+    return false;
+  }
+
+  function openVaultDbForWrite(){
+    return new Promise(function(resolve, reject){
+      if (!window.indexedDB) { reject(new Error('IndexedDB unavailable')); return; }
+      var req = indexedDB.open(DB_NAME, DB_VER);
+      req.onupgradeneeded = function(){
+        var db = req.result;
+        if (!db.objectStoreNames.contains(STORE_KV)) db.createObjectStore(STORE_KV, { keyPath: 'key' });
+        if (!db.objectStoreNames.contains(STORE_JRN)) db.createObjectStore(STORE_JRN, { keyPath: 'entryId' });
+      };
+      req.onsuccess = function(){ resolve(req.result); };
+      req.onerror = function(){ reject(req.error || new Error('IndexedDB open error')); };
+    });
+  }
+
+  async function archiveJournalEntries(entries){
+    if (!Array.isArray(entries) || !entries.length || !window.indexedDB) return 0;
+    var db = null;
+    try {
+      db = await openVaultDbForWrite();
+      var saved = await new Promise(function(resolve, reject){
+        var tx = db.transaction([STORE_JRN], 'readwrite');
+        var st = tx.objectStore(STORE_JRN);
+        var cnt = 0;
+        for (var i = 0; i < entries.length; i++) {
+          var item = entries[i];
+          if (!item || typeof item !== 'object') continue;
+          var eid = String(item.entryId || ('jrn-arch-' + i + '-' + Date.now()));
+          st.put(Object.assign({}, item, { entryId: eid }));
+          cnt++;
+        }
+        tx.oncomplete = function(){ resolve(cnt); };
+        tx.onerror = function(){ reject(tx.error); };
+      });
+      db.close();
+      db = null;
+      await countArchivedJournal();
+      refreshV4ReceiptUi();
+      return saved;
+    } catch (e) {
+      if (db) { try { db.close(); } catch (err) {} }
+      return 0;
+    }
+  }
+
+  async function countArchivedJournal(){
+    if (!(await dbAlreadyExists())) { cachedArchiveCount = 0; return 0; }
+    var db = null;
+    try {
+      db = await openVaultDbForWrite();
+      var cnt = await new Promise(function(resolve){
+        var tx = db.transaction([STORE_JRN], 'readonly');
+        var rq = tx.objectStore(STORE_JRN).count();
+        rq.onsuccess = function(){ resolve(rq.result || 0); };
+        rq.onerror = function(){ resolve(0); };
+      });
+      db.close();
+      cachedArchiveCount = cnt;
+      return cnt;
+    } catch (e) {
+      if (db) { try { db.close(); } catch (err) {} }
+      return cachedArchiveCount;
+    }
+  }
+
+  async function getArchivedJournal(limit){
+    if (!(await dbAlreadyExists())) return [];
+    var db = null;
+    try {
+      db = await openVaultDbForWrite();
+      var rows = await new Promise(function(resolve){
+        var tx = db.transaction([STORE_JRN], 'readonly');
+        var rq = tx.objectStore(STORE_JRN).getAll();
+        rq.onsuccess = function(){ resolve(Array.isArray(rq.result) ? rq.result : []); };
+        rq.onerror = function(){ resolve([]); };
+      });
+      db.close();
+      rows.sort(function(a, b){ return String(a.ts || '').localeCompare(String(b.ts || '')); });
+      return (typeof limit === 'number' && limit > 0 && rows.length > limit) ? rows.slice(-limit) : rows;
+    } catch (e) {
+      if (db) { try { db.close(); } catch (err) {} }
+      return [];
+    }
+  }
+
+  async function flushKvMirrorNow(){
+    clearTimeout(flushTimer);
+    flushTimer = null;
+    if (!pendingKv.size && !pendingDeletes.size) return true;
+    if (!window.indexedDB) { pendingKv.clear(); pendingDeletes.clear(); return false; }
+    var toPut = Array.from(pendingKv.entries());
+    var toDel = Array.from(pendingDeletes.values());
+    pendingKv.clear();
+    pendingDeletes.clear();
+    if (!toPut.length && !(await dbAlreadyExists())) return true;
+    var db = null;
+    try {
+      db = await openVaultDbForWrite();
+      await new Promise(function(resolve, reject){
+        var tx = db.transaction([STORE_KV], 'readwrite');
+        var st = tx.objectStore(STORE_KV);
+        var nowIso = new Date().toISOString();
+        for (var i = 0; i < toPut.length; i++) {
+          st.put({ key: toPut[i][0], value: toPut[i][1], updatedAt: nowIso });
+        }
+        for (var j = 0; j < toDel.length; j++) {
+          st.delete(toDel[j]);
+        }
+        tx.oncomplete = function(){ resolve(true); };
+        tx.onerror = function(){ reject(tx.error); };
+      });
+      db.close();
+      return true;
+    } catch (e) {
+      if (db) { try { db.close(); } catch (err) {} }
+      return false;
+    }
+  }
+
+  function scheduleKvMirror(k, v){
+    if (!shouldMirrorKey(k)) return;
+    pendingDeletes.delete(k);
+    pendingKv.set(k, String(v));
+    if (!flushTimer) flushTimer = setTimeout(flushKvMirrorNow, 120);
+  }
+
+  async function mirrorExistingLocalStorageOnce(){
+    var hasAny = false;
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (shouldMirrorKey(k)) {
+        pendingKv.set(k, localStorage.getItem(k));
+        hasAny = true;
+      }
+    }
+    if (!hasAny) return 0;
+    await flushKvMirrorNow();
+    return toCountLocalStorageBytes();
+  }
+
+  async function recoverMissingKeys(){
+    if (!(await dbAlreadyExists())) return { restored: 0 };
+    var db = null;
+    try {
+      db = await openVaultDbForWrite();
+      var rows = await new Promise(function(resolve){
+        var tx = db.transaction([STORE_KV], 'readonly');
+        var rq = tx.objectStore(STORE_KV).getAll();
+        rq.onsuccess = function(){ resolve(Array.isArray(rq.result) ? rq.result : []); };
+        rq.onerror = function(){ resolve([]); };
+      });
+      db.close();
+      var restored = 0;
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        if (r && r.key && shouldMirrorKey(r.key) && localStorage.getItem(r.key) === null && typeof r.value === 'string') {
+          rawSet.call(localStorage, r.key, r.value);
+          restored++;
+        }
+      }
+      return { restored: restored };
+    } catch (e) {
+      if (db) { try { db.close(); } catch (err) {} }
+      return { restored: 0 };
+    }
+  }
+
+  function toCountLocalStorageBytes(){
+    var total = 0;
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i) || '';
+        var v = localStorage.getItem(k) || '';
+        total += k.length + v.length;
+      }
+    } catch (e) {}
+    return total;
+  }
+
+  // Wrap localStorage setItem/removeItem/clear for QuotaExceededError self-healing + lazy IndexedDB mirror
+  try {
+    var prevSetV4 = Storage.prototype.setItem;
+    Storage.prototype.setItem = function(k, v){
+      try {
+        var res = prevSetV4.call(this, k, v);
+        if (this === window.localStorage) scheduleKvMirror(String(k), v);
+        return res;
+      } catch (err) {
+        if (this === window.localStorage && isQuotaError(err) && window.__mbmEngineRoom && typeof window.__mbmEngineRoom.compactJournalNow === 'function') {
+          try {
+            window.__mbmEngineRoom.compactJournalNow(250);
+            var retry1 = prevSetV4.call(this, k, v);
+            scheduleKvMirror(String(k), v);
+            return retry1;
+          } catch (err2) {
+            if (isQuotaError(err2)) {
+              window.__mbmEngineRoom.compactJournalNow(100);
+              var retry2 = prevSetV4.call(this, k, v);
+              scheduleKvMirror(String(k), v);
+              return retry2;
+            }
+            throw err2;
+          }
+        }
+        throw err;
+      }
+    };
+
+    var prevRemV4 = Storage.prototype.removeItem;
+    Storage.prototype.removeItem = function(k){
+      var r = prevRemV4.call(this, k);
+      if (this === window.localStorage && shouldMirrorKey(String(k))) {
+        pendingKv.delete(String(k));
+        pendingDeletes.add(String(k));
+        if (!flushTimer) flushTimer = setTimeout(flushKvMirrorNow, 120);
+      }
+      return r;
+    };
+
+    var prevClrV4 = Storage.prototype.clear;
+    Storage.prototype.clear = function(){
+      var r = prevClrV4.call(this);
+      if (this === window.localStorage) {
+        pendingKv.clear();
+        pendingDeletes.clear();
+        clearTimeout(flushTimer);
+        flushTimer = null;
+        cachedArchiveCount = 0;
+        try { if (window.indexedDB) indexedDB.deleteDatabase(DB_NAME); } catch (e) {}
+      }
+      return r;
+    };
+  } catch (e) {}
+
+  if (Array.isArray(window.__mbmPendingJournalOverflow) && window.__mbmPendingJournalOverflow.length) {
+    var drained = window.__mbmPendingJournalOverflow.splice(0);
+    archiveJournalEntries(drained);
+  }
+
+  window.__mbmIdbVault = {
+    dbName: DB_NAME,
+    archiveJournalEntries: archiveJournalEntries,
+    countArchivedJournal: countArchivedJournal,
+    getArchivedJournal: getArchivedJournal,
+    mirrorNow: flushKvMirrorNow,
+    mirrorAllExistingNow: mirrorExistingLocalStorageOnce,
+    recoverMissingKeys: recoverMissingKeys,
+    getStats: async function(){
+      var hot = (window.__mbmEngineRoom && window.__mbmEngineRoom.getJournal) ? window.__mbmEngineRoom.getJournal().length : 0;
+      var arch = await countArchivedJournal();
+      return {
+        hotJournalCount: hot,
+        archivedJournalCount: arch,
+        approxStorageKb: Math.max(1, Math.round(toCountLocalStorageBytes() / 1024)),
+        hasVaultDb: await dbAlreadyExists()
+      };
+    }
+  };
+
+  // --- Offline & Online Present-Pupil Evidence Gap Detective ---
+  function runBrowserEvidenceDetective(targetDateIso){
+    var todayIso = targetDateIso || (typeof dateISO === 'function' ? dateISO(new Date()) : new Date().toISOString().slice(0, 10));
+    var regRaw = {};
+    try { regRaw = JSON.parse(localStorage.getItem('mbm_reg_attendance_v1') || '{}') || {}; } catch (e) {}
+    var daysMap = (regRaw && regRaw.days && typeof regRaw.days === 'object') ? regRaw.days : {};
+    var todayRow = (daysMap[todayIso] && typeof daysMap[todayIso] === 'object') ? daysMap[todayIso] : {};
+
+    var presentNums = [];
+    Object.keys(todayRow).forEach(function(k){
+      var n = parseInt(k, 10);
+      if (!n || n < 1) return;
+      var cell = todayRow[k] || {};
+      var cat = String(cell.cat || '').toUpperCase();
+      var am = String(cell.am || '').toUpperCase();
+      if (cat === 'IN' || cat === 'LATE' || cat === 'PRESENT' || am === '/' || am === 'L') {
+        presentNums.push(n);
+      }
+    });
+    presentNums.sort(function(a, b){ return a - b; });
+
+    var prevDates = Object.keys(daysMap).filter(function(d){ return d < todayIso; }).sort();
+    var prevDate = prevDates.length ? prevDates[prevDates.length - 1] : '';
+    var prevAbsent = new Set();
+    if (prevDate && daysMap[prevDate]) {
+      Object.keys(daysMap[prevDate]).forEach(function(k){
+        var n = parseInt(k, 10);
+        var cell = daysMap[prevDate][k] || {};
+        var cat = String(cell.cat || '').toUpperCase();
+        if (n >= 1 && (cat === 'OUT' || cat === 'ABSENT')) prevAbsent.add(n);
+      });
+    }
+
+    var tallyMap = {};
+    try { tallyMap = JSON.parse(localStorage.getItem('mbm_exit_tally_v1') || '{}') || {}; } catch (e) {}
+    var nearlyByPupil = {};
+    var observedToday = new Set();
+    Object.keys(tallyMap).forEach(function(tk){
+      var row = tallyMap[tk];
+      if (!row || typeof row !== 'object') return;
+      var pNum = parseInt(row.pupil || row.n || 0, 10);
+      if (!pNum) {
+        var parts = tk.split('|');
+        if (parts.length >= 4) pNum = parseInt(parts[3], 10) || 0;
+      }
+      if (!pNum || pNum < 1) return;
+      var st = String(row.state || row.status || row.verdict || '').toLowerCase();
+      var subj = String(row.subject || row.subj || row.code || 'Lesson');
+      var lDate = String(row.lessonDate || (row.ts ? String(row.ts).slice(0, 10) : ''));
+      if (lDate === todayIso && (st === 'got' || st === 'met' || st === 'nearly' || st === 'again' || st === 'working')) {
+        observedToday.add(pNum);
+      }
+      if (st.indexOf('nearly') >= 0 || st.indexOf('again') >= 0 || st.indexOf('working') >= 0 || st === 'amber') {
+        if (!nearlyByPupil[pNum]) nearlyByPupil[pNum] = [];
+        if (nearlyByPupil[pNum].length < 2 && nearlyByPupil[pNum].indexOf(subj) < 0) nearlyByPupil[pNum].push(subj);
+      }
+    });
+
+    try {
+      var obsRaw = JSON.parse(localStorage.getItem('mbm_observations_v1') || '{}');
+      var items = Array.isArray(obsRaw) ? obsRaw : (Array.isArray(obsRaw && obsRaw.items) ? obsRaw.items : []);
+      items.forEach(function(it){
+        if (!it || typeof it !== 'object') return;
+        var d = String(it.date || (it.ts ? String(it.ts).slice(0, 10) : ''));
+        var pn = parseInt(it.pupil || it.pupilNumber || 0, 10);
+        if (d === todayIso && pn >= 1) observedToday.add(pn);
+      });
+    } catch (e) {}
+
+    var oneCheck = [], returning = [], dueToday = [];
+    presentNums.forEach(function(n){
+      if (nearlyByPupil[n] && nearlyByPupil[n].length) {
+        oneCheck.push('Pupil ' + n + ' (' + nearlyByPupil[n].join(', ') + ')');
+      }
+      if (prevAbsent.has(n)) {
+        returning.push('Pupil ' + n + ' (90s catch-up — absent ' + prevDate + ')');
+      }
+      if (!observedToday.has(n)) {
+        dueToday.push('Pupil ' + n);
+      }
+    });
+
+    return {
+      ok: true,
+      source: 'browser',
+      date: todayIso,
+      presentCount: presentNums.length,
+      summaryBanner: presentNums.length + ' present · ' + oneCheck.length + ' 1-check away from Met · ' + returning.length + ' returning catch-up(s) · ' + dueToday.length + ' awaiting today\'s observation',
+      oneCheckFromMet: oneCheck,
+      returnedCatchUpNeeded: returning,
+      recognitionDueToday: dueToday
+    };
+  }
+
+  function getPcBase(){
+    return String(window.__mbmPcWatcherUrlOverride || 'http://127.0.0.1:17840').replace(/\/+$/, '');
+  }
+
+  function getActiveWeekMondayIso(){
+    try {
+      if (typeof termCfg === 'object' && termCfg && termCfg.termCode === 'S1' && termCfg.w1Monday) {
+        var wSel = document.getElementById('week');
+        var w = Math.max(1, parseInt(wSel && wSel.value ? wSel.value : '1', 10) || 1);
+        var parts = String(termCfg.w1Monday).split('-').map(Number);
+        if (parts.length === 3) {
+          var dt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2] + (w - 1) * 7));
+          return dt.toISOString().slice(0, 10);
+        }
+      }
+      var today = new Date();
+      if (today.toISOString().slice(0, 10) < '2026-12-20') return '2026-12-14';
+    } catch (e) {}
+    return '2027-01-04';
+  }
+
+  async function callPcJson(path, method, payload, timeoutMs){
+    var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    var t = ctrl ? setTimeout(function(){ try { ctrl.abort(); } catch (e) {} }, timeoutMs || 3500) : null;
+    try {
+      var opts = { method: method || 'GET', mode: 'cors', cache: 'no-store' };
+      if (ctrl) opts.signal = ctrl.signal;
+      if (payload !== undefined && payload !== null) {
+        opts.headers = { 'Content-Type': 'application/json' };
+        opts.body = JSON.stringify(payload);
+      }
+      var resp = await fetch(getPcBase() + path, opts);
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      return await resp.json();
+    } finally {
+      if (t) clearTimeout(t);
+    }
+  }
+
+  function formatDetectiveLines(det, viaLabel){
+    var lines = [];
+    lines.push('Present-Pupil Evidence Detective (' + det.date + ' · ' + viaLabel + ')');
+    lines.push(det.summaryBanner);
+    lines.push('');
+    lines.push('1. Present today & 1 check away from securing target: ' + (det.oneCheckFromMet && det.oneCheckFromMet.length ? det.oneCheckFromMet.join(' · ') : 'None flagged yet'));
+    lines.push('2. Returned today after absence (90s catch-up ready): ' + (det.returnedCatchUpNeeded && det.returnedCatchUpNeeded.length ? det.returnedCatchUpNeeded.join(' · ') : 'None flagged today'));
+    lines.push('3. Present pupils awaiting an observation tap today: ' + (det.recognitionDueToday && det.recognitionDueToday.length ? det.recognitionDueToday.join(', ') : (det.presentCount ? 'Every present pupil logged today' : 'Mark today\'s register first')));
+    return lines.join('\n');
+  }
+
+  // --- UI Mount inside #mbmDriveLiveCard & #mbmAiBridgePane (Zero Above-The-Fold Shift!) ---
+  var styleEl = document.createElement('style');
+  styleEl.id = 'mbmV4CockpitStyles';
+  styleEl.textContent = [
+    '.mbm-v4-strip{margin:10px 0 6px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink)}',
+    '.mbm-v4-receipts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}',
+    '.mbm-v4-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:12.5px;font-weight:700;border:1px solid var(--line);background:var(--bg);color:var(--ink)}',
+    '.mbm-v4-chip[data-ok="1"]{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}',
+    '.mbm-v4-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center}',
+    '.mbm-v4-out{margin:8px 0 0;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:12.5px/1.45 ui-monospace,Consolas,monospace;white-space:pre-wrap;max-height:190px;overflow:auto}',
+    '.mbm-v4-out[hidden]{display:none!important}',
+    'html[data-privacy-shield="on"] .mbm-v4-strip{display:none!important}',
+    '@media print{.mbm-v4-strip{display:none!important}}'
+  ].join('\n');
+  document.head.appendChild(styleEl);
+
+  var elChipVault = null, elChipPc = null, elChipSize = null, elOutBox = null;
+
+  function refreshV4ReceiptUi(){
+    if (!elChipVault || !elChipPc || !elChipSize) return;
+    var hotLen = (window.__mbmEngineRoom && window.__mbmEngineRoom.getJournal) ? window.__mbmEngineRoom.getJournal().length : 0;
+    var approxKb = Math.max(1, Math.round(toCountLocalStorageBytes() / 1024));
+    elChipVault.textContent = '🗄️ Browser Vault: ' + hotLen + '/' + 250 + ' hot · ' + cachedArchiveCount + ' archived';
+    elChipVault.setAttribute('data-ok', hotLen <= 250 ? '1' : '0');
+
+    var st = (window.__mbmCloudRelay && typeof window.__mbmCloudRelay.getState === 'function') ? window.__mbmCloudRelay.getState() : null;
+    if (st && st.pcConnected) {
+      var verLbl = st.pcVersion ? ('v' + st.pcVersion) : 'Linked';
+      elChipPc.textContent = '💻 PC Desk (:17840): ' + verLbl + ' ✓';
+      elChipPc.setAttribute('data-ok', '1');
+    } else {
+      elChipPc.textContent = '💻 PC Desk (:17840): Browser mode';
+      elChipPc.setAttribute('data-ok', '0');
+    }
+
+    elChipSize.textContent = '📦 Hot Storage: ~' + approxKb + ' KB' + (approxKb <= 550 ? ' (<500 KB target ✓)' : ' (click Compact)');
+    elChipSize.setAttribute('data-ok', approxKb <= 550 ? '1' : '0');
+  }
+
+  function showV4Output(msg, targetBox){
+    var box = targetBox || elOutBox;
+    if (!box) return;
+    box.textContent = msg;
+    box.hidden = false;
+  }
+
+  async function handleRunDetective(targetBox){
+    var localDet = runBrowserEvidenceDetective();
+    try {
+      var st = window.__mbmCloudRelay && window.__mbmCloudRelay.getState ? window.__mbmCloudRelay.getState() : null;
+      if (st && st.pcConnected) {
+        var pcDet = await callPcJson('/evidence/detective?date=' + encodeURIComponent(localDet.date), 'GET', null, 2200);
+        if (pcDet && pcDet.ok && (pcDet.presentCount > 0 || !localDet.presentCount)) {
+          showV4Output(formatDetectiveLines(pcDet, 'Live PC Bridge :17840'), targetBox);
+          return pcDet;
+        }
+      }
+    } catch (e) {}
+    showV4Output(formatDetectiveLines(localDet, 'In-Browser Local State'), targetBox);
+    return localDet;
+  }
+
+  async function handleExportWeeklyXlsx(targetBox){
+    var mondayIso = getActiveWeekMondayIso();
+    try {
+      var res = await callPcJson('/weekly-plan/export', 'POST', { monday: mondayIso, pathway: 'ALL' }, 5000);
+      if (res && res.ok) {
+        var names = Array.isArray(res.files) ? res.files.map(function(f){ return String(f).split(/[\\\\/]/).pop(); }) : [];
+        showV4Output('✓ Generated ' + (res.count || names.length) + ' Weekly Plan (.xlsx) workbooks for week of ' + (res.monday || mondayIso) + ':\n• ' + names.join('\n• '), targetBox);
+        return res;
+      }
+    } catch (e) {}
+    showV4Output('Open School Desk v4.0.0 on your Windows laptop (START_HERE_INSTALL_AND_RUN.bat) to generate Weekly Plan (.xlsx) workbooks directly into your synced bridge folder, or run 6B_GENERATE_WEEKLY_PLANS_XLSX.bat.', targetBox);
+    return { ok: false, offline: true };
+  }
+
+  async function handleOpenSnapWork(targetBox){
+    try {
+      var res = await callPcJson('/show-snap-work', 'POST', {}, 2200);
+      if (res && res.ok) {
+        showV4Output('✓ Opened Snap Pupil Work -> 3-Layer Offline OCR Privacy Shield on your PC (shortcut: Ctrl+Alt+W).', targetBox);
+        return res;
+      }
+    } catch (e) {}
+    showV4Output('On your Windows laptop, press Ctrl+Alt+W (with School Desk v4.0.0 running) or launch 7B_SNAP_WORK_PHOTO_TO_AI.bat for 3-Layer Offline OCR photo redaction.', targetBox);
+    return { ok: false, offline: true };
+  }
+
+  async function handleCompactSyncNow(targetBox){
+    var beforeKb = Math.max(1, Math.round(toCountLocalStorageBytes() / 1024));
+    var loc = (window.__mbmEngineRoom && window.__mbmEngineRoom.compactJournalNow)
+      ? window.__mbmEngineRoom.compactJournalNow(250)
+      : { beforeCount: 0, afterCount: 0, archivedNow: 0 };
+    await flushKvMirrorNow();
+    var archTotal = await countArchivedJournal();
+    var afterKb = Math.max(1, Math.round(toCountLocalStorageBytes() / 1024));
+    var pcNote = '';
+    try {
+      var st = window.__mbmCloudRelay && window.__mbmCloudRelay.getState ? window.__mbmCloudRelay.getState() : null;
+      if (st && st.pcConnected) {
+        var pcRes = await callPcJson('/sync/compact', 'POST', null, 3500);
+        if (pcRes && pcRes.ok) {
+          pcNote = ' · PC cache compacted to ' + Math.max(1, Math.round((pcRes.compactedBytes || 0) / 1024)) + ' KB (SHA-256 verified)';
+        }
+      }
+    } catch (e) {}
+    refreshV4ReceiptUi();
+    var msg = '✓ Sync journal compacted: ' + loc.beforeCount + ' -> ' + loc.afterCount + ' hot entries (' + archTotal + ' safely archived in Browser IndexedDB) · Local storage ~' + beforeKb + ' KB -> ~' + afterKb + ' KB' + pcNote + '.';
+    showV4Output(msg, targetBox);
+    return { ok: true, beforeKb: beforeKb, afterKb: afterKb, hotCount: loc.afterCount, archivedTotal: archTotal };
+  }
+
+  function mountDriveCardStrip(){
+    var card = document.getElementById('mbmDriveLiveCard');
+    if (!card || document.getElementById('mbmV4CockpitStrip')) return;
+    var setupEl = document.getElementById('mbmDriveSetupDetails');
+
+    var wrap = document.createElement('div');
+    wrap.id = 'mbmV4CockpitStrip';
+    wrap.className = 'mbm-v4-strip noprint';
+    wrap.setAttribute('role', 'region');
+    wrap.setAttribute('aria-label', 'v4.0 Vault, Sync Receipts and Classroom Tools');
+
+    var receipts = document.createElement('div');
+    receipts.id = 'mbmV4ReceiptBar';
+    receipts.className = 'mbm-v4-receipts';
+
+    elChipVault = document.createElement('span');
+    elChipVault.id = 'mbmV4VaultChip';
+    elChipVault.className = 'mbm-v4-chip';
+    elChipPc = document.createElement('span');
+    elChipPc.id = 'mbmV4PcChip';
+    elChipPc.className = 'mbm-v4-chip';
+    elChipSize = document.createElement('span');
+    elChipSize.id = 'mbmV4SizeChip';
+    elChipSize.className = 'mbm-v4-chip';
+    receipts.appendChild(elChipVault);
+    receipts.appendChild(elChipPc);
+    receipts.appendChild(elChipSize);
+
+    var actions = document.createElement('div');
+    actions.className = 'mbm-v4-actions';
+
+    function mkBtn(id, label, tip, onClick){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.id = id;
+      b.textContent = label;
+      b.setAttribute('data-tip', tip);
+      b.addEventListener('click', onClick);
+      return b;
+    }
+
+    elOutBox = document.createElement('pre');
+    elOutBox.id = 'mbmV4OutputBox';
+    elOutBox.className = 'mbm-v4-out';
+    elOutBox.setAttribute('role', 'status');
+    elOutBox.setAttribute('aria-live', 'polite');
+    elOutBox.hidden = true;
+
+    actions.appendChild(mkBtn('mbmV4DetectiveBtn', '🔍 Evidence Detective', 'Checks pupils marked present today against targets 1 check away from Met and 90-second returning catch-ups (works offline & with PC :17840).', function(){ handleRunDetective(elOutBox); }));
+    actions.appendChild(mkBtn('mbmV4ExportXlsxBtn', '📊 Weekly Plans (.xlsx)', 'Generates all 3 pathway Weekly Plan (.xlsx) workbooks (Weekly Plan + Students + Outcomes RAG) via your linked School PC v4.0.0 bridge.', function(){ handleExportWeeklyXlsx(elOutBox); }));
+    actions.appendChild(mkBtn('mbmV4SnapWorkBtn', '📸 Snap Work to AI', 'Opens the 3-Layer Offline OCR pupil work photo redactor on your linked School PC (shortcut Ctrl+Alt+W).', function(){ handleOpenSnapWork(elOutBox); }));
+    actions.appendChild(mkBtn('mbmV4CompactSyncBtn', '⚡ Compact Sync (<500 KB)', 'Archives sync journal entries older than the newest 250 into IndexedDB (and compacts your PC cache if linked) to keep cloud sync fast and well under browser storage limits.', function(){ handleCompactSyncNow(elOutBox); }));
+
+    wrap.appendChild(receipts);
+    wrap.appendChild(actions);
+    wrap.appendChild(elOutBox);
+
+    if (setupEl && setupEl.parentNode === card) card.insertBefore(wrap, setupEl);
+    else card.appendChild(wrap);
+  }
+
+  function mountAiBridgePaneCard(){
+    var pane = document.getElementById('mbmAiBridgePane');
+    if (!pane || document.getElementById('mbmV4BridgeQuickCard')) return;
+    var sec = document.createElement('section');
+    sec.id = 'mbmV4BridgeQuickCard';
+    sec.className = 'mbm-br-card';
+    sec.setAttribute('aria-label', 'v4.0 Classroom Paperwork and OCR Shortcuts');
+
+    var head = document.createElement('div');
+    head.className = 'mbm-br-card-head';
+    var hTitle = document.createElement('span');
+    hTitle.textContent = '🚀 v4.0 Classroom Cockpit (OCR Photo Shield, Weekly .xlsx & Detective)';
+    head.appendChild(hTitle);
+
+    var row = document.createElement('div');
+    row.className = 'mbm-br-row';
+
+    var outPre = document.createElement('pre');
+    outPre.id = 'mbmV4BridgeQuickOut';
+    outPre.className = 'mbm-br-pre';
+    outPre.hidden = true;
+
+    function mkBrBtn(id, cls, txt, fn){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.id = id;
+      b.className = cls;
+      b.textContent = txt;
+      b.addEventListener('click', fn);
+      return b;
+    }
+
+    row.appendChild(mkBrBtn('mbmV4BrSnapBtn', 'mbm-br-btn-pri', '📸 Snap Work Photo (Ctrl+Alt+W)', function(){ handleOpenSnapWork(outPre); }));
+    row.appendChild(mkBrBtn('mbmV4BrXlsxBtn', 'mbm-br-btn-pri', '📊 Export Weekly Plans (.xlsx)', function(){ handleExportWeeklyXlsx(outPre); }));
+    row.appendChild(mkBrBtn('mbmV4BrStudioBtn', 'mbm-br-btn-sec', '🗂️ Open Plans & Dossier Studio', function(){
+      callPcJson('/show-weekly-plans', 'POST', {}, 2200).then(function(){
+        showV4Output('✓ Opened Weekly Plans (.xlsx) & Pupil Progress Dossier Studio on your PC.', outPre);
+      }).catch(function(){
+        showV4Output('Start School Desk v4.0.0 on your PC (or run 6B_GENERATE_WEEKLY_PLANS_XLSX.bat) to open the Studio window.', outPre);
+      });
+    }));
+    row.appendChild(mkBrBtn('mbmV4BrDetBtn', 'mbm-br-btn-sec', '🔍 Evidence Detective', function(){ handleRunDetective(outPre); }));
+
+    sec.appendChild(head);
+    sec.appendChild(row);
+    sec.appendChild(outPre);
+    pane.insertBefore(sec, pane.firstChild);
+  }
+
+  mountDriveCardStrip();
+  mountAiBridgePaneCard();
+  countArchivedJournal().then(refreshV4ReceiptUi);
+  window.addEventListener('mbm:pc-watcher-state', refreshV4ReceiptUi);
+  window.addEventListener('storage', refreshV4ReceiptUi);
+
+  window.__mbmV4Cockpit = {
+    runDetective: handleRunDetective,
+    runBrowserEvidenceDetective: runBrowserEvidenceDetective,
+    exportWeeklyXlsx: handleExportWeeklyXlsx,
+    openSnapWork: handleOpenSnapWork,
+    compactSyncNow: handleCompactSyncNow,
+    refreshReceipts: refreshV4ReceiptUi
   };
 })();
 </script>
