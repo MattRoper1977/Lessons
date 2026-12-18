@@ -18139,7 +18139,7 @@ function render(a,L){
  const focus=has('slip')?'<div class="tear">'+taskPrompt+'</div>':taskPrompt;
  const bridge=catchup(L,a),start=()=>add('Arrival · Ready for today',p(bridge[0])+hint(bridge[1])+p(bridge[2])+hint(support+pace)+lines);
  const recall=has('recall')&&!bridge?'Recall one word from the last lesson, or use today’s first clue.':'';
- 
+
  if(L.carry){
   L.carry[r].forEach((box,i)=>{
    if(i===1)return;
@@ -18175,7 +18175,7 @@ function teacher(a,L){
  return '<section class="guideRow"><div class="gid">Pupil '+esc(a.n)+' · '+esc(routes[a.r])+' · '+esc(showWay(a,L))+'</div>'+
  '<p>'+esc(helpList(a))+'</p>'+(a.ask?'<p>'+esc(a.ask)+'</p>':'')+
  (opening?'<p><b>Arrival · </b>'+esc(opening[0]+' '+opening[2])+'</p>':'')+
- '<p><b>'+(a.tags.includes('slip')?'Together · written only':'Together')+' · </b>'+esc(shared(L,a))+'</p><p><b>'+esc(a.tags.includes('slip')?'Give the written slip privately. Do not read aloud':L.exam?'After marking':'Ask privately')+' · </b>'+esc(focusQuestion(L,a))+'</p>'+
+ '<p><b>'+(a.tags.includes('slip')?'Together · written only':'Together')+' · </b>'+esc(shared(L,a))+'</p><p><b>'+esc(a.tags.includes('slip')&&L.exam?'Written slip only after marking':a.tags.includes('slip')?'Give the written slip privately. Do not read aloud':L.exam?'After marking':'Ask privately')+' · </b>'+esc(focusQuestion(L,a))+'</p>'+
  (a.usePlan&&a.probe&&!a.custom?'<p><b>Follow-up if needed · </b>'+esc(a.probe)+'</p>':'')+
  '<p class="staffFoot">'+esc(a.model?'Model the missing step once. ':a.last==='again'?'Revisit one step. ':a.last==='nearly'?'Fade the prompt. ':'')+'☐ Independent &nbsp; ☐ WS with __________ &nbsp; Next __________ &nbsp; ☐ Response seen</p></section>'
 }
@@ -18193,7 +18193,7 @@ function guide(group){
 }
 function prepareBook(doc){
  const $=id=>doc.getElementById(id);
- 
+
  if(!$('compact').checked)return;
  const mm=96/25.4;
  const cards=Array.from($('printArea').querySelectorAll('article:not(.large):not(.extra)'));
@@ -18303,7 +18303,7 @@ function reviewSettings(rows){
   let block='',warn='';
   const inUse=used(prof.pupils,n)||used(privateData.pupils,n)||roster.keyByNum[n]||id.length||own(roster.trackerRefByNum,n)||used(plans.pupils,n)||used(goals.pupils,n)||used(goals,n)||Object.keys(prefs.items).some(k=>num(k.split('|')[0])===n)||Object.keys(tally).some(k=>num(k.split('|')[3])===n)||Object.values(reg.days||{}).some(o=>used(o,n))||Object.keys(today.items||{}).some(k=>num(k.split('|').pop())===n);
   const trace=x.fresh&&others.some(raw=>new RegExp('"(?:pupil|pupilNum|pupilNumber|n)"\\s*:\\s*"?'+n+'(?=\\D|$)|"(?:Pupil |P)?'+n+'"(?:\\s*:)|[|]'+n+'[|"]','i').test(raw));
-  if(x.fresh&&(inUse||trace))block='Number already used. Kept as it is.';
+  if(x.fresh&&(inUse||trace))block=existing&&id.includes(x.initials)?'Already set up. Number kept.':'Number already used. Kept as it is.';
   else if(id.some(i=>i!==x.initials))block='Initials differ. Check the number in Class names.';
   else if(x.fresh&&Array.from({length:20},(_,i)=>i+1).some(m=>m!==n&&initials(m).includes(x.initials)))block='Initials already in class. Check for a duplicate.';
   else if(Object.keys(prof.pupils).some(k=>num(k)===n&&k!==String(n))||own(prof.pupils,n)&&!mbmIsPlainObj(prof.pupils[n]))block='Check the older pupil ID first.';
@@ -18394,9 +18394,9 @@ function open(job){
    const L=decoded.get(a.code),card=$('row'+i);
    card.classList.toggle('off',!a.include);
    card.querySelector('.support').textContent=helpList(a);
-   card.querySelector('.question').textContent=(a.tags.includes('slip')?'Slip · ':L.exam?'After marking · ':'')+focusQuestion(L,a);
+   card.querySelector('.question').textContent=((a.tags.includes('slip')?'Slip · ':'')+(L.exam?'After marking · ':''))+focusQuestion(L,a);
    card.querySelector('.advice').textContent=[a.ask,a.usePlan&&a.probe&&!a.custom?'Follow-up · '+a.probe:''].filter(Boolean).join(' ');
-   card.querySelector('.basis').textContent=[a.reason,a.custom?'Edited question':a.usePlan?'Weekly plan question':'Adapted question',a.source,exits[a.last],a.why].filter(Boolean).join(' · ');
+   card.querySelector('.basis').textContent=[a.reason,a.custom?'Edited question':a.usePlan?'Planned question':'Adapted question',a.source,exits[a.last],a.why].filter(Boolean).join(' · ');
    count()
   }
   function choices(arr,idx){return arr.map((v,i)=>'<option value="'+i+'"'+(i===idx?' selected':'')+'>'+esc(v)+'</option>').join('')}
@@ -18410,7 +18410,7 @@ function open(job){
     '<p class="muted basis"></p><div class="question"></div><p class="muted support"></p>'+
     '<details><summary>Change support or question</summary><div class="edits"><label>Paper<select class="paper">'+choices(papers,papers.indexOf(a.paper))+'</select></label>'+
     '<label>How to show it<select class="way">'+choices(['Agreed method',...L.ways],0)+'</select></label></div>'+
-    '<p class="advice muted"></p>'+(a.prompt?'<label><input type="checkbox" class="weekly" checked>Use the weekly plan question</label>':'')+
+    '<p class="advice muted"></p>'+(a.prompt?'<label><input type="checkbox" class="weekly" checked>Use the planned question</label>':'')+
     '<label>Personal question · leave blank for automatic wording. Keep it pupil-safe.<textarea rows="2" maxlength="240"></textarea></label>'+
     '<label><input type="checkbox" class="bridge" '+(a.bridge?'checked':'')+'>Use one catch-up question at Arrival</label>'+
     '<div class="line toggles">'+Object.entries(tagNames).filter(([k])=>!['bridge','verify','topic','baseline'].includes(k)).map(([k,v])=>'<label><input type="checkbox" value="'+k+'" '+(a.tags.includes(k)?'checked':'')+'>'+esc(v)+'</label>').join('')+'</div></details>';
@@ -18447,7 +18447,7 @@ function open(job){
     if(data.unmatched.length)bits.push('Use the original resources for period '+data.unmatched.join(', ')+'.');
     if(!data.rows.length)bits.push('No eligible pupils for this lesson. Check the group, register and timetable.');
     const planned=data.rows.filter(a=>a.prompt).length;
-    if(planned)bits.push(planned+' matched to weekly questions.');
+    if(planned)bits.push(planned+' matched to your question bank.');
     if(data.rows.some(a=>a.review))bits.push('Check the suggested focus where no active target matched.');
     if(data.rows.some(a=>a.guarded))bits.push('Confirm any separate cards below before including them.');
     if(data.rows.some(a=>a.paper!=='White'))bits.push('Use the named paper or enable background graphics. Check overlays separately.');
@@ -19587,7 +19587,7 @@ function initDayLauncher() {
       noPath.append(el('span', {}, 'Pathway: '), el('strong', {}, 'No pathway set'));
       metaChips.append(noPath);
     }
-    metaChips.append(el('span', { class: 'pp-chip' }, 'Tier: ' + tier));
+    metaChips.append(el('span', { class: 'pp-chip' }, (termCfg.termCode==='S1'?'Legacy tier: ':'Tier: ') + tier));
     headCard.append(metaChips);
     const springSummary=mbmPupilPrint.classSummary(n,roster);if(springSummary)headCard.append(el('p',{},springSummary));
 
