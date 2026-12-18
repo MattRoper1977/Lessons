@@ -1253,10 +1253,10 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
     ];
     ELC_AWARD = AWARD_MAP.ELC_SCI = {
       id:"ELC_SCI",name:"Entry Level Science · 8939",
-      how:"Use up to six topic tests (15 marks each) and three assignments (20 each). Pick one component per topic. Keep classroom investigations and unit evidence separate from externally set work. The figures here are provisional.",
+      how:"The tracker selects the highest total from up to six topic tests (15 marks each) and three assignments (20 each). It counts each topic once and needs both components to show a band. Keep classroom investigations and unit evidence separate from externally set work. The figures here are provisional.",
       thresholds:[{min:30,level:"Entry 1"},{min:65,level:"Entry 2"},{min:100,level:"Entry 3"}],
       keyDates:[{what:"Scheme 8939 · 2013",when:"Check current entry availability and paperwork before formal assessment.",confirm:true}],
-      paperwork:["Use Appendix 3 for the 8939 record. Keep both types of work for moderation. Allow at least 14 days before any permitted retake."],
+      paperwork:["Use Appendix 3 for the 8939 record. Keep both types of work for moderation. Retakes are at the centre’s discretion for inadequate or incomplete work. Allow at least 14 days and give no feedback on original answers."],
       factsToCheck:["Confirm the qualification entry and availability with the exams officer before formal use.","Check current secure materials, permitted arrangements and moderation dates."],
       tests:topicNames8939.map(function(name,i){return {id:"8939."+(i+1),name:name,sowLinks:links8939[i]};})
     };
@@ -2094,15 +2094,30 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
         var dates=arr.map(function(a){return Date.parse(a.date);}).sort(function(a,b){return a-b;});
         if(dates.some(function(v,j){return j&&v-dates[j-1]<14*86400000;}))valid=false;
         var best=arr.length&&valid?Math.max.apply(null,arr.map(function(a){return a.mark;})):null;
-        if(arr.length)count[j]++;
-        if(best!==null)sum[j]+=best;
         if(!valid)problems.push("Review dates or marks for topic "+(i+1));
         return {id:id,arr:arr,max:max,best:best,kind:j?"Assignment":"Test",date:best===null?"":arr.find(function(a){return a.mark===best;}).date};
       });
-      if(sides[0].arr.length&&sides[1].arr.length)problems.push("Check both components for topic "+(i+1));
       return {name:name,num:i+1,sides:sides};
     });
-    if(count[0]>6||count[1]>3)problems.push("More than six tests or three assignments");
+    // Appendix 3. Retain all attempts, select at most one result per topic.
+    // A state is the best score so far for an exact pair of component counts.
+    var options={"0,0":{t:0,a:0,score:0,items:[]}};
+    entries.forEach(function(row){
+      var next=Object.assign({},options);
+      Object.keys(options).forEach(function(key){
+        var prev=options[key];
+        row.sides.forEach(function(side,j){
+          if(side.best===null)return;
+          var t=prev.t+(j?0:1),a=prev.a+(j?1:0),score=prev.score+side.best,k=t+","+a;
+          if(t<=6&&a<=3&&(!next[k]||score>next[k].score))next[k]={t:t,a:a,score:score,items:prev.items.concat([side])};
+        });
+      });
+      options=next;
+    });
+    var chosen=Object.keys(options).map(function(k){return options[k];}).sort(function(x,y){
+      return Number(!!(y.t&&y.a))-Number(!!(x.t&&x.a))||y.score-x.score||y.items.length-x.items.length;
+    })[0];
+    chosen.items.forEach(function(side){var j=side.max===20?1:0;side.used=true;sum[j]+=side.best;count[j]++;});
     var total=problems.length?null:sum[0]+sum[1];
     var level=problems.length?"Check records":!count[0]&&!count[1]?"No marks":!count[0]||!count[1]?"Both components needed":total>=100?"Entry 3":total>=65?"Entry 2":total>=30?"Entry 1":"Below Entry 1";
     return {entries:entries,count:count,sum:sum,total:total,level:level,problems:problems};
@@ -2148,15 +2163,14 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
       if(r.problems.length)panel.appendChild(el("p",{class:"status-banner warn",text:r.problems.join(" · ")}));
       var printBtn=el("button",{type:"button",text:"Print working record"});
       printBtn.onclick=function(){openPrintPreview({kind:"elc",pupil:n});};panel.appendChild(printBtn);
-      panel.appendChild(el("p",{class:"hint",text:"Start a new topic with a test or an assignment. Choose a saved mark to see its history. Only completed, verified marks belong here."}));
+      panel.appendChild(el("p",{class:"hint",text:"Record verified marks only. Select a saved mark to see its history. Reserve marks stay on file and do not count towards this total."}));
       var t=el("table",{class:"resp-grid","aria-label":"Pupil "+n+" topic records"}),tb=el("tbody");
       t.appendChild(el("thead",{},[el("tr",{},["Topic","Test /15","Assignment /20"].map(function(v){return el("th",{text:v});}))]));
       r.entries.forEach(function(row){
         var tr=el("tr",{},[el("td",{"data-col":"Topic",text:row.num+" · "+row.name})]);
         row.sides.forEach(function(s,j){
-          var reason=s.arr.length?"":row.sides[1-j].arr.length?"Topic in use":r.count[j]>=(j?3:6)?"Limit reached":"";
-          var btn=el("button",{type:"button","data-record":s.id,"aria-label":"Pupil "+n+" · topic "+row.num+" · "+s.kind,text:reason||(s.arr.length?(s.best===null?"Review":s.best+"/"+s.max+" · "+s.arr.length+" logged"):"Add "+s.kind.toLowerCase())});
-          btn.disabled=!!reason;btn.onclick=function(){openElcEditor(n,s.id);};
+          var btn=el("button",{type:"button","data-record":s.id,"aria-label":"Pupil "+n+" · topic "+row.num+" · "+s.kind,text:(s.arr.length?(s.best===null?"Review":s.best+"/"+s.max+(s.used?" · counted":" · reserve")+" · "+s.arr.length+" logged"):"Add "+s.kind.toLowerCase())});
+          btn.onclick=function(){openElcEditor(n,s.id);};
           tr.appendChild(el("td",{"data-col":s.kind},[btn]));
         });tb.appendChild(tr);
       });
@@ -2164,12 +2178,12 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
     });
   }
   function csv8939(){
-    var rows=[["pupil","pathway","scheme","topic","component","maximum","best","date","attempts","total_150","provisional_band","review"]];
+    var rows=[["pupil","pathway","scheme","topic","component","maximum","best","date","selection","attempts","total_150","provisional_band","review"]];
     activePupilNumbers().forEach(function(n){
       var g=getPupilGroup(n),r=record8939(n);
       if(!plans8939[g]&&!r.count[0]&&!r.count[1])return;
       r.entries.forEach(function(row){row.sides.forEach(function(s){if(!s.arr.length)return;
-        rows.push(["Pupil "+n,g,"8939",row.num,s.kind,s.max,s.best===null?"":s.best,s.date,s.arr.map(function(a){return a.mark+"/"+s.max+" @ "+a.date;}).join(" | "),r.total===null?"":r.total,r.level,r.problems.join(" · ")]);
+        rows.push(["Pupil "+n,g,"8939",row.num,s.kind,s.max,s.best===null?"":s.best,s.date,s.best===null?"review":s.used?"counted":"reserve",s.arr.map(function(a){return a.mark+"/"+s.max+" @ "+a.date;}).join(" | "),r.total===null?"":r.total,r.level,r.problems.join(" · ")]);
       });});
     });
     return buildCsvString(rows);
@@ -2180,7 +2194,7 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
     doc.appendChild(el("p",{text:"Pupil "+n+(pupilTag(n)?" · "+pupilTag(n):"")+" · "+getPupilGroup(n)+" · "+todayISO()}));
     var t=el("table"),body=el("tbody");
     t.appendChild(el("thead",{},[el("tr",{},["Topic","Test /15","Assignment /20"].map(function(v){return el("th",{text:v});}))]));
-    r.entries.forEach(function(row){body.appendChild(el("tr",{},[el("td",{text:row.num+" · "+row.name})].concat(row.sides.map(function(s){return el("td",{text:s.best===null?(s.arr.length?"Check":"—"):s.best+" · "+s.date});}))));});
+    r.entries.forEach(function(row){body.appendChild(el("tr",{},[el("td",{text:row.num+" · "+row.name})].concat(row.sides.map(function(s){return el("td",{text:s.best===null?(s.arr.length?"Check":"—"):s.best+" · "+s.date+(s.used?"":" (reserve)")});}))));});
     t.appendChild(body);doc.appendChild(t);
     doc.appendChild(el("p",{text:r.total===null?r.problems.join(" · "):"Tests "+r.sum[0]+"/90 · Assignments "+r.sum[1]+"/60 · Provisional total "+r.total+"/150 · "+r.level}));
     doc.appendChild(el("p",{text:"Internal working record. Confirm availability and use the official Appendix 3 for any authorised submission. Check both components and keep evidence for moderation."}));
@@ -4099,7 +4113,6 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
           date=$("elcDateInput").value,r=record8939(user),entry=r.entries[Number(id[5])-1],side=entry.sides[j];
       if(!$("elcMarkInput").value.trim()||!Number.isInteger(rawMark)||rawMark<0||rawMark>side.max)return announce("Enter a whole mark from 0 to "+side.max+".","warn");
       if(!validDate8939(date)||date>todayISO())return announce("Check the attempt date. Use a real date no later than today.","warn");
-      if(entry.sides[1-j].arr.length||(!side.arr.length&&r.count[j]>=(j?3:6)))return announce("Check the component and the number of different topics.","warn");
       var warning=checkElcRetakeUnder14Days(user,id,date);
       if(warning)return announce(warning,"warn");
       var previous=JSON.stringify(state.elcAttempts);
