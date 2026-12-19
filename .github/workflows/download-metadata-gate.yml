@@ -37,11 +37,7 @@ jobs:
           fetch-depth: 0
           filter: blob:none
           persist-credentials: false
-          sparse-checkout: |
-            tools/check_download_metadata.py
-            tools/download_metadata/
-            assets/catalogue/public-words.js
-          sparse-checkout-cone-mode: false
+          # Check out the proposed files before checkout credentials are removed.
       - name: Planted names and authors go red, clean files stay green
         run: python3 tools/check_download_metadata.py --self-test
       - name: No hidden name in a new or changed download

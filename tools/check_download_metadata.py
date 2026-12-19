@@ -42,6 +42,7 @@ Standard library only. Usage:
 Exit 0 = clean, 1 = a finding, 2 = the gate itself could not run.
 """
 import argparse
+import hashlib
 import io
 import json
 import os
@@ -253,8 +254,11 @@ def check_bytes(path, data, keys, generators):
     ext = os.path.splitext(path)[1].lower()
     out = []
     base = os.path.basename(path)
+    # A name can itself be the finding. Only emit an opaque reference, even
+    # for corrupt documents and paths containing control characters.
+    ref = "file-" + hashlib.sha256(os.fsencode(path)).hexdigest()[:16]
     if name_hits(os.path.splitext(base)[0], keys):
-        out.append('%s: N file name holds a listed name' % path)
+        out.append('%s: N file name holds a listed name' % ref)
     try:
         if ext in OFFICE:
             fields, values, text = office_read(data)
@@ -266,18 +270,18 @@ def check_bytes(path, data, keys, generators):
         else:
             return out
     except (zipfile.BadZipFile, KeyError, ValueError) as e:
-        return out + ['%s: could not be read (%s); a download must open cleanly' % (path, type(e).__name__)]
+        return out + ['%s: could not be read (%s); a download must open cleanly' % (ref, type(e).__name__)]
     apps = {fields.pop(k) for k in ('Application', '/Producer', '/Creator') if k in fields}
     for field, value in sorted(fields.items()):
         if not person_ok(field, value, apps, generators):
             # The value is not printed: it may be the very name being kept out.
-            out.append('%s: P %s is set (%d characters); blank it or use a generator string' % (path, field, len(value)))
+            out.append('%s: P %s is set (%d characters); blank it or use a generator string' % (ref, field, len(value)))
     for value in values:
         if name_hits(value, keys):
-            out.append('%s: N a metadata value holds a listed name' % path)
+            out.append('%s: N a metadata value holds a listed name' % ref)
             break
     if text and name_hits(text, keys):
-        out.append('%s: N the file text holds %d listed name(s)' % (path, len(name_hits(text, keys))))
+        out.append('%s: N the file text holds %d listed name(s)' % (ref, len(name_hits(text, keys))))
     return out
 
 
@@ -412,6 +416,12 @@ def self_test():
     leak = [g for g in check_bytes('a.docx', _docx(last='Someone Real'), keys, generators) if 'Someone' in g]
     bad += bool(leak)
     print(('ok   ' if not leak else 'FAIL ') + 'findings never print the refused value')
+    private_path = "private-folder/Plan_" + planted.replace(" ", "_") + ".docx"
+    reports = check_bytes(private_path, _docx(last="Someone Real"), keys, generators)
+    ok = len(reports) >= 2 and all(re.match(r"^file-[0-9a-f]{16}: ", r) and
+                                   "private-folder" not in r and "Quillon" not in r for r in reports)
+    bad += not ok
+    print(("ok   " if ok else "FAIL ") + "findings never print a folder or file name")
     ok = len(real) >= 10
     bad += not ok
     print(('ok   ' if ok else 'FAIL ') + 'hashed list loads (%d keys)' % len(real))
@@ -423,30 +433,37 @@ def self_test():
     return 0 if not bad else 1
 
 
+class GateArguments(argparse.ArgumentParser):
+    def error(self, message):
+        # argparse otherwise repeats unrecognised paths verbatim.
+        super().error("use --base, --files or --self-test")
+
+
 def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    ap = GateArguments(prog="check_download_metadata.py", description=__doc__.split('\n')[0])
     ap.add_argument('--base')
     ap.add_argument('--head', default='HEAD')
     ap.add_argument('--files', nargs='*')
     ap.add_argument('--self-test', action='store_true')
     a = ap.parse_args(argv)
-    if a.self_test:
-        return self_test()
     try:
+        if a.self_test:
+            return self_test()
         keys, generators = load_keys(), load_generators()
-    except (OSError, RuntimeError, ValueError) as e:
-        print('gate could not start: %s' % e)
-        return 2
-    if a.files is not None:
-        paths, findings = a.files, run_files(a.files, keys, generators)
-    elif a.base:
-        try:
+        if a.files is not None:
+            paths, findings = a.files, run_files(a.files, keys, generators)
+        elif a.base:
             paths, findings = run_diff(a.base, a.head, keys, generators)
-        except subprocess.CalledProcessError as e:
-            print('gate could not read git: %s' % e.stderr.decode('utf-8', 'replace').strip())
-            return 2
-    else:
-        ap.error('give --base, --files or --self-test')
+        else:
+            ap.error("missing mode")
+    except subprocess.CalledProcessError as exc:
+        print('gate could not read git (exit %d)' % exc.returncode)
+        return 2
+    except Exception as exc:
+        # Fail closed at the CLI boundary. Exception messages, tracebacks
+        # and captured Git diagnostics may include the original path.
+        print('gate could not complete (%s)' % type(exc).__name__)
+        return 2
     print('checked %d new or changed download file(s)' % len(paths))
     for f in findings:
         print('  ' + f)
