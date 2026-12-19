@@ -24,7 +24,10 @@ Two rules:
   P  person fields (dc:creator, cp:lastModifiedBy, Company, Manager, PDF
      /Author, XMP dc:creator) must be blank or one of the generator
      strings in tools/download_metadata/generators.txt. A person's name is
-     refused without anyone having to list it.
+     refused without anyone having to list it. A "paired:" line in that
+     file allows its string only as the exact whole value of an author or
+     last-modified field, and only when the file's Application (Office) or
+     Producer/Creator (PDF) is that same exact string.
   N  no run of one to three words in any checked value, file name or text
      may match a name in the hashed list that the public words mapper uses
      (assets/catalogue/public-words.js). The names themselves are never
@@ -93,13 +96,27 @@ def load_keys(js_path=WORDS_JS):
     return set(names)
 
 
+PAIRED_FIELDS = ('dc:creator', 'cp:lastModifiedBy', 'dc:creator (second)', 'cp:lastModifiedBy (second)',
+                 '/Author', 'xmp dc:creator')
+
+
 def load_generators(path=GENERATORS):
-    out = set()
+    plain, paired = set(), set()
     for line in Path(path).read_text(encoding='utf-8').splitlines():
         line = line.strip()
-        if line and not line.startswith('#'):
-            out.add(line.lower())
-    return out
+        if not line or line.startswith('#'):
+            continue
+        if line.startswith('paired:'):
+            paired.add(line[len('paired:'):].strip())
+        else:
+            plain.add(line.lower())
+    return {'plain': plain, 'paired': paired}
+
+
+def person_ok(field, value, apps, generators):
+    if not value or value.lower() in generators['plain']:
+        return True
+    return field in PAIRED_FIELDS and value in generators['paired'] and value in apps
 
 
 def name_hits(text, keys):
@@ -137,10 +154,17 @@ def office_read(data):
         raw = z.read(name)
         if name.startswith('docProps/'):
             s = raw.decode('utf-8', 'replace')
-            for tag in PERSON_OFFICE:
-                m = re.search(r'<%s(?:\s[^>]*)?>([^<]*)</%s>' % (tag, tag), s)
-                if m:
-                    fields[tag] = xml_text(m.group(1).encode()).strip()
+            # Match by local name: writers use dc:, cp:, ap:, ns0: or the
+            # default namespace with no prefix at all (lastModifiedBy).
+            for tag in PERSON_OFFICE + ('Application',):
+                local = tag.split(':')[-1]
+                for m in re.finditer(r'<(?:[A-Za-z_][\w.-]*:)?%s(?:\s[^>]*)?>([^<]*)</(?:[A-Za-z_][\w.-]*:)?%s>'
+                                     % (local, local), s):
+                    v = xml_text(m.group(1).encode()).strip()
+                    if v and not fields.get(tag):
+                        fields[tag] = v
+                    elif v and fields.get(tag) != v:
+                        fields[tag + ' (second)'] = v
             for v in re.findall(r'>([^<>]+)<', s):
                 if v.strip():
                     values.append(xml_text(v.encode()).strip())
@@ -206,7 +230,7 @@ def pdf_read(data):
             k = m.group(1).decode()
             v = pdf_string(m.group(2).decode('latin-1')).strip()
             values.append(v)
-            if k in PERSON_PDF and v:
+            if (k in PERSON_PDF or k in ('Producer', 'Creator')) and v:
                 fields.setdefault('/' + k, v)
         if b'<x:xmpmeta' in chunk or b'<rdf:RDF' in chunk:
             s = chunk.decode('utf-8', 'replace')
@@ -243,8 +267,9 @@ def check_bytes(path, data, keys, generators):
             return out
     except (zipfile.BadZipFile, KeyError, ValueError) as e:
         return out + ['%s: could not be read (%s); a download must open cleanly' % (path, type(e).__name__)]
+    apps = {fields.pop(k) for k in ('Application', '/Producer', '/Creator') if k in fields}
     for field, value in sorted(fields.items()):
-        if value and value.lower() not in generators:
+        if not person_ok(field, value, apps, generators):
             # The value is not printed: it may be the very name being kept out.
             out.append('%s: P %s is set (%d characters); blank it or use a generator string' % (path, field, len(value)))
     for value in values:
@@ -281,7 +306,7 @@ def run_files(files, keys, generators):
 
 
 # ---------------------------------------------------------------- self-test
-def _docx(core_creator='', last='', company='', body='A calm lesson about soil.'):
+def _docx(core_creator='', last='', company='', body='A calm lesson about soil.', app=None):
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as z:
         z.writestr('[Content_Types].xml', '<Types/>')
@@ -289,9 +314,18 @@ def _docx(core_creator='', last='', company='', body='A calm lesson about soil.'
                    '<cp:coreProperties xmlns:cp="c" xmlns:dc="d"><dc:creator>%s</dc:creator>'
                    '<cp:lastModifiedBy>%s</cp:lastModifiedBy><dc:title>Soil</dc:title></cp:coreProperties>'
                    % (core_creator, last))
-        z.writestr('docProps/app.xml', '<Properties><Company>%s</Company></Properties>' % company)
+        z.writestr('docProps/app.xml', '<Properties>%s<Company>%s</Company></Properties>'
+                   % ('' if app is None else '<Application>%s</Application>' % app, company))
         z.writestr('word/document.xml', '<w:document><w:body><w:p><w:r><w:t>%s</w:t></w:r></w:p>'
                    '</w:body></w:document>' % body)
+    return buf.getvalue()
+
+
+def _raw_core(core_inner, app_inner=''):
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as z:
+        z.writestr('docProps/core.xml', '<coreProperties xmlns="c" xmlns:dc="d">%s</coreProperties>' % core_inner)
+        z.writestr('docProps/app.xml', '<ap:Properties xmlns:ap="a">%s</ap:Properties>' % app_inner)
     return buf.getvalue()
 
 
@@ -325,10 +359,25 @@ def self_test():
     keys = load_keys() | {key(planted.split())}
     real = load_keys()
     generators = load_generators()
+    tool = 'Quillon Deck Exporter'      # a made-up paired tool string
+    generators['paired'].add(tool)
     cases = [
+        ('paired tool string without a matching Application', 'a.pptx', _docx(core_creator=tool), 'P dc:creator'),
+        ('paired tool string, Application names another tool', 'a.pptx', _docx(core_creator=tool, app='Other Tool'), 'P dc:creator'),
+        ('paired tool string, case changed', 'a.pptx', _docx(core_creator=tool.upper(), app=tool), 'P dc:creator'),
+        ('paired tool string inside a longer value', 'a.pptx', _docx(core_creator=tool + ' for Someone', app=tool), 'P dc:creator'),
+        ('paired tool string in Company', 'a.pptx', _docx(company=tool, app=tool), 'P Company'),
+        ('person in lastModifiedBy beside a valid paired creator', 'a.pptx',
+         _docx(core_creator=tool, last='Someone Real', app=tool), 'P cp:lastModifiedBy'),
+        ('PDF Author paired tool, Producer another tool', 'a.pdf', _pdf('/Author (%s) /Producer (Other)' % tool, False), 'P /Author'),
         ('person in lastModifiedBy', 'a.docx', _docx(last='Someone Real'), 'P cp:lastModifiedBy'),
         ('person in dc:creator', 'a.docx', _docx(core_creator='Someone Real'), 'P dc:creator'),
         ('person in Company', 'a.docx', _docx(company='Some Place Ltd'), 'P Company'),
+        ('person in unprefixed lastModifiedBy', 'a.pptx', _raw_core('<lastModifiedBy>Someone Real</lastModifiedBy>'), 'P cp:lastModifiedBy'),
+        ('person in ns0:creator', 'a.pptx', _raw_core('<ns0:creator>Someone Real</ns0:creator>'), 'P dc:creator'),
+        ('person in ap:Company', 'a.pptx', _raw_core('', '<ap:Company>Some Place Ltd</ap:Company>'), 'P Company'),
+        ('second creator element holds a person', 'a.pptx',
+         _raw_core('<dc:creator>Made by Matt</dc:creator><dc:creator>Someone Real</dc:creator>'), 'P dc:creator (second)'),
         ('listed name in text', 'a.docx', _docx(body='Visit %s today.' % planted), 'N the file text'),
         ('listed name split by underscore', 'a.txt', ('notes %s' % planted.replace(' ', '_')).encode(), 'N the file text'),
         ('listed name in xlsx cell', 'a.xlsx', _xlsx('Week 1 at %s' % planted), 'N the file text'),
@@ -341,6 +390,11 @@ def self_test():
     ]
     clean = [
         ('clean docx, generator author', 'a.docx', _docx(core_creator='Made by Matt', last='')),
+        ('paired tool string with the same Application', 'a.pptx', _docx(core_creator=tool, last=tool, app=tool)),
+        ('paired tool string, unprefixed field, ap:Application', 'a.pptx',
+         _raw_core('<dc:creator>Lesson resource</dc:creator><lastModifiedBy>%s</lastModifiedBy>' % tool,
+                   '<ap:Application>%s</ap:Application>' % tool)),
+        ('PDF Author paired tool with the same Producer', 'a.pdf', _pdf('/Author (%s) /Producer (%s)' % (tool, tool), True)),
         ('clean pdf, generator producer', 'a.pdf', _pdf('/Producer (Made by Matt) /Title (Soil)', True)),
         ('clean txt', 'a.txt', b'Plain words only.'),
         ('checksum list echoes file names only', 'SHA256SUMS.txt', ('0' * 64 + '  %s.pdf' % planted).encode()),
@@ -361,6 +415,10 @@ def self_test():
     ok = len(real) >= 10
     bad += not ok
     print(('ok   ' if ok else 'FAIL ') + 'hashed list loads (%d keys)' % len(real))
+    shipped = load_generators()
+    ok = bool(shipped['plain']) and all(v and v == v.strip() for v in shipped['paired'])
+    bad += not ok
+    print(('ok   ' if ok else 'FAIL ') + 'generator list loads (%d plain, %d paired)' % (len(shipped['plain']), len(shipped['paired'])))
     print('self-test: %s' % ('PASS' if not bad else 'FAIL (%d)' % bad))
     return 0 if not bad else 1
 
