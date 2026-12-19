@@ -128,6 +128,8 @@ CATALOGUE_PINS = {
         "tools/catalogue/check_display_titles.cjs": "ef27c6fabcafd05015ba988ee99b0906cabe1a519c1049635ee92b7e7c361ce1",
         "tools/catalogue/check_display_titles_browser.cjs": "0c193780f901cf4d3b7013819a7488567bf7ce40a75d05dbe43c7a6971877344",
         "tools/verify_lessons_chips.mjs": "e417afd94ae4f3a450caab2edf4b6c41d14e4588f070d0ad822263e30a86cf39",
+        "tools/mbm_adapt/adaptive_teaching_lint.py": "8b3c82b5dee7d8b34a22ae9df9d19baf7b5b0381289380a02fb3f61ec2f00cb8",
+        "tools/mbm_adapt/README.md": "26de882d7426de753d2725a9fd0ed5629456beee29ea8b92f1ef124d4b4c9663",
         # Re-cut 2026-11-22 (ruling thread 22 November): PUBLISHED re-derived by tools/sw2/pin_published_digests.py --write from the
         # Site cb5654dd admission registry (lessons "" fddec24e, subject.html 081595ee, apps "" 5009ba10), each equal to the live page
         # measured the same hour; digest taken from the edited file, never typed.
@@ -3644,6 +3646,12 @@ CATALOGUE_PINS = {
         "Revision/Autumn_2_2026-27/Mock_week/Snow_Path.html": "4b9f0690feefa6f4364b459ff451a4c0828c92cc37ce1cb569f8dfcd07c430fd",
         "Revision/Autumn_2_2026-27/Mock_week/Target_Number.html": "ee876316580e206c2789215f9948ac3c2103868250f6e26e8f61c5d895d125fa",
         "Revision/Autumn_2_2026-27/Mock_week/Think_Deck.html": "92ed176b28ca09835cf886703da0daea9bd2d2dc6d982f521ef7828e407e2b4a",
+        "Revision/Autumn_2_2026-27/Mock_week/BUILD_Sleigh_Rescue_Escape.html": "fb70b3a7ac813007600ef5e0fe4e27f616a5f3b9495d904252024b12372b440e",
+        "Revision/Autumn_2_2026-27/Mock_week/BUILD_Vocational_Topic_Check.html": "11d3a633169cac0cb207e953c886fd762e1f58d3d77fd9a4299b7b3817ea1cf0",
+        "Revision/Autumn_2_2026-27/Mock_week/Brain_Blizzard_Class_Quiz.html": "6315ec44c21ef4c3988c9c764edd95fc2d756895201e9f91430479aa4b0c3905",
+        "Revision/Autumn_2_2026-27/Mock_week/Class_Showdown.html": "1131816f688bdcac53f5b3ac8aeec80f63a3f5b591e9b2d4941088a5f0699f37",
+        "Revision/Autumn_2_2026-27/Mock_week/GROW_Humanities_Topic_Check.html": "94b050a84607441adbb1d4f953f1533acf83ea99eac21df5b13deab4010fa293",
+        "Revision/Autumn_2_2026-27/Mock_week/LAUNCH_Careers_Topic_Check.html": "c5603dd2ae933ba4e7f22a47375f9dd351422c1b0b7ee3ff2500595398fdc7d3",
         "help/measure/index.html": "98cd55277a70a16bb2b16c39899c6d02a1d5903f84e606b25b939329beb2827d",
         "help/setup/index.html": "7cb7aa19b139184a1e26b822a7445340867845aad02b50177c1f68cf42f313ae",
         "help/gridmap/index.html": "55883c94d61fcd6821fcf9f3ac5ab7dbea12a619c17f2633dbd3b79b54d1de89",
