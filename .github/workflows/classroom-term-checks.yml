@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   classroom:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -23,11 +23,12 @@ jobs:
         with:
           node-version: '22'
       - name: Install the test browser
+        id: install
         run: |
           npm install --no-save --no-package-lock --ignore-scripts playwright@1.54.2
           npx playwright install --with-deps chromium
       - name: Test the twelve tools on both sides of the term change
         run: node tools/mytools/spring-siblings.test.js
       - name: Run all ten existing classroom suites
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: bash tools/mytools/run.sh
