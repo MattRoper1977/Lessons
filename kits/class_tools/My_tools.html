@@ -13575,9 +13575,21 @@ $('morningCheckinDetails').addEventListener('toggle', () => {
   if ($('morningCheckinDetails').open && $('morningReadyList').dataset.pending) renderMorningCheckin(new Date(), buildRoster());
 });
 
-function safeCatchupSheetUrl(w, path, subj, lesson, tracker){
+function mbmCatchupBoardUrl(code){
+  // Only use the reviewed path table. A queued or carried lesson can be weeks behind the calendar.
+  const local = code && window.mbmLocalLessonPath?.(code);
+  return local ? 'https://madebymatt.uk/Lessons/' + local.split('/').map(encodeURIComponent).join('/') : '';
+}
+function safeCatchupSheetUrl(w, path, subj, lesson, tracker, code){
   const lk = [w, path, subj, lesson].join('|');
-  const raw = tracker?.links?.[lk] || activePreload()[lk] || '';
+  const links = activePreload();
+  let raw = tracker?.links?.[lk] || links[lk] || '';
+  // The built-in PRELOAD contains Autumn 2 slots only. Keep teacher and imported links authoritative.
+  if (termCfg.termCode === 'S1' && !tracker?.links?.[lk] && links === PRELOAD) {
+    const saved = code || (path && subj ? lessonCode(w, path, subj, lesson) : '');
+    const board = mbmSpringHref(saved);
+    raw = board ? board + 'sheets.html' : mbmCatchupBoardUrl(saved);
+  }
   if (!raw) return '';
   try {
     const u = new URL(raw, location.href);
@@ -13869,8 +13881,13 @@ function renderMorningCheckin(now = new Date(), roster = buildRoster()){
     meta.append(el('div', { class: 'hint' }, item.plainTitle + (item.code ? (' (' + item.code + ')') : '') + (ns ? (' · ' + ns) : '')));
 
     const acts = el('div', { class: 'c2-cu-acts', role: 'group', 'aria-label': 'Catch-up actions for Pupil ' + item.n });
-    const url = safeCatchupSheetUrl(item.w, item.path, item.subj, item.lesson, tracker);
-    if (url) acts.append(el('a', { class: 'btn', href: url, target: '_blank', rel: 'noopener noreferrer' }, 'Open sheet'));
+    const url = safeCatchupSheetUrl(item.w, item.path, item.subj, item.lesson, tracker, item.code);
+    const board = mbmCatchupBoardUrl(item.code);
+    if (url) acts.append(el('a', { class: 'btn', href: url, target: '_blank', rel: 'noopener noreferrer' }, url === board ? 'Open lesson' : 'Open sheet'));
+    // Keep the original Drive sheet available to its owner, alongside the matching public board.
+    if (board && url.startsWith('https://drive.google.com/')) {
+      acts.append(el('a', { class: 'btn', href: board, target: '_blank', rel: 'noopener noreferrer' }, 'Open lesson'));
+    }
     const givenBtn = el('button', { type: 'button', 'data-cu-act': 'given', 'data-cu-key': item.key, 'aria-pressed': String(item.given > 0) }, 'Given');
     givenBtn.onclick = () => c2UpdateCatchupMark(item.key, item, 'given');
     const doneBtn = el('button', { type: 'button', class: 'primary', 'data-cu-act': 'done', 'data-cu-key': item.key, 'data-ready-done': item.key, 'aria-pressed': String(item.done) }, 'Done');
@@ -16882,8 +16899,8 @@ document.querySelectorAll('[data-req-chip]').forEach(btn => {
       const codes = new Set();
       PATHWAYS.flatMap(p => roster.groups[p] || []).forEach(n => {
         openCatchupsForPupil(n, tracker, roster).forEach(item => {
-          if (!safeCatchupSheetUrl(item.w, item.path, item.subj, item.lesson, tracker)) {
-            codes.add(lessonCode(item.w, item.path, item.subj, item.lesson));
+          if (!safeCatchupSheetUrl(item.w, item.path, item.subj, item.lesson, tracker, item.code)) {
+            codes.add(item.code || lessonCode(item.w, item.path, item.subj, item.lesson));
           }
         });
       });
@@ -18754,7 +18771,7 @@ function reviewSettings(rows){
   else if(id.some(i=>i!==x.initials))block='Initials differ. Check the number in Class names.';
   else if(x.fresh&&Array.from({length:20},(_,i)=>i+1).some(m=>m!==n&&initials(m).includes(x.initials)))block='Initials already in class. Check for a duplicate.';
   else if(Object.keys(prof.pupils).some(k=>num(k)===n&&k!==String(n))||own(prof.pupils,n)&&!mbmIsPlainObj(prof.pupils[n]))block='Check the older pupil ID first.';
-  else if((old.group&&old.group!==x.group)||(roster.trackerRefByNum[n]&&roster.groupByNum[n]!==x.group))block='Group differs. Check the class list first.';
+  else if((old.group&&old.group!==x.group)||(roster.trackerRefByNum[n]&&roster.groupByNum[n]!==x.group))block='Group differs. Check Group in Class names, then reopen this file. This row stays unchanged until the groups match.';
   else if(x.guarded&&old&&!old.group&&own(prof.pupils,n)&&!roster.trackerRefByNum[n])warn='Earlier record has no group. Check identity and assign a group in Class names.';
   else if(existing)warn='Already set up. Tick only to reapply.';
   else if(roster.keyByNum[n]&&!id.length)warn='Check the pupil number first.';
@@ -18909,11 +18926,29 @@ function open(job){
    busy=true;data=null;$('rows').replaceChildren();count();notice('');
    $('summary').textContent='Checking this lesson…';
    try{
+    // A date cannot be matched to a Spring class while the Autumn timetable is still open.
+    if(!job.manual&&termCfg.termCode!=='S1'){
+     const summary=$('summary');
+     summary.className='warning';
+     summary.textContent='Start Spring 1 to print by date. This saves a backup and files your Autumn 2 marks. To print ahead without switching, choose a lesson instead.';
+     const actions=doc.createElement('div');
+     actions.className='line';
+     function action(title,run){
+      const button=doc.createElement('button');button.type='button';button.textContent=title;
+      button.onclick=()=>{if(dlg.open&&!shield()&&!busy)run()};
+      actions.append(button)
+     }
+     if(termCfg.termCode==='A2')action('Start Spring 1',()=>{dlg.close();window.mbmTerm.open('S1')});
+     action('Choose a lesson',()=>{job=manual(ordered[0]);showPicker();refresh();$('lesson').focus()});
+     summary.append(actions);
+     return
+    }
     const fresh=snapshot(job);
     await Promise.all(fresh.codes.map(decode));
     if(id!==seq||!dlg.open||shield())return;
     data=fresh;stamp=JSON.stringify(fresh);staffLabel();
     const bits=[job.manual?'Undated copy. Check attendance before printing.':job.iso.split('-').reverse().join('/')+(job.p?' · Period '+job.p:' · All periods')];
+    if(!job.manual)bits.push('Each class gets its next untaught lesson, including any carried over from Autumn 2. To print ahead, close this window and choose Spring 1 packs.');
     if(data.fallback)bits.push('Default groups in use. Load your class settings or check each number.');
     if(data.skips.length)bits.push('Skipped · '+data.skips.join(', '));
     if(data.unmatched.length)bits.push('Use the original resources for period '+data.unmatched.join(', ')+'.');
@@ -19009,12 +19044,13 @@ function open(job){
     notice(r.kept?'Undone where possible. Kept records changed since import.':'Setup undone.')
    }catch(_){notice('Undo could not be saved. Check available space.')}
   };
-  if(job.manual){
+  function showPicker(){
    $('picker').hidden=false;
    $('lesson').innerHTML=ordered.map(k=>'<option value="'+esc(k)+'">'+esc(k+' · '+lessons[k][0])+'</option>').join('');
    $('lesson').value=job.manual;
    $('lesson').onchange=e=>{job=manual(e.target.value);refresh()}
   }
+  if(job.manual)showPicker();
   refresh()
  };
  frame.srcdoc=page;
@@ -73472,7 +73508,10 @@ function draw(note){
    if(note!==undefined)msg=note;
    const now=new Date(),today=dateISO(now),active=currentActiveSlot(now),slots=schoolSlots(now,times);
    const pause=mbmWinterPause(today)&&!slots.length&&!previewOverride;
-   const auto=pause?'Pause':slots.length&&now<slots[0].start?'Prepare':active.current?(active.slot.end-now<=7*60000?'Exit':'Lesson'):slots.some(x=>x.start>now)?'Lesson':'Finish';
+   const idle=!slots.length&&!previewOverride;
+   const springDue=idle&&!pause&&window.mbmTerm.next(now)?.code==='S1';
+   const springOff=idle&&!pause&&termCfg.termCode==='S1';
+   const auto=pause?'Pause':springDue?'StartTerm':springOff?'OffDay':slots.length&&now<slots[0].start?'Prepare':active.current?(active.slot.end-now<=7*60000?'Exit':'Lesson'):slots.some(x=>x.start>now)?'Lesson':'Finish';
    const signature=[today,slotID(active.slot),auto,!!previewOverride,termCfg.termCode,termCfg.w1Monday].join('/');
    if(slotKey!==signature){manual='';chosen='';msg='';slotKey=signature}
    const phase=manual||auto,hidden=$('nowCard').hidden||shield();
@@ -73502,7 +73541,7 @@ function draw(note){
    const name=item(top,'div');
    const teachingNow=['Lesson','Exit'].includes(phase)&&s;
    item(name,'small','',teachingNow?date(slotDate(s))+' · P'+s.p+' · '+times.starts[s.p-1]+' · '+(previewOverride?'Preview':s.start>now?'Coming up':s.end<=now?'Earlier':'In progress'):date(today)+' · Staff only');
-   const titles={Pause:today==='2027-01-04'?'Staff training':'Christmas break',Prepare:'Before school',Tomorrow:'Next school day',Finish:'Finish the day',Timetable:'Weekly timetable',Pupils:'Pupil record',Evidence:'Evidence and planning'};
+   const titles={StartTerm:'Spring 1 is ready',OffDay:'No lessons today',Pause:today==='2027-01-04'?'Staff training':'Christmas break',Prepare:'Before school',Tomorrow:'Next school day',Finish:'Finish the day',Timetable:'Weekly timetable',Pupils:'Pupil record',Evidence:'Evidence and planning'};
    item(name,'h2','',teachingNow?s.subject+' · '+s.path+(phase==='Exit'?' · Exit':''):titles[phase]||'Teaching day');
    const tools=row(top);
    if(manual)btn(tools,'Back to now',()=>view(''));
@@ -73514,20 +73553,30 @@ function draw(note){
      for(let q=d.parentElement;q;q=q.parentElement)if(q.tagName==='DETAILS')q.open=true;
      d.open=true;requestAnimationFrame(()=>$('mbmPhoneInbox')?.scrollIntoView({block:'center'}));
    },'hot');
+   if(phase==='StartTerm')btn(tools,'Start Spring 1',()=>window.mbmTerm.open('S1'),'hot');
    staffing(tools,pause?'2027-01-05':today);
    btn(tools,'Spring 1 packs',()=>mbmPupilPrint.browse());
    btn(tools,'Full view',()=>mode(false));
    const nav=row(desk,'td-nav');
-   const firstTabs=pause?[['Today','Pause'],...(termCfg.termCode==='S1'?[['Preview 5 Jan','Tomorrow']]:[])]:[['Today','Prepare'],['Lesson','Lesson'],['Finish','Finish'],['Tomorrow','Tomorrow']];
+   const firstTabs=springDue||springOff?[['Today',auto],...(springOff&&next?[['Next school day','Tomorrow']]:[])]:pause?[['Today','Pause'],...(termCfg.termCode==='S1'?[['Preview 5 Jan','Tomorrow']]:[])]:[['Today','Prepare'],['Lesson','Lesson'],['Finish','Finish'],['Tomorrow','Tomorrow']];
    for(const [title,id] of [...firstTabs,['Pupils','Pupils'],['Evidence','Evidence']])
      btn(nav,title,()=>view(id),'',phase===id||phase==='Exit'&&id==='Lesson'||phase==='Timetable'&&id==='Pupils');
    noticeEl=item(desk,'div','td-state',msg);noticeEl.setAttribute('role','status');
    const p=box(desk,'td-body');
    if(undo.length){const a=split(p);text(a,'Last change · '+undo.at(-1).title);btn(a,'Undo last',undoLast)}
-   if(phase==='Pause'){
+   if(phase==='StartTerm'){
+     head(p,'Your Autumn 2 timetable is still open');
+     text(p,'Choose Start Spring 1 to open the timetable and print by date. You can review the change before My Tools saves a backup and files your Autumn 2 marks.');
+     text(p,'To print ahead without switching terms, choose Spring 1 packs and pick a lesson.');
+   }else if(phase==='OffDay'){
+     text(p,next?'Next teaching day · '+date(next):'No more teaching days in this term. Check Term dates in Full view.');
+     if(next)btn(p,'Preview next day',()=>view('Tomorrow'),'hot');
+     else btn(p,'Save safe backup',()=>original('exportSafeBackupBtn',false));
+   }else if(phase==='Pause'){
      head(p,'Teaching starts Tuesday 5 January');
      text(p,today==='2027-01-04'?'No pupil lessons today. No register or exit checks due.':'Monday 4 January is staff training. No pupil lessons until Tuesday.','td-good');
      text(p,'Week 2 starts Monday 11 January. Each class keeps its first untaught lesson.');
+     if(termCfg.termCode==='A2')text(p,'Start Spring 1 to print by date. To print ahead without switching, choose Spring 1 packs and pick a lesson.');
      const actions=row(p);
      if(termCfg.termCode==='S1'&&next==='2027-01-05')btn(actions,'Preview Tuesday’s plan',()=>view('Tomorrow'),'hot');
      else if(window.mbmTerm.next(now)?.code==='S1')btn(actions,'Start Spring 1',()=>window.mbmTerm.open('S1'),'hot');
@@ -73547,7 +73596,7 @@ function draw(note){
      else text(p,'No further teaching day found in this term.','td-note');
    }else teaching(p,ctx);
    const foot=split(desk);foot.classList.add('td-foot');
-   if(!['Pause','Timetable','Prepare','Pupils','Tomorrow'].includes(phase))btn(foot,'Regular time out',()=>view('Timetable'));
+   if(!['Pause','StartTerm','OffDay','Timetable','Prepare','Pupils','Tomorrow'].includes(phase))btn(foot,'Regular time out',()=>view('Timetable'));
 
    btn(foot,'History',()=>{const d=$('tdHistory');d.hidden=!d.hidden});
    const hist=box(desk,'td-body');hist.id='tdHistory';hist.hidden=true;hist.style.display='';
