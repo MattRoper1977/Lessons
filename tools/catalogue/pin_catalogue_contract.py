@@ -15,8 +15,14 @@ from pathlib import Path
 import re
 
 GATE = "tools/verify_cross_estate_unification.py"
-ORIGINAL_ROW_COUNT = 755   # ruling qp-2 (A-wide, os-4, 11 Oct 2026): 734 + the 21 reviewed catalogue rows the A19/A24 refresh interleaves
-ORIGINAL_ROWS_SHA256 = "15150552200dcf96089afd27ec81b5712a63aef929d07e62544dda6fa53b703b"  # M1 (vr, vt, vt add.1, vu): re-cut below for the same 755 rows with the folder paths renamed and the archive downloads re-pinned; every difference is the rename map (790209ca before)  # Re-cut 2026-11-08 (ruling thread, label rule): the same 755 rows with the place word removed from subject, family, title and desc values; no row added, removed or reordered.
+PRE_UNLISTING_ORIGINAL_ROW_COUNT = 755   # ruling qp-2 (A-wide, os-4, 11 Oct 2026): 734 + the 21 reviewed catalogue rows the A19/A24 refresh interleaves
+PRE_UNLISTING_ORIGINAL_ROWS_SHA256 = "15150552200dcf96089afd27ec81b5712a63aef929d07e62544dda6fa53b703b"  # M1 (vr, vt, vt add.1, vu): re-cut below for the same 755 rows with the folder paths renamed and the archive downloads re-pinned; every difference is the rename map (790209ca before)  # Re-cut 2026-11-08 (ruling thread, label rule): the same 755 rows with the place word removed from subject, family, title and desc values; no row added, removed or reordered.
+# 2026-12-19 delegated privacy review. Personal metadata appeared in 24 of 26
+# workbooks across three Planning folders. Approval covers only unlisting
+# those three records in this draft. No downloads or history are changed.
+# check_planning_unlisting.py proves the exact delta from the previous pins.
+ORIGINAL_ROW_COUNT = 752
+ORIGINAL_ROWS_SHA256 = "be4de28522d91e1c55a017340b4360d8138a10e90ed639112f521026c68279f2"
 SHELF_ROWS = [{'subject': 'Science',
   'title': 'Science · browse by pathway, term and teaching version',
   'file': 'Science/index.html',
