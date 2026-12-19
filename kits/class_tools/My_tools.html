@@ -19250,12 +19250,14 @@ async function tuesdayCheck(){
    if(!Number.isFinite(+d)||+d>now||(x.length===10&&dateISO(d)!==x))return NaN;
    return +d;
  }).filter(Number.isFinite);
- const age=timestamps.length?Math.floor((now-Math.max(...timestamps))/86400000):null;
+ // Count local dates, including evenings and days with a clock change.
+ const dayNumber=ms=>Date.parse(dateISO(new Date(ms))+'T00:00:00Z')/86400000;
+ const age=timestamps.length?dayNumber(now)-dayNumber(Math.max(...timestamps)):null;
  const started=termCfg.termCode==='S1'&&termCfg.w1Monday==='2027-01-04'&&+termCfg.weeksCount===6&&termCfg.skipW1Mon;
  const rows=[
   [started?0:2,started?'Spring 1 started':termCfg.termCode==='A2'?'Spring 1 has not started':'Check the Spring 1 dates'],
   [!configured||!matched?2:matched===ids.length?0:1,configured?'Class settings · '+matched+' of '+ids.length:'Class settings · default groups'],
-  [guarded+pendingPhone+pendingProfiles?1:0,guarded+' to confirm before printing · '+pendingPhone+' observations · '+pendingProfiles+' groups to check'],
+  [guarded+pendingPhone+pendingProfiles?1:0,guarded+' to confirm before printing · '+pendingPhone+(pendingPhone===1?' observation · ':' observations · ')+pendingProfiles+(pendingProfiles===1?' group to check':' groups to check')],
   [age===null||age>7?2:age>3||tr.dirtySinceBackup?1:0,(age===null?'No backup recorded':age===0?'Backed up today':age===1?'Backed up yesterday':'Backup · '+age+' days ago')+(tr.dirtySinceBackup?' · unsaved changes':'')]
  ];
  if(!started)rows.push([2,'Start Spring 1 before checking packs']);
@@ -19264,8 +19266,9 @@ async function tuesdayCheck(){
    await Promise.all(data.codes.map(decode));
    const eligible=new Set(data.rows.filter(r=>r.include&&!r.guarded).map(r=>r.n)).size;
    const missing=data.unmatched.length;
-   rows.push([!eligible?2:data.fallback||missing||pendingProfiles?1:0,
-     !eligible?'No eligible packs':(data.fallback?'Default groups · ':'' )+eligible+' eligible · '+data.codes.length+' lessons · '+missing+' unmatched periods']);
+   const defaults=!configured||matched!==ids.length;
+   rows.push([!eligible?2:data.fallback||missing||pendingProfiles||defaults?1:0,
+     !eligible?'No eligible packs':(data.fallback?'Default groups · ':'' )+eligible+' eligible · '+data.codes.length+(data.codes.length===1?' lesson · ':' lessons · ')+missing+(missing===1?' unmatched period':' unmatched periods')+(defaults?' · Check class settings':'')]);
  }catch{rows.push([2,'Check the timetable and pack files'])}
  return rows
 }

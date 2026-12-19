@@ -58,6 +58,28 @@ async function check(browser, width) {
     assert.match(rows[2][1],/^1 to confirm/);
     assert.match(rows[3][1],/yesterday/);
     assert.match(rows[4][1],/2 eligible/);
+    assert.equal(rows[4][0],0);
+    for (const [date,warning,expected] of [
+      ['2027-01-04',0,'yesterday'],['2027-01-02',0,'3 days ago'],
+      ['2027-01-01',1,'4 days ago'],['2026-12-29',1,'7 days ago'],
+      ['2026-12-28',2,'8 days ago']
+    ]) {
+      await p.evaluate(date=>write(EOD_LAST_SAVE_KEY,{date,at:date+'T19:00:00Z'}),date);
+      const backup=(await inspect())[3];
+      assert.equal(backup[0],warning);
+      assert(backup[1].includes(expected),backup[1]);
+    }
+    const saved=await p.evaluate(()=>{
+      const k='mbm_spring_pack_support_v1', prefs=read(k,{}), original=localStorage.getItem(k);
+      delete prefs.pupils[2];
+      write(k,prefs);
+      return original;
+    });
+    const partial=await inspect();
+    assert.match(partial[1][1],/2 of 3/);
+    assert.equal(partial[4][0],1);
+    assert.match(partial[4][1],/Check class settings/);
+    await p.evaluate(original=>localStorage.setItem('mbm_spring_pack_support_v1',original),saved);
     await pane.locator('summary').click({timeout:5000});
     await pane.locator('[data-check="5"]').waitFor({timeout:5000});
     assert.doesNotMatch(await pane.innerText(),/QQQ|fixture-|Pupil \d/);
