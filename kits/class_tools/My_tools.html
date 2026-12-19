@@ -7095,6 +7095,9 @@ function mbmWeekSheet(cd){
   return href;
 }
 
+function mbmWinterPause(iso){
+  return iso >= '2026-12-19' && iso <= '2027-01-04';
+}
 function schoolSlots(date, times){
   if (dateISO(date) === '2027-01-04') return [];
   const w = schoolWeek(date), day = DAYS[date.getDay() - 1];
@@ -17137,7 +17140,7 @@ function decoratePupilCardsAndRadar(now = new Date(), roster = buildRoster()){
   const untallied = untalliedPeriods.size;
   const dot = $('dayTabBadge');
   if (dot) {
-    dot.hidden = untallied === 0;
+    dot.hidden = untallied === 0 || mbmWinterPause(dateISO(new Date()));
     dot.textContent = String(untallied);
   }
 }
@@ -43492,7 +43495,7 @@ initPaperworkSection();
       }
       const dot = $('dayTabBadge');
       if (dot) {
-        dot.hidden = untalliedPeriods.size === 0;
+        dot.hidden = untalliedPeriods.size === 0 || mbmWinterPause(dateISO(new Date()));
         dot.textContent = String(untalliedPeriods.size);
       }
     }
@@ -72879,7 +72882,8 @@ function draw(note){
  try{
    if(note!==undefined)msg=note;
    const now=new Date(),today=dateISO(now),active=currentActiveSlot(now),slots=schoolSlots(now,times);
-   const auto=slots.length&&now<slots[0].start?'Prepare':active.current?(active.slot.end-now<=7*60000?'Exit':'Lesson'):slots.some(x=>x.start>now)?'Lesson':'Finish';
+   const pause=mbmWinterPause(today)&&!slots.length&&!previewOverride;
+   const auto=pause?'Pause':slots.length&&now<slots[0].start?'Prepare':active.current?(active.slot.end-now<=7*60000?'Exit':'Lesson'):slots.some(x=>x.start>now)?'Lesson':'Finish';
    const signature=[today,slotID(active.slot),auto,!!previewOverride,termCfg.termCode,termCfg.w1Monday].join('/');
    if(slotKey!==signature){manual='';chosen='';msg='';slotKey=signature}
    const phase=manual||auto,hidden=$('nowCard').hidden||shield();
@@ -72909,7 +72913,7 @@ function draw(note){
    const name=item(top,'div');
    const teachingNow=['Lesson','Exit'].includes(phase)&&s;
    item(name,'small','',teachingNow?date(slotDate(s))+' · P'+s.p+' · '+times.starts[s.p-1]+' · '+(previewOverride?'Preview':s.start>now?'Coming up':s.end<=now?'Earlier':'In progress'):date(today)+' · Staff only');
-   const titles={Prepare:'Before school',Tomorrow:'Next school day',Finish:'Finish the day',Timetable:'Weekly timetable',Pupils:'Pupil record',Evidence:'Evidence and planning'};
+   const titles={Pause:today==='2027-01-04'?'Staff training':'Christmas break',Prepare:'Before school',Tomorrow:'Next school day',Finish:'Finish the day',Timetable:'Weekly timetable',Pupils:'Pupil record',Evidence:'Evidence and planning'};
    item(name,'h2','',teachingNow?s.subject+' · '+s.path+(phase==='Exit'?' · Exit':''):titles[phase]||'Teaching day');
    const tools=row(top);
    if(manual)btn(tools,'Back to now',()=>view(''));
@@ -72924,12 +72928,21 @@ function draw(note){
    btn(tools,'Spring 1 packs',()=>mbmPupilPrint.browse());
    btn(tools,'Full view',()=>mode(false));
    const nav=row(desk,'td-nav');
-   for(const [title,id] of [['Today','Prepare'],['Lesson','Lesson'],['Finish','Finish'],['Tomorrow','Tomorrow'],['Pupils','Pupils'],['Evidence','Evidence']])
+   const firstTabs=pause?[['Today','Pause'],...(termCfg.termCode==='S1'?[['Preview 5 Jan','Tomorrow']]:[])]:[['Today','Prepare'],['Lesson','Lesson'],['Finish','Finish'],['Tomorrow','Tomorrow']];
+   for(const [title,id] of [...firstTabs,['Pupils','Pupils'],['Evidence','Evidence']])
      btn(nav,title,()=>view(id),'',phase===id||phase==='Exit'&&id==='Lesson'||phase==='Timetable'&&id==='Pupils');
    noticeEl=item(desk,'div','td-state',msg);noticeEl.setAttribute('role','status');
    const p=box(desk,'td-body');
    if(undo.length){const a=split(p);text(a,'Last change · '+undo.at(-1).title);btn(a,'Undo last',undoLast)}
-   if(phase==='Timetable')timetable(p,r,today);
+   if(phase==='Pause'){
+     head(p,'Teaching starts Tuesday 5 January');
+     text(p,today==='2027-01-04'?'No pupil lessons today. No register or exit checks due.':'Monday 4 January is staff training. No pupil lessons until Tuesday.','td-good');
+     text(p,'Week 2 starts Monday 11 January. Each class keeps its first untaught lesson.');
+     const actions=row(p);
+     if(termCfg.termCode==='S1'&&next==='2027-01-05')btn(actions,'Preview Tuesday’s plan',()=>view('Tomorrow'),'hot');
+     else if(window.mbmTerm.next(now)?.code==='S1')btn(actions,'Start Spring 1',()=>window.mbmTerm.open('S1'),'hot');
+     btn(actions,'Save safe backup',()=>original('exportSafeBackupBtn',false));
+   }else if(phase==='Timetable')timetable(p,r,today);
    else if(phase==='Pupils'){const n=pickPerson(p,r);if(n)pupil(p,n,r,m,t,tracker)}
    else if(phase==='Evidence')evidence(p,ctx);
    else if(phase==='Prepare'||phase==='Tomorrow'){
@@ -72944,7 +72957,7 @@ function draw(note){
      else text(p,'No further teaching day found in this term.','td-note');
    }else teaching(p,ctx);
    const foot=split(desk);foot.classList.add('td-foot');
-   if(!['Timetable','Prepare','Pupils','Tomorrow'].includes(phase))btn(foot,'Regular time out',()=>view('Timetable'));
+   if(!['Pause','Timetable','Prepare','Pupils','Tomorrow'].includes(phase))btn(foot,'Regular time out',()=>view('Timetable'));
 
    btn(foot,'History',()=>{const d=$('tdHistory');d.hidden=!d.hidden});
    const hist=box(desk,'td-body');hist.id='tdHistory';hist.hidden=true;hist.style.display='';
@@ -72971,7 +72984,7 @@ window.addEventListener('hashchange',later);
 setInterval(()=>{
  if(document.hidden||document.querySelector('dialog[open]')||desk.hidden||!simple||document.activeElement?.tagName==='SELECT')return;
  const now=new Date(),a=currentActiveSlot(now),s=a?.slot;
- if(painted!==mbmDataVer||!stamp.includes('/'+slotID(s)+'/')||a.current&&s.end-now<=420000&&!stamp.includes('/Exit/'))draw();
+ if(painted!==mbmDataVer||!stamp.startsWith(dateISO(now)+'/')||!stamp.includes('/'+slotID(s)+'/')||a.current&&s.end-now<=420000&&!stamp.includes('/Exit/'))draw();
 },15000);
 draw();
 })();

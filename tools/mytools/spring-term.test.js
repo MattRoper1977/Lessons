@@ -38,6 +38,7 @@ const dayCodes = p => p.evaluate(() => schoolSlots(new Date(), times).map(s => {
   // In the holiday the prompt offers Spring 1.
   p = await page(b, '2026-12-21T10:00:00'); await seed(p);
   const pr = await prompt(p);
+  check('Workload mode shows the Christmas break and training date',await p.evaluate(()=>{const s=document.getElementById('teachingDay').textContent;return s.includes('Christmas break') && s.includes('Monday 4 January is staff training') && !s.includes('Attendance check')}),pr);
   check('after the last day the prompt offers Spring 1', /^New term Spring 1 starts Tue 5 Jan\./i.test(pr) && /Start Spring 1/.test(pr), pr);
   await p.click('#mbmDayPrompt [data-day-prompt-act="0"]'); await p.clock.runFor(400);
   const dlg = await p.evaluate(() => { const d = document.getElementById('mbmTermDialog'); return d && d.open ? d.innerText.replace(/\s+/g, ' ') : ''; });
@@ -66,6 +67,8 @@ const dayCodes = p => p.evaluate(() => schoolSlots(new Date(), times).map(s => {
   p = await spring('2027-01-04T09:35:00');
   let codes = await dayCodes(p);
   check('4 January is training without any teaching slots', codes.length === 0 && /staff training/i.test(await prompt(p)), [codes, await prompt(p)]);
+  const front = await p.evaluate(() => ({text:document.getElementById('teachingDay').textContent,hidden:document.getElementById('dayTabBadge').hidden}));
+  check('training appears on the opening screen with no outstanding register badge',front.hidden && /Staff training/.test(front.text) && /Teaching starts Tuesday 5 January/.test(front.text) && !/Attendance check|Before you finish/.test(front.text),front);
   const training = await p.evaluate(() => ({assigned: Object.values(qqPlan('LAUNCH','Vocational').byWN).some(r => r.iso === '2027-01-04'), saved: Object.keys(qqReadStore().slots).some(id => id.startsWith('2027-01-04|'))}));
   check('training neither consumes a lesson nor creates absence history', !training.assigned && !training.saved, training);
   await p.context().close();
