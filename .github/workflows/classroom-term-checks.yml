@@ -29,6 +29,18 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Test the twelve tools on both sides of the term change
         run: node tools/mytools/spring-siblings.test.js
+      - name: Check closures, carried work and the Tuesday rehearsal
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          node tools/mytools/spring-teaching-queue.test.js
+          node tools/mytools/tuesday-panel.test.js
+      - name: Check term-aware task codes, responses and Spring links
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          for test in voice-phase15 task-code-phase15 spring-readiness spring-catchup spring-term spring-links spring-site-weeks
+          do
+            node "tools/mytools/$test.test.js"
+          done
       - name: Run all ten existing classroom suites
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: bash tools/mytools/run.sh

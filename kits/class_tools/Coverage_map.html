@@ -305,7 +305,7 @@ footer {
     <div id="spring1CoverageSection" class="panel" hidden style="margin:12px 0;padding:12px 14px"></div>
     <div class="card">
       <h2>Specification points</h2>
-      <p class="hint">These dates come from the timetable. Confirm actual teaching from the lesson record.</p>
+      <p class="hint">The specification points, coverage file and gaps report use the Autumn timetable. Confirm actual teaching from the lesson record.</p>
       <div class="stats" id="summaryStats"></div>
       <div class="action-row noprint">
         <button type="button" id="btnExportCsv" class="primary">Export coverage.csv</button>
@@ -376,9 +376,14 @@ function scienceContext(){
   function stored(key){
     try { return JSON.parse(localStorage.getItem(key)||'null') || {}; } catch (_) { return {}; }
   }
-  const term=stored('mbm_term_config_v1'), pack=stored('mbm_term_pack_override_v1'), activeMap=stored('mbm_active_term_map_v1');
-  const tc = (term.termCode || (term.w1Monday === '2027-01-04' ? 'S1' : 'A2'));
-  const sharedPlan = ((!pack.termCode || pack.termCode === tc) && pack.slotCodes && Object.keys(pack.slotCodes).length) ? pack : ((!activeMap.termCode || activeMap.termCode === tc) ? activeMap : {});
+  const term=activeTermInfo(), tc=term.termCode;
+  const pack=stored('mbm_term_pack_override_v1'), activeMap=stored('mbm_active_term_map_v1');
+  function matches(map){
+    if (tc === 'S1') return map.termCode === tc && (!map.w1Monday || map.w1Monday === term.w1Monday);
+    return !map.termCode || map.termCode === tc;
+  }
+  const hasDesk = tc === 'S1' && matches(activeMap) && activeMap.slotCodes && (activeMap.teachingCodes || activeMap.rosterReady === false);
+  const sharedPlan = hasDesk ? activeMap : (matches(pack) && pack.slotCodes && Object.keys(pack.slotCodes).length ? pack : (matches(activeMap) ? activeMap : {}));
   const bySlot=new Map(), tallies=stored('mbm_exit_tally_v1');
   function add(slot,code) {
     if (!code) return;
@@ -387,40 +392,50 @@ function scienceContext(){
   }
   Object.values(stored('mbm_qc_queue_v1')).forEach(row=>{
     const c=row?.c;
-    if (c && (c.path==='LAUNCH'||c.path==='SUMMIT')) add([c.w,c.d,c.p].join('|'),c.code);
+    if (c && (c.path==='LAUNCH'||c.path==='SUMMIT') && scienceDateMatches(term,c.w,c.d,c)) add([c.w,c.d,c.p].join('|'),c.code);
   });
   Object.entries(tallies).forEach(([k,r])=>{
-    if(r && (r.path==='LAUNCH'||r.path==='SUMMIT')) add(k.split('|').slice(0,3).join('|'),r.code);
+    const parts=k.split('|');
+    if(parts.length===4 && r && (r.path==='LAUNCH'||r.path==='SUMMIT') && scienceDateMatches(term,parts[0],parts[1],r)) add(parts.slice(0,3).join('|'),r.code);
   });
   return {tallies, bySlot, slots:stored('mbm_subject_queue_v1').slots||{}, term,
     plan: (sharedPlan && sharedPlan.slotCodes && Object.keys(sharedPlan.slotCodes).length) ? sharedPlan.slotCodes : (tc === 'A2' ? SLOT_CODES : {}),
     activeMap: sharedPlan, termCode: tc};
 }
+function scienceDate(term,w,d){
+  const index=['Monday','Tuesday','Wednesday','Thursday','Friday'].indexOf(d);
+  if(index<0 || !Number.isInteger(+w) || w<1 || w>term.weeksCount) return '';
+  const day=new Date(term.w1Monday+'T12:00:00Z');
+  if(!Number.isFinite(+day)) return '';
+  day.setUTCDate(day.getUTCDate()+(+w-1)*7+index);
+  return day.toISOString().slice(0,10);
+}
+function scienceDateMatches(term,w,d,row){
+  const date=row?.lessonDate || row?.date;
+  return !date || !/^\d{4}-\d{2}-\d{2}/.test(date) || date.slice(0,10)===scienceDate(term,w,d);
+}
 function resolveScience(ctx,w,d,per,n,record,lesson){
   const key=[+w,d,+per].join('|'), tally=ctx.tallies[key+'|'+n] || {};
-  const explicit=[record?.code,tally.code].filter(Boolean).map(x=>String(x).trim());
-  const choices=new Set(explicit.length ? explicit : ctx.bySlot.get(key));
   const check={code:'',kind:'check'};
   const result=(code,kind)=> /^SCI_LAUNCH_[A-Z0-9_]+$/.test(code||'') ? {code,kind} : check;
+  const lnum=({'Monday|4':1,'Wednesday|2':2,'Friday|4':3})[d+'|'+per] || +lesson;
+  const iso=scienceDate(ctx.term,w,d);
+  if(!iso || !(lnum>=1 && lnum<=3) || !scienceDateMatches(ctx.term,w,d,record)) return check;
+  const slot=w+'|LAUNCH|Science|'+lnum;
+  const entry=ctx.slots[iso+'|'+per+'|LAUNCH|Science'];
+  const spring=ctx.termCode==='S1';
+  const queue=spring && ctx.activeMap?.teachingCodes;
+  if(entry?.src==='off-timetable' || (spring && ((+w===1 && d==='Monday' && ctx.term.skipW1Mon) || queue?.[slot]===''))) return {code:'',kind:'off'};
+  const explicit=[record?.code,scienceDateMatches(ctx.term,w,d,tally) && tally.code].filter(Boolean).map(x=>String(x).trim());
+  const choices=new Set(explicit.length ? explicit : ctx.bySlot.get(key));
   if(choices.size>1) return check;
   if(choices.size===1) return result([...choices][0],'recorded');
-  const lnum=({'Monday|4':1,'Wednesday|2':2,'Friday|4':3})[d+'|'+per] || +lesson;
-  const curTc = ctx.termCode || 'A2';
-  if (curTc === 'S1') {
-    const plannedS1 = ctx.plan[w + '|LAUNCH|Science|' + lnum] || '';
-    if (plannedS1) return result(plannedS1, 'planned');
-    return check;
+  if(entry?.code && (entry.src==='manual'||entry.src==='tally')) return result(entry.code,'recorded');
+  if(spring){
+    if(queue) return result(queue[slot],'teaching');
+    return /^SCI_LAUNCH_S1_W\d{2}_L\d+$/.test(ctx.plan[slot]) ? result(ctx.plan[slot],'planned') : check;
   }
-  if(!(w>=1 && w<=7 && lnum>=1 && lnum<=3) || (ctx.term.termCode && ctx.term.termCode!=='A2')) return check;
-  const index=['Monday','Tuesday','Wednesday','Thursday','Friday'].indexOf(d);
-  if(index>=0){
-    const day=new Date((ctx.term.w1Monday||'2026-11-02')+'T12:00:00Z');
-    if(!Number.isFinite(+day)) return check;
-    day.setUTCDate(day.getUTCDate()+(+w-1)*7+index);
-    const entry=ctx.slots[day.toISOString().slice(0,10)+'|'+per+'|LAUNCH|Science'];
-    if(entry && entry.src==='off-timetable') return check;
-    if(entry?.code && (entry.src==='manual'||entry.src==='tally')) return result(entry.code,'recorded');
-  }
+  if(ctx.termCode!=='A2') return check;
   // From 7 December the group can repeat a lesson. The calendar alone is ambiguous.
   if(+w>=6) return check;
   const planned=ctx.plan[w+'|LAUNCH|Science|'+lnum] || 'SCI_LAUNCH_A2_W'+String(w).padStart(2,'0')+'_L'+lnum;
@@ -781,7 +796,7 @@ function resolveScience(ctx,w,d,per,n,record,lesson){
         const lnum = Object.keys(SLOTS).find(
           ln => SLOTS[ln].day === dName && SLOTS[ln].period === pNum
         );
-        if (lnum && w >= 1 && w <= 7) {
+        if (lnum && w >= 1 && w <= ctx.term.weeksCount && scienceDateMatches(ctx.term,w,dName,rec)) {
           if(rec.path && !['LAUNCH','SUMMIT'].includes(rec.path)) return;
           if(rec.subj && rec.subj!=='Science') return;
           const {code}=resolveScience(ctx,w,dName,pNum,n,rec,lnum);
@@ -823,7 +838,7 @@ function resolveScience(ctx,w,d,per,n,record,lesson){
           ln => SLOTS[ln].day === dName && SLOTS[ln].period === Number(pStr)
         ) || (rec.lesson >= 1 && rec.lesson <= 3 ? rec.lesson : null);
         const wNum = Number(wStr);
-        if (lnum && wNum >= 1 && wNum <= 7) {
+        if (lnum && wNum >= 1 && wNum <= ctx.term.weeksCount && scienceDateMatches(ctx.term,wNum,dName,rec)) {
           if(rec.waived || rec.state==='unchecked')return;
           const {code}=resolveScience(ctx,wNum,dName,pStr,n,rec,lnum);
           if(!code){if(!rec.done)pending.add('W'+wNum+' '+dName+' P'+pStr);return;}
@@ -948,44 +963,62 @@ function resolveScience(ctx,w,d,per,n,record,lesson){
     const host = document.getElementById('spring1CoverageSection');
     if (!host) return;
     const ti = activeTermInfo();
-    const am = safeReadStorage('mbm_active_term_map_v1', {});
-    const ov = safeReadStorage('mbm_term_pack_override_v1', {});
-    const map = (ov && ov.termCode === ti.termCode && ov.qq) ? ov : ((am && am.termCode === ti.termCode) ? am : null);
-    const codes = (map && map.qq && Array.isArray(map.qq['LAUNCH|Science'])) ? map.qq['LAUNCH|Science'] : [];
-    if (ti.termCode !== 'S1' || !codes.length) { host.hidden = true; host.replaceChildren(); return; }
-    host.hidden = false;
+    host.hidden = ti.termCode !== 'S1';
     host.replaceChildren();
-    const h = el('h2', {}, 'Spring 1 · Exam science (LAUNCH) lessons');
-    const p = el('p', { class: 'hint' }, 'Read from My tools (' + ti.termName + ', Week 1 Monday ' + ti.w1Monday + (ti.skipW1Mon ? ', staff training Mon 4 Jan — teaching starts Tue 5 Jan' : '') + '). ' + codes.length + ' planned lessons.');
-    const tbl = el('table', { style: 'width:100%;border-collapse:collapse;font-size:14px' });
-    const thead = el('thead');
-    const hr = el('tr');
-    ['Week', 'Code', 'Lesson title', 'Status'].forEach(t => hr.append(el('th', { style: 'text-align:left;padding:6px 8px;border-bottom:2px solid #cbd5e1' }, t)));
+    if (host.hidden) return;
+    const ctx = scienceContext(), map = ctx.activeMap;
+    host.append(el('h2', {}, 'Spring 1 · Exam science (LAUNCH) lessons'));
+    const slots = [];
+    for (let w = 1; w <= ti.weeksCount; w++) {
+      Object.entries(SLOTS).forEach(([n, {day, period}]) => {
+        const code = ctx.plan[w + '|LAUNCH|Science|' + n];
+        const plan = /^SCI_LAUNCH_S1_W\d{2}_L\d+$/.test(code) ? code : '';
+        const info = resolveScience(ctx, w, day, period, 0, null, n);
+        slots.push({ w, day, plan, info });
+      });
+    }
+    if (!slots.some(s => s.plan)) {
+      host.append(el('p', { class: 'hint' }, 'Open My Tools to load the Spring 1 timetable on this device, then return here.'),
+        el('a', { class: 'btn', href: 'My_tools.html' }, 'Open My Tools'));
+      return;
+    }
+    const message = map.teachingCodes
+      ? 'The teaching queue can include lessons carried over from Autumn 2. Confirm delivery in the lesson record.'
+      : 'Curriculum preview. Open My Tools to check the teaching queue.';
+    host.append(el('p', { class: 'hint' }, message));
+    const tbl = el('table', { style: 'width:100%;table-layout:fixed;border-collapse:collapse;font-size:14px;overflow-wrap:anywhere' });
+    const thead = el('thead'), hr = el('tr');
+    const style = 'text-align:left;vertical-align:top;padding:6px;border-bottom:1px solid var(--line)';
+    ['Slot', 'Curriculum', 'Teaching'].forEach(label => hr.append(el('th', { scope: 'col', style }, label)));
     thead.append(hr);
-    const tbody = el('tbody');
-    const titles = (map && map.titles) || {};
-    const links = (map && map.links) || {};
-    const curD = new Date((dateISO || autoTodayISO()) + 'T12:00:00');
-    const w1 = new Date(ti.w1Monday + 'T12:00:00');
-    const curWk = Math.floor((curD - w1) / 604800000) + 1;
-    codes.forEach((code, idx) => {
-      const m = /_W0*(\d+)/.exec(code);
-      const wNum = m ? +m[1] : Math.floor(idx / 3) + 1;
+    const body = el('tbody');
+    const curWk = Math.floor((Date.parse(dateISO) - Date.parse(ti.w1Monday)) / 604800000) + 1;
+    function appendCode(cell, code) {
+      const url = map.links?.[code];
+      const link = typeof url === 'string' && /^https:\/\/[a-z0-9.-]+\/(?:spring-1|autumn|Lessons)\/[^?#\s]+$/i.test(url);
+      cell.append(link ? el('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, code) : el('span', {}, code));
+      if (map.titles?.[code]) cell.append(el('div', {}, map.titles[code]));
+    }
+    slots.forEach(({ w, day, plan, info }) => {
       const tr = el('tr');
-      const status = wNum < curWk ? 'Scheduled earlier' : (wNum === curWk ? 'This week' : 'Upcoming');
-      tr.append(el('td', { style: 'padding:5px 8px;border-bottom:1px solid #e2e8f0' }, 'W' + wNum));
-      const cTd = el('td', { style: 'padding:5px 8px;border-bottom:1px solid #e2e8f0;font-family:monospace;font-size:13px' });
-      if (links[code]) {
-        const a = el('a', { href: links[code], target: '_blank', rel: 'noopener noreferrer' }, code);
-        cTd.append(a);
-      } else cTd.textContent = code;
-      tr.append(cTd);
-      tr.append(el('td', { style: 'padding:5px 8px;border-bottom:1px solid #e2e8f0' }, titles[code] || code));
-      tr.append(el('td', { style: 'padding:5px 8px;border-bottom:1px solid #e2e8f0' }, status));
-      tbody.append(tr);
+      const slot = el('th', { scope: 'row', style }, 'W' + w + ' · ' + day.slice(0,3));
+      if (w === curWk) slot.append(el('div', {}, 'This week'));
+      const curriculum = el('td', { style }), teaching = el('td', { style });
+      if (plan) appendCode(curriculum, plan);
+      else curriculum.textContent = 'Check My Tools';
+      if (info.kind === 'off') teaching.textContent = w === 1 && day === 'Monday' && ti.skipW1Mon ? 'Staff training' : 'No lesson';
+      else if (info.kind === 'planned') teaching.textContent = 'Curriculum preview';
+      else if (!info.code) teaching.textContent = 'Check My Tools';
+      else {
+        teaching.append(el('div', {}, info.kind === 'recorded' ? 'Recorded' : 'Teaching queue'));
+        if (info.code === plan) teaching.append(el('span', {}, 'As planned'));
+        else appendCode(teaching, info.code);
+      }
+      tr.append(slot, curriculum, teaching);
+      body.append(tr);
     });
-    tbl.append(thead, tbody);
-    host.append(h, p, tbl);
+    tbl.append(thead, body);
+    host.append(tbl);
   }
   function currentSchoolWeekText(dateISO) {
     const ti = activeTermInfo();
@@ -1112,6 +1145,11 @@ function resolveScience(ctx,w,d,per,n,record,lesson){
     missedCodes.forEach(code => {
       const l = DATA.lessons[code] || {};
       const info = missedMap.get(code) || {};
+      if (/^SCI_LAUNCH_S1_W\d{2}_L\d+$/.test(code)) {
+        const note = redactNote(info.note || '');
+        lines.push('- ' + code + ' · Spring 1 · Open the lesson in My Tools.' + (note ? ' · Note: ' + note : ''));
+        return;
+      }
       const sheet = 'Catch_up_' + code + '.pdf';
       const folder = l.wb ? ('Catch-up sheets (Autumn 2)/LAUNCH/' + l.wb + '/') : 'Catch-up sheets (Autumn 2)/LAUNCH/';
       const safeNote = redactNote(info.note || '');
@@ -1275,9 +1313,14 @@ function resolveScience(ctx,w,d,per,n,record,lesson){
       const det = el('details', {});
       det.append(el('summary', {}, 'Mark or clear LAUNCH Science absences for Pupil ' + n));
       const grid = el('div', { class: 'toggle-grid' });
-      Object.keys(DATA.lessons).sort().forEach(code => {
+      const options = new Set(Object.keys(DATA.lessons));
+      if (ctx.termCode === 'S1') {
+        [...Object.values(ctx.plan), ...Object.values(ctx.activeMap.teachingCodes || {}), ...missedCodes]
+          .filter(code => /^SCI_LAUNCH_S1_W\d{2}_L\d+$/.test(code)).forEach(code => options.add(code));
+      }
+      [...options].sort().forEach(code => {
         const isAbsent = missedMap.has(code);
-        const b = el('button', { type: 'button', 'aria-pressed': String(isAbsent) }, code.replace('SCI_LAUNCH_A2_', '') + (isAbsent ? ' · Absent' : ''));
+        const b = el('button', { type: 'button', 'aria-pressed': String(isAbsent) }, (ctx.termCode === 'S1' ? code.replace('SCI_LAUNCH_', '') : code.replace('SCI_LAUNCH_A2_', '')) + (isAbsent ? ' · Absent' : ''));
         b.onclick = () => togglePupilLessonAbsence(n, code);
         grid.append(b);
       });
@@ -1295,27 +1338,32 @@ function resolveScience(ctx,w,d,per,n,record,lesson){
 
   // Set up week preset buttons (no hand-typed date inputs)
   const presetRow = $('weekPresetRow');
-  const autoBtn = el('button', { type: 'button', 'aria-pressed': 'true' }, 'Today (auto: ' + autoTodayISO() + ')');
-  autoBtn.onclick = () => {
-    activeDateISO = autoTodayISO();
-    presetRow.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', 'false'));
-    autoBtn.setAttribute('aria-pressed', 'true');
-    renderAll();
-  };
-  presetRow.append(autoBtn);
-  for (let w = 1; w <= 7; w++) {
-    const fri = new Date(DATA.termWeek1Monday + 'T12:00:00');
-    fri.setDate(fri.getDate() + (w - 1) * 7 + 4);
-    const friISO = formatISO(fri);
-    const b = el('button', { type: 'button', 'aria-pressed': 'false' }, 'End W' + w + ' (' + friISO.slice(5) + ')');
-    b.onclick = () => {
-      activeDateISO = friISO;
-      presetRow.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', 'false'));
-      b.setAttribute('aria-pressed', 'true');
+  function renderWeekPresets() {
+    const ti = activeTermInfo();
+    presetRow.replaceChildren();
+    const autoBtn = el('button', { type: 'button', 'aria-pressed': 'true' }, 'Today (auto: ' + autoTodayISO() + ')');
+    autoBtn.onclick = () => {
+      activeDateISO = autoTodayISO();
+      presetRow.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', 'false'));
+      autoBtn.setAttribute('aria-pressed', 'true');
       renderAll();
     };
-    presetRow.append(b);
+    presetRow.append(autoBtn);
+    for (let w = 1; w <= ti.weeksCount; w++) {
+      const fri = new Date(ti.w1Monday + 'T12:00:00');
+      fri.setDate(fri.getDate() + (w - 1) * 7 + 4);
+      const friISO = formatISO(fri);
+      const b = el('button', { type: 'button', 'aria-pressed': 'false' }, 'End W' + w + ' (' + friISO.slice(5) + ')');
+      b.onclick = () => {
+        activeDateISO = friISO;
+        presetRow.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', 'false'));
+        b.setAttribute('aria-pressed', 'true');
+        renderAll();
+      };
+      presetRow.append(b);
+    }
   }
+  renderWeekPresets();
 
   // Spec filter buttons
   $('specFilterRow').querySelectorAll('button').forEach(btn => {
@@ -1417,7 +1465,7 @@ function resolveScience(ctx,w,d,per,n,record,lesson){
           const normPath = pathStr === 'SUMMIT' ? 'LAUNCH' : pathStr;
           const n = resolvePupilNumber(pupStr);
           const w = Number(wStr);
-          if (normPath === 'LAUNCH' && String(subjStr).toLowerCase() === 'science' && n >= 1 && n <= 20 && w >= 1 && w <= 7) {
+          if (normPath === 'LAUNCH' && String(subjStr).toLowerCase() === 'science' && n >= 1 && n <= 20 && w >= 1 && w <= ctx.term.weeksCount) {
             const lnum = Object.keys(SLOTS).find(ln => SLOTS[ln].day === dName && SLOTS[ln].period === Number(pStr)) || (v.lesson >= 1 && v.lesson <= 3 ? v.lesson : null);
             const {code}=resolveScience(ctx,w,dName,pStr,n,v,lnum);
             if(!code){unresolved++;return;}
@@ -1444,8 +1492,8 @@ function resolveScience(ctx,w,d,per,n,record,lesson){
             if (!code.startsWith('SCI_LAUNCH_') && String(row.pathway || '').toUpperCase() === 'LAUNCH' && String(row.subject || '').toLowerCase() === 'science') {
               const w = Number((String(row.week || '').match(/(\d)/) || [])[1] || 0);
               const l = Number((String(row.lesson || '').match(/(\d)/) || [])[1] || 0);
-              if (w >= 1 && w <= 7 && l >= 1 && l <= 3) {
-                code=resolveScience(ctx,w,row.day||SLOTS[l].day,row.period||SLOTS[l].period,n,{},l).code;
+              if (w >= 1 && w <= ctx.term.weeksCount && l >= 1 && l <= 3) {
+                code=resolveScience(ctx,w,row.day||SLOTS[l].day,row.period||SLOTS[l].period,n,row,l).code;
                 if(!code){unresolved++;continue;}
               }
             }
@@ -1469,7 +1517,11 @@ function resolveScience(ctx,w,d,per,n,record,lesson){
     }
   };
 
-  window.addEventListener('storage', () => {
+  window.addEventListener('storage', event => {
+    if (!event.key || event.key === 'mbm_term_config_v1') {
+      activeDateISO = autoTodayISO();
+      renderWeekPresets();
+    }
     pupilKey = safeReadStorage(KEYS.key, {});
     customAbsences = safeReadStorage(KEYS.covAbsences, {});
     $('showTags').value = pupilProfile().show || 'initials';

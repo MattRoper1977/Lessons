@@ -3758,18 +3758,18 @@ CATALOGUE_PINS = {
         "kits/help/record.html": "59930189850d7ab90c5cd250fd1ec13b15495759393355fc4106367ae6d4a114",
         "kits/help/source.html": "1e2e3af88c619f6f7472b7a13972dba8bef2e825b2ea6c519a142db2853dbc8c",
         "kits/help/testclue.html": "40840aef0b895bbc51eff41a1496d2406069967e6ed0cdd70cff75abd40c41f4",
-        "kits/class_tools/Catch_up_Tracker.html": "fdb2fdf9d850e90e0d1207558e3ae05fcce64b4ba255f59d6ac63a02ef74d012",
+        "kits/class_tools/Catch_up_Tracker.html": "351b9f12393242190138e724183e4b012bc02c3f6919ff4db933f245f8616627",
         "kits/class_tools/Class_names.html": "998aa885d518f97ccf06b10663f570a44bf15d17f39051806c95375ab472e39c",
         "kits/class_tools/Class_record.html": "1a177cb26f569c3ae4718718ed1e5cad4570f961a1e7e46accccf2d46b906324",
         "kits/class_tools/How_to_use.html": "d7752357380c632a86fb194ee24b46e39fb827daffbd433dbe733b1cca2f795f",
-        "kits/class_tools/My_tools.html": "bfdc049830d9aedd74ecf202fb9bc1c4d32f4f29d154cbc76afbdc70fc372bdb",
+        "kits/class_tools/My_tools.html": "016750128766519ddb1f2148682e45fd8683e942932955a074d3b060e8568780",
         "kits/class_tools/Practical_log.html": "cc5b36c5c13b483890a59edcf2ff712500fbf022bf0b1d4f3e263ede3ff654d3",
-        "kits/class_tools/Requests.html": "c13cc5ff14994ac462bbac52146086fbd0b285c4983692f03788c549d73e312f",
+        "kits/class_tools/Requests.html": "58776ec50bbebd387243370c559a27436752eae95cf228c4e82761006ce432be",
         "kits/class_tools/Missed_last_week.html": "ac2e28476e9a02c519b2983c728ff70fbe776af70da56b3dc9bd9d47eea010b3",
-        "kits/class_tools/Quick_capture.html": "875aa94b8cbefb06b38620551f14a4ca55d2a87f449911f1c0fa93a528a4d295",
+        "kits/class_tools/Quick_capture.html": "d2e82ee231d200db45a53f943b50bfd1afea3580edc36f3085902685fa7446dd",
         "kits/class_tools/Lesson_extras.html": "4dc981ca2602188b4fbf81451fdb5050d48a84f1bff9594eefbab01bb9fc9e06",
         "kits/class_tools/Retrieval_builder.html": "caeb0771af9339b512217b4b07df32ec21a500c4e76b55d0f4f72c2df6e297c0",
-        "kits/class_tools/Coverage_map.html": "9a198791c371e6c0ef3f936001c3268387f3a154c16b7ce109960a2c06a23887",
+        "kits/class_tools/Coverage_map.html": "02593f2a21cca71265ac57daa8fba2a48651eb000d544db44aa5373f7d174c3c",
         "kits/class_tools/Spooky_Story.html": "00fe9fcad9af8784e8f49f6bb8cacb45cdc75ea5182716a8f7a95d948be97611",
         "kits/class_tools/Award_tracker.html": "707e892e1e377154287d962d6f51a72e424445dc8d15039e7c9360deb0d320c8",
         "kits/class_tools/My_CV_builder.html": "1175743628145a8ce58715a02210fea95c85fd2981cd32a6fb000f42a53b786b",
@@ -4603,7 +4603,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # Re-cut 2026-11-13 (pin edit on this branch, made by the ruling side at the owner's word): the carrier moves to Site main 80069b0f, the merge of Site #639 (admission of the class tools tabs and books update with a home-screen manifest and three icons); no other line of the caller file changes.
 # Re-cut 2026-11-13 (second pin edit of the day, made by the ruling side at the owner's word): the carrier moves to Site main db52baa4, the merge of Site #641 (admission of the class tools prompt studio on three unlisted staff pages), carrying Site #640; no other line of the caller file changes.
 # Re-cut 2026-11-14 (pin edit on this branch, made at the owner's word): the carrier moves to Site main 2f12d3cf, the merge of Site #642 (security hardening and transition admission pairs); no other line of the caller file changes.
-    "lessons": "a1a438b361c6afe2a49f8d06852bf7ee58b524b7900172587466a598980ed0a3",
+    "lessons": "285a5fb569a1c38053c367c7d65db8abc08fa482fc1c61eb6b3a581293eaa8b7",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
