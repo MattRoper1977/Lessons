@@ -120,6 +120,10 @@ APPS_HUB_REVIEWED_WORDING_SHA256 = "a199b801acd0b9ec09a2c42309f857d02cc3e253e79b
 CATALOGUE_PINS = {
     "visible_body_sha256": "65c630ee60d2fac8a0392b7e1a7326acd5ad8d7f6b4de746838fd9ded04b93e8",
     "files": {
+        "_sownb/CALENDAR_2026_27.json": "1a99bac148910225ddcd09a9ecc5247819bb31686180d20b7e71edd793a384ea",
+        "_sownb/TERM_DATES.md": "de70a1f03dc0bcfb759524a14c0997f7ffc775d1208cba6f0035ba7c67df9c51",
+        "tools/mytools/spring-links.test.js": "37a7a3acce0690bbb74a226ff316a38be4cdbff79380c1010263aa39b25ff0a1",
+        "tools/mytools/spring-term.test.js": "41e0b5ef9c1bf1c9f2d89ef49540aa24af745a36af20f7cf6d51e2f8b0265f03",
         "_sownb/CALENDAR_SPINE.json": "607ebb2e358b4c872de473444bdee1cd112677759af392e68137ecfb7023e489",
         "_sx3/SX3_PASSES_LEDGER.md": "5ea492a8cbc2d6f1108ceedeec6d0b80bc662467183f30e69850e7cfd2c0cc25",
         "tools/sx3/pre_ci_catalogue_sweep.sh": "9848b9e4e9ccab0bd8225d26d7ffa4683c59c249bff688f33c5d665671d9f818",
