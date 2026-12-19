@@ -12,7 +12,7 @@ async function open(b, when, extra, viewport){
   await p.clock.install({ time: new Date(when) });
   await p.goto('file://' + TARGET);
   await p.evaluate(([names, extra]) => {
-    localStorage.clear(); sessionStorage.clear(); localStorage.setItem('mbm_page_tour_done_v1', '1');
+    localStorage.clear(); sessionStorage.clear(); localStorage.setItem('mbm_workload_mode_v1', 'false'); localStorage.setItem('mbm_page_tour_done_v1', '1');
     localStorage.setItem('mbm_pupil_key_v1', JSON.stringify(names));
     Object.keys(extra || {}).forEach(k => localStorage.setItem(k, typeof extra[k] === 'string' ? extra[k] : JSON.stringify(extra[k])));
   }, [NAMES, extra || null]);
