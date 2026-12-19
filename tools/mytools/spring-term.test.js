@@ -38,7 +38,8 @@ const dayCodes = p => p.evaluate(() => schoolSlots(new Date(), times).map(s => {
   // In the holiday the prompt offers Spring 1.
   p = await page(b, '2026-12-21T10:00:00'); await seed(p);
   const pr = await prompt(p);
-  check('after the last day the prompt offers Spring 1', /^New term Spring 1 starts Mon 4 Jan\./i.test(pr) && /Start Spring 1/.test(pr), pr);
+  check('Workload mode shows the Christmas break and training date',await p.evaluate(()=>{const s=document.getElementById('teachingDay').textContent;return s.includes('Christmas break') && s.includes('Monday 4 January is staff training') && !s.includes('Attendance check')}),pr);
+  check('after the last day the prompt offers Spring 1', /^New term Spring 1 starts Tue 5 Jan\./i.test(pr) && /Start Spring 1/.test(pr), pr);
   await p.click('#mbmDayPrompt [data-day-prompt-act="0"]'); await p.clock.runFor(400);
   const dlg = await p.evaluate(() => { const d = document.getElementById('mbmTermDialog'); return d && d.open ? d.innerText.replace(/\s+/g, ' ') : ''; });
   check('the dialog says what will happen, in plain words', /backup file is saved/.test(dlg) && /6 Autumn 2 lesson marks/.test(dlg) && /Nothing is deleted/.test(dlg), dlg.slice(0, 200));
@@ -53,10 +54,10 @@ const dayCodes = p => p.evaluate(() => schoolSlots(new Date(), times).map(s => {
   await p.waitForFunction(() => window.mbmDayPrompt && document.readyState === 'complete' && termCfg.termCode === 'S1', null, { timeout: 20000 }).catch(() => {});
   await p.clock.runFor(3000);
   const s1 = await p.evaluate(() => { const a = JSON.parse(localStorage.getItem('mbm_term_archive_v1') || 'null'); return { term: termCfg, live: Object.keys(JSON.parse(localStorage.getItem('mbm_exit_tally_v1'))).length, filed: a && a.terms.A2 ? Object.keys(a.terms.A2.stores.mbm_exit_tally_v1[0].entries).length : -1, names: Object.keys(JSON.parse(localStorage.getItem('mbm_pupil_key_v1'))).length, targets: localStorage.getItem('mbm_iedp_targets_v1'), queue: !!JSON.parse(localStorage.getItem('mbm_subject_queue_v1')).slots['2026-12-03|1|LAUNCH|DT'] }; });
-  check('Spring 1 is open from Mon 4 Jan for six weeks, Monday taught', s1.term.termCode === 'S1' && s1.term.w1Monday === '2027-01-04' && s1.term.weeksCount === 6 && s1.term.skipW1Mon === false, s1.term);
+  check('Teaching starts Tue 5 Jan, Monday is a training day and Week 2 starts on time', s1.term.termCode === 'S1' && s1.term.w1Monday === '2027-01-04' && s1.term.weeksCount === 6 && s1.term.skipW1Mon === true, s1.term);
   check('every autumn mark is filed, none left live, none lost', s1.live === 0 && s1.filed === 6, [s1.live, s1.filed]);
   check('names, targets and the subject lists are untouched', s1.names === 12 && s1.targets === JSON.stringify(OTHER.mbm_iedp_targets_v1) && s1.queue, [s1.names, s1.queue]);
-  check('the holiday prompt now names the first spring day', /Back on Mon 4 Jan: P1 LAUNCH Vocational at 09:30, 6 lessons/i.test(await prompt(p)), await prompt(p));
+  check('the holiday prompt now names the first spring day', /Back on Tue 5 Jan: P1 BUILD Creative Arts at 09:30, 6 lessons/i.test(await prompt(p)), await prompt(p));
   const store = await p.evaluate(() => Object.fromEntries(Object.keys(localStorage).map(k => [k, localStorage.getItem(k)])));
   check('no page errors through the switch', p.errs.length === 0, p.errs);
   await p.context().close();
@@ -65,8 +66,33 @@ const dayCodes = p => p.evaluate(() => schoolSlots(new Date(), times).map(s => {
   const spring = async when => { const q = await page(b, when); await q.evaluate(s => { localStorage.clear(); Object.keys(s).forEach(k => localStorage.setItem(k, s[k])); }, store); await q.reload(); await q.clock.runFor(3000); return q; };
   p = await spring('2027-01-04T09:35:00');
   let codes = await dayCodes(p);
-  check('Mon 4 Jan has six lessons, and LAUNCH Vocational opens the first spring lesson', codes.length === 6 && codes[0] === 'P1 LAUNCH Vocational HOSP_LAUNCH_S1_W01_L1', codes);
+  check('4 January is training without any teaching slots', codes.length === 0 && /staff training/i.test(await prompt(p)), [codes, await prompt(p)]);
+  const front = await p.evaluate(() => ({text:document.getElementById('teachingDay').textContent,hidden:document.getElementById('dayTabBadge').hidden}));
+  check('training appears on the opening screen with no outstanding register badge',front.hidden && /Staff training/.test(front.text) && /Teaching starts Tuesday 5 January/.test(front.text) && !/Attendance check|Before you finish/.test(front.text),front);
+  const training = await p.evaluate(() => ({assigned: Object.values(qqPlan('LAUNCH','Vocational').byWN).some(r => r.iso === '2027-01-04'), saved: Object.keys(qqReadStore().slots).some(id => id.startsWith('2027-01-04|'))}));
+  check('training neither consumes a lesson nor creates absence history', !training.assigned && !training.saved, training);
+  await p.context().close();
+  p = await spring('2027-01-05T09:35:00');
+  codes = await dayCodes(p);
+  check('Tuesday is the first teaching day', codes.length === 6 && codes[0].includes('P1 BUILD Creative Arts'), codes);
+  await p.context().close();
+  p = await spring('2027-01-11T09:35:00');
+  codes = await dayCodes(p);
+  check('Monday 11 January starts with the first untaught lesson when no teaching was logged', codes.length === 6 && codes[0] === 'P1 LAUNCH Vocational HOSP_LAUNCH_S1_W01_L1', codes);
   check('a carried autumn lesson comes before the spring ones', codes[4] === 'P5 BUILD Creative Arts ART_BUILD_A2_W05_P1', codes[4]);
+  const history = await p.evaluate(() => {
+    const wed = schoolSlots(new Date(2027,0,6,13,40),times).find(r=>r.subject==='Vocational');
+    const mon = schoolSlots(new Date(2027,0,11,9,35),times)[0];
+    const planned = () => lessonCode(mon.w,mon.path,mon.subject,mon.lesson);
+    const initial = planned();
+    qqSetManual(wed,wed.path,'moved');
+    const afterTeaching = planned();
+    qqSetManual(wed,wed.path,'stay');
+    const afterRepeat = planned();
+    qqSetManual(wed,wed.path,'');
+    return {initial, afterTeaching, afterRepeat, week:mon.w};
+  });
+  check('the Monday plan follows what was taught on Wednesday, including a repeat',history.week===2 && history.initial==='HOSP_LAUNCH_S1_W01_L1' && history.afterTeaching==='HOSP_LAUNCH_S1_W01_L2' && history.afterRepeat===history.initial,history);
   const lists = await p.evaluate(() => ({ art: QQ['BUILD|Creative Arts'].slice(0, 5), dt: lessonCode(1, 'LAUNCH', 'DT', 1), title: c1PlainTitle('HOSP_LAUNCH_S1_W01_L1'), bank: Object.keys(MBM_S1_BANK).length, start: !!(MBM_S1_BANK.SCI_GROW_S1_W01_P1 && MBM_S1_BANK.SCI_GROW_S1_W01_P1.start), parse: c1ParseCode('SCI_LAUNCH_S1_W03_L2') }));
   check('lists hold carried lessons then spring lessons in order', lists.art.join() === 'ART_BUILD_A2_W05_P1,ART_BUILD_A2_W06_P2,ART_BUILD_A2_W07_P1,ART_BUILD_S1_W01_P1,ART_BUILD_S1_W01_P2', lists.art);
   check('a lesson marked taught in autumn stays ticked off', lists.dt === 'DT_LAUNCH_A2_W07', lists.dt);
