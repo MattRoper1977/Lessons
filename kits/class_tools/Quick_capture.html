@@ -278,7 +278,7 @@ function readTermConfig(){
     if (raw && typeof raw.w1Monday === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.w1Monday)) {
       const [y, m, d] = raw.w1Monday.split('-').map(Number);
       const dt = new Date(y, m - 1, d, 12);
-      if (!Number.isNaN(dt.getTime())) return { w1Monday: raw.w1Monday, y, m, d, skipW1Mon: raw.skipW1Mon !== false };
+      if (!Number.isNaN(dt.getTime())) return { w1Monday: raw.w1Monday, y, m, d, skipW1Mon: raw.w1Monday === '2027-01-04' || raw.skipW1Mon !== false };
     }
   } catch (e) {}
   return { w1Monday: '2026-11-02', y: 2026, m: 11, d: 2, skipW1Mon: true };
