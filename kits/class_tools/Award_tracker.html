@@ -748,21 +748,21 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
   <section id="panel-elc" role="tabpanel" aria-labelledby="tabBtn-elc">
     <div class="panel">
       <div class="sow-head">
-        <h2 id="elcHeading" style="margin:0">Entry Level Certificate in Science (BUILD &amp; GROW)</h2>
+        <h2 id="elcHeading" style="margin:0">Entry Level Science · NSC0 · BUILD and GROW</h2>
         <div class="row" style="margin:0">
           <button type="button" id="btnElcShowAll" aria-pressed="false">Show all pupils</button>
           <button type="button" id="btnExportElcCsv">Export ELC CSV</button>
         </div>
       </div>
-      <div class="row"><a id="otherScience" href="Award_tracker.html?records=six">Open separate six-test records</a></div>
+      <div class="row"><a id="otherScience" href="Award_tracker.html?records=8939">Open archived 8939 records</a></div>
       <p id="elcHow" class="hint"></p>
       <div id="elcKeyDates" class="dates-strip" aria-label="Entry Level Science key dates"></div>
       <details open id="elcCalendarDetails">
-        <summary>Recommended test calendar &amp; pathway targets (BUILD &amp; GROW)</summary>
+        <summary>Spring 1 teaching plan and assessment priorities</summary>
         <div id="elcTestCalendarWrap"></div>
       </details>
       <details>
-        <summary>Six tests &amp; taught-in scheme of work links</summary>
+        <summary>Six papers and their teaching links</summary>
         <div id="elcTestCards" class="req-cards"></div>
       </details>
     </div>
@@ -772,11 +772,12 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
         <h3 id="elcEditorTitle">Add or review test attempts</h3>
         <button type="button" id="btnCloseElcEditor">Close</button>
       </div>
+      <div id="nscReadiness" hidden class="panel"></div>
       <p id="elcEditorTaughtNote" class="hint"></p>
       <div class="form-grid">
         <div>
           <label for="elcMarkInput">Mark (out of 25)</label>
-          <input type="number" id="elcMarkInput" min="0" max="25" step="1" value="15">
+          <input type="number" id="elcMarkInput" min="0" max="25" step="1">
         </div>
         <div>
           <label for="elcDateInput">Attempt date</label>
@@ -1219,7 +1220,7 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
   var UNIT_AWARD = AWARD_MAP.UNIT_AWARDS || { evidenceTypes: [] };
 
   // Distinct component IDs keep prior marks, confirmations and custom links intact.
-  var school8939 = new URLSearchParams(location.search).get("records") !== "six";
+  var school8939 = new URLSearchParams(location.search).get("records") === "8939";
   var topicNames8939 = ["Classification and variation","Changes in humans and plants","Drugs and bacteria","Earth, atmosphere and chemical reactions","Acids and metals","Fuels","Waves and radiation","Earth and space","Electricity and energy"];
   var plans8939 = {
     BUILD: [
@@ -1255,9 +1256,9 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
       id:"ELC_SCI",name:"Entry Level Science · 8939",
       how:"The tracker selects the highest total from up to six topic tests (15 marks each) and three assignments (20 each). It counts each topic once and needs both components to show a band. Keep classroom investigations and unit evidence separate from externally set work. The figures here are provisional.",
       thresholds:[{min:30,level:"Entry 1"},{min:65,level:"Entry 2"},{min:100,level:"Entry 3"}],
-      keyDates:[{what:"Scheme 8939 · 2013",when:"Check current entry availability and paperwork before formal assessment.",confirm:true}],
-      paperwork:["Use Appendix 3 for the 8939 record. Keep both types of work for moderation. Retakes are at the centre’s discretion for inadequate or incomplete work. Allow at least 14 days and give no feedback on original answers."],
-      factsToCheck:["Confirm the qualification entry and availability with the exams officer before formal use.","Check current secure materials, permitted arrangements and moderation dates."],
+      keyDates:[{what:"Scheme 8939 · 2013",when:"Historical records only. Use NSC0 for June 2027.",confirm:true}],
+      paperwork:["Archived marks do not transfer to NSC0. Original rules follow. Retakes are at the centre’s discretion for inadequate or incomplete work. Allow at least 14 days and give no feedback on original answers."],
+      factsToCheck:["Keep historical marks separate. Check current entry under NSC0.","Check current secure materials, permitted arrangements and moderation dates."],
       tests:topicNames8939.map(function(name,i){return {id:"8939."+(i+1),name:name,sowLinks:links8939[i]};})
     };
     RAW_SCI.testCalendar=[];
@@ -1267,6 +1268,34 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
         var slot="SP1_W0"+(i+1);
         RAW_SCI.overlay.push({pathway:g,slot:slot,type:i===3?"Investigation":"Practice",minutes:i===3?13:3,title:item[0],statements:[item[1]],replacesOrBeside:i===3?"Use the book task. No automatic credit.":"Replace one recall prompt."});
         (RAW_SCI.sow[g]||[]).forEach(function(w){if(w.slot===slot)w.lessonCodePrefix="SCI_"+g+"_S1_W0"+(i+1);});
+      });
+    });
+  }
+
+  // Keep paper results under their original six keys. The 2013 scheme remains a separate view.
+  var springChecks={"BUILD":[["Fossil formation","Use the order of layers to model observation and inference. Fossils provide a context for evidence skills."],["Reading fossil clues","Separate an observation from a claim. Ask what further evidence would settle it."],["Soil as a mixture","C1B · Identify a mixture. Use contrasting samples to explain what a filter can remove."],["Soil drainage","C1B and practical skills · Distinguish trapping grains from measuring drainage. Collect mL in 60 seconds."],["Water retained","C1B and data · Use a fresh five-minute trial. Account for the empty kit and explain why clear water may be unsafe."],["Light and sight","P1B · Trace light to the eye and place visible light between infrared and ultraviolet."]],"GROW":[["Materials and properties","C1A and C1B · Test conductivity separately from hardness. Justify using copper in a wire."],["Recovering a solid","C1B · Contrast filtration and crystallisation. Use dry mass readings."],["Heat and electricity","P1A and C1A · Interpret matched readings, explain insulation and link electricity to mobile electrons."],["Absorbency","Practical skills · Measure water left and calculate uptake. Explain the effect of a spill."],["Digestion and circulation","B1B · Connect energy intake and activity to health. Use a fictional example of cardiovascular disease."],["The heart and blood vessels","B1B · Explain smoking risks and treatment choices. Compare fictional pulse data over equal times."]]}, paperSkills={"B1A":["Cells and microscopes","Nerves and responses","Genes and inheritance","Variation, selection and modification"],"B1B":["Disease and transmission","Defences and prevention","Medicines and resistance","Lifestyle and health"],"C1A":["Atoms and periodic table","Ionic and covalent bonding","Metals and bonding","States and changes of state"],"C1B":["Mixtures, water and separation","Electrolysis","Acids and salts","Metals, extraction and uses"],"P1A":["Speed and motion graphs","Forces and acceleration","Energy stores and transfers","Reducing losses and energy sources"],"P1B":["Properties of waves","Electromagnetic spectrum","Uses and hazards","Atoms and radiation"]}, teachingLinks={"BUILD":{"B1A":[],"B1B":[],"C1A":[],"C1B":[3,4,5],"P1A":[],"P1B":[6]},"GROW":{"B1A":[],"B1B":[5,6],"C1A":[1,3],"C1B":[1,2],"P1A":[3],"P1B":[]}};
+  if(!school8939){
+    ELC_AWARD.name="Entry Level Science · NSC0";
+    ELC_AWARD.how="Six papers, 25 marks each. Only the best mark on each paper counts. Unattempted papers contribute zero. Entry 1 starts at 30, Entry 2 at 65 and Entry 3 at 100 out of 150. Use verified test marks only.";
+    ELC_AWARD.keyDates=[
+      {what:"UK entries",when:"21 February 2027 · NSC0 · 603/0396/7",confirm:true},
+      {what:"Suggested internal review",when:"30 April 2027 · check omissions, marks and signatures."},
+      {what:"Moderation samples",when:"15 May 2027 · use the current assessment record and authentication sheet."}
+    ];
+    ELC_AWARD.paperwork=["Keep the secure papers and mark schemes separate from practice. Follow the agreed access arrangements. Allow at least 14 days between attempts on the same paper. Give no feedback on the original answers."];
+    ELC_AWARD.factsToCheck=["Confirm NSC0 entries for June 2027 with the exams officer by 21 February.","Check access arrangements, secure materials and individual coverage before each paper.","Use the current record and authentication sheet. Agree an internal date ahead of 15 May 2027."];
+    ELC_AWARD.tests.forEach(function(t){
+      ["BUILD","GROW"].forEach(function(g){
+        t.sowLinks[g]=(t.sowLinks[g]||[]).filter(function(k){return k.indexOf("SP1_")!==0;})
+          .concat(teachingLinks[g][t.id].map(function(w){return "SP1_W0"+w;}));
+      });
+    });
+    RAW_SCI.overlay=RAW_SCI.overlay.filter(function(o){return !springChecks[o.pathway]||(!/^SP1_/.test(o.slot)&&o.type!=="test");});
+    Object.keys(springChecks).forEach(function(g){
+      springChecks[g].forEach(function(v,i){
+        var slot="SP1_W0"+(i+1);
+        RAW_SCI.overlay.push({pathway:g,slot:slot,type:i===3?"practical":"bridge",minutes:i===3?13:3,title:v[0],statements:[v[1]],replacesOrBeside:i===3?"Use the investigation in the book. Record participation separately.":"Replace one recall question."});
+        RAW_SCI.sow[g].forEach(function(w){if(w.slot===slot)w.lessonCodePrefix="SCI_"+g+"_S1_W0"+(i+1);});
       });
     });
   }
@@ -1443,7 +1472,7 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
   // Combined factsToCheck list across all awards
   var ALL_FACTS = [];
   (ELC_AWARD.factsToCheck || []).forEach(function (txt, i) {
-    ALL_FACTS.push({ id: (school8939?"S8939_F":"ELC_F") + (i + 1), awardLabel: "Entry Level Science", text: txt });
+    ALL_FACTS.push({ id: (school8939?"S8939_F":"NSC0_RULE_") + (i + 1), awardLabel: "Entry Level Science", text: txt });
   });
   (BIO_AWARD.factsToCheck || []).forEach(function (txt, i) {
     ALL_FACTS.push({ id: "BIO_F" + (i + 1), awardLabel: "GCSE Biology", text: txt });
@@ -2085,6 +2114,50 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
     announce("Removed link between " + (WEEK_BY_KEY[weekKey] ? WEEK_BY_KEY[weekKey].week : weekKey) + " and " + (REQ_BY_KEY[reqKey] ? REQ_BY_KEY[reqKey].shortLabel : reqKey) + ".", "warn");
   }
 
+  function checkPaper(n,id) {
+    var key="NSC0_"+n+"_"+id+"_", marks=(state.elcAttempts[n]||{})[id]||[],topics=paperSkills[id];
+    var missing=topics.filter(function(v,i){return !state.checkedFacts[key+i];});
+    var days=marks.map(function(a){return a.date;}).sort();
+    var review=marks.some(function(a){return !Number.isInteger(a.mark)||a.mark<0||a.mark>25||!validDate8939(a.date)||a.date>todayISO();})||
+      days.some(function(d,i){return i>0&&Date.parse(d)-Date.parse(days[i-1])<14*86400000;});
+    var date=days.length&&!review?new Date(Date.parse(days[days.length-1])+14*86400000).toISOString().slice(0,10):"";
+    var approved=!!state.checkedFacts[key+"ready"]&&!missing.length,waiting=date&&todayISO()<date;
+    var timing=review?"Review attempt dates or marks":!date?"No attempt":(waiting?"Wait until ":"Retake interval met on ")+date;
+    var status=missing.length?missing.length+" areas to check":approved?"Teacher confirmed":"Confirm readiness";
+    return {key:key,missing:missing,status:status,timing:timing,review:review,date:date,approved:approved,waiting:waiting};
+  }
+  function addReadiness(n,id){
+    var box=$("nscReadiness"),s=checkPaper(n,id);
+    box.textContent="";box.hidden=false;
+    box.appendChild(el("strong",{text:id+" · "+s.status+" · "+s.timing}));
+    box.appendChild(el("p",{class:"hint",text:"Tick the areas this pupil has covered. Check the full paper content, maths, practical skills and access arrangements before confirming. These checks never award marks."}));
+    var list=el("div",{class:"row",style:"flex-wrap:wrap"});
+    function tick(label,field,locked){
+      var k=s.key+field,cb=el("input",{type:"checkbox","data-skill":field});
+      cb.checked=!!state.checkedFacts[k];cb.disabled=locked;
+      cb.onchange=function(){
+        var prior=Object.assign({},state.checkedFacts);
+        if(cb.checked)state.checkedFacts[k]=true;
+        else{delete state.checkedFacts[k];delete state.checkedFacts[s.key+"ready"];}
+        if(!saveState()){state.checkedFacts=prior;announce("Unable to save. Check storage.","warn");}
+        renderElcTab();
+      };
+      list.appendChild(el("label",{style:"display:flex;align-items:center;gap:6px;padding:5px"},[cb," "+label]));
+    }
+    paperSkills[id].forEach(function(name,i){tick(name,i,false);});
+    tick("Ready to sit","ready",!!s.missing.length||!!s.waiting||s.review);
+    box.appendChild(list);
+  }
+  function planNSC(node){
+    node.textContent="";
+    node.appendChild(el("p",{text:"Start with B1B, C1B and P1A. Plan B1A and C1A for GROW and offer them to BUILD when appropriate. Include P1B opportunities for both. Check all six papers for each pupil. No fixed ceiling or automatic sitting."}));
+    ["BUILD","GROW"].forEach(function(g){
+      node.appendChild(el("h3",{text:g}));
+      springChecks[g].forEach(function(row,i){node.appendChild(el("p",{},[el("strong",{text:"Week "+(i+1)+" · "+row[0]+"   "}),row[1]]));});
+    });
+    node.appendChild(el("p",{text:"Match by lesson title when teaching rolls forward. In Spring 2, revisit any missing content and arrange individual sittings. Keep a separate catch-up slot. Check the dates on each paper before arranging a retake."}));
+  }
+
   function record8939(n){
     var m=state.elcAttempts[String(n)]||{}, count=[0,0],sum=[0,0],problems=[];
     var entries=topicNames8939.map(function(name,i){
@@ -2125,10 +2198,7 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
   function validDate8939(s){
     return /^\d{4}-\d\d-\d\d$/.test(s)&&isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
   }
-  function grid8939(){
-    var box=$("elcGridWrap");box.textContent="";
-    var log=readLS(KEYS.pracLog,[]);
-    var pupils=activePupilNumbers(function(n,g){return ui.elcShowAll||g==="BUILD"||g==="GROW"||Object.keys(state.elcAttempts[n]||{}).some(function(k){return /^8939[AT]/.test(k);});});
+  function investigations(box,pupils,log){
     var prac=el("details",{id:"investigations8939",class:"panel"});
     prac.appendChild(el("summary",{text:"Science practicals · check participation from the local log"}));
     prac.appendChild(el("p",{text:"With the three autumn lessons carried forward, plan GROW absorbency on 2 Feb and BUILD drainage on 3 Feb 2027. Both groups return on 8 Feb. Keep 9 Feb for GROW and 10 Feb for BUILD as reserves. Check Today if lessons move."}));
@@ -2151,6 +2221,16 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
     tbl.appendChild(body);prac.appendChild(tbl);box.appendChild(prac);
     var prof=getPupilProfile();
     if(Object.keys(prof.pupils||{}).some(function(k){return +k>activeClassSize()&&+k<=20;}))box.appendChild(el("p",{class:"status-banner warn",text:"Some saved pupils are outside the current class size. Check the class size selector above."}));
+    var unitButton=el("button",{type:"button",text:"Review unit awards"});
+    unitButton.onclick=function(){switchTab("unit");};
+    prac.appendChild(el("p",{text:"Use the same dated page for any matching outcomes. Confirm all criteria and complete each official summary sheet. Practical work earns no automatic test marks."}));
+    prac.appendChild(unitButton);
+  }
+  function grid8939(){
+    var box=$("elcGridWrap");box.textContent="";
+    var log=readLS(KEYS.pracLog,[]);
+    var pupils=activePupilNumbers(function(n,g){return ui.elcShowAll||g==="BUILD"||g==="GROW"||Object.keys(state.elcAttempts[n]||{}).some(function(k){return /^8939[AT]/.test(k);});});
+    investigations(box,pupils,log);
     box.appendChild(el("h3",{text:"Topic records · select a pupil"}));
     pupils.forEach(function(n){
       var r=record8939(n);
@@ -2197,7 +2277,7 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
     r.entries.forEach(function(row){body.appendChild(el("tr",{},[el("td",{text:row.num+" · "+row.name})].concat(row.sides.map(function(s){return el("td",{text:s.best===null?(s.arr.length?"Check":"—"):s.best+" · "+s.date+(s.used?"":" (reserve)")});}))));});
     t.appendChild(body);doc.appendChild(t);
     doc.appendChild(el("p",{text:r.total===null?r.problems.join(" · "):"Tests "+r.sum[0]+"/90 · Assignments "+r.sum[1]+"/60 · Provisional total "+r.total+"/150 · "+r.level}));
-    doc.appendChild(el("p",{text:"Internal working record. Confirm availability and use the official Appendix 3 for any authorised submission. Check both components and keep evidence for moderation."}));
+    doc.appendChild(el("p",{text:"Historical 8939 working record. Excluded from NSC0 and June 2027 submissions."}));
   }
 
   // --- Calculation Helpers (ELC, Biology, Hospitality) ---
@@ -2228,6 +2308,9 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
         nextThreshold = thresholds[i];
       }
     }
+    if(!testsAttempted)level="No marks";
+    var flagged=(ELC_AWARD.tests||[]).some(function(t){return checkPaper(n,t.id).review;});
+    if(flagged)level="Review marks";
     var moreText = "";
     if (nextThreshold) {
       var diff = nextThreshold.min - total;
@@ -2241,7 +2324,7 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
       testsAttempted: testsAttempted,
       level: level,
       nextThreshold: nextThreshold,
-      moreText: moreText
+      moreText: flagged?"Check the marked papers and dates before use.":moreText
     };
   }
 
@@ -2265,7 +2348,7 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
       }
     });
     if (closestDays !== null) {
-      return "⚠ Retake warning: this attempt is " + closestDays + " day(s) from the attempt on " + closestDate + " (guidance says at least 14 days between attempts, with no feedback on the first answers)."+(school8939?" Check the dates before saving.":" You can still save it.");
+      return "⚠ Retake warning: this attempt is " + closestDays + " day(s) from the attempt on " + closestDate + " (guidance says at least 14 days between attempts, with no feedback on the first answers)."+" Check the dates before saving.";
     }
     return null;
   }
@@ -2451,14 +2534,15 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
   // --- TAB 1: ENTRY LEVEL SCIENCE ---
   function renderElcTab() {
     var nav=$("otherScience");
+    nav.href=school8939?"Award_tracker.html":"Award_tracker.html?records=8939";
+    nav.textContent=school8939?"Return to NSC0 · June 2027":"Open archived 8939 records";
     if(school8939){
-      $("elcHeading").textContent="Entry Level Science · 8939 · BUILD and GROW";
+      $("elcHeading").textContent="Archive · 8939 · excluded from June 2027";
       $("elcCalendarDetails").open=false;
       $("elcCalendarDetails").querySelector("summary").textContent="Spring 1 teaching plan and practice";
       $("elcTestCards").previousElementSibling.textContent="Nine topics and their scheme links";
     }else{
-      nav.href="Award_tracker.html";nav.textContent="Return to 8939 · school scheme";
-      $("elcHeading").textContent="Separate six-test records · excluded from 8939";
+      $("elcHeading").textContent="Entry Level Science · NSC0 · BUILD and GROW";
     }
     $("elcHow").textContent = ELC_AWARD.how || "";
 
@@ -2489,44 +2573,7 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
         calWrap.appendChild(el("h3",{text:g}));
         plans8939[g].forEach(function(row,i){calWrap.appendChild(el("p",{},[el("strong",{text:"Week "+(i+1)+" · "+row[0]+"   "}),document.createTextNode(row[1])]));});
       });
-    }else if (calWrap) {
-      calWrap.textContent = "";
-      var tgtNote = el("p", { class: "hint" });
-      tgtNote.appendChild(el("strong", { text: "BUILD target (Entry 1 = 30/150): " }));
-      tgtNote.appendChild(document.createTextNode("Sit 3 concrete tests (B1B, C1B, P1A — ~10 to 12/25 each); skip B1A, C1A, P1B and bank Unit Awards. "));
-      tgtNote.appendChild(el("strong", { text: "GROW target (Entry 2 = 65/150): " }));
-      tgtNote.appendChild(document.createTextNode("Sit 4 core tests (P1A, C1B, B1B, B1A) + C1A marks booster (~13 to 16/25 each); skip P1B (0% SOW fit)."));
-      calWrap.appendChild(tgtNote);
-
-      var calTbl = el("table", { class: "resp-grid", id: "elcCalendarTable", "aria-label": "Entry Level Science test calendar" });
-      var cHead = el("thead");
-      cHead.appendChild(el("tr", {}, [
-        el("th", { text: "Pathway" }),
-        el("th", { text: "Test" }),
-        el("th", { text: "Plan" }),
-        el("th", { text: "First attempt" }),
-        el("th", { text: "Retake window (14+ days)" }),
-        el("th", { text: "Notes" })
-      ]));
-      calTbl.appendChild(cHead);
-      var cBody = el("tbody");
-      TEST_CALENDAR.forEach(function (row) {
-        var planChip = row.recommended
-          ? el("span", { class: "chip " + (row.role === "booster" ? "warn" : "ok"), text: row.role === "booster" ? "✓ Booster" : "✓ Sit" })
-          : el("span", { class: "chip", text: "— Skip" });
-        cBody.appendChild(el("tr", { "data-cal-row": row.pathway + ":" + row.testId }, [
-          el("td", { "data-col": "Pathway" }, [el("span", { class: "badge " + row.pathway, text: row.pathway })]),
-          el("td", { "data-col": "Test" }, [el("strong", { text: row.testId }), document.createTextNode(" — " + row.testName)]),
-          el("td", { "data-col": "Plan" }, [planChip]),
-          el("td", { "data-col": "First attempt", text: row.firstAttemptWhen + (row.firstAttemptSlot ? " [" + row.firstAttemptSlot + "]" : "") }),
-          el("td", { "data-col": "Retake window", text: row.retakeWhen + (row.retakeSlot ? " [" + row.retakeSlot + "]" : "") }),
-          el("td", { "data-col": "Notes", text: row.notes || "" })
-        ]));
-      });
-      calTbl.appendChild(cBody);
-      calWrap.appendChild(calTbl);
-    }
-
+    }else if (calWrap) {planNSC(calWrap);}
     // Six test cards with taught-in chips
     var tcBox = $("elcTestCards");
     tcBox.textContent = "";
@@ -2535,10 +2582,10 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
       card.appendChild(el("h3", { text: school8939?"Topic "+t.id.split(".")[1]+" · "+t.name:t.id + " — " + t.name + " (max " + t.max + ")" }));
       ["BUILD", "GROW"].forEach(function (pw) {
         var row = el("div", { style: "margin-top:6px" });
-        row.appendChild(el("strong", { text: pw + (school8939?" · planned links ":" taught in: ") }));
+        row.appendChild(el("strong", { text: pw + " · planned links " }));
         var wKeys = getWeekKeysForReq("ELC:" + t.id + ":" + pw);
         if (!wKeys.length) {
-          row.appendChild(el("span", { class: "chip warn", text: "⚠ not yet taught - no scheme of work week" }));
+          row.appendChild(el("span", { class: "chip warn", text: "No linked week yet" }));
         } else {
           var list = el("div", { class: "chip-list" });
           wKeys.forEach(function (wk) {
@@ -2567,6 +2614,9 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
 
     var wrap = $("elcGridWrap");
     wrap.textContent = "";
+    investigations(wrap,pupils,readLS(KEYS.pracLog,[]));
+    wrap.appendChild(el("h3",{text:"Paper progress · June 2027"}));
+    wrap.appendChild(el("p",{class:"hint",text:"Select a paper to review individual gaps, confirm readiness or enter an official result. Totals are provisional. Unticked areas need checking, even when a lesson was taught."}));
     var tbl = el("table", { class: "resp-grid", "aria-label": "Entry Level Science pupil marks" });
     var thead = el("thead");
     var hr = el("tr");
@@ -2602,14 +2652,17 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
         }, btnText);
         btn.onclick = function () { openElcEditor(n, t.id); };
         td.appendChild(btn);
+        var progress=checkPaper(n,t.id);
+        td.appendChild(el("div",{class:"small",style:"overflow-wrap:anywhere",text:progress.status}));
+        if(info.attempts.length)td.appendChild(el("div",{class:"small",style:"overflow-wrap:anywhere",text:progress.timing}));
         tr.appendChild(td);
       });
 
       var tdSum = el("td", { "data-col": "Total & Level" });
       tdSum.appendChild(el("div", {}, [el("strong", { text: calc.total + " / 150" })]));
-      var lvlClass = calc.level === "Below Entry 1" ? "warn" : "ok";
+      var lvlClass = /^Entry [123]$/.test(calc.level) ? "ok" : "warn";
       tdSum.appendChild(el("div", { style: "margin:4px 0" }, [
-        el("span", { class: "badge " + lvlClass, text: (calc.level === "Below Entry 1" ? "○ " : "✓ ") + calc.level })
+        el("span", { class: "badge " + lvlClass, text: (lvlClass === "warn" ? "○ " : "✓ ") + calc.level })
       ]));
       tdSum.appendChild(el("div", { class: "small", text: calc.moreText }));
       tr.appendChild(tdSum);
@@ -2629,6 +2682,7 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
       $("elcDateInput").value=todayISO();
       document.querySelector('label[for="elcMarkInput"]').textContent="Mark (out of "+max+")";
     }
+    if(!school8939){$("elcMarkInput").value="";$("elcDateInput").value=todayISO();}
     ui.elcEdit = { pupil: pupilNum, testId: testId };
     $("elcEditorBox").hidden = false;
     if (!$("elcDateInput").value) $("elcDateInput").value = todayISO();
@@ -2658,6 +2712,10 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
       }).join("; ");
     }
 
+    if(!school8939){
+      addReadiness(n,testId);
+      $("elcEditorTaughtNote").textContent="Linked weeks · "+(wKeys.map(function(w){return WEEK_BY_KEY[w].week;}).join(", ")||"No week linked")+". Check individual work before planning a test.";
+    }
     if(school8939)$("elcEditorTaughtNote").textContent="Planned links · "+(wKeys.map(function(w){return WEEK_BY_KEY[w].week;}).join(", ")||"none yet")+". Confirm coverage separately. Record only verified work.";
     var warnMsg = checkElcRetakeUnder14Days(n, testId, $("elcDateInput").value);
     var warnEl = $("elcRetakeWarn");
@@ -2681,12 +2739,13 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
         r.appendChild(el("span", { class: "chip", text: "Attempt " + (idx + 1) + ": " + att.mark + (school8939?(testId[4]==="T"?"/15 on ":"/20 on "):"/25 on ") + (att.date || "undated") + (att.note ? " · " + att.note : "") }));
         var delBtn = el("button", { type: "button", class: "danger", text: "Delete attempt " + (idx + 1) });
         delBtn.onclick = function () {
-          if(school8939&&!confirm("Remove this attempt from the 8939 working record?"))return;
+          if(!confirm("Remove this attempt from the "+(school8939?"8939 archive":"NSC0 record")+"?"))return;
           var prior=JSON.stringify(state.elcAttempts);
           state.elcAttempts[String(n)][testId].splice(idx, 1);
           if (!state.elcAttempts[String(n)][testId].length) delete state.elcAttempts[String(n)][testId];
           if(!saveState()){state.elcAttempts=JSON.parse(prior);return announce("Could not save locally.","warn");}
           renderElcTab();
+          if(!school8939&&ui.printSpec&&ui.printSpec.kind==="elc"&&!$("printPreviewWrap").hidden)refreshPrintPreviewDOM();
         };
         r.appendChild(delBtn);
         hist.appendChild(r);
@@ -3635,7 +3694,7 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
     else if (spec.kind === "elc") {
       var n = spec.pupil;
       var calc = calcElcForPupil(n);
-      doc.appendChild(el("h2", { text: "Entry Level Certificate in Science — Assessment Record" }));
+      doc.appendChild(el("h2", { text: "NSC0 · Science working record · June 2027" }));
       doc.appendChild(el("p", { text: "Candidate: " + printPupilHeading(n) + " · Pathway: " + getPupilGroup(n) + " · Date printed: " + datePrinted }));
       var tbl = el("table");
       var thead = el("thead");
@@ -3668,6 +3727,8 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
       doc.appendChild(el("p", {}, [
         el("strong", { text: "Total best marks: " + calc.total + " / 150 · Level reached: " + calc.level + " (" + calc.moreText + ")" })
       ]));
+      doc.appendChild(el("p",{text:"Use the official 2027 assessment record and authentication sheet for moderation. The following is a local working copy."}));
+      ELC_AWARD.tests.forEach(function(t){var x=checkPaper(n,t.id);doc.appendChild(el("p",{text:t.id+" · "+x.status+" · "+x.timing+(x.missing.length?" · Check "+x.missing.join(", "):"")}));});
       doc.appendChild(el("p", { text: "Authentication declaration: I confirm that the candidate's work was completed under the required conditions and marked in line with the specification." }));
       doc.appendChild(el("div", { class: "sig-grid" }, [
         el("div", { class: "sig-line", text: "Teacher signature & date" }),
@@ -3883,7 +3944,7 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
 
   function buildElcCsv() {
     if(school8939)return csv8939();
-    var header = ["pupil", "pathway", "B1A_best", "B1B_best", "C1A_best", "C1B_best", "P1A_best", "P1B_best", "total_150", "level", "next_threshold", "attempts_detail"];
+    var header = ["pupil", "pathway", "B1A_best", "B1B_best", "C1A_best", "C1B_best", "P1A_best", "P1B_best", "total_150", "level", "next_threshold", "attempts_detail", "NSC0_readiness_and_review"];
     var rows = [header];
     activePupilNumbers().forEach(function (n) {
       var grp = getPupilGroup(n);
@@ -3906,7 +3967,8 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
         c.total,
         c.level,
         c.moreText,
-        details.join("; ")
+        details.join("; "),
+        ELC_AWARD.tests.map(function(t){var x=checkPaper(n,t.id);return t.id+" "+x.status+" / "+x.timing+" / "+x.missing.join(", ");}).join(" | ")
       ]);
     });
     return buildCsvString(rows);
@@ -4122,22 +4184,28 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
       $("elcMarkInput").value="";$("elcNoteInput").value="";renderElcTab();
       announce("Saved "+rawMark+"/"+side.max+" for Pupil "+user+" · "+side.kind+".","ok");return;
     }
-    if (isNaN(rawMark) || rawMark < 0 || rawMark > 25) {
+    if (!$("elcMarkInput").value.trim()||!Number.isInteger(rawMark)||rawMark<0||rawMark>25) {
       announce("Enter a mark between 0 and 25.", "warn");
       return;
     }
     var mark = Math.round(rawMark);
-    var dt = $("elcDateInput").value || todayISO();
+    var dt = $("elcDateInput").value;
+    if(!validDate8939(dt)||dt>todayISO())return announce("Check the actual test date.","warn");
     var note = redactPublic($("elcNoteInput").value.trim()).slice(0, 120);
     var pKey = String(ui.elcEdit.pupil);
     var tId = ui.elcEdit.testId;
     var warnMsg = checkElcRetakeUnder14Days(ui.elcEdit.pupil, tId, dt);
+    if(warnMsg)return announce(warnMsg,"warn");
+    var beforeSave=JSON.stringify(state.elcAttempts),readyKey="NSC0_"+pKey+"_"+tId+"_ready",ready=state.checkedFacts[readyKey];
+    delete state.checkedFacts[readyKey];
     if (!state.elcAttempts[pKey]) state.elcAttempts[pKey] = {};
     if (!state.elcAttempts[pKey][tId]) state.elcAttempts[pKey][tId] = [];
     state.elcAttempts[pKey][tId].push({ mark: mark, date: dt, note: note });
-    saveState();
+    if(!saveState()){state.elcAttempts=JSON.parse(beforeSave);if(ready)state.checkedFacts[readyKey]=true;return announce("Could not save locally. Check storage.","warn");}
+    $("elcMarkInput").value="";$("elcNoteInput").value="";
     renderElcTab();
-    announce(warnMsg ? (warnMsg + " Saved mark " + mark + "/25 for Pupil " + pKey + " (" + tId + ").") : ("Saved " + mark + "/25 for Pupil " + pKey + " on " + tId + "."), warnMsg ? "warn" : "ok");
+    if(ui.printSpec&&ui.printSpec.kind==="elc"&&!$("printPreviewWrap").hidden)refreshPrintPreviewDOM();
+    announce("Saved "+mark+"/25 for Pupil "+pKey+" on "+tId+".","ok");
   };
   $("btnExportElcCsv").onclick = function () {
     downloadFile((school8939?"awards_8939_":"awards_elc_science_") + todayISO() + ".csv", buildElcCsv(), "text/csv;charset=utf-8");
