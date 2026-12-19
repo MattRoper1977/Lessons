@@ -422,7 +422,7 @@ function practicalSlot(date,period,path,lesson){
   var monday=cfg.w1Monday||"2026-11-02",start=Date.parse(monday+"T00:00Z"),dt=Date.parse(date+"T00:00Z");
   var days=(dt-start)/86400000,weeks=/^[5-8]$/.test(cfg.weeksCount)?+cfg.weeksCount:7;
   if(!Number.isInteger(days)||days<0||days>=7*weeks||days%7>4||new Date(start).getUTCDay()!==1||
-     new Date(dt).toISOString().slice(0,10)!==date||(!days&&cfg.skipW1Mon!==false))return slot;
+     new Date(dt).toISOString().slice(0,10)!==date||(!days&&(monday==="2027-01-04"||cfg.skipW1Mon!==false)))return slot;
   var day=["Monday","Tuesday","Wednesday","Thursday","Friday"][days%7];
   slot.sitting=[date,1+Math.floor(days/7),day,period,path].join("|");
   slot.termCode=["A1","A2","S1","S2","SU1","SU2"].includes(cfg.termCode)?cfg.termCode:"A2";

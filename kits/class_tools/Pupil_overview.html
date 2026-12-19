@@ -725,7 +725,7 @@ function responseScribed(record){
       const codeTerm = r.code.match(/_(A[12]|S[12]|SU[12])_W\d+/);
       if (codeTerm && codeTerm[1] !== term) return false;
       const offset = (+r.w - 1) * 7 + days.indexOf(r.day);
-      return (offset !== 0 || cfg.skipW1Mon === false) && new Date(start).getUTCDay() === 1 &&
+      return (offset !== 0 || (monday !== '2027-01-04' && cfg.skipW1Mon === false)) && new Date(start).getUTCDay() === 1 &&
         new Date(start + offset * 86400000).toISOString().slice(0, 10) === r.iso &&
         r.sitting === [r.iso,+r.w,r.day,+r.p,r.path].join('|');
     }

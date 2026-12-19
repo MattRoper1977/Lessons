@@ -33,6 +33,10 @@ def derive() -> dict:
         first, last = (int(x) for x in abs_range.split("-"))
         blocks[label] = {"label": label, "abs": [first, last], "weeks": last - first + 1,
                          "start": week_starts[str(first)], "lastWeekStart": week_starts[str(last)]}
+        block = source["terms"][term][key]
+        if "firstTeachingDay" in block:
+            blocks[label]["firstTeachingDay"] = block["firstTeachingDay"]
+            blocks[label]["staffTraining"] = block.get("staffTraining", [])
     return {"schema": "mbm-calendar-spine-published-v1", "derivedFrom": SOURCE.relative_to(ROOT).as_posix(),
             "sourceSchema": source.get("schema"), "sourceStatement": source.get("source"),
             "termDates": TERM_DATES.relative_to(ROOT).as_posix(), "totalWeeks": source.get("totalWeeks"),

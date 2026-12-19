@@ -19,6 +19,12 @@ Source line, verbatim from the order:
   Summer 1   absolute weeks 27-33   OUT OF SCOPE for this order
   Summer 2   absolute weeks 34-40   OUT OF SCOPE for this order
 
+School confirmation, 19 December 2026
+
+Monday 4 January is a staff training day. The first pupil day is Tuesday
+5 January 2027. Keep Monday 4 as the week beginning for absolute week 16.
+Start with the next untaught lesson for each class. Week 2 begins 11 January.
+
 BOUNDARY = 26. The horizon is "lessons required through absolute week 26" and
 nothing further. Any target whose ruled week is greater than 26 is excluded from
 every count and every wave.
