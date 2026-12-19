@@ -4668,6 +4668,38 @@ ALLOWED_DIFF = {
     # renamed to pin_manifests.py under Ruling 3; the old entry stays so the
     # rename's deletion remains legal in any historical diff span.
     "tools/pin_apps_manifest.py",
+    # r1255 names cleanup (19 Dec 2026, ruling thread): the Planning folder held school weekly plans with real
+    # names in them and leaves the public tree. Its 29 deletions are admitted by exact path; nothing else, no
+    # folder, no pattern. A private copy with checksums is kept outside the repository.
+    "Planning/BUILD/BUILD_Autumn_Year_Plan_ASDAN_Update.xlsx",
+    "Planning/BUILD/Progress_Tees_Valley_BUILD_Weekly_Plan_Week01_01Sep.xlsx",
+    "Planning/BUILD/Progress_Tees_Valley_BUILD_Weekly_Plan_Week02_07Sep.xlsx",
+    "Planning/BUILD/Progress_Tees_Valley_BUILD_Weekly_Plan_Week03_14Sep.xlsx",
+    "Planning/BUILD/Progress_Tees_Valley_BUILD_Weekly_Plan_Week04_21Sep.xlsx",
+    "Planning/BUILD/Progress_Tees_Valley_BUILD_Weekly_Plan_Week05_28Sep.xlsx",
+    "Planning/BUILD/Progress_Tees_Valley_BUILD_Weekly_Plan_Week06_05Oct.xlsx",
+    "Planning/BUILD/Progress_Tees_Valley_BUILD_Weekly_Plan_Week07_12Oct.xlsx",
+    "Planning/BUILD/Progress_Tees_Valley_BUILD_Weekly_Plan_Week08_19Oct.xlsx",
+    "Planning/BUILD/README.txt",
+    "Planning/GROW/Progress_Tees_Valley_GROW_Weekly_Plan_Week01_01Sep.xlsx",
+    "Planning/GROW/Progress_Tees_Valley_GROW_Weekly_Plan_Week02_07Sep.xlsx",
+    "Planning/GROW/Progress_Tees_Valley_GROW_Weekly_Plan_Week03_14Sep.xlsx",
+    "Planning/GROW/Progress_Tees_Valley_GROW_Weekly_Plan_Week04_21Sep.xlsx",
+    "Planning/GROW/Progress_Tees_Valley_GROW_Weekly_Plan_Week05_28Sep.xlsx",
+    "Planning/GROW/Progress_Tees_Valley_GROW_Weekly_Plan_Week06_05Oct.xlsx",
+    "Planning/GROW/Progress_Tees_Valley_GROW_Weekly_Plan_Week07_12Oct.xlsx",
+    "Planning/GROW/Progress_Tees_Valley_GROW_Weekly_Plan_Week08_19Oct.xlsx",
+    "Planning/GROW/README.txt",
+    "Planning/LAUNCH/LAUNCH_Autumn_Year_Plan_ASDAN.xlsx",
+    "Planning/LAUNCH/Progress_Tees_Valley_Weekly_Plan_Week01_01Sep.xlsx",
+    "Planning/LAUNCH/Progress_Tees_Valley_Weekly_Plan_Week02_07Sep.xlsx",
+    "Planning/LAUNCH/Progress_Tees_Valley_Weekly_Plan_Week03_14Sep.xlsx",
+    "Planning/LAUNCH/Progress_Tees_Valley_Weekly_Plan_Week04_21Sep.xlsx",
+    "Planning/LAUNCH/Progress_Tees_Valley_Weekly_Plan_Week05_28Sep.xlsx",
+    "Planning/LAUNCH/Progress_Tees_Valley_Weekly_Plan_Week06_05Oct.xlsx",
+    "Planning/LAUNCH/Progress_Tees_Valley_Weekly_Plan_Week07_12Oct.xlsx",
+    "Planning/LAUNCH/Progress_Tees_Valley_Weekly_Plan_Week08_19Oct.xlsx",
+    "Planning/LAUNCH/README.txt",
     # RULING um, um add.1 (24 Oct 2026, reading (ii)): the 42 format collections a unit zip fully contains,
     # removed from the publication. Their deletions are admitted by exact path; nothing else, no folder, no pattern.
     "BUILD_ASDAN/FoodWise/Teaching_Packs/BUILD/downloads/BUILD_FoodWise_Autumn1_W1-W6_DOCX_Collection.zip",
