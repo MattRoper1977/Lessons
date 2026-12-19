@@ -280,12 +280,13 @@ footer {
   }
 }
 </style>
+<style id="mbmTermBadgeStyle">.mbm-term-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.35;background:#e6f4f1;color:#0f514b;border:1px solid #9ecbc3;white-space:nowrap;vertical-align:middle;margin-left:8px}.mbm-term-badge[data-term="A2"]{background:#f4efe6;color:#5b4319;border-color:#d8c39c}.mbm-term-badge[data-term-state="before"],.mbm-term-badge[data-term-state="after"]{background:#fef3c7;color:#78350f;border-color:#f59e0b}@media print{.mbm-term-badge{display:none!important}}</style>
 </head>
 <body>
 <header>
   <div class="head-wrap">
     <div>
-      <h1>Coverage map · Exam science (LAUNCH)</h1>
+      <h1>Coverage map · Exam science (LAUNCH) <span id="mbmTermBadge" class="mbm-term-badge" aria-live="polite"></span></h1>
       <p class="sub" id="autoDateBanner">Calculating date automatically…</p>
     </div>
     <a class="btn noprint" href="My_tools.html">My tools</a>
@@ -301,6 +302,7 @@ footer {
   </nav>
 
   <section id="panelSpec" role="tabpanel" aria-labelledby="tabBtnSpec">
+    <div id="spring1CoverageSection" class="panel" hidden style="margin:12px 0;padding:12px 14px"></div>
     <div class="card">
       <h2>Specification points</h2>
       <p class="hint">These dates come from the timetable. Confirm actual teaching from the lesson record.</p>
@@ -310,7 +312,7 @@ footer {
       </div>
       <details class="noprint">
         <summary>Automatic date &amp; school week view</summary>
-        <p class="hint">Date is calculated automatically from this device's clock and the Autumn 2 timetable (Week 1 Monday: 02 Nov 2026). Use the buttons below to preview coverage at the end of any school week without typing dates.</p>
+        <p class="hint" id="coverageTimetableHint">Date is calculated automatically from this device's clock and the active term timetable. Use the buttons below to preview coverage at the end of any school week without typing dates.</p>
         <div class="filter-row" id="weekPresetRow"></div>
       </details>
       <div class="filter-row noprint" id="specFilterRow">
@@ -374,7 +376,9 @@ function scienceContext(){
   function stored(key){
     try { return JSON.parse(localStorage.getItem(key)||'null') || {}; } catch (_) { return {}; }
   }
-  const term=stored('mbm_term_config_v1'), pack=stored('mbm_term_pack_override_v1');
+  const term=stored('mbm_term_config_v1'), pack=stored('mbm_term_pack_override_v1'), activeMap=stored('mbm_active_term_map_v1');
+  const tc = (term.termCode || (term.w1Monday === '2027-01-04' ? 'S1' : 'A2'));
+  const sharedPlan = ((!pack.termCode || pack.termCode === tc) && pack.slotCodes && Object.keys(pack.slotCodes).length) ? pack : ((!activeMap.termCode || activeMap.termCode === tc) ? activeMap : {});
   const bySlot=new Map(), tallies=stored('mbm_exit_tally_v1');
   function add(slot,code) {
     if (!code) return;
@@ -389,7 +393,8 @@ function scienceContext(){
     if(r && (r.path==='LAUNCH'||r.path==='SUMMIT')) add(k.split('|').slice(0,3).join('|'),r.code);
   });
   return {tallies, bySlot, slots:stored('mbm_subject_queue_v1').slots||{}, term,
-    plan: (!pack.termCode || pack.termCode===(term.termCode||'A2')) && pack.slotCodes || SLOT_CODES};
+    plan: (sharedPlan && sharedPlan.slotCodes && Object.keys(sharedPlan.slotCodes).length) ? sharedPlan.slotCodes : (tc === 'A2' ? SLOT_CODES : {}),
+    activeMap: sharedPlan, termCode: tc};
 }
 function resolveScience(ctx,w,d,per,n,record,lesson){
   const key=[+w,d,+per].join('|'), tally=ctx.tallies[key+'|'+n] || {};
@@ -400,6 +405,12 @@ function resolveScience(ctx,w,d,per,n,record,lesson){
   if(choices.size>1) return check;
   if(choices.size===1) return result([...choices][0],'recorded');
   const lnum=({'Monday|4':1,'Wednesday|2':2,'Friday|4':3})[d+'|'+per] || +lesson;
+  const curTc = ctx.termCode || 'A2';
+  if (curTc === 'S1') {
+    const plannedS1 = ctx.plan[w + '|LAUNCH|Science|' + lnum] || '';
+    if (plannedS1) return result(plannedS1, 'planned');
+    return check;
+  }
   if(!(w>=1 && w<=7 && lnum>=1 && lnum<=3) || (ctx.term.termCode && ctx.term.termCode!=='A2')) return check;
   const index=['Monday','Tuesday','Wednesday','Thursday','Friday'].indexOf(d);
   if(index>=0){
@@ -912,14 +923,81 @@ function resolveScience(ctx,w,d,per,n,record,lesson){
     });
   }
 
+  function activeTermInfo() {
+    const raw = safeReadStorage('mbm_term_config_v1', {});
+    const valid = { A1: 'Autumn 1', A2: 'Autumn 2', S1: 'Spring 1', S2: 'Spring 2', SU1: 'Summer 1', SU2: 'Summer 2' };
+    const w1Monday = (raw && typeof raw.w1Monday === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.w1Monday)) ? raw.w1Monday : DATA.termWeek1Monday;
+    const termCode = (raw && valid[raw.termCode]) ? raw.termCode : (w1Monday === '2027-01-04' ? 'S1' : 'A2');
+    const weeksCount = (raw && +raw.weeksCount >= 5 && +raw.weeksCount <= 8) ? +raw.weeksCount : (termCode === 'S1' ? 6 : 7);
+    const skipW1Mon = (raw && (raw.w1Monday === '2027-01-04' || raw.skipW1Mon !== false)) ? true : (termCode === 'S1');
+    return { termCode, termName: valid[termCode] || termCode, w1Monday, weeksCount, skipW1Mon };
+  }
+  function updateTermBadge(dateISO) {
+    const elBadge = document.getElementById('mbmTermBadge');
+    if (!elBadge) return;
+    const ti = activeTermInfo();
+    const d = new Date((dateISO || autoTodayISO()) + 'T12:00:00');
+    const w1 = new Date(ti.w1Monday + 'T12:00:00');
+    const wk = Math.floor((d - w1) / 604800000) + 1;
+    const text = wk < 1 ? (ti.termName + ' · Ready') : (wk > ti.weeksCount ? (ti.termName + ' · Ended') : (ti.termName + ' · Week ' + wk));
+    elBadge.textContent = text;
+    elBadge.setAttribute('data-term', ti.termCode);
+    elBadge.setAttribute('data-term-state', wk < 1 ? 'before' : (wk > ti.weeksCount ? 'after' : 'active'));
+  }
+  function renderSpring1Overview(dateISO) {
+    const host = document.getElementById('spring1CoverageSection');
+    if (!host) return;
+    const ti = activeTermInfo();
+    const am = safeReadStorage('mbm_active_term_map_v1', {});
+    const ov = safeReadStorage('mbm_term_pack_override_v1', {});
+    const map = (ov && ov.termCode === ti.termCode && ov.qq) ? ov : ((am && am.termCode === ti.termCode) ? am : null);
+    const codes = (map && map.qq && Array.isArray(map.qq['LAUNCH|Science'])) ? map.qq['LAUNCH|Science'] : [];
+    if (ti.termCode !== 'S1' || !codes.length) { host.hidden = true; host.replaceChildren(); return; }
+    host.hidden = false;
+    host.replaceChildren();
+    const h = el('h2', {}, 'Spring 1 · Exam science (LAUNCH) lessons');
+    const p = el('p', { class: 'hint' }, 'Read from My tools (' + ti.termName + ', Week 1 Monday ' + ti.w1Monday + (ti.skipW1Mon ? ', staff training Mon 4 Jan — teaching starts Tue 5 Jan' : '') + '). ' + codes.length + ' planned lessons.');
+    const tbl = el('table', { style: 'width:100%;border-collapse:collapse;font-size:14px' });
+    const thead = el('thead');
+    const hr = el('tr');
+    ['Week', 'Code', 'Lesson title', 'Status'].forEach(t => hr.append(el('th', { style: 'text-align:left;padding:6px 8px;border-bottom:2px solid #cbd5e1' }, t)));
+    thead.append(hr);
+    const tbody = el('tbody');
+    const titles = (map && map.titles) || {};
+    const links = (map && map.links) || {};
+    const curD = new Date((dateISO || autoTodayISO()) + 'T12:00:00');
+    const w1 = new Date(ti.w1Monday + 'T12:00:00');
+    const curWk = Math.floor((curD - w1) / 604800000) + 1;
+    codes.forEach((code, idx) => {
+      const m = /_W0*(\d+)/.exec(code);
+      const wNum = m ? +m[1] : Math.floor(idx / 3) + 1;
+      const tr = el('tr');
+      const status = wNum < curWk ? 'Scheduled earlier' : (wNum === curWk ? 'This week' : 'Upcoming');
+      tr.append(el('td', { style: 'padding:5px 8px;border-bottom:1px solid #e2e8f0' }, 'W' + wNum));
+      const cTd = el('td', { style: 'padding:5px 8px;border-bottom:1px solid #e2e8f0;font-family:monospace;font-size:13px' });
+      if (links[code]) {
+        const a = el('a', { href: links[code], target: '_blank', rel: 'noopener noreferrer' }, code);
+        cTd.append(a);
+      } else cTd.textContent = code;
+      tr.append(cTd);
+      tr.append(el('td', { style: 'padding:5px 8px;border-bottom:1px solid #e2e8f0' }, titles[code] || code));
+      tr.append(el('td', { style: 'padding:5px 8px;border-bottom:1px solid #e2e8f0' }, status));
+      tbody.append(tr);
+    });
+    tbl.append(thead, tbody);
+    host.append(h, p, tbl);
+  }
   function currentSchoolWeekText(dateISO) {
+    const ti = activeTermInfo();
+    updateTermBadge(dateISO);
+    renderSpring1Overview(dateISO);
     const d = new Date(dateISO + 'T12:00:00');
-    const w1 = new Date(DATA.termWeek1Monday + 'T12:00:00');
+    const w1 = new Date(ti.w1Monday + 'T12:00:00');
     const diffDays = Math.floor((d - w1) / 86400000);
     const wk = Math.floor(diffDays / 7) + 1;
-    if (wk < 1) return 'Before Autumn 2 Week 1 (' + dateISO + ')';
-    if (wk > 7) return 'After Autumn 2 Week 7 (' + dateISO + ')';
-    return 'Autumn 2 · Week ' + wk + ' · Date calculated automatically: ' + dateISO;
+    if (wk < 1) return 'Before ' + ti.termName + ' Week 1 (' + dateISO + ')';
+    if (wk > ti.weeksCount) return 'After ' + ti.termName + ' Week ' + ti.weeksCount + ' (' + dateISO + ')';
+    return ti.termName + ' · Week ' + wk + ' · Date calculated automatically: ' + dateISO;
   }
 
   function csvCell(s) {
@@ -1072,6 +1150,8 @@ function resolveScience(ctx,w,d,per,n,record,lesson){
 
   function renderAll() {
     $('autoDateBanner').textContent = currentSchoolWeekText(activeDateISO);
+    const hEl = document.getElementById('coverageTimetableHint');
+    if (hEl) { const ti = activeTermInfo(); hEl.textContent = 'Date is calculated automatically from this device\'s clock and the ' + ti.termName + ' timetable (Week 1 Monday: ' + ti.w1Monday + '). Use the buttons below to preview coverage at the end of any school week without typing dates.'; }
     const evaluated = evaluateSpecPoints(activeDateISO);
 
     // 1. Summary stats

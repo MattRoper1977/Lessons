@@ -283,12 +283,13 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
 #mbmFloatDock button.is-primary{background:var(--accent,#153e64);color:var(--bg,#fff)}
 @media print{#mbmRichTip,#mbmSuiteNav,#mbmGuideBackdrop,#mbmFloatDock,#mbmContextBar,#mbmToolsCatBar{display:none!important}}
 </style>
+<style id="mbmTermBadgeStyle">.mbm-term-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.35;background:#e6f4f1;color:#0f514b;border:1px solid #9ecbc3;white-space:nowrap;vertical-align:middle;margin-left:8px}.mbm-term-badge[data-term="A2"]{background:#f4efe6;color:#5b4319;border-color:#d8c39c}.mbm-term-badge[data-term-state="before"],.mbm-term-badge[data-term-state="after"]{background:#fef3c7;color:#78350f;border-color:#f59e0b}@media print{.mbm-term-badge{display:none!important}}</style>
 </head>
 <body>
 <nav id="mbmSuiteNav" class="noprint" aria-label="Class tools quick switcher"><div class="mbm-suite-links"><a class="mbm-slink" href="My_tools.html" data-tip="Main teaching hub: Now view, Day routines, Pupil aids, Graphs, and 3-device Sync.">🏠 My tools</a><a class="mbm-slink" href="Quick_capture.html" data-tip="Fast end-of-lesson exit tally, evidence notes, and absence catch-up.">⚡ Quick capture</a><a class="mbm-slink" href="Catch_up_Tracker.html" aria-current="page" data-tip="See who missed lessons and open the matching catch-up sheets.">🔁 Catch-up</a><a class="mbm-slink" href="Class_record.html" data-tip="Log completed lessons and inspect your whole class record sheet.">📋 Class record</a><a class="mbm-slink" href="Pupil_overview.html" data-tip="Read-only printable summary of targets, tallies, and catch-ups per pupil.">👤 Pupil overview</a><a class="mbm-slink" href="Award_tracker.html" data-tip="Track Entry Level Science, practicals, Hospitality credits, and Unit awards.">🏆 Awards</a><a class="mbm-slink" href="Practical_log.html" data-tip="Tick which pupils completed each required Science practical.">🧪 Practical log</a></div><div class="mbm-suite-acts"><button type="button" class="mbm-sbtn mbm-tips-toggle" aria-pressed="true" data-tip="Turns helpful hover explanations on or off across all tools.">💬 Tips: On</button><button type="button" id="mbmSuiteGuideBtn" class="mbm-sbtn is-guide" data-tip="Opens the inbuilt step-by-step instructions for this tool (shortcut: ?).">📖 Guide</button></div></nav>
 
 <header>
-  <h1>Catch-up Tracker</h1>
+  <h1>Catch-up Tracker <span id="mbmTermBadge" class="mbm-term-badge noprint" aria-live="polite"></span></h1>
   <span class="acct-pill noprint" id="acctBadge" hidden></span>
   <span class="acct-pill noprint" id="backupBadge" hidden></span>
   <button type="button" class="smbtn noprint" id="openCustomQr">📱 QR Board</button>
@@ -537,7 +538,32 @@ function markDate(r){return new Date(2026,10,2+(+r.w-1)*7+["Monday","Tuesday","W
 
 
 var KEY="mbm_catchup_tracker_v1";
-var WEEKS=[["1","02 Nov"],["2","09 Nov"],["3","16 Nov"],["4","23 Nov"],["5","30 Nov"],["6","07 Dec"],["7","14 Dec"]];
+var MBM_MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+var MBM_TERM_NAMES={A1:"Autumn 1",A2:"Autumn 2",S1:"Spring 1",S2:"Spring 2",SU1:"Summer 1",SU2:"Summer 2"};
+function mbmTermCfg(){
+  try{
+    var r=JSON.parse(localStorage.getItem("mbm_term_config_v1")||"null");
+    if(r&&typeof r.w1Monday==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(r.w1Monday)){
+      var tc=MBM_TERM_NAMES[r.termCode]?r.termCode:(r.w1Monday==="2027-01-04"?"S1":"A2");
+      var wc=(+r.weeksCount>=5&&+r.weeksCount<=8)?+r.weeksCount:(tc==="S1"?6:7);
+      var p=r.w1Monday.split("-").map(Number);
+      return {w1Monday:r.w1Monday,y:p[0],m:p[1],d:p[2],termCode:tc,weeksCount:wc,skipW1Mon:r.w1Monday==="2027-01-04"||r.skipW1Mon!==false};
+    }
+  }catch(e){}
+  return {w1Monday:"2026-11-02",y:2026,m:11,d:2,termCode:"A2",weeksCount:7,skipW1Mon:true};
+}
+function mbmSharedMap(){
+  var tc=mbmTermCfg().termCode;
+  try{var ov=JSON.parse(localStorage.getItem("mbm_term_pack_override_v1")||"null");if(ov&&typeof ov==="object"&&(!ov.termCode||ov.termCode===tc))return ov;}catch(e){}
+  try{var am=JSON.parse(localStorage.getItem("mbm_active_term_map_v1")||"null");if(am&&typeof am==="object"&&(!am.termCode||am.termCode===tc))return am;}catch(e){}
+  return null;
+}
+function mbmBuildWeeks(){
+  var c=mbmTermCfg(),out=[];
+  for(var i=0;i<c.weeksCount;i++){var dt=new Date(c.y,c.m-1,c.d+i*7,12);out.push([String(i+1),String(dt.getDate()).padStart(2,"0")+" "+MBM_MONTHS[dt.getMonth()]]);}
+  return out;
+}
+var WEEKS=mbmBuildWeeks();
 var DAYS=["Monday","Tuesday","Wednesday","Thursday","Friday"];
 var TT={
  Monday:[[1,"LAUNCH","Vocational"],[2,"GROW","Science"],[3,"BUILD","Science"],[4,"LAUNCH","Science"],[5,"BUILD","Creative Arts"],[6,"GROW","Creative Arts"]],
@@ -751,7 +777,7 @@ function scienceContext(){
     if(r && (r.path==='LAUNCH'||r.path==='SUMMIT')) add(k.split('|').slice(0,3).join('|'),r.code);
   });
   return {tallies, bySlot, slots:stored('mbm_subject_queue_v1').slots||{}, term,
-    plan: (!pack.termCode || pack.termCode===(term.termCode||'A2')) && pack.slotCodes || SLOT_CODES};
+    plan: (function(){var am=stored("mbm_active_term_map_v1"),tc=term.termCode||"A2";if((!pack.termCode||pack.termCode===tc)&&pack.slotCodes&&Object.keys(pack.slotCodes).length)return pack.slotCodes;if((!am.termCode||am.termCode===tc)&&am.slotCodes&&Object.keys(am.slotCodes).length)return am.slotCodes;return tc==="A2"?SLOT_CODES:{};})()};
 }
 function resolveScience(ctx,w,d,per,n,record,lesson){
   const key=[+w,d,+per].join('|'), tally=ctx.tallies[key+'|'+n] || {};
@@ -762,6 +788,7 @@ function resolveScience(ctx,w,d,per,n,record,lesson){
   if(choices.size>1) return check;
   if(choices.size===1) return result([...choices][0],'recorded');
   const lnum=({'Monday|4':1,'Wednesday|2':2,'Friday|4':3})[d+'|'+per] || +lesson;
+  if(ctx.term.termCode==='S1'){var sp=ctx.plan[w+'|LAUNCH|Science|'+lnum];return sp?result(sp,'planned'):check;}
   if(!(w>=1 && w<=7 && lnum>=1 && lnum<=3) || (ctx.term.termCode && ctx.term.termCode!=='A2')) return check;
   const index=['Monday','Tuesday','Wednesday','Thursday','Friday'].indexOf(d);
   if(index>=0){
@@ -843,7 +870,7 @@ function cycleMarkStatus(k,pupil,w,d,per,path,subj,lesson,rerender){
  if(!S.marks[k])return;
  changeStatus(k,pupil,w,d,per,path,subj,lesson,rerender,next(S.marks[k].state||'missed'));
 }
-function linkFor(lk){var a=lk.split("|");var all=a[2]==="Community Projects"?a[0]+"|ALL|"+a[2]+"|1":"";return S.links[lk]||PRELOAD[lk]||(all&&S.links[all])||"";}
+function linkFor(lk,code){var a=lk.split("|");var sm=mbmSharedMap();var tc=mbmTermCfg().termCode;var all=a[2]==="Community Projects"?a[0]+"|ALL|"+a[2]+"|1":"";return S.links[lk]||(all&&S.links[all])||(code&&sm&&sm.links&&(sm.links[code+"#sheet"]||sm.links[code]))||(tc==="A2"?(PRELOAD[lk]||""):"");}
 function withAccount(url,forceClean){
  if(!url||forceClean||!S.driveEmail||!/^https:\/\/(drive|docs)\.google\.com\//.test(url)||/authuser=/.test(url))return url;
  return url+(url.indexOf("?")<0?"?":"&")+"authuser="+encodeURIComponent(S.driveEmail);
@@ -948,18 +975,42 @@ function driveButtons(title,lk,query,after,confirmedUrl){
  b.onclick=function(){setLink(title,lk,after);};wrap.appendChild(b);return wrap;
 }
 
-function jumpToToday(){
- var t=new Date(),dn=t.getDay();if(dn>=1&&dn<=5)$("day").value=DAYS[dn-1];
- var starts=[[2026,10,2],[2026,10,9],[2026,10,16],[2026,10,23],[2026,10,30],[2026,11,7],[2026,11,14]];
- for(var i=starts.length-1;i>=0;i--){if(t>=new Date(starts[i][0],starts[i][1],starts[i][2])){$("week").value=String(i+1);break;}}
+function mbmRenderTermBadge(){
+ var b=$("mbmTermBadge");if(!b)return;
+ var c=mbmTermCfg(),nm=MBM_TERM_NAMES[c.termCode]||c.termCode,t=new Date();
+ var monOff=(t.getDay()+6)%7;
+ var wk=1+Math.round((Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()-monOff)-Date.UTC(c.y,c.m-1,c.d))/604800000);
+ b.textContent=wk<1?(nm+" · Ready"):(wk>c.weeksCount?(nm+" · Ended"):(nm+" · Week "+wk));
+ b.setAttribute("data-term",c.termCode);
+ b.setAttribute("data-term-state",wk<1?"before":(wk>c.weeksCount?"after":"active"));
 }
+function jumpToToday(){
+ var c=mbmTermCfg(),t=new Date(),dn=t.getDay();
+ var dayName=(dn>=1&&dn<=5)?DAYS[dn-1]:"Monday";
+ var monOff=(t.getDay()+6)%7;
+ var wk=1+Math.round((Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()-monOff)-Date.UTC(c.y,c.m-1,c.d))/604800000);
+ var clamped=Math.max(1,Math.min(c.weeksCount,wk));
+ if(c.skipW1Mon&&clamped===1&&dayName==="Monday")dayName="Tuesday";
+ $("week").value=String(clamped);
+ $("day").value=dayName;
+ mbmRenderTermBadge();
+}
+(function(){
+ var sm=mbmSharedMap();
+ if(sm&&sm.tt&&typeof sm.tt==="object"){
+  DAYS.forEach(function(d){if(Array.isArray(sm.tt[d]))TT[d]=sm.tt[d];});
+  var cc={};Object.keys(LN).forEach(function(k){delete LN[k];});
+  DAYS.forEach(function(d){(TT[d]||[]).forEach(function(l){var k=l[1]+"|"+l[2];LN[d+"|"+l[0]]=cc[k]=(cc[k]||0)+1;});});
+ }
+})();
 WEEKS.forEach(function(w){$("week").appendChild(el("option",{value:w[0]},"Week "+w[0]));});
 DAYS.forEach(function(d){$("day").appendChild(el("option",{value:d},d));});
 (function(){
  var subjs={};DAYS.forEach(function(d){TT[d].forEach(function(l){subjs[l[2]]=1;});});
  Object.keys(subjs).sort().forEach(function(s){$("asubj").appendChild(el("option",{value:s},s));});
  jumpToToday();
- try{var v=JSON.parse(sessionStorage.getItem(KEY+"_view"));if(v){$("week").value=v.w;$("day").value=v.d;}}catch(e){}
+ try{var v=JSON.parse(sessionStorage.getItem(KEY+"_view"));if(v&&+v.w>=1&&+v.w<=mbmTermCfg().weeksCount){$("week").value=v.w;$("day").value=v.d;}}catch(e){}
+ mbmRenderTermBadge();
 })();
 syncBadge();
 
@@ -1018,10 +1069,10 @@ function renderToday(){
   if(pathView&&path!=="ALL"&&path!==pathView)return;
   var card=el("article",{"class":"lesson "+path,"aria-labelledby":"h"+per}),head=el("div",{"class":"lesson-head"}),h=el("h2",{id:"h"+per});
   h.appendChild(el("span",{"class":"tag "+path},path==="ALL"?"ALL GROUPS":path));
-  h.appendChild(document.createTextNode("P"+per+" · "+subj+(path==="ALL"?" (double)":" · Lesson "+les)));
+  var lCode=lessonCodeFor({w:w,path:path==="ALL"?"GROW":path,subj:subj,lesson:les});h.appendChild(document.createTextNode("P"+per+" · "+subj+(path==="ALL"?" (double)":" · Lesson "+les)));if(lCode)h.appendChild(el("span",{"class":"tag","data-lesson-code":lCode,"style":"margin-left:6px;font-family:monospace;font-size:12px"},lCode));
   head.appendChild(h);
   head.appendChild(driveButtons((path==="ALL"?"":path+" ")+subj+", week "+w+", lesson "+les,lk,"Catch up "+subj+" "+(path==="ALL"?"":path),renderToday,
-    path==="LAUNCH"&&subj==="Science"?scienceUrl(lk,resolveScience(ctx,w,d,per,0,null,les).code):undefined));
+    path==="LAUNCH"&&subj==="Science"?scienceUrl(lk,resolveScience(ctx,w,d,per,0,null,les).code):(mbmTermCfg().termCode!=="A2"?linkFor(lk,lCode):undefined)));
   card.appendChild(head);
   var chips=el("div",{"class":"chips",role:"group","aria-label":"Pupils who missed "+subj}),c={missed:0,partial:0,more:0,done:0},n=0;
   var pList=(path==="ALL"&&pathView)?pupilsFor(pathView):pupilsFor(path);
@@ -1396,9 +1447,12 @@ function publicBackup(){
 /* Weeks 4 to 7 slot codes, from the school by-day folders (19 Nov listing) with the 19 Nov scheme-of-work filing applied. Key: calendar week|group|subject|lesson number in the week. Only slots that differ from the calendar rule are listed. */
 var SLOT_CODES={"4|BUILD|Careers|1":"CAREERS_BUILD_A2_W03","4|BUILD|Creative Arts|1":"ART_BUILD_A2_W03_P2","4|BUILD|Creative Arts|2":"ART_BUILD_A2_W04_P1","4|BUILD|Humanities|1":"HUM_BUILD_A2_W03","4|BUILD|RE|1":"BUILD_RE_A2_W03","4|BUILD|RSHE|1":"RSHE_BUILD_A2_W03","4|BUILD|Science|1":"SCI_BUILD_A2_W03_L2","4|BUILD|Science|2":"SCI_BUILD_A2_W04_L1","4|BUILD|Vocational|1":"VOC_BUILD_A2_W02","4|GROW|Creative Arts|1":"ART_GROW_A2_W03_P2","4|GROW|Creative Arts|2":"ART_GROW_A2_W04_P1","4|GROW|PSHE|1":"PSHE_GROW_A2_W03","4|GROW|RE|1":"GROW_RE_A2_W03","4|GROW|Science|1":"GROW_SCI_A2_W03_P2","4|GROW|Science|2":"GROW_SCI_A2_W04_P1","4|LAUNCH|Science|1":"SCI_LAUNCH_A2_W03_L2","4|LAUNCH|Science|2":"SCI_LAUNCH_A2_W03_L3","4|LAUNCH|Science|3":"SCI_LAUNCH_A2_W04_L1","4|LAUNCH|Vocational|1":"VOC_LAUNCH_HOSP_A2_W04_L1","4|LAUNCH|Vocational|2":"VOC_LAUNCH_HOSP_A2_W04_L2","5|BUILD|Careers|1":"CAREERS_BUILD_A2_W03","5|BUILD|Creative Arts|1":"ART_BUILD_A2_W04_P2","5|BUILD|Creative Arts|2":"ART_BUILD_A2_W04_P2","5|BUILD|Humanities|1":"HUM_BUILD_A2_W04","5|BUILD|RE|1":"BUILD_RE_A2_W03","5|BUILD|RSHE|1":"RSHE_BUILD_A2_W04","5|BUILD|Science|1":"SCI_BUILD_A2_W04_L2","5|BUILD|Science|2":"SCI_BUILD_A2_W04_L2","5|BUILD|Vocational|1":"VOC_BUILD_A2_W02","5|GROW|Creative Arts|1":"ART_GROW_A2_W04_P2","5|GROW|Creative Arts|2":"ART_GROW_A2_W05_P1","5|GROW|PSHE|1":"PSHE_GROW_A2_W04","5|GROW|RE|1":"GROW_RE_A2_W03","5|GROW|Science|1":"GROW_SCI_A2_W04_P1","5|GROW|Science|2":"GROW_SCI_A2_W04_P2","5|LAUNCH|Science|1":"SCI_LAUNCH_A2_W04_L1","5|LAUNCH|Science|2":"SCI_LAUNCH_A2_W04_L2","5|LAUNCH|Science|3":"SCI_LAUNCH_A2_W05_L1","5|LAUNCH|Vocational|1":"VOC_LAUNCH_HOSP_A2_W04_L2","5|LAUNCH|Vocational|2":"VOC_LAUNCH_HOSP_A2_W05_L1","6|BUILD|Careers|1":"CAREERS_BUILD_A2_W05","6|BUILD|Creative Arts|1":"ART_BUILD_A2_W05_P2","6|BUILD|Creative Arts|2":"ART_BUILD_A2_W06_P1","6|BUILD|Humanities|1":"HUM_BUILD_A2_W05","6|BUILD|RE|1":"BUILD_RE_A2_W05","6|BUILD|RSHE|1":"RSHE_BUILD_A2_W05","6|BUILD|Science|1":"SCI_BUILD_A2_W05_L2","6|BUILD|Science|2":"SCI_BUILD_A2_W06_L1","6|BUILD|Vocational|1":"VOC_BUILD_A2_W03","6|GROW|Creative Arts|1":"ART_GROW_A2_W05_P2","6|GROW|Creative Arts|2":"ART_GROW_A2_W06_P1","6|GROW|PSHE|1":"PSHE_GROW_A2_W05","6|GROW|RE|1":"GROW_RE_A2_W04","6|GROW|Science|1":"GROW_SCI_A2_W05_P1","6|GROW|Science|2":"GROW_SCI_A2_W05_P2","6|LAUNCH|Science|1":"SCI_LAUNCH_A2_W05_L2","6|LAUNCH|Science|2":"SCI_LAUNCH_A2_W05_L3","6|LAUNCH|Science|3":"SCI_LAUNCH_A2_W06_L1","6|LAUNCH|Vocational|1":"VOC_LAUNCH_HOSP_A2_W05_L2","6|LAUNCH|Vocational|2":"VOC_LAUNCH_HOSP_A2_W06_L2","7|BUILD|Creative Arts|1":"ART_BUILD_A2_W06_P2","7|BUILD|Creative Arts|2":"ART_BUILD_A2_W07_P1","7|BUILD|Science|1":"SCI_BUILD_A2_W06_L2","7|BUILD|Science|2":"SCI_BUILD_A2_W07_L1","7|BUILD|Vocational|1":"VOC_BUILD_A2_W07","7|GROW|Creative Arts|1":"ART_GROW_A2_W06_P2","7|GROW|Creative Arts|2":"ART_GROW_A2_W07_P1","7|GROW|Humanities|1":"HUM_GROW_A2_W07","7|GROW|Science|1":"GROW_SCI_A2_W06_P2","7|GROW|Science|2":"GROW_SCI_A2_W07_P1","7|LAUNCH|Careers|1":"CAREERS_LAUNCH_A2_W07","7|LAUNCH|Science|1":"SCI_LAUNCH_A2_W06_L2","7|LAUNCH|Science|2":"SCI_LAUNCH_A2_W06_L3","7|LAUNCH|Science|3":"SCI_LAUNCH_A2_W07_L1","7|LAUNCH|Vocational|1":"VOC_LAUNCH_HOSP_A2_W06_L1","7|LAUNCH|Vocational|2":"VOC_LAUNCH_HOSP_A2_W07_L2","7|GROW|RE|1":"GROW_RE_A2_W05"};
 function lessonCodeFor(r,part){
- var fixed=SLOT_CODES[r.w+"|"+r.path+"|"+r.subj+"|"+r.lesson];if(fixed)return fixed;
- var w="A2_W"+String(Math.max(1,+r.w-(({"LAUNCH|Careers":1,"GROW|Humanities":1,"BUILD|Vocational":1})[r.path+"|"+r.subj]||0))).padStart(2,"0"),p=r.path,n=r.lesson;
- if(r.subj==="Community Projects"){var cw=+r.w===4?(part===2?4:3):(+r.w<4?Math.max(1,+r.w-1):+r.w);return "COMMUNITY_A2_W"+String(cw).padStart(2,"0");}
+ var tc=mbmTermCfg().termCode,sm=mbmSharedMap();
+ if(sm&&sm.slotCodes&&sm.slotCodes[r.w+"|"+r.path+"|"+r.subj+"|"+r.lesson])return sm.slotCodes[r.w+"|"+r.path+"|"+r.subj+"|"+r.lesson];
+ if(tc==="A2"){var fixed=SLOT_CODES[r.w+"|"+r.path+"|"+r.subj+"|"+r.lesson];if(fixed)return fixed;}
+ var off=tc==="A2"?(({"LAUNCH|Careers":1,"GROW|Humanities":1,"BUILD|Vocational":1})[r.path+"|"+r.subj]||0):0;
+ var w=tc+"_W"+String(Math.max(1,+r.w-off)).padStart(2,"0"),p=r.path,n=r.lesson;
+ if(r.subj==="Community Projects"){var cw=tc==="A2"?(+r.w===4?(part===2?4:3):(+r.w<4?Math.max(1,+r.w-1):+r.w)):+r.w;return (tc==="A2"?"COMMUNITY_A2_W":"COMMUNITY_GROW_"+tc+"_W")+String(cw).padStart(2,"0");}
  if(r.subj==="Science")return p==="GROW"?"GROW_SCI_"+w+"_P"+n:"SCI_"+p+"_"+w+"_L"+n;
  if(r.subj==="Creative Arts")return "ART_"+p+"_"+w+"_P"+n;
  if(r.subj==="RE")return p+"_RE_"+w;
@@ -1410,6 +1464,8 @@ function lessonCodeFor(r,part){
 function scienceUrl(lk,code){
  if(S.links[lk])return S.links[lk];
  if(!code)return "";
+ var sm=mbmSharedMap();if(sm&&sm.links&&sm.links[code])return sm.links[code];
+ if(mbmTermCfg().termCode!=="A2")return "";
  return Object.values(PRELOAD).find(function(url){return url.endsWith("/"+code+".html");}) || "";
 }
 function historyInfo(r,part,ctx){
@@ -1420,7 +1476,7 @@ function historyInfo(r,part,ctx){
  }
  if(!r.subj)return {code:rec.code||"",url:"",kind:"recorded"};
  var code=part!==2&&rec.code||lessonCodeFor(r,part);
- return {code:code,url:linkFor(lk),kind:part!==2&&rec.code?"recorded":"planned"};
+ return {code:code,url:linkFor(lk,code),kind:part!==2&&rec.code?"recorded":"planned"};
 }
 var sheetPupil=null,sheetReturnFocus=null;
 function sheetLesson(r,part,ctx){

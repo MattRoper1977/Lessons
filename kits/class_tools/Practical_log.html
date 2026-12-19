@@ -170,13 +170,14 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
 #mbmFloatDock button.is-primary{background:var(--accent,#153e64);color:var(--bg,#fff)}
 @media print{#mbmRichTip,#mbmSuiteNav,#mbmGuideBackdrop,#mbmFloatDock,#mbmContextBar,#mbmToolsCatBar{display:none!important}}
 </style>
+<style id="mbmTermBadgeStyle">.mbm-term-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.35;background:#e6f4f1;color:#0f514b;border:1px solid #9ecbc3;white-space:nowrap;vertical-align:middle;margin-left:8px}.mbm-term-badge[data-term="A2"]{background:#f4efe6;color:#5b4319;border-color:#d8c39c}.mbm-term-badge[data-term-state="before"],.mbm-term-badge[data-term-state="after"]{background:#fef3c7;color:#78350f;border-color:#f59e0b}@media print{.mbm-term-badge{display:none!important}}</style>
 </head>
 <body>
 <main>
 <nav id="mbmSuiteNav" class="noprint" aria-label="Class tools quick switcher"><div class="mbm-suite-links"><a class="mbm-slink" href="My_tools.html" data-tip="Main teaching hub: Now view, Day routines, Pupil aids, Graphs, and 3-device Sync.">🏠 My tools</a><a class="mbm-slink" href="Quick_capture.html" data-tip="Fast end-of-lesson exit tally, evidence notes, and absence catch-up.">⚡ Quick capture</a><a class="mbm-slink" href="Catch_up_Tracker.html" data-tip="See who missed lessons and open the matching catch-up sheets.">🔁 Catch-up</a><a class="mbm-slink" href="Class_record.html" data-tip="Log completed lessons and inspect your whole class record sheet.">📋 Class record</a><a class="mbm-slink" href="Pupil_overview.html" data-tip="Read-only printable summary of targets, tallies, and catch-ups per pupil.">👤 Pupil overview</a><a class="mbm-slink" href="Award_tracker.html" data-tip="Track Entry Level Science, practicals, Hospitality credits, and Unit awards.">🏆 Awards</a><a class="mbm-slink" href="Practical_log.html" aria-current="page" data-tip="Tick which pupils completed each required Science practical.">🧪 Practical log</a></div><div class="mbm-suite-acts"><button type="button" class="mbm-sbtn mbm-tips-toggle" aria-pressed="true" data-tip="Turns helpful hover explanations on or off across all tools.">💬 Tips: On</button><button type="button" id="mbmSuiteGuideBtn" class="mbm-sbtn is-guide" data-tip="Opens the inbuilt step-by-step instructions for this tool (shortcut: ?).">📖 Guide</button></div></nav>
 
 <p class="noprint"><a href="My_tools.html">&larr; My tools</a></p>
-<h1>Practical log</h1>
+<h1>Practical log <span id="mbmTermBadge" class="mbm-term-badge noprint" aria-live="polite"></span></h1>
 <p class="note">Pupil codes only (Pupil 1 to Pupil 20). Never type a name here. Entries stay on this device until you save the file.</p>
 <div class="profilebar noprint">
   <label for="showTags">Show: <select id="showTags"><option value="initials">Initials</option><option value="first">First name</option><option value="number">Number</option></select></label>
@@ -1858,5 +1859,6 @@ html[data-theme="dark"] #mbmAutoSyncPill.is-synced{border-color:#a8edb9;color:#a
 })();
 </script>
 
+<script>(function(){try{var N={A1:'Autumn 1',A2:'Autumn 2',S1:'Spring 1',S2:'Spring 2',SU1:'Summer 1',SU2:'Summer 2'};var r=JSON.parse(localStorage.getItem('mbm_term_config_v1')||'null')||{};var w1=(typeof r.w1Monday==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(r.w1Monday))?r.w1Monday:'2026-11-02';var tc=N[r.termCode]?r.termCode:(w1==='2027-01-04'?'S1':'A2');var wc=(+r.weeksCount>=5&&+r.weeksCount<=8)?+r.weeksCount:(tc==='S1'?6:7);var p=w1.split('-').map(Number),t=new Date(),mo=(t.getDay()+6)%7;var w=1+Math.round((Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()-mo)-Date.UTC(p[0],p[1]-1,p[2]))/604800000);var b=document.getElementById('mbmTermBadge');if(!b)return;b.textContent=w<1?(N[tc]+' · Ready'):(w>wc?(N[tc]+' · Ended'):(N[tc]+' · Week '+w));b.setAttribute('data-term',tc);b.setAttribute('data-term-state',w<1?'before':(w>wc?'after':'active'));}catch(e){}})();</script>
 </body>
 </html>

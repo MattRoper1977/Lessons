@@ -149,11 +149,12 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
 #mbmFloatDock button.is-primary{background:var(--accent,#153e64);color:var(--bg,#fff)}
 @media print{#mbmRichTip,#mbmSuiteNav,#mbmGuideBackdrop,#mbmFloatDock,#mbmContextBar,#mbmToolsCatBar{display:none!important}}
 </style>
+<style id="mbmTermBadgeStyle">.mbm-term-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.35;background:#e6f4f1;color:#0f514b;border:1px solid #9ecbc3;white-space:nowrap;vertical-align:middle;margin-left:8px}.mbm-term-badge[data-term="A2"]{background:#f4efe6;color:#5b4319;border-color:#d8c39c}.mbm-term-badge[data-term-state="before"],.mbm-term-badge[data-term-state="after"]{background:#fef3c7;color:#78350f;border-color:#f59e0b}@media print{.mbm-term-badge{display:none!important}}</style>
 </head>
 <body data-capture-tab="tally">
 <div id="pageContent">
 <nav id="mbmSuiteNav" class="noprint" aria-label="Class tools quick switcher"><div class="mbm-suite-links"><a class="mbm-slink" href="My_tools.html" data-tip="Main teaching hub: Now view, Day routines, Pupil aids, Graphs, and 3-device Sync.">🏠 My tools</a><a class="mbm-slink" href="Quick_capture.html" aria-current="page" data-tip="Fast end-of-lesson exit tally, evidence notes, and absence catch-up.">⚡ Quick capture</a><a class="mbm-slink" href="Catch_up_Tracker.html" data-tip="See who missed lessons and open the matching catch-up sheets.">🔁 Catch-up</a><a class="mbm-slink" href="Class_record.html" data-tip="Log completed lessons and inspect your whole class record sheet.">📋 Class record</a><a class="mbm-slink" href="Pupil_overview.html" data-tip="Read-only printable summary of targets, tallies, and catch-ups per pupil.">👤 Pupil overview</a><a class="mbm-slink" href="Award_tracker.html" data-tip="Track Entry Level Science, practicals, Hospitality credits, and Unit awards.">🏆 Awards</a><a class="mbm-slink" href="Practical_log.html" data-tip="Tick which pupils completed each required Science practical.">🧪 Practical log</a></div><div class="mbm-suite-acts"><button type="button" class="mbm-sbtn mbm-tips-toggle" aria-pressed="true" data-tip="Turns helpful hover explanations on or off across all tools.">💬 Tips: On</button><button type="button" id="mbmSuiteGuideBtn" class="mbm-sbtn is-guide" data-tip="Opens the inbuilt step-by-step instructions for this tool (shortcut: ?).">📖 Guide</button></div></nav>
-<header><div class="head"><h1>Quick capture <svg class="privacy-lock" role="img" aria-label="Names stay on this phone. Files say Pupil N." viewBox="0 0 24 24" width="18" height="20"><path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5z" fill="none" stroke="currentColor" stroke-width="2"/></svg></h1><button id="openKey">Pupil key</button><button id="openSettings">Settings</button></div><div class="lesson-line"><strong id="lessonSummary"></strong><a class="button" id="openPromptStudio" href="Requests.html">Prompt studio</a><button id="changeLesson">Change</button></div></header>
+<header><div class="head"><h1>Quick capture <span id="mbmTermBadge" class="mbm-term-badge" aria-live="polite"></span> <svg class="privacy-lock" role="img" aria-label="Names stay on this phone. Files say Pupil N." viewBox="0 0 24 24" width="18" height="20"><path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5z" fill="none" stroke="currentColor" stroke-width="2"/></svg></h1><button id="openKey">Pupil key</button><button id="openSettings">Settings</button></div><div class="lesson-line"><strong id="lessonSummary"></strong><a class="button" id="openPromptStudio" href="Requests.html">Prompt studio</a><button id="changeLesson">Change</button></div></header>
 <noscript>This staff tool needs JavaScript enabled. It runs entirely on this device.</noscript>
 <main>
 <div id="storageWarning" class="callout warning" role="alert" hidden></div>
@@ -272,18 +273,28 @@ function tallyPupils(c){
  if(!tallyMemberIndex||indexedTallies!==tallies){tallyMemberIndex=new Map();indexedTallies=tallies;Object.entries(tallies).forEach(([key,record])=>{const bits=key.split('|'),n=+bits[3];if(!record||!Number.isInteger(n)||n<1||n>20)return;const context=bits.slice(0,3).join('|')+'|'+record.path;if(!tallyMemberIndex.has(context))tallyMemberIndex.set(context,new Set());tallyMemberIndex.get(context).add(n);});}
  return [...new Set([...(GROUPS[c.path]||[]),...(tallyMemberIndex.get([c.w,c.d,c.p,c.path].join('|'))||[])])];
 }
+const MBM_TERM_NAMES={A1:'Autumn 1',A2:'Autumn 2',S1:'Spring 1',S2:'Spring 2',SU1:'Summer 1',SU2:'Summer 2'};
 function readTermConfig(){
   try {
     const raw = JSON.parse(localStorage.getItem('mbm_term_config_v1') || 'null');
     if (raw && typeof raw.w1Monday === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.w1Monday)) {
       const [y, m, d] = raw.w1Monday.split('-').map(Number);
       const dt = new Date(y, m - 1, d, 12);
-      if (!Number.isNaN(dt.getTime())) return { w1Monday: raw.w1Monday, y, m, d, skipW1Mon: raw.w1Monday === '2027-01-04' || raw.skipW1Mon !== false };
+      const tc = MBM_TERM_NAMES[raw.termCode] ? raw.termCode : (raw.w1Monday === '2027-01-04' ? 'S1' : 'A2');
+      const wc = (+raw.weeksCount >= 5 && +raw.weeksCount <= 8) ? +raw.weeksCount : (tc === 'S1' ? 6 : 7);
+      if (!Number.isNaN(dt.getTime())) return { w1Monday: raw.w1Monday, y, m, d, termCode: tc, weeksCount: wc, skipW1Mon: raw.w1Monday === '2027-01-04' || raw.skipW1Mon !== false };
     }
   } catch (e) {}
-  return { w1Monday: '2026-11-02', y: 2026, m: 11, d: 2, skipW1Mon: true };
+  return { w1Monday: '2026-11-02', y: 2026, m: 11, d: 2, termCode: 'A2', weeksCount: 7, skipW1Mon: true };
 }
 const termCfg = readTermConfig();
+function readSharedTermMap(){
+  const tc = termCfg.termCode;
+  try { const ov = JSON.parse(localStorage.getItem('mbm_term_pack_override_v1') || 'null'); if (ov && typeof ov === 'object' && (!ov.termCode || ov.termCode === tc)) return ov; } catch (e) {}
+  try { const am = JSON.parse(localStorage.getItem('mbm_active_term_map_v1') || 'null'); if (am && typeof am === 'object' && (!am.termCode || am.termCode === tc)) return am; } catch (e) {}
+  return null;
+}
+const mbmSharedMap = readSharedTermMap();
 
 function availableDaysForWeek(w){return termCfg.skipW1Mon && +w===1?DAYS.slice(1):DAYS;}
 function selectDays(preferred){const select=$('day');select.replaceChildren();availableDaysForWeek(+$('week').value).forEach(day=>select.append(el('option',{value:day},day)));select.value=preferred;if(!select.value)select.selectedIndex=0;}
@@ -298,6 +309,7 @@ var TT={
  Friday:[[1,"LAUNCH","Careers"],[2,"GROW","Humanities"],[3,"BUILD","Vocational"],[4,"LAUNCH","Science"]]
 };
 const PREFIX={Science:'SCI',Vocational:'VOC','Creative Arts':'ART',Humanities:'HUM',Careers:'CAREERS',RE:'RE',ICT:'ICT',RSHE:'RSHE',PSHE:'PSHE',DT:'DT',RSE:'RSE','Community Projects':'COMM'};
+if(mbmSharedMap&&mbmSharedMap.tt&&typeof mbmSharedMap.tt==='object'){DAYS.forEach(d=>{if(Array.isArray(mbmSharedMap.tt[d]))TT[d]=mbmSharedMap.tt[d];});}
 const LN={};{const c={};DAYS.forEach(d=>TT[d].forEach(l=>{const k=l[1]+'|'+l[2];LN[d+'|'+l[0]]=c[k]=(c[k]||0)+1;}));}
 const KEYS={key:'mbm_pupil_key_v1',tally:'mbm_exit_tally_v1',tracker:'mbm_catchup_tracker_v1',counts:'mbm_evidence_counts_v1',targets:'mbm_iedp_targets_v1',names:'mbm_names_list_v1',classNames:'mbm_class_names_v1',times:'mbm_period_times_v1'};
 const $=id=>document.getElementById(id), blocked=new Set();
@@ -388,7 +400,7 @@ function validSchoolTimes(value){
 }
 function schoolWeek(date){ return 1 + Math.round((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate() - (date.getDay() + 6) % 7) - Date.UTC(termCfg.y, termCfg.m - 1, termCfg.d)) / 604800000); }
 function schoolSlots(date,times){
- const w=schoolWeek(date),day=['Monday','Tuesday','Wednesday','Thursday','Friday'][date.getDay()-1];if(w<1||w>7||!day||(termCfg.skipW1Mon&&w===1&&day==='Monday'))return [];
+ const w=schoolWeek(date),day=['Monday','Tuesday','Wednesday','Thursday','Friday'][date.getDay()-1];if(w<1||w>(termCfg.weeksCount||7)||!day||(termCfg.skipW1Mon&&w===1&&day==='Monday'))return [];
  const clock=text=>{const [h,m]=text.split(':').map(Number);return new Date(date.getFullYear(),date.getMonth(),date.getDate(),h,m);};
  return TT[day].map(row=>({w,day,p:row[0],path:row[1],subject:row[2],lesson:LN[day+'|'+row[0]],start:clock(times.starts[row[0]-1]),end:clock(mbmCaptureEnd(date,row[0],times))}));
 }
@@ -449,7 +461,8 @@ function lessonDate(w,d){return new Date(termCfg.y,termCfg.m-1,termCfg.d+(+w-1)*
 /* Weeks 4 to 7 slot codes, from the school by-day folders (19 Nov listing) with the 19 Nov scheme-of-work filing applied. Key: calendar week|group|subject|lesson number in the week. Only slots that differ from the calendar rule are listed. */
 const SLOT_CODES={"4|BUILD|Careers|1":"CAREERS_BUILD_A2_W03","4|BUILD|Creative Arts|1":"ART_BUILD_A2_W03_P2","4|BUILD|Creative Arts|2":"ART_BUILD_A2_W04_P1","4|BUILD|Humanities|1":"HUM_BUILD_A2_W03","4|BUILD|RE|1":"BUILD_RE_A2_W03","4|BUILD|RSHE|1":"RSHE_BUILD_A2_W03","4|BUILD|Science|1":"SCI_BUILD_A2_W03_L2","4|BUILD|Science|2":"SCI_BUILD_A2_W04_L1","4|BUILD|Vocational|1":"VOC_BUILD_A2_W02","4|GROW|Creative Arts|1":"ART_GROW_A2_W03_P2","4|GROW|Creative Arts|2":"ART_GROW_A2_W04_P1","4|GROW|PSHE|1":"PSHE_GROW_A2_W03","4|GROW|RE|1":"GROW_RE_A2_W03","4|GROW|Science|1":"GROW_SCI_A2_W03_P2","4|GROW|Science|2":"GROW_SCI_A2_W04_P1","4|LAUNCH|Science|1":"SCI_LAUNCH_A2_W03_L2","4|LAUNCH|Science|2":"SCI_LAUNCH_A2_W03_L3","4|LAUNCH|Science|3":"SCI_LAUNCH_A2_W04_L1","4|LAUNCH|Vocational|1":"VOC_LAUNCH_HOSP_A2_W04_L1","4|LAUNCH|Vocational|2":"VOC_LAUNCH_HOSP_A2_W04_L2","5|BUILD|Careers|1":"CAREERS_BUILD_A2_W03","5|BUILD|Creative Arts|1":"ART_BUILD_A2_W04_P2","5|BUILD|Creative Arts|2":"ART_BUILD_A2_W04_P2","5|BUILD|Humanities|1":"HUM_BUILD_A2_W04","5|BUILD|RE|1":"BUILD_RE_A2_W03","5|BUILD|RSHE|1":"RSHE_BUILD_A2_W04","5|BUILD|Science|1":"SCI_BUILD_A2_W04_L2","5|BUILD|Science|2":"SCI_BUILD_A2_W04_L2","5|BUILD|Vocational|1":"VOC_BUILD_A2_W02","5|GROW|Creative Arts|1":"ART_GROW_A2_W04_P2","5|GROW|Creative Arts|2":"ART_GROW_A2_W05_P1","5|GROW|PSHE|1":"PSHE_GROW_A2_W04","5|GROW|RE|1":"GROW_RE_A2_W03","5|GROW|Science|1":"GROW_SCI_A2_W04_P1","5|GROW|Science|2":"GROW_SCI_A2_W04_P2","5|LAUNCH|Science|1":"SCI_LAUNCH_A2_W04_L1","5|LAUNCH|Science|2":"SCI_LAUNCH_A2_W04_L2","5|LAUNCH|Science|3":"SCI_LAUNCH_A2_W05_L1","5|LAUNCH|Vocational|1":"VOC_LAUNCH_HOSP_A2_W04_L2","5|LAUNCH|Vocational|2":"VOC_LAUNCH_HOSP_A2_W05_L1","6|BUILD|Careers|1":"CAREERS_BUILD_A2_W05","6|BUILD|Creative Arts|1":"ART_BUILD_A2_W05_P2","6|BUILD|Creative Arts|2":"ART_BUILD_A2_W06_P1","6|BUILD|Humanities|1":"HUM_BUILD_A2_W05","6|BUILD|RE|1":"BUILD_RE_A2_W05","6|BUILD|RSHE|1":"RSHE_BUILD_A2_W05","6|BUILD|Science|1":"SCI_BUILD_A2_W05_L2","6|BUILD|Science|2":"SCI_BUILD_A2_W06_L1","6|BUILD|Vocational|1":"VOC_BUILD_A2_W03","6|GROW|Creative Arts|1":"ART_GROW_A2_W05_P2","6|GROW|Creative Arts|2":"ART_GROW_A2_W06_P1","6|GROW|PSHE|1":"PSHE_GROW_A2_W05","6|GROW|RE|1":"GROW_RE_A2_W04","6|GROW|Science|1":"GROW_SCI_A2_W05_P1","6|GROW|Science|2":"GROW_SCI_A2_W05_P2","6|LAUNCH|Science|1":"SCI_LAUNCH_A2_W05_L2","6|LAUNCH|Science|2":"SCI_LAUNCH_A2_W05_L3","6|LAUNCH|Science|3":"SCI_LAUNCH_A2_W06_L1","6|LAUNCH|Vocational|1":"VOC_LAUNCH_HOSP_A2_W05_L2","6|LAUNCH|Vocational|2":"VOC_LAUNCH_HOSP_A2_W06_L2","7|BUILD|Creative Arts|1":"ART_BUILD_A2_W06_P2","7|BUILD|Creative Arts|2":"ART_BUILD_A2_W07_P1","7|BUILD|Science|1":"SCI_BUILD_A2_W06_L2","7|BUILD|Science|2":"SCI_BUILD_A2_W07_L1","7|BUILD|Vocational|1":"VOC_BUILD_A2_W07","7|GROW|Creative Arts|1":"ART_GROW_A2_W06_P2","7|GROW|Creative Arts|2":"ART_GROW_A2_W07_P1","7|GROW|Humanities|1":"HUM_GROW_A2_W07","7|GROW|Science|1":"GROW_SCI_A2_W06_P2","7|GROW|Science|2":"GROW_SCI_A2_W07_P1","7|LAUNCH|Careers|1":"CAREERS_LAUNCH_A2_W07","7|LAUNCH|Science|1":"SCI_LAUNCH_A2_W06_L2","7|LAUNCH|Science|2":"SCI_LAUNCH_A2_W06_L3","7|LAUNCH|Science|3":"SCI_LAUNCH_A2_W07_L1","7|LAUNCH|Vocational|1":"VOC_LAUNCH_HOSP_A2_W06_L1","7|LAUNCH|Vocational|2":"VOC_LAUNCH_HOSP_A2_W07_L2","7|GROW|RE|1":"GROW_RE_A2_W05"};
 function lessonCode(w,path,subj,n,part=1){
- const fixed=SLOT_CODES[w+'|'+path+'|'+subj+'|'+n];if(fixed)return fixed;
+ if(mbmSharedMap&&mbmSharedMap.slotCodes&&mbmSharedMap.slotCodes[w+'|'+path+'|'+subj+'|'+n])return mbmSharedMap.slotCodes[w+'|'+path+'|'+subj+'|'+n];
+ if(termCfg.termCode==='A2'){const fixed=SLOT_CODES[w+'|'+path+'|'+subj+'|'+n];if(fixed)return fixed;}
  /* Sticker table (school week w is two digits):
     Science GROW: GROW_SCI_A2_Wnn_Pn; BUILD/LAUNCH: SCI_PATH_A2_Wnn_Ln.
     Creative Arts: ART_PATH_A2_Wnn_Pn. RE: PATH_RE_A2_Wnn.
@@ -458,8 +471,10 @@ function lessonCode(w,path,subj,n,part=1){
     Community, every pathway: school W2->W01, W3->W02, W4->W03/W04,
     W5->W05, W6->W06, W7->W07. File names alone replace the space with _.
  */
- const week='A2_W'+pad(Math.max(1,+w-(({'LAUNCH|Careers':1,'GROW|Humanities':1,'BUILD|Vocational':1})[path+'|'+subj]||0)));
- if(subj==='Community Projects'){const cw=+w===4?(+part===2?4:3):(+w<4?Math.max(1,+w-1):+w);return 'COMMUNITY_A2_W'+pad(cw);}
+ const tc=termCfg.termCode||'A2';
+ const off=tc==='A2'?(({'LAUNCH|Careers':1,'GROW|Humanities':1,'BUILD|Vocational':1})[path+'|'+subj]||0):0;
+ const week=tc+'_W'+pad(Math.max(1,+w-off));
+ if(subj==='Community Projects'){const cw=tc==='A2'?(+w===4?(+part===2?4:3):(+w<4?Math.max(1,+w-1):+w)):+w;return (tc==='A2'?'COMMUNITY_A2_W':'COMMUNITY_GROW_'+tc+'_W')+pad(cw);}
  if(subj==='Science')return path==='GROW'?'GROW_SCI_'+week+'_P'+n:'SCI_'+path+'_'+week+'_L'+n;
  if(subj==='Creative Arts')return 'ART_'+path+'_'+week+'_P'+n;
  if(subj==='RE')return path+'_RE_'+week;
@@ -649,7 +664,7 @@ function movePeriod(delta,c=context()){const slots=allSlots(),i=slots.findIndex(
 function today(now=new Date()){
  const chosen=schoolContext(now,times),slot=chosen.slot;
  if(slot){$('week').value=String(slot.w);selectDays(slot.day);selectPeriods(slot.p);$('clockHint').textContent=schoolNowText(chosen,times,now)+(timesMigrated?' · Period times set to your school day':'');renderLesson();}
- else{const week=Math.max(1,Math.min(7,schoolWeek(now)));$('week').value=String(week);selectDays(DAYS[Math.max(0,Math.min(4,now.getDay()-1))]);selectPeriods(1);$('clockHint').textContent='Choose the week and lesson. This date is outside the saved timetable.';renderLesson();const stored=read('mbm_qc_lesson_v1',{});if(new URLSearchParams(location.search).get('now')!=='1'&&stored.date===dateISO(now)&&stored.confirmed&&stored.w>=1&&stored.w<=7&&availableDaysForWeek(stored.w).includes(stored.d)&&TT[stored.d].some(l=>l[0]===stored.p)){$('week').value=stored.w;selectDays(stored.d);selectPeriods(stored.p);$('pathway').value=stored.path||'BUILD';$('communityPart').value=stored.part||'1';renderLesson();}else if(!$('lessonDialog').open){$('lessonDialog').showModal();status('Check this lesson once, then tap Done.');}}
+ else{const week=Math.max(1,Math.min(termCfg.weeksCount||7,schoolWeek(now)));$('week').value=String(week);selectDays(DAYS[Math.max(0,Math.min(4,now.getDay()-1))]);selectPeriods(1);$('clockHint').textContent='Choose the week and lesson. This date is outside the saved timetable.';renderLesson();const stored=read('mbm_qc_lesson_v1',{});if(new URLSearchParams(location.search).get('now')!=='1'&&stored.date===dateISO(now)&&stored.confirmed&&stored.w>=1&&stored.w<=7&&availableDaysForWeek(stored.w).includes(stored.d)&&TT[stored.d].some(l=>l[0]===stored.p)){$('week').value=stored.w;selectDays(stored.d);selectPeriods(stored.p);$('pathway').value=stored.path||'BUILD';$('communityPart').value=stored.part||'1';renderLesson();}else if(!$('lessonDialog').open){$('lessonDialog').showModal();status('Check this lesson once, then tap Done.');}}
  renderHelp();
 }
 
@@ -1063,7 +1078,7 @@ function missedLessons(n,w){
  Object.entries(s.marks||{}).forEach(([key,r])=>{const [week,day,period,...who]=key.split('|');if(+week!==+w||pupilMatchNumber(who.join('|'),s.pupils||{},pupilKey)!==+n||(r?.state||(r?.done?'done':'missed'))!=='missed'||r.done||!DAYS.includes(day)||!TT[day].some(l=>l[0]===+period))return;const code=lessonCode(w,r.path||group(n),r.subj,r.lesson||LN[day+'|'+period]);if(validCode(code))result.push({day,p:+period,code,path:r.path||group(n),subj:r.subj,lesson:r.lesson||LN[day+'|'+period]});});
  result.sort((a,b)=>DAYS.indexOf(a.day)-DAYS.indexOf(b.day)||a.p-b.p);const seen=new Set();return result.filter(r=>{if(seen.has(r.code))return false;seen.add(r.code);return true;}).map(r=>({...r,url:PRELOAD[[w,r.path,r.subj,r.lesson].join('|')]||s.links?.[[w,r.path,r.subj,r.lesson].join('|')]||''}));
 }
-function validCode(code){return typeof code==='string'&&code.length<=80&&/^[A-Z][A-Z0-9_]*(?: L[1-6])?$/.test(code)&&/_A2_W\d{2}/.test(code);}
+function validCode(code){return typeof code==='string'&&code.length<=80&&/^[A-Z][A-Z0-9_]*(?: L[1-6])?$/.test(code)&&/_(?:A1|A2|S1|S2|SU1|SU2)_W\d{2}/.test(code);}
 function safeSheetURL(value){if(!value)return '';try{const u=new URL(value,location.href);return !u.username&&!u.password&&['https:','file:'].includes(u.protocol)?u.href:'';}catch(e){return '';}}
 function renderAbsence(){
  const selectedWeek=+$('absence-week').value||context().w,selectedPupil=+$('absence-pupil').value||1,preview=missedLessons(selectedPupil,selectedWeek);$('absence-lessons').replaceChildren(...preview.map(r=>el('li',{},r.day+' P'+r.p+' · '+r.code)));$('absence-count').textContent=preview.length?preview.length+' missed lessons for '+pupilInitials(selectedPupil)+' · Pupil '+selectedPupil:'No missed lessons for this pupil and week. The laptop can check its saved records.';
@@ -1083,7 +1098,7 @@ function renderSlip(){
  if(!slipContext)return;const {n,w,lessons}=slipContext,number=$('slipCopy').value==='number',content=el('section');content.append(el('p',{class:'private'},'Private: keep this copy'),el('h1',{},'Staff record for '+(number?'Pupil '+n:pupilInitials(n))),el('p',{},'Week '+w),el('h2',{},'Missed lessons'),el('p',{},'Use today’s first task to decide which skill would help. Keep this list with staff.'));const list=el('ol');lessons.forEach(r=>list.append(el('li',{},r.day+' P'+r.p+' · '+r.subj+' · '+r.code)));content.append(list);if(!number)content.append(el('p',{},'For the adult · Adaptations: '+(adaptations(n).map(cleanPrivateText).join('; ')||'None saved.')));$('slipPreview').replaceChildren(content);$('printSheet').replaceChildren(content.cloneNode(true));
 }
 
-async function absenceRequest(n=+$('absence-pupil').value,w=+$('absence-week').value){if(!Number.isInteger(n)||n<1||n>20||!Number.isInteger(w)||w<1||w>7)return;const text='absence-v1\npupil=Pupil '+n+'\nweek='+w+'\ncreated='+new Date().toISOString()+'\n';await handOff([new File([text],'ABSENT_P'+n+'_W'+pad(w)+'.txt',{type:'text/plain;charset=utf-8'})],'_INBOX / Requests');}
+async function absenceRequest(n=+$('absence-pupil').value,w=+$('absence-week').value){if(!Number.isInteger(n)||n<1||n>20||!Number.isInteger(w)||w<1||w>(termCfg.weeksCount||7))return;const text='absence-v1\npupil=Pupil '+n+'\nweek='+w+'\ncreated='+new Date().toISOString()+'\n';await handOff([new File([text],'ABSENT_P'+n+'_W'+pad(w)+'.txt',{type:'text/plain;charset=utf-8'})],'_INBOX / Requests');}
 
 function classListLabels(){try{const raw=localStorage.getItem(KEYS.classNames)||'';let value;try{value=JSON.parse(raw);}catch(e){value=raw;}const lines=[];function collect(v){if(typeof v==='string')lines.push(...v.split(/\r?\n/));else if(Array.isArray(v))v.forEach(collect);else if(v&&typeof v==='object')Object.values(v).forEach(collect);}collect(value);return [...new Set(lines.map(s=>s.trim()).filter(s=>s&&!s.startsWith('#')))];}catch(e){return [];}}
 function fillClass(){const s=trackerData(),available=classListLabels();proposal={};Object.entries(GROUPS).forEach(([path,ns])=>{proposal[path]=ns.map((n,i)=>String(s.pupils?.[path]?.[i]||pupilKey[n]||available[n-1]||''));});renderProposal();}
@@ -1094,7 +1109,7 @@ async function handlePhoto(e){const f=e.target.files?.[0];e.target.value='';if(!
 function commitPhoto(){if(activePhoto){activePhoto.tags=[...$('evidenceTags').querySelectorAll('[aria-pressed=true]')].map(b=>b.dataset.tag);activePhoto.note=$('evidenceNote').value;prefs.lastTags=activePhoto.tags;write(V2.prefs,prefs);activePhoto=null;renderQueue();}}
 function openSettings(){const box=$('noteSettings');box.replaceChildren();noteChips().forEach((text,i)=>{const label=el('label',{},'Note '+(i+1)),input=el('input',{type:'text',maxlength:'80','data-note-chip':i});input.value=text;input.onchange=()=>{prefs.notes=[...box.querySelectorAll('input')].map(n=>n.value.trim()).map((s,i)=>s||noteChips()[i]);write(V2.prefs,prefs);renderTallies();};label.append(input);box.append(label);});$('showAs').value=currentMode();$('vibration').checked=prefs.vibration!==false;$('settingsDialog').showModal();}
 
-for(let w=1;w<=7;w++)$('week').append(el('option',{value:w},'Week '+w));DAYS.forEach(d=>$('day').append(el('option',{value:d},d)));
+for(let w=1;w<=(termCfg.weeksCount||7);w++)$('week').append(el('option',{value:w},'Week '+w));DAYS.forEach(d=>$('day').append(el('option',{value:d},d)));
 Object.entries(GROUPS).forEach(([path,ns])=>{const set=el('fieldset');set.append(el('legend',{},path));ns.forEach(n=>{const l=el('label'),i=el('input',{id:'key-'+n,type:'text',maxlength:'100',autocomplete:'off'});i.value=String(pupilKey[n]||'');l.append(el('span',{},'Pupil '+n),i);set.append(l);});$('keyGroups').append(set);});
 
 {const more=el('fieldset');more.append(el('legend',{},'More pupils, up to 20'));for(let n=1;n<=20;n++)if(!$('key-'+n)){const label=el('label',{},'Pupil '+n),input=el('input',{id:'key-'+n,type:'text',maxlength:'100',autocomplete:'off'});input.value=String(pupilKey[n]||'');label.append(input);more.append(label);}if(more.children.length>1)$('keyGroups').append(more);}
@@ -1449,7 +1464,7 @@ $('openPromptStudio').onclick=()=>{
 };
 window.PhoneTools=Object.freeze({TT,LN,GROUPS,PREFIX,lessonCode,fileCode,redaction,redact,uncertainWords,context,tallyCSV,evidenceFiles,jpeg,zip,crc32,dateISO,dateStamp,timeStamp,lessonDate,today,setTally,keyFile});
 selectDays('Monday');selectPeriods(1);
-for(let w=1;w<=7;w++)$('absence-week').append(el('option',{value:w},'Week '+w));
+for(let w=1;w<=(termCfg.weeksCount||7);w++)$('absence-week').append(el('option',{value:w},'Week '+w));
 function openRequestedPeriod() {
   const q = new URLSearchParams(location.search), week = q.get('week'), day = q.get('day'), p = +q.get('period');
   if (!Array.from($('week').options).some(o=>o.value===week) || !availableDaysForWeek(+week).includes(day) ||
@@ -1473,6 +1488,14 @@ function openRequestedPeriod() {
     : 'Period chosen in Start my day.';
   renderLesson(); return true;
 }
+(function(){
+ const b=$('mbmTermBadge');if(!b)return;
+ const nm=MBM_TERM_NAMES[termCfg.termCode]||termCfg.termCode;
+ const w=schoolWeek(new Date());
+ b.textContent=w<1?(nm+' · Ready'):(w>(termCfg.weeksCount||7)?(nm+' · Ended'):(nm+' · Week '+w));
+ b.setAttribute('data-term',termCfg.termCode);
+ b.setAttribute('data-term-state',w<1?'before':(w>(termCfg.weeksCount||7)?'after':'active'));
+})();
 refreshLabels();renderTargets();if (!openRequestedPeriod()) today();$('absence-week').value=context().w;renderQueue();
 Object.entries(tallies).forEach(([key,r])=>{const [w,d,p,n]=key.split('|');if(!r?.state||!DAYS.includes(d)||!TT[d].some(l=>l[0]===+p)||!GROUPS[r.path]||!validCode(r.code))return;const c={w:+w,d,p:+p,path:r.path,subj:r.subj,lesson:LN[d+'|'+p],code:r.code,date:lessonDate(w,d)};if(!sendQueue[queueID(c)])sendQueue[queueID(c)]={c:storedContext(c)};});write(V2.queue,sendQueue);
 const requested=location.hash.slice(1),last=view.date===dateISO()?view.tab:'tally',initial=requested==='key'?'tally':requested==='absence-panel'?'absent':requested||last;const rememberedScroll=clone(view.scroll||{});showTab(initial);view.scroll=rememberedScroll;if(initial!=='receipts')requestAnimationFrame(()=>$('pageContent').scrollTo(0,view.scroll?.[initial]||0));if(requested==='key')$('keyDialog').showModal();
