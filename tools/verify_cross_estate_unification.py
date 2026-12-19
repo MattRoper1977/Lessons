@@ -103,7 +103,7 @@ MANIFEST_PINS = {
     # Ruled onto the pin 2026-08-12 (Ruling 3): the deck install is a
     # resources.json edit, and the blanket rule forbade it the same way it
     # once forbade studio adds. Same pattern, same tool, same commit rule.
-    "resources.json": "cb518f3c47e7cbbb7685aa3fbc7e320ee3a7fe39dc5f0087fbef4780ba13e434"
+    "resources.json": "903ce79d0fc090cd076fd61a2047befec8a5b14eb8c4022003dc8a252f609bea"
 }
 PIN_COMMAND = "python3 tools/pin_manifests.py   (from either checkout — it writes both gate copies or neither)"
 
@@ -225,7 +225,7 @@ CATALOGUE_PINS = {
         "tools/sw2/check_tokens_inert.cjs": "014470984b380b797ca9656606e3bf8c9960cc149caee98233b557daf3304cc3",
         # RECONCILE 2026-11-24 (ruling thread 24 Nov): lesson-order.json rebuilt by tools/catalogue/build_lesson_order.py; five
         # stale sourceSha256 values left by b072c487 (#854) now equal their pages. Digest taken from the rebuilt file, never typed.
-        "assets/catalogue/lesson-order.json": "93435fbd5f66fd9b3fb1a0f904b66ac01d2d168463cd500b9769302409fbcfd7",
+        "assets/catalogue/lesson-order.json": "ee0ae9e5ed646d6a4c77b6bcbc45992f220a1de217e305fcf68bda8d6fd030c1",
         "tools/catalogue/build_lesson_order.py": "67358d5f5852f2085e3fda5baaa53328ddb176fe0bc7545b161172b79049ed14",
         "tools/ux2/hub_gates.mjs": "3d3120df94b1789041370c4045fbcc983635af0b30a0705447f18371bed98944",
         "index.html": "b211e88512d4774e2f593af47f0d3c25a9e3c9222372b9536d235968b7091c85",
@@ -249,7 +249,7 @@ CATALOGUE_PINS = {
         "assets/catalogue/lesson-navigation.js": "42e579bbef3940c24ca4360319290820305a777330b8bff79152b2cb6aa077e3",
         "assets/catalogue/science-shelf.css": "b2b1eb328662d841add139ccfff107f985f17373f1ee82b8762475663097ab60",
         "assets/catalogue/science-shelf.js": "a59fe0c988a5de7d614afc6a36d7dacf14c6e3fa92c732740442e4914d00f356",
-        "assets/catalogue/terms-and-styles.json": "d3aa2262ebe80b3d8df42599299564c43d1e4087e8f81ed17984e3c0419bf60d",
+        "assets/catalogue/terms-and-styles.json": "f37592e4343be013a3fcfaaa1bfbac58e6130924179d3b0176781e0f890119d0",
         "assets/catalogue/science-shelf.json": "6bfcac8579a72f8413e158b49460a8b853f284b8dc64bd4da4442c37e92edadf",
         "assets/catalogue/humanities-shelf.json": "c6601c6bc7416fb023b9679cd19dae258776ec997036c4126a78168d04fe3220",
         "tools/catalogue/build_catalogue.py": "249e82b795e0fa5f1eaeb7afd00883a963d63742b50b783fa88f808737ab230d",
@@ -344,7 +344,7 @@ CATALOGUE_PINS = {
         "tools/humanities_resources/check_resources.py": "ec5383e3a34cbff999f190b0014a4a73e00a3a29e2714498f7620fd638dc2aa5",
         "tools/humanities_resources/resource.css": "1aed9aaca0d73a4b200c4e5d0977e73f4e906c747d7340c7a62f4197a8344bae",
         "tools/humanities_resources/resource.js": "ad40afed95490bfcce92dc062da46e1b27bcb96bdc80e37eabdfe02bf6ffc446",
-        "tools/catalogue/TERM_AND_STYLE_EVIDENCE.json": "ea74c696af84c97a296b37f6e57f1a6d98f9f8ee7e396e5c945e4cf86e1df21e",
+        "tools/catalogue/TERM_AND_STYLE_EVIDENCE.json": "a80ff3ac73dc7c06cd0c8b1d1e7fc6a1922bccb8e4dcd8b2a04260b9bbd605fc",
         "tools/catalogue/TERM_REVIEW.json": "202e6fb09a1b163114d806f085e4712f9bfde4d1a55a89fcef4392d24a366847",
         "tools/catalogue/SCIENCE_WEEK_BINDINGS.json": "9fa98ad78b0bd3c3f3ee15f88a7b2fd40eea810e6c9fb65ee93b3c5192888071",
         "primary/year5/science/autumn/forces/Lesson8_ExploreGravity.html": "20047720bf1d309055abdf232d341b6fd99b833631efa0bcbfb3dabed9671196",
@@ -886,9 +886,6 @@ CATALOGUE_PINS = {
         "LundyLoop/README.txt": "111af76af1200850ae03a779636cd6696fc6b4584958d20512d5be7e59d52d53",
         "LundyLoop/index.html": "ba1f93b145d79fcbb1871bf7e7462fdb5dd55c287ed519b358ff7731efd35aa3",
         "MASTER_PROMPT_Live_Teach_Projector_Kit.md": "d561dc7bbd5a7e94c5e1fadca7ee9fe4785ad77b2c9a13be28d288c31a7b32db",
-        "Planning/BUILD/README.txt": "84aa743004ececee3d3e9aedc295f0afc0f686124dd1b2f2f422b38c7b282a61",
-        "Planning/GROW/README.txt": "9c2c46c4ebfb56c1ae99c7c20ee2bb73a623a3525c8f3daedf718599b7e7cfc6",
-        "Planning/LAUNCH/README.txt": "55f962061c660a001b8c1eba0a282b26c805498cb9a2106fb7d1e6bc3ffb391d",
         "REBRAND.md": "89826a88bcf37e85e1a4dc8b6a92101192407ae84f6d3cec6ab534b346b4d609",
         "Science/Build/v3_40min/BUILD_SCIENCE_PRACTICALS_MATRIX_PROGRESS_SCHOOLS.html": "bf7e040bd47cb2921b92545c6b4b76a81e3dd643734353bdae49490499d2d83a",
         "Science/Grow/v3_40min/GROW_SCIENCE_PRACTICALS_MATRIX_PROGRESS_SCHOOLS.html": "613e2d77e367617fc252b43007603f4cf8d96f903f196d56831e0308c8454aa1",
@@ -4265,9 +4262,11 @@ CATALOGUE_PINS = {
 # an edited, deleted or reordered original resource, or an extra lesson row.
 # Ruling qp-2 (A-wide, os-4, 11 Oct 2026): the original rows are 734 plus the 21 reviewed rows the A19/A24
 # catalogue refresh interleaves (additive: with them taken out, the 734 are in their reviewed order, unedited).
-CATALOGUE_ORIGINAL_ROWS = 755
+# Re-cut 2026-12-19 (ruling thread, names cleanup): the 3 "Planning" rows (former original rows 144-146, links to the
+# retired Planning/ folder) are removed; the other 752 are unchanged and in order. Previous: 755 rows, digest 15150552.
+CATALOGUE_ORIGINAL_ROWS = 752
 # Re-cut 2026-11-08 (ruling thread, label rule): the same 755 rows with the place word removed from their subject, family, title and desc values; no row added, removed or reordered. Previous digest d4714b20.
-CATALOGUE_ORIGINAL_ROWS_SHA256 = "15150552200dcf96089afd27ec81b5712a63aef929d07e62544dda6fa53b703b"
+CATALOGUE_ORIGINAL_ROWS_SHA256 = "be4de28522d91e1c55a017340b4360d8138a10e90ed639112f521026c68279f2"
 # The appended rows are the 49 reviewed hub rows followed, since UX2 D3
 # (2026-09-08), by the companion-pack entries DERIVED from
 # data/companion-packs.json by tools/ux2/companion_catalogue.py. The count and
@@ -4669,6 +4668,38 @@ ALLOWED_DIFF = {
     # renamed to pin_manifests.py under Ruling 3; the old entry stays so the
     # rename's deletion remains legal in any historical diff span.
     "tools/pin_apps_manifest.py",
+    # r1255 names cleanup (19 Dec 2026, ruling thread): the Planning folder held school weekly plans with real
+    # names in them and leaves the public tree. Its 29 deletions are admitted by exact path; nothing else, no
+    # folder, no pattern. A private copy with checksums is kept outside the repository.
+    "Planning/BUILD/BUILD_Autumn_Year_Plan_ASDAN_Update.xlsx",
+    "Planning/BUILD/Progress_Tees_Valley_BUILD_Weekly_Plan_Week01_01Sep.xlsx",
+    "Planning/BUILD/Progress_Tees_Valley_BUILD_Weekly_Plan_Week02_07Sep.xlsx",
+    "Planning/BUILD/Progress_Tees_Valley_BUILD_Weekly_Plan_Week03_14Sep.xlsx",
+    "Planning/BUILD/Progress_Tees_Valley_BUILD_Weekly_Plan_Week04_21Sep.xlsx",
+    "Planning/BUILD/Progress_Tees_Valley_BUILD_Weekly_Plan_Week05_28Sep.xlsx",
+    "Planning/BUILD/Progress_Tees_Valley_BUILD_Weekly_Plan_Week06_05Oct.xlsx",
+    "Planning/BUILD/Progress_Tees_Valley_BUILD_Weekly_Plan_Week07_12Oct.xlsx",
+    "Planning/BUILD/Progress_Tees_Valley_BUILD_Weekly_Plan_Week08_19Oct.xlsx",
+    "Planning/BUILD/README.txt",
+    "Planning/GROW/Progress_Tees_Valley_GROW_Weekly_Plan_Week01_01Sep.xlsx",
+    "Planning/GROW/Progress_Tees_Valley_GROW_Weekly_Plan_Week02_07Sep.xlsx",
+    "Planning/GROW/Progress_Tees_Valley_GROW_Weekly_Plan_Week03_14Sep.xlsx",
+    "Planning/GROW/Progress_Tees_Valley_GROW_Weekly_Plan_Week04_21Sep.xlsx",
+    "Planning/GROW/Progress_Tees_Valley_GROW_Weekly_Plan_Week05_28Sep.xlsx",
+    "Planning/GROW/Progress_Tees_Valley_GROW_Weekly_Plan_Week06_05Oct.xlsx",
+    "Planning/GROW/Progress_Tees_Valley_GROW_Weekly_Plan_Week07_12Oct.xlsx",
+    "Planning/GROW/Progress_Tees_Valley_GROW_Weekly_Plan_Week08_19Oct.xlsx",
+    "Planning/GROW/README.txt",
+    "Planning/LAUNCH/LAUNCH_Autumn_Year_Plan_ASDAN.xlsx",
+    "Planning/LAUNCH/Progress_Tees_Valley_Weekly_Plan_Week01_01Sep.xlsx",
+    "Planning/LAUNCH/Progress_Tees_Valley_Weekly_Plan_Week02_07Sep.xlsx",
+    "Planning/LAUNCH/Progress_Tees_Valley_Weekly_Plan_Week03_14Sep.xlsx",
+    "Planning/LAUNCH/Progress_Tees_Valley_Weekly_Plan_Week04_21Sep.xlsx",
+    "Planning/LAUNCH/Progress_Tees_Valley_Weekly_Plan_Week05_28Sep.xlsx",
+    "Planning/LAUNCH/Progress_Tees_Valley_Weekly_Plan_Week06_05Oct.xlsx",
+    "Planning/LAUNCH/Progress_Tees_Valley_Weekly_Plan_Week07_12Oct.xlsx",
+    "Planning/LAUNCH/Progress_Tees_Valley_Weekly_Plan_Week08_19Oct.xlsx",
+    "Planning/LAUNCH/README.txt",
     # RULING um, um add.1 (24 Oct 2026, reading (ii)): the 42 format collections a unit zip fully contains,
     # removed from the publication. Their deletions are admitted by exact path; nothing else, no folder, no pattern.
     "BUILD_ASDAN/FoodWise/Teaching_Packs/BUILD/downloads/BUILD_FoodWise_Autumn1_W1-W6_DOCX_Collection.zip",
