@@ -2806,13 +2806,14 @@ html[data-privacy-shield=on] #mbmTeam[open]{display:none!important}
 }
 
 </style>
+<style id="mbmTermBadgeStyle">.mbm-term-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.35;background:#e6f4f1;color:#0f514b;border:1px solid #9ecbc3;white-space:nowrap;vertical-align:middle;margin-left:8px}.mbm-term-badge[data-term="A2"]{background:#f4efe6;color:#5b4319;border-color:#d8c39c}.mbm-term-badge[data-term-state="before"],.mbm-term-badge[data-term-state="after"]{background:#fef3c7;color:#78350f;border-color:#f59e0b}@media print{.mbm-term-badge{display:none!important}}</style>
 </head>
 <body>
 <main>
 <header class="app-header noprint mbm-slim">
   <div class="top-bar" style="margin:0">
     <div class="title-cluster">
-      <h1>My tools</h1>
+      <h1>My tools <span id="mbmTermBadge" class="mbm-term-badge noprint" aria-live="polite"></span></h1>
       <span id="netBadge" class="net-pill" role="status" aria-live="polite">Saved on this device</span>
       <span id="offlineReadyPill" class="net-pill" role="status" aria-live="polite" hidden></span>
     </div>
@@ -6655,6 +6656,96 @@ function mbmApplyTermData(){
   } catch (e) {}
 }
 mbmApplyTermData();
+
+function mbmFormatTermBadge(cfg, now){
+  var names = { A1: 'Autumn 1', A2: 'Autumn 2', S1: 'Spring 1', S2: 'Spring 2', SU1: 'Summer 1', SU2: 'Summer 2' };
+  var code = (cfg && cfg.termCode) || 'A2';
+  var name = names[code] || code;
+  var wc = (cfg && +cfg.weeksCount >= 5 && +cfg.weeksCount <= 8) ? +cfg.weeksCount : (code === 'S1' ? 6 : 7);
+  var w1 = (cfg && typeof cfg.w1Monday === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(cfg.w1Monday)) ? cfg.w1Monday : '2026-11-02';
+  var p = w1.split('-').map(Number);
+  var d = now || new Date();
+  var monOff = (d.getDay() + 6) % 7;
+  var utcDay = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate() - monOff);
+  var utcStart = Date.UTC(p[0], p[1] - 1, p[2]);
+  var w = 1 + Math.round((utcDay - utcStart) / 604800000);
+  if (w < 1) return { text: name + ' · Ready', state: 'before', code: code };
+  if (w > wc) return { text: name + ' · Ended', state: 'after', code: code };
+  return { text: name + ' · Week ' + w, state: 'active', code: code };
+}
+function mbmRenderTermBadge(){
+  try {
+    var el = document.getElementById('mbmTermBadge');
+    if (!el) return;
+    var b = mbmFormatTermBadge(termCfg, new Date());
+    el.textContent = b.text;
+    el.setAttribute('data-term', b.code);
+    el.setAttribute('data-term-state', b.state);
+  } catch (e) {}
+}
+function mbmPublishSharedTermMap(){
+  try {
+    var code = (termCfg && termCfg.termCode) || 'A2';
+    var name = (typeof MBM_TERM_NAMES === 'object' && MBM_TERM_NAMES[code]) || (code === 'S1' ? 'Spring 1' : 'Autumn 2');
+    var weeks = buildWeeksList(termCfg);
+    var wc = weeks.length;
+    var slotCodes = {}, titles = {}, links = {};
+    if (code === 'S1') {
+      var perWeek = {};
+      DAYS.forEach(function(d){ (TT[d] || []).forEach(function(r){ var k = r[1] + '|' + r[2]; perWeek[k] = (perWeek[k] || 0) + 1; }); });
+      for (var w = 1; w <= wc; w++) {
+        var wk2 = String(w).padStart(2, '0');
+        DAYS.forEach(function(d){
+          (TT[d] || []).forEach(function(r){
+            var path = r[1], subj = r[2], n = LN[d + '|' + r[0]] || 1;
+            var k = path + '|' + subj;
+            var c = '';
+            if (subj === 'Community Projects') c = 'COMMUNITY_GROW_S1_W' + wk2 + '_L1';
+            else if (subj === 'Challenge award') c = 'CHALLENGE_ALL_S1_W' + wk2;
+            else if (QQ_S1 && QQ_S1[k]) {
+              var pw = perWeek[k] || 1;
+              var idx = (w - 1) * pw + (n - 1);
+              c = QQ_S1[k][Math.min(idx, QQ_S1[k].length - 1)] || '';
+            }
+            if (c) {
+              slotCodes[w + '|' + path + '|' + subj + '|' + n] = c;
+              if (path === 'ALL') slotCodes[w + '|GROW|' + subj + '|' + n] = c;
+            }
+          });
+        });
+      }
+      if (typeof MBM_S1_BANK === 'object' && MBM_S1_BANK) {
+        Object.keys(MBM_S1_BANK).forEach(function(c){
+          var row = MBM_S1_BANK[c];
+          if (row && row.title) titles[c] = row.title;
+          var href = mbmSpringHref(c);
+          if (href) {
+            links[c] = href;
+            links[c + '#sheet'] = href + 'sheets.html';
+          }
+        });
+      }
+    }
+    var payload = {
+      v: 1,
+      termCode: code,
+      termName: name,
+      w1Monday: termCfg.w1Monday,
+      weeksCount: wc,
+      skipW1Mon: !!termCfg.skipW1Mon,
+      weeks: weeks,
+      tt: TT,
+      slotCodes: slotCodes,
+      qq: code === 'S1' ? QQ_S1 : QQ,
+      titles: titles,
+      links: links
+    };
+    localStorage.setItem('mbm_active_term_map_v1', JSON.stringify(payload));
+  } catch (e) {}
+  mbmRenderTermBadge();
+}
+mbmPublishSharedTermMap();
+document.addEventListener('DOMContentLoaded', mbmRenderTermBadge);
 /* Starting a new term. Week numbers start again at 1 each term, so anything saved under "week | day | period" would
    show up again in the new term. mbmTermSwitch files every such entry under the old term's name (same device, same
    sync file), brings back anything filed earlier for the term being opened, and sets the dates: one all-or-nothing save.
@@ -6725,7 +6816,7 @@ function mbmTermSwitch(toCode){
   entries.push({ key: KEYS.term, value: { w1Monday: cfg.w1Monday, skipW1Mon: cfg.w1Monday === '2027-01-04' || !!cfg.skipW1Mon, termCode: toCode, weeksCount: +cfg.weeksCount } });
   var res = mbmBatchWrite('Start ' + (MBM_TERM_NAMES[toCode] || toCode), entries);
   if (!res || !res.ok) return { ok: false, why: 'save', error: res && res.error };
-  termCfg = readTermConfig(); mbmApplyTermData();
+  termCfg = readTermConfig(); mbmApplyTermData(); mbmPublishSharedTermMap();
   return { ok: true, from: from, to: toCode, filed: count, restored: restored };
 }
 /* The term to offer next: only when the page is on a built-in term whose last day has gone, and the next one is known. */
@@ -29853,7 +29944,7 @@ initPaperworkSection();
     }
   });
   let origSetItem = null;
-  const NON_SYNC_TRIGGER_KEYS = new Set(['mbm_spring_pack_support_v1',
+  const NON_SYNC_TRIGGER_KEYS = new Set(['mbm_spring_pack_support_v1', 'mbm_active_term_map_v1',
     'mbm_adaptive_v1', 'mbm_proof_v1', 'mbm_monday_actions_v1', 'mbm_pupil_voice_actions_v1', 'mbm_starter_print_v1',
     'mbm_phone_sync_pref_v1', 'mbm_security_prefs_v1', 'mbm_sync_pass_device_v1',
     'mbm_sync_state_v1', 'mbm_txn_journal_v1', 'mbm_vault_last_ts_v1',

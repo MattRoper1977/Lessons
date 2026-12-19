@@ -795,6 +795,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
 }
 </style>
 <style id="dynamicPrintPage">@page { size: A5 portrait; margin: 7mm; }</style>
+<style id="mbmTermBadgeStyle">.mbm-term-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.35;background:#e6f4f1;color:#0f514b;border:1px solid #9ecbc3;white-space:nowrap;vertical-align:middle;margin-left:8px}.mbm-term-badge[data-term="A2"]{background:#f4efe6;color:#5b4319;border-color:#d8c39c}.mbm-term-badge[data-term-state="before"],.mbm-term-badge[data-term-state="after"]{background:#fef3c7;color:#78350f;border-color:#f59e0b}@media print{.mbm-term-badge{display:none!important}}</style>
 </head>
 <body data-slip-mode="single">
 <main>
@@ -804,6 +805,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
       <div class="title-cluster">
         <h1>Prompt studio</h1>
         <span id="offlinePill" class="net-pill">Saved on this device</span>
+        <span id="mbmTermBadge" class="mbm-term-badge" aria-live="polite"></span>
       </div>
     </div>
     <nav class="workspace-nav" role="tablist" aria-label="Prompt studio views">
@@ -1250,11 +1252,42 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
 
   function getTermConfig(){
     var raw = readJSON(KEYS.term, null);
+    var validCodes = { A1:1, A2:1, S1:1, S2:1, SU1:1, SU2:1 };
     if (raw && typeof raw.w1Monday === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.w1Monday)){
       var parts = raw.w1Monday.split('-').map(Number);
-      return { y:parts[0], m:parts[1], d:parts[2], skipW1Mon:raw.w1Monday === '2027-01-04' || raw.skipW1Mon !== false };
+      var tc = validCodes[raw.termCode] ? raw.termCode : (raw.w1Monday === '2027-01-04' ? 'S1' : 'A2');
+      var wc = (+raw.weeksCount >= 5 && +raw.weeksCount <= 8) ? +raw.weeksCount : (tc === 'S1' ? 6 : 7);
+      return { w1Monday:raw.w1Monday, y:parts[0], m:parts[1], d:parts[2], termCode:tc, weeksCount:wc, skipW1Mon:raw.w1Monday === '2027-01-04' || raw.skipW1Mon !== false };
     }
-    return { y:2026, m:11, d:2, skipW1Mon:true };
+    return { w1Monday:'2026-11-02', y:2026, m:11, d:2, termCode:'A2', weeksCount:7, skipW1Mon:true };
+  }
+  function getSharedTermMap(){
+    var tc = getTermConfig().termCode;
+    var ov = readJSON('mbm_term_pack_override_v1', null);
+    if (ov && typeof ov === 'object' && (!ov.termCode || ov.termCode === tc)) return ov;
+    var am = readJSON('mbm_active_term_map_v1', null);
+    if (am && typeof am === 'object' && (!am.termCode || am.termCode === tc)) return am;
+    return null;
+  }
+  function applySharedTermMap(){
+    var sm = getSharedTermMap();
+    if (sm && sm.tt && typeof sm.tt === 'object'){
+      DAYS.forEach(function(d){ if (Array.isArray(sm.tt[d])) TT[d] = sm.tt[d]; });
+      var c = {};
+      Object.keys(LN).forEach(function(k){ delete LN[k]; });
+      DAYS.forEach(function(d){ (TT[d] || []).forEach(function(r){ var k = r[1] + '|' + r[2]; LN[d + '|' + r[0]] = c[k] = (c[k] || 0) + 1; }); });
+    }
+    var b = $('mbmTermBadge');
+    if (b){
+      var cfg = getTermConfig();
+      var names = { A1:'Autumn 1', A2:'Autumn 2', S1:'Spring 1', S2:'Spring 2', SU1:'Summer 1', SU2:'Summer 2' };
+      var nm = names[cfg.termCode] || cfg.termCode;
+      var w = schoolWeek(new Date(), cfg);
+      var txt = w < 1 ? (nm + ' · Ready') : (w > cfg.weeksCount ? (nm + ' · Ended') : (nm + ' · Week ' + w));
+      b.textContent = txt;
+      b.setAttribute('data-term', cfg.termCode);
+      b.setAttribute('data-term-state', w < 1 ? 'before' : (w > cfg.weeksCount ? 'after' : 'active'));
+    }
   }
 
   function getCommPart(){
@@ -1266,14 +1299,19 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
   /* Weeks 4 to 7 slot codes, from the school by-day folders (19 Nov listing) with the 19 Nov scheme-of-work filing applied. Key: calendar week|group|subject|lesson number in the week. Only slots that differ from the calendar rule are listed. */
   var SLOT_CODES = {"4|BUILD|Careers|1":"CAREERS_BUILD_A2_W03","4|BUILD|Creative Arts|1":"ART_BUILD_A2_W03_P2","4|BUILD|Creative Arts|2":"ART_BUILD_A2_W04_P1","4|BUILD|Humanities|1":"HUM_BUILD_A2_W03","4|BUILD|RE|1":"BUILD_RE_A2_W03","4|BUILD|RSHE|1":"RSHE_BUILD_A2_W03","4|BUILD|Science|1":"SCI_BUILD_A2_W03_L2","4|BUILD|Science|2":"SCI_BUILD_A2_W04_L1","4|BUILD|Vocational|1":"VOC_BUILD_A2_W02","4|GROW|Creative Arts|1":"ART_GROW_A2_W03_P2","4|GROW|Creative Arts|2":"ART_GROW_A2_W04_P1","4|GROW|PSHE|1":"PSHE_GROW_A2_W03","4|GROW|RE|1":"GROW_RE_A2_W03","4|GROW|Science|1":"GROW_SCI_A2_W03_P2","4|GROW|Science|2":"GROW_SCI_A2_W04_P1","4|LAUNCH|Science|1":"SCI_LAUNCH_A2_W03_L2","4|LAUNCH|Science|2":"SCI_LAUNCH_A2_W03_L3","4|LAUNCH|Science|3":"SCI_LAUNCH_A2_W04_L1","4|LAUNCH|Vocational|1":"VOC_LAUNCH_HOSP_A2_W04_L1","4|LAUNCH|Vocational|2":"VOC_LAUNCH_HOSP_A2_W04_L2","5|BUILD|Careers|1":"CAREERS_BUILD_A2_W03","5|BUILD|Creative Arts|1":"ART_BUILD_A2_W04_P2","5|BUILD|Creative Arts|2":"ART_BUILD_A2_W04_P2","5|BUILD|Humanities|1":"HUM_BUILD_A2_W04","5|BUILD|RE|1":"BUILD_RE_A2_W03","5|BUILD|RSHE|1":"RSHE_BUILD_A2_W04","5|BUILD|Science|1":"SCI_BUILD_A2_W04_L2","5|BUILD|Science|2":"SCI_BUILD_A2_W04_L2","5|BUILD|Vocational|1":"VOC_BUILD_A2_W02","5|GROW|Creative Arts|1":"ART_GROW_A2_W04_P2","5|GROW|Creative Arts|2":"ART_GROW_A2_W05_P1","5|GROW|PSHE|1":"PSHE_GROW_A2_W04","5|GROW|RE|1":"GROW_RE_A2_W03","5|GROW|Science|1":"GROW_SCI_A2_W04_P1","5|GROW|Science|2":"GROW_SCI_A2_W04_P2","5|LAUNCH|Science|1":"SCI_LAUNCH_A2_W04_L1","5|LAUNCH|Science|2":"SCI_LAUNCH_A2_W04_L2","5|LAUNCH|Science|3":"SCI_LAUNCH_A2_W05_L1","5|LAUNCH|Vocational|1":"VOC_LAUNCH_HOSP_A2_W04_L2","5|LAUNCH|Vocational|2":"VOC_LAUNCH_HOSP_A2_W05_L1","6|BUILD|Careers|1":"CAREERS_BUILD_A2_W05","6|BUILD|Creative Arts|1":"ART_BUILD_A2_W05_P2","6|BUILD|Creative Arts|2":"ART_BUILD_A2_W06_P1","6|BUILD|Humanities|1":"HUM_BUILD_A2_W05","6|BUILD|RE|1":"BUILD_RE_A2_W05","6|BUILD|RSHE|1":"RSHE_BUILD_A2_W05","6|BUILD|Science|1":"SCI_BUILD_A2_W05_L2","6|BUILD|Science|2":"SCI_BUILD_A2_W06_L1","6|BUILD|Vocational|1":"VOC_BUILD_A2_W03","6|GROW|Creative Arts|1":"ART_GROW_A2_W05_P2","6|GROW|Creative Arts|2":"ART_GROW_A2_W06_P1","6|GROW|PSHE|1":"PSHE_GROW_A2_W05","6|GROW|RE|1":"GROW_RE_A2_W04","6|GROW|Science|1":"GROW_SCI_A2_W05_P1","6|GROW|Science|2":"GROW_SCI_A2_W05_P2","6|LAUNCH|Science|1":"SCI_LAUNCH_A2_W05_L2","6|LAUNCH|Science|2":"SCI_LAUNCH_A2_W05_L3","6|LAUNCH|Science|3":"SCI_LAUNCH_A2_W06_L1","6|LAUNCH|Vocational|1":"VOC_LAUNCH_HOSP_A2_W05_L2","6|LAUNCH|Vocational|2":"VOC_LAUNCH_HOSP_A2_W06_L2","7|BUILD|Creative Arts|1":"ART_BUILD_A2_W06_P2","7|BUILD|Creative Arts|2":"ART_BUILD_A2_W07_P1","7|BUILD|Science|1":"SCI_BUILD_A2_W06_L2","7|BUILD|Science|2":"SCI_BUILD_A2_W07_L1","7|BUILD|Vocational|1":"VOC_BUILD_A2_W07","7|GROW|Creative Arts|1":"ART_GROW_A2_W06_P2","7|GROW|Creative Arts|2":"ART_GROW_A2_W07_P1","7|GROW|Humanities|1":"HUM_GROW_A2_W07","7|GROW|Science|1":"GROW_SCI_A2_W06_P2","7|GROW|Science|2":"GROW_SCI_A2_W07_P1","7|LAUNCH|Careers|1":"CAREERS_LAUNCH_A2_W07","7|LAUNCH|Science|1":"SCI_LAUNCH_A2_W06_L2","7|LAUNCH|Science|2":"SCI_LAUNCH_A2_W06_L3","7|LAUNCH|Science|3":"SCI_LAUNCH_A2_W07_L1","7|LAUNCH|Vocational|1":"VOC_LAUNCH_HOSP_A2_W06_L1","7|LAUNCH|Vocational|2":"VOC_LAUNCH_HOSP_A2_W07_L2","7|GROW|RE|1":"GROW_RE_A2_W05"};
   function lessonCode(w, path, subj, n, part){
-    var fixed = SLOT_CODES[w + '|' + path + '|' + subj + '|' + n];
-    if (fixed) return fixed;
+    var cfg = getTermConfig();
+    var sm = getSharedTermMap();
+    if (sm && sm.slotCodes && sm.slotCodes[w + '|' + path + '|' + subj + '|' + n]) return sm.slotCodes[w + '|' + path + '|' + subj + '|' + n];
+    if (cfg.termCode === 'A2'){
+      var fixed = SLOT_CODES[w + '|' + path + '|' + subj + '|' + n];
+      if (fixed) return fixed;
+    }
     var effPart = part || getCommPart();
-    var taughtW = Math.max(1, +w - (ONE_BEHIND[path + '|' + subj] || 0));
-    var wk = 'A2_W' + pad(taughtW);
+    var taughtW = cfg.termCode === 'A2' ? Math.max(1, +w - (ONE_BEHIND[path + '|' + subj] || 0)) : Math.max(1, +w);
+    var wk = cfg.termCode + '_W' + pad(taughtW);
     if (subj === 'Community Projects'){
       var cw = +w === 4 ? (+effPart === 2 ? 4 : 3) : (+w < 4 ? Math.max(1, +w - 1) : +w);
-      return 'COMMUNITY_A2_W' + pad(cw);
+      return (cfg.termCode === 'A2' ? 'COMMUNITY_A2_W' : ('COMMUNITY_GROW_' + cfg.termCode + '_W')) + pad(cw);
     }
     if (subj === 'Science'){
       return path === 'GROW' ? 'GROW_SCI_' + wk + '_P' + n : 'SCI_' + path + '_' + wk + '_L' + n;
@@ -1296,7 +1334,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
     var tc = cfg || getTermConfig();
     var w = schoolWeek(date, tc);
     var day = DAYS[date.getDay() - 1];
-    if (w < 1 || w > 7 || !day || (tc.skipW1Mon && w === 1 && day === 'Monday')) return [];
+    if (w < 1 || w > (tc.weeksCount || 7) || !day || (tc.skipW1Mon && w === 1 && day === 'Monday')) return [];
     var mkClock = function(hm){
       var parts = hm.split(':').map(Number);
       return new Date(date.getFullYear(), date.getMonth(), date.getDate(), parts[0], parts[1]);
@@ -1332,7 +1370,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
     var upcoming = candidates.filter(function(s){ return s.start > now; });
     var chosen = current || upcoming[0] || null;
     if (!chosen){
-      var fallbackW = Math.min(7, Math.max(1, schoolWeek(now, cfg) || 2));
+      var fallbackW = Math.min(cfg.weeksCount || 7, Math.max(1, schoolWeek(now, cfg) || 1));
       var fallbackDay = (cfg.skipW1Mon && fallbackW === 1) ? 'Tuesday' : 'Monday';
       var r = TT[fallbackDay][0];
       var n = LN[fallbackDay + '|' + r[0]];
@@ -1610,19 +1648,22 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
 
   // Build selectable slots across Weeks 1..7, preselecting handoff slot or live/next timetabled slot
   var allSlots = [];
+  applySharedTermMap();
   var liveInfo = detectLiveSlot(new Date(), getSchoolTimes());
 
   function buildSlotOptions(){
+    applySharedTermMap();
     var cfg = getTermConfig();
     var sel = $('slotSelect');
     sel.replaceChildren();
     allSlots = [];
     var targetIndex = 0;
-    var matchW = (navHandoff && +navHandoff.w >= 1 && +navHandoff.w <= 7) ? +navHandoff.w : (liveInfo.slot ? liveInfo.slot.w : 2);
+    var maxW = cfg.weeksCount || 7;
+    var matchW = (navHandoff && +navHandoff.w >= 1 && +navHandoff.w <= maxW) ? +navHandoff.w : (liveInfo.slot ? liveInfo.slot.w : 1);
     var matchDay = (navHandoff && DAYS.indexOf(navHandoff.day) !== -1) ? navHandoff.day : (liveInfo.slot ? liveInfo.slot.day : 'Monday');
     var matchP = (navHandoff && +navHandoff.p >= 1 && +navHandoff.p <= 6) ? +navHandoff.p : (liveInfo.slot ? liveInfo.slot.p : 1);
 
-    for (var w = 1; w <= 7; w++){
+    for (var w = 1; w <= maxW; w++){
       for (var dIdx = 0; dIdx < DAYS.length; dIdx++){
         var day = DAYS[dIdx];
         if (cfg.skipW1Mon && w === 1 && day === 'Monday') continue;

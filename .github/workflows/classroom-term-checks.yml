@@ -1,0 +1,34 @@
+name: Classroom term and regression checks
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'kits/class_tools/**'
+      - 'tools/mytools/**'
+      - '.github/workflows/classroom-term-checks.yml'
+permissions:
+  contents: read
+concurrency:
+  group: classroom-term-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  classroom:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install the test browser
+        id: install
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.54.2
+          npx playwright install --with-deps chromium
+      - name: Test the twelve tools on both sides of the term change
+        run: node tools/mytools/spring-siblings.test.js
+      - name: Run all ten existing classroom suites
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: bash tools/mytools/run.sh
