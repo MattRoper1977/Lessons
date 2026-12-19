@@ -4453,7 +4453,7 @@ body.hc #mbmMockTTOpen{background:#000;color:#fff;border:2px solid #fff}
           <button type="button" id="mbmDriveDownloadShortcutBtn" data-tip="Downloads a private 1-click Open_My_Tools_Linked.html shortcut file you can keep on your school PC or USB.">💾 Save 1-Tap School Shortcut (.html)</button>
         </div>
         <div class="mbm-dl-row" style="margin-top:6px">
-          <button type="button" id="mbmExportSetupPackBtn" data-tip="Builds a zero-PII MBM_SETUP_PACK.json from your live term dates and timetable. Updates Tools/MBM_SETUP_PACK.json straight in Google Drive when connected (preserving phone settings), or downloads offline for Class Tools &amp; Today School.">📱 Update Phone Setup Pack (MBM_SETUP_PACK.json)</button>
+          <button type="button" id="mbmExportSetupPackBtn" data-tip="Check the Drive copy before updating your phone timetable. If disconnected, request a new local file. Check the timetable on your phone after importing.">📱 Update Phone Setup Pack (MBM_SETUP_PACK.json)</button>
           <button type="button" id="mbmCopyTodayCsvBtn" data-tip="Copies the weekly timetable CSV for 1-tap paste into Today School.">📋 Copy Today School CSV</button>
         </div>
         <p id="mbmSetupPackStatusMsg" class="hint" role="status" aria-live="polite" style="margin:4px 0"></p>
@@ -62039,7 +62039,8 @@ function pfSchoolRead(db){
   }
 
   /* ---------- Cloud Copy Bridge Drive Folder/Binary Helpers ---------- */
-  async function listDriveFolderItems(folderId){
+  async function listDriveFolderItems(folderId, setupOptions){
+    var strict = !!(setupOptions && setupOptions.completeSetupList);
     var parent = String(folderId || readCfg().folderId || 'root').replace(/'/g, '');
     var all = [];
     var pageToken = '';
@@ -62048,15 +62049,17 @@ function pfSchoolRead(db){
       var u = endpoints.driveApi + '/files?q=' + encodeURIComponent(q)
         + '&supportsAllDrives=true&includeItemsFromAllDrives=true'
         + '&orderBy=folder,name_natural&pageSize=200'
-        + '&fields=nextPageToken,files(id,name,mimeType,size,modifiedTime,version,md5Checksum,webViewLink)'
+        + '&fields=nextPageToken,incompleteSearch,files(id,name,mimeType,size,modifiedTime,version,md5Checksum,webViewLink)'
         + (pageToken ? ('&pageToken=' + encodeURIComponent(pageToken)) : '');
       var resp = await driveFetch(u, { method: 'GET' });
       if (!resp.ok) throw new Error('Drive folder list HTTP ' + resp.status);
       var data = await resp.json();
+      if (strict && (!Array.isArray(data.files) || data.incompleteSearch)) throw Error('Incomplete Drive listing.');
       if (Array.isArray(data.files)) all = all.concat(data.files);
       pageToken = data.nextPageToken || '';
       if (!pageToken) break;
     }
+    if (strict && pageToken) throw Error('Drive folder listing was truncated.');
     return all;
   }
 
@@ -62145,7 +62148,7 @@ function pfSchoolRead(db){
     return { fileName: name, mimeType: mime || 'application/octet-stream', bytes: new Uint8Array(buf) };
   }
 
-  async function uploadBinaryToDriveFolder(parentFolderId, fileName, blobOrBytes, mimeType, existingFileId){
+  async function uploadBinaryToDriveFolder(parentFolderId, fileName, blobOrBytes, mimeType, existingFileId, setupOptions){
     var parent = String(parentFolderId || readCfg().folderId || 'root').replace(/'/g, '');
     var cleanName = String(fileName || 'file');
     var ctype = String(mimeType || (blobOrBytes && blobOrBytes.type) || 'application/octet-stream');
@@ -62161,7 +62164,7 @@ function pfSchoolRead(db){
     }
 
     var targetId = existingFileId || '';
-    if (!targetId) {
+    if (!targetId && !(setupOptions && setupOptions.newSetupOnly)) {
       var escaped = cleanName.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
       var q = "'" + parent + "' in parents and mimeType!='application/vnd.google-apps.folder' and name='" + escaped + "' and trashed=false";
       var findUrl = endpoints.driveApi + '/files?q=' + encodeURIComponent(q)
@@ -71013,18 +71016,26 @@ html[data-theme="dark"] #mbmProof .mo-send{background:#182742;border-color:#3149
       weeksCount: Number(curTerm.weeksCount) || 7
     });
 
-    var daySchedule = (typeof SCHOOL_DAY !== 'undefined' && Array.isArray(SCHOOL_DAY)) ? SCHOOL_DAY : [
-      { label: 'Tutor time', start: '09:00', end: '09:30' },
-      { p: 1, start: '09:30', end: '10:10' },
-      { p: 2, start: '10:10', end: '10:50' },
-      { label: 'Break', start: '10:50', end: '11:00' },
-      { p: 3, start: '11:00', end: '11:40' },
-      { p: 4, start: '11:40', end: '12:20' },
-      { label: 'Lunch', start: '12:20', end: '12:50' },
-      { p: 5, start: '12:50', end: '13:30' },
-      { p: 6, start: '13:30', end: '14:10' },
-      { label: 'Check-out', start: '14:10', end: '14:30' }
-    ];
+    // Same six saved periods as Desk handoff. Reject an invalid saved clock
+    // even if the page has already substituted its own display defaults.
+    var saved = read(TIMES, null);
+    if (!validSchoolTimes(saved) || saved.confirmed === false ||
+        !validSchoolTimes(times) || times.confirmed === false || times.starts[0] < '09:30' ||
+        saved.starts.join() !== times.starts.join() || saved.ends.join() !== times.ends.join()) {
+      throw Error('Check and save the six period times in My Tools before exporting.');
+    }
+    if (curTerm.termCode !== termCfg.termCode || curTerm.w1Monday !== termCfg.w1Monday ||
+        curTerm.weeksCount !== termCfg.weeksCount || !TT || !Array.isArray(TT.Thursday) ||
+        (curTerm.termCode === 'S1') !== TT.Thursday.some(function(r){ return r[0] === 6; })) {
+      throw Error('Reload My Tools and check the selected term and Thursday timetable.');
+    }
+    var daySchedule = [{label:'Tutor time', start:'09:00', end:'09:30'}];
+    for (var i = 0; i < 6; i++) {
+      daySchedule.push({p:i+1, start:times.starts[i], end:times.ends[i]});
+      var label = i === 1 ? 'Break' : i === 3 ? 'Lunch' : i === 5 ? 'Check-out' : '';
+      var next = i === 5 ? '14:30' : times.starts[i+1];
+      if (label && times.ends[i] < next) daySchedule.push({label:label,start:times.ends[i],end:next});
+    }
 
     var periods = [];
     var periodTimes = {};
@@ -71134,62 +71145,124 @@ html[data-theme="dark"] #mbmProof .mo-send{background:#182742;border-color:#3149
   var copyCsvBtn = document.getElementById('mbmCopyTodayCsvBtn');
   var statusMsg = document.getElementById('mbmSetupPackStatusMsg');
 
+  // Scope these checks to phone setup. Never treat a failed read as a new file.
+  function assertExistingSetup(p){
+    var object = function(v){ return !!v && typeof v === 'object' && !Array.isArray(v); };
+    var allowed = ['schema','packVersion','updatedAt','note','links','terms','periods','dayExtras','week','settings'];
+    if (!object(p) || p.schema !== 'mbm_setup_pack_v1' ||
+        !Number.isSafeInteger(p.packVersion) || p.packVersion < 1 || p.packVersion >= 2147483647 ||
+        Object.keys(p).some(function(k){ return !allowed.includes(k); }) ||
+        !Array.isArray(p.terms) || !p.terms.length || !Array.isArray(p.week) || !p.week.length ||
+        !Array.isArray(p.periods) || p.periods.length !== 6 || !Array.isArray(p.dayExtras) ||
+        !object(p.settings) || !object(p.links) ||
+        Object.keys(p.links).some(function(k){ return k !== 'webApp' && k !== 'lessonsHub'; }) ||
+        !['webApp','lessonsHub'].every(function(k){return typeof p.links[k] === 'string' && /^https:\/\//i.test(p.links[k]);})) {
+      throw Error('The existing setup pack is incomplete or uses a different format. Check it first.');
+    }
+    var seen = new Set();
+    p.terms.forEach(function(t){
+      if (!object(t) || Object.keys(t).length !== 3 || typeof t.termCode !== 'string' || !t.termCode ||
+          seen.has(t.termCode) || !/^\d{4}-\d{2}-\d{2}$/.test(t.week1Monday) ||
+          !Number.isInteger(t.weeksCount) || t.weeksCount < 1) {
+        throw Error('Check the term dates in the existing setup pack.');
+      }
+      seen.add(t.termCode);
+    });
+    validateZeroPiiObject(p, 'root');
+  }
+
+  async function setupTarget(dl, folderId){
+    var state = dl.getState();
+    if (!state || !state.hasTokenInMemory || !state.hasFullDriveScope ||
+        !state.cfg || state.cfg.folderId !== folderId) {
+      throw Error('Check the connected Drive folder and permissions before updating.');
+    }
+    var items = await dl.listDriveFolderItems(folderId, {completeSetupList:true});
+    if (!Array.isArray(items) || !items.every(function(f){ return f && typeof f.name === 'string' && f.id; })) {
+      throw Error('Drive did not return a complete folder listing.');
+    }
+    var hits = items.filter(function(f){return /^MBM_SETUP_PACK(?:\s*\(\d+\))?\.json$/i.test(f.name.trim());});
+    if (hits.length > 1 || (hits.length && hits[0].name !== SETUP_PACK_FILENAME)) {
+      throw Error('Check duplicate or renamed setup packs in the Tools folder.');
+    }
+    if (!hits.length) return null;
+    var file = hits[0];
+    if (!file.version || /^application\/vnd\.google-apps\./i.test(file.mimeType || '')) {
+      throw Error('Cannot verify the current setup file version.');
+    }
+    return {id:file.id, version:String(file.version)};
+  }
+
+  function setupStatus(msg){ if (statusMsg) statusMsg.textContent = msg; }
+
   if (exportBtn) {
     exportBtn.addEventListener('click', async function(){
-      if (statusMsg) statusMsg.textContent = 'Building zero-PII MBM_SETUP_PACK.json…';
+      if (exportBtn.disabled) return;
+      exportBtn.disabled = true;
+      if (copyCsvBtn) copyCsvBtn.disabled = true;
+      var attempted = false;
+      setupStatus('Checking your timetable and setup pack…');
       try {
         var dl = window.__mbmDriveLive;
-        var st = dl && typeof dl.getState === 'function' ? dl.getState() : null;
-        var folderId = st && st.cfg && st.cfg.folderId ? String(st.cfg.folderId) : '';
-        if (dl && st && st.hasTokenInMemory && folderId && typeof dl.listDriveFolderItems === 'function' && typeof dl.uploadBinaryToDriveFolder === 'function') {
-          var existingPack = null;
-          var existingId = '';
-          try {
-            var items = await dl.listDriveFolderItems(folderId);
-            var hit = Array.isArray(items) ? items.find(function(f){ return f && f.name === SETUP_PACK_FILENAME; }) : null;
-            if (hit && hit.id) {
-              existingId = hit.id;
-              if (typeof dl.downloadDriveText === 'function') {
-                var raw = await dl.downloadDriveText(hit.id);
-                var parsed = JSON.parse(raw);
-                if (parsed && parsed.schema === 'mbm_setup_pack_v1') existingPack = parsed;
-              }
-            }
-          } catch (e) {}
-          var pack = buildSetupPackObject(existingPack);
-          var jsonText = JSON.stringify(pack, null, 1) + '\n';
-          var blob = new Blob([jsonText], { type: 'application/json;charset=utf-8' });
-          await dl.uploadBinaryToDriveFolder(folderId, SETUP_PACK_FILENAME, blob, 'application/json', existingId || undefined);
-          if (statusMsg) {
-            statusMsg.textContent = '✓ Updated ' + SETUP_PACK_FILENAME + ' (v' + pack.packVersion + ', ' + pack.week.length + ' slots) straight in your Google Drive Tools folder — Class Tools & Today School will pick it up automatically.';
-          }
+        var st = dl && dl.getState ? dl.getState() : null;
+        var folderId = st && st.cfg && st.cfg.folderId;
+        if (!folderId || !st.hasTokenInMemory) {
+          var offline = buildSetupPackObject(null);
+          downloadFileText(SETUP_PACK_FILENAME, JSON.stringify(offline, null, 1) + '\n', 'application/json;charset=utf-8');
+          setupStatus('Download requested for a new v1 pack. Check Downloads. Keep any existing Drive pack and its settings.');
           return;
         }
-        var offlinePack = buildSetupPackObject(null);
-        downloadFileText(SETUP_PACK_FILENAME, JSON.stringify(offlinePack, null, 1) + '\n', 'application/json;charset=utf-8');
-        if (statusMsg) {
-          statusMsg.textContent = '✓ Downloaded ' + SETUP_PACK_FILENAME + ' (v' + offlinePack.packVersion + ', ' + offlinePack.week.length + ' slots, zero PII). Drop it into your Tools folder for Class Tools & Today School.';
+        if (typeof dl.listDriveFolderItems !== 'function' || typeof dl.downloadDriveText !== 'function' ||
+            typeof dl.uploadBinaryToDriveFolder !== 'function') throw Error('Reconnect Drive and try again.');
+        var before = await setupTarget(dl, folderId);
+        var existing = null;
+        if (before) {
+          var raw = await dl.downloadDriveText(before.id);
+          try { existing = JSON.parse(raw); }
+          catch (_) { throw Error('The existing setup file could not be read. Check its JSON.'); }
+          assertExistingSetup(existing);
         }
-      } catch (err) {
-        if (statusMsg) statusMsg.textContent = 'Could not export setup pack: ' + (err && err.message ? err.message : String(err));
+        var checked = await setupTarget(dl, folderId);
+        if (JSON.stringify(checked) !== JSON.stringify(before)) {
+          throw Error('The setup file changed. Review the latest copy and try again.');
+        }
+        var pack = buildSetupPackObject(existing);
+        var data = JSON.stringify(pack, null, 1) + '\n';
+        var blob = new Blob([data], {type:'application/json;charset=utf-8'});
+        attempted = true;
+        var result = await dl.uploadBinaryToDriveFolder(folderId, SETUP_PACK_FILENAME, blob,
+          'application/json', before ? before.id : undefined, {newSetupOnly:!before});
+        var after = await setupTarget(dl, folderId);
+        if (!result || !after || result.id !== after.id || (before && before.id !== after.id) ||
+            String(result.version) !== after.version || await dl.downloadDriveText(after.id) !== data) {
+          throw Error('No matching readback.');
+        }
+        setupStatus('Drive copy checked · v' + pack.packVersion + ' · ' + pack.week.length +
+          ' slots. Refresh Class Tools, then check the timetable in Today School. Phone receipt is unconfirmed.');
+      } catch (e) {
+        setupStatus(attempted ? 'Update unconfirmed. Check the Drive file before retrying.' :
+          'Stopped before writing. ' + (e && e.message ? e.message : 'Check the setup pack.'));
+      } finally {
+        exportBtn.disabled = false;
+        if (copyCsvBtn) copyCsvBtn.disabled = false;
       }
     });
   }
 
   if (copyCsvBtn) {
     copyCsvBtn.addEventListener('click', async function(){
+      if (copyCsvBtn.disabled) return;
+      var csv;
+      try { csv = buildTodaySchoolCsv(); }
+      catch (e) { setupStatus('CSV stopped. ' + e.message); return; }
       try {
-        var csvText = buildTodaySchoolCsv();
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(csvText);
-          if (statusMsg) statusMsg.textContent = '✓ Copied Today School timetable CSV (' + (csvText.trim().split('\n').length-1) + ' slots, no pupil data). Check the timetable before pasting into Today School Setup.';
-        } else {
-          downloadFileText('TODAY_SCHOOL_TIMETABLE_PASTE.txt', csvText, 'text/plain;charset=utf-8');
-          if (statusMsg) statusMsg.textContent = 'Download requested. Open TODAY_SCHOOL_TIMETABLE_PASTE.txt to check the timetable.';
-        }
-      } catch (err) {
-        downloadFileText('TODAY_SCHOOL_TIMETABLE_PASTE.txt', buildTodaySchoolCsv(), 'text/plain;charset=utf-8');
-        if (statusMsg) statusMsg.textContent = 'Clipboard unavailable. Download requested. Check the timetable before pasting.';
+        await navigator.clipboard.writeText(csv);
+        setupStatus('Copied ' + (csv.trim().split('\n').length-1) + ' timetable rows. Review before pasting into Today School.');
+      } catch (_) {
+        try {
+          downloadFileText('TODAY_SCHOOL_TIMETABLE_PASTE.txt', csv, 'text/plain;charset=utf-8');
+          setupStatus('Download requested. Check the timetable file before pasting.');
+        } catch (e) { setupStatus('Clipboard and download unavailable. Try again.'); }
       }
     });
   }
