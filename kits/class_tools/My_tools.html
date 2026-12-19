@@ -2879,7 +2879,7 @@ html[data-privacy-shield=on] #mbmTeam[open]{display:none!important}
       <span id="mbmRadarTallyCount" class="mbm-radar-stat">Marks today: 0</span>
       <span id="mbmRadarPauseToday" class="mbm-radar-stat">Reg Pauses today: 0</span>
     </div>
-    <button type="button" id="mbmRadarSoloBtn" class="mbm-radar-solo-btn" aria-pressed="false" data-tip="Toggles No 2nd Adult Today (Solo mode) in sync with your Morning List.">👤 Solo: Off</button>
+    <button type="button" id="mbmRadarSoloBtn" class="mbm-radar-solo-btn" aria-pressed="true" data-tip="Switch today between Just me and With TA. Each new day starts with Just me unless you choose otherwise.">Just me today</button>
   </div>
   <div class="mbm-regpause-row" id="mbmQuickRegPauseBar">
     <label for="mbmQuickRegPupilSel">🌿 Calm Reg Pause</label>
@@ -3561,8 +3561,8 @@ body.hc #mbmMockTTOpen{background:#000;color:#fff;border:2px solid #fff}
     <p id="morningListCounts" class="c2-counts" aria-live="polite">0 packs ready, 0 need a look, 0 held</p>
   </div>
   <div class="c2-adult-bar">
-    <button type="button" id="c2NoSecondAdultBtn" class="c2-switch-btn" role="switch" aria-checked="false">No second adult today: Off</button>
-    <span id="c2NoSecondAdultHint" class="c2-small">Part 2 prompts use an adult check.</span>
+    <button type="button" id="c2NoSecondAdultBtn" class="c2-switch-btn" role="switch" aria-checked="true">Just me today · Use a TA</button>
+    <span id="c2NoSecondAdultHint" class="c2-small">Part 2 uses a board check. Other days default to Just me.</span>
   </div>
   <div class="c2-manifest-bar">
     <span id="c2ManifestStatus" class="c2-small">Evening set manifest: not loaded.</span>
@@ -10043,7 +10043,7 @@ function c1ResolveLessonBridgeSummary(slot, effPath, code, roster, tallies, trac
   const allGroup = (roster.groups[effPath] || []).slice();
   const slotDateISO = dateISO(lessonDate(slot.w, slot.day));
   const nowRef = new Date();
-  const noSecondAdult = typeof c2IsNoSecondAdult === 'function' ? c2IsNoSecondAdult(nowRef) : false;
+  const noSecondAdult = c2IsNoSecondAdult(slotDateISO);
   const heldSet = typeof c2HeldPupilsSet === 'function' ? c2HeldPupilsSet(nowRef, tallies, tracker, roster) : new Set();
   // Active pupils for printing (exclude pupils already marked absent for THIS slot or currently held)
   const activePupils = allGroup.filter(n => !isPupilAbsentInSlot(n,slot.w,slot.day,slot.p,tallies,tracker,roster)&&!mbmPlannedTime(slot,n,effPath)&&(!heldSet.has(n)||mbmStartReg(slot,n)?.hasExplicitReg&&mbmStartReg(slot,n)?.inRoom===true));
@@ -10199,42 +10199,481 @@ function c2EstimateSheetsForPupil(n, subject, roster, subjStore){
   return 4;
 }
 
-// Item 10: No second adult today (stored inside existing KEYS.lessonToday = mbm_lesson_today_v1)
-function c2IsNoSecondAdult(now = new Date()){
-  const raw = read(KEYS.lessonToday, null);
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
-  const todayStr = dateISO(now);
-  const item = raw.items && typeof raw.items === 'object' ? raw.items['__day__|noSecondAdult'] : null;
-  if (item && typeof item === 'object') {
-    if (!item.date || item.date === todayStr) return item.on === true;
-    return false;
-  }
-  if (raw.noSecondAdult === true) {
-    return !raw.noSecondAdultDate || raw.noSecondAdultDate === todayStr;
-  }
-  return false;
+// One dated choice for teaching, arrival, checks and preparation. Unset days need no write.
+function c2StaffDate(when = new Date()){
+  if (typeof when === 'string') return /^\d{4}-\d\d-\d\d$/.test(when) && dateISO(new Date(when+'T12:00:00'))===when ? when : '';
+  if (when instanceof Date) return Number.isFinite(+when) ? dateISO(when) : '';
+  if (!when) return '';
+  if (when.iso || when.date) return c2StaffDate(when.iso || when.date);
+  return +when.w > 0 && DAYS.includes(when.day) ? dateISO(lessonDate(when.w,when.day)) : '';
 }
-
-function c2SetNoSecondAdult(isOn, now = new Date()){
-  const raw = read(KEYS.lessonToday, null);
-  const base = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? { ...raw } : { version: 1, items: {} };
-  const items = (base.items && typeof base.items === 'object' && !Array.isArray(base.items)) ? { ...base.items } : {};
-  const todayStr = dateISO(now);
-  base.version = base.version || 1;
-  base.noSecondAdult = !!isOn;
-  base.noSecondAdultDate = todayStr;
-  if (isOn) items['__day__|noSecondAdult'] = { on: true, date: todayStr, saved: now.toISOString() };
-  else delete items['__day__|noSecondAdult'];
-  base.items = items;
-  write(KEYS.lessonToday, base);
-  if ($('c2MorningStatus')) {
-    $('c2MorningStatus').textContent = isOn
-      ? 'No second adult today is On — Part 2 prompts now use a board check.'
-      : 'No second adult today is Off — Part 2 prompts use an adult check.';
-  }
-  renderAll();
-  window.mbmRefreshPacks?.();
+function c2StaffDay(when){
+  const d = c2StaffDate(when);
+  return d===dateISO()?'today':d?new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}):'';
 }
+function c2StaffChoice(raw,iso){
+  if(!raw || typeof raw!=='object'||!iso)return null;
+  const old=raw.items?.['__day__|noSecondAdult'];
+  if(old?.date===iso && typeof old.on==='boolean')return old.on;
+  if(raw.noSecondAdultDate===iso && typeof raw.noSecondAdult==='boolean')return raw.noSecondAdult;
+  const dated=raw.staffingByDate?.[iso];
+  return typeof dated==='boolean'?dated:null;
+}
+function c2IsNoSecondAdult(when = new Date()){
+  return c2StaffChoice(read(KEYS.lessonToday,null),c2StaffDate(when))!==false;
+}
+function c2StaffLabel(alone){return alone?'Just me':'With TA'}
+function c2StaffPrompt(alone,subject,code=''){
+  const s=String(subject||'');
+  const practical=/science|biology|hospitality|food|technology|^DT\b|D&T|vocational|creative arts/i.test(s);
+  const shared=/community|challenge/i.test(s);
+  const personal=/RSE|RSHE|PSHE|relationships/i.test(s);
+  if(!alone){
+    if(shared)return 'Lead one shared start. Ask the TA to check one table while you hear the next group. Record only observed steps.';
+    if(practical)return 'Keep direct supervision of the practical. Ask the TA to check one pupil’s first step and note the help used.';
+    if(personal)return 'Use fictional examples. Ask the TA to offer a private response or a pass and follow the usual safeguarding procedure.';
+    return 'Model the first step. Ask the TA to check one start privately, fade the prompt and note what the pupil does next.';
+  }
+  const match=/^([A-Z_]+)_(S1|A2)_W0?(\d+)(?:_[LP]\d+)?$/.exec(code);
+  const tip=match && c2SoloCues[match[1]+'_'+match[2]]?.[+match[3]-1];
+  if(tip)return tip;
+  if(shared)return 'Model once for all groups. Leave a worked example in view and check one table at a time.';
+  if(practical)return 'Keep one supervised task in view. If more staff are needed, use a desk task and rebook the practical.';
+  if(personal)return 'Model a fictional case. Offer a pass and take private responses while the class works through the example.';
+  return 'Model one step for everyone. Leave it in view and check one pupil at a time as the others try it.';
+}
+// Staff prompts match the lesson being taught, including carried-over lessons. No roster information.
+const c2SoloCues={
+  "SCI_BUILD_S1": [
+    "Lay out fossil cards. Check one link privately while the class sorts the remaining clues.",
+    "Ask pupils to mark a visible clue first. Check the difference between a clue and a claim at each desk.",
+    "Use labelled pictures or sealed samples. Ask pupils to compare two soil records as you check one sort.",
+    "Watch one soil test at a time. Others prepare tables in view. If staffing is insufficient, use practice data and reschedule.",
+    "Keep the kit calculation visible. Check one bar against the starting volume and the pupil’s reading.",
+    "Keep the room lit. Trace the light path on a paper diagram while the class checks the arrows."
+  ],
+  "SCI_GROW_S1": [
+    "Keep the kit at one supervised bench. Use supplied results for practice if the test needs another adult.",
+    "Keep heat off desks. Use the dish readings to check one mass calculation at a time.",
+    "Use supplied readings to model a temperature rise. Check one conductor claim against the evidence.",
+    "Supervise one tray at a time. Others prepare tables in view. Record only hands-on steps observed and rebook missed turns.",
+    "Use organ cards and arrows. Check the food and blood routes separately as pupils work through the case.",
+    "Use a paper heart diagram and fictional readings. Check one route or comparison per desk."
+  ],
+  "SCI_LAUNCH_S1": [
+    "Keep the paper evidence visible. Ask one pupil for a trend and another for a possible explanation, privately.",
+    "Show the totals beside the graph. Check one claim against a labelled axis before pupils compare shares.",
+    "Use plant records. Ask what changed and which clue distinguishes selecting parents from changing DNA.",
+    "Use the paper crop records. Check one figure, its source and what it cannot establish.",
+    "Put practice examples away before marked work. Give only agreed access support and keep the first attempt.",
+    "Sort fictional cases by cause. Ask for evidence at one desk at a time and leave uncertain cases open."
+  ],
+  "ART_BUILD_S1": [
+    "Pre-cut the flaps. Label colours in words and count the beats while everyone tries a cue.",
+    "Use paper figures or desk poses. Check one change across two frames without requiring a performance.",
+    "Place the artwork beside the response. Check one credit and one deliberate change.",
+    "Keep one paint tray in view. Use dry practice strips while pupils wait and defer wet work if needed.",
+    "Keep both versions side by side. Check one change from the same viewing point.",
+    "Place the original beside the review. Ask pupils to point to the evidence for their choice."
+  ],
+  "ART_GROW_S1": [
+    "Give out cut shapes and paper figures. Read the sequence before pupils tell you the title.",
+    "Model a pencil move and one beat. Check a cue at a time as pupils replay their own.",
+    "Use loose pieces. Test one revised instruction before fixing anything in place.",
+    "Model a fixed base. Ask each pupil to show the turning point before you read the title.",
+    "Keep both versions. Ask which exact words from the viewer led to the edit.",
+    "Give pupils the gallery note. Check the link between one borrowed technique and the credit."
+  ],
+  "DT_LAUNCH_S1": [
+    "Use pack cards and a price strip. Plan two bowls on paper and check one total at a time.",
+    "Follow the allergy and staffing plan. Supervise one station directly or use sequence cards and rebook assembly.",
+    "Use written feedback and price cards. Check one change per desk without a new tasting.",
+    "Use prepared samples if direct supervision is unavailable. Pause all tool use before helping elsewhere.",
+    "Use paper outlines while pupils wait. Supervise tools directly or reschedule cutting and joining.",
+    "Use finished samples for testing. Leave repairs until tools can be supervised directly."
+  ],
+  "HOSP_LAUNCH_S1": [
+    "Trace an order with role cards. Check one handover at a time without serving food.",
+    "Give out matching drawings. Check decisions privately while pupils mark up their plans.",
+    "Set out the roles and a price grid. Check the equipment for one worker before pupils scale up.",
+    "Use empty packets or pictures. Ask who decides and where to get advice.",
+    "Use paper place settings. Check the layout and record only demonstrated steps.",
+    "Match each standard to a piece of work. Check for time counted twice."
+  ],
+  "COMMUNITY_GROW_S1": [
+    "Keep tables in view. Hear one short review at a time while others match evidence to their own contribution.",
+    "Model a timed task. Check the size of each goal, the role and how pupils will know it is done.",
+    "Keep one supervised making table. The others sequence the steps on paper and mark the handover.",
+    "Show a separate sample. Check each pupil’s own attempt and one change after feedback.",
+    "Use kit pictures at desks. Ask when to stop and get help. Keep rehearsal separate from live checks.",
+    "Use one handover checklist. Check the repair again and agree what still needs doing."
+  ],
+  "CHALLENGE_ALL_S1": [
+    "Use paper phones and made-up details. Listen to one rehearsal at a time. Never dial during practice.",
+    "Give each table a map. Trace one route at a time while others work on the five flags.",
+    "Keep one supervised making turn in view. Others sequence the method. Defer making if staffing is insufficient.",
+    "Use the agreed sign guide. Watch one pupil privately as the others rehearse at their desks.",
+    "Keep drafts local. Check the saved work against the leaflet brief before signing.",
+    "Use printed origin labels. Check each estimate and suggested change, then sign only verified steps."
+  ],
+  "RSHE_BUILD_S1": [
+    "Use fictional club cards. Offer a pass and check one warning sign privately.",
+    "Use the high-five card without touching or acting out. Accept a written choice or pass.",
+    "Stick to the fictional player. Invite a private answer or a pass while others sort responses.",
+    "Model a kind disagreement from the beat cards. Keep personal stories out of the discussion.",
+    "Use the fictional missing bag. Let pupils respond by note, speech or card.",
+    "Work from the made-up chat. Ask each pupil for one action that shows the rule."
+  ],
+  "PSHE_GROW_S1": [
+    "Use the fictional timetable. Check one time strip privately and offer a pass.",
+    "Keep the two results in view. Ask for one change the character could make to practice.",
+    "Use the two fictional cases. Allow a private choice of support route.",
+    "Use printed fictional posts. Offer a written check or a pass.",
+    "Use the invented message. Take the reporting step privately at each desk.",
+    "Keep the reset and online risk on one fictional timeline. Check one response privately."
+  ],
+  "RSE_LAUNCH_S1": [
+    "Use the fictional case table. Offer a private pass and a question box.",
+    "Put a timeline on each desk. Use only the case timetable and offer a pass.",
+    "Use printed cases only. Leave a private route to ask for help.",
+    "Use fictional adult stories on paper. Offer a pass and private help.",
+    "Offer the agreed alternative and a private question box from the start.",
+    "Use the case timetable and a quiet alternative. Keep choices private."
+  ],
+  "HUM_LAUNCH_S1": [
+    "Offer the choice of sources or the agreed alternative quietly. Check one link to dated evidence.",
+    "Keep approved dates and calm text in view. Have the quiet alternative ready.",
+    "Use the approved extract only. Offer the quiet alternative and a private response.",
+    "Set two tests for remembrance. Offer the heritage alternative quietly.",
+    "Use three plain panels offline. Keep the library alternative available.",
+    "Lay out dated cards and offer the health service alternative. Take checks privately."
+  ],
+  "ICT_LAUNCH_S1": [
+    "Demonstrate selecting the whole table. Ask pupils to compare one complete row after sorting.",
+    "Show one formula in the local file. Leave a second total for each pupil to try.",
+    "Use two trays and a blank notice. Test the message without giving the reader hints.",
+    "Keep the original notice. Test a single change on a separate local copy.",
+    "Use a local file and mock permissions. Keep the exercise offline.",
+    "Give out the return slips and one local file. Act as the reader at each desk."
+  ],
+  "SCI_BUILD_A2": [
+    null,
+    null,
+    null,
+    null,
+    "Use labelled pictures. Let pupils sort natural and made materials before asking why.",
+    "Supervise a single rock test in view. Give others a paper prediction or use pictures for practice.",
+    "Give out the model cards. Check which feature helps answer the question and which does not."
+  ],
+  "GROW_SCI_A2": [
+    null,
+    null,
+    null,
+    null,
+    "Show two models. Ask which fits the question and check the clue privately.",
+    "Keep the whole data table visible. Ask which reading needs another look.",
+    "Give each pupil a question to match to a model. Check what it cannot show."
+  ],
+  "SCI_LAUNCH_A2": [
+    null,
+    null,
+    null,
+    null,
+    "Keep the first prediction visible. Check the boxes in the cross against the prediction.",
+    "Use a claim and source strip. Check one link at a time as the class rehearses or reviews.",
+    "Use paper cell and inheritance diagrams. Check the order before asking for an explanation."
+  ],
+  "BUILD_RE_S1": [
+    "Read the account once. Let pupils link the need, action and result before you ask for one reason.",
+    "Show the blocked desk. Ask who can work before and after each choice.",
+    "Use the erased score card. Model accepting a refusal to the proposed repair.",
+    "Use the hidden sign picture. Check what moving the screen lets someone choose.",
+    "Place a map and two replies at each desk. Check how the offer changes.",
+    "Show the door sign. Check how its meaning matches the welcome offered."
+  ],
+  "GROW_RE_S1": [
+    "Read one account aloud. Let pupils point to a value or use a word mat.",
+    "Use the cancelled match and the source card. Accept a private written or pointing response.",
+    "Read a short extract from each story. Check the clue that suggests trust or persistence.",
+    "Show one shared action. Let pupils compare both sources quietly.",
+    "Keep both accounts visible. Ask which words explain the symbol.",
+    "Use both views about the venue. Take a written defence privately."
+  ],
+  "HUM_BUILD_S1": [
+    "Deal out the invented week. Check one time link at each desk.",
+    "Show the phones side by side. Ask how the number controls differ.",
+    "Give each desk the three views. Ask what makes the middle one fit.",
+    "Align the gate in both views. Ask what changed beside it.",
+    "Show the tin, note and photograph. Ask which source could answer the question.",
+    "Set out two photographs. Check each caption against a visible detail."
+  ],
+  "HUM_GROW_S1": [
+    "Read two dates first. Ask pupils to place the remaining three before you check the order.",
+    "Read two records first. Reveal a third for pupils to cross-check.",
+    "Sort the bus story into the existing problem, the trigger and the action.",
+    "Choose a test of importance before showing both profiles. Ask for one reason.",
+    "Lay out three dated notes. Check the order before pupils draft.",
+    "Offer three dated records for two display spaces. Ask which one to leave out and why."
+  ],
+  "VOC_BUILD_S1": [
+    "Set out a folder and tray. Check the choice against the two-sheet test.",
+    "Place a list on each tray. Listen for one request before checking the tray.",
+    "Give each pair a turn card. Watch the handover to the checker.",
+    "Set out a rocking sheet. Check each edge after the repair.",
+    "Show the sign from the visitor’s side. Check one repair after feedback.",
+    "Use an item and a note. Ask what each pupil did and who helped."
+  ],
+  "CAREERS_BUILD_S1": [
+    "Use practice coins, one slip at a time. Keep the budget fictional.",
+    "Draw the shift start first. Check the walking time before pupils choose the bus.",
+    "Set the clock beside the kit list. Check one correction per pupil.",
+    "Give each desk the walk and visit cards. Ask when they would return.",
+    "Use practice coins. Ask pupils to set aside the money for needs first.",
+    "Show the room and time cards. Check the walk to the meeting point."
+  ],
+  "CAREERS_LAUNCH_S1": [
+    "Work back from the shift start on a time strip. Check the route at each desk.",
+    "Use hazard pictures only. Check one reporting decision while others sort signs.",
+    "Set out six shift blocks. Leave the break visible while pupils build a timeline.",
+    "Use numbered pack cards. Keep checked work separate from unfinished tasks.",
+    "Give each desk the practice policy and two receipts. Check one decision privately.",
+    "Use the sample log. Give pupils quiet time to draft one CV line."
+  ],
+  "ART_BUILD_A2": [
+    null,
+    null,
+    null,
+    null,
+    "Point to each start sign. Rehearse together without a performance.",
+    "Check one change against the viewer’s comment.",
+    "Use one piece of work at a time. Ask pupils to point to the skill they used."
+  ],
+  "ART_GROW_A2": [
+    null,
+    null,
+    null,
+    null,
+    "Read the feedback. Ask pupils to show one change to the panel.",
+    "Model choosing one detail to refine. Check it against the original.",
+    "Check a claim against the work at each desk."
+  ],
+  "VOC_BUILD_A2": [
+    null,
+    null,
+    null,
+    "Sort the job cards by action. Ask for one clue at a time.",
+    "Put a list beside each tray. Check a single item together.",
+    null,
+    "Use step cards while pupils wait. If required staffing is unavailable, rebook food preparation."
+  ],
+  "BUILD_RE_A2": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "Show one festival sign. Check the reason for the choice at each desk."
+  ],
+  "CAREERS_BUILD_A2": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "Model a job clue. Ask each pupil to point to a skill and the work that shows it."
+  ],
+  "COMMUNITY_A2": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "Keep the display together. Hear one review at a time while others match their records."
+  ],
+  "DT_LAUNCH_A2": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "Use finished samples. Check one making decision privately while the class labels the evidence."
+  ],
+  "GROW_RE_A2": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "Read the question aloud. Ask pupils to underline one matching detail on the evidence card."
+  ],
+  "HUM_BUILD_A2": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "Place the evidence beside the display plan. Ask one pupil at a time to justify the match."
+  ],
+  "HUM_GROW_A2": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "Use paired sources. Check one detail privately before pupils compare accounts."
+  ],
+  "HUM_LAUNCH_A2": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "Keep the fieldwork figures visible. Ask pupils to link one result to their claim."
+  ],
+  "ICT_LAUNCH_A2": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "Demonstrate a source check. Ask pupils to reopen their own local copy and check one row."
+  ],
+  "PSHE_GROW_A2": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "Use the fictional case only. Check one choice privately and allow a pass."
+  ],
+  "RSE_LAUNCH_A2": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "Use a fictional budget. Model adding back and check one calculation per desk."
+  ],
+  "RSHE_BUILD_A2": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "Read the fictional story. Take a private choice or a pass while others sort the cards."
+  ],
+  "VOC_LAUNCH_HOSP_A2": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "Check a single item against the index at each desk. Keep earlier evidence private."
+  ],
+  "CAREERS_LAUNCH_A2": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    "Use a sample index. Check the evidence of one contribution privately.",
+    "Give each pupil the role description. Check a CV claim against an example of their work."
+  ]
+};
+function c2PaintStaffing(){
+  const alone=c2IsNoSecondAdult(), label=c2StaffLabel(alone);
+  const sw=$('c2NoSecondAdultBtn'), radar=$('mbmRadarSoloBtn'), hint=$('c2NoSecondAdultHint');
+  if(sw){
+    sw.setAttribute('aria-checked',String(alone));
+    const msg=label+' today · '+(alone?'Use a TA':'Teach alone');
+    if(sw.textContent!==msg)sw.textContent=msg;
+    sw.title=alone?'Switch to With TA for today':'Switch to Just me for today';
+  }
+  if(hint){
+    const msg=alone?'Part 2 uses a board check. Other days default to Just me.':'Part 2 uses an adult check. This choice is for today.';
+    if(hint.textContent!==msg)hint.textContent=msg;
+  }
+  if(radar){
+    radar.setAttribute('aria-pressed',String(alone));
+    const msg=label+' today';
+    if(radar.textContent!==msg)radar.textContent=msg;
+    radar.title=alone?'Switch to With TA today':'Switch to Just me today';
+  }
+}
+function c2SetNoSecondAdult(isOn, when = new Date()){
+  const iso=c2StaffDate(when), now=new Date();
+  if(!iso||typeof isOn!=='boolean'||document.documentElement.dataset.privacyShield==='on'||mbmRestoringPhoneData)return false;
+  const valid=x=>x && typeof x==='object'&&!Array.isArray(x);
+  try{
+    const before=localStorage.getItem(KEYS.lessonToday);
+    const base=before===null?{version:1,items:{}}:JSON.parse(before);
+    if(!valid(base)||(base.items!==undefined&&!valid(base.items))||
+       (base.staffingByDate!==undefined&&!valid(base.staffingByDate)))throw Error('settings');
+    base.items=base.items||{};
+    base.staffingByDate=base.staffingByDate||{};
+    // Older tools use the undivided daily fields. Planning a future day must not displace today.
+    if(iso===dateISO(now)){
+      const old=base.items['__day__|noSecondAdult'];
+      if(old!==undefined&&!valid(old))throw Error('day');
+      for(const d of [old?.date,base.noSecondAdultDate]){
+        if(typeof d==='string'&&c2StaffDate(d)&&d!==iso){
+          const val=c2StaffChoice(base,d);if(val!==null)base.staffingByDate[d]=val;
+        }
+      }
+      base.noSecondAdult=isOn;
+      base.noSecondAdultDate=iso;
+      base.items['__day__|noSecondAdult']={...old,on:isOn,date:iso,saved:now.toISOString()};
+    }else{
+      if(base.noSecondAdultDate===iso)base.noSecondAdult=isOn;
+      const old=base.items['__day__|noSecondAdult'];
+      if(old?.date===iso){if(!valid(old))throw Error('day');old.on=isOn;old.saved=now.toISOString()}
+    }
+    base.staffingByDate[iso]=isOn;
+    const next=JSON.stringify(base);
+    if(localStorage.getItem(KEYS.lessonToday)!==before)throw Error('changed');
+    localStorage.setItem(KEYS.lessonToday,next);
+    if(localStorage.getItem(KEYS.lessonToday)!==next)throw Error('verify');
+  }catch(e){
+    const msg='Could not confirm the staffing change. Check saved settings and available storage before trying again.';
+    notice(msg);
+    if($('c2MorningStatus'))$('c2MorningStatus').textContent=msg;
+    window.alert(msg);return false;
+  }
+  c2RefreshStaffing();
+  if($('c2MorningStatus'))$('c2MorningStatus').textContent=c2StaffLabel(isOn)+' · '+c2StaffDay(iso)+'. Other dates are unchanged.';
+  return true;
+}
+function c2RefreshStaffing(){
+  c2PaintStaffing();
+  for(const draw of [()=>renderAll(),()=>window.mbmRefreshPacks?.(),()=>window.mbmTeaching?.refresh?.()]){
+    try{draw()}catch(e){console.warn('Staffing view needs a refresh.',e)}
+  }
+  window.dispatchEvent(new Event('mbm-staffing-change'));
+}
+(()=>{
+  let day=dateISO();
+  function rollover(){
+    if(document.hidden||day===dateISO())return;
+    day=dateISO();c2RefreshStaffing();
+  }
+  window.addEventListener('storage',e=>{if(e.key===KEYS.lessonToday||e.key===null)c2RefreshStaffing()});
+  window.addEventListener('focus',rollover);
+  document.addEventListener('visibilitychange',rollover);
+  setInterval(rollover,30000);
+})();
 
 // Item 9: Print hold (3 school days running or manifest-held; release today stored inside KEYS.lessonToday)
 function c2PreviousSchoolDays(now = new Date(), maxCount = 6){
@@ -10950,18 +11389,7 @@ function c2RenderMorningList(now = new Date(), roster = buildRoster()){
   }
   $('morningListCounts').textContent = headlineLead + ', ' + model.needLookCount + ' need a look, ' + model.heldPackCount + ' held';
 
-  // 2. Item 10 switch state
-  const swBtn = $('c2NoSecondAdultBtn');
-  const swHint = $('c2NoSecondAdultHint');
-  if (swBtn) {
-    swBtn.setAttribute('aria-checked', String(model.noSecondAdult));
-    swBtn.textContent = 'No second adult today: ' + (model.noSecondAdult ? 'On' : 'Off');
-  }
-  if (swHint) {
-    swHint.textContent = model.noSecondAdult
-      ? 'Solo adult mode — Part 2 prompts read "board check" in place of an adult check.'
-      : 'Part 2 prompts use an adult check.';
-  }
+  c2PaintStaffing();
 
   // 3. Item 8 manifest bar
   const mStatus = $('c2ManifestStatus');
@@ -11786,7 +12214,7 @@ function naBuild(slot, effPath, roster = buildRoster()){
         reason = (st === 'again' ? 'Not yet' : 'Nearly') + (b ? ' (' + b + ')' : '') + '.';
         rank = st === 'again' ? 3 : 2; moment = 'at the step they slipped on';
       } else if (repeat) {
-        action = 'Worked example with the TA before the task.'; reason = 'Same slip twice (' + b + ').';
+        action = c2IsNoSecondAdult(slot) ? 'Worked example before the task. Model one step, then check the first try.' : 'Worked example with the TA before the task.'; reason = 'Same slip twice (' + b + ').';
         rank = 4; moment = 'before the new task starts';
       } else {
         action = 'Check during the next relevant task.';
@@ -18201,7 +18629,8 @@ function guide(group){
   const L=decoded.get(a.code),row=a.period+'|'+a.code;
   if(row!==prev){
    if(prev)s+='</section>';
-   s+='<section class="guide"><div class="strip">STAFF ONLY · '+esc(a.date?a.date.split('-').reverse().join('/'):'Lesson copy')+' · '+esc(headerLine(a,L))+'</div><h2>'+esc(L.title)+'</h2><p>'+esc(L.goal)+'</p><p class="staffFoot">Ask one at a time. Keep the first attempt. Record actual support. Offer a private end check or pass.</p>';prev=row
+   const alone=c2IsNoSecondAdult(a.date||new Date());
+   s+='<section class="guide"><div class="strip">STAFF ONLY · '+esc(a.date?a.date.split('-').reverse().join('/'):'Lesson copy')+' · '+esc(headerLine(a,L))+'</div><h2>'+esc(L.title)+'</h2><p>'+esc(L.goal)+'</p><p class="staffFoot"><b>'+esc(c2StaffLabel(alone))+' · </b>'+esc(c2StaffPrompt(alone,byCode(a.code),a.code))+' Keep first attempts. Record actual help and allow a pass.</p>';prev=row
   }
   s+=teacher(a,L)
  }
@@ -18407,6 +18836,26 @@ function open(job){
   const notice=t=>$('message').textContent=t;
   function clear(){ $('printArea').replaceChildren();$('back').hidden=true }
   function selected(){return data?.rows.filter(a=>a.include)||[]}
+  const staffChoice=doc.createElement('button');
+  staffChoice.id='staffChoice';staffChoice.type='button';
+  $('staff').before(staffChoice);
+  const staffWhen=()=>job.manual?new Date():job.iso;
+  function staffLabel(){
+    const when=staffWhen(),alone=c2IsNoSecondAdult(when);
+    staffChoice.textContent=c2StaffLabel(alone)+' · '+c2StaffDay(when);
+    staffChoice.title=alone?'Use a TA for this date':'Teach alone on this date';
+    staffChoice.setAttribute('aria-pressed',String(!alone));
+  }
+  staffChoice.onclick=()=>{
+    if(shield()||busy||!dlg.open)return;
+    const when=staffWhen(),alone=!c2IsNoSecondAdult(when);
+    if(c2SetNoSecondAdult(alone,when)){
+      clear();staffLabel();
+      notice(c2StaffLabel(alone)+' · '+c2StaffDay(when)+'. Staff sheet updated. Pupil choices are unchanged.');
+    }
+  };
+  window.addEventListener('mbm-staffing-change',staffLabel);
+  dlg.addEventListener('close',()=>window.removeEventListener('mbm-staffing-change',staffLabel),{once:true});
   function count(){
    clear();
    const n=selected().length;
@@ -18463,7 +18912,7 @@ function open(job){
     const fresh=snapshot(job);
     await Promise.all(fresh.codes.map(decode));
     if(id!==seq||!dlg.open||shield())return;
-    data=fresh;stamp=JSON.stringify(fresh);
+    data=fresh;stamp=JSON.stringify(fresh);staffLabel();
     const bits=[job.manual?'Undated copy. Check attendance before printing.':job.iso.split('-').reverse().join('/')+(job.p?' · Period '+job.p:' · All periods')];
     if(data.fallback)bits.push('Default groups in use. Load your class settings or check each number.');
     if(data.skips.length)bits.push('Skipped · '+data.skips.join(', '));
@@ -22176,16 +22625,36 @@ function initPaperworkSection() {
   function pwPupilOwesForFirstSlot(n,pathway,firstSlot,roster){
     return !!(firstSlot&&mbmLessonStart(firstSlot)?.rows.some(r=>r.n===n&&r.grp===pathway));
   }
-  function pwFormatSupportLine(planPhrase, pupilsJoined) {
+  function pwStaffing(slots, subject, cfg) {
+    const days = new Map();
+    for (const slot of slots) {
+      if (slot.skipped || days.has(slot.day)) continue;
+      days.set(slot.day, c2IsNoSecondAdult(pwLessonDateISO(slot.w, slot.day, cfg)));
+    }
+    const modes = Array.from(new Set(days.values()));
+    if (!modes.length) modes.push(c2IsNoSecondAdult());
+    const mixed = modes.length > 1;
+    const labels = modes.map(solo => (mixed
+      ? Array.from(days).filter(([,v]) => v === solo).map(([d]) => d.slice(0,3)).join(', ') + ' · '
+      : '') + (solo ? 'No TA' : 'With TA'));
+    return {
+      role: mixed ? 'Support' : modes[0] ? 'Teacher' : 'TA',
+      short: labels.join(' / '),
+      full: labels.map((label,i) => label + ' · ' + c2StaffPrompt(modes[i],subject)).join('\n')
+    };
+  }
+
+  function pwFormatSupportLine(planPhrase, pupilsJoined, role) {
     const p = String(planPhrase || '').trim().replace(/[.!?]+$/, '').trim();
-    if (!p) return 'TA: supports ' + pupilsJoined + '.';
+    const prefix = role ? role + ': ' : '';
+    if (!p) return prefix + 'supports ' + pupilsJoined + '.';
     if (p.includes('{pupils}')) {
-      return pwEnsurePeriod('TA: ' + p.replace(/\{pupils\}/g, pupilsJoined));
+      return pwEnsurePeriod(prefix + p.replace(/\{pupils\}/g, pupilsJoined));
     }
     if (/\b(with|to|for|near|beside|alongside)$/i.test(p)) {
-      return 'TA: ' + p + ' ' + pupilsJoined + '.';
+      return prefix + p + ' ' + pupilsJoined + '.';
     }
-    return 'TA: ' + p + ' for ' + pupilsJoined + '.';
+    return prefix + p + ' for ' + pupilsJoined + '.';
   }
 
   function pwShortenAdaptCell(noteLine, groups, routeLine, catchupLine, roster) {
@@ -22244,23 +22713,21 @@ function initPaperworkSection() {
     return cand3.slice(0, 700);
   }
 
-  function pwShortenSupportCell(supportEntries, owedPupils, closingLine, roster) {
-    // Stage 1: merge all TA support lines onto a single semicolon-separated line
+  function pwShortenSupportCell(supportEntries, owedPupils, closingLine, roster, role, limit) {
+    // Stage 1: merge all support lines onto a single semicolon-separated line
     const lines1 = [];
     if (supportEntries.length) {
       const bit = supportEntries.map(e => {
-        const p = e.plan.replace(/[.!?]+$/, '').trim();
-        const who = pwJoinList(e.pupils.map(n => pwPupilLabel(n, roster)));
-        return /\b(with|to|for|near|beside|alongside)$/i.test(p) ? (p + ' ' + who) : (p + ' for ' + who);
+        return pwFormatSupportLine(e.plan, pwJoinList(e.pupils.map(n => pwPupilLabel(n, roster))), '').replace(/[.!?]+$/, '');
       }).join('; ');
-      lines1.push(pwEnsurePeriod('TA: ' + bit));
+      lines1.push(pwEnsurePeriod(role + ': ' + bit));
     }
     if (owedPupils.length) {
       lines1.push('One check during Arrival with ' + pwJoinList(owedPupils.map(n => pwPupilLabel(n, roster))) + '.');
     }
     if (closingLine) lines1.push(closingLine);
     const cand1 = lines1.join('\n');
-    if (cand1.length <= 700) return cand1;
+    if (cand1.length <= limit) return cand1;
 
     // Stage 1b: whole phrases only with "+ N more", while preserving every pupil
     if (supportEntries.length > 1) {
@@ -22271,12 +22738,10 @@ function initPaperworkSection() {
         const covered = new Set(slice.flatMap(e => e.pupils));
         const missing = [...allPupilsNeeded].filter(n => !covered.has(n)).sort((a, b) => a - b);
         const parts = slice.map(e => {
-          const p = e.plan.replace(/[.!?]+$/, '').trim();
-          const who = pwJoinList(e.pupils.map(n => pwPupilLabel(n, roster)));
-          return /\b(with|to|for|near|beside|alongside)$/i.test(p) ? (p + ' ' + who) : (p + ' for ' + who);
+          return pwFormatSupportLine(e.plan, pwJoinList(e.pupils.map(n => pwPupilLabel(n, roster))), '').replace(/[.!?]+$/, '');
         });
         const left = supportEntries.length - kept;
-        let line = 'TA: ' + parts.join('; ') + ' + ' + left + ' more';
+        let line = role + ': ' + parts.join('; ') + ' + ' + left + ' more';
         if (missing.length) line += ' (also ' + pwJoinList(missing.map(n => pwPupilLabel(n, roster))) + ')';
         const lines1b = [pwEnsurePeriod(line)];
         if (owedPupils.length) {
@@ -22284,7 +22749,7 @@ function initPaperworkSection() {
         }
         if (closingLine) lines1b.push(closingLine);
         const cand1b = lines1b.join('\n');
-        if (cand1b.length <= 700) return cand1b;
+        if (cand1b.length <= limit) return cand1b;
         kept--;
       }
     }
@@ -22292,10 +22757,15 @@ function initPaperworkSection() {
     // Stage 2: single-line join with every pupil preserved
     const allSupNums = [...new Set(supportEntries.flatMap(e => e.pupils))].sort((a, b) => a - b);
     const parts2 = [];
-    if (allSupNums.length) parts2.push('TA support: ' + allSupNums.map(n => pwPupilLabel(n, roster)).join(', ') + '.');
+    if (allSupNums.length) parts2.push((role === 'Support' ? 'Support' : role + ' support') + ': ' + allSupNums.map(n => pwPupilLabel(n, roster)).join(', ') + '.');
     if (owedPupils.length) parts2.push('One check during Arrival with ' + owedPupils.map(n => pwPupilLabel(n, roster)).join(', ') + '.');
     if (closingLine) parts2.push(closingLine);
-    return parts2.join(' ').slice(0, 700);
+    const compact = parts2.join(' ');
+    if (compact.length <= limit) return compact;
+    // An unusually long set of local display names must not crowd a pupil out.
+    return [allSupNums.length ? 'Support for ' + allSupNums.map(n => 'Pupil ' + n).join(', ') + '.' : '',
+      owedPupils.length ? 'Arrival check for ' + owedPupils.map(n => 'Pupil ' + n).join(', ') + '.' : '',
+      closingLine].filter(Boolean).join(' ').slice(0, limit);
   }
 
   function pwBuildSubjectCells(pathway, subjectName, weekNum, store, roster, subjItems, cfg) {
@@ -22477,10 +22947,11 @@ function initPaperworkSection() {
 
     const closingRaw = pwReadClosingLine(store).trim();
     const closingLine = closingRaw ? (pwIsShieldOn() ? redactPublic(closingRaw, roster) : closingRaw) : '';
+    const staffing = pwStaffing(slots, subjectName, cfg);
     const supportLines = [];
     supportEntries.forEach(sup => {
       const who = pwJoinList(sup.pupils.map(n => pwPupilLabel(n, roster)));
-      supportLines.push(pwFormatSupportLine(sup.plan, who));
+      supportLines.push(pwFormatSupportLine(sup.plan, who, staffing.role));
     });
     if (owedPupils.length) {
       supportLines.push('One check during Arrival with ' + pwJoinList(owedPupils.map(n => pwPupilLabel(n, roster))) + '.');
@@ -22489,11 +22960,15 @@ function initPaperworkSection() {
       supportLines.push(closingLine);
     }
 
-    let supportText = supportLines.join('\n');
-    if (supportText.length > 700) {
-      supportText = pwShortenSupportCell(supportEntries, owedPupils, closingLine, roster);
+    // Retain support needs and the custom closing before adding optional coaching.
+    let detail = supportLines.join('\n');
+    const limit = 700 - staffing.short.length - 1;
+    if (detail.length > limit) {
+      detail = pwShortenSupportCell(supportEntries, owedPupils, closingLine, roster, staffing.role, limit);
       shortened = true;
     }
+    const staffingLine = staffing.full.length + detail.length + 1 <= 700 ? staffing.full : staffing.short;
+    const supportText = [staffingLine, detail].filter(Boolean).join('\n');
 
     return {
       heading: pathway + ' · ' + subjectName + ' · Week ' + weekNum + ' (w/c ' + pwWeekMondayLabel(weekNum, cfg) + ')',
@@ -27259,7 +27734,10 @@ initPaperworkSection();
       const again = by('again').filter(n => !worked.includes(n)), nearly = by('nearly').filter(n => !worked.includes(n));
       const absent = by('absent'), unseen = by('unchecked');
       if (plan.classAction === 'rerun') items.push({ rank: 9, kind: 'rerun', title: 'Run it again', why: (w => w.charAt(0).toUpperCase() + w.slice(1))(String(plan.adjust || '').replace(/^Run this lesson again:\s*/, '')), act: 'open', btn: 'Open lesson' });
-      if (worked.length) items.push({ rank: 8, kind: 'worked', who: worked, title: 'Worked example with the TA first: ' + tag(worked), why: 'Same slip twice in ' + plan.subj + '.', act: 'brief', btn: 'TA brief' });
+      if (worked.length) {
+        const solo = c2IsNoSecondAdult(s);
+        items.push({ rank: 8, kind: 'worked', who: worked, title: (solo ? 'Model the first step for ' : 'Worked example with the TA first: ') + tag(worked), why: 'Same slip twice in ' + plan.subj + '.', act: 'brief', btn: solo ? 'Room brief' : 'TA brief' });
+      }
       if (again.length || nearly.length) {
         const both = again.concat(nearly);
         items.push({ rank: 7, kind: 'recheck', who: both, title: 'Open with a 3-minute re-check: ' + tag(both), why: (again.length ? again.length + ' not yet' : '') + (again.length && nearly.length ? ', ' : '') + (nearly.length ? nearly.length + ' nearly' : '') + ' on "' + plan.skill + '".', act: 'brief', btn: 'Room brief' });
@@ -27280,7 +27758,7 @@ initPaperworkSection();
     const ragF = ragFlagFor(s, effPath, offTT);
     if (ragF) {
       const rr = ragF.rec, shieldOn = document.documentElement.dataset.privacyShield === 'on';
-      const actShown = rr.action && (!shieldOn || ragActionList().includes(rr.action)) ? rr.action : 'recorded (hidden while the screen is shielded)';
+      const actShown = rr.action && (!shieldOn || ragActionList(undefined,rr.action).includes(rr.action)) ? rr.action : 'recorded (hidden while the screen is shielded)';
       items.push({ rank: 9.6, kind: 'rag', who: ragF.reds, rag: ragF.prev, title: 'Felt red at the end of last lesson (' + ragF.when + '): ' + tag(ragF.reds), why: (ragF.ambers ? (ragF.ambers + ' amber too. ') : '') + (rr.action ? ('Action taken: ' + actShown + '.') : 'No action recorded yet. Tap what you are doing:'), act: rr.action ? 'brief' : 'rag', btn: 'Room brief' });
     }
     // Release 25: what the TA saw against the shared success picture becomes the next teaching point.
@@ -27465,9 +27943,9 @@ initPaperworkSection();
       const stop = mbmFindStop(eff, row[2]);
       const resume = stop ? ('Start at ' + (mbmStageLabel(stop.stage) || 'the start') + (stop.line ? ('. ' + stop.line) : '.')) : '';
       // A shared lesson gets a row for every group, not just the group last picked on this device.
-      const groups = row[1] === 'ALL' ? arModel(slot, 'ta').groups.map(g => ({ path: g.path, first: g.first, alone: g.alone, adult: g.adultLine })) : null;
-      const shared = row[1] === 'ALL' ? arModel(slot, 'ta') : null;
-      return { p: row[0], when: t0 + '–' + t1, what: (row[1] === 'ALL' ? 'All groups' : eff) + ' ' + row[2], title: (code && c1PlainTitle(code)) || row[2], code, starts: row[1] === 'ALL' ? [] : starts, resume, groups, clash: shared ? shared.clash : '' };
+      const shared = row[1] === 'ALL' ? arModel(slot, c2IsNoSecondAdult(slot) ? 'solo' : 'ta') : null;
+      const groups = shared ? shared.groups.map(g => ({ path: g.path, first: g.first, alone: g.alone, adult: g.adultLine })) : null;
+      return { p: row[0], when: t0 + '–' + t1, what: (row[1] === 'ALL' ? 'All groups' : eff) + ' ' + row[2], title: (code && c1PlainTitle(code)) || row[2], code, starts: row[1] === 'ALL' ? [] : starts, resume, groups, instructions: shared?.plan || [], clash: shared?.mode==='ta' ? shared.clash : '' };
     });
     return { day, w, dateWords: naDateWords(dateISO(lessonDate(w, day))), lessons };
   }
@@ -27480,6 +27958,7 @@ initPaperworkSection();
       if (l.groups) {
         out.push('   One shared opening, then each group:');
         l.groups.forEach(g => out.push('   ' + g.path + ': ' + g.first + ' ' + g.alone + ' ' + g.adult));
+        for(const action of l.instructions||[])out.push('   '+action);
         if (l.clash) out.push('   Watch for: ' + l.clash);
       } else out.push(l.starts.length ? '   Different start: ' + l.starts.join('; ') : '   Different start: nobody flagged.');
     });
@@ -28995,7 +29474,15 @@ initPaperworkSection();
   // Function declarations (not consts) so the next lesson box can use them while the page is still starting.
   function ragKey(){ return 'mbm_confidence_v1'; }
   function ragWord(v){ return ({ R: 'Red', A: 'Amber', G: 'Green' })[v] || ''; }
-  function ragActionList(){ return ['Recap at next Arrival', 'One-to-one check-in', 'Changed their level', 'Re-taught the step', 'Worked example with the TA']; }
+
+  function ragActionList(when, recorded){
+    const actions=['Recap at next Arrival', 'One-to-one check-in', 'Changed their level', 'Re-taught the step'];
+    const teacher='Worked example with the teacher', ta='Worked example with the TA';
+    actions.push(c2IsNoSecondAdult(when)?teacher:ta);
+    // Keep either previously chosen action visible, even after a staffing change.
+    if((recorded===teacher || recorded===ta) && !actions.includes(recorded))actions.push(recorded);
+    return actions;
+  }
   function ragRead(){ const r = read(ragKey(), null); return (r && r.lessons && typeof r.lessons === 'object' && !Array.isArray(r.lessons)) ? r : { version: 1, lessons: {} }; }
   // Keyed by the real lesson date, so a term code used again next year never mixes years.
   function ragId(s, eff){ return [dateISO(lessonDate(s.w, s.day)), s.p, eff].join('|'); }
@@ -29069,9 +29556,9 @@ initPaperworkSection();
     if (!reds.length) return null;
     return { prev, rec: rr, reds, ambers: Object.values(rr.rag).filter(v => v === 'A').length, when: (naDateWords(rr.iso) || rr.iso || '') + ' P' + rr.p };
   }
-  function ragActionPicker(onPick, current){
+  function ragActionPicker(onPick, current, when){
     const wrap = el('span', { class: 'rag-actions', role: 'group', 'aria-label': 'Action taken' });
-    ragActionList().forEach(a => {
+    ragActionList(when,current).forEach(a => {
       const b = el('button', { type: 'button', 'data-rag-action': a, 'aria-pressed': String(current === a) }, a);
       b.onclick = () => onPick(a);
       wrap.append(document.createTextNode(' '), b);
@@ -29113,7 +29600,7 @@ initPaperworkSection();
       inp.value = draft !== null ? draft : (rec.action || '');
       inp.addEventListener('input', () => { draft = inp.value; });
       const saveA = text => { draft = null; const ok = ragSetAction(id, text, ragBase(ctx.s, ctx.eff, ctx.code)); draw(ok ? (text ? '✓ Action saved.' : 'Action cleared.') : 'This device could not save that. Nothing changed.'); };
-      act.append(ragActionPicker(a => saveA(a), rec.action), el('br'), inp);
+      act.append(ragActionPicker(a => saveA(a), rec.action, ctx.s), el('br'), inp);
       const sb = el('button', { type: 'button', id: 'midRagSaveAction', class: 'primary', style: 'min-height:38px;margin-left:6px' }, 'Save action');
       sb.onclick = () => saveA(inp.value);
       act.append(sb);
@@ -29129,7 +29616,7 @@ initPaperworkSection();
   window.__mbmRag = { read: ragRead, id: ragId, setPupil: ragSetPupil, setAction: ragSetAction, prevFor: ragPrevFor, flagFor: ragFlagFor, actions: ragActionList, key: ragKey() };
   // Release 17: a plan for the adults actually in the room, for a lesson all three groups share.
   // Each group: first task, who can start alone, where an adult is needed. Clash and "Just me" come from that.
-  function arModel(slot, mode){
+  function arModel(slot, mode=c2IsNoSecondAdult(slot)?'solo':'ta'){
     const roster = buildRoster(), tallies = read(KEYS.tally, {}) || {};
     const tracker = ensureTrackerState(roster);
     const groups = PATHWAYS.map(path => {
@@ -29166,17 +29653,22 @@ initPaperworkSection();
   }
   function midAdults(panel, ctx){
     if (ctx.s.path !== 'ALL') { panel.append(el('p', {}, 'This is for lessons all three groups share.')); return; }
-    let mode = 'ta';
+    let mode = c2IsNoSecondAdult(ctx.s) ? 'solo' : 'ta';
     const draw = () => {
       const m = arModel(ctx.s, mode);
       panel.replaceChildren(el('h3', { style: 'margin:0' }, 'Adults in the room · ' + ctx.s.subject));
       const sw = el('div', { class: 'row', role: 'radiogroup', 'aria-label': 'Who is in the room' });
-      [['ta', 'Me and the TA'], ['solo', 'Just me']].forEach(([k, label]) => {
+      [['solo', 'Just me'], ['ta', 'With TA']].forEach(([k, label]) => {
         const b = el('button', { type: 'button', role: 'radio', 'aria-checked': String(mode === k), 'data-adults-mode': k }, label);
-        b.onclick = () => { mode = k; draw(); };
+        b.onclick = () => {
+          if(mode===k)return;
+          if(!previewOverride&&!c2SetNoSecondAdult(k==='solo',ctx.s))return;
+          mode=k;draw();
+          panel.querySelector('[data-adults-mode="'+k+'"]')?.focus({preventScroll:true});
+        };
         sw.append(b);
       });
-      panel.append(sw, el('p', {}, 'One shared opening, then:'));
+      panel.append(sw, el('p', {class:'hint'},previewOverride?'Timetable preview only.':'Applies to '+c2StaffDay(ctx.s)+'. Other dates stay as planned.'), el('p', {}, 'One shared opening, then:'));
       const ul = el('ul', { 'data-adults-groups': '' });
       m.groups.forEach(g => { const li = el('li', { 'data-adults-path': g.path }); li.append(el('b', {}, g.path + ': '), document.createTextNode(g.first + ' ' + g.alone + ' ' + g.adultLine)); ul.append(li); });
       panel.append(ul);
@@ -29188,6 +29680,12 @@ initPaperworkSection();
     draw();
   }
   $('midAdultsBtn')?.addEventListener('click', () => midOpen('adults', midAdults));
+  window.addEventListener('mbm-staffing-change',()=>{
+    const panel=$('midPanel');
+    if(panel&&!panel.hidden&&panel.dataset.mode==='adults'&&!previewOverride){
+      const ctx=midCtx();if(ctx)midAdults(panel,ctx);
+    }
+  });
 
   // Release 18: a pupil's choice comes back in the lesson where it matters, then they say if it helped.
   function vcRead(){ const r = read('mbm_voice_carry_v1', null); return (r && Array.isArray(r.items)) ? r : { version: 1, items: [] }; }
@@ -45845,7 +46343,7 @@ initPaperworkSection();
     const task=startContent(code,startDNA,{});
     const demo={...task,n:1,pupilNum:1,displayLabel:'Pupil 1',anonLabel:'Pupil 1',lessonTitle:task.title||(code===startLesson?'From chromosome to gene to base':'Match DNA structures to their functions'),subj:'Science',w:5,day:slot.day,p:2,
       subject:'Science',code:startDNA,targetCode:code,group:'LAUNCH',grp:'LAUNCH',paper:'White',uKey:'demo',sitting:'demo',iso:'',sourceKeys:[],demo:true,publicPath:'SUMMIT',stage:0};
-    return {slot,demo:true,boardCode:code,rows:[demo],title:demo.lessonTitle,activeCount:4,shared:false,solo:false};
+    return {slot,demo:true,boardCode:code,rows:[demo],title:demo.lessonTitle,activeCount:4,shared:false,solo:true};
   }
   function startRunsAgain(f, memo){
     const key=f.path+'|'+f.subj;
@@ -46523,7 +47021,7 @@ initPaperworkSection();
     });
   }
 
-  let startChoices=new Set(),startPlanNow=null,startUndo=null,startResultDemo='',startPaused=false,startOnly=false;
+  let startChoices=new Set(),startPlanNow=null,startUndo=null,startResultDemo='',startPaused=false,startOnly=null;
   function startStatus(message){
     const node=$('aaaArrivalStatus');if(node)node.textContent=message||'';
   }
@@ -46623,7 +47121,7 @@ initPaperworkSection();
     return out;
   }
   function startPickSlot(sl){
-    arrivalStudioCtx.w=sl?.w||0;arrivalStudioCtx.day=sl?.day||'';arrivalStudioCtx.p=sl?.p||0;
+    startOnly=null;arrivalStudioCtx.w=sl?.w||0;arrivalStudioCtx.day=sl?.day||'';arrivalStudioCtx.p=sl?.p||0;
     $('startSlot').value=sl?startSlotId(sl):'';
     let stage=0;
     if(sl&&currentActiveSlot()?.current&&startSlotId(currentActiveSlot().slot)===startSlotId(sl)){
@@ -46638,7 +47136,7 @@ initPaperworkSection();
     const stage=+$('startStage').value,mount=$('aaaArrivalPreviewMount'),summary=$('startSummary');
     startChoices.clear();mount.replaceChildren();summary.replaceChildren();startStatus('');
     const plan=startPlanNow=!ctx.p&&!demo?{rows:[],slot:null,title:'Choose a timetabled lesson'}:startPlan(ctx);
-    const solo=startOnly||plan.solo, show=!!plan.slot;
+    const solo=(demo||previewOverride)?(startOnly??plan.solo??true):c2IsNoSecondAdult(plan.slot||new Date()), show=!!plan.slot;
     startRecurring(plan.slot);
     $('startExamples').hidden=!demo;
     $('startFields').hidden=demo;$('startBoardRow').hidden=!show;
@@ -46652,6 +47150,9 @@ initPaperworkSection();
     $('aaaArrivalAnonBtn').textContent=anon?'Pupil numbers':'Local labels';
     $('aaaArrivalAnonBtn').disabled=isPrivacyShieldActive();
     $('startSolo').setAttribute('aria-pressed',String(!!solo));
+    $('startSolo').disabled=!show;
+    $('startSolo').textContent=c2StaffLabel(solo)+' · '+(solo?'Use a TA':'Teach alone');
+    $('startSolo').title=demo||previewOverride?'Preview only':'Staffing for '+c2StaffDay(plan.slot);
     const head=el('div',{class:'st-heading'});
     head.append(el('small',{},demo?'EXAMPLE  /  FICTIONAL PUPIL  /  NOTHING SAVED':show?'STAFF VIEW  /  '+(stage===0?'ARRIVAL · UP TO 5 MIN':startLabels[stage].toUpperCase()):'STAFF VIEW'));
     head.append(el('h3',{},plan.title));
@@ -46664,7 +47165,9 @@ initPaperworkSection();
       !plan.rows.length?(plan.repeats?'Use the class repeat. Offer a fresh example to anyone who has already done it.':'Use the usual lesson. No extra starter or printing needed.'):
       plan.shared?'Use one shared example. Check the pupils separately during normal work.':
       'Use the class starter. Give the short prompt below quietly. No extra printing needed.';
-    head.append(el('p',{},one));summary.append(head);
+    head.append(el('p',{},one));
+    if(show&&!plan.offWeek&&!startPaused)head.append(el('p',{class:'hint'},(demo||previewOverride?'Preview':c2StaffDay(plan.slot))+' · '+c2StaffLabel(solo)+' · '+c2StaffPrompt(solo,plan.slot.subject,boardCode)));
+    summary.append(head);
     $('startBoard').onclick=()=>startOpenBoard(dna,stage,boardCode);
     $('startExtra').hidden=true;
     if(plan.offWeek){
@@ -46739,7 +47242,7 @@ initPaperworkSection();
     for(const s of slots)sel.add(new Option('W'+s.w+' · '+s.day+' P'+s.p+' · '+s.subject+' · '+s.path,startSlotId(s)));
     const pick=$('startStage');pick.replaceChildren(...startLabels.map((l,i)=>new Option(l,String(i))));
     arrivalStudioCtx={w:0,day:'',p:0,source:opts.source||'both',anon:true,demo:!!opts.demo,fromW:+opts.w||0,fromDay:opts.day||''};
-    startOnly=false;
+    startOnly=null;
     const origin=isEod?{w:+opts.w,day:opts.day,p:99}:null;
     let selected=startDefaultSlot(opts);
     if(isEod&&origin.w&&DAYS.includes(origin.day)){
@@ -46768,8 +47271,26 @@ initPaperworkSection();
   $('startSlot').onchange=e=>{startPickSlot(startSlots().find(s=>startSlotId(s)===e.target.value));renderArrivalCatchupModal();};
   $('startStage').onchange=renderArrivalCatchupModal;
   $('startUsual').onclick=()=>{startPaused=!startPaused;renderArrivalCatchupModal();};
-  $('startSolo').onclick=()=>{startOnly=!startOnly;renderArrivalCatchupModal();};
-  $('startExample').onclick=()=>{arrivalStudioCtx.demo=!arrivalStudioCtx.demo;$('startExamplePick').value=startLesson;startPaused=false;startResultDemo='';$('startStage').value='0';renderArrivalCatchupModal();};
+  function startRefreshStaff(){
+    const keep=new Set(startChoices);
+    renderArrivalCatchupModal();
+    if(!keep.size)return;
+    for(const box of $('aaaArrivalPreviewMount').querySelectorAll('section[data-arrival-ukey]')){
+      const row=startPlanNow.rows.find(s=>s.uKey===box.dataset.arrivalUkey);
+      const input=box.querySelector('label.st-select input');
+      if(row&&input&&keep.has(row.sitting+'|'+row.uKey+'|'+row.targetCode)){input.checked=true;input.onchange()}
+    }
+  }
+  $('startSolo').onclick=()=>{
+    if(!startPlanNow?.slot)return;
+    const next=$('startSolo').getAttribute('aria-pressed')!=='true';
+    if(arrivalStudioCtx.demo||previewOverride){startOnly=next;startRefreshStaff();return}
+    c2SetNoSecondAdult(next,startPlanNow.slot);
+  };
+  window.addEventListener('mbm-staffing-change',()=>{
+    if($('aaaArrivalCatchupDialog')?.open&&!arrivalStudioCtx?.demo&&!previewOverride)startRefreshStaff();
+  });
+  $('startExample').onclick=()=>{startOnly=null;arrivalStudioCtx.demo=!arrivalStudioCtx.demo;$('startExamplePick').value=startLesson;startPaused=false;startResultDemo='';$('startStage').value='0';renderArrivalCatchupModal();};
   $('startRefresh').onclick=renderArrivalCatchupModal;
   $('aaaArrivalCatchupDialog').addEventListener('close',()=>renderAll());
   $('startHereNow').onclick=()=>openArrivalCatchupModal();
@@ -53883,9 +54404,14 @@ function mountLessonTeam(real){
     const row=block(body,'lt-split lt-stack');
     el(row,'h3',open.length?'Who’s checking?':v.slotEvents.length?'What you saw':'Choose a check');
     const controls=line(row);
+    if(!s.past&&!db.demo&&!previewOverride){
+      button(controls,s.solo?'With TA · '+c2StaffDay(s.iso):'Just me · '+c2StaffDay(s.iso),()=>{
+        if(c2SetNoSecondAdult(!s.solo,s.iso))show('Checks',c2StaffLabel(!s.solo)+' · '+c2StaffDay(s.iso)+'. Existing checks stay assigned.');
+      });
+    }
     if(!s.past&&!s.solo)button(controls,v.solo?'TA is back':'TA away',()=>{api.solo(slot,!v.solo);show('Checks',v.solo?'TA checks restored. Issue a fresh card if needed.':'TA checks paused. You can pass one to the teacher.');});
     if(!db.demo)button(controls,'Start here',()=>{dlg.close();db.opening(s);});
-    if(v.solo)note(body,'Teaching solo · TA checks are held. Nothing is reassigned automatically.');
+    if(v.solo)note(body,'Teaching solo · TA checks are held. Nothing is reassigned automatically.'+(!s.solo?' A separate pause is set for this lesson.':''));
     if(db.demo&&open.length&&!v.slotEvents.length)note(body,'Try “After a prompt”, then plan the same skill in ICT.');
     if(open.length){
       const grid=block(body,'lt-grid');for(const a of open)active(grid,a,v);
@@ -54075,7 +54601,10 @@ function lessonTeamStore(){
     const held=c2HeldPupilsSet(now,t,tracker,roster), soloByDay=new Map();
     for(const s of startSlots()){
       const dt=lessonDate(s.w,s.day),iso=dateISO(dt);
-      if(!soloByDay.has(iso))soloByDay.set(iso,c2IsNoSecondAdult(dt));
+      if(!soloByDay.has(iso)){
+        const prior=c2StaffChoice(mbmReadCached(KEYS.lessonToday,null),iso);
+        soloByDay.set(iso,prior??(iso>=today));
+      }
       for(const path of s.path==='ALL'?PATHWAYS:[s.path]){
         const group=roster.groups[path]||[];if(!group.length)continue;
         const info=c1SlotTaughtInfo(s,path,q,t);
@@ -54466,6 +54995,12 @@ function mountMorningBrief(live){
     if(model.school.length&&!model.preview)button(ds,db.demo?'Change register':'Check register',()=>{
       if(db.demo)navigate('register');else review('aaaTriangulationDialog',db.attendance);
     },'m-primary','shared');
+    if(!db.demo&&!model.preview&&model.school.length){
+      const alone=c2IsNoSecondAdult(iso);
+      button(ds,c2StaffLabel(alone)+' · '+(alone?'Use a TA':'Teach alone'),()=>{
+        if(c2SetNoSecondAdult(!alone,iso))rebuild(c2StaffLabel(!alone)+' · '+c2StaffDay(iso));
+      },'m-btn','shared');
+    }
     if(!db.demo)button(ds,'Choose date',()=>navigate('dates'),model.school.length?'m-btn':'m-primary','calendar');
     if(db.demo||model.school.length)button(ds,'Lesson notes',()=>navigate('log'),'m-btn','voice');
     q('Foot').textContent=db.demo?'Fictional pupils · Try marking Pupil 2 away. Reset or close to clear the example.':
@@ -57555,7 +58090,13 @@ function fwCodeInfo(code){
   const subject=parts.find(x=>!plPaths.includes(x));
   return {code,path,subj:({ART:'Creative Arts',HUM:'Humanities',CAREERS:'Careers',COMMUNITY:'Community',DT:'D&T',SCI:'Science',VOC:'Vocational'})[subject]||subject};
 }
-function fwLesson(s,model,rows,reviewed,note){
+function fwClassroomSupport(s, text, practice){
+  // Standalone practice copies have no school staffing store.
+  if(practice || typeof c2IsNoSecondAdult !== 'function' || typeof c2StaffPrompt !== 'function')return text;
+  const solo=c2IsNoSecondAdult(s.iso);
+  return (solo?'No TA':'With TA')+' · '+c2StaffPrompt(solo,s.subj,s.code)+' '+text;
+}
+function fwLesson(s,model,rows,reviewed,note,practice=false){
   const k=moKnowledge(s.code),t=fwTeaching(s.code);
   const task=model?.task||adFindTask(s,adaptiveTasks());
   const first=task.rounds[0],specific=!!t;
@@ -57619,7 +58160,7 @@ function fwLesson(s,model,rows,reviewed,note){
     ['Evidence',t?.evidence||'Record what the pupil showed and any help used. Leave an unseen response open.'],
     ['Key vocabulary',t?.vocab||''],
     ['Resources',t?.resources||'Book and lesson example'],
-    ['Classroom support',model?.pending?'Check the earlier result first.':(model?.hint||'Allow thinking time. Invite a volunteer or accept a private response.')+' If several need a clue, model one step together.']
+    ['Classroom support',fwClassroomSupport(s,model?.pending?'Check the earlier result first.':(model?.hint||'Allow thinking time. Invite a volunteer or accept a private response.')+' If several need a clue, model one step together.',practice)]
   ];
   return {id:pfStamp([key,s.code,s.subj,s.path]),day:s.day,iso:s.iso,period:s.p,subj:s.subj,path:s.path,code:s.code,title,status:when,details:detail,fields,
     sitting:key,manual:!model,follow:due.map(r=>r.id),pending:!!model?.pending,reviewed:checks.map(c=>c.id)};
@@ -57636,10 +58177,10 @@ function fwWeek(db,store,date,extra,blank=false){
       if(previous&&!approved.has(previous))approved.set(previous,pfOutput(pfBuild(env,previous).cases));
       const reviews=(approved.get(previous)||[]).filter(c=>c.path===s.path&&c.subj===s.subj);
       const pin=moPinState(db,store,s);
-      lessons.push(fwLesson(s,v,rows,reviews,pin));
+      lessons.push(fwLesson(s,v,rows,reviews,pin,db.demo));
     }
   }
-  for(const item of extra)lessons.push(item.scheme?scManual(item):fwLesson(item,null,[],[],null));
+  for(const item of extra)lessons.push(item.scheme?scManual(item,db.demo):fwLesson(item,null,[],[],null,db.demo));
   lessons.sort((a,b)=>a.iso.localeCompare(b.iso)||a.period-b.period||a.path.localeCompare(b.path));
   const days=dayList.map((iso,i)=>{
     const slots=lessons.filter(l=>l.iso===iso),todo=slots.filter(l=>l.follow.length&&!l.pending);
@@ -57846,7 +58387,7 @@ function scPack(obj){
   }
   return {books,rows,index,progress};
 }
-function scManual(s){
+function scManual(s,practice=false){
   const r=s.scheme,goal=r.outcome;
   const fields=[
     ['Outcome',goal],['Arrival','Point to or say one thing you recognise in today’s example.'],
@@ -57855,7 +58396,7 @@ function scManual(s){
     ['Adaptive check','What did you do first? Show how you would start on a new example.'],
     ['Pupil support','Offer a choice of two starting points. Remove the clue for the next try.'],
     ['Evidence','Keep one example and record which step the pupil showed and what help they used.'],
-    ['Key vocabulary',''],['Resources',''],['Classroom support','Allow time to point, demonstrate or speak.']
+    ['Key vocabulary',''],['Resources',''],['Classroom support',typeof fwClassroomSupport==='function'?fwClassroomSupport(s,'Allow time to point, demonstrate or speak.',practice):'Allow time to point, demonstrate or speak.']
   ];
   return {id:pfStamp([s.sitting,s.code,s.subj,s.path]),sitting:s.sitting,iso:s.iso,day:s.day,period:s.p,subj:s.subj,path:s.path,code:s.code,title:s.subj+' · '+scCaption(r),manual:true,pending:false,schemeOnly:true,follow:[],reviewed:[],details:['Outcome from the scheme. Edit the general activity prompts to fit this lesson.'],status:'Draft from scheme',fields};
 }
@@ -59332,6 +59873,24 @@ function extPrint(page,ctx){
     const grid=el(page,'fw-grid'),rail=el(grid,'fw-side');
     const block=el(rail,'pf-box fw-rail'),line=row(block,'pf-split');h(line,fwDayNames[fw.day]);
     const list=plan.lessons.filter(l=>l.day===fwDayNames[fw.day]);
+    // Only a live private timetable can change staffing. Keep examples and previews isolated.
+    const dayISO=fwPlus(fw.iso,fw.day);
+    if(list.length&&school&&db===school&&!db.demo&&!plan.demo&&!(sc.active&&sc.practice)&&
+        typeof c2SetNoSecondAdult==='function'&&typeof c2IsNoSecondAdult==='function'&&
+        !(typeof previewOverride!=='undefined'&&previewOverride)&&dayISO>=today){
+      const solo=c2IsNoSecondAdult(dayISO);
+      const staffing=sel(line,'Staffing for '+fwDate(dayISO),[['solo','No TA'],['ta','With TA']],solo?'solo':'ta',choice=>{
+        if(!fwSafe(state)||db!==school||fwPlus(fw.iso,fw.day)!==dayISO||dayISO<dateISO(new Date())||
+           (typeof previewOverride!=='undefined'&&previewOverride)||sc.active&&sc.practice)return draw();
+        if(!c2SetNoSecondAdult(choice==='solo',dayISO)){
+          staffing.value=c2IsNoSecondAdult(dayISO)?'solo':'ta';
+          say('The staffing change could not be saved. Your plan edits are still here.',true);return;
+        }
+        // Rebuild only generated fields. fwSync retains text edited in this draft.
+        fwSync();draw();say(fwDate(dayISO)+' · '+(choice==='solo'?'No TA':'With TA')+'. Check any support text you edited.');
+      });
+      staffing.dataset.fwStaff=dayISO;
+    }
     const selected=list.find(l=>l.id===fw.chosen)||list[0];fw.chosen=selected?.id||'';
     const menu=el(block,'fw-choices');
     for(const item of list){
@@ -60701,7 +61260,7 @@ function pfSchoolRead(db){
   var IS_MY_TOOLS = true;
   var PAGE_FILE = "My_tools.html";
   var TIP_STORE_KEY = 'mbm_hover_tips_v1';
-  var TIPS_MAP = {"tabBtnNow": ["Now workspace", "Shows your current lesson, period strip, room brief, and quick mid-lesson actions."], "tabBtnDay": ["Day routines", "Morning check-in, end-of-day pack, tomorrow prep, past days, and School Cloud."], "tabBtnAid": ["Pupil aids", "Projector-safe classroom board, timers, and printable Card A–E desk scaffolds."], "tabBtnTools": ["All tools & sync", "Opens every tool tile, offline sync hub, safe backups, Drive folders, and settings."], "jumpPaperworkBtn": ["Paperwork drawer", "Jumps straight to weekly planning sheets and IEDP target wording."], "jumpSchoolCloudBtn": ["School Cloud folder", "Opens your linked local/Drive folder viewer to browse, search, and preview files."], "headerLiveSyncBtn": ["Sync across devices", "Pulls the newest backup from your linked Drive folder and pushes any edits from this device."], "headerLockShieldBtn": ["Privacy Shield", "Instantly hides all pupil names as Pupil 1, Pupil 2… for shared desks or projectors."], "openCmdPaletteBtn": ["Quick Jump (Ctrl+K)", "Search and jump straight to any tool, report, graph, or pupil screen from the keyboard."], "openBoardBtn": ["Classroom Board", "Opens a projector-safe board view with timers and prompts — never shows private names."], "showTags": ["Pupil label display", "Choose whether pupils appear as Initials, First names, or Pupil Numbers on screen."], "mbmOpenGuideBtn": ["Inbuilt Guide (?)", "Opens step-by-step instructions for daily flow, 3-device sync, privacy shield, and every tool."], "mbmToggleTipsBtn": ["Hover explanations", "Turns these helpful hover explanations on or off (saved on this device)."], "mbmAutoResumeSyncBtn": ["Load Latest Backup & Resume Sync", "Unlocks your linked sync folder in one click and loads whichever backup is newest across your devices."], "mbmAutoResumeDismissBtn": ["Hide for now", "Dismisses this reminder until next time you reload (you can still click Sync in the top bar anytime)."], "aaaNextUpOpenBtn": ["Open lesson", "Opens the current or next scheduled lesson page ready to teach."], "aaaNextUpPrintBtn": ["Print lesson packs", "Opens the print pack options for this lesson's pupil sheets."], "aaaNextUpBriefBtn": ["Room brief", "Opens the Room brief showing who is in, adaptations, and watch-skills for this lesson."], "midJoinBtn": ["Join us here", "Generates a quick re-entry line or slip for a pupil arriving partway through the lesson."], "midShortBtn": ["Minutes left", "Shows pacing prompts to wrap up cleanly with the minutes remaining."], "midWordBtn": ["Keep that wording", "Saves a great pupil quote or teacher wording straight into your wording bank."], "midHingeBtn": ["Hinge question", "Shows a quick whole-class check question to test understanding before moving on."], "midAdultsBtn": ["Adults in the room", "Opens the TA / second-adult view showing focus pupils and prompt lines."], "midTallyBtn": ["Quick tally", "Opens fast exit-tally buttons for this lesson right inside the Now view."], "aaaNextUpRegBtn": ["Show register", "Expands the Morning list and register panel to check who is in or out today."], "aaaTuckMorningBtn": ["Tuck / expand morning banner", "Collapses or expands the Start my day panel to give you more vertical room."], "c2NoSecondAdultBtn": ["No second adult toggle", "Switches Part 2 prompts between solo-teacher mode and two-adult mode."], "c2LoadManifestBtn": ["Load manifest (.json)", "Loads an evening lesson manifest JSON file so packs and PDFs appear in your morning list."], "c2PickFolderBtn": ["Open set folder", "Links the local lesson folder containing today's printable PDF packs."], "c2CheckPdfsBtn": ["Check PDFs", "Checks that every lesson pack listed in today's manifest has its matching PDF ready."], "aaaLinkDriveBtn": ["Link Drive folder", "Links your Drive Tools folder on this PC for automatic live backup sync."], "aaaAutoManifestBtn": ["Auto-load manifest", "Reads the latest lesson manifest automatically from your linked Drive folder."], "c2ClearManifestBtn": ["Clear manifest", "Clears the currently loaded morning manifest from this screen."], "aaaOpenRegPortalBtn": ["Open Registers tab", "Opens or focuses your saved Registers By Date browser link on this PC."], "aaaSetRegPortalInlineBtn": ["Save Registers URL", "Stores your school's Registers By Date link on this PC only (never synced or uploaded)."], "aaaPasteReg940Btn": ["Paste & Verify Register", "Reads copied register cells from your clipboard (Ctrl+A, Ctrl+C, then click here or Ctrl+V) to update attendance."], "aaaQuickRoll940Btn": ["Quick Roll & P1–P6", "Opens visual roll call and period-by-period attendance tags for today."], "aaaLoadRegFileBtn": ["Load saved register file", "Imports a saved register webpage (.html) or spreadsheet (.csv / .xlsx)."], "aaaWatchRegFolderBtn": ["Watch Downloads folder", "Watches your Downloads folder every 20 seconds to pick up newly saved register files."], "aaaOpenTriangulatorBtn": ["Triangulate Dates", "Cross-checks previous days across AM/PM marks, tallies, and catch-ups to spot missed work."], "aaaOpenReturningSlipsBtn": ["Returning Today slips", "Creates 5-minute arrival catch-up slips for pupils confirmed IN today who missed earlier lessons."], "aaaShowFirstRunBtn": ["First-run setup checklist", "Shows the quick first-time setup banner with key shortcuts."], "toggleAllInOneLayoutBtn": ["Switch layout mode", "Toggles between the tidy 4-tab view and showing every workspace section on one long page."], "copySyncCodeBtn": ["Copy sync code", "Copies a compact offline sync code (Pupil N codes only) you can paste into another device."], "toggleSyncQrBtn": ["Show sync QR", "Displays a scannable QR code to move today's tallies offline between phone and laptop."], "applySyncCodeBtn": ["Apply sync code", "Applies a pasted MBM1-... sync code from your other device."], "exportSafeBackupBtn": ["Save safe backup (.json)", "Downloads a full backup of tallies, catch-ups, targets, and settings using Pupil N codes only."], "importSafeBackupLabel": ["Restore backup (.json)", "Loads a previously saved safe backup JSON file onto this device."], "aaaSaveVaultNowBtn": ["Save vault snapshot", "Creates a local safety snapshot inside this browser so you can undo changes anytime."], "aaaRestoreLatestVaultBtn": ["Restore last snapshot", "Rolls back to your most recent automatic local vault snapshot."], "aaaRequestPersistBtn": ["Lock browser storage", "Asks the browser not to auto-clear your saved class data when disk space gets low."], "aaaRestoreSelectedVaultBtn": ["Restore chosen day", "Restores your class data from the selected earlier daily snapshot."], "saveQuickReqBtn": ["Save request (.txt)", "Saves a plain-text request file (auto-scrubbed to Pupil N) ready for your _INBOX folder."], "aaaSavePassphraseBtn": ["Enable sync encryption", "Encrypts synced JSON backups with AES-256-GCM using a passphrase stored only on this device."], "aaaClearPassphraseBtn": ["Clear passphrase", "Removes the encryption passphrase from this device."], "aaaSaveShieldPinBtn": ["Set unshield PIN", "Requires a 4–8 digit PIN before anyone can unhide pupil names on a shared desk."], "aaaClearShieldPinBtn": ["Remove unshield PIN", "Clears the optional privacy-shield unlock PIN."], "graphsTileLink": ["Visual graphs & trends", "Opens interactive print-ready attainment, attendance, and effort graphs by pupil, group, or class."], "matrixTileLink": ["Attainment & effort matrix", "Whole-class RAG mastery heatmap, 1–4 effort log, checkpoint scores, and Excel (.xlsx) export."], "pupil360TileLink": ["Pupil 360° console", "One-screen view of each pupil's evidence freshness, SMART IEDP targets, and interventions."], "qaPackTileLink": ["Leadership & QA pack", "Anonymised group equity, IEDP currency, and barrier audit ready for moderation or SLT."], "weeklyReportsTileLink": ["Weekly pupil reports", "Generates printable one-page pupil reports with graphs, effort, IEDP, and attendance."], "termReviewTileLink": ["Half-term APDR pack", "Weeks 1–7 trajectory bars, IEDP sign-offs, and review paragraphs per pupil."], "postcardsTileLink": ["Good news postcards", "4-per-A4 praise slips, parent call scripts, and family contact tracker."], "reportStudioTileLink": ["Report Prompt Studio", "Privacy-safe report drafting with offline local name/pronoun re-stitching to Word (.docx)."], "storySheetTileLink": ["What Works Story Sheet", "One-click Annual Review / Parents' Evening story sheet with Word (.docx) export."], "visualiserTileLink": ["USB Visualiser & Doc Cam", "Zero-driver webcam/document camera viewer with rotate, zoom, freeze-frame, and ink drawing."], "cockpitTileLink": ["Morning Desk Cockpit", "Creates a Windows launcher script (.bat) to open your morning teaching tabs and folders."], "schoolCloudTileLink": ["School Cloud folder", "Browse, search, and preview files from your linked local/Drive folder inside My tools."], "tomorrowTile": ["Tomorrow pack folder", "Opens your _OUTBOX / Tomorrow Drive folder (or searches Drive until you save its direct link)."], "openKey": ["Pupil key", "Edit your private Pupil 1–20 initials and names stored strictly on this device."], "openSettings": ["Capture settings", "Adjust class group, display mode, and backup options for Quick capture."], "openCustomQr": ["QR Board", "Shows a scannable QR code to share catch-up sheets or transfer data offline."], "tab-add": ["Add a lesson", "Log a completed lesson and exit outcomes in under a minute."], "tab-sheet": ["My sheet", "View, filter, and print your saved class record table."], "mbmTopBtn": ["Back to top", "Scrolls smoothly back to the top header bar."], "mbmFloatAiBtn": ["AI Copilot (Alt+I)", "Opens the live Claude & Gemini classroom copilot drawer without leaving your screen."], "openAiCopilotBtn": ["AI Copilot (Alt+I)", "Opens the slide-over Claude & Gemini copilot pre-loaded with your live lesson, register, and Pupil N data (zero real names sent)."], "mbmFloatGuideBtn": ["Open Guide", "Opens the inbuilt offline instructions and cheat sheet."]};
+  var TIPS_MAP = {"tabBtnNow": ["Now workspace", "Shows your current lesson, period strip, room brief, and quick mid-lesson actions."], "tabBtnDay": ["Day routines", "Morning check-in, end-of-day pack, tomorrow prep, past days, and School Cloud."], "tabBtnAid": ["Pupil aids", "Projector-safe classroom board, timers, and printable Card A–E desk scaffolds."], "tabBtnTools": ["All tools & sync", "Opens every tool tile, offline sync hub, safe backups, Drive folders, and settings."], "jumpPaperworkBtn": ["Paperwork drawer", "Jumps straight to weekly planning sheets and IEDP target wording."], "jumpSchoolCloudBtn": ["School Cloud folder", "Opens your linked local/Drive folder viewer to browse, search, and preview files."], "headerLiveSyncBtn": ["Sync across devices", "Pulls the newest backup from your linked Drive folder and pushes any edits from this device."], "headerLockShieldBtn": ["Privacy Shield", "Instantly hides all pupil names as Pupil 1, Pupil 2… for shared desks or projectors."], "openCmdPaletteBtn": ["Quick Jump (Ctrl+K)", "Search and jump straight to any tool, report, graph, or pupil screen from the keyboard."], "openBoardBtn": ["Classroom Board", "Opens a projector-safe board view with timers and prompts — never shows private names."], "showTags": ["Pupil label display", "Choose whether pupils appear as Initials, First names, or Pupil Numbers on screen."], "mbmOpenGuideBtn": ["Inbuilt Guide (?)", "Opens step-by-step instructions for daily flow, 3-device sync, privacy shield, and every tool."], "mbmToggleTipsBtn": ["Hover explanations", "Turns these helpful hover explanations on or off (saved on this device)."], "mbmAutoResumeSyncBtn": ["Load Latest Backup & Resume Sync", "Unlocks your linked sync folder in one click and loads whichever backup is newest across your devices."], "mbmAutoResumeDismissBtn": ["Hide for now", "Dismisses this reminder until next time you reload (you can still click Sync in the top bar anytime)."], "aaaNextUpOpenBtn": ["Open lesson", "Opens the current or next scheduled lesson page ready to teach."], "aaaNextUpPrintBtn": ["Print lesson packs", "Opens the print pack options for this lesson's pupil sheets."], "aaaNextUpBriefBtn": ["Room brief", "Opens the Room brief showing who is in, adaptations, and watch-skills for this lesson."], "midJoinBtn": ["Join us here", "Generates a quick re-entry line or slip for a pupil arriving partway through the lesson."], "midShortBtn": ["Minutes left", "Shows pacing prompts to wrap up cleanly with the minutes remaining."], "midWordBtn": ["Keep that wording", "Saves a great pupil quote or teacher wording straight into your wording bank."], "midHingeBtn": ["Hinge question", "Shows a quick whole-class check question to test understanding before moving on."], "midAdultsBtn": ["Adults in the room", "Opens the TA / second-adult view showing focus pupils and prompt lines."], "midTallyBtn": ["Quick tally", "Opens fast exit-tally buttons for this lesson right inside the Now view."], "aaaNextUpRegBtn": ["Show register", "Expands the Morning list and register panel to check who is in or out today."], "aaaTuckMorningBtn": ["Tuck / expand morning banner", "Collapses or expands the Start my day panel to give you more vertical room."], "c2NoSecondAdultBtn": ["Staffing for today", "Choose Just me or With TA for today. This changes staff guidance and the number of first checks."], "c2LoadManifestBtn": ["Load manifest (.json)", "Loads an evening lesson manifest JSON file so packs and PDFs appear in your morning list."], "c2PickFolderBtn": ["Open set folder", "Links the local lesson folder containing today's printable PDF packs."], "c2CheckPdfsBtn": ["Check PDFs", "Checks that every lesson pack listed in today's manifest has its matching PDF ready."], "aaaLinkDriveBtn": ["Link Drive folder", "Links your Drive Tools folder on this PC for automatic live backup sync."], "aaaAutoManifestBtn": ["Auto-load manifest", "Reads the latest lesson manifest automatically from your linked Drive folder."], "c2ClearManifestBtn": ["Clear manifest", "Clears the currently loaded morning manifest from this screen."], "aaaOpenRegPortalBtn": ["Open Registers tab", "Opens or focuses your saved Registers By Date browser link on this PC."], "aaaSetRegPortalInlineBtn": ["Save Registers URL", "Stores your school's Registers By Date link on this PC only (never synced or uploaded)."], "aaaPasteReg940Btn": ["Paste & Verify Register", "Reads copied register cells from your clipboard (Ctrl+A, Ctrl+C, then click here or Ctrl+V) to update attendance."], "aaaQuickRoll940Btn": ["Quick Roll & P1–P6", "Opens visual roll call and period-by-period attendance tags for today."], "aaaLoadRegFileBtn": ["Load saved register file", "Imports a saved register webpage (.html) or spreadsheet (.csv / .xlsx)."], "aaaWatchRegFolderBtn": ["Watch Downloads folder", "Watches your Downloads folder every 20 seconds to pick up newly saved register files."], "aaaOpenTriangulatorBtn": ["Triangulate Dates", "Cross-checks previous days across AM/PM marks, tallies, and catch-ups to spot missed work."], "aaaOpenReturningSlipsBtn": ["Returning Today slips", "Creates 5-minute arrival catch-up slips for pupils confirmed IN today who missed earlier lessons."], "aaaShowFirstRunBtn": ["First-run setup checklist", "Shows the quick first-time setup banner with key shortcuts."], "toggleAllInOneLayoutBtn": ["Switch layout mode", "Toggles between the tidy 4-tab view and showing every workspace section on one long page."], "copySyncCodeBtn": ["Copy sync code", "Copies a compact offline sync code (Pupil N codes only) you can paste into another device."], "toggleSyncQrBtn": ["Show sync QR", "Displays a scannable QR code to move today's tallies offline between phone and laptop."], "applySyncCodeBtn": ["Apply sync code", "Applies a pasted MBM1-... sync code from your other device."], "exportSafeBackupBtn": ["Save safe backup (.json)", "Downloads a full backup of tallies, catch-ups, targets, and settings using Pupil N codes only."], "importSafeBackupLabel": ["Restore backup (.json)", "Loads a previously saved safe backup JSON file onto this device."], "aaaSaveVaultNowBtn": ["Save vault snapshot", "Creates a local safety snapshot inside this browser so you can undo changes anytime."], "aaaRestoreLatestVaultBtn": ["Restore last snapshot", "Rolls back to your most recent automatic local vault snapshot."], "aaaRequestPersistBtn": ["Lock browser storage", "Asks the browser not to auto-clear your saved class data when disk space gets low."], "aaaRestoreSelectedVaultBtn": ["Restore chosen day", "Restores your class data from the selected earlier daily snapshot."], "saveQuickReqBtn": ["Save request (.txt)", "Saves a plain-text request file (auto-scrubbed to Pupil N) ready for your _INBOX folder."], "aaaSavePassphraseBtn": ["Enable sync encryption", "Encrypts synced JSON backups with AES-256-GCM using a passphrase stored only on this device."], "aaaClearPassphraseBtn": ["Clear passphrase", "Removes the encryption passphrase from this device."], "aaaSaveShieldPinBtn": ["Set unshield PIN", "Requires a 4–8 digit PIN before anyone can unhide pupil names on a shared desk."], "aaaClearShieldPinBtn": ["Remove unshield PIN", "Clears the optional privacy-shield unlock PIN."], "graphsTileLink": ["Visual graphs & trends", "Opens interactive print-ready attainment, attendance, and effort graphs by pupil, group, or class."], "matrixTileLink": ["Attainment & effort matrix", "Whole-class RAG mastery heatmap, 1–4 effort log, checkpoint scores, and Excel (.xlsx) export."], "pupil360TileLink": ["Pupil 360° console", "One-screen view of each pupil's evidence freshness, SMART IEDP targets, and interventions."], "qaPackTileLink": ["Leadership & QA pack", "Anonymised group equity, IEDP currency, and barrier audit ready for moderation or SLT."], "weeklyReportsTileLink": ["Weekly pupil reports", "Generates printable one-page pupil reports with graphs, effort, IEDP, and attendance."], "termReviewTileLink": ["Half-term APDR pack", "Weeks 1–7 trajectory bars, IEDP sign-offs, and review paragraphs per pupil."], "postcardsTileLink": ["Good news postcards", "4-per-A4 praise slips, parent call scripts, and family contact tracker."], "reportStudioTileLink": ["Report Prompt Studio", "Privacy-safe report drafting with offline local name/pronoun re-stitching to Word (.docx)."], "storySheetTileLink": ["What Works Story Sheet", "One-click Annual Review / Parents' Evening story sheet with Word (.docx) export."], "visualiserTileLink": ["USB Visualiser & Doc Cam", "Zero-driver webcam/document camera viewer with rotate, zoom, freeze-frame, and ink drawing."], "cockpitTileLink": ["Morning Desk Cockpit", "Creates a Windows launcher script (.bat) to open your morning teaching tabs and folders."], "schoolCloudTileLink": ["School Cloud folder", "Browse, search, and preview files from your linked local/Drive folder inside My tools."], "tomorrowTile": ["Tomorrow pack folder", "Opens your _OUTBOX / Tomorrow Drive folder (or searches Drive until you save its direct link)."], "openKey": ["Pupil key", "Edit your private Pupil 1–20 initials and names stored strictly on this device."], "openSettings": ["Capture settings", "Adjust class group, display mode, and backup options for Quick capture."], "openCustomQr": ["QR Board", "Shows a scannable QR code to share catch-up sheets or transfer data offline."], "tab-add": ["Add a lesson", "Log a completed lesson and exit outcomes in under a minute."], "tab-sheet": ["My sheet", "View, filter, and print your saved class record table."], "mbmTopBtn": ["Back to top", "Scrolls smoothly back to the top header bar."], "mbmFloatAiBtn": ["AI Copilot (Alt+I)", "Opens the live Claude & Gemini classroom copilot drawer without leaving your screen."], "openAiCopilotBtn": ["AI Copilot (Alt+I)", "Opens the slide-over Claude & Gemini copilot pre-loaded with your live lesson, register, and Pupil N data (zero real names sent)."], "mbmFloatGuideBtn": ["Open Guide", "Opens the inbuilt offline instructions and cheat sheet."]};
   var GUIDE_TITLE = "📖 My tools — Quick Guide";
   var GUIDE_BODY = "\n<div class=\"mbm-gd-tabs\" role=\"tablist\" aria-label=\"Guide sections\">\n  <button type=\"button\" role=\"tab\" class=\"mbm-gd-tab\" data-gd-tab=\"start\" aria-selected=\"true\">🚀 Quick Start</button>\n  <button type=\"button\" role=\"tab\" class=\"mbm-gd-tab\" data-gd-tab=\"sync\" aria-selected=\"false\">🔄 3-Device Sync</button>\n  <button type=\"button\" role=\"tab\" class=\"mbm-gd-tab\" data-gd-tab=\"privacy\" aria-selected=\"false\">🔒 Privacy &amp; Initials</button>\n  <button type=\"button\" role=\"tab\" class=\"mbm-gd-tab\" data-gd-tab=\"tools\" aria-selected=\"false\">🧰 Tools &amp; Shortcuts</button>\n</div>\n<div class=\"mbm-gd-body\">\n  <div data-gd-pane=\"start\">\n    <div class=\"mbm-gd-card\">\n      <h3>1 · Start of day (1 minute)</h3>\n      <p>Click <b>🔄 Sync</b> in the top bar (or the yellow <b>Load Latest Backup &amp; Resume Sync</b> bar if shown) so this computer loads whichever device saved last. Then open <b>Day → Morning check-in</b> to confirm who is in today.</p>\n      <button type=\"button\" class=\"mbm-gd-jump\" data-gd-jump=\"day-morning\">Open Morning check-in →</button>\n    </div>\n    <div class=\"mbm-gd-card\">\n      <h3>2 · During lessons</h3>\n      <p>Stay on the <b>⏱️ Now</b> tab for your active period, <b>Room brief</b>, and fast mid-lesson buttons (<i>Quick tally, Join us here, Minutes left</i>). Tap <b>Board</b> whenever projecting on the classroom screen.</p>\n      <button type=\"button\" class=\"mbm-gd-jump\" data-gd-jump=\"now\">Go to Now view →</button>\n      <button type=\"button\" class=\"mbm-gd-jump\" data-gd-jump=\"board\">Open Projector Board →</button>\n    </div>\n    <div class=\"mbm-gd-card\">\n      <h3>3 · End of day (1 minute)</h3>\n      <p>Open <b>📅 Day → End-of-day pack</b> to finish any unlogged tallies and check tomorrow's print list. Click <b>🔄 Sync</b> once so your phone app and home laptop receive today's updates.</p>\n      <button type=\"button\" class=\"mbm-gd-jump\" data-gd-jump=\"day-eod\">Open End-of-day pack →</button>\n    </div>\n    <div class=\"mbm-gd-card\">\n      <h3>Tip: hover any button for help</h3>\n      <p>Hover your mouse over (or Tab onto) <b>any button, tab, tile, or menu</b> to see a plain-English explanation of what it does. Use <b>💬 Tips</b> in the top bar to switch hover tips on or off anytime.</p>\n    </div>\n  </div>\n\n  <div data-gd-pane=\"sync\" hidden>\n    <div class=\"mbm-gd-card\">\n      <h3>How School PC, Home Laptop &amp; Android App stay in step</h3>\n      <ol>\n        <li>All three devices share the same live file: <b>MY_TOOLS_LIVE_SYNC.json</b> inside your Drive <b>Tools</b> folder.</li>\n        <li><b>On a school computer:</b> paste your Google Drive <b>Tools</b> folder web address once and click <b>Connect Folder &amp; Restore</b> — it loads whichever backup is newest, saves edits automatically, and lets you copy files between Google Drive <b>Tools</b> and <b>School OneDrive</b> right in the browser.</li>\n        <li>When you reopen My tools on that school computer, automatic Drive sync silently reconnects and loads your latest changes with zero tokens stored on disk.</li>\n        <li>Whenever you finish editing, tap <b>🔄 Sync</b> in the top bar (or let auto-sync save to your linked folder).</li>\n      </ol>\n      <button type=\"button\" class=\"mbm-gd-jump\" data-gd-jump=\"sync-hub\">Open Sync &amp; Backup hub →</button>\n    </div>\n    <div class=\"mbm-gd-card\">\n      <h3>Offline safety &amp; Undo snapshots</h3>\n      <ul>\n        <li><b>Works 100% offline:</b> Everything saves directly inside your browser first — nothing is lost if Wi-Fi drops.</li>\n        <li><b>Vault Time-Machine:</b> Under <i>All tools → Offline hub</i>, you can save or restore earlier daily snapshots in one click.</li>\n        <li><b>No Drive access?</b> Use <b>Copy today's sync code / Show sync QR</b> to move tallies between phone and laptop with zero internet.</li>\n      </ul>\n    </div>\n  </div>\n\n  <div data-gd-pane=\"privacy\" hidden>\n    <div class=\"mbm-gd-card\">\n      <h3>Pupil labels: Initials, First name, or Number</h3>\n      <p>Use the <b>Show</b> dropdown in the top right to switch instantly between <b>Initials</b> (easiest to scan quickly), <b>First name</b> (stored on this device only), or <b>Number</b> (<i>Pupil 1…</i>).</p>\n    </div>\n    <div class=\"mbm-gd-card\">\n      <h3>🔒 Instant Privacy Shield</h3>\n      <p>Click <b>🔒 Shield</b> anytime someone walks up to your desk or before sharing your screen. Every name immediately switches to <b>Pupil N</b> codes and cloud file previews hide. You can also set an optional <b>Auto-shield idle timer</b> or <b>Unlock PIN</b> under <i>All tools → Offline hub → Security</i>.</p>\n      <button type=\"button\" class=\"mbm-gd-jump\" data-gd-jump=\"security\">Open Security &amp; Idle Shield →</button>\n    </div>\n    <div class=\"mbm-gd-card\">\n      <h3>What leaves this device?</h3>\n      <p>Synced JSON files, backups, and QR codes store <b>Pupil N codes and initials only</b> — private full names and local URLs stay strictly on your own device.</p>\n    </div>\n  </div>\n\n  <div data-gd-pane=\"tools\" hidden>\n    <div class=\"mbm-gd-grid\">\n      <div class=\"mbm-gd-card\">\n        <h3>Main tabs</h3>\n        <ul>\n          <li><b>⏱️ Now</b> — Current lesson, room brief &amp; fast mid-lesson helpers.</li>\n          <li><b>📅 Day</b> — Morning roll, End-of-day pack, Tomorrow prep &amp; School Cloud.</li>\n          <li><b>🎯 Pupil aids</b> — Projector board &amp; printable Card A–E desk scaffolds.</li>\n          <li><b>🧰 All tools</b> — Full launcher, Graphs, Reports, Backups &amp; Drive links.</li>\n          <li><b>📋 Paperwork</b> — Weekly plan &amp; IEDP target wording bank.</li>\n          <li><b>☁️ School Cloud</b> — Browse &amp; preview your attached Drive/local folder.</li>\n        </ul>\n      </div>\n      <div class=\"mbm-gd-card\">\n        <h3>Companion pages</h3>\n        <ul>\n          <li><a href=\"Quick_capture.html\">⚡ Quick capture</a> — Fast exit tally &amp; evidence notes.</li>\n          <li><a href=\"Catch_up_Tracker.html\">🔁 Catch-up tracker</a> — Missed lessons &amp; catch-up sheets.</li>\n          <li><a href=\"Class_record.html\">📋 Class record</a> — Central class log &amp; exports.</li>\n          <li><a href=\"Pupil_overview.html\">👤 Pupil overview</a> — One-page printable pupil summary.</li>\n          <li><a href=\"Award_tracker.html\">🏆 Awards tracker</a> — Entry Level &amp; unit credits.</li>\n          <li><a href=\"Practical_log.html\">🧪 Practical log</a> — Science practical tick grid.</li>\n          <li><a href=\"How_to_use.html\">📘 Full printable manual</a> — Extended reference sheet.</li>\n        </ul>\n      </div>\n    </div>\n    <div class=\"mbm-gd-card\">\n      <h3>Handy keyboard shortcuts</h3>\n      <p>\n        <span class=\"mbm-kbd\">Ctrl+K</span> Quick Jump palette &nbsp;·&nbsp;\n        <span class=\"mbm-kbd\">/</span> Search All tools &nbsp;·&nbsp;\n        <span class=\"mbm-kbd\">?</span> Open/close this Guide &nbsp;·&nbsp;\n        <span class=\"mbm-kbd\">Esc</span> Close dialogs\n      </p>\n    </div>\n  </div>\n</div>\n";
 
@@ -67098,7 +67657,7 @@ function pfSchoolRead(db){
     if (dstSolo && srcSolo) {
       var on = srcSolo.getAttribute('aria-checked') === 'true';
       dstSolo.setAttribute('aria-pressed', on ? 'true' : 'false');
-      dstSolo.textContent = on ? '👤 Solo: On (No 2nd Adult)' : '👤 Solo: Off';
+      dstSolo.textContent = on ? 'Just me today' : 'With TA today';
     }
 
     // 4. Reg Pause active list + today summary (zero JSON.parse when unchanged!)
@@ -72333,6 +72892,15 @@ html[data-theme=dark] #teachingDay{--td-bg:#132430;--td-fg:#effbf8;--td-sub:#b1c
 #teachingDay summary{font-weight:660;cursor:pointer;padding:6px 0;color:var(--td-accent)}
 #teachingDay .td-foot{padding:10px 16px;border-top:1px solid var(--td-edge)}
 #teachingDay .td-slim{border-radius:17px;padding:9px 13px}
+#teachingDay .td-staff{display:inline-flex;align-items:center;gap:3px;padding:3px;border-radius:14px;background:var(--td-soft);border:1px solid var(--td-edge);max-width:100%;flex-wrap:wrap}
+#teachingDay .td-staff span{font-size:12px;font-weight:700;margin:0 6px}
+#teachingDay .td-staff button{background:transparent;color:inherit;min-height:38px;padding:6px 11px;border:1px solid transparent;border-radius:10px;font-weight:700}
+#teachingDay .td-staff button:hover{border-color:currentColor}
+#teachingDay .td-staff button[aria-pressed=true]{background:var(--td-accent);color:var(--td-bg)}
+#teachingDay .td-top .td-staff{background:#0c3037;border-color:#527a7e;color:white}
+#teachingDay .td-top .td-staff button[aria-pressed=true]{background:#a9f1da;color:#0b3539}
+#teachingDay .td-staff button:focus-visible{outline:2px solid currentColor;outline-offset:-4px}
+@media(max-width:680px){#teachingDay .td-staff{flex:1 1 100%;justify-content:center}#teachingDay .td-staff button{flex:1;min-height:44px}}
 @media(max-width:680px){
 #teachingDay .td-body,#teachingDay .td-box,#teachingDay .td-top,#teachingDay .td-foot{padding:10px}
 #teachingDay .td-nav{padding:6px;display:grid;grid-template-columns:repeat(3,1fr)}
@@ -72581,6 +73149,23 @@ function answer(p,q){
    });b.dataset.check=v;
  }
 }
+function staffing(p,iso){
+ const group=item(p,'div','td-staff'),today=iso===dateISO(),alone=c2IsNoSecondAdult(iso);
+ const name=today?'Today':date(iso);
+ group.dataset.staffDay=iso;group.setAttribute('role','group');
+ group.setAttribute('aria-label','Teaching support · '+name);
+ item(group,'span','',name);
+ for(const solo of [true,false]){
+   const b=btn(group,c2StaffLabel(solo),()=>{
+     if(solo===c2IsNoSecondAdult(iso))return;
+     if(c2SetNoSecondAdult(solo,iso)){
+       say(c2StaffLabel(solo)+' · '+name+'. Other dates stay as planned.');
+     }
+   },'',alone===solo);
+   b.dataset.staffMode=solo?'solo':'ta';
+   b.title=solo?'Teach without a TA for this date':'Use TA support for this date only';
+ }
+}
 function teaching(p,ctx){
  const {s,r,t,tracker,m,now,active,phase}=ctx;
  if(!s){text(p,'No lesson scheduled. Choose Prepare or use Full view to check your term and timetable.','td-note');return}
@@ -72609,6 +73194,9 @@ function teaching(p,ctx){
  }else{
    const panel=box(p,'td-note'),a=split(panel);
    item(a,'strong','',plan.title||s.subject);
+   if(!today)staffing(panel,iso);
+   const alone=c2IsNoSecondAdult(iso);
+   text(panel,c2StaffLabel(alone)+' · '+c2StaffPrompt(alone,s.subject,plan.boardCode),'td-staff-note');
    text(a,count.length+' expected · '+count.filter(x=>x.reg?.hasExplicitReg).length+' confirmed in');
    if(!pending.length)text(panel,plan.repeats?'Repeat together. Give a fresh example to anyone who has done it.':'Usual class start. No extra task needed.');
    if(pending.length){
@@ -72624,7 +73212,7 @@ function teaching(p,ctx){
      const rf=window.__mbmRag?.flagFor(s,path);if(!rf)continue;
      const rl=box(panel);rl.dataset.ragFlag=path;
      text(rl,'Felt red at the end of last lesson ('+rf.when+') · '+rf.reds.map(n=>'P'+n).join(', ')+(rf.ambers?' · '+rf.ambers+' amber':''),'td-warn');
-     if(rf.rec.action)text(rl,'Action taken · '+(document.documentElement.dataset.privacyShield==='on'&&!window.__mbmRag.actions().includes(rf.rec.action)?'recorded':rf.rec.action),'');
+     if(rf.rec.action)text(rl,'Action taken · '+(document.documentElement.dataset.privacyShield==='on'&&!window.__mbmRag.actions(undefined,rf.rec.action).includes(rf.rec.action)?'recorded':rf.rec.action),'');
      else{text(rl,'No action recorded yet. Tap what you are doing:','');const ab=row(rl);for(const act of window.__mbmRag.actions())btn(ab,act,()=>{window.__mbmRag.setAction(rf.prev.id,act,rf.rec);draw('Action saved for last lesson.')})}
    }
    const a2=row(p);
@@ -72709,6 +73297,7 @@ function prepare(p,ctx,iso){
  if(!iso){text(p,'No further teaching date in the selected term. Check the term in Full view.','td-note');return}
  const slots=schoolSlots(new Date(iso+'T12:00:00'),times);
  head(p,date(iso)+' · '+slots.length+' periods');
+ if(iso!==ctx.today&&!document.querySelector('#teachingDay .td-top [data-staff-day="'+iso+'"]'))staffing(p,iso);
  if(!slots.length){text(p,'No lessons on this date.');return}
  dayTiles(p,ctx,slots);
  if(isMockWeekNoCatchupDate(iso)){
@@ -72897,7 +73486,7 @@ function draw(note){
    desk.dataset.view=phase+'-'+person+'-'+chosen;
    desk.replaceChildren();noticeEl=null;seq=0;
    if(!simple){
-     const bar=split(desk);bar.classList.add('td-top','td-slim');item(bar,'strong','','Full view · all original controls');btn(bar,'Workload mode',()=>mode(true));return;
+     const bar=split(desk);bar.classList.add('td-top','td-slim');item(bar,'strong','','Full view · all original controls');staffing(bar,pause?'2027-01-05':today);btn(bar,'Workload mode',()=>mode(true));return;
    }
    let next=mbmNextPrep.nextISO();
    for(let gap=1;gap<=10;gap++){
@@ -72925,6 +73514,7 @@ function draw(note){
      for(let q=d.parentElement;q;q=q.parentElement)if(q.tagName==='DETAILS')q.open=true;
      d.open=true;requestAnimationFrame(()=>$('mbmPhoneInbox')?.scrollIntoView({block:'center'}));
    },'hot');
+   staffing(tools,pause?'2027-01-05':today);
    btn(tools,'Spring 1 packs',()=>mbmPupilPrint.browse());
    btn(tools,'Full view',()=>mode(false));
    const nav=row(desk,'td-nav');
