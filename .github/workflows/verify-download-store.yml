@@ -1,7 +1,7 @@
 name: Verify independent Lessons downloads
 on:
   push:
-    branches: [downloads-20261215-745f3d13]
+    branches: [downloads-20261219-99345271]
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,6 +16,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Check every stored file against the exact published Lessons source
+        run: |
+          set -euo pipefail
+          git fetch --depth 1 --filter=blob:none https://github.com/MattRoper1977/Lessons.git 993452710cfa2615cd33542f8f0e9990f3c42242
+          python - <<'PY'
+          import subprocess
+          def tree(rev):
+              rows=subprocess.check_output(['git','ls-tree','-rz',rev]).split(b'\x00')
+              return dict(row.split(b'\t',1)[::-1] for row in rows if row)
+          source=tree('993452710cfa2615cd33542f8f0e9990f3c42242')
+          stored=tree('HEAD:downloads')
+          assert len(stored)==5086 and all(source.get(k)==v for k,v in stored.items())
+          print('All 5,086 paths and objects match the public release.')
+          PY
       - name: Check the original tree and every served download
         run: |
           node build.mjs
@@ -50,6 +64,9 @@ jobs:
           from pathlib import Path
           from store import check_http, LOCAL, inventory
           root=Path('downloads')
+          import store
+          store.TREE='4561f433af818321542c04269fafe91e1f93cd85'
+          store.TOTAL=1035844751
           check_http(LOCAL,inventory(root),root)
           PY
       - name: Rehearse verifying the download ZIP with the offline recovery tool
@@ -68,5 +85,6 @@ jobs:
           Path('checks/downloads.tsv').write_text(''.join(f'{n}\t{oid}\t{p}\n' for p,n,oid in sorted(rows)),encoding='utf-8')
           PY
           python checks/check_backup.py "$RUNNER_TEMP/lessons.zip"
-      - name: Compare the initial store with the original public downloads over HTTPS
+      - name: Compare all published downloads after switching the active version
+        if: github.event_name == 'workflow_dispatch'
         run: python checks/baseline.py

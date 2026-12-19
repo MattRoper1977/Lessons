@@ -2,7 +2,9 @@
 
 This is an independent delivery branch. Do not merge it into main. The website source stays on main. The recovery branch recovery-pre-storage-745f3d13 holds the original published source.
 
-The downloads directory identifies 5,086 existing public files at the exact Git object IDs and relative paths from Lessons commit 745f3d13115a25713cb0d5692d748458156504d3. Its Git tree is 87e6de2a582906be18dcef2738555de2ac24809d. Ten downloads used in live publication checks stay on GitHub Pages. The selection is limited to PDF, ZIP, Word and PowerPoint files already included in the public release. The existing publication archive remains separate.
+The downloads directory identifies 5,086 existing public files at the exact Git object IDs and relative paths from Lessons commit 993452710cfa2615cd33542f8f0e9990f3c42242. Its Git tree is 4561f433af818321542c04269fafe91e1f93cd85. Ten downloads used in live publication checks stay on GitHub Pages. The selection is limited to PDF, ZIP, Word and PowerPoint files already included in the public release. The existing publication archive remains separate.
+
+The 19 December 2026 release updates 79 PDFs and 20 Word plans. The other 4,987 files are unchanged. The preceding version is retained on downloads-20261215-745f3d13 at commit f00d8ee07ef3ffae9ed452852787a76ea45399ae. Full Pages delivery remains enabled.
 
 ## Validate and stage
 

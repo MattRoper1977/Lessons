@@ -4,13 +4,13 @@ import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 const ASSERT = (ok,msg) => {if (!ok) throw new Error(msg)};
-export const RELEASE = '87e6de2a582906be18dcef2738555de2ac24809d';
-export const SOURCE = '745f3d13115a25713cb0d5692d748458156504d3';
+export const RELEASE = '4561f433af818321542c04269fafe91e1f93cd85';
+export const SOURCE = '993452710cfa2615cd33542f8f0e9990f3c42242';
 export const CHUNK = 8*1024*1024;
 function git(kind,buf){
   return createHash('sha1').update(kind+' '+buf.length+'\0').update(buf).digest();
 }
-export function build(root, target, expected={tree:RELEASE,count:5086,bytes:1035505987}){
+export function build(root, target, expected={tree:RELEASE,count:5086,bytes:1035844751}){
   ASSERT(!fs.existsSync(target),'Use an empty, new build destination');
   ASSERT(fs.lstatSync(root).isDirectory(),'The download root must be a real directory');
   const dest=path.join(target,'assets');

@@ -6,7 +6,7 @@ from zipfile import ZipFile
 from hashlib import sha1,sha256
 import sys
 
-PIN="3bfb6c237e48eaec70ef99342ab66360dc8e3c7ce2ec588cea68f9a192af2527"
+PIN="35b0bfd995def4a72ecdcee264d16cd38fad1f9e896759013f9dad333d83a94c"
 
 def audit(file,inventory):
     problems=[]
@@ -50,7 +50,7 @@ def main():
     for line in raw.decode('utf-8').splitlines():
         n,h,p=line.split('\t')
         data[p]=(int(n),h)
-    if len(data)!=5086 or sum(v[0] for v in data.values())!=1035505987:raise ValueError('Incomplete inventory')
+    if len(data)!=5086 or sum(v[0] for v in data.values())!=1035844751:raise ValueError('Incomplete inventory')
     if len(sys.argv)!=2:raise ValueError('Usage: python check_backup.py <GitHub ZIP file>')
     count,total=audit(Path(sys.argv[1]),data)
     print(f'PASS. Verified {count:,} downloads and {total:,} bytes. The archive was not extracted.')

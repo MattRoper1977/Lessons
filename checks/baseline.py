@@ -1,4 +1,4 @@
-"""One-off, read-only comparison of the 2026-12-15 store with the published downloads.
+"""One-off, read-only comparison of the 2026-12-19 store with the published downloads.
 
 Run after node build.mjs and node check.mjs. The listed URLs all come from
 the pinned, public build. No crawling or redirects. Stop on rate limiting.
@@ -13,9 +13,9 @@ import time
 from urllib.parse import quote
 
 doc=json.loads(Path('dist/manifest.json').read_bytes())
-assert doc['tree']=='87e6de2a582906be18dcef2738555de2ac24809d'
+assert doc['tree']=='4561f433af818321542c04269fafe91e1f93cd85'
 rows=list(doc['routes'].items())
-assert len(rows)==5086 and sum(info[0] for _,info in rows)==1035505987
+assert len(rows)==5086 and sum(info[0] for _,info in rows)==1035844751
 local=threading.local()
 clock=threading.Lock()
 halt=threading.Event()
