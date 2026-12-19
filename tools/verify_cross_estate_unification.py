@@ -3758,20 +3758,20 @@ CATALOGUE_PINS = {
         "kits/help/record.html": "59930189850d7ab90c5cd250fd1ec13b15495759393355fc4106367ae6d4a114",
         "kits/help/source.html": "1e2e3af88c619f6f7472b7a13972dba8bef2e825b2ea6c519a142db2853dbc8c",
         "kits/help/testclue.html": "40840aef0b895bbc51eff41a1496d2406069967e6ed0cdd70cff75abd40c41f4",
-        "kits/class_tools/Catch_up_Tracker.html": "a02b3458ce9f0747e3807aebf616ee47f114048146573b4bb1e8c054d8b94d08",
-        "kits/class_tools/Class_names.html": "c49a82f1e057978c5d3d371138a47f0cf74c0c75cbe947e660eca89daa27cbee",
-        "kits/class_tools/Class_record.html": "17c0a2fbd13d0b07cd6b2df2e6dfb768922c9bae6b045bc7839f9a90e27c26ba",
+        "kits/class_tools/Catch_up_Tracker.html": "351b9f12393242190138e724183e4b012bc02c3f6919ff4db933f245f8616627",
+        "kits/class_tools/Class_names.html": "998aa885d518f97ccf06b10663f570a44bf15d17f39051806c95375ab472e39c",
+        "kits/class_tools/Class_record.html": "1a177cb26f569c3ae4718718ed1e5cad4570f961a1e7e46accccf2d46b906324",
         "kits/class_tools/How_to_use.html": "d7752357380c632a86fb194ee24b46e39fb827daffbd433dbe733b1cca2f795f",
-        "kits/class_tools/My_tools.html": "d80c9a9c120ab09623fbcf57a8a913a5e52843e3ce397a691c43bab56de6e0eb",
-        "kits/class_tools/Practical_log.html": "9e37bf1fd7cb00ad243208860e5ba9e9e0822a51c12b4ad7f2c1974c37febb87",
-        "kits/class_tools/Requests.html": "131f766f718fc0a168b0cd61137a48609663d3d917a2a66a4e4771160b039f94",
-        "kits/class_tools/Missed_last_week.html": "69896c1c90dbb3acea79e91005d1b9095a352409e27b098bd5deba75c597a741",
-        "kits/class_tools/Quick_capture.html": "9067cfb7ae022e70cfe7b115a0a2e2963d381838c86f27ff8115dabb3d5f9fdf",
+        "kits/class_tools/My_tools.html": "4d8bc99bdaf9d5e5e3f2654b634d226274759d5a66a1d8aeda5dcd47478f8627",
+        "kits/class_tools/Practical_log.html": "cc5b36c5c13b483890a59edcf2ff712500fbf022bf0b1d4f3e263ede3ff654d3",
+        "kits/class_tools/Requests.html": "58776ec50bbebd387243370c559a27436752eae95cf228c4e82761006ce432be",
+        "kits/class_tools/Missed_last_week.html": "ac2e28476e9a02c519b2983c728ff70fbe776af70da56b3dc9bd9d47eea010b3",
+        "kits/class_tools/Quick_capture.html": "d2e82ee231d200db45a53f943b50bfd1afea3580edc36f3085902685fa7446dd",
         "kits/class_tools/Lesson_extras.html": "4dc981ca2602188b4fbf81451fdb5050d48a84f1bff9594eefbab01bb9fc9e06",
-        "kits/class_tools/Retrieval_builder.html": "0ef6d4a92c727521f47347dd9e4537731ed52445432db10a641de6924d0ff411",
-        "kits/class_tools/Coverage_map.html": "e678268771c146b5ce0b42b8d1c6eb785b9d8c15d3c9c137ce0418e03fa494e8",
+        "kits/class_tools/Retrieval_builder.html": "caeb0771af9339b512217b4b07df32ec21a500c4e76b55d0f4f72c2df6e297c0",
+        "kits/class_tools/Coverage_map.html": "02593f2a21cca71265ac57daa8fba2a48651eb000d544db44aa5373f7d174c3c",
         "kits/class_tools/Spooky_Story.html": "00fe9fcad9af8784e8f49f6bb8cacb45cdc75ea5182716a8f7a95d948be97611",
-        "kits/class_tools/Award_tracker.html": "c030d2735804f49631a3db764fffd50b2d0005583ddaef93ffe22a60f5c64fa0",
+        "kits/class_tools/Award_tracker.html": "707e892e1e377154287d962d6f51a72e424445dc8d15039e7c9360deb0d320c8",
         "kits/class_tools/My_CV_builder.html": "1175743628145a8ce58715a02210fea95c85fd2981cd32a6fb000f42a53b786b",
         "kits/class_tools/manifest.webmanifest": "e261c5e32e376986d8a7119530bf0737e6e0d07c1904c70610798707a1e644a9",
         "kits/class_tools/icon-192.png": "30799ec2a540c07934eafb9505f17218a9b3c9da20a99849c35c3809a4e1a816",
@@ -3809,7 +3809,7 @@ CATALOGUE_PINS = {
         "kits/class_tools/trial/Retrieval_builder.html": "bdca38fc6968c08c0a9b106ba82c81db178415e7b64352dfaad1c32b4ac5a517",
         "kits/class_tools/guide/How_it_all_works.html": "39be1e4e9650a0a57b80b0178bf0851892c97956962cd1ea9063b7e4989dbc5e",
         "kits/class_tools/try/index.html": "c61109252fdd2a6a8017d92e42abf71e3c2e38564ba407485e81950ff8fc72fd",
-        "kits/class_tools/Pupil_overview.html": "d6ebb7f06c6f135d9fd3550e9f41260ead1f7cfdf904e4c50db343e366789e64",
+        "kits/class_tools/Pupil_overview.html": "c00c35d3351e5897077c198e865ac607af3980ab9fdfac882dc3abb220e957c7",
         "kits/class_tools/term_pack_A2.json": "8187b250d42f2910ae3f482bc6b69a5179e1279ad7e1db3dc67c50c7e4f62c08",
         "kits/class_tools/my_tools_sw.js": "47bbc1ae16d2d6dd4264f543a458c3a844f87d8d58f3535d4eeee3572fb66a46",
         "kits/class_tools/drive_oauth_callback.html": "9c65c4dcfdcf7f310de632f775ff5bfe7f98ce7f899a9207e1bb2d4a8555d782",
@@ -4603,7 +4603,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # Re-cut 2026-11-13 (pin edit on this branch, made by the ruling side at the owner's word): the carrier moves to Site main 80069b0f, the merge of Site #639 (admission of the class tools tabs and books update with a home-screen manifest and three icons); no other line of the caller file changes.
 # Re-cut 2026-11-13 (second pin edit of the day, made by the ruling side at the owner's word): the carrier moves to Site main db52baa4, the merge of Site #641 (admission of the class tools prompt studio on three unlisted staff pages), carrying Site #640; no other line of the caller file changes.
 # Re-cut 2026-11-14 (pin edit on this branch, made at the owner's word): the carrier moves to Site main 2f12d3cf, the merge of Site #642 (security hardening and transition admission pairs); no other line of the caller file changes.
-    "lessons": "a1a438b361c6afe2a49f8d06852bf7ee58b524b7900172587466a598980ed0a3",
+    "lessons": "5df0b67128d2bae214182ae93ebc01c95ef4a91ce8b87f650f238d2dbba6077e",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
@@ -5005,8 +5005,15 @@ SITEMAP_LINKS_EXACT_SHA256 = {
 }
 
 
+# Only the two reviewed term-choice and next-step test revisions are admitted.
+CLASSROOM_CONTRACT_SHA256 = {
+    "tools/mytools/task-code.test.js": "c8f6b1b582371d361a6c7378c9bd9648c2e231afa2822ae813450a0ade553798",
+    "tools/mytools/voice.test.js": "086b4928eb7ee5cb813c5b4a4f978a99b5a93dcaf30f7bcc311e6ba05e5a836d"
+}
+
+
 def exact_byte_admitted(root: Path, changed: set[str]) -> set[str]:
-    exact = {**SCHEME_SOURCE_EXACT_SHA256, **M1_RENAME_EXACT_SHA256, **WB1_MOVED_EXACT_SHA256, **WA3_EXACT_SHA256,
+    exact = {**CLASSROOM_CONTRACT_SHA256, **SCHEME_SOURCE_EXACT_SHA256, **M1_RENAME_EXACT_SHA256, **WB1_MOVED_EXACT_SHA256, **WA3_EXACT_SHA256,
              **SITEMAP_LINKS_EXACT_SHA256}
     return {rel for rel in changed if rel in exact and (root / rel).is_file()
             and digest(root / rel) == exact[rel]}

@@ -23,10 +23,11 @@ input::placeholder,textarea::placeholder{color:var(--ink);opacity:1}.tile{-webki
 </style>
 <style>.tour-tip,.tour-help{font:600 15px/1.35 system-ui,sans-serif!important}.tour-help,.tour-actions button{background:#fff!important;color:#183c31!important;border:1px solid #365b49!important;min-height:44px!important;padding:.4rem .65rem!important;border-radius:7px!important;cursor:pointer}.tour-tip{position:relative;z-index:1;margin:.4rem 0;max-width:calc(100vw - 12px);width:300px;color:#172e2a!important;background:#fffbea!important;border:2px solid #355944;border-radius:9px;padding:10px 12px;box-sizing:border-box;box-shadow:0 3px 10px #172e2a26}.tour-tip[hidden]{display:none!important}.tour-tip small,.tour-tip p,.tour-tip a{color:#172e2a!important}.tour-tip p{margin:.35rem 0}.tour-actions{display:flex;flex-wrap:wrap;gap:.3rem}.tour-tip a{display:inline-block;margin-top:.4rem;text-decoration:underline}.tour-target{outline:3px dashed #345f43!important;outline-offset:2px}.tour-actions button:disabled{opacity:1;color:#384734!important;background:#eceee4!important}.tour-tip,.tour-tip *,.tour-target{animation:none!important;transition:none!important}@media print{.tour-tip,.tour-help{display:none!important}.tour-target{outline:0!important}}
 </style>
+<style id="mbmTermBadgeStyle">.mbm-term-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.35;background:#e6f4f1;color:#0f514b;border:1px solid #9ecbc3;white-space:nowrap;vertical-align:middle;margin-left:8px}.mbm-term-badge[data-term="A2"]{background:#f4efe6;color:#5b4319;border-color:#d8c39c}.mbm-term-badge[data-term-state="before"],.mbm-term-badge[data-term-state="after"]{background:#fef3c7;color:#78350f;border-color:#f59e0b}@media print{.mbm-term-badge{display:none!important}}</style>
 </head>
 <body>
 <main>
-<h1>Class names <span class="small">(private)</span></h1>
+<h1>Class names <span class="small">(private)</span> <span id="mbmTermBadge" class="mbm-term-badge noprint" aria-live="polite"></span></h1>
 <p class="note"><b>Keep this page on your own device.</b> Labels and help lines stay here. Nothing is sent online.</p>
 <p id="storageWarning" class="note" role="alert" hidden></p>
 <label for="show">Show pupils as</label><select id="show"><option value="initials">Initials</option><option value="first">First name</option><option value="number">Number</option></select>
@@ -326,5 +327,6 @@ initToolTour({
 });
 
 </script>
+<script>(function(){try{var N={A1:'Autumn 1',A2:'Autumn 2',S1:'Spring 1',S2:'Spring 2',SU1:'Summer 1',SU2:'Summer 2'};var r=JSON.parse(localStorage.getItem('mbm_term_config_v1')||'null')||{};var w1=(typeof r.w1Monday==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(r.w1Monday))?r.w1Monday:'2026-11-02';var tc=N[r.termCode]?r.termCode:(w1==='2027-01-04'?'S1':'A2');var wc=(+r.weeksCount>=5&&+r.weeksCount<=8)?+r.weeksCount:(tc==='S1'?6:7);var p=w1.split('-').map(Number),t=new Date(),mo=(t.getDay()+6)%7;var w=1+Math.round((Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()-mo)-Date.UTC(p[0],p[1]-1,p[2]))/604800000);var b=document.getElementById('mbmTermBadge');if(!b)return;b.textContent=w<1?(N[tc]+' · Ready'):(w>wc?(N[tc]+' · Ended'):(N[tc]+' · Week '+w));b.setAttribute('data-term',tc);b.setAttribute('data-term-state',w<1?'before':(w>wc?'after':'active'));}catch(e){}})();</script>
 </body>
 </html>
