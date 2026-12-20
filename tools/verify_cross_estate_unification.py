@@ -4252,7 +4252,8 @@ CATALOGUE_PINS = {
         "Assembly/KCSIE/emergency_kcsie_assembly (1).html": "10428b62e9e7d298a359cf746b93898e82cfc2e02509c2a0fd0d975eaba46dc9",
         "Art/Build/CREATIVE_ARTS_A2_W04/Public/ART_BUILD_A2_W04_P2_Classroom.html": "0616c6eb509f1b15f1ebd47dd9f2ee480dac516603ecc71c3bc7c951d8ed8a66",
         "Art/Grow/CREATIVE_ARTS_A2_W04/Public/ART_GROW_A2_W04_P2_Classroom.html": "1c137fcd0071b826a202696cc9bd9b215ae15add0996804096c193d74c00f438",
-        "Science/Grow/Autumn_2_2026-27/GROW_SCI_A2_W04/GROW_SCI_A2_W04_P1_Classroom.html": "8eaed0db2ee8634b6a87eacbe3e1e7c25d46866fcb64ea72a442be9dad4ecf99"
+        "Science/Grow/Autumn_2_2026-27/GROW_SCI_A2_W04/GROW_SCI_A2_W04_P1_Classroom.html": "8eaed0db2ee8634b6a87eacbe3e1e7c25d46866fcb64ea72a442be9dad4ecf99",
+        "BUILD_ASDAN/Autumn1_W1-W7_2026-27/START_HERE.html": "e13aae4b9cf11dc06b00fee3908f9ac23fd72444e1349035b6f72edcd44abc02"
     }
 }
 # END REVIEWED CATALOGUE PINS
