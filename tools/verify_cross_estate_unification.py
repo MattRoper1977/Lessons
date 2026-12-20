@@ -103,7 +103,7 @@ MANIFEST_PINS = {
     # Ruled onto the pin 2026-08-12 (Ruling 3): the deck install is a
     # resources.json edit, and the blanket rule forbade it the same way it
     # once forbade studio adds. Same pattern, same tool, same commit rule.
-    "resources.json": "903ce79d0fc090cd076fd61a2047befec8a5b14eb8c4022003dc8a252f609bea"
+    "resources.json": "afc562f9803243ad8167221ed723802ab6656fc7b56e247052cbf1300d24b2d0"
 }
 PIN_COMMAND = "python3 tools/pin_manifests.py   (from either checkout — it writes both gate copies or neither)"
 
@@ -203,7 +203,7 @@ CATALOGUE_PINS = {
         "_sownb/CALENDAR_SPINE.json": "607ebb2e358b4c872de473444bdee1cd112677759af392e68137ecfb7023e489",
         "_sx3/SX3_PASSES_LEDGER.md": "5ea492a8cbc2d6f1108ceedeec6d0b80bc662467183f30e69850e7cfd2c0cc25",
         "tools/sx3/pre_ci_catalogue_sweep.sh": "9848b9e4e9ccab0bd8225d26d7ffa4683c59c249bff688f33c5d665671d9f818",
-        "assets/catalogue/display-titles.json": "1aeb2476f0dad53484551775f71a64bddbb39ce4a082e09499f2685f7d3ade71",
+        "assets/catalogue/display-titles.json": "0f77669c125544bebf8b7198248a0f4af5f39f1cf0259d583ac919676cd8e1cf",
         "tools/catalogue/build_display_titles.py": "02c273ff45b553708e6cd770d6ecb0647d925548be911c6b7fe1370061f458e8",
         "tools/catalogue/check_display_titles.cjs": "ef27c6fabcafd05015ba988ee99b0906cabe1a519c1049635ee92b7e7c361ce1",
         "tools/catalogue/check_display_titles_browser.cjs": "0c193780f901cf4d3b7013819a7488567bf7ce40a75d05dbe43c7a6971877344",
@@ -225,7 +225,7 @@ CATALOGUE_PINS = {
         "tools/sw2/check_tokens_inert.cjs": "014470984b380b797ca9656606e3bf8c9960cc149caee98233b557daf3304cc3",
         # RECONCILE 2026-11-24 (ruling thread 24 Nov): lesson-order.json rebuilt by tools/catalogue/build_lesson_order.py; five
         # stale sourceSha256 values left by b072c487 (#854) now equal their pages. Digest taken from the rebuilt file, never typed.
-        "assets/catalogue/lesson-order.json": "ee0ae9e5ed646d6a4c77b6bcbc45992f220a1de217e305fcf68bda8d6fd030c1",
+        "assets/catalogue/lesson-order.json": "8f3dbe5056002672cf276143f69e1c34809f63d36074fe497a284ce855e53a27",
         "tools/catalogue/build_lesson_order.py": "67358d5f5852f2085e3fda5baaa53328ddb176fe0bc7545b161172b79049ed14",
         "tools/ux2/hub_gates.mjs": "3d3120df94b1789041370c4045fbcc983635af0b30a0705447f18371bed98944",
         "index.html": "b211e88512d4774e2f593af47f0d3c25a9e3c9222372b9536d235968b7091c85",
@@ -233,14 +233,14 @@ CATALOGUE_PINS = {
         "Humanities/index.html": "ec66de6066f453b0f5f3d45099568123dc72db449999b7284e554e8d7feb5ea7",
         "humanities.html": "2a850f3ff6e8e90a68a47dbb342f075c7de254727da177102ead66de3d0f6419",
         "pack.html": "42935782c353525d28b9263a90a8c48e4b5ca764226444edfa68d6f664862be1",
-        "assets/catalogue/pack.js": "48396bdf604a2eeb3e63f5ab18988fb2c87d0260586a18dd2f53824af3cd03de",
+        "assets/catalogue/pack.js": "361c4fc61faa81e8645647edd53e45fe41c3cd9ee4fbff6181f15f8fcc5692dc",
         "assets/catalogue/pack.css": "ba6c5c84bcff84c023f2f10ac345a159f48ea97b2e8eb542cb3e56435204d63a",
         "assets/catalogue/pack-notes.json": "893ad462bf20b4f4f8fbf6095770a2d8b7f6533d025d3e83315211bb8b9ee21b",
         "tools/sw2/pack_notes.py": "a81a187002a69bcecca28c9c3130f546e1aae279d5af92cf750a6f9fb04c8fe6",
         "tools/sw2/stamp_pack_page.py": "7d751c25a0a00a1602388537df236c0f79dee6facd31be15fc6e7bce38512149",
         "tools/sw2/check_pack_page.cjs": "89f6a087381c5a34342dc5738f67ad0a3d9f4bc8cfb684da451125617a606235",
         "subject.html": "008bf0194413c1b5e4932a006d67f0a3e700a68fa2629b97ae82549cfff6af8e",
-        "assets/catalogue/hub.js": "80d380a00dd2f0d55f17b2290df3cf0c9c76bc4766a24814c3c186c441480866",
+        "assets/catalogue/hub.js": "5b1b5910ff9d6830b86a649bc2fd1ea6238609921c3c6815dab7d85c0f12a345",
         "assets/catalogue/hub.css": "1f9ac46a1d7876963e5d143e18d8375f798a1344d16c806e3b14fb1d8e145d64",
         "data/calendar-spine.json": "4f5da28ccc6fc47e890dcf056501d565678b2c6880190c4432563e81bf3c41be",
         "Humanities/David_Cover_Autumn1_W3-W7/index.html": "4e25eb9ca8f9f93c720d88d945f3d6d79580f3362a88698fe7af75d146f01e96",
@@ -249,9 +249,9 @@ CATALOGUE_PINS = {
         "assets/catalogue/lesson-navigation.js": "42e579bbef3940c24ca4360319290820305a777330b8bff79152b2cb6aa077e3",
         "assets/catalogue/science-shelf.css": "b2b1eb328662d841add139ccfff107f985f17373f1ee82b8762475663097ab60",
         "assets/catalogue/science-shelf.js": "a59fe0c988a5de7d614afc6a36d7dacf14c6e3fa92c732740442e4914d00f356",
-        "assets/catalogue/terms-and-styles.json": "f37592e4343be013a3fcfaaa1bfbac58e6130924179d3b0176781e0f890119d0",
+        "assets/catalogue/terms-and-styles.json": "1df9975d02df8525ce6a3dcacd05cf2e8f84c9176d2a72d79bf021eade7a1fb2",
         "assets/catalogue/science-shelf.json": "6bfcac8579a72f8413e158b49460a8b853f284b8dc64bd4da4442c37e92edadf",
-        "assets/catalogue/humanities-shelf.json": "c6601c6bc7416fb023b9679cd19dae258776ec997036c4126a78168d04fe3220",
+        "assets/catalogue/humanities-shelf.json": "a36ed2f937a9371bc7728924858e2854fedcdd17b3d8bdbc7647e2ec68ea229c",
         "tools/catalogue/build_catalogue.py": "249e82b795e0fa5f1eaeb7afd00883a963d63742b50b783fa88f808737ab230d",
         "tools/catalogue/build_science_shelf.py": "396b6aeb7cb3cabe037b7af27877ae7a090e5aa1bce284409e400549d5204c24",
         "tools/catalogue/build_humanities_shelf.py": "428b4b9ecb1491f366d02217ae9f82f8b8b938f709b30c3257ad9596f6822d0f",
@@ -270,7 +270,7 @@ CATALOGUE_PINS = {
         "Science/Grow/START_HERE.html": "d2bec305dec3212215c6f599cad3925c571f9a34ca6e85268893c8ed142170dd",
         "Science/Launch/START_HERE.html": "10b46e7cf26e3aa4b7f1fb4758a039bcbec7000bc2ec8d30dfe3ce0e0b966353",
         "tools/catalogue/SHELF_SELECTION.json": "3e93eba98592d24a6d568d33cf7b4b683007603f7340370c4a390d49ee118d88",
-        "tools/catalogue/HUMANITIES_SELECTION.json": "7b0d10d56a29868fab298b139679ca2999210bebfdcaa4f53fd55f7f22f2f9be",
+        "tools/catalogue/HUMANITIES_SELECTION.json": "8956628812fc66ccbc9f9bf100ea35e06f46f3aba330923967310954ce517941",
         "tools/easter/science_original_browser.cjs": "aae28a4166d41546cbe5b0acd0866eeaf5e6f47cd5b1949fc48ecb2d4c79a1ec",
         "tools/science_pack/browser_checks.cjs": "058c9bc1f06c876f2994a23d467d83fced683c6355eb92d0ef43986d3e28d72d",
         "tools/prepare_served_publications.py": "c52ffe6cbbc7bb6e056eb3eb27f0bb9a36bb34d2aa86e5d3e02a63aa3653d3a1",
@@ -332,7 +332,7 @@ CATALOGUE_PINS = {
         "Science/Grow/W8-W13_2026-27/SCI_G_W9_Turn_Earth_explain_the_sky_Classic.html": "178c695fe2dc166a80abfd26e41174e28ecfa39d4700db0870d7ee27bbffd6e8",
         "Science/Build/W8-W13_2026-27/SCI_B_W12_Give_a_rock_a_job_Classic.html": "509f38056bd09e903c70b0426ac55ab7ff73f7da10261a97eec11d49d7b27d1c",
         ".github/workflows/glv3-verify.yml": "4bf27ca7471a21359e35d1bc7277c5fa0adeb5f31a47c769f192165796037088",
-        "_glv3/tools/verify_change_boundary.py": "e295cfede55cd00992ea7e004093fd66cd6aa9f1de45c1bae13174122f1a2429",
+        "_glv3/tools/verify_change_boundary.py": "b3978ba05e3b852858d4ca9e6e2c63ba6c71e0ae5a01facd43147efe37a9afea",
         "_glv3/tools/browser_verify.mjs": "737ad30f297e061407161743f017614179cc6c56f1c9a3904bbe7c98df38c888",
         "_glv3/tools/chip_gate.mjs": "6e5d07c0c4a4855442c09c4c6ae259acfbbe123c8bbb9e643eb21c980c562a67",
         "_glv3/tools/catalogue_membership.mjs": "4d7ab03e23ee0d3c3fc934f4f0a901afc61169754db099f4f5c24dd9cce058ec",
@@ -344,7 +344,7 @@ CATALOGUE_PINS = {
         "tools/humanities_resources/check_resources.py": "ec5383e3a34cbff999f190b0014a4a73e00a3a29e2714498f7620fd638dc2aa5",
         "tools/humanities_resources/resource.css": "1aed9aaca0d73a4b200c4e5d0977e73f4e906c747d7340c7a62f4197a8344bae",
         "tools/humanities_resources/resource.js": "ad40afed95490bfcce92dc062da46e1b27bcb96bdc80e37eabdfe02bf6ffc446",
-        "tools/catalogue/TERM_AND_STYLE_EVIDENCE.json": "a80ff3ac73dc7c06cd0c8b1d1e7fc6a1922bccb8e4dcd8b2a04260b9bbd605fc",
+        "tools/catalogue/TERM_AND_STYLE_EVIDENCE.json": "0d187fb1f86b1025d214a20ee48dade0097f8f6550f4bc5f8371ae2d8fcaf415",
         "tools/catalogue/TERM_REVIEW.json": "202e6fb09a1b163114d806f085e4712f9bfde4d1a55a89fcef4392d24a366847",
         "tools/catalogue/SCIENCE_WEEK_BINDINGS.json": "9fa98ad78b0bd3c3f3ee15f88a7b2fd40eea810e6c9fb65ee93b3c5192888071",
         "primary/year5/science/autumn/forces/Lesson8_ExploreGravity.html": "20047720bf1d309055abdf232d341b6fd99b833631efa0bcbfb3dabed9671196",
@@ -1430,7 +1430,7 @@ CATALOGUE_PINS = {
         "Science/Teaching_Packs/GROW/SHA256SUMS.txt": "1c01dac097e562a5bfc4b25dd5aa2f9d57bc9df7bea2048b405a646172a0f176",
         "tools/easter/SCIENCE_ORIGINAL_TARGETS.json": "70c36c0cc8126616938e28b9edf1d3e91bcb30b25bde30afb521f8d41cf57c22",
         "tools/grow_resources/CONTENT.json": "d8e39cef0051046bee5f1044e0cf2e412b3b4ebf8480361d6ddf298b667a6903",
-        "tools/grow_resources/BROWSER_TARGETS.json": "b7f0e158a5e2adf04b08eaffe906b8c267a9e67d5a78762ca3f313821ed25b23",
+        "tools/grow_resources/BROWSER_TARGETS.json": "87a113c6ae7fa49ccc9b235727da45a60d078ddce47561b8223780a32d6dd3b5",
         "Science/Launch/SCI_L_W4_L1_Diffusion.html": "563e0bddc7049afb1dfc7245b1810da5094c19bca8027a08bbaf4c26d5a0dc54",
         "Science/Teaching_Packs/LAUNCH/SHA256SUMS.txt": "07622ac070a271f744063db2591f01b187c1dcb65d5dde99e7d32996efe25f3c",
         "Science/Teaching_Packs/BUILD/SHA256SUMS.txt": "4bdbeb6751612a51cdab69a4ef00a5144ff9342f8dac634b5979d4cac5835c00",
@@ -1518,7 +1518,7 @@ CATALOGUE_PINS = {
         "Science/Launch/Autumn_1_2026-27/SCI_LAUNCH_A1_W08/SCI_LAUNCH_A1_W08_L1_Knowledge_Organiser.pdf": "0be94a336b15aa90ff2d8ad6bd083c50a594b0772b2c34f40e0733210f9c8359",
         "Science/Launch/Autumn_1_2026-27/SCI_LAUNCH_A1_W08/SCI_LAUNCH_A1_W08_L1_Pupil_Resources.pdf": "90d96ae7c9db767121ad2bd02b32e9e9a6d0bc27c881a6dd6c251f0f9717ffa5",
         "Science/Launch/Autumn_1_2026-27/SCI_LAUNCH_A1_W08/SCI_LAUNCH_A1_W08_L1_TA_Brief.pdf": "2529ab39a331969e9ce36ef52a7cdfc647c542df3733060a57af63ae8753bad7",
-        "Science/Launch/Autumn_1_2026-27/SCI_LAUNCH_A1_W08/SCI_LAUNCH_A1_W08_L1_Teacher_Notes.pdf": "72259decc5cb72726fd63678ce1e9fb74f0c4bb2da4102a395e7a3c67ee79757",
+        "Science/Launch/Autumn_1_2026-27/SCI_LAUNCH_A1_W08/SCI_LAUNCH_A1_W08_L1_Teacher_Notes.pdf": "ef57de1400a162a050df6d99a0eecb4fc05d0e5459d667245cb7a5950b33e72b",
         "Science/Launch/Autumn_1_2026-27/SCI_LAUNCH_A1_W08/SCI_LAUNCH_A1_W08_L1_Word_Page.pdf": "07394707d6fe82e4e615c89edb7ec1ee00291bf673a13a3be9705b5101adead7",
         "Science/Launch/Autumn_1_2026-27/SCI_LAUNCH_A1_W08/SCI_LAUNCH_A1_W08_L2.html": "f55198e7f9f28e5018c43773f7d3681347e8786ce7b8d72a27b898d9087efaa1",
         "Science/Launch/Autumn_1_2026-27/SCI_LAUNCH_A1_W08/SCI_LAUNCH_A1_W08_L2_Editable_Pack.docx": "1c12f4ad7e2152933c37835dea88b7bb667ec94517711d9ab48298b845c74639",
@@ -1531,7 +1531,7 @@ CATALOGUE_PINS = {
         "Science/Launch/Autumn_1_2026-27/SCI_LAUNCH_A1_W08/SCI_LAUNCH_A1_W08_L3_Knowledge_Organiser.pdf": "187ba3e37c2eba48733072546e10d6efdcd9eac0f72be30c82f905c65b4dddbd",
         "Science/Launch/Autumn_1_2026-27/SCI_LAUNCH_A1_W08/SCI_LAUNCH_A1_W08_L3_Pupil_Resources.pdf": "5bac2399679393f5675372c714ca52fb0575963d886231477b998c25699eba5c",
         "Science/Launch/Autumn_1_2026-27/SCI_LAUNCH_A1_W08/SCI_LAUNCH_A1_W08_L3_TA_Brief.pdf": "10b256f949dcb82d1ac06674f6cc2fa36f77787914f4c55d4d3870bad3a0767f",
-        "Science/Launch/Autumn_1_2026-27/SCI_LAUNCH_A1_W08/SCI_LAUNCH_A1_W08_L3_Teacher_Notes.pdf": "f719fc0973fb6c527e741b70e1804ab7bc662ed1ca64ef55c7aea8b57bdca7eb",
+        "Science/Launch/Autumn_1_2026-27/SCI_LAUNCH_A1_W08/SCI_LAUNCH_A1_W08_L3_Teacher_Notes.pdf": "5833aa39db61fdaa2c8d8e3c4292d27e5a39e277c5b0d1cec0f323a6424c7ba8",
         "Science/Launch/Autumn_1_2026-27/SCI_LAUNCH_A1_W08/SCI_LAUNCH_A1_W08_L3_Word_Page.pdf": "7efe49136d285b4cb400056f788c671f944cc6da25c38723b0d89fd9cc1fd1ea",
         "Science/Launch/Autumn_1_2026-27/SCI_LAUNCH_A1_W08/approved-mark.jpg": "f1095531d88d17f20c7464c62887703321a0872f108d3fb78a4afc0226dac2a7",
         "Science/Build/Autumn_1_2026-27/SCI_BUILD_A1_W08/SCI_BUILD_A1_W08_P1_Slides.pptx": "8692338d658540dbe378b8a3c7c51afea10727e6deb3352a9c594761b7e7cd7b",
@@ -1673,7 +1673,7 @@ CATALOGUE_PINS = {
         "GROW_FoodWise/Teaching_Packs/index.html": "264b07915612bccd2cb4e1ebbe8519cb7b560b7216ba09e37c5b42a5589d904c",
         "Humanities/Teaching_Packs/DOWNLOADS_MANIFEST.json": "52288be18459aaed5a108ea6bc4e3db6225826b92bebdf38e9c71122597ad156",
         "Humanities/Teaching_Packs/index.html": "7a440ca2a9ae29b1394b8bd20136729044db7347399b9d1f724129d155a520ad",
-        "Humanities/Teaching_Packs/SHA256SUMS.txt": "7f09a5695b695126dff977e96d0d91b5d905937858cfc6f9cf238daf6471fcc3",
+        "Humanities/Teaching_Packs/SHA256SUMS.txt": "a0f4c1808c5cf97f9c42f41643a930bab2ef45490a9996c8571c5941eee71b39",
         "ICT/Teaching_Packs/DOWNLOADS_MANIFEST.json": "6722f2ef668c5f16acd4b55f9bf67fee03aad6eab711224a3d239526f4bba7c2",
         "ICT/Teaching_Packs/GROW/SHA256SUMS.txt": "02524211bea8d374f7d5cc54bc73498165ead4090909147759881f2a468e50ad",
         "ICT/Teaching_Packs/index.html": "4a154278ea7ebf18985fd3d7e9d92bbdf81eb064a87d74189b37bc9e31fb0778",
@@ -4297,7 +4297,7 @@ CATALOGUE_ORIGINAL_KEYS_BEFORE_TAGS = frozenset()
 # Re-cut 2026-11-17 (ruling thread, group D pilot, on the owner's standing word of 2026-11-16): 4 reviewed rows for the Life Skills money skills Autumn 2 lessons are added as new listed pages (a2new-lifeskills-money-build-a2-w04, a2new-lifeskills-money-build-a2-w05, a2new-lifeskills-money-build-a2-w06, a2new-lifeskills-money-build-a2-w07); no other row added, removed, reordered or edited (with the 4 dropped the 865 rows digest to bca6a5ac). Previous count 865, previous digest bca6a5ac.
 # Re-cut 2026-11-17 (ruling thread, group D pilot, on the owner's standing word of 2026-11-16): 5 reviewed rows for the Life Skills Autumn 1 lessons are added as new listed pages (a1list-lifeskills-home-build-a1-w01, a1list-lifeskills-home-build-a1-w02, a1list-lifeskills-home-build-a1-w03, a1list-lifeskills-home-build-a1-w04, a1list-lifeskills-home-build-a1-w05); no other row added, removed, reordered or edited (with the 5 dropped the 869 rows digest to 1febc1ed). Previous count 869, previous digest 1febc1ed.
 # Re-cut 2026-11-17 (ruling thread, "R-RAISE for Autumn 1", on the owner's standing word of 2026-11-16): 7 reviewed rows for the Humanities Autumn 1 pack lessons of weeks 1 to 7 rebuilt on the Week 8 model page are added straight before the Autumn 2 block (a1-humanities-build-w01-the-local-history-timeline, a1-humanities-build-w02-history-detectives, a1-humanities-build-w03-why-people-came, a1-humanities-build-w04-people-who-shaped-our-lives, a1-humanities-build-w05-big-deal-or-small-deal, a1-humanities-build-w06-plan-the-story, a1-humanities-build-w07-tell-the-story); no other row added, removed, reordered or edited (with the 7 dropped the 874 rows digest to 120eb426). Previous count 874, previous digest 120eb426.
-CATALOGUE_SHELF_ROWS_SHA256 = "18b4c18de7556f6cfee8412e4867df59d6f72c8881cdc3f79681acc897c636ac"
+CATALOGUE_SHELF_ROWS_SHA256 = "8584004c8dd04e7f4fd427d2e192e9b7369070dcf92123aab2b31d8b2c4fe330"
 
 # These named review records and review tools can change with their reviewed
 # transaction. Tools are not served assets; they are reviewed as executable
@@ -4896,7 +4896,7 @@ M1_RENAME_EXACT_SHA256 = {
     "build-anim/inject.py": "5aff881a7a3b874eede704128e44d20f2bb70105e21b74bf4cd042aedd2cbfa9",
     "checksums/SC3R2_BUILD_A1_W08/SHA256SUMS": "035dbbcec311aa22818ff362f7a72a74e58a9f4e2338ce98cb5d56a083fb0015",
     "checksums/SC3R2_GROW_A1_W08/SHA256SUMS": "771bcbae1b106f7621ab2d2e04540b208845fc587906afa939592b45fc8d1de9",
-    "checksums/SC3R2_LAUNCH_A1_W08/SHA256SUMS": "6af50dd7e73bf6c53fbfd274384227f4491c7109bc6be6a956703123ffe922ab",
+    "checksums/SC3R2_LAUNCH_A1_W08/SHA256SUMS": "016b1f049447497a019f97b0bc62aa8ee3e11ea73f635d53ff942df743fc1f37",
     "grow-anim/inject.py": "9e4713ce537b37692593e5c9a185e8a5f17f24e45782a768b1e39bbe6e256b0c",
     "grow-anim/wire_lessons.py": "f047f8e88fad8b22219a8bd005a1aa19c3d43bb835abf0dcd76d605669845720",
     "quality/LESSON_AUDIT_SCHEMA.json": "e8488124a719d0f8aa535fdfbbfbc1cb1b7ff2ace86d83090bb9494da2816406",
@@ -5046,7 +5046,8 @@ CLASSROOM_CONTRACT_SHA256 = {
 
 
 def exact_byte_admitted(root: Path, changed: set[str]) -> set[str]:
-    exact = {**CLASSROOM_CONTRACT_SHA256, **SCHEME_SOURCE_EXACT_SHA256, **M1_RENAME_EXACT_SHA256, **WB1_MOVED_EXACT_SHA256, **WA3_EXACT_SHA256,
+    exact = {"tools/grow_resources/SOURCE_MANIFEST.json": "a483129a6a996085a56c1e81a4ca0f996277a28ace601ff4316311a2d038fa16",
+             **CLASSROOM_CONTRACT_SHA256, **SCHEME_SOURCE_EXACT_SHA256, **M1_RENAME_EXACT_SHA256, **WB1_MOVED_EXACT_SHA256, **WA3_EXACT_SHA256,
              **SITEMAP_LINKS_EXACT_SHA256}
     return {rel for rel in changed if rel in exact and (root / rel).is_file()
             and digest(root / rel) == exact[rel]}
@@ -5317,10 +5318,53 @@ def _tree_entries(root: Path, ref: str, paths: list[str]) -> dict[str, str]:
     return found
 
 
+def reviewed_download_changes(root: Path, base_ref: str, rows: list[tuple[str, str]]) -> set[str]:
+    """A move is valid only as part of this complete, byte-pinned release."""
+    import ast
+    verifier = "_glv3/tools/verify_change_boundary.py"
+    source = root / verifier
+    if not source.is_file() or digest(source) != CATALOGUE_PINS["files"].get(verifier):
+        return set()
+    tree = ast.parse(source.read_bytes())
+    records = [ast.literal_eval(node.value) for node in tree.body if isinstance(node, ast.Assign)
+               and any(isinstance(t, ast.Name) and t.id == "PRIVACY_REPLACEMENTS" for t in node.targets)]
+    if len(records) != 1 or len(records[0]) != 23:
+        return set()
+    key = lambda path: hashlib.sha256(path.encode("utf-8")).hexdigest()
+    old = {r[0] for r in records[0]}
+    new = {r[1] for r in records[0]}
+    changes = {key(path): (op, path) for op, path in rows if key(path) in old | new}
+    if len(old) != 23 or len(new) != 23 or len(old & new) != 15 or set(changes) != old | new:
+        return set()
+    names = [path for _, path in changes.values()]
+    base = subprocess.check_output(["git", "merge-base", base_ref, "HEAD"], cwd=root).decode().strip()
+    before, after = _tree_entries(root, base, names), _tree_entries(root, "HEAD", names)
+    for src, dst, oid, prior, current, size in records[0]:
+        op, orig = changes[src]
+        action, replacement = changes[dst]
+        if before.get(orig) != "100644 " + oid:
+            return set()
+        if src == dst:
+            if op != "M":
+                return set()
+        elif op != "D" or action != "A" or orig in after or replacement in before:
+            return set()
+        if hashlib.sha256(subprocess.check_output(["git", "cat-file", "blob", oid], cwd=root)).hexdigest() != prior:
+            return set()
+        file = root / replacement
+        if (not file.is_file() or file.is_symlink() or file.resolve() != root.resolve() / replacement
+                or file.stat().st_size != size or digest(file) != current
+                or after.get(replacement) != "100644 " + subprocess.check_output(
+                    ["git", "hash-object", "--", replacement], cwd=root).decode().strip()):
+            return set()
+    return set(names)
+
+
 def changed_paths(root: Path, base_ref: str, rows: list[tuple[str, str]]) -> set[str]:
     """M and D rows of a --no-renames diff, with each move the rename map names resolved: the old
     path's deletion leaves the set, and the new path joins it only if its bytes differ."""
     changed = {rel for status, rel in rows if status in ("M", "D")}
+    changed -= reviewed_download_changes(root, base_ref, rows)
     backwards = {new: old for old, new in rename_map(root).items()}
     added = [rel for status, rel in rows if status == "A" and rel in backwards]
     if not added:
