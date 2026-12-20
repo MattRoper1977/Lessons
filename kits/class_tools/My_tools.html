@@ -7762,7 +7762,12 @@ function matchTrackerPupilNumberUncached(rawWho, roster){
   return trRef.length === 1 ? +trRef[0] : 0;
 }
 
-function ensureTrackerState(roster){
+// Without a saved class, the twelve preview slots are not group assignments.
+// Leave real tracker rows and profiles intact, even when they match the preview.
+function mbmBackupGroups(roster){
+  return mbmHasRoster(roster) ? roster.groups : { BUILD: [], GROW: [], LAUNCH: [] };
+}
+function ensureTrackerState(roster, groups = roster.groups){
   const s = read(KEYS.tracker, null);
   if (s && s.pupils && s.marks && typeof s.marks === 'object' && !Array.isArray(s.marks)) {
     s.links = s.links || {}; s.assessMarks = s.assessMarks || {}; s.pins = s.pins || []; s.adapt = s.adapt || {};
@@ -7770,9 +7775,9 @@ function ensureTrackerState(roster){
   }
   return {
     pupils: {
-      BUILD: roster.groups.BUILD.map(n => 'Pupil ' + n),
-      GROW: roster.groups.GROW.map(n => 'Pupil ' + n),
-      LAUNCH: roster.groups.LAUNCH.map(n => 'Pupil ' + n)
+      BUILD: groups.BUILD.map(n => 'Pupil ' + n),
+      GROW: groups.GROW.map(n => 'Pupil ' + n),
+      LAUNCH: groups.LAUNCH.map(n => 'Pupil ' + n)
     },
     marks: {}, links: {}, assessMarks: {}, pins: [], adapt: {}, dirtySinceBackup: false, lastBackup: ''
   };
@@ -14255,10 +14260,11 @@ function keepLocalNamesOnRestore(incoming, roster, current){
 
 function buildPublicTrackerBackupObject(tracker, roster){
   const b = JSON.parse(JSON.stringify(tracker || {}));
+  const groups = mbmBackupGroups(roster);
   b.pupils = {
-    BUILD: (roster.groups.BUILD || []).map(n => 'Pupil ' + n),
-    GROW: (roster.groups.GROW || []).map(n => 'Pupil ' + n),
-    LAUNCH: (roster.groups.LAUNCH || []).map(n => 'Pupil ' + n)
+    BUILD: (groups.BUILD || []).map(n => 'Pupil ' + n),
+    GROW: (groups.GROW || []).map(n => 'Pupil ' + n),
+    LAUNCH: (groups.LAUNCH || []).map(n => 'Pupil ' + n)
   };
   const marks = {}, assess = {};
   Object.entries(b.marks || {}).forEach(([k, m]) => {
@@ -14371,7 +14377,7 @@ async function prepareDayPack(writeArchive){
   const now = new Date(), roster = buildRoster();
   const tallies = read(KEYS.tally, {}) || {};
   const sendQueue = read(KEYS.qcQueue, {}) || {};
-  const tracker = ensureTrackerState(roster);
+  const tracker = ensureTrackerState(roster, mbmBackupGroups(roster));
   const practicalRows = read(KEYS.practical, []) || [];
   const todayLessons = todayExpandedLessons(now);
   const files = [];
@@ -16637,8 +16643,9 @@ function buildFullSafeBackup(roster = buildRoster()){
   });
 
   const cleanProfilePupils = {};
+  const hasRoster = mbmHasRoster(roster);
   for (let n = 1; n <= 20; n++) {
-    const grp = roster.groupByNum[n];
+    const grp = hasRoster ? roster.groupByNum[n] : undefined;
     const adapts = pupilAdapt(n, roster).map(a => redactPublic(a, roster));
     const ini = String(roster.initialsByNum[n] || '').trim();
     const safeIni = (ini && !/^(?:Pupil\s*|P)\d+$/i.test(ini)) ? ini.toUpperCase().slice(0, 4) : '';
@@ -16661,7 +16668,7 @@ function buildFullSafeBackup(roster = buildRoster()){
   }) : [];
 
   const rawAwards = read(KEYS.awards, null);
-  const tracker = ensureTrackerState(roster);
+  const tracker = ensureTrackerState(roster, mbmBackupGroups(roster));
 
   const rawLessonToday = read(KEYS.lessonToday, null);
   let cleanLessonToday = null;
@@ -16838,7 +16845,7 @@ $('exportSafeBackupBtn').onclick = async () => {
   }
   const file = new File([outText], 'MY_TOOLS_SAFE_BACKUP_' + dateStamp(new Date()) + '.json', { type: 'application/json;charset=utf-8' });
   downloadFile(file);
-  const tr = ensureTrackerState(roster);
+  const tr = ensureTrackerState(roster, mbmBackupGroups(roster));
   tr.dirtySinceBackup = false;
   tr.lastBackup = dateISO(new Date());
   write(KEYS.tracker, tr);
@@ -16903,7 +16910,14 @@ window.aaaRestoreSafeBackupObject = function(parsed, statusEl = $('backupStatus'
   if (d.brief && typeof d.brief === 'object') write(KEYS.brief, d.brief);
   if (d.board && typeof d.board === 'object') write(KEYS.board, d.board);
   if (d.tally && typeof d.tally === 'object') write(KEYS.tally, d.tally);
-  if (d.tracker && typeof d.tracker === 'object') write(KEYS.tracker, keepLocalNamesOnRestore(d.tracker, localRoster, localTracker));
+  if (d.tracker && typeof d.tracker === 'object') {
+    const restored = keepLocalNamesOnRestore(d.tracker, localRoster, localTracker);
+    // An unconfigured device has no class assignments to replace this device's groups.
+    if (localTracker?.pupils && !mbmHasRoster({ profile: d.profilePublic, tracker: d.tracker })) {
+      restored.pupils = localTracker.pupils;
+    }
+    write(KEYS.tracker, restored);
+  }
   if (d.termArchive && typeof d.termArchive === 'object') mbmTermArchiveFromBackup(d.termArchive, localRoster, localTracker);
   if (d.covAbs && typeof d.covAbs === 'object') write(KEYS.covAbs, d.covAbs);
   if (d.targets && typeof d.targets === 'object') write(KEYS.targets, d.targets);

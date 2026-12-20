@@ -1063,8 +1063,11 @@ function mbmRenderTermBadge(){
  b.setAttribute("data-term",c.termCode);
  b.setAttribute("data-term-state",wk<1?"before":(wk>c.weeksCount?"after":"active"));
 }
+// A manual filter belongs to this local calendar day and this term.
+var trackerViewDay;
 function jumpToToday(){
  var c=mbmTermCfg(),t=new Date(),dn=t.getDay();
+ trackerViewDay=t.toDateString();
  var dayName=(dn>=1&&dn<=5)?DAYS[dn-1]:"Monday";
  var monOff=(t.getDay()+6)%7;
  var wk=1+Math.round((Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()-monOff)-Date.UTC(c.y,c.m-1,c.d))/604800000);
@@ -1088,7 +1091,7 @@ DAYS.forEach(function(d){$("day").appendChild(el("option",{value:d},d));});
  var subjs={};DAYS.forEach(function(d){TT[d].forEach(function(l){subjs[l[2]]=1;});});
  Object.keys(subjs).sort().forEach(function(s){$("asubj").appendChild(el("option",{value:s},s));});
  jumpToToday();
- try{var v=JSON.parse(sessionStorage.getItem(KEY+"_view"));if(v&&v.termStart===trackerTerm.w1Monday&&DAYS.includes(v.d)&&!(trackerTerm.skipW1Mon&&+v.w===1&&v.d==="Monday")&&+v.w>=1&&+v.w<=mbmTermCfg().weeksCount){$("week").value=v.w;$("day").value=v.d;}}catch(e){}
+ try{var v=JSON.parse(sessionStorage.getItem(KEY+"_view"));if(v&&v.viewDay===trackerViewDay&&v.termStart===trackerTerm.w1Monday&&DAYS.includes(v.d)&&!(trackerTerm.skipW1Mon&&+v.w===1&&v.d==="Monday")&&+v.w>=1&&+v.w<=mbmTermCfg().weeksCount){$("week").value=v.w;$("day").value=v.d;}}catch(e){}
  mbmRenderTermBadge();
 })();
 syncBadge();
@@ -1111,7 +1114,7 @@ function renderToday(){
   if(spring&&!trackerMap){notice('Open My Tools to load Spring 1 on this device, then refresh this page.');return;}
   if(preview)notice('Curriculum preview. Set up your class in My Tools and refresh this page before recording.');
   const scheduled=TT[d].filter(l=>!spring||mbmSpringCode(trackerMap,w,l[1],l[2],LN[d+'|'+l[0]]));
- try{sessionStorage.setItem(KEY+"_view",JSON.stringify({w:w,d:d,termStart:trackerTerm.w1Monday}));}catch(e){}
+ try{sessionStorage.setItem(KEY+"_view",JSON.stringify({w:w,d:d,termStart:trackerTerm.w1Monday,viewDay:trackerViewDay}));}catch(e){}
  if(trackerTerm.skipW1Mon&&w==="1"&&d==="Monday"){absBox.hidden=true;box.appendChild(el("p",{"class":"panel"},"Training day: no lessons."));return;}
   if(!scheduled.length){notice('No lessons scheduled. Check the timetable in My Tools.');return;}
  var ctx=scienceContext(),totalPupils=pupilsFor("ALL").length;
@@ -1635,7 +1638,24 @@ window.addEventListener("storage",function(e){if(!e.key||e.key==="mbm_pupil_key_
 window.addEventListener('storage',e=>{
  if(!e.key||['mbm_term_config_v1','mbm_active_term_map_v1','mbm_term_pack_override_v1'].includes(e.key))checkTrackerTerm();
 });
-window.addEventListener('pageshow',e=>{if(e.persisted)checkTrackerTerm();});
+function refreshTrackerDay(){
+ if(trackerNeedsRefresh||trackerViewDay===new Date().toDateString())return false;
+ jumpToToday();
+ showPrevious=false;todayExpanded=false;
+ renderToday();renderTodayStrip();
+ return true;
+}
+window.addEventListener('pageshow',e=>{if(e.persisted)checkTrackerTerm();refreshTrackerDay();});
+window.addEventListener('focus',refreshTrackerDay);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshTrackerDay();});
+setInterval(()=>{if(!document.hidden)refreshTrackerDay();},60000);
+// A suspended tab may deliver a click before its timer or focus events.
+$('today').addEventListener('click',e=>{
+ if(e.target.closest('#lessons,#dayAbsentBox')&&refreshTrackerDay()){
+  e.preventDefault();e.stopImmediatePropagation();
+  showToast('The date changed. Check the new day, then choose the lesson again.');
+ }
+},true);
 document.addEventListener("keydown",function(e){if(e.key==="Escape"){if(!$("catchupPreview").hidden)closeSheets();if(!$("qrModal").hidden){$("qrModal").hidden=true;$("openCustomQr").focus();}}});
 
 var HELP_CHOICES=['Enlarged print','Now and next card','Extra time','Reader','Movement break','Word bank','Sit near front'];

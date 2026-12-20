@@ -747,10 +747,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
     border-bottom:1.2pt solid #000000!important;
     padding-bottom:1.2mm!important;
   }
-  .tier-level-pill{
-    font-size:11pt!important;
-    padding:0.5mm 2.5mm!important;
-  }
+  .tier-level-pill{display:none!important}
   .tier-title{
     font-size:12.8pt!important;
     line-height:1.16!important;
@@ -837,8 +834,8 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
         <label for="tierSelect">Tier</label>
         <select id="tierSelect">
           <option value="Supported">Supported</option>
+          <option value="Guided">Guided</option>
           <option value="Independent">Independent</option>
-          <option value="Aspire">Aspire</option>
         </select>
       </div>
       <div class="field">
@@ -926,7 +923,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
       </div>
 
       <div id="splitterSlipControls" class="callout" hidden>
-        <p style="margin:0 0 6px"><b>Three-tier A4 splitter:</b> paste one task (or a three-tier reply) below to print <b>one A4 page</b> with three horizontal slips — <b>Supported</b>, <b>Independent</b>, <b>Aspire</b> — sharing the same title and topic, with no pupil code.</p>
+        <p style="margin:0 0 6px"><b>Three-tier A4 splitter:</b> paste one task (or a three-tier reply) below to print <b>one A4 page</b> with three horizontal slips — <b>Supported</b>, <b>Guided</b>, <b>Independent</b> — sharing the same title and topic, with no pupil code.</p>
         <button type="button" id="copySplitterPromptBtn">Copy 3-tier task prompt</button>
       </div>
 
@@ -960,7 +957,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
         <div>
           <div class="slip-meta">
             <span id="slipPupilBadge" class="slip-pupil-pill">Pupil 1</span>
-            <span id="slipMetaText" class="slip-tags">LESSON &middot; Independent &middot; 10 minutes</span>
+            <span id="slipMetaText" class="slip-tags">LESSON &middot; 10 minutes</span>
           </div>
           <p id="slipAdaptBar" class="slip-adapt-line" hidden></p>
           <h3 id="slipTitle" class="slip-title">Desk task slip</h3>
@@ -976,7 +973,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
       </article>
     </div>
 
-    <!-- MODE 2 PRINT REGION: ONE A4 PAGE WITH THREE HORIZONTAL SLIPS (SUPPORTED, INDEPENDENT, ASPIRE) -->
+    <!-- MODE 2 PRINT REGION: ONE A4 PAGE WITH THREE HORIZONTAL SLIPS (SUPPORTED, GUIDED, INDEPENDENT) -->
     <div id="splitterPrintRegion" class="slip-preview-wrap" hidden>
       <div id="splitterSheet" role="region" aria-label="Three-tier A4 slip splitter"></div>
     </div>
@@ -1220,9 +1217,11 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
   ];
 
   var DEFAULT_GROUPS = { BUILD:[1,4,7,9,12], GROW:[3,5,8,11], LAUNCH:[2,6,10] };
-  var PATH_TO_TIER = { BUILD:'Supported', GROW:'Independent', LAUNCH:'Aspire', ALL:'Independent' };
+  var PATH_TO_TIER = { BUILD:'Supported', GROW:'Guided', LAUNCH:'Independent', ALL:'Guided' };
   var TALLY_WORDS = { got:'Got it', nearly:'Partly', again:'Not yet', absent:'Absent' };
-  var TIER_LEVELS = ['Supported', 'Independent', 'Aspire'];
+  var TIER_LEVELS = ['Supported', 'Guided', 'Independent'];
+  // Both launchers and saved slips use the v1 vocabulary. Keep their rank order.
+  var V1_TIERS = ['Supported', 'Independent', 'Aspire'];
 
   function pad(n){ return String(n).padStart(2, '0'); }
 
@@ -1414,7 +1413,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
 
   // Redaction: scrubs saved pupil labels, initials, names lists, honorifics, and unknown Title-Case full names
   var KEEP_UPPER = {
-    BUILD:1,GROW:1,LAUNCH:1,ALL:1,SUPPORTED:1,INDEPENDENT:1,ASPIRE:1,
+    BUILD:1,GROW:1,LAUNCH:1,ALL:1,SUPPORTED:1,GUIDED:1,INDEPENDENT:1,ASPIRE:1,
     RE:1,DT:1,ICT:1,RSE:1,PSHE:1,RSHE:1,SCI:1,ART:1,HUM:1,VOC:1,COMM:1,
     SCIENCE:1,HUMANITIES:1,CAREERS:1,VOCATIONAL:1,CREATIVE:1,ARTS:1,COMMUNITY:1,PROJECTS:1,
     MONDAY:1,TUESDAY:1,WEDNESDAY:1,THURSDAY:1,FRIDAY:1,
@@ -1657,7 +1656,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
     $('toggleAllStudioBtn').textContent = showAllSections ? 'Return to tabbed view' : 'Show all sections';
   }
 
-  // Slip output mode: 'single' (A5 Pupil N) vs 'splitter' (One A4 page, 3 horizontal slips: Supported, Independent, Aspire)
+  // Slip output mode: 'single' (A5 Pupil N) vs 'splitter' (One A4 page, 3 horizontal slips: Supported, Guided, Independent)
   var slipMode = 'single';
 
   function applySlipMode(mode){
@@ -1807,7 +1806,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
   function renderSlotLine(){
     var slot = currentSlot();
     var tMap = slotTallyMap(slot);
-    var tier = $('tierSelect').value || 'Independent';
+    var tier = $('tierSelect').value || 'Guided';
     var timeAvail = $('timeSelect').value || '10 minutes';
     var isLiveMatch = liveInfo.slot && slot && liveInfo.slot.w === slot.w && liveInfo.slot.day === slot.day && liveInfo.slot.p === slot.p;
     var prefix = isLiveMatch ? liveInfo.stateLabel : ('W' + slot.w);
@@ -1840,7 +1839,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
   function buildChipPrompt(chipKey){
     var slot = currentSlot();
     if (!slot.code) return '';
-    var tier = $('tierSelect').value || 'Independent';
+    var tier = $('tierSelect').value || 'Guided';
     var timeAvail = $('timeSelect').value || '10 minutes';
     var pupilVal = $('pupilSelect').value;
     var tMap = slotTallyMap(slot);
@@ -1920,11 +1919,11 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
     var lines = [
       'Request type: Three-tier A4 slip splitter',
       (slot.preview ? 'Curriculum preview: ' : 'Lesson code: ') + slot.code + ' (' + slot.subject + ')',
-      'Levels: Supported, Independent, Aspire',
+      'Levels: Supported, Guided, Independent',
       'Pupil age range: 14 to 16',
       'Time available: ' + timeAvail,
       '',
-      'Write ONE shared classroom task for ' + slot.code + ' (' + slot.subject + ') in ' + timeAvail + ' (ages 14 to 16) split into three versions — Supported, Independent, Aspire — with the exact same Title and topic so no pupil is singled out. Include no pupil codes or names.',
+      'Write ONE shared classroom task for ' + slot.code + ' (' + slot.subject + ') in ' + timeAvail + ' (ages 14 to 16) split into three versions — Supported, Guided, Independent — with the exact same Title and topic so no pupil is singled out. Use the level words as staff headings only. Include no pupil codes or names.',
       '',
       'Reply in this exact shape:',
       'Title: <shared short title>',
@@ -1933,12 +1932,12 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
       '2. <step two>',
       '3. <step three>',
       'Done when: <check line>',
-      'Independent:',
+      'Guided:',
       '1. <step one>',
       '2. <step two>',
       '3. <step three>',
       'Done when: <check line>',
-      'Aspire:',
+      'Independent:',
       '1. <step one>',
       '2. <step two>',
       '3. <step three>',
@@ -2165,6 +2164,25 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
       .trim();
   }
 
+  function tierHeading(line){
+    var m = cleanMarkdownLine(line).match(/^(?:\[|\d+[.\)]\s*)?(Supported|Guided|Independent|Aspire)\s*(?:\]|\)|[:\-–])?\s*$/i);
+    return m ? m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase() : '';
+  }
+
+  // Translate headings only. Preserve free text and the original v1 storage format.
+  function splitterText(text, toStorage, saved){
+    var lines = text.split('\n');
+    var headings = lines.map(tierHeading);
+    var legacy = headings.indexOf('Guided') === -1 && (saved || headings.indexOf(V1_TIERS[2]) !== -1);
+    if (Boolean(legacy) === toStorage) return text;
+    var from = toStorage ? TIER_LEVELS : V1_TIERS;
+    var to = toStorage ? V1_TIERS : TIER_LEVELS;
+    return lines.map(function(line, i){
+      var rank = from.indexOf(headings[i]);
+      return rank > 0 ? line.replace(new RegExp(from[rank], 'i'), to[rank]) : line;
+    }).join('\n');
+  }
+
   function parseSingleReply(rawText){
     var scrubbed = redact(String(rawText || '').replace(/```[\s\S]*?```/g, function(block){
       return block.replace(/```[a-zA-Z]*\r?\n?/g, '');
@@ -2180,7 +2198,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
 
     for (var i = 0; i < rawLines.length; i++){
       var ln = rawLines[i];
-      if (/^(Supported|Independent|Aspire)\s*[:\-–]?$/i.test(ln)) continue;
+      if (tierHeading(ln)) continue;
       var mTitle = ln.match(/^Title\s*[:\-–]\s*(.+)$/i);
       if (mTitle && !title){
         title = mTitle[1].trim();
@@ -2236,11 +2254,11 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
     var scrubbed = redact(String(rawText || '').replace(/```[\s\S]*?```/g, function(block){
       return block.replace(/```[a-zA-Z]*\r?\n?/g, '');
     }));
-    var rawLines = scrubbed.split(/\r?\n/).map(cleanMarkdownLine).filter(Boolean);
+    var rawLines = splitterText(scrubbed, false, false).split(/\r?\n/).map(cleanMarkdownLine).filter(Boolean);
     var slot = currentSlot();
 
     var sharedTitle = '';
-    var buckets = { Supported:{steps:[], doneWhen:''}, Independent:{steps:[], doneWhen:''}, Aspire:{steps:[], doneWhen:''} };
+    var buckets = { Supported:{steps:[], doneWhen:''}, Guided:{steps:[], doneWhen:''}, Independent:{steps:[], doneWhen:''} };
     var currentBucket = '';
     var sawTierHeading = false;
 
@@ -2251,10 +2269,9 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
         sharedTitle = mTitle[1].trim();
         continue;
       }
-      var mTier = ln.match(/^(?:\[|\d+[\.\)]\s*)?(Supported|Independent|Aspire)\s*(?:\]|\)|[:\-–])?\s*$/i);
-      if (mTier){
-        var canon = mTier[1].charAt(0).toUpperCase() + mTier[1].slice(1).toLowerCase();
-        currentBucket = canon;
+      var heading = tierHeading(ln);
+      if (heading){
+        currentBucket = heading === V1_TIERS[2] ? TIER_LEVELS[2] : heading;
         sawTierHeading = true;
         continue;
       }
@@ -2284,15 +2301,15 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
         steps: [
           ('Start step by step (underline key terms): ' + s1).slice(0, 165),
           ('One part at a time (use key-word clues): ' + s2).slice(0, 165),
-          ('Guided finish and tick: ' + s3).slice(0, 165)
+          ('Finish and tick: ' + s3).slice(0, 165)
         ],
         doneWhen: (baseDone.replace(/\.$/, '') + ' (tick each box as you go).').slice(0, 150)
       },
-      Independent: {
+      Guided: {
         steps: [s1.slice(0, 165), s2.slice(0, 165), s3.slice(0, 165)],
         doneWhen: baseDone.slice(0, 150)
       },
-      Aspire: {
+      Independent: {
         steps: [
           s1.slice(0, 165),
           s2.slice(0, 165),
@@ -2325,7 +2342,6 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
   function renderSingleSlip(data){
     var slipTarget = $('slipPupilSelect').value || '1';
     var slot = currentSlot();
-    var tier = $('tierSelect').value || 'Independent';
     var timeAvail = $('timeSelect').value || '10 minutes';
 
     if (slipTarget === 'class'){
@@ -2345,7 +2361,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
         $('slipAdaptBar').textContent = '';
       }
     }
-    $('slipMetaText').textContent = slot.code + ' · ' + tier + ' · ' + timeAvail;
+    $('slipMetaText').textContent = slot.code + ' · ' + timeAvail;
     $('slipTitle').textContent = data.title;
 
     var ol = $('slipSteps');
@@ -2451,7 +2467,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
       var splitData = parseSplitterReply(raw);
       renderSplitterSheet(splitData);
       if (announce){
-        setStatus('slipStatus', 'Three-tier A4 splitter ready (Supported, Independent, Aspire — nothing stored until Save).', 'ok');
+        setStatus('slipStatus', 'Three-tier A4 splitter ready (Supported, Guided, Independent — nothing stored until Save).', 'ok');
       }
     } else {
       var singleData = parseSingleReply(raw);
@@ -2493,7 +2509,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
   function saveCurrentSlipExplicit(){
     var raw = $('replyInput').value.trim();
     var slot = currentSlot();
-    var tier = $('tierSelect').value || 'Independent';
+    var tier = $('tierSelect').value || 'Guided';
     var timeAvail = $('timeSelect').value || '10 minutes';
     var entry;
     if (slipMode === 'splitter'){
@@ -2505,7 +2521,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
         lesson: redact(slot.code),
         time: redact(timeAvail),
         title: splitData.title,
-        rawText: redact(raw)
+        rawText: splitterText(redact(raw), true, false)
       };
     } else {
       var parsed = parseSingleReply(raw);
@@ -2516,7 +2532,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
         mode: 'single',
         pupil: pTarget,
         lesson: redact(slot.code),
-        tier: redact(tier),
+        tier: redact(V1_TIERS[TIER_LEVELS.indexOf(tier)]),
         time: redact(timeAvail),
         title: parsed.title,
         steps: parsed.steps,
@@ -2572,9 +2588,8 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
 
   function applySlotDefaults(slot, preservePupil, initialHandoff){
     var effPath = slot.effPath || slot.path;
-    var mappedTier = (initialHandoff && ['Supported','Independent','Aspire'].indexOf(initialHandoff.tier) !== -1)
-      ? initialHandoff.tier
-      : (PATH_TO_TIER[effPath] || 'Independent');
+    var rank = initialHandoff ? V1_TIERS.indexOf(initialHandoff.tier) : -1;
+    var mappedTier = TIER_LEVELS[rank] || PATH_TO_TIER[effPath] || 'Guided';
     $('tierSelect').value = mappedTier;
     if (initialHandoff && initialHandoff.time && Array.from($('timeSelect').options).some(function(o){ return o.value === initialHandoff.time; })){
       $('timeSelect').value = initialHandoff.time;
@@ -2738,7 +2753,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
     if (!rec) return;
     if (rec.mode === 'splitter'){
       applySlipMode('splitter');
-      $('replyInput').value = rec.rawText || ('Title: ' + rec.title);
+      $('replyInput').value = splitterText(rec.rawText || ('Title: ' + rec.title), false, true);
       refreshSlipPreview(false);
       setStatus('slipStatus', 'Loaded saved 3-tier A4 splitter.', 'ok');
     } else {
