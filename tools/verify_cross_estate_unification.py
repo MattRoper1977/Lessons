@@ -103,7 +103,7 @@ MANIFEST_PINS = {
     # Ruled onto the pin 2026-08-12 (Ruling 3): the deck install is a
     # resources.json edit, and the blanket rule forbade it the same way it
     # once forbade studio adds. Same pattern, same tool, same commit rule.
-    "resources.json": "cb518f3c47e7cbbb7685aa3fbc7e320ee3a7fe39dc5f0087fbef4780ba13e434"
+    "resources.json": "903ce79d0fc090cd076fd61a2047befec8a5b14eb8c4022003dc8a252f609bea"
 }
 PIN_COMMAND = "python3 tools/pin_manifests.py   (from either checkout — it writes both gate copies or neither)"
 
@@ -225,7 +225,7 @@ CATALOGUE_PINS = {
         "tools/sw2/check_tokens_inert.cjs": "014470984b380b797ca9656606e3bf8c9960cc149caee98233b557daf3304cc3",
         # RECONCILE 2026-11-24 (ruling thread 24 Nov): lesson-order.json rebuilt by tools/catalogue/build_lesson_order.py; five
         # stale sourceSha256 values left by b072c487 (#854) now equal their pages. Digest taken from the rebuilt file, never typed.
-        "assets/catalogue/lesson-order.json": "93435fbd5f66fd9b3fb1a0f904b66ac01d2d168463cd500b9769302409fbcfd7",
+        "assets/catalogue/lesson-order.json": "ee0ae9e5ed646d6a4c77b6bcbc45992f220a1de217e305fcf68bda8d6fd030c1",
         "tools/catalogue/build_lesson_order.py": "67358d5f5852f2085e3fda5baaa53328ddb176fe0bc7545b161172b79049ed14",
         "tools/ux2/hub_gates.mjs": "3d3120df94b1789041370c4045fbcc983635af0b30a0705447f18371bed98944",
         "index.html": "b211e88512d4774e2f593af47f0d3c25a9e3c9222372b9536d235968b7091c85",
@@ -249,7 +249,7 @@ CATALOGUE_PINS = {
         "assets/catalogue/lesson-navigation.js": "42e579bbef3940c24ca4360319290820305a777330b8bff79152b2cb6aa077e3",
         "assets/catalogue/science-shelf.css": "b2b1eb328662d841add139ccfff107f985f17373f1ee82b8762475663097ab60",
         "assets/catalogue/science-shelf.js": "a59fe0c988a5de7d614afc6a36d7dacf14c6e3fa92c732740442e4914d00f356",
-        "assets/catalogue/terms-and-styles.json": "d3aa2262ebe80b3d8df42599299564c43d1e4087e8f81ed17984e3c0419bf60d",
+        "assets/catalogue/terms-and-styles.json": "f37592e4343be013a3fcfaaa1bfbac58e6130924179d3b0176781e0f890119d0",
         "assets/catalogue/science-shelf.json": "6bfcac8579a72f8413e158b49460a8b853f284b8dc64bd4da4442c37e92edadf",
         "assets/catalogue/humanities-shelf.json": "c6601c6bc7416fb023b9679cd19dae258776ec997036c4126a78168d04fe3220",
         "tools/catalogue/build_catalogue.py": "249e82b795e0fa5f1eaeb7afd00883a963d63742b50b783fa88f808737ab230d",
@@ -281,7 +281,7 @@ CATALOGUE_PINS = {
         "tools/ux2/resource_sizes.py": "2e8d36613fb39e3114c2006337771ddc9c724f9b6333a6e05cfed4e646e4224b",
         "tools/ux2/s1m_published_input_proof.py": "95b82480a9fdbb607fcaf3077d1e58dc1e9a5eafd96581fdbec281c979de1d10",
         ".github/workflows/s1m-published-input-proof.yml": "fcc9f4c6b6a550873bda92346bb73e47d9ec0cfe95664a8eec66d0e7947dfb76",
-        ".github/workflows/watch-main.yml": "63a396d5c027069a9caf3642517f8352d649652d4de7f3993ff9582512c9440b",
+        ".github/workflows/watch-main.yml": "24c97c93c598ba78b4a2e276ba2c89b0ceba9a792cf2147765648903178ded96",
         ".github/workflows/v6fin-w7-r1-r7.yml": "e7c3ff84c2f72d9e24797e318827b78a582f0d5b2b64399bb0a44502482bcff2",
         "tools/verify_v6fin_w7_r1_r7.py": "73fc89a3f9c034ce8ad45b22b443b7bfe0da448ee1fff02c46c62e07790822ff",
         "_sx3/FENCE.json": "03541f944d0ea861a32c476034553b4ce3d43acf89edc5264f3808b4079e9c5a",
@@ -344,7 +344,7 @@ CATALOGUE_PINS = {
         "tools/humanities_resources/check_resources.py": "ec5383e3a34cbff999f190b0014a4a73e00a3a29e2714498f7620fd638dc2aa5",
         "tools/humanities_resources/resource.css": "1aed9aaca0d73a4b200c4e5d0977e73f4e906c747d7340c7a62f4197a8344bae",
         "tools/humanities_resources/resource.js": "ad40afed95490bfcce92dc062da46e1b27bcb96bdc80e37eabdfe02bf6ffc446",
-        "tools/catalogue/TERM_AND_STYLE_EVIDENCE.json": "ea74c696af84c97a296b37f6e57f1a6d98f9f8ee7e396e5c945e4cf86e1df21e",
+        "tools/catalogue/TERM_AND_STYLE_EVIDENCE.json": "a80ff3ac73dc7c06cd0c8b1d1e7fc6a1922bccb8e4dcd8b2a04260b9bbd605fc",
         "tools/catalogue/TERM_REVIEW.json": "202e6fb09a1b163114d806f085e4712f9bfde4d1a55a89fcef4392d24a366847",
         "tools/catalogue/SCIENCE_WEEK_BINDINGS.json": "9fa98ad78b0bd3c3f3ee15f88a7b2fd40eea810e6c9fb65ee93b3c5192888071",
         "primary/year5/science/autumn/forces/Lesson8_ExploreGravity.html": "20047720bf1d309055abdf232d341b6fd99b833631efa0bcbfb3dabed9671196",
@@ -886,9 +886,6 @@ CATALOGUE_PINS = {
         "LundyLoop/README.txt": "111af76af1200850ae03a779636cd6696fc6b4584958d20512d5be7e59d52d53",
         "LundyLoop/index.html": "ba1f93b145d79fcbb1871bf7e7462fdb5dd55c287ed519b358ff7731efd35aa3",
         "MASTER_PROMPT_Live_Teach_Projector_Kit.md": "d561dc7bbd5a7e94c5e1fadca7ee9fe4785ad77b2c9a13be28d288c31a7b32db",
-        "Planning/BUILD/README.txt": "84aa743004ececee3d3e9aedc295f0afc0f686124dd1b2f2f422b38c7b282a61",
-        "Planning/GROW/README.txt": "9c2c46c4ebfb56c1ae99c7c20ee2bb73a623a3525c8f3daedf718599b7e7cfc6",
-        "Planning/LAUNCH/README.txt": "55f962061c660a001b8c1eba0a282b26c805498cb9a2106fb7d1e6bc3ffb391d",
         "REBRAND.md": "89826a88bcf37e85e1a4dc8b6a92101192407ae84f6d3cec6ab534b346b4d609",
         "Science/Build/v3_40min/BUILD_SCIENCE_PRACTICALS_MATRIX_PROGRESS_SCHOOLS.html": "bf7e040bd47cb2921b92545c6b4b76a81e3dd643734353bdae49490499d2d83a",
         "Science/Grow/v3_40min/GROW_SCIENCE_PRACTICALS_MATRIX_PROGRESS_SCHOOLS.html": "613e2d77e367617fc252b43007603f4cf8d96f903f196d56831e0308c8454aa1",
@@ -4265,9 +4262,11 @@ CATALOGUE_PINS = {
 # an edited, deleted or reordered original resource, or an extra lesson row.
 # Ruling qp-2 (A-wide, os-4, 11 Oct 2026): the original rows are 734 plus the 21 reviewed rows the A19/A24
 # catalogue refresh interleaves (additive: with them taken out, the 734 are in their reviewed order, unedited).
-CATALOGUE_ORIGINAL_ROWS = 755
+# Re-cut 2026-12-19 (ruling thread, names cleanup): the 3 "Planning" rows (former original rows 144-146, links to the
+# retired Planning/ folder) are removed; the other 752 are unchanged and in order. Previous: 755 rows, digest 15150552.
+CATALOGUE_ORIGINAL_ROWS = 752
 # Re-cut 2026-11-08 (ruling thread, label rule): the same 755 rows with the place word removed from their subject, family, title and desc values; no row added, removed or reordered. Previous digest d4714b20.
-CATALOGUE_ORIGINAL_ROWS_SHA256 = "15150552200dcf96089afd27ec81b5712a63aef929d07e62544dda6fa53b703b"
+CATALOGUE_ORIGINAL_ROWS_SHA256 = "be4de28522d91e1c55a017340b4360d8138a10e90ed639112f521026c68279f2"
 # The appended rows are the 49 reviewed hub rows followed, since UX2 D3
 # (2026-09-08), by the companion-pack entries DERIVED from
 # data/companion-packs.json by tools/ux2/companion_catalogue.py. The count and
@@ -4603,7 +4602,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # Re-cut 2026-11-13 (pin edit on this branch, made by the ruling side at the owner's word): the carrier moves to Site main 80069b0f, the merge of Site #639 (admission of the class tools tabs and books update with a home-screen manifest and three icons); no other line of the caller file changes.
 # Re-cut 2026-11-13 (second pin edit of the day, made by the ruling side at the owner's word): the carrier moves to Site main db52baa4, the merge of Site #641 (admission of the class tools prompt studio on three unlisted staff pages), carrying Site #640; no other line of the caller file changes.
 # Re-cut 2026-11-14 (pin edit on this branch, made at the owner's word): the carrier moves to Site main 2f12d3cf, the merge of Site #642 (security hardening and transition admission pairs); no other line of the caller file changes.
-    "lessons": "5df0b67128d2bae214182ae93ebc01c95ef4a91ce8b87f650f238d2dbba6077e",
+    "lessons": "b997aea6800399dfea719e0fb77f803b0fe69425622c8e30496bc0c92f5034ce",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
@@ -4637,6 +4636,40 @@ LUNDYLOOP_CI_PINS = {
     "tools/lundyloop/verify_live_bytes.py": "a27f791633260e7e2d8ba7ca2abe5a35db105b9ccbf96d26205628dcc1e636ad",
     "tools/lundyloop/test_live_bytes.py": "972ca2ae06da44722bfd011fda03a361c6011c699f95bb6ce78bca95b71f2e77"
 }
+
+# Only the 29 reviewed Lessons deletions are admitted. Keep their names out
+# of the source and logs. Each key is SHA-256 of the exact UTF-8 Git path.
+RETIRED_PLANNING_SHA256 = frozenset({
+    "038d8a0a89ade3ea177296aa072b74842eec8ca22d63ce143d4923b8caf87676",
+    "062f6480b71fa738048a188446ebbc9964bcfdd45d0be13f3e664abf3cdcd420",
+    "0e5cfe33b2b84a57f79ea498fa08b6870c88dcde1c9e3565e21fe11f138487e8",
+    "131f5753d0b4b4e5861de66218687601fd3e6f62e8320a3c613e9b608d4285a4",
+    "135b3e23bfb41a2675250efa47173943145ca19fe07c1729457d7a41e837e11e",
+    "13b920e99fb4c0309d8106b5e9e1eb27da92c5d1d8abacdde8ef8aee2cfb7629",
+    "238eb26c2517a4691767dfb119654619dda51f88505d5c999c00c2b244db416d",
+    "28a341f9d4b1fb879d17522dc4e4e2a7a1ba0b857979c0a2b32136e2baf48292",
+    "31216e30b0c47e39a6a6f5ffad41174809988bc8f4f56b3c66dcde47a5e6b3ee",
+    "39e7522f28115550edfd6f9125aef8e89cf164c399d8a82dd7669942b430c418",
+    "3d3ffbaf0a22b65bbc560b1a5145074f469aece42f4ff83688149b744380832e",
+    "3f70423ced30affc685ca530e02964fa5fb55886c590f665ed0864dad7b58f04",
+    "4afcda917cc11efe19f3b2f86a4825d5d1ea7e0051659407bb7a5602b6029a98",
+    "54a0e81056a58b99a957181891496d7971121fc7d8990c47dbf7c92a9906b51e",
+    "582232eec42e06a2d6d567ad81653cac1588d5dd88234c28123a34676a429de8",
+    "5bbac7aeada465939795d70e8f084f6294ec14716c1fbc270ae73226e5ff3dbf",
+    "5e0ea6022da96f419fb0f362565a9a739561046b1cd8827b9e8da9a792ff0d46",
+    "5ef210b8f03c3462c6e6a471df7eb051fe03ba1e792a3af16fa493ebcf159d82",
+    "611d0e0b1574e0093bc9197b3ebb74d1eeb3c22d9d4ed91ba56502b93985d3bd",
+    "714449b9fe9d35d87e47777952684646a582d048706d51917277723d7c5068f7",
+    "7a4dffe596bcaac4f1413ffe2552d361e7d9ba31f69d82c187d66f15698a8f71",
+    "996db3d2ed76ea0cb07eea5688701bbe1eb4ae394a34898cad19d6d3928cdeed",
+    "adc4e9d58215ffc3942d707bcc655137e8068f26298432053ba6cd2c5256a345",
+    "d777fb843dd78fd7b9abd9e8dc31f0d89dc724dd98345dc5f1c5dafca5e6b0c7",
+    "d85640bf62d3f7c33caffd0a166af8c23d8c594f025d5d621f18a3e544bc556f",
+    "de9a2d0c92539abd8192c4ea7afbb1c9a08cbb609fafc981d39d585ad2d6effa",
+    "e8a1e989de3876b9a5cc5735a05087cd306cd3f00a069532ed31e0db77495e0a",
+    "f5e9e839787a5d308a12bc5f88475324c37ee573e6d07ae2681e03bd80ee6384",
+    "f84ac836b3a64c3c27ca7ad52bad7b8e132b5c8843a168c9fc382ce343af6741",
+})
 
 ALLOWED_DIFF = {
     PUBLICATION_CALLER_PATH,
@@ -5421,6 +5454,16 @@ def lundyloop_ci_errors(root: Path, kind: str) -> list[str]:
             if not (root / rel).is_file() or digest(root / rel) != expected]
 
 
+def planning_changes(rows: list[tuple[str, str]], kind: str) -> tuple[set[str], set[str]]:
+    """Return reviewed deletions and attempts to put a retired file back."""
+    removed, restored = set(), set()
+    if kind == "lessons":
+        for status, rel in rows:
+            if hashlib.sha256(rel.encode("utf-8")).hexdigest() in RETIRED_PLANNING_SHA256:
+                (removed if status == "D" else restored).add(rel)
+    return removed, restored
+
+
 def boundary_errors(changed: set[str], kind: str) -> list[str]:
     # SW2-T5R1 retires AR3: shared assets are admitted only through their
     # required exact-byte registry, checked on every run above.
@@ -5432,7 +5475,9 @@ def boundary_errors(changed: set[str], kind: str) -> list[str]:
     unexpected = sorted(changed - allowed)
     if not unexpected:
         return []
-    errors = [f"standalone/offline boundary violated by changed files: {unexpected}"]
+    reported = ["planning-" + hashlib.sha256(rel.encode("utf-8")).hexdigest()[:16]
+                if rel.casefold().startswith("planning/") else rel for rel in unexpected]
+    errors = [f"standalone/offline boundary violated by changed files: {reported}"]
     # ORDER SX3-M5 §2: name the CAUSE, not just the symptom. A lesson deck that
     # reaches this line has not been admitted, and "boundary violated" reads like
     # the change is forbidden when what is missing is the admission. The estate
@@ -5705,8 +5750,13 @@ def run_checks(
             fields = proc.stdout.split("\0")
             if fields and fields[-1] == "":
                 fields.pop()
-            changed = changed_paths(root, base_ref, list(zip(fields[::2], fields[1::2])))
-            errors.extend(boundary_errors(changed - exact_byte_admitted(root, changed), kind))   # rm-2
+            rows = list(zip(fields[::2], fields[1::2]))
+            changed = changed_paths(root, base_ref, rows)
+            removed, restored = planning_changes(rows, kind)
+            # The fence below still sees all changes. Ordinary additions remain
+            # exempt, but reintroducing an exact retired path must fail.
+            review = (changed - exact_byte_admitted(root, changed) - removed) | restored
+            errors.extend(boundary_errors(review, kind))
             errors.extend(fence_errors(root, changed, kind))
             for manifest in ("resources.json", "apps.json"):
                 if manifest in changed and manifest not in MANIFEST_PINS:

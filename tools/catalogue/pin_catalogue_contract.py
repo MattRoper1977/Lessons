@@ -15,8 +15,9 @@ from pathlib import Path
 import re
 
 GATE = "tools/verify_cross_estate_unification.py"
-ORIGINAL_ROW_COUNT = 755   # ruling qp-2 (A-wide, os-4, 11 Oct 2026): 734 + the 21 reviewed catalogue rows the A19/A24 refresh interleaves
-ORIGINAL_ROWS_SHA256 = "15150552200dcf96089afd27ec81b5712a63aef929d07e62544dda6fa53b703b"  # M1 (vr, vt, vt add.1, vu): re-cut below for the same 755 rows with the folder paths renamed and the archive downloads re-pinned; every difference is the rename map (790209ca before)  # Re-cut 2026-11-08 (ruling thread, label rule): the same 755 rows with the place word removed from subject, family, title and desc values; no row added, removed or reordered.
+# Re-cut 2026-12-19 (ruling thread, names cleanup): the 3 "Planning" rows removed with the retired Planning/ folder; the other 752 rows unchanged and in order (755 rows, digest 15150552 before).
+ORIGINAL_ROW_COUNT = 752   # ruling qp-2 (A-wide, os-4, 11 Oct 2026): 734 + the 21 reviewed catalogue rows the A19/A24 refresh interleaves
+ORIGINAL_ROWS_SHA256 = "be4de28522d91e1c55a017340b4360d8138a10e90ed639112f521026c68279f2"  # M1 (vr, vt, vt add.1, vu): re-cut below for the same 755 rows with the folder paths renamed and the archive downloads re-pinned; every difference is the rename map (790209ca before)  # Re-cut 2026-11-08 (ruling thread, label rule): the same 755 rows with the place word removed from subject, family, title and desc values; no row added, removed or reordered.
 SHELF_ROWS = [{'subject': 'Science',
   'title': 'Science · browse by pathway, term and teaching version',
   'file': 'Science/index.html',
@@ -2356,9 +2357,6 @@ REVIEWED_PATHS += (
     'LundyLoop/README.txt',
     'LundyLoop/index.html',
     'MASTER_PROMPT_Live_Teach_Projector_Kit.md',
-    'Planning/BUILD/README.txt',
-    'Planning/GROW/README.txt',
-    'Planning/LAUNCH/README.txt',
     'REBRAND.md',
     'Science/Build/v3_40min/BUILD_SCIENCE_PRACTICALS_MATRIX_PROGRESS_SCHOOLS.html',
     'Science/Grow/v3_40min/GROW_SCIENCE_PRACTICALS_MATRIX_PROGRESS_SCHOOLS.html',

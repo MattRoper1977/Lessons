@@ -1,0 +1,45 @@
+name: Hidden names gate
+
+# Downloads carry text nobody sees on screen: author and "last modified by"
+# fields, company, PDF Author/Creator/Producer, XMP, and the whole text of a
+# spreadsheet, document or deck. For every .docx .xlsx .pptx .pdf .txt this
+# pull request ADDS or CHANGES, tools/check_download_metadata.py refuses a
+# person in an author field (blank or a generator string only) and any name
+# from the hashed public words list in a field, the file name or the text.
+# Blocking. The self-test plants each case first and must go red on all of
+# them, so a gate that has stopped seeing anything cannot pass.
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '**/*.pdf'
+      - '**/*.docx'
+      - '**/*.xlsx'
+      - '**/*.pptx'
+      - '**/*.txt'
+      - tools/check_download_metadata.py
+      - tools/download_metadata/**
+      - assets/catalogue/public-words.js
+      - .github/workflows/download-metadata-gate.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hidden-names:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+          # Check out the proposed files before checkout credentials are removed.
+      - name: Planted names and authors go red, clean files stay green
+        run: python3 tools/check_download_metadata.py --self-test
+      - name: No hidden name in a new or changed download
+        if: github.event_name == 'pull_request'
+        run: python3 tools/check_download_metadata.py --base "${{ github.event.pull_request.base.sha }}" --head HEAD
