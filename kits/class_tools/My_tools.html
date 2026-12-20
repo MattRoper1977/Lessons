@@ -6200,7 +6200,7 @@ const APPLIED_SYNC_KEY = 'mbm_applied_sync_codes_v1';
 const SESSION_OVERRIDES_KEY = 'mbm_session_overrides_v1';
 const FRIDAY_TRANSFERS_KEY = 'mbm_friday_transfers_v1';
 const VALID_TERM_CODES = new Set(['A1', 'A2', 'S1', 'S2', 'SU1', 'SU2']);
-function readTermConfig(){
+function readTermConfig(previous){
   try {
     const raw = JSON.parse(localStorage.getItem(KEYS.term) || 'null');
     if (raw && typeof raw.w1Monday === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.w1Monday)) {
@@ -6211,7 +6211,7 @@ function readTermConfig(){
       if (!Number.isNaN(dt.getTime())) return { w1Monday: raw.w1Monday, y, m, d, skipW1Mon: raw.w1Monday === '2027-01-04' || raw.skipW1Mon !== false, termCode: tc, weeksCount: wc };
     }
   } catch (e) {}
-  return { w1Monday: '2026-11-02', y: 2026, m: 11, d: 2, skipW1Mon: true, termCode: 'A2', weeksCount: 7 };
+  return previous || { w1Monday: '2026-11-02', y: 2026, m: 11, d: 2, skipW1Mon: true, termCode: 'A2', weeksCount: 7 };
 }
 let termCfg = readTermConfig();
 let mbmTermPackCache = { ver: -1, termCode: '', val: null };
@@ -8222,6 +8222,17 @@ function mbmRecoverInterruptedSave(){
   return { label: j.label || 'a save', startedAt: j.startedAt || '', draft: j.draft || null };
 }
 const mbmRecoveredSave = mbmRecoverInterruptedSave();
+// Recovery can put back a different term, or remove the first saved one.
+// Read the settled timetable before building the controls or publishing the shared map.
+{
+  const saved = readTermConfig(mbmRecoveredSave ? null : termCfg);
+  if (saved.termCode !== termCfg.termCode || saved.w1Monday !== termCfg.w1Monday ||
+      saved.weeksCount !== termCfg.weeksCount || saved.skipW1Mon !== termCfg.skipW1Mon) {
+    termCfg = saved;
+    WEEKS = buildWeeksList(termCfg);
+    mbmApplyTermData();
+  }
+}
 
 function restoreRawKey(key, raw){
   try { if (raw === null) localStorage.removeItem(key); else localStorage.setItem(key, raw); } catch(e){}
