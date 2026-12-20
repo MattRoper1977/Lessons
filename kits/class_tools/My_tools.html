@@ -73760,10 +73760,12 @@ function reconcile(p,ctx){
  btn(a,'Prepare next day',()=>view('Tomorrow'),'hot');
  if(now.getDay()===5)btn(a,'Friday review',()=>view('Evidence'),'hot');
 }
-function tuesdayPanel(parent,today){
+function tuesdayPanel(parent,today,ready){
  if(today<'2026-12-19'||today>'2027-01-05'||shield())return;
+ if(ready&&ready.querySelector('[data-status]')){parent.append(ready);return}
  const pane=more(parent,'Ready for Tuesday · 5 January');
  pane.id='mbmTuesdayCheck';
+ pane.querySelector('summary').dataset.tid='tuesday-summary';
  const body=box(pane,'td-tuesday');
  let seq=0;
  function settings(){
@@ -73809,9 +73811,9 @@ function tuesdayPanel(parent,today){
        item(msg,'strong','', ['Ready','Check','Action needed'][state]);
        item(msg,'span','',detail);
        const [title,perform]=actions[i];
-       if(i!==0||state!==0)btn(line,title,perform);
+       if(i!==0||state!==0)btn(line,title,perform).dataset.tid='tuesday-action-'+i;
      });
-     btn(body,'Check again',refresh);
+     btn(body,'Check again',refresh).dataset.tid='tuesday-again';
    }catch{body.replaceChildren();text(body,'Could not check the class. Review your settings and backup.','td-warn');btn(body,'Check again',refresh)}
  }
  pane.addEventListener('toggle',refresh);
@@ -73835,6 +73837,8 @@ function draw(note){
    const keyFor=v=>(v.closest('[data-person]')?.dataset.person||'')+'|'+v.querySelector('summary')?.textContent;
    const oldOpen=new Set(Array.from(desk.querySelectorAll('details[open]')).map(keyFor));
    const keep=desk.dataset.view===phase+'-'+person+'-'+chosen;
+   // Keep a completed open check through a focus redraw. New data, dates and views still rebuild it.
+   const ready=keep&&stamp===signature&&painted===mbmDataVer&&desk.querySelector('#mbmTuesdayCheck[open]');
    desk.dataset.view=phase+'-'+person+'-'+chosen;
    desk.replaceChildren();noticeEl=null;seq=0;
    if(!simple){
@@ -73876,7 +73880,7 @@ function draw(note){
      btn(nav,title,()=>view(id),'',phase===id||phase==='Exit'&&id==='Lesson'||phase==='Timetable'&&id==='Pupils');
    noticeEl=item(desk,'div','td-state',msg);noticeEl.setAttribute('role','status');
    const p=box(desk,'td-body');
-   if(!['Pupils','Evidence','Timetable','Lesson','Exit'].includes(phase))tuesdayPanel(p,today);
+   if(!['Pupils','Evidence','Timetable','Lesson','Exit'].includes(phase))tuesdayPanel(p,today,ready);
    if(undo.length){const a=split(p);text(a,'Last change · '+undo.at(-1).title);btn(a,'Undo last',undoLast)}
    if(phase==='StartTerm'){
      head(p,'Your Autumn 2 timetable is still open');
