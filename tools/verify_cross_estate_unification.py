@@ -5038,8 +5038,10 @@ SITEMAP_LINKS_EXACT_SHA256 = {
 }
 
 
-# Only the two reviewed term-choice and next-step test revisions are admitted.
+# The reviewed classroom test revisions, additional group checks and workflow.
 CLASSROOM_CONTRACT_SHA256 = {
+    ".github/workflows/classroom-term-checks.yml": "5532b3ef24b8ece52779586b6dfd38e5d0ad5c3a89c6a372a6eaf531be199619",
+    "tools/mytools/class-groups-and-day.test.js": "9a41dd1c60774db6a2ccc383a87176dbce2bff2307da6f41e252f44f23cc3bff",
     "tools/mytools/task-code.test.js": "c8f6b1b582371d361a6c7378c9bd9648c2e231afa2822ae813450a0ade553798",
     "tools/mytools/voice.test.js": "086b4928eb7ee5cb813c5b4a4f978a99b5a93dcaf30f7bcc311e6ba05e5a836d"
 }
