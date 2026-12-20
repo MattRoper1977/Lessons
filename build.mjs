@@ -4,13 +4,13 @@ import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 const ASSERT = (ok,msg) => {if (!ok) throw new Error(msg)};
-export const RELEASE = '4561f433af818321542c04269fafe91e1f93cd85';
-export const SOURCE = '993452710cfa2615cd33542f8f0e9990f3c42242';
+export const RELEASE = 'a2284e1b5a1653efa4dd4aec166507fd704e90ee';
+export const SOURCE = 'e1cc29ce844e0851952f00a5fd211e4520d5c4a4';
 export const CHUNK = 8*1024*1024;
 function git(kind,buf){
   return createHash('sha1').update(kind+' '+buf.length+'\0').update(buf).digest();
 }
-export function build(root, target, expected={tree:RELEASE,count:5086,bytes:1035844751}){
+export function build(root, target, expected={tree:RELEASE,count:5086,bytes:1002147146}){
   ASSERT(!fs.existsSync(target),'Use an empty, new build destination');
   ASSERT(fs.lstatSync(root).isDirectory(),'The download root must be a real directory');
   const dest=path.join(target,'assets');
@@ -27,10 +27,10 @@ export function build(root, target, expected={tree:RELEASE,count:5086,bytes:1035
       let digest;
       if(isdir){ digest=walk(p) }
       else {
-        ASSERT(/\.(?:pptx|docx|pdf|zip)$/.test(p) && !seen.has(p.toLowerCase()),'Unexpected file or case collision: '+p);
+        ASSERT(/\.(?:pptx|docx|pdf|zip)$/.test(p) && !seen.has(p.toLowerCase()),'Unexpected file or case collision: '+createHash('sha256').update(p).digest('hex').slice(0,16));
         seen.add(p.toLowerCase());
         const data=fs.readFileSync(src);
-        ASSERT(data.length>0,'Empty download: '+p);
+        ASSERT(data.length>0,'Empty download: '+createHash('sha256').update(p).digest('hex').slice(0,16));
         digest=git('blob',data);
         const hash=createHash('sha256').update(data).digest('hex');
         for(let i=0;i*CHUNK<data.length;i++){

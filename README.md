@@ -1,19 +1,11 @@
-# Made by Matt • Lessons download store
+# Made by Matt • Lesson download release candidate
 
-This is an independent delivery branch. Do not merge it into main. The website source stays on main. The recovery branch recovery-pre-storage-745f3d13 holds the original published source.
+Review only. Never merge this branch into the website source. The existing production branch and service remain unchanged.
 
-The downloads directory identifies 5,086 existing public files at the exact Git object IDs and relative paths from Lessons commit 993452710cfa2615cd33542f8f0e9990f3c42242. Its Git tree is 4561f433af818321542c04269fafe91e1f93cd85. Ten downloads used in live publication checks stay on GitHub Pages. The selection is limited to PDF, ZIP, Word and PowerPoint files already included in the public release. The existing publication archive remains separate.
+The candidate is built from Lessons `e1cc29ce844e0851952f00a5fd211e4520d5c4a4` with download tree `a2284e1b5a1653efa4dd4aec166507fd704e90ee`. It holds 5,086 public files totalling 1,002,147,146 bytes. The comparison retained 5,063 entries unchanged. Fifteen replacements keep their addresses. Eight have new filenames. Exact old bookmarks resolve to the reviewed versions through a digest lookup. No new personal or school identifiers are needed to resolve them.
 
-The 19 December 2026 release updates 79 PDFs and 20 Word plans. The other 4,987 files are unchanged. The preceding version is retained on downloads-20261215-745f3d13 at commit f00d8ee07ef3ffae9ed452852787a76ea45399ae. Full Pages delivery remains enabled.
+Run `node build.mjs && node check.mjs` on a clean checkout. Then run the bookmark proof against the preceding source as shown in the workflow. The build validates the entire tree, total length, every served file, ranges, fallback and backup inventory. Neither the local tests nor the branch checks publish anything.
 
-## Validate and stage
+Keep this release as a draft until the source and publication checks are green, credits have been reviewed, and deployment is authorised. Retain the previous version for recovery.
 
-Use a fresh checkout of this branch with Node 22 or later. Run `node build.mjs && node check.mjs`. The build fails if paths or objects drift. A large download becomes internal 8 MiB parts, then the original address returns the complete binary with its original file type. Each deployment contains its own route table and parts. The worker passes other requests through to the existing origin on madebymatt.uk. Test hosts cannot proxy other paths. No browser-side routing, service worker install or account is required.
-
-The Workers build command is `node build.mjs && node check.mjs` and the deploy command is `npx --yes wrangler@4.57.0 deploy`. The supplied configuration has no domain routes. Stage it without a production route. Keep the source site complete throughout the first deployment. Check the staging host and then the original URLs with the verifier in the deployment change before trimming any Pages output. Watch out for changes to an existing route when redeploying. Preserve the original origin and TLS and leave unrelated DNS, mail and Play alone.
-
-## Recovery and updates
-
-Keep this release pinned while live. For a subsequent release, generate a new verified store from reviewed public output, test the new version before switching, and retain the previous branch and Worker version. Do not append files directly to this branch. If a cutover is reversed, first restore the full matching publication or its equivalent on a host with capacity, verify it, then remove routing. Never withdraw the only serving copy. The same path must always return the original bytes.
-
-This branch is public. No credentials belong in it.
+Confirm the source and publication references against the hosted revisions before activation. If a storage part is missing for one of these 23 replacements, return an uncached error instead of trying to serve a stale original. Other addresses retain their usual fallback.

@@ -1,4 +1,4 @@
-"""One-off, read-only comparison of the 2026-12-19 store with the published downloads.
+"""One-off, read-only comparison of the 2026-12-20 store with the published downloads.
 
 Run after node build.mjs and node check.mjs. The listed URLs all come from
 the pinned, public build. No crawling or redirects. Stop on rate limiting.
@@ -13,9 +13,9 @@ import time
 from urllib.parse import quote
 
 doc=json.loads(Path('dist/manifest.json').read_bytes())
-assert doc['tree']=='4561f433af818321542c04269fafe91e1f93cd85'
+assert doc['tree']=='a2284e1b5a1653efa4dd4aec166507fd704e90ee'
 rows=list(doc['routes'].items())
-assert len(rows)==5086 and sum(info[0] for _,info in rows)==1035844751
+assert len(rows)==5086 and sum(info[0] for _,info in rows)==1002147146
 local=threading.local()
 clock=threading.Lock()
 halt=threading.Event()
@@ -26,6 +26,7 @@ def compare(item):
     name,(size,expected)=item
     assert name.startswith('/Lessons/') and '..' not in name.split('/')
     url=quote(name,safe='/')
+    ref=hashlib.sha256(name.encode()).hexdigest()[:16]
     for attempt in range(3):
         try:
             with clock:
@@ -42,17 +43,17 @@ def compare(item):
                 raise ValueError('Rate limited. Stop this comparison.')
             if r.status in (500,502,503,504):raise OSError('Temporary response '+str(r.status))
             if r.status!=200:
-                raise ValueError(f'Unexpected status {r.status} for {url}')
+                raise ValueError(f'Unexpected status {r.status} for {ref}')
             h=hashlib.sha256()
             count=0
             while True:
                 data=r.read(min(1024*256,size+1-count))
                 if not data:break
                 count+=len(data)
-                if count>size:raise ValueError('Too many bytes for '+url)
+                if count>size:raise ValueError('Too many bytes for '+ref)
                 h.update(data)
             if count!=size or h.hexdigest()!=expected:
-                raise ValueError('Bytes differ for '+url)
+                raise ValueError('Bytes differ for '+ref)
             return count
         except (http.client.HTTPException,OSError):
             if getattr(local,'conn',None):local.conn.close()
