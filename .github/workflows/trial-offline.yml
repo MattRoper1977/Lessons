@@ -95,7 +95,12 @@ jobs:
           from pathlib import Path
           import json,hashlib,re
           registry=json.loads(Path('_reference/site/domain-split/education-publication-admission.json').read_text())['trees']['education-lessons']
-          paths=list(Path('kits/class_tools').glob('*.html'))+[Path('kits/class_tools/my_tools_sw.js')]
+          root=Path('kits/class_tools')
+          approved=json.JSONDecoder().raw_decode((root/'my_tools_sw.js').read_text().split('const approved = ',1)[1])[0]
+          excluded={'How_to_use.html','Lesson_extras.html','Spooky_Story.html','My_CV_builder.html','drive_oauth_callback.html'}
+          assert len(approved)==11 and set(approved).isdisjoint(excluded)
+          assert {p.name for p in root.glob('*.html')}==set(approved)|excluded|{'My_tools.html'}
+          paths=[root/n for n in [*approved,'My_tools.html','my_tools_sw.js']]
           assert len(paths)==13
           for p in paths:
               data=p.read_bytes()
@@ -105,5 +110,13 @@ jobs:
                   data=data[:i]+b'<script defer src="/Lessons/assets/catalogue/lesson-navigation.js"></script>'+data[i:]
               digest=hashlib.sha256(data).hexdigest()
               assert digest in registry[str(p)],p
+              if p.name in approved:assert digest==approved[p.name],p
               print('PASS admission',p.name)
+          import urllib.request
+          for name,expected in approved.items():
+              address='https://madebymatt.uk/Lessons/kits/class_tools/'+name
+              with urllib.request.urlopen(address,timeout=30) as res:
+                  assert res.url==address and res.status==200 and res.headers.get_content_type()=='text/html',name
+                  assert hashlib.sha256(res.read()).hexdigest()==expected,name
+                  print('PASS live companion bytes',name)
           PYTHON
