@@ -1,22 +1,109 @@
-name: Prove offline companion tools with disposable records
+name: Exercise offline tools with all classroom checks
 on:
   push:
     branches: [review/companion-offline-trial-20261221]
 permissions:
   contents: read
 jobs:
-  check:
+  classroom:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          ref: 077650174053869d675b00503027ebedb1df7943
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install the test browser
+        id: install
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.54.2
+          npx playwright install --with-deps chromium
+      - name: Test the twelve tools on both sides of the term change
+        run: node tools/mytools/spring-siblings.test.js
+      - name: Check closures, carried work and the Tuesday rehearsal
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          node tools/mytools/spring-teaching-queue.test.js
+          node tools/mytools/tuesday-panel.test.js
+      - name: Check term-aware task codes, responses and Spring links
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          for test in voice-phase15 task-code-phase15 spring-readiness spring-catchup spring-term spring-links spring-site-weeks
+          do
+            node "tools/mytools/$test.test.js"
+          done
+      - name: Run all ten existing classroom suites
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: bash tools/mytools/run.sh
+      - name: Check a fresh profile, restored class groups and the catch-up date
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node tools/mytools/class-groups-and-day.test.js
+      - name: Protect phone records across term changes
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node tools/mytools/sync-terms.test.js
+      - name: Check the offline companion pages with the network off
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node tools/mytools/offline-companions.test.js
+
+      - name: Verify the original quick-open page and the companion workers together on loopback
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          python - <<'PYTHON'
+          from pathlib import Path
+          p=Path("tools/mytools/offline-companions.test.js")
+          src=p.read_text().replace("await p.goto(root+'My_tools.html');",'''
+              await p.goto(root+'My_tools.html');
+              await p.evaluate(async()=>{
+                await navigator.serviceWorker.register('my_tools_sw.js',{scope:'./My_tools.html'});
+                await navigator.serviceWorker.ready;
+              });
+          ''').replace("await context.setOffline(true);",'''
+              await context.setOffline(true);
+              const cold=await context.newPage();
+              const coldResponse=await cold.goto(root+'My_tools.html?from=offline');
+              assert(coldResponse.fromServiceWorker());
+              assert.equal(await cold.evaluate(()=>!!window.aaaHooks && localStorage.getItem('test-device-record')),'fictional-only');
+              await cold.evaluate(()=>document.getElementById('offlineHubDetails').open=true);
+              await cold.locator('#mbmToolsReport').filter({hasText:/^11 of 11/}).waitFor({state:'attached'});
+              await cold.close();
+              console.log('PASS original quick open and opt-in controls offline');
+          ''').replace("console.log('PASS cancellation",'''
+              assert.deepEqual(await p.evaluate(async()=> (await navigator.serviceWorker.getRegistrations()).map(r=>r.scope)),[root+'My_tools.html']);
+              await context.setOffline(true);
+              assert((await p.reload()).fromServiceWorker());
+              console.log('PASS original quick open still works after removal');
+              console.log('PASS cancellation''')
+          assert "original quick open still" in src and "PASS original quick open and" in src
+          Path("tools/mytools/combined.test.js").write_text(src)
+          PYTHON
+          node tools/mytools/combined.test.js
+      - name: Check the paired Site publication bytes for the twelve tools
+        uses: actions/checkout@v4
+        with:
+          repository: MattRoper1977/mattroper1977.github.io
+          ref: f9d108746a0806d1705271902ecd63ac703a7f3d
+          path: _reference/site
+          persist-credentials: false
           sparse-checkout: |
-            kits/class_tools
-            tools/mytools
-      - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.54.2
-      - run: npx playwright install chromium
-      - run: node tools/mytools/offline-companions.test.js
-      - run: node tools/mytools/sync-terms.test.js
-      - run: node tools/mytools/spring-siblings.test.js
+            domain-split/education-publication-admission.json
+          sparse-checkout-cone-mode: false
+      - run: |
+          python - <<'PYTHON'
+          from pathlib import Path
+          import json,hashlib,re
+          registry=json.loads(Path('_reference/site/domain-split/education-publication-admission.json').read_text())['trees']['education-lessons']
+          paths=list(Path('kits/class_tools').glob('*.html'))+[Path('kits/class_tools/my_tools_sw.js')]
+          assert len(paths)==13
+          for p in paths:
+              data=p.read_bytes()
+              if p.suffix=='.html':
+                  i=data.rfind(b'</body>')
+                  assert i>0
+                  data=data[:i]+b'<script defer src="/Lessons/assets/catalogue/lesson-navigation.js"></script>'+data[i:]
+              digest=hashlib.sha256(data).hexdigest()
+              assert digest in registry[str(p)],p
+              print('PASS admission',p.name)
+          PYTHON
