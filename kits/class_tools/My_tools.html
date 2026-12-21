@@ -4781,6 +4781,16 @@ body.hc #mbmMockTTOpen{background:#000;color:#fff;border:2px solid #fff}
 <details id="offlineHubDetails" class="panel">
   <summary id="offlineHubSummary">Offline hub · Sync, safe backup &amp; quick request</summary>
   <p class="hint" id="orderCheckLine">Checking device roster and backup state…</p>
+  <div class="hub-box" id="mbmOfflineTools" hidden>
+    <h3>Class tools offline</h3>
+    <p class="hint">Save the 11 companion pages on this device (about 1.8 MB). Open them from My Tools when the internet drops. Online sync, lesson links and downloads still need a connection.</p>
+    <div class="row">
+      <button type="button" id="mbmSaveTools" aria-describedby="mbmToolsReport">Save or refresh tools</button>
+      <button type="button" id="mbmRemoveTools" hidden>Remove offline copies</button>
+    </div>
+    <p role="status" id="mbmToolsReport" aria-live="polite"></p>
+    <span class="hint">Only public app pages are saved here. This is separate from your backup.</span>
+  </div>
   <div id="hubUndoBar" class="undo-bar" hidden role="status">
     <span id="hubUndoText">Updated</span>
     <button type="button" id="hubUndoBtn">Undo</button>
@@ -67834,6 +67844,74 @@ function pfSchoolRead(db){
     compactSyncNow: handleCompactSyncNow,
     refreshReceipts: refreshV4ReceiptUi
   };
+})();
+</script>
+
+<script id="mbmClassOfflinePanel">
+(function () {
+  'use strict';
+  if (!('serviceWorker' in navigator) || !window.isSecureContext || location.protocol === 'file:') return;
+  const names = ["Award_tracker.html", "Catch_up_Tracker.html", "Class_names.html", "Class_record.html", "Coverage_map.html", "Missed_last_week.html", "Practical_log.html", "Pupil_overview.html", "Quick_capture.html", "Requests.html", "Retrieval_builder.html"];
+  const panel = document.getElementById('mbmOfflineTools');
+  const save = document.getElementById('mbmSaveTools');
+  const remove = document.getElementById('mbmRemoveTools');
+  const report = document.getElementById('mbmToolsReport');
+  const script = new URL('my_tools_sw.js', location.href).href;
+  const scopeOf = name => new URL(name, location.href).href;
+  const owns = reg => [reg.active,reg.waiting,reg.installing].filter(Boolean).every(w=>w.scriptURL===script);
+  async function ask(reg, type) {
+    const worker = reg.active || reg.waiting || reg.installing;
+    if (!worker || worker.scriptURL !== script) return false;
+    return new Promise(resolve => {
+      const channel = new MessageChannel();
+      const end = ok => { clearTimeout(timer); channel.port1.close(); resolve(ok); };
+      const timer = setTimeout(() => end(false), 18000);
+      channel.port1.onmessage = event => end(event.data?.ok === true);
+      try { worker.postMessage({type}, [channel.port2]); } catch (_) { end(false); }
+    });
+  }
+  let busy=false;
+  async function run(mode) {
+    if (busy) return;
+    busy=true;
+    save.disabled=remove.disabled=true;
+    let count=0, failed=0, index=0;
+    try {
+      const existing=new Map((await navigator.serviceWorker.getRegistrations()).map(r=>[r.scope,r]));
+      const each=async()=>{
+        while(index<names.length) {
+          const scope=scopeOf(names[index++]);
+          try {
+            let reg=existing.get(scope);
+            if (reg && !owns(reg)) { failed++; continue; }
+            if (mode==='save') {
+              reg=await navigator.serviceWorker.register(script,{scope});
+              if (!owns(reg) || !await ask(reg,'save-tool')) { failed++; continue; }
+              count++;
+            } else if (reg && mode==='remove') {
+              if (!await ask(reg,'remove-tool') || !await reg.unregister()) failed++;
+            } else if (reg && await ask(reg,'check-tool')) count++;
+          } catch (_) { failed++; }
+        }
+      };
+      if (mode==='save') report.textContent='Checking and saving app pages…';
+      if (mode==='remove') report.textContent='Removing app copies…';
+      await Promise.all([each(),each(),each()]);
+      remove.hidden= !count && !failed;
+      if (mode==='remove') report.textContent=failed ? 'Some copies could not be removed. Try again.' : 'Offline companion copies removed. Your records are unchanged.';
+      else if (failed) report.textContent=count+' of '+names.length+' confirmed. Try again on Wi-Fi. Earlier copies have been kept.';
+      else report.textContent=count+' of '+names.length+' companion pages ready offline.';
+    } catch (_) { report.textContent='This browser could not check offline storage. You can still open the tools online.'; }
+    finally { busy=false; save.disabled=remove.disabled=false; }
+  }
+  panel.hidden=false;
+  save.addEventListener('click',()=>run('save'));
+  remove.addEventListener('click',()=>{
+    if (confirm('Remove the 11 offline companion pages from this browser? My Tools, backups and class records will stay here.')) run('remove');
+  });
+  const hub=document.getElementById('offlineHubDetails');
+  hub.addEventListener('toggle',()=>{ if (hub.open) run('check'); });
+  if (hub.open) run('check');
 })();
 </script>
 

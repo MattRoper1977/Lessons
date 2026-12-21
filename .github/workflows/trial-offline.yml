@@ -1,0 +1,22 @@
+name: Prove offline companion tools with disposable records
+on:
+  push:
+    branches: [review/companion-offline-trial-20261221]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            kits/class_tools
+            tools/mytools
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.54.2
+      - run: npx playwright install chromium
+      - run: node tools/mytools/offline-companions.test.js
+      - run: node tools/mytools/sync-terms.test.js
+      - run: node tools/mytools/spring-siblings.test.js
