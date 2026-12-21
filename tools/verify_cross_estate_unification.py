@@ -3759,7 +3759,7 @@ CATALOGUE_PINS = {
         "kits/class_tools/Class_names.html": "998aa885d518f97ccf06b10663f570a44bf15d17f39051806c95375ab472e39c",
         "kits/class_tools/Class_record.html": "1a177cb26f569c3ae4718718ed1e5cad4570f961a1e7e46accccf2d46b906324",
         "kits/class_tools/How_to_use.html": "d7752357380c632a86fb194ee24b46e39fb827daffbd433dbe733b1cca2f795f",
-        "kits/class_tools/My_tools.html": "94308e29655482f9efb21d75c3d69bca2122672370ff41cdfc7eeb18a4d9be34",
+        "kits/class_tools/My_tools.html": "ca531dc6d76d0b5c91e2c01b72a87e7f32cc2ac402f133ba1011c59c017fb0a8",
         "kits/class_tools/Practical_log.html": "cc5b36c5c13b483890a59edcf2ff712500fbf022bf0b1d4f3e263ede3ff654d3",
         "kits/class_tools/Requests.html": "bc4e8307fcd7fe6b14258d12bec5b406de2032096be03a626c3f6bf12f6f8bf3",
         "kits/class_tools/Missed_last_week.html": "ac2e28476e9a02c519b2983c728ff70fbe776af70da56b3dc9bd9d47eea010b3",
@@ -3808,7 +3808,7 @@ CATALOGUE_PINS = {
         "kits/class_tools/try/index.html": "c61109252fdd2a6a8017d92e42abf71e3c2e38564ba407485e81950ff8fc72fd",
         "kits/class_tools/Pupil_overview.html": "c00c35d3351e5897077c198e865ac607af3980ab9fdfac882dc3abb220e957c7",
         "kits/class_tools/term_pack_A2.json": "8187b250d42f2910ae3f482bc6b69a5179e1279ad7e1db3dc67c50c7e4f62c08",
-        "kits/class_tools/my_tools_sw.js": "47bbc1ae16d2d6dd4264f543a458c3a844f87d8d58f3535d4eeee3572fb66a46",
+        "kits/class_tools/my_tools_sw.js": "21aad8d700efbd1e7638b9f4bf81ee284318fc38d788d0149fb20aa90ca44e1e",
         "kits/class_tools/drive_oauth_callback.html": "9c65c4dcfdcf7f310de632f775ff5bfe7f98ce7f899a9207e1bb2d4a8555d782",
         "2 Physics 10/L2c_Ohms_Law_PhET_Take2 (1).html": "48e12e89b4377bae06c64543bc687068c9c9fab44aeb8df5ad5492237aa63098",
         "5_6 Local Choice/Rivers/L1b_Your_River_Your_Home.html": "0214768965079f1687ab605f90f41489223201cea3d79b5301ecf99f1641c573",
@@ -5041,8 +5041,9 @@ SITEMAP_LINKS_EXACT_SHA256 = {
 
 # The reviewed classroom test revisions, additional group checks and workflow.
 CLASSROOM_CONTRACT_SHA256 = {
+    "tools/mytools/offline-companions.test.js": "2e4051aa6e85cbdb2512f6b22761e8c2a1a77147ae4dee2f23427da52121c83d",
     "tools/mytools/sync-terms.test.js": "b8692e5b9b1a878e07d08a0586d9134baa7a2a8a1dd81996a9d2527e66bc7c70",
-    ".github/workflows/classroom-term-checks.yml": "f02fd71e1230782f5c6946d7c1827a4d4ca61aaedb644a2a91a4b7c73b2aa331",
+    ".github/workflows/classroom-term-checks.yml": "c2615831e6f1b076c52bc375ba31203d771d827c8b551bebc2735eb5efc4433f",
     "tools/mytools/class-groups-and-day.test.js": "9a41dd1c60774db6a2ccc383a87176dbce2bff2307da6f41e252f44f23cc3bff",
     "tools/mytools/task-code.test.js": "c8f6b1b582371d361a6c7378c9bd9648c2e231afa2822ae813450a0ade553798",
     "tools/mytools/voice.test.js": "086b4928eb7ee5cb813c5b4a4f978a99b5a93dcaf30f7bcc311e6ba05e5a836d"
