@@ -3755,13 +3755,13 @@ CATALOGUE_PINS = {
         "kits/help/record.html": "59930189850d7ab90c5cd250fd1ec13b15495759393355fc4106367ae6d4a114",
         "kits/help/source.html": "1e2e3af88c619f6f7472b7a13972dba8bef2e825b2ea6c519a142db2853dbc8c",
         "kits/help/testclue.html": "40840aef0b895bbc51eff41a1496d2406069967e6ed0cdd70cff75abd40c41f4",
-        "kits/class_tools/Catch_up_Tracker.html": "351b9f12393242190138e724183e4b012bc02c3f6919ff4db933f245f8616627",
+        "kits/class_tools/Catch_up_Tracker.html": "00bef8715fa9492c724057005d8759ecc7a77b071eec0bff808c7c391502e72f",
         "kits/class_tools/Class_names.html": "998aa885d518f97ccf06b10663f570a44bf15d17f39051806c95375ab472e39c",
         "kits/class_tools/Class_record.html": "1a177cb26f569c3ae4718718ed1e5cad4570f961a1e7e46accccf2d46b906324",
         "kits/class_tools/How_to_use.html": "d7752357380c632a86fb194ee24b46e39fb827daffbd433dbe733b1cca2f795f",
-        "kits/class_tools/My_tools.html": "4d8bc99bdaf9d5e5e3f2654b634d226274759d5a66a1d8aeda5dcd47478f8627",
+        "kits/class_tools/My_tools.html": "c9771b121e4fab0423aa4f8b32602eee8921ae111139ac438fa9ff36dafb51ea",
         "kits/class_tools/Practical_log.html": "cc5b36c5c13b483890a59edcf2ff712500fbf022bf0b1d4f3e263ede3ff654d3",
-        "kits/class_tools/Requests.html": "58776ec50bbebd387243370c559a27436752eae95cf228c4e82761006ce432be",
+        "kits/class_tools/Requests.html": "bc4e8307fcd7fe6b14258d12bec5b406de2032096be03a626c3f6bf12f6f8bf3",
         "kits/class_tools/Missed_last_week.html": "ac2e28476e9a02c519b2983c728ff70fbe776af70da56b3dc9bd9d47eea010b3",
         "kits/class_tools/Quick_capture.html": "d2e82ee231d200db45a53f943b50bfd1afea3580edc36f3085902685fa7446dd",
         "kits/class_tools/Lesson_extras.html": "4dc981ca2602188b4fbf81451fdb5050d48a84f1bff9594eefbab01bb9fc9e06",
@@ -4602,7 +4602,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # Re-cut 2026-11-13 (pin edit on this branch, made by the ruling side at the owner's word): the carrier moves to Site main 80069b0f, the merge of Site #639 (admission of the class tools tabs and books update with a home-screen manifest and three icons); no other line of the caller file changes.
 # Re-cut 2026-11-13 (second pin edit of the day, made by the ruling side at the owner's word): the carrier moves to Site main db52baa4, the merge of Site #641 (admission of the class tools prompt studio on three unlisted staff pages), carrying Site #640; no other line of the caller file changes.
 # Re-cut 2026-11-14 (pin edit on this branch, made at the owner's word): the carrier moves to Site main 2f12d3cf, the merge of Site #642 (security hardening and transition admission pairs); no other line of the caller file changes.
-    "lessons": "6004584eafe4acf777371154560e6c906b379ffc1d7dcf102a037dd48cf5bf87",
+    "lessons": "ddd9b484796d6ca2459f3d5e932eec9bff57a22b16d9b1c6128ae5b37616f6f8",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
@@ -5038,8 +5038,10 @@ SITEMAP_LINKS_EXACT_SHA256 = {
 }
 
 
-# Only the two reviewed term-choice and next-step test revisions are admitted.
+# The reviewed classroom test revisions, additional group checks and workflow.
 CLASSROOM_CONTRACT_SHA256 = {
+    ".github/workflows/classroom-term-checks.yml": "5532b3ef24b8ece52779586b6dfd38e5d0ad5c3a89c6a372a6eaf531be199619",
+    "tools/mytools/class-groups-and-day.test.js": "9a41dd1c60774db6a2ccc383a87176dbce2bff2307da6f41e252f44f23cc3bff",
     "tools/mytools/task-code.test.js": "c8f6b1b582371d361a6c7378c9bd9648c2e231afa2822ae813450a0ade553798",
     "tools/mytools/voice.test.js": "086b4928eb7ee5cb813c5b4a4f978a99b5a93dcaf30f7bcc311e6ba05e5a836d"
 }

@@ -6200,7 +6200,7 @@ const APPLIED_SYNC_KEY = 'mbm_applied_sync_codes_v1';
 const SESSION_OVERRIDES_KEY = 'mbm_session_overrides_v1';
 const FRIDAY_TRANSFERS_KEY = 'mbm_friday_transfers_v1';
 const VALID_TERM_CODES = new Set(['A1', 'A2', 'S1', 'S2', 'SU1', 'SU2']);
-function readTermConfig(){
+function readTermConfig(previous){
   try {
     const raw = JSON.parse(localStorage.getItem(KEYS.term) || 'null');
     if (raw && typeof raw.w1Monday === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.w1Monday)) {
@@ -6211,7 +6211,7 @@ function readTermConfig(){
       if (!Number.isNaN(dt.getTime())) return { w1Monday: raw.w1Monday, y, m, d, skipW1Mon: raw.w1Monday === '2027-01-04' || raw.skipW1Mon !== false, termCode: tc, weeksCount: wc };
     }
   } catch (e) {}
-  return { w1Monday: '2026-11-02', y: 2026, m: 11, d: 2, skipW1Mon: true, termCode: 'A2', weeksCount: 7 };
+  return previous || { w1Monday: '2026-11-02', y: 2026, m: 11, d: 2, skipW1Mon: true, termCode: 'A2', weeksCount: 7 };
 }
 let termCfg = readTermConfig();
 let mbmTermPackCache = { ver: -1, termCode: '', val: null };
@@ -7762,7 +7762,12 @@ function matchTrackerPupilNumberUncached(rawWho, roster){
   return trRef.length === 1 ? +trRef[0] : 0;
 }
 
-function ensureTrackerState(roster){
+// Without a saved class, the twelve preview slots are not group assignments.
+// Leave real tracker rows and profiles intact, even when they match the preview.
+function mbmBackupGroups(roster){
+  return mbmHasRoster(roster) ? roster.groups : { BUILD: [], GROW: [], LAUNCH: [] };
+}
+function ensureTrackerState(roster, groups = roster.groups){
   const s = read(KEYS.tracker, null);
   if (s && s.pupils && s.marks && typeof s.marks === 'object' && !Array.isArray(s.marks)) {
     s.links = s.links || {}; s.assessMarks = s.assessMarks || {}; s.pins = s.pins || []; s.adapt = s.adapt || {};
@@ -7770,9 +7775,9 @@ function ensureTrackerState(roster){
   }
   return {
     pupils: {
-      BUILD: roster.groups.BUILD.map(n => 'Pupil ' + n),
-      GROW: roster.groups.GROW.map(n => 'Pupil ' + n),
-      LAUNCH: roster.groups.LAUNCH.map(n => 'Pupil ' + n)
+      BUILD: groups.BUILD.map(n => 'Pupil ' + n),
+      GROW: groups.GROW.map(n => 'Pupil ' + n),
+      LAUNCH: groups.LAUNCH.map(n => 'Pupil ' + n)
     },
     marks: {}, links: {}, assessMarks: {}, pins: [], adapt: {}, dirtySinceBackup: false, lastBackup: ''
   };
@@ -8217,6 +8222,17 @@ function mbmRecoverInterruptedSave(){
   return { label: j.label || 'a save', startedAt: j.startedAt || '', draft: j.draft || null };
 }
 const mbmRecoveredSave = mbmRecoverInterruptedSave();
+// Recovery can put back a different term, or remove the first saved one.
+// Read the settled timetable before building the controls or publishing the shared map.
+{
+  const saved = readTermConfig(mbmRecoveredSave ? null : termCfg);
+  if (saved.termCode !== termCfg.termCode || saved.w1Monday !== termCfg.w1Monday ||
+      saved.weeksCount !== termCfg.weeksCount || saved.skipW1Mon !== termCfg.skipW1Mon) {
+    termCfg = saved;
+    WEEKS = buildWeeksList(termCfg);
+    mbmApplyTermData();
+  }
+}
 
 function restoreRawKey(key, raw){
   try { if (raw === null) localStorage.removeItem(key); else localStorage.setItem(key, raw); } catch(e){}
@@ -14255,10 +14271,11 @@ function keepLocalNamesOnRestore(incoming, roster, current){
 
 function buildPublicTrackerBackupObject(tracker, roster){
   const b = JSON.parse(JSON.stringify(tracker || {}));
+  const groups = mbmBackupGroups(roster);
   b.pupils = {
-    BUILD: (roster.groups.BUILD || []).map(n => 'Pupil ' + n),
-    GROW: (roster.groups.GROW || []).map(n => 'Pupil ' + n),
-    LAUNCH: (roster.groups.LAUNCH || []).map(n => 'Pupil ' + n)
+    BUILD: (groups.BUILD || []).map(n => 'Pupil ' + n),
+    GROW: (groups.GROW || []).map(n => 'Pupil ' + n),
+    LAUNCH: (groups.LAUNCH || []).map(n => 'Pupil ' + n)
   };
   const marks = {}, assess = {};
   Object.entries(b.marks || {}).forEach(([k, m]) => {
@@ -14371,7 +14388,7 @@ async function prepareDayPack(writeArchive){
   const now = new Date(), roster = buildRoster();
   const tallies = read(KEYS.tally, {}) || {};
   const sendQueue = read(KEYS.qcQueue, {}) || {};
-  const tracker = ensureTrackerState(roster);
+  const tracker = ensureTrackerState(roster, mbmBackupGroups(roster));
   const practicalRows = read(KEYS.practical, []) || [];
   const todayLessons = todayExpandedLessons(now);
   const files = [];
@@ -16637,8 +16654,9 @@ function buildFullSafeBackup(roster = buildRoster()){
   });
 
   const cleanProfilePupils = {};
+  const hasRoster = mbmHasRoster(roster);
   for (let n = 1; n <= 20; n++) {
-    const grp = roster.groupByNum[n];
+    const grp = hasRoster ? roster.groupByNum[n] : undefined;
     const adapts = pupilAdapt(n, roster).map(a => redactPublic(a, roster));
     const ini = String(roster.initialsByNum[n] || '').trim();
     const safeIni = (ini && !/^(?:Pupil\s*|P)\d+$/i.test(ini)) ? ini.toUpperCase().slice(0, 4) : '';
@@ -16661,7 +16679,7 @@ function buildFullSafeBackup(roster = buildRoster()){
   }) : [];
 
   const rawAwards = read(KEYS.awards, null);
-  const tracker = ensureTrackerState(roster);
+  const tracker = ensureTrackerState(roster, mbmBackupGroups(roster));
 
   const rawLessonToday = read(KEYS.lessonToday, null);
   let cleanLessonToday = null;
@@ -16838,7 +16856,7 @@ $('exportSafeBackupBtn').onclick = async () => {
   }
   const file = new File([outText], 'MY_TOOLS_SAFE_BACKUP_' + dateStamp(new Date()) + '.json', { type: 'application/json;charset=utf-8' });
   downloadFile(file);
-  const tr = ensureTrackerState(roster);
+  const tr = ensureTrackerState(roster, mbmBackupGroups(roster));
   tr.dirtySinceBackup = false;
   tr.lastBackup = dateISO(new Date());
   write(KEYS.tracker, tr);
@@ -16903,7 +16921,14 @@ window.aaaRestoreSafeBackupObject = function(parsed, statusEl = $('backupStatus'
   if (d.brief && typeof d.brief === 'object') write(KEYS.brief, d.brief);
   if (d.board && typeof d.board === 'object') write(KEYS.board, d.board);
   if (d.tally && typeof d.tally === 'object') write(KEYS.tally, d.tally);
-  if (d.tracker && typeof d.tracker === 'object') write(KEYS.tracker, keepLocalNamesOnRestore(d.tracker, localRoster, localTracker));
+  if (d.tracker && typeof d.tracker === 'object') {
+    const restored = keepLocalNamesOnRestore(d.tracker, localRoster, localTracker);
+    // An unconfigured device has no class assignments to replace this device's groups.
+    if (localTracker?.pupils && !mbmHasRoster({ profile: d.profilePublic, tracker: d.tracker })) {
+      restored.pupils = localTracker.pupils;
+    }
+    write(KEYS.tracker, restored);
+  }
   if (d.termArchive && typeof d.termArchive === 'object') mbmTermArchiveFromBackup(d.termArchive, localRoster, localTracker);
   if (d.covAbs && typeof d.covAbs === 'object') write(KEYS.covAbs, d.covAbs);
   if (d.targets && typeof d.targets === 'object') write(KEYS.targets, d.targets);
@@ -73735,10 +73760,12 @@ function reconcile(p,ctx){
  btn(a,'Prepare next day',()=>view('Tomorrow'),'hot');
  if(now.getDay()===5)btn(a,'Friday review',()=>view('Evidence'),'hot');
 }
-function tuesdayPanel(parent,today){
+function tuesdayPanel(parent,today,ready){
  if(today<'2026-12-19'||today>'2027-01-05'||shield())return;
+ if(ready&&ready.querySelector('[data-status]')){parent.append(ready);return}
  const pane=more(parent,'Ready for Tuesday · 5 January');
  pane.id='mbmTuesdayCheck';
+ pane.querySelector('summary').dataset.tid='tuesday-summary';
  const body=box(pane,'td-tuesday');
  let seq=0;
  function settings(){
@@ -73784,9 +73811,9 @@ function tuesdayPanel(parent,today){
        item(msg,'strong','', ['Ready','Check','Action needed'][state]);
        item(msg,'span','',detail);
        const [title,perform]=actions[i];
-       if(i!==0||state!==0)btn(line,title,perform);
+       if(i!==0||state!==0)btn(line,title,perform).dataset.tid='tuesday-action-'+i;
      });
-     btn(body,'Check again',refresh);
+     btn(body,'Check again',refresh).dataset.tid='tuesday-again';
    }catch{body.replaceChildren();text(body,'Could not check the class. Review your settings and backup.','td-warn');btn(body,'Check again',refresh)}
  }
  pane.addEventListener('toggle',refresh);
@@ -73810,6 +73837,8 @@ function draw(note){
    const keyFor=v=>(v.closest('[data-person]')?.dataset.person||'')+'|'+v.querySelector('summary')?.textContent;
    const oldOpen=new Set(Array.from(desk.querySelectorAll('details[open]')).map(keyFor));
    const keep=desk.dataset.view===phase+'-'+person+'-'+chosen;
+   // Keep a completed open check through a focus redraw. New data, dates and views still rebuild it.
+   const ready=keep&&stamp===signature&&painted===mbmDataVer&&desk.querySelector('#mbmTuesdayCheck[open]');
    desk.dataset.view=phase+'-'+person+'-'+chosen;
    desk.replaceChildren();noticeEl=null;seq=0;
    if(!simple){
@@ -73851,7 +73880,7 @@ function draw(note){
      btn(nav,title,()=>view(id),'',phase===id||phase==='Exit'&&id==='Lesson'||phase==='Timetable'&&id==='Pupils');
    noticeEl=item(desk,'div','td-state',msg);noticeEl.setAttribute('role','status');
    const p=box(desk,'td-body');
-   if(!['Pupils','Evidence','Timetable','Lesson','Exit'].includes(phase))tuesdayPanel(p,today);
+   if(!['Pupils','Evidence','Timetable','Lesson','Exit'].includes(phase))tuesdayPanel(p,today,ready);
    if(undo.length){const a=split(p);text(a,'Last change · '+undo.at(-1).title);btn(a,'Undo last',undoLast)}
    if(phase==='StartTerm'){
      head(p,'Your Autumn 2 timetable is still open');
