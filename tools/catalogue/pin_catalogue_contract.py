@@ -2768,6 +2768,16 @@ REVIEWED_PATHS += (
 # admitted as one reviewed replacement transaction.
 REVIEWED_PATHS += (
     'Science/Grow/SCI_G_W3_Friction.html',
+    'Science/Grow/resources/GS_W3A_Worksheet.pdf',
+    'Science/Grow/resources/GS_W3B_Worksheet.pdf',
+    'Science/Grow/resources/GS_W4A_Worksheet.pdf',
+    'Science/Grow/resources/GS_W4B_Worksheet.pdf',
+    'Science/Grow/resources/GS_W5A_Worksheet.pdf',
+    'Science/Grow/resources/GS_W5B_Worksheet.pdf',
+    'Science/Grow/resources/GS_W6A_Worksheet.pdf',
+    'Science/Grow/resources/GS_W6B_Worksheet.pdf',
+    'Science/Grow/resources/GS_W7A_Worksheet.pdf',
+    'Science/Grow/resources/GS_W7B_Worksheet.pdf',
     'Science/Grow/resources/GS_W3A.html',
     'Science/Grow/resources/GS_W3B.html',
     'Science/Teaching_Packs/GROW/SHA256SUMS.txt',
