@@ -31,10 +31,10 @@ const server=http.createServer((req,res)=>{
       localStorage.setItem('test-device-record','fictional-only');
       document.getElementById('offlineHubDetails').open=true;
     });
-    await p.waitForFunction(()=>document.getElementById('mbmToolsReport').textContent.startsWith('0 of'));
+    await p.locator('#mbmToolsReport').filter({hasText:/^0 of/}).waitFor({state:'attached'});
     const run=async id=>{
       await p.evaluate(id=>document.getElementById(id).click(),id);
-      await p.waitForFunction(()=>!document.getElementById('mbmSaveTools').disabled,null,{timeout:80000});
+      await p.locator('#mbmSaveTools:enabled').waitFor({state:'attached',timeout:80000});
       return p.locator('#mbmToolsReport').textContent();
     };
     const inventory=()=>p.evaluate(async()=>{
