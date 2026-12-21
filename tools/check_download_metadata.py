@@ -33,7 +33,33 @@ Two rules:
      (assets/catalogue/public-words.js). The names themselves are never
      written down here: only their keys are compared.
 
-Standard library only. Usage:
+Three house rules, shared with the publish hygiene gate so the two never
+disagree (the patterns are imported from tools/export_clean/pack_leak_scan.py,
+never copied), added 21 Dec 2026 on the ruling of that day:
+
+  C  STAFF_COVER_NAME: a staff member's name. Two sources, either one
+     is enough: (a) the hygiene gate's "<Name>_Cover" folder pattern on any
+     path segment; (b) a word in the hashed staff key list
+     tools/download_metadata/staff_name_keys.txt (the same FNV-1a two-base
+     16-hex key as the public words list; the names are never written
+     down). (b) is checked on every folder and file name of ANY added or
+     changed file (any case, so "START_HERE_<name>_..." and "<name>-hub"
+     are caught), on every metadata value (Office docProps, PDF Info and
+     XMP) and on the file text including PDF text, where the word must
+     start with a capital ("<Name>'s cover pack").
+  T  STAFF_TIMETABLE_SLOT and STAFF_PERIOD_SLOT: a weekday or period with an
+     exact clock slot ("Wednesday 10:00-10:40", "P3 11:00-11:40") in the
+     text of a checked file, or anywhere in the path of any added or
+     changed file.
+  L  build leftovers in the text of a checked file: BRACKET_PLACEHOLDER,
+     CELL_LOCATOR_LEAK, BUILD_PATH_LEAK, BLANK_VERSION_HEADER,
+     BLANK_TEMPLATE_SLOT, GIT_COMMIT_SHA, DRAFT_QA_STATUS.
+
+PDF text is read with pypdf (pinned in the workflow). If a PDF needs reading
+and pypdf is missing, the gate cannot run and says so (exit 2): it never
+passes a PDF it could not read.
+
+Standard library otherwise. Usage:
 
   python3 tools/check_download_metadata.py --base origin/main --head HEAD
   python3 tools/check_download_metadata.py --files a.docx b.pdf
@@ -55,8 +81,10 @@ import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+LEAK_SCAN = ROOT / 'tools' / 'export_clean' / 'pack_leak_scan.py'
 WORDS_JS = ROOT / 'assets' / 'catalogue' / 'public-words.js'
 GENERATORS = ROOT / 'tools' / 'download_metadata' / 'generators.txt'
+STAFF_KEYS = ROOT / 'tools' / 'download_metadata' / 'staff_name_keys.txt'
 START, END = '/*MBM-PUBLIC-WORDS-RULES*/', '/*END-MBM-PUBLIC-WORDS-RULES*/'
 OFFICE = ('.docx', '.xlsx', '.pptx')
 CHECKED = OFFICE + ('.pdf', '.txt')
@@ -95,6 +123,94 @@ def load_keys(js_path=WORDS_JS):
     if bad or not names:
         raise RuntimeError('public words name keys missing or malformed')
     return set(names)
+
+
+def load_staff_keys(path=STAFF_KEYS):
+    keys = set()
+    for line in Path(path).read_text(encoding='utf-8').splitlines():
+        line = line.split('#', 1)[0].strip()
+        if not line:
+            continue
+        if not re.fullmatch(r'[0-9a-f]{16}', line):
+            raise RuntimeError('staff name key malformed')
+        keys.add(line)
+    if not keys:
+        raise RuntimeError('staff name keys missing')
+    return keys
+
+
+def staff_hits(text, staff, capital=False):
+    """Runs of 1..3 words whose key is a staff key; with capital=True the
+    first word must start with a capital letter (text), else any case (paths
+    and metadata values)."""
+    words = WORD_RE.findall(text)
+    n_hits = 0
+    for i in range(len(words)):
+        if capital and not words[i][0].isupper():
+            continue
+        for n in range(1, MAX_RUN + 1):
+            if i + n <= len(words) and key(words[i:i + n]) in staff:
+                n_hits += 1
+                break
+    return n_hits
+
+
+def load_house_rules(path=LEAK_SCAN, staff_path=STAFF_KEYS):
+    """The C, T and L patterns, imported from the publish hygiene gate."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('mbm_pack_leak_scan', str(path))
+    mod = sys.modules.get('mbm_pack_leak_scan')
+    if mod is None:
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules['mbm_pack_leak_scan'] = mod   # its dataclasses look themselves up here
+        spec.loader.exec_module(mod)
+    return {
+        'cover': (mod.STAFF_COVER_SEGMENT_RE, set(mod.GENERIC_COVER_WORDS)),
+        'slots': [('STAFF_TIMETABLE_SLOT', mod.TIMETABLE_SLOT_RE), ('STAFF_PERIOD_SLOT', mod.PERIOD_SLOT_RE)],
+        'leftovers': [('BRACKET_PLACEHOLDER', mod.BRACKET_PLACEHOLDER_RE), ('CELL_LOCATOR_LEAK', mod.CELL_LOCATOR_RE),
+                      ('BUILD_PATH_LEAK', mod.BUILD_PATH_RE), ('BLANK_VERSION_HEADER', mod.BLANK_VERSION_RE),
+                      ('BLANK_TEMPLATE_SLOT', mod.BLANK_SLOT_RE), ('GIT_COMMIT_SHA', mod.GIT_SHA_RE),
+                      ('DRAFT_QA_STATUS', mod.UNCONFIRMED_RE)],
+        'skip_dirs': {d.lower() for d in mod.SKIP_DIRS},
+        'staff': load_staff_keys(staff_path),
+    }
+
+
+def path_findings(path, house, ref):
+    """C and T on the folders and file name of any added or changed path."""
+    parts = path.split('/')
+    if any(part.lower() in house['skip_dirs'] or part.startswith('.') for part in parts[:-1]):
+        return []
+    out = []
+    regex, generic = house['cover']
+    for part in parts:
+        m = regex.match(part)
+        if (m and m.group(1).lower() not in generic) or staff_hits(part, house['staff']):
+            out.append('%s: C STAFF_COVER_NAME in a folder or file name' % ref)
+            break
+    for code, regex in house['slots']:
+        if regex.search(path.replace('_', ' ')):
+            out.append('%s: T %s in a folder or file name' % (ref, code))
+    return out
+
+
+def text_findings(text, house, ref):
+    out = []
+    for family, rules in (('T', house['slots']), ('L', house['leftovers'])):
+        for code, regex in rules:
+            n = sum(1 for _ in regex.finditer(text))
+            if n:
+                out.append('%s: %s %s in the file text (%d)' % (ref, family, code, n))
+    return out
+
+
+def pdf_text(data):
+    try:
+        import pypdf
+    except ImportError:
+        raise RuntimeError('pypdf is needed to read PDF text')
+    reader = pypdf.PdfReader(io.BytesIO(data))
+    return '\n'.join((page.extract_text() or '') for page in reader.pages)
 
 
 PAIRED_FIELDS = ('dc:creator', 'cp:lastModifiedBy', 'dc:creator (second)', 'cp:lastModifiedBy (second)',
@@ -249,8 +365,9 @@ def pdf_read(data):
 
 
 # -------------------------------------------------------------------- check
-def check_bytes(path, data, keys, generators):
+def check_bytes(path, data, keys, generators, house=None):
     """List of findings for one file (path is the repo path, data its bytes)."""
+    house = house or load_house_rules()
     ext = os.path.splitext(path)[1].lower()
     out = []
     base = os.path.basename(path)
@@ -259,11 +376,14 @@ def check_bytes(path, data, keys, generators):
     ref = "file-" + hashlib.sha256(os.fsencode(path)).hexdigest()[:16]
     if name_hits(os.path.splitext(base)[0], keys):
         out.append('%s: N file name holds a listed name' % ref)
+    out += path_findings(path, house, ref)
+    if not ext in CHECKED:
+        return out
     try:
         if ext in OFFICE:
             fields, values, text = office_read(data)
         elif ext == '.pdf':
-            (fields, values), text = pdf_read(data), ''
+            (fields, values), text = pdf_read(data), None
         elif ext == '.txt':
             sums = base.upper().startswith('SHA256SUMS')
             fields, values, text = {}, [], '' if sums else data.decode('utf-8', 'replace')
@@ -271,6 +391,7 @@ def check_bytes(path, data, keys, generators):
             return out
     except (zipfile.BadZipFile, KeyError, ValueError) as e:
         return out + ['%s: could not be read (%s); a download must open cleanly' % (ref, type(e).__name__)]
+    names_in_text = text is not None   # PDF body text gets T and L; names in it stay the hygiene gate's
     apps = {fields.pop(k) for k in ('Application', '/Producer', '/Creator') if k in fields}
     for field, value in sorted(fields.items()):
         if not person_ok(field, value, apps, generators):
@@ -280,8 +401,22 @@ def check_bytes(path, data, keys, generators):
         if name_hits(value, keys):
             out.append('%s: N a metadata value holds a listed name' % ref)
             break
-    if text and name_hits(text, keys):
+    if any(staff_hits(value, house['staff']) for value in list(values) + list(fields.values())):
+        out.append('%s: C STAFF_COVER_NAME in a metadata value' % ref)
+    if text and names_in_text and name_hits(text, keys):
         out.append('%s: N the file text holds %d listed name(s)' % (ref, len(name_hits(text, keys))))
+    if text is None:
+        try:
+            text = pdf_text(data)
+        except RuntimeError:
+            raise
+        except Exception as e:
+            return out + ['%s: could not be read (%s); a download must open cleanly' % (ref, type(e).__name__)]
+    if text:
+        n = staff_hits(text, house['staff'], capital=True)
+        if n:
+            out.append('%s: C STAFF_COVER_NAME in the file text (%d)' % (ref, n))
+        out += text_findings(text, house, ref)
     return out
 
 
@@ -291,21 +426,26 @@ def git(*args, check=True):
 
 def changed_files(base, head):
     raw = git('diff', '--no-renames', '--name-only', '-z', '--diff-filter=AM', base + '...' + head)
-    return [p for p in raw.decode('utf-8').split('\0') if p and p.lower().endswith(CHECKED)]
+    return [p for p in raw.decode('utf-8').split('\0') if p]
 
 
 def run_diff(base, head, keys, generators):
     paths = changed_files(base, head)
+    house = load_house_rules()
     findings = []
     for p in paths:
-        findings += check_bytes(p, git('show', head + ':' + p), keys, generators)
+        # Every added or changed path gets the path rules; only download
+        # types are opened, so other files cost no blob fetch.
+        data = git('show', head + ':' + p) if p.lower().endswith(CHECKED) else b''
+        findings += check_bytes(p, data, keys, generators, house)
     return paths, findings
 
 
 def run_files(files, keys, generators):
+    house = load_house_rules()
     findings = []
     for f in files:
-        findings += check_bytes(f, Path(f).read_bytes(), keys, generators)
+        findings += check_bytes(f, Path(f).read_bytes(), keys, generators, house)
     return findings
 
 
@@ -342,13 +482,33 @@ def _xlsx(shared):
     return buf.getvalue()
 
 
-def _pdf(info, compress):
-    obj = ('<< %s >>' % info).encode('latin-1')
+def _pdf(info, compress, text='A calm lesson about soil.'):
+    """A small but valid one-page PDF with real page text and an xref table.
+    With compress=True the info dictionary also sits inside a deflated
+    stream object, as newer writers store it."""
+    info_obj = ('<< %s >>' % info).encode('latin-1')
+    esc = text.replace('\\', '\\\\').replace('(', '\\(').replace(')', '\\)')
+    content = ('BT /F1 12 Tf 72 720 Td (%s) Tj ET' % esc).encode('latin-1')
+    objs = [b'<< /Type /Catalog /Pages 2 0 R >>',
+            b'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+            b'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>',
+            b'<< /Length ' + str(len(content)).encode() + b' >>\nstream\n' + content + b'\nendstream',
+            b'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+            b'<< >>' if compress else info_obj]
     if compress:
-        body = zlib.compress(obj)
-        return (b'%PDF-1.7\n1 0 obj\n<< /Type /ObjStm /Filter /FlateDecode /Length ' +
-                str(len(body)).encode() + b' >>\nstream\n' + body + b'\nendstream\nendobj\n%%EOF\n')
-    return b'%PDF-1.4\n1 0 obj\n' + obj + b'\nendobj\ntrailer << /Info 1 0 R >>\n%%EOF\n'
+        body = zlib.compress(info_obj)
+        objs.append(b'<< /Filter /FlateDecode /Length ' + str(len(body)).encode() + b' >>\nstream\n' + body + b'\nendstream')
+    out = bytearray(b'%PDF-1.7\n')
+    offsets = []
+    for n, obj in enumerate(objs, 1):
+        offsets.append(len(out))
+        out += b'%d 0 obj\n' % n + obj + b'\nendobj\n'
+    xref = len(out)
+    out += b'xref\n0 %d\n0000000000 65535 f \n' % (len(objs) + 1)
+    for off in offsets:
+        out += b'%010d 00000 n \n' % off
+    out += b'trailer << /Size %d /Root 1 0 R /Info 6 0 R >>\nstartxref\n%d\n%%%%EOF\n' % (len(objs) + 1, xref)
+    return bytes(out)
 
 
 def _utf16hex(s):
@@ -365,6 +525,10 @@ def self_test():
     generators = load_generators()
     tool = 'Quillon Deck Exporter'      # a made-up paired tool string
     generators['paired'].add(tool)
+    staff = 'Brannoc'                   # a made-up staff first name, keyed at run time only
+    house = load_house_rules()
+    real_staff = set(house['staff'])
+    house['staff'] = real_staff | {key([staff])}
     cases = [
         ('paired tool string without a matching Application', 'a.pptx', _docx(core_creator=tool), 'P dc:creator'),
         ('paired tool string, Application names another tool', 'a.pptx', _docx(core_creator=tool, app='Other Tool'), 'P dc:creator'),
@@ -390,6 +554,28 @@ def self_test():
         ('PDF Author in compressed object stream', 'a.pdf', _pdf('/Author %s' % _utf16hex('Someone Real'), True), 'P /Author'),
         ('listed name in PDF Title', 'a.pdf', _pdf('/Title (A day in %s)' % planted, True), 'N a metadata value'),
         ('checksum list still has its own name checked', 'SHA256SUMS_%s.txt' % planted.replace(' ', '_'), b'', 'N file name'),
+        # C, T and L (21 Dec 2026). The made-up first name stands for a person.
+        ('C cover name in a folder (any file type)', 'Humanities/Quillon_Cover_Autumn1_W3-W7/Start.html', b'', 'C STAFF_COVER_NAME'),
+        ('C cover name with a title in a file name', 'Humanities/Packs/Mr_Quillon_Cover_Week3.pdf', _pdf('', False), 'C STAFF_COVER_NAME'),
+        ('T weekday clock slot in a folder name', 'Science/Wednesday 10:00-10:40/Sheet.pdf', _pdf('', False), 'T STAFF_TIMETABLE_SLOT in a folder'),
+        ('T weekday clock slot in docx text', 'a.docx', _docx(body='Wednesday 10:00-10:40 · Room 2'), 'T STAFF_TIMETABLE_SLOT in the file text'),
+        ('T weekday slot split across runs', 'a.docx', _docx(body='Thu</w:t></w:r><w:r><w:t>rsday 13:20–14:00'), 'T STAFF_TIMETABLE_SLOT'),
+        ('T period clock slot in an xlsx cell', 'a.xlsx', _xlsx('P3 11:00-11:40'), 'T STAFF_PERIOD_SLOT'),
+        ('T weekday clock slot in PDF page text', 'a.pdf', _pdf('', True, text='Tuesday 09:00-09:40 Science'), 'T STAFF_TIMETABLE_SLOT in the file text'),
+        ('L authoring folder path in docx text', 'a.docx', _docx(body='Made in _authoring/science'), 'L BUILD_PATH_LEAK'),
+        ('L spreadsheet locator in txt', 'a.txt', b'Source: Weekly line C44', 'L CELL_LOCATOR_LEAK'),
+        ('L blank version header in PDF text', 'a.pdf', _pdf('', False, text='Version ______'), 'L BLANK_VERSION_HEADER'),
+        ('L bracket placeholder in docx', 'a.docx', _docx(body='Awarded by [AWARD]'), 'L BRACKET_PLACEHOLDER'),
+        ('L raw commit hash in txt', 'a.txt', ('built from ' + 'a1b2c3d4e5' * 4).encode(), 'L GIT_COMMIT_SHA'),
+        ('L draft status in xlsx', 'a.xlsx', _xlsx('Unit 3 (unit unconfirmed)'), 'L DRAFT_QA_STATUS'),
+        ('L blank template slot in txt', 'a.txt', 'record E for \u2014 against'.encode('utf-8'), 'L BLANK_TEMPLATE_SLOT'),
+        # C widened (21 Dec 2026): the hashed staff key list, in the three forms the ruling names and more.
+        ('C <Name>_Cover folder from the key list', 'Humanities/%s_Cover_Spring1/index.html' % staff, b'', 'C STAFF_COVER_NAME in a folder or file name'),
+        ('C START_HERE_<name>_ file name', 'Humanities/Pack/downloads/START_HERE_%s_Humanities_RE.pdf' % staff, _pdf('', False), 'C STAFF_COVER_NAME in a folder or file name'),
+        ('C lower-case name in an id-like folder', 'Humanities/%s-cover-hub/index.html' % staff.lower(), b'', 'C STAFF_COVER_NAME in a folder or file name'),
+        ("C <name>'s cover pack in PDF page text", 'a.pdf', _pdf('', True, text="TRACK | SCIENCE %s's cover pack | 1" % staff), 'C STAFF_COVER_NAME in the file text'),
+        ("C <name>'s cover pack in docx text", 'a.docx', _docx(body='%s’s cover pack' % staff), 'C STAFF_COVER_NAME in the file text'),
+        ('C name in a PDF Info value', 'a.pdf', _pdf('/Subject (Cover for %s)' % staff, True), 'C STAFF_COVER_NAME in a metadata value'),
         ('broken office file', 'a.pptx', b'not a zip', 'could not be read'),
     ]
     clean = [
@@ -401,16 +587,21 @@ def self_test():
         ('PDF Author paired tool with the same Producer', 'a.pdf', _pdf('/Author (%s) /Producer (%s)' % (tool, tool), True)),
         ('clean pdf, generator producer', 'a.pdf', _pdf('/Producer (Made by Matt) /Title (Soil)', True)),
         ('clean txt', 'a.txt', b'Plain words only.'),
+        ('generic cover pack folder', 'Humanities/Teacher_Cover_Pack/Start.html', b''),
+        ('cover name inside tools is out of scope', 'tools/fixtures/Quillon_Cover/x.py', b''),
+        ('weekday without a clock slot, version with a number', 'a.docx', _docx(body='Monday warm-up. Version 2. Lesson 10:00 minutes')),
+        ('clean pdf page text', 'a.pdf', _pdf('/Producer (Made by Matt)', False, text='Compare three soils and record the water.')),
         ('checksum list echoes file names only', 'SHA256SUMS.txt', ('0' * 64 + '  %s.pdf' % planted).encode()),
+        ('the staff word in lower case inside text is not a name', 'a.docx', _docx(body='The %s rule is a lower-case word here.' % staff.lower())),
     ]
     bad = 0
     for label, path, data, expect in cases:
-        got = check_bytes(path, data, keys, generators)
+        got = check_bytes(path, data, keys, generators, house)
         ok = any(expect in g for g in got)
         bad += not ok
         print(('ok   ' if ok else 'FAIL ') + 'red: ' + label)
     for label, path, data in clean:
-        got = check_bytes(path, data, keys, generators)
+        got = check_bytes(path, data, keys, generators, house)
         bad += bool(got)
         print(('ok   ' if not got else 'FAIL ') + 'green: ' + label + ('' if not got else ' ' + repr(got)))
     leak = [g for g in check_bytes('a.docx', _docx(last='Someone Real'), keys, generators) if 'Someone' in g]
@@ -422,6 +613,9 @@ def self_test():
                                    "private-folder" not in r and "Quillon" not in r for r in reports)
     bad += not ok
     print(("ok   " if ok else "FAIL ") + "findings never print a folder or file name")
+    ok = len(real_staff) >= 1 and key([staff]) not in real_staff
+    bad += not ok
+    print(('ok   ' if ok else 'FAIL ') + 'staff key list loads (%d keys)' % len(real_staff))
     ok = len(real) >= 10
     bad += not ok
     print(('ok   ' if ok else 'FAIL ') + 'hashed list loads (%d keys)' % len(real))
@@ -464,7 +658,8 @@ def main(argv=None):
         # and captured Git diagnostics may include the original path.
         print('gate could not complete (%s)' % type(exc).__name__)
         return 2
-    print('checked %d new or changed download file(s)' % len(paths))
+    print('checked %d new or changed file path(s), %d of them downloads read in full'
+          % (len(paths), sum(1 for p in paths if p.lower().endswith(CHECKED))))
     for f in findings:
         print('  ' + f)
     print('hidden names gate: %s' % ('PASS' if not findings else 'FAIL (%d finding(s))' % len(findings)))
