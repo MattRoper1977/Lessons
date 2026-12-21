@@ -4869,6 +4869,9 @@ ALLOWED_DIFF = {
 # 21 Dec 2026: NSC0 programme wording, current source copies and the corresponding
 # weekly extracts. Archived Version A and historical lesson build records are unchanged.
 SCHEME_SOURCE_EXACT_SHA256 = {
+    "_authoring/science_2026-27/_toolchain/scheme_references/LAUNCH_Science_SOW.json": "d991d508c9e2defc10ad7bc2b982f3b43663e566f0f95df64fd7f7de2c1d553c",
+    "_authoring/science_2026-27/_toolchain/scheme_references/GROW_Science_SOW.json": "efca9021ea1aa0cbbb1e9200eb703faa264edb8994fd377de2015b985b19fb5a",
+    "_authoring/science_2026-27/_toolchain/scheme_references/BUILD_Science_SOW.json": "1212ff9f757559ad9a060d037e88e37472c2f23e9b49e1a5b5e6fa3aee1f123e",
     "_passpq/DECISIONS_YEAR2.md": "045146ae58357f4f92996be5d2f4a3c6e5293cffd19e1bd4d37e9064ea213461",   # rp-2 (a): Group 2 record line, not served
     "_sownb/VB_STATE.json": "fd21c2f5a6affaf7b5f495af3b2e8831897493e361ed7de50ae57e5bb85eb01d",   # rp-2 (a): Group 2 record line, not served
     "_sownb/vb/WRONG_BEFORE_RIGHT.md": "37adc9cf88a7f9832e8844e1f8681e9bfb76fb8866d6f53959a05add42b521bb",   # rp-2 (a): Group 2 record line, not served
