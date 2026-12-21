@@ -747,10 +747,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
     border-bottom:1.2pt solid #000000!important;
     padding-bottom:1.2mm!important;
   }
-  .tier-level-pill{
-    font-size:11pt!important;
-    padding:0.5mm 2.5mm!important;
-  }
+  .tier-level-pill{display:none!important}
   .tier-title{
     font-size:12.8pt!important;
     line-height:1.16!important;
@@ -795,6 +792,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
 }
 </style>
 <style id="dynamicPrintPage">@page { size: A5 portrait; margin: 7mm; }</style>
+<style id="mbmTermBadgeStyle">.mbm-term-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.35;background:#e6f4f1;color:#0f514b;border:1px solid #9ecbc3;white-space:nowrap;vertical-align:middle;margin-left:8px}.mbm-term-badge[data-term="A2"]{background:#f4efe6;color:#5b4319;border-color:#d8c39c}.mbm-term-badge[data-term-state="before"],.mbm-term-badge[data-term-state="after"]{background:#fef3c7;color:#78350f;border-color:#f59e0b}@media print{.mbm-term-badge{display:none!important}}</style>
 </head>
 <body data-slip-mode="single">
 <main>
@@ -804,6 +802,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
       <div class="title-cluster">
         <h1>Prompt studio</h1>
         <span id="offlinePill" class="net-pill">Saved on this device</span>
+        <span id="mbmTermBadge" class="mbm-term-badge" aria-live="polite"></span>
       </div>
     </div>
     <nav class="workspace-nav" role="tablist" aria-label="Prompt studio views">
@@ -835,8 +834,8 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
         <label for="tierSelect">Tier</label>
         <select id="tierSelect">
           <option value="Supported">Supported</option>
+          <option value="Guided">Guided</option>
           <option value="Independent">Independent</option>
-          <option value="Aspire">Aspire</option>
         </select>
       </div>
       <div class="field">
@@ -924,7 +923,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
       </div>
 
       <div id="splitterSlipControls" class="callout" hidden>
-        <p style="margin:0 0 6px"><b>Three-tier A4 splitter:</b> paste one task (or a three-tier reply) below to print <b>one A4 page</b> with three horizontal slips — <b>Supported</b>, <b>Independent</b>, <b>Aspire</b> — sharing the same title and topic, with no pupil code.</p>
+        <p style="margin:0 0 6px"><b>Three-tier A4 splitter:</b> paste one task (or a three-tier reply) below to print <b>one A4 page</b> with three horizontal slips — <b>Supported</b>, <b>Guided</b>, <b>Independent</b> — sharing the same title and topic, with no pupil code.</p>
         <button type="button" id="copySplitterPromptBtn">Copy 3-tier task prompt</button>
       </div>
 
@@ -958,7 +957,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
         <div>
           <div class="slip-meta">
             <span id="slipPupilBadge" class="slip-pupil-pill">Pupil 1</span>
-            <span id="slipMetaText" class="slip-tags">LESSON &middot; Independent &middot; 10 minutes</span>
+            <span id="slipMetaText" class="slip-tags">LESSON &middot; 10 minutes</span>
           </div>
           <p id="slipAdaptBar" class="slip-adapt-line" hidden></p>
           <h3 id="slipTitle" class="slip-title">Desk task slip</h3>
@@ -974,7 +973,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
       </article>
     </div>
 
-    <!-- MODE 2 PRINT REGION: ONE A4 PAGE WITH THREE HORIZONTAL SLIPS (SUPPORTED, INDEPENDENT, ASPIRE) -->
+    <!-- MODE 2 PRINT REGION: ONE A4 PAGE WITH THREE HORIZONTAL SLIPS (SUPPORTED, GUIDED, INDEPENDENT) -->
     <div id="splitterPrintRegion" class="slip-preview-wrap" hidden>
       <div id="splitterSheet" role="region" aria-label="Three-tier A4 slip splitter"></div>
     </div>
@@ -1218,9 +1217,11 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
   ];
 
   var DEFAULT_GROUPS = { BUILD:[1,4,7,9,12], GROW:[3,5,8,11], LAUNCH:[2,6,10] };
-  var PATH_TO_TIER = { BUILD:'Supported', GROW:'Independent', LAUNCH:'Aspire', ALL:'Independent' };
+  var PATH_TO_TIER = { BUILD:'Supported', GROW:'Guided', LAUNCH:'Independent', ALL:'Guided' };
   var TALLY_WORDS = { got:'Got it', nearly:'Partly', again:'Not yet', absent:'Absent' };
-  var TIER_LEVELS = ['Supported', 'Independent', 'Aspire'];
+  var TIER_LEVELS = ['Supported', 'Guided', 'Independent'];
+  // Both launchers and saved slips use the v1 vocabulary. Keep their rank order.
+  var V1_TIERS = ['Supported', 'Independent', 'Aspire'];
 
   function pad(n){ return String(n).padStart(2, '0'); }
 
@@ -1250,11 +1251,51 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
 
   function getTermConfig(){
     var raw = readJSON(KEYS.term, null);
+    var validCodes = { A1:1, A2:1, S1:1, S2:1, SU1:1, SU2:1 };
     if (raw && typeof raw.w1Monday === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.w1Monday)){
       var parts = raw.w1Monday.split('-').map(Number);
-      return { y:parts[0], m:parts[1], d:parts[2], skipW1Mon:raw.skipW1Mon !== false };
+      var tc = validCodes[raw.termCode] ? raw.termCode : (raw.w1Monday === '2027-01-04' ? 'S1' : 'A2');
+      var wc = (+raw.weeksCount >= 5 && +raw.weeksCount <= 8) ? +raw.weeksCount : (tc === 'S1' ? 6 : 7);
+      return { w1Monday:raw.w1Monday, y:parts[0], m:parts[1], d:parts[2], termCode:tc, weeksCount:wc, skipW1Mon:raw.w1Monday === '2027-01-04' || raw.skipW1Mon !== false };
     }
-    return { y:2026, m:11, d:2, skipW1Mon:true };
+    return { w1Monday:'2026-11-02', y:2026, m:11, d:2, termCode:'A2', weeksCount:7, skipW1Mon:true };
+  }
+  function getSharedTermMap(){
+    var cfg = getTermConfig();
+    var ov = readJSON('mbm_term_pack_override_v1', null);
+    var am = readJSON('mbm_active_term_map_v1', null);
+    function matches(map){
+      if (!map || typeof map !== 'object') return false;
+      if (cfg.termCode !== 'S1') return !map.termCode || map.termCode === cfg.termCode;
+      return map.termCode === 'S1' && (!map.w1Monday || map.w1Monday === cfg.w1Monday);
+    }
+    // The published map includes the desk queue. An imported pack may only describe the curriculum.
+    if (cfg.termCode === 'S1' && matches(am) && am.slotCodes && (am.teachingCodes || am.rosterReady === false)) return am;
+    if (matches(ov) && (cfg.termCode !== 'S1' || (ov.slotCodes && Object.keys(ov.slotCodes).length))) return ov;
+    return matches(am) ? am : null;
+  }
+  var sharedMap;
+  var defaultTimetable = Object.assign({}, TT);
+  function applySharedTermMap(){
+    var sm = sharedMap = getSharedTermMap();
+    TT = Object.assign({}, defaultTimetable);
+    if (sm && sm.tt && typeof sm.tt === 'object'){
+      DAYS.forEach(function(d){ if (Array.isArray(sm.tt[d])) TT[d] = sm.tt[d]; });
+    }
+    var c = {};
+    LN = {};
+    DAYS.forEach(function(d){ (TT[d] || []).forEach(function(r){ var k = r[1] + '|' + r[2]; LN[d + '|' + r[0]] = c[k] = (c[k] || 0) + 1; }); });
+    var b = $('mbmTermBadge');
+    if (b){
+      var cfg = getTermConfig();
+      var names = { A1:'Autumn 1', A2:'Autumn 2', S1:'Spring 1', S2:'Spring 2', SU1:'Summer 1', SU2:'Summer 2' };
+      var nm = names[cfg.termCode] || cfg.termCode;
+      var w = schoolWeek(new Date(), cfg);
+      var txt = w < 1 ? (nm + ' · Ready') : (w > cfg.weeksCount ? (nm + ' · Ended') : (nm + ' · Week ' + w));
+      b.textContent = txt;
+      b.setAttribute('data-term', cfg.termCode);
+      b.setAttribute('data-term-state', w < 1 ? 'before' : (w > cfg.weeksCount ? 'after' : 'active'));
+    }
   }
 
   function getCommPart(){
@@ -1266,14 +1307,20 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
   /* Weeks 4 to 7 slot codes, from the school by-day folders (19 Nov listing) with the 19 Nov scheme-of-work filing applied. Key: calendar week|group|subject|lesson number in the week. Only slots that differ from the calendar rule are listed. */
   var SLOT_CODES = {"4|BUILD|Careers|1":"CAREERS_BUILD_A2_W03","4|BUILD|Creative Arts|1":"ART_BUILD_A2_W03_P2","4|BUILD|Creative Arts|2":"ART_BUILD_A2_W04_P1","4|BUILD|Humanities|1":"HUM_BUILD_A2_W03","4|BUILD|RE|1":"BUILD_RE_A2_W03","4|BUILD|RSHE|1":"RSHE_BUILD_A2_W03","4|BUILD|Science|1":"SCI_BUILD_A2_W03_L2","4|BUILD|Science|2":"SCI_BUILD_A2_W04_L1","4|BUILD|Vocational|1":"VOC_BUILD_A2_W02","4|GROW|Creative Arts|1":"ART_GROW_A2_W03_P2","4|GROW|Creative Arts|2":"ART_GROW_A2_W04_P1","4|GROW|PSHE|1":"PSHE_GROW_A2_W03","4|GROW|RE|1":"GROW_RE_A2_W03","4|GROW|Science|1":"GROW_SCI_A2_W03_P2","4|GROW|Science|2":"GROW_SCI_A2_W04_P1","4|LAUNCH|Science|1":"SCI_LAUNCH_A2_W03_L2","4|LAUNCH|Science|2":"SCI_LAUNCH_A2_W03_L3","4|LAUNCH|Science|3":"SCI_LAUNCH_A2_W04_L1","4|LAUNCH|Vocational|1":"VOC_LAUNCH_HOSP_A2_W04_L1","4|LAUNCH|Vocational|2":"VOC_LAUNCH_HOSP_A2_W04_L2","5|BUILD|Careers|1":"CAREERS_BUILD_A2_W03","5|BUILD|Creative Arts|1":"ART_BUILD_A2_W04_P2","5|BUILD|Creative Arts|2":"ART_BUILD_A2_W04_P2","5|BUILD|Humanities|1":"HUM_BUILD_A2_W04","5|BUILD|RE|1":"BUILD_RE_A2_W03","5|BUILD|RSHE|1":"RSHE_BUILD_A2_W04","5|BUILD|Science|1":"SCI_BUILD_A2_W04_L2","5|BUILD|Science|2":"SCI_BUILD_A2_W04_L2","5|BUILD|Vocational|1":"VOC_BUILD_A2_W02","5|GROW|Creative Arts|1":"ART_GROW_A2_W04_P2","5|GROW|Creative Arts|2":"ART_GROW_A2_W05_P1","5|GROW|PSHE|1":"PSHE_GROW_A2_W04","5|GROW|RE|1":"GROW_RE_A2_W03","5|GROW|Science|1":"GROW_SCI_A2_W04_P1","5|GROW|Science|2":"GROW_SCI_A2_W04_P2","5|LAUNCH|Science|1":"SCI_LAUNCH_A2_W04_L1","5|LAUNCH|Science|2":"SCI_LAUNCH_A2_W04_L2","5|LAUNCH|Science|3":"SCI_LAUNCH_A2_W05_L1","5|LAUNCH|Vocational|1":"VOC_LAUNCH_HOSP_A2_W04_L2","5|LAUNCH|Vocational|2":"VOC_LAUNCH_HOSP_A2_W05_L1","6|BUILD|Careers|1":"CAREERS_BUILD_A2_W05","6|BUILD|Creative Arts|1":"ART_BUILD_A2_W05_P2","6|BUILD|Creative Arts|2":"ART_BUILD_A2_W06_P1","6|BUILD|Humanities|1":"HUM_BUILD_A2_W05","6|BUILD|RE|1":"BUILD_RE_A2_W05","6|BUILD|RSHE|1":"RSHE_BUILD_A2_W05","6|BUILD|Science|1":"SCI_BUILD_A2_W05_L2","6|BUILD|Science|2":"SCI_BUILD_A2_W06_L1","6|BUILD|Vocational|1":"VOC_BUILD_A2_W03","6|GROW|Creative Arts|1":"ART_GROW_A2_W05_P2","6|GROW|Creative Arts|2":"ART_GROW_A2_W06_P1","6|GROW|PSHE|1":"PSHE_GROW_A2_W05","6|GROW|RE|1":"GROW_RE_A2_W04","6|GROW|Science|1":"GROW_SCI_A2_W05_P1","6|GROW|Science|2":"GROW_SCI_A2_W05_P2","6|LAUNCH|Science|1":"SCI_LAUNCH_A2_W05_L2","6|LAUNCH|Science|2":"SCI_LAUNCH_A2_W05_L3","6|LAUNCH|Science|3":"SCI_LAUNCH_A2_W06_L1","6|LAUNCH|Vocational|1":"VOC_LAUNCH_HOSP_A2_W05_L2","6|LAUNCH|Vocational|2":"VOC_LAUNCH_HOSP_A2_W06_L2","7|BUILD|Creative Arts|1":"ART_BUILD_A2_W06_P2","7|BUILD|Creative Arts|2":"ART_BUILD_A2_W07_P1","7|BUILD|Science|1":"SCI_BUILD_A2_W06_L2","7|BUILD|Science|2":"SCI_BUILD_A2_W07_L1","7|BUILD|Vocational|1":"VOC_BUILD_A2_W07","7|GROW|Creative Arts|1":"ART_GROW_A2_W06_P2","7|GROW|Creative Arts|2":"ART_GROW_A2_W07_P1","7|GROW|Humanities|1":"HUM_GROW_A2_W07","7|GROW|Science|1":"GROW_SCI_A2_W06_P2","7|GROW|Science|2":"GROW_SCI_A2_W07_P1","7|LAUNCH|Careers|1":"CAREERS_LAUNCH_A2_W07","7|LAUNCH|Science|1":"SCI_LAUNCH_A2_W06_L2","7|LAUNCH|Science|2":"SCI_LAUNCH_A2_W06_L3","7|LAUNCH|Science|3":"SCI_LAUNCH_A2_W07_L1","7|LAUNCH|Vocational|1":"VOC_LAUNCH_HOSP_A2_W06_L1","7|LAUNCH|Vocational|2":"VOC_LAUNCH_HOSP_A2_W07_L2","7|GROW|RE|1":"GROW_RE_A2_W05"};
   function lessonCode(w, path, subj, n, part){
-    var fixed = SLOT_CODES[w + '|' + path + '|' + subj + '|' + n];
-    if (fixed) return fixed;
+    var cfg = getTermConfig();
+    var sm = sharedMap;
+    if (sm && sm.slotCodes && sm.slotCodes[w + '|' + path + '|' + subj + '|' + n]) return sm.slotCodes[w + '|' + path + '|' + subj + '|' + n];
+    if (cfg.termCode === 'S1') return '';
+    if (cfg.termCode === 'A2'){
+      var fixed = SLOT_CODES[w + '|' + path + '|' + subj + '|' + n];
+      if (fixed) return fixed;
+    }
     var effPart = part || getCommPart();
-    var taughtW = Math.max(1, +w - (ONE_BEHIND[path + '|' + subj] || 0));
-    var wk = 'A2_W' + pad(taughtW);
+    var taughtW = cfg.termCode === 'A2' ? Math.max(1, +w - (ONE_BEHIND[path + '|' + subj] || 0)) : Math.max(1, +w);
+    var wk = cfg.termCode + '_W' + pad(taughtW);
     if (subj === 'Community Projects'){
       var cw = +w === 4 ? (+effPart === 2 ? 4 : 3) : (+w < 4 ? Math.max(1, +w - 1) : +w);
-      return 'COMMUNITY_A2_W' + pad(cw);
+      return (cfg.termCode === 'A2' ? 'COMMUNITY_A2_W' : ('COMMUNITY_GROW_' + cfg.termCode + '_W')) + pad(cw);
     }
     if (subj === 'Science'){
       return path === 'GROW' ? 'GROW_SCI_' + wk + '_P' + n : 'SCI_' + path + '_' + wk + '_L' + n;
@@ -1282,6 +1329,34 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
     if (subj === 'RE') return path + '_RE_' + wk;
     var base = (PREFIX[subj] || 'LES') + '_' + path + '_' + wk;
     return subj === 'Vocational' && path === 'LAUNCH' && +w === 7 ? base + ' L' + n : base;
+  }
+
+  // The curriculum stays visible in the slot picker. Only the teaching code goes into a live prompt.
+  function slotDetails(w, day, row, cfg){
+    var p = row[0], path = row[1], subj = row[2], n = LN[day + '|' + p];
+    var effPath = path === 'ALL'
+      ? ((navHandoff && ['BUILD','GROW','LAUNCH'].indexOf(navHandoff.path) !== -1) ? navHandoff.path : 'GROW')
+      : path;
+    var slot = { w:w, day:day, p:p, path:path, effPath:effPath, subject:subj, lesson:n };
+    if (cfg.termCode !== 'S1'){
+      slot.code = lessonCode(w, subj === 'Community Projects' ? 'ALL' : effPath, subj, n);
+      return slot;
+    }
+    function lookup(codes){
+      if (!codes) return;
+      var key = w + '|' + path + '|' + subj + '|' + n;
+      return Object.prototype.hasOwnProperty.call(codes, key) ? codes[key] : codes[w + '|' + effPath + '|' + subj + '|' + n];
+    }
+    var plan = lookup(sharedMap && sharedMap.slotCodes);
+    var queue = sharedMap && sharedMap.teachingCodes;
+    var teaching = lookup(queue);
+    if (teaching === '') return null; // No lesson on a closed or off-timetable slot.
+    slot.plannedCode = /^[A-Z_]+_S1_W\d{2}(?:_[LP]\d+)?$/.test(plan) ? plan : '';
+    slot.preview = !queue && !!slot.plannedCode;
+    slot.code = slot.preview ? slot.plannedCode : (/^[A-Z_]+_(?:S1|A2)_W\d{2}(?:[_ ][LP]\d+)?$/.test(teaching) ? teaching : '');
+    var date = new Date(Date.UTC(cfg.y, cfg.m - 1, cfg.d + (w - 1) * 7 + DAYS.indexOf(day)));
+    slot.iso = date.toISOString().slice(0, 10);
+    return slot;
   }
 
   function schoolWeek(date, cfg){
@@ -1296,28 +1371,18 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
     var tc = cfg || getTermConfig();
     var w = schoolWeek(date, tc);
     var day = DAYS[date.getDay() - 1];
-    if (w < 1 || w > 7 || !day || (tc.skipW1Mon && w === 1 && day === 'Monday')) return [];
+    if (w < 1 || w > (tc.weeksCount || 7) || !day || (tc.skipW1Mon && w === 1 && day === 'Monday')) return [];
     var mkClock = function(hm){
       var parts = hm.split(':').map(Number);
       return new Date(date.getFullYear(), date.getMonth(), date.getDate(), parts[0], parts[1]);
     };
     return TT[day].map(function(row){
-      var n = LN[day + '|' + row[0]];
-      var path = row[1];
-      var subj = row[2];
-      var codePath = path === 'ALL' ? 'GROW' : path;
-      return {
-        w: w,
-        day: day,
-        p: row[0],
-        path: path,
-        subject: subj,
-        lesson: n,
-        code: subj === 'Community Projects' ? lessonCode(w, 'ALL', subj, n) : lessonCode(w, codePath, subj, n),
-        start: mkClock(times.starts[row[0] - 1]),
-        end: mkClock(times.ends[row[0] - 1])
-      };
-    });
+      var slot = slotDetails(w, day, row, tc);
+      if (!slot) return null;
+      slot.start = mkClock(times.starts[row[0] - 1]);
+      slot.end = mkClock(times.ends[row[0] - 1]);
+      return slot;
+    }).filter(Boolean);
   }
 
   function detectLiveSlot(now, times){
@@ -1332,14 +1397,15 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
     var upcoming = candidates.filter(function(s){ return s.start > now; });
     var chosen = current || upcoming[0] || null;
     if (!chosen){
-      var fallbackW = Math.min(7, Math.max(1, schoolWeek(now, cfg) || 2));
-      var fallbackDay = (cfg.skipW1Mon && fallbackW === 1) ? 'Tuesday' : 'Monday';
-      var r = TT[fallbackDay][0];
-      var n = LN[fallbackDay + '|' + r[0]];
-      chosen = {
-        w: fallbackW, day: fallbackDay, p: r[0], path: r[1], subject: r[2], lesson: n,
-        code: lessonCode(fallbackW, r[1] === 'ALL' ? 'GROW' : r[1], r[2], n)
-      };
+      var fallbackW = Math.min(cfg.weeksCount || 7, Math.max(1, schoolWeek(now, cfg) || 1));
+      for (var week = fallbackW; week <= cfg.weeksCount && !chosen; week++){
+        for (var iDay = 0; iDay < DAYS.length && !chosen; iDay++){
+          if (cfg.skipW1Mon && week === 1 && !iDay) continue;
+          var day = DAYS[iDay];
+          for (var j = 0; j < TT[day].length && !chosen; j++) chosen = slotDetails(week, day, TT[day][j], cfg);
+        }
+      }
+      if (!chosen) chosen = { w:fallbackW, day:'', p:0, path:'ALL', subject:'No scheduled lessons', code:'', plannedCode:'' };
       return { slot: chosen, stateLabel: 'Next' };
     }
     return { slot: chosen, stateLabel: current ? 'Now' : 'Next' };
@@ -1347,7 +1413,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
 
   // Redaction: scrubs saved pupil labels, initials, names lists, honorifics, and unknown Title-Case full names
   var KEEP_UPPER = {
-    BUILD:1,GROW:1,LAUNCH:1,ALL:1,SUPPORTED:1,INDEPENDENT:1,ASPIRE:1,
+    BUILD:1,GROW:1,LAUNCH:1,ALL:1,SUPPORTED:1,GUIDED:1,INDEPENDENT:1,ASPIRE:1,
     RE:1,DT:1,ICT:1,RSE:1,PSHE:1,RSHE:1,SCI:1,ART:1,HUM:1,VOC:1,COMM:1,
     SCIENCE:1,HUMANITIES:1,CAREERS:1,VOCATIONAL:1,CREATIVE:1,ARTS:1,COMMUNITY:1,PROJECTS:1,
     MONDAY:1,TUESDAY:1,WEDNESDAY:1,THURSDAY:1,FRIDAY:1,
@@ -1528,13 +1594,14 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
   function slotTallyMap(slot){
     var tallies = readJSON(KEYS.tally, {});
     var out = Object.create(null);
-    if (!slot || !tallies || typeof tallies !== 'object') return out;
+    if (!slot || !slot.code || !tallies || typeof tallies !== 'object') return out;
     var prefix = slot.w + '|' + slot.day + '|' + slot.p + '|';
     Object.keys(tallies).forEach(function(k){
       if (k.indexOf(prefix) !== 0) return;
       var n = +k.slice(prefix.length);
       var rec = tallies[k];
       if (n >= 1 && n <= 20 && rec && typeof rec === 'object'){
+        if (slot.iso && ((rec.lessonDate && rec.lessonDate !== slot.iso) || (rec.code && rec.code !== slot.code))) return;
         var st = normalTallyState(rec.state);
         if (st) out[n] = st;
       }
@@ -1589,7 +1656,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
     $('toggleAllStudioBtn').textContent = showAllSections ? 'Return to tabbed view' : 'Show all sections';
   }
 
-  // Slip output mode: 'single' (A5 Pupil N) vs 'splitter' (One A4 page, 3 horizontal slips: Supported, Independent, Aspire)
+  // Slip output mode: 'single' (A5 Pupil N) vs 'splitter' (One A4 page, 3 horizontal slips: Supported, Guided, Independent)
   var slipMode = 'single';
 
   function applySlipMode(mode){
@@ -1608,50 +1675,49 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
     refreshSlipPreview(false);
   }
 
-  // Build selectable slots across Weeks 1..7, preselecting handoff slot or live/next timetabled slot
+  // Rebuild from one consistent snapshot of the timetable and teaching queue.
   var allSlots = [];
-  var liveInfo = detectLiveSlot(new Date(), getSchoolTimes());
+  var liveInfo;
 
-  function buildSlotOptions(){
+  function buildSlotOptions(preferred){
+    applySharedTermMap();
     var cfg = getTermConfig();
+    liveInfo = detectLiveSlot(new Date(), getSchoolTimes());
     var sel = $('slotSelect');
     sel.replaceChildren();
     allSlots = [];
-    var targetIndex = 0;
-    var matchW = (navHandoff && +navHandoff.w >= 1 && +navHandoff.w <= 7) ? +navHandoff.w : (liveInfo.slot ? liveInfo.slot.w : 2);
-    var matchDay = (navHandoff && DAYS.indexOf(navHandoff.day) !== -1) ? navHandoff.day : (liveInfo.slot ? liveInfo.slot.day : 'Monday');
-    var matchP = (navHandoff && +navHandoff.p >= 1 && +navHandoff.p <= 6) ? +navHandoff.p : (liveInfo.slot ? liveInfo.slot.p : 1);
+    var targetIndex = -1, liveIndex = 0;
+    var maxW = cfg.weeksCount || 7;
+    var target = preferred === null ? liveInfo.slot : (preferred || navHandoff || liveInfo.slot);
+    var matchW = +target.w || liveInfo.slot.w;
+    var matchDay = target.day || liveInfo.slot.day;
+    var matchP = +target.p || liveInfo.slot.p;
 
-    for (var w = 1; w <= 7; w++){
+    for (var w = 1; w <= maxW; w++){
       for (var dIdx = 0; dIdx < DAYS.length; dIdx++){
         var day = DAYS[dIdx];
         if (cfg.skipW1Mon && w === 1 && day === 'Monday') continue;
         var rows = TT[day];
         for (var rIdx = 0; rIdx < rows.length; rIdx++){
           var row = rows[rIdx];
-          var n = LN[day + '|' + row[0]];
-          var path = row[1];
-          var subj = row[2];
-          var effPath = path === 'ALL'
-            ? ((navHandoff && ['BUILD','GROW','LAUNCH'].indexOf(navHandoff.path) !== -1) ? navHandoff.path : 'GROW')
-            : path;
-          var code = subj === 'Community Projects'
-            ? lessonCode(w, 'ALL', subj, n)
-            : lessonCode(w, effPath, subj, n);
-          var slotObj = { w:w, day:day, p:row[0], path:path, effPath:effPath, subject:subj, lesson:n, code:code };
+          var slotObj = slotDetails(w, day, row, cfg);
+          if (!slotObj) continue;
           var idx = allSlots.length;
           allSlots.push(slotObj);
+          if (w === liveInfo.slot.w && day === liveInfo.slot.day && row[0] === liveInfo.slot.p) liveIndex = idx;
           if (w === matchW && day === matchDay && row[0] === matchP){
             targetIndex = idx;
           }
           var opt = document.createElement('option');
           opt.value = String(idx);
-          opt.textContent = 'W' + w + ' ' + day.slice(0, 3) + ' P' + row[0] + ' · ' + code + ' (' + subj + ')';
+          var label = slotObj.plannedCode || slotObj.code || 'Open My Tools';
+          if (slotObj.plannedCode && slotObj.code && slotObj.code !== slotObj.plannedCode) label += ' · Teaching ' + slotObj.code;
+          opt.textContent = 'W' + w + ' ' + day.slice(0, 3) + ' P' + row[0] + ' · ' + label + ' (' + slotObj.subject + ')';
           sel.appendChild(opt);
         }
       }
     }
-    sel.value = String(targetIndex);
+    sel.value = String(targetIndex < 0 ? liveIndex : targetIndex);
   }
 
   function currentSlot(){
@@ -1740,12 +1806,20 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
   function renderSlotLine(){
     var slot = currentSlot();
     var tMap = slotTallyMap(slot);
-    var tier = $('tierSelect').value || 'Independent';
+    var tier = $('tierSelect').value || 'Guided';
     var timeAvail = $('timeSelect').value || '10 minutes';
     var isLiveMatch = liveInfo.slot && slot && liveInfo.slot.w === slot.w && liveInfo.slot.day === slot.day && liveInfo.slot.p === slot.p;
     var prefix = isLiveMatch ? liveInfo.stateLabel : ('W' + slot.w);
-    $('slotPrimaryText').textContent = prefix + ' · ' + slot.day.slice(0, 3) + ' P' + slot.p + ' · ' + slot.code;
-    $('slotSecondaryText').textContent = slot.subject + ' · ' + tier + ' · ' + timeAvail + ' · ' + tallySummaryText(tMap);
+    var primary = prefix + ' · ' + slot.day.slice(0, 3) + ' P' + slot.p + ' · ';
+    var detail = '';
+    if (slot.plannedCode !== undefined){
+      primary += 'Curriculum slot · ' + (slot.plannedCode || 'Open My Tools');
+      if (!slot.code) detail = 'Open My Tools to refresh the Spring 1 timetable. ';
+      else if (slot.preview) detail = 'Curriculum preview · Open My Tools to check the teaching queue. ';
+      else detail = 'Teaching · ' + slot.code + ' · ';
+    } else primary += slot.code;
+    $('slotPrimaryText').textContent = slot.p ? primary : slot.subject;
+    $('slotSecondaryText').textContent = detail + slot.subject + ' · ' + tier + ' · ' + timeAvail + ' · ' + tallySummaryText(tMap);
     refreshStarterChipVisibility(slot);
   }
 
@@ -1764,7 +1838,8 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
 
   function buildChipPrompt(chipKey){
     var slot = currentSlot();
-    var tier = $('tierSelect').value || 'Independent';
+    if (!slot.code) return '';
+    var tier = $('tierSelect').value || 'Guided';
     var timeAvail = $('timeSelect').value || '10 minutes';
     var pupilVal = $('pupilSelect').value;
     var tMap = slotTallyMap(slot);
@@ -1775,7 +1850,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
       var classGroup = slot.path === 'ALL' ? (slot.effPath || 'ALL') : slot.path;
       var starterLines = [
         'Request type: Starter for next lesson',
-        'Lesson code: ' + slot.code + ' (' + slot.subject + ')',
+        (slot.preview ? 'Curriculum preview: ' : 'Lesson code: ') + slot.code + ' (' + slot.subject + ')',
         'Target: Class (' + classGroup + ')',
         'Tier: ' + tier,
         'Pupil age range: 14 to 16',
@@ -1801,7 +1876,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
 
     var lines = [
       'Request type: ' + (CHIP_META[chipKey] ? CHIP_META[chipKey].label : 'Classroom task'),
-      'Lesson code: ' + slot.code + ' (' + slot.subject + ')',
+      (slot.preview ? 'Curriculum preview: ' : 'Lesson code: ') + slot.code + ' (' + slot.subject + ')',
       'Target: ' + targetCode,
       'Tier: ' + tier,
       'Pupil age range: 14 to 16',
@@ -1839,15 +1914,16 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
 
   function buildThreeTierSplitterPrompt(){
     var slot = currentSlot();
+    if (!slot.code) return '';
     var timeAvail = $('timeSelect').value || '10 minutes';
     var lines = [
       'Request type: Three-tier A4 slip splitter',
-      'Lesson code: ' + slot.code + ' (' + slot.subject + ')',
-      'Levels: Supported, Independent, Aspire',
+      (slot.preview ? 'Curriculum preview: ' : 'Lesson code: ') + slot.code + ' (' + slot.subject + ')',
+      'Levels: Supported, Guided, Independent',
       'Pupil age range: 14 to 16',
       'Time available: ' + timeAvail,
       '',
-      'Write ONE shared classroom task for ' + slot.code + ' (' + slot.subject + ') in ' + timeAvail + ' (ages 14 to 16) split into three versions — Supported, Independent, Aspire — with the exact same Title and topic so no pupil is singled out. Include no pupil codes or names.',
+      'Write ONE shared classroom task for ' + slot.code + ' (' + slot.subject + ') in ' + timeAvail + ' (ages 14 to 16) split into three versions — Supported, Guided, Independent — with the exact same Title and topic so no pupil is singled out. Use the level words as staff headings only. Include no pupil codes or names.',
       '',
       'Reply in this exact shape:',
       'Title: <shared short title>',
@@ -1856,12 +1932,12 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
       '2. <step two>',
       '3. <step three>',
       'Done when: <check line>',
-      'Independent:',
+      'Guided:',
       '1. <step one>',
       '2. <step two>',
       '3. <step three>',
       'Done when: <check line>',
-      'Aspire:',
+      'Independent:',
       '1. <step one>',
       '2. <step two>',
       '3. <step three>',
@@ -2088,6 +2164,25 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
       .trim();
   }
 
+  function tierHeading(line){
+    var m = cleanMarkdownLine(line).match(/^(?:\[|\d+[.\)]\s*)?(Supported|Guided|Independent|Aspire)\s*(?:\]|\)|[:\-–])?\s*$/i);
+    return m ? m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase() : '';
+  }
+
+  // Translate headings only. Preserve free text and the original v1 storage format.
+  function splitterText(text, toStorage, saved){
+    var lines = text.split('\n');
+    var headings = lines.map(tierHeading);
+    var legacy = headings.indexOf('Guided') === -1 && (saved || headings.indexOf(V1_TIERS[2]) !== -1);
+    if (Boolean(legacy) === toStorage) return text;
+    var from = toStorage ? TIER_LEVELS : V1_TIERS;
+    var to = toStorage ? V1_TIERS : TIER_LEVELS;
+    return lines.map(function(line, i){
+      var rank = from.indexOf(headings[i]);
+      return rank > 0 ? line.replace(new RegExp(from[rank], 'i'), to[rank]) : line;
+    }).join('\n');
+  }
+
   function parseSingleReply(rawText){
     var scrubbed = redact(String(rawText || '').replace(/```[\s\S]*?```/g, function(block){
       return block.replace(/```[a-zA-Z]*\r?\n?/g, '');
@@ -2103,7 +2198,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
 
     for (var i = 0; i < rawLines.length; i++){
       var ln = rawLines[i];
-      if (/^(Supported|Independent|Aspire)\s*[:\-–]?$/i.test(ln)) continue;
+      if (tierHeading(ln)) continue;
       var mTitle = ln.match(/^Title\s*[:\-–]\s*(.+)$/i);
       if (mTitle && !title){
         title = mTitle[1].trim();
@@ -2159,11 +2254,11 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
     var scrubbed = redact(String(rawText || '').replace(/```[\s\S]*?```/g, function(block){
       return block.replace(/```[a-zA-Z]*\r?\n?/g, '');
     }));
-    var rawLines = scrubbed.split(/\r?\n/).map(cleanMarkdownLine).filter(Boolean);
+    var rawLines = splitterText(scrubbed, false, false).split(/\r?\n/).map(cleanMarkdownLine).filter(Boolean);
     var slot = currentSlot();
 
     var sharedTitle = '';
-    var buckets = { Supported:{steps:[], doneWhen:''}, Independent:{steps:[], doneWhen:''}, Aspire:{steps:[], doneWhen:''} };
+    var buckets = { Supported:{steps:[], doneWhen:''}, Guided:{steps:[], doneWhen:''}, Independent:{steps:[], doneWhen:''} };
     var currentBucket = '';
     var sawTierHeading = false;
 
@@ -2174,10 +2269,9 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
         sharedTitle = mTitle[1].trim();
         continue;
       }
-      var mTier = ln.match(/^(?:\[|\d+[\.\)]\s*)?(Supported|Independent|Aspire)\s*(?:\]|\)|[:\-–])?\s*$/i);
-      if (mTier){
-        var canon = mTier[1].charAt(0).toUpperCase() + mTier[1].slice(1).toLowerCase();
-        currentBucket = canon;
+      var heading = tierHeading(ln);
+      if (heading){
+        currentBucket = heading === V1_TIERS[2] ? TIER_LEVELS[2] : heading;
         sawTierHeading = true;
         continue;
       }
@@ -2207,15 +2301,15 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
         steps: [
           ('Start step by step (underline key terms): ' + s1).slice(0, 165),
           ('One part at a time (use key-word clues): ' + s2).slice(0, 165),
-          ('Guided finish and tick: ' + s3).slice(0, 165)
+          ('Finish and tick: ' + s3).slice(0, 165)
         ],
         doneWhen: (baseDone.replace(/\.$/, '') + ' (tick each box as you go).').slice(0, 150)
       },
-      Independent: {
+      Guided: {
         steps: [s1.slice(0, 165), s2.slice(0, 165), s3.slice(0, 165)],
         doneWhen: baseDone.slice(0, 150)
       },
-      Aspire: {
+      Independent: {
         steps: [
           s1.slice(0, 165),
           s2.slice(0, 165),
@@ -2248,7 +2342,6 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
   function renderSingleSlip(data){
     var slipTarget = $('slipPupilSelect').value || '1';
     var slot = currentSlot();
-    var tier = $('tierSelect').value || 'Independent';
     var timeAvail = $('timeSelect').value || '10 minutes';
 
     if (slipTarget === 'class'){
@@ -2268,7 +2361,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
         $('slipAdaptBar').textContent = '';
       }
     }
-    $('slipMetaText').textContent = slot.code + ' · ' + tier + ' · ' + timeAvail;
+    $('slipMetaText').textContent = slot.code + ' · ' + timeAvail;
     $('slipTitle').textContent = data.title;
 
     var ol = $('slipSteps');
@@ -2374,7 +2467,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
       var splitData = parseSplitterReply(raw);
       renderSplitterSheet(splitData);
       if (announce){
-        setStatus('slipStatus', 'Three-tier A4 splitter ready (Supported, Independent, Aspire — nothing stored until Save).', 'ok');
+        setStatus('slipStatus', 'Three-tier A4 splitter ready (Supported, Guided, Independent — nothing stored until Save).', 'ok');
       }
     } else {
       var singleData = parseSingleReply(raw);
@@ -2416,7 +2509,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
   function saveCurrentSlipExplicit(){
     var raw = $('replyInput').value.trim();
     var slot = currentSlot();
-    var tier = $('tierSelect').value || 'Independent';
+    var tier = $('tierSelect').value || 'Guided';
     var timeAvail = $('timeSelect').value || '10 minutes';
     var entry;
     if (slipMode === 'splitter'){
@@ -2428,7 +2521,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
         lesson: redact(slot.code),
         time: redact(timeAvail),
         title: splitData.title,
-        rawText: redact(raw)
+        rawText: splitterText(redact(raw), true, false)
       };
     } else {
       var parsed = parseSingleReply(raw);
@@ -2439,7 +2532,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
         mode: 'single',
         pupil: pTarget,
         lesson: redact(slot.code),
-        tier: redact(tier),
+        tier: redact(V1_TIERS[TIER_LEVELS.indexOf(tier)]),
         time: redact(timeAvail),
         title: parsed.title,
         steps: parsed.steps,
@@ -2479,7 +2572,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
     var lines = [
       'Needed by: ' + redact($('when').value),
       'Lane: ' + redact(lane),
-      'Lesson: ' + redact(slot.code),
+      (slot.preview ? 'Curriculum preview: ' : 'Lesson: ') + redact(slot.code || 'Unassigned'),
       '',
       t
     ];
@@ -2495,9 +2588,8 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
 
   function applySlotDefaults(slot, preservePupil, initialHandoff){
     var effPath = slot.effPath || slot.path;
-    var mappedTier = (initialHandoff && ['Supported','Independent','Aspire'].indexOf(initialHandoff.tier) !== -1)
-      ? initialHandoff.tier
-      : (PATH_TO_TIER[effPath] || 'Independent');
+    var rank = initialHandoff ? V1_TIERS.indexOf(initialHandoff.tier) : -1;
+    var mappedTier = TIER_LEVELS[rank] || PATH_TO_TIER[effPath] || 'Guided';
     $('tierSelect').value = mappedTier;
     if (initialHandoff && initialHandoff.time && Array.from($('timeSelect').options).some(function(o){ return o.value === initialHandoff.time; })){
       $('timeSelect').value = initialHandoff.time;
@@ -2661,7 +2753,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
     if (!rec) return;
     if (rec.mode === 'splitter'){
       applySlipMode('splitter');
-      $('replyInput').value = rec.rawText || ('Title: ' + rec.title);
+      $('replyInput').value = splitterText(rec.rawText || ('Title: ' + rec.title), false, true);
       refreshSlipPreview(false);
       setStatus('slipStatus', 'Loaded saved 3-tier A4 splitter.', 'ok');
     } else {
@@ -2696,7 +2788,24 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
     setStatus('assistantsStatus', 'Cleared saved assistants from this device.', 'ok');
   });
 
-  window.addEventListener('storage', function(){
+  window.addEventListener('storage', function(event){
+    if (!event.key || [KEYS.term, 'mbm_active_term_map_v1', 'mbm_term_pack_override_v1'].indexOf(event.key) !== -1){
+      var old = currentSlot();
+      var previous = $('promptInput').value;
+      var generated = previous === buildChipPrompt(activeChip);
+      var splitter = !generated && previous === buildThreeTierSplitterPrompt();
+      buildSlotOptions(event.key === KEYS.term ? null : old);
+      var slot = currentSlot();
+      if (old.code !== slot.code || old.preview !== slot.preview || old.iso !== slot.iso){
+        applySlotDefaults(slot, true, null);
+        if (generated || splitter){
+          $('promptInput').value = splitter ? buildThreeTierSplitterPrompt() : buildChipPrompt(activeChip);
+          if (previous && $('req').value === previous) $('req').value = $('promptInput').value;
+          syncExactPreview();
+        } else setStatus('promptStatus', 'The lesson changed. Check your edited prompt before copying.', 'warn');
+        refreshSlipPreview(false);
+      }
+    }
     renderSlotLine();
   });
 

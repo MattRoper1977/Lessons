@@ -15,8 +15,9 @@ from pathlib import Path
 import re
 
 GATE = "tools/verify_cross_estate_unification.py"
-ORIGINAL_ROW_COUNT = 755   # ruling qp-2 (A-wide, os-4, 11 Oct 2026): 734 + the 21 reviewed catalogue rows the A19/A24 refresh interleaves
-ORIGINAL_ROWS_SHA256 = "15150552200dcf96089afd27ec81b5712a63aef929d07e62544dda6fa53b703b"  # M1 (vr, vt, vt add.1, vu): re-cut below for the same 755 rows with the folder paths renamed and the archive downloads re-pinned; every difference is the rename map (790209ca before)  # Re-cut 2026-11-08 (ruling thread, label rule): the same 755 rows with the place word removed from subject, family, title and desc values; no row added, removed or reordered.
+# Re-cut 2026-12-19 (ruling thread, names cleanup): the 3 "Planning" rows removed with the retired Planning/ folder; the other 752 rows unchanged and in order (755 rows, digest 15150552 before).
+ORIGINAL_ROW_COUNT = 752   # ruling qp-2 (A-wide, os-4, 11 Oct 2026): 734 + the 21 reviewed catalogue rows the A19/A24 refresh interleaves
+ORIGINAL_ROWS_SHA256 = "be4de28522d91e1c55a017340b4360d8138a10e90ed639112f521026c68279f2"  # M1 (vr, vt, vt add.1, vu): re-cut below for the same 755 rows with the folder paths renamed and the archive downloads re-pinned; every difference is the rename map (790209ca before)  # Re-cut 2026-11-08 (ruling thread, label rule): the same 755 rows with the place word removed from subject, family, title and desc values; no row added, removed or reordered.
 SHELF_ROWS = [{'subject': 'Science',
   'title': 'Science · browse by pathway, term and teaching version',
   'file': 'Science/index.html',
@@ -2356,9 +2357,6 @@ REVIEWED_PATHS += (
     'LundyLoop/README.txt',
     'LundyLoop/index.html',
     'MASTER_PROMPT_Live_Teach_Projector_Kit.md',
-    'Planning/BUILD/README.txt',
-    'Planning/GROW/README.txt',
-    'Planning/LAUNCH/README.txt',
     'REBRAND.md',
     'Science/Build/v3_40min/BUILD_SCIENCE_PRACTICALS_MATRIX_PROGRESS_SCHOOLS.html',
     'Science/Grow/v3_40min/GROW_SCIENCE_PRACTICALS_MATRIX_PROGRESS_SCHOOLS.html',
@@ -2770,6 +2768,16 @@ REVIEWED_PATHS += (
 # admitted as one reviewed replacement transaction.
 REVIEWED_PATHS += (
     'Science/Grow/SCI_G_W3_Friction.html',
+    'Science/Grow/resources/GS_W3A_Worksheet.pdf',
+    'Science/Grow/resources/GS_W3B_Worksheet.pdf',
+    'Science/Grow/resources/GS_W4A_Worksheet.pdf',
+    'Science/Grow/resources/GS_W4B_Worksheet.pdf',
+    'Science/Grow/resources/GS_W5A_Worksheet.pdf',
+    'Science/Grow/resources/GS_W5B_Worksheet.pdf',
+    'Science/Grow/resources/GS_W6A_Worksheet.pdf',
+    'Science/Grow/resources/GS_W6B_Worksheet.pdf',
+    'Science/Grow/resources/GS_W7A_Worksheet.pdf',
+    'Science/Grow/resources/GS_W7B_Worksheet.pdf',
     'Science/Grow/resources/GS_W3A.html',
     'Science/Grow/resources/GS_W3B.html',
     'Science/Teaching_Packs/GROW/SHA256SUMS.txt',
@@ -5423,59 +5431,57 @@ SHELF_ROWS.extend([{'subject': 'Art',
   'new': True,
   'year': '2026-27'},
  {'subject': 'Community Projects',
-  'title': 'Jobs Behind the Project and Fixing a Problem',
+  'title': 'Frame the past and get walk-ready',
   'file': 'Community_Projects/Autumn_2_2026-27/COMMUNITY_A2_W03/COMMUNITY_A2_W03.html',
   'id': 'aaa-community-a2-w03',
   'type': 'lesson',
   'family': 'Community Projects',
   'keywords': ['community projects', 'all groups', 'autumn 2', 'week 3'],
-  'desc': 'Community Projects · All groups · Autumn 2 · Week 3. Jobs Behind the Project and Fixing a Problem.',
+  'desc': 'Community Projects · All groups · Autumn 2 · Week 3. Frame the past and get walk-ready.',
   'added': '2026-11-08',
   'new': True,
   'year': '2026-27'},
  {'subject': 'Community Projects',
-  'title': 'Own My Job, Final Prep and Useful Feedback',
+  'title': 'Use the photo trail and share kind words',
   'file': 'Community_Projects/Autumn_2_2026-27/COMMUNITY_A2_W04/COMMUNITY_A2_W04.html',
   'id': 'aaa-community-a2-w04',
   'type': 'lesson',
   'family': 'Community Projects',
   'keywords': ['community projects', 'all groups', 'autumn 2', 'week 4'],
-  'desc': 'Community Projects · All groups · Autumn 2 · Week 4. Own My Job, Final Prep and Useful Feedback.',
+  'desc': 'Community Projects · All groups · Autumn 2 · Week 4. Use the photo trail and share kind words.',
   'added': '2026-11-08',
   'new': True,
   'year': '2026-27'},
  {'subject': 'Community Projects',
-  'title': 'Evidence That Tells the Truth and Mid-Point Review: Keep, Change or Stop',
+  'title': 'Run the Community Stall and keep honest evidence',
   'file': 'Community_Projects/Autumn_2_2026-27/COMMUNITY_A2_W05/COMMUNITY_A2_W05.html',
   'id': 'aaa-community-a2-w05',
   'type': 'lesson',
   'family': 'Community Projects',
   'keywords': ['community projects', 'all groups', 'autumn 2', 'week 5'],
-  'desc': 'Community Projects · All groups · Autumn 2 · Week 5. Evidence That Tells the Truth and Mid-Point Review: '
-          'Keep, Change or Stop.',
+  'desc': 'Community Projects · All groups · Autumn 2 · Week 5. Run the Community Stall and keep honest evidence.',
   'added': '2026-11-08',
   'new': True,
   'year': '2026-27'},
  {'subject': 'Community Projects',
-  'title': 'Share the Difference and Partner Handover Proposal',
+  'title': 'Count the takings and verify the evidence',
   'file': 'Community_Projects/Autumn_2_2026-27/COMMUNITY_A2_W06/COMMUNITY_A2_W06.html',
   'id': 'aaa-community-a2-w06',
   'type': 'lesson',
   'family': 'Community Projects',
   'keywords': ['community projects', 'all groups', 'autumn 2', 'week 6'],
-  'desc': 'Community Projects · All groups · Autumn 2 · Week 6. Share the Difference and Partner Handover Proposal.',
+  'desc': 'Community Projects · All groups · Autumn 2 · Week 6. Count the takings and verify the evidence.',
   'added': '2026-11-08',
   'new': True,
   'year': '2026-27'},
  {'subject': 'Community Projects',
-  'title': 'Record and Organise Project Evidence and Review the Outcome Honestly',
+  'title': 'Share the display and celebrate the team',
   'file': 'Community_Projects/Autumn_2_2026-27/COMMUNITY_A2_W07/COMMUNITY_A2_W07.html',
   'id': 'aaa-community-a2-w07',
   'type': 'lesson',
   'family': 'Community Projects',
   'keywords': ['community projects', 'all groups', 'autumn 2', 'week 7'],
-  'desc': 'Community Projects · All groups · Autumn 2 · Week 7. Record and Organise Project Evidence and Review the '
-          'Outcome Honestly.',
+  'desc': 'Community Projects · All groups · Autumn 2 · Week 7. Share the display and celebrate the team.',
   'added': '2026-11-08',
   'new': True,
   'year': '2026-27'},
@@ -6301,6 +6307,9 @@ REVIEWED_PATHS += (
     'Assembly/Behaviour Focus/resilience_assembly.html',
     'Assembly/KCSIE/emergency_kcsie_assembly (1).html',
 )
+
+# Keep the repaired fallback page under exact-byte review.
+REVIEWED_PATHS += ('BUILD_ASDAN/Autumn1_W1-W7_2026-27/START_HERE.html',)
 
 def pin(lessons: Path, apps: Path, *, check: bool) -> dict:
     gates = [lessons / GATE, apps / GATE]

@@ -1,8 +1,75 @@
 /* Open the last verified My Tools page immediately, then check for updates.
-   Only this worker's adjacent My_tools.html is cached. Links, pupil records
+   The My Tools scope saves only My_tools.html. Links, pupil records
    and URL parameters are outside this helper. A saved update never reloads
    an open classroom page automatically. */
 'use strict';
+// Opt-in companion copies have one exact scope per page. No folder-wide
+// handler, background sync, URL parameters, record stores or third-party data.
+(() => {
+  const approved = {
+  "Award_tracker.html": "3852b151221335b992bb5a17f6d04c8bb0d385e32566a69b8650cb7d7dc2e705",
+  "Catch_up_Tracker.html": "f08d3a4364333a828b9ae352613154332a1059090bcafc5652aa4906364a1f9d",
+  "Class_names.html": "660e8f2333c7b3a4cd8bca18195f2624835044593cc1d1e10d40245af74de894",
+  "Class_record.html": "b0aa19dea23eaa71ea55899fb22c0c73b931d07e8bc4ca46d2bec36a96908e0d",
+  "Coverage_map.html": "5dc75deba24237cc6f931ae9aa0c838bc53de750ac9c73919b219bc59914da06",
+  "Missed_last_week.html": "addf9477509bb35cbccf220d68f4ebec0418594bd7147d8b34fcddcb19086211",
+  "Practical_log.html": "c0158a029acdf23497d6ef77dae7e7339cb2c62c4295948cbf52d797cd18318b",
+  "Pupil_overview.html": "43a323899ff3790f3455c5a084d0087420e4665dbeef94dbc070291bcc287563",
+  "Quick_capture.html": "dee95b1839919b840ec8847be15815bbae221e9f15d52a1442ed31091527b0a2",
+  "Requests.html": "efb365952faf8a1e095bf02a0ceb4b3ce5249440e9e399af7df80519db6f46ef",
+  "Retrieval_builder.html": "56a22a7d0a6b285091c62e5419cb123f96fa7714dcc56961a62121d5f921c592"
+};
+  const url = self.registration.scope;
+  const name = Object.keys(approved).find(file => new URL(file, self.location.href).href === url);
+  if (!name) return;
+  const cacheName = 'mbm-offline-tool-v1:' + new URL(url).pathname;
+  async function valid(response) {
+    if (!response || response.url !== url || response.status !== 200 || response.type !== 'basic' ||
+        response.redirected || !/^text\/html(?:\s*;|$)/i.test(response.headers.get('Content-Type') || '')) return false;
+    const hash = await crypto.subtle.digest('SHA-256', await response.clone().arrayBuffer());
+    return Array.from(new Uint8Array(hash), b=>b.toString(16).padStart(2,'0')).join('') === approved[name];
+  }
+  async function saved() {
+    const response = await caches.match(url,{cacheName});
+    return await valid(response) ? response : null;
+  }
+  async function handle(type) {
+    if (type === 'remove-tool') {
+      await caches.delete(cacheName);
+      return true;
+    }
+    if (type === 'save-tool') {
+      const response = await fetch(url, {cache:'no-store', credentials:'omit', redirect:'error'});
+      if (!await valid(response)) return false;
+      const cache = await caches.open(cacheName);
+      await cache.put(url,response);
+    }
+    return !!await saved();
+  }
+  self.addEventListener('install', event=>event.waitUntil(self.skipWaiting()));
+  self.addEventListener('message',event=>{
+    const port = event.ports[0];
+    const type = event.data?.type;
+    if (!port || !['save-tool','check-tool','remove-tool'].includes(type)) return;
+    event.waitUntil(handle(type).then(ok=>port.postMessage({ok}),()=>port.postMessage({ok:false})));
+  });
+  self.addEventListener('fetch', event => {
+    const req = event.request;
+    if (req.method !== 'GET' || req.mode !== 'navigate') return;
+    const dest = new URL(req.url);
+    dest.search = dest.hash = '';
+    if (dest.href !== url) return;
+    // Always prefer the current page when online. Fall back on connection
+    // failure only. Never turn an explicit withdrawal into a successful page.
+    event.respondWith(fetch(req).catch(async error => {
+      const response = await saved();
+      if (!response) throw error;
+      return response;
+    }));
+  });
+})();
+
+if (self.registration.scope === new URL('My_tools.html', self.location.href).href) {
 const PAGE = new URL('My_tools.html', self.location.href).href;
 const inScope = self.registration.scope === PAGE;
 // Distinct from the old prefix so an older worker cannot delete this copy.
@@ -153,3 +220,5 @@ self.addEventListener('fetch', event => {
   event.respondWith(answer.then(a => a.page));
   event.waitUntil(answer.then(a => a.later, () => {}));
 });
+
+}

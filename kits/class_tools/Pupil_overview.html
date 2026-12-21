@@ -328,6 +328,7 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
 #mbmFloatDock button.is-primary{background:var(--accent,#153e64);color:var(--bg,#fff)}
 @media print{#mbmRichTip,#mbmSuiteNav,#mbmGuideBackdrop,#mbmFloatDock,#mbmContextBar,#mbmToolsCatBar{display:none!important}}
 </style>
+<style id="mbmTermBadgeStyle">.mbm-term-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.35;background:#e6f4f1;color:#0f514b;border:1px solid #9ecbc3;white-space:nowrap;vertical-align:middle;margin-left:8px}.mbm-term-badge[data-term="A2"]{background:#f4efe6;color:#5b4319;border-color:#d8c39c}.mbm-term-badge[data-term-state="before"],.mbm-term-badge[data-term-state="after"]{background:#fef3c7;color:#78350f;border-color:#f59e0b}@media print{.mbm-term-badge{display:none!important}}</style>
 </head>
 <body>
 <main>
@@ -335,7 +336,7 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
 
   <header class="page-head noprint">
     <a class="back-link" href="My_tools.html">&larr; My tools</a>
-    <span class="brand-mark">Made by Matt · Class tools</span>
+    <span class="brand-mark">Made by Matt · Class tools</span> <span id="mbmTermBadge" class="mbm-term-badge noprint" aria-live="polite"></span>
   </header>
   <h1>Pupil overview</h1>
   <p class="note">Read-only overview of everything already saved on this device for each pupil: help lines, subject settings, IEDP targets, exit results, catch-up owed, and adapted packs printed. Nothing on this page writes to storage or leaves this device.</p>
@@ -725,7 +726,7 @@ function responseScribed(record){
       const codeTerm = r.code.match(/_(A[12]|S[12]|SU[12])_W\d+/);
       if (codeTerm && codeTerm[1] !== term) return false;
       const offset = (+r.w - 1) * 7 + days.indexOf(r.day);
-      return (offset !== 0 || cfg.skipW1Mon === false) && new Date(start).getUTCDay() === 1 &&
+      return (offset !== 0 || (monday !== '2027-01-04' && cfg.skipW1Mon === false)) && new Date(start).getUTCDay() === 1 &&
         new Date(start + offset * 86400000).toISOString().slice(0, 10) === r.iso &&
         r.sitting === [r.iso,+r.w,r.day,+r.p,r.path].join('|');
     }
@@ -4119,5 +4120,6 @@ html[data-theme="dark"] #mbmAutoSyncPill.is-synced{border-color:#a8edb9;color:#a
 })();
 </script>
 
+<script>(function(){try{var N={A1:'Autumn 1',A2:'Autumn 2',S1:'Spring 1',S2:'Spring 2',SU1:'Summer 1',SU2:'Summer 2'};var r=JSON.parse(localStorage.getItem('mbm_term_config_v1')||'null')||{};var w1=(typeof r.w1Monday==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(r.w1Monday))?r.w1Monday:'2026-11-02';var tc=N[r.termCode]?r.termCode:(w1==='2027-01-04'?'S1':'A2');var wc=(+r.weeksCount>=5&&+r.weeksCount<=8)?+r.weeksCount:(tc==='S1'?6:7);var p=w1.split('-').map(Number),t=new Date(),mo=(t.getDay()+6)%7;var w=1+Math.round((Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()-mo)-Date.UTC(p[0],p[1]-1,p[2]))/604800000);var b=document.getElementById('mbmTermBadge');if(!b)return;b.textContent=w<1?(N[tc]+' · Ready'):(w>wc?(N[tc]+' · Ended'):(N[tc]+' · Week '+w));b.setAttribute('data-term',tc);b.setAttribute('data-term-state',w<1?'before':(w>wc?'after':'active'));}catch(e){}})();</script>
 </body>
 </html>
