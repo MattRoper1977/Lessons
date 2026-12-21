@@ -4687,6 +4687,11 @@ ALLOWED_DIFF = {
     "assets/mbm-hub.css",
     "tools/verify_cross_estate_unification.py",
     "tools/verify_cross_estate_browser.mjs",
+    # Hidden names gate (r1255 19 Dec 2026, extended 21 Dec 2026 on the ruling thread's word): gate
+    # machinery, not a served file. Its own workflow runs the self-test and the change check on every PR.
+    "tools/check_download_metadata.py",
+    "tools/download_metadata/generators.txt",
+    ".github/workflows/download-metadata-gate.yml",
     # PIN1 Apps, 2026-09-12: exact internal trigger-derivation machinery.
     # Both workflows check its output; no payload or directory is exempted.
     "tools/pin1/derive_triggers.py",
