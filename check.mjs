@@ -17,8 +17,8 @@ const get=(path,init={})=>handle(new Request(origin+path,init),env,file,unexpect
 const sha=x=>createHash('sha256').update(x).digest('hex');
 const encode=p=>p.split('/').map(encodeURIComponent).join('/');
 assert.equal(file.tree,RELEASE);
-assert.equal(file.count,5086);
-assert.equal(file.bytes,1002168233);
+assert.equal(file.count,5017);
+assert.equal(file.bytes,983161396);
 let files=0,total=0,edge=0,pdfs=0,encoded=0;
 for(const [p,[n,digest]] of Object.entries(file.routes)){
   const path=encode(p);

@@ -1,9 +1,15 @@
-# Lesson download release for GROW Science
+# Lesson download release without the retired Humanities cover pack
 
 This is a separate delivery branch. Never merge it into the Lessons site source.
 
-The ten worksheets for weeks 3A to 7B come from Lessons #1164 at `ba81d16e4dab4a206875d497c78165830bad882f`. Their addresses are unchanged. The remaining 5,076 downloads match the previous release at `8dbf2b3c4a33a5172ffa1ab35cf5a99ea0ce1b82`. Keep that revision for recovery. No Humanities files or bookmark mappings change.
+It takes 69 retired downloads out of the store and changes nothing else. The remaining 5,017 downloads are identical to the previous release at `ead49665265b70c4ba609ac89fa2b87f7fcd3cfc`, and every one matches Lessons #1165 at `080c26a5c9579ec99739893134d3d7293d56bb49`. Keep the previous revision for recovery. The retired addresses are not listed here and have no redirects.
 
-The download tree is `1706bd6e4eb36ec1e5c4f99fd3c7fb56e2d675a4` with 5,086 paths and 1,002,168,233 bytes. The recovery inventory SHA-256 is `d7223f506527782c1084736c8dbc7d8312aa4aace292586fe183b320e7218f03`. All 23 replacement routes, including the ten updated versions, refuse missing or incomplete storage to avoid sending a superseded copy.
+The download tree is `f0fbbcc84d9d99b4d1aa974ef8ae7a08f2e45762` with 5,017 paths and 983,161,396 bytes. The recovery inventory SHA-256 is `2c2e55d028e1cf9b033e5cbf79d24de185dcf2863e088000b4930a71cde977f3`. The 23 replacement routes and the eight older bookmarks are unchanged.
 
-Run `node build.mjs && node check.mjs` in a clean checkout. Follow the workflow to verify all eight older bookmarks, the local Worker, and the recovery archive. A branch push runs checks only. Require a matching website admission and successful checks before changing the active version. Compare the public service with `python checks/baseline.py` after activation and restore the previous working version on failure.
+## Order
+
+1. Merge and publish the matching Site and Lessons changes first (Lessons #1165). A retired address that is not in the store falls through to the website, so it only stops answering once the website has dropped it too.
+2. Then make this release the active version, keeping the previous one ready to restore.
+3. Run `python checks/baseline.py`, and check that the 69 retired addresses answer 404. Allow ten minutes for cached copies.
+
+Run `node build.mjs && node check.mjs` in a clean checkout. A branch push runs checks only.
