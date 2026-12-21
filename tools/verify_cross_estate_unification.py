@@ -1430,7 +1430,17 @@ CATALOGUE_PINS = {
         "Science/Teaching_Packs/GROW/SHA256SUMS.txt": "1c01dac097e562a5bfc4b25dd5aa2f9d57bc9df7bea2048b405a646172a0f176",
         "tools/easter/SCIENCE_ORIGINAL_TARGETS.json": "70c36c0cc8126616938e28b9edf1d3e91bcb30b25bde30afb521f8d41cf57c22",
         "tools/grow_resources/CONTENT.json": "d8e39cef0051046bee5f1044e0cf2e412b3b4ebf8480361d6ddf298b667a6903",
-        "tools/grow_resources/BROWSER_TARGETS.json": "87a113c6ae7fa49ccc9b235727da45a60d078ddce47561b8223780a32d6dd3b5",
+        "tools/grow_resources/BROWSER_TARGETS.json": "2c7b75baca7bc4536a740ba49b56d260895e29e574285ed9b0e7e66d339fd859",
+        "Science/Grow/resources/GS_W3A_Worksheet.pdf": "edc59c311565a830cf1bbaac60ae856646b9a8ff641720c11081a3cc6d3c20c4",
+        "Science/Grow/resources/GS_W3B_Worksheet.pdf": "aad5936d2109efdc619a3138bcd64a89139d57b21e590bee2e6a85d79be8ee1a",
+        "Science/Grow/resources/GS_W4A_Worksheet.pdf": "ed890b103a9cb8a375640bd29a97acd8bf08b5cd27ec6009faff9eeef4dc1ccf",
+        "Science/Grow/resources/GS_W4B_Worksheet.pdf": "cf98747dc77819a8c2bfd7c952fe015143944229ac606ae0d958b8630551dfd3",
+        "Science/Grow/resources/GS_W5A_Worksheet.pdf": "3cef206f535587162c7c526f24893e359672b3435a80cdfd1f809b83a91943ae",
+        "Science/Grow/resources/GS_W5B_Worksheet.pdf": "fde64bef2f50d8ab31517ba564ce6cd441b950577734383bbbb49b80a07487fb",
+        "Science/Grow/resources/GS_W6A_Worksheet.pdf": "0f538449466df103574539d5574d3afa7fca0ab99e3030cda4fc980a6fb54854",
+        "Science/Grow/resources/GS_W6B_Worksheet.pdf": "3298c186beda247da6d72d014cabecf02b7d5078bf37ce132039e21dea2495d7",
+        "Science/Grow/resources/GS_W7A_Worksheet.pdf": "81b08750f767b48d5d8c6fae26180dcdd2705e0bf390d79970d608fa1bff2383",
+        "Science/Grow/resources/GS_W7B_Worksheet.pdf": "1f5b7b3402c8beccffe41fb9f7d1b54ed2ede4033a7a074e4a6432225d7506ca",
         "Science/Launch/SCI_L_W4_L1_Diffusion.html": "563e0bddc7049afb1dfc7245b1810da5094c19bca8027a08bbaf4c26d5a0dc54",
         "Science/Teaching_Packs/LAUNCH/SHA256SUMS.txt": "07622ac070a271f744063db2591f01b187c1dcb65d5dde99e7d32996efe25f3c",
         "Science/Teaching_Packs/BUILD/SHA256SUMS.txt": "4bdbeb6751612a51cdab69a4ef00a5144ff9342f8dac634b5979d4cac5835c00",
@@ -4603,7 +4613,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # Re-cut 2026-11-13 (pin edit on this branch, made by the ruling side at the owner's word): the carrier moves to Site main 80069b0f, the merge of Site #639 (admission of the class tools tabs and books update with a home-screen manifest and three icons); no other line of the caller file changes.
 # Re-cut 2026-11-13 (second pin edit of the day, made by the ruling side at the owner's word): the carrier moves to Site main db52baa4, the merge of Site #641 (admission of the class tools prompt studio on three unlisted staff pages), carrying Site #640; no other line of the caller file changes.
 # Re-cut 2026-11-14 (pin edit on this branch, made at the owner's word): the carrier moves to Site main 2f12d3cf, the merge of Site #642 (security hardening and transition admission pairs); no other line of the caller file changes.
-    "lessons": "c11ab4c57ea7ddc476a0372aff0f5d8f371ef5602e8bd37345a04cfbff987b80",
+    "lessons": "687d0d3e3670aea96735e51866d75087be2a45374462e983b6fcf70f53c5b6b9",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
@@ -5055,7 +5065,8 @@ CLASSROOM_CONTRACT_SHA256 = {
 
 
 def exact_byte_admitted(root: Path, changed: set[str]) -> set[str]:
-    exact = {"tools/grow_resources/SOURCE_MANIFEST.json": "a483129a6a996085a56c1e81a4ca0f996277a28ace601ff4316311a2d038fa16",
+    # 21 Dec 2026 (ruling thread, re-check item 2): the 10 GROW worksheet digests moved with their redacted PDFs.
+    exact = {"tools/grow_resources/SOURCE_MANIFEST.json": "df375ec633acb26eedbf44ace7a1b3e32047e6462d0bf3c1c60b986670306cd0",
              **CLASSROOM_CONTRACT_SHA256, **SCHEME_SOURCE_EXACT_SHA256, **M1_RENAME_EXACT_SHA256, **WB1_MOVED_EXACT_SHA256, **WA3_EXACT_SHA256,
              **SITEMAP_LINKS_EXACT_SHA256}
     return {rel for rel in changed if rel in exact and (root / rel).is_file()
