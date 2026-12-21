@@ -22,7 +22,7 @@ elif rel.startswith(SCIENCE_PACKS) and rel in pins:
 
 `Humanities_Teesside` IS in `PROTECTED`, but its only routes are `SHELVES`
 (`Humanities_Teesside/index.html`) and `COVER`
-(`Humanities_Teesside/David_Cover_Autumn1_W3-W7`). There is no Teaching_Packs clause.
+(`Humanities_Teesside/Staff_Cover_Autumn1_W3-W7`). There is no Teaching_Packs clause.
 
 ## Proved by executing `judge()`, read-only, with controls
 

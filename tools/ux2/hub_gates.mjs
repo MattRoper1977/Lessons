@@ -34,6 +34,7 @@
  *   node tools/ux2/hub_gates.mjs --site <site checkout> [--out <dir>] [--red-proof]
  */
 import { createRequire } from 'node:module';
+import { createHash } from 'node:crypto';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -239,10 +240,12 @@ for (const h of toCheck) {
 check('every rendered href resolves on the mount', unresolved.length === 0, `${toCheck.length} checked${unresolved.length ? '; unresolved ' + JSON.stringify(unresolved.slice(0, 5)) : ''}`);
 const norm = h => { try { const u = new URL(h, 'http://x/Lessons/'); return u.pathname + u.search + u.hash; } catch (_) { return h; } };
 const after = new Set([...allHrefs].map(norm));
-const retiredSet = new Set(retired.retired.map(r => norm(r.href)));
-const lost = before.filter(h => !after.has(norm(h)) && !retiredSet.has(norm(h)));
+// Ruling 21 Dec 2026 (d): a retired href whose path held a staff name is listed only as the SHA-256 of its normalised form.
+const digestOf = h => 'sha256:' + createHash('sha256').update(norm(h), 'utf8').digest('hex');
+const retiredSet = new Set(retired.retired.map(r => r.href.startsWith('sha256:') ? r.href : norm(r.href)));
+const lost = before.filter(h => !after.has(norm(h)) && !retiredSet.has(norm(h)) && !retiredSet.has(digestOf(h)));
 check('old-href census: 0 lost (retired ones listed with reasons)', lost.length === 0, `${before.length} before, ${after.size} after, ${retired.retired.length} retired${lost.length ? '; lost ' + JSON.stringify(lost.slice(0, 6)) : ''}`);
-const retiredStillPresent = retired.retired.filter(r => after.has(norm(r.href)));
+const retiredStillPresent = retired.retired.filter(r => r.href.startsWith('sha256:') ? [...after].some(h => digestOf(h) === r.href) : after.has(norm(r.href)));
 check('retired list is not stale', retiredStillPresent.length === 0, retiredStillPresent.map(r => r.href).join(', '));
 
 /* ---------- 4. egress ---------- */

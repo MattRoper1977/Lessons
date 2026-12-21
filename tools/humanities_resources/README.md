@@ -1,4 +1,4 @@
-# David's Humanities and RE cover version
+# Staff's Humanities and RE cover version
 
 This additive publication uses the final reviewed native content for 25 cover
 periods in Autumn 1, Weeks 3–7. BUILD and GROW each have five Humanities and five
@@ -28,7 +28,7 @@ answers. The reviewed pupil PDFs remain the principal classroom handouts.
 ## Rebuild and static acceptance
 
 ```sh
-python tools/humanities_resources/build_resources.py --root . --native-zip /path/to/David_Humanities_RE_OneDrive_Pack.zip
+python tools/humanities_resources/build_resources.py --root . --native-zip /path/to/Staff_Humanities_RE_OneDrive_Pack.zip
 python tools/humanities_resources/check_resources.py --root . --report tools/humanities_resources/STATIC_CHECK_RESULTS.json
 ```
 

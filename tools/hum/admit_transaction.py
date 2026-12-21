@@ -26,7 +26,7 @@ and the pin from the CATALOGUE_PINS the deck already carries. Nothing is typed.
 Refusals:
   - a deck outside the landable set tools/hum/evidence_limb_census.py measures.
     That set is the two digest fences, not a preference: a deck the re-stamp tool
-    refuses, or one the David cover pack pins by route, is never declared here.
+    refuses, or one the Staff cover pack pins by route, is never declared here.
   - a deck with no CATALOGUE_PINS admission, or whose pin disagrees with its bytes
   - a change whose status is not M
   - a member whose bytes are unreadable, or which is not a regular file

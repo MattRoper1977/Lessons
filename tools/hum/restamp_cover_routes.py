@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ORDER HUM-T, STOP-T3 ruling Q2 (Matt Roper, 2026-09-20) — re-stamp the David cover
+"""ORDER HUM-T, STOP-T3 ruling Q2 (Matt Roper, 2026-09-20) — re-stamp the Staff cover
 pack's route pins to the transplanted bytes of a SIGNED batch.
 
 tools/humanities_resources/SOURCE_MANIFEST.json pins 30 existing lesson routes by digest
@@ -7,7 +7,7 @@ tools/humanities_resources/SOURCE_MANIFEST.json pins 30 existing lesson routes b
 the GLV3 boundary gate. Nothing derives that manifest, so a transplanted route was red with
 no remedy. The ruling:
 
-    The David cover pack manifest may be re-stamped by a tool that derives every digest
+    The Staff cover pack manifest may be re-stamped by a tool that derives every digest
     from the transplanted bytes, with the stated basis "re-stamped to HUM-T transplanted
     bytes under Matt's STOP-SIGN per batch; original review basis unchanged", refusing
     any route outside the signed batch. Manifest pinned afterwards.
