@@ -112,11 +112,29 @@ jobs:
               assert digest in registry[str(p)],p
               if p.name in approved:assert digest==approved[p.name],p
               print('PASS admission',p.name)
-          import urllib.request
-          for name,expected in approved.items():
-              address='https://madebymatt.uk/Lessons/kits/class_tools/'+name
-              with urllib.request.urlopen(address,timeout=30) as res:
-                  assert res.url==address and res.status==200 and res.headers.get_content_type()=='text/html',name
-                  assert hashlib.sha256(res.read()).hexdigest()==expected,name
-                  print('PASS live companion bytes',name)
+
           PYTHON
+      - name: Check the bytes delivered to a browser on a clean device
+        run: |
+          node - <<'NODE'
+          const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+          (async()=>{
+            const browser=await chromium.launch();
+            try{
+              const ctx=await browser.newContext({serviceWorkers:'block'});
+              const p=await ctx.newPage();
+              const approved=JSON.parse(fs.readFileSync('kits/class_tools/my_tools_sw.js','utf8').split('const approved = ')[1].split(';')[0]);
+              const bad=[];
+              for(const [name,expected] of Object.entries(approved)){
+                const address='https://madebymatt.uk/Lessons/kits/class_tools/'+name;
+                const res=await p.goto(address,{waitUntil:'domcontentloaded',timeout:25000});
+                const actual=crypto.createHash('sha256').update(await res.body()).digest('hex');
+                if(res.url()!==address||res.status()!==200||!res.headers()['content-type'].startsWith('text/html')||actual!==expected){
+                  console.log('FAIL',name,res.status(),res.url()===address,actual===expected);
+                  bad.push(name);
+                }else console.log('PASS live companion bytes',name);
+              }
+              assert.equal(Object.keys(approved).length,11);assert.deepEqual(bad,[]);
+            }finally{await browser.close()}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          NODE
