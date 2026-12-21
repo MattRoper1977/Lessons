@@ -4160,11 +4160,14 @@ body.hc #mbmMockTTOpen{background:#000;color:#fff;border:2px solid #fff}
       <div class="row" style="margin:0">
         <button type="button" id="aaaSharePhoneSyncBtn" title="1-tap mobile share straight into your cloud drive app or companion app">📲 Share Sync to App</button>
         <button type="button" id="aaaPullCloudSyncBtn" hidden>🔄 Pull latest sync from open folder</button>
+        <button type="button" id="mbmCompareSync" aria-controls="mbmCompareResult">Check file before sync</button>
+        <input type="file" id="mbmCompareFile" accept=".json,application/json" hidden>
         <button type="button" id="aaaLoadPhoneSyncBtn">📱 Load school / app sync (.json)</button>
         <button type="button" id="aaaCopyFullSyncCapsuleBtn" title="Copies a compressed MBM_SYNC_V2 text capsule carrying all classroom tools">⚡ Copy Sync Capsule</button>
         <button type="button" id="aaaPasteFullSyncCapsuleBtn" title="Paste an MBM_SYNC_V2 text capsule from your phone or PC">📥 Paste Sync Capsule</button>
         <input type="file" id="aaaLoadPhoneSyncInput" accept=".json,application/json" hidden>
       </div>
+      <div id="mbmCompareResult" class="aaa-cloud-helpbox" role="status" aria-live="polite" hidden></div>
       <div id="aaaPasteSyncCapsuleWrap" class="row" hidden style="margin:0">
         <label for="aaaPasteSyncCapsuleInp" class="sr-only">Paste MBM_SYNC_V2 full-suite sync capsule</label>
         <input type="text" id="aaaPasteSyncCapsuleInp" placeholder="Paste MBM_SYNC_V2:... capsule here" style="flex:1;min-width:180px" autocomplete="off">
@@ -4454,7 +4457,7 @@ body.hc #mbmMockTTOpen{background:#000;color:#fff;border:2px solid #fff}
           <button type="button" id="mbmDriveDownloadShortcutBtn" data-tip="Downloads a private 1-click Open_My_Tools_Linked.html shortcut file you can keep on your school PC or USB.">💾 Save 1-Tap School Shortcut (.html)</button>
         </div>
         <div class="mbm-dl-row" style="margin-top:6px">
-          <button type="button" id="mbmExportSetupPackBtn" data-tip="Builds a zero-PII MBM_SETUP_PACK.json from your live term dates and timetable. Updates Tools/MBM_SETUP_PACK.json straight in Google Drive when connected (preserving phone settings), or downloads offline for Class Tools &amp; Today School.">📱 Update Phone Setup Pack (MBM_SETUP_PACK.json)</button>
+          <button type="button" id="mbmExportSetupPackBtn" data-tip="Check the Drive copy before updating your phone timetable. If disconnected, request a new local file. Check the timetable on your phone after importing.">📱 Update Phone Setup Pack (MBM_SETUP_PACK.json)</button>
           <button type="button" id="mbmCopyTodayCsvBtn" data-tip="Copies the weekly timetable CSV for 1-tap paste into Today School.">📋 Copy Today School CSV</button>
         </div>
         <p id="mbmSetupPackStatusMsg" class="hint" role="status" aria-live="polite" style="margin:4px 0"></p>
@@ -4778,6 +4781,16 @@ body.hc #mbmMockTTOpen{background:#000;color:#fff;border:2px solid #fff}
 <details id="offlineHubDetails" class="panel">
   <summary id="offlineHubSummary">Offline hub · Sync, safe backup &amp; quick request</summary>
   <p class="hint" id="orderCheckLine">Checking device roster and backup state…</p>
+  <div class="hub-box" id="mbmOfflineTools" hidden>
+    <h3>Class tools offline</h3>
+    <p class="hint">Save the 11 companion pages on this device (about 1.8 MB). Open them from My Tools when the internet drops. Online sync, lesson links and downloads still need a connection.</p>
+    <div class="row">
+      <button type="button" id="mbmSaveTools" aria-describedby="mbmToolsReport">Save or refresh tools</button>
+      <button type="button" id="mbmRemoveTools" hidden>Remove offline copies</button>
+    </div>
+    <p role="status" id="mbmToolsReport" aria-live="polite"></p>
+    <span class="hint">Only public app pages are saved here. This is separate from your backup.</span>
+  </div>
   <div id="hubUndoBar" class="undo-bar" hidden role="status">
     <span id="hubUndoText">Updated</span>
     <button type="button" id="hubUndoBtn">Undo</button>
@@ -6993,6 +7006,19 @@ function mbmTermArchiveFromBackup(saved, localRoster, localTracker){
     if (parts.length) stores[KEYS.tracker] = parts;
     var old = arch.terms[code]; // week-numbered entries from other stores were never in the backup: keep this device's copy
     if (old && mbmTermPlain(old.stores)) Object.keys(old.stores).forEach(function(k){ if (k !== KEYS.tally && k !== KEYS.tracker) stores[k] = old.stores[k]; });
+    // A phone may only have part of an older term. Preserve week entries
+    // known only on this device. Explicit backup restore keeps its own behaviour.
+    if (mbmRestoringPhoneData && old && mbmTermPlain(old.stores)) {
+      [KEYS.tally, KEYS.tracker].forEach(function(k){
+        if (!Array.isArray(old.stores[k])) return;
+        old.stores[k].forEach(function(part){
+          if (!Array.isArray(part.path) || !mbmTermPlain(part.entries)) return;
+          const match = (stores[k] || []).find(x => JSON.stringify(x.path) === JSON.stringify(part.path));
+          if (match) match.entries = { ...part.entries, ...match.entries };
+          else (stores[k] ||= []).push({path:part.path,entries:{...part.entries}});
+        });
+      });
+    }
     arch.terms[code] = { filedAt: t.filedAt || '', w1Monday: t.w1Monday || '', weeksCount: +t.weeksCount || 7, skipW1Mon: !!t.skipW1Mon, stores: stores };
   });
   return write(MBM_TERM_ARCHIVE_KEY, arch);
@@ -39329,7 +39355,7 @@ initPaperworkSection();
     return { ok: false, origin: 'mismatch' };
   }
 
-  async function unwrapSecurePayloadObject(parsedObj, explicitPass = null){
+  async function unwrapSecurePayloadObject(parsedObj, explicitPass = null, inspectOnly = false){
     mbmStripProto(parsedObj);
     if (!parsedObj || typeof parsedObj !== 'object') {
       return { ok: false, msg: 'Invalid sync or backup JSON structure.' };
@@ -39372,7 +39398,7 @@ initPaperworkSection();
           }
           if (v.origin.startsWith('apk_')) verifyOrigin = v.origin;
         }
-        lastVerifiedSyncOrigin = verifyOrigin;
+        if (!inspectOnly) lastVerifiedSyncOrigin = verifyOrigin;
         return { ok: true, encrypted: true, origin: verifyOrigin, payload: innerObj };
       } catch (e) {
         return { ok: false, wrongPassphrase: true, msg: '🔐 Decryption failed — wrong passphrase or altered ciphertext.' };
@@ -39387,7 +39413,7 @@ initPaperworkSection();
       }
       outerOrigin = v.origin;
     }
-    lastVerifiedSyncOrigin = outerOrigin;
+    if (!inspectOnly) lastVerifiedSyncOrigin = outerOrigin;
     return { ok: true, encrypted: false, origin: outerOrigin, payload: parsedObj };
   }
 
@@ -39979,16 +40005,30 @@ initPaperworkSection();
           });
         } catch (e) { return false; }
       })();
-      if (!manual) {
+      // A linked file can now belong to another term even when its bytes or
+      // timestamp are unchanged. Never push over a refused version.
+      const refusedTerm = () => {
+        const msg = syncTermMessage();
+        if (manual && $('aaaCloudStatus')) $('aaaCloudStatus').textContent = msg;
+        if (readSyncState().reason !== 'term_mismatch') saveSyncState({ pending: true, reason: 'term_mismatch' });
+        return { pulled: false, reason: 'term_mismatch', msg };
+      };
+      if (syncTermMismatch(best.parsed)) return refusedTerm();
+      let checked;
+      if (best.parsed?.schema === 'mbm_encrypted_envelope_v1' && fromPush) {
+        checked = await unwrapSecurePayloadObject(best.parsed);
+        if (checked.ok && syncTermMismatch(checked.payload)) return refusedTerm();
+      }
+      if ((!checked || checked.ok) && !manual) {
         if (rawSha === lastSyncContentSha && !canHealMissingInitials) return { pulled: false, reason: 'same_hash' };
         if (baselineMs > 0 && best.expMs > 0 && best.expMs <= baselineMs && !canHealMissingInitials) {
           return { pulled: false, reason: 'not_newer' };
         }
-      } else if (fromPush && rawSha === lastSyncContentSha && !canHealMissingInitials) {
+      } else if (manual && fromPush && rawSha === lastSyncContentSha && !canHealMissingInitials) {
         return { pulled: false, reason: 'same_hash' };
       }
 
-      const unwrapped = await unwrapSecurePayloadObject(best.parsed);
+      const unwrapped = checked || await unwrapSecurePayloadObject(best.parsed);
       if (unwrapped.ok && /\\\//.test(best.txt) && !String(lastVerifiedSyncOrigin || '').startsWith('apk_')) {
         lastVerifiedSyncOrigin = 'apk_raw';
       }
@@ -40003,6 +40043,7 @@ initPaperworkSection();
         return { pulled: false, reason: unwrapped.needsPassphrase ? 'needs_passphrase' : 'unwrap_failed', msg: unwrapped.msg };
       }
 
+      if (syncTermMismatch(unwrapped.payload)) return refusedTerm();
       await saveRollingVaultSnapshot(false);
       suppressStorageAutoPushUntil = Date.now() + 3500;
       const statusTarget = manual && !fromPush ? ($('aaaCloudStatus') || $('syncStatus')) : null;
@@ -40024,6 +40065,34 @@ initPaperworkSection();
     }
   }
 
+  // Read-only validation never calls restore or the sync journal. Validate the
+  // actual destination too, as it need not be the newest file in the folder.
+  async function inspectSyncFile(file) {
+    try {
+      const result = await unwrapSecurePayloadObject(mbmSafeJsonParse(await file.text()), null, true);
+      if (!result.ok) return { reason:result.needsPassphrase ? 'needs_passphrase' : 'unwrap_failed', msg:result.msg };
+      const payload = result.payload;
+      const backup = payload?.schema === 'mbm_live_phone_sync_v1' ? payload.backup : payload;
+      if (backup?.schema !== 'mbm_my_tools_safe_backup_v1' || !mbmIsPlainObj(backup.data)) {
+        return { reason:'no_valid_file', msg:'Choose a My Tools sync file or safe backup.' };
+      }
+      if (syncTermMismatch(payload)) return { reason:'term_mismatch', msg:syncTermMessage() };
+      return { data:backup.data };
+    } catch (e) { return { reason:'unreadable', msg:'This file could not be checked.' }; }
+  }
+  async function canWriteSyncTarget(handle) {
+    let result;
+    try {
+      const current = await handle.getFile();
+      if (current.size === 0) return true;
+      result = await inspectSyncFile(current);
+    } catch (e) { result = { reason:'unreadable' }; }
+    if (!result.reason) return true;
+    saveSyncState({pending:true, reason:result.reason});
+    if ($('aaaCloudStatus')) $('aaaCloudStatus').textContent = result.msg || 'Sync paused. Check the linked file.';
+    return false;
+  }
+
   async function pushPhoneSyncSnapshot(manual = false){
     if (syncEngineBusy) return false;
     syncEngineBusy = true;
@@ -40034,7 +40103,7 @@ initPaperworkSection();
         try { pr = await pollLinkedSyncSources({ manual: false, fromPush: true }); } catch (e) { pr = { pulled: false, reason: 'unreadable' }; }
         if (pr && SYNC_READ_FAIL.has(pr.reason)) {
           saveSyncState({ pending: true, reason: pr.reason });
-          if (manual && $('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Nothing sent: the shared sync file could not be read first, so sending could overwrite the other device. Your changes are kept here and will go once it can be read.';
+          if (manual && $('aaaCloudStatus')) $('aaaCloudStatus').textContent = pr.msg || 'Nothing sent: the shared sync file could not be read first, so sending could overwrite the other device. Your changes are kept here and will go once it can be read.';
           return false;
         }
       }
@@ -40064,6 +40133,7 @@ initPaperworkSection();
             filePerm = true;
           }
           if (filePerm) {
+            if (!await canWriteSyncTarget(fh)) return false;
             const wr = await fh.createWritable();
             await wr.write(jsonFile);
             await wr.close();
@@ -40086,6 +40156,7 @@ initPaperworkSection();
           try {
             for (const f of [jsonFile, htmlFile]) {
               const dfh = await targetDir.getFileHandle(f.name, { create: true });
+              if (f === jsonFile && !await canWriteSyncTarget(dfh)) return false;
               const wr = await dfh.createWritable();
               await wr.write(f);
               await wr.close();
@@ -40175,7 +40246,7 @@ initPaperworkSection();
     'mbm_owl_ui_v1', 'mbm_page_tour_done_v1', 'mbm_tour_seen_v1', 'mbm_local_ai_keys_v1'
   ]);
   const SYNC_STAMP_RE = /^(updatedAt|updated|ts|savedAt|modifiedAt|lastSeen|stamp|at|doneAt|exportedAt)$/i;
-  const SYNC_READ_FAIL = new Set(['apply_failed','unreadable', 'needs_passphrase', 'unwrap_failed', 'no_valid_file']);
+  const SYNC_READ_FAIL = new Set(['term_mismatch','apply_failed','unreadable', 'needs_passphrase', 'unwrap_failed', 'no_valid_file']);
   let syncPollCount = 0;
   let knownSyncEntry = null; // { handle, sourceName } found by a folder search, read directly after that
   function readSyncState(){
@@ -40292,6 +40363,11 @@ initPaperworkSection();
       box.append(all);
       return;
     }
+    if (st.reason === 'term_mismatch') {
+      box.append(el('strong', {}, 'Check both terms before syncing'));
+      box.append(el('p', { style: 'margin:4px 0' }, syncTermMessage()));
+      return;
+    }
     const why = { unreadable: 'this device could not open the shared sync file', needs_passphrase: 'the shared sync file needs your sync passphrase', unwrap_failed: 'the shared sync file could not be unlocked', no_valid_file: 'the shared sync file could not be read' }[st.reason] || 'the shared sync file was not checked yet';
     box.append(el('strong', {}, '⏳ Your changes are safe on this device and waiting to sync.'));
     box.append(el('p', { style: 'margin:4px 0 0' }, 'Nothing was sent because ' + why + '. Sending it now could overwrite the other device. It will go automatically once the file can be read.'));
@@ -40332,6 +40408,28 @@ initPaperworkSection();
     if (readPhoneSyncPref().auto) setTimeout(() => { pushPhoneSyncSnapshot(false); }, 300);
   }
   // Apply an incoming payload, then put back every field only this device changed since the last agreed state.
+  // Week keys repeat each term. Check both copies BEFORE any restore, including the
+  // second merge and the native bridge. Only the term switch can file local weeks.
+  function syncTermMismatch(payload) {
+    const live = payload?.schema === 'mbm_live_phone_sync_v1';
+    const backup = live ? payload.backup : payload;
+    if (backup?.schema !== 'mbm_my_tools_safe_backup_v1') return false;
+    const incoming = backup.data?.term;
+    const here = readTermConfig();
+    if (here.termCode !== termCfg.termCode || here.w1Monday !== termCfg.w1Monday) return true;
+    // Older safe backups with a first Monday but no code restore as Autumn 2.
+    const code = incoming?.termCode ?? (incoming?.w1Monday ? 'A2' : null);
+    if (live && payload.termCode != null && payload.termCode !== here.termCode) return true;
+    if (code != null && code !== here.termCode) return true;
+    if (incoming?.w1Monday && incoming.w1Monday !== here.w1Monday) return true;
+    return false;
+  }
+  function syncTermMessage() {
+    const here = readTermConfig();
+    return 'Sync paused. Check the term and first Monday on both devices. This device uses ' +
+      MBM_TERM_NAMES[here.termCode] + ' (' + here.w1Monday + '). Back up both devices, then use the term switch and a matching sync file. No marks were merged.';
+  }
+
   async function applyPhoneSyncPayloadSafely(payload, statusEl, commitExtras = null){
     if(payload?.schema==='mbm_live_phone_sync_v1'){
       if(!window.mbmSharedPhoneIO.allowed(payload)){
@@ -40457,6 +40555,10 @@ initPaperworkSection();
     }
     if (data.schema === 'mbm_encrypted_envelope_v1') {
       applyPhoneSyncRawText(JSON.stringify(data), statusEl);
+      return false;
+    }
+    if (syncTermMismatch(data)) {
+      if (statusEl) statusEl.textContent = syncTermMessage();
       return false;
     }
     const tsMs = obj => {
@@ -40925,8 +41027,8 @@ initPaperworkSection();
       liveSyncFileHandle = fh;
       try { await idbSet(HANDLE_STORE, LIVE_SYNC_FILE_HANDLE_KEY, fh); } catch (e) {}
       savePhoneSyncPref({ linkedFileName: fh.name || 'MY_TOOLS_LIVE_SYNC.json' });
-      await pollLinkedSyncSources({ manual: true });
-      await pushPhoneSyncSnapshot(true);
+      const pull = await pollLinkedSyncSources({ manual: true });
+      if (SYNC_READ_FAIL.has(pull?.reason) || !await pushPhoneSyncSnapshot(true)) return;
       if ($('aaaCloudStatus')) {
         $('aaaCloudStatus').textContent = '✓ Linked "' + fh.name + '" for automatic two-way sync across My tools & sibling classroom tools!';
       }
@@ -41013,6 +41115,32 @@ initPaperworkSection();
       if ($('aaaPasteSyncCapsuleInp')) $('aaaPasteSyncCapsuleInp').value = '';
       if ($('aaaPasteSyncCapsuleWrap')) $('aaaPasteSyncCapsuleWrap').hidden = true;
     }
+  });
+  $('mbmCompareSync')?.addEventListener('click', () => $('mbmCompareFile')?.click());
+  $('mbmCompareFile')?.addEventListener('change', async e => {
+    const file = e.target.files?.[0], box = $('mbmCompareResult');
+    e.target.value = '';
+    if (!file || !box) return;
+    $('mbmCompareSync').disabled = true;
+    box.hidden = false;
+    box.textContent = 'Checking on this device…';
+    try {
+      const result = await inspectSyncFile(file);
+      if (result.reason) { box.textContent = result.msg + ' Nothing imported.'; return; }
+      const counts = (incoming, local) => {
+        const keys = Object.keys(incoming || {});
+        const added = keys.filter(k => !Object.hasOwn(local || {},k)).length;
+        const overlap = keys.length - added;
+        return added + ' only in this file, ' + overlap + ' on both, ' +
+          (Object.keys(local || {}).length - overlap) + ' only here.';
+      };
+      const d = result.data;
+      const heading = d.term?.termCode ? 'Matching term · ' + MBM_TERM_NAMES[d.term.termCode] : 'This file has no term label';
+      box.replaceChildren(el('strong', {}, heading),
+        el('p', {}, 'Lesson marks — ' + counts(d.tally, read(KEYS.tally,{}))),
+        el('p', {}, 'Catch-up marks — ' + counts(d.tracker?.marks, read(KEYS.tracker,{})?.marks)),
+        el('p', {}, 'These counts compare record keys. Values may differ. Nothing imported or sent.'));
+    } finally { $('mbmCompareSync').disabled = false; }
   });
   $('aaaLoadPhoneSyncBtn')?.addEventListener('click', () => $('aaaLoadPhoneSyncInput')?.click());
   $('aaaLoadPhoneSyncInput')?.addEventListener('change', async e => {
@@ -41475,6 +41603,10 @@ initPaperworkSection();
         }
       }
       const pullRes = await pollLinkedSyncSources({ manual: true });
+      if (SYNC_READ_FAIL.has(pullRes?.reason)) {
+        if (typeof showToast === 'function') showToast(pullRes.msg || 'Sync paused. Check the shared file.');
+        return;
+      }
       await pushPhoneSyncSnapshot(false);
       if (bar) bar.hidden = true;
       renderPhoneSyncStatus();
@@ -62864,9 +62996,9 @@ function pfSchoolRead(db){
     return await resp.json();
   }
 
-  async function downloadFileText(fileId){
+  async function downloadFileText(fileId, setupOptions){
     var u = endpoints.driveApi + '/files/' + encodeURIComponent(fileId) + '?alt=media&supportsAllDrives=true';
-    var resp = await driveFetch(u, { method: 'GET' });
+    var resp = await driveFetch(u, setupOptions && setupOptions.freshSetup ? {method:'GET',cache:'no-store'} : {method:'GET'});
     if (!resp.ok) {
       throw Object.assign(new Error('Drive download HTTP ' + resp.status), { code: 'HTTP_' + resp.status });
     }
@@ -62888,7 +63020,8 @@ function pfSchoolRead(db){
   }
 
   /* ---------- Cloud Copy Bridge Drive Folder/Binary Helpers ---------- */
-  async function listDriveFolderItems(folderId){
+  async function listDriveFolderItems(folderId, setupOptions){
+    var strict = !!(setupOptions && setupOptions.completeSetupList);
     var parent = String(folderId || readCfg().folderId || 'root').replace(/'/g, '');
     var all = [];
     var pageToken = '';
@@ -62897,15 +63030,18 @@ function pfSchoolRead(db){
       var u = endpoints.driveApi + '/files?q=' + encodeURIComponent(q)
         + '&supportsAllDrives=true&includeItemsFromAllDrives=true'
         + '&orderBy=folder,name_natural&pageSize=200'
-        + '&fields=nextPageToken,files(id,name,mimeType,size,modifiedTime,version,md5Checksum,webViewLink)'
+        + '&fields=nextPageToken,incompleteSearch,files(id,name,mimeType,size,modifiedTime,version,md5Checksum,webViewLink)'
         + (pageToken ? ('&pageToken=' + encodeURIComponent(pageToken)) : '');
-      var resp = await driveFetch(u, { method: 'GET' });
+      var resp = await driveFetch(u, strict ? {method:'GET',cache:'no-store'} : { method: 'GET' });
       if (!resp.ok) throw new Error('Drive folder list HTTP ' + resp.status);
       var data = await resp.json();
+      if (strict && (!data || !Array.isArray(data.files) || data.incompleteSearch ||
+          (data.nextPageToken != null && typeof data.nextPageToken !== 'string'))) throw Error('Incomplete Drive listing.');
       if (Array.isArray(data.files)) all = all.concat(data.files);
       pageToken = data.nextPageToken || '';
       if (!pageToken) break;
     }
+    if (strict && pageToken) throw Error('Drive folder listing was truncated.');
     return all;
   }
 
@@ -62994,7 +63130,7 @@ function pfSchoolRead(db){
     return { fileName: name, mimeType: mime || 'application/octet-stream', bytes: new Uint8Array(buf) };
   }
 
-  async function uploadBinaryToDriveFolder(parentFolderId, fileName, blobOrBytes, mimeType, existingFileId){
+  async function uploadBinaryToDriveFolder(parentFolderId, fileName, blobOrBytes, mimeType, existingFileId, setupOptions){
     var parent = String(parentFolderId || readCfg().folderId || 'root').replace(/'/g, '');
     var cleanName = String(fileName || 'file');
     var ctype = String(mimeType || (blobOrBytes && blobOrBytes.type) || 'application/octet-stream');
@@ -63010,7 +63146,19 @@ function pfSchoolRead(db){
     }
 
     var targetId = existingFileId || '';
-    if (!targetId) {
+    if (setupOptions && setupOptions.checkedSetup) {
+      // Re-check the same Drive item after encoding, just before sending the new bytes.
+      var prior = setupOptions.checkedSetup;
+      if (!targetId || prior.id !== targetId) throw Error('The setup file changed.');
+      var info = await driveFetch(endpoints.driveApi + '/files/' + encodeURIComponent(targetId)
+        + '?supportsAllDrives=true&fields=id,name,version,parents,trashed', {method:'GET',cache:'no-store'});
+      if (!info.ok) throw Error('Could not check the current setup file.');
+      var item = await info.json();
+      if (item.trashed || item.id !== targetId || item.name !== cleanName ||
+          !Array.isArray(item.parents) || !item.parents.includes(parent) ||
+          String(item.version) !== prior.version) throw Error('The setup file changed before upload.');
+    }
+    if (!targetId && !(setupOptions && setupOptions.newSetupOnly)) {
       var escaped = cleanName.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
       var q = "'" + parent + "' in parents and mimeType!='application/vnd.google-apps.folder' and name='" + escaped + "' and trashed=false";
       var findUrl = endpoints.driveApi + '/files?q=' + encodeURIComponent(q)
@@ -66750,7 +66898,8 @@ function pfSchoolRead(db){
         if (JSON.stringify(committed[key]) !== JSON.stringify(value)) return;
         if (previous.has(key) && JSON.stringify(previous.get(key)) === JSON.stringify(value)) return;
         additions.push({ entryId: makeUid('jrn'), ts: lastDriveServerIso || new Date().toISOString(),
-          device: 'web_browser', entity: 'tally', key: key, uid: value.uid, op: 'upsert', value: value });
+          device: 'web_browser', entity: 'tally', key: key, uid: value.uid, op: 'upsert',
+          termCode: value.termCode || readTermConfig().termCode, value: value });
       });
       if (additions.length || cur.length > MAX_JOURNAL_ENTRIES) {
         var nextHot = compactJournalArray(cur.concat(additions));
@@ -66792,7 +66941,26 @@ function pfSchoolRead(db){
     } catch (e) {}
   }
 
-  function applyJournalToLocalTallies(incoming){
+  // Keep the complete journal in history. A week key alone cannot identify a
+  // term. Old clients can send an unlabelled entry for a now-archived lesson.
+  function journalFitsTerm(e, payload){
+    const here = readTermConfig().termCode;
+    if ((e.termCode && e.termCode !== here) || (e.value?.termCode && e.value.termCode !== here)) return false;
+    if (e.termCode || e.value?.termCode) return true;
+    const data = payload?.backup?.data;
+    const active = data?.tally?.[e.key];
+    const uid = e.uid || e.value?.uid;
+    if (uid && active?.uid === uid) return true;
+    const filed = data?.termArchive?.terms || {};
+    for (const code of Object.keys(filed)) {
+      if (code === here) continue;
+      const old = filed[code]?.tally?.[e.key];
+      if (old && (!uid || !old.uid || old.uid === uid)) return false;
+    }
+    return true;
+  }
+
+  function applyJournalToLocalTallies(incoming, payload){
     if (!Array.isArray(incoming) || !incoming.length) return;
     try {
       var tallies = readJson('mbm_exit_tally_v1', {});
@@ -66806,6 +66974,7 @@ function pfSchoolRead(db){
       incoming.forEach(function(e){
         if (!e || e.entity !== 'tally' || typeof e.key !== 'string' || !e.key ||
             ['__proto__','prototype','constructor'].includes(e.key) || !mbmIsPlainObj(e.value)) return;
+        if (!journalFitsTerm(e, payload)) return;
         if (pending.some(c => c.key === 'mbm_exit_tally_v1' && (!c.path?.length || c.path[0] === e.key))) return;
         var cur = tallies[e.key];
         var curTs = cur && stamp(cur.updatedAt || cur.ts);
@@ -66843,7 +67012,7 @@ function pfSchoolRead(db){
       commit(parsed){
         captureUnknownFields(parsed);
         if(parsed.syncJournal!=null&&!Array.isArray(parsed.syncJournal))throw Error('Check the sync log.');
-        if(Array.isArray(parsed.syncJournal))applyJournalToLocalTallies(mergeJournalEntries(parsed.syncJournal));
+        if(Array.isArray(parsed.syncJournal))applyJournalToLocalTallies(mergeJournalEntries(parsed.syncJournal), parsed);
         ensureTallyUids();
         schemaWriteBlockedReason='';
         lastDriveServerIso=String(parsed.driveServerTime||'');
@@ -66885,7 +67054,8 @@ function pfSchoolRead(db){
           journal = compactJournalArray(journal);
           try { rawSetItem.call(localStorage, JOURNAL_KEY, JSON.stringify(journal)); } catch (e) {}
         }
-        parsed.syncJournal = journal.map(journalForExport);
+        // Older readers replay every exported entry. Retain prior terms locally.
+        parsed.syncJournal = journal.filter(e => e?.entity !== 'tally' || journalFitsTerm(e, parsed)).map(journalForExport);
       }
 
       // Recompute valid SHA-256 checksums for backup.data and root envelope
@@ -67690,6 +67860,74 @@ function pfSchoolRead(db){
     compactSyncNow: handleCompactSyncNow,
     refreshReceipts: refreshV4ReceiptUi
   };
+})();
+</script>
+
+<script id="mbmClassOfflinePanel">
+(function () {
+  'use strict';
+  if (!('serviceWorker' in navigator) || !window.isSecureContext || location.protocol === 'file:') return;
+  const names = ["Award_tracker.html", "Catch_up_Tracker.html", "Class_names.html", "Class_record.html", "Coverage_map.html", "Missed_last_week.html", "Practical_log.html", "Pupil_overview.html", "Quick_capture.html", "Requests.html", "Retrieval_builder.html"];
+  const panel = document.getElementById('mbmOfflineTools');
+  const save = document.getElementById('mbmSaveTools');
+  const remove = document.getElementById('mbmRemoveTools');
+  const report = document.getElementById('mbmToolsReport');
+  const script = new URL('my_tools_sw.js', location.href).href;
+  const scopeOf = name => new URL(name, location.href).href;
+  const owns = reg => [reg.active,reg.waiting,reg.installing].filter(Boolean).every(w=>w.scriptURL===script);
+  async function ask(reg, type) {
+    const worker = reg.active || reg.waiting || reg.installing;
+    if (!worker || worker.scriptURL !== script) return false;
+    return new Promise(resolve => {
+      const channel = new MessageChannel();
+      const end = ok => { clearTimeout(timer); channel.port1.close(); resolve(ok); };
+      const timer = setTimeout(() => end(false), 18000);
+      channel.port1.onmessage = event => end(event.data?.ok === true);
+      try { worker.postMessage({type}, [channel.port2]); } catch (_) { end(false); }
+    });
+  }
+  let busy=false;
+  async function run(mode) {
+    if (busy) return;
+    busy=true;
+    save.disabled=remove.disabled=true;
+    let count=0, failed=0, index=0;
+    try {
+      const existing=new Map((await navigator.serviceWorker.getRegistrations()).map(r=>[r.scope,r]));
+      const each=async()=>{
+        while(index<names.length) {
+          const scope=scopeOf(names[index++]);
+          try {
+            let reg=existing.get(scope);
+            if (reg && !owns(reg)) { failed++; continue; }
+            if (mode==='save') {
+              reg=await navigator.serviceWorker.register(script,{scope});
+              if (!owns(reg) || !await ask(reg,'save-tool')) { failed++; continue; }
+              count++;
+            } else if (reg && mode==='remove') {
+              if (!await ask(reg,'remove-tool') || !await reg.unregister()) failed++;
+            } else if (reg && await ask(reg,'check-tool')) count++;
+          } catch (_) { failed++; }
+        }
+      };
+      if (mode==='save') report.textContent='Checking and saving app pages…';
+      if (mode==='remove') report.textContent='Removing app copies…';
+      await Promise.all([each(),each(),each()]);
+      remove.hidden= !count && !failed;
+      if (mode==='remove') report.textContent=failed ? 'Some copies could not be removed. Try again.' : 'Offline companion copies removed. Your records are unchanged.';
+      else if (failed) report.textContent=count+' of '+names.length+' confirmed. Try again on Wi-Fi. Earlier copies have been kept.';
+      else report.textContent=count+' of '+names.length+' companion pages ready offline.';
+    } catch (_) { report.textContent='This browser could not check offline storage. You can still open the tools online.'; }
+    finally { busy=false; save.disabled=remove.disabled=false; }
+  }
+  panel.hidden=false;
+  save.addEventListener('click',()=>run('save'));
+  remove.addEventListener('click',()=>{
+    if (confirm('Remove the 11 offline companion pages from this browser? My Tools, backups and class records will stay here.')) run('remove');
+  });
+  const hub=document.getElementById('offlineHubDetails');
+  hub.addEventListener('toggle',()=>{ if (hub.open) run('check'); });
+  if (hub.open) run('check');
 })();
 </script>
 
@@ -71862,18 +72100,26 @@ html[data-theme="dark"] #mbmProof .mo-send{background:#182742;border-color:#3149
       weeksCount: Number(curTerm.weeksCount) || 7
     });
 
-    var daySchedule = (typeof SCHOOL_DAY !== 'undefined' && Array.isArray(SCHOOL_DAY)) ? SCHOOL_DAY : [
-      { label: 'Tutor time', start: '09:00', end: '09:30' },
-      { p: 1, start: '09:30', end: '10:10' },
-      { p: 2, start: '10:10', end: '10:50' },
-      { label: 'Break', start: '10:50', end: '11:00' },
-      { p: 3, start: '11:00', end: '11:40' },
-      { p: 4, start: '11:40', end: '12:20' },
-      { label: 'Lunch', start: '12:20', end: '12:50' },
-      { p: 5, start: '12:50', end: '13:30' },
-      { p: 6, start: '13:30', end: '14:10' },
-      { label: 'Check-out', start: '14:10', end: '14:30' }
-    ];
+    // Same six saved periods as Desk handoff. Reject an invalid saved clock
+    // even if the page has already substituted its own display defaults.
+    var saved = read(TIMES, null);
+    if (!validSchoolTimes(saved) || saved.confirmed === false ||
+        !validSchoolTimes(times) || times.confirmed === false || times.starts[0] < '09:30' ||
+        saved.starts.join() !== times.starts.join() || saved.ends.join() !== times.ends.join()) {
+      throw Error('Check and save the six period times in My Tools before exporting.');
+    }
+    if (curTerm.termCode !== termCfg.termCode || curTerm.w1Monday !== termCfg.w1Monday ||
+        curTerm.weeksCount !== termCfg.weeksCount || !TT || !Array.isArray(TT.Thursday) ||
+        (curTerm.termCode === 'S1') !== TT.Thursday.some(function(r){ return r[0] === 6; })) {
+      throw Error('Reload My Tools and check the selected term and Thursday timetable.');
+    }
+    var daySchedule = [{label:'Tutor time', start:'09:00', end:'09:30'}];
+    for (var i = 0; i < 6; i++) {
+      daySchedule.push({p:i+1, start:times.starts[i], end:times.ends[i]});
+      var label = i === 1 ? 'Break' : i === 3 ? 'Lunch' : i === 5 ? 'Check-out' : '';
+      var next = i === 5 ? '14:30' : times.starts[i+1];
+      if (label && times.ends[i] < next) daySchedule.push({label:label,start:times.ends[i],end:next});
+    }
 
     var periods = [];
     var periodTimes = {};
@@ -71983,62 +72229,134 @@ html[data-theme="dark"] #mbmProof .mo-send{background:#182742;border-color:#3149
   var copyCsvBtn = document.getElementById('mbmCopyTodayCsvBtn');
   var statusMsg = document.getElementById('mbmSetupPackStatusMsg');
 
+  // Scope these checks to phone setup. Never treat a failed read as a new file.
+  function assertExistingSetup(p){
+    var object = function(v){ return !!v && typeof v === 'object' && !Array.isArray(v); };
+    var allowed = ['schema','packVersion','updatedAt','note','links','terms','periods','dayExtras','week','settings'];
+    if (!object(p) || p.schema !== 'mbm_setup_pack_v1' ||
+        !Number.isSafeInteger(p.packVersion) || p.packVersion < 1 || p.packVersion >= 2147483647 ||
+        Object.keys(p).some(function(k){ return !allowed.includes(k); }) ||
+        !Array.isArray(p.terms) || !p.terms.length || !Array.isArray(p.week) || !p.week.length ||
+        !Array.isArray(p.periods) || p.periods.length !== 6 || !Array.isArray(p.dayExtras) ||
+        !object(p.settings) || !object(p.links) ||
+        Object.keys(p.links).some(function(k){ return k !== 'webApp' && k !== 'lessonsHub'; }) ||
+        !['webApp','lessonsHub'].every(function(k){return typeof p.links[k] === 'string' && /^https:\/\//i.test(p.links[k]);})) {
+      throw Error('The existing setup pack is incomplete or uses a different format. Check it first.');
+    }
+    var seen = new Set();
+    p.terms.forEach(function(t){
+      if (!object(t) || Object.keys(t).length !== 3 || typeof t.termCode !== 'string' || !t.termCode ||
+          seen.has(t.termCode) || !/^\d{4}-\d{2}-\d{2}$/.test(t.week1Monday) ||
+          !Number.isInteger(t.weeksCount) || t.weeksCount < 1) {
+        throw Error('Check the term dates in the existing setup pack.');
+      }
+      seen.add(t.termCode);
+    });
+    var time = function(t){ return typeof t === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(t); };
+    if (p.periods.some(function(r,i){
+      return !r || r.number !== i + 1 || !time(r.start) || !time(r.end) || r.start >= r.end ||
+        (i > 0 && p.periods[i-1].end > r.start);
+    }) || p.week.some(function(r){
+      return !r || !['Mon','Tue','Wed','Thu','Fri'].includes(r.day) ||
+        !Number.isInteger(r.period) || r.period < 0 || r.period > 6 ||
+        !time(r.start) || !time(r.end) || r.start >= r.end;
+    })) throw Error('Check the timetable in the existing setup pack.');
+    validateZeroPiiObject(p, 'root');
+  }
+
+  async function setupTarget(dl, folderId){
+    var state = dl.getState();
+    if (!state || !state.hasTokenInMemory || !state.hasFullDriveScope ||
+        !state.cfg || state.cfg.folderId !== folderId) {
+      throw Error('Check the connected Drive folder and permissions before updating.');
+    }
+    var items = await dl.listDriveFolderItems(folderId, {completeSetupList:true});
+    if (!Array.isArray(items) || !items.every(function(f){ return f && typeof f.name === 'string' && f.id; })) {
+      throw Error('Drive did not return a complete folder listing.');
+    }
+    var hits = items.filter(function(f){return /^(?:copy of\s+)?MBM_SETUP_PACK(?:\s*\(\d+\)|\s*[-_]\s*copy(?:\s*\(\d+\))?)?\.json$/i.test(f.name.trim());});
+    if (hits.length > 1 || (hits.length && hits[0].name !== SETUP_PACK_FILENAME)) {
+      throw Error('Check duplicate or renamed setup packs in the Tools folder.');
+    }
+    if (!hits.length) return null;
+    var file = hits[0];
+    if (!file.version || /^application\/vnd\.google-apps\./i.test(file.mimeType || '')) {
+      throw Error('Cannot verify the current setup file version.');
+    }
+    return {id:file.id, version:String(file.version)};
+  }
+
+  function setupStatus(msg){ if (statusMsg) statusMsg.textContent = msg; }
+
   if (exportBtn) {
     exportBtn.addEventListener('click', async function(){
-      if (statusMsg) statusMsg.textContent = 'Building zero-PII MBM_SETUP_PACK.json…';
+      if (exportBtn.disabled) return;
+      exportBtn.disabled = true;
+      if (copyCsvBtn) copyCsvBtn.disabled = true;
+      var attempted = false;
+      setupStatus('Checking your timetable and setup pack…');
       try {
         var dl = window.__mbmDriveLive;
-        var st = dl && typeof dl.getState === 'function' ? dl.getState() : null;
-        var folderId = st && st.cfg && st.cfg.folderId ? String(st.cfg.folderId) : '';
-        if (dl && st && st.hasTokenInMemory && folderId && typeof dl.listDriveFolderItems === 'function' && typeof dl.uploadBinaryToDriveFolder === 'function') {
-          var existingPack = null;
-          var existingId = '';
-          try {
-            var items = await dl.listDriveFolderItems(folderId);
-            var hit = Array.isArray(items) ? items.find(function(f){ return f && f.name === SETUP_PACK_FILENAME; }) : null;
-            if (hit && hit.id) {
-              existingId = hit.id;
-              if (typeof dl.downloadDriveText === 'function') {
-                var raw = await dl.downloadDriveText(hit.id);
-                var parsed = JSON.parse(raw);
-                if (parsed && parsed.schema === 'mbm_setup_pack_v1') existingPack = parsed;
-              }
-            }
-          } catch (e) {}
-          var pack = buildSetupPackObject(existingPack);
-          var jsonText = JSON.stringify(pack, null, 1) + '\n';
-          var blob = new Blob([jsonText], { type: 'application/json;charset=utf-8' });
-          await dl.uploadBinaryToDriveFolder(folderId, SETUP_PACK_FILENAME, blob, 'application/json', existingId || undefined);
-          if (statusMsg) {
-            statusMsg.textContent = '✓ Updated ' + SETUP_PACK_FILENAME + ' (v' + pack.packVersion + ', ' + pack.week.length + ' slots) straight in your Google Drive Tools folder — Class Tools & Today School will pick it up automatically.';
-          }
+        var st = dl && dl.getState ? dl.getState() : null;
+        var folderId = st && st.cfg && st.cfg.folderId;
+        if (!folderId || !st.hasTokenInMemory) {
+          var offline = buildSetupPackObject(null);
+          downloadFileText(SETUP_PACK_FILENAME, JSON.stringify(offline, null, 1) + '\n', 'application/json;charset=utf-8');
+          setupStatus('Download requested for a new v1 pack. Check Downloads. Keep any existing Drive pack and its settings.');
           return;
         }
-        var offlinePack = buildSetupPackObject(null);
-        downloadFileText(SETUP_PACK_FILENAME, JSON.stringify(offlinePack, null, 1) + '\n', 'application/json;charset=utf-8');
-        if (statusMsg) {
-          statusMsg.textContent = '✓ Downloaded ' + SETUP_PACK_FILENAME + ' (v' + offlinePack.packVersion + ', ' + offlinePack.week.length + ' slots, zero PII). Drop it into your Tools folder for Class Tools & Today School.';
+        if (typeof dl.listDriveFolderItems !== 'function' || typeof dl.downloadDriveText !== 'function' ||
+            typeof dl.uploadBinaryToDriveFolder !== 'function') throw Error('Reconnect Drive and try again.');
+        var before = await setupTarget(dl, folderId);
+        var existing = null;
+        if (before) {
+          var raw = await dl.downloadDriveText(before.id, {freshSetup:true});
+          try { existing = JSON.parse(raw); }
+          catch (_) { throw Error('The existing setup file could not be read. Check its JSON.'); }
+          assertExistingSetup(existing);
         }
-      } catch (err) {
-        if (statusMsg) statusMsg.textContent = 'Could not export setup pack: ' + (err && err.message ? err.message : String(err));
+        var checked = await setupTarget(dl, folderId);
+        if (JSON.stringify(checked) !== JSON.stringify(before)) {
+          throw Error('The setup file changed. Review the latest copy and try again.');
+        }
+        var pack = buildSetupPackObject(existing);
+        assertExistingSetup(pack);
+        var data = JSON.stringify(pack, null, 1) + '\n';
+        var blob = new Blob([data], {type:'application/json;charset=utf-8'});
+        attempted = true;
+        var result = await dl.uploadBinaryToDriveFolder(folderId, SETUP_PACK_FILENAME, blob,
+          'application/json', before ? before.id : undefined, {newSetupOnly:!before, checkedSetup:before});
+        var after = await setupTarget(dl, folderId);
+        if (!result || !after || result.id !== after.id || (before && before.id !== after.id) ||
+            String(result.version) !== after.version || await dl.downloadDriveText(after.id, {freshSetup:true}) !== data) {
+          throw Error('No matching readback.');
+        }
+        setupStatus('Drive copy checked · v' + pack.packVersion + ' · ' + pack.week.length +
+          ' slots. Refresh Class Tools, then check the timetable in Today School. Phone receipt is unconfirmed.');
+      } catch (e) {
+        setupStatus(attempted ? 'Update unconfirmed. Check the Drive file before retrying.' :
+          'Stopped before writing. ' + (e && e.message ? e.message : 'Check the setup pack.'));
+      } finally {
+        exportBtn.disabled = false;
+        if (copyCsvBtn) copyCsvBtn.disabled = false;
       }
     });
   }
 
   if (copyCsvBtn) {
     copyCsvBtn.addEventListener('click', async function(){
+      if (copyCsvBtn.disabled) return;
+      var csv;
+      try { csv = buildTodaySchoolCsv(); }
+      catch (e) { setupStatus('CSV stopped. ' + e.message); return; }
       try {
-        var csvText = buildTodaySchoolCsv();
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(csvText);
-          if (statusMsg) statusMsg.textContent = '✓ Copied Today School timetable CSV (' + (csvText.trim().split('\n').length-1) + ' slots, no pupil data). Check the timetable before pasting into Today School Setup.';
-        } else {
-          downloadFileText('TODAY_SCHOOL_TIMETABLE_PASTE.txt', csvText, 'text/plain;charset=utf-8');
-          if (statusMsg) statusMsg.textContent = 'Download requested. Open TODAY_SCHOOL_TIMETABLE_PASTE.txt to check the timetable.';
-        }
-      } catch (err) {
-        downloadFileText('TODAY_SCHOOL_TIMETABLE_PASTE.txt', buildTodaySchoolCsv(), 'text/plain;charset=utf-8');
-        if (statusMsg) statusMsg.textContent = 'Clipboard unavailable. Download requested. Check the timetable before pasting.';
+        await navigator.clipboard.writeText(csv);
+        setupStatus('Copied ' + (csv.trim().split('\n').length-1) + ' timetable rows. Review before pasting into Today School.');
+      } catch (_) {
+        try {
+          downloadFileText('TODAY_SCHOOL_TIMETABLE_PASTE.txt', csv, 'text/plain;charset=utf-8');
+          setupStatus('Download requested. Check the timetable file before pasting.');
+        } catch (e) { setupStatus('Clipboard and download unavailable. Try again.'); }
       }
     });
   }
