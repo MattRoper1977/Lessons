@@ -1,0 +1,21 @@
+name: Compare term transfer with the previous version
+on:
+  push:
+    branches: [review/phone-sync-qa-20261221]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            kits/class_tools/My_tools.html
+            tools/mytools/sync-terms.test.js
+          sparse-checkout-cone-mode: false
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.54.2
+      - run: npx playwright install chromium
+      - run: node tools/mytools/sync-terms.test.js
