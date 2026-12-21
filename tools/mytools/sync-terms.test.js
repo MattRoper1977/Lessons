@@ -19,6 +19,16 @@ const origin = 'https://tools.test/My_tools.html';
         const results = {};
         if (code === 'S1' && !window.mbmTerm.switchTo(code).ok) throw Error('term setup');
         const api = window.aaaHooks;
+        const preview = async payload => {
+          const box = document.getElementById('mbmCompareResult'), file = document.getElementById('mbmCompareFile');
+          const dt=new DataTransfer();
+          dt.items.add(new File([JSON.stringify(payload)],'fictional.json'));
+          file.files=dt.files;
+          file.dispatchEvent(new Event('change'));
+          for(let i=0;i<100 && document.getElementById('mbmCompareSync').disabled;i++)
+            await new Promise(resolve=>setTimeout(resolve,15));
+          return box.textContent;
+        };
         const termKey = 'mbm_term_config_v1', tally = 'mbm_exit_tally_v1', tracker = 'mbm_catchup_tracker_v1';
         const week = '1|Tuesday|2|1';
         const mark = {done:true,doneAt:'2026-12-01T10:05:00Z'};
@@ -51,6 +61,10 @@ const origin = 'https://tools.test/My_tools.html';
         const wrongDate = structuredClone(mine);
         wrongDate.backup.data.term.w1Monday = '2025-12-01';
         results.dates = !api.applyPhoneSyncPayload(wrongDate,msg) && before===state();
+        const previewText = await preview(mine);
+        results.preview = /Matching term/.test(previewText) && /1 on both/.test(previewText) &&
+          !previewText.includes(week) && before===state();
+        results.previewMismatch = /Sync paused/.test(await preview(other)) && before===state();
         const encrypted = await api.wrapSecurePayloadText(structuredClone(other),'demo-passphrase-only');
         results.encrypted = encrypted.encrypted && !(await api.applyPhoneSyncRawText(encrypted.jsonText,msg,'demo-passphrase-only')) &&
           /Sync paused/.test(msg.textContent) && before===state();
@@ -61,6 +75,12 @@ const origin = 'https://tools.test/My_tools.html';
         const pull = await api.pollLinkedSyncSources({manual:true});
         const push = await api.pushPhoneSyncSnapshot(false);
         results.linked = pull.reason === 'term_mismatch' && !push && writes===0 && before===state();
+        const pref = 'mbm_phone_sync_pref_v1';
+        const oldPref = localStorage.getItem(pref);
+        localStorage.setItem(pref,JSON.stringify({auto:false,autoPull:false}));
+        const sent = await api.pushPhoneSyncSnapshot(false);
+        results.pushOnly = !sent && writes===0 && !commits;
+        localStorage.setItem(pref,oldPref);
         results.unchanged = base === JSON.stringify(await window.__mbmSync.baseLoad());
         await api.attachLiveSyncFileHandleForTest(null);
         const same = structuredClone(mine);
@@ -70,11 +90,31 @@ const origin = 'https://tools.test/My_tools.html';
         const live = JSON.parse(localStorage.getItem(tally));
         results.same = accepted && live[week]?.state==='got' && live['1|Tuesday|2|2']?.state==='again' &&
           JSON.parse(localStorage.getItem(tracker)).marks[week]?.done === true;
+        const archiveKey = 'mbm_term_archive_v1';
+        const prev = {stores:{[tally]:[{path:[],entries:{[week]:{state:'nearly'}}}],
+          [tracker]:[{path:['marks'],entries:{[week]:mark}}]}};
+        localStorage.setItem(archiveKey, JSON.stringify({v:1,terms:{[foreign]:prev}}));
+        const replay = api.buildPhoneLiveSyncPayload();
+        const oldKey = '1|Tuesday|2|4', newKey = '1|Tuesday|2|5', legacyKey = '1|Tuesday|2|6';
+        const entry = (key,id,term) => ({entryId:id,ts:'2026-12-01T10:05:00Z',key,entity:'tally',value:{state:'got',termCode:term}});
+        replay.syncJournal = [entry(oldKey,'old',foreign), entry(newKey,'current',code), entry(legacyKey,'legacy')];
+        replay.backup.data.termArchive = {v:1,terms:{[foreign]:{tally:{[legacyKey]:{state:'got'}},trackerMarks:{},trackerLinks:{}}}};
+        const replayed = await api.applyPhoneSyncRawText(JSON.stringify(replay),msg);
+        const after = JSON.parse(localStorage.getItem(tally));
+        results.journal = replayed && !after[oldKey] && !after[legacyKey] && after[newKey]?.state==='got';
+        const archived = JSON.parse(localStorage.getItem(archiveKey)).terms[foreign].stores;
+        results.archived = archived[tally][0].entries[week]?.state==='nearly' && archived[tally][0].entries[legacyKey]?.state==='got' &&
+          archived[tracker].find(m=>m.path[0]==='marks')?.entries[week]?.done===true;
+        const journal = JSON.parse(localStorage.getItem('mbm_sync_journal_v1'));
+        results.history = ['old','current','legacy'].every(id=>journal.some(e=>e.entryId===id));
+        const out = JSON.parse(await window.__mbmApkBridge.exportLiveJson(''));
+        results.export = out.syncJournal.some(e=>e.entryId==='current') &&
+          !out.syncJournal.some(e=>['old','legacy'].includes(e.entryId));
         return results;
       },code);
       console.log(width,code,checks);
       assert.deepEqual(errors,[]);
-      assert.equal(Object.keys(checks).length,10);
+      assert.equal(Object.keys(checks).length,17);
       assert.ok(Object.values(checks).every(v=>v===true));
       await p.close();
     }

@@ -3759,7 +3759,7 @@ CATALOGUE_PINS = {
         "kits/class_tools/Class_names.html": "998aa885d518f97ccf06b10663f570a44bf15d17f39051806c95375ab472e39c",
         "kits/class_tools/Class_record.html": "1a177cb26f569c3ae4718718ed1e5cad4570f961a1e7e46accccf2d46b906324",
         "kits/class_tools/How_to_use.html": "d7752357380c632a86fb194ee24b46e39fb827daffbd433dbe733b1cca2f795f",
-        "kits/class_tools/My_tools.html": "b18d814bd7731f8492ce0a5afd6543ccb7594e84d3ca8d09143b27364669849e",
+        "kits/class_tools/My_tools.html": "94308e29655482f9efb21d75c3d69bca2122672370ff41cdfc7eeb18a4d9be34",
         "kits/class_tools/Practical_log.html": "cc5b36c5c13b483890a59edcf2ff712500fbf022bf0b1d4f3e263ede3ff654d3",
         "kits/class_tools/Requests.html": "bc4e8307fcd7fe6b14258d12bec5b406de2032096be03a626c3f6bf12f6f8bf3",
         "kits/class_tools/Missed_last_week.html": "ac2e28476e9a02c519b2983c728ff70fbe776af70da56b3dc9bd9d47eea010b3",
@@ -5041,7 +5041,7 @@ SITEMAP_LINKS_EXACT_SHA256 = {
 
 # The reviewed classroom test revisions, additional group checks and workflow.
 CLASSROOM_CONTRACT_SHA256 = {
-    "tools/mytools/sync-terms.test.js": "8ead5cfa3b8b7766a7e87f8fde5b09c9a4b19a7a15a1a47c8e23a03009d0fa35",
+    "tools/mytools/sync-terms.test.js": "b8692e5b9b1a878e07d08a0586d9134baa7a2a8a1dd81996a9d2527e66bc7c70",
     ".github/workflows/classroom-term-checks.yml": "f02fd71e1230782f5c6946d7c1827a4d4ca61aaedb644a2a91a4b7c73b2aa331",
     "tools/mytools/class-groups-and-day.test.js": "9a41dd1c60774db6a2ccc383a87176dbce2bff2307da6f41e252f44f23cc3bff",
     "tools/mytools/task-code.test.js": "c8f6b1b582371d361a6c7378c9bd9648c2e231afa2822ae813450a0ade553798",
