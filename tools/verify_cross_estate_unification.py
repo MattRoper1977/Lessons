@@ -4866,22 +4866,27 @@ ALLOWED_DIFF = {
 # bytes equal the sum below: no folder, no pattern, nothing else widened.
 # 21 Dec 2026: scheme copies have blank editor metadata and neutral provider, award,
 # calendar and week wording. Original qualification codes and historical lesson provenance stay intact.
+# 21 Dec 2026: NSC0 programme wording, current source copies and the corresponding
+# weekly extracts. Archived Version A and historical lesson build records are unchanged.
 SCHEME_SOURCE_EXACT_SHA256 = {
+    "_authoring/science_2026-27/_toolchain/scheme_references/LAUNCH_Science_SOW.json": "d991d508c9e2defc10ad7bc2b982f3b43663e566f0f95df64fd7f7de2c1d553c",
+    "_authoring/science_2026-27/_toolchain/scheme_references/GROW_Science_SOW.json": "efca9021ea1aa0cbbb1e9200eb703faa264edb8994fd377de2015b985b19fb5a",
+    "_authoring/science_2026-27/_toolchain/scheme_references/BUILD_Science_SOW.json": "1212ff9f757559ad9a060d037e88e37472c2f23e9b49e1a5b5e6fa3aee1f123e",
     "_passpq/DECISIONS_YEAR2.md": "045146ae58357f4f92996be5d2f4a3c6e5293cffd19e1bd4d37e9064ea213461",   # rp-2 (a): Group 2 record line, not served
     "_sownb/VB_STATE.json": "fd21c2f5a6affaf7b5f495af3b2e8831897493e361ed7de50ae57e5bb85eb01d",   # rp-2 (a): Group 2 record line, not served
     "_sownb/vb/WRONG_BEFORE_RIGHT.md": "37adc9cf88a7f9832e8844e1f8681e9bfb76fb8866d6f53959a05add42b521bb",   # rp-2 (a): Group 2 record line, not served
     "Build/_Archive_VersionA_LivingIndependently/BUILD_SOW_2026-27_vA_with_LivingIndependently.xlsx": "f53cb63ff1ba3344a37e11b9edfd375309448ecce595843d4bc83a31d2f972b0",
-    "_authoring/science_2026-27/_toolchain/scheme_references/BUILD_SOW.xlsx": "86854993b1734f34db56ebdcfb3c3c3e340375155e809d03c5b927fd7bc5d7e9",
-    "_authoring/science_2026-27/_toolchain/scheme_references/GROW_SOW.xlsx": "0a3b411dcab079029f7819192f206080fac4b51cdf83eef42595a99e4b3e4833",
-    "_authoring/science_2026-27/_toolchain/scheme_references/LAUNCH_SOW.xlsx": "3d2c181c386245e4748cdc86f34df31cde1e233854d5eb51f1e93015082d2890",
-    "_passla/inputs/LAUNCH KS4 - 2026-27.xlsx": "f589891afbbc176c25475b7fc3ad66123bbd64b12d01d647d21502b277e8594c",
-    "_passsb/inputs/Build SOW 2026-2027.xlsx": "86854993b1734f34db56ebdcfb3c3c3e340375155e809d03c5b927fd7bc5d7e9",
-    "_passsg/inputs/GROW SOW 2026-27.xlsx": "0a3b411dcab079029f7819192f206080fac4b51cdf83eef42595a99e4b3e4833",
-    "_passsl/inputs/LAUNCH KS4 - 2026-27.xlsx": "3d2c181c386245e4748cdc86f34df31cde1e233854d5eb51f1e93015082d2890",
-    "_sca1/inputs/BUILD_SOW.txt": "6491c014baba83b6091686a4e40156b94443341265432786db41c7c67a52df42",
-    "_sca1/inputs/GROW_SOW.txt": "e034ba648284b16ac3388b6e0ea441e34072ac30ab7286780b243f41ef7f39c6",
-    "_sca1/inputs/LAUNCH_KS4.xlsx": "f589891afbbc176c25475b7fc3ad66123bbd64b12d01d647d21502b277e8594c",
-    "_sca1/inputs/LAUNCH_SOW.txt": "5881aaaedc0fcb238ccac9549b79176fcac4a5cbdd7c610cd1e77b0ee3c85d1d"
+    "_authoring/science_2026-27/_toolchain/scheme_references/BUILD_SOW.xlsx": "9143e780a6654e97b98c3cbd8429531836abe2f8c6bce2592416fff0b79d2a73",
+    "_authoring/science_2026-27/_toolchain/scheme_references/GROW_SOW.xlsx": "7fed1e0edebdbe067b7964a6f2de874d6931baa3fe7e276f7505e12b7d2c01b3",
+    "_authoring/science_2026-27/_toolchain/scheme_references/LAUNCH_SOW.xlsx": "cbfc28d56a90b05e812f305268268f143b231bbfbc1d8d787fb9681c5f377d47",
+    "_passla/inputs/LAUNCH KS4 - 2026-27.xlsx": "c707a1b29ddcd0fdb48149641fee8b7c82b05fecb8e47f7078c1f94efa494317",
+    "_passsb/inputs/Build SOW 2026-2027.xlsx": "9143e780a6654e97b98c3cbd8429531836abe2f8c6bce2592416fff0b79d2a73",
+    "_passsg/inputs/GROW SOW 2026-27.xlsx": "7fed1e0edebdbe067b7964a6f2de874d6931baa3fe7e276f7505e12b7d2c01b3",
+    "_passsl/inputs/LAUNCH KS4 - 2026-27.xlsx": "cbfc28d56a90b05e812f305268268f143b231bbfbc1d8d787fb9681c5f377d47",
+    "_sca1/inputs/BUILD_SOW.txt": "b09b803450218657e5442a447a97ddec8c57a9dfd643d976a062179876239322",
+    "_sca1/inputs/GROW_SOW.txt": "1a31c0aca980261e7ecbd902d75401b024e07fd34fa0219edc1838606ffb8969",
+    "_sca1/inputs/LAUNCH_KS4.xlsx": "c707a1b29ddcd0fdb48149641fee8b7c82b05fecb8e47f7078c1f94efa494317",
+    "_sca1/inputs/LAUNCH_SOW.txt": "3669406b280c7a6e0a2042aef964071307309a482c02090e3254c779f6454ced"
 }
 
 
