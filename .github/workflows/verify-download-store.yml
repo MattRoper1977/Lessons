@@ -1,7 +1,7 @@
 name: Verify independent Lessons downloads
 on:
   push:
-    branches: [downloads-20261220-e1cc29ce]
+    branches: [downloads-20261221-ba81d16e]
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,13 +19,13 @@ jobs:
       - name: Check every stored file against the exact published Lessons source
         run: |
           set -euo pipefail
-          git fetch --depth 1 --filter=blob:none https://github.com/MattRoper1977/Lessons.git e1cc29ce844e0851952f00a5fd211e4520d5c4a4
+          git fetch --depth 1 --filter=blob:none https://github.com/MattRoper1977/Lessons.git ba81d16e4dab4a206875d497c78165830bad882f
           python - <<'PY'
           import subprocess
           def tree(rev):
               rows=subprocess.check_output(['git','ls-tree','-rz',rev]).split(b'\x00')
               return dict(row.split(b'\t',1)[::-1] for row in rows if row)
-          source=tree('e1cc29ce844e0851952f00a5fd211e4520d5c4a4')
+          source=tree('ba81d16e4dab4a206875d497c78165830bad882f')
           stored=tree('HEAD:downloads')
           assert len(stored)==5086 and all(source.get(k)==v for k,v in stored.items())
           print('All 5,086 paths and objects match the public release.')
@@ -69,8 +69,8 @@ jobs:
           from store import check_http, LOCAL, inventory
           root=Path('downloads')
           import store
-          store.TREE='a2284e1b5a1653efa4dd4aec166507fd704e90ee'
-          store.TOTAL=1002147146
+          store.TREE='1706bd6e4eb36ec1e5c4f99fd3c7fb56e2d675a4'
+          store.TOTAL=1002168233
           check_http(LOCAL,inventory(root),root)
           PY
       - name: Rehearse verifying the download ZIP with the offline recovery tool
