@@ -6,22 +6,19 @@ name: Hidden names gate
 # pull request ADDS or CHANGES, tools/check_download_metadata.py refuses a
 # person in an author field (blank or a generator string only) and any name
 # from the hashed public words list in a field, the file name or the text.
+# Since 21 Dec 2026 it also refuses a personal name in a cover folder or file
+# name (any added or changed path), an exact weekday or period clock slot in
+# a path or in download text (PDF page text included), and build leftovers in
+# download text; those patterns come from tools/export_clean/pack_leak_scan.py.
 # Blocking. The self-test plants each case first and must go red on all of
 # them, so a gate that has stopped seeing anything cannot pass.
 
 on:
+  # Every pull request: the cover-name and timetable-slot rules read the
+  # path of ANY added or changed file, not only downloads. Only download
+  # types are opened, so a PR without them costs a path listing.
   pull_request:
     branches: [main]
-    paths:
-      - '**/*.pdf'
-      - '**/*.docx'
-      - '**/*.xlsx'
-      - '**/*.pptx'
-      - '**/*.txt'
-      - tools/check_download_metadata.py
-      - tools/download_metadata/**
-      - assets/catalogue/public-words.js
-      - .github/workflows/download-metadata-gate.yml
   workflow_dispatch:
 
 permissions:
@@ -38,6 +35,8 @@ jobs:
           filter: blob:none
           persist-credentials: false
           # Check out the proposed files before checkout credentials are removed.
+      - name: Install the pinned PDF text reader
+        run: python3 -m pip install --disable-pip-version-check pypdf==6.17.0
       - name: Planted names and authors go red, clean files stay green
         run: python3 tools/check_download_metadata.py --self-test
       - name: No hidden name in a new or changed download

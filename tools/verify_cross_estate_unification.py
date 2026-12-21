@@ -1430,7 +1430,17 @@ CATALOGUE_PINS = {
         "Science/Teaching_Packs/GROW/SHA256SUMS.txt": "1c01dac097e562a5bfc4b25dd5aa2f9d57bc9df7bea2048b405a646172a0f176",
         "tools/easter/SCIENCE_ORIGINAL_TARGETS.json": "70c36c0cc8126616938e28b9edf1d3e91bcb30b25bde30afb521f8d41cf57c22",
         "tools/grow_resources/CONTENT.json": "d8e39cef0051046bee5f1044e0cf2e412b3b4ebf8480361d6ddf298b667a6903",
-        "tools/grow_resources/BROWSER_TARGETS.json": "87a113c6ae7fa49ccc9b235727da45a60d078ddce47561b8223780a32d6dd3b5",
+        "tools/grow_resources/BROWSER_TARGETS.json": "2c7b75baca7bc4536a740ba49b56d260895e29e574285ed9b0e7e66d339fd859",
+        "Science/Grow/resources/GS_W3A_Worksheet.pdf": "edc59c311565a830cf1bbaac60ae856646b9a8ff641720c11081a3cc6d3c20c4",
+        "Science/Grow/resources/GS_W3B_Worksheet.pdf": "aad5936d2109efdc619a3138bcd64a89139d57b21e590bee2e6a85d79be8ee1a",
+        "Science/Grow/resources/GS_W4A_Worksheet.pdf": "ed890b103a9cb8a375640bd29a97acd8bf08b5cd27ec6009faff9eeef4dc1ccf",
+        "Science/Grow/resources/GS_W4B_Worksheet.pdf": "cf98747dc77819a8c2bfd7c952fe015143944229ac606ae0d958b8630551dfd3",
+        "Science/Grow/resources/GS_W5A_Worksheet.pdf": "3cef206f535587162c7c526f24893e359672b3435a80cdfd1f809b83a91943ae",
+        "Science/Grow/resources/GS_W5B_Worksheet.pdf": "fde64bef2f50d8ab31517ba564ce6cd441b950577734383bbbb49b80a07487fb",
+        "Science/Grow/resources/GS_W6A_Worksheet.pdf": "0f538449466df103574539d5574d3afa7fca0ab99e3030cda4fc980a6fb54854",
+        "Science/Grow/resources/GS_W6B_Worksheet.pdf": "3298c186beda247da6d72d014cabecf02b7d5078bf37ce132039e21dea2495d7",
+        "Science/Grow/resources/GS_W7A_Worksheet.pdf": "81b08750f767b48d5d8c6fae26180dcdd2705e0bf390d79970d608fa1bff2383",
+        "Science/Grow/resources/GS_W7B_Worksheet.pdf": "1f5b7b3402c8beccffe41fb9f7d1b54ed2ede4033a7a074e4a6432225d7506ca",
         "Science/Launch/SCI_L_W4_L1_Diffusion.html": "563e0bddc7049afb1dfc7245b1810da5094c19bca8027a08bbaf4c26d5a0dc54",
         "Science/Teaching_Packs/LAUNCH/SHA256SUMS.txt": "07622ac070a271f744063db2591f01b187c1dcb65d5dde99e7d32996efe25f3c",
         "Science/Teaching_Packs/BUILD/SHA256SUMS.txt": "4bdbeb6751612a51cdab69a4ef00a5144ff9342f8dac634b5979d4cac5835c00",
@@ -3759,7 +3769,7 @@ CATALOGUE_PINS = {
         "kits/class_tools/Class_names.html": "998aa885d518f97ccf06b10663f570a44bf15d17f39051806c95375ab472e39c",
         "kits/class_tools/Class_record.html": "1a177cb26f569c3ae4718718ed1e5cad4570f961a1e7e46accccf2d46b906324",
         "kits/class_tools/How_to_use.html": "d7752357380c632a86fb194ee24b46e39fb827daffbd433dbe733b1cca2f795f",
-        "kits/class_tools/My_tools.html": "c9771b121e4fab0423aa4f8b32602eee8921ae111139ac438fa9ff36dafb51ea",
+        "kits/class_tools/My_tools.html": "ca531dc6d76d0b5c91e2c01b72a87e7f32cc2ac402f133ba1011c59c017fb0a8",
         "kits/class_tools/Practical_log.html": "cc5b36c5c13b483890a59edcf2ff712500fbf022bf0b1d4f3e263ede3ff654d3",
         "kits/class_tools/Requests.html": "bc4e8307fcd7fe6b14258d12bec5b406de2032096be03a626c3f6bf12f6f8bf3",
         "kits/class_tools/Missed_last_week.html": "ac2e28476e9a02c519b2983c728ff70fbe776af70da56b3dc9bd9d47eea010b3",
@@ -3808,7 +3818,7 @@ CATALOGUE_PINS = {
         "kits/class_tools/try/index.html": "c61109252fdd2a6a8017d92e42abf71e3c2e38564ba407485e81950ff8fc72fd",
         "kits/class_tools/Pupil_overview.html": "c00c35d3351e5897077c198e865ac607af3980ab9fdfac882dc3abb220e957c7",
         "kits/class_tools/term_pack_A2.json": "8187b250d42f2910ae3f482bc6b69a5179e1279ad7e1db3dc67c50c7e4f62c08",
-        "kits/class_tools/my_tools_sw.js": "47bbc1ae16d2d6dd4264f543a458c3a844f87d8d58f3535d4eeee3572fb66a46",
+        "kits/class_tools/my_tools_sw.js": "21aad8d700efbd1e7638b9f4bf81ee284318fc38d788d0149fb20aa90ca44e1e",
         "kits/class_tools/drive_oauth_callback.html": "9c65c4dcfdcf7f310de632f775ff5bfe7f98ce7f899a9207e1bb2d4a8555d782",
         "2 Physics 10/L2c_Ohms_Law_PhET_Take2 (1).html": "48e12e89b4377bae06c64543bc687068c9c9fab44aeb8df5ad5492237aa63098",
         "5_6 Local Choice/Rivers/L1b_Your_River_Your_Home.html": "0214768965079f1687ab605f90f41489223201cea3d79b5301ecf99f1641c573",
@@ -4603,7 +4613,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # Re-cut 2026-11-13 (pin edit on this branch, made by the ruling side at the owner's word): the carrier moves to Site main 80069b0f, the merge of Site #639 (admission of the class tools tabs and books update with a home-screen manifest and three icons); no other line of the caller file changes.
 # Re-cut 2026-11-13 (second pin edit of the day, made by the ruling side at the owner's word): the carrier moves to Site main db52baa4, the merge of Site #641 (admission of the class tools prompt studio on three unlisted staff pages), carrying Site #640; no other line of the caller file changes.
 # Re-cut 2026-11-14 (pin edit on this branch, made at the owner's word): the carrier moves to Site main 2f12d3cf, the merge of Site #642 (security hardening and transition admission pairs); no other line of the caller file changes.
-    "lessons": "5e019a8cf575c85ff7e5c5511b1ca1aa856939a6a94eac0968f4dd60d3dc6119",
+    "lessons": "ea8a8e18fad10714c056ed223f0a90c8e11ecf1f87c19751633e8b1650b8199e",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
@@ -4687,6 +4697,11 @@ ALLOWED_DIFF = {
     "assets/mbm-hub.css",
     "tools/verify_cross_estate_unification.py",
     "tools/verify_cross_estate_browser.mjs",
+    # Hidden names gate (r1255 19 Dec 2026, extended 21 Dec 2026 on the ruling thread's word): gate
+    # machinery, not a served file. Its own workflow runs the self-test and the change check on every PR.
+    "tools/check_download_metadata.py",
+    "tools/download_metadata/generators.txt",
+    ".github/workflows/download-metadata-gate.yml",
     # PIN1 Apps, 2026-09-12: exact internal trigger-derivation machinery.
     # Both workflows check its output; no payload or directory is exempted.
     "tools/pin1/derive_triggers.py",
@@ -4846,26 +4861,26 @@ ALLOWED_DIFF = {
     "Science/Teaching_Packs/LAUNCH/SHA256SUMS.txt"
 }
 
-# rm-2 (13 Oct 2026; a red-first plan, local build): the ri-5 Group 1 scheme-source edits.
-# r1256 (21 Dec 2026 re-check): the nine workbook copies carry a blank last-modified-by field; nothing else
-# in them changed, so each pair of copies still shares one digest. These are
+# rm-2 (13 Oct 2026; a red-first plan, local build): the ri-5 Group 1 scheme-source edits. These are
 # workbooks and their text dumps, not served files. Each path is admitted through the boundary only while its
 # bytes equal the sum below: no folder, no pattern, nothing else widened.
+# 21 Dec 2026: scheme copies have blank editor metadata and neutral provider, award,
+# calendar and week wording. Original qualification codes and historical lesson provenance stay intact.
 SCHEME_SOURCE_EXACT_SHA256 = {
     "_passpq/DECISIONS_YEAR2.md": "045146ae58357f4f92996be5d2f4a3c6e5293cffd19e1bd4d37e9064ea213461",   # rp-2 (a): Group 2 record line, not served
     "_sownb/VB_STATE.json": "fd21c2f5a6affaf7b5f495af3b2e8831897493e361ed7de50ae57e5bb85eb01d",   # rp-2 (a): Group 2 record line, not served
     "_sownb/vb/WRONG_BEFORE_RIGHT.md": "37adc9cf88a7f9832e8844e1f8681e9bfb76fb8866d6f53959a05add42b521bb",   # rp-2 (a): Group 2 record line, not served
-    "Build/_Archive_VersionA_LivingIndependently/BUILD_SOW_2026-27_vA_with_LivingIndependently.xlsx": "ce68e51ac170d31415f497b1dfe0f6ad92d2560b58cab06e9299d35f439e9bd1",
-    "_authoring/science_2026-27/_toolchain/scheme_references/BUILD_SOW.xlsx": "ce266e054acb772b4257995798390f86448d0817b64d3824f7a07f44327aa7ae",
-    "_authoring/science_2026-27/_toolchain/scheme_references/GROW_SOW.xlsx": "caa4d1675b20b9ddb9e3d0b93027e6b8ffa83ca5847e419364ddfcc6cc97fce7",
-    "_authoring/science_2026-27/_toolchain/scheme_references/LAUNCH_SOW.xlsx": "9b1296bfacbf705d296d767ff9a98f1e5f82b5ceb5c8510ab2698956f21f7ac2",
-    "_passla/inputs/LAUNCH KS4 - 2026-27.xlsx": "22cc82eeb8b10a116930527d66066baf1f0ea2002d30ce27e1f30015609cc57d",
-    "_passsb/inputs/Build SOW 2026-2027.xlsx": "ce266e054acb772b4257995798390f86448d0817b64d3824f7a07f44327aa7ae",
-    "_passsg/inputs/GROW SOW 2026-27.xlsx": "caa4d1675b20b9ddb9e3d0b93027e6b8ffa83ca5847e419364ddfcc6cc97fce7",
-    "_passsl/inputs/LAUNCH KS4 - 2026-27.xlsx": "9b1296bfacbf705d296d767ff9a98f1e5f82b5ceb5c8510ab2698956f21f7ac2",
+    "Build/_Archive_VersionA_LivingIndependently/BUILD_SOW_2026-27_vA_with_LivingIndependently.xlsx": "f53cb63ff1ba3344a37e11b9edfd375309448ecce595843d4bc83a31d2f972b0",
+    "_authoring/science_2026-27/_toolchain/scheme_references/BUILD_SOW.xlsx": "86854993b1734f34db56ebdcfb3c3c3e340375155e809d03c5b927fd7bc5d7e9",
+    "_authoring/science_2026-27/_toolchain/scheme_references/GROW_SOW.xlsx": "0a3b411dcab079029f7819192f206080fac4b51cdf83eef42595a99e4b3e4833",
+    "_authoring/science_2026-27/_toolchain/scheme_references/LAUNCH_SOW.xlsx": "3d2c181c386245e4748cdc86f34df31cde1e233854d5eb51f1e93015082d2890",
+    "_passla/inputs/LAUNCH KS4 - 2026-27.xlsx": "f589891afbbc176c25475b7fc3ad66123bbd64b12d01d647d21502b277e8594c",
+    "_passsb/inputs/Build SOW 2026-2027.xlsx": "86854993b1734f34db56ebdcfb3c3c3e340375155e809d03c5b927fd7bc5d7e9",
+    "_passsg/inputs/GROW SOW 2026-27.xlsx": "0a3b411dcab079029f7819192f206080fac4b51cdf83eef42595a99e4b3e4833",
+    "_passsl/inputs/LAUNCH KS4 - 2026-27.xlsx": "3d2c181c386245e4748cdc86f34df31cde1e233854d5eb51f1e93015082d2890",
     "_sca1/inputs/BUILD_SOW.txt": "6491c014baba83b6091686a4e40156b94443341265432786db41c7c67a52df42",
     "_sca1/inputs/GROW_SOW.txt": "e034ba648284b16ac3388b6e0ea441e34072ac30ab7286780b243f41ef7f39c6",
-    "_sca1/inputs/LAUNCH_KS4.xlsx": "22cc82eeb8b10a116930527d66066baf1f0ea2002d30ce27e1f30015609cc57d",
+    "_sca1/inputs/LAUNCH_KS4.xlsx": "f589891afbbc176c25475b7fc3ad66123bbd64b12d01d647d21502b277e8594c",
     "_sca1/inputs/LAUNCH_SOW.txt": "5881aaaedc0fcb238ccac9549b79176fcac4a5cbdd7c610cd1e77b0ee3c85d1d"
 }
 
@@ -5043,7 +5058,9 @@ SITEMAP_LINKS_EXACT_SHA256 = {
 
 # The reviewed classroom test revisions, additional group checks and workflow.
 CLASSROOM_CONTRACT_SHA256 = {
-    ".github/workflows/classroom-term-checks.yml": "5532b3ef24b8ece52779586b6dfd38e5d0ad5c3a89c6a372a6eaf531be199619",
+    "tools/mytools/offline-companions.test.js": "2e4051aa6e85cbdb2512f6b22761e8c2a1a77147ae4dee2f23427da52121c83d",
+    "tools/mytools/sync-terms.test.js": "b8692e5b9b1a878e07d08a0586d9134baa7a2a8a1dd81996a9d2527e66bc7c70",
+    ".github/workflows/classroom-term-checks.yml": "c2615831e6f1b076c52bc375ba31203d771d827c8b551bebc2735eb5efc4433f",
     "tools/mytools/class-groups-and-day.test.js": "9a41dd1c60774db6a2ccc383a87176dbce2bff2307da6f41e252f44f23cc3bff",
     "tools/mytools/task-code.test.js": "c8f6b1b582371d361a6c7378c9bd9648c2e231afa2822ae813450a0ade553798",
     "tools/mytools/voice.test.js": "086b4928eb7ee5cb813c5b4a4f978a99b5a93dcaf30f7bcc311e6ba05e5a836d"
@@ -5051,7 +5068,8 @@ CLASSROOM_CONTRACT_SHA256 = {
 
 
 def exact_byte_admitted(root: Path, changed: set[str]) -> set[str]:
-    exact = {"tools/grow_resources/SOURCE_MANIFEST.json": "a483129a6a996085a56c1e81a4ca0f996277a28ace601ff4316311a2d038fa16",
+    # 21 Dec 2026 (ruling thread, re-check item 2): the 10 GROW worksheet digests moved with their redacted PDFs.
+    exact = {"tools/grow_resources/SOURCE_MANIFEST.json": "df375ec633acb26eedbf44ace7a1b3e32047e6462d0bf3c1c60b986670306cd0",
              **CLASSROOM_CONTRACT_SHA256, **SCHEME_SOURCE_EXACT_SHA256, **M1_RENAME_EXACT_SHA256, **WB1_MOVED_EXACT_SHA256, **WA3_EXACT_SHA256,
              **SITEMAP_LINKS_EXACT_SHA256}
     return {rel for rel in changed if rel in exact and (root / rel).is_file()

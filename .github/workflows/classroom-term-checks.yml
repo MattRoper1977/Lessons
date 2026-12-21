@@ -47,3 +47,9 @@ jobs:
       - name: Check a fresh profile, restored class groups and the catch-up date
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node tools/mytools/class-groups-and-day.test.js
+      - name: Protect phone records across term changes
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node tools/mytools/sync-terms.test.js
+      - name: Check the offline companion pages with the network off
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node tools/mytools/offline-companions.test.js
