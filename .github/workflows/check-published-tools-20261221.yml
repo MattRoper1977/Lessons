@@ -1,0 +1,72 @@
+name: Check live My Tools and Science after publication
+on:
+  push:
+    branches: [proof/live-tools-and-science-20261221]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            kits/class_tools
+            tools/mytools
+            Science/Grow/resources
+      - name: Compare the exact published files without following redirects
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, json, re, subprocess
+          def digest(b): return hashlib.sha256(b).hexdigest()
+          def live(path, expected):
+              url = 'https://madebymatt.uk/Lessons/' + path
+              b = subprocess.check_output(['curl','--fail','--silent','--show-error','--max-time','45','--retry','2','--header','Cache-Control: no-cache',url])
+              if b != expected:
+                  raise RuntimeError(f'{path} expected {digest(expected)}, saw {digest(b)}')
+              print('MATCH', path, len(b), digest(b))
+              return b
+          root=Path('kits/class_tools')
+          worker='my_tools_sw.js'
+          wb=live(str(root/worker), (root/worker).read_bytes())
+          assert digest(wb)=='21aad8d700efbd1e7638b9f4bf81ee284318fc38d788d0149fb20aa90ca44e1e'
+          approved=json.loads(wb.decode().split('const approved = ')[1].split(';')[0])
+          assert len(approved)==11
+          approved['My_tools.html']='ab9af323953c5308585c4d8179745d8a79f232e8c4610b6a94fc1c731f03617d'
+          nav=b'<script defer src="/Lessons/assets/catalogue/lesson-navigation.js"></script>'
+          for file,h in approved.items():
+              assert re.fullmatch(r'[A-Za-z_]+[.]html',file)
+              p=root/file
+              raw=p.read_bytes()
+              i=raw.rindex(b'</body>')
+              expected=raw[:i]+nav+raw[i:]
+              assert digest(expected)==h
+              p.write_bytes(live(str(p),expected))
+          for w in range(3,8):
+              for p in 'AB':
+                  pdf=Path(f'Science/Grow/resources/GS_W{w}{p}_Worksheet.pdf')
+                  live(str(pdf),pdf.read_bytes())
+          test=Path('tools/mytools/offline-companions.test.js')
+          src=test.read_text()
+          a=src.index("  if(name.endsWith('.html')){")
+          b=src.index("  if(broken && name==='Requests.html')",a)
+          assert src[a:b].count(nav.decode())==1 and 'assert' not in src[a:b]
+          # The live responses already have the navigation script. Avoid inserting it twice.
+          Path('tools/mytools/live-offline.test.js').write_text(src[:a]+src[b:])
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install the classroom browser version
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.54.2
+          npx playwright install --with-deps chromium
+      - name: Check sync with fictional records on two isolated devices
+        run: node tools/mytools/sync-terms.test.js
+      - name: Test the eleven downloaded public tools offline and check removal
+        run: node tools/mytools/live-offline.test.js
