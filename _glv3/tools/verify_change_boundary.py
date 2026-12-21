@@ -2082,6 +2082,28 @@ def public_label_paths(root, pins):
     return expected
 
 
+# RULING 21 Dec 2026 (site re-check, option C): the cover pack leaves the public site, with no
+# redirects. Its record names no path: COVER_RETIREMENT lists each of the 97 paths the manifests
+# above installed by SHA-256, with its previous Git blob and bytes. While the record stands, a cover
+# path is admitted only as the deletion of exactly that blob, with no file and no catalogue pin left
+# behind. An addition or an edit of one is refused, so the pack returns only by a new reviewed ruling.
+COVER_RETIREMENT = 'tools/humanities_resources/RETIRED.json'
+
+
+def cover_retirement(root, pins, cover_paths):
+    path = root / COVER_RETIREMENT
+    if not path.is_file():
+        return None
+    if pins.get(COVER_RETIREMENT) != sha(path):
+        raise ValueError('cover retirement record is not reviewed')
+    rows = json.loads(path.read_text())['retired']
+    retired = {row['pathSha256']: row for row in rows}
+    identity = lambda rel: hashlib.sha256(rel.encode('utf-8')).hexdigest()
+    if len(rows) != 97 or set(retired) != {identity(rel) for rel in cover_paths}:
+        raise ValueError('cover retirement must name exactly the 97 manifest-bound cover paths')
+    return {rel: retired[identity(rel)] for rel in cover_paths}
+
+
 def transaction_errors(root, relevant, base, pins, transactions=None, repo=None):
     """judge()'s declared-transaction step: each transaction that owns a changed path is judged as one
     exact replacement at the comparison base, and a limb-judged one by its limb as well. The red
@@ -2230,7 +2252,10 @@ def judge(root, changes, base=None):
         if errors:
             return errors + ['ey 2 limb does not admit ' + rel + ': ' + why for rel, why in sorted(ey2.items()) if why]
         cover_paths = explicit_cover_paths(root)
-        label_paths = public_label_paths(root, pins)
+        retired = cover_retirement(root, pins, cover_paths)
+        label_paths = public_label_paths(root, pins) if retired is None else set()
+        deleted = [rel for status, rel in relevant if retired and rel in retired and status == 'D']
+        before = git_before_entries(root, base, deleted) if deleted and base is not None else {}
         for status, rel in relevant:
             governed = pack_manifest(root, pins, rel)
             if rel in admitted:
@@ -2283,6 +2308,17 @@ def judge(root, changes, base=None):
                 # reviewed admission; the set alone never admits an edit or a deletion.
                 if status != 'A' or not (root / rel).is_file() or pins.get(rel) != sha(root / rel):
                     errors.append('pathway landing page must be an exact reviewed addition: ' + rel)
+            elif retired is not None and rel in cover_paths:
+                # RULING 21 Dec 2026 (option C): a ruled deletion of exactly its previous blob, nothing else.
+                row = retired[rel]
+                if status != 'D':
+                    errors.append('retired cover path may only be deleted: ' + rel)
+                elif (root / rel).exists() or (root / rel).is_symlink():
+                    errors.append('retired cover path is still present: ' + rel)
+                elif rel in pins:
+                    errors.append('retired cover path keeps a catalogue admission: ' + rel)
+                elif base is not None and before.get(rel) != ('100644', 'blob', row['beforeGitBlob']):
+                    errors.append('retired cover path previous blob differs from the retirement record: ' + rel)
             elif rel in cover_paths:
                 # This ruling installs new cover resources. It does not permit
                 # edits, deletions or renames of existing lesson payloads.
@@ -2294,7 +2330,7 @@ def judge(root, changes, base=None):
             return errors
         # Bind the validator and all sources before invoking it. A manifest
         # cannot enlarge this exception or rewrite the checked old-route hashes.
-        for rel in (*BOUND_INPUTS, COVER + '/index.html'):
+        for rel in (*BOUND_INPUTS, *((COVER + '/index.html',) if retired is None else (COVER_RETIREMENT,))):
             path = root / rel
             if not path.is_file() or pins.get(rel) != sha(path):
                 errors.append('unreviewed cover validation input: ' + rel)
@@ -2342,9 +2378,27 @@ def controls(root):
     def check(name, condition):
         if not condition: raise AssertionError(name)
         rows.append({'name': name, 'status': 'PASS'})
-    additions = [('A', p) for p in sorted(explicit_cover_paths(root))]
-    reviewed = [('A', p) for p in SHELVES] + additions
-    check('Exact reviewed shelves and all manifest-bound cover additions pass', not judge(root, reviewed))
+    cover = sorted(explicit_cover_paths(root))
+    retired = cover_retirement(root, pin_map(root), cover)
+    additions = [('A', p) for p in cover]
+    if retired is None:
+        reviewed = [('A', p) for p in SHELVES] + additions
+        check('Exact reviewed shelves and all manifest-bound cover additions pass', not judge(root, reviewed))
+    else:
+        # RULING 21 Dec 2026 (option C) red proofs: the retirement admits the 97 deletions and nothing else.
+        reviewed = [('A', p) for p in SHELVES] + [('D', p) for p in cover]
+        check('Exact reviewed shelves and all 97 retired cover deletions pass', not judge(root, reviewed))
+        check('No retired cover path can be restored as an addition', all(judge(root, [('A', p)]) for p in cover))
+        check('A retired cover path cannot be edited', bool(judge(root, [('M', cover[0])])))
+        real_before = globals()['git_before_entries']
+        try:
+            row = retired[cover[0]]
+            globals()['git_before_entries'] = lambda _root, _base, paths=None: {cover[0]: ('100644', 'blob', row['beforeGitBlob'])}
+            check('A retired deletion of exactly its recorded blob passes against a base', not judge(root, [('D', cover[0])], 'HEAD'))
+            globals()['git_before_entries'] = lambda _root, _base, paths=None: {cover[0]: ('100644', 'blob', '0' * 40)}
+            check('A retired deletion of a different previous blob is rejected', bool(judge(root, [('D', cover[0])], 'HEAD')))
+        finally:
+            globals()['git_before_entries'] = real_before
     # RULING wb-5: a historical pair of the rename map is never a move. Its addition stays an addition.
     history = {k: v for k, v in rename_map(root, history=True).items() if k not in rename_map(root)}
     check('Rename map: historical pairs are not moves', not set(history) & set(rename_map(root)) and all(
@@ -2474,8 +2528,8 @@ def controls(root):
         check('A Humanities teaching pack file cannot be deleted', bool(judge(root, [('D', first_h)])))
     with tempfile.TemporaryDirectory(prefix='glv3-reviewed-boundary-') as temp:
         fixture = Path(temp)
-        files = {*explicit_cover_paths(root), *SHELVES, *retained, *BOUND_INPUTS, *(rel for _, rel in science_additions),
-                 'tools/verify_cross_estate_unification.py', 'index.html'}
+        files = {*(explicit_cover_paths(root) if retired is None else (COVER_RETIREMENT,)), *SHELVES, *retained, *BOUND_INPUTS,
+                 *(rel for _, rel in science_additions), 'tools/verify_cross_estate_unification.py', 'index.html'}
         for rel in files:
             target = fixture / rel; target.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(root / rel, target)
         check('Disposable fixture is initially accepted by the real validators', not judge(fixture, reviewed))
@@ -2541,10 +2595,27 @@ def controls(root):
             mutate(manifest_rel, lambda b: b + b'0' * 64 + b'  unlisted_addition.pptx\n',
                    'A manifest enlarged to admit an unreviewed file stops matching its pin, so the route closes',
                    [('A', member_rel)])
-        page = next(path for path in sorted(explicit_cover_paths(root)) if re.search(r'/BH_W3\.html$', path))
-        mutate(page, lambda b: b.replace(b'data-minutes="3"', b'data-minutes="43"', 1), 'Changed teaching minutes are rejected by the shared Humanities validator')
-        native = next(row['path'] for row in json.loads((root / DOWNLOADS).read_text())['dependencies'] if row['path'].endswith('.pdf'))
-        mutate(native, lambda b: b + b'\n', 'Native download byte drift is rejected')
+        if retired is None:
+            page = next(path for path in sorted(explicit_cover_paths(root)) if re.search(r'/BH_W3\.html$', path))
+            mutate(page, lambda b: b.replace(b'data-minutes="3"', b'data-minutes="43"', 1), 'Changed teaching minutes are rejected by the shared Humanities validator')
+            native = next(row['path'] for row in json.loads((root / DOWNLOADS).read_text())['dependencies'] if row['path'].endswith('.pdf'))
+            mutate(native, lambda b: b + b'\n', 'Native download byte drift is rejected')
+        else:
+            mutate(COVER_RETIREMENT, lambda b: b + b'\n', 'A changed retirement record stops matching its pin, so nothing is admitted')
+            restored = fixture / cover[0]
+            restored.parent.mkdir(parents=True, exist_ok=True); restored.write_bytes(b'restored')
+            try:
+                check('A retired deletion whose file is still present is rejected', bool(judge(fixture, [('D', cover[0])])))
+            finally:
+                shutil.rmtree(fixture / COVER)
+            check('The fixture accepts the retirement again once the file is gone', not judge(fixture, reviewed))
+            kept = dict(pin_map(root)); kept[cover[0]] = retired[cover[0]]['beforeSha256']
+            real_pin_map_c = globals()['pin_map']
+            try:
+                globals()['pin_map'] = lambda _root: kept
+                check('A retired deletion that keeps its catalogue admission is rejected', bool(judge(fixture, [('D', cover[0])])))
+            finally:
+                globals()['pin_map'] = real_pin_map_c
         mutate(sorted(retained)[0], lambda b: b + b'\n', 'Retained Humanities content drift is rejected even if omitted from the supplied diff')
     for name in REPLACEMENT_TRANSACTIONS:
         rows.extend(transaction_controls(root, name))

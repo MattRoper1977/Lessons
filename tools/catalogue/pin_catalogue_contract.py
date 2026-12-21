@@ -50,27 +50,6 @@ SHELF_ROWS = [{'subject': 'Science',
   'new': True,
   'year': '2026-27'},
  {'subject': 'Humanities',
-  'title': 'Humanities and RE cover pack · Autumn 1 Weeks 3–7',
-  'file': 'Humanities/David_Cover_Autumn1_W3-W7/index.html',
-  'id': 'david-humanities-re-cover-hub',
-  'type': 'hub',
-  'family': 'Humanities',
-  'keywords': ['humanities',
-               'religious education',
-               'david',
-               'cover',
-               'build',
-               'grow',
-               'launch',
-               'autumn 1',
-               'weeks 3–7',
-               'downloads'],
-  'desc': 'Twenty-five 40-minute cover periods with PowerPoint, Word and PDF downloads, linked to the '
-          'existing Humanities and RE lessons.',
-  'added': '2026-09-05',
-  'new': True,
-  'year': '2026-27'},
- {'subject': 'Humanities',
   'title': 'BUILD Humanities teaching pack · Autumn 1 Weeks 3–7 · World About Me',
   'file': 'Humanities/Teaching_Packs/index.html#build',
   'id': 'humanities-teaching-pack-build-autumn1',
@@ -1511,7 +1490,6 @@ REVIEWED_PATHS = (
     "assets/catalogue/pack-notes.json", "tools/sw2/pack_notes.py",
     "tools/sw2/stamp_pack_page.py", "tools/sw2/check_pack_page.cjs",
     "subject.html", "assets/catalogue/hub.js", "assets/catalogue/hub.css", "data/calendar-spine.json",
-    "Humanities/David_Cover_Autumn1_W3-W7/index.html",
     "assets/catalogue/catalogue.css", "assets/catalogue/catalogue.js",
     "assets/catalogue/lesson-navigation.js",
     "assets/catalogue/science-shelf.css", "assets/catalogue/science-shelf.js",
@@ -2560,7 +2538,7 @@ REVIEWED_PATHS += (
 )
 
 # Exact public-title-only amendment; teaching content and native files retained.
-REVIEWED_PATHS += ('tools/humanities_resources/PUBLIC_LABEL_CHANGES.json', 'Humanities/David_Cover_Autumn1_W3-W7/BH_W3.html', 'Humanities/David_Cover_Autumn1_W3-W7/BH_W4.html', 'Humanities/David_Cover_Autumn1_W3-W7/BH_W5.html', 'Humanities/David_Cover_Autumn1_W3-W7/BH_W6.html', 'Humanities/David_Cover_Autumn1_W3-W7/BH_W7.html', 'Humanities/David_Cover_Autumn1_W3-W7/BR_W3.html', 'Humanities/David_Cover_Autumn1_W3-W7/BR_W4.html', 'Humanities/David_Cover_Autumn1_W3-W7/BR_W5.html', 'Humanities/David_Cover_Autumn1_W3-W7/BR_W6.html', 'Humanities/David_Cover_Autumn1_W3-W7/BR_W7.html', 'Humanities/David_Cover_Autumn1_W3-W7/GH_W3.html', 'Humanities/David_Cover_Autumn1_W3-W7/GH_W4.html', 'Humanities/David_Cover_Autumn1_W3-W7/GH_W5.html', 'Humanities/David_Cover_Autumn1_W3-W7/GH_W6.html', 'Humanities/David_Cover_Autumn1_W3-W7/GH_W7.html', 'Humanities/David_Cover_Autumn1_W3-W7/GR_W3.html', 'Humanities/David_Cover_Autumn1_W3-W7/GR_W4.html', 'Humanities/David_Cover_Autumn1_W3-W7/GR_W5.html', 'Humanities/David_Cover_Autumn1_W3-W7/GR_W6.html', 'Humanities/David_Cover_Autumn1_W3-W7/GR_W7.html', 'Humanities/David_Cover_Autumn1_W3-W7/LH_W3.html', 'Humanities/David_Cover_Autumn1_W3-W7/LH_W4.html', 'Humanities/David_Cover_Autumn1_W3-W7/LH_W5.html', 'Humanities/David_Cover_Autumn1_W3-W7/LH_W6.html', 'Humanities/David_Cover_Autumn1_W3-W7/LH_W7.html')
+REVIEWED_PATHS += ('tools/humanities_resources/PUBLIC_LABEL_CHANGES.json',)
 
 # Reviewed Science visual refresh: explicit additional native files and archives.
 # Existing routes are retained; this list grants no directory-wide exception.

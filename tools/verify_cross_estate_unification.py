@@ -103,7 +103,7 @@ MANIFEST_PINS = {
     # Ruled onto the pin 2026-08-12 (Ruling 3): the deck install is a
     # resources.json edit, and the blanket rule forbade it the same way it
     # once forbade studio adds. Same pattern, same tool, same commit rule.
-    "resources.json": "afc562f9803243ad8167221ed723802ab6656fc7b56e247052cbf1300d24b2d0"
+    "resources.json": "443ccbe5860efb3ec98514159301215df07b22812ee54d318fa0865bf08ccdf5"
 }
 PIN_COMMAND = "python3 tools/pin_manifests.py   (from either checkout — it writes both gate copies or neither)"
 
@@ -225,7 +225,7 @@ CATALOGUE_PINS = {
         "tools/sw2/check_tokens_inert.cjs": "014470984b380b797ca9656606e3bf8c9960cc149caee98233b557daf3304cc3",
         # RECONCILE 2026-11-24 (ruling thread 24 Nov): lesson-order.json rebuilt by tools/catalogue/build_lesson_order.py; five
         # stale sourceSha256 values left by b072c487 (#854) now equal their pages. Digest taken from the rebuilt file, never typed.
-        "assets/catalogue/lesson-order.json": "8f3dbe5056002672cf276143f69e1c34809f63d36074fe497a284ce855e53a27",
+        "assets/catalogue/lesson-order.json": "bcb53b061da37fc69f3d0bcbe9def5cb970ee11903837f9d5238e7babe81d8d7",
         "tools/catalogue/build_lesson_order.py": "67358d5f5852f2085e3fda5baaa53328ddb176fe0bc7545b161172b79049ed14",
         "tools/ux2/hub_gates.mjs": "3d3120df94b1789041370c4045fbcc983635af0b30a0705447f18371bed98944",
         "index.html": "b211e88512d4774e2f593af47f0d3c25a9e3c9222372b9536d235968b7091c85",
@@ -243,13 +243,12 @@ CATALOGUE_PINS = {
         "assets/catalogue/hub.js": "5b1b5910ff9d6830b86a649bc2fd1ea6238609921c3c6815dab7d85c0f12a345",
         "assets/catalogue/hub.css": "1f9ac46a1d7876963e5d143e18d8375f798a1344d16c806e3b14fb1d8e145d64",
         "data/calendar-spine.json": "4f5da28ccc6fc47e890dcf056501d565678b2c6880190c4432563e81bf3c41be",
-        "Humanities/David_Cover_Autumn1_W3-W7/index.html": "4e25eb9ca8f9f93c720d88d945f3d6d79580f3362a88698fe7af75d146f01e96",
         "assets/catalogue/catalogue.css": "59abee137c41a8a015e42cf0b32d20b7f4e5fc8e3d236a1cd735322386bf8569",
         "assets/catalogue/catalogue.js": "a0fd3efc8356377effad7249be7222984ce92947a8143259148851dc399de5c7",
         "assets/catalogue/lesson-navigation.js": "42e579bbef3940c24ca4360319290820305a777330b8bff79152b2cb6aa077e3",
         "assets/catalogue/science-shelf.css": "b2b1eb328662d841add139ccfff107f985f17373f1ee82b8762475663097ab60",
         "assets/catalogue/science-shelf.js": "a59fe0c988a5de7d614afc6a36d7dacf14c6e3fa92c732740442e4914d00f356",
-        "assets/catalogue/terms-and-styles.json": "1df9975d02df8525ce6a3dcacd05cf2e8f84c9176d2a72d79bf021eade7a1fb2",
+        "assets/catalogue/terms-and-styles.json": "fb374dbef6901fa2e1b2689c85a38584851f966270e905bffab27e88541710ed",
         "assets/catalogue/science-shelf.json": "6bfcac8579a72f8413e158b49460a8b853f284b8dc64bd4da4442c37e92edadf",
         "assets/catalogue/humanities-shelf.json": "a36ed2f937a9371bc7728924858e2854fedcdd17b3d8bdbc7647e2ec68ea229c",
         "tools/catalogue/build_catalogue.py": "249e82b795e0fa5f1eaeb7afd00883a963d63742b50b783fa88f808737ab230d",
@@ -332,7 +331,7 @@ CATALOGUE_PINS = {
         "Science/Grow/W8-W13_2026-27/SCI_G_W9_Turn_Earth_explain_the_sky_Classic.html": "178c695fe2dc166a80abfd26e41174e28ecfa39d4700db0870d7ee27bbffd6e8",
         "Science/Build/W8-W13_2026-27/SCI_B_W12_Give_a_rock_a_job_Classic.html": "509f38056bd09e903c70b0426ac55ab7ff73f7da10261a97eec11d49d7b27d1c",
         ".github/workflows/glv3-verify.yml": "4bf27ca7471a21359e35d1bc7277c5fa0adeb5f31a47c769f192165796037088",
-        "_glv3/tools/verify_change_boundary.py": "b3978ba05e3b852858d4ca9e6e2c63ba6c71e0ae5a01facd43147efe37a9afea",
+        "_glv3/tools/verify_change_boundary.py": "3ae9f0f9c51480f476251c495b6753444c7230277fad3f16a3a126c79fd898f6",
         "_glv3/tools/browser_verify.mjs": "737ad30f297e061407161743f017614179cc6c56f1c9a3904bbe7c98df38c888",
         "_glv3/tools/chip_gate.mjs": "6e5d07c0c4a4855442c09c4c6ae259acfbbe123c8bbb9e643eb21c980c562a67",
         "_glv3/tools/catalogue_membership.mjs": "4d7ab03e23ee0d3c3fc934f4f0a901afc61169754db099f4f5c24dd9cce058ec",
@@ -341,10 +340,12 @@ CATALOGUE_PINS = {
         "tools/humanities_resources/CONTENT.json": "2e59238d307a882bf8b6fe5880df96a505d8a90dcc7f8550f11637881b7ed0ce",
         "tools/humanities_resources/ORIGINAL_MEMBER_MANIFEST.json": "c4ce9e5a0a5d966ee31f401ae476a2dc10a43aa8dc749e09b2cef87b745db073",
         "tools/humanities_resources/build_resources.py": "89f7f111f5d8fee773924a67130db81207c086b3c07baa963e50d0b5e072af54",
-        "tools/humanities_resources/check_resources.py": "ec5383e3a34cbff999f190b0014a4a73e00a3a29e2714498f7620fd638dc2aa5",
+        "tools/humanities_resources/check_resources.py": "4950e5d068fabf1e5d269abcfe16e925e948daae9b4a890b973253a7eccc707d",
         "tools/humanities_resources/resource.css": "1aed9aaca0d73a4b200c4e5d0977e73f4e906c747d7340c7a62f4197a8344bae",
         "tools/humanities_resources/resource.js": "ad40afed95490bfcce92dc062da46e1b27bcb96bdc80e37eabdfe02bf6ffc446",
-        "tools/catalogue/TERM_AND_STYLE_EVIDENCE.json": "0d187fb1f86b1025d214a20ee48dade0097f8f6550f4bc5f8371ae2d8fcaf415",
+        "tools/humanities_resources/RETIRED.json": "e034c17c0418b6e09aa8355d5806c24c45353b15dc23215aee2d2b85d7e46d36",
+        "tools/humanities_resources/check_print_content.py": "a0b4f78bfb8198485e1197403ad863b6f5718127802a3f16880885c79d5d3497",
+        "tools/catalogue/TERM_AND_STYLE_EVIDENCE.json": "c2e3564c29e07331cb5c11f2b8d1fc85559b3eee85a1d852e035822691ea9f38",
         "tools/catalogue/TERM_REVIEW.json": "202e6fb09a1b163114d806f085e4712f9bfde4d1a55a89fcef4392d24a366847",
         "tools/catalogue/SCIENCE_WEEK_BINDINGS.json": "9fa98ad78b0bd3c3f3ee15f88a7b2fd40eea810e6c9fb65ee93b3c5192888071",
         "primary/year5/science/autumn/forces/Lesson8_ExploreGravity.html": "20047720bf1d309055abdf232d341b6fd99b833631efa0bcbfb3dabed9671196",
@@ -1230,31 +1231,6 @@ CATALOGUE_PINS = {
         "Humanities/Teaching_Packs/RE_Autumn_LAUNCH_Reviewed/SHA256SUMS.txt": "1aef26713d7bb00458ed20e3b76c5ccecdf3ba703786cfef073b7893c3a1d913",
         ".github/workflows/cross-estate-on-content.yml": "26382d228e96508d8a6c268b74a57fe9590541ea46571550703a4714763969fa",
         "tools/humanities_resources/PUBLIC_LABEL_CHANGES.json": "0cb07783aa9afb643b33bcd6f14df0a878f5ebdd496fdbab8b5cad104bb7c767",
-        "Humanities/David_Cover_Autumn1_W3-W7/BH_W3.html": "e511b77c4617d0caecb7a494205d417c03e2529ff2a04315d9c56135f117d863",
-        "Humanities/David_Cover_Autumn1_W3-W7/BH_W4.html": "d69ef205afa23e7efff7ac358a052b3725971b69a1f9eba53583347d66ca86ae",
-        "Humanities/David_Cover_Autumn1_W3-W7/BH_W5.html": "20f360a1ab6a84a4d154f73bf82c7a18974e6f87065a869ea01c683352069fa0",
-        "Humanities/David_Cover_Autumn1_W3-W7/BH_W6.html": "cb101ff7c5d8558901a15773f0c783082533dde6f14d19abea07175c9dfd3b8e",
-        "Humanities/David_Cover_Autumn1_W3-W7/BH_W7.html": "5f7cb14a88b5652a607d5401db37ebe0a0c52e3445db9aae35102c06b0a6714c",
-        "Humanities/David_Cover_Autumn1_W3-W7/BR_W3.html": "4c29647c135a930476a96d12a0ac0bef3b949914fc899bb006b45dffc52d618e",
-        "Humanities/David_Cover_Autumn1_W3-W7/BR_W4.html": "e79a77044481c52e6f3edc2c0cad119bd76c827f83c5ae250b5c3413eeae3b2b",
-        "Humanities/David_Cover_Autumn1_W3-W7/BR_W5.html": "0a6cfdb55e0a872260eff2d4e7709f3b423d0a8a88c66276b41574f6ca7bda81",
-        "Humanities/David_Cover_Autumn1_W3-W7/BR_W6.html": "e9659df54f4a2398ac63735a772c85b78bce00a6a27529b51c70c844a2fd2441",
-        "Humanities/David_Cover_Autumn1_W3-W7/BR_W7.html": "5a84cd92b21148a414843bd850ebcd09754903b278c7432f34dd017dc5e2b39a",
-        "Humanities/David_Cover_Autumn1_W3-W7/GH_W3.html": "175c72dd68dfaaefcb665ae7a780845f3afd607ee0fd52a1b89618c5d8919fe8",
-        "Humanities/David_Cover_Autumn1_W3-W7/GH_W4.html": "623e09f656a25d126930e81555d21ef9503f231731e5bae7782535d60907b8c6",
-        "Humanities/David_Cover_Autumn1_W3-W7/GH_W5.html": "541a733e7a9cf0eb05e9fdcf848057eb907b2a3fedb677ba169823fbd497f7b7",
-        "Humanities/David_Cover_Autumn1_W3-W7/GH_W6.html": "3f23de114d0636d04d03ea079db2a53ab73af2b5b0bdbdaf0ab52641be83d0d0",
-        "Humanities/David_Cover_Autumn1_W3-W7/GH_W7.html": "bbb0dd9810a441604566e297a4dd735f25d8972b601e9edeb44bd1b2a7696ff4",
-        "Humanities/David_Cover_Autumn1_W3-W7/GR_W3.html": "082d4b3453304a70a82645a394387dacdbea8e39c1f7cec47d8d5bd6afe1fca6",
-        "Humanities/David_Cover_Autumn1_W3-W7/GR_W4.html": "b9ab98f0745b9fba6adac9914563723bf26c84daf1f7ccfd79fd7a0eca2a3133",
-        "Humanities/David_Cover_Autumn1_W3-W7/GR_W5.html": "3237f457df4e69b78071475464747ad92ed88eed33011c38a7d970ffe9d2c8b1",
-        "Humanities/David_Cover_Autumn1_W3-W7/GR_W6.html": "b811b6962352c093cba87bcbf0762f02b9e60dd731f2080fbbbc1ca1baece51a",
-        "Humanities/David_Cover_Autumn1_W3-W7/GR_W7.html": "132c1cf7074a3debab46f10150a5edc197e947a145718a490c1bb632d711dcec",
-        "Humanities/David_Cover_Autumn1_W3-W7/LH_W3.html": "19347e6d3f87eb89fad45644113f52cb829c154dc12318b386619fb6c4d1af3f",
-        "Humanities/David_Cover_Autumn1_W3-W7/LH_W4.html": "14fbb3dbe2c180bd8d07f5d4ddca37a3f096b46b03b69bd9813185d0088cd570",
-        "Humanities/David_Cover_Autumn1_W3-W7/LH_W5.html": "16f5c1dbd48789ebeba89fa8b305fd49911cb04282337aa0c84e09c5f3206f65",
-        "Humanities/David_Cover_Autumn1_W3-W7/LH_W6.html": "cae21131ed0d7fc8d2ecf70bfba42a3a823abcd844b77c363d66374ecd90bbdf",
-        "Humanities/David_Cover_Autumn1_W3-W7/LH_W7.html": "548db996881b232483d1057ef8e4a785e490c05804fb8793e866cf71aa9dbb39",
         "Science/Teaching_Packs/BUILD/SOURCE_MAPPING.json": "7e30e48fc01940656077ed1932c3132c425ddca908c73db6f0b409b5e8664988",
         "Science/Teaching_Packs/GROW/downloads/GROW_Science_Autumn1_W3-W7_DOCX_Collection.zip": "2482706e4f9c7e192287acfd02e7c09381597a1a9fc772c9d39fe630eba5a3aa",
         "Science/Teaching_Packs/GROW/downloads/GROW_Science_Autumn1_W3-W7_PDF_Collection.zip": "b3116412bb38368b96c0236e2b41902deb76e96461f1ca1c3fb134d878f842f0",
@@ -4274,7 +4250,7 @@ CATALOGUE_ORIGINAL_ROWS_SHA256 = "be4de28522d91e1c55a017340b4360d8138a10e90ed639
 # digest below are re-cut by tools/catalogue/pin_catalogue_contract.py from
 # rows it has verified against that derivation; an edit to any appended row,
 # a removed pack row or an extra lesson row still reds here.
-CATALOGUE_SHELF_ROWS = 881
+CATALOGUE_SHELF_ROWS = 880
 # UX2 A1: keys that may be appended to an original row without moving its
 # digest (see catalogue_errors). Nothing else is additive. No original row
 # carried either key before the ruling (measured 2026-09-08: 0 of 734), so the
@@ -4298,7 +4274,7 @@ CATALOGUE_ORIGINAL_KEYS_BEFORE_TAGS = frozenset()
 # Re-cut 2026-11-17 (ruling thread, group D pilot, on the owner's standing word of 2026-11-16): 4 reviewed rows for the Life Skills money skills Autumn 2 lessons are added as new listed pages (a2new-lifeskills-money-build-a2-w04, a2new-lifeskills-money-build-a2-w05, a2new-lifeskills-money-build-a2-w06, a2new-lifeskills-money-build-a2-w07); no other row added, removed, reordered or edited (with the 4 dropped the 865 rows digest to bca6a5ac). Previous count 865, previous digest bca6a5ac.
 # Re-cut 2026-11-17 (ruling thread, group D pilot, on the owner's standing word of 2026-11-16): 5 reviewed rows for the Life Skills Autumn 1 lessons are added as new listed pages (a1list-lifeskills-home-build-a1-w01, a1list-lifeskills-home-build-a1-w02, a1list-lifeskills-home-build-a1-w03, a1list-lifeskills-home-build-a1-w04, a1list-lifeskills-home-build-a1-w05); no other row added, removed, reordered or edited (with the 5 dropped the 869 rows digest to 1febc1ed). Previous count 869, previous digest 1febc1ed.
 # Re-cut 2026-11-17 (ruling thread, "R-RAISE for Autumn 1", on the owner's standing word of 2026-11-16): 7 reviewed rows for the Humanities Autumn 1 pack lessons of weeks 1 to 7 rebuilt on the Week 8 model page are added straight before the Autumn 2 block (a1-humanities-build-w01-the-local-history-timeline, a1-humanities-build-w02-history-detectives, a1-humanities-build-w03-why-people-came, a1-humanities-build-w04-people-who-shaped-our-lives, a1-humanities-build-w05-big-deal-or-small-deal, a1-humanities-build-w06-plan-the-story, a1-humanities-build-w07-tell-the-story); no other row added, removed, reordered or edited (with the 7 dropped the 874 rows digest to 120eb426). Previous count 874, previous digest 120eb426.
-CATALOGUE_SHELF_ROWS_SHA256 = "8584004c8dd04e7f4fd427d2e192e9b7369070dcf92123aab2b31d8b2c4fe330"
+CATALOGUE_SHELF_ROWS_SHA256 = "1ba0347646690aa30d00ec697d48726511a33fde321c617112b828525c63ca74"
 
 # These named review records and review tools can change with their reviewed
 # transaction. Tools are not served assets; they are reviewed as executable
@@ -4672,6 +4648,110 @@ RETIRED_PLANNING_SHA256 = frozenset({
     "f84ac836b3a64c3c27ca7ad52bad7b8e132b5c8843a168c9fc382ce343af6741",
 })
 
+# 21 Dec 2026 (ruling thread, re-check item 1, option C): the Autumn 1 Humanities cover pack is retired from the
+# public site with no redirect. Its 97 reviewed deletions are admitted the same way as the Planning ones: by the
+# SHA-256 of each exact UTF-8 Git path, so the staff name in the old folder stays out of the source and logs.
+RETIRED_COVER_SHA256 = frozenset({
+    "0125af421e24119d672d6174c74e150020a945927bfe45530ce165419835c71c",
+    "01795eb0e70c4911675c1298e880b9ca328f8aad165e017f8d2717bd81db45b2",
+    "10b71c02dc38409e0267cac963c2587b43674fdf7ccfb14a0ba70f387343761b",
+    "1140e1ba7c9f85c400dfaec55e81a792377cbb3b461585ffa1008b95c0403d1a",
+    "1582ab6e05dd132eb63082376e251f743f29b43d9b4a4fb8be2f116386fd5e78",
+    "1584bc1ae05342cefbaf544ac05afe1fbaf715faafd13842c0958a9969e8f555",
+    "164c2b7895cdde1fb24eea07fd105aaa3ea3291f19d529d0a0bd711991acc52b",
+    "1acde70f9db5a23ed9dc1474fa48604d4d5190d5cb09fa62f5eb815d64ea7ac9",
+    "219bb850463ed278c9e031e82c010e8b2ac71c110d67d90931a20de754c21623",
+    "27c1bb44c152cbb6b1186f19e54bf7f381e90d482dc442a492e539b8afe3e692",
+    "27e57110ed8e9a757c80b357a5f93ac95dc5effd66502c828d9a495b3a7e71a7",
+    "299dd89950fe328e09545b07fc95849fb299eab9f42653506302d686508fd7d7",
+    "2abf4085fc3b698439e63d6f901f400e307ac17857f4038cc8ec330a5b8f15ee",
+    "2ebd4f7d53b0c486da4512b7a4e29a21091de002127395f8cb39117ea3428ba2",
+    "2f6e50ab23a6d335c4dc545fdd42b7671f6dd427fad3df984a86e3e77fd4f4d8",
+    "31ea91a6c22808c0016568f02e8fb1ec5a801ab3b0ab40dda8107ff05db6145f",
+    "3707a159cdee839cdbfce09eee6dc9a58d96d9b5a15e293fd2d5b439f71aeaf9",
+    "38f26c1964a50eca2b6debfd72c605f1b7fb7fc77b463074ffffd892761cc5b9",
+    "3e4e4bd6116a5a991dfc576eeecf967ad13c1c14f83dc96c0d99e89e0a1230f2",
+    "3e7ba0d713a8753da49f1a37630dc4105108286fe9170ecc393db6f4db0721a2",
+    "3f7b18e17d7fb04cb5aabcaaa417c8f459e38a761349814b1cd89b00fe795a15",
+    "40c921b1fc662e6652a4489700495d608d11ee527866325c3f0e4a18ce748d0d",
+    "419e79b7976a7cab30ff18e55874250eaad3af95cf6c1cb403fd238d72f02753",
+    "44fec1608469d8fcf484eb33b954ca805d52a4c6e11c14311e6d759898428973",
+    "465fdc119d97209ff2757c9b0baa0589f9275af3ce90dc4687b695366dd7242c",
+    "477f48d86716fd50beeef05cfe47ee66e6dfd74e394042366cd895f8aaec5f92",
+    "4d2e036f9303e90236ba63b9e7359d0885b9d22ab5b2d3ec85b92585cc7a0b58",
+    "4d7d7bb2e815f14bbcee5edd9e4ab033842a3489ad40af8cde7c6fad4bc9e71e",
+    "4f526911fd95b50fd2f34b85a44229f2fac62f48b12ae8545873ddd737e130a5",
+    "504ff493a3ba456209908f60d2d9c4bcbe85827d7c353a519160f68e8a7232a0",
+    "50d134fcbb4c1541d62df123838d156721bbbf62ae02db94298470acdea49d95",
+    "5539c38feb1bf9131de9090ae8d616b81104029c1c3407864a710ff3372c9921",
+    "58f48d15bca0cf7b405c0e209d37de8e4812efe36a2d464d0fa5a860856479fc",
+    "597a2fcfb6efbb74873108f5d440b6290a64524e2318ea5bde9dac26cd91639d",
+    "5985e98518668b3bc5853203f20d67a76bd8323e7710d2e501e91f5a6a8cb1e8",
+    "5afc873e7ddc2105e2dbdedb45115addb12384d13176e0e3d336691a8cc8aae3",
+    "5f623e9f8e649ef0659b1f26620e90815594daa4ef917672645f6f3320560b7d",
+    "626930ed234fbfec22aa1ee729274e5620c442b80aa68f8d8bb2d461c01e24aa",
+    "674731df11bb74d2fca5050806df1357947d154473b6abc3ba196797dc1f257b",
+    "6ce38a1e9c1759e8f661dd061ce8e40d4a17193df7a54d73866f6e293bafb552",
+    "6e7a6ed4ce5f6dc91afc5b9c12141f4df1873fc3b3d8ae49548c7726c223c5d0",
+    "6f364328a7a7d73382cac52faad2991a2a6afa1fd2a5d92512ac5283b0199fd1",
+    "704be458574b9239360e11a230b7baca560276187aea3147e39679b6bdb6090f",
+    "72ff10a3e0faaa87e09ac4fc333ad37e0788dd4a669c0aec52e4ad05f032d2b5",
+    "780e6c1395476343dff351adbf86be828495d98480c0b05e2e13d83d9ad01bfc",
+    "7a561701a224a38f919201715b24c11e7e41e9b4dfc43c1a164ab4e7b7c4c349",
+    "7cae9575702c68ccadc7fc908cf7b31ede06a77877c05621ce3d676aec42c20d",
+    "8239ba2989ea5b4b84d2dc62e8f3408530a3fff8eea820e7f36ac56c951d5200",
+    "8548bb8a0465b5c9a390ab646d2de28a79d8c6f21ce6e88b8a2c3913c403e015",
+    "8565a868af9d8afdc0214f8e0efef39b775955c781ddb51aa20b85ec185abcb6",
+    "87b0a25a6d8ed75ed874dd0932fe142f5d70e7c5b7f33bcc30bdcc43fd2826cc",
+    "87c0cf9f880e84e4f595dce9bc3a4a69e4b63beb687936c762dba14f300b6137",
+    "8c634d74d88d6383ec820e98ed059e643115d9c2364214cbe6baa73bc079341a",
+    "9604d20c9f74f7fbc44b372fbae0c123e14cdec80c5d2a6d99e518581dcf8278",
+    "98fe19d04c696e5f8b9f15bbb7631cc2fa80e3067a3fac41205c61016e5c3be7",
+    "99d223ddec637154ee415127c43c8ea22e682826ee8d877158a91c3c41ecc4f3",
+    "9a058858b60718c37a0670c91eb32e0ee49f02c6056002545af536a056e8bf3e",
+    "9a9ac29c8d6fd542883f3bff1a3e0d19521a4daa34c2c992f99c28efcd24398c",
+    "a2ecaa0cfedee8083b3c94099f3f27578921b0ed7125cb1bcc2341f9427339bd",
+    "a45f19fc78efcfbde9e69dc72415bcf2a15af294884471ca489940aa37a3e2d9",
+    "a47967219622779980280b74b0b586e24bb5ac6bcc74949c1a7ce6619fd3bab2",
+    "a48e8167218d5dcdf9ae45a3e95f44ee44d4a6cb7ed96899a3c2cb4e9f57dc1e",
+    "a77d92e02d2f331e9edcfae90e0c855974b793679363f32ed005a6a7ccdb849a",
+    "aa85cdbbb2f7d31b7a731dcf157e8bae95f2040fb119fd2dfe640289abd8dd9e",
+    "b6802b0612491a9e382555ed234664199726b8023d00253b9bb54d82929bdc69",
+    "b93cd841f6ca4eb4ca5075402c1b9d9f7280a72063b8e9f7a9b354bf127db8ac",
+    "b9652bfda440713c72b57a8f91aa88534922c29bdbbcf1ca0634e5beee125608",
+    "bc66c240549dc2ba15e80b424ecfe641806ac9995d3f537d172a4d14a75c619c",
+    "bd0025449963d9a17a4c931c54835f1f8bb021594c133c775da8fdef3dab53e2",
+    "bdf56e1483089ad97617d6ce609d67b4319588345cb78e53dcb30a91fde5fdba",
+    "bfe16823fc81caa9f7046490aec2452a044b25afab8ba91f99feb550bd185e7c",
+    "c24c2603d6d5006af4c65b8c3f8beedb2810da3a4ca5ef524a39cc02cff83854",
+    "c391b174aa4ee9656778ffb304709f64f4d792f17d0fe8fbba6c8b321742446d",
+    "c652974f0057eefd393c2b494f7dda02da547953a22a1c459a4b99b9338fe8a2",
+    "c6f18c924af05993dc360450a71958eec9bfd2e8cad0ca89396db94c54b541c1",
+    "c7e50eb5014163e815723e0c9c83451f447ff82caf485d1cbd02fc474d02bfe7",
+    "c81f1e9188ed358f999107a01dcbecdd4e115ee308d3d1dedf9e235205a3f2a0",
+    "c9cbc75ad8ddf1fdd0518960274363997777e149e40df2eb97583534cfd2bb6d",
+    "caa59d1422646d3c20884dcdfd97c13f82917c25a20e071340c9eefb5a7f7856",
+    "d4932237ba135a915082ef14097ef884f8d188b4ce9299f9c4dbab4e5aaa4e5b",
+    "dc406ec2dd61cb95d777cc6d8fb91a8cbc0055a4ae6cd598608386c273de8279",
+    "e108bcbb6deb14f166dbf539f071f8dd96c258899ebad54aac1c313aed373e45",
+    "e1babde00fcf04199a75016ea5a7860b986a1d174cfc31987662acf9fac85968",
+    "e504e070482a6d8c150f545a4c2a949f038fd55f317d463071a855725d032438",
+    "e659e0450d5f63efd2793193c0b49a9c8d80a550145a04b72481cf930db66ffb",
+    "e792c4895d4f5b6877471a6a6ca10ca686d3b5a3ea6b375fbea2ad89c534f38c",
+    "eaa7fa7532027f049eda53e95028ee94cc08a274983b1482010fa0e7c0034562",
+    "ef6840bfd5895afb4599bbe07cec02e59b63142f79d2c06c47b91288de09f837",
+    "f186d85d1890d94294de722f3f3b08b038a504e4f41b315e710b00852a3e3daf",
+    "f5b3d28923e8e8faadf2253064b3e6bc5cfcf315a4175e0237c06099594f4acd",
+    "f62dd23a9d8af982621ab75139e6e5c775e1e9c3e877a1d072b72928c95dcbbe",
+    "f727b21ff0cba196d697659a3ffe1e1be08abf2ea93b632a40c8303095e156e7",
+    "f8dd9e8e99cd83e4865c14869deee9d22cd5d3b6f547f29627c8c6a077989b96",
+    "fbe46ccdaa4cff7b3caf78f0368c86b5afc68db4183501a2f97855fafe711736",
+    "fcb08fff6d93f8e27111d335472e9368fe6aa8c15adddb99cae4569e38db75c2",
+    "fcfe0e2ba1e5886557694aea9e6f31072f3965087bb3a107363e43b73ba151f3",
+    "fdb766b82f0b714f5ecb032c250a98d417083004a1479928613d64a1e88c4bef",
+})
+RETIRED_PATH_SHA256 = RETIRED_PLANNING_SHA256 | RETIRED_COVER_SHA256
+
 ALLOWED_DIFF = {
     PUBLICATION_CALLER_PATH,
     "index.html",
@@ -4986,7 +5066,7 @@ M1_RENAME_EXACT_SHA256 = {
     "tools/hum/fix_dialog_audience.py": "ebe88f05eb8cc8ee4ff7214e720e33ac1c4f2bdfcdc1d8f05876b7a868222f36",
     "tools/hum/lesson_floor_known_red.json": "2a3795e23fbd1d77bcd313ef2b60555ac1a716328ecc269625faf387ac12014f",
     "tools/humanities_resources/STATIC_CHECK_RESULTS.json": "d8512ae1801218656d880ae9cc2d54603633f074d1d5ad8dde52c35f95b5fae0",
-    "tools/humanities_resources/browser_checks.cjs": "3cd28955bac641364275700c1021dd901691b14ed66dc2a678a79b2787ea677f",
+    "tools/humanities_resources/browser_checks.cjs": "dd09c9b640099c1e97fd22150a6ef7781961563a119d45804022883bb8393795",
     "tools/launch_resources/W4L1_ACCEPTANCE.json": "f76b26e3cccb5926665c0ad43cfc9de43434b12ce2fd2d35afb98dbad437fe0e",
     "tools/launch_resources/author_w4l1.py": "a4c97b467aa101320099ffb00605ab5e71d8c2895a6e4c8c8f79a494e0de9b9f",
     "tools/launch_resources/author_w4l1_natives.py": "62dd0ef2244c9833cbc63e1a865878ea854b3b4f194710f408c12641cd417a38",
@@ -5033,8 +5113,10 @@ WA3_EXACT_SHA256 = {
 # ties the committed sitemap to the derivation.
 # Public words fix, 29 Nov 2026 (ruling thread, owner's word 21:10): sitemap re-pinned after the lines for one
 # noindexed cover folder and one noindexed kitchen timetable page were removed; no other URL changed. Reviewed page pins for that fix moved to their new digests.
+# 21 Dec 2026 (ruling thread, re-check item 1): re-pinned after the one line of the retired Autumn 1 cover pack was
+# removed; no other URL changed (build_sitemap.py --check already differed on main before this change).
 SITEMAP_LINKS_EXACT_SHA256 = {
-    "sitemap.xml": "af492dd77687e975670c484579543aceb32e4a3c1792c7d55f07fc373aac563a",
+    "sitemap.xml": "65abb5b67e5dd8fa4167307bbd57e4d7aa82fe85264bb0fb71b4869fdbb8a030",
     "tools/catalogue/build_sitemap.py": "9ec82b2dac4cef9b1e2ad46cb3c2ead04258865d1671c44be018ee78b0b2e198"
 }
 
@@ -5506,7 +5588,7 @@ def planning_changes(rows: list[tuple[str, str]], kind: str) -> tuple[set[str], 
     removed, restored = set(), set()
     if kind == "lessons":
         for status, rel in rows:
-            if hashlib.sha256(rel.encode("utf-8")).hexdigest() in RETIRED_PLANNING_SHA256:
+            if hashlib.sha256(rel.encode("utf-8")).hexdigest() in RETIRED_PATH_SHA256:
                 (removed if status == "D" else restored).add(rel)
     return removed, restored
 

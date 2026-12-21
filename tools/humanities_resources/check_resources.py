@@ -6,6 +6,7 @@ from pathlib import Path
 from urllib.parse import urlsplit, unquote
 import argparse
 import copy
+import shutil
 import hashlib
 import json
 import zipfile
@@ -66,8 +67,71 @@ def document_contract(document, content):
     assert document.xpath('//*[@id="stage-6"]/ol/li/text()') == content['task'], 'Reviewed pupil tasks'
 
 
+RETIREMENT = HERE / 'RETIRED.json'
+
+
+def cover_paths(content, downloads):
+    """Every path the cover pack installed: 25 pages, its index, style, script and 69 downloads."""
+    return ({(DEST / (c['id'] + '.html')).as_posix() for c in content}
+            | {(DEST / name).as_posix() for name in ('index.html', 'resource.css', 'resource.js')}
+            | {d['path'] for d in downloads['dependencies']})
+
+
+def retired_absent(root, paths):
+    """RULING 21 Dec 2026 (option C): no retired path, and not the folder itself, may remain."""
+    for rel in sorted(paths):
+        file = root / rel
+        assert not file.exists() and not file.is_symlink(), 'Retired cover path is still present (path SHA-256 ' + digest(rel.encode()) + ')'
+    assert not (root / DEST).exists(), 'Retired cover folder is still present'
+
+
+def retired_check(root, reference, content, records, downloads):
+    record = json.loads(RETIREMENT.read_text())
+    rows = record['retired']
+    keys = {row['pathSha256'] for row in rows}
+    paths = cover_paths(content, downloads)
+    assert record['retiredPaths'] == len(rows) == len(keys) == len(paths) == 97, 'The retirement must list the 97 cover paths'
+    assert {digest(rel.encode()) for rel in paths} == keys, 'The retirement record and the cover manifests must name the same paths'
+    retired_absent(root, paths)
+    # The 30 Autumn 1 lessons the pack sat beside are still checked byte for byte.
+    all_routes = [r for record in records.values() for r in record['existing_routes']]
+    assert len(all_routes) == 30 and len({r['path'] for r in all_routes}) == 30
+    for route in all_routes:
+        file = reference / route['path']
+        assert file.is_file() and digest(file.read_bytes()) == route['sha256'], 'Existing lesson preservation: ' + route['path']
+    # Red proofs: a restored page, a restored download and a left-behind folder each fail.
+    import tempfile
+    controls = {}
+    page = sorted(p for p in paths if p.endswith('.html'))[0]
+    download = sorted(d['path'] for d in downloads['dependencies'])[0]
+    with tempfile.TemporaryDirectory(prefix='humanities-retired-') as temp:
+        fixture = Path(temp)
+        controls['retired-tree-absent'] = True
+        retired_absent(fixture, paths)
+        for name, planted in (('restored-page', page), ('restored-download', download), ('left-behind-folder', None)):
+            target = fixture / (planted or DEST.as_posix())
+            if planted:
+                target.parent.mkdir(parents=True, exist_ok=True); target.write_bytes(b'restored')
+            else:
+                target.mkdir(parents=True, exist_ok=True)
+            try:
+                retired_absent(fixture, paths)
+                controls[name] = False
+            except AssertionError:
+                controls[name] = True
+            shutil.rmtree(fixture / DEST.parts[0])
+    assert all(controls.values()), 'A planted defect escaped the checker'
+    return {'result': 'PASS', 'retired': True, 'scope': 'Retired by ruling: the cover paths are absent and the 30 existing lessons are unchanged. No page, download or print claim.', 'pages': [], 'native_downloads': 0, 'pathway_archives': 0, 'retired_paths': len(paths), 'existing_routes_preserved': 30, 'additional_coverage_claimed': 0, 'controls': controls}
+
+
 def check(root, reference):
     root, reference = root.resolve(), reference.resolve()
+    if RETIREMENT.is_file():
+        content = json.loads((HERE / 'CONTENT.json').read_bytes())
+        manifest = json.loads((HERE / 'SOURCE_MANIFEST.json').read_text())
+        downloads = json.loads((HERE / 'DOWNLOAD_MANIFEST.json').read_text())
+        assert digest((HERE / 'CONTENT.json').read_bytes()) == manifest['content_sha256'], 'Final reviewed content changed'
+        return retired_check(root, reference, content, {r['id']: r for r in manifest['records']}, downloads)
     content_bytes = (HERE / 'CONTENT.json').read_bytes()
     content = json.loads(content_bytes)
     manifest = json.loads((HERE / 'SOURCE_MANIFEST.json').read_text())
