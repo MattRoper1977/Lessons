@@ -1887,6 +1887,14 @@ def transaction_controls(root, name, proposed_pins=None):
     files = owned_members(name, files, owners)
     if not files:
         return []
+    # Keep all historical member and sabotage checks. Only the current checksum
+    # bytes supersede the prior admission, which must match the reviewed parent.
+    manifest_id, _, prior, current, size = PRIVACY_MANIFEST
+    for rel, record in files.items():
+        if hashlib.sha256(rel.encode()).hexdigest() == manifest_id:
+            if record.get('afterSha256') != prior:
+                raise ValueError('privacy manifest has an unexpected preceding admission')
+            files[rel] = dict(record, afterSha256=current, bytes=size)
     digest = memo_digest()
     errors_for = lambda *a: replacement_errors(name, files, *a, owners=owners, digest=digest)
     pins = pin_map(root) if proposed_pins is None else proposed_pins
@@ -2093,6 +2101,119 @@ def transaction_errors(root, relevant, base, pins, transactions=None, repo=None)
     return errors
 
 
+# Exact privacy correction. The reviewed tuple contains no names or lesson paths.
+# Old and new path SHA-256, old Git blob, old and new SHA-256, new byte count.
+PRIVACY_MANIFEST = ('7d071679fd4056503325e6b6b1b324415d6a182d3e2a943292bc7ff6e167a18b', 'aab3128194d36a06409d820eba4b69e5d527de5f', '7f09a5695b695126dff977e96d0d91b5d905937858cfc6f9cf238daf6471fcc3', 'a0f4c1808c5cf97f9c42f41643a930bab2ef45490a9996c8571c5941eee71b39', 24563)
+PRIVACY_REPLACEMENTS = (
+    ('02653ffe1aee2b7389860abbb5664c12bdc207a9b174c18750502d5135023de6', '02653ffe1aee2b7389860abbb5664c12bdc207a9b174c18750502d5135023de6', '64f9838c4c26ce32233e8b12e3656879ffa8e133', 'e7ff7cecafe5716ef01f5e229bea69d1bc52134a0432da91eae4de3799cb52f6', '71a8c1ea763276460df31bf6cb7ec45358d9055205db58eb064251a752031310', 112996),
+    ('18ed4f253b8cddd2d473533087d6c7ea1945094f7363464496c8b6de685bbfd6', '18ed4f253b8cddd2d473533087d6c7ea1945094f7363464496c8b6de685bbfd6', 'bdbf61bc38a2f4e654faf85e129b18766b211773', '2e4fca99d2a0858fc9bb1726e06b9c72ceb997a0c33046a968f72405f38cf6b6', '54b70251bd2da2036cf1893760ce47202a4d816b0b73d99c7c166551612a9344', 74995),
+    ('254057ae44dc95205861564e17a79f43222fc65f5361edd8204219b8f55baa70', '254057ae44dc95205861564e17a79f43222fc65f5361edd8204219b8f55baa70', 'be989566fec25b6bee9f4890b1de4489f3d398f0', '72259decc5cb72726fd63678ce1e9fb74f0c4bb2da4102a395e7a3c67ee79757', 'ef57de1400a162a050df6d99a0eecb4fc05d0e5459d667245cb7a5950b33e72b', 86555),
+    ('2603b17e7bb85bceee55b918e3eab82f04c7d8fde6bee41885c52698dfa9338c', '9fcc0a08fec8ff3c0955e58a5c322c1a64e9c6177cc97e0dc2750bcd34b4851c', '08df0abf76dc9cf6a984308a755e2c7acc958b38', 'e673e05808e18d9f27bef969d55ae2660713ac95280345894d007f162d969723', '06343a00133e540fe965452a7584f917cd5381244ab3d0b8b8f554fad52a7c72', 38927),
+    ('4fe8eac3144f9a817049238085147c46d429650fbeeeb1084504988111e92ac4', '48ca5f162999abc889e4b259e03fa9d6bf7ec6cea2664b0c50021b36878f60ea', 'ccc08765891cdca4ed8bcf86de229e867cf1d600', '3d865d1b5e4575f7fb486641a1e22de573595ae91e2a11bbd4c3418ca23fa0cf', 'ee73560e5db217cbb9b2fa251055ff2d459bc4a718e49b6995bd4ca0361e7d02', 100773),
+    ('702e17e68cede6ff18d5901eda5e876f9dbd39ecfc919293631b2fdbf90988e7', '7d79a6a8b4cda88fb25a9551c1f4c180371efc01093f4bd3a491e97d2aee7c32', '80a7b14faf387ec559ad0cb36b3f9c891b30bcd0', '4e7cc35e7cfbe1bf9ccebd4f7d87d6bcb00228b80a51892f268fd87f7cc2b906', 'ca6d161ea11bd57c6e07eb10380650eea0f8145eb84bfd32d2d6b193a9ffef36', 202668),
+    ('7884ec2e3306c07fb808c4e03689df4b4ebf4cfbbab172c07fb183b339a582cc', '7884ec2e3306c07fb808c4e03689df4b4ebf4cfbbab172c07fb183b339a582cc', 'dcbab5e5015df6e7a824a003a3757ab0e9b4f418', 'd1988ae648f16a139362da3ada5fc980ffc904574deebd12091db2cb40e44367', '92656292f26b6506b31bd8a3932d123dd6c25a1cee97b237738381ef0afc8316', 95579),
+    ('7897101d67969aed8dae5e1630be7cfe693750ae3d5e11bb3e4ebfaaeb490c82', '7897101d67969aed8dae5e1630be7cfe693750ae3d5e11bb3e4ebfaaeb490c82', 'd2336c1f17e43814929b55c079a702a90a6ca60d', '74e27099300bca3b43e284a4f2633a943a7a0fc01a1f6ff4b7441aa647b7de06', 'e056700f00266f4ee19994fb93e8b753cabc94c0a8dec182823a6c37541a9502', 54503),
+    ('94dfedcfc67e9d9a0cb47ca227ccdf4a737ad005e10bf17136933e8753b5f34a', '94dfedcfc67e9d9a0cb47ca227ccdf4a737ad005e10bf17136933e8753b5f34a', 'dfa57a28d82a0337cd464b0e254b2f0557d933dc', '6abf45be529dfebf7e28c5c49218afb253367957167e41c9304af056f396ebe1', '063074ca33cd0d5e27c80a1b5bd840b0c20f0c42c4af0080bfba0353a2d4e861', 339777),
+    ('9aecd78b7e32b090ea459536330f468a534be192d5157c43538a8ab18e48d250', '52e0c247e17cbcbb74319d220a4ed4fd6f3823bf9656875912cb480bc8aa6473', 'baa4f9d176bc22453f8ead05388728398b920502', 'ddf1e948c88d1081929344873347c3679c5f10adbf90a3f4698c3a771070ef34', 'c42150a850c617fa51cafe830063848205456b2caa08cbfaa45bb2a179f38906', 191545),
+    ('9bc2dd1933ecbf3053fb806bc083be3309751b5b59f0579aadb81e05ba28e62d', '232336e8cfb9e99ede9c94439389f4a1a20ecb2be3729276d53ef1b73ca2072d', 'f40539e39c3307734d08feafc92f2f73cedbb398', 'b7511731d34da708445b7748ea5f4d7a7304b8919d8d76321f81fc1e08b84dbc', 'de3245a01a0498ee609caa7896cda10192de6ee37a5a14d081af804c3a0e9efd', 38677),
+    ('9f3c5f4e16d01524188422c6468e9cbf00fba0a9d4653d8e15b43d0a1529eca3', '9f3c5f4e16d01524188422c6468e9cbf00fba0a9d4653d8e15b43d0a1529eca3', '0e4e4f1389658e6bc3efe0de23a30e52c098fa02', '59b1b3ac50108b629f5852c130e894e55de62d2a13ea4fc00d64766aeea05782', '2871924681593d3e7e37393ce72077f19652865cf0c0691e3d138d4853dfc64b', 60832),
+    ('a574c35713ab9a6029f4607fb9256bfb227e188a4c4ddfaacef7469c0c4fdd31', 'a574c35713ab9a6029f4607fb9256bfb227e188a4c4ddfaacef7469c0c4fdd31', '22a15e83c33d7fa6b6eb0dfee608e15a7c77234c', '3e987f6b96865381e1c03009e6cd99c0a9a94773755b8c8aa60a4db5193016a5', '8be77c9910ca220ffab318405de0cb18c368c71a7abd23c3793c0c91a5d8d794', 107993),
+    ('b4177352451de2f3f6b1bc7b7913183d1efc5a71c3e4d2ed36a97b945dd7f4ed', '3640b34fa6dcc437253ee7f3220b297fda0589d6ed6bec9f8156b7f86fec40ae', 'c67d96be678c3b25aa5c0f1bea8fa86d063d1b38', '1386da69964f1206d4da7e2a6e7776b2aed2dd5cc2cbf64d1f72442424081753', '3660550e55427c4b53c4405a6ecb1689be3137a7bb443ea3be884b5f66e1284b', 109620),
+    ('b739cdc6c183e834079c8c2e96c6be69562febd582e70eaaad230ebc3bd317e2', 'b739cdc6c183e834079c8c2e96c6be69562febd582e70eaaad230ebc3bd317e2', 'e2ddf4b297dfb96782769effe2acd29f9307af48', '0d5819927d0c5cecc97d333aae836d4afd7f011ea985277741f22e2b73f52aaa', 'a9052acecf72e337043f2e12fba1eee2b1521b305f1539780a89a5be26f7f9c5', 157188),
+    ('bb507baab02899cda207c9743178bd09e4d832451d910a2b1f3bf88dd7547b9d', 'bb507baab02899cda207c9743178bd09e4d832451d910a2b1f3bf88dd7547b9d', 'dda51fcfe99814ae639233f1d628537b26b6d2bf', 'e0d3d702d1efd24e266bd05fd32b1437b97b1a94e12ebdd16a1366fdc370a1f4', '019f7779eb8e16a4a5874644aaa7d6521449ca7db049be2dbfe67e6f759c1869', 92911),
+    ('c2796bd08c4a631568418bfecd25e9b6341e136e5c1b135a9cb9c7c5a5a2a525', 'c2796bd08c4a631568418bfecd25e9b6341e136e5c1b135a9cb9c7c5a5a2a525', '1034d44d8859279190d7c7a5a14237a51af9e1d8', '6d17d08e7e5c02653b1aaecc80c5b5cee627ff523da49fb207e4da2459590d10', '7380840de80c801688ce48630258e080fe039c2bf0ce3dbed69539390c4e9981', 120776),
+    ('c280b03cca3c2ef7a29bc81b3547a36e15ae4bcbd9ac122cc7efd9f0cb8cce97', 'c280b03cca3c2ef7a29bc81b3547a36e15ae4bcbd9ac122cc7efd9f0cb8cce97', 'f2f3f4a21fe4c0196aa5ddd5db29568411d8da92', '5d4aa79747345d86b16992fce3591ef854445809bf70f97c44c075d8ae9ed78c', '543dc9aa6b90afcf43119758ce53ee85328ee16fea639d30fdcb195aca3ccc3c', 61241),
+    ('c55ac4215a1f3134b70cb07522d88fbca367f5fd9a124018a52540c19eb876f0', 'c55ac4215a1f3134b70cb07522d88fbca367f5fd9a124018a52540c19eb876f0', 'ac66c286c256af1aa23eb504dfd0982b7c6af771', 'f719fc0973fb6c527e741b70e1804ab7bc662ed1ca64ef55c7aea8b57bdca7eb', '5833aa39db61fdaa2c8d8e3c4292d27e5a39e277c5b0d1cec0f323a6424c7ba8', 88812),
+    ('c9a40894bbfe6a40851435bccad27a74806b8ed94d3408077292a795381a8029', 'c9a40894bbfe6a40851435bccad27a74806b8ed94d3408077292a795381a8029', '17d6eec483351aa8c751ddd343acf504aaca9108', 'f3b790fb790254436e226097f6c899bf897a40d3739d5352179c0b3fa2ba7f65', 'fec165e36704f9859311a0b55e26d4ec45790aae5d7cc7b14e6026206a82095d', 6624120),
+    ('e053d7f666b761f54ab1a4523f9b846c2e2509cbdfed64e28e63762f4b0fa8d2', 'ee81a5be338c6458f0da7a217099f36fe4afc890822a2b41646b52f6bfba73eb', '2a30518f0fe33adf98a362186de6188eeb998747', '9cef11a24e8bbce53ede4c68c95932fb190b7835db7eda2a8747c7f027ed086b', '7d1847185490ff9e4a65cdfb0ec79db61dfb99d0b1b0ec855f7b47aa3f9a9621', 104215),
+    ('fbde637e2757871ad0f4efeff82fce79faeccd38f5ccaf63c3fb735b4aabf520', 'c2986e79b02d6b7e1855ff26aa388a582432d0bdf8033eb1329a9a7dcb8b8750', 'b5e56f74d316b92f60333530966cd9c7a371ff21', 'e334cdba3986d2e900d7f84070f3a52733a530e2029b2a57f62100a04bf9077e', '199541902bf567424dcdd84d9e8635c5f046a7245f92c4446f7cb0b83d1d4445', 123186),
+    ('fed1a11e36883fbc1436f93020f5f8c77c782f2e2c8bfb6ddafdc63141551c92', 'fed1a11e36883fbc1436f93020f5f8c77c782f2e2c8bfb6ddafdc63141551c92', '9f142985f8b72951e1b11e7726f1cc0801a089b5', '2d6c22b52d4010747be592fdb6922a91869f4e8242db77bd1dad8c265286109e', '2718f82fec26ef797925759cf8a252e349a9a8ba23ecf378c27d418351a1da11', 6073021),
+)
+
+
+def privacy_admission(root, relevant, base, pins):
+    """Validate the complete release before admitting its protected members.
+
+    The no-renames diff supplies both halves of each move. Three unchanged-path
+    replacements outside this fence are checked too but receive no permission.
+    All other paths still go through the existing clauses.
+    """
+    identity = lambda rel: hashlib.sha256(rel.encode('utf-8')).hexdigest()
+    old = {r[0] for r in PRIVACY_REPLACEMENTS}
+    new = {r[1] for r in PRIVACY_REPLACEMENTS}
+    manifest_id, manifest_blob, manifest_prior, manifest_after, manifest_size = PRIVACY_MANIFEST
+    members = old | new | {manifest_id}
+    selected = [(status, rel) for status, rel in relevant if identity(rel) in members]
+    if not selected or base is None:
+        return set()
+    if (len(PRIVACY_REPLACEMENTS) != 23 or len(old) != 23 or len(new) != 23
+            or len(old & new) != 15 or sum(r[0] == r[1] for r in PRIVACY_REPLACEMENTS) != 15):
+        raise ValueError('privacy correction proof is incomplete')
+    verifier = '_glv3/tools/verify_change_boundary.py'
+    if pins.get(verifier) != sha(root / verifier):
+        raise ValueError('privacy correction lacks a reviewed verifier pin')
+    comparison = subprocess.check_output(['git', 'merge-base', base, 'HEAD'], cwd=root).decode().strip()
+    raw = subprocess.check_output(['git', 'ls-tree', '-rz', comparison], cwd=root)
+    before = {}
+    for record in raw.split(b'\0'):
+        if not record:
+            continue
+        fields, name = record.split(b'\t', 1)
+        key = hashlib.sha256(name).hexdigest()
+        if key in members:
+            before[key] = (name.decode('utf-8'), *fields.decode().split())
+    if set(before) != old | {manifest_id}:
+        raise ValueError('privacy correction base members or destinations differ')
+    added = {identity(rel): rel for status, rel in selected if status == 'A'}
+    if set(added) != new - old:
+        raise ValueError('privacy correction requires exactly eight reviewed destinations')
+    manifest, mode, kind, actual = before[manifest_id]
+    if (mode, kind, actual) != ('100644', 'blob', manifest_blob):
+        raise ValueError('privacy manifest previous identity differs')
+    original = subprocess.check_output(['git', 'cat-file', 'blob', actual], cwd=root)
+    if hashlib.sha256(original).hexdigest() != manifest_prior:
+        raise ValueError('privacy manifest previous bytes differ')
+    lines = original.splitlines(keepends=True)
+    directory = PurePosixPath(manifest).parent
+    expected = [('M', manifest)]
+    for src, dst, blob, prior, digest, size in PRIVACY_REPLACEMENTS:
+        rel, mode, kind, actual = before[src]
+        if (mode, kind, actual) != ('100644', 'blob', blob):
+            raise ValueError('privacy correction previous blob or mode differs')
+        data = subprocess.check_output(['git', 'cat-file', 'blob', actual], cwd=root)
+        if hashlib.sha256(data).hexdigest() != prior:
+            raise ValueError('privacy correction previous bytes differ')
+        if src != dst:
+            if (root / rel).exists() or (root / rel).is_symlink() or rel in pins:
+                raise ValueError('retired privacy file or its pin remains')
+            # Exactly eight checksum lines may change, in place. No other list edits.
+            old_name = PurePosixPath(rel).relative_to(directory).as_posix()
+            new_name = PurePosixPath(added[dst]).relative_to(directory).as_posix()
+            item = (prior + '  ' + old_name + '\n').encode()
+            if lines.count(item) != 1:
+                raise ValueError('privacy manifest is missing the unique source row')
+            lines[lines.index(item)] = (digest + '  ' + new_name + '\n').encode()
+            expected.extend([('D', rel), ('A', added[dst])])
+            rel = added[dst]
+        elif protected(rel):
+            expected.append(('M', rel))
+        path = root / rel
+        if (path.is_symlink() or not path.is_file() or path.resolve() != root.resolve() / rel
+                or path.stat().st_mode & 0o111 or path.stat().st_size != size or sha(path) != digest):
+            raise ValueError('privacy correction replacement file, mode or bytes differ')
+        if (rel in pins or rel.startswith(LAND_A2_SCIENCE_TERMS)) and pins.get(rel) != digest:
+            raise ValueError('privacy correction catalogue pin differs')
+    checksum_file = root / manifest
+    if (checksum_file.is_symlink() or not checksum_file.is_file()
+            or checksum_file.resolve() != root.resolve() / manifest or checksum_file.stat().st_mode & 0o111
+            or checksum_file.stat().st_size != manifest_size or checksum_file.read_bytes() != b''.join(lines)
+            or sha(checksum_file) != manifest_after or pins.get(manifest) != manifest_after):
+        raise ValueError('privacy manifest must contain only the reviewed checksum replacements')
+    if len(expected) != 29 or sorted(selected) != sorted(expected):
+        raise ValueError('privacy correction requires all reviewed modifications and move pairs')
+    return {rel for _, rel in expected}
+
+
 def judge(root, changes, base=None):
     relevant = [(status, path) for status, path in changes if protected(path)]
     if not relevant:
@@ -2100,17 +2221,20 @@ def judge(root, changes, base=None):
     errors = []
     try:
         pins = pin_map(root)
+        admitted = privacy_admission(root, relevant, base, pins)
         # RULING ey 2: a ruled list and its START_HERE, admitted as one pair against the comparison
         # base, leave the declared-transaction step; every other change goes through it as before.
         ey2 = ey2_verdicts(root, relevant, base, pins)
         paired = {p for rel, why in ey2.items() if why is None for p in (rel, EY2_PAIRS[rel]['startHere'])}
-        errors = transaction_errors(root, [(s, p) for s, p in relevant if p not in paired], base, pins)
+        errors = transaction_errors(root, [(s, p) for s, p in relevant if p not in paired and p not in admitted], base, pins)
         if errors:
             return errors + ['ey 2 limb does not admit ' + rel + ': ' + why for rel, why in sorted(ey2.items()) if why]
         cover_paths = explicit_cover_paths(root)
         label_paths = public_label_paths(root, pins)
         for status, rel in relevant:
             governed = pack_manifest(root, pins, rel)
+            if rel in admitted:
+                continue
             if rel in paired:
                 # RULING ey 2: admitted above, the pair as one.
                 pass
