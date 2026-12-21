@@ -6298,6 +6298,9 @@ REVIEWED_PATHS += (
     'Assembly/KCSIE/emergency_kcsie_assembly (1).html',
 )
 
+# Keep the repaired fallback page under exact-byte review.
+REVIEWED_PATHS += ('BUILD_ASDAN/Autumn1_W1-W7_2026-27/START_HERE.html',)
+
 def pin(lessons: Path, apps: Path, *, check: bool) -> dict:
     gates = [lessons / GATE, apps / GATE]
     originals = [p.read_text("utf-8") for p in gates]
