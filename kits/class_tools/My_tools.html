@@ -39979,6 +39979,21 @@ initPaperworkSection();
           });
         } catch (e) { return false; }
       })();
+      // A linked file can now belong to another term even when its bytes or
+      // timestamp are unchanged. Never push over a refused version.
+      const refusedTerm = () => {
+        const msg = syncTermMessage();
+        if (manual && $('aaaCloudStatus')) $('aaaCloudStatus').textContent = msg;
+        if (readSyncState().reason !== 'term_mismatch') saveSyncState({ pending: true, reason: 'term_mismatch' });
+        return { pulled: false, reason: 'term_mismatch', msg };
+      };
+      if (syncTermMismatch(best.parsed)) return refusedTerm();
+      let checked;
+      if (best.parsed?.schema === 'mbm_encrypted_envelope_v1' && fromPush) {
+        checked = await unwrapSecurePayloadObject(best.parsed);
+        if (checked.ok && syncTermMismatch(checked.payload)) return refusedTerm();
+      }
+      if (!checked || checked.ok) {
       if (!manual) {
         if (rawSha === lastSyncContentSha && !canHealMissingInitials) return { pulled: false, reason: 'same_hash' };
         if (baselineMs > 0 && best.expMs > 0 && best.expMs <= baselineMs && !canHealMissingInitials) {
@@ -39988,7 +40003,8 @@ initPaperworkSection();
         return { pulled: false, reason: 'same_hash' };
       }
 
-      const unwrapped = await unwrapSecurePayloadObject(best.parsed);
+      }
+      const unwrapped = checked || await unwrapSecurePayloadObject(best.parsed);
       if (unwrapped.ok && /\\\//.test(best.txt) && !String(lastVerifiedSyncOrigin || '').startsWith('apk_')) {
         lastVerifiedSyncOrigin = 'apk_raw';
       }
@@ -40003,6 +40019,7 @@ initPaperworkSection();
         return { pulled: false, reason: unwrapped.needsPassphrase ? 'needs_passphrase' : 'unwrap_failed', msg: unwrapped.msg };
       }
 
+      if (syncTermMismatch(unwrapped.payload)) return refusedTerm();
       await saveRollingVaultSnapshot(false);
       suppressStorageAutoPushUntil = Date.now() + 3500;
       const statusTarget = manual && !fromPush ? ($('aaaCloudStatus') || $('syncStatus')) : null;
@@ -40034,7 +40051,7 @@ initPaperworkSection();
         try { pr = await pollLinkedSyncSources({ manual: false, fromPush: true }); } catch (e) { pr = { pulled: false, reason: 'unreadable' }; }
         if (pr && SYNC_READ_FAIL.has(pr.reason)) {
           saveSyncState({ pending: true, reason: pr.reason });
-          if (manual && $('aaaCloudStatus')) $('aaaCloudStatus').textContent = 'Nothing sent: the shared sync file could not be read first, so sending could overwrite the other device. Your changes are kept here and will go once it can be read.';
+          if (manual && $('aaaCloudStatus')) $('aaaCloudStatus').textContent = pr.msg || 'Nothing sent: the shared sync file could not be read first, so sending could overwrite the other device. Your changes are kept here and will go once it can be read.';
           return false;
         }
       }
@@ -40175,7 +40192,7 @@ initPaperworkSection();
     'mbm_owl_ui_v1', 'mbm_page_tour_done_v1', 'mbm_tour_seen_v1', 'mbm_local_ai_keys_v1'
   ]);
   const SYNC_STAMP_RE = /^(updatedAt|updated|ts|savedAt|modifiedAt|lastSeen|stamp|at|doneAt|exportedAt)$/i;
-  const SYNC_READ_FAIL = new Set(['apply_failed','unreadable', 'needs_passphrase', 'unwrap_failed', 'no_valid_file']);
+  const SYNC_READ_FAIL = new Set(['term_mismatch','apply_failed','unreadable', 'needs_passphrase', 'unwrap_failed', 'no_valid_file']);
   let syncPollCount = 0;
   let knownSyncEntry = null; // { handle, sourceName } found by a folder search, read directly after that
   function readSyncState(){
@@ -40292,6 +40309,11 @@ initPaperworkSection();
       box.append(all);
       return;
     }
+    if (st.reason === 'term_mismatch') {
+      box.append(el('strong', {}, 'Check both terms before syncing'));
+      box.append(el('p', { style: 'margin:4px 0' }, syncTermMessage()));
+      return;
+    }
     const why = { unreadable: 'this device could not open the shared sync file', needs_passphrase: 'the shared sync file needs your sync passphrase', unwrap_failed: 'the shared sync file could not be unlocked', no_valid_file: 'the shared sync file could not be read' }[st.reason] || 'the shared sync file was not checked yet';
     box.append(el('strong', {}, '⏳ Your changes are safe on this device and waiting to sync.'));
     box.append(el('p', { style: 'margin:4px 0 0' }, 'Nothing was sent because ' + why + '. Sending it now could overwrite the other device. It will go automatically once the file can be read.'));
@@ -40332,6 +40354,28 @@ initPaperworkSection();
     if (readPhoneSyncPref().auto) setTimeout(() => { pushPhoneSyncSnapshot(false); }, 300);
   }
   // Apply an incoming payload, then put back every field only this device changed since the last agreed state.
+  // Week keys repeat each term. Check both copies BEFORE any restore, including the
+  // second merge and the native bridge. Only the term switch can file local weeks.
+  function syncTermMismatch(payload) {
+    const live = payload?.schema === 'mbm_live_phone_sync_v1';
+    const backup = live ? payload.backup : payload;
+    if (backup?.schema !== 'mbm_my_tools_safe_backup_v1') return false;
+    const incoming = backup.data?.term;
+    const here = readTermConfig();
+    if (here.termCode !== termCfg.termCode || here.w1Monday !== termCfg.w1Monday) return true;
+    // Older safe backups with a first Monday but no code restore as Autumn 2.
+    const code = incoming?.termCode ?? (incoming?.w1Monday ? 'A2' : null);
+    if (live && payload.termCode != null && payload.termCode !== here.termCode) return true;
+    if (code != null && code !== here.termCode) return true;
+    if (incoming?.w1Monday && incoming.w1Monday !== here.w1Monday) return true;
+    return false;
+  }
+  function syncTermMessage() {
+    const here = readTermConfig();
+    return 'Sync paused. Check the term and first Monday on both devices. This device uses ' +
+      MBM_TERM_NAMES[here.termCode] + ' (' + here.w1Monday + '). Back up both devices, then use the term switch and a matching sync file. No marks were merged.';
+  }
+
   async function applyPhoneSyncPayloadSafely(payload, statusEl, commitExtras = null){
     if(payload?.schema==='mbm_live_phone_sync_v1'){
       if(!window.mbmSharedPhoneIO.allowed(payload)){
@@ -40457,6 +40501,10 @@ initPaperworkSection();
     }
     if (data.schema === 'mbm_encrypted_envelope_v1') {
       applyPhoneSyncRawText(JSON.stringify(data), statusEl);
+      return false;
+    }
+    if (syncTermMismatch(data)) {
+      if (statusEl) statusEl.textContent = syncTermMessage();
       return false;
     }
     const tsMs = obj => {
@@ -40925,8 +40973,8 @@ initPaperworkSection();
       liveSyncFileHandle = fh;
       try { await idbSet(HANDLE_STORE, LIVE_SYNC_FILE_HANDLE_KEY, fh); } catch (e) {}
       savePhoneSyncPref({ linkedFileName: fh.name || 'MY_TOOLS_LIVE_SYNC.json' });
-      await pollLinkedSyncSources({ manual: true });
-      await pushPhoneSyncSnapshot(true);
+      const pull = await pollLinkedSyncSources({ manual: true });
+      if (SYNC_READ_FAIL.has(pull?.reason) || !await pushPhoneSyncSnapshot(true)) return;
       if ($('aaaCloudStatus')) {
         $('aaaCloudStatus').textContent = '✓ Linked "' + fh.name + '" for automatic two-way sync across My tools & sibling classroom tools!';
       }
@@ -41475,6 +41523,10 @@ initPaperworkSection();
         }
       }
       const pullRes = await pollLinkedSyncSources({ manual: true });
+      if (SYNC_READ_FAIL.has(pullRes?.reason)) {
+        if (typeof showToast === 'function') showToast(pullRes.msg || 'Sync paused. Check the shared file.');
+        return;
+      }
       await pushPhoneSyncSnapshot(false);
       if (bar) bar.hidden = true;
       renderPhoneSyncStatus();
