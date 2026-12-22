@@ -848,7 +848,7 @@ CATALOGUE_PINS = {
         "LIVETEACH_RESIDUE.md": "5a18069638e4bbfb6a4da111f68e4ac3a17f5de4c8aead731d718f794d89e400",
         "404.html": "08abbae83ea2e304b14ff8470651fb75de7f5c0edd2a6364ad739afcffaac53c",
         "Build/README.txt": "84aa743004ececee3d3e9aedc295f0afc0f686124dd1b2f2f422b38c7b282a61",
-        "Games/Cup_Final.html": "ba96143c03cde6a4b6c0e54b7e0b478877fde1070ef03051c7965c5dc6d1aa68",
+        "Games/Cup_Final.html": "c9598c633cfe7b51710aec6097acc277a7a777810faf3b01391cf8fce5f4c727",
         "Grow/README.txt": "9c2c46c4ebfb56c1ae99c7c20ee2bb73a623a3525c8f3daedf718599b7e7cfc6",
         "HANDOVER.md": "b2e4979f17db2ac9dcf2ed8eeb3461ffbdba19ad8713a40b33388132c18381ce",
         "Humanities/BUILD_Scheme_of_Work.html": "87769767e53a21544429d0b5ab7717f7f2cc30edd8a8e077af02c100e9cf1d98",
@@ -4191,9 +4191,9 @@ CATALOGUE_PINS = {
         "Games/WorldCup_v3_MatchDirector.html": "8a35d72c00b255d309b034533c33356a8bcf9f1c51d6cbe17672f080edb3c528",
         "Games/WorldCup_v5_Showdown.html": "f4ab26c52e9c831b3fad8c4927c3ea7821e5dcd5a6e8438dcb020f25797d6159",
         "Games/voxelcraft.html": "2146cd3b20da15d007978c99d9a04138d003fec6ad06f893016e17ae27658941",
-        "Games/Match_Director.html": "cf114ae9313c06c4b555fcfff4a49e2fc919dafbbde5a1c34f9474889ca28f74",
-        "Games/Cup_Showdown.html": "07796c9e918a214234cee74fdddc15449097f881a7816b144f874b730570bed0",
-        "Games/Block_Builder.html": "6241089e5c0f2071faa3729323edad42183144943468a8c8e0a67bad563fc409",
+        "Games/Match_Director.html": "c24e9058e43725c2061778d303695ff7af05bdc66ae39c2f020f655f23e3b2ea",
+        "Games/Cup_Showdown.html": "bc52cbeba73285d0cd8093cc12005286afbd372c8de52efb4fce94b506b1cf69",
+        "Games/Block_Builder.html": "6d20f0842726291702abd020fd34f3b0c68f279104ac1d7c68f34e6523295bb0",
         "5_6 Local Choice/index.html": "5fd8687fe8f818e28405120b1e633bfaedfa6c2a3652a1238dbaa42def833c00",
         "tools/verify_games_offline_runtime.mjs": "0a728df9507068bb93ca4e0fccf7ac481b317e8f6ea67ee4216b3ca501349cb6",
         "tools/verify_playable.mjs": "92be84f1cae169a53a688c6322e02202d226b2f1c6c6661cf24c8549fed95f9e",
@@ -4263,7 +4263,27 @@ CATALOGUE_PINS = {
         "Art/Build/CREATIVE_ARTS_A2_W04/Public/ART_BUILD_A2_W04_P2_Classroom.html": "0616c6eb509f1b15f1ebd47dd9f2ee480dac516603ecc71c3bc7c951d8ed8a66",
         "Art/Grow/CREATIVE_ARTS_A2_W04/Public/ART_GROW_A2_W04_P2_Classroom.html": "1c137fcd0071b826a202696cc9bd9b215ae15add0996804096c193d74c00f438",
         "Science/Grow/Autumn_2_2026-27/GROW_SCI_A2_W04/GROW_SCI_A2_W04_P1_Classroom.html": "8eaed0db2ee8634b6a87eacbe3e1e7c25d46866fcb64ea72a442be9dad4ecf99",
-        "BUILD_ASDAN/Autumn1_W1-W7_2026-27/START_HERE.html": "e13aae4b9cf11dc06b00fee3908f9ac23fd72444e1349035b6f72edcd44abc02"
+        "BUILD_ASDAN/Autumn1_W1-W7_2026-27/START_HERE.html": "e13aae4b9cf11dc06b00fee3908f9ac23fd72444e1349035b6f72edcd44abc02",
+        # PLAY GAMES CHECK (22 Dec 2026, owner ask 21 and 22 Dec): every Play game was played start to finish and the faults
+        # found were fixed in place. Four of the twenty changed files were already pinned and are re-cut above. These
+        # sixteen were published but never pinned; each is admitted by its own reviewed bytes, the same sixteen named in
+        # REVIEWED_PATHS of tools/catalogue/pin_catalogue_contract.py. Digests taken from the files, never typed.
+        "Games/Axiom_Shift.html": "1388495d512c15e33f882c2dfb09e2cf3ddaf3f737cc45d21171c5e58fe8d03c",
+        "Games/Charcoal.html": "cd3af7488c213e16e228e5d88cdf6606253d39fa7e70e16ec667a932032cbb72",
+        "Games/Glitch_Clash.html": "bce3594e26ce80dbb2acad67d7362725cfc7f882a4d4b13f2d32eb40aef350cb",
+        "Games/KidsVsStaff_Showdown (3).html": "072199679ee41ced7b1c0d6dea64a557e2b85cbc56d4fcdea6fbcda5fa4f22ff",
+        "Games/Lumins.html": "cd41067c2c6c56ed95e14b4da13af293692729c8a4e6dc10ea186914b71c0fb7",
+        "Games/Marble.html": "b0da6e2da43964efcd23013d69f4e0359057eadaeb11a829766edd453331026f",
+        "Games/Neon_Garden.html": "db6f31ee8e0b24f055ad05e6df0b1e7653492185e54a3c5581025b16558fd52d",
+        "Games/Neon_Siege.html": "e0ac9b058265c9746bf1fb31928ffbc886cceb44a0daaf6fa9ca4699f4a67fcb",
+        "Games/Orbital.html": "d755eeecf922063185ac39dad4fa7606e7d122de7ded911a886e37d937695dd4",
+        "Games/Prism.html": "2963e670def888de1c24c8b245252911a5b843d464b06968c724a16fd9583bc4",
+        "Games/Slipstream.html": "82c8f242d1e6fe1c6bb0401d5352628041a6dda986b97d61beb728d7d006d4ad",
+        "Games/Slipstream_GP.html": "6ecf0e44076ce9ac8849b1b81547b72ebcbdc68c93a0a2240a74055965c40600",
+        "Games/The_Last_Lighthouse_v1_1_The_Archipelago_Update_FINAL.html": "3aa3432602224a6c61e753734b9894e3bbd1d66b5568c6e8d268f93b153064a5",
+        "Games/Trekkers_Trail_Runner_Tees_Coast.html": "03c8dd04ddfdc1180fce6d041e2f5ba914f6ec0370ac90585d4d1c56037eb3a6",
+        "Games/Vortex.html": "e585211b0ecf50ad03bbc1303f363f0bb7b281e8903b5428e46e5f99458845c1",
+        "Games/Wrecking_Crew.html": "84e8c7a3a033d9bf6ca4669a304d4f44078535a364609cf6b3e2ce9fee6a2d6b"
     }
 }
 # END REVIEWED CATALOGUE PINS
