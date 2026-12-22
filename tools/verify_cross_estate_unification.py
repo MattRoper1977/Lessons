@@ -4265,9 +4265,11 @@ CATALOGUE_PINS = {
         "Science/Grow/Autumn_2_2026-27/GROW_SCI_A2_W04/GROW_SCI_A2_W04_P1_Classroom.html": "8eaed0db2ee8634b6a87eacbe3e1e7c25d46866fcb64ea72a442be9dad4ecf99",
         "BUILD_ASDAN/Autumn1_W1-W7_2026-27/START_HERE.html": "e13aae4b9cf11dc06b00fee3908f9ac23fd72444e1349035b6f72edcd44abc02",
         # PLAY GAMES CHECK (22 Dec 2026, owner ask 21 and 22 Dec): every Play game was played start to finish and the faults
-        # found were fixed in place. Four of the twenty changed files were already pinned and are re-cut above. These
-        # sixteen were published but never pinned; each is admitted by its own reviewed bytes, the same sixteen named in
+        # found were fixed in place. Four of the nineteen changed games were already pinned and are re-cut above. These
+        # fifteen were published but never pinned, and the Glitch receiver check now names its runner; each is admitted by
+        # its own reviewed bytes, the same sixteen named in
         # REVIEWED_PATHS of tools/catalogue/pin_catalogue_contract.py. Digests taken from the files, never typed.
+        ".github/workflows/hc3-glitch-handoff.yml": "e51493c48033e094ce39c60a17589a5fe8792051f1e8e8db979d0569ab8356c6",
         "Games/Axiom_Shift.html": "1388495d512c15e33f882c2dfb09e2cf3ddaf3f737cc45d21171c5e58fe8d03c",
         "Games/Charcoal.html": "cd3af7488c213e16e228e5d88cdf6606253d39fa7e70e16ec667a932032cbb72",
         "Games/Glitch_Clash.html": "bce3594e26ce80dbb2acad67d7362725cfc7f882a4d4b13f2d32eb40aef350cb",

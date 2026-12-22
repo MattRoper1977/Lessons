@@ -6310,9 +6310,10 @@ REVIEWED_PATHS += (
 
 
 # PLAY GAMES CHECK (22 Dec 2026, owner ask 21 and 22 Dec): every Play game was played start to finish and the
-# faults found were fixed in place. Same paths. The sixteen below were published but never pinned; each is
-# admitted here by its own reviewed bytes.
+# faults found were fixed in place. Same paths. The fifteen games below were published but never pinned, and
+# the Glitch receiver check now names its runner; each is admitted here by its own reviewed bytes.
 REVIEWED_PATHS += (
+    '.github/workflows/hc3-glitch-handoff.yml',
     'Games/Axiom_Shift.html',
     'Games/Charcoal.html',
     'Games/Glitch_Clash.html',
