@@ -40,9 +40,11 @@ never copied), added 21 Dec 2026 on the ruling of that day:
   C  STAFF_COVER_NAME: a staff member's name. Two sources, either one
      is enough: (a) the hygiene gate's "<Name>_Cover" folder pattern on any
      path segment; (b) a word in the hashed staff key list
-     tools/download_metadata/staff_name_keys.txt (the same FNV-1a two-base
-     16-hex key as the public words list; the names are never written
-     down). (b) is checked on every folder and file name of ANY added or
+     MBM_STAFF_NAME_KEYS, an Actions secret held by the owner (the same
+     FNV-1a two-base 16-hex key as the public words list; neither the
+     names nor their keys are in the repository since 22 Dec 2026, because
+     an unsalted key of a single first name can be reversed by trying
+     names). The gate fails closed when the secret is missing. (b) is checked on every folder and file name of ANY added or
      changed file (any case, so "START_HERE_<name>_..." and "<name>-hub"
      are caught), on every metadata value (Office docProps, PDF Info and
      XMP) and on the file text including PDF text, where the word must
@@ -84,7 +86,8 @@ ROOT = Path(__file__).resolve().parent.parent
 LEAK_SCAN = ROOT / 'tools' / 'export_clean' / 'pack_leak_scan.py'
 WORDS_JS = ROOT / 'assets' / 'catalogue' / 'public-words.js'
 GENERATORS = ROOT / 'tools' / 'download_metadata' / 'generators.txt'
-STAFF_KEYS = ROOT / 'tools' / 'download_metadata' / 'staff_name_keys.txt'
+# The staff key list lives in an Actions secret, never in the tree (ruling 22 Dec 2026).
+STAFF_KEYS_ENV = 'MBM_STAFF_NAME_KEYS'
 START, END = '/*MBM-PUBLIC-WORDS-RULES*/', '/*END-MBM-PUBLIC-WORDS-RULES*/'
 OFFICE = ('.docx', '.xlsx', '.pptx')
 CHECKED = OFFICE + ('.pdf', '.txt')
@@ -125,17 +128,21 @@ def load_keys(js_path=WORDS_JS):
     return set(names)
 
 
-def load_staff_keys(path=STAFF_KEYS):
+def load_staff_keys(env=None):
+    """The staff keys from the MBM_STAFF_NAME_KEYS secret: 16-hex keys separated by
+    spaces, commas or new lines ('#' starts a comment). Fails closed: no secret, an
+    empty one or a malformed key stops the gate rather than letting it see nothing."""
+    raw = (os.environ if env is None else env).get(STAFF_KEYS_ENV, '')
     keys = set()
-    for line in Path(path).read_text(encoding='utf-8').splitlines():
-        line = line.split('#', 1)[0].strip()
-        if not line:
-            continue
-        if not re.fullmatch(r'[0-9a-f]{16}', line):
-            raise RuntimeError('staff name key malformed')
-        keys.add(line)
+    for line in raw.splitlines():
+        for word in re.split(r'[\s,]+', line.split('#', 1)[0]):
+            if not word:
+                continue
+            if not re.fullmatch(r'[0-9a-f]{16}', word):
+                raise RuntimeError('staff name key malformed')
+            keys.add(word)
     if not keys:
-        raise RuntimeError('staff name keys missing')
+        raise RuntimeError('staff name keys missing: the ' + STAFF_KEYS_ENV + ' secret is not set')
     return keys
 
 
@@ -155,7 +162,7 @@ def staff_hits(text, staff, capital=False):
     return n_hits
 
 
-def load_house_rules(path=LEAK_SCAN, staff_path=STAFF_KEYS):
+def load_house_rules(path=LEAK_SCAN):
     """The C, T and L patterns, imported from the publish hygiene gate."""
     import importlib.util
     spec = importlib.util.spec_from_file_location('mbm_pack_leak_scan', str(path))
@@ -172,7 +179,7 @@ def load_house_rules(path=LEAK_SCAN, staff_path=STAFF_KEYS):
                       ('BLANK_TEMPLATE_SLOT', mod.BLANK_SLOT_RE), ('GIT_COMMIT_SHA', mod.GIT_SHA_RE),
                       ('DRAFT_QA_STATUS', mod.UNCONFIRMED_RE)],
         'skip_dirs': {d.lower() for d in mod.SKIP_DIRS},
-        'staff': load_staff_keys(staff_path),
+        'staff': load_staff_keys(),
     }
 
 
@@ -616,6 +623,22 @@ def self_test():
     ok = len(real_staff) >= 1 and key([staff]) not in real_staff
     bad += not ok
     print(('ok   ' if ok else 'FAIL ') + 'staff key list loads (%d keys)' % len(real_staff))
+    # Fail closed (ruling 22 Dec 2026): no secret, an empty one or a malformed key refuses.
+    for label, env in (('a missing', {}), ('an empty', {STAFF_KEYS_ENV: ' \n# only a comment\n'}),
+                       ('a malformed', {STAFF_KEYS_ENV: '0123456789abcd'})):
+        try:
+            load_staff_keys(env)
+            ok = False
+        except RuntimeError:
+            ok = True
+        bad += not ok
+        print(('ok   ' if ok else 'FAIL ') + '%s staff key secret stops the gate' % label)
+    ok = load_staff_keys({STAFF_KEYS_ENV: '0123456789abcdef, fedcba9876543210\n# note'}) == {'0123456789abcdef', 'fedcba9876543210'}
+    bad += not ok
+    print(('ok   ' if ok else 'FAIL ') + 'the secret reads keys split by commas, spaces and lines')
+    ok = not (ROOT / 'tools' / 'download_metadata' / 'staff_name_keys.txt').exists()
+    bad += not ok
+    print(('ok   ' if ok else 'FAIL ') + 'no staff key file is kept in the tree')
     ok = len(real) >= 10
     bad += not ok
     print(('ok   ' if ok else 'FAIL ') + 'hashed list loads (%d keys)' % len(real))

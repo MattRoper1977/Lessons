@@ -5548,12 +5548,17 @@ def lundyloop_ci_errors(root: Path, kind: str) -> list[str]:
             if not (root / rel).is_file() or digest(root / rel) != expected]
 
 
+# 22 Dec 2026 (ruling thread): the staff name key list leaves the tree for an owner-held Actions secret
+# (MBM_STAFF_NAME_KEYS); its deletion is admitted by path SHA-256 like the Planning retirement.
+RETIRED_STAFF_KEYS_SHA256 = frozenset({"7a009b7e6bebb8012b3a96799d4efe8cdf7bb803c02163e16423f524100b2608"})
+
+
 def planning_changes(rows: list[tuple[str, str]], kind: str) -> tuple[set[str], set[str]]:
     """Return reviewed deletions and attempts to put a retired file back."""
     removed, restored = set(), set()
     if kind == "lessons":
         for status, rel in rows:
-            if hashlib.sha256(rel.encode("utf-8")).hexdigest() in RETIRED_PLANNING_SHA256:
+            if hashlib.sha256(rel.encode("utf-8")).hexdigest() in RETIRED_PLANNING_SHA256 | RETIRED_STAFF_KEYS_SHA256:
                 (removed if status == "D" else restored).add(rel)
     return removed, restored
 

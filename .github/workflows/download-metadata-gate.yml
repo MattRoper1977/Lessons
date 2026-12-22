@@ -38,7 +38,13 @@ jobs:
       - name: Install the pinned PDF text reader
         run: python3 -m pip install --disable-pip-version-check pypdf==6.17.0
       - name: Planted names and authors go red, clean files stay green
+        env:
+          # Owner-held secret (ruling 22 Dec 2026). The gate fails closed without it.
+          MBM_STAFF_NAME_KEYS: ${{ secrets.MBM_STAFF_NAME_KEYS }}
         run: python3 tools/check_download_metadata.py --self-test
       - name: No hidden name in a new or changed download
         if: github.event_name == 'pull_request'
+        env:
+          # Owner-held secret (ruling 22 Dec 2026). The gate fails closed without it.
+          MBM_STAFF_NAME_KEYS: ${{ secrets.MBM_STAFF_NAME_KEYS }}
         run: python3 tools/check_download_metadata.py --base "${{ github.event.pull_request.base.sha }}" --head HEAD
