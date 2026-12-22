@@ -6326,7 +6326,6 @@ REVIEWED_PATHS += (
     'Games/Slipstream.html',
     'Games/Slipstream_GP.html',
     'Games/The_Last_Lighthouse_v1_1_The_Archipelago_Update_FINAL.html',
-    'Games/Trekkers_Trail_Runner_Tees_Coast.html',
     'Games/Vortex.html',
     'Games/Wrecking_Crew.html',
 )

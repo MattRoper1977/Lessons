@@ -4281,7 +4281,6 @@ CATALOGUE_PINS = {
         "Games/Slipstream.html": "82c8f242d1e6fe1c6bb0401d5352628041a6dda986b97d61beb728d7d006d4ad",
         "Games/Slipstream_GP.html": "6ecf0e44076ce9ac8849b1b81547b72ebcbdc68c93a0a2240a74055965c40600",
         "Games/The_Last_Lighthouse_v1_1_The_Archipelago_Update_FINAL.html": "3aa3432602224a6c61e753734b9894e3bbd1d66b5568c6e8d268f93b153064a5",
-        "Games/Trekkers_Trail_Runner_Tees_Coast.html": "03c8dd04ddfdc1180fce6d041e2f5ba914f6ec0370ac90585d4d1c56037eb3a6",
         "Games/Vortex.html": "e585211b0ecf50ad03bbc1303f363f0bb7b281e8903b5428e46e5f99458845c1",
         "Games/Wrecking_Crew.html": "84e8c7a3a033d9bf6ca4669a304d4f44078535a364609cf6b3e2ce9fee6a2d6b"
     }
