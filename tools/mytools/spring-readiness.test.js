@@ -2,18 +2,25 @@
 // Fresh browser contexts only. No private files, actual printing, or network access.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
-const { pathToFileURL } = require('node:url');
+const fs = require('node:fs');
 const path = require('node:path');
-const file = pathToFileURL(process.argv[2] || path.resolve(__dirname, '../../kits/class_tools/My_tools.html')).href;
+const source = process.argv[2] || path.resolve(__dirname, '../../kits/class_tools/My_tools.html');
+// Served at its real address, not file://: the test browser can drop localStorage saves across a
+// reload on file:// pages (a blank page shows it too), which made the Spring 1 switch flaky here.
+// Every other request is refused, so the run still has no network access.
+const file = 'https://madebymatt.uk/Lessons/kits/class_tools/My_tools.html';
 
 async function check(browser, width) {
   const context = await browser.newContext({ viewport: { width, height: width === 390 ? 844 : 768 },
     timezoneId: 'Europe/London', offline: true, serviceWorkers: 'block' });
+  await context.route(/^https?:/, route => route.request().url().split('#')[0] === file
+    ? route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: fs.readFileSync(source) })
+    : route.abort());
   try {
     const p = await context.newPage(), errors = [];
     p.on('pageerror', e => errors.push(e.message));
     await p.addInitScript(() => {
-      if (location.protocol === 'file:') localStorage.setItem('mbm_page_tour_done_v1', '1');
+      if (location.protocol === 'https:') localStorage.setItem('mbm_page_tour_done_v1', '1');
     });
     await p.clock.setFixedTime(new Date('2027-01-05T09:35:00Z'));
     await p.goto(file);
