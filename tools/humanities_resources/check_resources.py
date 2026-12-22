@@ -6,6 +6,7 @@ from pathlib import Path
 from urllib.parse import urlsplit, unquote
 import argparse
 import copy
+import shutil
 import hashlib
 import json
 import zipfile
@@ -66,8 +67,81 @@ def document_contract(document, content):
     assert document.xpath('//*[@id="stage-6"]/ol/li/text()') == content['task'], 'Reviewed pupil tasks'
 
 
+RETIREMENT = HERE / 'RETIRED.json'
+
+
+def retired_found(root, keys, folder_key=None):
+    """Every file under Humanities whose path SHA-256 is a retired key, plus the folder itself.
+    Ruling 21 Dec 2026 (d): the record keeps the cover paths only as keyed hashes, so the tree
+    is scanned and hashed rather than probed by name."""
+    base = root / 'Humanities'
+    hits = []
+    if base.is_dir():
+        for path in base.rglob('*'):
+            rel = path.relative_to(root).as_posix()
+            key = digest(rel.encode())
+            if key in keys or (folder_key and path.is_dir() and key == folder_key):
+                hits.append(key)
+    return sorted(hits)
+
+
+def retired_absent(root, keys, folder_key=None):
+    """RULING 21 Dec 2026 (option C): no retired path, and not the folder itself, may remain."""
+    hits = retired_found(root, keys, folder_key)
+    assert not hits, 'Retired cover path is still present (path SHA-256 ' + hits[0] + ')'
+
+
+def retired_check(root, reference, records):
+    record = json.loads(RETIREMENT.read_text())
+    rows = record['retired']
+    keys = {row['pathSha256'] for row in rows}
+    folder_key = record.get('folderSha256')
+    assert record['retiredPaths'] == len(rows) == len(keys) == 97, 'The retirement must list the 97 cover paths'
+    assert folder_key and len(folder_key) == 64, 'The retirement must name the cover folder by SHA-256'
+    retired_absent(root, keys, folder_key)
+    # The 30 Autumn 1 lessons the pack sat beside are still checked byte for byte.
+    all_routes = [r for record in records.values() for r in record['existing_routes']]
+    assert len(all_routes) == 30 and len({r['path'] for r in all_routes}) == 30
+    for route in all_routes:
+        file = reference / route['path']
+        assert file.is_file() and digest(file.read_bytes()) == route['sha256'], 'Existing lesson preservation: ' + route['path']
+    # Red proofs on made-up paths: the scan finds a planted page, a planted download and a
+    # left-behind folder once their path hashes are among the keys, so it is not vacuous.
+    import tempfile
+    controls = {}
+    folder = 'Humanities/retired-fixture-folder'
+    page, download = folder + '/BH_W3.html', folder + '/BUILD/BH_W3_Pupil_Sheet.pdf'
+    planted_keys = keys | {digest(page.encode()), digest(download.encode())}
+    planted_folder = digest(folder.encode())
+    with tempfile.TemporaryDirectory(prefix='humanities-retired-') as temp:
+        fixture = Path(temp)
+        controls['retired-tree-absent'] = not retired_found(fixture, planted_keys, planted_folder)
+        for name, planted in (('restored-page', page), ('restored-download', download), ('left-behind-folder', None)):
+            target = fixture / (planted or folder)
+            if planted:
+                target.parent.mkdir(parents=True, exist_ok=True); target.write_bytes(b'restored')
+            else:
+                target.mkdir(parents=True, exist_ok=True)
+            try:
+                retired_absent(fixture, planted_keys if planted else keys, planted_folder)
+                controls[name] = False
+            except AssertionError:
+                controls[name] = True
+            shutil.rmtree(fixture / 'Humanities')
+        # And the real keys alone do not fire on those made-up paths.
+        target = fixture / page; target.parent.mkdir(parents=True, exist_ok=True); target.write_bytes(b'x')
+        controls['unrelated-path-passes'] = not retired_found(fixture, keys, folder_key)
+    assert all(controls.values()), 'A planted defect escaped the checker'
+    return {'result': 'PASS', 'retired': True, 'scope': 'Retired by ruling: the cover paths are absent and the 30 existing lessons are unchanged. No page, download or print claim.', 'pages': [], 'native_downloads': 0, 'pathway_archives': 0, 'retired_paths': len(keys), 'existing_routes_preserved': 30, 'additional_coverage_claimed': 0, 'controls': controls}
+
+
 def check(root, reference):
     root, reference = root.resolve(), reference.resolve()
+    if RETIREMENT.is_file():
+        content = json.loads((HERE / 'CONTENT.json').read_bytes())
+        manifest = json.loads((HERE / 'SOURCE_MANIFEST.json').read_text())
+        assert digest((HERE / 'CONTENT.json').read_bytes()) == manifest['content_sha256'], 'Final reviewed content changed'
+        return retired_check(root, reference, {r['id']: r for r in manifest['records']})
     content_bytes = (HERE / 'CONTENT.json').read_bytes()
     content = json.loads(content_bytes)
     manifest = json.loads((HERE / 'SOURCE_MANIFEST.json').read_text())
@@ -91,7 +165,7 @@ def check(root, reference):
     members_by_path = {member['path']: member for member in native_members['members']}
     assert len(native_members['members']) == len(members_by_path) == 132
     shared = set(native_members['shared_members'])
-    assert shared == {'START_HERE_David_Humanities_RE.docx', 'START_HERE_David_Humanities_RE.pdf'}
+    assert shared == {'START_HERE_Staff_Humanities_RE.docx', 'START_HERE_Staff_Humanities_RE.pdf'}
     assert {r['pathway'] for r in downloads['archives']} == set(PATHWAYS) and len(downloads['archives']) == 3
     all_members = {}
     for archive in downloads['archives']:
@@ -111,7 +185,7 @@ def check(root, reference):
             continue
         relative = file.relative_to(root / DEST / 'downloads').as_posix()
         assert file.read_bytes() == all_members[relative], 'Individual download differs from reviewed native member: ' + relative
-    assert not (root / DEST / 'David_Humanities_RE_OneDrive_Pack.zip').exists(), 'Superseded online archive must not remain'
+    assert not (root / DEST / 'Staff_Humanities_RE_OneDrive_Pack.zip').exists(), 'Superseded online archive must not remain'
     all_routes = [r for record in records.values() for r in record['existing_routes']]
     assert len(all_routes) == 30 and len({r['path'] for r in all_routes}) == 30
     for route in all_routes:
@@ -175,7 +249,7 @@ def check(root, reference):
             controls[name] = True
     # These byte fixtures prove the archive check rejects content loss or drift.
     import io
-    fixture = {'BUILD/example.pdf': b'pupil worksheet', 'START_HERE_David_Humanities_RE.pdf': b'teacher starting guide'}
+    fixture = {'BUILD/example.pdf': b'pupil worksheet', 'START_HERE_Staff_Humanities_RE.pdf': b'teacher starting guide'}
     fixture_manifest = {name: {'sha256': digest(blob), 'bytes': len(blob)} for name, blob in fixture.items()}
     def fixture_zip(members):
         stream = io.BytesIO()
@@ -183,16 +257,16 @@ def check(root, reference):
             for name, blob in members.items():
                 archive.writestr(NATIVE_ROOT + name, blob)
         return stream.getvalue()
-    assert native_archive_contract(fixture_zip(fixture), 'BUILD', fixture_manifest, {'START_HERE_David_Humanities_RE.pdf'}) == fixture
+    assert native_archive_contract(fixture_zip(fixture), 'BUILD', fixture_manifest, {'START_HERE_Staff_Humanities_RE.pdf'}) == fixture
     controls['valid-native-archive'] = True
     bad_archives = {
-        'missing-native-member': {'START_HERE_David_Humanities_RE.pdf': fixture['START_HERE_David_Humanities_RE.pdf']},
+        'missing-native-member': {'START_HERE_Staff_Humanities_RE.pdf': fixture['START_HERE_Staff_Humanities_RE.pdf']},
         'changed-native-bytes': {**fixture, 'BUILD/example.pdf': b'changed worksheet'},
         'wrong-pathway-member': {**fixture, 'GROW/unrelated.pdf': b'unrelated'},
     }
     for name, bad in bad_archives.items():
         try:
-            native_archive_contract(fixture_zip(bad), 'BUILD', fixture_manifest, {'START_HERE_David_Humanities_RE.pdf'})
+            native_archive_contract(fixture_zip(bad), 'BUILD', fixture_manifest, {'START_HERE_Staff_Humanities_RE.pdf'})
             controls[name] = False
         except AssertionError:
             controls[name] = True

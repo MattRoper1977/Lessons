@@ -10,6 +10,19 @@ from lxml import html
 ROOT = Path(__file__).resolve().parents[2]
 PACK_REL = 'Science/Teaching_Packs'
 
+# Staff names are matched by keyed word (tools/download_metadata/staff_name_keys.txt,
+# the hidden-names gate's own list), so no name is spelled in this file.
+import sys as _sys
+_sys.path.insert(0, str(ROOT / 'tools'))
+from check_download_metadata import load_staff_keys, staff_hits  # noqa: E402
+_STAFF_KEYS = []
+
+
+def staff_named(text):
+    if not _STAFF_KEYS:
+        _STAFF_KEYS.append(load_staff_keys())
+    return staff_hits(text, _STAFF_KEYS[0]) > 0
+
 
 def digest(path):
     return sha256(path.read_bytes()).hexdigest()
@@ -29,7 +42,7 @@ def check(root=ROOT):
     page = html.fromstring((packs / 'index.html').read_text())
     ids = page.xpath('//@id')
     assert len(ids) == len(set(ids)), 'Duplicate download anchor'
-    assert 'David' not in page.text_content(), 'Public pack naming must be generic'
+    assert not staff_named(page.text_content()), 'Public pack naming must be generic'
     files_seen = set()
     deck_count = archive_count = 0
     for pathway in ('BUILD', 'GROW', 'LAUNCH'):
@@ -57,7 +70,7 @@ def check(root=ROOT):
                     with zipfile.ZipFile(path) as z:
                         assert z.testzip() is None
                         text = ''.join(z.read(n).decode('utf-8') for n in z.namelist() if n.endswith('.xml'))
-                        assert 'David' not in text, 'Personal naming in public document: ' + str(path)
+                        assert not staff_named(text), 'Personal naming in public document: ' + str(path)
                         if path.suffix == '.pptx':
                             assert '<a:t>' in text, 'PowerPoint has no editable text'
                     if path.suffix == '.pptx' and path not in files_seen: deck_count += 1
@@ -97,7 +110,7 @@ def check(root=ROOT):
                     assert z.read(name) == (directory / relative).read_bytes(), 'Stale ZIP member: ' + name
                 if archive.get('kind') == 'format':
                     assert all(Path(n).suffix[1:].upper() == archive['format'] for n in z.namelist())
-                assert not any('David' in n or Path(n).is_absolute() or '..' in Path(n).parts for n in z.namelist())
+                assert not any(staff_named(n) or Path(n).is_absolute() or '..' in Path(n).parts for n in z.namelist())
             assert page.xpath('//a[@href=$href]', href=pathway + '/' + archive['file'])
             archive_count += 1
         for item in source.get('packFiles', []):

@@ -25,7 +25,9 @@ PROTECTED = ('Art', 'GROW_ASDAN', 'LAUNCH_ASDAN', 'Grow/Slideshows',
              'Launch/Slideshows', 'Science', 'Humanities',
              'Baseline_Weeks', 'BUILD_Estate_v3')
 SHELVES = ('Science/index.html', 'Humanities/index.html')
-COVER = 'Humanities/David_Cover_Autumn1_W3-W7'
+# The retired cover folder (ruling 21 Dec 2026, option C). It is identified only by the path
+# SHA-256 rows of COVER_RETIREMENT; this spelling is a placeholder and matches no served path.
+COVER = 'Humanities/Staff_Cover_Autumn1_W3-W7'
 SCIENCE_PACKS = 'Science/Teaching_Packs/'
 # ORDER "#597, R1, R9, SHELF RECLASSIFICATION" §2 (2026-09-20): the HUM-D5 proofread
 # packs land in Humanities/Teaching_Packs as ADDITIVE, individually pinned
@@ -1324,7 +1326,7 @@ _LIMB_BASE_ENTRIES = {}
 # the file still lived at its old path, resolves through the map. The map is bound by its digest: a
 # map whose bytes differ is refused, never read. It admits nothing: a moved file whose bytes changed
 # is a modification of its new path and goes through every route below like any other.
-RENAME_MAP = ('tools/catalogue/M1_RENAME_MAP.json', 'a815038114ff60fb7400d24a880a0a39ce7e678f483c9bd510346a63a6a83ce1')
+RENAME_MAP = ('tools/catalogue/M1_RENAME_MAP.json', '0ec1e242787a35569a90076b9c9a41ba8a05ddfde10c74f04f1342fa4e8ce313')
 _RENAMES = {}
 
 
@@ -2072,7 +2074,7 @@ def public_label_paths(root, pins):
             raise ValueError('Unreviewed public cover bytes: '+row['path'])
         for edit in reversed(row['edits']):
             start, before, after = edit['start'], edit['before'], edit['after']
-            if any(c in before+after for c in '<>') or 'David' not in before or 'David' in after:
+            if any(c in before+after for c in '<>') or not staff_named(before) or staff_named(after):
                 raise ValueError('Label amendment must be visible naming only')
             if text[start:start+len(after)] != after:
                 raise ValueError('Public label edit position changed')
@@ -2080,6 +2082,61 @@ def public_label_paths(root, pins):
         if hashlib.sha256(text.encode()).hexdigest() != row['beforeSha256']:
             raise ValueError('Content changed beyond approved public labels: '+row['path'])
     return expected
+
+
+# RULING 21 Dec 2026 (site re-check, option C): the cover pack leaves the public site, with no
+# redirects. Its record names no path: COVER_RETIREMENT lists each of the 97 paths the manifests
+# above installed by SHA-256, with its previous Git blob and bytes. While the record stands, a cover
+# path is admitted only as the deletion of exactly that blob, with no file and no catalogue pin left
+# behind. An addition or an edit of one is refused, so the pack returns only by a new reviewed ruling.
+COVER_RETIREMENT = 'tools/humanities_resources/RETIRED.json'
+
+
+def cover_identity(rel):
+    return hashlib.sha256(rel.encode('utf-8')).hexdigest()
+
+
+def cover_retirement(root, pins):
+    """{path SHA-256: row} for the 97 retired cover paths, or None while no record stands.
+    Ruling 21 Dec 2026 (d): the record is the only place the cover paths are kept, as keyed
+    hashes; the manifests above now carry a placeholder folder name, so they are not read here."""
+    path = root / COVER_RETIREMENT
+    if not path.is_file():
+        return None
+    if pins.get(COVER_RETIREMENT) != sha(path):
+        raise ValueError('cover retirement record is not reviewed')
+    rows = json.loads(path.read_text())['retired']
+    retired = {row['pathSha256']: row for row in rows}
+    if len(rows) != 97 or len(retired) != 97 or not all(re.fullmatch(r'[0-9a-f]{64}', k) for k in retired):
+        raise ValueError('cover retirement must name exactly 97 distinct cover paths by SHA-256')
+    return retired
+
+
+def retired_cover_paths(root, retired):
+    """The retired paths themselves, for the red proofs only: recovered from Git history by their
+    recorded SHA-256, so no name is spelled in this repository. Needs a full clone (glv3-verify
+    checks out with fetch-depth 0); a shallow one fails loudly rather than proving less."""
+    out = subprocess.run(['git', 'log', '--format=', '--name-only', '--diff-filter=D', 'HEAD', '--', 'Humanities'],
+                         cwd=root, capture_output=True, text=True, check=True).stdout
+    found = sorted({rel for rel in out.splitlines() if rel and cover_identity(rel) in retired})
+    if len(found) != len(retired):
+        raise ValueError('the retired cover paths are not all recoverable from Git history')
+    return found
+
+
+_TOOLS = Path(__file__).resolve().parents[2] / 'tools'
+sys.path.insert(0, str(_TOOLS))
+from check_download_metadata import load_staff_keys, staff_hits  # noqa: E402
+sys.path.remove(str(_TOOLS))
+_STAFF_KEYS = []
+
+
+def staff_named(text):
+    """A staff name by keyed word (the hidden-names gate's list); no name is spelled here.
+    The keys load on first use, so the verifier imports without them."""
+    if not _STAFF_KEYS:
+        _STAFF_KEYS.append(load_staff_keys())
+    return staff_hits(text, _STAFF_KEYS[0]) > 0
 
 
 def transaction_errors(root, relevant, base, pins, transactions=None, repo=None):
@@ -2229,8 +2286,11 @@ def judge(root, changes, base=None):
         errors = transaction_errors(root, [(s, p) for s, p in relevant if p not in paired and p not in admitted], base, pins)
         if errors:
             return errors + ['ey 2 limb does not admit ' + rel + ': ' + why for rel, why in sorted(ey2.items()) if why]
-        cover_paths = explicit_cover_paths(root)
-        label_paths = public_label_paths(root, pins)
+        retired = cover_retirement(root, pins)
+        cover_paths = explicit_cover_paths(root) if retired is None else set()
+        label_paths = public_label_paths(root, pins) if retired is None else set()
+        deleted = [rel for status, rel in relevant if retired and cover_identity(rel) in retired and status == 'D']
+        before = git_before_entries(root, base, deleted) if deleted and base is not None else {}
         for status, rel in relevant:
             governed = pack_manifest(root, pins, rel)
             if rel in admitted:
@@ -2283,6 +2343,17 @@ def judge(root, changes, base=None):
                 # reviewed admission; the set alone never admits an edit or a deletion.
                 if status != 'A' or not (root / rel).is_file() or pins.get(rel) != sha(root / rel):
                     errors.append('pathway landing page must be an exact reviewed addition: ' + rel)
+            elif retired is not None and cover_identity(rel) in retired:
+                # RULING 21 Dec 2026 (option C): a ruled deletion of exactly its previous blob, nothing else.
+                row = retired[cover_identity(rel)]
+                if status != 'D':
+                    errors.append('retired cover path may only be deleted: ' + rel)
+                elif (root / rel).exists() or (root / rel).is_symlink():
+                    errors.append('retired cover path is still present: ' + rel)
+                elif rel in pins:
+                    errors.append('retired cover path keeps a catalogue admission: ' + rel)
+                elif base is not None and before.get(rel) != ('100644', 'blob', row['beforeGitBlob']):
+                    errors.append('retired cover path previous blob differs from the retirement record: ' + rel)
             elif rel in cover_paths:
                 # This ruling installs new cover resources. It does not permit
                 # edits, deletions or renames of existing lesson payloads.
@@ -2294,7 +2365,7 @@ def judge(root, changes, base=None):
             return errors
         # Bind the validator and all sources before invoking it. A manifest
         # cannot enlarge this exception or rewrite the checked old-route hashes.
-        for rel in (*BOUND_INPUTS, COVER + '/index.html'):
+        for rel in (*BOUND_INPUTS, *((COVER + '/index.html',) if retired is None else (COVER_RETIREMENT,))):
             path = root / rel
             if not path.is_file() or pins.get(rel) != sha(path):
                 errors.append('unreviewed cover validation input: ' + rel)
@@ -2342,9 +2413,28 @@ def controls(root):
     def check(name, condition):
         if not condition: raise AssertionError(name)
         rows.append({'name': name, 'status': 'PASS'})
-    additions = [('A', p) for p in sorted(explicit_cover_paths(root))]
-    reviewed = [('A', p) for p in SHELVES] + additions
-    check('Exact reviewed shelves and all manifest-bound cover additions pass', not judge(root, reviewed))
+    retired = cover_retirement(root, pin_map(root))
+    cover = retired_cover_paths(root, retired) if retired is not None else sorted(explicit_cover_paths(root))
+    cover_dir = '/'.join(PurePosixPath(cover[0]).parts[:2])
+    additions = [('A', p) for p in cover]
+    if retired is None:
+        reviewed = [('A', p) for p in SHELVES] + additions
+        check('Exact reviewed shelves and all manifest-bound cover additions pass', not judge(root, reviewed))
+    else:
+        # RULING 21 Dec 2026 (option C) red proofs: the retirement admits the 97 deletions and nothing else.
+        reviewed = [('A', p) for p in SHELVES] + [('D', p) for p in cover]
+        check('Exact reviewed shelves and all 97 retired cover deletions pass', not judge(root, reviewed))
+        check('No retired cover path can be restored as an addition', all(judge(root, [('A', p)]) for p in cover))
+        check('A retired cover path cannot be edited', bool(judge(root, [('M', cover[0])])))
+        real_before = globals()['git_before_entries']
+        try:
+            row = retired[cover_identity(cover[0])]
+            globals()['git_before_entries'] = lambda _root, _base, paths=None: {cover[0]: ('100644', 'blob', row['beforeGitBlob'])}
+            check('A retired deletion of exactly its recorded blob passes against a base', not judge(root, [('D', cover[0])], 'HEAD'))
+            globals()['git_before_entries'] = lambda _root, _base, paths=None: {cover[0]: ('100644', 'blob', '0' * 40)}
+            check('A retired deletion of a different previous blob is rejected', bool(judge(root, [('D', cover[0])], 'HEAD')))
+        finally:
+            globals()['git_before_entries'] = real_before
     # RULING wb-5: a historical pair of the rename map is never a move. Its addition stays an addition.
     history = {k: v for k, v in rename_map(root, history=True).items() if k not in rename_map(root)}
     check('Rename map: historical pairs are not moves', not set(history) & set(rename_map(root)) and all(
@@ -2357,8 +2447,8 @@ def controls(root):
     check('An existing Science lesson path remains protected', (root / science).is_file() and bool(judge(root, [('M', science)])))
     for prefix in PROTECTED:
         check('Original protected prefix remains fenced: ' + prefix, bool(judge(root, [('A', prefix + '/unreviewed.html')])))
-    check('An undeclared cover file is rejected', bool(judge(root, [('A', COVER + '/unreviewed.html')])))
-    check('A modification of an existing cover file is not an additive installation', bool(judge(root, [('M', COVER+'/resource.css')])))
+    check('An undeclared cover file is rejected', bool(judge(root, [('A', cover_dir + '/unreviewed.html')])))
+    check('A modification of an existing cover file is not an additive installation', bool(judge(root, [('M', cover_dir + '/resource.css')])))
     check('A deleted shelf is rejected', bool(judge(root, [('D', SHELVES[0])])))
     # ADDENDUM 3 v3 red proofs for SUMMER1_PATHWAY_TREES. The route is only as good as its
     # refusals, so each way it could go wrong is proved to go RED rather than assumed to.
@@ -2474,8 +2564,8 @@ def controls(root):
         check('A Humanities teaching pack file cannot be deleted', bool(judge(root, [('D', first_h)])))
     with tempfile.TemporaryDirectory(prefix='glv3-reviewed-boundary-') as temp:
         fixture = Path(temp)
-        files = {*explicit_cover_paths(root), *SHELVES, *retained, *BOUND_INPUTS, *(rel for _, rel in science_additions),
-                 'tools/verify_cross_estate_unification.py', 'index.html'}
+        files = {*(explicit_cover_paths(root) if retired is None else (COVER_RETIREMENT,)), *SHELVES, *retained, *BOUND_INPUTS,
+                 *(rel for _, rel in science_additions), 'tools/verify_cross_estate_unification.py', 'index.html'}
         for rel in files:
             target = fixture / rel; target.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(root / rel, target)
         check('Disposable fixture is initially accepted by the real validators', not judge(fixture, reviewed))
@@ -2541,10 +2631,27 @@ def controls(root):
             mutate(manifest_rel, lambda b: b + b'0' * 64 + b'  unlisted_addition.pptx\n',
                    'A manifest enlarged to admit an unreviewed file stops matching its pin, so the route closes',
                    [('A', member_rel)])
-        page = next(path for path in sorted(explicit_cover_paths(root)) if re.search(r'/BH_W3\.html$', path))
-        mutate(page, lambda b: b.replace(b'data-minutes="3"', b'data-minutes="43"', 1), 'Changed teaching minutes are rejected by the shared Humanities validator')
-        native = next(row['path'] for row in json.loads((root / DOWNLOADS).read_text())['dependencies'] if row['path'].endswith('.pdf'))
-        mutate(native, lambda b: b + b'\n', 'Native download byte drift is rejected')
+        if retired is None:
+            page = next(path for path in sorted(explicit_cover_paths(root)) if re.search(r'/BH_W3\.html$', path))
+            mutate(page, lambda b: b.replace(b'data-minutes="3"', b'data-minutes="43"', 1), 'Changed teaching minutes are rejected by the shared Humanities validator')
+            native = next(row['path'] for row in json.loads((root / DOWNLOADS).read_text())['dependencies'] if row['path'].endswith('.pdf'))
+            mutate(native, lambda b: b + b'\n', 'Native download byte drift is rejected')
+        else:
+            mutate(COVER_RETIREMENT, lambda b: b + b'\n', 'A changed retirement record stops matching its pin, so nothing is admitted')
+            restored = fixture / cover[0]
+            restored.parent.mkdir(parents=True, exist_ok=True); restored.write_bytes(b'restored')
+            try:
+                check('A retired deletion whose file is still present is rejected', bool(judge(fixture, [('D', cover[0])])))
+            finally:
+                shutil.rmtree(fixture / cover_dir)
+            check('The fixture accepts the retirement again once the file is gone', not judge(fixture, reviewed))
+            kept = dict(pin_map(root)); kept[cover[0]] = retired[cover_identity(cover[0])]['beforeSha256']
+            real_pin_map_c = globals()['pin_map']
+            try:
+                globals()['pin_map'] = lambda _root: kept
+                check('A retired deletion that keeps its catalogue admission is rejected', bool(judge(fixture, [('D', cover[0])])))
+            finally:
+                globals()['pin_map'] = real_pin_map_c
         mutate(sorted(retained)[0], lambda b: b + b'\n', 'Retained Humanities content drift is rejected even if omitted from the supplied diff')
     for name in REPLACEMENT_TRANSACTIONS:
         rows.extend(transaction_controls(root, name))

@@ -9,10 +9,26 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const digest = data => crypto.createHash('sha256').update(data).digest('hex');
 const origin = 'http://science-original.test';
-const base = 'Humanities/David_Cover_Autumn1_W3-W7';
+const base = 'Humanities/Staff_Cover_Autumn1_W3-W7';
 const printSentinel = 'HUMANITIES_TEACHER_KEY_MUST_NOT_PRINT';
 
 async function run({browser, root, out, configure, measured, report}) {
+  if (fs.existsSync(path.join(root, 'tools/humanities_resources/RETIRED.json'))) {
+    // RULING 21 Dec 2026 (option C): the cover pack left the public site. There is no page to
+    // drive, so this proves the folder is gone and records an empty, explicitly retired result.
+    const result = {schema: 'humanities-cover-browser-v1', retired: true, result: 'FAIL', cases: [], routes: [], pdfs: [], images: [], scope: 'Retired by ruling: no cover page is served or printed.'};
+    try {
+      await measured('humanities-cover/retired-folder-absent', async () => {
+        assert.equal(fs.existsSync(path.join(root, base)), false, 'Retired cover folder is still present');
+      });
+      result.cases.push({name: 'retired-folder-absent', passed: true}); result.result = 'PASS';
+    } catch (error) { result.cases.push({name: 'retired-folder-absent', passed: false, error: error.message}); result.error = error.message; throw error; }
+    finally {
+      fs.writeFileSync(path.join(out, 'humanities-cover-browser.json'), JSON.stringify(result, null, 2) + '\n');
+      console.log(JSON.stringify({scope: 'humanities-cover', retired: true, result: result.result}));
+    }
+    return;
+  }
   const raw = fs.readFileSync(path.join(root, 'tools/humanities_resources/CONTENT.json'));
   const content = JSON.parse(raw);
   const source = JSON.parse(fs.readFileSync(path.join(root, 'tools/humanities_resources/SOURCE_MANIFEST.json')));

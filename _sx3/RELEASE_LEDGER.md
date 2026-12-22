@@ -2130,7 +2130,7 @@ Site `be86b584`:
 | 2 | `site_source/data/mbm-search-index.json`, `category=='lesson'` | **Site repo root** — `refresh_usage(output, lessons, apps, ROOT)`, `build_education.py:325`; static, last changed `acd9f0cc` | none — not derived from Lessons during the build |
 | 3 | `lessons/resources.json`, `type=='lesson'` | Lessons | none — **conditional, see below** |
 | 4 | `lessons/assets/catalogue/{science,humanities}-shelf.json`, `resourceType=='lesson'` | Lessons | none — 3b adds no shelf entry |
-| 5 | `Humanities_Teesside/David_Cover_Autumn1_W3-W7/index.html` links | Lessons | none |
+| 5 | `Humanities_Teesside/Staff_Cover_Autumn1_W3-W7/index.html` links | Lessons | none |
 | 6 | `output/education-lessons/primary/catalogue.json` | primary | none |
 | 7 | download scrape: every `*.html` in all three output trees, links whose suffix ∈ `EXTENSIONS` | all trees | **none — proved** |
 
