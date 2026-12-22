@@ -195,7 +195,8 @@ CATALOGUE_PINS = {
         "Science/Teaching_Packs/LAUNCH/lessons/W14L3/LAUNCH_Science_Autumn2_W14L3_Genetic_Conditions_Present_Evidence_With_Care_Pupil.pdf": "f2ad39ebd7b5929bdc15aed344c5f80ccaa1f6499732a66122995aa501287ef8",
         "tools/mytools/day-prompt.test.js": "93416b66536d9b0f668fbd7dbefe89aedaf0beb5e5c4d3395fa47a0cb0c3400f",
         "tools/mytools/spring-catchup.test.js": "c87207046f5972b524369f71c9e74638bc1bb37a009df02995d1b9b0956f27b8",
-        "tools/mytools/spring-readiness.test.js": "9e90b2e1f281fcaf698a68ded50026e64aa19a7628a03f6ee6f1df2e2b5ba612",
+        "tools/mytools/spring-readiness.test.js": "93ac9e241817dbc4e579898c0ad9e8eef6a349e2c6270044908bd0f190c2e49c",
+        "tools/mytools/lesson-verdicts.test.js": "7c6e6e63b9daa1a4ea7fefb0c27e6fb000b94e19fa2a1b54f3cc037b6423950f",
         "_sownb/CALENDAR_2026_27.json": "1a99bac148910225ddcd09a9ecc5247819bb31686180d20b7e71edd793a384ea",
         "_sownb/TERM_DATES.md": "de70a1f03dc0bcfb759524a14c0997f7ffc775d1208cba6f0035ba7c67df9c51",
         "tools/mytools/spring-links.test.js": "37a7a3acce0690bbb74a226ff316a38be4cdbff79380c1010263aa39b25ff0a1",
@@ -280,7 +281,7 @@ CATALOGUE_PINS = {
         "tools/ux2/resource_sizes.py": "2e8d36613fb39e3114c2006337771ddc9c724f9b6333a6e05cfed4e646e4224b",
         "tools/ux2/s1m_published_input_proof.py": "95b82480a9fdbb607fcaf3077d1e58dc1e9a5eafd96581fdbec281c979de1d10",
         ".github/workflows/s1m-published-input-proof.yml": "fcc9f4c6b6a550873bda92346bb73e47d9ec0cfe95664a8eec66d0e7947dfb76",
-        ".github/workflows/watch-main.yml": "24c97c93c598ba78b4a2e276ba2c89b0ceba9a792cf2147765648903178ded96",
+        ".github/workflows/watch-main.yml": "4e40acc849885fd1d47717a7a4f4559254ed1d9f4392a39d258dddc2117a1617",
         ".github/workflows/v6fin-w7-r1-r7.yml": "e7c3ff84c2f72d9e24797e318827b78a582f0d5b2b64399bb0a44502482bcff2",
         "tools/verify_v6fin_w7_r1_r7.py": "73fc89a3f9c034ce8ad45b22b443b7bfe0da448ee1fff02c46c62e07790822ff",
         "_sx3/FENCE.json": "03541f944d0ea861a32c476034553b4ce3d43acf89edc5264f3808b4079e9c5a",
@@ -849,7 +850,7 @@ CATALOGUE_PINS = {
         "LIVETEACH_RESIDUE.md": "5a18069638e4bbfb6a4da111f68e4ac3a17f5de4c8aead731d718f794d89e400",
         "404.html": "08abbae83ea2e304b14ff8470651fb75de7f5c0edd2a6364ad739afcffaac53c",
         "Build/README.txt": "84aa743004ececee3d3e9aedc295f0afc0f686124dd1b2f2f422b38c7b282a61",
-        "Games/Cup_Final.html": "ba96143c03cde6a4b6c0e54b7e0b478877fde1070ef03051c7965c5dc6d1aa68",
+        "Games/Cup_Final.html": "c9598c633cfe7b51710aec6097acc277a7a777810faf3b01391cf8fce5f4c727",
         "Grow/README.txt": "9c2c46c4ebfb56c1ae99c7c20ee2bb73a623a3525c8f3daedf718599b7e7cfc6",
         "HANDOVER.md": "b2e4979f17db2ac9dcf2ed8eeb3461ffbdba19ad8713a40b33388132c18381ce",
         "Humanities/BUILD_Scheme_of_Work.html": "87769767e53a21544429d0b5ab7717f7f2cc30edd8a8e077af02c100e9cf1d98",
@@ -3745,7 +3746,7 @@ CATALOGUE_PINS = {
         "kits/class_tools/Class_names.html": "998aa885d518f97ccf06b10663f570a44bf15d17f39051806c95375ab472e39c",
         "kits/class_tools/Class_record.html": "1a177cb26f569c3ae4718718ed1e5cad4570f961a1e7e46accccf2d46b906324",
         "kits/class_tools/How_to_use.html": "d7752357380c632a86fb194ee24b46e39fb827daffbd433dbe733b1cca2f795f",
-        "kits/class_tools/My_tools.html": "8c0f84c734741c6e83d9a689f2bcc5eb487584310582782204362d0d415ae4dd",
+        "kits/class_tools/My_tools.html": "f6e22ecac119df5349c648e696860e6ed088edc0aeb628cdc1d5365276e89859",
         "kits/class_tools/Practical_log.html": "cc5b36c5c13b483890a59edcf2ff712500fbf022bf0b1d4f3e263ede3ff654d3",
         "kits/class_tools/Requests.html": "bc4e8307fcd7fe6b14258d12bec5b406de2032096be03a626c3f6bf12f6f8bf3",
         "kits/class_tools/Missed_last_week.html": "ac2e28476e9a02c519b2983c728ff70fbe776af70da56b3dc9bd9d47eea010b3",
@@ -4167,9 +4168,9 @@ CATALOGUE_PINS = {
         "Games/WorldCup_v3_MatchDirector.html": "8a35d72c00b255d309b034533c33356a8bcf9f1c51d6cbe17672f080edb3c528",
         "Games/WorldCup_v5_Showdown.html": "f4ab26c52e9c831b3fad8c4927c3ea7821e5dcd5a6e8438dcb020f25797d6159",
         "Games/voxelcraft.html": "2146cd3b20da15d007978c99d9a04138d003fec6ad06f893016e17ae27658941",
-        "Games/Match_Director.html": "cf114ae9313c06c4b555fcfff4a49e2fc919dafbbde5a1c34f9474889ca28f74",
-        "Games/Cup_Showdown.html": "07796c9e918a214234cee74fdddc15449097f881a7816b144f874b730570bed0",
-        "Games/Block_Builder.html": "6241089e5c0f2071faa3729323edad42183144943468a8c8e0a67bad563fc409",
+        "Games/Match_Director.html": "c24e9058e43725c2061778d303695ff7af05bdc66ae39c2f020f655f23e3b2ea",
+        "Games/Cup_Showdown.html": "bc52cbeba73285d0cd8093cc12005286afbd372c8de52efb4fce94b506b1cf69",
+        "Games/Block_Builder.html": "6d20f0842726291702abd020fd34f3b0c68f279104ac1d7c68f34e6523295bb0",
         "5_6 Local Choice/index.html": "5fd8687fe8f818e28405120b1e633bfaedfa6c2a3652a1238dbaa42def833c00",
         "tools/verify_games_offline_runtime.mjs": "0a728df9507068bb93ca4e0fccf7ac481b317e8f6ea67ee4216b3ca501349cb6",
         "tools/verify_playable.mjs": "92be84f1cae169a53a688c6322e02202d226b2f1c6c6661cf24c8549fed95f9e",
@@ -4249,6 +4250,119 @@ CATALOGUE_PINS = {
         "tools/catalogue/M1_RENAME_MAP.json": "0ec1e242787a35569a90076b9c9a41ba8a05ddfde10c74f04f1342fa4e8ce313",
         "tools/hum/restamp_cover_routes.py": "5ddcb002e18eadce9005f46a3bb535f4f16edec257397809f2de71e3c1d694cd",
         "tools/humanities_resources/README.md": "9a48a821bdbc9b06dd5587e2406ddd57bd60a529adbb58c1ac8d10ddc0796f42",
+        # r1262 (ruling 21 Dec 2026): the served lesson source records, their text run through the public
+        # words mapper and their scheme workbook references re-recorded (tools/lesson_source/).
+        "Art/Build/CREATIVE_ARTS_A2_W02/Public/LESSON_SOURCE.json": "6b106149ae9f53aa6649d76394f2bdeab77dc7fda3680b93e84882c75e770c51",
+        "Art/Grow/CREATIVE_ARTS_A2_W02/Public/LESSON_SOURCE.json": "da6431e2193de93d4d00e98c65885b230bd53d4b9ad3dce18a338c4ea28c9112",
+        "BUILD_ASDAN/Autumn2_W1-W6_2026-27/CAREERS/careers_build_a2_w01/Public/LESSON_SOURCE.json": "d6e284d035912471ab380923e8ea6004c7e5a0762655b2b2d2d3f30d7cf4e162",
+        "BUILD_ASDAN/Autumn2_W1-W6_2026-27/CAREERS/careers_build_a2_w02/Public/LESSON_SOURCE.json": "391602f8cfd94946f4c1c0d65695911dc5a81c5faea769f05f1171fac7dfce3f",
+        "BUILD_ASDAN/Autumn2_W1-W6_2026-27/CAREERS/careers_build_a2_w03/Public/LESSON_SOURCE.json": "98f07f0b5d4f5aec7718fe7475c7d1eaa6c95eff7dcfdd772e0e63f97953658c",
+        "BUILD_ASDAN/Autumn2_W1-W6_2026-27/CAREERS/careers_build_a2_w04/Public/LESSON_SOURCE.json": "3b04f4ba2f7026def4efa495edbbc2d2e436c879b842e82cd73a9ed5bd2b552d",
+        "BUILD_ASDAN/Autumn2_W1-W6_2026-27/CAREERS/careers_build_a2_w05/Public/LESSON_SOURCE.json": "5cfbc3bf4a2d206394573c0eead7125e0c2d6980859316a7836be29b8c841b33",
+        "BUILD_ASDAN/Autumn2_W1-W6_2026-27/CAREERS/careers_build_a2_w06/Public/LESSON_SOURCE.json": "7b4d2f8a48b2cd517d5fcd4615359764cbc75f0bf649a1043501be074a346a7f",
+        "BUILD_ASDAN/Autumn2_W1-W6_2026-27/VOC/vocational_build_a2_w01/Public/LESSON_SOURCE.json": "310e0b6d7ebadf6f493d99262a17e59df539b3dbd940efeda9bbf024ba15891e",
+        "BUILD_ASDAN/Autumn2_W1-W6_2026-27/VOC/vocational_build_a2_w02/Public/LESSON_SOURCE.json": "5372ea7edb292168b314802057eec58dbd53e5c38b97cc0ff009665e4ac53f02",
+        "BUILD_ASDAN/Autumn2_W1-W6_2026-27/VOC/vocational_build_a2_w03/Public/LESSON_SOURCE.json": "59e0ad094549b63aee7bb1d48c4c2c8a9ea2c8e87f552f1d5a6ad0a73773b407",
+        "BUILD_ASDAN/Autumn2_W1-W6_2026-27/VOC/vocational_build_a2_w04/Public/LESSON_SOURCE.json": "1dab0e00adbeb89f922929e0266400b10910a568d56877904123ced2fb86ab98",
+        "BUILD_ASDAN/Autumn2_W1-W6_2026-27/VOC/vocational_build_a2_w05/Public/LESSON_SOURCE.json": "6916980786b0e213692ce8404ea7e33d1259ac0e3f9a81564b49c4340fa1a468",
+        "BUILD_ASDAN/Autumn2_W1-W6_2026-27/VOC/vocational_build_a2_w06/Public/LESSON_SOURCE.json": "9cf1e37d3d24ad311a43aceabc65a732dc5b8779c7169cf1d24d7a2cc8b9e708",
+        "BUILD_ASDAN/Autumn2_W1-W6_2026-27/VOC/vocational_build_a2_w07/Public/LESSON_SOURCE.json": "95d5877a2d86f01263cde3b8727a374fa21abff41201003426365efcdfb0080d",
+        "GROW_ASDAN/Autumn2_W1-W6_2026-27/PSHE/grow_pshe_a2_w01/Public/LESSON_SOURCE.json": "21fca61b046932103f9ec99560ceba45070d1cdadc1ca6fffe2725a50ebcb70a",
+        "GROW_ASDAN/Autumn2_W1-W6_2026-27/PSHE/grow_pshe_a2_w02/Public/LESSON_SOURCE.json": "4802d87dbb9adbdf396ce5e69c0f898b691ed7c6bacc24df8d85b2f34862cc5b",
+        "GROW_ASDAN/Autumn2_W1-W6_2026-27/PSHE/grow_pshe_a2_w03/Public/LESSON_SOURCE.json": "6edac12f6bf0b3b4b64b1ab74f5f143337fd18bb8b342f3021a91b68825cea24",
+        "GROW_ASDAN/Autumn2_W1-W6_2026-27/PSHE/grow_pshe_a2_w04/Public/LESSON_SOURCE.json": "69d1fc3e0142afe6803d3ef0324f19dced3ee89f3e6f57e267cba905306f9267",
+        "GROW_ASDAN/Autumn2_W1-W6_2026-27/PSHE/grow_pshe_a2_w05/Public/LESSON_SOURCE.json": "aa5bfff2d3b2084874ea30246df3d595ea8abeb451a1a19db9fdc2b5efa62dcc",
+        "GROW_ASDAN/Autumn2_W1-W6_2026-27/PSHE/grow_pshe_a2_w06/Public/LESSON_SOURCE.json": "8f230cfad89d4de5727b3da2de156c2aa005a6eb8b8c41f1a646f3b60260e0b1",
+        "GROW_ASDAN/Autumn2_W1-W6_2026-27/PSHE/grow_pshe_a2_w07/Public/LESSON_SOURCE.json": "fdbb8b5c5b44c578db8ebc4e19144a950dbece4d4096f1af84a4666637d92848",
+        "LAUNCH_ASDAN/W7-W12_2026-27/lessons/CAREERS/careers_launch_a2_w01/Public/LESSON_SOURCE.json": "0d4ae5295244ff6fb26a88250dd3c58e76aa1fbf26dddfaeb3c8ca947bbc7d90",
+        "LAUNCH_ASDAN/W7-W12_2026-27/lessons/CAREERS/careers_launch_a2_w02/Public/LESSON_SOURCE.json": "17cb54185759f5dc591bc44dd5ad8c5dbdbc80cf856eacc0aae215bd7ca7523a",
+        "LAUNCH_ASDAN/W7-W12_2026-27/lessons/CAREERS/careers_launch_a2_w03/Public/LESSON_SOURCE.json": "d833c64ceedfa400404cf644b1a994d24e2af55b60e0b79a44cec5ae34dea4e8",
+        "LAUNCH_ASDAN/W7-W12_2026-27/lessons/CAREERS/careers_launch_a2_w04/Public/LESSON_SOURCE.json": "18b825b70c84dfd389e585865230e50dfb6887904b75046c50201cabe0b37a21",
+        "LAUNCH_ASDAN/W7-W12_2026-27/lessons/CAREERS/careers_launch_a2_w05/Public/LESSON_SOURCE.json": "7a100f3996fd8057c9f29b038cfc82cb52abd8c124e83c25b8c717eb4a0f27ad",
+        "LAUNCH_ASDAN/W7-W12_2026-27/lessons/CAREERS/careers_launch_a2_w06/Public/LESSON_SOURCE.json": "0fca9486e82c7305ac31a4e4aa5d570d09efa35f2920c9e5bc723176947e8326",
+        "LAUNCH_ASDAN/W7-W12_2026-27/lessons/CAREERS/careers_launch_a2_w07/Public/LESSON_SOURCE.json": "3f3a21814cf8c9717d0e449b7661160b40a77fae72c1800f5bf66f930828a99e",
+        "LAUNCH_ASDAN/W7-W12_2026-27/lessons/DT/launch_dt_a2_w01/Public/LESSON_SOURCE.json": "6ed480fa3309052a9c11d96531fc7ee4d338c49c3048db75d2227ea343c9668a",
+        "LAUNCH_ASDAN/W7-W12_2026-27/lessons/DT/launch_dt_a2_w02/Public/LESSON_SOURCE.json": "8756f5752d6d7fa939c55ed987d18ebe63351d147fbdae71080e01af45c76aca",
+        "LAUNCH_ASDAN/W7-W12_2026-27/lessons/DT/launch_dt_a2_w03/Public/LESSON_SOURCE.json": "1c4e47392e533ad9388ef985c768915d35f55d573d918c8ff04803ff6967adb5",
+        "LAUNCH_ASDAN/W7-W12_2026-27/lessons/DT/launch_dt_a2_w04/Public/LESSON_SOURCE.json": "fe1a8b56cbdd6502a85ca3edfccafa01f502635d0d7066b65acc54d87e03c3e7",
+        "LAUNCH_ASDAN/W7-W12_2026-27/lessons/DT/launch_dt_a2_w05/Public/LESSON_SOURCE.json": "946c9e513dc0cfcb88844cbc32496823730745cb0423c20da36e874f057c3ae7",
+        "LAUNCH_ASDAN/W7-W12_2026-27/lessons/DT/launch_dt_a2_w06/Public/LESSON_SOURCE.json": "fa159d1f2df04dbc4c9de111350347f7ee41601864d25ce25236e8c784fe4832",
+        "LAUNCH_ASDAN/W7-W12_2026-27/lessons/DT/launch_dt_a2_w07/Public/LESSON_SOURCE.json": "8963f48b674d624dedf5e345db1601d16acd9cfe62399f2afad6b9fefc264c36",
+        "LAUNCH_ASDAN/W7-W12_2026-27/lessons/ICT/LAUNCH_ICT_A2_W01/Public/LESSON_SOURCE.json": "2d03e25f4933466a681f42abbeec44456fa797cfb7fe70705e0219b821096c8b",
+        "LAUNCH_ASDAN/W7-W12_2026-27/lessons/ICT/LAUNCH_ICT_A2_W02/Public/LESSON_SOURCE.json": "5859dd2c2025697b4d1c005f59d9199c1becd356ff4fafc3cde10a9b9f3fec25",
+        "LAUNCH_ASDAN/W7-W12_2026-27/lessons/ICT/LAUNCH_ICT_A2_W03/Public/LESSON_SOURCE.json": "7c7bc7e18ece0ad2f19359f103810b1afc052fbfa0411b1910ebde22f276b11c",
+        "LAUNCH_ASDAN/W7-W12_2026-27/lessons/ICT/LAUNCH_ICT_A2_W04/Public/LESSON_SOURCE.json": "ad424d9d04cd494941b1188ebd62ce5551b49b716165de59d030a6931b65445c",
+        "LAUNCH_ASDAN/W7-W12_2026-27/lessons/ICT/LAUNCH_ICT_A2_W05/Public/LESSON_SOURCE.json": "2afbbb408df86c13d8987dc02759abe55602651beab1acd5bcd584697164a230",
+        "LAUNCH_ASDAN/W7-W12_2026-27/lessons/ICT/LAUNCH_ICT_A2_W06/Public/LESSON_SOURCE.json": "0c41e2e67f9be845cf97a01432e14c21444b84ba0b8b7858f88e43f5c717859d",
+        "LAUNCH_ASDAN/W7-W12_2026-27/lessons/ICT/LAUNCH_ICT_A2_W07/Public/LESSON_SOURCE.json": "83dee5baf872e99cbb5b8afafec6e45842a2efd79e524e8e44ae62d7d647d2f2",
+        "LAUNCH_ASDAN/W7-W12_2026-27/lessons/PSHE/launch_pshe_rshe_a2_w01/Public/LESSON_SOURCE.json": "7fafcc5ff86cd51788b3cc1eb69b8cd0a1ef21db48c1d4f53376b62660055bcf",
+        "LAUNCH_ASDAN/W7-W12_2026-27/lessons/PSHE/launch_pshe_rshe_a2_w02/Public/LESSON_SOURCE.json": "4358e1f1dcdf404e371c326c3fe4540a093919d128cd3175688147fb30cd32fd",
+        "LAUNCH_ASDAN/W7-W12_2026-27/lessons/PSHE/launch_pshe_rshe_a2_w03/Public/LESSON_SOURCE.json": "b934268848c442b57b9827bcf3074f3d5b5944a4ab25ee2bc5e288193db33ffc",
+        "LAUNCH_ASDAN/W7-W12_2026-27/lessons/PSHE/launch_pshe_rshe_a2_w04/Public/LESSON_SOURCE.json": "1c0f8f4f55efc62c52f0053f2c529d63fe3a8ad89e3536a9ab94e34f12d4c5bb",
+        "LAUNCH_ASDAN/W7-W12_2026-27/lessons/PSHE/launch_pshe_rshe_a2_w05/Public/LESSON_SOURCE.json": "fc8dd374d6e58203fa9d4c369ed305081b34260c3073d86a56057676cf665e70",
+        "LAUNCH_ASDAN/W7-W12_2026-27/lessons/PSHE/launch_pshe_rshe_a2_w06/Public/LESSON_SOURCE.json": "c67657a5a84cf1b421c4621b217d3a04d46e6c577eb5020f2ec6e6d77de3d2ed",
+        "LAUNCH_ASDAN/W7-W12_2026-27/lessons/PSHE/launch_pshe_rshe_a2_w07/Public/LESSON_SOURCE.json": "a55968bcc220ca718160cec098caf8d0730ebd5e04b73c7c73fbbfa10e23960f",
+        "LAUNCH_ASDAN/W7-W12_2026-27/lessons/VOC/careers_hospitality_a2w1/Public/LESSON_SOURCE.json": "fdfff1bf7a0a1e29c5021ee60015aa45533fa2a19bf017d168b13e2975d3e1b4",
+        "LAUNCH_ASDAN/W7-W12_2026-27/lessons/VOC/voc_hospitality_m1_a2w1_l1/Public/LESSON_SOURCE.json": "f00867ad734432075be4b832da6e7569449a2e126c03187a97adf2d73096278c",
+        "LAUNCH_ASDAN/W7-W12_2026-27/lessons/VOC/voc_hospitality_m1_a2w1_l2/Public/LESSON_SOURCE.json": "c33cafc26ad85b322fa2d9e4648310a29290577c1d23b3128d3d03d8d7c348d7",
+        "LAUNCH_ASDAN/W7-W12_2026-27/lessons/VOC/voc_hospitality_m1_a2w2_l1/Public/LESSON_SOURCE.json": "3cfda31b424149d73726824e4b8f720f4b66acd8d5bb97509e4f500013e80b76",
+        "LAUNCH_ASDAN/W7-W12_2026-27/lessons/VOC/voc_hospitality_m1_a2w2_l2/Public/LESSON_SOURCE.json": "1442c7a57aedde59fe65f88dc1fbc06495759d76a1029e445eb3b18d6df2c2aa",
+        "LAUNCH_ASDAN/W7-W12_2026-27/lessons/VOC/voc_hospitality_m1_a2w3_l1/Public/LESSON_SOURCE.json": "0c125153723e55f98c0dad6a9ee154768a82e2678fc3e67b16911ae68fbd5eb3",
+        "LAUNCH_ASDAN/W7-W12_2026-27/lessons/VOC/voc_hospitality_m1_a2w3_l2/Public/LESSON_SOURCE.json": "e9cdf9ee586f1b0232acfc36ce77d69830b40b72e8502b56cdc47cd6ff0c03b8",
+        "LAUNCH_ASDAN/W7-W12_2026-27/lessons/VOC/voc_hospitality_m1_a2w4_l1/Public/LESSON_SOURCE.json": "09b8e00d7309002a791c0296c8db6a74430a05deefdfe93b29dc5a8291a65a0c",
+        "LAUNCH_ASDAN/W7-W12_2026-27/lessons/VOC/voc_hospitality_m1_a2w4_l2/Public/LESSON_SOURCE.json": "ec80873efeb06db86eaa4568b60f6fa7ad816f304e1f15e68c2181240c2101c2",
+        "LAUNCH_ASDAN/W7-W12_2026-27/lessons/VOC/voc_launch_a2_w05_l1/Public/LESSON_SOURCE.json": "867999af29d156cf19676f830d6d5dfd0947cb6f0b7b7342bd997409edcbb0cb",
+        "LAUNCH_ASDAN/W7-W12_2026-27/lessons/VOC/voc_launch_a2_w05_l2/Public/LESSON_SOURCE.json": "0ab89f71ac990d322bcd3d6815d5fed97c35a98b80f42dc682102a7eaeb7b302",
+        "LAUNCH_ASDAN/W7-W12_2026-27/lessons/VOC/voc_launch_a2_w06_l1/Public/LESSON_SOURCE.json": "c5c734800b7e24e1f6d625ef145c8651d773d159e2380b594eb1df91d28c5c03",
+        "LAUNCH_ASDAN/W7-W12_2026-27/lessons/VOC/voc_launch_a2_w06_l2/Public/LESSON_SOURCE.json": "b7401560f91dff5e3dfcc7ec4e9dd6672d9ae1f61c33d26759c7d346dd2ea7ff",
+        "LAUNCH_ASDAN/W7-W12_2026-27/lessons/VOC/voc_launch_a2_w07_l1/Public/LESSON_SOURCE.json": "acf057a78d34f880390ffe4e3732714ed52cd2ea851ac79f25d9a6def13d4c1a",
+        "LAUNCH_ASDAN/W7-W12_2026-27/lessons/VOC/voc_launch_a2_w07_l2/Public/LESSON_SOURCE.json": "91ea31c165d53f318ba46f7571bd6c167261c905fb9c64b112ececf899ae54b2",
+        "_land_a2/SC3R/SCI_BUILD_A1_W08_P1/LESSON_SOURCE.json": "0e275981d5f36f80e29746c8f385de2a184791891de031be9cd9bd2f52045259",
+        "_land_a2/SC3R/SCI_BUILD_A1_W08_P2/LESSON_SOURCE.json": "948b08300258db49f20f0f76e2da1d947a2bf2be66d8aee3067526c0ae00a853",
+        "_land_a2/SC3R4/GROW_SCI_A1_W08_P1/LESSON_SOURCE.json": "1fe5fedc52edced1cc0e7ea3d256658af2fc3f591742a45597f5326ba4b1d378",
+        "_land_a2/SC3R4/GROW_SCI_A1_W08_P2/LESSON_SOURCE.json": "17e23798f1f7b01aa5788af19ab317f1200e412ea10650073e17398d00a62831",
+        "_land_a2/SCI_BUILD_Autumn2_v9_2026-09-25/SCI_BUILD_A2_W01/LESSON_SOURCE.json": "df0b3ac18c2b98240065717eb45f08c9823e145f0c6da512d3e2c5e84d1495a6",
+        "_land_a2/SCI_BUILD_Autumn2_v9_2026-09-25/SCI_BUILD_A2_W02/LESSON_SOURCE.json": "a1f5107ea71205b42399391f42652cdd8f293703b5fdc8d90f3d2764acafc106",
+        "_land_a2/SCI_BUILD_Autumn2_v9_2026-09-25/SCI_BUILD_A2_W03/LESSON_SOURCE.json": "c485af257859768f45b8a3960ac9e1453597632f9ff3bf8d00d601839f082ed0",
+        "_land_a2/SCI_BUILD_Autumn2_v9_2026-09-25/SCI_BUILD_A2_W04/LESSON_SOURCE.json": "857fde5876d8e45c364f9fead53a29888040f36212747498beb8827b0f30f5e7",
+        "_land_a2/SCI_BUILD_Autumn2_v9_2026-09-25/SCI_BUILD_A2_W05/LESSON_SOURCE.json": "792b8547e7752d8c05e8ec4e4bd991c3bcf63a96fee16109cacf1123a4c1ca9c",
+        "_land_a2/SCI_BUILD_Autumn2_v9_2026-09-25/SCI_BUILD_A2_W06/LESSON_SOURCE.json": "b58121997af7519494cf96a1d41789ad6784047e06880439fd3dd032d8c3202f",
+        "_land_a2/SCI_BUILD_Autumn2_v9_2026-09-25/SCI_BUILD_A2_W07/LESSON_SOURCE.json": "a58a31482326db30cfd6a9e1d31cf3c7698c1155b414fdfa80370e0e8679fe76",
+        "_land_a2/SCI_GROW_Autumn2_v9_2026-09-25/W01/LESSON_SOURCE.json": "0bf55030c883ddcbb0a7483a1045038ce1161d80922d5592eb02d46997fab9df",
+        "_land_a2/SCI_GROW_Autumn2_v9_2026-09-25/W02/LESSON_SOURCE.json": "38015aa6a393ff2520fd6a0079e2d36582327469c82c77bef59deef7a7779811",
+        "_land_a2/SCI_GROW_Autumn2_v9_2026-09-25/W03/LESSON_SOURCE.json": "a268fb951723ae51afb21ea56851921c6b87bcf79a1628d1bd16bf65e901d157",
+        "_land_a2/SCI_GROW_Autumn2_v9_2026-09-25/W04/LESSON_SOURCE.json": "63d213cca140d8fc491e70e5c5d978e3ff6b81a625cda296b1ba7fec43e114bc",
+        "_land_a2/SCI_GROW_Autumn2_v9_2026-09-25/W05/LESSON_SOURCE.json": "3b67f313261c186c8627bf2fb54728004fe4faaef4730c5660520eb646e16a1b",
+        "_land_a2/SCI_GROW_Autumn2_v9_2026-09-25/W06/LESSON_SOURCE.json": "a879b78d0ac0d7b315edc2c1f5139094fa769e647cb4261f189dc912312107cc",
+        "_land_a2/SCI_GROW_Autumn2_v9_2026-09-25/W07/LESSON_SOURCE.json": "bb7836a4bafc6d3069e37358bd239b1de898736141349bac1c682c40d1c4b464",
+        "_land_a2/SCI_LAUNCH_Autumn2_v9_2026-09-25/W01/LESSON_SOURCE.json": "ebc11e7a87d32c79581cd77bbce9c0ba50757a2890f817f382c1f5d889f32512",
+        "_land_a2/SCI_LAUNCH_Autumn2_v9_2026-09-25/W02/LESSON_SOURCE.json": "99099b5de0dc0481bdbfe70aa901858d266d2b35bb2f4125197eef473f5d6616",
+        "_land_a2/SCI_LAUNCH_Autumn2_v9_2026-09-25/W03/LESSON_SOURCE.json": "0da732e8e69c84926a7d65f0d6693049b301e282d2ddf65ba65024f53252700f",
+        "_land_a2/SCI_LAUNCH_Autumn2_v9_2026-09-25/W04/LESSON_SOURCE.json": "1427cc519b65a86e67c8660b0baeb30d18b05e8398997346fc26320e41372dbf",
+        "_land_a2/SCI_LAUNCH_Autumn2_v9_2026-09-25/W05/LESSON_SOURCE.json": "aad6ad06752c9884da6c4efe64a8c9566d83e2bcbe2b0d47453cca7e8076dcf8",
+        "_land_a2/SCI_LAUNCH_Autumn2_v9_2026-09-25/W06/LESSON_SOURCE.json": "db86cca59a1dc147586f488c08f6235e8cff8f27f8d305a25a1ba150f55f5f47",
+        "_land_a2/SCI_LAUNCH_Autumn2_v9_2026-09-25/W07/LESSON_SOURCE.json": "8309f59c09caab7cbc85816404f4171837c79820718074486c569b35f19191c8",
+        # PLAY GAMES CHECK (22 Dec 2026, owner ask 21 and 22 Dec): every Play game was played start to finish and the faults
+        # found were fixed in place. Four of the nineteen changed games were already pinned and are re-cut above. These
+        # fifteen were published but never pinned, and the Glitch receiver check now names its runner; each is admitted by
+        # its own reviewed bytes, the same sixteen named in
+        # REVIEWED_PATHS of tools/catalogue/pin_catalogue_contract.py. Digests taken from the files, never typed.
+        ".github/workflows/hc3-glitch-handoff.yml": "e51493c48033e094ce39c60a17589a5fe8792051f1e8e8db979d0569ab8356c6",
+        "Games/Axiom_Shift.html": "1388495d512c15e33f882c2dfb09e2cf3ddaf3f737cc45d21171c5e58fe8d03c",
+        "Games/Charcoal.html": "cd3af7488c213e16e228e5d88cdf6606253d39fa7e70e16ec667a932032cbb72",
+        "Games/Glitch_Clash.html": "bce3594e26ce80dbb2acad67d7362725cfc7f882a4d4b13f2d32eb40aef350cb",
+        "Games/KidsVsStaff_Showdown (3).html": "072199679ee41ced7b1c0d6dea64a557e2b85cbc56d4fcdea6fbcda5fa4f22ff",
+        "Games/Lumins.html": "cd41067c2c6c56ed95e14b4da13af293692729c8a4e6dc10ea186914b71c0fb7",
+        "Games/Marble.html": "b0da6e2da43964efcd23013d69f4e0359057eadaeb11a829766edd453331026f",
+        "Games/Neon_Garden.html": "db6f31ee8e0b24f055ad05e6df0b1e7653492185e54a3c5581025b16558fd52d",
+        "Games/Neon_Siege.html": "e0ac9b058265c9746bf1fb31928ffbc886cceb44a0daaf6fa9ca4699f4a67fcb",
+        "Games/Orbital.html": "d755eeecf922063185ac39dad4fa7606e7d122de7ded911a886e37d937695dd4",
+        "Games/Prism.html": "2963e670def888de1c24c8b245252911a5b843d464b06968c724a16fd9583bc4",
+        "Games/Slipstream.html": "82c8f242d1e6fe1c6bb0401d5352628041a6dda986b97d61beb728d7d006d4ad",
+        "Games/Slipstream_GP.html": "6ecf0e44076ce9ac8849b1b81547b72ebcbdc68c93a0a2240a74055965c40600",
+        "Games/The_Last_Lighthouse_v1_1_The_Archipelago_Update_FINAL.html": "3aa3432602224a6c61e753734b9894e3bbd1d66b5568c6e8d268f93b153064a5",
+        "Games/Vortex.html": "e585211b0ecf50ad03bbc1303f363f0bb7b281e8903b5428e46e5f99458845c1",
+        "Games/Wrecking_Crew.html": "84e8c7a3a033d9bf6ca4669a304d4f44078535a364609cf6b3e2ce9fee6a2d6b"
     }
 }
 # END REVIEWED CATALOGUE PINS
@@ -4598,7 +4712,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # Re-cut 2026-11-13 (pin edit on this branch, made by the ruling side at the owner's word): the carrier moves to Site main 80069b0f, the merge of Site #639 (admission of the class tools tabs and books update with a home-screen manifest and three icons); no other line of the caller file changes.
 # Re-cut 2026-11-13 (second pin edit of the day, made by the ruling side at the owner's word): the carrier moves to Site main db52baa4, the merge of Site #641 (admission of the class tools prompt studio on three unlisted staff pages), carrying Site #640; no other line of the caller file changes.
 # Re-cut 2026-11-14 (pin edit on this branch, made at the owner's word): the carrier moves to Site main 2f12d3cf, the merge of Site #642 (security hardening and transition admission pairs); no other line of the caller file changes.
-    "lessons": "ed25253856e548b48daa504cb4751264b43c05fd123d399429b3711de5c8e277",
+    "lessons": "b1cf74c5b65a10b1a4e380f461050a493d4565ec589618c54bdb2f75dd1401a4",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
@@ -5164,7 +5278,7 @@ CLASSROOM_CONTRACT_SHA256 = {
     "tools/mytools/offline-companions.test.js": "2e4051aa6e85cbdb2512f6b22761e8c2a1a77147ae4dee2f23427da52121c83d",
     "tools/mytools/setup-pack.test.js": "c72c54d0838e0c70a24b3ea38d9cc0bf53f2db8f0edc8553cf49b05ed1845ae5",
     "tools/mytools/sync-terms.test.js": "b8692e5b9b1a878e07d08a0586d9134baa7a2a8a1dd81996a9d2527e66bc7c70",
-    ".github/workflows/classroom-term-checks.yml": "f933642fe7946ac8efb2ccd63de0fcec70731442ba5becaa3b732c3fb74c7689",
+    ".github/workflows/classroom-term-checks.yml": "b6ec722e8f8baab5fd59a09c21bbc9a17d443b97b46cbe5540ad4c0b15d5d64b",
     "tools/mytools/class-groups-and-day.test.js": "9a41dd1c60774db6a2ccc383a87176dbce2bff2307da6f41e252f44f23cc3bff",
     "tools/mytools/task-code.test.js": "c8f6b1b582371d361a6c7378c9bd9648c2e231afa2822ae813450a0ade553798",
     "tools/mytools/voice.test.js": "086b4928eb7ee5cb813c5b4a4f978a99b5a93dcaf30f7bcc311e6ba05e5a836d"
@@ -5625,12 +5739,17 @@ def lundyloop_ci_errors(root: Path, kind: str) -> list[str]:
             if not (root / rel).is_file() or digest(root / rel) != expected]
 
 
+# 22 Dec 2026 (ruling thread): the staff name key list leaves the tree for an owner-held Actions secret
+# (MBM_STAFF_NAME_KEYS); its deletion is admitted by path SHA-256 like the Planning retirement.
+RETIRED_STAFF_KEYS_SHA256 = frozenset({"7a009b7e6bebb8012b3a96799d4efe8cdf7bb803c02163e16423f524100b2608"})
+
+
 def planning_changes(rows: list[tuple[str, str]], kind: str) -> tuple[set[str], set[str]]:
     """Return reviewed deletions and attempts to put a retired file back."""
     removed, restored = set(), set()
     if kind == "lessons":
         for status, rel in rows:
-            if hashlib.sha256(rel.encode("utf-8")).hexdigest() in RETIRED_PATH_SHA256:
+            if hashlib.sha256(rel.encode("utf-8")).hexdigest() in RETIRED_PATH_SHA256 | RETIRED_STAFF_KEYS_SHA256:
                 (removed if status == "D" else restored).add(rel)
     return removed, restored
 
