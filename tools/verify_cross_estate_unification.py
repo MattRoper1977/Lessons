@@ -196,6 +196,7 @@ CATALOGUE_PINS = {
         "tools/mytools/day-prompt.test.js": "93416b66536d9b0f668fbd7dbefe89aedaf0beb5e5c4d3395fa47a0cb0c3400f",
         "tools/mytools/spring-catchup.test.js": "c87207046f5972b524369f71c9e74638bc1bb37a009df02995d1b9b0956f27b8",
         "tools/mytools/spring-readiness.test.js": "93ac9e241817dbc4e579898c0ad9e8eef6a349e2c6270044908bd0f190c2e49c",
+        "tools/mytools/lesson-verdicts.test.js": "7c6e6e63b9daa1a4ea7fefb0c27e6fb000b94e19fa2a1b54f3cc037b6423950f",
         "_sownb/CALENDAR_2026_27.json": "1a99bac148910225ddcd09a9ecc5247819bb31686180d20b7e71edd793a384ea",
         "_sownb/TERM_DATES.md": "de70a1f03dc0bcfb759524a14c0997f7ffc775d1208cba6f0035ba7c67df9c51",
         "tools/mytools/spring-links.test.js": "37a7a3acce0690bbb74a226ff316a38be4cdbff79380c1010263aa39b25ff0a1",
