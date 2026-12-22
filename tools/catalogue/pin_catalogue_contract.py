@@ -6308,6 +6308,29 @@ REVIEWED_PATHS += (
     'Assembly/KCSIE/emergency_kcsie_assembly (1).html',
 )
 
+
+# PLAY GAMES CHECK (22 Dec 2026, owner ask 21 and 22 Dec): every Play game was played start to finish and the
+# faults found were fixed in place. Same paths. The fifteen games below were published but never pinned, and
+# the Glitch receiver check now names its runner; each is admitted here by its own reviewed bytes.
+REVIEWED_PATHS += (
+    '.github/workflows/hc3-glitch-handoff.yml',
+    'Games/Axiom_Shift.html',
+    'Games/Charcoal.html',
+    'Games/Glitch_Clash.html',
+    'Games/KidsVsStaff_Showdown (3).html',
+    'Games/Lumins.html',
+    'Games/Marble.html',
+    'Games/Neon_Garden.html',
+    'Games/Neon_Siege.html',
+    'Games/Orbital.html',
+    'Games/Prism.html',
+    'Games/Slipstream.html',
+    'Games/Slipstream_GP.html',
+    'Games/The_Last_Lighthouse_v1_1_The_Archipelago_Update_FINAL.html',
+    'Games/Vortex.html',
+    'Games/Wrecking_Crew.html',
+)
+
 # Keep the repaired fallback page under exact-byte review.
 REVIEWED_PATHS += ('BUILD_ASDAN/Autumn1_W1-W7_2026-27/START_HERE.html',)
 
