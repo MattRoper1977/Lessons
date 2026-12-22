@@ -3769,7 +3769,7 @@ CATALOGUE_PINS = {
         "kits/class_tools/Class_names.html": "998aa885d518f97ccf06b10663f570a44bf15d17f39051806c95375ab472e39c",
         "kits/class_tools/Class_record.html": "1a177cb26f569c3ae4718718ed1e5cad4570f961a1e7e46accccf2d46b906324",
         "kits/class_tools/How_to_use.html": "d7752357380c632a86fb194ee24b46e39fb827daffbd433dbe733b1cca2f795f",
-        "kits/class_tools/My_tools.html": "8c0f84c734741c6e83d9a689f2bcc5eb487584310582782204362d0d415ae4dd",
+        "kits/class_tools/My_tools.html": "f6e22ecac119df5349c648e696860e6ed088edc0aeb628cdc1d5365276e89859",
         "kits/class_tools/Practical_log.html": "cc5b36c5c13b483890a59edcf2ff712500fbf022bf0b1d4f3e263ede3ff654d3",
         "kits/class_tools/Requests.html": "bc4e8307fcd7fe6b14258d12bec5b406de2032096be03a626c3f6bf12f6f8bf3",
         "kits/class_tools/Missed_last_week.html": "ac2e28476e9a02c519b2983c728ff70fbe776af70da56b3dc9bd9d47eea010b3",
@@ -5158,7 +5158,7 @@ CLASSROOM_CONTRACT_SHA256 = {
     "tools/mytools/offline-companions.test.js": "2e4051aa6e85cbdb2512f6b22761e8c2a1a77147ae4dee2f23427da52121c83d",
     "tools/mytools/setup-pack.test.js": "c72c54d0838e0c70a24b3ea38d9cc0bf53f2db8f0edc8553cf49b05ed1845ae5",
     "tools/mytools/sync-terms.test.js": "b8692e5b9b1a878e07d08a0586d9134baa7a2a8a1dd81996a9d2527e66bc7c70",
-    ".github/workflows/classroom-term-checks.yml": "f933642fe7946ac8efb2ccd63de0fcec70731442ba5becaa3b732c3fb74c7689",
+    ".github/workflows/classroom-term-checks.yml": "b6ec722e8f8baab5fd59a09c21bbc9a17d443b97b46cbe5540ad4c0b15d5d64b",
     "tools/mytools/class-groups-and-day.test.js": "9a41dd1c60774db6a2ccc383a87176dbce2bff2307da6f41e252f44f23cc3bff",
     "tools/mytools/task-code.test.js": "c8f6b1b582371d361a6c7378c9bd9648c2e231afa2822ae813450a0ade553798",
     "tools/mytools/voice.test.js": "086b4928eb7ee5cb813c5b4a4f978a99b5a93dcaf30f7bcc311e6ba05e5a836d"

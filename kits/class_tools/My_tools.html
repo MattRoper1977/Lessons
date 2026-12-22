@@ -7868,8 +7868,29 @@ const ALL_BACKUP_UNDO_KEYS = [
   'mbm_assessments_v1', 'mbm_effort_log_v1', 'mbm_interventions_v1', 'mbm_subject_queue_v1', 'mbm_next_actions_v1', 'mbm_register_map_v1', 'mbm_followups_v1', 'mbm_observations_v1',
   'mbm_lesson_stops_v1', 'mbm_kept_wording_v1', 'mbm_hinge_v1', 'mbm_watch_skill_v1', 'mbm_chances_v1', 'mbm_voice_carry_v1',
   'mbm_deferred_steps_v1', 'mbm_task_codes_v1', 'mbm_recap_queue_v1', 'mbm_book_voice_v1', 'mbm_trials_v1', 'mbm_kit_v1',
-  'mbm_ta_moment_v1', 'mbm_pack_check_v1', 'mbm_term_archive_v1', 'mbm_confidence_v1'
+  'mbm_ta_moment_v1', 'mbm_pack_check_v1', 'mbm_term_archive_v1', 'mbm_confidence_v1', 'mbm_lesson_verdicts_v1'
 ];
+
+// Keep, tweak or fix: one tap on how the LESSON went, never about a pupil. Keyed by the real lesson date, so nothing
+// moves when a new term starts. A cleared tap stays as an empty entry, so the newest edit still wins on a second device.
+const LESSON_VERDICT_KEY = 'mbm_lesson_verdicts_v1';
+const LESSON_VERDICTS = { keep: 'Keep', tweak: 'Tweak', fix: 'Fix' };
+const LESSON_VERDICT_WHY = ['Too hard', 'Too easy', 'Ran out of time', 'Too much text', 'Unclear task', 'Did not grab them', 'Page or print problem'];
+function lessonVerdictClean(id, r){
+  if (!/^\d{4}-\d\d-\d\d\|[1-6]\|(?:BUILD|GROW|LAUNCH|ALL)$/.test(id) || !r || typeof r !== 'object' || Array.isArray(r)) return null;
+  if (r.verdict !== '' && !Object.hasOwn(LESSON_VERDICTS, r.verdict)) return null;
+  const line = (v, n) => String(typeof v === 'string' ? v : '').replace(/[\x00-\x1f\x7f]+/g, ' ').trim().slice(0, n);
+  const [iso, p, path] = id.split('|');
+  return { iso, p: +p, path, subj: line(r.subj, 60), code: line(r.code, 80), title: line(r.title, 140), verdict: r.verdict,
+    why: Array.isArray(r.why) ? LESSON_VERDICT_WHY.filter(x => r.why.includes(x)) : [], note: line(r.note, 200),
+    sorted: line(r.sorted, 30), updatedAt: line(r.updatedAt, 30) };
+}
+function lessonVerdictRead(value = read(LESSON_VERDICT_KEY, null)){
+  const out = { version: 1, lessons: {} };
+  if (value && value.lessons && typeof value.lessons === 'object' && !Array.isArray(value.lessons))
+    Object.entries(value.lessons).forEach(([id, r]) => { const c = lessonVerdictClean(id, r); if (c) out.lessons[id] = c; });
+  return out;
+}
 
 function resolveValidPracticalPupil(rawPupil, roster = buildRoster()){
   const s = String(rawPupil == null ? '' : rawPupil).trim();
@@ -16863,7 +16884,8 @@ function buildFullSafeBackup(roster = buildRoster()){
       regAttendance: (() => { const v = read('mbm_reg_attendance_v1', null); return v && typeof v === 'object' && !Array.isArray(v) && v.days && typeof v.days === 'object' ? deepRedactObjectPublic({ version: 1, cfg: { closeTime: String(v.cfg?.closeTime || '09:40').slice(0, 5), autoApplyToday: v.cfg?.autoApplyToday !== false }, days: v.days }, roster) : null; })(),
       taMoment: (() => { const v = read('mbm_ta_moment_v1', null); return v && typeof v === 'object' && !Array.isArray(v) ? deepRedactObjectPublic(v, roster) : null; })(),
       packCheck: (() => { const v = read('mbm_pack_check_v1', null); return v && typeof v === 'object' && !Array.isArray(v) && v.sets ? deepRedactObjectPublic(v, roster) : null; })(),
-      confidence: (() => { const v = read('mbm_confidence_v1', null); return v && typeof v === 'object' && v.lessons && typeof v.lessons === 'object' && !Array.isArray(v.lessons) ? deepRedactObjectPublic(v, roster) : null; })()
+      confidence: (() => { const v = read('mbm_confidence_v1', null); return v && typeof v === 'object' && v.lessons && typeof v.lessons === 'object' && !Array.isArray(v.lessons) ? deepRedactObjectPublic(v, roster) : null; })(),
+      lessonVerdicts: (() => { const v = lessonVerdictRead(); return Object.keys(v.lessons).length ? deepRedactObjectPublic(v, roster) : null; })()
     }
   };
 }
@@ -16921,6 +16943,7 @@ window.aaaRestoreSafeBackupObject = function(parsed, statusEl = $('backupStatus'
   if (Array.isArray(d.practical)) affectedSections.push('practical log');
   if (d.awards) affectedSections.push('awards tracker');
   if (d.paperwork) affectedSections.push('weekly paperwork');
+  if (Object.keys(lessonVerdictRead(d.lessonVerdicts || null).lessons).length) affectedSections.push('lesson fix list');
   if (d.profilePublic?.pupils) affectedSections.push('pupil adaptations');
   if (d.owl) affectedSections.push('aids & praise');
   if (Array.isArray(d.assessments)) affectedSections.push('assessments & mocks');
@@ -17029,6 +17052,15 @@ window.aaaRestoreSafeBackupObject = function(parsed, statusEl = $('backupStatus'
       if (!mine || String(r.updatedAt || '') >= String(mine.updatedAt || '')) { okRag[id] = r; took++; }
     });
     if (took) write('mbm_confidence_v1', { version: 1, lessons: okRag });
+  }
+  if (d.lessonVerdicts) {
+    // Same rule: merge by lesson, newer edit wins, and an unreadable file changes nothing.
+    const mine = lessonVerdictRead(), theirs = lessonVerdictRead(d.lessonVerdicts);
+    let took = 0;
+    Object.entries(theirs.lessons).forEach(([id, r]) => {
+      if (!mine.lessons[id] || r.updatedAt > mine.lessons[id].updatedAt) { mine.lessons[id] = r; took++; }
+    });
+    if (took) write(LESSON_VERDICT_KEY, mine);
   }
   // Merge public group, initials & adapt into local profile while preserving any local private .note!
   const normSyncIni = v => {
@@ -73460,6 +73492,8 @@ html[data-theme=dark] #teachingDay{--td-bg:#132430;--td-fg:#effbf8;--td-sub:#b1c
 #teachingDay *{box-sizing:border-box;min-width:0}
 #teachingDay :is(button,select,a){display:inline-flex;align-items:center;justify-content:center;min-height:41px;text-decoration:none;font:650 14px/1.2 system-ui,sans-serif;white-space:normal;max-width:100%;padding:8px 12px;border:1px solid var(--td-edge);border-radius:10px;color:var(--td-fg);background:var(--td-bg);box-shadow:none;cursor:pointer;letter-spacing:normal}
 #teachingDay select{display:block;width:auto}
+#teachingDay .td-verdict-note{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--td-sub);border-radius:10px;background:var(--td-bg);color:var(--td-fg);font:500 15px/1.3 system-ui,sans-serif}
+#teachingDay .td-verdict-note:focus-visible{outline:3px solid #da851c;outline-offset:2px}
 #teachingDay :is(button,a):hover{background:var(--td-tint);border-color:var(--td-accent)}
 #teachingDay :is(button,a,select,summary):focus-visible{outline:3px solid #da851c;outline-offset:2px}
 #teachingDay :is(button.hot,button[aria-pressed=true],a.hot){color:white;background:#08635e;border-color:#08635e}
@@ -73531,7 +73565,7 @@ const wrap=$('mbmNowTop'),desk=document.createElement('section');
 if(!wrap||!window.aaaHooks||!window.mbmTeachingData)return;
 desk.id='teachingDay';desk.className='noprint';desk.setAttribute('aria-label','Teaching day');wrap.prepend(desk);
 const key='mbm_teaching_day_v1',ruleKey='mbm_arrival_slots_v1',undo=[],modeKey='mbm_workload_mode_v1';
-let simple=read(modeKey,true)!==false,chosen='',person=0,manual='',stamp='',slotKey='',painted=-1,msg='',cache=null,cacheTime='',noticeEl,seq=0;
+let simple=read(modeKey,true)!==false,chosen='',person=0,manual='',stamp='',slotKey='',painted=-1,msg='',cache=null,cacheTime='',noticeEl,seq=0,verdictDraft=null,verdictTimer=0,verdictOpen=null;
 const shield=()=>html.dataset.privacyShield==='on';
 const date=iso=>new Date(iso+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
 const slotDate=s=>dateISO(lessonDate(s.w,s.day));
@@ -73880,7 +73914,10 @@ function teaching(p,ctx){
    if(can&&(phase==='Exit'||ev||cs.length))exits(line,s,path,n,t);
    else if(rec.state)text(top,stName(rec.state));
  }
- if(!off&&can&&phase==='Exit')finish(p,s,r);
+ if(!off&&can&&phase==='Exit'){
+   finish(p,s,r);
+   const a=box(p);head(a,'How did this lesson go?');text(a,'About the lesson, not the pupils. Tweak and Fix go on your fix list.');verdict(a,s,r);
+ }
 }
 function finish(p,s,r){
  for(const path of paths(s,r)){
@@ -73896,6 +73933,84 @@ function finish(p,s,r){
      const result=captured('Next steps · '+path,[NA_KEY],()=>naFinish(s,path));if(result.ok&&undoStack.at(-1)?.labelText?.startsWith('Finished ')){undoStack.pop();refreshUndoBars()}draw(result.ok?'Next steps ready for Room brief.':result.msg);
    },'hot');
  }
+}
+// How the lesson itself went. One tap, then an optional reason. Open tweaks and fixes make the fix list.
+function verdictSave(id,patch,title,quiet=false){
+ const store=lessonVerdictRead(),old=store.lessons[id]||{},now=new Date().toISOString();
+ const rec=lessonVerdictClean(id,{subj:'',code:'',title:'',verdict:'',why:[],note:'',sorted:'',...old,...patch,updatedAt:now});
+ if(!rec)throw Error('This lesson could not be matched. Nothing saved.');
+ store.lessons[id]=rec;
+ const result=mbmBatchWrite(title,[{key:LESSON_VERDICT_KEY,value:store}]);
+ if(!result.ok)throw Error('Nothing saved. Check device storage and retry.');
+ if(!quiet)record(title,result);
+ try{if(typeof scheduleAutoPhoneSync==='function')scheduleAutoPhoneSync()}catch{}
+ if(!quiet)draw(title+' saved.');
+}
+function verdictFor(s,r){
+ const path=paths(s,r)[0]||s.path,id=[slotDate(s),s.p,s.path].join('|');
+ let code='',title='';
+ try{code=c1SlotTaughtInfo(s,path).taughtCode||''}catch{}
+ try{title=mbmLessonStart(s)?.title||''}catch{}
+ return {id,info:{subj:s.subject,code,title},rec:lessonVerdictRead().lessons[id]||null};
+}
+function verdict(p,s,r){
+ const {id,info,rec}=verdictFor(s,r),pick=rec?.verdict||'',words='P'+s.p+' '+s.subject;
+ const bar=row(p);bar.setAttribute('role','group');bar.setAttribute('aria-label','How '+words+' went');bar.dataset.verdict=id;
+ for(const [v,name] of Object.entries(LESSON_VERDICTS)){
+   const b=btn(bar,name,()=>verdictSave(id,pick===v?{...info,verdict:'',why:[],note:'',sorted:''}:{...info,verdict:v,sorted:'',...(v==='keep'?{why:[],note:''}:{})},words+' · '+(pick===v?'Cleared':name)),'',pick===v);
+   b.dataset.v=v;
+ }
+ if(pick!=='tweak'&&pick!=='fix')return;
+ const why=row(p);why.setAttribute('role','group');why.setAttribute('aria-label','What to change in '+words);
+ for(const w of LESSON_VERDICT_WHY){
+   const on=rec.why.includes(w);
+   btn(why,w,()=>verdictSave(id,{...info,why:on?rec.why.filter(x=>x!==w):rec.why.concat(w)},words+' · '+w+(on?' removed':'')),'',on);
+ }
+ const note=item(p,'input','td-verdict-note');note.type='text';note.maxLength=200;note.dataset.tid=String(++seq);
+ note.value=verdictDraft?.id===id?verdictDraft.text:rec.note;
+ note.placeholder='Anything else to change? Leave names out';note.setAttribute('aria-label','Note for '+words+'. Leave pupil names out');
+ // Typing is saved as you go without redrawing the page, and a redraw gives the words back.
+ const keepNote=quiet=>{
+   clearTimeout(verdictTimer);
+   if(shield()||verdictDraft?.id!==id)return;
+   const text=verdictDraft.text;
+   try{
+     if(text.trim()!==(lessonVerdictRead().lessons[id]?.note||''))verdictSave(id,{...info,note:text},words+' · Note',true);
+     if(!quiet){verdictDraft=null;say(words+' · Note saved.')}
+   }catch(e){say(e?.message||'Nothing saved.')}
+ };
+ note.oninput=()=>{verdictDraft={id,text:note.value};clearTimeout(verdictTimer);verdictTimer=setTimeout(()=>keepNote(true),900)};
+ note.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();note.blur()}};
+ note.onfocus=()=>{if(verdictDraft?.id===id)note.setSelectionRange(note.value.length,note.value.length)};
+ note.onchange=()=>{if(note.isConnected)keepNote(false)};
+}
+function verdictDay(p,ctx){
+ const done=ctx.slots.filter(s=>s.end<=ctx.now&&!isMockWeekNoCatchupDate(ctx.today)&&!window.mbmSlotIsOffTimetable?.(s.w,s.day,s.p));
+ if(!done.length)return;
+ const a=box(p);a.id='tdVerdicts';head(a,'How did today’s lessons go?');
+ text(a,'About the lesson, not the pupils. One tap each. Tweak and Fix go on your fix list.');
+ for(const s of done){const line=box(a,'td-line');item(line,'strong','','P'+s.p+' · '+s.subject+(s.path==='ALL'?'':' · '+s.path));verdict(line,s,ctx.r)}
+}
+function verdictList(p,open=false){
+ const all=Object.entries(lessonVerdictRead().lessons).map(([id,r])=>({id,...r})).filter(x=>x.verdict);
+ const todo=all.filter(x=>x.verdict!=='keep'&&!x.sorted).sort((a,b)=>Number(b.verdict==='fix')-Number(a.verdict==='fix')||b.iso.localeCompare(a.iso)||b.p-a.p);
+ if(!all.length)return;
+ const a=more(p,'Lesson fix list · '+(todo.length?todo.length+' to change':'nothing waiting'));a.id='tdFixList';a.open=verdictOpen??(open&&!!todo.length);
+ a.ontoggle=()=>{if(a.isConnected)verdictOpen=a.open};
+ a.querySelector('summary').dataset.tid='fix-list';
+ const line=x=>[LESSON_VERDICTS[x.verdict],date(x.iso)+' P'+x.p,x.subj+(x.path==='ALL'?'':' '+x.path),x.title,x.code].filter(Boolean).join(' · ');
+ const detail=x=>[...x.why,x.note].filter(Boolean).join(', ');
+ for(const x of todo){
+   const b=box(a,'td-line'),top=split(b);item(top,'strong','',line(x));
+   btn(top,'Sorted',()=>verdictSave(x.id,{sorted:new Date().toISOString()},'P'+x.p+' '+x.subj+' · Sorted')).setAttribute('aria-label','Sorted: '+x.subj+', '+date(x.iso)+' P'+x.p);
+   if(detail(x))text(b,detail(x),'');
+ }
+ const kept=all.filter(x=>x.verdict==='keep').length,sorted=all.filter(x=>x.sorted).length;
+ text(a,kept+' kept as they are · '+sorted+' already sorted');
+ if(todo.length)btn(row(a),'Copy fix list',()=>{
+   const roster=buildRoster();
+   copyText(redactPublic('Lesson fix list · '+date(dateISO(new Date()))+'\n'+todo.map((x,i)=>(i+1)+'. '+line(x)+(detail(x)?'\n   '+detail(x):'')).join('\n'),roster),noticeEl,'Fix list copied. Known names are taken out.');
+ },'hot');
 }
 function dayTiles(p,ctx,slots){
  const a=box(p,'td-grid');
@@ -73980,6 +74095,7 @@ function opportunities(p,m,iso=''){
 }
 function evidence(p,ctx){
  const {m,r,t,tracker}=ctx;
+ verdictList(p);
  const a=row(p);
  for(const [label,opt] of [['Evidence Detective',{}],['Weekly draft',{weekly:true}],['Fill weekly plan',{plan:true}],['Week ahead',{ahead:true}],['Monday planner',{monday:true}],['What stuck?',{follow:true}]]){
    btn(a,label,()=>mbmEvidence.open(opt),label==='Evidence Detective'?'hot':'');
@@ -74228,6 +74344,8 @@ function draw(note){
      prepare(p,ctx,phase==='Prepare'?today:next);
    }else if(phase==='Finish'){
      reconcile(p,ctx);
+     verdictDay(p,ctx);
+     verdictList(p,now.getDay()===5);
      if(next)prepare(p,ctx,next);
      else text(p,'No further teaching day found in this term.','td-note');
    }else teaching(p,ctx);
