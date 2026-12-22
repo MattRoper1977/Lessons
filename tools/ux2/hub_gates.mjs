@@ -75,7 +75,8 @@ const knownPaths = new Set(catalogueRows.map(r => r.file || r.url));
 const rows = [...catalogueRows, ...shelves.filter(r=>!knownPaths.has(r.path)).map(r=>({file:r.path}))];
 const appendix = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/ux2/fixtures/appendix-a-lessons.json'), 'utf8'));
 const retired = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/ux2/fixtures/retired-hrefs.json'), 'utf8'));
-const before = fs.readFileSync(path.join(ROOT, 'tools/ux2/fixtures/hub-hrefs-before-ux2.txt'), 'utf8').split('\n').map(s => s.trim()).filter(s => s && !s.startsWith('#'));
+// Ruling 21 Dec 2026 (d): the pre-UX2 hrefs are kept only as SHA-256 digests of their normalised form.
+const before = fs.readFileSync(path.join(ROOT, 'tools/ux2/fixtures/hub-hrefs-before-ux2.sha256.txt'), 'utf8').split('\n').map(s => s.trim()).filter(s => s && !s.startsWith('#'));
 
 const browser = await chromium.launch();
 async function newPage(opts = {}) {
@@ -240,12 +241,14 @@ for (const h of toCheck) {
 check('every rendered href resolves on the mount', unresolved.length === 0, `${toCheck.length} checked${unresolved.length ? '; unresolved ' + JSON.stringify(unresolved.slice(0, 5)) : ''}`);
 const norm = h => { try { const u = new URL(h, 'http://x/Lessons/'); return u.pathname + u.search + u.hash; } catch (_) { return h; } };
 const after = new Set([...allHrefs].map(norm));
-// Ruling 21 Dec 2026 (d): a retired href whose path held a staff name is listed only as the SHA-256 of its normalised form.
-const digestOf = h => 'sha256:' + createHash('sha256').update(norm(h), 'utf8').digest('hex');
-const retiredSet = new Set(retired.retired.map(r => r.href.startsWith('sha256:') ? r.href : norm(r.href)));
-const lost = before.filter(h => !after.has(norm(h)) && !retiredSet.has(norm(h)) && !retiredSet.has(digestOf(h)));
+// Ruling 21 Dec 2026 (d): hrefs are compared as SHA-256 digests of their normalised form; a retired href whose
+// path held a listed name is itself listed only as that digest.
+const shaOf = s => 'sha256:' + createHash('sha256').update(s, 'utf8').digest('hex');
+const afterDigests = new Set([...after].map(shaOf));
+const retiredSet = new Set(retired.retired.map(r => r.href.startsWith('sha256:') ? r.href : shaOf(norm(r.href))));
+const lost = before.filter(d => !afterDigests.has(d) && !retiredSet.has(d));
 check('old-href census: 0 lost (retired ones listed with reasons)', lost.length === 0, `${before.length} before, ${after.size} after, ${retired.retired.length} retired${lost.length ? '; lost ' + JSON.stringify(lost.slice(0, 6)) : ''}`);
-const retiredStillPresent = retired.retired.filter(r => r.href.startsWith('sha256:') ? [...after].some(h => digestOf(h) === r.href) : after.has(norm(r.href)));
+const retiredStillPresent = retired.retired.filter(r => afterDigests.has(r.href.startsWith('sha256:') ? r.href : shaOf(norm(r.href))));
 check('retired list is not stale', retiredStillPresent.length === 0, retiredStillPresent.map(r => r.href).join(', '));
 
 /* ---------- 4. egress ---------- */

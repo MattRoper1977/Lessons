@@ -227,7 +227,7 @@ CATALOGUE_PINS = {
         # stale sourceSha256 values left by b072c487 (#854) now equal their pages. Digest taken from the rebuilt file, never typed.
         "assets/catalogue/lesson-order.json": "bcb53b061da37fc69f3d0bcbe9def5cb970ee11903837f9d5238e7babe81d8d7",
         "tools/catalogue/build_lesson_order.py": "67358d5f5852f2085e3fda5baaa53328ddb176fe0bc7545b161172b79049ed14",
-        "tools/ux2/hub_gates.mjs": "609bc7c1ba06e079f24bb949a5e4f7b4d63eec0fd6a8c70c4e5ed0d0e1d320dc",
+        "tools/ux2/hub_gates.mjs": "c1479616dfa78b6c16675c84614a7731861d6fbdca3c24def7c5cfb8b1797ce0",
         "index.html": "b211e88512d4774e2f593af47f0d3c25a9e3c9222372b9536d235968b7091c85",
         "Science/index.html": "37a3791bf7a8c208e8f9023e39c22cff34a8d6df91e5ef6c349f0a5f27fe990d",
         "Humanities/index.html": "ec66de6066f453b0f5f3d45099568123dc72db449999b7284e554e8d7feb5ea7",
@@ -4769,7 +4769,14 @@ RETIRED_COVER_SHA256 = frozenset({
     "fcfe0e2ba1e5886557694aea9e6f31072f3965087bb3a107363e43b73ba151f3",
     "fdb766b82f0b714f5ecb032c250a98d417083004a1479928613d64a1e88c4bef",
 })
-RETIRED_PATH_SHA256 = RETIRED_PLANNING_SHA256 | RETIRED_COVER_SHA256
+# 22 Dec 2026 (ruling thread, r1258 (d)): two unread _sx2 evidence path lists and the plain-text pre-UX2 hub href
+# fixture (replaced by its digest form) held listed names; their deletions are admitted by path SHA-256 as above.
+RETIRED_NAMES_SHA256 = frozenset({
+    "828600169c18a02095ca3d11d9d6343bd50b256a437808ccea6abbf49f238fdc",
+    "9f8bbfeedd5655ce7c6d6ccace1047b8023eb1d088b6169abf10ea0056490c54",
+    "d5458eefff35a6e2cc959dcb5ac52edf6cb827e3aaa271ecd35bb5b38f39498d",
+})
+RETIRED_PATH_SHA256 = RETIRED_PLANNING_SHA256 | RETIRED_COVER_SHA256 | RETIRED_NAMES_SHA256
 
 ALLOWED_DIFF = {
     PUBLICATION_CALLER_PATH,
@@ -4934,7 +4941,7 @@ ALLOWED_DIFF = {
     "tools/ux2/prove_catalogue_gate.py",
     "tools/ux2/build_spine.py",
     "tools/ux2/resource_sizes.py",
-    "tools/ux2/fixtures/hub-hrefs-before-ux2.txt",
+    "tools/ux2/fixtures/hub-hrefs-before-ux2.sha256.txt",
     "tools/ux2/fixtures/appendix-a-lessons.json",
     "tools/ux2/fixtures/retired-hrefs.json",
     "data/calendar-spine.json",
