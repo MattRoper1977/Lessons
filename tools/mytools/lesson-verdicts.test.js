@@ -123,9 +123,23 @@ const URL_ = 'https://tools.test/My_tools.html', KEY = 'mbm_lesson_verdicts_v1';
   const phone = await device('2027-01-05T10:07:00Z', 390);
   assert.equal(await phone.locator('#teachingDay [data-verdict]').count(), 1, 'asked once at the exit');
   await phone.locator('#teachingDay [data-verdict] [data-v=fix]').click();
-  assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, 'no sideways scroll on a phone');
-  const small = await phone.locator('#teachingDay [data-verdict] button').evaluateAll(a => a.filter(b => b.getBoundingClientRect().height < 44).length);
-  assert.equal(small, 0, 'finger sized buttons');
+  // Saving a verdict redraws the teaching day. A locator can collect the old
+  // buttons just before they detach. Select and measure the live row in one
+  // browser task, after the saved choice and its note field are visible.
+  await phone.waitForSelector('#teachingDay [data-verdict] [data-v=fix][aria-pressed=true]');
+  await phone.waitForSelector('#teachingDay .td-verdict-note');
+  const layout = await phone.evaluate(() => {
+    const buttons = [...document.querySelectorAll('#teachingDay [data-verdict] button')];
+    return {
+      overflow: document.documentElement.scrollWidth - innerWidth,
+      selected: buttons.filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.dataset.v),
+      sizes: buttons.map(b => [b.dataset.v, b.getBoundingClientRect().height])
+    };
+  });
+  assert.equal(layout.overflow, 0, 'no sideways scroll on a phone');
+  assert.deepEqual(layout.selected, ['fix'], 'the saved verdict is still selected');
+  assert.deepEqual(layout.sizes.map(([choice]) => choice).sort(), ['fix', 'keep', 'tweak'], 'all three buttons are present');
+  assert(layout.sizes.every(([, height]) => height >= 44), 'finger sized buttons: ' + JSON.stringify(layout.sizes));
 
   assert.deepEqual(errors, []);
   await browser.close();
