@@ -109,7 +109,7 @@ def retired_check(root, reference, records):
     # left-behind folder once their path hashes are among the keys, so it is not vacuous.
     import tempfile
     controls = {}
-    folder = 'Humanities/Retired_Fixture_Folder'
+    folder = 'Humanities/retired-fixture-folder'
     page, download = folder + '/BH_W3.html', folder + '/BUILD/BH_W3_Pupil_Sheet.pdf'
     planted_keys = keys | {digest(page.encode()), digest(download.encode())}
     planted_folder = digest(folder.encode())

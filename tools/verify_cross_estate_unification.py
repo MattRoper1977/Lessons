@@ -341,7 +341,7 @@ CATALOGUE_PINS = {
         "tools/humanities_resources/CONTENT.json": "2e59238d307a882bf8b6fe5880df96a505d8a90dcc7f8550f11637881b7ed0ce",
         "tools/humanities_resources/ORIGINAL_MEMBER_MANIFEST.json": "ab80c19803884fc73ee0c9284385b694a85a5240b49a81fb8d25bc4267aa85af",
         "tools/humanities_resources/build_resources.py": "6f4cd8e2c05d1c6befbd8e4394e93fab616c7f4abe8f37ae0329f5048362947f",
-        "tools/humanities_resources/check_resources.py": "078f6b83339d265f7db9318f4c9d2edfbf235a3a519b58e2bcad3fb8b1bfb173",
+        "tools/humanities_resources/check_resources.py": "4ec87c509f872db0067170b6f08a518488f9a7c2ef1f08a9ec6e340752f47778",
         "tools/humanities_resources/resource.css": "1aed9aaca0d73a4b200c4e5d0977e73f4e906c747d7340c7a62f4197a8344bae",
         "tools/humanities_resources/resource.js": "ad40afed95490bfcce92dc062da46e1b27bcb96bdc80e37eabdfe02bf6ffc446",
         "tools/humanities_resources/RETIRED.json": "395c4f6151b8c471e6bac8cebab062d69a0c14dc00dac3179a3e763d684f603c",
