@@ -281,7 +281,7 @@ CATALOGUE_PINS = {
         "tools/ux2/resource_sizes.py": "2e8d36613fb39e3114c2006337771ddc9c724f9b6333a6e05cfed4e646e4224b",
         "tools/ux2/s1m_published_input_proof.py": "95b82480a9fdbb607fcaf3077d1e58dc1e9a5eafd96581fdbec281c979de1d10",
         ".github/workflows/s1m-published-input-proof.yml": "fcc9f4c6b6a550873bda92346bb73e47d9ec0cfe95664a8eec66d0e7947dfb76",
-        ".github/workflows/watch-main.yml": "24c97c93c598ba78b4a2e276ba2c89b0ceba9a792cf2147765648903178ded96",
+        ".github/workflows/watch-main.yml": "4e40acc849885fd1d47717a7a4f4559254ed1d9f4392a39d258dddc2117a1617",
         ".github/workflows/v6fin-w7-r1-r7.yml": "e7c3ff84c2f72d9e24797e318827b78a582f0d5b2b64399bb0a44502482bcff2",
         "tools/verify_v6fin_w7_r1_r7.py": "73fc89a3f9c034ce8ad45b22b443b7bfe0da448ee1fff02c46c62e07790822ff",
         "_sx3/FENCE.json": "03541f944d0ea861a32c476034553b4ce3d43acf89edc5264f3808b4079e9c5a",
