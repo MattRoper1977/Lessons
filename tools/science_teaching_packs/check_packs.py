@@ -15,11 +15,13 @@ PACK_REL = 'Science/Teaching_Packs'
 import sys as _sys
 _sys.path.insert(0, str(ROOT / 'tools'))
 from check_download_metadata import load_staff_keys, staff_hits  # noqa: E402
-STAFF_KEYS = load_staff_keys()
+_STAFF_KEYS = []
 
 
 def staff_named(text):
-    return staff_hits(text, STAFF_KEYS) > 0
+    if not _STAFF_KEYS:
+        _STAFF_KEYS.append(load_staff_keys())
+    return staff_hits(text, _STAFF_KEYS[0]) > 0
 
 
 def digest(path):

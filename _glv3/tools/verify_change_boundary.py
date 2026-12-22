@@ -2128,12 +2128,15 @@ _TOOLS = Path(__file__).resolve().parents[2] / 'tools'
 sys.path.insert(0, str(_TOOLS))
 from check_download_metadata import load_staff_keys, staff_hits  # noqa: E402
 sys.path.remove(str(_TOOLS))
-STAFF_KEYS = load_staff_keys()
+_STAFF_KEYS = []
 
 
 def staff_named(text):
-    """A staff name by keyed word (the hidden-names gate's list); no name is spelled here."""
-    return staff_hits(text, STAFF_KEYS) > 0
+    """A staff name by keyed word (the hidden-names gate's list); no name is spelled here.
+    The keys load on first use, so the verifier imports without them."""
+    if not _STAFF_KEYS:
+        _STAFF_KEYS.append(load_staff_keys())
+    return staff_hits(text, _STAFF_KEYS[0]) > 0
 
 
 def transaction_errors(root, relevant, base, pins, transactions=None, repo=None):
