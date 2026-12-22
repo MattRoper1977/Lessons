@@ -10,6 +10,10 @@ on:
   # to main); a push to main that fires both this file and that caller runs them in
   # each of the two runs, which sit in separate concurrency groups (see below).
   workflow_call:
+    secrets:
+      # Passed on by cross-estate-on-content.yml; the staff-name check fails closed without it.
+      MBM_STAFF_NAME_KEYS:
+        required: true
   pull_request:
     branches: [main]
     paths:

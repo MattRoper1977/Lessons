@@ -1230,7 +1230,7 @@ CATALOGUE_PINS = {
         "Humanities/Teaching_Packs/RE_Autumn_BUILD_Reviewed/SHA256SUMS.txt": "ccc10683c49aaaf9fc3e57b34f6e1a90d77ef3eeb72c9bd716fcc40a8cf00cd9",
         "Humanities/Teaching_Packs/RE_Autumn_GROW_Reviewed/SHA256SUMS.txt": "871fa30a1d1355372c39218f3794a082a8823a5003fcde28c2683ccf5ce3c343",
         "Humanities/Teaching_Packs/RE_Autumn_LAUNCH_Reviewed/SHA256SUMS.txt": "1aef26713d7bb00458ed20e3b76c5ccecdf3ba703786cfef073b7893c3a1d913",
-        ".github/workflows/cross-estate-on-content.yml": "26382d228e96508d8a6c268b74a57fe9590541ea46571550703a4714763969fa",
+        ".github/workflows/cross-estate-on-content.yml": "c4633ce892f0c8c585dd55663f563912c8ae1953b745f1ea4b626f1f5c81aaac",
         "tools/humanities_resources/PUBLIC_LABEL_CHANGES.json": "07d313864f568b9546fb8dd3fd390db3e7700ee96cef23d4b70cdc6c90db3702",
         "Science/Teaching_Packs/BUILD/SOURCE_MAPPING.json": "7e30e48fc01940656077ed1932c3132c425ddca908c73db6f0b409b5e8664988",
         "Science/Teaching_Packs/GROW/downloads/GROW_Science_Autumn1_W3-W7_DOCX_Collection.zip": "2482706e4f9c7e192287acfd02e7c09381597a1a9fc772c9d39fe630eba5a3aa",
