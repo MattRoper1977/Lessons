@@ -2315,7 +2315,7 @@ identifiers, not values** — no seeded roster exists in any of the three.
 - Vendored libraries carry their authors' real names and emails —
   `uas/vendor/jspdf/`, `Games/vendor/three-0.160.0/`. **That is their provenance,
   and rewriting it would be false attribution.** Skipped by the check, by design.
-- **`londonmatt1977@hotmail.co.uk` appears once**, in
+- **`[address redacted]` appears once**, in
   `reports/agx1/CHANGESET.md` in the site repo, as a git commit-author line. It
   is Matt's own address in Matt's own public repo, and it is distinct from the
   published contact address. **Named because a privacy sweep that finds it and
@@ -2432,7 +2432,7 @@ output here — the gates will be rewritten, the rules renumbered, the files mov
 | the five held PRs | **Matt** | each hold lifting |
 | branch `claude/close-order-seven-items-wdfhdf` | **Matt** | the repo setting |
 | the watch's human leg | **Matt** | the account notification setting |
-| `londonmatt1977@hotmail.co.uk` in `reports/agx1/CHANGESET.md` | **Matt** | his call — it is his address in his repo |
+| `[address redacted]` in `reports/agx1/CHANGESET.md` | **Matt** | his call — it is his address in his repo |
 
 **Retired here, because neither an owner nor an action could be given:**
 

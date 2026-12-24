@@ -223,10 +223,10 @@ CATALOGUE_PINS = {
         # rebuild at builder 8d8602b8 from Lessons 455295ad and the live page measured the same hour. The pages moved with #976
         # (public words on the hubs), first published by flight 98 (#984, d8467791) under Site #846; live-proof had been red on
         # every Lessons push since. Digest taken from the edited file, never typed.
-        "tools/sw2/check_tokens_inert.cjs": "014470984b380b797ca9656606e3bf8c9960cc149caee98233b557daf3304cc3",
+        "tools/sw2/check_tokens_inert.cjs": "2e2e3b51fe6f908076f4c43ebff0b4a4387b77cb87ff05a6a710c474a4b302f7",
         # RECONCILE 2026-11-24 (ruling thread 24 Nov): lesson-order.json rebuilt by tools/catalogue/build_lesson_order.py; five
         # stale sourceSha256 values left by b072c487 (#854) now equal their pages. Digest taken from the rebuilt file, never typed.
-        "assets/catalogue/lesson-order.json": "bcb53b061da37fc69f3d0bcbe9def5cb970ee11903837f9d5238e7babe81d8d7",
+        "assets/catalogue/lesson-order.json": "74105a1940d12cf97f2f437c13d4a05b50dd98bc24dccd91cc418e5764a335cd",
         "tools/catalogue/build_lesson_order.py": "67358d5f5852f2085e3fda5baaa53328ddb176fe0bc7545b161172b79049ed14",
         "tools/ux2/hub_gates.mjs": "c1479616dfa78b6c16675c84614a7731861d6fbdca3c24def7c5cfb8b1797ce0",
         "index.html": "b211e88512d4774e2f593af47f0d3c25a9e3c9222372b9536d235968b7091c85",
@@ -346,7 +346,7 @@ CATALOGUE_PINS = {
         "tools/humanities_resources/resource.js": "ad40afed95490bfcce92dc062da46e1b27bcb96bdc80e37eabdfe02bf6ffc446",
         "tools/humanities_resources/RETIRED.json": "395c4f6151b8c471e6bac8cebab062d69a0c14dc00dac3179a3e763d684f603c",
         "tools/humanities_resources/check_print_content.py": "a0b4f78bfb8198485e1197403ad863b6f5718127802a3f16880885c79d5d3497",
-        "tools/catalogue/TERM_AND_STYLE_EVIDENCE.json": "c2e3564c29e07331cb5c11f2b8d1fc85559b3eee85a1d852e035822691ea9f38",
+        "tools/catalogue/TERM_AND_STYLE_EVIDENCE.json": "b1cee4a99bddb433954fd0f1d37ba62e6d0f3503e2a2d71a9356066de4cff284",
         "tools/catalogue/TERM_REVIEW.json": "202e6fb09a1b163114d806f085e4712f9bfde4d1a55a89fcef4392d24a366847",
         "tools/catalogue/SCIENCE_WEEK_BINDINGS.json": "9fa98ad78b0bd3c3f3ee15f88a7b2fd40eea810e6c9fb65ee93b3c5192888071",
         "primary/year5/science/autumn/forces/Lesson8_ExploreGravity.html": "20047720bf1d309055abdf232d341b6fd99b833631efa0bcbfb3dabed9671196",
@@ -5286,9 +5286,27 @@ CLASSROOM_CONTRACT_SHA256 = {
 }
 
 
+# Reviewed December display, accessibility and privacy corrections.
+# An edit to any other bytes still needs a fresh review.
+DECEMBER_CORRECTIONS_SHA256 = {
+    "5 Intervention 10/InterventionA_Battle_Arena (1).html": "f597f36ea0501c5759d520459b987bccfd9a42223d9e9d559d10c911273a6d57",
+    "5 Intervention 10/InterventionB_Escape_Room.html": "60b1a260505621b02ccb57faf2f8c512e39631a730d1600af757af80d45c6b53",
+    "5 Intervention 10/L8a_Powerhouse_Arena_TeamQuiz.html": "78e84366d52a7ffe8de993fd92d4ee14af82f3cdb773f5a60bf17f5d7e74c220",
+    "5 Intervention 10/Lesson_VIR_Pupil_App.html": "be3f54e384928090599a429477e9aaefda67893ffa02841bb7f47497b42667a5",
+    "Games/Neon_Snake_Overdrive.html": "a0383bed9b0b9f9c2cf410ec011a95c3f1dbdae33c5bca8121bad2662e181ece",
+    "RELEASE_LEDGER_2026-08-16.md": "9669f366c36d6f913fc7a5028a9607301a6caec2bfc3369b84838ea972f4342d",
+    "primary/year4/science/autumn/group-classify-living-things/index.html": "12dcd7f3c204229698bd599cbbcae43848f744aff7ba7543ef6da71b573075e2",
+    "primary/year4/science/autumn/states-of-matter/index.html": "5c2e34f72d96ecff54ed13857d229d7fe935f9cb6987387c3b73453967ed8edc",
+    "primary/year5/science/autumn/forces/index.html": "ab8873511d9f675a9a2a59088d61e4fe61cae4a006165ec9ec8422208de0a39b",
+    "primary/year5/science/autumn/space/index.html": "ba3cc9c6e6ab3514d039f92742ac035b05fc98c55955c4a1c36e0e7462a7974f",
+    "primary/year6/science/autumn/living-things/index.html": "ae097eabf4f553b8d8a9b175f073ce876d56cc4396a2d085d540d210ef226124",
+    "primary/year6/science/autumn/renewable-energy/index.html": "7550e7430d95e870cde604119d189ebc341c1c605f2b78a599ddb14a80269c2c"
+}
+
+
 def exact_byte_admitted(root: Path, changed: set[str]) -> set[str]:
     # 21 Dec 2026 (ruling thread, re-check item 2): the 10 GROW worksheet digests moved with their redacted PDFs.
-    exact = {"tools/grow_resources/SOURCE_MANIFEST.json": "ad1ba86545e84fc9c519c90b16424c7ffd0eb666c2be257d8fbc0581d19a14b4",
+    exact = {**DECEMBER_CORRECTIONS_SHA256, "tools/grow_resources/SOURCE_MANIFEST.json": "ad1ba86545e84fc9c519c90b16424c7ffd0eb666c2be257d8fbc0581d19a14b4",
              **CLASSROOM_CONTRACT_SHA256, **SCHEME_SOURCE_EXACT_SHA256, **M1_RENAME_EXACT_SHA256, **WB1_MOVED_EXACT_SHA256, **WA3_EXACT_SHA256,
              **SITEMAP_LINKS_EXACT_SHA256}
     return {rel for rel in changed if rel in exact and (root / rel).is_file()
