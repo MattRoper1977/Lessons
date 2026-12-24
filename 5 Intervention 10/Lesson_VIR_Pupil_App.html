@@ -882,8 +882,11 @@ try{observer.observe(document.documentElement,{childList:true,subtree:true});var
     <img class="logo" alt="Logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMDAgMTAwIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImciIGN4PSI1MCUiIGN5PSIzOCUiIHI9Ijc1JSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzIzMkM1NSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzE2MUQzRCIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIwMCAwKSI+PHJlY3Qgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxMDAiIHJ4PSIyMCIgZmlsbD0idXJsKCNnKSIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iNTEiIHI9IjQwIiBmaWxsPSJub25lIiBzdHJva2U9IiNCOUU2Q0QiIHN0cm9rZS13aWR0aD0iMi42Ii8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTEuNSAxNCkgc2NhbGUoMC43NykiPjxwYXRoIGQ9Ik0yOCA3MSBMMjggMzcgTDUwIDU5IEw3MiAzNyBMNzIgNzEiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0U4RTJENCIgc3Ryb2tlLXdpZHRoPSI5LjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik01MC4wMCAyMi41MCBMNTEuNDggMjguNTIgTDU3LjUwIDMwLjAwIEw1MS40OCAzMS40OCBMNTAuMDAgMzcuNTAgTDQ4LjUyIDMxLjQ4IEw0Mi41MCAzMC4wMCBMNDguNTIgMjguNTIgWiIgZmlsbD0iI0YyQTI0QSIvPjwvZz48L2c+PC9zdmc+Cg==">
     <div class="title-hero"><div class="hero-acid">⚡</div><div class="hero-arrow-ph">V=IR<span class="a-text">PUPIL APP</span></div><div class="hero-acid">💡</div></div>
     <h2 style="border:none">Welcome! Let's get set up.</h2>
-    <div class="li-box"><strong>1 · Type your first name</strong>
-      <p style="margin:8px 0 0"><input class="pname-input" id="pname" aria-label="Pupil name" placeholder="Your name…" oninput="onName()" autocomplete="off"></p></div>
+    <div class="li-box"><label for="pname"><strong>1 · Pupil number (optional)</strong></label>
+      <p style="margin:8px 0 0"><select class="pname-input" id="pname" onchange="onName()">
+      <option value="">Continue without a number</option></select></p>
+      <details><summary>Teacher controls</summary><label for="boardCode">Board code</label>
+      <input type="password" inputmode="numeric" autocomplete="off" id="boardCode" maxlength="8" oninput="if(this.value===TEACHER_CODE){this.value='';enterReview();}"></details></div>
     <div class="sc-box"><strong>2 · Pick your level</strong>
       <div class="level-cards">
         <div class="lcard" id="lvl-f" onclick="pickLevel('f',this)"><div class="lc-emoji">🟢</div><div class="lc-name">Steady</div><div class="lc-desc">Build it up step by step</div></div>
@@ -891,7 +894,7 @@ try{observer.observe(document.documentElement,{childList:true,subtree:true});var
         <div class="lcard" id="lvl-h" onclick="pickLevel('h',this)"><div class="lc-emoji">🟣</div><div class="lc-name">Challenge</div><div class="lc-desc">Push yourself</div></div>
       </div>
     </div>
-    <p class="gate-msg" id="welcomeGate">Type your name and pick a level to start.</p>
+    <p class="gate-msg" id="welcomeGate">Pick a level to start.</p>
   </div>
 
   <!-- 1 ARRIVAL -->
@@ -1166,7 +1169,7 @@ try{observer.observe(document.documentElement,{childList:true,subtree:true});var
    TOTAL         lesson clock length
    LOCK1_AT / LOCK2_AT  hold times — only used when running STANDALONE
                  (with a classroom server, YOU open sections instead)
-   TIP: type the teacher code into the NAME box to put a device
+   TIP: type the teacher code into the Board code box to put a device
    into Board Mode — free navigation for the big screen.
    ============================================================ */
 var TEACHER_CODE = '5543';  /* unlock / review code */
@@ -1174,7 +1177,7 @@ var TOTAL    = 40 * 60;     /* whole-lesson clock (seconds) */
 var LOCK1_AT = 12 * 60;     /* Hold 1 opens — after teacher I Do (V=IR) */
 var LOCK2_AT = 24 * 60;     /* Hold 2 opens — after teacher I Do (rules) */
 
-var KEY_START='vir_pupil_start', KEY_NAME='vir_pupil_name', KEY_TIER='vir_pupil_tier',
+var KEY_START='vir_pupil_start', KEY_NAME='vir_pupil_number_v1', KEY_TIER='vir_pupil_tier',
     KEY_BG='vir_pupil_bg', KEY_ANS='vir_pupil_answers', KEY_LOCK='vir_pupil_locked', KEY_TX='vir_pupil_bigtext', KEY_GEN='vir_pupil_gen';
 var screens=[], cur=0, tier=null, startMs=0, restoring=false, review=false, reviewReturn=0;
 var serverLocked=false, sHold1=false, sHold2=false, lockOverride=false, netFails=0;
@@ -1192,7 +1195,6 @@ function eqAns(v,a){if(v===a)return true;var nv=parseFloat(v),na=parseFloat(a);r
 /* ---- name / level ---- */
 function onName(){
   var n=document.getElementById('pname').value.trim();
-  if(n===TEACHER_CODE){ document.getElementById('pname').value=localStorage.getItem(KEY_NAME)||''; enterReview(); return; } /* Board Mode */
   localStorage.setItem(KEY_NAME,n);
   var b=document.getElementById('namebadge');
   if(n){b.style.display='block';b.textContent='👤 '+n;}else{b.style.display='none';}
@@ -1275,10 +1277,10 @@ function refreshGate(){
   bk.style.display = (cur===0) ? 'none' : '';
   if(review){ nb.disabled=false; nb.textContent=(kind==='exit')?'Finish ✓':'Next ▶'; return; }
   if(kind==='welcome'){
-    var ready=(document.getElementById('pname').value.trim().length>0) && !!tier;
+    var ready=!!tier;
     ok = ready && !entryBlocked(1);
     label='Start ▶';
-    document.getElementById('welcomeGate').textContent = !ready ? "Type your name and pick a level to start." : (entryBlocked(1) ? "Ready — waiting for your teacher to open the Arrival task…" : "You're ready — press Start.");
+    document.getElementById('welcomeGate').textContent = !ready ? "Pick a level to start." : (entryBlocked(1) ? "Ready — waiting for your teacher to open the Arrival task…" : "You're ready — press Start.");
   } else if(kind==='hold'){
     if(sSecs){ ok = !entryBlocked(cur+1); }
     else { var l1 = scr.getAttribute('data-lock')==='1'; var at = l1 ? LOCK1_AT : LOCK2_AT;
@@ -1348,7 +1350,7 @@ function printEvidence(){
   var s=score();
   var d=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   var out='<div class="ev-head"><h2 style="margin:0;border:none">Evidence: V = I × R &amp; Circuit Rules</h2>'+
-    '<p style="margin:4px 0"><b>Name:</b> '+n+' &nbsp;·&nbsp; <b>Level:</b> '+lv+' &nbsp;·&nbsp; <b>Date:</b> '+d+
+    '<p style="margin:4px 0"><b>Pupil number:</b> '+n+' &nbsp;·&nbsp; <b>Level:</b> '+lv+' &nbsp;·&nbsp; <b>Date:</b> '+d+
     '</p><p style="margin:4px 0"><b>Score:</b> '+s.ok+' / '+s.tot+' correct</p></div>';
   screens.forEach(function(scr){
     var kind=scr.getAttribute('data-kind');
@@ -1546,6 +1548,8 @@ function netBadge(on){
     localStorage.removeItem(KEY_START); localStorage.removeItem(KEY_ANS); localStorage.removeItem(KEY_LOCK);
   }
   restoring=true;
+  var selector=document.getElementById('pname');
+  for(var n=1;n<=40;n++) selector.add(new Option('Pupil '+n,'P'+n));
   var savedName=localStorage.getItem(KEY_NAME)||'';
   if(savedName){ document.getElementById('pname').value=savedName; onName(); }
   var savedTier=localStorage.getItem(KEY_TIER);
