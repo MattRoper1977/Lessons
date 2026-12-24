@@ -102,7 +102,7 @@ if (published) {
   if (tiles.length !== 174 || destinations.size !== tiles.length) throw new Error('Incomplete Spring 1 hub');
   for (const [code, routes, , pathway, , , previous] of JSON.parse(table[1])) {
     const path = '/spring-1/' + code + '/index.html';
-    if (!/^[A-Z0-9_]+$/.test(code) || destinations.get(code) !== new URL(path, BASE).href ||
+    if (!/^[A-Z0-9_]+$/.test(code) || destinations.get(code) !== new URL(path + '#first-minute', BASE).href ||
         !Array.isArray(routes) || !routes.length || ![...PATHWAYS, 'ALL'].includes(pathway) ||
         (previous && !known.has(previous))) throw new Error('Unmatched Spring 1 board: ' + code);
     destinations.delete(code);
