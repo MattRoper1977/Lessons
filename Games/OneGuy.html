@@ -277,7 +277,13 @@ if(doc.readyState==="loading")doc.addEventListener("DOMContentLoaded",mount,{onc
 window.__MBM_R2_KIT__={version:"1.0.1",game:CFG.id,tier:R2.tier,streak:readStreak,markPlayed:markPlayed,open:open,close:close,selfTest:function(){var t=dayNum(new Date());return{ok:typeof t==="number"&&!!doc.getElementById("mbmr2-gear"),tier:R2.tier};}};
 })();</script>
 <!-- MBM-R2-KIT:END -->
-</head>
+<style>
+/* On tall screens, show the ghost and story before the choice of races.
+   Compact screens keep the start controls directly under the heading. */
+@media (min-height:720px) {
+  #scrTitle > :is(h1,.tag,.byline,#ghostCard,#signalStory){order:-1}
+}
+</style></head>
 <body>
 <canvas id="cv" tabindex="0" role="application" aria-label="One Guy V6 play area. Tap, click, Space or Arrow Up to jump; hold for height and release for a short hop."></canvas>
 
@@ -306,10 +312,10 @@ window.__MBM_R2_KIT__={version:"1.0.1",game:CFG.id,tier:R2.tier,streak:readStrea
 <!-- TITLE -->
 <div id="scrTitle" class="overlay">
   <h1 class="logo">ONE GUY</h1>
-<button class="btn" id="btnSignal">▶ &nbsp;THE LAST SIGNAL</button><button class="btn quiet" id="btnRun">Original endless ghost race</button>
+<button class="btn" id="btnSignal">▶ &nbsp;THE LAST SIGNAL</button><button class="btn quiet" id="btnRun" aria-keyshortcuts="Space Enter">Original endless ghost race</button>
   <div class="tag">outrun the last one who tried</div>
   <div class="byline">a Made by Matt game</div>
-  <div class="tag" style="color:var(--cyan)">Made by Matt</div>
+  <div class="tag" style="color:var(--cyan)">Space or Enter · endless race</div>
   <div class="card" id="ghostCard">
     <h3>The ghost of this device</h3>
     <div class="ghostname" id="tGhostName">—</div>
@@ -1593,13 +1599,22 @@ function boot(){
     if(e.repeat)return;
     if(e.key==='Escape'){if(!document.getElementById('scrLocker').classList.contains('hidden')){e.preventDefault();v6Panel('scrLocker',false);return;}if(!document.getElementById('scrHelp').classList.contains('hidden')){e.preventDefault();v6Panel('scrHelp',false);return;}if(G.mode==='play'||G.v6Paused){e.preventDefault();v6Pause();return;}}
     if(e.target&&/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;
+    if(G.mode==='title'&&(e.code==='Space'||e.code==='Enter')&&!e.defaultPrevented&&
+       !e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.shiftKey&&
+       (e.target===document.body||e.target===document.documentElement)&&document.activeElement===document.body&&
+       document.getElementById('scrSplash').classList.contains('hidden')&&
+       !document.getElementById('scrTitle').inert&&document.getElementById('btnRun').getClientRects().length){
+      e.preventDefault();
+      document.getElementById('btnRun').click();
+      return;
+    }
     if(e.code==='Space'||e.code==='ArrowUp')signalDown(e);
     if(e.code==='Enter'&&G.mode==='dead')startRun();
   });
   window.addEventListener('keyup',signalUp);
   window.addEventListener('blur',()=>{if(G.mode==='play'&&!G.v6Paused)v6Pause();});
-  document.getElementById('btnSignal').addEventListener('click',e=>{e.stopPropagation();signalStart(true);});
-  document.getElementById('btnRun').addEventListener('click',(e)=>{e.stopPropagation();signalStart(false);});
+  document.getElementById('btnSignal').addEventListener('click',e=>{e.stopPropagation();if(G.mode==='title')signalStart(true);});
+  document.getElementById('btnRun').addEventListener('click',(e)=>{e.stopPropagation();if(G.mode==='title')signalStart(false);});
   document.getElementById('btnAgain').addEventListener('click',(e)=>{e.stopPropagation();startRun();});
   document.getElementById('btnHome').addEventListener('click',(e)=>{e.stopPropagation();show('title');updateTitleCard();});
   document.getElementById('btnHelp').addEventListener('click',(e)=>{
