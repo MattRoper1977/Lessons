@@ -4369,7 +4369,7 @@ CATALOGUE_PINS = {
         "Games/Orbital.html": "6507694b9164ba54de3abeb2a0856a275b87b8e47b3ac72d1e61a9dba5927bbc",
         "Games/Prism.html": "ded988dc6f46c2739a287bbe31bb97a0760b1f0d06ad3a0d3b0ae5174ffdbe5f",
         "Games/Slipstream.html": "90066ed1362db51ce45ce6c8b4b9e295656f1490979cb4162d505ca105ee53e4",
-        "Games/Slipstream_GP.html": "eef62d3d856acbbf2a8175f0ab887a30ec4e852e98c0589504301d753adf82a8",
+        "Games/Slipstream_GP.html": "30278ed2e338c516b8e0f09bc1efc52bce0eabfd9791f06b14a4d2ed4723dace",
         "Games/The_Last_Lighthouse_v1_1_The_Archipelago_Update_FINAL.html": "3aa3432602224a6c61e753734b9894e3bbd1d66b5568c6e8d268f93b153064a5",
         "Games/Vortex.html": "c80972aa37481af13174b4d312b5bd44250909d1547fe4930a0f5e02e6f36540",
         "Games/Wrecking_Crew.html": "84e8c7a3a033d9bf6ca4669a304d4f44078535a364609cf6b3e2ce9fee6a2d6b"
