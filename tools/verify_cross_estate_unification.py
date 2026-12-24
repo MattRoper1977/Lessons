@@ -4348,8 +4348,8 @@ CATALOGUE_PINS = {
         "_land_a2/SCI_LAUNCH_Autumn2_v9_2026-09-25/W07/LESSON_SOURCE.json": "8309f59c09caab7cbc85816404f4171837c79820718074486c569b35f19191c8",
         # Play, 24 Dec 2026. Exact game revisions, classroom controls and preservation checks.
         "5 Intervention 10/Lesson_VIR_Pupil_App.html": "82fe03486d36b2e169422d632fd96ed96ae4e5566e958c8a2f3a2471ce122dc7",
-        "Games/Globe_Snake (1).html": "dd8cfdc9ab41f36fbd9885f9dcf7e9759ab8d3f1cb4c818c6b69933a5bee7164",
-        "Games/Grapple.html": "0dde9ac841d2c7193841669e0f44a290acf2bc9b6e1fcee600d08ba287d0a557",
+        "Games/Globe_Snake (1).html": "e6c02ddb756c726bc18aa92a0f8d8283ac9b97dc842a967a3cf6b2d3a9f15e44",
+        "Games/Grapple.html": "ed5b98707b03bb382b4b0a57a62ff8818e4caf72bd4d658c216f29b77ff03f90",
         "Games/Grid_Chase.html": "2b7986373ddb4b47376fda31dd5b2db6faca2e06c2d7b8dce69363bfbac38cee",
         "Games/Hold_the_Mark.html": "76c7af5b651df0bb86b55cdcf34da53414c102a95e7ee3cf2b63c61216cde517",
         "Games/Neon_Snake_Overdrive.html": "c64876fe24be43bf5454800a098fd9ee308783f9a422a7415b1857aea78fe7b3",
@@ -4367,15 +4367,15 @@ CATALOGUE_PINS = {
         "Games/Glitch_Clash.html": "591c1175e234e3b74f3099aac09263df9c460a3131f944a14ac7ec57e18bd01d",
         "Games/KidsVsStaff_Showdown (3).html": "d4557ca2360b23aba3194d0734792b877b131f6e61ea056bf04b2280682b61d0",
         "Games/Lumins.html": "0e0a8dd6bb9742cbd4bd73ce725c59d5beae6ea12c079fc23947df0bbd87c5f9",
-        "Games/Marble.html": "fcfc3e148d4f0fd96006fe461c7d2b65d7923c79760faeb94acf35c1902c279a",
-        "Games/Neon_Garden.html": "adab5be84933b9f6767ef7e767e7891eb8e9b8dc3da534c33d00d174c7fd6762",
-        "Games/Neon_Siege.html": "f8c54793ab35b1945af71a7344892cee771116e4218203a70b83486019ce09cf",
-        "Games/Orbital.html": "6507694b9164ba54de3abeb2a0856a275b87b8e47b3ac72d1e61a9dba5927bbc",
+        "Games/Marble.html": "03b9246153c17fc69acb80bb223eb9fbb918b513eecf4af5df765e53a6575752",
+        "Games/Neon_Garden.html": "508725729be947d36b34c9087cc2bef49dbf9bc7b56e1a5c9bb251d7777c42fa",
+        "Games/Neon_Siege.html": "392fe3e4c5fd77c2b7e5376dc41b6590273d1b4fd5127fce79a042f8f69fb89e",
+        "Games/Orbital.html": "9dca8b4edbad61bc5786795b0529e0b3208d4b49b7bb7d09f099f960c59ae629",
         "Games/Prism.html": "ded988dc6f46c2739a287bbe31bb97a0760b1f0d06ad3a0d3b0ae5174ffdbe5f",
-        "Games/Slipstream.html": "90066ed1362db51ce45ce6c8b4b9e295656f1490979cb4162d505ca105ee53e4",
+        "Games/Slipstream.html": "1d4c34a728b8fbc9ade9f98c129164850b86fe00d8f9ed573cf8b12250d108f1",
         "Games/Slipstream_GP.html": "30278ed2e338c516b8e0f09bc1efc52bce0eabfd9791f06b14a4d2ed4723dace",
         "Games/The_Last_Lighthouse_v1_1_The_Archipelago_Update_FINAL.html": "3aa3432602224a6c61e753734b9894e3bbd1d66b5568c6e8d268f93b153064a5",
-        "Games/Vortex.html": "c80972aa37481af13174b4d312b5bd44250909d1547fe4930a0f5e02e6f36540",
+        "Games/Vortex.html": "b05fc11fefd18b86f27689d1e662ea3b3b4f0ceba927f13b4725707e0fde3378",
         "Games/Wrecking_Crew.html": "84e8c7a3a033d9bf6ca4669a304d4f44078535a364609cf6b3e2ce9fee6a2d6b"
     }
 }
