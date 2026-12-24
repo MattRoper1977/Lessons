@@ -4755,7 +4755,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # Re-cut 2026-12-22 (owner go-ahead): the carrier moves to Site main 3eb8da6a, the merge of Site #1006 (cover pack retirement); no other line of the caller file changes.
 # 24 Dec 2026. Both references now use Site fee679bd for the Spring Science tools. Computed over the edited caller.
 # Site #1040 includes the Slipstream GP briefing fix and the reviewed Science releases.
-    "lessons": "80787257748c76144d05585c851d0caec09644c02e7faa3258845129634bca1e",
+    "lessons": "c88fc50f744b2650bc1a6a69828339216ab3eebd6e3ef54cc131e8067f205301",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
