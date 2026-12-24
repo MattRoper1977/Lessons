@@ -226,7 +226,7 @@ CATALOGUE_PINS = {
         "tools/sw2/check_tokens_inert.cjs": "2e2e3b51fe6f908076f4c43ebff0b4a4387b77cb87ff05a6a710c474a4b302f7",
         # RECONCILE 2026-11-24 (ruling thread 24 Nov): lesson-order.json rebuilt by tools/catalogue/build_lesson_order.py; five
         # stale sourceSha256 values left by b072c487 (#854) now equal their pages. Digest taken from the rebuilt file, never typed.
-        "assets/catalogue/lesson-order.json": "74105a1940d12cf97f2f437c13d4a05b50dd98bc24dccd91cc418e5764a335cd",
+        "assets/catalogue/lesson-order.json": "1dd2a272624585f91130a71068b2cb9f17fc14520c04a5829455de7037fb8230",
         "tools/catalogue/build_lesson_order.py": "67358d5f5852f2085e3fda5baaa53328ddb176fe0bc7545b161172b79049ed14",
         "tools/ux2/hub_gates.mjs": "c1479616dfa78b6c16675c84614a7731861d6fbdca3c24def7c5cfb8b1797ce0",
         "index.html": "b211e88512d4774e2f593af47f0d3c25a9e3c9222372b9536d235968b7091c85",
@@ -346,7 +346,7 @@ CATALOGUE_PINS = {
         "tools/humanities_resources/resource.js": "ad40afed95490bfcce92dc062da46e1b27bcb96bdc80e37eabdfe02bf6ffc446",
         "tools/humanities_resources/RETIRED.json": "395c4f6151b8c471e6bac8cebab062d69a0c14dc00dac3179a3e763d684f603c",
         "tools/humanities_resources/check_print_content.py": "a0b4f78bfb8198485e1197403ad863b6f5718127802a3f16880885c79d5d3497",
-        "tools/catalogue/TERM_AND_STYLE_EVIDENCE.json": "b1cee4a99bddb433954fd0f1d37ba62e6d0f3503e2a2d71a9356066de4cff284",
+        "tools/catalogue/TERM_AND_STYLE_EVIDENCE.json": "a3d30ae3ac84ac33ac756825efdf90eb7b3202c0518304978553c7c96fded513",
         "tools/catalogue/TERM_REVIEW.json": "202e6fb09a1b163114d806f085e4712f9bfde4d1a55a89fcef4392d24a366847",
         "tools/catalogue/SCIENCE_WEEK_BINDINGS.json": "9fa98ad78b0bd3c3f3ee15f88a7b2fd40eea810e6c9fb65ee93b3c5192888071",
         "primary/year5/science/autumn/forces/Lesson8_ExploreGravity.html": "20047720bf1d309055abdf232d341b6fd99b833631efa0bcbfb3dabed9671196",
@@ -4376,7 +4376,33 @@ CATALOGUE_PINS = {
         "Games/Slipstream_GP.html": "30278ed2e338c516b8e0f09bc1efc52bce0eabfd9791f06b14a4d2ed4723dace",
         "Games/The_Last_Lighthouse_v1_1_The_Archipelago_Update_FINAL.html": "3aa3432602224a6c61e753734b9894e3bbd1d66b5568c6e8d268f93b153064a5",
         "Games/Vortex.html": "b05fc11fefd18b86f27689d1e662ea3b3b4f0ceba927f13b4725707e0fde3378",
-        "Games/Wrecking_Crew.html": "84e8c7a3a033d9bf6ca4669a304d4f44078535a364609cf6b3e2ce9fee6a2d6b"
+        "Games/Wrecking_Crew.html": "84e8c7a3a033d9bf6ca4669a304d4f44078535a364609cf6b3e2ce9fee6a2d6b",
+        ".github/workflows/lesson-source-records.yml": "3e5ebd9c9d7b3b9d7ee8df302316c11621a2274a59b9f2ad2bcb0994ed8279a4",
+        "2 Physics 10/Waves/L4a_Wave_Anatomy.html": "6da613439145fb43c2c91b9a30cc605d0776d66d7c8e6c100d78f0811aba7914",
+        "2 Physics 10/Waves/L4b_Frequency_Period.html": "a2dd92d5be6e52158d7cd548938b81bdcac4a85851a6d769bff130182addd40c",
+        "2 Physics 10/Waves/L4c_Energy_Transfer.html": "de2aab0cec8896778e87d96e8262f30c6af28268722badc151738741664682b3",
+        "5 Intervention 10/L8a_Respiration_ATP_Aerobic.html": "c2007808365bf9063ea5fa7fdff5d4e905de7cd40d2fce338ab1fad61c3ad3b7",
+        "6 Art/Surrealism_Eye_Study_v5.html": "45e7329850b764fd9729d99707590c7a027dd486515339b0e14dce3dd0befdf6",
+        "Tutor_Time/KCSIE_Deepfakes_Screenshot_Culture.html": "28d9b087b0e82c69dce62b771ec6f6bc70cbbe5f3ff644cf08c649de89653738",
+        "Tutor_Time/KCSIE_Vapes_Rumours_and_Facts.html": "0e5c5acf9eefc0462af1f1786a2ffc37db6181dae83fdd83adb01deb08e9a4a5",
+        "Tutor_Time/WB_W1_Democracy.html": "7d98c211b1a48710762467ac59fb98bf99d4d6aec0b48be7e979d52e53a2fd1c",
+        "Tutor_Time/WB_W2_The_Rule_of_Law.html": "0a0875861afacbeaacf9c3f8384b6beb0dc68deaabf975fba4635b0dc6c5bb39",
+        "Tutor_Time/WB_W3_Individual_Liberty.html": "033c2d50081bc88f1e2a069be00d4f26c4f46aec08e1a61514e065d9c9f8f2bf",
+        "Tutor_Time/WB_W4_Respect_and_Tolerance.html": "886715d66cd1b6d8659863038a4a422e0f0dd0dc86130c5cc9c2b309d400ffca",
+        "Tutor_Time/WB_W5_Ready_Respectful_Safe.html": "bca102d4ab82de4de01d5262fa02b92aac8e3491826f2deb99f08a6783e7bc86",
+        "Tutor_Time/WB_W6_Repair_and_Restart.html": "5243a38c62ac4892e52a1e2194b62847d4eefcff77488bcc7ae7070dd38909ab",
+        "Tutor_Time/WB_W7_Pressure_Points.html": "80be6c570da6dd08c7688944312a0b1ddb013d9df80d9334a0273df1cd04e760",
+        "Tutor_Time/WB_W8_My_Trusted_Five.html": "53da339a410dc363b7cbc670b81489ba8693e8f311219034cabc53b026b11428",
+        "biology/L4_Aerobic.html": "080237b201d7fa757cf62d0677cbf5628e15879a51a9825b189ba706eeba185d",
+        "biology/L4_Aerobic_Respiration.html": "4da8ede90998cd7dd06c59606265c72084b24a57de3e99799c86aeb43fb445dc",
+        "biology/L5_Anaerobic.html": "28b3875ef1926082c5c5fe0f8aebad9672d0af69164cf5e1b0eac4faebec7fe6",
+        "biology/Respiration_ATP_Recap.html": "9c8a567d7b46449c94ad3d5b3c7c2a4246c178581b2585a2e65ce07e732f16db",
+        "biology/Respiration_and_ATP_Lesson_1.html": "60ede1fe03ab76ccebecd07ae90e2e652f2a8c0fe83bbc77ae6f97282f36c9ed",
+        "biology/Structure_of_the_Thorax.html": "9cf7fab944f8e8fd62b24b11e109aae2cf7e28945f6d6167e240c417ef875d19",
+        "chemistry/Lesson5_Flame_Tests.html": "d55b0bf077ed78bbec2735b8bc2de82cbe7b8a7fd7c4a1a381ee8ac357eb30a7",
+        "chemistry/Lesson6_Anion_Water_Tests.html": "07ce449da084a76d5620895d928fd3135f8c2879332d3a66175ff1080ac26bc5",
+        "chemistry/Lesson6b_Consolidation.html": "f67b76e9b7f192debf724f28e107a087923eda27c7c52a038cb6dc94db229294",
+        "tools/class_list/check_class_list.mjs": "1342cccc0b80aa4c10b66851b3773a8351c4b9a9c54980ec68b6d4648b04cadf",
     }
 }
 # END REVIEWED CATALOGUE PINS
@@ -4729,7 +4755,8 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # Re-cut 2026-12-22 (owner go-ahead): the carrier moves to Site main 3eb8da6a, the merge of Site #1006 (cover pack retirement); no other line of the caller file changes.
 # 24 Dec 2026. Both references now use Site fee679bd for the Spring Science tools. Computed over the edited caller.
 # Site #1040 includes the Slipstream GP briefing fix and the reviewed Science releases.
-    "lessons": "80787257748c76144d05585c851d0caec09644c02e7faa3258845129634bca1e",
+# Site #1042 includes the reviewed class-list publication and eight Play menu updates.
+    "lessons": "d996f3bfdd56f5885b9834f8c46814c6987bfab12ce0732d55316c8e547b0681",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
@@ -4741,7 +4768,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # Re-cut 2026-11-01 (Merge Letters A1-A6, LD28 standing step): the Apps repository moves its own publisher pin cfc92e84 -> e25aa76a,
 # the squash merge of Site #533. Digest derived with sha256 over the edited file, never transcribed.
 # Re-cut 2026-11-14: the Apps repository moves its own publisher pin e25aa76a -> 2f12d3cf, the merge of Site #642. Digest derived with sha256 over the edited file, never transcribed.
-    "apps": "de2269c6ba75ace5f0739ac823e080782f1a4dba85807e4be8425fa488690cc3"
+    "apps": "132d35cfe1c961cd90ac1f5d9269da34bf19bfb5ea3c5c8899ad474f60089d28"
 }
 PUBLICATION_GATE_WORKFLOW_PATH = ".github/workflows/mbm-cross-estate-unification.yml"
 
