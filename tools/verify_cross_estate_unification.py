@@ -283,7 +283,7 @@ CATALOGUE_PINS = {
         ".github/workflows/s1m-published-input-proof.yml": "fcc9f4c6b6a550873bda92346bb73e47d9ec0cfe95664a8eec66d0e7947dfb76",
         ".github/workflows/watch-main.yml": "4e40acc849885fd1d47717a7a4f4559254ed1d9f4392a39d258dddc2117a1617",
         ".github/workflows/v6fin-w7-r1-r7.yml": "e7c3ff84c2f72d9e24797e318827b78a582f0d5b2b64399bb0a44502482bcff2",
-        "tools/verify_v6fin_w7_r1_r7.py": "26e1a248b48bbf580abb1c5385019875b5c37894e9c187eeba336c42c250885f",
+        "tools/verify_v6fin_w7_r1_r7.py": "323a354a478c155726f46b07a8cfe830cfa4c6516feeae2123796032e8f557d8",
         "_sx3/FENCE.json": "03541f944d0ea861a32c476034553b4ce3d43acf89edc5264f3808b4079e9c5a",
         "_sci/HELD.md": "2443f349c9cf1784e1e91ed1e93851e04cd50795403a5c1310c07946aeedd07e",
         "_sx3/RELEASE_LEDGER.md": "7660093eb5e1466af2b4edbbb8766994b5f25ec98e9b582798c34117609f6188",
@@ -4342,26 +4342,36 @@ CATALOGUE_PINS = {
         "_land_a2/SCI_LAUNCH_Autumn2_v9_2026-09-25/W05/LESSON_SOURCE.json": "aad6ad06752c9884da6c4efe64a8c9566d83e2bcbe2b0d47453cca7e8076dcf8",
         "_land_a2/SCI_LAUNCH_Autumn2_v9_2026-09-25/W06/LESSON_SOURCE.json": "db86cca59a1dc147586f488c08f6235e8cff8f27f8d305a25a1ba150f55f5f47",
         "_land_a2/SCI_LAUNCH_Autumn2_v9_2026-09-25/W07/LESSON_SOURCE.json": "8309f59c09caab7cbc85816404f4171837c79820718074486c569b35f19191c8",
+        # Play, 24 Dec 2026. Exact game revisions, classroom controls and preservation checks.
+        "5 Intervention 10/Lesson_VIR_Pupil_App.html": "82fe03486d36b2e169422d632fd96ed96ae4e5566e958c8a2f3a2471ce122dc7",
+        "Games/Globe_Snake (1).html": "dd8cfdc9ab41f36fbd9885f9dcf7e9759ab8d3f1cb4c818c6b69933a5bee7164",
+        "Games/Grapple.html": "0dde9ac841d2c7193841669e0f44a290acf2bc9b6e1fcee600d08ba287d0a557",
+        "Games/Grid_Chase.html": "2b7986373ddb4b47376fda31dd5b2db6faca2e06c2d7b8dce69363bfbac38cee",
+        "Games/Hold_the_Mark.html": "76c7af5b651df0bb86b55cdcf34da53414c102a95e7ee3cf2b63c61216cde517",
+        "Games/Neon_Snake_Overdrive.html": "c64876fe24be43bf5454800a098fd9ee308783f9a422a7415b1857aea78fe7b3",
+        "Games/OneGuy.html": "d730aa2b835bde02d5f4a2bd373008cc0888d14643d95d5e8d148d3df98b0764",
+        "tools/glitchclash/gc.test.js": "0bb12ef34e3bd65ea93cf0f39d4b821dd0a541385ed10c200add12a4528d8a87",
+        "tools/verify_axiomshift.js": "2820f257e2d62968caf2a30703aaddeaab24d17512dadd01d53e2b8a566a1dd2",
         # PLAY GAMES CHECK (22 Dec 2026, owner ask 21 and 22 Dec): every Play game was played start to finish and the faults
         # found were fixed in place. Four of the nineteen changed games were already pinned and are re-cut above. These
         # fifteen were published but never pinned, and the Glitch receiver check now names its runner; each is admitted by
         # its own reviewed bytes, the same sixteen named in
         # REVIEWED_PATHS of tools/catalogue/pin_catalogue_contract.py. Digests taken from the files, never typed.
         ".github/workflows/hc3-glitch-handoff.yml": "e51493c48033e094ce39c60a17589a5fe8792051f1e8e8db979d0569ab8356c6",
-        "Games/Axiom_Shift.html": "1388495d512c15e33f882c2dfb09e2cf3ddaf3f737cc45d21171c5e58fe8d03c",
-        "Games/Charcoal.html": "cd3af7488c213e16e228e5d88cdf6606253d39fa7e70e16ec667a932032cbb72",
-        "Games/Glitch_Clash.html": "bce3594e26ce80dbb2acad67d7362725cfc7f882a4d4b13f2d32eb40aef350cb",
-        "Games/KidsVsStaff_Showdown (3).html": "072199679ee41ced7b1c0d6dea64a557e2b85cbc56d4fcdea6fbcda5fa4f22ff",
-        "Games/Lumins.html": "cd41067c2c6c56ed95e14b4da13af293692729c8a4e6dc10ea186914b71c0fb7",
-        "Games/Marble.html": "b0da6e2da43964efcd23013d69f4e0359057eadaeb11a829766edd453331026f",
-        "Games/Neon_Garden.html": "db6f31ee8e0b24f055ad05e6df0b1e7653492185e54a3c5581025b16558fd52d",
-        "Games/Neon_Siege.html": "e0ac9b058265c9746bf1fb31928ffbc886cceb44a0daaf6fa9ca4699f4a67fcb",
-        "Games/Orbital.html": "d755eeecf922063185ac39dad4fa7606e7d122de7ded911a886e37d937695dd4",
-        "Games/Prism.html": "2963e670def888de1c24c8b245252911a5b843d464b06968c724a16fd9583bc4",
-        "Games/Slipstream.html": "82c8f242d1e6fe1c6bb0401d5352628041a6dda986b97d61beb728d7d006d4ad",
-        "Games/Slipstream_GP.html": "6ecf0e44076ce9ac8849b1b81547b72ebcbdc68c93a0a2240a74055965c40600",
+        "Games/Axiom_Shift.html": "6edabb7d320561c98e724d90fc187f6e356b189b75d238acb77305834ea2b2b1",
+        "Games/Charcoal.html": "b627ff013a9b75dd000a68d621fde7ba831b74eee1318869312c63146e4df364",
+        "Games/Glitch_Clash.html": "591c1175e234e3b74f3099aac09263df9c460a3131f944a14ac7ec57e18bd01d",
+        "Games/KidsVsStaff_Showdown (3).html": "d4557ca2360b23aba3194d0734792b877b131f6e61ea056bf04b2280682b61d0",
+        "Games/Lumins.html": "0e0a8dd6bb9742cbd4bd73ce725c59d5beae6ea12c079fc23947df0bbd87c5f9",
+        "Games/Marble.html": "fcfc3e148d4f0fd96006fe461c7d2b65d7923c79760faeb94acf35c1902c279a",
+        "Games/Neon_Garden.html": "adab5be84933b9f6767ef7e767e7891eb8e9b8dc3da534c33d00d174c7fd6762",
+        "Games/Neon_Siege.html": "f8c54793ab35b1945af71a7344892cee771116e4218203a70b83486019ce09cf",
+        "Games/Orbital.html": "6507694b9164ba54de3abeb2a0856a275b87b8e47b3ac72d1e61a9dba5927bbc",
+        "Games/Prism.html": "ded988dc6f46c2739a287bbe31bb97a0760b1f0d06ad3a0d3b0ae5174ffdbe5f",
+        "Games/Slipstream.html": "90066ed1362db51ce45ce6c8b4b9e295656f1490979cb4162d505ca105ee53e4",
+        "Games/Slipstream_GP.html": "eef62d3d856acbbf2a8175f0ab887a30ec4e852e98c0589504301d753adf82a8",
         "Games/The_Last_Lighthouse_v1_1_The_Archipelago_Update_FINAL.html": "3aa3432602224a6c61e753734b9894e3bbd1d66b5568c6e8d268f93b153064a5",
-        "Games/Vortex.html": "e585211b0ecf50ad03bbc1303f363f0bb7b281e8903b5428e46e5f99458845c1",
+        "Games/Vortex.html": "c80972aa37481af13174b4d312b5bd44250909d1547fe4930a0f5e02e6f36540",
         "Games/Wrecking_Crew.html": "84e8c7a3a033d9bf6ca4669a304d4f44078535a364609cf6b3e2ce9fee6a2d6b"
     }
 }

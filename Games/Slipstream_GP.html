@@ -7,7 +7,7 @@
 <link rel="canonical" href="https://madebymatt.uk/Lessons/Games/Slipstream_GP.html">
 <meta name="description" content="Slipstream GP AAA V6 — an accessible, offline neon rival-ladder racer by Made by Matt.">
 <meta name="theme-color" content="#0a0f1e">
-<title>Slipstream GP · Heatline Protocol</title>
+<title>Slipstream GP Classic · Made by Matt</title>
 <style>
 /* ============================================================
    SLIPSTREAM GP — rival ladder racer.
@@ -196,12 +196,128 @@ body.v6-fly canvas:first-of-type{animation:v6RaceFly 1.45s cubic-bezier(.22,.72,
 #t-aero{right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(190px + env(safe-area-inset-bottom,0px));border-color:#ffbc62;color:#ffce8d;background:#392614bd;font-weight:800;font-family:system-ui}#t-aero.held{background:#955426e8}#v6intent{display:none!important}#radio{bottom:285px}#meters{width:min(420px,70vw)}
 @media(max-width:600px){#heat-hud{top:82px;left:12px;width:195px}#heat-pause{left:12px;top:183px}#heat-brief{padding:18px}#heat-brief strong{font-size:21px}#t-aero{bottom:calc(190px + env(safe-area-inset-bottom,0px))}#meters{width:min(330px,75vw)}#radio{max-width:90vw;bottom:285px}}
 @media(orientation:landscape) and (max-height:520px){#heat-hud{top:74px;left:12px;width:185px;padding:6px 9px}#heat-hint{display:none}#heat-pause{top:146px;left:12px}#t-aero{bottom:90px}#radio{bottom:95px}#meters{width:35vw}#draft-tag{bottom:20px}}
-</style></head>
-<body><aside id="heat-brief"><strong>HEATLINE PROTOCOL</strong><p>Your crew has fitted an experimental aero wing. Prove it against the rival ladder: hold <b>E / AERO</b> on straights for 20% more top speed and faster acceleration.</p><p>Opening the wing doubles corner push and builds heat. Release it before turns. Braking and drafting cool the system; overheating forces reduced power until heat falls to 35%.</p><p>WASD / arrows drive · Space boost · E aero · P/Esc pause.<br>Touch: automatic throttle, steer / brake / boost / aero buttons.</p><button id="heat-start">START HEATLINE</button><button id="heat-lobby">EXPLORE THE GARAGE</button></aside>
+#echo-overview{font:650 14px/1.4 system-ui;margin-top:10px;padding:11px;border:1px solid #41617d;border-radius:11px;background:#101a30;display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;color:#9deaff}
+#echo-overview label,#echo-options{cursor:pointer}
+#echo-overview label{display:inline-flex;align-items:center;gap:8px}
+#echo-overview small{font-size:14px;color:#cfdbef}
+#echo-enabled,#echo-options{accent-color:#00c7ed;width:20px;height:20px;vertical-align:middle}
+#echo-earned,#echo-result,.echo-rank{color:#ffdd67}
+#echo-result{font:800 15px/1.4 system-ui;margin:9px 0;padding:8px 12px;background:#11253b;border-radius:10px}
+#heat-brief,.screen .panel{touch-action:pan-y}
+#heat-actions{margin:8px -4px}
+#heat-brief #heat-start{background:#ffb455;color:#050d24;font-weight:900}
+@media(max-height:460px){#heat-brief{padding:11px 16px;line-height:1.35}#heat-brief p{margin:6px 0;font-size:14px}#heat-actions{margin:4px -4px}#heat-brief strong{font-size:20px}#echo-overview{margin-top:6px;padding:7px}}
+</style>
+<!-- MBM-R2-KIT:BEGIN v1.0.1 shared play options (graphics tier, one-hand touch, gamepad, daily streak) -->
+<script>/* MBM R2 KIT (head): graphics tier. Device-only, no network. Keys: mbm_gfx_tier (shared), read before the game boots. */
+(function(){"use strict";
+var pref="auto";try{var v=localStorage.getItem("mbm_gfx_tier");if(v==="high"||v==="low"||v==="auto")pref=v;}catch(_){}
+var n=navigator,weak=false;
+try{var coarse=matchMedia("(pointer:coarse)").matches,small=Math.min(screen.width,screen.height)<=820;
+weak=(coarse&&small)||(n.deviceMemory&&n.deviceMemory<=2);}catch(_){}
+var low=pref==="low"||(pref==="auto"&&weak);
+window.__MBM_R2={pref:pref,low:low,tier:low?"low":"high",auto:pref==="auto"};
+if(low){try{var real=window.devicePixelRatio||1;Object.defineProperty(window,"devicePixelRatio",{configurable:true,get:function(){return Math.min(real,1);}});}catch(_){}}
+})();</script>
+<script>/* MBM R2 KIT (body): options panel, one-hand touch, gamepad, daily streak. Device-only, no network.
+   New keys only: mbm_gfx_tier, mbm_r2_onehand, mbm_r2_streak_<game>. Existing game saves are never read or written. */
+(function(){"use strict";
+var CFG={"id":"slipstream-gp","gear":{"left":8,"top":64,"small":{"left":8,"top":64}},"pad":{"left":"ArrowLeft","right":"ArrowRight","up":"ArrowUp","down":"ArrowDown","a":"Space","b":"KeyE","start":"KeyP","help":"Steer left or right. Push up to accelerate, down to brake. A boosts, hold B for aero and press Start to pause."},"oneHand":{"left":"ArrowLeft","right":"ArrowRight","up":"ArrowUp","down":"ArrowDown","stick":true,"help":"Slide up on the lower screen to accelerate. Angle left or right to steer. Pull down to brake. Tap again to show the regular touch controls."},"challenge":"Finish a race against your ghost"};var R2=window.__MBM_R2||{pref:"auto",low:false,tier:"high",auto:true};
+var doc=document,LS={get:function(k){try{return localStorage.getItem(k);}catch(_){return null;}},set:function(k,v){try{localStorage.setItem(k,v);}catch(_){}}};
+var reduced=false;try{reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(_){}
+function key(type,code){try{var k=code==="Space"?" ":code.indexOf("Key")===0?code.slice(3).toLowerCase():code.indexOf("Arrow")===0?code:code.indexOf("Shift")===0?"Shift":code;window.dispatchEvent(new KeyboardEvent(type,{code:code,key:k,bubbles:true,cancelable:true}));}catch(_){}}
+var held={};function down(c){if(c&&!held[c]){held[c]=1;key("keydown",c);}}function up(c){if(c&&held[c]){delete held[c];key("keyup",c);}}
+function pulse(c,ms){if(!c)return;down(c);setTimeout(function(){up(c);},ms||350);}
+/* ---------- daily streak (one grace day) ---------- */
+var opted=LS.get("mbm_daily_optin_"+CFG.id)==="1";var SK="mbm_r2_streak_"+CFG.id;
+function dayNum(d){return Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/86400000);}
+function readStreak(){var s={last:0,n:0,best:0,grace:0};try{var o=JSON.parse(LS.get(SK)||"null");if(o&&typeof o.last==="number"&&typeof o.n==="number"){s.last=o.last;s.n=o.n;s.best=o.best||o.n;s.grace=o.grace||0;}}catch(_){}return s;}
+function markPlayed(){var s=readStreak(),t=dayNum(new Date());if(!opted||s.last===t)return s;s.n+=1;s.last=t;s.best=Math.max(s.n,s.best);LS.set(SK,JSON.stringify(s));return s;}
+function streakText(){var n=readStreak().n;return !opted?"Optional daily medals":n+" play days · "+(n>=10?"Gold":n>=5?"Silver":n>=1?"Bronze":"First medal at one day");}
+function dailyChallenge(){
+ var day=dayNum(new Date()),seed=day;
+ for(var i=0;i<CFG.id.length;i++)seed=(Math.imul(seed,31)+CFG.id.charCodeAt(i))>>>0;
+ return [CFG.challenge+".","Play a practice round, then try to beat it.","Try a different tactic on your second go.","Try for a clean first minute.",CFG.challenge+" in two tries.","Show someone the first move.","Take your time and aim for accuracy."][seed%7];
+}
+var active=0,lastAct=0,marked=false;
+function act(){var now=Date.now();if(panelOpen||doc.hidden)return;if(lastAct&&now-lastAct<5000)active+=Math.max(0,now-lastAct);lastAct=now;if(opted&&active>=45000&&(!marked||marked!==dayNum(new Date()))){marked=dayNum(new Date());active=0;markPlayed();refresh();}}
+["keydown","pointerdown","touchstart"].forEach(function(t){window.addEventListener(t,act,{capture:true,passive:true});});
+/* ---------- one-hand touch (opt-in) ---------- */
+var OH=CFG.oneHand||null,ohOn=LS.get("mbm_r2_onehand_"+CFG.id)==="1",touchDev=false;try{touchDev=("ontouchstart" in window)||matchMedia("(pointer:coarse)").matches;}catch(_){}
+var drag=null;
+function ohStart(e){if(drag||!ohOn||!OH||panelOpen||e.pointerType==="mouse")return;if(e.target&&e.target.closest&&e.target.closest("button,a,input,select,textarea,[role=button],#mbmr2-gear,#mbmr2-panel"))return;if(e.clientY<innerHeight*0.35)return;
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:Date.now(),dir:"",v:"",boost:false};(OH.hold||[]).forEach(down);}
+function ohMove(e){if(!drag||e.pointerId!==drag.id)return;var dx=e.clientX-drag.x,dy=e.clientY-drag.y,dead=14;
+ var dir=dx>dead?"R":dx<-dead?"L":"";if(dir!==drag.dir){up(OH.left);up(OH.right);if(dir==="L")down(OH.left);if(dir==="R")down(OH.right);drag.dir=dir;}
+ if(OH.stick){var v=dy>dead?"D":dy<-dead?"U":"";if(v!==drag.v){up(OH.up);up(OH.down);if(v==="U")down(OH.up);if(v==="D")down(OH.down);drag.v=v;}}
+ else if(OH.swipeUp&&!drag.boost&&dy<-60){drag.boost=true;pulse(OH.swipeUp,700);}
+ if(Math.abs(dx)>90)drag.x=e.clientX-(dx>0?90:-90);}
+function ohEnd(e){if(!drag||e.pointerId!==drag.id)return;up(OH.left);up(OH.right);up(OH.up);up(OH.down);(OH.hold||[]).forEach(up);drag=null;}
+window.addEventListener("pointerdown",ohStart,{capture:true,passive:true});window.addEventListener("pointermove",ohMove,{capture:true,passive:true});
+window.addEventListener("pointerup",ohEnd,{capture:true,passive:true});window.addEventListener("pointercancel",ohEnd,{capture:true,passive:true});
+window.addEventListener("blur",function(){Object.keys(held).forEach(up);drag=null;});
+/* ---------- gamepad ---------- */
+var GP=CFG.pad||null,padSeen=false,padState={};
+function padSet(name,on,code){if(!code)return;if(on&&!padState[name]){padState[name]=1;down(code);}else if(!on&&padState[name]){delete padState[name];up(code);}}
+function padPoll(){var pads=[];try{pads=navigator.getGamepads?navigator.getGamepads():[];}catch(_){}var p=null;for(var i=0;i<pads.length;i++)if(pads[i]&&pads[i].connected){p=pads[i];break;}
+ if(!p||panelOpen||doc.hidden){Object.keys(held).forEach(up);padState={};if(p)requestAnimationFrame(padPoll);else padPoll.on=0;return;}if(p&&GP){if(!padSeen){padSeen=true;refresh();}var ax=p.axes||[],b=p.buttons||[],pr=function(i){return !!(b[i]&&(b[i].pressed||b[i].value>0.5));};
+  padSet("l",(ax[0]||0)<-0.35||pr(14),GP.left);padSet("r",(ax[0]||0)>0.35||pr(15),GP.right);padSet("u",(ax[1]||0)<-0.5||pr(12),GP.up);padSet("d",(ax[1]||0)>0.5||pr(13),GP.down);
+  padSet("a",pr(0),GP.a);padSet("b",pr(1)||pr(7),GP.b);padSet("x",pr(2),GP.x);padSet("y",pr(3),GP.y);padSet("s",pr(9),GP.start);if(pr(0)||pr(9)||Math.abs(ax[0]||0)>0.35)act();}
+ requestAnimationFrame(padPoll);}
+if(GP&&navigator.getGamepads){window.addEventListener("gamepadconnected",function(){if(!padPoll.on){padPoll.on=1;padPoll();}});try{var g0=navigator.getGamepads();for(var gi=0;gi<g0.length;gi++)if(g0[gi]&&!padPoll.on){padPoll.on=1;padPoll();}}catch(_){}}
+/* ---------- panel ---------- */
+var css="#mbmr2-gear{position:fixed;left:8px;top:64px;z-index:2147481000;width:44px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.28);background:rgba(8,14,28,.62);color:#e8f6ff;font:700 18px/1 system-ui,sans-serif;cursor:pointer;opacity:.55;padding:0;touch-action:manipulation}#mbmr2-gear:hover,#mbmr2-gear:focus-visible{opacity:1;outline:2px solid #5fd3ff;outline-offset:2px}#mbmr2-gear[data-idle]{opacity:.18}"+
+"#mbmr2-panel{position:fixed;inset:0;z-index:2147481500;display:none;place-items:center;background:rgba(2,6,14,.72);font:500 15px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;color:#e8f2fa}#mbmr2-panel[data-open]{display:grid}"+
+"#mbmr2-card{width:min(92vw,400px);max-height:88vh;overflow:auto;background:#0b1424;border:1px solid rgba(132,224,192,.35);border-radius:18px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.6)}#mbmr2-card h2{margin:0 0 4px;font-size:19px;color:#84e0c0}#mbmr2-card p{margin:6px 0;color:#b4c5d4;font-size:13px}"+
+"#mbmr2-card .r2row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}#mbmr2-card button{min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:#13233c;color:#e8f2fa;font:700 14px system-ui,sans-serif;cursor:pointer;touch-action:manipulation}#mbmr2-card button[aria-pressed=true]{background:#1d6e5a;border-color:#84e0c0}#mbmr2-card button[aria-pressed=true]::before{content:'\\2713 '}#mbmr2-card button:focus-visible{outline:2px solid #5fd3ff;outline-offset:2px}#mbmr2-card .r2lab{font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#5fd3ff;margin-top:10px}#mbmr2-streak{font-weight:700;color:#ffe08a}";
+var st=doc.createElement("style");st.id="mbmr2-css";st.textContent=css;doc.head.appendChild(st);
+var gear=doc.createElement("button");gear.id="mbmr2-gear";gear.type="button";gear.setAttribute("aria-label","Play options: graphics and optional daily medals");gear.textContent="⚙";
+var panel=doc.createElement("div");panel.id="mbmr2-panel";panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");panel.setAttribute("aria-label","Play options");
+var panelOpen=false,lastFocus=null;
+function btn(label,pressed,fn){var b=doc.createElement("button");b.type="button";b.textContent=label;if(pressed!==null)b.setAttribute("aria-pressed",pressed?"true":"false");b.addEventListener("click",fn);return b;}
+function refresh(){if(!panel||!panel.firstChild)return;build();}
+function build(){var c=doc.createElement("div");c.id="mbmr2-card";var h=doc.createElement("h2");h.textContent="Play options";c.appendChild(h);var mission=doc.createElement("p");mission.textContent="Today’s challenge · "+dailyChallenge();c.appendChild(mission);
+ var s=doc.createElement("p");s.id="mbmr2-streak";s.textContent=streakText();c.appendChild(s);
+ var sp=doc.createElement("p");sp.textContent="Play for 45 active seconds to earn a day. Breaks never cost a medal.";c.appendChild(sp);c.appendChild(btn(opted?"Daily medals on":"Daily medals off",opted,function(){opted=!opted;LS.set("mbm_daily_optin_"+CFG.id,opted?"1":"0");build();}));
+ var l1=doc.createElement("div");l1.className="r2lab";l1.textContent="Graphics";c.appendChild(l1);var r1=doc.createElement("div");r1.className="r2row";
+ [["auto","Auto"],["high","High"],["low","Low"]].forEach(function(o){r1.appendChild(btn(o[1],R2.pref===o[0],function(){LS.set("mbm_gfx_tier",o[0]);R2.pref=o[0];changed=true;build();}));});c.appendChild(r1);
+ var p1=doc.createElement("p");p1.textContent="Now running: "+(R2.low?"Low (smoother on older devices)":"High")+(R2.auto?", chosen automatically.":".")+(changed?" Your change applies when the game reloads.":"");c.appendChild(p1);
+ if(changed){var rr=doc.createElement("div");rr.className="r2row";rr.appendChild(btn("Reload now",null,function(){if(confirm("Reload this game? Finish or save your round first."))location.reload();}));c.appendChild(rr);}
+ if(OH&&touchDev){var l2=doc.createElement("div");l2.className="r2lab";l2.textContent="One-hand touch";c.appendChild(l2);var r2=doc.createElement("div");r2.className="r2row";
+  r2.appendChild(btn("On",ohOn,function(){ohOn=true;LS.set("mbm_r2_onehand_"+CFG.id,"1");build();}));r2.appendChild(btn("Off",!ohOn,function(){ohOn=false;LS.set("mbm_r2_onehand_"+CFG.id,"0");build();}));c.appendChild(r2);
+  var p2=doc.createElement("p");p2.textContent=OH.help;c.appendChild(p2);}
+ if(GP){var l3=doc.createElement("div");l3.className="r2lab";l3.textContent="Gamepad";c.appendChild(l3);var p3=doc.createElement("p");p3.textContent=(padSeen?"Connected. ":"Press any button on a gamepad to connect it. ")+GP.help;c.appendChild(p3);}
+ var r9=doc.createElement("div");r9.className="r2row";var cl=btn("Close",null,close);cl.id="mbmr2-close";r9.appendChild(cl);c.appendChild(r9);
+ var keep=doc.activeElement&&panel.contains(doc.activeElement)?doc.activeElement.textContent:null;panel.textContent="";panel.appendChild(c);
+ if(keep){var bs=c.querySelectorAll("button");for(var i=0;i<bs.length;i++)if(bs[i].textContent===keep){bs[i].focus();break;}}}
+var changed=false;
+function open(){lastFocus=doc.activeElement;Object.keys(held).forEach(up);drag=null;padState={};panelOpen=true;build();panel.setAttribute("data-open","");var b=panel.querySelector("button");if(b)b.focus();}
+function close(){panelOpen=false;panel.removeAttribute("data-open");try{(lastFocus&&lastFocus.focus?lastFocus:gear).focus();}catch(_){}}
+gear.addEventListener("click",function(e){e.stopPropagation();panelOpen?close():open();});
+panel.addEventListener("click",function(e){if(e.target===panel)close();});
+panel.addEventListener("keydown",function(e){e.stopPropagation();if(e.key==="Escape"){e.preventDefault();close();}else if(e.key==="Tab"){var bs=panel.querySelectorAll("button");if(!bs.length)return;var f=bs[0],l=bs[bs.length-1];if(e.shiftKey&&doc.activeElement===f){e.preventDefault();l.focus();}else if(!e.shiftKey&&doc.activeElement===l){e.preventDefault();f.focus();}}},true);
+["keyup","pointerdown","pointerup","touchstart","touchend","mousedown","click"].forEach(function(t){panel.addEventListener(t,function(e){e.stopPropagation();});});
+/* fade the gear while playing so it never hides the game */
+var idleT=0;function wake(){gear.removeAttribute("data-idle");clearTimeout(idleT);idleT=setTimeout(function(){if(!panelOpen)gear.setAttribute("data-idle","");},4000);}
+["pointermove","pointerdown","keydown"].forEach(function(t){window.addEventListener(t,function(e){if(t==="keydown"&&!/Escape|KeyP|Tab/.test(e.code||""))return;wake();},{capture:true,passive:true});});
+function place(){var g=CFG.gear||{},s=(innerWidth<=500&&g.small)||g;gear.style.left=gear.style.right=gear.style.top=gear.style.bottom="auto";if(s.right!=null)gear.style.right=s.right+"px";else gear.style.left=(s.left!=null?s.left:8)+"px";if(s.bottom!=null)gear.style.bottom=s.bottom+"px";else gear.style.top=(s.top!=null?s.top:64)+"px";}
+window.addEventListener("resize",place);
+function mount(){place();(doc.body||doc.documentElement).appendChild(gear);(doc.body||doc.documentElement).appendChild(panel);wake();}
+if(doc.readyState==="loading")doc.addEventListener("DOMContentLoaded",mount,{once:true});else mount();
+window.__MBM_R2_KIT__={version:"1.0.1",game:CFG.id,tier:R2.tier,streak:readStreak,markPlayed:markPlayed,open:open,close:close,selfTest:function(){var t=dayNum(new Date());return{ok:typeof t==="number"&&!!doc.getElementById("mbmr2-gear"),tier:R2.tier};}};
+})();</script>
+<!-- MBM-R2-KIT:END -->
+</head>
+<body><aside id="heat-brief"><strong>HEATLINE PROTOCOL</strong><div id="heat-actions"><button id="heat-start">START HEATLINE</button><button id="heat-lobby">EXPLORE THE GARAGE</button></div><p>Your crew has fitted an experimental aero wing. Prove it against the rival ladder: hold <b>E / AERO</b> on straights for 20% more top speed and faster acceleration.</p><p>Opening the wing doubles corner push and builds heat. Release it before turns. Braking and drafting cool the system; overheating forces reduced power until heat falls to 35%.</p><p>WASD / arrows drive · Space boost · E aero · P/Esc pause.<br>Touch: automatic throttle, steer / brake / boost / aero buttons.</p>
+<div id="echo-overview">
+<label><input type="checkbox" id="echo-enabled" checked> Race your ghost</label>
+<span id="echo-earned"></span>
+<small>One star for finishing, two for beating the rival, three for first. Your best ladder runs stay on this device.</small>
+</div></aside>
 <div id="heat-hud"><div id="heat-label">AERO READY · HOLD E</div><div id="heat-meter"><div id="heat-fill"></div></div><div id="heat-hint">Straights: open · Corners: close</div></div>
 <button id="heat-pause" type="button">PAUSE</button>
 
-<div id="v6badge" aria-hidden="true">AAA V6 · MADE BY MATT</div>
+<div id="v6badge" aria-hidden="true">MADE BY MATT</div>
 <button id="v6skipcam" type="button" aria-label="Skip race camera fly-in">SKIP CAMERA</button>
 <canvas id="v6route" aria-hidden="true"></canvas><div id="v6intent" role="status" aria-live="polite"></div>
 <div id="v6clutch" role="status" aria-live="polite">PHOTO FINISH</div><div id="v6ascent" aria-hidden="true"></div>
@@ -216,7 +332,7 @@ body.v6-fly canvas:first-of-type{animation:v6RaceFly 1.45s cubic-bezier(.22,.72,
   <div id="ma-road"></div>
 </div>
 <div id="ui">
-  <div id="lobby-title"><h1>SLIPSTREAM GP</h1><div>CLIMB THE LADDER · SETTLE THE GRUDGES</div></div>
+  <div id="lobby-title"><h1>SLIPSTREAM GP CLASSIC</h1><div>CLIMB THE LADDER · SETTLE THE GRUDGES</div></div>
   <div id="lobby-scrap">🔩 <span class="scrap" id="scrap-amt">0</span></div>
   <div id="lobby-hint">DRIVE THROUGH A GATE TO CHOOSE · ARROWS / WASD</div>
   <button id="daily-btn" class="btn gold">🔆 DAILY SPRINT</button>
@@ -268,6 +384,7 @@ body.v6-fly canvas:first-of-type{animation:v6RaceFly 1.45s cubic-bezier(.22,.72,
       <label style="display:block;cursor:pointer"><input type="checkbox" id="opt-school"> 📊 School mode — velocity–time graph after every race</label>
       <label style="display:block;cursor:pointer"><input type="checkbox" id="opt-close"> 🤝 Close racing — rivals ease off when you fall behind</label>
     </div>
+    <label style="display:block;cursor:pointer"><input type="checkbox" id="echo-options" checked> Show your best ladder ghost</label>
     <button class="btn pink" id="opt-reset" style="margin-top:12px">RESET ALL PROGRESS</button><br>
     <button class="btn" id="s-close">BACK TO LOBBY</button>
   </div></div>
@@ -277,6 +394,7 @@ body.v6-fly canvas:first-of-type{animation:v6RaceFly 1.45s cubic-bezier(.22,.72,
     <div id="res-medal">🏁</div>
     <h2 class="neon orb" id="res-title">RACE COMPLETE</h2>
     <p class="sub" id="res-sub"></p>
+    <div id="echo-result" hidden></div>
     <div id="res-lines"></div>
     <canvas id="telem-cv" width="560" height="190" style="display:none;max-width:100%;margin-top:10px;border:1px solid rgba(255,255,255,.15);border-radius:10px"></canvas>
     <div id="telem-notes" style="display:none;font-size:14px;color:#94a3b8;text-align:left;margin-top:6px"></div>
@@ -1022,6 +1140,129 @@ for(let i=0;i<12;i++){
 wake.userData.ph=0; wake.visible=false; scene.add(wake);
 
 /* ================= LADDER UI ================= */
+// The replay is a separate visual, never a member of state.cars. It cannot
+// change collision, drafting, race orders or game randomness.
+const ECHO_KEY='mbm_slipstream_gp_replays_v1';
+const echoSample=_mkSm();
+function readEcho(){
+  const clean={enabled:true,records:{}};
+  try{
+    const data=JSON.parse(localStorage.getItem(ECHO_KEY));
+    if(data?.enabled===false)clean.enabled=false;
+    for(const season of ['r','s2r'])for(let i=0;i<RIVALS.length;i++){
+      const key=season+i,old=data?.records?.[key];
+      if(!old||!Number.isInteger(old.stars)||old.stars<1||old.stars>3)continue;
+      const entry={stars:old.stars};
+      const path=old.path;
+      if(Number.isFinite(old.seconds)&&old.seconds>0&&old.seconds<100000&&Number.isInteger(old.seed)
+        &&Array.isArray(path)&&path.length>=2&&path.length<=1050
+        &&path.every((pt,j)=>Array.isArray(pt)&&pt.length===3&&pt.every(Number.isSafeInteger)
+          &&(j?pt[0]>path[j-1][0]:pt[0]===0)&&pt[0]<=old.seconds*1000+1
+          &&pt[1]>=0&&pt[1]<1e7&&Math.abs(pt[2])<2000)){
+        entry.seed=old.seed;entry.seconds=old.seconds;entry.path=path;
+      }
+      clean.records[key]=entry;
+    }
+  }catch(_){}
+  return clean;
+}
+const echoes=readEcho();
+let echoRace=null,echoCar=null;
+function echoStars(k){
+  const n=echoes.records[k]?.stars||0;return '★'.repeat(n)+'☆'.repeat(3-n);
+}
+function echoSave(){
+  const other=readEcho();
+  for(const k in other.records){
+    const entry=other.records[k],mine=echoes.records[k];
+    if(!mine){echoes.records[k]=entry;continue}
+    const stars=Math.max(entry.stars,mine.stars);
+    if(entry.path&&(!mine.path||entry.seed===mine.seed&&entry.seconds<mine.seconds))echoes.records[k]=entry;
+    echoes.records[k].stars=stars;
+  }
+  try{localStorage.setItem(ECHO_KEY,JSON.stringify(echoes));return true}catch(_){return false}
+}
+function echoOverview(){
+  $('echo-earned').textContent='★ '+Object.values(echoes.records).reduce((sum,v)=>sum+v.stars,0)+' / '+(RIVALS.length*6);
+  for(const id of ['echo-enabled','echo-options']){
+    const el=$(id);el.checked=echoes.enabled;
+    el.onchange=()=>{echoes.enabled=el.checked;echoSave();echoOverview()};
+  }
+}
+function echoHide(){
+  if(echoCar){echoCar.visible=false;scene.remove(echoCar)}
+  echoRace=null;
+}
+function echoStart(seed){
+  echoHide();$('echo-result').hidden=true;
+  // Daily and gauntlet tracks change independently. Keep those saves separate.
+  if(state.isDaily||state.isGauntlet)return;
+  const key=(state.isS2?'s2r':'r')+state.rung;
+  const old=echoes.records[key];
+  const play=echoes.enabled&&old?.seed===seed?old.path:null;
+  echoRace={seed,key,play,index:0,samples:[],step:100};
+  echoRecord();
+  if(!play)return;
+  if(!echoCar){
+    echoCar=new THREE.Group();
+    const hull=new THREE.MeshBasicMaterial({color:0x54e3ff,transparent:true,opacity:.34,depthWrite:false});
+    const glow=new THREE.MeshBasicMaterial({color:0xbaf9ff,transparent:true,opacity:.62,depthWrite:false});
+    function part(x,y,z,w,h,d,mat){
+      const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+      body.position.set(x,y,z);echoCar.add(body);
+    }
+    part(0,.56,0,1.88,.52,4.05,hull);
+    part(0,.99,-.22,1.42,.48,1.75,hull);
+    part(0,1.16,-1.73,2.02,.12,.34,glow);
+    for(const side of [-1,1]){
+      part(.72*side,.97,-1.73,.12,.36,.15,glow);
+      part(.65*side,.57,-2.04,.44,.2,.06,glow);
+      for(const z of [-1.25,1.29])part(.93*side,.39,z,.24,.64,.78,hull);
+    }
+  }
+  echoCar.visible=false;scene.add(echoCar);
+}
+function echoRecord(final=false){
+  const r=echoRace;if(!r)return;
+  const p=state.player,t=Math.round(state.raceT*1000),last=r.samples[r.samples.length-1];
+  if(last&&t-last[0]<(final?1:r.step))return;
+  // Distance increases across lap boundaries. Sampling position in track space
+  // means the ghost follows the same centreline around tight corners.
+  r.samples.push([t,Math.round(totalD(p)*10),Math.round(p.t*100)]);
+  if(r.samples.length>=1040){r.samples=r.samples.filter((_,i)=>!(i%2));r.step*=2}
+}
+function echoTick(){
+  const r=echoRace;if(!r)return;
+  if(!state.player.finished)echoRecord();
+  if(!r.play||!echoCar)return;
+  const t=state.raceT*1000;
+  while(r.index<r.play.length-1&&r.play[r.index+1][0]<t)r.index++;
+  const first=r.play[r.index],next=r.play[r.index+1];
+  if(!next){echoCar.visible=false;return}
+  const f=clamp((t-first[0])/(next[0]-first[0]),0,1);
+  const s=(first[1]+f*(next[1]-first[1]))*.1;
+  const offset=(first[2]+f*(next[2]-first[2]))*.01;
+  const sm=state.track.at(s,echoSample);
+  echoCar.position.copy(sm.p).addScaledVector(sm.lat,offset);
+  echoCar.position.y=0;echoCar.rotation.y=Math.atan2(sm.tan.x,sm.tan.z);
+  echoCar.visible=Math.abs(s-totalD(state.player))>2.9||Math.abs(offset-state.player.t)>1.75;
+}
+function echoFinish(pos,beat){
+  const r=echoRace;
+  if(!r||!state.player.finished||!Number.isFinite(state.raceT)||state.raceT<=0){echoHide();return}
+  echoRecord(true);
+  const record=echoes.records[r.key]||(echoes.records[r.key]={stars:0});
+  const stars=pos===1?3:beat?2:1;
+  record.stars=Math.max(stars,record.stars);
+  const improved=r.samples.length>=2&&(!record.path||record.seed!==r.seed||state.raceT<record.seconds);
+  if(improved){record.seconds=state.raceT;record.seed=r.seed;record.path=r.samples}
+  const stored=echoSave();echoOverview();
+  const summary=$('echo-result');summary.hidden=false;
+  summary.textContent=echoStars(r.key)+' · '+(improved?'New ghost':'Best ghost')+
+    (record.seconds?' '+fmtTime(record.seconds):'')+(stored?'':' · This tab only');
+  echoHide();
+}
+echoOverview();
 function renderLadder(){
   const box=$('ladder-list'); box.innerHTML='';
   RIVALS.forEach((r,i)=>{
@@ -1033,6 +1274,7 @@ function renderLadder(){
     row.innerHTML=`<div class="dot" style="background:${hex};box-shadow:0 0 10px ${hex}"></div>
       <div class="who"><b style="color:${hex}">${r.name}</b> — ${r.title}<small>${done?(pb?'Defeated · PB '+fmtTime(pb):'Defeated'):(now?'YOUR CURRENT RIVAL':'Locked')}</small></div>
       <div class="st" style="color:${done?'#22c55e':(now?'#ffd700':'#64748b')}">${done?'✔ BEATEN':(now?'⚔ NEXT':'🔒')}</div>`;
+    const rank=document.createElement('small');rank.className='echo-rank';rank.textContent=echoStars('r'+i);row.querySelector('.who').appendChild(rank);
     if(done||now){ row.style.cursor='pointer'; row.onclick=()=>{ showScreen(null); startRace(i,done); }; }
     box.appendChild(row);
   });
@@ -1049,6 +1291,7 @@ function renderLadder(){
       row.innerHTML=`<div class="dot" style="background:${hex};box-shadow:0 0 10px ${hex}"></div>
         <div class="who"><b style="color:${hex}">${r.name}</b> — S2 · ${r.title}<small>${done?(pb?'Avenged twice · PB '+fmtTime(pb):'Beaten twice'):(now?'WANTS REVENGE':'Locked')}</small></div>
         <div class="st" style="color:${done?'#22c55e':(now?'#f97316':'#64748b')}">${done?'✔✔':(now?'🔥 REMATCH':'🔒')}</div>`;
+      const rank=document.createElement('small');rank.className='echo-rank';rank.textContent=echoStars('s2r'+i);row.querySelector('.who').appendChild(rank);
       if(done||now){ row.style.cursor='pointer'; row.onclick=()=>{ showScreen(null); startRace(i,done,null,true); }; }
       box.appendChild(row);
     });
@@ -1116,7 +1359,7 @@ function startRace(rungIdx, rematch, dailyDate, s2, opts){
   state.scrapPend=0; state.finalLapDone=false; state.playerRank=state.cars.length; state.prevRank=state.cars.length;
   state.draftT=0; state.slingT=0; state.wasAhead=undefined; state.rivalDraftT=0; state.radioCD=0;
   state.telem=[]; state.telemAcc=0; state.cpBest={}; state.lastCpT=0; state.cpIdx=0; state.gustT=3+state.rnd()*4; state.gustA=0; state.gustDir=1; state.lastDraft=0;
-  state.mode='COUNT'; state.countT=3.8; state.paused=false;
+  state.mode='COUNT'; state.countT=3.8; state.paused=false;echoStart(trackSeed);
   $('hud').style.display='block'; $('countdown').style.display='block';
   $('lobby-hint').style.display='none'; $('lobby-title').style.display='none'; $('lobby-scrap').style.display='none';
   $('pos-total').textContent='/'+state.cars.length;
@@ -1131,6 +1374,7 @@ function startRace(rungIdx, rematch, dailyDate, s2, opts){
 }
 
 function enterLobby(){
+  echoHide();
   heatClearInput();state.paused=false;state.mode='LOBBY';
   if(state.trackGroup){scene.remove(state.trackGroup);state.trackGroup=null;}
   for(const c of state.cars){ if(!c.isPlayer){scene.remove(c.mesh);scene.remove(c.trail.mesh);} }
@@ -1381,6 +1625,7 @@ function finishRace(){
   const pos=state.playerRank;
   const rival=RIVALS[state.rung], s2=state.isS2;
   const beatRival=order.indexOf(state.player)<order.indexOf(state.rival);
+  echoFinish(pos,beatRival);
   const firstWin=beatRival&&(s2?!profile.s2.includes(state.rung):!profile.defeated.includes(state.rung));
   // pay out
   const finishPay=[120,90,70,55,45][pos-1]||40;
@@ -1677,6 +1922,7 @@ function updateRace(dt){
     }
   }
   updatePlayer(dt);
+  echoTick();
   for(const c of state.cars)if(!c.isPlayer&&!c.finished)updateAI(c,dt);
   if(state.player.finished){state.raceT=state.player.fT;finishRace();heatHud();return;}
   for(const c of state.cars)placeCarMesh(c);
@@ -1803,7 +2049,7 @@ $('opt-school').onchange=e=>{profile.school=e.target.checked;saveProfile();};
 $('opt-reset').onclick=()=>{
   if(!$('opt-reset').dataset.arm){ $('opt-reset').dataset.arm='1'; $('opt-reset').textContent='TAP AGAIN TO CONFIRM'; 
     setTimeout(()=>{delete $('opt-reset').dataset.arm;$('opt-reset').textContent='RESET ALL PROGRESS';},2500); return; }
-  try{localStorage.removeItem(SAVE_KEY);}catch(e){}
+  try{localStorage.removeItem(SAVE_KEY);localStorage.removeItem(ECHO_KEY);}catch(e){}
   location.reload();
 };
 $('g-close').onclick=()=>showScreen(null);
@@ -1899,7 +2145,7 @@ function heatInitUI(){
   const close=()=>{if(brief.hidden)return;brief.hidden=true;const splash=document.getElementById('ma-splash');if(splash)splash.style.display='none';state.paused=false;};
   // The brief must not block the shipped route. Like the splash it sits on, any key (Tab excepted, so its buttons stay reachable)
   // or a tap outside it dismisses it and unpauses the lobby, so the throttle still drives you through the RACE gate.
-  addEventListener('keydown',e=>{if(e.code!=='Tab')close();});
+  addEventListener('keydown',e=>{if(e.code!=='Tab'&&e.target!==$('echo-enabled'))close();});
   addEventListener('pointerdown',e=>{if(!brief.contains(e.target))close();});
   document.getElementById('heat-start').onclick=()=>{close();AudioSys.init();startRace(Math.min(profile.rung,7),profile.defeated.includes(profile.rung));};
   document.getElementById('heat-lobby').onclick=close;document.getElementById('heat-pause').onclick=togglePause;
@@ -1959,5 +2205,54 @@ html:has(#mbmexit-back):has(#mbmexit-home),html:has(#mbmhud-back):has(#mbmhud-ho
 #pos-badge{margin-left:max(0px,calc(var(--exit-gap,0px) - 16px))!important}
 </style>
 <script defer src="/hud.js"></script>
+<script>
+/* Short screen entry. The existing action keeps its own validation and save handling. */
+(function(){
+ const actions=[["#heat-start", "Race now"]];
+ const dock=document.createElement('div');
+ dock.id='play-shortcuts';
+ dock.setAttribute('role','group');
+ dock.setAttribute('aria-label','Quick start');
+ const css=document.createElement('style');
+ css.textContent=`#play-shortcuts{display:flex;gap:6px;position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 9px);transform:translateX(-50%);z-index:2147479900;max-width:96vw;pointer-events:none}
+ #play-shortcuts button{all:unset;box-sizing:border-box;display:block;cursor:pointer;pointer-events:auto;background:#a1f6da;color:#10253a;box-shadow:0 3px 0 #147d6d,0 0 0 2px #112238,0 4px 18px #04122666;border-radius:16px;font:800 15px/1.15 system-ui,sans-serif;min-height:46px;min-width:112px;max-width:45vw;text-align:center;padding:10px 16px;touch-action:manipulation}
+ #play-shortcuts button+button{background:#ffde72;box-shadow:0 3px 0 #945014,0 0 0 2px #112238}
+ #play-shortcuts button:focus-visible{outline:3px solid white;outline-offset:4px}
+ #play-shortcuts button[hidden],#play-shortcuts[hidden]{display:none!important}`;
+ document.head.append(css);document.body.append(dock);
+ let finished=false;
+ const controls=[];
+ const late=new MutationObserver(bind);
+ let pending=actions.slice();
+ function measure(){
+   if(finished)return;
+   for(const [el,button] of controls){
+     const r=el.getBoundingClientRect();
+     button.hidden=Boolean(el.disabled||!r.width||!r.height||el.closest('[inert]')||r.top<0||r.bottom<=innerHeight-1||getComputedStyle(el).visibility!=='visible');
+   }
+ }
+ function finish(){finished=true;late.disconnect();dock.remove();observer.disconnect();sizes.disconnect();window.removeEventListener('resize',measure);document.removeEventListener('scroll',measure,true)}
+ const sizes=new ResizeObserver(measure);sizes.observe(document.documentElement);sizes.observe(document.body);
+ const observer=new IntersectionObserver(measure,{threshold:[0,0.1,0.95,1]});
+ function bind(){
+   if(finished)return;
+   const missing=[];
+   for(const [selector,label] of pending){
+   const el=document.querySelector(selector);if(!el){missing.push([selector,label]);continue;}
+   const button=document.createElement('button'); button.type='button';button.textContent=label;button.hidden=true;
+   button.addEventListener('click',event=>{event.stopPropagation();if(!el.disabled&&el.getClientRects().length){el.click();}});
+   el.addEventListener('click',finish,{once:true});
+   dock.append(button);controls.push([el,button]);observer.observe(el);sizes.observe(el);
+ }
+ pending=missing;
+   if(!pending.length)late.disconnect();
+   measure();
+ }
+ late.observe(document.body,{childList:true,subtree:true});bind();
+ setTimeout(()=>{late.disconnect();if(!controls.length)finish();},15000);
+ window.addEventListener('resize',measure);window.addEventListener('resize',()=>{if(!finished){requestAnimationFrame(measure);setTimeout(measure,110);}});document.addEventListener('scroll',measure,{capture:true,passive:true});
+ measure();[100,350,700,1200,2000,2600,3700,5000].forEach(n=>setTimeout(measure,n));
+})();
+</script>
 </body>
 </html>
