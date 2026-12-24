@@ -121,7 +121,41 @@ def expected_authored(base: bytes, rule: str) -> bytes:
             10,
             "R2 deterministic local font fallback",
         )
-    return text.encode("utf-8")
+    return reviewed_classroom_changes(text, rule).encode("utf-8")
+
+
+def reviewed_classroom_changes(text: str, rule: str) -> str:
+    """Reproduce the December controls from the original baseline, byte for byte."""
+    def label(key, caption):
+        nonlocal text
+        tag = f'id="{key}"'
+        text = replace_exact(text, tag, tag + f' aria-label="{caption}"', 1, rule + " " + key)
+
+    if rule in {"R1", "R3"}:
+        label("lb-input", "Name for the leaderboard")
+    if rule == "R1":
+        for team in range(1, 4):
+            label(f"t{team}name", f"Team {team} name")
+    if rule == "R3":
+        bar = "\n    {background:#e2e8f0;border-radius:10px;height:14px;margin:6px 0;overflow:hidden;position:relative}"
+        text = replace_exact(text, bar, bar.replace("{", ".xp-bar-wrap{"), 1, "R3 missing XP selector")
+    if rule == "R6":
+        old = 'inp.id="tname"+i;'
+        text = replace_exact(text, old, old + ' inp.setAttribute("aria-label","Team "+(i+1)+" name");', 1, "R6 team label")
+    if rule == "R7":
+        label("pname", "Pupil name")
+        label("lockcode", "Unlock code")
+        numbers = iter(range(1, 63))
+        text, count = re.subn(
+            r'<(?:select class="psel"|input class="pin(?: wide)?")',
+            lambda m: m[0] + f' aria-label="Answer {next(numbers)}"', text,
+        )
+        if count != 62:
+            raise ValueError("R7 answer count changed")
+        old = "function startNet(){ if(location.protocol==='file:') return; syncOnce(); }"
+        new = "function startNet(){\n  /* Public, static copies only keep work on this device. A classroom server\n     on a different host can still provide the optional teacher dashboard. */\n  if(location.protocol==='file:' || /^(?:www\\.)?madebymatt(?:-play)?\\.uk$|^mattroper1977\\.github\\.io$/i.test(location.hostname)) return;\n  syncOnce();\n}"
+        text = replace_exact(text, old, new, 1, "R7 static host guard")
+    return text
 
 
 def exception_digest(maker: dict) -> tuple[int, str]:
