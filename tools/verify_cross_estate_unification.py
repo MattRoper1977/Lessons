@@ -3742,11 +3742,13 @@ CATALOGUE_PINS = {
         "kits/help/record.html": "59930189850d7ab90c5cd250fd1ec13b15495759393355fc4106367ae6d4a114",
         "kits/help/source.html": "1e2e3af88c619f6f7472b7a13972dba8bef2e825b2ea6c519a142db2853dbc8c",
         "kits/help/testclue.html": "40840aef0b895bbc51eff41a1496d2406069967e6ed0cdd70cff75abd40c41f4",
-        "kits/class_tools/Catch_up_Tracker.html": "00bef8715fa9492c724057005d8759ecc7a77b071eec0bff808c7c391502e72f",
+        # Frozen 24 Dec 2026 for the reviewed Spring Science evidence update. Match the standalone classroom set.
+        "kits/class_tools/Catch_up_Tracker.html": "3d553da4363fef1cd609c51e319707ac23ee3a424f2e4e055a0e06ffe3801aa4",
         "kits/class_tools/Class_names.html": "998aa885d518f97ccf06b10663f570a44bf15d17f39051806c95375ab472e39c",
         "kits/class_tools/Class_record.html": "1a177cb26f569c3ae4718718ed1e5cad4570f961a1e7e46accccf2d46b906324",
         "kits/class_tools/How_to_use.html": "d7752357380c632a86fb194ee24b46e39fb827daffbd433dbe733b1cca2f795f",
-        "kits/class_tools/My_tools.html": "f6e22ecac119df5349c648e696860e6ed088edc0aeb628cdc1d5365276e89859",
+        # Frozen 24 Dec 2026 for the reviewed Spring Science evidence update. Match the standalone classroom set.
+        "kits/class_tools/My_tools.html": "f029b622375d80b726cb93c14cb591e7e2d07f0f28c901f2edcbf503a6331cc6",
         "kits/class_tools/Practical_log.html": "cc5b36c5c13b483890a59edcf2ff712500fbf022bf0b1d4f3e263ede3ff654d3",
         "kits/class_tools/Requests.html": "bc4e8307fcd7fe6b14258d12bec5b406de2032096be03a626c3f6bf12f6f8bf3",
         "kits/class_tools/Missed_last_week.html": "ac2e28476e9a02c519b2983c728ff70fbe776af70da56b3dc9bd9d47eea010b3",
@@ -3755,7 +3757,8 @@ CATALOGUE_PINS = {
         "kits/class_tools/Retrieval_builder.html": "caeb0771af9339b512217b4b07df32ec21a500c4e76b55d0f4f72c2df6e297c0",
         "kits/class_tools/Coverage_map.html": "02593f2a21cca71265ac57daa8fba2a48651eb000d544db44aa5373f7d174c3c",
         "kits/class_tools/Spooky_Story.html": "00fe9fcad9af8784e8f49f6bb8cacb45cdc75ea5182716a8f7a95d948be97611",
-        "kits/class_tools/Award_tracker.html": "707e892e1e377154287d962d6f51a72e424445dc8d15039e7c9360deb0d320c8",
+        # Frozen 24 Dec 2026 for the reviewed Spring Science evidence update. Match the standalone classroom set.
+        "kits/class_tools/Award_tracker.html": "7b107a9b79a869285d85c9cb167ff53f7b27d61186f1e157fe9058298ff53696",
         "kits/class_tools/My_CV_builder.html": "1175743628145a8ce58715a02210fea95c85fd2981cd32a6fb000f42a53b786b",
         "kits/class_tools/manifest.webmanifest": "e261c5e32e376986d8a7119530bf0737e6e0d07c1904c70610798707a1e644a9",
         "kits/class_tools/icon-192.png": "30799ec2a540c07934eafb9505f17218a9b3c9da20a99849c35c3809a4e1a816",
@@ -3795,7 +3798,8 @@ CATALOGUE_PINS = {
         "kits/class_tools/try/index.html": "c61109252fdd2a6a8017d92e42abf71e3c2e38564ba407485e81950ff8fc72fd",
         "kits/class_tools/Pupil_overview.html": "c00c35d3351e5897077c198e865ac607af3980ab9fdfac882dc3abb220e957c7",
         "kits/class_tools/term_pack_A2.json": "8187b250d42f2910ae3f482bc6b69a5179e1279ad7e1db3dc67c50c7e4f62c08",
-        "kits/class_tools/my_tools_sw.js": "21aad8d700efbd1e7638b9f4bf81ee284318fc38d788d0149fb20aa90ca44e1e",
+        # Frozen 24 Dec 2026 for the reviewed Spring Science evidence update. Match the standalone classroom set.
+        "kits/class_tools/my_tools_sw.js": "7e9a98b3fae9059ab4dd230875156441c78f9d8eb59dcc603e1e0932bc0ba803",
         "kits/class_tools/drive_oauth_callback.html": "9c65c4dcfdcf7f310de632f775ff5bfe7f98ce7f899a9207e1bb2d4a8555d782",
         "2 Physics 10/L2c_Ohms_Law_PhET_Take2 (1).html": "48e12e89b4377bae06c64543bc687068c9c9fab44aeb8df5ad5492237aa63098",
         "5_6 Local Choice/Rivers/L1b_Your_River_Your_Home.html": "0214768965079f1687ab605f90f41489223201cea3d79b5301ecf99f1641c573",
@@ -4723,7 +4727,9 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # Re-cut 2026-11-13 (second pin edit of the day, made by the ruling side at the owner's word): the carrier moves to Site main db52baa4, the merge of Site #641 (admission of the class tools prompt studio on three unlisted staff pages), carrying Site #640; no other line of the caller file changes.
 # Re-cut 2026-11-14 (pin edit on this branch, made at the owner's word): the carrier moves to Site main 2f12d3cf, the merge of Site #642 (security hardening and transition admission pairs); no other line of the caller file changes.
 # Re-cut 2026-12-22 (owner go-ahead): the carrier moves to Site main 3eb8da6a, the merge of Site #1006 (cover pack retirement); no other line of the caller file changes.
-    "lessons": "ee2cde5a231ee0932e3a5931fa289b2fbddd4bf3b062aefb0f0e714ba9f5af34",
+# 24 Dec 2026. Both references now use Site fee679bd for the Spring Science tools. Computed over the edited caller.
+# Site #1040 includes the Slipstream GP briefing fix and the reviewed Science releases.
+    "lessons": "80787257748c76144d05585c851d0caec09644c02e7faa3258845129634bca1e",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.

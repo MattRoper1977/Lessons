@@ -7,8 +7,8 @@
 // handler, background sync, URL parameters, record stores or third-party data.
 (() => {
   const approved = {
-  "Award_tracker.html": "3852b151221335b992bb5a17f6d04c8bb0d385e32566a69b8650cb7d7dc2e705",
-  "Catch_up_Tracker.html": "f08d3a4364333a828b9ae352613154332a1059090bcafc5652aa4906364a1f9d",
+  "Award_tracker.html": "799d16bb92c02c11a9c8fa25b3d550ab121e3d50df43019867084b0372d9481b",
+  "Catch_up_Tracker.html": "69e46466defd451873caa3cc1e9d35043bca3f9451139b34b8a0f285726395c8",
   "Class_names.html": "660e8f2333c7b3a4cd8bca18195f2624835044593cc1d1e10d40245af74de894",
   "Class_record.html": "b0aa19dea23eaa71ea55899fb22c0c73b931d07e8bc4ca46d2bec36a96908e0d",
   "Coverage_map.html": "5dc75deba24237cc6f931ae9aa0c838bc53de750ac9c73919b219bc59914da06",
