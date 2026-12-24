@@ -99,7 +99,7 @@ MORE_ROUTES = ["/stats/", "/members/", "/#about", "/privacy/"]
 #
 # resources.json keeps the blanket rule. Only apps.json was ruled on.
 MANIFEST_PINS = {
-    "apps.json": "e29b71652efd467467f0a3f58f61763c6d2247f1bd180580cb6d36e9ae3dbc58",
+    "apps.json": "bf2b9813c812f43847cc1b731766242fc316144b93592957e7cef0324b3b31fb",
     # Ruled onto the pin 2026-08-12 (Ruling 3): the deck install is a
     # resources.json edit, and the blanket rule forbade it the same way it
     # once forbade studio adds. Same pattern, same tool, same commit rule.
@@ -223,10 +223,10 @@ CATALOGUE_PINS = {
         # rebuild at builder 8d8602b8 from Lessons 455295ad and the live page measured the same hour. The pages moved with #976
         # (public words on the hubs), first published by flight 98 (#984, d8467791) under Site #846; live-proof had been red on
         # every Lessons push since. Digest taken from the edited file, never typed.
-        "tools/sw2/check_tokens_inert.cjs": "014470984b380b797ca9656606e3bf8c9960cc149caee98233b557daf3304cc3",
+        "tools/sw2/check_tokens_inert.cjs": "2e2e3b51fe6f908076f4c43ebff0b4a4387b77cb87ff05a6a710c474a4b302f7",
         # RECONCILE 2026-11-24 (ruling thread 24 Nov): lesson-order.json rebuilt by tools/catalogue/build_lesson_order.py; five
         # stale sourceSha256 values left by b072c487 (#854) now equal their pages. Digest taken from the rebuilt file, never typed.
-        "assets/catalogue/lesson-order.json": "bcb53b061da37fc69f3d0bcbe9def5cb970ee11903837f9d5238e7babe81d8d7",
+        "assets/catalogue/lesson-order.json": "74105a1940d12cf97f2f437c13d4a05b50dd98bc24dccd91cc418e5764a335cd",
         "tools/catalogue/build_lesson_order.py": "67358d5f5852f2085e3fda5baaa53328ddb176fe0bc7545b161172b79049ed14",
         "tools/ux2/hub_gates.mjs": "c1479616dfa78b6c16675c84614a7731861d6fbdca3c24def7c5cfb8b1797ce0",
         "index.html": "b211e88512d4774e2f593af47f0d3c25a9e3c9222372b9536d235968b7091c85",
@@ -283,7 +283,7 @@ CATALOGUE_PINS = {
         ".github/workflows/s1m-published-input-proof.yml": "fcc9f4c6b6a550873bda92346bb73e47d9ec0cfe95664a8eec66d0e7947dfb76",
         ".github/workflows/watch-main.yml": "4e40acc849885fd1d47717a7a4f4559254ed1d9f4392a39d258dddc2117a1617",
         ".github/workflows/v6fin-w7-r1-r7.yml": "e7c3ff84c2f72d9e24797e318827b78a582f0d5b2b64399bb0a44502482bcff2",
-        "tools/verify_v6fin_w7_r1_r7.py": "73fc89a3f9c034ce8ad45b22b443b7bfe0da448ee1fff02c46c62e07790822ff",
+        "tools/verify_v6fin_w7_r1_r7.py": "26e1a248b48bbf580abb1c5385019875b5c37894e9c187eeba336c42c250885f",
         "_sx3/FENCE.json": "03541f944d0ea861a32c476034553b4ce3d43acf89edc5264f3808b4079e9c5a",
         "_sci/HELD.md": "2443f349c9cf1784e1e91ed1e93851e04cd50795403a5c1310c07946aeedd07e",
         "_sx3/RELEASE_LEDGER.md": "7660093eb5e1466af2b4edbbb8766994b5f25ec98e9b582798c34117609f6188",
@@ -346,7 +346,7 @@ CATALOGUE_PINS = {
         "tools/humanities_resources/resource.js": "ad40afed95490bfcce92dc062da46e1b27bcb96bdc80e37eabdfe02bf6ffc446",
         "tools/humanities_resources/RETIRED.json": "395c4f6151b8c471e6bac8cebab062d69a0c14dc00dac3179a3e763d684f603c",
         "tools/humanities_resources/check_print_content.py": "a0b4f78bfb8198485e1197403ad863b6f5718127802a3f16880885c79d5d3497",
-        "tools/catalogue/TERM_AND_STYLE_EVIDENCE.json": "c2e3564c29e07331cb5c11f2b8d1fc85559b3eee85a1d852e035822691ea9f38",
+        "tools/catalogue/TERM_AND_STYLE_EVIDENCE.json": "b1cee4a99bddb433954fd0f1d37ba62e6d0f3503e2a2d71a9356066de4cff284",
         "tools/catalogue/TERM_REVIEW.json": "202e6fb09a1b163114d806f085e4712f9bfde4d1a55a89fcef4392d24a366847",
         "tools/catalogue/SCIENCE_WEEK_BINDINGS.json": "9fa98ad78b0bd3c3f3ee15f88a7b2fd40eea810e6c9fb65ee93b3c5192888071",
         "primary/year5/science/autumn/forces/Lesson8_ExploreGravity.html": "20047720bf1d309055abdf232d341b6fd99b833631efa0bcbfb3dabed9671196",
@@ -4713,7 +4713,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # Re-cut 2026-11-13 (second pin edit of the day, made by the ruling side at the owner's word): the carrier moves to Site main db52baa4, the merge of Site #641 (admission of the class tools prompt studio on three unlisted staff pages), carrying Site #640; no other line of the caller file changes.
 # Re-cut 2026-11-14 (pin edit on this branch, made at the owner's word): the carrier moves to Site main 2f12d3cf, the merge of Site #642 (security hardening and transition admission pairs); no other line of the caller file changes.
 # Re-cut 2026-12-22 (owner go-ahead): the carrier moves to Site main 3eb8da6a, the merge of Site #1006 (cover pack retirement); no other line of the caller file changes.
-    "lessons": "ad2d1d2e4c60f5e08949a53ec5cb0ec36cf9849d63abce65dc6e3e61032d9a30",
+    "lessons": "ee2cde5a231ee0932e3a5931fa289b2fbddd4bf3b062aefb0f0e714ba9f5af34",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
@@ -4725,7 +4725,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # Re-cut 2026-11-01 (Merge Letters A1-A6, LD28 standing step): the Apps repository moves its own publisher pin cfc92e84 -> e25aa76a,
 # the squash merge of Site #533. Digest derived with sha256 over the edited file, never transcribed.
 # Re-cut 2026-11-14: the Apps repository moves its own publisher pin e25aa76a -> 2f12d3cf, the merge of Site #642. Digest derived with sha256 over the edited file, never transcribed.
-    "apps": "11304a497a1f6e951284848e96c90f2c0fe3b46094befceddbc693dfaac15649"
+    "apps": "de2269c6ba75ace5f0739ac823e080782f1a4dba85807e4be8425fa488690cc3"
 }
 PUBLICATION_GATE_WORKFLOW_PATH = ".github/workflows/mbm-cross-estate-unification.yml"
 
@@ -4742,7 +4742,7 @@ LUNDYLOOP_CI_PINS = {
     # Re-cut 2026-10-22 (ruling ty, ty-2, option A): PUBLISHED re-derived from the Site cfc92e84 registry, the one
     # builder both estates now publish with (lessons "" d74addfa, subject.html b2a6f3cb, apps "" 53d82c52); digest
     # taken from the edited file, never typed.
-    "tools/sw2/check_tokens_inert.cjs": "4e52b917e475ff4de2bca91ace010e437f3d1738c86610367dfb4867bbfa90af",
+    "tools/sw2/check_tokens_inert.cjs": "2e2e3b51fe6f908076f4c43ebff0b4a4387b77cb87ff05a6a710c474a4b302f7",
     ".github/workflows/verify-lundyloop-professional-os.yml": "db2f0404944884869d84349a68b80858f81af8dbfb7eb64ddec71151f7928256",
     "tools/lundyloop/verify_live_bytes.py": "a27f791633260e7e2d8ba7ca2abe5a35db105b9ccbf96d26205628dcc1e636ad",
     "tools/lundyloop/test_live_bytes.py": "972ca2ae06da44722bfd011fda03a361c6011c699f95bb6ce78bca95b71f2e77"
@@ -5108,7 +5108,7 @@ SCHEME_SOURCE_EXACT_SHA256 = {
 M1_RENAME_EXACT_SHA256 = {
     ".github/workflows/arts-award-legacy-reader.yml": "7a913da583eb3af9ade0a5f0e434611f911da34c45f093a0169794ad1c9a6a7a",
     ".github/workflows/arts-award-reader.yml": "73fba96fa95fe427f490594011231376fe4df8b9cdb842721930cb4dffdc114e",
-    ".github/workflows/glv3-production-byte-check.yml": "b0de87ca9bc68553b14a05c2f8c0ece512acc75ee1066d77aee6be3ea8f25f0e",
+    ".github/workflows/glv3-production-byte-check.yml": "24e06a4411a19f155cdadbec907702df8bc928d39f012d82019e5f7cdf890f18",
     "BUILD_Estate_v3/index.html": "302893d70d13f5ed91521614e9bc5f156f3a1fa32a93c32fce0d3cb465de3d1f",
     "GROW_Estate_v3/index.html": "e39e4acf6cf1b85b03cb444dc30380a88174ae9f302132b38da305e6decb148f",
     "LAUNCH_Estate_v3/index.html": "a1beccc6e45ac8484d2be9d56815fdec7cb3db99b9ed6599f52351df38b36255",
@@ -5286,9 +5286,27 @@ CLASSROOM_CONTRACT_SHA256 = {
 }
 
 
+# Reviewed December display, accessibility and privacy corrections.
+# An edit to any other bytes still needs a fresh review.
+DECEMBER_CORRECTIONS_SHA256 = {
+    "5 Intervention 10/InterventionA_Battle_Arena (1).html": "f597f36ea0501c5759d520459b987bccfd9a42223d9e9d559d10c911273a6d57",
+    "5 Intervention 10/InterventionB_Escape_Room.html": "60b1a260505621b02ccb57faf2f8c512e39631a730d1600af757af80d45c6b53",
+    "5 Intervention 10/L8a_Powerhouse_Arena_TeamQuiz.html": "78e84366d52a7ffe8de993fd92d4ee14af82f3cdb773f5a60bf17f5d7e74c220",
+    "5 Intervention 10/Lesson_VIR_Pupil_App.html": "be3f54e384928090599a429477e9aaefda67893ffa02841bb7f47497b42667a5",
+    "Games/Neon_Snake_Overdrive.html": "a0383bed9b0b9f9c2cf410ec011a95c3f1dbdae33c5bca8121bad2662e181ece",
+    "RELEASE_LEDGER_2026-08-16.md": "9669f366c36d6f913fc7a5028a9607301a6caec2bfc3369b84838ea972f4342d",
+    "primary/year4/science/autumn/group-classify-living-things/index.html": "12dcd7f3c204229698bd599cbbcae43848f744aff7ba7543ef6da71b573075e2",
+    "primary/year4/science/autumn/states-of-matter/index.html": "5c2e34f72d96ecff54ed13857d229d7fe935f9cb6987387c3b73453967ed8edc",
+    "primary/year5/science/autumn/forces/index.html": "ab8873511d9f675a9a2a59088d61e4fe61cae4a006165ec9ec8422208de0a39b",
+    "primary/year5/science/autumn/space/index.html": "ba3cc9c6e6ab3514d039f92742ac035b05fc98c55955c4a1c36e0e7462a7974f",
+    "primary/year6/science/autumn/living-things/index.html": "ae097eabf4f553b8d8a9b175f073ce876d56cc4396a2d085d540d210ef226124",
+    "primary/year6/science/autumn/renewable-energy/index.html": "7550e7430d95e870cde604119d189ebc341c1c605f2b78a599ddb14a80269c2c"
+}
+
+
 def exact_byte_admitted(root: Path, changed: set[str]) -> set[str]:
     # 21 Dec 2026 (ruling thread, re-check item 2): the 10 GROW worksheet digests moved with their redacted PDFs.
-    exact = {"tools/grow_resources/SOURCE_MANIFEST.json": "ad1ba86545e84fc9c519c90b16424c7ffd0eb666c2be257d8fbc0581d19a14b4",
+    exact = {**DECEMBER_CORRECTIONS_SHA256, "tools/grow_resources/SOURCE_MANIFEST.json": "ad1ba86545e84fc9c519c90b16424c7ffd0eb666c2be257d8fbc0581d19a14b4",
              **CLASSROOM_CONTRACT_SHA256, **SCHEME_SOURCE_EXACT_SHA256, **M1_RENAME_EXACT_SHA256, **WB1_MOVED_EXACT_SHA256, **WA3_EXACT_SHA256,
              **SITEMAP_LINKS_EXACT_SHA256}
     return {rel for rel in changed if rel in exact and (root / rel).is_file()

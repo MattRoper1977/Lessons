@@ -1,64 +1,66 @@
 name: glv3-production-byte-check
-
-# READ-ONLY probe, in the j4-absolute-ref-probe mould. Fetches a fixed sample
-# of files from the live origin and compares their SHA-256 against the same
-# paths in this checkout. It changes nothing, commits nothing and publishes
-# nothing; results go to the run log only. It exists because the development
-# container's proxy denies egress to https://madebymatt.uk, so served-byte
-# identity cannot be proven from there. Run it manually and read the log.
+# Read-only live check. The publisher can add navigation and resource metadata.
+# Compare the live page with the reviewed Pages output for the exact same main
+# commit. Also compare each raw source with Git and require a real 404 control.
 on:
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   byte-check:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Compare served bytes against this checkout
+      - name: Check out the main revision under test
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Retrieve the reviewed output for that commit
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          set -uo pipefail
-          base="https://madebymatt.uk/Lessons"
-          files=(
-            "BUILD_Estate_v3/Humanities/BUILD_HUM_W1_The_Big_Timeline.html"
-            "LAUNCH_Estate_v3/LAUNCH_ASDAN/manifest-v3.json"
-            "BUILD_Estate_v3/DT_Community_Upcycling/BUILD_DT_W2_The_Blueprint.html"
-            "GROW_Estate_v3/Humanities/GROW_HUM_W1_Time_Detectives.html"
-            "LAUNCH_Estate_v3/Humanities/LAUNCH_HUM_W1_Source_Investigation.html"
-            "Science/Grow/v3_40min/SCI_G_W3A_Friction_Explore.html"
-            "GROW_Estate_v3/index.html"
-            "LAUNCH_Estate_v3/index.html"
-            "resources.json"
-            "Grow/Slideshows/GROW_HUM_W1_Time_Detectives.html"
-          )
-          echo "checkout SHA: ${GITHUB_SHA}"
-          fail=0
-          for f in "${files[@]}"; do
-            enc=$(python3 -c "import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1]))" "$f")
-            tmp=$(mktemp)
-            code=$(curl -s -o "$tmp" -w '%{http_code}' --retry 3 --max-time 30 \
-              -H 'Cache-Control: no-cache' "${base}/${enc}" || echo ERR)
-            if [ "$code" != "200" ]; then
-              echo "FAIL  http=$code  $f"; fail=1; rm -f "$tmp"; continue
-            fi
-            lh=$(sha256sum "$f" | cut -d' ' -f1)
-            sh=$(sha256sum "$tmp" | cut -d' ' -f1)
-            lb=$(stat -c%s "$f"); sb=$(stat -c%s "$tmp")
-            if [ "$lh" = "$sh" ]; then
-              echo "PASS  identical  ${lh:0:16}  ${lb} B  $f"
-            else
-              echo "FAIL  repo=${lh:0:16} (${lb} B)  served=${sh:0:16} (${sb} B)  $f"
-              fail=1
-            fi
-            rm -f "$tmp"
-          done
-          if [ "$fail" = "1" ]; then
-            echo "RESULT: MISMATCH — production is not serving this checkout byte-exact (cache lag is possible; re-run once after ~5 minutes before treating as a finding)."
+          set -euo pipefail
+          revision=$(git rev-parse HEAD)
+          run=$(gh run list --workflow education-pages.yml --branch main --commit "$revision" --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [[ ! "$run" =~ ^[0-9]+$ ]]; then
+            echo "::error::No successful main publication for $revision"
             exit 1
           fi
-          echo "RESULT: ALL IDENTICAL — production serves this checkout byte-exact for the sample."
+          echo "Using reviewed publication $run for $revision"
+          gh run download "$run" --name education-lessons-review --dir "$RUNNER_TEMP/review"
+      - name: Check exact source and public bytes, then a missing-page control
+        shell: bash
+        env:
+          SAMPLE: BUILD_Estate_v3/Humanities/BUILD_HUM_W1_The_Big_Timeline.html LAUNCH_Estate_v3/LAUNCH_ASDAN/manifest-v3.json BUILD_Estate_v3/DT_Community_Upcycling/BUILD_DT_W2_The_Blueprint.html GROW_Estate_v3/Humanities/GROW_HUM_W1_Time_Detectives.html LAUNCH_Estate_v3/Humanities/LAUNCH_HUM_W1_Source_Investigation.html Science/Grow/v3_40min/SCI_G_W3A_Friction_Explore.html GROW_Estate_v3/index.html LAUNCH_Estate_v3/index.html resources.json Grow/Slideshows/GROW_HUM_W1_Time_Detectives.html
+        run: |
+          set -euo pipefail
+          base="https://madebymatt.uk/Lessons"
+          read -r -a files <<< "$SAMPLE"
+          (( ${#files[@]} > 0 ))
+          fail=0
+          tmp=$(mktemp)
+          trap 'rm -f "$tmp"' EXIT
+          for f in "${files[@]}"; do
+            if [[ ! "$f" =~ ^[a-zA-Z0-9_./-]+$ || "$f" == /* || "$f" == *..* || ! -f "$f" || ! -f "$RUNNER_TEMP/review/$f" ]]; then
+              echo "::error::Unknown sample path"
+              exit 1
+            fi
+            source=$(git show "HEAD:$f" | sha256sum | cut -d' ' -f1)
+            [[ "$source" == "$(sha256sum -- "$f" | cut -d' ' -f1)" ]]
+            expected=$(sha256sum -- "$RUNNER_TEMP/review/$f" | cut -d' ' -f1)
+            code=$(curl -sS -o "$tmp" -w '%{http_code}' --retry 3 --max-time 30 -H 'Cache-Control: no-cache' "$base/$f?mbm=$GITHUB_RUN_ID")
+            served=$(sha256sum "$tmp" | cut -d' ' -f1)
+            echo "$f source=$source publication=$expected HTTP=$code live=$served"
+            if [[ "$code" != 200 || "$served" != "$expected" ]]; then
+              echo "::error::Publication mismatch for $f"
+              fail=1
+            fi
+          done
+          control=$(curl -sS -o /dev/null -w '%{http_code}' --retry 3 --max-time 30 "$base/this-file-does-not-exist-$GITHUB_RUN_ID.html")
+          [[ "$control" == 404 ]] || { echo "::error::Missing page returned $control"; exit 1; }
+          exit "$fail"
