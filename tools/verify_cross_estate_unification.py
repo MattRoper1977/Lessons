@@ -4373,7 +4373,7 @@ CATALOGUE_PINS = {
         "Games/Orbital.html": "6507694b9164ba54de3abeb2a0856a275b87b8e47b3ac72d1e61a9dba5927bbc",
         "Games/Prism.html": "ded988dc6f46c2739a287bbe31bb97a0760b1f0d06ad3a0d3b0ae5174ffdbe5f",
         "Games/Slipstream.html": "90066ed1362db51ce45ce6c8b4b9e295656f1490979cb4162d505ca105ee53e4",
-        "Games/Slipstream_GP.html": "eef62d3d856acbbf2a8175f0ab887a30ec4e852e98c0589504301d753adf82a8",
+        "Games/Slipstream_GP.html": "30278ed2e338c516b8e0f09bc1efc52bce0eabfd9791f06b14a4d2ed4723dace",
         "Games/The_Last_Lighthouse_v1_1_The_Archipelago_Update_FINAL.html": "3aa3432602224a6c61e753734b9894e3bbd1d66b5568c6e8d268f93b153064a5",
         "Games/Vortex.html": "c80972aa37481af13174b4d312b5bd44250909d1547fe4930a0f5e02e6f36540",
         "Games/Wrecking_Crew.html": "84e8c7a3a033d9bf6ca4669a304d4f44078535a364609cf6b3e2ce9fee6a2d6b",
@@ -4754,7 +4754,8 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # Re-cut 2026-11-14 (pin edit on this branch, made at the owner's word): the carrier moves to Site main 2f12d3cf, the merge of Site #642 (security hardening and transition admission pairs); no other line of the caller file changes.
 # Re-cut 2026-12-22 (owner go-ahead): the carrier moves to Site main 3eb8da6a, the merge of Site #1006 (cover pack retirement); no other line of the caller file changes.
 # 24 Dec 2026. Both references now use Site fee679bd for the Spring Science tools. Computed over the edited caller.
-    "lessons": "f659143dccc35eee3e977778022372f66b60cc717015e5f47306f5caac2ba00c",
+# Site #1040 includes the Slipstream GP briefing fix and the reviewed Science releases.
+    "lessons": "80787257748c76144d05585c851d0caec09644c02e7faa3258845129634bca1e",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.

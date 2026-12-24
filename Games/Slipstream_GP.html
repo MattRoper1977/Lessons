@@ -2060,6 +2060,8 @@ applyCalm();
 
 /* ================= MAIN LOOP ================= */
 const clock=new THREE.Clock();
+// Paint a still preview until the briefing is dismissed. Keep each active loop independent.
+let startRaceOverlays=null;
 function tick(forcedDt){
   const dt=Math.min(forcedDt!==undefined?forcedDt:clock.getDelta(),0.05);
   if(!state.paused&&!document.hidden){
@@ -2079,6 +2081,7 @@ addEventListener('resize',()=>{
   applyPerf();
   particles.mat.uniforms.uScale.value=window.innerHeight*0.5;
   TRECT=null;   // button rects move on rotate/resize
+  if(!$('heat-brief').hidden)tick(0); // repaint the resized canvas once without advancing
 });
 addEventListener('orientationchange',()=>{TRECT=null;});
 
@@ -2099,7 +2102,7 @@ $('daily-btn').onclick=()=>{ AudioSys.init(); AudioSys.resume(); startRace(0,fal
 $('gaunt-btn').onclick=()=>{ if($('gaunt-btn').disabled)return; AudioSys.init(); AudioSys.resume();
   state.gauntlet={streak:0}; nextGauntletRace(); };
 enterLobby();
-loop();
+tick(0);
 // URL params: ?daily=YYYYMMDD[&sc=&by=]  |  ?ch=RUNG-TIMEx10-NAME
 (function(){
   let q=null; try{ q=new URLSearchParams(location.search); }catch(e){}
@@ -2142,7 +2145,11 @@ function heatHud(){
 function heatInitUI(){
   state.paused=true;
   const brief=document.getElementById('heat-brief');
-  const close=()=>{if(brief.hidden)return;brief.hidden=true;const splash=document.getElementById('ma-splash');if(splash)splash.style.display='none';state.paused=false;};
+  const close=()=>{if(brief.hidden)return;brief.hidden=true;const splash=document.getElementById('ma-splash');if(splash)splash.style.display='none';state.paused=false;
+    // The hidden guard above makes this the single start, including keyboard and shared races.
+    clock.start();requestAnimationFrame(loop);
+    if(startRaceOverlays)startRaceOverlays();
+  };
   // The brief must not block the shipped route. Like the splash it sits on, any key (Tab excepted, so its buttons stay reachable)
   // or a tap outside it dismisses it and unpauses the lobby, so the throttle still drives you through the RACE gate.
   addEventListener('keydown',e=>{if(e.code!=='Tab'&&e.target!==$('echo-enabled'))close();});
@@ -2180,14 +2187,15 @@ function nextRing(st){if(!st.track||!st.track.rings||!st.player)return null;var 
 /* Grafted from Town Life's event-driven advisory (c4c27fce): the route overlay only clears a frame it drew, so an idle lobby costs no paints. */var routeDrawn=false;function drawRoute(){var st=api&&api.state;if(!st||st.mode!=="RACE"||!st.player){if(routeDrawn){rctx.clearRect(0,0,innerWidth,innerHeight);routeDrawn=false;}intent.classList.remove("on");requestAnimationFrame(drawRoute);return;}rctx.clearRect(0,0,innerWidth,innerHeight);routeDrawn=true;var p=st.player,s=steering(),cx=innerWidth/2,cy=innerHeight*.76,scale=Math.min(innerWidth,innerHeight)*.026;
   rctx.save();rctx.strokeStyle="rgba(125,211,252,.86)";rctx.lineWidth=1.6;rctx.setLineDash([5,5]);rctx.beginPath();rctx.moveTo(cx,cy);for(var i=1;i<=4;i++){var t=i*.35,lat=p.t+s*api.CFG.steerRate*(.45+.55*Math.min(1,p.v/30))*t;rctx.lineTo(cx+lat*scale,cy-i*24);}rctx.stroke();rctx.setLineDash([]);rctx.fillStyle="#fff";rctx.beginPath();rctx.arc(cx+p.t*scale,cy,3,0,Math.PI*2);rctx.fill();rctx.restore();
   var n=nextRing(st),brake=p.v*p.v/(2*42),draft=Math.round((st.lastDraft||0)*100),label=(n?(n.ring.cp?"NEXT SECTOR GATE ":"NEXT BOOST RING ")+Math.round(n.d)+"m · ":"")+"DRAFT "+draft+"% · BRAKING "+Math.round(brake)+"m"+(p.boosting?" · BOOSTING":"");intent.textContent=label;intent.classList.add("on");requestAnimationFrame(drawRoute);
-}requestAnimationFrame(drawRoute);
+}
 
 var hiddenResume=false;document.addEventListener("visibilitychange",function(){var st=api&&api.state;if(!st)return;if(document.hidden){hiddenResume=!st.paused;st.paused=true;try{AudioSys.setEngine(0,false);AudioSys.setWind(0);}catch(e){}}else{try{AudioSys.resume();}catch(e){}if(hiddenResume&&!document.querySelector(".screen:not(.hidden)")){st.paused=false;hiddenResume=false;}}});window.addEventListener("pageshow",function(){try{AudioSys.resume();}catch(e){}});document.addEventListener("pointerdown",function(){try{AudioSys.resume();}catch(e){}},{passive:true});
 function updateA11y(){document.querySelectorAll(".screen").forEach(function(s){var on=!s.classList.contains("hidden");s.setAttribute("aria-hidden",String(!on));s.inert=!on;});var pause=document.getElementById("pause-screen");if(!pause.classList.contains("hidden")){var b=pause.querySelector("button");if(b&&document.activeElement!==b)b.focus();}}
 new MutationObserver(updateA11y).observe(document.getElementById("ui"),{attributes:true,subtree:true,attributeFilter:["class"]});updateA11y();
 function clutch(){if(clutchLock)return;clutchLock=true;var c=document.getElementById("v6clutch");c.classList.remove("on");void c.offsetWidth;c.classList.add("on");try{AudioSys.heartbeat();}catch(e){}setTimeout(function(){clutchLock=false;},900);}
 function ascent(){if(finishShown)return;finishShown=true;var h=document.getElementById("v6ascent");h.innerHTML="";for(var i=0;i<11;i++){var q=document.createElement("i");q.className="v6trailstar";q.style.setProperty("--d",(i*.05)+"s");q.style.setProperty("--x",((-210+i*42)+(i%2?25:-16))+"px");h.appendChild(q);}setTimeout(function(){h.innerHTML="";},1900);}
-function watch(){var st=api&&api.state;if(st){if(st.mode==="COUNT"&&lastMode!=="COUNT"){document.body.classList.add("v6-fly");finishShown=false;setTimeout(function(){document.body.classList.remove("v6-fly");},1500);}if(st.mode==="FINISH"&&lastMode!=="FINISH"){var sub=document.getElementById("res-sub").textContent||"";if(sub.indexOf("PHOTO FINISH")>=0)clutch();if(st.playerRank<=3)ascent();}lastMode=st.mode;}requestAnimationFrame(watch);}requestAnimationFrame(watch);
+function watch(){var st=api&&api.state;if(st){if(st.mode==="COUNT"&&lastMode!=="COUNT"){document.body.classList.add("v6-fly");finishShown=false;setTimeout(function(){document.body.classList.remove("v6-fly");},1500);}if(st.mode==="FINISH"&&lastMode!=="FINISH"){var sub=document.getElementById("res-sub").textContent||"";if(sub.indexOf("PHOTO FINISH")>=0)clutch();if(st.playerRank<=3)ascent();}lastMode=st.mode;}requestAnimationFrame(watch);}
+startRaceOverlays=function(){requestAnimationFrame(drawRoute);requestAnimationFrame(watch);};
 var skipCamera=document.getElementById("v6skipcam");skipCamera.addEventListener("click",function(){document.body.classList.remove("v6-fly");});addEventListener("keydown",function(event){if(event.key==="Escape"&&document.body.classList.contains("v6-fly")){event.preventDefault();skipCamera.click();}});
 
 function selfTest(){var pass=false,fixture=[];try{var a=mulberry32(0x51f15e),b=mulberry32(0x51f15e);for(var i=0;i<8;i++){var x=a(),y=b();fixture.push(Math.round(x*1e9));if(x!==y)throw Error("rng");}pass=api&&api.CFG.laps===3&&RIVALS.length===8&&condForDay("2026-08-31")===condForDay("2026-08-31");}catch(e){}return {ok:pass&&legacyPreserved,pass:pass&&legacyPreserved,version:VERSION,gameId:GAME_ID,authority:{laps:api&&api.CFG.laps,rivals:RIVALS.length,seedFixture:fixture},legacyPreserved:legacyPreserved,profileVersion:Profile.version,renderRuntime:"three-r128-inline-direct"};}
