@@ -4296,7 +4296,27 @@ function Mh(i){let down=i.type==="keydown",editing=i.target&&i.target.closest&&i
 function N0(){let mapping={"t-up":"up","t-down":"down","t-left":"left","t-right":"right","t-boost":"boost"};for(let id in mapping){let button=document.getElementById(id),name=mapping[id],pointers=new Set(),update=()=>{v7Input.set("touch:"+name,pointers.size>0);Object.assign(Wt,v7Input.read());};v7TouchSets.push(pointers);button.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;e.preventDefault();pointers.add(e.pointerId);try{button.setPointerCapture(e.pointerId)}catch{}update();Ce.audio&&Dt.init();});for(let type of ["pointerup","pointercancel","lostpointercapture"])button.addEventListener(type,e=>{pointers.delete(e.pointerId);update();});button.addEventListener("keydown",e=>{if(e.code==="Space"||e.code==="Enter"){e.preventDefault();e.stopPropagation();pointers.add("keyboard");update();}});button.addEventListener("keyup",e=>{if(e.code==="Space"||e.code==="Enter"){e.preventDefault();e.stopPropagation();pointers.delete("keyboard");update();}});}document.getElementById("t-phase").onclick=v7Pulse;window.addEventListener("blur",()=>{v7ClearInputs();if(Xt==="RACING"||Xt==="COUNTDOWN")Jo();});document.addEventListener("visibilitychange",()=>{if(document.hidden){v7ClearInputs();if(Xt==="RACING"||Xt==="COUNTDOWN")Jo();}});}
 function O0(){let i=V6vp();Kt.aspect=i.w/i.h,Kt.updateProjectionMatrix(),fi.setSize(i.w,i.h),Us.setSize(i.w,i.h)}
 var Sh=performance.now(),Go=0,bh=1e3/60;
-function Dh(i){requestAnimationFrame(Dh),i===void 0&&(i=performance.now());let e=i-Sh;Sh=i,e>250&&(e=250),Go=Math.min(Go+e,bh*5);let t=0;for(;Go>=bh&&t<5;)S0(),Go-=bh,t++;v6Alpha=Math.max(0,Math.min(1,Go/bh)),P0(),U0()}e0();})();
+
+// Let the 3D menu move gently when untouched. Keep one frame outstanding.
+// Interaction cancels the wait immediately. Gameplay keeps its original clock.
+let mbmMenuTimer=null, mbmMenuActiveUntil=0;
+function mbmMenuWake(){
+  mbmMenuActiveUntil=performance.now()+1400;
+  if(mbmMenuTimer!==null){
+    clearTimeout(mbmMenuTimer);
+    mbmMenuTimer=null;
+    if(Xt==="MENU") Sh=performance.now(); // Exclude idle time from the first play step.
+    requestAnimationFrame(Dh);
+  }
+}
+for(const event of ["pointerdown","keydown","click","resize","pageshow"])
+  window.addEventListener(event,mbmMenuWake,{capture:true,passive:true});
+function Dh(i){
+  const quietMenu=(Xt==="MENU") && performance.now()>=mbmMenuActiveUntil;
+  if(quietMenu){
+    mbmMenuTimer=setTimeout(()=>{mbmMenuTimer=null;requestAnimationFrame(Dh);},65);
+  }else requestAnimationFrame(Dh);
+  i===void 0&&(i=performance.now());let e=i-Sh;Sh=i,e>250&&(e=250),Go=Math.min(Go+e,bh*5);let t=0;for(;Go>=bh&&t<5;)S0(),Go-=bh,t++;v6Alpha=Math.max(0,Math.min(1,Go/bh)),P0(),U0()}e0();})();
 /*! Bundled license information:
 
 three/build/three.module.js:
