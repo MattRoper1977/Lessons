@@ -6169,6 +6169,208 @@ body.hc #mbmMockTTOpen{background:#000;color:#fff;border:2px solid #fff}
 </dialog>
 <section id="printObserverSheet" aria-hidden="true"></section>
 <section id="printPrivateSlip" aria-hidden="true"></section>
+<!-- MBM-SCIENCE-SHARED -->
+<script>
+// Spring science · read only until a teacher verifies evidence in Awards.
+(function () {
+  "use strict";
+  const sizes = {SF2003:6, "114688":6, "118174":10, "122930":5};
+  const groups = {BUILD:["SF2003","114688","118174"], GROW:["SF2003","114688","122930"]};
+  const key = (g,n,c,i) => [g,n,c,i].join("_");
+  function read(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (_) { return null; } }
+  function today() {
+    const d = new Date();
+    return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  }
+  function validDay(s) {
+    return typeof s==="string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && isFinite(Date.parse(s)) &&
+      new Date(s).toISOString().slice(0,10)===s;
+  }
+  function valid(g,n,c,i) {
+    return Object.hasOwn(groups,g) && groups[g].includes(String(c)) && /^([1-9]|1\d|20)$/.test(n) &&
+      /^(?:[1-9]|10)$/.test(i) && +i<=sizes[c];
+  }
+  function kind(c,i) {return String(c)==="122930" || (c==="SF2003" && +i===6) || (String(c)==="118174" && +i===10) ? "sheet" : "work";}
+  function entry(g,n,c,i,v) {
+    if (!valid(g,n,c,i) || !v || !Number.isSafeInteger(v.ts) || v.ts<=0) return null;
+    if(v.off===true) return {ts:v.ts,off:true};
+    if (!validDay(v.date) || (kind(c,i)==="sheet" ? v.source!==4 : ![1,2,3].includes(v.source))) return null;
+    return {ts:v.ts,date:v.date,source:v.source,page:v.source===1 && Number.isInteger(v.page) && v.page>0 && v.page<=999 ? v.page : 0};
+  }
+  function merge(a,b) {
+    const out={};
+    [a,b].forEach(m=>Object.keys(m||{}).forEach(k=>{
+      const p=k.split("_"); if(p.length!==4) return;
+      const r=entry(...p,m[k]);
+      if(r && (!out[k] || r.ts>out[k].ts || (r.ts===out[k].ts && r.off))) out[k]=r;
+    }));
+    return out;
+  }
+  function pending(g,n,code,records) {
+    const c=String(code);
+    if(!valid(g,n,c,1)) return [];
+    if(records===undefined) {const d=read("mbm_awards_tracker_v1"); records=(d?.data||d)?.scienceUas27;}
+    const missing=[],limit=today();
+    for(let i=1;i<=sizes[c];i++) {
+      const r=entry(g,n,c,i,records?.[key(g,n,c,i)]);
+      if(!r || r.off || r.date>limit) missing.push(i);
+    }
+    return missing;
+  }
+  function participation(g,n,rows) {
+    if(!valid(g,n,"SF2003",1)) return {done:false,clash:false,last:null};
+    const data=rows===undefined?read("mbm_practical_log_v1"):rows, limit=today();
+    const pre="SCI_"+g+"_S1_W04_P", seen=new Map();
+    const matches=(Array.isArray(data)?data:[]).filter(r=>r && r.pathway===g &&
+      [pre+"1",pre+"2"].includes(r.lesson) && [String(n),"Pupil "+n].includes(String(r.pupil)) &&
+      validDay(r.date) && r.date>="2027-01-05" && r.date<="2027-08-31" && r.date<=limit &&
+      ["Did it","Partly","Watched","Absent"].includes(r.result)).sort((a,b)=>b.date.localeCompare(a.date));
+    let clash=false;
+    for(const r of matches) {
+      const k=r.date+r.lesson;
+      if(seen.has(k)&&seen.get(k)!==r.result)clash=true;
+      seen.set(k,r.result);
+    }
+    const did=matches.find(r=>r.result==="Did it");
+    return {clash,done:!!did&&!clash,did:did||null,last:matches[0]||null};
+  }
+  window.MbmScienceAwards={key,sizes,groups,kind,entry,merge,pending,participation,
+    supervised:(g,n)=>participation(g,n).done};
+})();
+</script>
+<!-- MBM-SCIENCE-PACKS -->
+<script>
+(function(){
+'use strict';
+// Read only. Prompt text is fixed here and never taken from the pupil's evidence notes.
+const limits={'SF2003':6,'114688':6,'122930':5,'118174':10};
+function parse(group,code){
+ const m=/^SCI_(BUILD|GROW)_S([12])_W0([1-6])_[PL]([12])$/.exec(code);
+ if(!m||m[1]!==group)return '';
+ return m[2]+m[3]+m[4]
+}
+function task(group,n,code,guarded=false){
+ const slot=parse(group,code),build=group==='BUILD';
+ if(!slot||(!build&&slot[0]==='2'))return null;
+ const api=window.MbmScienceAwards,questions=[],matched={},pending={};
+ function needs(unit,i){
+  if(!pending[unit]){
+   let row;
+   try{if(!guarded)row=api?.pending(group,+n,unit)}catch(e){}
+   pending[unit]=Array.isArray(row)?row:Array.from({length:limits[unit]},(_,j)=>j+1)
+  }
+  return pending[unit].includes(i)
+ }
+ function use(unit,ids){
+  const open=ids.filter(i=>needs(unit,i));
+  if(open.length)(matched[unit]??=[]).push(...open);
+  return open.length>0
+ }
+ function take(u,ids,text){if(use(u,ids))questions.push(text)}
+ let title='',staff='',practice=false,measured=false;
+ if(slot==='141'||slot==='142'){
+  practice=true;
+  try{measured=!guarded&&api?.supervised(group,+n)===true}catch(e){}
+  if(slot==='141'){
+   title=build?'Your soil test':'Your water test';
+   const aim=use('SF2003',[1]),question=use('114688',[1]);
+   if(question||aim)questions.push('What do you want to find out? Keep your question and aim.');
+   const fair=use('SF2003',[5]),plan=use('114688',[2,3]);
+   if(fair||plan)questions.push('Plan a fair test. Choose what to change, keep the same and record.');
+   const measure=use('SF2003',[2,3,4,6]);
+   if(measure||plan||question)questions.push(build?
+     'With your teacher, measure what drains out in 60 seconds. Make your own table in mL. Pick out one reading.':
+     'With your teacher, measure the water left in mL. Make your own table. Pick one reading. Take it away from the starting amount to find uptake.');
+   staff=build?'Compare two soils with matching filters and equal soil volumes. Use 50 mL each for 60 seconds.':
+    'Use three fresh 5 cm squares and 50 mL each. Soak for 10 seconds and drip back for 10. If water spills, repeat with fresh material.';
+   staff+=' Take the pupil’s own plan before modelling. Observe each pupil measuring.'
+  }else{
+   title='Use your own readings';
+   take('114688',[4],build?'Draw a bar chart of the water out for each soil. Label both axes and use mL.':
+     'Draw a bar chart of water taken up by each material. Label both axes and use mL.');
+   take('114688',[5],'Compare two bars. How many mL apart are they?');
+   take('114688',[6],'What do your results tell you about your question?');
+   if(!measured&&[2,6].some(i=>needs('SF2003',i))){
+    questions.unshift('No readings yet? Ask for a turn with your teacher before you start.');
+    use('SF2003',[2,6])
+   }
+   staff='Check the original table first. Arrange a supervised turn if needed. Keep the pupil’s actual bar chart, comparison and conclusion.'
+  }
+ }else if(!build){
+  const body=(ids,text)=>take('122930',ids,text);
+  if(slot==='151'){
+   title='Follow a bite of food';
+   body([3],'Match incisors, canines, premolars and molars to their jobs. Choose from grind, tear, cut and crush.');
+   body([1,2],'What is digestion for? Trace the mouth, food pipe, stomach, small intestine and large intestine. Give each a job.');
+   staff='Check each tooth type and function. Incisors cut, canines tear, premolars crush and molars grind. Check the food route and organ functions.'
+  }else if(['152','161','162'].includes(slot)){
+   title='Follow the blood';
+   body([4],'Why does blood need to move around the body?');
+   body([5],slot==='161'?'On your heart diagram, show what the pump, vessels and blood each do.':
+     'Label the heart, blood vessels and blood. Give each a job.');
+   staff='Check transport around the body, the pump, the vessels and what blood carries.'
+  }
+ }else{
+  const light=(ids,text)=>take('118174',ids,text);
+  title='Light and shadows';
+  switch(slot){
+   case '161': case '211':
+    light([2,5],'Name two things that make light. Sort the sources into natural and human-made groups.');
+    light([3,9],'How does a shiny object look bright even though it makes no light?');break;
+   case '162':
+    light([1],'What reaches your eyes in total darkness? Explain why you cannot see the object.');break;
+   case '212': case '222':
+    light([8],'Use arrows to trace the light from a source to a surface and then to your eye.');break;
+   case '231':
+    light([4,6],'Draw yourself, the light source and your shadow on the correct side. Why does a shadow need light?');break;
+   case '232':
+    light([7],'With your teacher, test objects with light. Sort them into transparent, translucent and opaque groups.');break;
+   case '241':
+    light([10],'With your teacher, move the torch closer to an object and then farther away. What changes about its shadow?');break;
+  }
+  staff='Keep pupil work for outcomes 1 to 9. During the shadow investigation, record the torch-distance trial separately for outcome 10.'
+ }
+ if(!questions.length)return null;
+ const refs=Object.keys(matched).map(unit=>unit+' ('+matched[unit].sort((a,b)=>a-b).join(', ')+')').join(' · ');
+ return {title,questions,practice,staff:refs+' · '+staff,measured}
+}
+// Caller first checks that this is a real, open missed lesson. Skip unrelated links at Arrival.
+function recover(group,n,missed,target){
+ const prev=parse(group,missed),next=parse(group,target);
+ if(!prev||!(+n>=1&&+n<=20))return null;
+ if(target&&!['141-142','151-152','152-161','161-162','211-212','231-232','231-241','232-241','241-242'].includes(prev+'-'+next))return null;
+ const t=task(group,n,missed);
+ if(!t)return null;
+ const build=group==='BUILD';
+ let start=t.questions[0],clue='Use your book or a labelled sketch.',check='Show one idea you can use today.',look='Shows the missing step on their own work.';
+ if(prev==='141'||prev==='142'){
+   if(!t.measured&&t.questions.some(s=>/with your teacher/i.test(s))){
+    start='Check for your own readings. If you have none, ask for a supervised turn.';
+    clue='Use sample figures for practice only.';
+    check=build?'What will you measure after 60 seconds?':'How will you use the water left to find uptake?';
+    look='Arrange supervised measuring if missing. Keep practice figures separate.'
+   }else{
+    clue='Use your own table. Ask for a supervised turn if you need readings.';
+    check=build?'Which soil let more water through?':'Which material took up more water?'
+   }
+ }else if(group==='GROW'){
+   // A tooth check can wait for the staff sheet if only the link to circulation is needed now.
+   if(target&&prev==='151'){
+    const route=t.questions.find(q=>q.includes('digestion'));
+    if(!route)return null;
+    start='Trace the food route. What does the small intestine do?'
+   }
+   clue=prev==='151'?'Use the food route from your diagram.':'Trace the route of one drop of blood.';
+   check=prev==='151'?'How do nutrients get into the blood?':'Which part pumps blood around the body?'
+ }else{
+   clue='Find the light source on a diagram.';
+   check='Which way does the light travel?'
+ }
+ return {scienceStep:true,skillId:'science:'+missed+':'+t.staff.split(' · ')[0],skill:t.title,start,clue,check,look,cue:'Which part can you show first?',dna:false}
+}
+window.MbmSciencePacks=Object.freeze({task,recover});
+})();
+</script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -18654,6 +18856,8 @@ function makePlan(n,subject,k,slot,roster,settings,today,last,arrival,plan){
  const why=bridge?(arrival?'Arrival plan':'Requested catch-up'):'';
  return {n:String(n),code:k,path:roster.groupByNum[n]||support.group,date:slot?dateISO(lessonDate(slot.w,slot.day)):'',period:slot?.p||0,r,
    f:focus,opts:options,review:!options.length&&!txt(support.questions?.[k]?.[0]),source:basis,last,reason,tags:Array.from(flags),paper:colour,include:!guarded,guarded,bridge:!!bridge,why,
+   science:window.MbmSciencePacks.task(roster.groupByNum[n]||support.group,n,k,guarded),
+   scienceBridge:arrival?.scienceStep?[arrival.start,arrival.clue,arrival.check]:null,
    prompt:currentScienceCheck(k,txt(support.questions?.[k]?.[0])),probe:currentScienceCheck(k,txt(support.questions?.[k]?.[1])),ask:txt(support.ask),usePlan:!!txt(support.questions?.[k]?.[0]),
    w:'',key:slot?.p+'-'+n,model:!!arrival?.model}
 }
@@ -18801,6 +19005,7 @@ function focusQuestion(L,a){
 }
 function catchup(L,a){
  if(!a.bridge)return null;
+ if(a.scienceBridge)return a.scienceBridge;
  const m=MBM_S1_BANK[L.code];
  if(!m)return null;
 
@@ -18868,11 +19073,16 @@ function render(a,L){
   add('Check your work',focus+lines+(!has('noStretch')&&has('stretch')?p('How would a change to one detail affect your answer?'):'')+p('Keep your first try. Respond in the same colour, on the same page, or usual mode.')+p('Optional · Red / Amber / Green or pass. Tell an adult privately.'));
  }else{
   if(bridge)start();else add('Arrival · Start on your own',hint(recall)+p(s?L.choice:L.arr)+(g?hint(L.clue):'')+(open&&!has('short')?p('Give a reason for your first idea.'):'')+hint(support+pace)+lines);
+  if(a.science&&!a.hideScience&&!L.exam){
+   const work=a.science.questions.filter(q=>!(a.bridge&&a.scienceBridge&&q===a.scienceBridge[0])).map(p).join('');
+   const prompt=work+(s||has('short')||has('now')?hint('Take one step at a time. Keep each answer in your book or agreed format.'):'');
+   if(work)add(a.science.title,(has('slip')?'<div class="tear">'+prompt+'</div>':prompt)+lines)
+  }
   add('Starter · Keep your first idea',q(L.starter,L.stFig)+(has('short')?'':open?p(L.frames[r]):hint(L.frames[r]))+(s?hint('I choose ___ because I noticed ___.'):g?hint('My first clue was …'):'')+lines);
   add('I do · Watch the model',(has('short')?p('Watch the first step.'):p(L.notice[r]))+((s||has('frame')||has('model'))?hint('Worked example · '+L.model):''));
   add('We do · Use the shared example',((s||has('words'))?bank:'')+q(L.we)+p(L.act[r])+(has('short')?'':p(together(L,a)))+(s?hint('My choice is ___ because ___ .'):g?hint('The detail that helped me decide was …'):'')+lines);
   add('We do 2 · Try the next case',q(L.we2)+(s?hint('The detail is ___. It tells me ___.'):g?hint('I would … because …'):p('Defend your decision using the case.'))+lines+p('☐ I checked my first idea against the example.'));
-  add('My task · Source',(L.mainFig?'<div class="bigSource">'+L.mainFig+'</div>':'')+L.source.map(p).join('')+hint(L.exam?'Work alone for 12 minutes. Keep your first attempt. Use only agreed access help.':'Keep the first try in your book or agreed format. Use the move you practised together.'));
+  add('My task · Source',(/^SCI_(BUILD|GROW)_S1_W04_P[12]$/.test(L.code)?hint('Practice figures only. Keep your own readings separate.'):'')+(L.mainFig?'<div class="bigSource">'+L.mainFig+'</div>':'')+L.source.map(p).join('')+hint(L.exam?'Work alone for 12 minutes. Keep your first attempt. Use only agreed access help.':'Keep the first try in your book or agreed format. Use the move you practised together.'));
   L.main.forEach(([title,doIt],i)=>{
    const supportLine=L.exam?'':s?(L.help[0][i]||['First I notice ___ . That tells me ___ .','The detail ___ supports ___ .','My decision is ___ because ___ .'][i]):g?(L.help[1][i]||['Start with the detail that …','The evidence suggests …','I decided to … because …'][i]):'';
    add('My task '+(i+1)+' · '+title,p(doIt)+hint(supportLine)+((has('frame')||has('gap')||has('long')&&i===2)&&!L.exam&&!s&&(!has('short')||i===2)?hint('I used ___ to decide ___ .'):'')+lines+p(['☐ I checked the first step.','☐ I checked the detail I used.','☐ I kept my own first try.'][i]));
@@ -18891,6 +19101,7 @@ function teacher(a,L){
  const opening=catchup(L,a);
  return '<section class="guideRow"><div class="gid">Pupil '+esc(a.n)+' · '+esc(routes[a.r])+' · '+esc(showWay(a,L))+'</div>'+
  '<p>'+esc(helpList(a))+'</p>'+(a.ask?'<p>'+esc(a.ask)+'</p>':'')+
+ (a.science&&!a.hideScience&&!L.exam?'<p><b>Science · </b>'+esc(a.science.staff)+'</p><p>'+esc(a.science.questions.join(' '))+'</p>':'')+
  (opening?'<p><b>Arrival · </b>'+esc(opening[0]+' '+opening[2])+'</p>':'')+
  '<p><b>'+(a.tags.includes('slip')?'Together · written only':'Together')+' · </b>'+esc(shared(L,a))+'</p><p><b>'+esc(a.tags.includes('slip')&&L.exam?'Written slip only after marking':a.tags.includes('slip')?'Give the written slip privately. Do not read aloud':L.exam?'After marking':'Ask privately')+' · </b>'+esc(focusQuestion(L,a))+'</p>'+
  (a.usePlan&&a.probe&&!a.custom?'<p><b>Follow-up if needed · </b>'+esc(a.probe)+'</p>':'')+
@@ -19141,6 +19352,7 @@ function open(job){
    card.querySelector('.support').textContent=helpList(a);
    card.querySelector('.question').textContent=((a.tags.includes('slip')?'Slip · ':'')+(L.exam?'After marking · ':''))+focusQuestion(L,a);
    card.querySelector('.advice').textContent=[a.ask,a.usePlan&&a.probe&&!a.custom?'Follow-up · '+a.probe:''].filter(Boolean).join(' ');
+   if(a.science)card.querySelector('.scienceAdvice').textContent=a.hideScience?'Science prompts hidden for this copy.':a.science.staff;
    card.querySelector('.basis').textContent=[a.reason,a.custom?'Edited question':a.usePlan?'Planned question':'Adapted question',a.source,exits[a.last],a.why].filter(Boolean).join(' · ');
    count()
   }
@@ -19153,6 +19365,7 @@ function open(job){
     '<label class="focus">Practice focus<select>'+choices(labels.map((v,j)=>v+(a.opts.includes(j)?' · target':'')),a.f)+'</select></label><button>See pack</button></div>'+
     (a.guarded?'<p class="warning">Confirm identity, group and access before ticking. Separate card only. Older settings and targets are excluded.</p>':'')+
     '<p class="muted basis"></p><div class="question"></div><p class="muted support"></p>'+
+    (a.science?'<label><input type="checkbox" class="scienceOn" checked>Include science evidence prompts</label><p class="scienceAdvice muted"></p>':'')+
     '<details><summary>Change support or question</summary><div class="edits"><label>Paper<select class="paper">'+choices(papers,papers.indexOf(a.paper))+'</select></label>'+
     '<label>How to show it<select class="way">'+choices(['Agreed method',...L.ways],0)+'</select></label></div>'+
     '<p class="advice muted"></p>'+(a.prompt?'<label><input type="checkbox" class="weekly" checked>Use the planned question</label>':'')+
@@ -19168,6 +19381,7 @@ function open(job){
    get('.way').onchange=e=>{a.w=e.target.value==='0'?'':String(+e.target.value-1);draw(a,i)};
    get('textarea').oninput=e=>{a.custom=e.target.value.trim();draw(a,i)};
    if(a.prompt)get('.weekly').onchange=e=>{a.usePlan=e.target.checked;draw(a,i)};
+   if(a.science)get('.scienceOn').onchange=e=>{a.hideScience=!e.target.checked;draw(a,i)};
    get('.bridge').onchange=e=>{a.bridge=e.target.checked;a.why=a.bridge?'Arrival check':'';draw(a,i)};
    for(const input of box.querySelectorAll('.toggles input'))input.onchange=()=>{
     const k=input.value;
@@ -40733,6 +40947,8 @@ initPaperworkSection();
           });
         }
       });
+      if(localAwardsBefore.scienceUas27 || baseAw.scienceUas27)
+        mergedAw.scienceUas27=window.MbmScienceAwards.merge(localAwardsBefore.scienceUas27,baseAw.scienceUas27);
       write(KEYS.awards, mergedAw);
     }
 
@@ -47251,7 +47467,9 @@ initPaperworkSection();
         const later=(mbmGetTallyIndexes(tallies).byPupil.get(+n)||[]).some(({w,d,p,rec})=>rec.code===f.code&&rec.state==='got'&&rec.support==='I'&&
           (!rec.termCode||rec.termCode===term)&&(!rec.path||rec.path===grp)&&startOrder({w,day:d,p})>startOrder(f)&&startOrder({w,day:d,p})<startOrder(slot));
         if(later)continue;
-        const task=startContent(code,f.code,pres);
+        // Keep the usual absence, waiver, return, support and prerequisite gates above.
+        const gap=f.state==='absent'&&prev.end<=now?window.MbmSciencePacks.recover(grp,n,f.code,code):null;
+        const task=gap||startContent(code,f.code,pres);
         const relevant=events.filter(x=>+x.n===n&&x.path===grp&&x.termCode===term&&x.skillId===task.skillId&&x.iso>=dateISO(lessonDate(f.w,f.day))&&x.iso<=iso&&startOrder(x)<=startOrder(slot));
         if(tdPriorProof(n,grp,f.subj,task.skillId,slot,iso))continue;
         const attempts=relevant.filter(x=>['prompt','adult','unsure'].includes(x.arrivalResult)).length;
