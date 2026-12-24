@@ -85,6 +85,40 @@ const errs = [];
 page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
 page.on('pageerror', (e) => errs.push('pageerror: ' + e.message));
 
+// On production, Site adds the Spring 1 boards after Lessons renders. The
+// source-only UX2 mount has no such injection. Read the declarative inputs,
+// never the subject page's own list, and cross-check the independent hub.
+const published = new URL(BASE).hostname === 'madebymatt.uk' || argv.includes('--published');
+const boards = [], seenBoards = new Set();
+if (published) {
+  const res = await fetch(new URL('spring-1/subject-boards.js', BASE), { redirect: 'error' });
+  if (!res.ok) throw new Error('Missing published subject board table');
+  const parts = (await res.text()).split('const boards = ');
+  const table = parts.length === 2 && parts[1].match(/^(\[[\s\S]*?\n\s*\])\.map\(/);
+  if (!table) throw new Error('Expected one declarative Spring 1 table');
+  await page.goto(new URL('spring-1/', BASE).href, { waitUntil: 'domcontentloaded' });
+  const tiles = await page.$$eval('a[data-code]', els => els.map(a => [a.dataset.code, a.href]));
+  const destinations = new Map(tiles);
+  if (tiles.length !== 174 || destinations.size !== tiles.length) throw new Error('Incomplete Spring 1 hub');
+  for (const [code, routes, , pathway, , , previous] of JSON.parse(table[1])) {
+    const path = '/spring-1/' + code + '/index.html';
+    if (!/^[A-Z0-9_]+$/.test(code) || destinations.get(code) !== new URL(path + '#first-minute', BASE).href ||
+        !Array.isArray(routes) || !routes.length || ![...PATHWAYS, 'ALL'].includes(pathway) ||
+        (previous && !known.has(previous))) throw new Error('Unmatched Spring 1 board: ' + code);
+    destinations.delete(code);
+    boards.push({ code, routes, pathway, previous, path });
+  }
+  if (destinations.size) throw new Error('Missing subject links for hub boards');
+}
+
+function boardsFor(slug, segment, fmt) {
+  if (fmt && fmt !== 'html') return [];
+  const lanes = new Set([segment, 'ALL']);
+  // Community's unassigned Autumn sequence continues in GROW in Spring.
+  if (slug === 'x-community-projects' && segment === 'ALL') lanes.add('GROW');
+  return boards.filter(b => b.routes.includes(slug) && lanes.has(b.pathway));
+}
+
 await page.goto(new URL('Lessons/', BASE).href, { waitUntil: 'domcontentloaded' });
 await page.waitForSelector('.scard .browse', { timeout: 20000 });
 const slugs = await page.$$eval('.scard .browse', as => as.map(a => new URL(a.href).searchParams.get('subject')));
@@ -112,12 +146,30 @@ for (const slug of slugs) {
       await expandAll();
       if (RED && !redFired) { await page.evaluate(() => { const row = document.querySelector('.lrow'); if (row) row.remove(); }); redFired = true; }
       const got = (await page.$$eval('.lrow', els => els.map(e => e.dataset.resourcePath))).sort();
-      const want = segRows.filter(r => matchesFormat(r, f)).map(r => r.file || r.url || '').sort();
+      const expectedBoards = boardsFor(slug, seg, f);
+      // A paired card must retain its original resource path and earlier
+      // edition. Only a standalone board contributes a new row.
+      const want = segRows.filter(r => matchesFormat(r, f)).map(r => r.file || r.url || '')
+        .concat(expectedBoards.filter(b => !b.previous).map(b => b.path)).sort();
+      if (published) {
+        const links = await page.$$eval('.lrow a.go[data-board]', els => els.map(a => {
+          const row = a.closest('.lrow');
+          return [a.dataset.board, row.dataset.resourcePath, a.href, row.querySelector('.previous-board')?.href || null];
+        }));
+        const expected = expectedBoards.map(b => [b.code, b.previous || b.path,
+          new URL(b.path, BASE).href, b.previous ? new URL('Lessons/' + b.previous, BASE).href : null]);
+        const serialise = entries => JSON.stringify(entries.map(x => JSON.stringify(x)).sort());
+        check(`${slug}/${seg}: ${f || 'all'} board links and earlier editions`, serialise(links) === serialise(expected),
+          `${links.length} shown, ${expected.length} expected`);
+        for (const [code] of links) seenBoards.add(code);
+      }
       const same = got.length === want.length && got.every((x, i) => x === want[i]);
       check(`${slug}/${seg}: chip "${f || 'All formats'}" returned == filter chain`, same, `${got.length} rendered, ${want.length} expected`);
     }
   }
 }
+if (published) check('Every Spring 1 board reached through a subject filter',
+  boards.every(b => seenBoards.has(b.code)), `${seenBoards.size}/${boards.length}`);
 check('zero console errors', errs.length === 0, errs.length ? errs.slice(0, 3).join(' | ') : 'clean');
 await browser.close();
 const failed = results.filter((r) => !r.ok);

@@ -208,7 +208,7 @@ CATALOGUE_PINS = {
         "tools/catalogue/build_display_titles.py": "02c273ff45b553708e6cd770d6ecb0647d925548be911c6b7fe1370061f458e8",
         "tools/catalogue/check_display_titles.cjs": "ef27c6fabcafd05015ba988ee99b0906cabe1a519c1049635ee92b7e7c361ce1",
         "tools/catalogue/check_display_titles_browser.cjs": "0c193780f901cf4d3b7013819a7488567bf7ce40a75d05dbe43c7a6971877344",
-        "tools/verify_lessons_chips.mjs": "e417afd94ae4f3a450caab2edf4b6c41d14e4588f070d0ad822263e30a86cf39",
+        "tools/verify_lessons_chips.mjs": "eeed1247c4b82bcc70fac0498877631f8c4356f27fc132804c3d6335d7121deb",
         "tools/mbm_adapt/adaptive_teaching_lint.py": "8b3c82b5dee7d8b34a22ae9df9d19baf7b5b0381289380a02fb3f61ec2f00cb8",
         "tools/mbm_adapt/README.md": "26de882d7426de753d2725a9fd0ed5629456beee29ea8b92f1ef124d4b4c9663",
         # Re-cut 2026-11-22 (ruling thread 22 November): PUBLISHED re-derived by tools/sw2/pin_published_digests.py --write from the
