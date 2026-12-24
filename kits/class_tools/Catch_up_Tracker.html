@@ -465,6 +465,208 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
   </div>
   <div id="catchupPages"></div>
 </section>
+<!-- MBM-SCIENCE-SHARED -->
+<script>
+// Spring science · read only until a teacher verifies evidence in Awards.
+(function () {
+  "use strict";
+  const sizes = {SF2003:6, "114688":6, "118174":10, "122930":5};
+  const groups = {BUILD:["SF2003","114688","118174"], GROW:["SF2003","114688","122930"]};
+  const key = (g,n,c,i) => [g,n,c,i].join("_");
+  function read(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (_) { return null; } }
+  function today() {
+    const d = new Date();
+    return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  }
+  function validDay(s) {
+    return typeof s==="string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && isFinite(Date.parse(s)) &&
+      new Date(s).toISOString().slice(0,10)===s;
+  }
+  function valid(g,n,c,i) {
+    return Object.hasOwn(groups,g) && groups[g].includes(String(c)) && /^([1-9]|1\d|20)$/.test(n) &&
+      /^(?:[1-9]|10)$/.test(i) && +i<=sizes[c];
+  }
+  function kind(c,i) {return String(c)==="122930" || (c==="SF2003" && +i===6) || (String(c)==="118174" && +i===10) ? "sheet" : "work";}
+  function entry(g,n,c,i,v) {
+    if (!valid(g,n,c,i) || !v || !Number.isSafeInteger(v.ts) || v.ts<=0) return null;
+    if(v.off===true) return {ts:v.ts,off:true};
+    if (!validDay(v.date) || (kind(c,i)==="sheet" ? v.source!==4 : ![1,2,3].includes(v.source))) return null;
+    return {ts:v.ts,date:v.date,source:v.source,page:v.source===1 && Number.isInteger(v.page) && v.page>0 && v.page<=999 ? v.page : 0};
+  }
+  function merge(a,b) {
+    const out={};
+    [a,b].forEach(m=>Object.keys(m||{}).forEach(k=>{
+      const p=k.split("_"); if(p.length!==4) return;
+      const r=entry(...p,m[k]);
+      if(r && (!out[k] || r.ts>out[k].ts || (r.ts===out[k].ts && r.off))) out[k]=r;
+    }));
+    return out;
+  }
+  function pending(g,n,code,records) {
+    const c=String(code);
+    if(!valid(g,n,c,1)) return [];
+    if(records===undefined) {const d=read("mbm_awards_tracker_v1"); records=(d?.data||d)?.scienceUas27;}
+    const missing=[],limit=today();
+    for(let i=1;i<=sizes[c];i++) {
+      const r=entry(g,n,c,i,records?.[key(g,n,c,i)]);
+      if(!r || r.off || r.date>limit) missing.push(i);
+    }
+    return missing;
+  }
+  function participation(g,n,rows) {
+    if(!valid(g,n,"SF2003",1)) return {done:false,clash:false,last:null};
+    const data=rows===undefined?read("mbm_practical_log_v1"):rows, limit=today();
+    const pre="SCI_"+g+"_S1_W04_P", seen=new Map();
+    const matches=(Array.isArray(data)?data:[]).filter(r=>r && r.pathway===g &&
+      [pre+"1",pre+"2"].includes(r.lesson) && [String(n),"Pupil "+n].includes(String(r.pupil)) &&
+      validDay(r.date) && r.date>="2027-01-05" && r.date<="2027-08-31" && r.date<=limit &&
+      ["Did it","Partly","Watched","Absent"].includes(r.result)).sort((a,b)=>b.date.localeCompare(a.date));
+    let clash=false;
+    for(const r of matches) {
+      const k=r.date+r.lesson;
+      if(seen.has(k)&&seen.get(k)!==r.result)clash=true;
+      seen.set(k,r.result);
+    }
+    const did=matches.find(r=>r.result==="Did it");
+    return {clash,done:!!did&&!clash,did:did||null,last:matches[0]||null};
+  }
+  window.MbmScienceAwards={key,sizes,groups,kind,entry,merge,pending,participation,
+    supervised:(g,n)=>participation(g,n).done};
+})();
+</script>
+<!-- MBM-SCIENCE-PACKS -->
+<script>
+(function(){
+'use strict';
+// Read only. Prompt text is fixed here and never taken from the pupil's evidence notes.
+const limits={'SF2003':6,'114688':6,'122930':5,'118174':10};
+function parse(group,code){
+ const m=/^SCI_(BUILD|GROW)_S([12])_W0([1-6])_[PL]([12])$/.exec(code);
+ if(!m||m[1]!==group)return '';
+ return m[2]+m[3]+m[4]
+}
+function task(group,n,code,guarded=false){
+ const slot=parse(group,code),build=group==='BUILD';
+ if(!slot||(!build&&slot[0]==='2'))return null;
+ const api=window.MbmScienceAwards,questions=[],matched={},pending={};
+ function needs(unit,i){
+  if(!pending[unit]){
+   let row;
+   try{if(!guarded)row=api?.pending(group,+n,unit)}catch(e){}
+   pending[unit]=Array.isArray(row)?row:Array.from({length:limits[unit]},(_,j)=>j+1)
+  }
+  return pending[unit].includes(i)
+ }
+ function use(unit,ids){
+  const open=ids.filter(i=>needs(unit,i));
+  if(open.length)(matched[unit]??=[]).push(...open);
+  return open.length>0
+ }
+ function take(u,ids,text){if(use(u,ids))questions.push(text)}
+ let title='',staff='',practice=false,measured=false;
+ if(slot==='141'||slot==='142'){
+  practice=true;
+  try{measured=!guarded&&api?.supervised(group,+n)===true}catch(e){}
+  if(slot==='141'){
+   title=build?'Your soil test':'Your water test';
+   const aim=use('SF2003',[1]),question=use('114688',[1]);
+   if(question||aim)questions.push('What do you want to find out? Keep your question and aim.');
+   const fair=use('SF2003',[5]),plan=use('114688',[2,3]);
+   if(fair||plan)questions.push('Plan a fair test. Choose what to change, keep the same and record.');
+   const measure=use('SF2003',[2,3,4,6]);
+   if(measure||plan||question)questions.push(build?
+     'With your teacher, measure what drains out in 60 seconds. Make your own table in mL. Pick out one reading.':
+     'With your teacher, measure the water left in mL. Make your own table. Pick one reading. Take it away from the starting amount to find uptake.');
+   staff=build?'Compare two soils with matching filters and equal soil volumes. Use 50 mL each for 60 seconds.':
+    'Use three fresh 5 cm squares and 50 mL each. Soak for 10 seconds and drip back for 10. If water spills, repeat with fresh material.';
+   staff+=' Take the pupil’s own plan before modelling. Observe each pupil measuring.'
+  }else{
+   title='Use your own readings';
+   take('114688',[4],build?'Draw a bar chart of the water out for each soil. Label both axes and use mL.':
+     'Draw a bar chart of water taken up by each material. Label both axes and use mL.');
+   take('114688',[5],'Compare two bars. How many mL apart are they?');
+   take('114688',[6],'What do your results tell you about your question?');
+   if(!measured&&[2,6].some(i=>needs('SF2003',i))){
+    questions.unshift('No readings yet? Ask for a turn with your teacher before you start.');
+    use('SF2003',[2,6])
+   }
+   staff='Check the original table first. Arrange a supervised turn if needed. Keep the pupil’s actual bar chart, comparison and conclusion.'
+  }
+ }else if(!build){
+  const body=(ids,text)=>take('122930',ids,text);
+  if(slot==='151'){
+   title='Follow a bite of food';
+   body([3],'Match incisors, canines, premolars and molars to their jobs. Choose from grind, tear, cut and crush.');
+   body([1,2],'What is digestion for? Trace the mouth, food pipe, stomach, small intestine and large intestine. Give each a job.');
+   staff='Check each tooth type and function. Incisors cut, canines tear, premolars crush and molars grind. Check the food route and organ functions.'
+  }else if(['152','161','162'].includes(slot)){
+   title='Follow the blood';
+   body([4],'Why does blood need to move around the body?');
+   body([5],slot==='161'?'On your heart diagram, show what the pump, vessels and blood each do.':
+     'Label the heart, blood vessels and blood. Give each a job.');
+   staff='Check transport around the body, the pump, the vessels and what blood carries.'
+  }
+ }else{
+  const light=(ids,text)=>take('118174',ids,text);
+  title='Light and shadows';
+  switch(slot){
+   case '161': case '211':
+    light([2,5],'Name two things that make light. Sort the sources into natural and human-made groups.');
+    light([3,9],'How does a shiny object look bright even though it makes no light?');break;
+   case '162':
+    light([1],'What reaches your eyes in total darkness? Explain why you cannot see the object.');break;
+   case '212': case '222':
+    light([8],'Use arrows to trace the light from a source to a surface and then to your eye.');break;
+   case '231':
+    light([4,6],'Draw yourself, the light source and your shadow on the correct side. Why does a shadow need light?');break;
+   case '232':
+    light([7],'With your teacher, test objects with light. Sort them into transparent, translucent and opaque groups.');break;
+   case '241':
+    light([10],'With your teacher, move the torch closer to an object and then farther away. What changes about its shadow?');break;
+  }
+  staff='Keep pupil work for outcomes 1 to 9. During the shadow investigation, record the torch-distance trial separately for outcome 10.'
+ }
+ if(!questions.length)return null;
+ const refs=Object.keys(matched).map(unit=>unit+' ('+matched[unit].sort((a,b)=>a-b).join(', ')+')').join(' · ');
+ return {title,questions,practice,staff:refs+' · '+staff,measured}
+}
+// Caller first checks that this is a real, open missed lesson. Skip unrelated links at Arrival.
+function recover(group,n,missed,target){
+ const prev=parse(group,missed),next=parse(group,target);
+ if(!prev||!(+n>=1&&+n<=20))return null;
+ if(target&&!['141-142','151-152','152-161','161-162','211-212','231-232','231-241','232-241','241-242'].includes(prev+'-'+next))return null;
+ const t=task(group,n,missed);
+ if(!t)return null;
+ const build=group==='BUILD';
+ let start=t.questions[0],clue='Use your book or a labelled sketch.',check='Show one idea you can use today.',look='Shows the missing step on their own work.';
+ if(prev==='141'||prev==='142'){
+   if(!t.measured&&t.questions.some(s=>/with your teacher/i.test(s))){
+    start='Check for your own readings. If you have none, ask for a supervised turn.';
+    clue='Use sample figures for practice only.';
+    check=build?'What will you measure after 60 seconds?':'How will you use the water left to find uptake?';
+    look='Arrange supervised measuring if missing. Keep practice figures separate.'
+   }else{
+    clue='Use your own table. Ask for a supervised turn if you need readings.';
+    check=build?'Which soil let more water through?':'Which material took up more water?'
+   }
+ }else if(group==='GROW'){
+   // A tooth check can wait for the staff sheet if only the link to circulation is needed now.
+   if(target&&prev==='151'){
+    const route=t.questions.find(q=>q.includes('digestion'));
+    if(!route)return null;
+    start='Trace the food route. What does the small intestine do?'
+   }
+   clue=prev==='151'?'Use the food route from your diagram.':'Trace the route of one drop of blood.';
+   check=prev==='151'?'How do nutrients get into the blood?':'Which part pumps blood around the body?'
+ }else{
+   clue='Find the light source on a diagram.';
+   check='Which way does the light travel?'
+ }
+ return {scienceStep:true,skillId:'science:'+missed+':'+t.staff.split(' · ')[0],skill:t.title,start,clue,check,look,cue:'Which part can you show first?',dna:false}
+}
+window.MbmSciencePacks=Object.freeze({task,recover});
+})();
+</script>
 <script>
 (function(){
 "use strict";
@@ -1277,6 +1479,8 @@ function renderList(){
   var tdm=el("td");tdm.appendChild(el("div",{},r.subj+", Wk "+r.w+" "+r.d+" P"+r.per));
   if(r.state!=="done"){var tri=triangulateCatchupRow(r);if(tri)tdm.appendChild(el("div",{"class":"tri-badge "+tri.cls+" noprint"},tri.text));}
   if(r.state!=="done"){var ns=nextSlotFor(r.path,r.subj);if(ns)tdm.appendChild(el("div",{"class":"next-slot"},ns));}
+  var nextScience=scienceReminder(r);
+  if(nextScience)tdm.appendChild(el("div",{"class":"next-slot science-step"},"Science · "+nextScience));
   tr.appendChild(tdm);
   var td=el("td"),folder=r.path+" › week "+r.w+" › "+r.subj+" › Catch-up (Lesson "+r.lesson+")",lk=lkey(r.w,lessonPath(r),r.subj,r.lesson),u=historyInfo(r,1,ctx).url;
   td.appendChild(el("div",{},folder));
@@ -1570,12 +1774,31 @@ function historyInfo(r,part,ctx){
  return {code:code,url:linkFor(lk,code),kind:part!==2&&rec.code?"recorded":"planned"};
 }
 var sheetPupil=null,sheetReturnFocus=null;
+// Only a missed lesson with an actual recorded code can prompt an evidence check.
+// A timetable prediction, waiver, unknown pupil or future sitting never creates a gap.
+function scienceReminder(r){
+ var rec=S.marks[r.k];
+ if(!rec||r.subj!=="Science"||!["BUILD","GROW"].includes(r.path)||rec.waived||rec.done||rec.historyOnly||
+   rec.bridgeMovedToList||!["missed","partial","more"].includes(r.state)||!rec.code||
+   rec.termCode&&rec.termCode!==trackerTerm.termCode||!String(rec.code).includes("_"+trackerTerm.termCode+"_"))return "";
+ var n=pupilMatchNumber(r.pupil,S.pupils,pupilKey())||initialsPupilNumber(r.pupil);
+ var membership=pupilProfile().pupils?.[n]?.group;
+ var identified=trackerEntries().filter(row=>row.n===n);
+ if(identified.length!==1||identified[0].path!==r.path)return "";
+ if(!n||membership&&membership!==r.path||!DAYS.includes(r.d)||!(+r.w>=1&&+r.w<=trackerTerm.weeksCount))return "";
+ var when=markDate(r),at=String(periodStarts()[r.per-1]||"").match(/^(\d\d?):(\d\d)$/);
+ if(!at||!Number.isFinite(when.setHours(+at[1],+at[2]+40,0,0))||when>new Date())return "";
+ var step=window.MbmSciencePacks.recover(r.path,n,rec.code);
+ return step?step.start:"";
+}
 function sheetLesson(r,part,ctx){
  var card=el("article",{"class":"sheet-lesson"}),info=historyInfo(r,part,ctx),rec=S.marks[r.k]||{};
  card.appendChild(el("h3",{},(r.subj||"Lesson")+(trackerTerm.termCode==="A2"&&r.subj==="Community Projects"&&+r.w===4?" · Part "+part:"")));
  card.appendChild(el("p",{"class":"sheet-meta"},[r.path,"Week "+r.w,r.d+" P"+r.per].filter(Boolean).join(" · ")));
  card.appendChild(el("code",{},info.code?((info.kind==="planned"?"Plan · ":"")+info.code):"Check lesson in My tools"));
  card.appendChild(el("p",{"class":"sheet-state"},rec.waived?"Waived":r.state==="done"?"Activity closed":LABEL[r.state]||"Open"));
+ var nextScience=scienceReminder(r);
+ if(nextScience)card.appendChild(el("p",{"class":"science-step"},"Science · "+nextScience));
  var url=redacted(info.url),line=el("div",{"class":"sheet-link"});
  if(/^https:\/\//i.test(url)){
    var qr=QR(url);if(qr){qr.setAttribute("role","img");qr.setAttribute("aria-label","Scan to open lesson");line.appendChild(qr);}
@@ -2260,7 +2483,10 @@ html[data-theme="dark"] #mbmAutoSyncPill.is-synced{border-color:#a8edb9;color:#a
     }
     if (d.awards && typeof d.awards === 'object') {
       const locAw = readLS('mbm_awards_tracker_v1', null);
-      rawWriteLS('mbm_awards_tracker_v1', locAw && typeof locAw === 'object' ? { ...locAw, ...d.awards } : d.awards);
+      const incomingAwards = { ...locAw, ...d.awards };
+      if(locAw?.scienceUas27 || d.awards.scienceUas27)
+        incomingAwards.scienceUas27=window.MbmScienceAwards.merge(locAw?.scienceUas27,d.awards.scienceUas27);
+      rawWriteLS('mbm_awards_tracker_v1', incomingAwards);
     }
     if (d.iedpPlan && typeof d.iedpPlan === 'object') rawWriteLS('mbm_iedp_plan_v1', d.iedpPlan);
     if (d.targets && typeof d.targets === 'object') rawWriteLS('mbm_iedp_targets_v1', d.targets);
