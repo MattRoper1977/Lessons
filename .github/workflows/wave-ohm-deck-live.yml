@@ -8,7 +8,7 @@ name: WAVE & OHM deck served-bytes + origin drive
 #
 # Order matters, bytes before behaviour:
 #
-#   1. served bytes == committed bytes for the deck and resources.json, with
+#   1. served bytes == reviewed Pages bytes for this exact commit for the deck and resources.json, with
 #      a nonexistent-path control that must 404 — a 200 proves a response,
 #      not the right response, so the hashes are the assertion;
 #   2. tools/verify_wave_ohm_deck.mjs on the origin: splash once at deck
@@ -26,29 +26,48 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   live:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - name: Check out main (the deployed tree)
         uses: actions/checkout@v4
-        with: { ref: main, fetch-depth: 1 }
+        with: { ref: main, fetch-depth: 1, persist-credentials: false }
 
-      - name: Served bytes match the committed bytes, control must 404
+      # The publisher adds lesson navigation and derives catalogue metadata.
+      # Fetch the reviewed output only for the deployed commit, never latest-by-date.
+      - name: Require a successful Pages publication for the checked-out source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          revision=$(git rev-parse HEAD)
+          [[ "$revision" == "$GITHUB_SHA" ]]
+          run=$(gh run list --workflow education-pages.yml --branch main --commit "$revision" --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          [[ "$run" =~ ^[0-9]+$ ]] || { echo "::error::Missing publication for $revision"; exit 1; }
+          echo "Checking publication $run for $revision"
+          gh run download "$run" --name education-lessons-review --dir "$RUNNER_TEMP/review"
+
+      - name: Check source against Git, served bytes against publication, control must 404
         shell: bash
         run: |
           set -euo pipefail
           echo "deployed tree: $(git rev-parse HEAD)"
           fail=0
           for f in "Physics_WaveOhm/made-by-matt-wave-ohm-complete-offline-lesson-v2-3.html" "resources.json"; do
-            want=$(sha256sum "$f" | cut -d' ' -f1)
+            source=$(git show "HEAD:$f" | sha256sum | cut -d' ' -f1)
+            [[ "$source" == "$(sha256sum "$f" | cut -d' ' -f1)" ]]
+            echo "source $f $source"
+            want=$(sha256sum "$RUNNER_TEMP/review/$f" | cut -d' ' -f1)
             got=$(curl -fsS --retry 3 -H 'Cache-Control: no-cache' "https://madebymatt.uk/Lessons/$f?mbm=$GITHUB_RUN_ID" | sha256sum | cut -d' ' -f1) || got=FETCH_FAILED
             if [ "$want" = "$got" ]; then
               printf '  PASS  identical  %s  %s\n' "${want:0:16}" "$f"
             else
-              printf '  FAIL  %s: committed %s served %s\n' "$f" "${want:0:16}" "${got:0:16}"
+              printf '  FAIL  %s: published %s served %s\n' "$f" "${want:0:16}" "${got:0:16}"
               fail=1
             fi
           done
