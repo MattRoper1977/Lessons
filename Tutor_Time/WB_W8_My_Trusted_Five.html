@@ -420,16 +420,24 @@ function _bandOf(gr){gr=String(gr||'').trim().toUpperCase();if(gr==='U'||gr==='1
 function _bandWord(b){return b==='SUP'?'Supported':(b==='STR'?'Stretch':'Standard');}
 function getRoster(){
   try{
-    let d=JSON.parse(localStorage.getItem(_CC_KEY)||'null');
-    if(Array.isArray(d)&&d.length)return d.map(p=>({n:p.n,g:p.g,b:p.b||_bandOf(p.g)}));
-    let old=JSON.parse(localStorage.getItem('ps_coldcall_roster')||'null');
-    if(Array.isArray(old)&&old.length){
-      d=old.map(p=>({n:p.name,g:p.tier,b:_bandOf(p.tier)}));
-      localStorage.setItem(_CC_KEY,JSON.stringify(d));
-      return d;
-    }
+    const own=localStorage.getItem(_CC_KEY),mine=_ccNames(own);
+    if(mine.length)return mine;
+    // an earlier version could save entries with no names here; drop only those, so every lesson recovers
+    const d=JSON.parse(own||'null');
+    if(Array.isArray(d)&&d.length&&d.every(p=>p&&typeof p==='object'&&Object.keys(p).every(k=>k==='n'||k==='g'||k==='b')))localStorage.removeItem(_CC_KEY);
+    // the shared class list is read where it is, never copied, so clearing it clears it here too
+    return _ccNames(localStorage.getItem('ps_coldcall_roster'));
   }catch(e){}
   return [];
+}
+// Reads every shape a class list has been saved in (plain names, {n,g,b}, {name,tier}, one name per line); skips entries with no name
+function _ccNames(raw){
+  let v=null;
+  try{v=JSON.parse(raw||'null');}catch(e){v=/^\s*[\[{]/.test(raw)?null:String(raw).split(/\r?\n/);}
+  return (Array.isArray(v)?v:[]).map(p=>{
+    const o=p&&typeof p==='object'?p:{n:p},g=o.g||o.tier||o.grade||'';
+    return {n:String(o.n||o.name||o.displayName||'').trim(),g:g,b:o.b||_bandOf(g)};
+  }).filter(p=>p.n&&p.n!=='undefined');
 }
 let _ccRecent=[];
 function pickName(){
