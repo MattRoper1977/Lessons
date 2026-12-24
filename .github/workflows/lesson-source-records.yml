@@ -28,3 +28,9 @@ jobs:
         run: python3 tools/lesson_source/check_lesson_sources.py --self-test
       - name: No listed name and no silent workbook drift in any lesson source record
         run: python3 tools/lesson_source/check_lesson_sources.py
+      # Same always-on job: the shared class list has several older shapes, and a
+      # reader that copes with only one either stops or saves entries with no names.
+      - name: A page that mishandles the shared class list goes red
+        run: node tools/class_list/check_class_list.mjs --self-test
+      - name: Every lesson page reads every shape of the shared class list
+        run: node tools/class_list/check_class_list.mjs
