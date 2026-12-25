@@ -283,7 +283,7 @@ CATALOGUE_PINS = {
         ".github/workflows/s1m-published-input-proof.yml": "fcc9f4c6b6a550873bda92346bb73e47d9ec0cfe95664a8eec66d0e7947dfb76",
         ".github/workflows/watch-main.yml": "4e40acc849885fd1d47717a7a4f4559254ed1d9f4392a39d258dddc2117a1617",
         ".github/workflows/v6fin-w7-r1-r7.yml": "e7c3ff84c2f72d9e24797e318827b78a582f0d5b2b64399bb0a44502482bcff2",
-        "tools/verify_v6fin_w7_r1_r7.py": "323a354a478c155726f46b07a8cfe830cfa4c6516feeae2123796032e8f557d8",
+        "tools/verify_v6fin_w7_r1_r7.py": "77220de91d005dceda527aff02027e465c4dfd5717c2b4614cf37219a8e0de6a",
         "_sx3/FENCE.json": "03541f944d0ea861a32c476034553b4ce3d43acf89edc5264f3808b4079e9c5a",
         "_sci/HELD.md": "2443f349c9cf1784e1e91ed1e93851e04cd50795403a5c1310c07946aeedd07e",
         "_sx3/RELEASE_LEDGER.md": "7660093eb5e1466af2b4edbbb8766994b5f25ec98e9b582798c34117609f6188",
@@ -5335,7 +5335,7 @@ CLASSROOM_CONTRACT_SHA256 = {
 DECEMBER_CORRECTIONS_SHA256 = {
     "5 Intervention 10/InterventionA_Battle_Arena (1).html": "f597f36ea0501c5759d520459b987bccfd9a42223d9e9d559d10c911273a6d57",
     "5 Intervention 10/InterventionB_Escape_Room.html": "60b1a260505621b02ccb57faf2f8c512e39631a730d1600af757af80d45c6b53",
-    "5 Intervention 10/L8a_Powerhouse_Arena_TeamQuiz.html": "78e84366d52a7ffe8de993fd92d4ee14af82f3cdb773f5a60bf17f5d7e74c220",
+    "5 Intervention 10/L8a_Powerhouse_Arena_TeamQuiz.html": "57ba30f3a60718c8357ccd4b253e33a7c13ccfb495ff22bf282d1f458860b5c2",
     "5 Intervention 10/Lesson_VIR_Pupil_App.html": "be3f54e384928090599a429477e9aaefda67893ffa02841bb7f47497b42667a5",
     "Games/Neon_Snake_Overdrive.html": "a0383bed9b0b9f9c2cf410ec011a95c3f1dbdae33c5bca8121bad2662e181ece",
     "RELEASE_LEDGER_2026-08-16.md": "9669f366c36d6f913fc7a5028a9607301a6caec2bfc3369b84838ea972f4342d",
