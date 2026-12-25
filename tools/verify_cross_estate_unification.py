@@ -4372,7 +4372,7 @@ CATALOGUE_PINS = {
         "Games/Neon_Siege.html": "392fe3e4c5fd77c2b7e5376dc41b6590273d1b4fd5127fce79a042f8f69fb89e",
         "Games/Orbital.html": "9dca8b4edbad61bc5786795b0529e0b3208d4b49b7bb7d09f099f960c59ae629",
         "Games/Prism.html": "ded988dc6f46c2739a287bbe31bb97a0760b1f0d06ad3a0d3b0ae5174ffdbe5f",
-        "Games/Slipstream.html": "1d4c34a728b8fbc9ade9f98c129164850b86fe00d8f9ed573cf8b12250d108f1",
+        "Games/Slipstream.html": "d19aa5eea422e0929f2a871a9fe6685aea31be783b734cc6cb592f669da69eaf",
         "Games/Slipstream_GP.html": "30278ed2e338c516b8e0f09bc1efc52bce0eabfd9791f06b14a4d2ed4723dace",
         "Games/The_Last_Lighthouse_v1_1_The_Archipelago_Update_FINAL.html": "3aa3432602224a6c61e753734b9894e3bbd1d66b5568c6e8d268f93b153064a5",
         "Games/Vortex.html": "b05fc11fefd18b86f27689d1e662ea3b3b4f0ceba927f13b4725707e0fde3378",
