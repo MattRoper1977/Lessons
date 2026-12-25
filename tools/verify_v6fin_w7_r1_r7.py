@@ -98,6 +98,15 @@ def expected_authored(base: bytes, rule: str) -> bytes:
             1,
             "R7 optional classroom discovery defer",
         )
+    if rule == "R6":
+        # Fallback label fix: replace school name with neutral brand mark.
+        text = replace_exact(
+            text,
+            '<div class="logo-text" id="logoText">PROGRESS<br>SCHOOLS</div>',
+            '<div class="logo-text" id="logoText">MADE BY<br>MATT</div>',
+            1,
+            "R6 fallback label fix",
+        )
     if rule == "R4":
         # Names fix PR 9 (rulings ky-1, kz-2): the organisation and region line takes the neutral label.
         text = replace_exact(
