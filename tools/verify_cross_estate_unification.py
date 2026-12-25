@@ -4374,7 +4374,7 @@ CATALOGUE_PINS = {
         "Games/Prism.html": "544ad8eb3cc50e10d4ee1d44eb1c29196f3a61d9660d050d281cf598320b070c",
         "Games/Slipstream.html": "d19aa5eea422e0929f2a871a9fe6685aea31be783b734cc6cb592f669da69eaf",
         "Games/Slipstream_GP.html": "30278ed2e338c516b8e0f09bc1efc52bce0eabfd9791f06b14a4d2ed4723dace",
-        "Games/The_Last_Lighthouse_v1_1_The_Archipelago_Update_FINAL.html": "e866710ac38ae9878e02ae504936121bd01c23bfd88503592ec4d261dbc630e2",
+        "Games/The_Last_Lighthouse_v1_1_The_Archipelago_Update_FINAL.html": "3aa3432602224a6c61e753734b9894e3bbd1d66b5568c6e8d268f93b153064a5",
         "Games/Vortex.html": "b05fc11fefd18b86f27689d1e662ea3b3b4f0ceba927f13b4725707e0fde3378",
         "Games/Wrecking_Crew.html": "623ab8b51c0d4d29dae04c99a06428caa1c46dfd1a4d39f4b9ef3a6322a0952e",
         ".github/workflows/lesson-source-records.yml": "3e5ebd9c9d7b3b9d7ee8df302316c11621a2274a59b9f2ad2bcb0994ed8279a4",
