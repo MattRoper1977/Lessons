@@ -1,12 +1,18 @@
 // Rehearse with a fictional class. The check must leave the register and the printer alone.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
-const { pathToFileURL } = require('node:url');
+const fs = require('node:fs');
 const path = require('node:path');
-const file = pathToFileURL(process.argv[2] || path.resolve(__dirname, '../../kits/class_tools/My_tools.html')).href;
+const source = process.argv[2] || path.resolve(__dirname, '../../kits/class_tools/My_tools.html');
+// Served at its real address, not file://: the test browser can drop localStorage saves across a
+// reload on file:// pages, as in spring-readiness.test.js. Every other request is refused.
+const file = 'https://madebymatt.uk/Lessons/kits/class_tools/My_tools.html';
 async function check(browser, width) {
   const ctx = await browser.newContext({ viewport: {width, height: width===390?844:768},
     timezoneId:'Europe/London', offline:true, serviceWorkers:'block' });
+  await ctx.route(/^https?:/, route=>route.request().url().split('#')[0]===file
+    ? route.fulfill({status:200,contentType:'text/html; charset=utf-8',body:fs.readFileSync(source)})
+    : route.abort());
   try {
     const p=await ctx.newPage(), errors=[];
     p.on('pageerror', e=>errors.push(e.message));
