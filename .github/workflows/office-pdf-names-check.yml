@@ -1,0 +1,25 @@
+name: Document and PDF names gate (warning-only)
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  office-pdf-names:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Self-test planted failures and clean controls
+        run: python3 -I tools/check_office_pdf_names.py --self-test
+      - name: Warn on added or changed document, slide, spreadsheet, or PDF files
+        if: github.event_name == 'pull_request'
+        env:
+          DIFF_BASE: ${{ github.event.pull_request.base.sha }}
+        run: python3 -I tools/check_office_pdf_names.py --base "$DIFF_BASE" --warn-only
