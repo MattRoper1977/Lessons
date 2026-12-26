@@ -2706,6 +2706,12 @@ REVIEWED_PATHS += (
 
 ADDITIVE_TAG_KEYS = frozenset({"halfTerm", "unit"})  # UX2 A1; mirrors CATALOGUE_ADDITIVE_TAG_KEYS in the gate
 
+# Display corrections at source (26 Dec 2026): pages that take their publisher correction in their own file.
+REVIEWED_PATHS += (
+    'Tutor_Time/Evidence_Tracker_Online.html',
+    'chemistry/Lesson1_Indicators-1.html',
+)
+
 
 def row_digest(rows: list) -> str:
     return hashlib.sha256(json.dumps(rows, ensure_ascii=False, separators=(",", ":")).encode("utf-8")).hexdigest()
