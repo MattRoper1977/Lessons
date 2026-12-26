@@ -196,6 +196,7 @@ CATALOGUE_PINS = {
         "tools/mytools/day-prompt.test.js": "93416b66536d9b0f668fbd7dbefe89aedaf0beb5e5c4d3395fa47a0cb0c3400f",
         "tools/mytools/spring-catchup.test.js": "c87207046f5972b524369f71c9e74638bc1bb37a009df02995d1b9b0956f27b8",
         "tools/mytools/spring-readiness.test.js": "93ac9e241817dbc4e579898c0ad9e8eef6a349e2c6270044908bd0f190c2e49c",
+        "tools/mytools/tuesday-panel.test.js": "78e02efb3de5092594b26bc03f3d0f568194827ea0dbe9505564b2b1521182f4",
         "tools/mytools/lesson-verdicts.test.js": "7c6e6e63b9daa1a4ea7fefb0c27e6fb000b94e19fa2a1b54f3cc037b6423950f",
         "_sownb/CALENDAR_2026_27.json": "1a99bac148910225ddcd09a9ecc5247819bb31686180d20b7e71edd793a384ea",
         "_sownb/TERM_DATES.md": "de70a1f03dc0bcfb759524a14c0997f7ffc775d1208cba6f0035ba7c67df9c51",
@@ -3748,7 +3749,7 @@ CATALOGUE_PINS = {
         "kits/class_tools/Class_record.html": "1a177cb26f569c3ae4718718ed1e5cad4570f961a1e7e46accccf2d46b906324",
         "kits/class_tools/How_to_use.html": "d7752357380c632a86fb194ee24b46e39fb827daffbd433dbe733b1cca2f795f",
         # Frozen 24 Dec 2026 for the reviewed Spring Science evidence update. Match the standalone classroom set.
-        "kits/class_tools/My_tools.html": "f029b622375d80b726cb93c14cb591e7e2d07f0f28c901f2edcbf503a6331cc6",
+        "kits/class_tools/My_tools.html": "2e340fc91f39412dfed07c227266511e323e42e3c927ac146ba514c6388bb4e4",
         "kits/class_tools/Practical_log.html": "cc5b36c5c13b483890a59edcf2ff712500fbf022bf0b1d4f3e263ede3ff654d3",
         "kits/class_tools/Requests.html": "bc4e8307fcd7fe6b14258d12bec5b406de2032096be03a626c3f6bf12f6f8bf3",
         "kits/class_tools/Missed_last_week.html": "ac2e28476e9a02c519b2983c728ff70fbe776af70da56b3dc9bd9d47eea010b3",
@@ -4758,7 +4759,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # Site #1042 includes the reviewed class-list publication and eight Play menu updates.
 # 26 Dec 2026. Both references now use Site 8d3fb24f, the merge of Site #1059, which holds the Play records for the game files changed on 25 Dec (Slipstream, six opening screens, Powerhouse Arena). Computed over the edited caller.
 # 26 Dec 2026. Both references now use Site 734de4f5, the merge of Site #1062, which holds the Play records for the six lesson-side games changed in Lessons #1196 (labels at 11px on phones). Computed over the edited caller.
-    "lessons": "e9a0baf48fd19308d427669f2593706578c3d7f670e773ac2edc159d47def2da",
+    "lessons": "63fef3512ce74f62468ce8f023a8d8b021729b7cd4b79d34b1b1941612024867",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
@@ -4770,7 +4771,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # Re-cut 2026-11-01 (Merge Letters A1-A6, LD28 standing step): the Apps repository moves its own publisher pin cfc92e84 -> e25aa76a,
 # the squash merge of Site #533. Digest derived with sha256 over the edited file, never transcribed.
 # Re-cut 2026-11-14: the Apps repository moves its own publisher pin e25aa76a -> 2f12d3cf, the merge of Site #642. Digest derived with sha256 over the edited file, never transcribed.
-    "apps": "132d35cfe1c961cd90ac1f5d9269da34bf19bfb5ea3c5c8899ad474f60089d28"
+    "apps": "cf064b38e2340b6ef215b030cee189c0a7ae8c1a893be8a49ef7aa2484c8ae2b"
 }
 PUBLICATION_GATE_WORKFLOW_PATH = ".github/workflows/mbm-cross-estate-unification.yml"
 
