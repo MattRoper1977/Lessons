@@ -4757,7 +4757,8 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # Site #1040 includes the Slipstream GP briefing fix and the reviewed Science releases.
 # Site #1042 includes the reviewed class-list publication and eight Play menu updates.
 # 26 Dec 2026. Both references now use Site 8d3fb24f, the merge of Site #1059, which holds the Play records for the game files changed on 25 Dec (Slipstream, six opening screens, Powerhouse Arena). Computed over the edited caller.
-    "lessons": "2610aa8f29cb589edc62b960eade3815580329676a02c3e35853749f75410e4f",
+# 26 Dec 2026. Both references now use Site 734de4f5, the merge of Site #1062, which holds the Play records for the six lesson-side games changed in Lessons #1196 (labels at 11px on phones). Computed over the edited caller.
+    "lessons": "e9a0baf48fd19308d427669f2593706578c3d7f670e773ac2edc159d47def2da",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
