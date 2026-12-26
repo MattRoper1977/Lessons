@@ -235,6 +235,7 @@ CATALOGUE_PINS = {
         "Humanities/index.html": "ec66de6066f453b0f5f3d45099568123dc72db449999b7284e554e8d7feb5ea7",
         "humanities.html": "2a850f3ff6e8e90a68a47dbb342f075c7de254727da177102ead66de3d0f6419",
         "pack.html": "42935782c353525d28b9263a90a8c48e4b5ca764226444edfa68d6f664862be1",
+        "assets/catalogue/public-words.js": "72265519f0a8004c06afc83818fd1aa8dd69ec1da5f84b1cd7858779d0efe9b8",
         "assets/catalogue/pack.js": "361c4fc61faa81e8645647edd53e45fe41c3cd9ee4fbff6181f15f8fcc5692dc",
         "assets/catalogue/pack.css": "ba6c5c84bcff84c023f2f10ac345a159f48ea97b2e8eb542cb3e56435204d63a",
         "assets/catalogue/pack-notes.json": "893ad462bf20b4f4f8fbf6095770a2d8b7f6533d025d3e83315211bb8b9ee21b",
@@ -4764,7 +4765,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # 26 Dec 2026. Both references now use Site 8d3fb24f, the merge of Site #1059, which holds the Play records for the game files changed on 25 Dec (Slipstream, six opening screens, Powerhouse Arena). Computed over the edited caller.
 # 26 Dec 2026. Both references now use Site 734de4f5, the merge of Site #1062, which holds the Play records for the six lesson-side games changed in Lessons #1196 (labels at 11px on phones). Computed over the edited caller.
 # 26 Dec 2026. Both references now use Site f293c957, the merge of Site #1064, which holds the Play records for the three lesson-side games in this change and the two data-file rows for Lessons #1200. Computed over the edited caller.
-    "lessons": "6940bd40773389884bb479c7f3a7e44d4f55fa935c94380752012c6db6c16aa6",
+    "lessons": "9845b348fd510a384aaff45da77e5f4ee7fc61da5ea0ea00f96e263d3c6ebaed",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
