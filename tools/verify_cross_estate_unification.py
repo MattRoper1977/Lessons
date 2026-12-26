@@ -4756,8 +4756,8 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # 24 Dec 2026. Both references now use Site fee679bd for the Spring Science tools. Computed over the edited caller.
 # Site #1040 includes the Slipstream GP briefing fix and the reviewed Science releases.
 # Site #1042 includes the reviewed class-list publication and eight Play menu updates.
-# 25 Dec 2026. Both references now use Site b5088bfc, the merge of Site #1046 (classroom board widths and the main sitemap true-up). Computed over the edited caller.
-    "lessons": "a6b81934318a8e456e57da85c77a6bf963a5b93e2f3ae8f347f699788792aa93",
+# 26 Dec 2026. Both references now use Site 8d3fb24f, the merge of Site #1059, which holds the Play records for the game files changed on 25 Dec (Slipstream, six opening screens, Powerhouse Arena). Computed over the edited caller.
+    "lessons": "2610aa8f29cb589edc62b960eade3815580329676a02c3e35853749f75410e4f",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
