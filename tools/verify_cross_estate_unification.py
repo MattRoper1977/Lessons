@@ -224,7 +224,8 @@ CATALOGUE_PINS = {
         # rebuild at builder 8d8602b8 from Lessons 455295ad and the live page measured the same hour. The pages moved with #976
         # (public words on the hubs), first published by flight 98 (#984, d8467791) under Site #846; live-proof had been red on
         # every Lessons push since. Digest taken from the edited file, never typed.
-        "tools/sw2/check_tokens_inert.cjs": "2e2e3b51fe6f908076f4c43ebff0b4a4387b77cb87ff05a6a710c474a4b302f7",
+        # Site #1068 changed the Lessons hub wording. Use the newly admitted bytes verified by the live run.
+        "tools/sw2/check_tokens_inert.cjs": "cd63563cf34ed8b7067c8d2f7c27fb173abd0371a838d5df413eaf57fa0e772d",
         # RECONCILE 2026-11-24 (ruling thread 24 Nov): lesson-order.json rebuilt by tools/catalogue/build_lesson_order.py; five
         # stale sourceSha256 values left by b072c487 (#854) now equal their pages. Digest taken from the rebuilt file, never typed.
         "assets/catalogue/lesson-order.json": "c57762fb1c9ead55f419ae28406d9a6f35dcc553677af75555c53d0eda1008e9",
