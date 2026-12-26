@@ -186,7 +186,7 @@ body.calm *,body.calm *::before,body.calm *::after{animation:none!important;tran
   </div>
   <div class="roundGrid" id="roundGrid"></div>
 
-  <div class="fairNote"><strong>⚖️ How it stays fair:</strong> 🧠 Quiz rounds — Closest Wins is pure guessing, and Kids' Turf / Staff's Turf are a <strong>linked pair</strong> so neither side stacks their advantage. 🎭 Challenge rounds have no right answers — same prompt, same time, presenter has final say. 🤝 Both button pays everyone when it's too close to call. A dead heat at the end can finish as <strong>Honours Shared</strong> — or sudden death, your choice. Minimum <strong>30 minutes</strong> of rounds to start.</div>
+  <div class="fairNote"><strong>⚖️ Fair by design:</strong> quiz rounds balance what each side knows, challenge rounds have no right answers, and the presenter has the final say. Pick at least <strong>30 minutes</strong> of rounds to start.<details style="margin-top:6px"><summary style="cursor:pointer;min-height:44px;line-height:44px"><strong>⚖️ How it stays fair</strong></summary>🧠 Quiz rounds — Closest Wins is pure guessing, and Kids' Turf / Staff's Turf are a <strong>linked pair</strong> so neither side stacks their advantage. 🎭 Challenge rounds have no right answers — same prompt, same time, presenter has final say. 🤝 Both button pays everyone when it's too close to call. A dead heat at the end can finish as <strong>Honours Shared</strong> — or sudden death, your choice. Minimum <strong>30 minutes</strong> of rounds to start.</details></div>
 
   <div class="setupBar">
     <button class="ghostBtn" id="calmBtnSetup">😌 Calm Mode: OFF</button>
@@ -357,10 +357,10 @@ function buildPicker(){ const grid=$("roundGrid"); grid.innerHTML="";
  ROUNDS.forEach(r=>{ const b=document.createElement("button");
   b.className="roundPick"+(picked.has(r.id)?" sel":""); b.type="button";
   b.setAttribute("aria-pressed",picked.has(r.id));
-  const ptsTxt=r.stakes?("⬆ rising 2–6 pts · "+r.qs.length+" Qs"):(r.qs.length+(r.type==="challenge"?" challenges":" Qs")+" · 1 pt each");
-  const catTxt=r.type==="challenge"?"🎭 challenge":r.type==="sketch"?"🎨 drawing":"🧠 quiz";
+  const ptsTxt=r.stakes?" · rising points":"";
+  const catTxt=r.type==="challenge"?"🎭 Challenge":r.type==="sketch"?"🎨 Drawing":"🧠 Quiz";
   const linkTxt=LINKED.includes(r.id)?" · ⚖ linked pair":"";
-  b.innerHTML='<span class="tick">✅</span><div class="rp-emoji">'+r.emoji+'</div><div class="rp-name">'+r.name+'</div><div class="rp-desc">'+r.desc+'</div><div class="rp-meta">'+catTxt+' · '+ptsTxt+' · ≈'+r.mins+' min'+linkTxt+'</div>';
+  b.innerHTML='<span class="tick">✅</span><div class="rp-emoji">'+r.emoji+'</div><div class="rp-name">'+r.name+'</div><div class="rp-desc">'+r.desc+'</div><div class="rp-meta">'+catTxt+ptsTxt+' · about '+r.mins+' min'+linkTxt+'</div>';
   b.addEventListener("click",()=>{ const on=!picked.has(r.id);
    const targets=LINKED.includes(r.id)?LINKED:[r.id];
    targets.forEach(id=>{on?picked.add(id):picked.delete(id)});
