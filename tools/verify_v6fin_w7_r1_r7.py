@@ -219,16 +219,25 @@ def reviewed_classroom_changes(text: str, rule: str) -> str:
             "  var selector=document.getElementById('pname');\n  for(var n=1;n<=40;n++) selector.add(new Option('Pupil '+n,'P'+n));\n  var savedName=localStorage.getItem(KEY_NAME)||'';\n  if(savedName){ document.getElementById('pname').value=savedName; onName(); }\n",
             1, "R7 optional pupil number and separate teacher controls",
         )
-        # The two phone rules must match the reviewed CSS exactly. Keep the
+        # The layout rules must match the reviewed CSS exactly. Keep the
         # entire original page and all other repairs subject to byte comparison.
         anchor = '.hero-arrow-ph .a-text{font-size:.65rem;letter-spacing:1px;font-weight:900;color:var(--lo-border);margin-top:-2px;text-align:center}'
-        phone_label = (
+        pupil_label = (
             '@media screen and (max-width:900px),screen and (max-height:500px){.hero-arrow-ph .a-text{font-size:max(.75rem,12px)}'
             '}'
         )
-        text = replace_exact(text, anchor, anchor + phone_label, 1, "R7 phone label")
+        text = replace_exact(text, anchor, anchor + pupil_label, 1, "R7 pupil label")
         anchor = 'body.bg-blu #netbadge{background:#e3f0fb !important}'
-        phone_layout = (
+        pupil_layout = (
+            '@media screen and (min-width:901px) and (min-height:501px){body{display:flex;flex-direction:column;height:100vh;height:100dvh;padding-bottom:110px}'
+            'body>#mbmhud-pill{left:auto;right:14px;transform:none}'
+            'body>#mbm-lesson-tools{flex:none;padding-inline:196px 116px;justify-content:space-between}'
+            'body>#mbm-lesson-tools #mbmhud-home{max-width:max(44px,50vw - 360px)!important}'
+            '.slide-container{flex:1 1 auto;min-height:0;padding-top:59px}'
+            'body>#mbm-lesson-tools~.slide-container{padding-top:0}'
+            '.slide-container>.slide{height:100%;padding-block:18px}'
+            '.pscreen>*{flex-shrink:0}'
+            '}'
             '@media screen and (max-width:900px),screen and (max-height:500px){body{display:grid;height:100vh;height:100dvh;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:auto auto auto minmax(0,1fr) auto auto;align-items:center;row-gap:4px;padding:4px 0}'
             'body>#mbm-lesson-tools{grid-area:1/1/2/-1;justify-content:space-between}'
             'body>#mbmhud-back,body>#mbmhud-home,body>#mbmhud-pill,#bgpick,#mclock,#namebadge,#treview,#pprog,#netbadge,#pnav{position:static;transform:none;max-width:100%;justify-self:center}'
@@ -253,7 +262,7 @@ def reviewed_classroom_changes(text: str, rule: str) -> str:
             '#pnav button{min-width:0;min-height:44px;width:min(47%,220px);padding:5px}'
             '}'
         )
-        text = replace_exact(text, anchor, anchor + phone_layout, 1, "R7 phone layout")
+        text = replace_exact(text, anchor, anchor + pupil_layout, 1, "R7 pupil layout")
     return text
 
 
@@ -477,7 +486,7 @@ def main() -> int:
                 "canonicalRegionSha256": sha256(region),
                 "authoredDelta": "splash only" if rule not in {"R2", "R7"} else (
                     "splash + viewport + external-font removal/fallback" if rule == "R2" else
-                    "splash + viewport + deferred optional classroom discovery + privacy controls + phone CSS"
+                    "splash + viewport + deferred optional classroom discovery + privacy controls + responsive CSS"
                 ),
             }
         )
