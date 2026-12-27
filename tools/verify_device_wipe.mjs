@@ -132,7 +132,7 @@ async function main() {
   const specs = [
     {
       id: 'qualification-evidence-binder',
-      route: '/Life_Skills/Life_Skills_Personal_Effectiveness/Evidence_Binder_Personal_Effectiveness_v7.html',
+      route: '/Life_Skills/Personal_Effectiveness/Evidence_Binder_Personal_Effectiveness_v7.html',
       ls: { evbinder_peq_legacy: '1' },
       ss: { evbinder_peq_session: '1' },
       idb: 'evbinderPEQ',

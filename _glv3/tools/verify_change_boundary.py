@@ -1344,7 +1344,7 @@ _LIMB_BASE_ENTRIES = {}
 # the file still lived at its old path, resolves through the map. The map is bound by its digest: a
 # map whose bytes differ is refused, never read. It admits nothing: a moved file whose bytes changed
 # is a modification of its new path and goes through every route below like any other.
-RENAME_MAP = ('tools/catalogue/M1_RENAME_MAP.json', 'ad32acf80bdb6d75a9f3ae4aa93a752f7c31fce3661e95ba9e2cfa8cbbb56f98')
+RENAME_MAP = ('tools/catalogue/M1_RENAME_MAP.json', '258de90827120383050a5f780756da695fef1ab36fa99fbb751abf92fe3b7a16')
 _RENAMES = {}
 
 
