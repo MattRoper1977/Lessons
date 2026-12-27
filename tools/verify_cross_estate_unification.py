@@ -224,7 +224,8 @@ CATALOGUE_PINS = {
         # rebuild at builder 8d8602b8 from Lessons 455295ad and the live page measured the same hour. The pages moved with #976
         # (public words on the hubs), first published by flight 98 (#984, d8467791) under Site #846; live-proof had been red on
         # every Lessons push since. Digest taken from the edited file, never typed.
-        "tools/sw2/check_tokens_inert.cjs": "2e2e3b51fe6f908076f4c43ebff0b4a4387b77cb87ff05a6a710c474a4b302f7",
+        # Site #1068 changed the Lessons hub wording. Use the newly admitted bytes verified by the live run.
+        "tools/sw2/check_tokens_inert.cjs": "cd63563cf34ed8b7067c8d2f7c27fb173abd0371a838d5df413eaf57fa0e772d",
         # RECONCILE 2026-11-24 (ruling thread 24 Nov): lesson-order.json rebuilt by tools/catalogue/build_lesson_order.py; five
         # stale sourceSha256 values left by b072c487 (#854) now equal their pages. Digest taken from the rebuilt file, never typed.
         "assets/catalogue/lesson-order.json": "c57762fb1c9ead55f419ae28406d9a6f35dcc553677af75555c53d0eda1008e9",
@@ -4765,7 +4766,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # 26 Dec 2026. Both references now use Site 8d3fb24f, the merge of Site #1059, which holds the Play records for the game files changed on 25 Dec (Slipstream, six opening screens, Powerhouse Arena). Computed over the edited caller.
 # 26 Dec 2026. Both references now use Site 734de4f5, the merge of Site #1062, which holds the Play records for the six lesson-side games changed in Lessons #1196 (labels at 11px on phones). Computed over the edited caller.
 # 26 Dec 2026. Both references now use Site f293c957, the merge of Site #1064, which holds the Play records for the three lesson-side games in this change and the two data-file rows for Lessons #1200. Computed over the edited caller.
-    "lessons": "9845b348fd510a384aaff45da77e5f4ee7fc61da5ea0ea00f96e263d3c6ebaed",
+    "lessons": "3e113f093d1c3468008fcd3c5ef38a9bc9b1e332cca70b9427f8a55b40ae8823",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
@@ -4777,7 +4778,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # Re-cut 2026-11-01 (Merge Letters A1-A6, LD28 standing step): the Apps repository moves its own publisher pin cfc92e84 -> e25aa76a,
 # the squash merge of Site #533. Digest derived with sha256 over the edited file, never transcribed.
 # Re-cut 2026-11-14: the Apps repository moves its own publisher pin e25aa76a -> 2f12d3cf, the merge of Site #642. Digest derived with sha256 over the edited file, never transcribed.
-    "apps": "cf064b38e2340b6ef215b030cee189c0a7ae8c1a893be8a49ef7aa2484c8ae2b"
+    "apps": "06fd6cc65bec0c2522f9ba96e484d9f88b34dc2b70f26d274640576b72e8fb80"
 }
 PUBLICATION_GATE_WORKFLOW_PATH = ".github/workflows/mbm-cross-estate-unification.yml"
 
