@@ -870,7 +870,7 @@ CATALOGUE_PINS = {
         "LundyLoop/2_leadership/policy_alignment_matrix.html": "0c3028e51fdad33b163abd906536fef43c29111d42816feffc2fa21ab600c71c",
         "LundyLoop/2_leadership/qa_coaching_sheet.html": "a86b54bacac3c4d5984d5c6750d2e488d5e2b713caa9a86729bcf2c53482901f",
         "LundyLoop/3_subject_guides/art.html": "9de2ed9bc34e0886636f17a9c3df0c4c4b97dbcf3c4f945d688818b7fab2a9a5",
-        "LundyLoop/3_subject_guides/asdan_pfa_assessment_companion.html": "0e61daa76ae0e665ec74db72bee3b1da0ea49c080f555b21d4677ec0f4924225",
+        "LundyLoop/3_subject_guides/asdan_pfa_assessment_companion.html": "63425a213462ea2332140d4b7eaa373829069e7b95d777019d1cde63582af0d2",
         "LundyLoop/3_subject_guides/d_t_and_food.html": "22731c5fdb9e564b766a299541591fbdc774696d1ba9879ad3b21866325238e2",
         "LundyLoop/3_subject_guides/english.html": "6caaa7e80b9c842aa07e17b81b55ab359c855de3eef1588676a8f1644a376cfd",
         "LundyLoop/3_subject_guides/humanities.html": "e5ce252ac77bccff682c3fab672fcb2ab2f022586b2c02e1b189c295b8f64849",
@@ -4416,7 +4416,12 @@ CATALOGUE_PINS = {
         # Life Skills pupil voice folder rename (27 Dec 2026): the moved pages whose bytes change, links to siblings that take a new
         # file name; digests taken from the files, never typed.
         "Life_Skills_Pupil_Voice_Loop/START_HERE.html": "ad4d49cdc66d6f6a8525ad87fb89c43dad3e51e1f5e9bfba4fd481c7db0b5816",
-        "Life_Skills_Pupil_Voice_Loop/specimens/START_HERE.html": "4f04e46686d0e7c66987e878d46b6aba2c2bf4a6f1ebab75560ed9a8a9938934",
+        "Life_Skills_Pupil_Voice_Loop/specimens/START_HERE.html": "89b447762f13c4cba3fc732f4779507a5306600b55576136f72a89b6f19524ca",
+        # Dead links to unpublished staff notes made plain text (27 Dec 2026): three more specimen pages. The specimens start
+        # page and the companion guide are re-pinned in place for the same change.
+        "Life_Skills_Pupil_Voice_Loop/specimens/BUILD_FW_W5_overlay.html": "3f9cf918ef108261ee971b932590175dbf26c94e4d0960ecb8274b51542c290c",
+        "Life_Skills_Pupil_Voice_Loop/specimens/GROW_GCOMM_W2_overlay.html": "8d12ea73659a6c12e5bb8eb74ff1640797b9c219be3fcd963fe2c3f7731c7473",
+        "Life_Skills_Pupil_Voice_Loop/specimens/LAUNCH_Personal_Effectiveness_W5_overlay.html": "af8eda472ffa407b45687d4c6f1784f1e8161d75d092c9442faec2a29cb683d2",
     }
 }
 # END REVIEWED CATALOGUE PINS

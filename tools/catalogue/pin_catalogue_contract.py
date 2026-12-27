@@ -2723,6 +2723,13 @@ REVIEWED_PATHS += (
     'Life_Skills_Pupil_Voice_Loop/specimens/START_HERE.html',
 )
 
+# Dead links to unpublished staff notes made plain text (27 Dec 2026).
+REVIEWED_PATHS += (
+    'Life_Skills_Pupil_Voice_Loop/specimens/BUILD_FW_W5_overlay.html',
+    'Life_Skills_Pupil_Voice_Loop/specimens/GROW_GCOMM_W2_overlay.html',
+    'Life_Skills_Pupil_Voice_Loop/specimens/LAUNCH_Personal_Effectiveness_W5_overlay.html',
+)
+
 
 def row_digest(rows: list) -> str:
     return hashlib.sha256(json.dumps(rows, ensure_ascii=False, separators=(",", ":")).encode("utf-8")).hexdigest()
