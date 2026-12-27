@@ -2712,6 +2712,11 @@ REVIEWED_PATHS += (
     'chemistry/Lesson1_Indicators-1.html',
 )
 
+# Pupil voice folder rename (26 Dec 2026): the one moved page whose bytes change, a link to a sibling's new name.
+REVIEWED_PATHS += (
+    'Humanities/Pupil_Voice_Loop_Humanities/START_HERE.html',
+)
+
 
 def row_digest(rows: list) -> str:
     return hashlib.sha256(json.dumps(rows, ensure_ascii=False, separators=(",", ":")).encode("utf-8")).hexdigest()
