@@ -335,7 +335,7 @@ CATALOGUE_PINS = {
         "Science/Grow/W8-W13_2026-27/SCI_G_W9_Turn_Earth_explain_the_sky_Classic.html": "178c695fe2dc166a80abfd26e41174e28ecfa39d4700db0870d7ee27bbffd6e8",
         "Science/Build/W8-W13_2026-27/SCI_B_W12_Give_a_rock_a_job_Classic.html": "509f38056bd09e903c70b0426ac55ab7ff73f7da10261a97eec11d49d7b27d1c",
         ".github/workflows/glv3-verify.yml": "fb7b79a8e5e0eb8b0834e7a6b0d3a11f332d7f85f1d1185e866c488947fe42a9",
-        "_glv3/tools/verify_change_boundary.py": "56180182d2a24dd3c92f75ac9e968990e46d015ac1d1a1ab6410a730c6f8c255",
+        "_glv3/tools/verify_change_boundary.py": "3656b603dab9e6767e18ec0065ef8772bfca0861280018955469d8d86f4ec909",
         "_glv3/tools/browser_verify.mjs": "737ad30f297e061407161743f017614179cc6c56f1c9a3904bbe7c98df38c888",
         "_glv3/tools/chip_gate.mjs": "6e5d07c0c4a4855442c09c4c6ae259acfbbe123c8bbb9e643eb21c980c562a67",
         "_glv3/tools/catalogue_membership.mjs": "4d7ab03e23ee0d3c3fc934f4f0a901afc61169754db099f4f5c24dd9cce058ec",
@@ -1401,7 +1401,7 @@ CATALOGUE_PINS = {
         "Science/Teaching_Packs/BUILD/lessons/W8A/BUILD_Science_Autumn1_W8A_Sugar_Evidence_Read_The_Label_Teacher.pdf": "8c9984c7683196b03a8acdf90764d7136f390f4fb0e28211077eb4184311f5a5",
         "tools/downloads/offline_pack_browser.cjs": "017782ecf949ee7c3030c4f872c2c532e0178ccb03cc39c8c636acf257623a95",
         "tools/downloads/prepare_pack_browser.py": "24446fbd47fa0a8b4de2ae1f79185206ecc042ccc72dfcdec8076c3bc38e9ada",
-        "tools/downloads/test_download_pack.py": "cd5ec2a980f5cd305f4e33d18d4297bd1e75f8b9674f55e10c6f4d37a466ce6e",
+        "tools/downloads/test_download_pack.py": "e92134b5766893b784f58b95c7239c404e1481b9a3363f57de3e3d37fb0f687c",
         "tools/science_teaching_packs/check_build_sugar_browser.cjs": "f0b3b44a025131f16d2085f26ca7a2d9d19e2dbb58a6d692d309a49f3d3a1f2c",
         "tools/science_teaching_packs/check_build_sugar_pdfs.py": "62f8d1d1989be600374fdae1dbda9c7ebf407711cfb572123a3f9c31c4442a03",
         "Science/Teaching_Packs/web-slides.html": "f31f09d03f5d8c417af1745b38309fa537afb8bb4c6a08f387db3349d9e1cba2",
@@ -4255,7 +4255,7 @@ CATALOGUE_PINS = {
         "docs/HC1_HEALTH_2026-09-06.md": "3d793b0126801f4777473e2e045014f6c868b6ac00c7e3feb8505cf4d2bf897d",
         "docs/HC3_GLITCH_HANDOFF_2026-09-06.md": "322ffdbfa3f454c20dfac1658dd54508db89ccd3ba1ffd8df084068a62e2e294",
         "docs/HC3_HEALTH_2026-09-06.md": "ef2246d5c8b84c86a0538b032a864f32ffb461b5029393b0964497e505a566de",
-        "tools/catalogue/M1_RENAME_MAP.json": "81318e0cfcd0c8100bf32b6590164489461d7133b49bfe1d90ff875dfc038025",
+        "tools/catalogue/M1_RENAME_MAP.json": "d02e61b63979c9af9ff52f343b8469fa38f9a65db6654f63484f922b7dabe8c6",
         "tools/hum/restamp_cover_routes.py": "5ddcb002e18eadce9005f46a3bb535f4f16edec257397809f2de71e3c1d694cd",
         "tools/humanities_resources/README.md": "9a48a821bdbc9b06dd5587e2406ddd57bd60a529adbb58c1ac8d10ddc0796f42",
         # r1262 (ruling 21 Dec 2026): the served lesson source records, their text run through the public
@@ -4861,7 +4861,8 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # Site #1081 (68b1ee37) supplies the reviewed publisher for Lessons #1207. Both references below are checked together.
 # Site #1082 (28a70cb0) supplies the reviewed publisher for Lessons #1208. Both references below are checked together.
 # 27 Dec 2026. Both references now use Site 55a41fe6, the merge of Site #1085, which holds the page records and forwards for the renamed BUILD alternative Life Skills folder. Computed over the edited caller.
-    "lessons": "ffd55430df67b1feec69fc00e4cf6ad01a075374e1ee9f61299fcb5f071a5ac4",
+# 27 Dec 2026. Both references now use Site 7d83c0ba, the merge of Site #1087, which holds the four science lab forwarding pages that keep a mission code. Computed over the edited caller.
+    "lessons": "25ceab5368409f18cae4553e50470cee76f76a30ed7001ea9a7816c975bbb717",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
@@ -5700,7 +5701,7 @@ FENCE_PATH = "_sx3/FENCE.json"
 # its digest (a map whose bytes differ is refused, never read) and admits nothing by itself. A
 # repository without the file (the Apps copy of this gate) has no moves to resolve.
 RENAME_MAP_PATH = "tools/catalogue/M1_RENAME_MAP.json"
-RENAME_MAP_SHA256 = "81318e0cfcd0c8100bf32b6590164489461d7133b49bfe1d90ff875dfc038025"
+RENAME_MAP_SHA256 = "d02e61b63979c9af9ff52f343b8469fa38f9a65db6654f63484f922b7dabe8c6"
 
 
 def rename_map(root: Path) -> dict[str, str]:
