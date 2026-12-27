@@ -2314,7 +2314,7 @@ REVIEWED_PATHS += (
     'LundyLoop/2_leadership/policy_alignment_matrix.html',
     'LundyLoop/2_leadership/qa_coaching_sheet.html',
     'LundyLoop/3_subject_guides/art.html',
-    'LundyLoop/3_subject_guides/asdan_pfa_assessment_companion.html',
+    'LundyLoop/3_subject_guides/pfa_assessment_companion.html',
     'LundyLoop/3_subject_guides/d_t_and_food.html',
     'LundyLoop/3_subject_guides/english.html',
     'LundyLoop/3_subject_guides/humanities.html',
@@ -2715,6 +2715,19 @@ REVIEWED_PATHS += (
 # Pupil voice folder rename (26 Dec 2026): the one moved page whose bytes change, a link to a sibling's new name.
 REVIEWED_PATHS += (
     'Humanities/Pupil_Voice_Loop_Humanities/START_HERE.html',
+)
+
+# Life Skills pupil voice folder rename (27 Dec 2026): the moved pages whose bytes change, links to siblings' new names.
+REVIEWED_PATHS += (
+    'Life_Skills_Pupil_Voice_Loop/START_HERE.html',
+    'Life_Skills_Pupil_Voice_Loop/specimens/START_HERE.html',
+)
+
+# Dead links to unpublished staff notes made plain text (27 Dec 2026).
+REVIEWED_PATHS += (
+    'Life_Skills_Pupil_Voice_Loop/specimens/BUILD_FW_W5_overlay.html',
+    'Life_Skills_Pupil_Voice_Loop/specimens/GROW_GCOMM_W2_overlay.html',
+    'Life_Skills_Pupil_Voice_Loop/specimens/LAUNCH_Personal_Effectiveness_W5_overlay.html',
 )
 
 
