@@ -4860,7 +4860,8 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # 27 Dec 2026. Both references now use Site c240541e, the merge of Site #1080, which holds the page records and forwards for the renamed GROW and LAUNCH alternative Life Skills folders. Computed over the edited caller.
 # Site #1081 (68b1ee37) supplies the reviewed publisher for Lessons #1207. Both references below are checked together.
 # Site #1082 (28a70cb0) supplies the reviewed publisher for Lessons #1208. Both references below are checked together.
-    "lessons": "46525b6987fe8d191f000fbd361871c6cf5fe401388b4d98f0b3e58c0692fb91",
+# 27 Dec 2026. Both references now use Site 55a41fe6, the merge of Site #1085, which holds the page records and forwards for the renamed BUILD alternative Life Skills folder. Computed over the edited caller.
+    "lessons": "ffd55430df67b1feec69fc00e4cf6ad01a075374e1ee9f61299fcb5f071a5ac4",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
