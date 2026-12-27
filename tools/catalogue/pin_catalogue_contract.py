@@ -2717,6 +2717,12 @@ REVIEWED_PATHS += (
     'Humanities/Pupil_Voice_Loop_Humanities/START_HERE.html',
 )
 
+# Life Skills pupil voice folder rename (27 Dec 2026): the moved pages whose bytes change, links to siblings' new names.
+REVIEWED_PATHS += (
+    'Life_Skills_Pupil_Voice_Loop/START_HERE.html',
+    'Life_Skills_Pupil_Voice_Loop/specimens/START_HERE.html',
+)
+
 
 def row_digest(rows: list) -> str:
     return hashlib.sha256(json.dumps(rows, ensure_ascii=False, separators=(",", ":")).encode("utf-8")).hexdigest()
