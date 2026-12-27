@@ -18,7 +18,8 @@ GATE = "tools/verify_cross_estate_unification.py"
 # Re-cut 2026-12-19 (ruling thread, names cleanup): the 3 "Planning" rows removed with the retired Planning/ folder; the other 752 rows unchanged and in order (755 rows, digest 15150552 before).
 ORIGINAL_ROW_COUNT = 752   # ruling qp-2 (A-wide, os-4, 11 Oct 2026): 734 + the 21 reviewed catalogue rows the A19/A24 refresh interleaves
 # Re-cut 27 Dec 2026 (ruling thread, names in web addresses): the same 752 rows with the file path of the 50 moved GROW and LAUNCH Life Skills rows following the rename map; no title, id or order changed. Previous digest be4de285.
-ORIGINAL_ROWS_SHA256 = "57a5735189a81741cdeac657c3f1e1f75e0b05d7f9e1de879da859e5222b5e33"  # M1 (vr, vt, vt add.1, vu): re-cut below for the same 755 rows with the folder paths renamed and the archive downloads re-pinned; every difference is the rename map (790209ca before)  # Re-cut 2026-11-08 (ruling thread, label rule): the same 755 rows with the place word removed from subject, family, title and desc values; no row added, removed or reordered.
+# Re-cut 27 Dec 2026 (ruling thread, names in web addresses): the same 752 rows with the file path of the 17 moved rows of the older Life Skills folder group following the rename map; no title, id or order changed. Previous digest 57a57351.
+ORIGINAL_ROWS_SHA256 = "a9c89dde08bfa62b16d0526649aeff72d958693e8ef37ee4e1da3e4f2e797d25"  # M1 (vr, vt, vt add.1, vu): re-cut below for the same 755 rows with the folder paths renamed and the archive downloads re-pinned; every difference is the rename map (790209ca before)  # Re-cut 2026-11-08 (ruling thread, label rule): the same 755 rows with the place word removed from subject, family, title and desc values; no row added, removed or reordered.
 SHELF_ROWS = [{'subject': 'Science',
   'title': 'Science · browse by pathway, term and teaching version',
   'file': 'Science/index.html',
@@ -2265,13 +2266,13 @@ REVIEWED_PATHS += (
 # ORDER HUM-T landing — transplanted decks, admitted per batch
 # PF-4 (rulings bn, br, by; rebuilt under ruling fn): the Consent case-study page, part 1, uses "the TA" and "Pupil A" to "Pupil C"
 REVIEWED_PATHS += (
-    'ASDAN/Consent_Aimee_La.html',
+    'Life_Skills/Consent_Aimee_La.html',
 )
 
 # ORDER HUM-T landing — transplanted decks, admitted per batch
 # PF-4 (rulings bn, br, by; rebuilt under ruling fn): the Consent case-study page, part 2, uses "the TA" and "Pupil A" to "Pupil C"
 REVIEWED_PATHS += (
-    'ASDAN/Consent_Aimee_P2.html',
+    'Life_Skills/Consent_Aimee_P2.html',
 )
 
 # ORDER HUM-T landing — transplanted decks, admitted per batch
@@ -2791,6 +2792,12 @@ REVIEWED_PATHS += (
     '_glv3/tools/deploy.py',
     '_glv3/tools/finalize_filename_references.py',
     '_passpq/tools/v3_tier_gate.py',
+)
+
+# Older Life Skills folder rename (27 Dec 2026): one page and one check that open a moved page by name.
+REVIEWED_PATHS += (
+    '5_6 Local Choice/Trekkers_Trail_Runner (2).html',
+    'tools/verify_device_wipe.mjs',
 )
 
 
