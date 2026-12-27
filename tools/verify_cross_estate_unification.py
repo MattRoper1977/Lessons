@@ -4179,7 +4179,7 @@ CATALOGUE_PINS = {
         "Games/Match_Director.html": "f71342110ce1ffbaea94c6020aed7055b67c3743cc12d9afa0cda6809d72b86e",
         "Games/Cup_Showdown.html": "9cdbb278e704ff19ce33547d4c3bfcd4c0d76b69909c4265250c569d3e23ed52",
         "Games/Block_Builder.html": "e87f484e5ec8d7cd70b101f175deb7d2a8d7f51b5017e99ff59214a2ed7a0327",
-        "5_6 Local Choice/index.html": "2b2497a72bf22341934c1d169cbe69b6af51b22059b101115c88dcfa6951a75c",
+        "5_6 Local Choice/index.html": "dd1161b4a60391d10db72456ec61756f5339a0cd89da5ef86c0608dceaacbf8e",
         "tools/verify_games_offline_runtime.mjs": "0a728df9507068bb93ca4e0fccf7ac481b317e8f6ea67ee4216b3ca501349cb6",
         "tools/verify_playable.mjs": "92be84f1cae169a53a688c6322e02202d226b2f1c6c6661cf24c8549fed95f9e",
         # PUBLIC WORDS SWEEP A2 (24 Nov 2026, Lessons #951, ruling thread 24 Nov): 53 published pages that were never pinned
