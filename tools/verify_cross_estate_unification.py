@@ -4175,8 +4175,8 @@ CATALOGUE_PINS = {
         "Games/WorldCup_v3_MatchDirector.html": "8a35d72c00b255d309b034533c33356a8bcf9f1c51d6cbe17672f080edb3c528",
         "Games/WorldCup_v5_Showdown.html": "f4ab26c52e9c831b3fad8c4927c3ea7821e5dcd5a6e8438dcb020f25797d6159",
         "Games/voxelcraft.html": "2146cd3b20da15d007978c99d9a04138d003fec6ad06f893016e17ae27658941",
-        "Games/Match_Director.html": "14eea60f9c5cd6e2fd7c44e0596abd2458e8bb59ccc857221a6e10bb0dc82250",
-        "Games/Cup_Showdown.html": "2249df611b9d84c039bce6190aab7ad6ba4ed74a97c14075e948039f87d410ff",
+        "Games/Match_Director.html": "f71342110ce1ffbaea94c6020aed7055b67c3743cc12d9afa0cda6809d72b86e",
+        "Games/Cup_Showdown.html": "9cdbb278e704ff19ce33547d4c3bfcd4c0d76b69909c4265250c569d3e23ed52",
         "Games/Block_Builder.html": "e87f484e5ec8d7cd70b101f175deb7d2a8d7f51b5017e99ff59214a2ed7a0327",
         "5_6 Local Choice/index.html": "5fd8687fe8f818e28405120b1e633bfaedfa6c2a3652a1238dbaa42def833c00",
         "tools/verify_games_offline_runtime.mjs": "0a728df9507068bb93ca4e0fccf7ac481b317e8f6ea67ee4216b3ca501349cb6",
@@ -4352,7 +4352,7 @@ CATALOGUE_PINS = {
         # Play, 24 Dec 2026. Exact game revisions, classroom controls and preservation checks.
         "5 Intervention 10/Lesson_VIR_Pupil_App.html": "82fe03486d36b2e169422d632fd96ed96ae4e5566e958c8a2f3a2471ce122dc7",
         "Games/Globe_Snake (1).html": "332e791b9947029b41661fd384f9d0e271f39e53597384ae85bf5924923bdb7f",
-        "Games/Grapple.html": "90f5cdb7c4e6d4238032af6dfb7408abb5ccfc07b92a7800c4e2df0aece77bff",
+        "Games/Grapple.html": "77fca5393befb7fc5256b8e57589fd366501bfe29ae6316409169bbe8f3f4ad0",
         "Games/Grid_Chase.html": "dbf7586545b970e4fa7f2863b46879e42eb0208e039016d8e07ca0767d6c37a6",
         "Games/Hold_the_Mark.html": "76c7af5b651df0bb86b55cdcf34da53414c102a95e7ee3cf2b63c61216cde517",
         "Games/Neon_Snake_Overdrive.html": "c64876fe24be43bf5454800a098fd9ee308783f9a422a7415b1857aea78fe7b3",
@@ -4369,8 +4369,8 @@ CATALOGUE_PINS = {
         "Games/Charcoal.html": "b627ff013a9b75dd000a68d621fde7ba831b74eee1318869312c63146e4df364",
         "Games/Glitch_Clash.html": "a28e7d18881eedb76358d56da7aee3c7b6380f92913701833efb4293d249b296",
         "Games/KidsVsStaff_Showdown (3).html": "16b07193480a824e66e79d73bc9c57ff6bbb06f63ae575208bc9daaa05e70d29",
-        "Games/Lumins.html": "0e0a8dd6bb9742cbd4bd73ce725c59d5beae6ea12c079fc23947df0bbd87c5f9",
-        "Games/Marble.html": "da70ae161fccfa752dc9ab568250186bc5f05fdee56b3473406a605112717ba3",
+        "Games/Lumins.html": "9427ed58ad405d41e41e238f344300c97fff5ff151e480623c2c1131825b9056",
+        "Games/Marble.html": "ad1abd2541385d6c8aa827c21c982bdbb4299b4214bb986c98af4206266ddc3d",
         "Games/Neon_Garden.html": "508725729be947d36b34c9087cc2bef49dbf9bc7b56e1a5c9bb251d7777c42fa",
         "Games/Neon_Siege.html": "392fe3e4c5fd77c2b7e5376dc41b6590273d1b4fd5127fce79a042f8f69fb89e",
         "Games/Orbital.html": "9dca8b4edbad61bc5786795b0529e0b3208d4b49b7bb7d09f099f960c59ae629",
@@ -4378,7 +4378,7 @@ CATALOGUE_PINS = {
         "Games/Slipstream.html": "d19aa5eea422e0929f2a871a9fe6685aea31be783b734cc6cb592f669da69eaf",
         "Games/Slipstream_GP.html": "30278ed2e338c516b8e0f09bc1efc52bce0eabfd9791f06b14a4d2ed4723dace",
         "Games/The_Last_Lighthouse_v1_1_The_Archipelago_Update_FINAL.html": "3aa3432602224a6c61e753734b9894e3bbd1d66b5568c6e8d268f93b153064a5",
-        "Games/Vortex.html": "b05fc11fefd18b86f27689d1e662ea3b3b4f0ceba927f13b4725707e0fde3378",
+        "Games/Vortex.html": "f0ec8e4d3e1062f2966c4205e58b0dd399c01b62ba47c56047d3856b55e82ac0",
         "Games/Wrecking_Crew.html": "51120e15df65b6cf65b6270a0fafb3cbe7f610e8fff71366a7941521bc24763c",
         ".github/workflows/lesson-source-records.yml": "3e5ebd9c9d7b3b9d7ee8df302316c11621a2274a59b9f2ad2bcb0994ed8279a4",
         "2 Physics 10/Waves/L4a_Wave_Anatomy.html": "6da613439145fb43c2c91b9a30cc605d0776d66d7c8e6c100d78f0811aba7914",
@@ -4769,7 +4769,8 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # 26 Dec 2026. Both references now use Site 8d3fb24f, the merge of Site #1059, which holds the Play records for the game files changed on 25 Dec (Slipstream, six opening screens, Powerhouse Arena). Computed over the edited caller.
 # 26 Dec 2026. Both references now use Site 734de4f5, the merge of Site #1062, which holds the Play records for the six lesson-side games changed in Lessons #1196 (labels at 11px on phones). Computed over the edited caller.
 # 26 Dec 2026. Both references now use Site f293c957, the merge of Site #1064, which holds the Play records for the three lesson-side games in this change and the two data-file rows for Lessons #1200. Computed over the edited caller.
-    "lessons": "94b7f470084c9491832650730b9afb14dc2d3de8ac7fd40d05d7f2f6051bdad3",
+# 27 Dec 2026. Both references now use Site 724932cc, the merge of Site #1075, which holds the Play records for the six lesson-side games in this change. Computed over the edited caller.
+    "lessons": "1b39027c98db1e09902bb6e42d67eaf86b007276ac3e4a0f5b2215fc7623f08c",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
