@@ -103,7 +103,7 @@ MANIFEST_PINS = {
     # Ruled onto the pin 2026-08-12 (Ruling 3): the deck install is a
     # resources.json edit, and the blanket rule forbade it the same way it
     # once forbade studio adds. Same pattern, same tool, same commit rule.
-    "resources.json": "c939491e5104816c2bc696bbb9d15a77e0c7730166186ee1effd0bd373d28f4e"
+    "resources.json": "f952bf483b01716f638c69e0f73d757f51b1dda61b34e4914ad35ed87d42ef57"
 }
 PIN_COMMAND = "python3 tools/pin_manifests.py   (from either checkout — it writes both gate copies or neither)"
 
@@ -228,7 +228,7 @@ CATALOGUE_PINS = {
         "tools/sw2/check_tokens_inert.cjs": "cd63563cf34ed8b7067c8d2f7c27fb173abd0371a838d5df413eaf57fa0e772d",
         # RECONCILE 2026-11-24 (ruling thread 24 Nov): lesson-order.json rebuilt by tools/catalogue/build_lesson_order.py; five
         # stale sourceSha256 values left by b072c487 (#854) now equal their pages. Digest taken from the rebuilt file, never typed.
-        "assets/catalogue/lesson-order.json": "758a110a75275b9fa82bf56258ea1052cb5e925dbda09c79dda525b5933c39ba",
+        "assets/catalogue/lesson-order.json": "da440e856123c26d04e58b5943e06648ab82c71660b107e94246775f46416702",
         "tools/catalogue/build_lesson_order.py": "67358d5f5852f2085e3fda5baaa53328ddb176fe0bc7545b161172b79049ed14",
         "tools/ux2/hub_gates.mjs": "09c745010d98d88b3decc64cc28110387308662acde1feb136ec8a1854234a0d",
         "index.html": "b211e88512d4774e2f593af47f0d3c25a9e3c9222372b9536d235968b7091c85",
@@ -252,7 +252,7 @@ CATALOGUE_PINS = {
         "assets/catalogue/lesson-navigation.js": "42e579bbef3940c24ca4360319290820305a777330b8bff79152b2cb6aa077e3",
         "assets/catalogue/science-shelf.css": "b2b1eb328662d841add139ccfff107f985f17373f1ee82b8762475663097ab60",
         "assets/catalogue/science-shelf.js": "a59fe0c988a5de7d614afc6a36d7dacf14c6e3fa92c732740442e4914d00f356",
-        "assets/catalogue/terms-and-styles.json": "179b52739804dbb87c71fccf98662e03be80216675e3538415cf82617896889f",
+        "assets/catalogue/terms-and-styles.json": "fbea73d3a0d4adaf4843cf6a6fb27152e752c9c06b45b5b8cd27f4d2dd40ec10",
         "assets/catalogue/science-shelf.json": "6bfcac8579a72f8413e158b49460a8b853f284b8dc64bd4da4442c37e92edadf",
         "assets/catalogue/humanities-shelf.json": "a36ed2f937a9371bc7728924858e2854fedcdd17b3d8bdbc7647e2ec68ea229c",
         "tools/catalogue/build_catalogue.py": "249e82b795e0fa5f1eaeb7afd00883a963d63742b50b783fa88f808737ab230d",
@@ -335,7 +335,7 @@ CATALOGUE_PINS = {
         "Science/Grow/W8-W13_2026-27/SCI_G_W9_Turn_Earth_explain_the_sky_Classic.html": "178c695fe2dc166a80abfd26e41174e28ecfa39d4700db0870d7ee27bbffd6e8",
         "Science/Build/W8-W13_2026-27/SCI_B_W12_Give_a_rock_a_job_Classic.html": "509f38056bd09e903c70b0426ac55ab7ff73f7da10261a97eec11d49d7b27d1c",
         ".github/workflows/glv3-verify.yml": "fb7b79a8e5e0eb8b0834e7a6b0d3a11f332d7f85f1d1185e866c488947fe42a9",
-        "_glv3/tools/verify_change_boundary.py": "f182a5a5ee190ea982852946a145b7c0e03e7e86bd020dff27eab8b4c3270288",
+        "_glv3/tools/verify_change_boundary.py": "56180182d2a24dd3c92f75ac9e968990e46d015ac1d1a1ab6410a730c6f8c255",
         "_glv3/tools/browser_verify.mjs": "737ad30f297e061407161743f017614179cc6c56f1c9a3904bbe7c98df38c888",
         "_glv3/tools/chip_gate.mjs": "6e5d07c0c4a4855442c09c4c6ae259acfbbe123c8bbb9e643eb21c980c562a67",
         "_glv3/tools/catalogue_membership.mjs": "4d7ab03e23ee0d3c3fc934f4f0a901afc61169754db099f4f5c24dd9cce058ec",
@@ -349,7 +349,7 @@ CATALOGUE_PINS = {
         "tools/humanities_resources/resource.js": "ad40afed95490bfcce92dc062da46e1b27bcb96bdc80e37eabdfe02bf6ffc446",
         "tools/humanities_resources/RETIRED.json": "395c4f6151b8c471e6bac8cebab062d69a0c14dc00dac3179a3e763d684f603c",
         "tools/humanities_resources/check_print_content.py": "a0b4f78bfb8198485e1197403ad863b6f5718127802a3f16880885c79d5d3497",
-        "tools/catalogue/TERM_AND_STYLE_EVIDENCE.json": "c14f03dac59a9b0162cfa1186b3f04266e1533a36b887bd3ee874aa5f590613b",
+        "tools/catalogue/TERM_AND_STYLE_EVIDENCE.json": "5acb8a8930b3f2e9cfab92d7400259cc62e69b809d8599099515148561e21318",
         "tools/catalogue/TERM_REVIEW.json": "183145c016b8b6ee72c4b5a5cfb981de7614e9fb36de5fd293a65861efb6a16f",
         "tools/catalogue/SCIENCE_WEEK_BINDINGS.json": "9fa98ad78b0bd3c3f3ee15f88a7b2fd40eea810e6c9fb65ee93b3c5192888071",
         "primary/year5/science/autumn/forces/Lesson8_ExploreGravity.html": "20047720bf1d309055abdf232d341b6fd99b833631efa0bcbfb3dabed9671196",
@@ -1691,7 +1691,7 @@ CATALOGUE_PINS = {
         "BUILD_Estate_v3/Art/index.html": "4a415b437a73b2918034c66318ed4d4fbd7955d6a5342663278c3f12d0d9ae3c",
         "BUILD_Estate_v3/Art/manifest-v3.json": "5be2b169246563d3186e832df20edc076c2cbfccf0ccd99f824f9543b7c1db27",
         "BUILD_Estate_v3/Humanities/index.html": "c44ecaa8f371de403454c2b4145ddb5317186743ca202577f4d535990b57684d",
-        "BUILD_Estate_v3/index.html": "302893d70d13f5ed91521614e9bc5f156f3a1fa32a93c32fce0d3cb465de3d1f",
+        "BUILD_Estate_v3/index.html": "49c06f190b1f45565ab262620d10879a3dcbe84478ba946d2e385eee9d4f0276",
         "Humanities/BUILD_W14-W20_2026-27/BUILD_HUM_W12_A_celebration_in_order_Classic.html": "8e85ca0ef58f5e4ac79a9eabf60e7cabb279e55bce6b83d438ccd8762acce89c",
         "Humanities/BUILD_W14-W20_2026-27/BUILD_HUM_W14_A_fair_chance_to_join_in_Classic.html": "65f8c90881e0bc31d3e47e57800169513cdfcd06412c2f9a5ba9d37a1d26f866",
         "Humanities/GROW_W9-W14_2026-27/GROW_HUM_W12_Festival_lights_across_places_Classic.html": "cbf97b221c35052fc9fe060cabb49a5f46caae97d10a97a05b903fe1bcd9fe0a",
@@ -3952,37 +3952,37 @@ CATALOGUE_PINS = {
         "BUILD_Estate_v3/Art/BUILD_ART_W6_Resolve_the_Artwork.html": "5f37e23a7d589faa61ead44e6311234fbf767c219004652e49f8b6a7f66aa85d",
         "BUILD_Estate_v3/Art/BUILD_ART_W7_Curate_the_Showcase.html": "e2b469df7aed0e7bbcc05255bff8eff4cce5bf50ff93c9dd7913dba127dcaa79",
         "BUILD_Estate_v3/Art/BUILD_ART_W8_Share_Reflect_and_Close_the_Loop.html": "684307184a417654b84b52dd36386b8a3cea591db27e7f2e1e3fc074067f0ec0",
-        "BUILD_Estate_v3/BUILD_ASDAN/CAREERS_W1_My_Strengths.html": "a8af660c54cf06b896d8082908f713999796487874267d301b2169a20916530f",
-        "BUILD_Estate_v3/BUILD_ASDAN/CAREERS_W2_Jobs_in_My_Community.html": "99f96b1215743a8b25288e63053d3ccfe62eae16fded1c5809b5b2e145002bd1",
-        "BUILD_Estate_v3/BUILD_ASDAN/CAREERS_W3_Skills_Employers_Want.html": "b014ab4322250aa95d36866f4e387b24a1b34cd0f2d4477fe348155e89279eec",
-        "BUILD_Estate_v3/BUILD_ASDAN/CAREERS_W4_Routines_Reliability.html": "52675f9d55b194c3838c6aa162ddeaba7dc734da5ddd90c5a8287d982727cfbd",
-        "BUILD_Estate_v3/BUILD_ASDAN/CAREERS_W5_Applying_Myself.html": "f01864f270347f4e6b6a2436acd1dae4c7a4c5ef756ce172bdb1458c0bb5f6c1",
-        "BUILD_Estate_v3/BUILD_ASDAN/CAREERS_W6_What_Happens_After_Year_11.html": "df7bff5002732a9e9430f0619258d37d7289ba4d87d7e7a1b01e03bf43ac54a5",
-        "BUILD_Estate_v3/BUILD_ASDAN/CAREERS_W7_My_Career_Profile.html": "7fd31a039b46d667d11fcdf0766928ef242e05880a447e02f5feb1e04c904c1e",
-        "BUILD_Estate_v3/BUILD_ASDAN/COMM_W1_Choose_Our_Asset.html": "4d342cc528027cd1f609abf86d1f001333b8a41d0625294fdd6ae5c6fd88e0a5",
-        "BUILD_Estate_v3/BUILD_ASDAN/COMM_W2_The_Site_s_Need.html": "aa4835138e6e518434be034a7575b457ac53ee3eb9634ae8aa9685c06a2ec250",
-        "BUILD_Estate_v3/BUILD_ASDAN/COMM_W3_Our_Team_Roles.html": "942bc19afc6c9c3da8b6627bb08083605ed99f9b4bc3a1f7dca09cc3b6b80f63",
-        "BUILD_Estate_v3/BUILD_ASDAN/COMM_W4_Partner_Update.html": "f0270edc82117eb56863ce2ff9d712f209d05ee1991f324631c7dce573d10022",
-        "BUILD_Estate_v3/BUILD_ASDAN/COMM_W5_Plan_the_Handover.html": "b0d1655bac16d08c589d3181bc8d149e3c28f2aa842be86e358bc4bf971e26d3",
-        "BUILD_Estate_v3/BUILD_ASDAN/COMM_W6_The_Handover_Its_Benefit.html": "5ed12b57b3b7f74905dc0b4649c31e0c7f58e56396b47d7930aa4561efdb169c",
-        "BUILD_Estate_v3/BUILD_ASDAN/DUKE_W1_Choose_My_Challenges.html": "b4282bcd5f26950d031df8a0cc97ccca36693315dda0bd7edd9fd03c157b7238",
-        "BUILD_Estate_v3/BUILD_ASDAN/DUKE_W2_A_Kindness_Challenge.html": "842039c3f30da0e618d81f6e5117915023c8348935bc49e4788b5316962ba966",
-        "BUILD_Estate_v3/BUILD_ASDAN/DUKE_W3_An_Eco_Challenge.html": "3d808d368e9abcd097f591d9850ea0e5c35577a0fd18b7b70925a47afc943e4f",
-        "BUILD_Estate_v3/BUILD_ASDAN/DUKE_W4_An_Independence_Challenge.html": "c845f7b278164adbdfc1ab13bac4a8eede7ac219691d9f9d43b9854255665a1e",
-        "BUILD_Estate_v3/BUILD_ASDAN/DUKE_W5_Our_Social_Enterprise.html": "fd3f93ad7ae601c8e18f15472468627365ed4b98c2ab45878c23383a633114e0",
-        "BUILD_Estate_v3/BUILD_ASDAN/DUKE_W6_Pitch_Reflect.html": "109c5abc7e9fe67b02238e6351ad6fc1ef4bf6dc211f334d256b2164c2a40629",
-        "BUILD_Estate_v3/BUILD_ASDAN/FW_W1_Food_Groups.html": "fe0e7036d143b36437ad80fbfd78b364126e13c8d1ee43fee868ddeb05a6ab0f",
-        "BUILD_Estate_v3/BUILD_ASDAN/FW_W2_A_Balanced_Plate.html": "8a50cab2a310fea98c5b16707c5f8b7bd014f2cc1e004feba900fa860b0e6923",
-        "BUILD_Estate_v3/BUILD_ASDAN/FW_W3_Reading_Labels.html": "771768f1f48aae7144e6a452c7cb65f318f43b5108615de17514d1fb8e5de9b3",
-        "BUILD_Estate_v3/BUILD_ASDAN/FW_W4_Kitchen_Hygiene_Safety.html": "52f8b9e57b0ac237c085a3edcfc23efa51ecacf65d9f260bc38c3d2e4d84fc4e",
-        "BUILD_Estate_v3/BUILD_ASDAN/FW_W5_Prepare_a_Healthy_Snack.html": "2a253138706fdc3b19bdaf697d4a0dacc234e7421dfdc8fa3d24b7c4f2c4cb13",
-        "BUILD_Estate_v3/BUILD_ASDAN/FW_W6_Plan_a_Healthy_Meal.html": "8b4088dd96626775bb7701c53807d9f03ea0058f0f162aef7f675262f4391e4c",
-        "BUILD_Estate_v3/BUILD_ASDAN/LI_W1_Where_Money_Comes_From.html": "2d3f3cffa1ee563db2abcb2b607bcb6de205b0ecf9cff47d4b53ea0534399a88",
-        "BUILD_Estate_v3/BUILD_ASDAN/LI_W2_Notes_Coins.html": "51bb0e05037cee9e3d3511e897ae510f90eb462a024bab8222450fd14de7857a",
-        "BUILD_Estate_v3/BUILD_ASDAN/LI_W3_Needs_vs_Wants.html": "22813f546c3b35b7d4775767bd7c5a81569f0e5387a72df7b00df4c6c90b3fcc",
-        "BUILD_Estate_v3/BUILD_ASDAN/LI_W4_Everyday_Prices.html": "527e864b10b1df40d490191afee316c04fc5166e40b7b8c7e07312681f1808dc",
-        "BUILD_Estate_v3/BUILD_ASDAN/LI_W5_A_Simple_Budget.html": "cda8e89c8c0c65a0fc36d2871e65d08c4388933e388837ac9013c1bc5f258799",
-        "BUILD_Estate_v3/BUILD_ASDAN/LI_W6_Shopping_Change.html": "239416b1eb09279ea266a3314887d48e8b6d7f40e8f7d0d490ea4f94f8dc42fe",
+        "BUILD_Estate_v3/BUILD_Life_Skills/CAREERS_W1_My_Strengths.html": "325c07c13e11593ed1fa9c37615500037c464803a1633648c0131c8b2912b09f",
+        "BUILD_Estate_v3/BUILD_Life_Skills/CAREERS_W2_Jobs_in_My_Community.html": "6cac5ae8a31075e534855d526d713c985f4320adca184d77791b0958fcc5ec7a",
+        "BUILD_Estate_v3/BUILD_Life_Skills/CAREERS_W3_Skills_Employers_Want.html": "242571e5291c6f3978b556df4d44fad85f239d71c8378a36208a1be34c88c07c",
+        "BUILD_Estate_v3/BUILD_Life_Skills/CAREERS_W4_Routines_Reliability.html": "46a469a2957f642d7d13e9e2f3c7806f68098db6c871785481ffdc581c1c7b2f",
+        "BUILD_Estate_v3/BUILD_Life_Skills/CAREERS_W5_Applying_Myself.html": "f55e4b7b12edc6398d305eb7b61774e4c77b252ea45b70397cb569dcc68ce6d8",
+        "BUILD_Estate_v3/BUILD_Life_Skills/CAREERS_W6_What_Happens_After_Year_11.html": "b958111204e065a2fc3b93c212f64a0da7bb610b5d899b664176d3a2c752104a",
+        "BUILD_Estate_v3/BUILD_Life_Skills/CAREERS_W7_My_Career_Profile.html": "eb4b1a21953d706e5e0a0b1e7352620b82197c3e161e388e5b369175d73f0fba",
+        "BUILD_Estate_v3/BUILD_Life_Skills/COMM_W1_Choose_Our_Asset.html": "c9bdcc07fd3ca11032ac9a69a519a57db0c9d8174380c755820a8000c2a2bc1f",
+        "BUILD_Estate_v3/BUILD_Life_Skills/COMM_W2_The_Site_s_Need.html": "3af4c1a13c469bfbd0b55d6e007e0129792c3c7620199224ccbfcb5d8b4f5ae1",
+        "BUILD_Estate_v3/BUILD_Life_Skills/COMM_W3_Our_Team_Roles.html": "da77e8f0ccacd9d55a70c9b357cefe5c48b3477dfd6431a73168c47137f868ba",
+        "BUILD_Estate_v3/BUILD_Life_Skills/COMM_W4_Partner_Update.html": "852d028d33498343d6417ddda65f5b80604e3a7235013219fd95fba58c784ec8",
+        "BUILD_Estate_v3/BUILD_Life_Skills/COMM_W5_Plan_the_Handover.html": "530fc8cba46caa268f2221ac2665ca08059414a4a18426b2366286734f602934",
+        "BUILD_Estate_v3/BUILD_Life_Skills/COMM_W6_The_Handover_Its_Benefit.html": "ec28104e7baa84c86ef252d6711f74b4f4b8446a54931bcf27cc7632f81b0354",
+        "BUILD_Estate_v3/BUILD_Life_Skills/Challenge_W1_Choose_My_Challenges.html": "14eed52d18753f82d1f770b8f8f30642033df20e1de55761169b0bd205abd860",
+        "BUILD_Estate_v3/BUILD_Life_Skills/Challenge_W2_A_Kindness_Challenge.html": "55e3bbfb6cf523c5e424cf52fa7245bab23a34dbddfefdaad03c3568e2d5b13a",
+        "BUILD_Estate_v3/BUILD_Life_Skills/Challenge_W3_An_Eco_Challenge.html": "5c0e3fea4b006ab9f35cc722647c66a93545f9883ba3323f0c70004dca0c0d94",
+        "BUILD_Estate_v3/BUILD_Life_Skills/Challenge_W4_An_Independence_Challenge.html": "a50e32cdb168e287a73f41140d2d7667a2fcee0b399e9603a06f82f2b7d38b36",
+        "BUILD_Estate_v3/BUILD_Life_Skills/Challenge_W5_Our_Social_Enterprise.html": "dbe1f5592bcb629e3a287887256801692b91db27a313a07c4c825f1bdfa5f12f",
+        "BUILD_Estate_v3/BUILD_Life_Skills/Challenge_W6_Pitch_Reflect.html": "3288ac9931fde25c6c7a9b2c2375c254522d5f55602506993eb1ec5531516680",
+        "BUILD_Estate_v3/BUILD_Life_Skills/FW_W1_Food_Groups.html": "6a7a95a220131007104cf96c9fbb3b293dce466e04ecb6bb1b773776d1c74671",
+        "BUILD_Estate_v3/BUILD_Life_Skills/FW_W2_A_Balanced_Plate.html": "2225a71f3e4c74284cd286b0f668ca5fc8a90c88deff4b0b3f52eced37a4833d",
+        "BUILD_Estate_v3/BUILD_Life_Skills/FW_W3_Reading_Labels.html": "f8aeca1cd4ecbbfcb5f6046b8edbcc6f339f6b862d3cfb323318afd977c14f23",
+        "BUILD_Estate_v3/BUILD_Life_Skills/FW_W4_Kitchen_Hygiene_Safety.html": "9d113e1aab51fa1e7376ea2467f90598dccb8fcff31090a52ff2520e585df576",
+        "BUILD_Estate_v3/BUILD_Life_Skills/FW_W5_Prepare_a_Healthy_Snack.html": "b69e19bdbe8e84a9a4cc76e6e6dcd6c383811eb875ca2b277256bfd0450be0f2",
+        "BUILD_Estate_v3/BUILD_Life_Skills/FW_W6_Plan_a_Healthy_Meal.html": "eb34d4e1e6601579d77facca0363622ce77dfee00d9609d061382879b476950a",
+        "BUILD_Estate_v3/BUILD_Life_Skills/LI_W1_Where_Money_Comes_From.html": "0694757508a1f0dce41666bee01f5a54a24f52d75c4df53abd913228e7311650",
+        "BUILD_Estate_v3/BUILD_Life_Skills/LI_W2_Notes_Coins.html": "ae731b8e2de49f3682336c84cb068ab2d4e3751664f63045788a0bc06bff4dbe",
+        "BUILD_Estate_v3/BUILD_Life_Skills/LI_W3_Needs_vs_Wants.html": "a18a76c7d9238c5f7432f7958a24371f3659a1c4b038bbc9c99c335853bd2ec8",
+        "BUILD_Estate_v3/BUILD_Life_Skills/LI_W4_Everyday_Prices.html": "86f5c5c443f92f57fb83eaf3e9472373d0501d249ce37c9a3886686b2dfa3a21",
+        "BUILD_Estate_v3/BUILD_Life_Skills/LI_W5_A_Simple_Budget.html": "2fd81eea965940baf5dc1631978afbf70477e653aba744cef563d5dcb208725a",
+        "BUILD_Estate_v3/BUILD_Life_Skills/LI_W6_Shopping_Change.html": "282292180dcde78a6e1e26c9c9a2663149c86f2f4e9fe862c92625cb99e07438",
         "BUILD_Estate_v3/DT_Community_Upcycling/BUILD_DT_W1_The_Workshop_Audit.html": "89bb09f789c7f6b5847db969dbad23bcabc520160589c86e4edfc2b108d523c9",
         "BUILD_Estate_v3/DT_Community_Upcycling/BUILD_DT_W2_The_Blueprint.html": "b7e95a0ba1980cab8c2a5013e00f11ab6c1eb62308c9ebf1f9c26ebe0d7beb20",
         "BUILD_Estate_v3/DT_Community_Upcycling/BUILD_DT_W3_The_Core_Cut.html": "715b7e2a520f19661be427dea0c6aaca8307cfb05102fe6f6a84426cb22b82a0",
@@ -4255,7 +4255,7 @@ CATALOGUE_PINS = {
         "docs/HC1_HEALTH_2026-09-06.md": "3d793b0126801f4777473e2e045014f6c868b6ac00c7e3feb8505cf4d2bf897d",
         "docs/HC3_GLITCH_HANDOFF_2026-09-06.md": "322ffdbfa3f454c20dfac1658dd54508db89ccd3ba1ffd8df084068a62e2e294",
         "docs/HC3_HEALTH_2026-09-06.md": "ef2246d5c8b84c86a0538b032a864f32ffb461b5029393b0964497e505a566de",
-        "tools/catalogue/M1_RENAME_MAP.json": "258de90827120383050a5f780756da695fef1ab36fa99fbb751abf92fe3b7a16",
+        "tools/catalogue/M1_RENAME_MAP.json": "81318e0cfcd0c8100bf32b6590164489461d7133b49bfe1d90ff875dfc038025",
         "tools/hum/restamp_cover_routes.py": "5ddcb002e18eadce9005f46a3bb535f4f16edec257397809f2de71e3c1d694cd",
         "tools/humanities_resources/README.md": "9a48a821bdbc9b06dd5587e2406ddd57bd60a529adbb58c1ac8d10ddc0796f42",
         # r1262 (ruling 21 Dec 2026): the served lesson source records, their text run through the public
@@ -4489,8 +4489,13 @@ CATALOGUE_PINS = {
         "tools/verify_device_wipe.mjs": "e3e23f7d1ce183ba4bc003b427675944e2c7910ee9f5f0b43afb1718c34d4e04",
         # Saved and recent lessons follow a renamed page (27 Dec 2026): the list and the tool that builds it
         # from the rename map. Rebuild and re-pin the list whenever the map gains pairs.
-        "assets/catalogue/moved-lessons.json": "95fabbe2128412a22b451fe662932c8ad58bd98e90493f8563854f607d63c1d0",
+        "assets/catalogue/moved-lessons.json": "f592e5e9264b825d4e2c1a7925d658b27016ceb96195d8bfb29b5e636b1ec7fd",
         "tools/catalogue/build_moved_lessons.py": "2230fc486d1475168ca396a5b29ee822c826db60d5ad8ec2e768b2fd7ea2b19a",
+        # BUILD Life Skills folder rename (27 Dec 2026): pages whose links and file fields follow a sibling's new
+        # file name; digests taken from the files, never typed.
+        "BUILD_Estate_v3/BUILD_Life_Skills/BUILD_SAME_DAY_EVIDENCE_WINDOW.html": "fc279f5e9690a57bccf23497250e79bcdffdc064ab0e936fffec9333c490dcf1",
+        "BUILD_Estate_v3/BUILD_Life_Skills/index.html": "cf30483571da6969f0b6d2dedf68682b7f4a4ec652188c9668ceca01076fc156",
+        "BUILD_Estate_v3/BUILD_Life_Skills/manifest-v3.json": "0183ff279b2c8ac5ace25aa9f5c4663c62c7e11b06147e9823b570103581798d",
     }
 }
 # END REVIEWED CATALOGUE PINS
@@ -4506,7 +4511,8 @@ CATALOGUE_ORIGINAL_ROWS = 752
 # Re-cut 2026-11-08 (ruling thread, label rule): the same 755 rows with the place word removed from their subject, family, title and desc values; no row added, removed or reordered. Previous digest d4714b20.
 # Re-cut 27 Dec 2026 (ruling thread, names in web addresses): the same 752 rows with the file path of the 50 moved GROW and LAUNCH Life Skills rows following the rename map; no title, id or order changed. Previous digest be4de285.
 # Re-cut 27 Dec 2026 (ruling thread, names in web addresses): the same 752 rows with the file path of the 17 moved rows of the older Life Skills folder group following the rename map; no title, id or order changed. Previous digest 57a57351.
-CATALOGUE_ORIGINAL_ROWS_SHA256 = "c8a61ef6b7873a42f65704b263cdbc18e7a1e526c90e8f6a4ee3cc2756e015b3"
+# Re-cut 27 Dec 2026 (ruling thread, names in web addresses): the same 752 rows with the file path of the 32 moved BUILD Life Skills rows following the rename map; no title, id or order changed. Previous digest c8a61ef6.
+CATALOGUE_ORIGINAL_ROWS_SHA256 = "9d61cb42eae29072e80257214e6b4205ba4e07c6520bb99fe6cffbe2a401464f"
 # The appended rows are the 49 reviewed hub rows followed, since UX2 D3
 # (2026-09-08), by the companion-pack entries DERIVED from
 # data/companion-packs.json by tools/ux2/companion_catalogue.py. The count and
@@ -4854,7 +4860,8 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # 27 Dec 2026. Both references now use Site c240541e, the merge of Site #1080, which holds the page records and forwards for the renamed GROW and LAUNCH alternative Life Skills folders. Computed over the edited caller.
 # Site #1081 (68b1ee37) supplies the reviewed publisher for Lessons #1207. Both references below are checked together.
 # Site #1082 (28a70cb0) supplies the reviewed publisher for Lessons #1208. Both references below are checked together.
-    "lessons": "46525b6987fe8d191f000fbd361871c6cf5fe401388b4d98f0b3e58c0692fb91",
+# 27 Dec 2026. Both references now use Site 55a41fe6, the merge of Site #1085, which holds the page records and forwards for the renamed BUILD alternative Life Skills folder. Computed over the edited caller.
+    "lessons": "ffd55430df67b1feec69fc00e4cf6ad01a075374e1ee9f61299fcb5f071a5ac4",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
@@ -5254,7 +5261,7 @@ M1_RENAME_EXACT_SHA256 = {
     ".github/workflows/arts-award-legacy-reader.yml": "7a913da583eb3af9ade0a5f0e434611f911da34c45f093a0169794ad1c9a6a7a",
     ".github/workflows/arts-award-reader.yml": "73fba96fa95fe427f490594011231376fe4df8b9cdb842721930cb4dffdc114e",
     ".github/workflows/glv3-production-byte-check.yml": "163dc2128564b19346fdf761d81f4b7a491454091c0d13dc1247def4cf379b1f",
-    "BUILD_Estate_v3/index.html": "302893d70d13f5ed91521614e9bc5f156f3a1fa32a93c32fce0d3cb465de3d1f",
+    "BUILD_Estate_v3/index.html": "49c06f190b1f45565ab262620d10879a3dcbe84478ba946d2e385eee9d4f0276",
     "GROW_Estate_v3/index.html": "3e213f175537d9a29dc850c2088fc7e717bb72e7b3914cbc6818e79d29ed379a",
     "LAUNCH_Estate_v3/index.html": "a2256ab528d4a26b5ab6ba81665ebf91d1a8a5e0e560904a3d8c4da27b1cdeb9",
     "Launch/Slideshows/LAUNCH_ART_W8_Complete_The_Review.html": "cac083b1fa61722545dd14c4597aa3dcf236b5ed05eb8416d4276b71501406e8",
@@ -5264,7 +5271,7 @@ M1_RENAME_EXACT_SHA256 = {
     "_glv3/COUNT_RECONCILIATION.json": "a8b02a98b9c557474b19133177c2d03ddde94557289dec346ea15fef87f033f5",
     "_glv3/GATES_STATIC.json": "a76c1bf3da7bde52805dd68cdde71766e852d77aefc038881660329f64f0f979",
     "_glv3/INPUT_INTEGRITY.json": "9356996b209ea80db820a892afc2babf4499fa52f4dd2794439661306abe3020",
-    "_glv3/PROTECTED_TREES.json": "c8430cd273ab4efb8904a3305bbb130ba5cfcf62aae2b2497b41929e8cc08155",
+    "_glv3/PROTECTED_TREES.json": "651b7422f0d2143843f704c8b55c0231b761b11d5bf90aba1aa53e0e3c602ee9",
     "_glv3/run_manifest.json": "9962a0c486ecca6f158e095299a76a00f33d5de99f54c21c35779479f30160f1",
     "_sownb/feb/tools/g18_content_floor.py": "7ba0fa91a6462a3603387bff57023ddb813e75f5fda0cb995c04b702776e3718",
     "_sownb/feb/tools/g18_measurement.py": "37d79bb3d0b3fab60abaca58b1da099b867cfe08f1f70b22a50a469d2c5758f5",
@@ -5414,7 +5421,7 @@ WA3_EXACT_SHA256 = {
 # 21 Dec 2026 (ruling thread, re-check item 1): re-pinned after the one line of the retired Autumn 1 cover pack was
 # removed; no other URL changed (build_sitemap.py --check already differed on main before this change).
 SITEMAP_LINKS_EXACT_SHA256 = {
-    "sitemap.xml": "fa3b085c0bebc70de6d491e4fb748b7d3b91319b48a29b79159544f90352cb9f",
+    "sitemap.xml": "91c931a083251379f0a80c5d3debac25f056fe95b3d831e4be01c016a1621936",
     "tools/catalogue/build_sitemap.py": "9ec82b2dac4cef9b1e2ad46cb3c2ead04258865d1671c44be018ee78b0b2e198"
 }
 
@@ -5693,7 +5700,7 @@ FENCE_PATH = "_sx3/FENCE.json"
 # its digest (a map whose bytes differ is refused, never read) and admits nothing by itself. A
 # repository without the file (the Apps copy of this gate) has no moves to resolve.
 RENAME_MAP_PATH = "tools/catalogue/M1_RENAME_MAP.json"
-RENAME_MAP_SHA256 = "258de90827120383050a5f780756da695fef1ab36fa99fbb751abf92fe3b7a16"
+RENAME_MAP_SHA256 = "81318e0cfcd0c8100bf32b6590164489461d7133b49bfe1d90ff875dfc038025"
 
 
 def rename_map(root: Path) -> dict[str, str]:
