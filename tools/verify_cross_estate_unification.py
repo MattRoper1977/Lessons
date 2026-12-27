@@ -335,7 +335,7 @@ CATALOGUE_PINS = {
         "Science/Grow/W8-W13_2026-27/SCI_G_W9_Turn_Earth_explain_the_sky_Classic.html": "178c695fe2dc166a80abfd26e41174e28ecfa39d4700db0870d7ee27bbffd6e8",
         "Science/Build/W8-W13_2026-27/SCI_B_W12_Give_a_rock_a_job_Classic.html": "509f38056bd09e903c70b0426ac55ab7ff73f7da10261a97eec11d49d7b27d1c",
         ".github/workflows/glv3-verify.yml": "fb7b79a8e5e0eb8b0834e7a6b0d3a11f332d7f85f1d1185e866c488947fe42a9",
-        "_glv3/tools/verify_change_boundary.py": "39d11e7956503278b03fd133d4ab0000a48c014ac372efe0034bfaab536df523",
+        "_glv3/tools/verify_change_boundary.py": "ee3f6f8630bff57285b7ed552b23b9e60d0525945c71b210cf772bcdd17f66dc",
         "_glv3/tools/browser_verify.mjs": "737ad30f297e061407161743f017614179cc6c56f1c9a3904bbe7c98df38c888",
         "_glv3/tools/chip_gate.mjs": "6e5d07c0c4a4855442c09c4c6ae259acfbbe123c8bbb9e643eb21c980c562a67",
         "_glv3/tools/catalogue_membership.mjs": "4d7ab03e23ee0d3c3fc934f4f0a901afc61169754db099f4f5c24dd9cce058ec",
@@ -870,7 +870,8 @@ CATALOGUE_PINS = {
         "LundyLoop/2_leadership/policy_alignment_matrix.html": "0c3028e51fdad33b163abd906536fef43c29111d42816feffc2fa21ab600c71c",
         "LundyLoop/2_leadership/qa_coaching_sheet.html": "a86b54bacac3c4d5984d5c6750d2e488d5e2b713caa9a86729bcf2c53482901f",
         "LundyLoop/3_subject_guides/art.html": "9de2ed9bc34e0886636f17a9c3df0c4c4b97dbcf3c4f945d688818b7fab2a9a5",
-        "LundyLoop/3_subject_guides/asdan_pfa_assessment_companion.html": "44a75d4b71343c5752ed51991e95480287c5a7ef7a559d95d419c8a870fd190d",
+        # 27 Dec 2026: the companion guide takes a plain file name; its links follow the Life Skills pupil voice folder and two dead ones become text.
+        "LundyLoop/3_subject_guides/pfa_assessment_companion.html": "63425a213462ea2332140d4b7eaa373829069e7b95d777019d1cde63582af0d2",
         "LundyLoop/3_subject_guides/d_t_and_food.html": "22731c5fdb9e564b766a299541591fbdc774696d1ba9879ad3b21866325238e2",
         "LundyLoop/3_subject_guides/english.html": "6caaa7e80b9c842aa07e17b81b55ab359c855de3eef1588676a8f1644a376cfd",
         "LundyLoop/3_subject_guides/humanities.html": "e5ce252ac77bccff682c3fab672fcb2ab2f022586b2c02e1b189c295b8f64849",
@@ -4254,7 +4255,7 @@ CATALOGUE_PINS = {
         "docs/HC1_HEALTH_2026-09-06.md": "3d793b0126801f4777473e2e045014f6c868b6ac00c7e3feb8505cf4d2bf897d",
         "docs/HC3_GLITCH_HANDOFF_2026-09-06.md": "322ffdbfa3f454c20dfac1658dd54508db89ccd3ba1ffd8df084068a62e2e294",
         "docs/HC3_HEALTH_2026-09-06.md": "ef2246d5c8b84c86a0538b032a864f32ffb461b5029393b0964497e505a566de",
-        "tools/catalogue/M1_RENAME_MAP.json": "1d621ade136dd0ba76b06c61ab12cf6e114bf1e4534863779141e7300a048697",
+        "tools/catalogue/M1_RENAME_MAP.json": "a6ceb2c4eca101482578af385f26633f7310614f9680926604fa3c7b11f55940",
         "tools/hum/restamp_cover_routes.py": "5ddcb002e18eadce9005f46a3bb535f4f16edec257397809f2de71e3c1d694cd",
         "tools/humanities_resources/README.md": "9a48a821bdbc9b06dd5587e2406ddd57bd60a529adbb58c1ac8d10ddc0796f42",
         # r1262 (ruling 21 Dec 2026): the served lesson source records, their text run through the public
@@ -4350,7 +4351,7 @@ CATALOGUE_PINS = {
         "_land_a2/SCI_LAUNCH_Autumn2_v9_2026-09-25/W06/LESSON_SOURCE.json": "db86cca59a1dc147586f488c08f6235e8cff8f27f8d305a25a1ba150f55f5f47",
         "_land_a2/SCI_LAUNCH_Autumn2_v9_2026-09-25/W07/LESSON_SOURCE.json": "8309f59c09caab7cbc85816404f4171837c79820718074486c569b35f19191c8",
         # Play, 24 Dec 2026. Exact game revisions, classroom controls and preservation checks.
-        "5 Intervention 10/Lesson_VIR_Pupil_App.html": "ae4f84ece860884862f6f71eb9cbd38164421f1db099a53a34b92c05050e3c50",
+        "5 Intervention 10/Lesson_VIR_Pupil_App.html": "27e6e6ddb0286225cf53982627ddf130ab12a8d22b6d52b4a3d462f66c2b5f11",
         "Games/Globe_Snake (1).html": "332e791b9947029b41661fd384f9d0e271f39e53597384ae85bf5924923bdb7f",
         "Games/Grapple.html": "77fca5393befb7fc5256b8e57589fd366501bfe29ae6316409169bbe8f3f4ad0",
         "Games/Grid_Chase.html": "dbf7586545b970e4fa7f2863b46879e42eb0208e039016d8e07ca0767d6c37a6",
@@ -4413,6 +4414,15 @@ CATALOGUE_PINS = {
         # Pupil voice folder rename (26 Dec 2026): the one moved page whose bytes change, a link to a sibling's new
         # file name; digest taken from the file, never typed.
         "Humanities/Pupil_Voice_Loop_Humanities/START_HERE.html": "6daa1cc4e60e2e86a9583079e4015e9c343d6df9065f2ca724d59439bb41c852",
+        # Life Skills pupil voice folder rename (27 Dec 2026): the moved pages whose bytes change, links to siblings that take a new
+        # file name; digests taken from the files, never typed.
+        "Life_Skills_Pupil_Voice_Loop/START_HERE.html": "ad4d49cdc66d6f6a8525ad87fb89c43dad3e51e1f5e9bfba4fd481c7db0b5816",
+        "Life_Skills_Pupil_Voice_Loop/specimens/START_HERE.html": "89b447762f13c4cba3fc732f4779507a5306600b55576136f72a89b6f19524ca",
+        # Dead links to unpublished staff notes made plain text (27 Dec 2026): three more specimen pages. The specimens start
+        # page and the companion guide are re-pinned in place for the same change.
+        "Life_Skills_Pupil_Voice_Loop/specimens/BUILD_FW_W5_overlay.html": "3f9cf918ef108261ee971b932590175dbf26c94e4d0960ecb8274b51542c290c",
+        "Life_Skills_Pupil_Voice_Loop/specimens/GROW_GCOMM_W2_overlay.html": "8d12ea73659a6c12e5bb8eb74ff1640797b9c219be3fcd963fe2c3f7731c7473",
+        "Life_Skills_Pupil_Voice_Loop/specimens/LAUNCH_Personal_Effectiveness_W5_overlay.html": "af8eda472ffa407b45687d4c6f1784f1e8161d75d092c9442faec2a29cb683d2",
     }
 }
 # END REVIEWED CATALOGUE PINS
@@ -4770,7 +4780,8 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # 26 Dec 2026. Both references now use Site 734de4f5, the merge of Site #1062, which holds the Play records for the six lesson-side games changed in Lessons #1196 (labels at 11px on phones). Computed over the edited caller.
 # 26 Dec 2026. Both references now use Site f293c957, the merge of Site #1064, which holds the Play records for the three lesson-side games in this change and the two data-file rows for Lessons #1200. Computed over the edited caller.
 # 27 Dec 2026. Both references now use Site 724932cc, the merge of Site #1075, which holds the Play records for the six lesson-side games in this change. Computed over the edited caller.
-    "lessons": "1b39027c98db1e09902bb6e42d67eaf86b007276ac3e4a0f5b2215fc7623f08c",
+# 27 Dec 2026. Both references now use Site b7d47a95, the merge of Site #1077, which holds the page records and forwards for the renamed Life Skills pupil voice folder. Computed over the edited caller.
+    "lessons": "f4e1ad2df1c1a6404ea896f22b78906b78842c05cb5864315db13c094aab8f8c",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
@@ -5609,7 +5620,7 @@ FENCE_PATH = "_sx3/FENCE.json"
 # its digest (a map whose bytes differ is refused, never read) and admits nothing by itself. A
 # repository without the file (the Apps copy of this gate) has no moves to resolve.
 RENAME_MAP_PATH = "tools/catalogue/M1_RENAME_MAP.json"
-RENAME_MAP_SHA256 = "1d621ade136dd0ba76b06c61ab12cf6e114bf1e4534863779141e7300a048697"
+RENAME_MAP_SHA256 = "a6ceb2c4eca101482578af385f26633f7310614f9680926604fa3c7b11f55940"
 
 
 def rename_map(root: Path) -> dict[str, str]:
