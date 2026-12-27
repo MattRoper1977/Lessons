@@ -16,9 +16,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import io
 import json
-import tokenize
 import ast
 from pathlib import Path
 
@@ -92,23 +90,36 @@ def apply_json(path: Path, strings: dict) -> tuple[str, int]:
 
 def apply_python(path: Path, strings: dict) -> tuple[str, int]:
     original = path.read_text("utf-8")
-    lines = original.splitlines(keepends=True)
+
+    # Python combines adjacent literals before execution. Process complete
+    # constant values. AST column offsets count UTF-8 bytes, not characters.
+    source = original.encode("utf-8")
+    line_offsets = [0]
+    for line in source.splitlines(keepends=True):
+        line_offsets.append(line_offsets[-1] + len(line))
     edits = []
-    for token in tokenize.generate_tokens(io.StringIO(original).readline):
-        if token.type != tokenize.STRING or token.start[0] != token.end[0]:
+    tree = ast.parse(original)
+    for item in ast.walk(tree):
+        if not isinstance(item, ast.Constant) or not isinstance(item.value, str):
             continue
-        try:
-            value = ast.literal_eval(token.string)
-        except (ValueError, SyntaxError):
+        new = strings.get(digest(item.value))
+        if new is None:
             continue
-        if not isinstance(value, str):
-            continue
-        new = strings.get(digest(value))
-        if new is not None:
-            edits.append((token.start[0] - 1, token.start[1], token.end[1], repr(new)))
-    for row, start, end, text in sorted(edits, reverse=True):
-        lines[row] = lines[row][:start] + text + lines[row][end:]
-    return "".join(lines), len(edits)
+        start = line_offsets[item.lineno - 1] + item.col_offset
+        end = line_offsets[item.end_lineno - 1] + item.end_col_offset
+        # Refuse a template, comment-bearing expression or unrelated syntax.
+        raw = source[start:end].decode("utf-8")
+        if "#" in raw or ast.literal_eval("(" + raw + ")") != item.value:
+            raise ValueError("unexpected Python expression at line " + str(item.lineno))
+        edits.append((start, end, repr(new).encode("utf-8")))
+    previous = len(source)
+    for start, end, replacement in sorted(edits, reverse=True):
+        if end > previous:
+            raise ValueError("overlapping Python expressions")
+        source = source[:start] + replacement + source[end:]
+        previous = start
+    ast.parse(source)
+    return source.decode("utf-8"), len(edits)
 
 
 def main() -> int:

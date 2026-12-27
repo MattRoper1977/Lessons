@@ -100,7 +100,7 @@ def rescued_by_correction(entry, config, cells):
 
 
 def cover_pinned_paths():
-    """Lesson routes the David cover pack pins by digest.
+    """Lesson routes the Staff cover pack pins by digest.
 
     tools/humanities_resources/check_resources.py asserts each of these 30 routes
     against the WORKING TREE (verify_change_boundary.py calls check(root, root)), so a
@@ -120,7 +120,7 @@ def is_landable(limb_holds, cover_pinned, strand_provable=False, q2=True):
 
     Evidence fence: a deck limb holds, OR (STOP-T3 ruling Q1, Matt Roper 2026-09-20) its
     row in the signed, digest-pinned strand record agrees with the deck's own projection.
-    Cover fence: not pinned by the David cover pack, OR (ruling Q2) the route is re-stamped
+    Cover fence: not pinned by the Staff cover pack, OR (ruling Q2) the route is re-stamped
     in its signed batch by tools/hum/restamp_cover_routes.py. A deck neither rescues is
     HELD by name (ruling Q3)."""
     return (bool(limb_holds) or bool(strand_provable)) and (not cover_pinned or q2)
@@ -259,7 +259,7 @@ def main():
     print('pinned source digest: %d of %d' % (sum(r['pinned'] for r in rows), len(rows)))
     print('re-stampable (a limb holds): %d' % len(limb))
     print('refused (only the pin holds the week): %d' % (len(rows) - len(limb)))
-    print('of the re-stampable, also pinned by the David cover pack: %d'
+    print('of the re-stampable, also pinned by the Staff cover pack: %d'
           % sum(r['coverPinned'] for r in limb))
     print('rescued by the strand row (ruling Q1): %d' % sum(r['strandProvable'] and not r['limbHolds'] for r in rows))
     print('cover routes to re-stamp in their batch (ruling Q2): %d' % sum(r['coverPinned'] for r in land))

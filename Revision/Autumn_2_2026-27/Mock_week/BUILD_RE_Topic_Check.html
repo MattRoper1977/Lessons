@@ -1,0 +1,1274 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<meta name="robots" content="noindex, nofollow">
+<title>RE revision · Diwali light, story and care</title>
+<style>
+:root{--bg:#f6f4ee;--card:#fffdf8;--ink:#1d2430;--soft:#56606e;--line:#cfd5dc;--go:#1f6f4a;--goBg:#e3f3ea;--warn:#8a4b00;--warnBg:#fff1d6;--no:#9b1c1c;--noBg:#fde8e8;--acc:#1c4f8f;--accBg:#e4eefb;--fs:19px}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;font:var(--fs)/1.45 Verdana,Tahoma,Arial,sans-serif;color:var(--ink)}
+body.big{--fs:23px}
+body.tint{--bg:#f3ecd6;--card:#fbf5e2}
+header{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 16px;background:#1d2430;color:#fff}
+header h1{font-size:1.05em;margin:0;flex:1 1 220px}
+header .pill{background:#2f3a4a;border-radius:999px;padding:4px 12px;font-size:.85em;white-space:nowrap}
+header button{font:inherit;font-size:.85em;background:#2f3a4a;color:#fff;border:2px solid #7f8ea3;border-radius:8px;padding:4px 10px;cursor:pointer;min-height:38px}
+header button[aria-pressed="true"]{background:#fff;color:#1d2430}
+#progBar{height:5px;background:#d8d3c6;width:100%}
+#progFill{height:100%;width:0;background:var(--go);transition:width .25s ease}
+#rail{display:flex;gap:4px;padding:6px 16px;background:#e9e5da;overflow-x:auto}
+#rail button{flex:1 0 auto;font:inherit;text-align:center;font-size:.76em;padding:5px 8px;border-radius:6px;background:#fff;border:2px solid var(--line);color:var(--soft);white-space:nowrap;cursor:pointer;min-height:34px}
+#rail button:hover:not(:disabled){border-color:var(--acc);color:var(--ink)}
+#rail button.done{background:var(--goBg);border-color:var(--go);color:var(--go)}
+#rail button.now{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:bold}
+#rail button.testTab:not(.now):not(.done){border-color:#8a4b00;background:#fffaf0;color:#6e3b00;font-weight:bold}
+#rail button.skip{text-decoration:line-through;opacity:.55;cursor:default}
+main{max-width:1100px;margin:0 auto;padding:12px 16px 96px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px 18px}
+.stage{font-size:.86em;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);font-weight:bold;margin:0}
+h2{margin:.1em 0 .3em;font-size:1.3em}
+h3{margin:14px 0 6px;font-size:1.05em}
+.ican{background:var(--accBg);border-left:6px solid var(--acc);padding:6px 12px;border-radius:6px;margin:6px 0 12px;font-size:.92em}
+.q{font-size:1.08em;font-weight:bold;margin:10px 0}
+.ctx{background:#fff;border:2px dashed var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
+.viz{margin:8px 0}
+.opts{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+button.opt,button.chip,button.bin,button.act{font:inherit;text-align:left;background:#fff;color:var(--ink);border:3px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer;min-height:48px}
+button.opt:hover:not(:disabled),button.chip:hover:not(:disabled),button.bin:hover:not(:disabled){border-color:var(--acc)}
+button.opt.right,button.chip.right{background:var(--goBg);border-color:var(--go)}
+button.opt.wrong{background:var(--noBg);border-color:var(--no)}
+button.chip.sel{background:var(--accBg);border-color:var(--acc)}
+button.chip.used{visibility:hidden}
+button.chip.used.right{opacity:1;visibility:visible}
+button.act{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:bold;text-align:center}
+button.act.ghost{background:#fff;color:var(--acc)}
+button.act.gap{margin-top:12px}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px solid #f0a500;outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.bins{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-top:8px}
+.bin{display:block;width:100%;min-height:96px;vertical-align:top}
+.bin b{display:block;margin-bottom:4px}
+.bin small{display:block;color:var(--go);font-size:.86em;margin-top:2px}
+.fb{margin:10px 0 0;padding:8px 12px;border-radius:10px;font-size:.95em}
+.fb.ok{background:var(--goBg);border-left:6px solid var(--go)}
+.fb.try{background:var(--warnBg);border-left:6px solid var(--warn)}
+.fb.info{background:var(--accBg);border-left:6px solid var(--acc)}
+.steps li{margin:4px 0}
+.slot{min-height:54px;border:3px dashed var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px;margin:8px 0;background:#fff}
+.slot button.placed{font:inherit;text-align:left;background:var(--accBg);border:2px solid var(--acc);border-radius:8px;padding:7px 10px;cursor:pointer;color:var(--ink)}
+.slot button.placed:hover:not(:disabled){background:#d3e4fa}
+.rowBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.ans{border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}
+.ans .ansTxt{margin-bottom:6px}
+.ans .mk{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center}
+.ans .mk button{font:inherit;min-width:48px;min-height:44px;border:3px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
+.ans .mk button.sel{background:var(--accBg);border-color:var(--acc);font-weight:bold}
+input.num{font:inherit;width:8em;padding:8px 10px;border:3px solid var(--line);border-radius:10px}
+textarea{font:inherit;width:100%;min-height:150px;border:3px solid var(--line);border-radius:12px;padding:10px}
+label.tick{display:block;padding:6px 0}
+label.tick input{width:22px;height:22px;vertical-align:middle;margin-right:8px}
+.rag{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center}
+.rag .r{display:flex;gap:4px}
+.rag .r button{font:inherit;min-width:46px;min-height:44px;border:3px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
+.rag .r button.sel[data-v=g]{background:var(--goBg);border-color:var(--go)}
+.rag .r button.sel[data-v=a]{background:var(--warnBg);border-color:var(--warn)}
+.rag .r button.sel[data-v=r]{background:var(--noBg);border-color:var(--no)}
+footer{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:3px solid var(--line);padding:8px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;z-index:20}
+footer .sp{flex:1}
+footer button{min-width:120px}
+#paceBox{display:none;background:var(--warnBg);border:2px solid var(--warn);border-radius:10px;padding:8px 12px;margin:0 0 10px}
+#paceBox.on{display:block}
+table.sum{border-collapse:collapse;width:100%;margin:8px 0;font-size:.92em}
+table.sum td,table.sum th{border:2px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+table.sum th{background:#eef2f7}
+.scoreGrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin:10px 0}
+.scoreBox{border:3px solid var(--acc);background:var(--accBg);border-radius:12px;padding:10px 14px}
+.scoreBox.topic{border-color:var(--go);background:var(--goBg)}
+.scoreBox .lbl{font-size:.82em;text-transform:uppercase;letter-spacing:.04em;font-weight:bold;color:var(--soft)}
+.scoreBox .big{font-size:1.35em;font-weight:bold;margin-top:2px;color:var(--ink)}
+.evMeta{display:flex;flex-wrap:wrap;gap:14px 28px;margin:6px 0 10px;font-weight:bold}
+.evMeta span{white-space:nowrap}
+.opt.picked{outline:4px solid #1d4ed8;outline-offset:1px;font-weight:700;background:var(--accBg);border-color:#1d4ed8}
+.testScore{font-size:1.35em;border:3px solid var(--go);background:var(--goBg);border-radius:12px;padding:10px 14px;display:inline-block;font-weight:bold}
+.hide{display:none!important}
+.printOnly{display:none}
+@media (min-width:1000px){
+ .two{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+ .two .chips{flex-direction:column}
+ .two .chips button{width:100%}
+ .ansGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:start}
+ .ansGrid.twoCol{grid-template-columns:repeat(2,1fr)}
+ .ansGrid .ans{margin:0}
+ .chips.long{display:grid;grid-template-columns:1fr 1fr}
+ .two .chips.long{display:flex;flex-direction:column}
+ textarea{min-height:110px}
+}
+@media (min-width:1000px) and (max-height:820px){:root{--fs:18px}header{padding:5px 16px}#rail{padding:4px 16px}main{padding-top:8px}.card{padding:10px 16px}h2{font-size:1.2em}.ican{margin:4px 0 8px;padding:4px 12px}.q{margin:6px 0}button.opt,button.chip,button.bin{padding:7px 12px;min-height:44px}.bin{min-height:80px}.fb{margin-top:6px;padding:6px 12px}.steps li{margin:2px 0}.ctx{padding:6px 12px;margin:6px 0}table.sum td,table.sum th{padding:4px 8px}}
+@media (prefers-reduced-motion:no-preference){button.opt.wrong{animation:nudge .25s}}
+@keyframes nudge{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@media print{
+ header button,footer,#rail,#progBar,#paceBox,#stageCard button,.noPrint{display:none!important}
+ .printOnly{display:block}
+ html,body{background:#fff!important;color:#000!important;font-size:10.5pt;line-height:1.35}
+ header{background:#fff!important;color:#000!important;border-bottom:2px solid #000;padding:4px 0 6px}
+ header .pill{background:#fff!important;color:#000!important;border:1.5px solid #000}
+ main{max-width:none;padding:6px 0 0}
+ .card{border:0;padding:0;background:#fff!important}
+ .scoreBox,.scoreBox.topic,.ctx,.fb{background:#fff!important;color:#000!important;border:1.5px solid #000!important;border-left-width:4px!important}
+ .scoreBox .lbl{color:#333!important}
+ table.sum{font-size:9.5pt}
+ table.sum th{background:#eee!important;color:#000!important}
+ table.sum td,table.sum th{border:1px solid #333!important;padding:4px 6px}
+ tr,.scoreBox,.ctx,.fb{break-inside:avoid;page-break-inside:avoid}
+}
+</style>
+<style>#stageCard table{display:block;max-width:100%;overflow-x:auto}</style>
+</head>
+<body>
+<header>
+  <h1 id="ttl"></h1>
+  <span class="pill" id="marksPill">Marks banked: 0</span>
+  <span class="pill" id="clockPill" hidden></span>
+  <button type="button" id="paceBtn" aria-expanded="false">⏱ Pace</button>
+  <button type="button" id="aaBtn" aria-pressed="false">Aa bigger</button>
+  <button type="button" id="tintBtn" aria-pressed="false">Cream page</button>
+  <button type="button" id="readBtn" hidden>🔊 Read it</button>
+</header>
+<div id="progBar" aria-hidden="true"><div id="progFill"></div></div>
+<nav id="rail" aria-label="Lesson parts"></nav>
+<main>
+  <div id="paceBox" role="region" aria-label="Pace">
+    <label for="finishAt"><b>Lesson finishes at</b></label>
+    <input type="time" id="finishAt" style="font:inherit;padding:4px 8px">
+    <span id="paceMsg"></span>
+  </div>
+  <section class="card" id="stageCard"></section>
+</main>
+<footer>
+  <button type="button" class="act ghost" id="backBtn">◀ Back (B)</button>
+  <span id="partNote" style="color:var(--soft);font-size:.9em"></span>
+  <span class="sp"></span>
+  <button type="button" class="act" id="nextBtn">Next (N) ▶</button>
+</footer>
+<script id="rev-cfg" type="application/json">{"title":"RE revision · Diwali light, story and care","parts":[{"stage":"Arrive","title":"Three quick marks","mins":3,"type":"quiz","ican":"remember facts about Diwali.","next":"Look at the picture cards again with an adult.","items":[{"q":"Where do many families make a rangoli?","opts":["Near a door","On the roof","In a bag"],"a":0,"why":"Many families make rangoli near a door to welcome guests."},{"q":"What is a diya often made of?","opts":["Clay","Glass","Wool"],"a":0,"why":"A diya is a small lamp, often made of clay."},{"q":"Who is the prince in the Diwali story?","opts":["Rama","Sita"],"a":0,"why":"Rama is the prince. Sita is the princess."}]},{"stage":"Starter","title":"Match the word","mins":4,"type":"pairs","ican":"match a word to what it means.","next":"Say each word and its meaning aloud.","prompt":"Match each word to what it means.","why":"These are key words from this half term.","pairs":[["Rangoli","A bright pattern for welcome"],["Festival","A special time when people celebrate"],["Sequence","The order things happen"],["Care","Kind and safe actions"],["Worship","Prayer or devotion in a faith"]]},{"stage":"I do","title":"The Diwali story in order","mins":5,"type":"order","ican":"retell a story in order.","next":"Retell the story using First, Next, Then, Last.","prompt":"Put the Diwali story in order.","why":"This is one short retelling. Stories and celebrations vary.","strips":["First: Rama and Sita leave home for the woods.","Next: Sita is taken to an island.","Then: Rama rescues Sita with help.","Last: Rows of lamps welcome them home."],"marks":3},{"stage":"We do","title":"Say it, then turn it over","mins":4,"type":"talk","ican":"explain an idea aloud.","cards":[["What do the lamps at the end of the story show?","A warm welcome home for Rama and Sita."],["Are Diwali and Hanukkah the same festival?","No. A diya is one clay bowl. A hanukkiah has eight branches and a helper light. The stories are different too."],["Why do we use paper lamps with no flame in class?","To learn about the symbol of light safely."]],"next":"Say one answer again without looking."},{"stage":"My task","title":"Two lamps, two stories","mins":4,"type":"quiz","ican":"say what is the same and what is different.","next":"Look at the two lamp pictures and count the lights.","items":[{"q":"How many lights does a hanukkiah hold, counting the helper?","opts":["Nine","One","Four"],"a":0,"why":"Eight branches and one helper light make nine."},{"q":"What is the same at Diwali and at Hanukkah?","opts":["Light is a symbol of hope","The story is the same","The lamp is the same"],"a":0,"why":"Both use light for hope. The lamps and stories are different."},{"q":"Which story has oil that lasted eight days?","opts":["The Hanukkah story","The Diwali story"],"a":0,"why":"The Hanukkah story recalls the Temple oil lasting eight days."}]},{"stage":"My task","title":"Safe and caring, or not?","mins":5,"type":"sort","ican":"choose safe and caring actions.","next":"Tell an adult one care rule for making a paper rangoli.","prompt":"Is each action safe and caring in our classroom, or not?","why":"We use paper and unlit items only. We ask before we touch.","bins":["Safe and caring","Not safe or not caring"],"items":[{"t":"Use prepared paper shapes","bin":0},{"t":"Ask before you move someone’s work","bin":0},{"t":"Fold a paper lamp card with no flame","bin":0},{"t":"Light a real candle on the desk","bin":1},{"t":"Take a classmate’s pattern pieces","bin":1},{"t":"Guess what a person believes","bin":1}]},{"stage":"Check","title":"Make a paper rangoli","mins":3,"type":"order","ican":"put the making steps in order.","next":"Point to each step on the picture strip.","prompt":"Put the four making steps in order.","why":"Choose, Repeat, Colour, Explain.","strips":["Choose: pick four paper shapes.","Repeat: make a repeating pattern.","Colour: add colour neatly.","Explain: link the pattern to welcome or light."],"marks":3,"optional":true},{"stage":"Exit","title":"One answer, on your own","mins":4,"type":"write","ican":"say what a rangoli can show.","next":"Say your answer aloud first.","prompt":"What can a rangoli show? Give one safe class action too.","marks":2,"starters":["A rangoli can show","In class we use","We ask before"],"check":["I said a rangoli can show welcome.","I gave one safe action, such as no flame or asking first."]},{"stage":"Topic check","title":"Topic check: show what I know","mins":5,"type":"test","ican":"show what I know on my own for my topic check percentage.","items":[{"q":"What is a rangoli?","opts":["A bright pattern","A small drum","A kind of bread"],"a":0,"why":""},{"q":"Which one is often made of clay?","opts":["A diya","A rangoli","A paper card"],"a":0,"why":""},{"q":"What do Diwali and Hanukkah both use?","opts":["Light","Snow","Kites"],"a":0,"why":""},{"q":"What comes last in the Diwali story?","opts":["Lamps welcome Rama and Sita home","They leave for the woods","Sita is taken to an island"],"a":0,"why":""},{"q":"Why do we use paper lamps with no flame in class?","opts":["To stay safe","To save time","To make noise"],"a":0,"why":""}],"scoreLabel":"RE topic check","qLabel":"Topic check question","evidenceHeading":"RE topic check: questions answered","intro":"Quick check: 5 questions on your own, with no clues. It helps us plan, it is not a mock. Lock in each answer to get your percentage."},{"stage":"Results","title":"My results and evidence sheet","mins":2,"type":"end"}],"secureNext":"I am secure on every part. Next I use these ideas on my own in our next lesson."}</script>
+<script>
+(function(){
+'use strict';
+var CFG = JSON.parse(document.getElementById('rev-cfg').textContent);
+var P = CFG.parts;
+var S = {
+  i: 0, got: {}, max: {}, done: {}, skipped: {},
+  rag: {}, text: {}, checked: {}, showCheck: {},
+  flipped: {}, test: {}, testProg: {}, log: {}, finish: null
+};
+var speaking = false;
+
+function $(id){ return document.getElementById(id); }
+function el(tag, attrs, kids){
+  var e = document.createElement(tag), k;
+  attrs = attrs || {};
+  for (k in attrs) {
+    if (k === 'class') e.className = attrs[k];
+    else if (k === 'text') e.textContent = attrs[k];
+    else if (k === 'html') e.innerHTML = attrs[k];
+    else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), attrs[k]);
+    else e.setAttribute(k, attrs[k]);
+  }
+  (kids || []).forEach(function(c){ if (c !== null && c !== undefined) e.append(c); });
+  return e;
+}
+
+/* FNV-1a string hash + Mulberry32 PRNG: avoids Park-Miller small-seed bias */
+function hashStr(str){
+  var h = 2166136261 >>> 0, i;
+  for (i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h || 1;
+}
+function mulberry32(a){
+  return function(){
+    a = (a + 0x6D2B79F5) >>> 0;
+    var t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function shuffle(arr, seedKey, noIdentity){
+  var a = arr.slice(), r = mulberry32(hashStr(String(seedKey))), i, j, t;
+  r(); r();
+  for (i = a.length - 1; i > 0; i--) {
+    j = Math.floor(r() * (i + 1));
+    t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  if (noIdentity && a.length > 1 && a.every(function(v, n){ return v === arr[n]; })) {
+    t = a[0]; a[0] = a[1]; a[1] = t;
+  }
+  return a;
+}
+function balancedOrder(optsLen, correctIdx, targetSlot, seedKey){
+  var others = [], i;
+  for (i = 0; i < optsLen; i++) if (i !== correctIdx) others.push(i);
+  others = shuffle(others, seedKey, false);
+  var slot = ((targetSlot % optsLen) + optsLen) % optsLen;
+  others.splice(slot, 0, correctIdx);
+  return others;
+}
+function planSlots(items, seedKey){
+  var slots = [], prev = -1, i, len, pool, k, pick;
+  for (i = 0; i < items.length; i++) {
+    if (!items[i].opts || !items[i].opts.length) { slots.push(0); continue; }
+    len = items[i].opts.length;
+    pool = shuffle(Array.from({length: len}, function(_, n){ return n; }), seedKey + '#s' + i, false);
+    pick = pool[0];
+    if (len > 1 && pick === prev) {
+      for (k = 1; k < pool.length; k++) if (pool[k] !== prev) { pick = pool[k]; break; }
+    }
+    /* Balance counts so no single slot dominates a short quiz/test */
+    if (len > 2 && i >= 2) {
+      var counts = Array(len).fill(0);
+      for (k = 0; k < i; k++) if (items[k].opts && items[k].opts.length === len) counts[slots[k]]++;
+      var minC = Math.min.apply(null, counts);
+      for (k = 0; k < pool.length; k++) {
+        if (counts[pool[k]] === minC && pool[k] !== prev) { pick = pool[k]; break; }
+      }
+    }
+    slots.push(pick);
+    prev = pick;
+  }
+  return slots;
+}
+function derangePairOrder(len, seedA, seedB){
+  var left = shuffle(Array.from({length: len}, function(_, n){ return n; }), seedA, true);
+  var right = shuffle(Array.from({length: len}, function(_, n){ return n; }), seedB, true);
+  var tries = 0;
+  while (len > 1 && left.some(function(v, i){ return v === right[i]; }) && tries < 24) {
+    tries++;
+    right = shuffle(Array.from({length: len}, function(_, n){ return n; }), seedB + '#' + tries, true);
+  }
+  if (len > 1 && left.some(function(v, i){ return v === right[i]; })) {
+    right.push(right.shift());
+  }
+  return [left, right];
+}
+
+function stopSpeech(){
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+  }
+  speaking = false;
+  if ($('readBtn')) {
+    $('readBtn').textContent = '🔊 Read it';
+    $('readBtn').setAttribute('aria-pressed', 'false');
+  }
+}
+
+function bank(idx, n, max){ S.got[idx] = n; S.max[idx] = max; paintMarks(); }
+function partMax(p){
+  if (p.type === 'quiz') return p.items.reduce(function(a, it){ return a + (it.marks || 1); }, 0);
+  if (p.type === 'sort') return p.items.length;
+  if (p.type === 'order') return p.marks || p.strips.length;
+  if (p.type === 'examiner') return p.answers.length;
+  if (p.type === 'write') return p.check.length;
+  if (p.type === 'pairs') return p.pairs.length;
+  return 0;
+}
+function totalGot(){
+  var t = 0;
+  P.forEach(function(p, n){
+    if (!S.skipped[n] && S.got[n] !== undefined) t += S.got[n];
+  });
+  return t;
+}
+function totalMax(){
+  var t = 0;
+  P.forEach(function(p, n){
+    if (!S.skipped[n]) t += partMax(p);
+  });
+  return t;
+}
+function paintMarks(){
+  var mx = totalMax(), g = totalGot();
+  $('marksPill').hidden = !mx;
+  $('marksPill').textContent = 'Marks banked: ' + g + ' of ' + mx + (mx ? ' (' + Math.round(g / mx * 100) + '%)' : '');
+}
+function fb(kind, text){ return el('p', { class: 'fb ' + kind, text: text, role: 'status', 'aria-live': 'polite' }); }
+function vizNode(svg){
+  if (!svg) return null;
+  var raw = (CFG.svgs && CFG.svgs[svg]) ? CFG.svgs[svg] : svg;
+  return el('div', { class: 'viz', html: raw });
+}
+function todayUK(){
+  var d = new Date(), dd = String(d.getDate()).padStart(2, '0'), mm = String(d.getMonth() + 1).padStart(2, '0');
+  return dd + '/' + mm + '/' + d.getFullYear();
+}
+
+/* ---------- part renderers ---------- */
+var R = {};
+
+R.info = function(p, idx, done){
+  var box = el('div');
+  if (p.svg) box.append(vizNode(p.svg));
+  (p.lines || []).forEach(function(l){ box.append(el('p', { text: l })); });
+  if (p.list) { var ul = el('ul', { class: 'steps' }); p.list.forEach(function(l){ ul.append(el('li', { text: l })); }); box.append(ul); }
+  done();
+  return box;
+};
+
+R.map = function(p, idx, done){
+  var box = el('div');
+  box.append(el('p', { class: 'q', text: p.prompt }));
+  var grid = el('div', { class: 'rag' });
+  S.rag[idx] = S.rag[idx] || {};
+  p.qs.forEach(function(q, n){
+    grid.append(el('div', { class: 'rag-row', text: q.t + '  [' + q.marks + (q.marks === 1 ? ' mark]' : ' marks]') }));
+    var r = el('div', { class: 'r' });
+    [['g', '🟢', 'Green, I can do this'], ['a', '🟠', 'Amber, I might'], ['r', '🔴', 'Red, not yet']].forEach(function(v){
+      var b = el('button', { type: 'button', 'data-v': v[0], 'aria-label': v[2] + ': ' + q.t, title: v[2], text: v[1] });
+      if (S.rag[idx][n] === v[0]) b.classList.add('sel');
+      b.addEventListener('click', function(){
+        S.rag[idx][n] = v[0];
+        r.querySelectorAll('button').forEach(function(x){ x.classList.remove('sel'); });
+        b.classList.add('sel');
+        if (Object.keys(S.rag[idx]).length === p.qs.length) { tip.classList.remove('hide'); done(); }
+      });
+      r.append(b);
+    });
+    grid.append(r);
+  });
+  box.append(grid);
+  var tip = fb('info', p.tip);
+  if (Object.keys(S.rag[idx]).length !== p.qs.length) tip.classList.add('hide'); else done();
+  box.append(tip);
+  return box;
+};
+
+function renderItem(it, seedKey, targetSlot, onDone){
+  var box = el('div');
+  if (it.ctx || it.svg) {
+    var cx = el('div', { class: 'ctx' });
+    if (it.ctx) cx.append(el('div', { text: it.ctx }));
+    if (it.svg) cx.append(vizNode(it.svg));
+    box.append(cx);
+  }
+  if (it.model) {
+    var m = el('div', { class: 'ctx' });
+    m.append(el('b', { text: 'Watch one first: ' + it.model.q }));
+    if (it.model.svg) m.append(vizNode(it.model.svg));
+    var ol = el('ol', { class: 'steps' }), shown = 0;
+    var more = el('button', { type: 'button', class: 'act ghost gap', text: 'Show step 1' });
+    more.addEventListener('click', function(){
+      ol.append(el('li', { text: it.model.steps[shown] })); shown++;
+      if (shown >= it.model.steps.length) { more.remove(); twin.classList.remove('hide'); }
+      else more.textContent = 'Show step ' + (shown + 1);
+    });
+    m.append(ol, more); box.append(m);
+  }
+  var twin = el('div'); if (it.model) twin.classList.add('hide');
+  twin.append(el('p', { class: 'q', text: (it.model ? 'Now its twin: ' : '') + it.q + (it.marks > 1 ? '  [' + it.marks + ' marks]' : '') }));
+  var tries = 0, marks = it.marks || 1, out = el('div'), firstPick = null;
+  function finish(ok, pickedText){
+    var got = ok ? (tries === 0 ? marks : Math.max(0, marks - 1)) : 0;
+    out.replaceChildren(fb(ok ? 'ok' : 'info', (ok ? (tries === 0 ? '✓ ' + marks + (marks === 1 ? ' mark. ' : ' marks. ') : '✓ Got there. ') : 'The answer: ' + it.show + '. ') + (it.why || '')));
+    onDone(got, marks, {
+      q: it.q,
+      picked: firstPick !== null ? firstPick : pickedText,
+      right: it.opts ? it.opts[it.a] : (it.show || String(it.a)),
+      ok: ok && tries === 0,
+      got: got,
+      marks: marks
+    });
+  }
+  if (it.opts) {
+    var grid = el('div', { class: 'opts' });
+    var order = balancedOrder(it.opts.length, it.a, targetSlot, seedKey + '|' + it.q + '|' + it.opts.join('|'));
+    order.forEach(function(n){
+      var b = el('button', { type: 'button', class: 'opt', text: it.opts[n] });
+      b.addEventListener('click', function(){
+        if (firstPick === null) firstPick = it.opts[n];
+        if (n === it.a) { b.classList.add('right'); grid.querySelectorAll('button').forEach(function(x){ x.disabled = true; }); finish(true, it.opts[n]); }
+        else { b.classList.add('wrong'); b.disabled = true; tries++; out.replaceChildren(fb('try', it.nudge || 'Not that one. Read the question again and try another.')); }
+      });
+      grid.append(b);
+    });
+    twin.append(grid);
+  } else {
+    var inp = el('input', { class: 'num', type: 'text', inputmode: 'decimal', 'aria-label': 'Your answer' });
+    var go = el('button', { type: 'button', class: 'act', text: 'Check' });
+    var hint = el('button', { type: 'button', class: 'act ghost', text: 'Stuck? Next clue' });
+    var hints = el('ol', { class: 'steps' }), hn = 0;
+    hint.addEventListener('click', function(){
+      if (hn < (it.steps || []).length) { hints.append(el('li', { text: it.steps[hn] })); hn++; tries = Math.max(tries, 1); }
+      if (hn >= (it.steps || []).length) hint.disabled = true;
+    });
+    function check(){
+      var raw = String(inp.value).trim();
+      var v = parseFloat(raw.replace(/,/g, '').replace(/[^0-9.\-]/g, ''));
+      if (isNaN(v)) { out.replaceChildren(fb('try', 'Type a number first.')); return; }
+      if (firstPick === null) firstPick = raw + (it.unit ? ' ' + it.unit : '');
+      if (Math.abs(v - it.a) <= (it.tol || 0)) { inp.disabled = go.disabled = hint.disabled = true; finish(true, raw + (it.unit ? ' ' + it.unit : '')); }
+      else { tries++; if (tries >= 3) { inp.disabled = go.disabled = hint.disabled = true; finish(false, raw); } else out.replaceChildren(fb('try', 'Not yet. Check your working, or use a clue.')); }
+    }
+    go.addEventListener('click', check);
+    inp.addEventListener('keydown', function(e){ if (e.key === 'Enter') check(); e.stopPropagation(); });
+    var row = el('div', { class: 'chips' }, [inp, it.unit ? el('span', { text: it.unit, style: 'align-self:center' }) : null, go, (it.steps && it.steps.length) ? hint : null]);
+    twin.append(row, hints);
+  }
+  twin.append(out); box.append(twin);
+  return box;
+}
+
+R.quiz = function(p, idx, done){
+  var box = el('div'), n = 0, got = 0, max = partMax(p);
+  if (S.done[idx]) {
+    box.append(fb('ok', 'Done. You banked ' + S.got[idx] + ' of ' + max + ' here.'));
+    if (S.log[idx] && S.log[idx].length) {
+      var t = el('table', { class: 'sum' }, [el('tr', {}, [el('th', { text: 'Question' }), el('th', { text: 'First answer' }), el('th', { text: 'Mark' })])]);
+      S.log[idx].forEach(function(r, k){
+        t.append(el('tr', {}, [el('td', { text: (k + 1) + '. ' + r.q }), el('td', { text: r.picked }), el('td', { text: r.got + ' / ' + r.marks + (r.ok ? ' ✓' : ' (Answer: ' + r.right + ')') })]));
+      });
+      box.append(t);
+    }
+    done();
+    return box;
+  }
+  S.log[idx] = [];
+  var slots = planSlots(p.items, 'qp:' + idx + ':' + p.title);
+  var count = el('p', { style: 'color:var(--soft);margin:0' });
+  var hold = el('div'), nx = el('button', { type: 'button', class: 'act gap hide', text: 'Next question ▶' });
+  function showQ(){
+    stopSpeech();
+    count.textContent = 'Question ' + (n + 1) + ' of ' + p.items.length;
+    hold.replaceChildren(renderItem(p.items[n], 'q:' + idx + ':' + n, slots[n], function(g, m, rec){
+      got += g; S.log[idx][n] = rec; bank(idx, got, max);
+      if (n + 1 < p.items.length) nx.classList.remove('hide'); else done();
+    }));
+  }
+  nx.addEventListener('click', function(){ n++; nx.classList.add('hide'); showQ(); });
+  box.append(count, hold, nx); showQ();
+  return box;
+};
+
+R.sort = function(p, idx, done){
+  var box = el('div'), max = p.items.length, got = 0, left = max, sel = null, missed = {};
+  if (S.done[idx]) { box.append(fb('ok', 'Done. You banked ' + S.got[idx] + ' of ' + max + ' here.')); done(); return box; }
+  if (p.svg) box.append(vizNode(p.svg));
+  box.append(el('p', { class: 'q', text: p.prompt }));
+  box.append(el('p', { style: 'margin:0;color:var(--soft)', text: 'Tap a card, then tap the box it belongs in.' }));
+  var chips = el('div', { class: 'chips' }), bins = el('div', { class: 'bins' }), out = el('div');
+  S.log[idx] = [];
+  shuffle(p.items, 'sort:' + idx + ':' + p.prompt, true).forEach(function(it){
+    var c = el('button', { type: 'button', class: 'chip', text: it.t });
+    c.addEventListener('click', function(){ chips.querySelectorAll('.sel').forEach(function(x){ x.classList.remove('sel'); }); c.classList.add('sel'); sel = { it: it, node: c }; });
+    chips.append(c);
+  });
+  p.bins.forEach(function(name, bi){
+    var b = el('button', { type: 'button', class: 'bin' }, [el('b', { text: name })]);
+    b.addEventListener('click', function(){
+      if (!sel) { out.replaceChildren(fb('try', 'Tap a card first.')); return; }
+      if (sel.it.bin === bi) {
+        b.append(el('small', { text: '✓ ' + sel.it.t })); sel.node.classList.add('used'); sel.node.classList.remove('sel');
+        var firstTry = !missed[sel.it.t];
+        if (firstTry) got++;
+        S.log[idx].push({ q: sel.it.t, picked: name, right: name, ok: firstTry, got: firstTry ? 1 : 0, marks: 1 });
+        left--; sel = null; bank(idx, got, max);
+        out.replaceChildren(left ? fb('ok', 'Yes. ' + left + ' to go.') : fb('ok', 'All sorted. ' + (p.why || '')));
+        if (!left) done();
+      } else {
+        missed[sel.it.t] = true;
+        out.replaceChildren(fb('try', p.wrong || 'Not that box. Read the card again and check the box labels.'));
+      }
+    });
+    bins.append(b);
+  });
+  if (p.items.reduce(function(a, it){ return a + it.t.length; }, 0) / p.items.length > 34) chips.classList.add('long');
+  box.append(chips, bins, out);
+  return box;
+};
+
+R.order = function(p, idx, done){
+  var box = el('div'), max = partMax(p), tries = 0, picked = [], nodes = {};
+  if (S.done[idx]) { box.append(fb('ok', 'Done. You banked ' + S.got[idx] + ' of ' + max + ' here.')); done(); return box; }
+  if (p.svg) box.append(vizNode(p.svg));
+  box.append(el('p', { class: 'q', text: p.prompt }));
+  box.append(el('p', { style: 'margin:0;color:var(--soft)', text: 'Tap the lines in order. Tap a placed line to take it back.' }));
+  var chips = el('div', { class: 'chips' }), slot = el('div', { class: 'slot', 'aria-label': 'Your answer so far' }), out = el('div');
+  var undoBtn = el('button', { type: 'button', class: 'act ghost', text: '↩ Undo last', disabled: '' });
+  var reset = el('button', { type: 'button', class: 'act ghost', text: 'Start again' });
+  function paintSlot(){
+    slot.replaceChildren();
+    picked.forEach(function(n, pos){
+      var pb = el('button', { type: 'button', class: 'placed', text: (pos + 1) + '. ' + p.strips[n], title: 'Tap to remove this line' });
+      pb.addEventListener('click', function(){
+        if (S.done[idx]) return;
+        picked.splice(pos, 1);
+        nodes[n].classList.remove('used');
+        out.replaceChildren();
+        paintSlot();
+      });
+      slot.append(pb);
+    });
+    undoBtn.disabled = !picked.length || !!S.done[idx];
+  }
+  function build(){
+    chips.replaceChildren(); picked = []; nodes = {};
+    shuffle(p.strips.map(function(_, n){ return n; }), 'ord:' + idx + ':' + p.prompt, true).forEach(function(n){
+      var c = el('button', { type: 'button', class: 'chip', text: p.strips[n] });
+      nodes[n] = c;
+      c.addEventListener('click', function(){
+        c.classList.add('used'); picked.push(n); paintSlot();
+        if (picked.length === p.strips.length) check();
+      });
+      chips.append(c);
+    });
+    paintSlot();
+  }
+  function check(){
+    var ok = picked.every(function(v, n){ return v === n; });
+    if (ok) {
+      var g = Math.max(1, max - tries);
+      bank(idx, g, max);
+      S.log[idx] = [{ q: p.prompt, picked: 'Ordered correctly' + (tries ? ' (after ' + tries + (tries === 1 ? ' retry)' : ' retries)') : ' on first try'), right: 'Correct order', ok: tries === 0, got: g, marks: max }];
+      out.replaceChildren(fb('ok', '✓ That order earns the marks. ' + (p.why || '')));
+      reset.disabled = true; undoBtn.disabled = true;
+      slot.querySelectorAll('button').forEach(function(b){ b.disabled = true; });
+      done();
+    } else {
+      tries++;
+      var firstBad = 0; while (picked[firstBad] === firstBad) firstBad++;
+      if (firstBad === 0) out.replaceChildren(fb('try', 'Not yet. Which line has to come first? Tap a placed line to move it, or Start again.'));
+      else if (firstBad === 1) out.replaceChildren(fb('try', 'Line 1 is in the right place. Look again from line 2.'));
+      else out.replaceChildren(fb('try', 'Lines 1 to ' + firstBad + ' are in the right place. Look again from line ' + (firstBad + 1) + '.'));
+    }
+  }
+  undoBtn.addEventListener('click', function(){
+    if (!picked.length || S.done[idx]) return;
+    var last = picked.pop();
+    nodes[last].classList.remove('used');
+    out.replaceChildren();
+    paintSlot();
+  });
+  reset.addEventListener('click', function(){ out.replaceChildren(); build(); });
+  box.append(el('div', { class: 'two' }, [chips, el('div', {}, [slot, el('div', { class: 'rowBtns' }, [undoBtn, reset]), out])]));
+  build();
+  return box;
+};
+
+R.examiner = function(p, idx, done){
+  var box = el('div'), max = p.answers.length, choice = {};
+  if (S.done[idx]) { box.append(fb('ok', 'Done. You banked ' + S.got[idx] + ' of ' + max + ' here.')); done(); return box; }
+  box.append(el('p', { text: 'You are the examiner. Give each answer a mark.' }));
+  box.append(el('p', { class: 'q', text: p.q + '  [' + p.marks + ' marks]' }));
+  var scheme = el('div', { class: 'ctx' }, [el('b', { text: 'Mark scheme: one mark for each point' })]);
+  var ul = el('ul', { class: 'steps' }); p.scheme.forEach(function(s){ ul.append(el('li', { text: s })); }); scheme.append(ul);
+  box.append(scheme);
+  var go = el('button', { type: 'button', class: 'act gap', text: 'Compare with the senior examiner', disabled: '' });
+  var grid = el('div', { class: 'ansGrid' }); box.append(grid);
+  p.answers.forEach(function(a, n){
+    var card = el('div', { class: 'ans' }, [el('div', { class: 'ansTxt', text: 'Answer ' + String.fromCharCode(65 + n) + ': “' + a.t + '”' })]);
+    var mk = el('div', { class: 'mk' }, [el('span', { text: 'Your mark:' })]);
+    for (var m = 0; m <= p.marks; m++) (function(m){
+      var b = el('button', { type: 'button', text: String(m), 'aria-label': 'Give answer ' + String.fromCharCode(65 + n) + ' ' + m + ' marks' });
+      b.addEventListener('click', function(){ choice[n] = m; mk.querySelectorAll('button').forEach(function(x){ x.classList.remove('sel'); }); b.classList.add('sel'); if (Object.keys(choice).length === max) go.disabled = false; });
+      mk.append(b);
+    })(m);
+    card.append(mk); a._card = card; grid.append(card);
+  });
+  go.addEventListener('click', function(){
+    var got = 0; S.log[idx] = [];
+    p.answers.forEach(function(a, n){
+      var ok = choice[n] === a.m; if (ok) got++;
+      S.log[idx].push({ q: 'Answer ' + String.fromCharCode(65 + n), picked: choice[n] + ' marks', right: a.m + ' marks', ok: ok, got: ok ? 1 : 0, marks: 1 });
+      a._card.querySelectorAll('button').forEach(function(x){ x.disabled = true; });
+      a._card.append(fb(ok ? 'ok' : 'info', (ok ? '✓ You agree with the senior examiner: ' : 'Senior examiner gave ') + a.m + (a.m === 1 ? ' mark. ' : ' marks. ') + a.why));
+    });
+    go.disabled = true; bank(idx, got, max); done();
+  });
+  box.append(go);
+  return box;
+};
+
+R.write = function(p, idx, done){
+  var box = el('div'), max = p.check.length;
+  if (p.svg) box.append(vizNode(p.svg));
+  box.append(el('p', { class: 'q', text: p.prompt + '  [' + p.marks + ' marks]' }));
+  if (p.starters) {
+    var ch = el('div', { class: 'chips' });
+    p.starters.forEach(function(s){
+      var b = el('button', { type: 'button', class: 'chip', text: s });
+      b.addEventListener('click', function(){ ta.value += (ta.value && !/\s$/.test(ta.value) ? ' ' : '') + s + ' '; ta.focus(); S.text[idx] = ta.value; });
+      ch.append(b);
+    });
+    box.append(el('p', { style: 'margin:0;color:var(--soft)', text: 'Tap a starter if you want one. You can also write this in your book.' }), ch);
+  }
+  var ta = el('textarea', { 'aria-label': 'Your answer' }); ta.value = S.text[idx] || '';
+  ta.addEventListener('input', function(){ S.text[idx] = ta.value; });
+  ta.addEventListener('keydown', function(e){ e.stopPropagation(); });
+  var showBtn = el('button', { type: 'button', class: 'act', text: 'I have finished. Show the checklist' });
+  var list = el('div', { class: S.showCheck[idx] ? '' : 'hide' });
+  list.append(el('p', { text: 'Tick each point your answer makes. Be an honest examiner.' }));
+  S.checked[idx] = S.checked[idx] || {};
+  function syncTicks(){
+    var c = 0, k;
+    for (k in S.checked[idx]) if (S.checked[idx][k]) c++;
+    bank(idx, c, max);
+  }
+  p.check.forEach(function(c, ci){
+    var cb = el('input', { type: 'checkbox' });
+    if (S.checked[idx][ci]) cb.checked = true;
+    cb.addEventListener('change', function(){ S.checked[idx][ci] = cb.checked; syncTicks(); });
+    list.append(el('label', { class: 'tick' }, [cb, document.createTextNode(c)]));
+  });
+  if (S.showCheck[idx]) { showBtn.disabled = true; done(); }
+  showBtn.addEventListener('click', function(){
+    S.showCheck[idx] = true;
+    list.classList.remove('hide');
+    showBtn.disabled = true;
+    syncTicks();
+    done();
+  });
+  var right = el('div', {}, [showBtn, list]);
+  box.append(el('div', { class: 'two' }, [ta, right]));
+  return box;
+};
+
+R.pairs = function(p, idx, done){
+  var box = el('div'), max = p.pairs.length, got = 0, left = max, sel = null, missed = {};
+  if (S.done[idx]) { box.append(fb('ok', 'Done. You banked ' + S.got[idx] + ' of ' + max + ' here.')); done(); return box; }
+  box.append(el('p', { class: 'q', text: p.prompt }));
+  box.append(el('p', { style: 'margin:0;color:var(--soft)', text: 'Tap a word on the left, then tap what it goes with on the right.' }));
+  var a = el('div', { class: 'chips' }), b = el('div', { class: 'chips' }), out = el('div');
+  var ord = derangePairOrder(max, 'pairA:' + idx + ':' + p.prompt, 'pairB:' + idx + ':' + p.prompt);
+  S.log[idx] = [];
+  ord[0].forEach(function(n){
+    var c = el('button', { type: 'button', class: 'chip pairA', text: p.pairs[n][0] });
+    c.addEventListener('click', function(){ a.querySelectorAll('.sel').forEach(function(x){ x.classList.remove('sel'); }); c.classList.add('sel'); sel = { n: n, node: c }; });
+    a.append(c);
+  });
+  ord[1].forEach(function(n){
+    var c = el('button', { type: 'button', class: 'chip pairB', text: p.pairs[n][1] });
+    c.addEventListener('click', function(){
+      if (!sel) { out.replaceChildren(fb('try', 'Tap a word on the left first.')); return; }
+      if (sel.n === n) {
+        c.classList.add('used', 'right'); sel.node.classList.add('used'); sel.node.classList.remove('sel');
+        c.textContent = '✓ ' + p.pairs[n][0] + ': ' + p.pairs[n][1]; c.disabled = true;
+        var okFirst = !missed[sel.n];
+        if (okFirst) got++;
+        S.log[idx].push({ q: p.pairs[n][0], picked: p.pairs[n][1], right: p.pairs[n][1], ok: okFirst, got: okFirst ? 1 : 0, marks: 1 });
+        left--; sel = null; bank(idx, got, max);
+        out.replaceChildren(left ? fb('ok', 'Yes. ' + left + ' to go.') : fb('ok', 'All matched. ' + (p.why || '')));
+        if (!left) done();
+      } else { missed[sel.n] = true; out.replaceChildren(fb('try', 'Not a match. Try a different one.')); }
+    });
+    b.append(c);
+  });
+  box.append(el('div', { class: 'two' }, [a, b]), out);
+  return box;
+};
+
+R.talk = function(p, idx, done){
+  var box = el('div');
+  S.flipped[idx] = S.flipped[idx] || {};
+  box.append(el('p', { class: 'q', text: p.prompt || 'Say your answer to a partner or an adult first. Then turn the card over.' }));
+  var grid = el('div', { class: 'ansGrid' + (p.cards.length === 2 || p.cards.length === 4 ? ' twoCol' : '') });
+  p.cards.forEach(function(c, ci){
+    var card = el('div', { class: 'ans' }, [el('div', { class: 'q', text: c[0] })]);
+    if (S.flipped[idx][ci]) {
+      card.append(fb('info', c[1]));
+    } else {
+      var b = el('button', { type: 'button', class: 'act ghost', text: 'Turn over' });
+      b.addEventListener('click', function(){
+        S.flipped[idx][ci] = true;
+        b.remove();
+        card.append(fb('info', c[1]));
+        if (Object.keys(S.flipped[idx]).length === p.cards.length) done();
+      });
+      card.append(b);
+    }
+    grid.append(card);
+  });
+  box.append(grid);
+  if (Object.keys(S.flipped[idx]).length === p.cards.length || S.done[idx]) done();
+  return box;
+};
+
+R.test = function(p, idx, done){
+  var box = el('div'), max = p.items.length;
+  function result(){
+    var T = S.test[idx], pct = Math.round(T.got / T.max * 100);
+    box.replaceChildren(el('p', { class: 'testScore', text: (p.scoreLabel || 'Topic check score') + ': ' + T.got + ' out of ' + T.max + ' = ' + pct + '%' }));
+    var t = el('table', { class: 'sum' }, [el('tr', {}, [el('th', { text: '#' }), el('th', { text: 'Question' }), el('th', { text: 'My answer' }), el('th', { text: 'Result' })])]);
+    p.items.forEach(function(it, k){
+      var ok = T.picks[k] === it.a;
+      t.append(el('tr', {}, [
+        el('td', { text: String(k + 1) }),
+        el('td', { text: it.q }),
+        el('td', { text: it.opts[T.picks[k]] || '—' }),
+        el('td', { text: ok ? '✓ Correct' : '✗ Correct answer: ' + it.opts[it.a] })
+      ]));
+    });
+    box.append(t, fb('info', 'Finished! Click Next to view and print your full evidence sheet.'));
+    done();
+  }
+  if (S.test[idx]) { result(); return box; }
+  S.testProg[idx] = S.testProg[idx] || { n: 0, picks: [] };
+  var prog = S.testProg[idx];
+  var tSlots = planSlots(p.items, 'tp:' + idx + ':' + p.title);
+  box.append(el('p', { text: p.intro || 'Topic check: one go at each question, with no clues. Pick your answer, then lock it in for your percentage score.' }));
+  var count = el('p', { style: 'color:var(--soft);margin:0;font-weight:bold' }), hold = el('div');
+  var lock = el('button', { type: 'button', class: 'act gap', text: 'Lock in my answer', disabled: '' });
+  function showT(){
+    stopSpeech();
+    var it = p.items[prog.n];
+    count.textContent = (p.qLabel || 'Topic check question') + ' ' + (prog.n + 1) + ' of ' + max;
+    var wrap = el('div');
+    if (it.ctx || it.svg) {
+      var cx = el('div', { class: 'ctx' });
+      if (it.ctx) cx.append(el('div', { text: it.ctx }));
+      if (it.svg) cx.append(vizNode(it.svg));
+      wrap.append(cx);
+    }
+    wrap.append(el('p', { class: 'q', text: it.q }));
+    var grid = el('div', { class: 'opts' });
+    balancedOrder(it.opts.length, it.a, tSlots[prog.n], 't:' + idx + ':' + prog.n + '|' + it.q + '|' + it.opts.join('|')).forEach(function(k){
+      var b = el('button', { type: 'button', class: 'opt', text: it.opts[k], 'aria-pressed': 'false' });
+      b.addEventListener('click', function(){
+        grid.querySelectorAll('button').forEach(function(x){ x.classList.remove('picked'); x.setAttribute('aria-pressed', 'false'); });
+        b.classList.add('picked'); b.setAttribute('aria-pressed', 'true'); lock.disabled = false; lock._cur = k;
+      });
+      grid.append(b);
+    });
+    wrap.append(grid); hold.replaceChildren(wrap); lock.disabled = true;
+  }
+  lock.addEventListener('click', function(){
+    prog.picks[prog.n] = lock._cur;
+    prog.n++;
+    if (prog.n < max) showT();
+    else {
+      var got = 0;
+      p.items.forEach(function(it, k){ if (prog.picks[k] === it.a) got++; });
+      S.test[idx] = { got: got, max: max, picks: prog.picks.slice() };
+      delete S.testProg[idx];
+      result();
+      paintRail();
+    }
+  });
+  box.append(count, hold, lock); showT();
+  return box;
+};
+
+R.end = function(p, idx, done){
+  var box = el('div');
+  box.append(el('div', { class: 'evMeta' }, [
+    el('span', { text: 'Name: __________________________' }),
+    el('span', { text: 'Date: ' + todayUK() })
+  ]));
+
+  /* Score summary cards */
+  var scores = el('div', { class: 'scoreGrid' });
+  P.forEach(function(q, n){
+    if (q.type !== 'test') return;
+    var T = S.test[n];
+    var card = el('div', { class: 'scoreBox topic' });
+    card.append(el('div', { class: 'lbl', text: q.scoreLabel || 'Topic check score' }));
+    if (T) {
+      var pct = Math.round(T.got / T.max * 100);
+      card.append(el('div', { class: 'big', text: T.got + ' / ' + T.max + '  (' + pct + '%)' }));
+    } else {
+      card.append(el('div', { class: 'big', text: 'Not finished yet' }));
+      card.append(el('div', { style: 'font-size:.85em;margin-top:4px', text: 'Go back to “' + q.title + '” to get your percentage score.' }));
+    }
+    scores.append(card);
+  });
+  var revMax = totalMax(), revGot = totalGot();
+  if (revMax) {
+    var rcard = el('div', { class: 'scoreBox' });
+    rcard.append(el('div', { class: 'lbl', text: 'Revision marks banked' }));
+    rcard.append(el('div', { class: 'big', text: revGot + ' / ' + revMax + '  (' + Math.round(revGot / revMax * 100) + '%)' }));
+    scores.append(rcard);
+  }
+  box.append(scores);
+
+  /* Topic Check full question-by-question evidence table */
+  P.forEach(function(q, n){
+    if (q.type !== 'test') return;
+    var T = S.test[n];
+    box.append(el('h3', { text: (q.evidenceHeading || 'Topic check — questions answered') }));
+    if (!T) {
+      box.append(fb('try', 'No topic check answers locked in yet. Tap “' + q.stage + '” on the bar above to complete it.'));
+      return;
+    }
+    var tt = el('table', { class: 'sum' }, [el('tr', {}, [
+      el('th', { text: '#' }),
+      el('th', { text: 'Question' }),
+      el('th', { text: 'Answer given' }),
+      el('th', { text: 'Result' })
+    ])]);
+    q.items.forEach(function(it, k){
+      var ok = T.picks[k] === it.a;
+      tt.append(el('tr', {}, [
+        el('td', { text: String(k + 1) }),
+        el('td', { text: it.q }),
+        el('td', { text: it.opts[T.picks[k]] || '—' }),
+        el('td', { text: ok ? '✓' : '✗  (Right: ' + it.opts[it.a] + ')' })
+      ]));
+    });
+    box.append(tt);
+  });
+
+  /* Map the paper RAG diagnostic (Science mock prep) */
+  P.forEach(function(q, n){
+    if (q.type !== 'map') return;
+    var rag = S.rag[n] || {};
+    if (!Object.keys(rag).length) return;
+    box.append(el('h3', { text: 'My paper map (confidence check)' }));
+    var rt = el('table', { class: 'sum' }, [el('tr', {}, [el('th', { text: 'Mock question type' }), el('th', { text: 'Rating' })])]);
+    var labels = { g: '🟢 Green (can do)', a: '🟠 Amber (might)', r: '🔴 Red (not yet)' };
+    q.qs.forEach(function(item, k){
+      rt.append(el('tr', {}, [el('td', { text: item.t + ' [' + item.marks + (item.marks === 1 ? 'm]' : 'm]') }), el('td', { text: labels[rag[k]] || 'Not rated' })]));
+    });
+    box.append(rt);
+  });
+
+  /* Revision parts summary */
+  var t = el('table', { class: 'sum' }, [el('tr', {}, [el('th', { text: 'Revision part' }), el('th', { text: 'Marks' })])]);
+  var worst = null, worstPct = 2;
+  P.forEach(function(q, n){
+    var mx = partMax(q); if (!mx) return;
+    var g = S.got[n], txt = S.skipped[n] ? 'left out for time' : (g === undefined ? 'not done' : g + ' of ' + mx + ' (' + Math.round(g / mx * 100) + '%)');
+    t.append(el('tr', {}, [el('td', { text: q.stage + ' · ' + q.title }), el('td', { text: txt })]));
+    if (!S.skipped[n] && g !== undefined && g / mx < worstPct) { worstPct = g / mx; worst = q; }
+  });
+  if (revMax) {
+    box.append(el('h3', { text: 'Revision work completed' }), t);
+  }
+
+  /* Revision questions answered log (for complete printed evidence) */
+  var revRows = [];
+  P.forEach(function(q, n){
+    if (q.type === 'test' || !S.log[n] || !S.log[n].length) return;
+    if (q.type === 'quiz' || q.type === 'examiner' || q.type === 'sort') {
+      S.log[n].forEach(function(r){
+        revRows.push({ part: q.title, q: r.q, picked: r.picked, ok: r.ok, right: r.right });
+      });
+    }
+  });
+  if (revRows.length) {
+    var det = el('details', { open: '' });
+    det.append(el('summary', { style: 'cursor:pointer;font-weight:bold;margin:10px 0 4px', text: 'Revision questions answered (' + revRows.length + ')' }));
+    var rt2 = el('table', { class: 'sum' }, [el('tr', {}, [
+      el('th', { text: 'Part' }),
+      el('th', { text: 'Question / item' }),
+      el('th', { text: 'First answer' }),
+      el('th', { text: 'Result' })
+    ])]);
+    revRows.forEach(function(r){
+      rt2.append(el('tr', {}, [
+        el('td', { text: r.part }),
+        el('td', { text: r.q }),
+        el('td', { text: r.picked }),
+        el('td', { text: r.ok ? '✓' : '✗ (' + r.right + ')' })
+      ]));
+    });
+    det.append(rt2);
+    box.append(det);
+  }
+
+  /* Written Exit answer + self-check ticks */
+  P.forEach(function(q, n){
+    if (q.type !== 'write') return;
+    var hasTxt = !!(S.text[n] && S.text[n].trim());
+    var ck = S.checked[n] || {};
+    var ticked = q.check.filter(function(_, ci){ return !!ck[ci]; });
+    if (hasTxt || ticked.length) {
+      var wbox = el('div', { class: 'ctx' });
+      wbox.append(el('div', {}, [el('b', { text: 'My written answer (' + q.title + '): ' }), document.createTextNode(hasTxt ? S.text[n].trim() : '(Written in book)')]));
+      if (ticked.length) {
+        wbox.append(el('div', { style: 'margin-top:6px;font-size:.9em', text: 'Self-check ticked (' + ticked.length + ' of ' + q.check.length + '): ✓ ' + ticked.join('  |  ✓ ') }));
+      }
+      box.append(wbox);
+    }
+  });
+
+  /* Next step */
+  if (worst) {
+    var secureNext = CFG.secureNext || 'I am secure on every part. Next I apply these ideas independently.';
+    box.append(fb('info', 'My next step: ' + (worstPct >= 0.8 ? secureNext : 'go back over “' + worst.title + '”. ' + (worst.next || ''))));
+  }
+
+  box.append(el('p', { style: 'margin-top:12px', text: 'Help I used:   I did it alone   /   with a prompt   /   with an adult   (circle one)' }));
+  var pr = el('button', { type: 'button', class: 'act gap', text: '🖨 Print my evidence sheet' });
+  pr.addEventListener('click', function(){ window.print(); });
+  box.append(pr);
+  done();
+  return box;
+};
+
+/* ---------- shell ---------- */
+function firstLive(from, dir){ var i = from; while (i >= 0 && i < P.length && S.skipped[i]) i += dir; return (i < 0 || i >= P.length) ? from : i; }
+
+function paintRail(){
+  var rail = $('rail'); rail.replaceChildren();
+  var liveCount = 0, doneCount = 0;
+  P.forEach(function(p, n){
+    if (!S.skipped[n]) {
+      liveCount++;
+      if (S.done[n] || S.test[n]) doneCount++;
+    }
+    var b = el('button', { type: 'button', text: p.stage + (p.mins ? ' · ' + p.mins + 'm' : ''), title: p.title });
+    if (S.skipped[n]) { b.className = 'skip'; b.disabled = true; }
+    else if (n === S.i) { b.className = 'now'; b.setAttribute('aria-current', 'step'); }
+    else if (S.done[n] || S.test[n]) b.className = 'done';
+    else if (p.type === 'test') b.className = 'testTab';
+    b.addEventListener('click', function(){ if (!S.skipped[n] && n !== S.i) jumpTo(n); });
+    rail.append(b);
+  });
+  var now = rail.querySelector('.now');
+  if (now && now.scrollIntoView) now.scrollIntoView({ block: 'nearest', inline: 'center' });
+  if ($('progFill') && liveCount) $('progFill').style.width = Math.round(doneCount / liveCount * 100) + '%';
+}
+
+function show(){
+  stopSpeech();
+  var p = P[S.i], card = $('stageCard');
+  card.replaceChildren(el('p', { class: 'stage', text: p.stage }), el('h2', { text: p.title }));
+  if (p.ican) card.append(el('p', { class: 'ican', text: 'I can ' + p.ican }));
+  card.append(R[p.type](p, S.i, function(){ S.done[S.i] = true; $('nextBtn').disabled = S.i >= P.length - 1; paintRail(); }));
+  $('backBtn').disabled = S.i === 0;
+  $('nextBtn').disabled = S.i >= P.length - 1;
+  $('partNote').textContent = 'Part ' + (S.i + 1) + ' of ' + P.length + (p.optional ? ' · bonus part' : '');
+  paintMarks(); paintRail(); pace(); if (typeof padForFooter === 'function') padForFooter(); window.scrollTo(0, 0);
+}
+
+function jumpTo(target){
+  if (target < 0 || target >= P.length || S.skipped[target]) return;
+  S.i = target;
+  show();
+}
+function go(d){
+  var n = S.i + d;
+  if (n < 0 || n >= P.length) return;
+  n = firstLive(n, d);
+  if (S.skipped[n]) return;
+  S.i = n;
+  show();
+}
+$('nextBtn').addEventListener('click', function(){ go(1); });
+$('backBtn').addEventListener('click', function(){ go(-1); });
+document.addEventListener('keydown', function(e){
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+  if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+  var k = e.key.toLowerCase();
+  if (k === 'n') go(1); else if (k === 'b') go(-1);
+});
+$('aaBtn').addEventListener('click', function(){ var on = document.body.classList.toggle('big'); this.setAttribute('aria-pressed', String(on)); });
+$('tintBtn').addEventListener('click', function(){ var on = document.body.classList.toggle('tint'); this.setAttribute('aria-pressed', String(on)); });
+if ('speechSynthesis' in window) {
+  $('readBtn').hidden = false;
+  $('readBtn').setAttribute('aria-pressed', 'false');
+  $('readBtn').addEventListener('click', function(){
+    if (speaking) { stopSpeech(); return; }
+    window.speechSynthesis.cancel();
+    var bits = [];
+    $('stageCard').querySelectorAll('h2,.ican,.q,.ctx,.ans .ansTxt,.rag-row,label.tick,p.fb,button.opt:not(:disabled),button.chip:not(.used),.bin b').forEach(function(n){
+      if (!n.closest('.hide')) {
+        var txt = n.textContent.trim();
+        if (txt) bits.push(txt);
+      }
+    });
+    if (!bits.length) return;
+    var u = new SpeechSynthesisUtterance(bits.join('. '));
+    u.lang = 'en-GB'; u.rate = 0.9;
+    u.onend = u.onerror = function(){ stopSpeech(); };
+    speaking = true;
+    $('readBtn').textContent = '⏹ Stop';
+    $('readBtn').setAttribute('aria-pressed', 'true');
+    window.speechSynthesis.speak(u);
+  });
+}
+$('paceBtn').addEventListener('click', function(){ var on = $('paceBox').classList.toggle('on'); this.setAttribute('aria-expanded', String(on)); });
+$('finishAt').addEventListener('change', function(){
+  var v = this.value.split(':'); if (v.length < 2) { S.finish = null; pace(); return; }
+  var d = new Date(); d.setHours(+v[0], +v[1], 0, 0); S.finish = d; pace();
+});
+function pace(){
+  if (!S.finish) { $('clockPill').hidden = true; $('paceMsg').textContent = ' Set the finish time and bonus parts trim automatically to reach the Topic check.'; return; }
+  var left = Math.round((S.finish - new Date()) / 60000), need = 0, n;
+  for (n = S.i; n < P.length; n++) if (!S.skipped[n]) need += P[n].mins || 0;
+  for (n = P.length - 1; n > S.i && need > left; n--) if (P[n].optional && !S.skipped[n] && !S.done[n]) { S.skipped[n] = true; need -= P[n].mins || 0; }
+  for (n = S.i + 1; n < P.length; n++) if (S.skipped[n] && need + (P[n].mins || 0) <= left) { S.skipped[n] = false; need += P[n].mins || 0; }
+  $('clockPill').hidden = false;
+  $('clockPill').textContent = left >= 0 ? left + ' min left' : 'Time is up';
+  var cut = P.filter(function(_, k){ return S.skipped[k]; }).map(function(q){ return q.title; });
+  $('paceMsg').textContent = ' ' + (left >= need ? 'On track.' : 'Tight: about ' + (need - left) + ' min over. Move on when most are done.') + (cut.length ? ' Left out for time: ' + cut.join(', ') + '.' : '');
+  paintMarks(); paintRail();
+}
+setInterval(pace, 30000);
+$('ttl').textContent = CFG.title;
+function padForFooter(){ var f = document.querySelector('footer'), m = document.querySelector('main'); if (f && m) m.style.paddingBottom = (f.getBoundingClientRect().height + 28) + 'px'; }
+window.addEventListener('resize', padForFooter);
+paintMarks(); show(); padForFooter();
+/* QUEST-LAYER-START */
+/* QUEST-LAYER v1: adaptive topic check. Inserted inside the lesson engine, just before window.__rev.
+   Keeps S.test[idx] = {got, max, picks} (first try = the score), and adds: how sure, a second look, sparks and a side quest. Stores nothing. */
+(function(){
+  var css = '.qlTrack{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px;align-items:center}' +
+    '.qlBulb{width:26px;height:26px;border-radius:50%;border:3px solid #7d8a96;background:transparent;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;transition:transform .25s,background .4s,box-shadow .4s}' +
+    '.qlBulb.now{border-color:#1c4f8f;transform:scale(1.18)}' +
+    '.qlBulb.lit{background:#f2c14e;border-color:#b98511;box-shadow:0 0 10px #f2c14e;animation:qlPop .45s ease-out}' +
+    '.qlBulb.right{background:#2f9e6b;border-color:#1f6f4a;color:#fff;box-shadow:0 0 10px #2f9e6b}' +
+    '.qlBulb.fix{background:transparent;border-style:dashed;border-color:#8a4b00}' +
+    '.qlBulb.fixed{background:#5aa9ff;border-color:#1c4f8f;color:#fff;box-shadow:0 0 10px #5aa9ff;animation:qlPop .45s ease-out}' +
+    '@keyframes qlPop{0%{transform:scale(.6)}60%{transform:scale(1.35)}100%{transform:scale(1)}}' +
+    '.qlSure{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}' +
+    '.qlSure button{font:inherit;font-weight:bold;padding:12px 10px;border-radius:12px;border:3px solid #1c4f8f;background:#1c4f8f;color:#fff;cursor:pointer;min-height:54px}' +
+    '.qlSure button:disabled{opacity:.35;cursor:default}' +
+    '.qlLite{grid-template-columns:1fr 1fr}.qlLite button{font-size:1.25em;min-height:76px}' +
+    '.qlSure button span{display:block;font-weight:normal;font-size:.8em}' +
+    '.qlSparks{display:inline-block;font-weight:bold;border:2px solid #b98511;border-radius:20px;padding:4px 14px;margin:4px 0}' +
+    '.qlSparks.bump{animation:qlPop .45s ease-out}' +
+    '.qlBox{border:3px dashed #b98511;border-radius:14px;padding:12px 16px;margin:14px 0}' +
+    '.qlBox textarea{font:inherit;width:100%;min-height:90px;padding:8px;border-radius:8px;border:2px solid #7d8a96;box-sizing:border-box}' +
+    '.qlRow{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0;align-items:center}' +
+    '.qlAlt{font:inherit;font-weight:bold;padding:10px 16px;border-radius:10px;border:2px solid #1c4f8f;background:transparent;color:inherit;cursor:pointer;min-height:46px}' +
+    '.qlGone{opacity:.4;text-decoration:line-through}' +
+    '.qlWrap{overflow-x:auto;max-width:100%}' +
+    '@media (prefers-reduced-motion:reduce){.qlBulb,.qlSparks{animation:none!important;transition:none!important}}' +
+    '@media print{.qlTrack .qlBulb{box-shadow:none}.qlNoPrint{display:none!important}}';
+  var st = document.createElement('style'); st.textContent = css; document.head.append(st);
+
+  var LITE = true;
+  var FRESH = [{"q": "A class makes paper lamps for a Diwali display. Should they light them with a real flame?", "opts": ["Yes, to make them brighter", "No, paper lamps have no flame"], "a": 1, "why": "Use a battery light instead, so the paper cannot catch fire."}, {"q": "A bright pattern is made on the floor by a door at Diwali. What is it called?", "opts": ["A rangoli", "A diya"], "a": 0, "why": "A rangoli is a bright pattern. A diya is a lamp."}, {"q": "At the end of the Diwali story, why do people light lamps?", "opts": ["To cook a meal", "To welcome Rama and Sita home"], "a": 1, "why": "The lamps welcome Rama and Sita home."}];
+  var SURE = LITE ? [
+    { v: 2, icon: '👍', label: 'Sure', short: 'Sure' },
+    { v: 0, icon: '🤔', label: 'Not sure', short: 'Not sure' }
+  ] : [
+    { v: 2, icon: '💪', label: 'Lock in: I’m sure', short: 'Sure' },
+    { v: 1, icon: '🤔', label: 'Lock in: I think so', short: 'Think so' },
+    { v: 0, icon: '🎲', label: 'Lock in: it’s a guess', short: 'Guess' }
+  ];
+  function sureWord(v){ return v === 2 ? 'Sure' : v === 1 ? 'Think so' : v === 0 ? (LITE ? 'Not sure' : 'Guess') : ''; }
+  function sparksOf(T){
+    var n = 0, k;
+    for (k = 0; k < T.max; k++) { if (T.picks[k] !== undefined) n += 1; if (T.right[k]) n += 2; if (T.second[k] === 'fixed') n += 1; }
+    if (T.fresh) for (k in T.fresh) if (T.fresh[k] === true) n += 1;
+    if (T.quest && T.quest.text) n += 3;
+    return n;
+  }
+  function rankOf(T){
+    var f = sparksOf(T) / (T.max * 3 + 3);
+    return f >= .85 ? 'Full beam' : f >= .65 ? 'Power surge' : f >= .4 ? 'Bright spark' : 'First spark';
+  }
+  function shows(T, k){
+    if (T.right[k]) return T.sure[k] === 2 ? 'Secure' : T.sure[k] === 1 ? 'Secure, confidence growing' : (LITE ? 'Right, but not sure: check again' : 'Right, but a guess: check again');
+    if (T.second[k] === 'fixed') return 'Fixed with a second look';
+    if (T.sure[k] === 2) return 'Sure, but not right yet: teach again';
+    return 'Not yet: teach again';
+  }
+  window.__questShows = shows;
+
+  R.test = function(p, idx, done){
+    var box = el('div'), max = p.items.length;
+    var tSlots = planSlots(p.items, 'tp:' + idx + ':' + p.title);
+    function track(mode, cur){
+      var T = S.test[idx], prog = S.testProg[idx], row = el('div', { class: 'qlTrack', role: 'img', 'aria-label': 'Progress lights' });
+      for (var k = 0; k < max; k++) {
+        var c = 'qlBulb', t = '';
+        if (mode === 'check') { if (k < prog.n) c += ' lit'; else if (k === prog.n) c += ' now'; }
+        else { if (T.right[k]) { c += ' right'; t = '✓'; } else if (T.second[k] === 'fixed') { c += ' fixed'; t = '↻'; } else c += ' fix' + (k === cur ? ' now' : ''); }
+        row.append(el('span', { class: c, text: t }));
+      }
+      return row;
+    }
+    function sparkPill(T, bump){ return el('span', { class: 'qlSparks' + (bump ? ' bump' : ''), text: '⚡ ' + sparksOf(T) + ' sparks · ' + rankOf(T) }); }
+    function question(it, k, hide){
+      var wrap = el('div');
+      if (it.ctx || it.svg) { var cx = el('div', { class: 'ctx' }); if (it.ctx) cx.append(el('div', { text: it.ctx })); if (it.svg) cx.append(vizNode(it.svg)); wrap.append(cx); }
+      wrap.append(el('p', { class: 'q', text: it.q }));
+      var grid = el('div', { class: 'opts' });
+      balancedOrder(it.opts.length, it.a, tSlots[k], 't:' + idx + ':' + k + '|' + it.q + '|' + it.opts.join('|')).forEach(function(o){
+        var b = el('button', { type: 'button', class: 'opt' + (o === hide ? ' qlGone' : ''), text: it.opts[o], 'aria-pressed': 'false' });
+        if (o === hide) b.disabled = true;
+        b._o = o; grid.append(b);
+      });
+      wrap.append(grid); wrap._grid = grid; return wrap;
+    }
+    function answers(){
+      var T = S.test[idx];
+      var t = el('table', { class: 'sum' }, [el('tr', {}, [el('th', { text: '#' }), el('th', { text: 'Question' }), el('th', { text: 'My first answer' }), el('th', { text: 'Result' })])]);
+      p.items.forEach(function(it, k){
+        t.append(el('tr', {}, [el('td', { text: String(k + 1) }), el('td', { text: it.q }), el('td', { text: it.opts[T.picks[k]] || '(none)' }),
+          el('td', { text: T.right[k] ? '✓ Correct' : (T.second[k] === 'fixed' ? '↻ Fixed on my second look: ' : '✗ Correct answer: ') + it.opts[it.a] })]));
+      });
+      return el('div', { class: 'qlWrap' }, [t]);
+    }
+    function sideQuest(){
+      var T = S.test[idx], high = T.got / T.max >= .8, q = el('div', { class: 'qlBox' });
+      q.append(el('p', { class: 'q', text: '⭐ Side quest (your choice)' }));
+      if (T.quest && T.quest.text) { q.append(el('p', { text: T.quest.kind + ', banked: “' + T.quest.text + '”' }), fb('ok', 'Side quest complete. +3 sparks.')); return q; }
+      var KINDS = [
+        { name: 'Be the teacher', kind: 'Teacher clue', say: 'Pick the question you found hardest. Write a clue that would help a friend, without giving the answer away.', ph: 'Question number … My clue: …' },
+        { name: 'Be the question setter', kind: 'Question setter', say: 'Write one new question about this topic, and its answer. Make it one a classmate would have to think about.', ph: 'My question: … The answer: …' }
+      ];
+      var sel = high ? 1 : 0, say = el('p'), ta = el('textarea', { 'aria-label': 'My side quest answer' }), row = el('div', { class: 'qlRow' });
+      function paint(){
+        say.textContent = KINDS[sel].say; ta.setAttribute('placeholder', KINDS[sel].ph);
+        row.querySelectorAll('button').forEach(function(b, n){ b.className = n === sel ? 'act' : 'qlAlt'; b.setAttribute('aria-pressed', n === sel ? 'true' : 'false'); });
+      }
+      KINDS.forEach(function(K, n){ row.append(el('button', { type: 'button', text: K.name + (n === (high ? 1 : 0) ? ' (suggested)' : ''), onclick: function(){ sel = n; paint(); } })); });
+      var go = el('button', { type: 'button', class: 'act gap', text: 'Bank my side quest' }), out = el('div');
+      go.addEventListener('click', function(){
+        var v = ta.value.trim();
+        if (v.length < 12) { out.replaceChildren(fb('try', 'Write a little more first, at least one full sentence.')); return; }
+        T.quest = { kind: KINDS[sel].kind, text: v.slice(0, 400) }; finale();
+      });
+      q.append(row, say, ta, go, out); paint(); return q;
+    }
+    function freshBox(){
+      var T = S.test[idx]; if (!FRESH || !FRESH.length) return '';
+      T.fresh = T.fresh || {};
+      var q = el('div', { class: 'qlBox' }), head = el('p', { class: 'q' });
+      function count(){ var r = 0, d = 0, j; for (j in T.fresh) { d++; if (T.fresh[j] === true) r++; } head.textContent = '🧭 Fresh cases (your choice): ' + (d ? r + ' of ' + FRESH.length + ' right first time' : 'can you use it somewhere new?'); }
+      q.append(head, el('p', { text: 'These are new. They do not change your score. Each one right first time earns a spark.' }));
+      FRESH.forEach(function(it, n){
+        var card = el('div', { class: 'ctx' }), row = el('div', { class: 'qlRow' }), out = el('div');
+        card.append(el('p', { style: 'margin:0 0 6px;font-weight:bold', text: (n + 1) + '. ' + it.q }));
+        it.opts.forEach(function(o, oi){
+          var b = el('button', { type: 'button', class: 'qlAlt', text: o });
+          b.addEventListener('click', function(){
+            var ok = oi === it.a; if (T.fresh[n] === undefined) T.fresh[n] = ok;
+            out.replaceChildren(fb(ok ? 'ok' : 'try', (ok ? '✓ ' : 'Look again. ') + (ok ? it.why : 'Read the case once more and try the other choice.')));
+            if (ok) row.querySelectorAll('button').forEach(function(x){ x.disabled = true; });
+            count();
+          });
+          row.append(b);
+        });
+        if (T.fresh[n] !== undefined) { out.append(fb('info', (T.fresh[n] ? '✓ Right first time. ' : 'Not first time. ') + it.why)); row.querySelectorAll('button').forEach(function(x){ x.disabled = true; }); }
+        card.append(row, out); q.append(card);
+      });
+      count(); return q;
+    }
+    function finale(){
+      var T = S.test[idx], pct = Math.round(T.got / T.max * 100), fixed = 0, k;
+      for (k = 0; k < max; k++) if (T.second[k] === 'fixed') fixed++;
+      box.replaceChildren(el('p', { class: 'testScore', text: T.got + (T.got === 1 ? ' mark' : ' marks') + ' banked on my first try' }), track('done', -1), sparkPill(T, true));
+      if (fixed) box.append(fb('ok', 'Second look: you fixed ' + fixed + ' more. Your first-try score stays the same, and your fixes go on your evidence sheet.'));
+      box.append(answers(), freshBox(), sideQuest(), fb('info', 'Finished! Click Next to view and print your full evidence sheet.'));
+    }
+    function secondLook(){
+      var T = S.test[idx], todo = [], k;
+      for (k = 0; k < max; k++) if (!T.right[k] && !T.second[k]) todo.push(k);
+      if (!todo.length) { T.secondDone = true; finale(); return; }
+      k = todo[0]; var it = p.items[k], left = todo.length;
+      var w = question(it, k, it.opts.length > 2 ? T.picks[k] : -1), out = el('div');
+      box.replaceChildren(el('p', { style: 'font-weight:bold;margin:0', text: 'Second look · ' + left + ' to go' }), track('done', k),
+        el('p', { text: it.opts.length > 2 ? 'Your first answer is crossed out. Read the question again slowly, then choose.' : 'Read the question again slowly, then choose.' }), w, out);
+      w._grid.querySelectorAll('button').forEach(function(b){
+        b.addEventListener('click', function(){
+          if (b.disabled) return;
+          w._grid.querySelectorAll('button').forEach(function(x){ x.disabled = true; });
+          var ok = b._o === it.a; T.second[k] = ok ? 'fixed' : 'not yet';
+          b.classList.add(ok ? 'right' : 'wrong');
+          out.replaceChildren(fb(ok ? 'ok' : 'try', ok ? '✓ Fixed! +1 spark. ' + (it.why || '') : 'Not this time. The answer is: ' + it.opts[it.a] + '. ' + (it.why || '')),
+            el('button', { type: 'button', class: 'act gap', text: todo.length > 1 ? 'Next second look' : 'See my results', onclick: secondLook }));
+          out.querySelector('button').focus();
+        });
+      });
+    }
+    function scored(){
+      var T = S.test[idx], pct = Math.round(T.got / T.max * 100), wrong = T.max - T.got;
+      if (!wrong || T.secondDone) { T.secondDone = true; finale(); return; }
+      box.replaceChildren(el('p', { class: 'testScore', text: T.got + (T.got === 1 ? ' mark' : ' marks') + ' banked. ' + wrong + (wrong === 1 ? ' bulb' : ' bulbs') + ' left to light.' }), track('done', -1), sparkPill(T, true),
+        el('p', { text: 'Your first-try marks are safe. Now light the last ' + (wrong === 1 ? 'bulb' : wrong + ' bulbs') + ': take a second look at ' + (wrong === 1 ? 'the one' : 'the ones') + ' you missed.' }),
+        el('div', { class: 'qlRow' }, [
+          el('button', { type: 'button', class: 'act', text: 'Start my second look', onclick: secondLook }),
+          el('button', { type: 'button', class: 'qlAlt', text: 'Skip to the answers', onclick: function(){ T.secondDone = true; finale(); } })
+        ]));
+    }
+    if (S.test[idx]) { done(); scored(); return box; }
+    S.testProg[idx] = S.testProg[idx] || { n: 0, picks: [], sure: [] };
+    var prog = S.testProg[idx]; prog.sure = prog.sure || [];
+    function hear(){
+      if (!LITE || !('speechSynthesis' in window)) return '';
+      return el('button', { type: 'button', class: 'qlAlt qlNoPrint', text: '🔊 Hear the two buttons', onclick: function(){
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance('How sure are you? Tap thumbs up for sure. Tap the thinking face for not sure.');
+        u.lang = 'en-GB'; u.rate = 0.9; window.speechSynthesis.speak(u);
+      } });
+    }
+    function showT(){
+      stopSpeech();
+      var k = prog.n, it = p.items[k], cur = null, w = question(it, k, -1);
+      var sure = el('div', { class: 'qlSure' + (LITE ? ' qlLite' : '') });
+      SURE.forEach(function(s){
+        var b = el('button', { type: 'button', disabled: '', html: s.icon + ' ' + s.label });
+        b.addEventListener('click', function(){
+          if (cur === null) return;
+          prog.picks[k] = cur; prog.sure[k] = s.v; prog.n++;
+          if (prog.n < max) showT();
+          else {
+            var got = 0, right = [];
+            p.items.forEach(function(q, j){ right[j] = prog.picks[j] === q.a; if (right[j]) got++; });
+            S.test[idx] = { got: got, max: max, picks: prog.picks.slice(), sure: prog.sure.slice(), confs: prog.sure.map(function(v){ return v === 2 ? 'Sure' : 'Checking'; }), right: right, second: {}, quest: null, secondDone: false };
+            delete S.testProg[idx]; done(); scored(); paintRail();
+          }
+        });
+        sure.append(b);
+      });
+      w._grid.querySelectorAll('button').forEach(function(b){
+        b.addEventListener('click', function(){
+          w._grid.querySelectorAll('button').forEach(function(x){ x.classList.remove('picked'); x.setAttribute('aria-pressed', 'false'); });
+          b.classList.add('picked'); b.setAttribute('aria-pressed', 'true'); cur = b._o;
+          sure.querySelectorAll('button').forEach(function(x){ x.disabled = false; });
+        });
+      });
+      box.replaceChildren(
+        el('p', { text: k === 0 ? (p.intro || 'Quick check: one go at each question, with no clues.').replace(/\s*Lock in each answer to get your percentage\./, '') + (LITE ? ' Pick your answer, then tap Sure or Not sure. Not sure never loses a mark.' : ' Pick your answer, then say how sure you are. Being honest about a guess never loses a mark.') : (LITE ? 'Pick your answer, then tap Sure or Not sure.' : 'Pick your answer, then say how sure you are.') }),
+        el('p', { style: 'color:var(--soft);margin:0;font-weight:bold', text: (p.qLabel || 'Topic check question') + ' ' + (k + 1) + ' of ' + max }),
+        track('check', -1), w, el('p', { style: 'margin:12px 0 0;font-weight:bold', text: 'How sure are you?' }), sure, hear());
+    }
+    showT();
+    return box;
+  };
+
+  P.forEach(function(q){ if (q.type === 'test') q.ican = 'show what I know on my own.'; });
+  var endWas = R.end;
+  R.end = function(p, idx, done){
+    var out = endWas(p, idx, done);
+    P.forEach(function(q, n){
+      var T = S.test[n];
+      if (q.type !== 'test' || !T || !T.sure) return;
+      var sec = el('section', { class: 'qlEvidence' }), c = {}, k;
+      sec.append(el('h3', { text: 'How secure is each answer?' }));
+      var t = el('table', { class: 'sum' }, [el('tr', {}, ['#', 'First try', 'How sure', 'Second look', 'What this shows'].map(function(h){ return el('th', { text: h }); }))]);
+      for (k = 0; k < T.max; k++) {
+        var s = shows(T, k); c[s] = (c[s] || 0) + 1;
+        t.append(el('tr', {}, [el('td', { text: String(k + 1) }), el('td', { text: T.right[k] ? '✓' : '✗' }), el('td', { text: sureWord(T.sure[k]) }),
+          el('td', { text: T.right[k] ? 'not needed' : T.second[k] === 'fixed' ? '↻ fixed' : T.second[k] ? '✗ not yet' : 'not tried' }), el('td', { text: s })]));
+      }
+      sec.append(el('div', { class: 'qlWrap' }, [t]));
+      sec.append(el('p', { text: 'Summary: ' + Object.keys(c).map(function(s){ return c[s] + ' × ' + s; }).join(' · ') }));
+      sec.append(el('p', { text: '⚡ Sparks: ' + sparksOf(T) + ' (' + rankOf(T) + '). Sparks reward effort, honesty and fixing mistakes. The score above is first try only.' }));
+      if (FRESH && FRESH.length) { var fr = 0, fd = 0, fj; for (fj in (T.fresh || {})) { fd++; if (T.fresh[fj] === true) fr++; }
+        sec.append(el('p', { text: '🧭 Fresh cases (using it somewhere new): ' + (fd ? fr + ' of ' + FRESH.length + ' right first time' + (fd < FRESH.length ? ' (' + fd + ' tried)' : '') : 'not tried') })); }
+      if (T.quest && T.quest.text) sec.append(el('p', { text: '⭐ Side quest (' + T.quest.kind + '): “' + T.quest.text + '”' }));
+      var kids = out.children, last = kids[kids.length - 1];
+      if (last && last.tagName === 'BUTTON') out.insertBefore(sec, last); else out.append(sec);
+    });
+    return out;
+  };
+})();
+
+/* QUEST-LAYER-END */
+window.__rev = { S: S, P: P, go: go, cfg: CFG };
+})();
+</script>
+</body>
+</html>

@@ -23,6 +23,14 @@ def inspect(text, required, forbidden):
 
 def run(artifacts):
     browser = json.loads((artifacts / 'humanities-cover-browser.json').read_text())
+    if browser.get('retired') is True:
+        # RULING 21 Dec 2026 (option C): the cover pack is retired, so there is no pupil print to
+        # read. That is accepted only while the retirement record stands and no export was made.
+        ok = (HERE / 'RETIRED.json').is_file() and browser.get('result') == 'PASS' and browser.get('pdfs') == []
+        result = {'schema': 'humanities-cover-print-content-v1', 'retired': True, 'result': 'PASS' if ok else 'FAIL', 'pdfs': [], 'controls': {}, 'scope': 'Retired by ruling: no cover print exists.'}
+        (artifacts / 'humanities-cover-print-content.json').write_text(json.dumps(result, indent=2) + '\n')
+        print(json.dumps(result))
+        return 0 if ok else 1
     content = json.loads((HERE / 'CONTENT.json').read_text())
     expected = {c['id'] + '-humanities-pupil.pdf' for c in content}
     assert browser['result'] == 'PASS', 'The browser acceptance must pass'

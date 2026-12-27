@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; frame-src 'none'; media-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="author" content="Lesson resource">
 <meta name="creator" content="Lesson resource">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'self' data:; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self' data:; worker-src 'self'">
 <title>Missed last week</title>
 <link rel="manifest" href="manifest.webmanifest">
 <style>
@@ -57,11 +58,12 @@ html,body{overflow-wrap:break-word}main,section,div,header,nav,.row>*{min-width:
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 @media print{.private-tag,.adapt-chips,.noprint,#setup{display:none!important}a{color:#000}.pupil-label{font-size:13pt}}
 </style>
+<style id="mbmTermBadgeStyle">.mbm-term-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.35;background:#e6f4f1;color:#0f514b;border:1px solid #9ecbc3;white-space:nowrap;vertical-align:middle;margin-left:8px}.mbm-term-badge[data-term="A2"]{background:#f4efe6;color:#5b4319;border-color:#d8c39c}.mbm-term-badge[data-term-state="before"],.mbm-term-badge[data-term-state="after"]{background:#fef3c7;color:#78350f;border-color:#f59e0b}@media print{.mbm-term-badge{display:none!important}}</style>
 </head>
 <body class="missed-page">
 <main>
 <p class="noprint"><a href="My_tools.html">&larr; My tools</a></p>
-<h1>Missed last week</h1>
+<h1>Missed last week <span id="mbmTermBadge" class="mbm-term-badge noprint" aria-live="polite"></span></h1>
 <p class="note">The lessons that did not run while you were off, each with its ready-made catch-up sheet (print and go, answers on page 2) and the best slot to use it this week. Ticks and private pupil help stay on this device. Printed lists use Pupil N.</p>
 <div class="profilebar noprint"><label>Show: <select id="showTags"><option value="initials">Initials</option><option value="first">First name</option><option value="number">Number</option></select></label></div><section class="today-strip noprint" id="todayStrip"></section><details class="noprint"><summary>Filter</summary><p class="tick"><label class="tick"><input type="checkbox" id="wed"> Include Wednesday 4 Nov too</label></p><label>Show lessons <select id="classFilter"><option value="all">All lessons</option><option value="open">Still to do</option><option value="done">Class caught up</option></select></label></details>
 <p id="summary" aria-live="polite"></p>
@@ -104,7 +106,7 @@ function pupilKey(){
  var tr=trackerState();
  if(tr&&tr.pupils&&typeof tr.pupils==="object"){
   var all=[].concat(tr.pupils.BUILD||[],tr.pupils.GROW||[],tr.pupils.LAUNCH||[]);
-  var defOrder=[4,7,9,12,1,3,5,8,11,2,6,10];
+  var defOrder=[1,4,7,9,12,3,5,8,11,2,6,10];
   var existingNorms={};
   Object.keys(out).forEach(function(k){existingNorms[norm(out[k])]=+k;});
   all.forEach(function(s,idx){
@@ -159,7 +161,7 @@ function pupilNumber(value){
  var all=tr&&tr.pupils?[].concat(tr.pupils.BUILD||[],tr.pupils.GROW||[],tr.pupils.LAUNCH||[]):[];
  var idx=all.findIndex(function(s){return norm(s)===target;});
  if(idx>=0){
-  var defOrder=[4,7,9,12,1,3,5,8,11,2,6,10];
+  var defOrder=[1,4,7,9,12,3,5,8,11,2,6,10];
   return all.length===12&&defOrder[idx]?defOrder[idx]:(idx+1);
  }
  return 1;
@@ -214,20 +216,20 @@ function redacted(text){
 }
 
 var ROWS=[
- {"day":"Wednesday","date":4,"p":1,"pw":"BUILD","sub":"RSHE","link":"https://drive.google.com/file/d/15Rpe_xUsZyglfHzNYvJ9YrgPWE9CP8Hb/view","next":[["2026-11-11","Wednesday",1]],"group":"wed"},
- {"day":"Wednesday","date":4,"p":2,"pw":"LAUNCH","sub":"Science","link":"https://drive.google.com/file/d/1Jw6Jv_4szTJjhSgfz39g5i3PUDNqaew1/view","next":[["2026-11-09","Monday",4],["2026-11-11","Wednesday",2],["2026-11-13","Friday",4]],"group":"wed"},
- {"day":"Wednesday","date":4,"p":3,"pw":"GROW","sub":"PSHE","link":"https://drive.google.com/file/d/11EqNfTC3hPiqG7I3NtncdjxLst9J5Rra/view","next":[["2026-11-11","Wednesday",3]],"group":"wed"},
- {"day":"Wednesday","date":4,"p":4,"pw":"BUILD","sub":"Science","link":"https://drive.google.com/file/d/1IrfEAe0DokvhMc2oZCf-hKtTbLVy_kBU/view","next":[["2026-11-09","Monday",3],["2026-11-11","Wednesday",4]],"group":"wed"},
- {"day":"Wednesday","date":4,"p":5,"pw":"GROW","sub":"Creative Arts","link":"https://drive.google.com/file/d/1Aj-9poE1MjGBVQ-aQAt9OkG0qzZC8pAs/view","next":[["2026-11-09","Monday",6],["2026-11-11","Wednesday",5]],"group":"wed"},
- {"day":"Wednesday","date":4,"p":6,"pw":"LAUNCH","sub":"Vocational","link":"https://drive.google.com/file/d/1vrOSGvIGwkKVy0vFHEAmf6jC_s4QLyhu/view","next":[["2026-11-09","Monday",1],["2026-11-11","Wednesday",6]],"group":"wed"},
- {"day":"Thursday","date":5,"p":1,"pw":"LAUNCH","sub":"DT","link":"https://drive.google.com/file/d/1n2_3ZkWSgZc0Xl4gNG0xuoazPjzWDsWp/view","next":[["2026-11-12","Thursday",1]],"group":"thufri"},
- {"day":"Thursday","date":5,"p":2,"pw":"GROW","sub":"RE","link":"https://drive.google.com/file/d/1fSGUrPIda1kK1A-rVU9p7o7cScDyBzRN/view","next":[["2026-11-12","Thursday",2]],"group":"thufri"},
- {"day":"Thursday","date":5,"p":3,"pw":"BUILD","sub":"Humanities","link":"https://drive.google.com/file/d/15bvXThlsAkCuGr4c6Z8J6c7Ihn5gyqsp/view","next":[["2026-11-12","Thursday",3]],"group":"thufri"},
- {"day":"Thursday","date":5,"p":4,"pw":"LAUNCH","sub":"RSE","link":"https://drive.google.com/file/d/1Gv1FOjKQIqzCJ0t2zyRWlKndesqmBrdi/view","next":[["2026-11-12","Thursday",4]],"group":"thufri"},
- {"day":"Friday","date":6,"p":1,"pw":"LAUNCH","sub":"Careers","link":"https://drive.google.com/file/d/1-ZqmACOU53jw5aNfX1Uv2XOuoi5oSVJS/view","next":[["2026-11-13","Friday",1]],"group":"thufri"},
- {"day":"Friday","date":6,"p":2,"pw":"GROW","sub":"Humanities","link":"https://drive.google.com/file/d/1FPRP8b5HM1Z5C8uCC_ldiYO-yDhWzBkr/view","next":[["2026-11-13","Friday",2]],"group":"thufri"},
- {"day":"Friday","date":6,"p":3,"pw":"BUILD","sub":"Vocational","link":"https://drive.google.com/file/d/1MJwu6OO7Kxa-yxqOHOKoIMBpBqb8Td6M/view","next":[["2026-11-13","Friday",3]],"group":"thufri"},
- {"day":"Friday","date":6,"p":4,"pw":"LAUNCH","sub":"Science","link":"https://drive.google.com/file/d/1uhbYMLdeaXqJ0_E9U55e7I5Ab6VmL_eu/view","next":[["2026-11-09","Monday",4],["2026-11-11","Wednesday",2],["2026-11-13","Friday",4]],"group":"thufri"}
+ {"day":"Wednesday","date":4,"p":1,"pw":"BUILD","sub":"RSHE","link":"https://madebymatt.uk/Lessons/RSHE/Build/Autumn_2_2026-27/RSHE_BUILD_A2_W01/RSHE_BUILD_A2_W01.html","next":[["2026-11-11","Wednesday",1]],"group":"wed"},
+ {"day":"Wednesday","date":4,"p":2,"pw":"LAUNCH","sub":"Science","link":"https://madebymatt.uk/Lessons/Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W01/SCI_LAUNCH_A2_W01_L2.html","next":[["2026-11-09","Monday",4],["2026-11-11","Wednesday",2],["2026-11-13","Friday",4]],"group":"wed"},
+ {"day":"Wednesday","date":4,"p":3,"pw":"GROW","sub":"PSHE","link":"https://madebymatt.uk/Lessons/PSHE/Grow/Autumn_2_2026-27/PSHE_GROW_A2_W01/PSHE_GROW_A2_W01.html","next":[["2026-11-11","Wednesday",3]],"group":"wed"},
+ {"day":"Wednesday","date":4,"p":4,"pw":"BUILD","sub":"Science","link":"https://drive.google.com/file/d/1hPblolxDdgVivOeGaqLGkHFZahmZKJz_/view","next":[["2026-11-09","Monday",3],["2026-11-11","Wednesday",4]],"group":"wed"},
+ {"day":"Wednesday","date":4,"p":5,"pw":"GROW","sub":"Creative Arts","link":"https://madebymatt.uk/Lessons/Art/Grow/ART_GROW_A2_W01_P2.html","next":[["2026-11-09","Monday",6],["2026-11-11","Wednesday",5]],"group":"wed"},
+ {"day":"Wednesday","date":4,"p":6,"pw":"LAUNCH","sub":"Vocational","link":"https://madebymatt.uk/Lessons/Vocational/Launch/Autumn_2_2026-27/VOC_LAUNCH_A2_W01/VOC_LAUNCH_A2_W01.html","next":[["2026-11-09","Monday",1],["2026-11-11","Wednesday",6]],"group":"wed"},
+ {"day":"Thursday","date":5,"p":1,"pw":"LAUNCH","sub":"DT","link":"https://madebymatt.uk/Lessons/DT/Launch/Autumn_2_2026-27/DT_LAUNCH_A2_W01/DT_LAUNCH_A2_W01.html","next":[["2026-11-12","Thursday",1]],"group":"thufri"},
+ {"day":"Thursday","date":5,"p":2,"pw":"GROW","sub":"RE","link":"https://drive.google.com/file/d/1_y-Gqw80BKzrLpg8bmg-8xRgqu08Hkxk/view","next":[["2026-11-12","Thursday",2]],"group":"thufri"},
+ {"day":"Thursday","date":5,"p":3,"pw":"BUILD","sub":"Humanities","link":"https://madebymatt.uk/Lessons/Humanities/Teaching_Packs/HUM_Autumn_2_BUILD_Reviewed/BUILD/Autumn_2/W01/HUM_BUILD_A2_W01.html","next":[["2026-11-12","Thursday",3]],"group":"thufri"},
+ {"day":"Thursday","date":5,"p":4,"pw":"LAUNCH","sub":"RSE","link":"https://madebymatt.uk/Lessons/RSE/Launch/Autumn_2_2026-27/RSE_LAUNCH_A2_W01/RSE_LAUNCH_A2_W01.html","next":[["2026-11-12","Thursday",4]],"group":"thufri"},
+ {"day":"Friday","date":6,"p":1,"pw":"LAUNCH","sub":"Careers","link":"https://madebymatt.uk/Lessons/Careers/Launch/Autumn_2_2026-27/CAREERS_LAUNCH_A2_W01/CAREERS_LAUNCH_A2_W01.html","next":[["2026-11-13","Friday",1]],"group":"thufri"},
+ {"day":"Friday","date":6,"p":2,"pw":"GROW","sub":"Humanities","link":"https://madebymatt.uk/Lessons/Humanities/Teaching_Packs/HUM_Autumn_2_GROW_Reviewed/GROW/Autumn_2/W01/HUM_GROW_A2_W01.html","next":[["2026-11-13","Friday",2]],"group":"thufri"},
+ {"day":"Friday","date":6,"p":3,"pw":"BUILD","sub":"Vocational","link":"https://madebymatt.uk/Lessons/Vocational/Build/Autumn_2_2026-27/VOC_BUILD_A2_W01/VOC_BUILD_A2_W01.html","next":[["2026-11-13","Friday",3]],"group":"thufri"},
+ {"day":"Friday","date":6,"p":4,"pw":"LAUNCH","sub":"Science","link":"https://madebymatt.uk/Lessons/Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W01/SCI_LAUNCH_A2_W01_L3.html","next":[["2026-11-09","Monday",4],["2026-11-11","Wednesday",2],["2026-11-13","Friday",4]],"group":"thufri"}
 ];
 var KEY="mbm_missed_last_week_v1", st={}, showAllToday=false;
 try{st=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){st={};}
@@ -316,5 +318,6 @@ window.addEventListener("storage",function(e){if(!e.key||["mbm_pupil_key_v1","mb
 draw();
 })();
 </script>
+<script>(function(){try{var N={A1:'Autumn 1',A2:'Autumn 2',S1:'Spring 1',S2:'Spring 2',SU1:'Summer 1',SU2:'Summer 2'};var r=JSON.parse(localStorage.getItem('mbm_term_config_v1')||'null')||{};var w1=(typeof r.w1Monday==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(r.w1Monday))?r.w1Monday:'2026-11-02';var tc=N[r.termCode]?r.termCode:(w1==='2027-01-04'?'S1':'A2');var wc=(+r.weeksCount>=5&&+r.weeksCount<=8)?+r.weeksCount:(tc==='S1'?6:7);var p=w1.split('-').map(Number),t=new Date(),mo=(t.getDay()+6)%7;var w=1+Math.round((Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()-mo)-Date.UTC(p[0],p[1]-1,p[2]))/604800000);var b=document.getElementById('mbmTermBadge');if(!b)return;b.textContent=w<1?(N[tc]+' · Ready'):(w>wc?(N[tc]+' · Ended'):(N[tc]+' · Week '+w));b.setAttribute('data-term',tc);b.setAttribute('data-term-state',w<1?'before':(w>wc?'after':'active'));}catch(e){}})();</script>
 </body>
 </html>

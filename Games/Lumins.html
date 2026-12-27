@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <link rel="canonical" href="https://madebymatt.uk/Lessons/Games/Lumins.html">
 <meta name="theme-color" content="#060a18">
-<title>Lumins — The Way Home</title>
+<title>Lumins · Made by Matt</title>
 <style>
 :root{
   --bg0:#060a18; --bg1:#0b1226; --panel:rgba(16,24,48,.72);
@@ -220,7 +220,7 @@ canvas#cv{touch-action:pinch-zoom;border-color:rgba(91,217,255,.42);box-shadow:0
 /* Tier 1 §2.5: 44px minimum touch targets (measured 30px controls, 42px card buttons at 390x844) */
 .ctrl,.cbtn{min-height:44px}
 </style>
-<style>#sight-note{position:absolute;left:8px;right:8px;top:8px;padding:9px;background:#061023e8;border:1px solid #a1ffe2;color:#eafcff;font:13px/1.4 system-ui;z-index:10;pointer-events:none}#sight-note[hidden]{display:none}.skill{font-family:inherit;color:inherit;min-height:58px}.lvl-tile{font-family:inherit;color:inherit;text-align:left}.mission-tip+.mission-tip{margin-top:10px}button:focus-visible{outline:3px solid #fff;outline-offset:3px}#c-sight.act{background:#244b4e;color:#fff}</style></head>
+<style>#sight-note{position:absolute;left:8px;right:8px;top:8px;padding:9px;background:#061023e8;border:1px solid #a1ffe2;color:#eafcff;font:13px/1.4 system-ui;z-index:10;pointer-events:none}#sight-note[hidden]{display:none}.skill{font-family:inherit;color:inherit;min-height:58px}.lvl-tile{font-family:inherit;color:inherit;text-align:left}.mission-tip+.mission-tip{margin-top:10px}button:focus-visible{outline:3px solid #fff;outline-offset:3px}#c-sight.act{background:#244b4e;color:#fff}</style><style id="mbm-phone-text">@media (max-width:900px),(max-height:500px){.skill .nm,.newbest,.ma-skip,#tools::before,#focus-wrap b,.wedge .wn,#preview-note,.mission-k,.mastery small{font-size:11px!important}}@media (max-width:900px),(max-height:500px){.ma-tag{font-size:clamp(11px,2.6vw,13px)!important}}</style></head>
 <body>
 <div id="a11y-live" role="status" aria-live="polite" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden"></div>
 <script>window.__mbmAnnounce=function(t){var n=document.getElementById("a11y-live");if(!n||!t)return;n.textContent=String(t);};</script>
@@ -499,7 +499,7 @@ var LEVELS=[
  "=..E....................................",
  "=........................#..............",
  "=........................#..............",
- "===========......============#==........",
+ "============.....============#==........",
  "...................=.........#..........",
  "...................=.........#..........",
  "...................=.........#..........",
@@ -1888,5 +1888,60 @@ window.__LUMINS={guardianForecast:guardianForecast,cloneRuntime:cloneRuntime,env
   solid:solid,cellType:cellType,LEVELS:LEVELS,stepLumin:stepLumin,makeDaily:makeDaily,genDaily:genDaily,challengeUrl:challengeUrl,shareText:shareText};
 })();
 </script>
-<script defer src="/hud.js"></script></body>
+<style id="mbm-exit-clear">
+/* Keeps this game's own readouts and buttons clear of the back arrow in the top-left corner. */
+html:has(#mbmexit-back,#mbmhud-back){--exit-gap:58px}
+html:has(#mbmexit-back):has(#mbmexit-home),html:has(#mbmhud-back):has(#mbmhud-home){--exit-gap:108px}
+@media (max-width:1100px){#top{padding-left:max(12px,var(--exit-gap,0px))!important}}
+</style>
+<script defer src="/hud.js"></script><script>
+/* Short screen entry. The existing action keeps its own validation and save handling. */
+(function(){
+ const actions=[["#go", "Begin rescue"]];
+ const dock=document.createElement('div');
+ dock.id='play-shortcuts';
+ dock.setAttribute('role','group');
+ dock.setAttribute('aria-label','Quick start');
+ const css=document.createElement('style');
+ css.textContent=`#play-shortcuts{display:flex;gap:6px;position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 9px);transform:translateX(-50%);z-index:2147479900;max-width:96vw;pointer-events:none}
+ #play-shortcuts button{all:unset;box-sizing:border-box;display:block;cursor:pointer;pointer-events:auto;background:#a1f6da;color:#10253a;box-shadow:0 3px 0 #147d6d,0 0 0 2px #112238,0 4px 18px #04122666;border-radius:16px;font:800 15px/1.15 system-ui,sans-serif;min-height:46px;min-width:112px;max-width:45vw;text-align:center;padding:10px 16px;touch-action:manipulation}
+ #play-shortcuts button+button{background:#ffde72;box-shadow:0 3px 0 #945014,0 0 0 2px #112238}
+ #play-shortcuts button:focus-visible{outline:3px solid white;outline-offset:4px}
+ #play-shortcuts button[hidden],#play-shortcuts[hidden]{display:none!important}`;
+ document.head.append(css);document.body.append(dock);
+ let finished=false;
+ const controls=[];
+ const late=new MutationObserver(bind);
+ let pending=actions.slice();
+ function measure(){
+   if(finished)return;
+   for(const [el,button] of controls){
+     const r=el.getBoundingClientRect();
+     button.hidden=Boolean(el.disabled||!r.width||!r.height||el.closest('[inert]')||r.top<0||r.bottom<=innerHeight-1||getComputedStyle(el).visibility!=='visible');
+   }
+ }
+ function finish(){finished=true;late.disconnect();dock.remove();observer.disconnect();sizes.disconnect();window.removeEventListener('resize',measure);document.removeEventListener('scroll',measure,true)}
+ const sizes=new ResizeObserver(measure);sizes.observe(document.documentElement);sizes.observe(document.body);
+ const observer=new IntersectionObserver(measure,{threshold:[0,0.1,0.95,1]});
+ function bind(){
+   if(finished)return;
+   const missing=[];
+   for(const [selector,label] of pending){
+   const el=document.querySelector(selector);if(!el){missing.push([selector,label]);continue;}
+   const button=document.createElement('button'); button.type='button';button.textContent=label;button.hidden=true;
+   button.addEventListener('click',event=>{event.stopPropagation();if(!el.disabled&&el.getClientRects().length){el.click();}});
+   el.addEventListener('click',finish,{once:true});
+   dock.append(button);controls.push([el,button]);observer.observe(el);sizes.observe(el);
+ }
+ pending=missing;
+   if(!pending.length)late.disconnect();
+   measure();
+ }
+ late.observe(document.body,{childList:true,subtree:true});bind();
+ setTimeout(()=>{late.disconnect();if(!controls.length)finish();},15000);
+ window.addEventListener('resize',measure);window.addEventListener('resize',()=>{if(!finished){requestAnimationFrame(measure);setTimeout(measure,110);}});document.addEventListener('scroll',measure,{capture:true,passive:true});
+ measure();[100,350,700,1200,2000,2600,3700,5000].forEach(n=>setTimeout(measure,n));
+})();
+</script>
+</body>
 </html>

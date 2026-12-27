@@ -3,18 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; frame-src 'none'; media-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex,nofollow">
 <meta name="author" content="Lesson resource">
 <meta name="creator" content="Lesson resource">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'self' data:; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self' data:; worker-src 'self'">
 <title>Retrieval builder</title>
 <link rel="manifest" href="manifest.webmanifest">
 <style>
 :root{--navy:#0f2a4d;--bg:#f7f7f4;--ink:#17212d;--muted:#485366;--line:#c9ced3;--warn:#7c3a0a}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 system-ui,sans-serif;overflow-wrap:break-word}header{background:var(--navy);color:white;padding:24px 16px}header>div,main{max-width:1040px;margin:auto}h1{font-size:28px;margin:0 0 4px}h2{font-size:22px;color:var(--navy);margin:0 0 12px}p{margin:8px 0}main{padding:16px}.card{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;overflow-wrap:break-word}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}label{display:block;font-weight:650}input,button,select,.link{font:inherit;min-height:48px;min-width:48px;max-width:100%;border:2px solid var(--line);border-radius:9px;padding:10px;background:white;color:var(--ink)}input[type=file]{width:100%;font-size:16px;margin:5px 0 12px}input::file-selector-button{font:inherit;min-height:48px;border:0;border-radius:6px;padding:8px;background:#e6f0fa;color:var(--navy);margin-right:8px}button,.link{cursor:pointer}button.primary{background:var(--navy);border-color:var(--navy);color:white}button:disabled{opacity:.5;cursor:default}.link{display:inline-flex;align-items:center;text-decoration:none}button:hover:not(:disabled),.link:hover{outline:2px solid var(--navy)}:focus-visible{outline:3px solid #0b57d0;outline-offset:3px}.hint,small{font-size:15px;color:var(--muted)}.status{border-left:5px solid var(--navy);padding:10px 14px;background:#eef3fa}.warning{border-color:var(--warn);background:#fff1e0}.pill{display:inline-block;font-size:15px;padding:4px 10px;border-radius:8px;background:#e6f0fa;color:var(--navy);margin:3px}.question{font-size:22px;padding-left:28px}.question li{margin:16px 0}.question small{display:block}summary{min-height:48px;cursor:pointer;display:flex;align-items:center;font-weight:650}details ol{padding-left:24px}.actions{margin:16px 0}.toolbar{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:14px}.empty{padding:24px;text-align:center;color:var(--muted)}@media(max-width:600px){.grid{grid-template-columns:1fr}main{padding:12px}.card{padding:14px}.row>*{max-width:100%}.actions button{flex:1 1 140px}.question{font-size:20px}h1{font-size:26px}}@page{size:A4;margin:16mm}@media print{header,.setup,.actions,.toolbar,.status,#needsPanel,.hint,.meta,details,.noprint,.private-tag{display:none!important}body{background:white;font-size:14pt}main{max-width:none;padding:0}.slide{border:0;border-radius:0;padding:0;margin:0;break-after:page}.slide:last-child{break-after:auto}.question li{margin:20px 0;min-height:28mm}.question small{display:none}h2{font-size:22pt}}
 </style>
+<style id="mbmTermBadgeStyle">.mbm-term-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.35;background:#e6f4f1;color:#0f514b;border:1px solid #9ecbc3;white-space:nowrap;vertical-align:middle;margin-left:8px}.mbm-term-badge[data-term="A2"]{background:#f4efe6;color:#5b4319;border-color:#d8c39c}.mbm-term-badge[data-term-state="before"],.mbm-term-badge[data-term-state="after"]{background:#fef3c7;color:#78350f;border-color:#f59e0b}@media print{.mbm-term-badge{display:none!important}}</style>
 </head>
 <body>
-<header><div><h1>Retrieval builder</h1><p>Three questions to remember. One question to think ahead.</p></div></header>
+<header><div><h1>Retrieval builder <span id="mbmTermBadge" class="mbm-term-badge noprint" aria-live="polite"></span></h1><p>Three questions to remember. One question to think ahead.</p></div></header>
 <main>
 <section class="card setup"><h2>1. Choose the lesson questions</h2><p>Everything stays on this device. Use approved copies with pupil numbers only.</p>
 <label for="bankFile">Question bank from the laptop</label><input id="bankFile" type="file" accept=".json,application/json">
@@ -35,7 +37,7 @@
 </main>
 <script>
 'use strict';
-const GROUPS={BUILD:[4,7,9,12],GROW:[1,3,5,8,11],LAUNCH:[2,6,10],ALL:Array.from({length:20},(_,i)=>i+1)};
+const GROUPS={BUILD:[1,4,7,9,12],GROW:[3,5,8,11],LAUNCH:[2,6,10],ALL:Array.from({length:20},(_,i)=>i+1)};
 const SAFE_WORDS=new Set(['BUILD','GROW','LAUNCH','ALL','SCIENCE','HUMANITIES','CAREERS','VOCATIONAL','RE','ICT','DT','RSHE','PSHE','RSE','CREATIVE','ARTS','COMMUNITY','PROJECTS','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','PUPIL','WEEK','LESSON']);
 const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday'];
 const TT=[
@@ -79,7 +81,7 @@ function pupilKeyMap(){
   const tr=JSON.parse(localStorage.getItem('mbm_catchup_tracker_v1')||'{}');
   if(tr&&tr.pupils&&typeof tr.pupils==='object'){
    const all=[...(tr.pupils.BUILD||[]),...(tr.pupils.GROW||[]),...(tr.pupils.LAUNCH||[])];
-   const defOrder=[4,7,9,12,1,3,5,8,11,2,6,10];
+   const defOrder=[1,4,7,9,12,3,5,8,11,2,6,10];
    const known=new Set(Object.values(out).map(norm));
    all.forEach((raw,idx)=>{
     const lbl=String(raw||'').trim();
@@ -242,7 +244,49 @@ function guard(fn){return async event=>{try{await fn(event)}catch{resetResult();
 $('bankFile').addEventListener('change',guard(async e=>{resetResult();bank.lessons=[];bank=validateBank(JSON.parse(await e.target.files[0].text()));demoMode=!!bank.demo;modeHeading();weekOptions();if(bank.demo)$('week').value=bank.settings.demo_week||info(bank.demo_targets[0]).week;$('bankStatus').textContent=bank.lessons.length+' lesson pages loaded.'}));
 $('lessonFiles').addEventListener('change',guard(async e=>{resetResult();bank.lessons=[];const lessons=[];for(const file of e.target.files){const lesson=parseLesson(await file.text());if(lessons.some(l=>l.code===lesson.code))fail('Duplicate lesson code.');lessons.push(lesson)}bank={...bank,lessons,demo:false,demo_targets:[]};demoMode=false;modeHeading();$('bankStatus').textContent=lessons.length+' lesson pages loaded.'}));
 for(const [id,fields,label] of [['reteachFile',RETEACH,'reteach_next.csv'],['summaryFile',SUMMARY,'tally_summary.csv']])$(id).addEventListener('change',guard(async e=>{resetResult();if(id==='reteachFile')reteach=[];else summary=[];issues[label]=[label+': input rejected; check columns and pupil codes.'];const inputNeeds=[];const rows=table(await e.target.files[0].text(),fields,label,inputNeeds);issues[label]=inputNeeds;if(id==='reteachFile')reteach=rows;else summary=rows;$('tallyStatus').textContent=issues[label].length?issues[label].join(' '):label+' loaded.'}));
-$('deviceTally').addEventListener('click',guard(()=>{resetResult();reteach=[];summary=[];issues={'reteach_next.csv':['Saved tally: input rejected; check pupil codes.'],'tally_summary.csv':[]};const raw=JSON.parse(localStorage.getItem('mbm_exit_tally_v1')||'{}'),records=[];for(const [key,r] of Object.entries(raw)){if(!r||!r.state)continue;const parts=key.split('|');if(parts.length!==4||!/^\d+$/.test(parts[0])||!DAYS.includes(parts[1])||!/^\d+$/.test(parts[2])||!/^([1-9]|1\d|20)$/.test(parts[3])||!['got','nearly','again','absent'].includes(r.state))fail('Invalid device tally.');const n=+parts[3],meta=info(r.code);if(!inPathwayGroup(meta.pathway,n)||meta.pathway!==r.path||meta.subject!==r.subj)fail('Invalid class group.');if(+parts[0]<1||+parts[0]>7||!matchingLessons(r.code,schedule(+parts[0])).some(s=>s.sessions.some(x=>x.day===parts[1]&&x.period===+parts[2])))fail('Saved tally slot does not match the timetable.');records.push({code:r.code,path:r.path,subject:r.subj,state:r.state,pupil:'Pupil '+n,week:+parts[0],day:parts[1],period:+parts[2]})}const totals=new Map(),needs=new Map(),all=Array.from({length:7},(_,i)=>schedule(i+1)).flat();for(const r of records){const k=r.pupil+'|'+r.subject;if(!totals.has(k))totals.set(k,{pupil:r.pupil,subject:r.subject,got:0,nearly:0,again:0,absent:0,'last 3 states':''});totals.get(k)[r.state]++;if(['again','nearly'].includes(r.state)){if(!needs.has(r.code))needs.set(r.code,new Set());needs.get(r.code).add(r.pupil)}}summary=[...totals.values()].map(r=>Object.fromEntries(Object.entries(r).map(([k,v])=>[k,String(v)])));reteach=[...needs].map(([code,pupils])=>{const index=all.findIndex(l=>matchingLessons(code,all).some(m=>m.code===l.code)),meta=info(code),next=index<0?null:all.slice(index+1).find(l=>l.subject===meta.subject&&l.pathway===meta.pathway);return {code,pupils:[...pupils].sort((a,b)=>pupil(a)-pupil(b)).join('; '),'next lesson code':next?.code||'No later lesson in timetable'}});issues={'reteach_next.csv':[],'tally_summary.csv':[]};$('tallyStatus').textContent=records.length+' saved pupil outcomes read. Notes were ignored.'}));
+$('deviceTally').addEventListener('click',guard(()=>{
+ const raw=JSON.parse(localStorage.getItem('mbm_exit_tally_v1')||'{}');
+ if(!raw||typeof raw!=='object'||Array.isArray(raw))fail('Invalid device tally.');
+ const records=[],skipped=[];
+ let unchecked=0,archived=0;
+ function accept(key,r){
+  const parts=key.split('|');
+  if(parts.length!==4||!/^[1-7]$/.test(parts[0])||!DAYS.includes(parts[1])||!/^\d+$/.test(parts[2])||!/^([1-9]|1\d|20)$/.test(parts[3]))fail('invalid slot or pupil code');
+  const [w,day,p,n]=[+parts[0],parts[1],+parts[2],+parts[3]];
+  const slot=TT[DAYS.indexOf(day)][p-1];
+  if(!slot)fail('unknown period');
+  if(!r||typeof r!=='object'||Array.isArray(r))fail('invalid entry');
+  if(!r.state)return; // A note by itself is not a judgement.
+  if(!['got','nearly','again','absent','unchecked'].includes(r.state))fail('unrecognised outcome');
+  const meta=info(r.code),group=meta.pathway==='ALL'?r.path:meta.pathway;
+  if(![...Object.keys(GROUPS),'ALL'].includes(group)||!inPathwayGroup(group,n)||group!==r.path||meta.subject!==r.subj)fail('check group or subject');
+  // A rerun can legitimately carry an earlier week's code. Check the actual group and subject for this slot.
+  if(meta.pathway!==slot[0]||meta.subject!==slot[1])fail('check timetable or substitution');
+  if(r.state==='unchecked'){unchecked++;return;}
+  records.push({code:r.code,path:r.path,subject:r.subj,state:r.state,pupil:'Pupil '+n,week:w,day,period:p});
+ }
+ Object.entries(raw).forEach(([key,r],i)=>{
+  if(/^\d+\|[A-Za-z]+\|\d+\|\d+\|\d{4}-\d\d-\d\d$/.test(key)&&r?.archivedAt){archived++;return;}
+  const readOne=(row,part='')=>{try{accept(key,row);}catch(e){skipped.push('Row '+(i+1)+part+' — '+e.message);}};
+  readOne(r);
+  if(key.startsWith('4|Thursday|5|')&&r?.communityParts){
+   for(const [code,part] of Object.entries(r.communityParts)){
+    if(part?.code===code&&part.code!==r.code)readOne(part,' (other part)');
+    else skipped.push('Row '+(i+1)+' — check the other part');
+   }
+  }
+ });
+ const preview=records.length+' assessed or absent · '+unchecked+' awaiting observation · '+skipped.length+' skipped'+(archived?' · '+archived+' archived':'');
+ if(skipped.length){
+  const message=preview+'\n'+skipped.slice(0,8).join('\n')+(skipped.length>8?'\nMore rows need review.':'');
+  if(!records.length&&!unchecked){$('tallyStatus').textContent=message+' Previous input retained.';return;}
+  if(!confirm(message+'\nUse the valid rows only? Saved data stays unchanged.')){$('tallyStatus').textContent='Import cancelled. Previous input retained.';return;}
+ }
+ resetResult();
+ const totals=new Map(),needs=new Map(),all=Array.from({length:7},(_,i)=>schedule(i+1)).flat();for(const r of records){const k=r.pupil+'|'+r.subject;if(!totals.has(k))totals.set(k,{pupil:r.pupil,subject:r.subject,got:0,nearly:0,again:0,absent:0,'last 3 states':''});totals.get(k)[r.state]++;if(['again','nearly'].includes(r.state)){if(!needs.has(r.code))needs.set(r.code,new Set());needs.get(r.code).add(r.pupil)}}summary=[...totals.values()].map(r=>Object.fromEntries(Object.entries(r).map(([k,v])=>[k,String(v)])));reteach=[...needs].map(([code,pupils])=>{const index=all.findIndex(l=>matchingLessons(code,all).some(m=>m.code===l.code)),meta=info(code),next=index<0?null:all.slice(index+1).find(l=>l.subject===meta.subject&&l.pathway===meta.pathway);return {code,pupils:[...pupils].sort((a,b)=>pupil(a)-pupil(b)).join('; '),'next lesson code':next?.code||'No later lesson in timetable'}});issues={'reteach_next.csv':skipped,'tally_summary.csv':[]};
+ $('tallyStatus').textContent=preview+'. Unchecked entries stay outside outcome totals. Notes ignored.';
+ $('message').textContent=skipped.length?'Review skipped rows in the needs list after building.':'Device tally ready.';
+}));
 $('build').addEventListener('click',guard(()=>{const week=+$('week').value;if(!week)fail('Choose a school week.');const needs=Object.values(issues).flat();if(!('reteach_next.csv' in issues))needs.push('reteach_next.csv: missing file.');if(!('tally_summary.csv' in issues))needs.push('tally_summary.csv: missing file.');for(const r of reteach)if(!matchingLessons(r.code,bank.lessons).length)needs.push(r.code+': reteach source lesson is missing.');result=build(bank,reteach,summary,week,needs);$('results').hidden=false;$('needsPanel').hidden=!result.needs.length;$('needs').innerHTML=result.needs.map(n=>'<li>'+esc(n)+'</li>').join('');$('message').textContent=(result.demo?'DEMO. ':'')+`${result.slides.filter(s=>s.complete).length} of ${result.slides.length} arrivals have all four source questions. ${result.needs.length} items need checking.`;display()}));
 $('demo').addEventListener('click',()=>{resetResult();const lessons=[1,3,4,5].map(week=>{const code=`SCI_BUILD_A2_W${String(week).padStart(2,'0')}_L1`;return {...info(code),exit:[1,2,3].map((n,i)=>({id:code+':E'+(i+1),text:`Which made-up shape has ${week+n} sides?`,answer:`The sample shape labelled ${week+n}.`})),bridge:{text:'How could we compare two made-up shapes?',answer:'Use the same feature for each shape.'},source_sha256:''}});bank={...bank,lessons,demo:true,demo_targets:['SCI_BUILD_A2_W05_L1']};modeHeading();reteach=[{code:'SCI_BUILD_A2_W04_L1',pupils:'Pupil 4; Pupil 7; Pupil 9','next lesson code':'SCI_BUILD_A2_W04_L2'}];summary=[{pupil:'Pupil 4',subject:'Science',got:'1',nearly:'1',again:'1',absent:'0','last 3 states':'got;nearly;again'}];issues={'reteach_next.csv':[],'tally_summary.csv':[]};demoMode=true;$('week').value='5';$('bankStatus').textContent='DEMO questions loaded. One sample arrival is included.';$('tallyStatus').textContent='DEMO tally loaded.';$('message').textContent='DEMO ready. Choose Build arrivals.';});
 $('classFilter').addEventListener('change',display);$('week').addEventListener('change',resetResult);
@@ -260,5 +304,6 @@ $('print').addEventListener('click',()=>window.print());
 renderPupilTagsStrip();
 weekOptions();
 </script>
+<script>(function(){try{var N={A1:'Autumn 1',A2:'Autumn 2',S1:'Spring 1',S2:'Spring 2',SU1:'Summer 1',SU2:'Summer 2'};var r=JSON.parse(localStorage.getItem('mbm_term_config_v1')||'null')||{};var w1=(typeof r.w1Monday==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(r.w1Monday))?r.w1Monday:'2026-11-02';var tc=N[r.termCode]?r.termCode:(w1==='2027-01-04'?'S1':'A2');var wc=(+r.weeksCount>=5&&+r.weeksCount<=8)?+r.weeksCount:(tc==='S1'?6:7);var p=w1.split('-').map(Number),t=new Date(),mo=(t.getDay()+6)%7;var w=1+Math.round((Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()-mo)-Date.UTC(p[0],p[1]-1,p[2]))/604800000);var b=document.getElementById('mbmTermBadge');if(!b)return;b.textContent=w<1?(N[tc]+' · Ready'):(w>wc?(N[tc]+' · Ended'):(N[tc]+' · Week '+w));b.setAttribute('data-term',tc);b.setAttribute('data-term-state',w<1?'before':(w>wc?'after':'active'));}catch(e){}})();</script>
 </body>
 </html>

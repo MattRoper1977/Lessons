@@ -15,8 +15,12 @@ from pathlib import Path
 import re
 
 GATE = "tools/verify_cross_estate_unification.py"
-ORIGINAL_ROW_COUNT = 755   # ruling qp-2 (A-wide, os-4, 11 Oct 2026): 734 + the 21 reviewed catalogue rows the A19/A24 refresh interleaves
-ORIGINAL_ROWS_SHA256 = "57c9640c5ba48067f2f3689a9ca866835b1792b6e214d7c4dfbdd98f483a447f"  # M1 (vr, vt, vt add.1, vu): re-cut below for the same 755 rows with the folder paths renamed and the archive downloads re-pinned; every difference is the rename map (790209ca before)  # Re-cut 2026-11-08 (ruling thread, label rule): the same 755 rows with the place word removed from subject, family, title and desc values; no row added, removed or reordered.  # Re-cut 2026-11-22 (N3a, ruling thread): the same 755 rows with plain public wording in id, title and subject (and family where it repeated one of them); every difference is tools/catalogue/PUBLIC_NAMES_MAP.json, proved by tools/catalogue/test_public_names_map.py (15150552 before).
+# Re-cut 2026-12-19 (ruling thread, names cleanup): the 3 "Planning" rows removed with the retired Planning/ folder; the other 752 rows unchanged and in order (755 rows, digest 15150552 before).
+ORIGINAL_ROW_COUNT = 752   # ruling qp-2 (A-wide, os-4, 11 Oct 2026): 734 + the 21 reviewed catalogue rows the A19/A24 refresh interleaves
+# Re-cut 27 Dec 2026 (ruling thread, names in web addresses): the same 752 rows with the file path of the 50 moved GROW and LAUNCH Life Skills rows following the rename map; no title, id or order changed. Previous digest be4de285.
+# Re-cut 27 Dec 2026 (ruling thread, names in web addresses): the same 752 rows with the file path of the 17 moved rows of the older Life Skills folder group following the rename map; no title, id or order changed. Previous digest 57a57351.
+# Re-cut 27 Dec 2026 (ruling thread, names in web addresses): the same 752 rows with the file path of the 32 moved BUILD Life Skills rows following the rename map; no title, id or order changed. Previous digest c8a61ef6.
+ORIGINAL_ROWS_SHA256 = "2665f0f7d0dac34c261123093171a174f9de2b82918f9f730ca1e521ba06c0f9"  # M1 (vr, vt, vt add.1, vu): re-cut below for the same 755 rows with the folder paths renamed and the archive downloads re-pinned; every difference is the rename map (790209ca before)  # Re-cut 2026-11-08 (ruling thread, label rule): the same 755 rows with the place word removed from subject, family, title and desc values; no row added, removed or reordered.
 SHELF_ROWS = [{'subject': 'Science',
   'title': 'Science · browse by pathway, term and teaching version',
   'file': 'Science/index.html',
@@ -49,27 +53,6 @@ SHELF_ROWS = [{'subject': 'Science',
   'new': True,
   'year': '2026-27'},
  {'subject': 'Humanities',
-  'title': 'Humanities and RE cover pack · Autumn 1 Weeks 3–7',
-  'file': 'Humanities/David_Cover_Autumn1_W3-W7/index.html',
-  'id': 'humanities-re-cover-hub',
-  'type': 'hub',
-  'family': 'Humanities',
-  'keywords': ['humanities',
-               'religious education',
-               'cover pack',
-               'cover',
-               'build',
-               'grow',
-               'launch',
-               'autumn 1',
-               'weeks 3–7',
-               'downloads'],
-  'desc': 'Twenty-five 40-minute cover periods with PowerPoint, Word and PDF downloads, linked to the '
-          'existing Humanities and RE lessons.',
-  'added': '2026-09-05',
-  'new': True,
-  'year': '2026-27'},
- {'subject': 'Humanities',
   'title': 'BUILD Humanities teaching pack · Autumn 1 Weeks 3–7 · World About Me',
   'file': 'Humanities/Teaching_Packs/index.html#build',
   'id': 'humanities-teaching-pack-build-autumn1',
@@ -83,9 +66,7 @@ SHELF_ROWS = [{'subject': 'Science',
                'pdf',
                'autumn 1',
                'world about me'],
-  'desc': 'Editable BUILD Humanities lessons for Autumn 1 Weeks 3–7 (World About Me): PowerPoint decks, '
-          'pupil and teacher Word resources and print-ready PDFs, with a Start Here guide and matching '
-          'classroom lesson links.',
+  'desc': 'Editable BUILD Humanities lessons for Autumn 1 Weeks 3–7 (World About Me): Slide decks, pupil and teacher Word resources and print-ready PDFs, with a Start Here guide and matching classroom lesson links.',
   'added': '2026-09-07',
   'new': True,
   'year': '2026-27'},
@@ -103,9 +84,7 @@ SHELF_ROWS = [{'subject': 'Science',
                'pdf',
                'autumn 1',
                'black british history'],
-  'desc': 'Editable GROW Humanities lessons for Autumn 1 Weeks 3–7 (Black British History): PowerPoint '
-          'decks, pupil and teacher Word resources and print-ready PDFs, with a Start Here guide and '
-          'matching classroom lesson links.',
+  'desc': 'Editable GROW Humanities lessons for Autumn 1 Weeks 3–7 (Black British History): Slide decks, pupil and teacher Word resources and print-ready PDFs, with a Start Here guide and matching classroom lesson links.',
   'added': '2026-09-07',
   'new': True,
   'year': '2026-27'},
@@ -123,9 +102,7 @@ SHELF_ROWS = [{'subject': 'Science',
                'pdf',
                'autumn 1',
                'britain in the twentieth century'],
-  'desc': 'Editable LAUNCH Humanities lessons for Autumn 1 Weeks 3–7 (Britain in the Twentieth Century): '
-          'PowerPoint decks, pupil and teacher Word resources and print-ready PDFs, with a Start Here guide '
-          'and matching classroom lesson links.',
+  'desc': 'Editable LAUNCH Humanities lessons for Autumn 1 Weeks 3–7 (Britain in the Twentieth Century): Slide decks, pupil and teacher Word resources and print-ready PDFs, with a Start Here guide and matching classroom lesson links.',
   'added': '2026-09-07',
   'new': True,
   'year': '2026-27'},
@@ -136,8 +113,7 @@ SHELF_ROWS = [{'subject': 'Science',
   'type': 'hub',
   'family': 'Science',
   'keywords': ['science', 'build', 'teaching pack', 'Editable slides', 'word', 'pdf', 'autumn 1'],
-  'desc': 'Editable BUILD Science lessons for Autumn 1 Weeks 3–7: PowerPoint decks, pupil resources and '
-          'teacher guidance as PowerPoint, Word and PDF downloads.',
+  'desc': 'Editable BUILD Science lessons for Autumn 1 Weeks 3–7: Slide decks, pupil resources and teacher guidance as editable slides, Word and PDF downloads.',
   'added': '2026-09-07',
   'new': True,
   'year': '2026-27'},
@@ -148,8 +124,7 @@ SHELF_ROWS = [{'subject': 'Science',
   'type': 'hub',
   'family': 'Science',
   'keywords': ['science', 'grow', 'teaching pack', 'Editable slides', 'word', 'pdf', 'autumn 1'],
-  'desc': 'Editable GROW Science lessons for Autumn 1 Weeks 3–7: PowerPoint decks, pupil resources and '
-          'teacher guidance as PowerPoint, Word and PDF downloads.',
+  'desc': 'Editable GROW Science lessons for Autumn 1 Weeks 3–7: Slide decks, pupil resources and teacher guidance as editable slides, Word and PDF downloads.',
   'added': '2026-09-07',
   'new': True,
   'year': '2026-27'},
@@ -160,8 +135,7 @@ SHELF_ROWS = [{'subject': 'Science',
   'type': 'hub',
   'family': 'Science',
   'keywords': ['science', 'launch', 'teaching pack', 'Editable slides', 'word', 'pdf', 'autumn 1'],
-  'desc': 'Editable LAUNCH Science lessons for Autumn 1 Weeks 3–7: PowerPoint decks, pupil resources and '
-          'teacher guidance as PowerPoint, Word and PDF downloads.',
+  'desc': 'Editable LAUNCH Science lessons for Autumn 1 Weeks 3–7: Slide decks, pupil resources and teacher guidance as editable slides, Word and PDF downloads.',
   'added': '2026-09-07',
   'new': True,
   'year': '2026-27'},
@@ -182,8 +156,7 @@ SHELF_ROWS = [{'subject': 'Science',
                'my journey',
                'skills',
                'profile'],
-  'desc': 'HTML lessons using the established Made by Matt classroom chassis and pathway colours. Editable '
-          'PowerPoint teaching decks and matching slide PDFs.',
+  'desc': 'HTML lessons using the established Made by Matt classroom chassis and pathway colours. Editable slide teaching decks and matching slide PDFs.',
   'added': '2026-09-07',
   'new': True,
   'year': '2026-27'},
@@ -204,8 +177,7 @@ SHELF_ROWS = [{'subject': 'Science',
                'evidence',
                'career families',
                'profile'],
-  'desc': 'HTML lessons using the established Made by Matt classroom chassis and pathway colours. Editable '
-          'PowerPoint teaching decks and matching slide PDFs.',
+  'desc': 'HTML lessons using the established Made by Matt classroom chassis and pathway colours. Editable slide teaching decks and matching slide PDFs.',
   'added': '2026-09-07',
   'new': True,
   'year': '2026-27'},
@@ -227,8 +199,7 @@ SHELF_ROWS = [{'subject': 'Science',
                'documents',
                'spreadsheets',
                'starter files'],
-  'desc': 'HTML lessons using the established Made by Matt classroom chassis and pathway colours. Editable '
-          'PowerPoint teaching decks and matching slide PDFs.',
+  'desc': 'HTML lessons using the established Made by Matt classroom chassis and pathway colours. Editable slide teaching decks and matching slide PDFs.',
   'added': '2026-09-07',
   'new': True,
   'year': '2026-27'},
@@ -249,10 +220,7 @@ SHELF_ROWS = [{'subject': 'Science',
                'design technology',
                'pocket',
                'pattern'],
-  'desc': 'HTML lessons using the established Made by Matt classroom chassis and pathway colours. Editable '
-          'PowerPoint teaching decks and matching slide PDFs. Weeks 5 and 6 adapt the supplied lessons. Week '
-          '7 is newly authored from the GROW sequence, with BUILD adaptations based on the shared BUILD/GROW '
-          'source lessons.',
+  'desc': 'HTML lessons using the established Made by Matt classroom chassis and pathway colours. Editable slide teaching decks and matching slide PDFs. Weeks 5 and 6 adapt the supplied lessons. Week 7 is newly authored from the GROW sequence, with BUILD adaptations based on the shared BUILD/GROW source lessons.',
   'added': '2026-09-07',
   'new': True,
   'year': '2026-27'},
@@ -273,10 +241,7 @@ SHELF_ROWS = [{'subject': 'Science',
                'design technology',
                'pocket',
                'pattern'],
-  'desc': 'HTML lessons using the established Made by Matt classroom chassis and pathway colours. Editable '
-          'PowerPoint teaching decks and matching slide PDFs. Weeks 5 and 6 adapt the supplied lessons. Week '
-          '7 is newly authored from the GROW sequence, with BUILD adaptations based on the shared BUILD/GROW '
-          'source lessons.',
+  'desc': 'HTML lessons using the established Made by Matt classroom chassis and pathway colours. Editable slide teaching decks and matching slide PDFs. Weeks 5 and 6 adapt the supplied lessons. Week 7 is newly authored from the GROW sequence, with BUILD adaptations based on the shared BUILD/GROW source lessons.',
   'added': '2026-09-07',
   'new': True,
   'year': '2026-27'},
@@ -298,8 +263,7 @@ SHELF_ROWS = [{'subject': 'Science',
                'safety',
                'labels',
                'recipe'],
-  'desc': 'Six existing BUILD FoodWise topics, with updated safety, labels, practical recipe support and '
-          'evaluation.',
+  'desc': 'Six existing BUILD food skills topics, with updated safety, labels, practical recipe support and evaluation.',
   'added': '2026-09-07',
   'new': True,
   'year': '2026-27'},
@@ -351,8 +315,7 @@ SHELF_ROWS = [{'subject': 'Science',
   'file': 'BUILD_ASDAN/FoodWise/BUILD_FOOD_W1.html',
   'family': 'BUILD Personal development · Food skills',
   'added': '2026-09-07',
-  'desc': 'Classic-chassis teaching version of FoodWise week 1 (Food Groups), served beside the live slot '
-          'page; the taught-week rule (R2) decides which of the two is recommended.',
+  'desc': 'Classic-chassis teaching version of food skills week 1 (Food Groups), served beside the live slot page; the taught-week rule (R2) decides which of the two is recommended.',
   'keywords': ['Personal development', 'Food skills', 'build', 'week 1', 'classic chassis'],
   'year': '2026-27'},
  {'id': 'pd-fw-chassis-w2',
@@ -362,8 +325,7 @@ SHELF_ROWS = [{'subject': 'Science',
   'file': 'BUILD_ASDAN/FoodWise/BUILD_FOOD_W2.html',
   'family': 'BUILD Personal development · Food skills',
   'added': '2026-09-07',
-  'desc': 'Classic-chassis teaching version of FoodWise week 2 (A Balanced Plate), served beside the live '
-          'slot page; the taught-week rule (R2) decides which of the two is recommended.',
+  'desc': 'Classic-chassis teaching version of food skills week 2 (A Balanced Plate), served beside the live slot page; the taught-week rule (R2) decides which of the two is recommended.',
   'keywords': ['Personal development', 'Food skills', 'build', 'week 2', 'classic chassis'],
   'year': '2026-27'},
  {'id': 'pd-fw-chassis-w3',
@@ -373,8 +335,7 @@ SHELF_ROWS = [{'subject': 'Science',
   'file': 'BUILD_ASDAN/FoodWise/BUILD_FOOD_W3.html',
   'family': 'BUILD Personal development · Food skills',
   'added': '2026-09-07',
-  'desc': 'Classic-chassis teaching version of FoodWise week 3 (Reading Labels), served beside the live slot '
-          'page; the taught-week rule (R2) decides which of the two is recommended.',
+  'desc': 'Classic-chassis teaching version of food skills week 3 (Reading Labels), served beside the live slot page; the taught-week rule (R2) decides which of the two is recommended.',
   'keywords': ['Personal development', 'Food skills', 'build', 'week 3', 'classic chassis'],
   'year': '2026-27'},
  {'id': 'pd-fw-chassis-w4',
@@ -384,8 +345,7 @@ SHELF_ROWS = [{'subject': 'Science',
   'file': 'BUILD_ASDAN/FoodWise/BUILD_FOOD_W4.html',
   'family': 'BUILD Personal development · Food skills',
   'added': '2026-09-07',
-  'desc': 'Classic-chassis teaching version of FoodWise week 4 (Kitchen hygiene and safety), served beside '
-          'the live slot page; the taught-week rule (R2) decides which of the two is recommended.',
+  'desc': 'Classic-chassis teaching version of food skills week 4 (Kitchen hygiene and safety), served beside the live slot page; the taught-week rule (R2) decides which of the two is recommended.',
   'keywords': ['Personal development', 'Food skills', 'build', 'week 4', 'classic chassis'],
   'year': '2026-27'},
  {'id': 'pd-fw-chassis-w5',
@@ -395,8 +355,7 @@ SHELF_ROWS = [{'subject': 'Science',
   'file': 'BUILD_ASDAN/FoodWise/BUILD_FOOD_W5.html',
   'family': 'BUILD Personal development · Food skills',
   'added': '2026-09-07',
-  'desc': 'Classic-chassis teaching version of FoodWise week 5 (Prepare a snack and drink), served beside '
-          'the live slot page; the taught-week rule (R2) decides which of the two is recommended.',
+  'desc': 'Classic-chassis teaching version of food skills week 5 (Prepare a snack and drink), served beside the live slot page; the taught-week rule (R2) decides which of the two is recommended.',
   'keywords': ['Personal development', 'Food skills', 'build', 'week 5', 'classic chassis'],
   'year': '2026-27'},
  {'id': 'pd-fw-chassis-w6',
@@ -406,8 +365,7 @@ SHELF_ROWS = [{'subject': 'Science',
   'file': 'BUILD_ASDAN/FoodWise/BUILD_FOOD_W6.html',
   'family': 'BUILD Personal development · Food skills',
   'added': '2026-09-07',
-  'desc': 'Classic-chassis teaching version of FoodWise week 6 (Plan a meal to a brief), served beside the '
-          'live slot page; the taught-week rule (R2) decides which of the two is recommended.',
+  'desc': 'Classic-chassis teaching version of food skills week 6 (Plan a meal to a brief), served beside the live slot page; the taught-week rule (R2) decides which of the two is recommended.',
   'keywords': ['Personal development', 'Food skills', 'build', 'week 6', 'classic chassis'],
   'year': '2026-27'},
  {'id': 'classic-33-b2-build-science-materials',
@@ -1472,6 +1430,12 @@ SHELF_ROWS.append({'subject': 'Humanities', 'title': 'BUILD Humanities · Our fe
 # change here; a lesson cannot become permitted because it shares a directory.
 # The verifier and pin tool exclude themselves to avoid a recursive file hash.
 REVIEWED_PATHS = (
+    "assets/catalogue/old-ids.json",
+    "tools/catalogue/NAMES_ALLOW.json",
+    "tools/catalogue/PUBLIC_NAMES_MAP.json",
+    "tools/catalogue/apply_public_names.py",
+    "tools/catalogue/build_old_ids.py",
+    "tools/catalogue/test_public_names_map.py",
     # ORDER "#597, R1, R9, SHELF RECLASSIFICATION" §1: admit the calendar spine by
     # PIN, not by ALLOWED_DIFF. build_catalogue.py re-proves a deck's workbook
     # binding against existingHtml[].blobSha256 -- the `unchanged` limb -- so this
@@ -1510,7 +1474,6 @@ REVIEWED_PATHS = (
     "assets/catalogue/pack-notes.json", "tools/sw2/pack_notes.py",
     "tools/sw2/stamp_pack_page.py", "tools/sw2/check_pack_page.cjs",
     "subject.html", "assets/catalogue/hub.js", "assets/catalogue/hub.css", "data/calendar-spine.json",
-    "Humanities/David_Cover_Autumn1_W3-W7/index.html",
     "assets/catalogue/catalogue.css", "assets/catalogue/catalogue.js",
     "assets/catalogue/lesson-navigation.js",
     "assets/catalogue/science-shelf.css", "assets/catalogue/science-shelf.js",
@@ -2285,13 +2248,13 @@ REVIEWED_PATHS += (
 # ORDER HUM-T landing — transplanted decks, admitted per batch
 # PF-4 (rulings bn, br, by; rebuilt under ruling fn): the Consent case-study page, part 1, uses "the TA" and "Pupil A" to "Pupil C"
 REVIEWED_PATHS += (
-    'ASDAN/Consent_Aimee_La.html',
+    'Life_Skills/Consent_Aimee_La.html',
 )
 
 # ORDER HUM-T landing — transplanted decks, admitted per batch
 # PF-4 (rulings bn, br, by; rebuilt under ruling fn): the Consent case-study page, part 2, uses "the TA" and "Pupil A" to "Pupil C"
 REVIEWED_PATHS += (
-    'ASDAN/Consent_Aimee_P2.html',
+    'Life_Skills/Consent_Aimee_P2.html',
 )
 
 # ORDER HUM-T landing — transplanted decks, admitted per batch
@@ -2335,7 +2298,7 @@ REVIEWED_PATHS += (
     'LundyLoop/2_leadership/policy_alignment_matrix.html',
     'LundyLoop/2_leadership/qa_coaching_sheet.html',
     'LundyLoop/3_subject_guides/art.html',
-    'LundyLoop/3_subject_guides/asdan_pfa_assessment_companion.html',
+    'LundyLoop/3_subject_guides/pfa_assessment_companion.html',
     'LundyLoop/3_subject_guides/d_t_and_food.html',
     'LundyLoop/3_subject_guides/english.html',
     'LundyLoop/3_subject_guides/humanities.html',
@@ -2356,9 +2319,6 @@ REVIEWED_PATHS += (
     'LundyLoop/README.txt',
     'LundyLoop/index.html',
     'MASTER_PROMPT_Live_Teach_Projector_Kit.md',
-    'Planning/BUILD/README.txt',
-    'Planning/GROW/README.txt',
-    'Planning/LAUNCH/README.txt',
     'REBRAND.md',
     'Science/Build/v3_40min/BUILD_SCIENCE_PRACTICALS_MATRIX_PROGRESS_SCHOOLS.html',
     'Science/Grow/v3_40min/GROW_SCIENCE_PRACTICALS_MATRIX_PROGRESS_SCHOOLS.html',
@@ -2562,7 +2522,7 @@ REVIEWED_PATHS += (
 )
 
 # Exact public-title-only amendment; teaching content and native files retained.
-REVIEWED_PATHS += ('tools/humanities_resources/PUBLIC_LABEL_CHANGES.json', 'Humanities/David_Cover_Autumn1_W3-W7/BH_W3.html', 'Humanities/David_Cover_Autumn1_W3-W7/BH_W4.html', 'Humanities/David_Cover_Autumn1_W3-W7/BH_W5.html', 'Humanities/David_Cover_Autumn1_W3-W7/BH_W6.html', 'Humanities/David_Cover_Autumn1_W3-W7/BH_W7.html', 'Humanities/David_Cover_Autumn1_W3-W7/BR_W3.html', 'Humanities/David_Cover_Autumn1_W3-W7/BR_W4.html', 'Humanities/David_Cover_Autumn1_W3-W7/BR_W5.html', 'Humanities/David_Cover_Autumn1_W3-W7/BR_W6.html', 'Humanities/David_Cover_Autumn1_W3-W7/BR_W7.html', 'Humanities/David_Cover_Autumn1_W3-W7/GH_W3.html', 'Humanities/David_Cover_Autumn1_W3-W7/GH_W4.html', 'Humanities/David_Cover_Autumn1_W3-W7/GH_W5.html', 'Humanities/David_Cover_Autumn1_W3-W7/GH_W6.html', 'Humanities/David_Cover_Autumn1_W3-W7/GH_W7.html', 'Humanities/David_Cover_Autumn1_W3-W7/GR_W3.html', 'Humanities/David_Cover_Autumn1_W3-W7/GR_W4.html', 'Humanities/David_Cover_Autumn1_W3-W7/GR_W5.html', 'Humanities/David_Cover_Autumn1_W3-W7/GR_W6.html', 'Humanities/David_Cover_Autumn1_W3-W7/GR_W7.html', 'Humanities/David_Cover_Autumn1_W3-W7/LH_W3.html', 'Humanities/David_Cover_Autumn1_W3-W7/LH_W4.html', 'Humanities/David_Cover_Autumn1_W3-W7/LH_W5.html', 'Humanities/David_Cover_Autumn1_W3-W7/LH_W6.html', 'Humanities/David_Cover_Autumn1_W3-W7/LH_W7.html')
+REVIEWED_PATHS += ('tools/humanities_resources/PUBLIC_LABEL_CHANGES.json',)
 
 # Reviewed Science visual refresh: explicit additional native files and archives.
 # Existing routes are retained; this list grants no directory-wide exception.
@@ -2730,6 +2690,111 @@ REVIEWED_PATHS += (
 
 ADDITIVE_TAG_KEYS = frozenset({"halfTerm", "unit"})  # UX2 A1; mirrors CATALOGUE_ADDITIVE_TAG_KEYS in the gate
 
+# Display corrections at source (26 Dec 2026): pages that take their publisher correction in their own file.
+REVIEWED_PATHS += (
+    'Tutor_Time/Evidence_Tracker_Online.html',
+    'chemistry/Lesson1_Indicators-1.html',
+)
+
+# Pupil voice folder rename (26 Dec 2026): the one moved page whose bytes change, a link to a sibling's new name.
+REVIEWED_PATHS += (
+    'Humanities/Pupil_Voice_Loop_Humanities/START_HERE.html',
+)
+
+# Life Skills pupil voice folder rename (27 Dec 2026): the moved pages whose bytes change, links to siblings' new names.
+REVIEWED_PATHS += (
+    'Life_Skills_Pupil_Voice_Loop/START_HERE.html',
+    'Life_Skills_Pupil_Voice_Loop/specimens/START_HERE.html',
+)
+
+# Dead links to unpublished staff notes made plain text (27 Dec 2026).
+REVIEWED_PATHS += (
+    'Life_Skills_Pupil_Voice_Loop/specimens/BUILD_FW_W5_overlay.html',
+    'Life_Skills_Pupil_Voice_Loop/specimens/GROW_GCOMM_W2_overlay.html',
+    'Life_Skills_Pupil_Voice_Loop/specimens/LAUNCH_Personal_Effectiveness_W5_overlay.html',
+)
+
+# GROW and LAUNCH Life Skills folder rename (27 Dec 2026): the moved pages whose bytes change, links and file fields that follow a sibling's new name.
+REVIEWED_PATHS += (
+    'GROW_Estate_v3/GROW_Life_Skills/COMM_W1_Our_Patch_Our_Say.html',
+    'GROW_Estate_v3/GROW_Life_Skills/COMM_W2_Choose_the_Need.html',
+    'GROW_Estate_v3/GROW_Life_Skills/COMM_W3_Roles_Steps_Resources.html',
+    'GROW_Estate_v3/GROW_Life_Skills/COMM_W4_First_Contact.html',
+    'GROW_Estate_v3/GROW_Life_Skills/COMM_W5_Risk_Ready.html',
+    'GROW_Estate_v3/GROW_Life_Skills/COMM_W6_Green_Light.html',
+    'GROW_Estate_v3/GROW_Life_Skills/ENT_W1_Helps_and_Earns.html',
+    'GROW_Estate_v3/GROW_Life_Skills/ENT_W2_Spot_the_Gap.html',
+    'GROW_Estate_v3/GROW_Life_Skills/ENT_W3_Our_Idea_Our_Users.html',
+    'GROW_Estate_v3/GROW_Life_Skills/ENT_W4_Money_In_Money_Out.html',
+    'GROW_Estate_v3/GROW_Life_Skills/ENT_W5_Brand_and_Pitch.html',
+    'GROW_Estate_v3/GROW_Life_Skills/ENT_W6_Pitch_Day.html',
+    'GROW_Estate_v3/GROW_Life_Skills/GROW_SAME_DAY_EVIDENCE_WINDOW.html',
+    'GROW_Estate_v3/GROW_Life_Skills/Personal_Effectiveness_W1_Knowing_Myself.html',
+    'GROW_Estate_v3/GROW_Life_Skills/Personal_Effectiveness_W2_Goals_That_Work.html',
+    'GROW_Estate_v3/GROW_Life_Skills/Personal_Effectiveness_W3_Working_With_Others.html',
+    'GROW_Estate_v3/GROW_Life_Skills/Personal_Effectiveness_W4_Managing_Myself.html',
+    'GROW_Estate_v3/GROW_Life_Skills/Personal_Effectiveness_W5_Solving_Problems.html',
+    'GROW_Estate_v3/GROW_Life_Skills/Personal_Effectiveness_W6_Present_My_Progress.html',
+    'GROW_Estate_v3/GROW_Life_Skills/index.html',
+    'GROW_Estate_v3/GROW_Life_Skills/manifest-v3.json',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/CAREERS_W1_Know_Myself_for_Work.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/CAREERS_W2_The_World_of_Work_Its_Sectors.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/CAREERS_W3_Labour_Market_Information_Pathways.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/CAREERS_W4_Meeting_an_Employer.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/CAREERS_W5_Matching_My_Profile_to_Opportunities.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/CAREERS_W6_Setting_SMART_Careers_Targets.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/COMM_W1_Identify_a_Community_Need.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/COMM_W2_Plan_a_Social_Action_or_Enterprise_Project.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/COMM_W3_Agree_Roles_Aims_Timeline.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/COMM_W4_Partner_with_a_Local_Group_or_Charity.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/COMM_W5_Begin_Delivering_the_Project.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/COMM_W6_Promote_Our_Project.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/LAUNCH_EVIDENCE_WINDOW.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/LI_W1_Self_Care_Routines_Organisation.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/LI_W2_Home_Safety_Hazard_Awareness.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/LI_W3_Laundry_Household_Maintenance.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/LI_W4_Keeping_a_Clean_Safe_Living_Space.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/LI_W5_Personal_Admin_Responsibilities.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/LI_W6_Plan_Shop_for_a_Balanced_Meal.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/Personal_Effectiveness_W1_Intro_Choosing_My_Level.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/Personal_Effectiveness_W2_What_Makes_Communication_Effective.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/Personal_Effectiveness_W3_Active_Listening_Giving_Feedback.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/Personal_Effectiveness_W4_Plan_a_Communication_Activity.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/Personal_Effectiveness_W5_Deliver_the_Activity_Gather_Evidence.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/Personal_Effectiveness_W6_Review_Progress_Sign_Off_the_Unit.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/VOC_W1_Introduction_to_Vocational_Skills_Workplaces.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/VOC_W2_Health_Safety_Hygiene_at_Work.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/VOC_W3_Following_Instructions_Routines.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/VOC_W4_Teamwork_in_a_Vocational_Setting.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/VOC_W5_Tools_Equipment_Safe_Use.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/VOC_W6_Complete_a_Supported_Vocational_Task.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/index.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/manifest-v3.json',
+    # the three tools that open those folders by name
+    '_glv3/tools/deploy.py',
+    '_glv3/tools/finalize_filename_references.py',
+    '_passpq/tools/v3_tier_gate.py',
+)
+
+# Older Life Skills folder rename (27 Dec 2026): one page and one check that open a moved page by name.
+REVIEWED_PATHS += (
+    '5_6 Local Choice/Trekkers_Trail_Runner (2).html',
+    'tools/verify_device_wipe.mjs',
+)
+
+# Saved and recent lessons follow a renamed page (27 Dec 2026).
+REVIEWED_PATHS += (
+    'assets/catalogue/moved-lessons.json',
+    'tools/catalogue/build_moved_lessons.py',
+)
+
+# BUILD Life Skills folder rename (27 Dec 2026): pages whose links and file fields follow a sibling's new name.
+REVIEWED_PATHS += (
+    'BUILD_Estate_v3/BUILD_Life_Skills/BUILD_SAME_DAY_EVIDENCE_WINDOW.html',
+    'BUILD_Estate_v3/BUILD_Life_Skills/index.html',
+    'BUILD_Estate_v3/BUILD_Life_Skills/manifest-v3.json',
+)
+
 
 def row_digest(rows: list) -> str:
     return hashlib.sha256(json.dumps(rows, ensure_ascii=False, separators=(",", ":")).encode("utf-8")).hexdigest()
@@ -2770,6 +2835,16 @@ REVIEWED_PATHS += (
 # admitted as one reviewed replacement transaction.
 REVIEWED_PATHS += (
     'Science/Grow/SCI_G_W3_Friction.html',
+    'Science/Grow/resources/GS_W3A_Worksheet.pdf',
+    'Science/Grow/resources/GS_W3B_Worksheet.pdf',
+    'Science/Grow/resources/GS_W4A_Worksheet.pdf',
+    'Science/Grow/resources/GS_W4B_Worksheet.pdf',
+    'Science/Grow/resources/GS_W5A_Worksheet.pdf',
+    'Science/Grow/resources/GS_W5B_Worksheet.pdf',
+    'Science/Grow/resources/GS_W6A_Worksheet.pdf',
+    'Science/Grow/resources/GS_W6B_Worksheet.pdf',
+    'Science/Grow/resources/GS_W7A_Worksheet.pdf',
+    'Science/Grow/resources/GS_W7B_Worksheet.pdf',
     'Science/Grow/resources/GS_W3A.html',
     'Science/Grow/resources/GS_W3B.html',
     'Science/Teaching_Packs/GROW/SHA256SUMS.txt',
@@ -5423,59 +5498,57 @@ SHELF_ROWS.extend([{'subject': 'Art',
   'new': True,
   'year': '2026-27'},
  {'subject': 'Community Projects',
-  'title': 'Jobs Behind the Project and Fixing a Problem',
+  'title': 'Frame the past and get walk-ready',
   'file': 'Community_Projects/Autumn_2_2026-27/COMMUNITY_A2_W03/COMMUNITY_A2_W03.html',
   'id': 'aaa-community-a2-w03',
   'type': 'lesson',
   'family': 'Community Projects',
   'keywords': ['community projects', 'all groups', 'autumn 2', 'week 3'],
-  'desc': 'Community Projects · All groups · Autumn 2 · Week 3. Jobs Behind the Project and Fixing a Problem.',
+  'desc': 'Community Projects · All groups · Autumn 2 · Week 3. Frame the past and get walk-ready.',
   'added': '2026-11-08',
   'new': True,
   'year': '2026-27'},
  {'subject': 'Community Projects',
-  'title': 'Own My Job, Final Prep and Useful Feedback',
+  'title': 'Use the photo trail and share kind words',
   'file': 'Community_Projects/Autumn_2_2026-27/COMMUNITY_A2_W04/COMMUNITY_A2_W04.html',
   'id': 'aaa-community-a2-w04',
   'type': 'lesson',
   'family': 'Community Projects',
   'keywords': ['community projects', 'all groups', 'autumn 2', 'week 4'],
-  'desc': 'Community Projects · All groups · Autumn 2 · Week 4. Own My Job, Final Prep and Useful Feedback.',
+  'desc': 'Community Projects · All groups · Autumn 2 · Week 4. Use the photo trail and share kind words.',
   'added': '2026-11-08',
   'new': True,
   'year': '2026-27'},
  {'subject': 'Community Projects',
-  'title': 'Evidence That Tells the Truth and Mid-Point Review: Keep, Change or Stop',
+  'title': 'Run the Community Stall and keep honest evidence',
   'file': 'Community_Projects/Autumn_2_2026-27/COMMUNITY_A2_W05/COMMUNITY_A2_W05.html',
   'id': 'aaa-community-a2-w05',
   'type': 'lesson',
   'family': 'Community Projects',
   'keywords': ['community projects', 'all groups', 'autumn 2', 'week 5'],
-  'desc': 'Community Projects · All groups · Autumn 2 · Week 5. Evidence That Tells the Truth and Mid-Point Review: '
-          'Keep, Change or Stop.',
+  'desc': 'Community Projects · All groups · Autumn 2 · Week 5. Run the Community Stall and keep honest evidence.',
   'added': '2026-11-08',
   'new': True,
   'year': '2026-27'},
  {'subject': 'Community Projects',
-  'title': 'Share the Difference and Partner Handover Proposal',
+  'title': 'Count the takings and verify the evidence',
   'file': 'Community_Projects/Autumn_2_2026-27/COMMUNITY_A2_W06/COMMUNITY_A2_W06.html',
   'id': 'aaa-community-a2-w06',
   'type': 'lesson',
   'family': 'Community Projects',
   'keywords': ['community projects', 'all groups', 'autumn 2', 'week 6'],
-  'desc': 'Community Projects · All groups · Autumn 2 · Week 6. Share the Difference and Partner Handover Proposal.',
+  'desc': 'Community Projects · All groups · Autumn 2 · Week 6. Count the takings and verify the evidence.',
   'added': '2026-11-08',
   'new': True,
   'year': '2026-27'},
  {'subject': 'Community Projects',
-  'title': 'Record and Organise Project Evidence and Review the Outcome Honestly',
+  'title': 'Share the display and celebrate the team',
   'file': 'Community_Projects/Autumn_2_2026-27/COMMUNITY_A2_W07/COMMUNITY_A2_W07.html',
   'id': 'aaa-community-a2-w07',
   'type': 'lesson',
   'family': 'Community Projects',
   'keywords': ['community projects', 'all groups', 'autumn 2', 'week 7'],
-  'desc': 'Community Projects · All groups · Autumn 2 · Week 7. Record and Organise Project Evidence and Review the '
-          'Outcome Honestly.',
+  'desc': 'Community Projects · All groups · Autumn 2 · Week 7. Share the display and celebrate the team.',
   'added': '2026-11-08',
   'new': True,
   'year': '2026-27'},
@@ -5763,11 +5836,18 @@ REVIEWED_PATHS += ('kits/class_tools/trial/Award_tracker.html', 'kits/class_tool
 REVIEWED_PATHS += ('kits/class_tools/Class_record.html', 'kits/class_tools/How_to_use.html')
 # 2026-11-17: the class tools launcher return adds a public try page and a guide page beside the class pages (no names, no network; the changed class pages keep their paths).
 REVIEWED_PATHS += ('kits/class_tools/guide/How_it_all_works.html', 'kits/class_tools/try/index.html')
+# 2026-11-30: Pupil overview dossier and Autumn 2 term pack JSON join the unlisted class pages (noindex, no names, no network, no offline cache).
+REVIEWED_PATHS += ('kits/class_tools/Pupil_overview.html', 'kits/class_tools/term_pack_A2.json')
+# 2026-12-05: the My tools offline helper joins the reviewed class pages at its exact bytes (owner's typed ruling on Site #895, which
+# re-reviewed it: saves the page copy on the first visit and answers the page's 'save-page' ask; one page copy, no pupil data, no network
+# beyond its own page). Added on 4 Dec under Site #877; a later byte change needs a new Site boundary review as well as this pin.
+REVIEWED_PATHS += ('kits/class_tools/my_tools_sw.js',)
+REVIEWED_PATHS += ('kits/class_tools/drive_oauth_callback.html',)
 
 
 # Pathway labels phase 2 (Lessons #824, owner approval 8 Nov 2026 14:34Z): the relabelled lesson pages and the
 # pack checksum files that name them, reviewed by their bytes on this branch.
-REVIEWED_PATHS += ('2 Physics 10/L2c_Ohms_Law_PhET_Take2 (1).html', '5_6 Local Choice/Rivers/L1b_Your_River_Your_Home.html', 'Art/BUILD_BRONZE_W1-W7_2026-27/BUILD_Art_Bronze_W1_What_Getting_Better_Would_Look_Like.html', 'Art/BUILD_BRONZE_W1-W7_2026-27/BUILD_Art_Bronze_W1_Where_My_Art_Is_Now.html', 'Art/BUILD_BRONZE_W1-W7_2026-27/BUILD_Art_Bronze_W2_Practise_The_Skill_And_Take_One_Piece_Of_Feedback.html', 'Art/BUILD_BRONZE_W1-W7_2026-27/BUILD_Art_Bronze_W2_Practise_The_Skill_Session_One.html', 'Art/BUILD_BRONZE_W1-W7_2026-27/BUILD_Art_Bronze_W3_Make_The_Change_The_Feedback_Asked_For.html', 'Art/BUILD_BRONZE_W1-W7_2026-27/BUILD_Art_Bronze_W3_What_Improved_In_My_Own_Words.html', 'Art/BUILD_BRONZE_W1-W7_2026-27/BUILD_Art_Bronze_W4_The_Review_Frame_Before_The_Experience.html', 'Art/BUILD_BRONZE_W1-W7_2026-27/BUILD_Art_Bronze_W4_What_An_Audience_Member_Actually_Does.html', 'Art/BUILD_BRONZE_W1-W7_2026-27/BUILD_Art_Bronze_W5_Choosing_A_Practitioner_And_Saying_Why.html', 'Art/BUILD_BRONZE_W1-W7_2026-27/BUILD_Art_Bronze_W5_The_Experience_Captured.html', 'Art/BUILD_BRONZE_W1-W7_2026-27/BUILD_Art_Bronze_W6_Plan_The_Skills_Share.html', 'Art/BUILD_BRONZE_W1-W7_2026-27/BUILD_Art_Bronze_W6_Their_Practice_Career_Life_And_Work.html', 'Art/BUILD_BRONZE_W1-W7_2026-27/BUILD_Art_Bronze_W7_Deliver_The_Skills_Share.html', 'Art/BUILD_BRONZE_W1-W7_2026-27/BUILD_Art_Bronze_W7_Review_The_Share_And_Find_The_Evidence.html', 'Art/BUILD_BRONZE_W1-W7_2026-27/SHA256SUMS.txt', 'Art/BUILD_EXPLORE_W1-W7_2026-27/BUILD_Art_Explore_W1_Try_Drawing_With_Line.html', 'Art/BUILD_EXPLORE_W1-W7_2026-27/BUILD_Art_Explore_W1_Use_Tone_And_Say_What_I_Learnt.html', 'Art/BUILD_EXPLORE_W1-W7_2026-27/BUILD_Art_Explore_W2_Build_With_Folded_Paper.html', 'Art/BUILD_EXPLORE_W1-W7_2026-27/BUILD_Art_Explore_W2_Test_A_Join_And_Compare_My_Learning.html', 'Art/BUILD_EXPLORE_W1-W7_2026-27/BUILD_Art_Explore_W3_Explore_An_Artist_Through_A_Live_Activity.html', 'Art/BUILD_EXPLORE_W1-W7_2026-27/BUILD_Art_Explore_W3_Get_Ready_To_Explore_An_Artist_And_Organisation.html', 'Art/BUILD_EXPLORE_W1-W7_2026-27/BUILD_Art_Explore_W4_Connect_The_Artist_Organisation_And_What_I_Found.html', 'Art/BUILD_EXPLORE_W1-W7_2026-27/BUILD_Art_Explore_W4_Explore_What_An_Arts_Organisation_Does.html', 'Art/BUILD_EXPLORE_W1-W7_2026-27/BUILD_Art_Explore_W5_Choose_A_New_Artwork_To_Make.html', 'Art/BUILD_EXPLORE_W1-W7_2026-27/BUILD_Art_Explore_W5_Start_Making_And_Keep_The_Process.html', 'Art/BUILD_EXPLORE_W1-W7_2026-27/BUILD_Art_Explore_W6_Develop_The_Work_And_Record_A_Choice.html', 'Art/BUILD_EXPLORE_W1-W7_2026-27/BUILD_Art_Explore_W6_Finish_The_Artwork_And_Show_Its_Making.html', 'Art/BUILD_EXPLORE_W1-W7_2026-27/BUILD_Art_Explore_W7_Look_Back_And_Choose_What_To_Share.html', 'Art/BUILD_EXPLORE_W1-W7_2026-27/BUILD_Art_Explore_W7_Share_My_Enjoyment_Or_Achievement.html', 'Art/BUILD_EXPLORE_W1-W7_2026-27/SHA256SUMS.txt', 'Art/BUILD_W1-W8_2026-27/BUILD_Art_W2_Create_An_Identity_Piece_Using_A_Chosen.html', 'Art/BUILD_W1-W8_2026-27/BUILD_Art_W3_Find_Out_About_An_Artist_Whose_Work.html', 'Art/BUILD_W1-W8_2026-27/BUILD_Art_W4_Try_A_New_Art_Technique_And_Review.html', 'Art/BUILD_W1-W8_2026-27/BUILD_Art_W5_Add_To_My_Arts_Log_Photo_Comment.html', 'Art/BUILD_W1-W8_2026-27/BUILD_Art_W6_Share_My_Identity_Piece_With_The_Group.html', 'Art/BUILD_W1-W8_2026-27/BUILD_Art_W7_Reflect_On_Identity_In_My_Artwork.html', 'Art/BUILD_W1-W8_2026-27/SHA256SUMS.txt', 'Art/Build/BUILD_ART_A2_W1_Surface_Hunt.html', 'Art/Build/BUILD_ART_A2_W2_Arts_Inspiration.html', 'Art/Build/BUILD_ART_A2_W3_Stencil_Lab.html', 'Art/Build/BUILD_ART_A2_W4_Audience_Week.html', 'Art/Build/BUILD_ART_A2_W5_Layer_and_Combine.html', 'Art/Build/BUILD_ART_A2_W6_Resolve_and_Edition.html', 'Art/Build/BUILD_ART_A2_W7_Bank_It_and_Plan_the_Teach.html', 'Art/Build/BUILD_ART_W1_The_Local_Canvas.html', 'Art/Build/BUILD_ART_W2_Artists_Makers_and_Connections.html', 'Art/Build/BUILD_ART_W3_Industrial_Surface_Skills_Lab.html', 'Art/Build/BUILD_ART_W4_Build_the_Brief.html', 'Art/Build/BUILD_ART_W5_Critique_Test_and_Redirect.html', 'Art/Build/BUILD_ART_W6_Resolve_the_Artwork.html', 'Art/Build/BUILD_ART_W7_Curate_the_Showcase.html', 'Art/Build/BUILD_ART_W8_Share_Reflect_and_Close_the_Loop.html', 'Art/GROW_SILVER_W1-W7_2026-27/GROW_Art_Silver_W1_Choose_My_Arts_Challenge.html', 'Art/GROW_SILVER_W1-W7_2026-27/GROW_Art_Silver_W1_Make_My_Own_Action_Plan.html', 'Art/GROW_SILVER_W1-W7_2026-27/GROW_Art_Silver_W2_Experience_Review_And_Share.html', 'Art/GROW_SILVER_W1-W7_2026-27/GROW_Art_Silver_W2_Try_Record_And_Refine.html', 'Art/GROW_SILVER_W1-W7_2026-27/GROW_Art_Silver_W3_Compare_The_Reviews_And_Judge_Progress.html', 'Art/GROW_SILVER_W1-W7_2026-27/GROW_Art_Silver_W3_Meet_A_Practitioner_And_Trace_A_Path.html', 'Art/GROW_SILVER_W1-W7_2026-27/GROW_Art_Silver_W4_Make_The_Practical_Plan.html', 'Art/GROW_SILVER_W1-W7_2026-27/GROW_Art_Silver_W4_Plan_My_Arts_Project_And_Role.html', 'Art/GROW_SILVER_W1-W7_2026-27/GROW_Art_Silver_W5_Lead_The_Project_In_Action.html', 'Art/GROW_SILVER_W1-W7_2026-27/GROW_Art_Silver_W5_Test_The_Plan_With_The_Team.html', 'Art/GROW_SILVER_W1-W7_2026-27/GROW_Art_Silver_W6_Continue_The_Project_And_Adapt.html', 'Art/GROW_SILVER_W1-W7_2026-27/GROW_Art_Silver_W6_Work_Well_With_Others.html', 'Art/GROW_SILVER_W1-W7_2026-27/GROW_Art_Silver_W7_Find_The_Evidence_Across_Both_Units.html', 'Art/GROW_SILVER_W1-W7_2026-27/GROW_Art_Silver_W7_Review_My_Leadership_Project.html', 'Art/GROW_SILVER_W1-W7_2026-27/SHA256SUMS.txt', 'Art/GROW_W1-W8_2026-27/GROW_Art_W2_Develop_A_Skill_And_Record_It_In.html', 'Art/GROW_W1-W8_2026-27/GROW_Art_W3_Plan_An_Identity_Portrait_Or_Piece.html', 'Art/GROW_W1-W8_2026-27/GROW_Art_W4_Create_My_Identity_Piece_BHM_Artist_Inspiration.html', 'Art/GROW_W1-W8_2026-27/GROW_Art_W5_Review_And_Improve_My_Work.html', 'Art/GROW_W1-W8_2026-27/SHA256SUMS.txt', 'Art/Grow/GROW_ART_W1_The_Local_Canvas.html', 'Art/Grow/GROW_ART_W2_Studio_Skills_and_Safe_Practice.html', 'Art/Grow/GROW_ART_W3_Independent_Studio_Challenge.html', 'Art/Grow/GROW_ART_W4_Arts_Event_Attend_Capture_and_Review.html', 'Art/Grow/GROW_ART_W5_Practitioner_Career_and_Inspiration.html', 'Art/Grow/GROW_ART_W6_Plan_and_Rehearse_the_Skill_Share.html', 'Art/Grow/GROW_ART_W7_Deliver_the_Skill_Share_and_Curate.html', 'Art/Grow/GROW_ART_W8_Reflect_Audit_and_Close_the_Loop.html', 'Art/LAUNCH_W1-W8_2026-27/LAUNCH_Art_W1_Set_Arts_Development_Goals_Silver_Gold_Unit.html', 'Art/LAUNCH_W1-W8_2026-27/LAUNCH_Art_W2_Develop_A_Skill_Document_Progress.html', 'Art/LAUNCH_W1-W8_2026-27/LAUNCH_Art_W3_Research_An_Artist_Practitioner.html', 'Art/LAUNCH_W1-W8_2026-27/LAUNCH_Art_W4_Refine_Technique_With_Feedback.html', 'Art/LAUNCH_W1-W8_2026-27/LAUNCH_Art_W6_Attend_Experience_An_Arts_Event.html', 'Art/LAUNCH_W1-W8_2026-27/LAUNCH_Art_W7_Begin_A_Critical_Review.html', 'Art/LAUNCH_W1-W8_2026-27/SHA256SUMS.txt', 'Art/Launch/LAUNCH_ART_W1_Frame_the_Local_Challenge.html', 'Art/Launch/LAUNCH_ART_W2_Practice_Careers_and_Pathways.html', 'Art/Launch/LAUNCH_ART_W3_Implement_and_Critically_Develop.html', 'Art/Launch/LAUNCH_ART_W4_Arts_Experience_Attend_Analyse_and_Share.html', 'Art/Launch/LAUNCH_ART_W5_Design_the_Leadership_Project.html', 'Art/Launch/LAUNCH_ART_W6_Pilot_Lead_and_Adapt.html', 'Art/Launch/LAUNCH_ART_W7_Deliver_and_Curate_the_Arts_Project.html', 'Art/Launch/LAUNCH_ART_W8_Review_Influence_and_Portfolio_Audit.html', 'BUILD_ASDAN/Autumn2_W1-W6_2026-27/BUILD_ASDAN_A2_DUKE_W10_One_goal_useful_roles_Classic.html', 'BUILD_ASDAN/Autumn2_W1-W6_2026-27/BUILD_ASDAN_A2_DUKE_W9_A_small_plan_that_helps_Classic.html', 'BUILD_ASDAN/Autumn2_W7_2026-27/BUILD_ASDAN_W15_Sign_It_Off_My_Evidence_Folder.html', 'BUILD_ASDAN/Autumn2_W7_2026-27/SHA256SUMS.txt', 'BUILD_ASDAN/Careers/CAREERS_W1_My_Strengths.html', 'BUILD_ASDAN/Careers/CAREERS_W2_Jobs_in_My_Community.html', 'BUILD_ASDAN/Careers/CAREERS_W3_Skills_Employers_Want.html', 'BUILD_ASDAN/Careers/CAREERS_W4_Routines_and_Reliability.html', 'BUILD_ASDAN/Careers/CAREERS_W5_Applying_Myself.html', 'BUILD_ASDAN/Careers/CAREERS_W6_My_Career_Profile.html', 'BUILD_ASDAN/Careers/CAREERS_W7_After_Year_11.html', 'BUILD_ASDAN/Community_Project/COMM_W1_Choose_Our_Asset.html', "BUILD_ASDAN/Community_Project/COMM_W2_The_Site's_Need.html", 'BUILD_ASDAN/Community_Project/COMM_W3_Our_Team_Roles.html', 'BUILD_ASDAN/Community_Project/COMM_W4_Partner_Update.html', 'BUILD_ASDAN/Community_Project/COMM_W5_Plan_the_Handover.html', 'BUILD_ASDAN/Community_Project/COMM_W6_The_Handover_and_Its_Benefit.html', 'BUILD_ASDAN/Duke_and_Enterprise/DUKE_W1_Choose_My_Challenges.html', 'BUILD_ASDAN/Duke_and_Enterprise/DUKE_W2_A_Kindness_Challenge.html', 'BUILD_ASDAN/Duke_and_Enterprise/DUKE_W3_An_Eco_Challenge.html', 'BUILD_ASDAN/Duke_and_Enterprise/DUKE_W4_An_Independence_Challenge.html', 'BUILD_ASDAN/Duke_and_Enterprise/DUKE_W5_Our_Social_Enterprise.html', 'BUILD_ASDAN/Duke_and_Enterprise/DUKE_W6_Pitch_and_Reflect.html', 'BUILD_ASDAN/FoodWise/BUILD_FOOD_W1.html', 'BUILD_ASDAN/FoodWise/BUILD_FOOD_W2.html', 'BUILD_ASDAN/FoodWise/BUILD_FOOD_W3.html', 'BUILD_ASDAN/FoodWise/BUILD_FOOD_W4.html', 'BUILD_ASDAN/FoodWise/BUILD_FOOD_W5.html', 'BUILD_ASDAN/FoodWise/BUILD_FOOD_W6.html', 'BUILD_ASDAN/FoodWise/FW_W1_Food_Groups.html', 'BUILD_ASDAN/FoodWise/FW_W2_A_Balanced_Plate.html', 'BUILD_ASDAN/FoodWise/FW_W3_Reading_Labels.html', 'BUILD_ASDAN/FoodWise/FW_W4_Kitchen_Hygiene_and_Safety.html', 'BUILD_ASDAN/FoodWise/FW_W5_Prepare_a_Healthy_Snack.html', 'BUILD_ASDAN/FoodWise/FW_W6_Plan_a_Healthy_Meal.html', 'BUILD_ASDAN/Living_Independently/LI_W1_Where_Money_Comes_From.html', 'BUILD_ASDAN/Living_Independently/LI_W2_Notes_and_Coins.html', 'BUILD_ASDAN/Living_Independently/LI_W3_Needs_vs_Wants.html', 'BUILD_ASDAN/Living_Independently/LI_W4_Everyday_Prices.html', 'BUILD_ASDAN/Living_Independently/LI_W5_A_Simple_Budget.html', 'BUILD_ASDAN/Living_Independently/LI_W6_Shopping_and_Change.html', 'BUILD_Estate_v3/Art/BUILD_ART_W1_The_Local_Canvas.html', 'BUILD_Estate_v3/Art/BUILD_ART_W2_Artists_Makers_and_Connections.html', 'BUILD_Estate_v3/Art/BUILD_ART_W3_Industrial_Surface_Skills_Lab.html', 'BUILD_Estate_v3/Art/BUILD_ART_W4_Build_the_Brief.html', 'BUILD_Estate_v3/Art/BUILD_ART_W5_Critique_Test_and_Redirect.html', 'BUILD_Estate_v3/Art/BUILD_ART_W6_Resolve_the_Artwork.html', 'BUILD_Estate_v3/Art/BUILD_ART_W7_Curate_the_Showcase.html', 'BUILD_Estate_v3/Art/BUILD_ART_W8_Share_Reflect_and_Close_the_Loop.html', 'BUILD_Estate_v3/BUILD_ASDAN/CAREERS_W1_My_Strengths.html', 'BUILD_Estate_v3/BUILD_ASDAN/CAREERS_W2_Jobs_in_My_Community.html', 'BUILD_Estate_v3/BUILD_ASDAN/CAREERS_W3_Skills_Employers_Want.html', 'BUILD_Estate_v3/BUILD_ASDAN/CAREERS_W4_Routines_Reliability.html', 'BUILD_Estate_v3/BUILD_ASDAN/CAREERS_W5_Applying_Myself.html', 'BUILD_Estate_v3/BUILD_ASDAN/CAREERS_W6_What_Happens_After_Year_11.html', 'BUILD_Estate_v3/BUILD_ASDAN/CAREERS_W7_My_Career_Profile.html', 'BUILD_Estate_v3/BUILD_ASDAN/COMM_W1_Choose_Our_Asset.html', 'BUILD_Estate_v3/BUILD_ASDAN/COMM_W2_The_Site_s_Need.html', 'BUILD_Estate_v3/BUILD_ASDAN/COMM_W3_Our_Team_Roles.html', 'BUILD_Estate_v3/BUILD_ASDAN/COMM_W4_Partner_Update.html', 'BUILD_Estate_v3/BUILD_ASDAN/COMM_W5_Plan_the_Handover.html', 'BUILD_Estate_v3/BUILD_ASDAN/COMM_W6_The_Handover_Its_Benefit.html', 'BUILD_Estate_v3/BUILD_ASDAN/DUKE_W1_Choose_My_Challenges.html', 'BUILD_Estate_v3/BUILD_ASDAN/DUKE_W2_A_Kindness_Challenge.html', 'BUILD_Estate_v3/BUILD_ASDAN/DUKE_W3_An_Eco_Challenge.html', 'BUILD_Estate_v3/BUILD_ASDAN/DUKE_W4_An_Independence_Challenge.html', 'BUILD_Estate_v3/BUILD_ASDAN/DUKE_W5_Our_Social_Enterprise.html', 'BUILD_Estate_v3/BUILD_ASDAN/DUKE_W6_Pitch_Reflect.html', 'BUILD_Estate_v3/BUILD_ASDAN/FW_W1_Food_Groups.html', 'BUILD_Estate_v3/BUILD_ASDAN/FW_W2_A_Balanced_Plate.html', 'BUILD_Estate_v3/BUILD_ASDAN/FW_W3_Reading_Labels.html', 'BUILD_Estate_v3/BUILD_ASDAN/FW_W4_Kitchen_Hygiene_Safety.html', 'BUILD_Estate_v3/BUILD_ASDAN/FW_W5_Prepare_a_Healthy_Snack.html', 'BUILD_Estate_v3/BUILD_ASDAN/FW_W6_Plan_a_Healthy_Meal.html', 'BUILD_Estate_v3/BUILD_ASDAN/LI_W1_Where_Money_Comes_From.html', 'BUILD_Estate_v3/BUILD_ASDAN/LI_W2_Notes_Coins.html', 'BUILD_Estate_v3/BUILD_ASDAN/LI_W3_Needs_vs_Wants.html', 'BUILD_Estate_v3/BUILD_ASDAN/LI_W4_Everyday_Prices.html', 'BUILD_Estate_v3/BUILD_ASDAN/LI_W5_A_Simple_Budget.html', 'BUILD_Estate_v3/BUILD_ASDAN/LI_W6_Shopping_Change.html', 'BUILD_Estate_v3/DT_Community_Upcycling/BUILD_DT_W1_The_Workshop_Audit.html', 'BUILD_Estate_v3/DT_Community_Upcycling/BUILD_DT_W2_The_Blueprint.html', 'BUILD_Estate_v3/DT_Community_Upcycling/BUILD_DT_W3_The_Core_Cut.html', 'BUILD_Estate_v3/DT_Community_Upcycling/BUILD_DT_W4_The_Assembly.html', 'BUILD_Estate_v3/DT_Community_Upcycling/BUILD_DT_W5_The_Finish.html', 'BUILD_Estate_v3/DT_Community_Upcycling/BUILD_DT_W6_The_Handover.html', 'BUILD_Estate_v3/Humanities/BUILD_HUM_W1_The_Big_Timeline.html', 'BUILD_Estate_v3/Humanities/BUILD_HUM_W2_History_Detectives.html', 'BUILD_Estate_v3/Humanities/BUILD_HUM_W3_Why_People_Came.html', 'BUILD_Estate_v3/Humanities/BUILD_HUM_W4_People_Who_Shaped_Britain.html', 'BUILD_Estate_v3/Humanities/BUILD_HUM_W5_Big_Deal_or_Small_Deal.html', 'BUILD_Estate_v3/Humanities/BUILD_HUM_W6_Plan_the_Story.html', 'BUILD_Estate_v3/Humanities/BUILD_HUM_W7_Tell_the_Story.html', 'BUILD_Estate_v3/Humanities/BUILD_HUM_W8_Where_in_the_World.html', 'Build/Slideshows/BUILD_ART_W10_Our_four_beat_part_Classic.html', 'Build/Slideshows/BUILD_ART_W1_Technique_Tasters.html', 'Build/Slideshows/BUILD_ART_W2_Level_It_Up.html', 'Build/Slideshows/BUILD_ART_W3_Plan_This_Is_Me.html', 'Build/Slideshows/BUILD_ART_W4_Make_It.html', 'Build/Slideshows/BUILD_ART_W5_Star_And_A_Step.html', 'Build/Slideshows/BUILD_ART_W6_Meet_An_Artist.html', 'Build/Slideshows/BUILD_ART_W7_Show_And_Tell.html', 'Build/Slideshows/BUILD_ART_W8_Festival_Sounds.html', 'Build/Slideshows/BUILD_DT_W1_Workshop_Audit.html', 'Build/Slideshows/BUILD_DT_W2_Blueprint.html', 'Build/Slideshows/BUILD_DT_W3_Core_Cut.html', 'Build/Slideshows/BUILD_DT_W4_Assembly.html', 'Build/Slideshows/BUILD_DT_W5_Finish.html', 'Build/Slideshows/BUILD_DT_W6_Handover.html', 'Build/Slideshows/BUILD_HUM_W1_Human_Timeline.html', 'Build/Slideshows/BUILD_HUM_W2_History_Detectives.html', 'Build/Slideshows/BUILD_HUM_W3_Why_People_Came.html', 'Build/Slideshows/BUILD_HUM_W4_People_Who_Shaped_Britain.html', 'Build/Slideshows/BUILD_HUM_W5_Big_Deal.html', 'Build/Slideshows/BUILD_HUM_W6_Plan_The_Story.html', 'Build/Slideshows/BUILD_HUM_W7_Tell_The_Story.html', 'Build/Slideshows/BUILD_HUM_W8_Where_In_The_World.html', 'GROW_ASDAN/Autumn1_W1_2026-27/GROW_ASDAN_W1_Choose_My_Young_Duke_Challenge.html', 'GROW_ASDAN/Autumn1_W1_2026-27/SHA256SUMS.txt', 'GROW_ASDAN/Autumn1_W7_2026-27/GROW_ASDAN_W7_A_Visitor_And_The_Evidence_We_Keep.html', 'GROW_ASDAN/Autumn1_W7_2026-27/SHA256SUMS.txt', 'GROW_ASDAN/Autumn2_W1-W6_2026-27/ENT_A2_W10_Plan_the_kit_station_Classic.html', 'GROW_ASDAN/Autumn2_W1-W6_2026-27/ENT_A2_W9_Choose_an_idea_from_evidence_Classic.html', 'GROW_ASDAN/Autumn2_W1-W6_2026-27/manifest.json', 'GROW_ASDAN/Autumn2_W7_2026-27/GROW_ASDAN_W15_Bank_It_Young_Duke_And_The_Team.html', 'GROW_ASDAN/Community_Project/GCOMM_W1_Our_Patch_Our_Say.html', 'GROW_ASDAN/Community_Project/GCOMM_W2_Choose_The_Need.html', 'GROW_ASDAN/Community_Project/GCOMM_W3_Roles_Steps_Resources.html', 'GROW_ASDAN/Community_Project/GCOMM_W4_First_Contact.html', 'GROW_ASDAN/Community_Project/GCOMM_W5_Risk_And_Ready.html', 'GROW_ASDAN/Community_Project/GCOMM_W6_Green_Light.html', 'GROW_ASDAN/Enterprise/ENT_W1_Helps_And_Earns.html', 'GROW_ASDAN/Enterprise/ENT_W2_Spot_The_Gap.html', 'GROW_ASDAN/Enterprise/ENT_W3_Our_Idea_Our_Users.html', 'GROW_ASDAN/Enterprise/ENT_W4_Money_In_Money_Out.html', 'GROW_ASDAN/Enterprise/ENT_W5_Brand_And_Pitch.html', 'GROW_ASDAN/Enterprise/ENT_W6_Pitch_Day.html', 'GROW_ASDAN/PEQ/PEQ_W1_Knowing_Myself.html', 'GROW_ASDAN/PEQ/PEQ_W2_Goals_That_Work.html', 'GROW_ASDAN/PEQ/PEQ_W3_Working_With_Others.html', 'GROW_ASDAN/PEQ/PEQ_W4_Managing_Myself.html', 'GROW_ASDAN/PEQ/PEQ_W5_Solving_Problems.html', 'GROW_ASDAN/PEQ/PEQ_W6_Present_My_Progress.html', 'Grow/Slideshows/GROW_ART_W10_Hold_your_part_Classic.html', 'Grow/Slideshows/GROW_ART_W1_Art_Battle_Tasters.html', 'Grow/Slideshows/GROW_ART_W2_Level_Up_Portrait.html', 'Grow/Slideshows/GROW_ART_W3_Plan_The_Portrait.html', 'Grow/Slideshows/GROW_ART_W4_Create_The_Piece.html', 'Grow/Slideshows/GROW_ART_W5_Review_And_Improve.html', 'Grow/Slideshows/GROW_ART_W6_Artist_Research.html', 'Grow/Slideshows/GROW_ART_W7_Share_The_Portfolio.html', 'Grow/Slideshows/GROW_ART_W8_Festival_Sounds.html', 'Grow/Slideshows/GROW_HUM_W1_Time_Detectives.html', 'Grow/Slideshows/GROW_HUM_W2_Source_Detectives.html', 'Grow/Slideshows/GROW_HUM_W3_Cause_And_Consequence.html', 'Grow/Slideshows/GROW_HUM_W4_People_Who_Shaped_Britain.html', 'Grow/Slideshows/GROW_HUM_W5_Significance.html', 'Grow/Slideshows/GROW_HUM_W6_Plan_The_Account.html', 'Grow/Slideshows/GROW_HUM_W7_Write_The_Account.html', 'Grow/Slideshows/GROW_HUM_W8_Where_In_The_World.html', 'Humanities/BUILD_W1-W8_2026-27/BUILD_Humanities_W1_Pick_a_card_and_say_why_you_picked_it.html', 'Humanities/BUILD_W1-W8_2026-27/SHA256SUMS.txt', 'LAUNCH_ASDAN/Careers/CAREERS_W1_Know_Myself_for_Work.html', 'LAUNCH_ASDAN/Careers/CAREERS_W2_The_World_of_Work_and_Its_Sectors.html', 'LAUNCH_ASDAN/Careers/CAREERS_W3_Labour-Market_Information_and_Pathways.html', 'LAUNCH_ASDAN/Careers/CAREERS_W4_Meeting_an_Employer.html', 'LAUNCH_ASDAN/Careers/CAREERS_W5_Matching_My_Profile_to_Opportunities.html', 'LAUNCH_ASDAN/Careers/CAREERS_W6_Setting_SMART_Careers_Targets.html', 'LAUNCH_ASDAN/Community_Enterprise/COMM_W1_Identify_a_Community_Need.html', 'LAUNCH_ASDAN/Community_Enterprise/COMM_W2_Plan_a_Social-Action_or_Enterprise_Project.html', 'LAUNCH_ASDAN/Community_Enterprise/COMM_W3_Agree_Roles_Aims_and_Timeline.html', 'LAUNCH_ASDAN/Community_Enterprise/COMM_W4_Partner_with_a_Local_Group_or_Charity.html', 'LAUNCH_ASDAN/Community_Enterprise/COMM_W5_Begin_Delivering_the_Project.html', 'LAUNCH_ASDAN/Community_Enterprise/COMM_W6_Promote_Our_Project.html', 'LAUNCH_ASDAN/Living_Independently/LI_W1_Self-Care_Routines_and_Organisation.html', 'LAUNCH_ASDAN/Living_Independently/LI_W2_Home_Safety_and_Hazard_Awareness.html', 'LAUNCH_ASDAN/Living_Independently/LI_W3_Laundry_and_Household_Maintenance.html', 'LAUNCH_ASDAN/Living_Independently/LI_W4_Keeping_a_Clean_Safe_Living_Space.html', 'LAUNCH_ASDAN/Living_Independently/LI_W5_Personal_Admin_and_Responsibilities.html', 'LAUNCH_ASDAN/Living_Independently/LI_W6_Plan_and_Shop_for_a_Balanced_Meal.html', 'LAUNCH_ASDAN/PEQ/PEQ_W1_Intro_and_Choosing_My_Level.html', 'LAUNCH_ASDAN/PEQ/PEQ_W2_What_Makes_Communication_Effective.html', 'LAUNCH_ASDAN/PEQ/PEQ_W3_Active_Listening_and_Giving_Feedback.html', 'LAUNCH_ASDAN/PEQ/PEQ_W4_Plan_a_Communication_Activity.html', 'LAUNCH_ASDAN/PEQ/PEQ_W5_Deliver_the_Activity_and_Gather_Evidence.html', 'LAUNCH_ASDAN/PEQ/PEQ_W6_Review_Progress_and_Sign_Off_the_Unit.html', 'LAUNCH_ASDAN/Vocational/VOC_W1_Introduction_to_Vocational_Skills_and_Workplaces.html', 'LAUNCH_ASDAN/Vocational/VOC_W2_Health_Safety_and_Hygiene_at_Work.html', 'LAUNCH_ASDAN/Vocational/VOC_W3_Following_Instructions_and_Routines.html', 'LAUNCH_ASDAN/Vocational/VOC_W4_Teamwork_in_a_Vocational_Setting.html', 'LAUNCH_ASDAN/Vocational/VOC_W5_Tools_Equipment_and_Safe_Use.html', 'LAUNCH_ASDAN/Vocational/VOC_W6_Complete_a_Supported_Vocational_Task.html', 'LAUNCH_ASDAN/W7-W12_2026-27/lessons/PEQ/PEQ_W10_Make_the_team_plan_usable_Classic.html', 'LAUNCH_ASDAN/W7-W12_2026-27/lessons/PEQ/PEQ_W9_Agree_a_team_plan_that_works_Classic.html', 'Launch/Slideshows/LAUNCH_ART_W10_Whose_meaning_is_it_Classic.html', 'Launch/Slideshows/LAUNCH_ART_W11_Develop_the_piece_keep_the_decisions_Classic.html', 'Launch/Slideshows/LAUNCH_ART_W1_Gallery_Detectives.html', 'Launch/Slideshows/LAUNCH_ART_W2_Symbolism_Self_Portrait.html', 'Launch/Slideshows/LAUNCH_ART_W3_Practitioner_Research.html', 'Launch/Slideshows/LAUNCH_ART_W4_Refine_With_Feedback.html', 'Launch/Slideshows/LAUNCH_ART_W5_Plan_The_Experience.html', 'Launch/Slideshows/LAUNCH_ART_W6_Experience_The_Event.html', 'Launch/Slideshows/LAUNCH_ART_W7_Begin_The_Review.html', 'Launch/Slideshows/LAUNCH_HUM_W1_Source_Investigation.html', 'Launch/Slideshows/LAUNCH_HUM_W2_Cause_Consequence_Courtroom.html', 'Launch/Slideshows/LAUNCH_HUM_W3_Archive_NOP.html', 'Launch/Slideshows/LAUNCH_HUM_W4_Century_Of_Change.html', 'Launch/Slideshows/LAUNCH_HUM_W5_People_Modern_Britain.html', 'Launch/Slideshows/LAUNCH_HUM_W6_Structured_Account.html', 'Launch/Slideshows/LAUNCH_HUM_W7_Source_Assessment.html', 'Launch/Slideshows/LAUNCH_HUM_W8_OS_Map_Skills.html', 'Launch/Slideshows/LAUNCH_HUM_W9_Find_it_with_a_grid_reference_Classic.html', 'Science/Build/W27-W34_2026-27/SCI_B_W27_The_Plant_Parts_Atlas.html', 'Science/Build/W27-W34_2026-27/SCI_B_W28_The_Plant_System_Service_Desk.html', 'Science/Build/W27-W34_2026-27/SCI_B_W29_The_Growth_Needs_Clinic.html', 'Science/Build/W27-W34_2026-27/SCI_B_W30_The_Water_Trial_Planning_Board.html', 'Science/Build/W27-W34_2026-27/SCI_B_W31_The_Growth_Record_Studio.html', 'Science/Build/W27-W34_2026-27/SCI_B_W32_The_Water_Path_Detectives.html', 'Science/Build/W27-W34_2026-27/SCI_B_W34_The_Friction_Surface_Lab.html', 'Science/Build/W27-W34_2026-27/SHA256SUMS.txt', 'Science/Grow/W27-W32_2026-27/SCI_G_W27_The_Flower_To_Seed_Investigation.html', 'Science/Grow/W27-W32_2026-27/SCI_G_W28_The_Plant_Reproduction_Strategy_Studio.html', 'Science/Grow/W27-W32_2026-27/SCI_G_W29_The_Seed_Dispersal_Design_Lab.html', 'Science/Grow/W27-W32_2026-27/SCI_G_W30_Reversible_Change_Detectives.html', 'Science/Grow/W27-W32_2026-27/SCI_G_W31_The_Recovery_Methods_Workshop.html', 'Science/Grow/W27-W32_2026-27/SCI_G_W32_Change_Detectives_What_Became_Something_New.html', 'Science/Grow/W27-W32_2026-27/SHA256SUMS.txt', 'Science/Launch/W27-W34_2026-27/SCI_L_W27_Hormone_Messages_The_Control_Room.html', 'Science/Launch/W27-W34_2026-27/SCI_L_W28_Blood_Glucose_Build_The_Control_Model.html', 'Science/Launch/W27-W34_2026-27/SCI_L_W29_Double_Circulation_Engineer_The_Route.html', 'Science/Launch/W27-W34_2026-27/SCI_L_W30_Exchange_And_Ventilation_Two_Linked_Jobs.html', 'Science/Launch/W27-W34_2026-27/SCI_L_W31_Animal_Systems_The_Evidence_Challenge.html', 'Science/Launch/W27-W34_2026-27/SCI_L_W32_Topics_7_8_Mechanisms_Checkpoint.html', 'Science/Launch/W27-W34_2026-27/SCI_L_W34_The_Border_Brief_An_Ecosystem_Evidence_Web.html', 'Science/Launch/W27-W34_2026-27/SHA256SUMS.txt', 'biology/Bio_Respiration_Limewater_Exercise.html', 'biology/Chem_Making_Limewater.html', 'biology/Testing Breath - FINAL Observation Lesson (1).html')
+REVIEWED_PATHS += ('2 Physics 10/L2c_Ohms_Law_PhET_Take2 (1).html', '5_6 Local Choice/Rivers/L1b_Your_River_Your_Home.html', 'Art/BUILD_BRONZE_W1-W7_2026-27/BUILD_Art_Bronze_W1_What_Getting_Better_Would_Look_Like.html', 'Art/BUILD_BRONZE_W1-W7_2026-27/BUILD_Art_Bronze_W1_Where_My_Art_Is_Now.html', 'Art/BUILD_BRONZE_W1-W7_2026-27/BUILD_Art_Bronze_W2_Practise_The_Skill_And_Take_One_Piece_Of_Feedback.html', 'Art/BUILD_BRONZE_W1-W7_2026-27/BUILD_Art_Bronze_W2_Practise_The_Skill_Session_One.html', 'Art/BUILD_BRONZE_W1-W7_2026-27/BUILD_Art_Bronze_W3_Make_The_Change_The_Feedback_Asked_For.html', 'Art/BUILD_BRONZE_W1-W7_2026-27/BUILD_Art_Bronze_W3_What_Improved_In_My_Own_Words.html', 'Art/BUILD_BRONZE_W1-W7_2026-27/BUILD_Art_Bronze_W4_The_Review_Frame_Before_The_Experience.html', 'Art/BUILD_BRONZE_W1-W7_2026-27/BUILD_Art_Bronze_W4_What_An_Audience_Member_Actually_Does.html', 'Art/BUILD_BRONZE_W1-W7_2026-27/BUILD_Art_Bronze_W5_Choosing_A_Practitioner_And_Saying_Why.html', 'Art/BUILD_BRONZE_W1-W7_2026-27/BUILD_Art_Bronze_W5_The_Experience_Captured.html', 'Art/BUILD_BRONZE_W1-W7_2026-27/BUILD_Art_Bronze_W6_Plan_The_Skills_Share.html', 'Art/BUILD_BRONZE_W1-W7_2026-27/BUILD_Art_Bronze_W6_Their_Practice_Career_Life_And_Work.html', 'Art/BUILD_BRONZE_W1-W7_2026-27/BUILD_Art_Bronze_W7_Deliver_The_Skills_Share.html', 'Art/BUILD_BRONZE_W1-W7_2026-27/BUILD_Art_Bronze_W7_Review_The_Share_And_Find_The_Evidence.html', 'Art/BUILD_BRONZE_W1-W7_2026-27/SHA256SUMS.txt', 'Art/BUILD_EXPLORE_W1-W7_2026-27/BUILD_Art_Explore_W1_Try_Drawing_With_Line.html', 'Art/BUILD_EXPLORE_W1-W7_2026-27/BUILD_Art_Explore_W1_Use_Tone_And_Say_What_I_Learnt.html', 'Art/BUILD_EXPLORE_W1-W7_2026-27/BUILD_Art_Explore_W2_Build_With_Folded_Paper.html', 'Art/BUILD_EXPLORE_W1-W7_2026-27/BUILD_Art_Explore_W2_Test_A_Join_And_Compare_My_Learning.html', 'Art/BUILD_EXPLORE_W1-W7_2026-27/BUILD_Art_Explore_W3_Explore_An_Artist_Through_A_Live_Activity.html', 'Art/BUILD_EXPLORE_W1-W7_2026-27/BUILD_Art_Explore_W3_Get_Ready_To_Explore_An_Artist_And_Organisation.html', 'Art/BUILD_EXPLORE_W1-W7_2026-27/BUILD_Art_Explore_W4_Connect_The_Artist_Organisation_And_What_I_Found.html', 'Art/BUILD_EXPLORE_W1-W7_2026-27/BUILD_Art_Explore_W4_Explore_What_An_Arts_Organisation_Does.html', 'Art/BUILD_EXPLORE_W1-W7_2026-27/BUILD_Art_Explore_W5_Choose_A_New_Artwork_To_Make.html', 'Art/BUILD_EXPLORE_W1-W7_2026-27/BUILD_Art_Explore_W5_Start_Making_And_Keep_The_Process.html', 'Art/BUILD_EXPLORE_W1-W7_2026-27/BUILD_Art_Explore_W6_Develop_The_Work_And_Record_A_Choice.html', 'Art/BUILD_EXPLORE_W1-W7_2026-27/BUILD_Art_Explore_W6_Finish_The_Artwork_And_Show_Its_Making.html', 'Art/BUILD_EXPLORE_W1-W7_2026-27/BUILD_Art_Explore_W7_Look_Back_And_Choose_What_To_Share.html', 'Art/BUILD_EXPLORE_W1-W7_2026-27/BUILD_Art_Explore_W7_Share_My_Enjoyment_Or_Achievement.html', 'Art/BUILD_EXPLORE_W1-W7_2026-27/SHA256SUMS.txt', 'Art/BUILD_W1-W8_2026-27/BUILD_Art_W2_Create_An_Identity_Piece_Using_A_Chosen.html', 'Art/BUILD_W1-W8_2026-27/BUILD_Art_W3_Find_Out_About_An_Artist_Whose_Work.html', 'Art/BUILD_W1-W8_2026-27/BUILD_Art_W4_Try_A_New_Art_Technique_And_Review.html', 'Art/BUILD_W1-W8_2026-27/BUILD_Art_W5_Add_To_My_Arts_Log_Photo_Comment.html', 'Art/BUILD_W1-W8_2026-27/BUILD_Art_W6_Share_My_Identity_Piece_With_The_Group.html', 'Art/BUILD_W1-W8_2026-27/BUILD_Art_W7_Reflect_On_Identity_In_My_Artwork.html', 'Art/BUILD_W1-W8_2026-27/SHA256SUMS.txt', 'Art/Build/BUILD_ART_A2_W1_Surface_Hunt.html', 'Art/Build/BUILD_ART_A2_W2_Arts_Inspiration.html', 'Art/Build/BUILD_ART_A2_W3_Stencil_Lab.html', 'Art/Build/BUILD_ART_A2_W4_Audience_Week.html', 'Art/Build/BUILD_ART_A2_W5_Layer_and_Combine.html', 'Art/Build/BUILD_ART_A2_W6_Resolve_and_Edition.html', 'Art/Build/BUILD_ART_A2_W7_Bank_It_and_Plan_the_Teach.html', 'Art/Build/BUILD_ART_W1_The_Local_Canvas.html', 'Art/Build/BUILD_ART_W2_Artists_Makers_and_Connections.html', 'Art/Build/BUILD_ART_W3_Industrial_Surface_Skills_Lab.html', 'Art/Build/BUILD_ART_W4_Build_the_Brief.html', 'Art/Build/BUILD_ART_W5_Critique_Test_and_Redirect.html', 'Art/Build/BUILD_ART_W6_Resolve_the_Artwork.html', 'Art/Build/BUILD_ART_W7_Curate_the_Showcase.html', 'Art/Build/BUILD_ART_W8_Share_Reflect_and_Close_the_Loop.html', 'Art/GROW_SILVER_W1-W7_2026-27/GROW_Art_Silver_W1_Choose_My_Arts_Challenge.html', 'Art/GROW_SILVER_W1-W7_2026-27/GROW_Art_Silver_W1_Make_My_Own_Action_Plan.html', 'Art/GROW_SILVER_W1-W7_2026-27/GROW_Art_Silver_W2_Experience_Review_And_Share.html', 'Art/GROW_SILVER_W1-W7_2026-27/GROW_Art_Silver_W2_Try_Record_And_Refine.html', 'Art/GROW_SILVER_W1-W7_2026-27/GROW_Art_Silver_W3_Compare_The_Reviews_And_Judge_Progress.html', 'Art/GROW_SILVER_W1-W7_2026-27/GROW_Art_Silver_W3_Meet_A_Practitioner_And_Trace_A_Path.html', 'Art/GROW_SILVER_W1-W7_2026-27/GROW_Art_Silver_W4_Make_The_Practical_Plan.html', 'Art/GROW_SILVER_W1-W7_2026-27/GROW_Art_Silver_W4_Plan_My_Arts_Project_And_Role.html', 'Art/GROW_SILVER_W1-W7_2026-27/GROW_Art_Silver_W5_Lead_The_Project_In_Action.html', 'Art/GROW_SILVER_W1-W7_2026-27/GROW_Art_Silver_W5_Test_The_Plan_With_The_Team.html', 'Art/GROW_SILVER_W1-W7_2026-27/GROW_Art_Silver_W6_Continue_The_Project_And_Adapt.html', 'Art/GROW_SILVER_W1-W7_2026-27/GROW_Art_Silver_W6_Work_Well_With_Others.html', 'Art/GROW_SILVER_W1-W7_2026-27/GROW_Art_Silver_W7_Find_The_Evidence_Across_Both_Units.html', 'Art/GROW_SILVER_W1-W7_2026-27/GROW_Art_Silver_W7_Review_My_Leadership_Project.html', 'Art/GROW_SILVER_W1-W7_2026-27/SHA256SUMS.txt', 'Art/GROW_W1-W8_2026-27/GROW_Art_W2_Develop_A_Skill_And_Record_It_In.html', 'Art/GROW_W1-W8_2026-27/GROW_Art_W3_Plan_An_Identity_Portrait_Or_Piece.html', 'Art/GROW_W1-W8_2026-27/GROW_Art_W4_Create_My_Identity_Piece_BHM_Artist_Inspiration.html', 'Art/GROW_W1-W8_2026-27/GROW_Art_W5_Review_And_Improve_My_Work.html', 'Art/GROW_W1-W8_2026-27/SHA256SUMS.txt', 'Art/Grow/GROW_ART_W1_The_Local_Canvas.html', 'Art/Grow/GROW_ART_W2_Studio_Skills_and_Safe_Practice.html', 'Art/Grow/GROW_ART_W3_Independent_Studio_Challenge.html', 'Art/Grow/GROW_ART_W4_Arts_Event_Attend_Capture_and_Review.html', 'Art/Grow/GROW_ART_W5_Practitioner_Career_and_Inspiration.html', 'Art/Grow/GROW_ART_W6_Plan_and_Rehearse_the_Skill_Share.html', 'Art/Grow/GROW_ART_W7_Deliver_the_Skill_Share_and_Curate.html', 'Art/Grow/GROW_ART_W8_Reflect_Audit_and_Close_the_Loop.html', 'Art/LAUNCH_W1-W8_2026-27/LAUNCH_Art_W1_Set_Arts_Development_Goals_Silver_Gold_Unit.html', 'Art/LAUNCH_W1-W8_2026-27/LAUNCH_Art_W2_Develop_A_Skill_Document_Progress.html', 'Art/LAUNCH_W1-W8_2026-27/LAUNCH_Art_W3_Research_An_Artist_Practitioner.html', 'Art/LAUNCH_W1-W8_2026-27/LAUNCH_Art_W4_Refine_Technique_With_Feedback.html', 'Art/LAUNCH_W1-W8_2026-27/LAUNCH_Art_W6_Attend_Experience_An_Arts_Event.html', 'Art/LAUNCH_W1-W8_2026-27/LAUNCH_Art_W7_Begin_A_Critical_Review.html', 'Art/LAUNCH_W1-W8_2026-27/SHA256SUMS.txt', 'Art/Launch/LAUNCH_ART_W1_Frame_the_Local_Challenge.html', 'Art/Launch/LAUNCH_ART_W2_Practice_Careers_and_Pathways.html', 'Art/Launch/LAUNCH_ART_W3_Implement_and_Critically_Develop.html', 'Art/Launch/LAUNCH_ART_W4_Arts_Experience_Attend_Analyse_and_Share.html', 'Art/Launch/LAUNCH_ART_W5_Design_the_Leadership_Project.html', 'Art/Launch/LAUNCH_ART_W6_Pilot_Lead_and_Adapt.html', 'Art/Launch/LAUNCH_ART_W7_Deliver_and_Curate_the_Arts_Project.html', 'Art/Launch/LAUNCH_ART_W8_Review_Influence_and_Portfolio_Audit.html', 'BUILD_ASDAN/Autumn2_W1-W6_2026-27/BUILD_ASDAN_A2_DUKE_W10_One_goal_useful_roles_Classic.html', 'BUILD_ASDAN/Autumn2_W1-W6_2026-27/BUILD_ASDAN_A2_DUKE_W9_A_small_plan_that_helps_Classic.html', 'BUILD_ASDAN/Autumn2_W7_2026-27/BUILD_ASDAN_W15_Sign_It_Off_My_Evidence_Folder.html', 'BUILD_ASDAN/Autumn2_W7_2026-27/SHA256SUMS.txt', 'BUILD_ASDAN/Careers/CAREERS_W1_My_Strengths.html', 'BUILD_ASDAN/Careers/CAREERS_W2_Jobs_in_My_Community.html', 'BUILD_ASDAN/Careers/CAREERS_W3_Skills_Employers_Want.html', 'BUILD_ASDAN/Careers/CAREERS_W4_Routines_and_Reliability.html', 'BUILD_ASDAN/Careers/CAREERS_W5_Applying_Myself.html', 'BUILD_ASDAN/Careers/CAREERS_W6_My_Career_Profile.html', 'BUILD_ASDAN/Careers/CAREERS_W7_After_Year_11.html', 'BUILD_ASDAN/Community_Project/COMM_W1_Choose_Our_Asset.html', "BUILD_ASDAN/Community_Project/COMM_W2_The_Site's_Need.html", 'BUILD_ASDAN/Community_Project/COMM_W3_Our_Team_Roles.html', 'BUILD_ASDAN/Community_Project/COMM_W4_Partner_Update.html', 'BUILD_ASDAN/Community_Project/COMM_W5_Plan_the_Handover.html', 'BUILD_ASDAN/Community_Project/COMM_W6_The_Handover_and_Its_Benefit.html', 'BUILD_ASDAN/Duke_and_Enterprise/DUKE_W1_Choose_My_Challenges.html', 'BUILD_ASDAN/Duke_and_Enterprise/DUKE_W2_A_Kindness_Challenge.html', 'BUILD_ASDAN/Duke_and_Enterprise/DUKE_W3_An_Eco_Challenge.html', 'BUILD_ASDAN/Duke_and_Enterprise/DUKE_W4_An_Independence_Challenge.html', 'BUILD_ASDAN/Duke_and_Enterprise/DUKE_W5_Our_Social_Enterprise.html', 'BUILD_ASDAN/Duke_and_Enterprise/DUKE_W6_Pitch_and_Reflect.html', 'BUILD_ASDAN/FoodWise/BUILD_FOOD_W1.html', 'BUILD_ASDAN/FoodWise/BUILD_FOOD_W2.html', 'BUILD_ASDAN/FoodWise/BUILD_FOOD_W3.html', 'BUILD_ASDAN/FoodWise/BUILD_FOOD_W4.html', 'BUILD_ASDAN/FoodWise/BUILD_FOOD_W5.html', 'BUILD_ASDAN/FoodWise/BUILD_FOOD_W6.html', 'BUILD_ASDAN/FoodWise/FW_W1_Food_Groups.html', 'BUILD_ASDAN/FoodWise/FW_W2_A_Balanced_Plate.html', 'BUILD_ASDAN/FoodWise/FW_W3_Reading_Labels.html', 'BUILD_ASDAN/FoodWise/FW_W4_Kitchen_Hygiene_and_Safety.html', 'BUILD_ASDAN/FoodWise/FW_W5_Prepare_a_Healthy_Snack.html', 'BUILD_ASDAN/FoodWise/FW_W6_Plan_a_Healthy_Meal.html', 'BUILD_ASDAN/Living_Independently/LI_W1_Where_Money_Comes_From.html', 'BUILD_ASDAN/Living_Independently/LI_W2_Notes_and_Coins.html', 'BUILD_ASDAN/Living_Independently/LI_W3_Needs_vs_Wants.html', 'BUILD_ASDAN/Living_Independently/LI_W4_Everyday_Prices.html', 'BUILD_ASDAN/Living_Independently/LI_W5_A_Simple_Budget.html', 'BUILD_ASDAN/Living_Independently/LI_W6_Shopping_and_Change.html', 'BUILD_Estate_v3/Art/BUILD_ART_W1_The_Local_Canvas.html', 'BUILD_Estate_v3/Art/BUILD_ART_W2_Artists_Makers_and_Connections.html', 'BUILD_Estate_v3/Art/BUILD_ART_W3_Industrial_Surface_Skills_Lab.html', 'BUILD_Estate_v3/Art/BUILD_ART_W4_Build_the_Brief.html', 'BUILD_Estate_v3/Art/BUILD_ART_W5_Critique_Test_and_Redirect.html', 'BUILD_Estate_v3/Art/BUILD_ART_W6_Resolve_the_Artwork.html', 'BUILD_Estate_v3/Art/BUILD_ART_W7_Curate_the_Showcase.html', 'BUILD_Estate_v3/Art/BUILD_ART_W8_Share_Reflect_and_Close_the_Loop.html', 'BUILD_Estate_v3/BUILD_Life_Skills/CAREERS_W1_My_Strengths.html', 'BUILD_Estate_v3/BUILD_Life_Skills/CAREERS_W2_Jobs_in_My_Community.html', 'BUILD_Estate_v3/BUILD_Life_Skills/CAREERS_W3_Skills_Employers_Want.html', 'BUILD_Estate_v3/BUILD_Life_Skills/CAREERS_W4_Routines_Reliability.html', 'BUILD_Estate_v3/BUILD_Life_Skills/CAREERS_W5_Applying_Myself.html', 'BUILD_Estate_v3/BUILD_Life_Skills/CAREERS_W6_What_Happens_After_Year_11.html', 'BUILD_Estate_v3/BUILD_Life_Skills/CAREERS_W7_My_Career_Profile.html', 'BUILD_Estate_v3/BUILD_Life_Skills/COMM_W1_Choose_Our_Asset.html', 'BUILD_Estate_v3/BUILD_Life_Skills/COMM_W2_The_Site_s_Need.html', 'BUILD_Estate_v3/BUILD_Life_Skills/COMM_W3_Our_Team_Roles.html', 'BUILD_Estate_v3/BUILD_Life_Skills/COMM_W4_Partner_Update.html', 'BUILD_Estate_v3/BUILD_Life_Skills/COMM_W5_Plan_the_Handover.html', 'BUILD_Estate_v3/BUILD_Life_Skills/COMM_W6_The_Handover_Its_Benefit.html', 'BUILD_Estate_v3/BUILD_Life_Skills/Challenge_W1_Choose_My_Challenges.html', 'BUILD_Estate_v3/BUILD_Life_Skills/Challenge_W2_A_Kindness_Challenge.html', 'BUILD_Estate_v3/BUILD_Life_Skills/Challenge_W3_An_Eco_Challenge.html', 'BUILD_Estate_v3/BUILD_Life_Skills/Challenge_W4_An_Independence_Challenge.html', 'BUILD_Estate_v3/BUILD_Life_Skills/Challenge_W5_Our_Social_Enterprise.html', 'BUILD_Estate_v3/BUILD_Life_Skills/Challenge_W6_Pitch_Reflect.html', 'BUILD_Estate_v3/BUILD_Life_Skills/FW_W1_Food_Groups.html', 'BUILD_Estate_v3/BUILD_Life_Skills/FW_W2_A_Balanced_Plate.html', 'BUILD_Estate_v3/BUILD_Life_Skills/FW_W3_Reading_Labels.html', 'BUILD_Estate_v3/BUILD_Life_Skills/FW_W4_Kitchen_Hygiene_Safety.html', 'BUILD_Estate_v3/BUILD_Life_Skills/FW_W5_Prepare_a_Healthy_Snack.html', 'BUILD_Estate_v3/BUILD_Life_Skills/FW_W6_Plan_a_Healthy_Meal.html', 'BUILD_Estate_v3/BUILD_Life_Skills/LI_W1_Where_Money_Comes_From.html', 'BUILD_Estate_v3/BUILD_Life_Skills/LI_W2_Notes_Coins.html', 'BUILD_Estate_v3/BUILD_Life_Skills/LI_W3_Needs_vs_Wants.html', 'BUILD_Estate_v3/BUILD_Life_Skills/LI_W4_Everyday_Prices.html', 'BUILD_Estate_v3/BUILD_Life_Skills/LI_W5_A_Simple_Budget.html', 'BUILD_Estate_v3/BUILD_Life_Skills/LI_W6_Shopping_Change.html', 'BUILD_Estate_v3/DT_Community_Upcycling/BUILD_DT_W1_The_Workshop_Audit.html', 'BUILD_Estate_v3/DT_Community_Upcycling/BUILD_DT_W2_The_Blueprint.html', 'BUILD_Estate_v3/DT_Community_Upcycling/BUILD_DT_W3_The_Core_Cut.html', 'BUILD_Estate_v3/DT_Community_Upcycling/BUILD_DT_W4_The_Assembly.html', 'BUILD_Estate_v3/DT_Community_Upcycling/BUILD_DT_W5_The_Finish.html', 'BUILD_Estate_v3/DT_Community_Upcycling/BUILD_DT_W6_The_Handover.html', 'BUILD_Estate_v3/Humanities/BUILD_HUM_W1_The_Big_Timeline.html', 'BUILD_Estate_v3/Humanities/BUILD_HUM_W2_History_Detectives.html', 'BUILD_Estate_v3/Humanities/BUILD_HUM_W3_Why_People_Came.html', 'BUILD_Estate_v3/Humanities/BUILD_HUM_W4_People_Who_Shaped_Britain.html', 'BUILD_Estate_v3/Humanities/BUILD_HUM_W5_Big_Deal_or_Small_Deal.html', 'BUILD_Estate_v3/Humanities/BUILD_HUM_W6_Plan_the_Story.html', 'BUILD_Estate_v3/Humanities/BUILD_HUM_W7_Tell_the_Story.html', 'BUILD_Estate_v3/Humanities/BUILD_HUM_W8_Where_in_the_World.html', 'Build/Slideshows/BUILD_ART_W10_Our_four_beat_part_Classic.html', 'Build/Slideshows/BUILD_ART_W1_Technique_Tasters.html', 'Build/Slideshows/BUILD_ART_W2_Level_It_Up.html', 'Build/Slideshows/BUILD_ART_W3_Plan_This_Is_Me.html', 'Build/Slideshows/BUILD_ART_W4_Make_It.html', 'Build/Slideshows/BUILD_ART_W5_Star_And_A_Step.html', 'Build/Slideshows/BUILD_ART_W6_Meet_An_Artist.html', 'Build/Slideshows/BUILD_ART_W7_Show_And_Tell.html', 'Build/Slideshows/BUILD_ART_W8_Festival_Sounds.html', 'Build/Slideshows/BUILD_DT_W1_Workshop_Audit.html', 'Build/Slideshows/BUILD_DT_W2_Blueprint.html', 'Build/Slideshows/BUILD_DT_W3_Core_Cut.html', 'Build/Slideshows/BUILD_DT_W4_Assembly.html', 'Build/Slideshows/BUILD_DT_W5_Finish.html', 'Build/Slideshows/BUILD_DT_W6_Handover.html', 'Build/Slideshows/BUILD_HUM_W1_Human_Timeline.html', 'Build/Slideshows/BUILD_HUM_W2_History_Detectives.html', 'Build/Slideshows/BUILD_HUM_W3_Why_People_Came.html', 'Build/Slideshows/BUILD_HUM_W4_People_Who_Shaped_Britain.html', 'Build/Slideshows/BUILD_HUM_W5_Big_Deal.html', 'Build/Slideshows/BUILD_HUM_W6_Plan_The_Story.html', 'Build/Slideshows/BUILD_HUM_W7_Tell_The_Story.html', 'Build/Slideshows/BUILD_HUM_W8_Where_In_The_World.html', 'GROW_ASDAN/Autumn1_W1_2026-27/GROW_ASDAN_W1_Choose_My_Young_Duke_Challenge.html', 'GROW_ASDAN/Autumn1_W1_2026-27/SHA256SUMS.txt', 'GROW_ASDAN/Autumn1_W7_2026-27/GROW_ASDAN_W7_A_Visitor_And_The_Evidence_We_Keep.html', 'GROW_ASDAN/Autumn1_W7_2026-27/SHA256SUMS.txt', 'GROW_ASDAN/Autumn2_W1-W6_2026-27/ENT_A2_W10_Plan_the_kit_station_Classic.html', 'GROW_ASDAN/Autumn2_W1-W6_2026-27/ENT_A2_W9_Choose_an_idea_from_evidence_Classic.html', 'GROW_ASDAN/Autumn2_W1-W6_2026-27/manifest.json', 'GROW_ASDAN/Autumn2_W7_2026-27/GROW_ASDAN_W15_Bank_It_Young_Duke_And_The_Team.html', 'GROW_ASDAN/Community_Project/GCOMM_W1_Our_Patch_Our_Say.html', 'GROW_ASDAN/Community_Project/GCOMM_W2_Choose_The_Need.html', 'GROW_ASDAN/Community_Project/GCOMM_W3_Roles_Steps_Resources.html', 'GROW_ASDAN/Community_Project/GCOMM_W4_First_Contact.html', 'GROW_ASDAN/Community_Project/GCOMM_W5_Risk_And_Ready.html', 'GROW_ASDAN/Community_Project/GCOMM_W6_Green_Light.html', 'GROW_ASDAN/Enterprise/ENT_W1_Helps_And_Earns.html', 'GROW_ASDAN/Enterprise/ENT_W2_Spot_The_Gap.html', 'GROW_ASDAN/Enterprise/ENT_W3_Our_Idea_Our_Users.html', 'GROW_ASDAN/Enterprise/ENT_W4_Money_In_Money_Out.html', 'GROW_ASDAN/Enterprise/ENT_W5_Brand_And_Pitch.html', 'GROW_ASDAN/Enterprise/ENT_W6_Pitch_Day.html', 'GROW_ASDAN/PEQ/PEQ_W1_Knowing_Myself.html', 'GROW_ASDAN/PEQ/PEQ_W2_Goals_That_Work.html', 'GROW_ASDAN/PEQ/PEQ_W3_Working_With_Others.html', 'GROW_ASDAN/PEQ/PEQ_W4_Managing_Myself.html', 'GROW_ASDAN/PEQ/PEQ_W5_Solving_Problems.html', 'GROW_ASDAN/PEQ/PEQ_W6_Present_My_Progress.html', 'Grow/Slideshows/GROW_ART_W10_Hold_your_part_Classic.html', 'Grow/Slideshows/GROW_ART_W1_Art_Battle_Tasters.html', 'Grow/Slideshows/GROW_ART_W2_Level_Up_Portrait.html', 'Grow/Slideshows/GROW_ART_W3_Plan_The_Portrait.html', 'Grow/Slideshows/GROW_ART_W4_Create_The_Piece.html', 'Grow/Slideshows/GROW_ART_W5_Review_And_Improve.html', 'Grow/Slideshows/GROW_ART_W6_Artist_Research.html', 'Grow/Slideshows/GROW_ART_W7_Share_The_Portfolio.html', 'Grow/Slideshows/GROW_ART_W8_Festival_Sounds.html', 'Grow/Slideshows/GROW_HUM_W1_Time_Detectives.html', 'Grow/Slideshows/GROW_HUM_W2_Source_Detectives.html', 'Grow/Slideshows/GROW_HUM_W3_Cause_And_Consequence.html', 'Grow/Slideshows/GROW_HUM_W4_People_Who_Shaped_Britain.html', 'Grow/Slideshows/GROW_HUM_W5_Significance.html', 'Grow/Slideshows/GROW_HUM_W6_Plan_The_Account.html', 'Grow/Slideshows/GROW_HUM_W7_Write_The_Account.html', 'Grow/Slideshows/GROW_HUM_W8_Where_In_The_World.html', 'Humanities/BUILD_W1-W8_2026-27/BUILD_Humanities_W1_Pick_a_card_and_say_why_you_picked_it.html', 'Humanities/BUILD_W1-W8_2026-27/SHA256SUMS.txt', 'LAUNCH_ASDAN/Careers/CAREERS_W1_Know_Myself_for_Work.html', 'LAUNCH_ASDAN/Careers/CAREERS_W2_The_World_of_Work_and_Its_Sectors.html', 'LAUNCH_ASDAN/Careers/CAREERS_W3_Labour-Market_Information_and_Pathways.html', 'LAUNCH_ASDAN/Careers/CAREERS_W4_Meeting_an_Employer.html', 'LAUNCH_ASDAN/Careers/CAREERS_W5_Matching_My_Profile_to_Opportunities.html', 'LAUNCH_ASDAN/Careers/CAREERS_W6_Setting_SMART_Careers_Targets.html', 'LAUNCH_ASDAN/Community_Enterprise/COMM_W1_Identify_a_Community_Need.html', 'LAUNCH_ASDAN/Community_Enterprise/COMM_W2_Plan_a_Social-Action_or_Enterprise_Project.html', 'LAUNCH_ASDAN/Community_Enterprise/COMM_W3_Agree_Roles_Aims_and_Timeline.html', 'LAUNCH_ASDAN/Community_Enterprise/COMM_W4_Partner_with_a_Local_Group_or_Charity.html', 'LAUNCH_ASDAN/Community_Enterprise/COMM_W5_Begin_Delivering_the_Project.html', 'LAUNCH_ASDAN/Community_Enterprise/COMM_W6_Promote_Our_Project.html', 'LAUNCH_ASDAN/Living_Independently/LI_W1_Self-Care_Routines_and_Organisation.html', 'LAUNCH_ASDAN/Living_Independently/LI_W2_Home_Safety_and_Hazard_Awareness.html', 'LAUNCH_ASDAN/Living_Independently/LI_W3_Laundry_and_Household_Maintenance.html', 'LAUNCH_ASDAN/Living_Independently/LI_W4_Keeping_a_Clean_Safe_Living_Space.html', 'LAUNCH_ASDAN/Living_Independently/LI_W5_Personal_Admin_and_Responsibilities.html', 'LAUNCH_ASDAN/Living_Independently/LI_W6_Plan_and_Shop_for_a_Balanced_Meal.html', 'LAUNCH_ASDAN/PEQ/PEQ_W1_Intro_and_Choosing_My_Level.html', 'LAUNCH_ASDAN/PEQ/PEQ_W2_What_Makes_Communication_Effective.html', 'LAUNCH_ASDAN/PEQ/PEQ_W3_Active_Listening_and_Giving_Feedback.html', 'LAUNCH_ASDAN/PEQ/PEQ_W4_Plan_a_Communication_Activity.html', 'LAUNCH_ASDAN/PEQ/PEQ_W5_Deliver_the_Activity_and_Gather_Evidence.html', 'LAUNCH_ASDAN/PEQ/PEQ_W6_Review_Progress_and_Sign_Off_the_Unit.html', 'LAUNCH_ASDAN/Vocational/VOC_W1_Introduction_to_Vocational_Skills_and_Workplaces.html', 'LAUNCH_ASDAN/Vocational/VOC_W2_Health_Safety_and_Hygiene_at_Work.html', 'LAUNCH_ASDAN/Vocational/VOC_W3_Following_Instructions_and_Routines.html', 'LAUNCH_ASDAN/Vocational/VOC_W4_Teamwork_in_a_Vocational_Setting.html', 'LAUNCH_ASDAN/Vocational/VOC_W5_Tools_Equipment_and_Safe_Use.html', 'LAUNCH_ASDAN/Vocational/VOC_W6_Complete_a_Supported_Vocational_Task.html', 'LAUNCH_ASDAN/W7-W12_2026-27/lessons/PEQ/PEQ_W10_Make_the_team_plan_usable_Classic.html', 'LAUNCH_ASDAN/W7-W12_2026-27/lessons/PEQ/PEQ_W9_Agree_a_team_plan_that_works_Classic.html', 'Launch/Slideshows/LAUNCH_ART_W10_Whose_meaning_is_it_Classic.html', 'Launch/Slideshows/LAUNCH_ART_W11_Develop_the_piece_keep_the_decisions_Classic.html', 'Launch/Slideshows/LAUNCH_ART_W1_Gallery_Detectives.html', 'Launch/Slideshows/LAUNCH_ART_W2_Symbolism_Self_Portrait.html', 'Launch/Slideshows/LAUNCH_ART_W3_Practitioner_Research.html', 'Launch/Slideshows/LAUNCH_ART_W4_Refine_With_Feedback.html', 'Launch/Slideshows/LAUNCH_ART_W5_Plan_The_Experience.html', 'Launch/Slideshows/LAUNCH_ART_W6_Experience_The_Event.html', 'Launch/Slideshows/LAUNCH_ART_W7_Begin_The_Review.html', 'Launch/Slideshows/LAUNCH_HUM_W1_Source_Investigation.html', 'Launch/Slideshows/LAUNCH_HUM_W2_Cause_Consequence_Courtroom.html', 'Launch/Slideshows/LAUNCH_HUM_W3_Archive_NOP.html', 'Launch/Slideshows/LAUNCH_HUM_W4_Century_Of_Change.html', 'Launch/Slideshows/LAUNCH_HUM_W5_People_Modern_Britain.html', 'Launch/Slideshows/LAUNCH_HUM_W6_Structured_Account.html', 'Launch/Slideshows/LAUNCH_HUM_W7_Source_Assessment.html', 'Launch/Slideshows/LAUNCH_HUM_W8_OS_Map_Skills.html', 'Launch/Slideshows/LAUNCH_HUM_W9_Find_it_with_a_grid_reference_Classic.html', 'Science/Build/W27-W34_2026-27/SCI_B_W27_The_Plant_Parts_Atlas.html', 'Science/Build/W27-W34_2026-27/SCI_B_W28_The_Plant_System_Service_Desk.html', 'Science/Build/W27-W34_2026-27/SCI_B_W29_The_Growth_Needs_Clinic.html', 'Science/Build/W27-W34_2026-27/SCI_B_W30_The_Water_Trial_Planning_Board.html', 'Science/Build/W27-W34_2026-27/SCI_B_W31_The_Growth_Record_Studio.html', 'Science/Build/W27-W34_2026-27/SCI_B_W32_The_Water_Path_Detectives.html', 'Science/Build/W27-W34_2026-27/SCI_B_W34_The_Friction_Surface_Lab.html', 'Science/Build/W27-W34_2026-27/SHA256SUMS.txt', 'Science/Grow/W27-W32_2026-27/SCI_G_W27_The_Flower_To_Seed_Investigation.html', 'Science/Grow/W27-W32_2026-27/SCI_G_W28_The_Plant_Reproduction_Strategy_Studio.html', 'Science/Grow/W27-W32_2026-27/SCI_G_W29_The_Seed_Dispersal_Design_Lab.html', 'Science/Grow/W27-W32_2026-27/SCI_G_W30_Reversible_Change_Detectives.html', 'Science/Grow/W27-W32_2026-27/SCI_G_W31_The_Recovery_Methods_Workshop.html', 'Science/Grow/W27-W32_2026-27/SCI_G_W32_Change_Detectives_What_Became_Something_New.html', 'Science/Grow/W27-W32_2026-27/SHA256SUMS.txt', 'Science/Launch/W27-W34_2026-27/SCI_L_W27_Hormone_Messages_The_Control_Room.html', 'Science/Launch/W27-W34_2026-27/SCI_L_W28_Blood_Glucose_Build_The_Control_Model.html', 'Science/Launch/W27-W34_2026-27/SCI_L_W29_Double_Circulation_Engineer_The_Route.html', 'Science/Launch/W27-W34_2026-27/SCI_L_W30_Exchange_And_Ventilation_Two_Linked_Jobs.html', 'Science/Launch/W27-W34_2026-27/SCI_L_W31_Animal_Systems_The_Evidence_Challenge.html', 'Science/Launch/W27-W34_2026-27/SCI_L_W32_Topics_7_8_Mechanisms_Checkpoint.html', 'Science/Launch/W27-W34_2026-27/SCI_L_W34_The_Border_Brief_An_Ecosystem_Evidence_Web.html', 'Science/Launch/W27-W34_2026-27/SHA256SUMS.txt', 'biology/Bio_Respiration_Limewater_Exercise.html', 'biology/Chem_Making_Limewater.html', 'biology/Testing Breath - FINAL Observation Lesson (1).html')
 # Tutor time Autumn 2 (8 Nov 2026): the 21 gated session pages (9 new three-strand sessions and the 12 earlier
 # safeguarding and values sessions they sit beside) and the staff start page and scheme of work, at
 # Tutor_Time/Autumn_2_2026-27/. The catalogue-side manifest tools/catalogue/manifest_tutor_time_a2_terms.json
@@ -6004,8 +6084,7 @@ SHELF_ROWS.extend([{'added': '2026-11-08',
   'type': 'lesson',
   'year': '2026-27'},
  {'added': '2026-11-08',
-  'desc': 'Staff start page for tutor time in Autumn 2, weeks 2 to 7: the three-strand week (Monday behaviour, Wednesday KCSIE, Friday British values), every '
-          'session page, the spare sessions and the safeguarding coverage.',
+  'desc': 'Staff start page for tutor time in Autumn 2, weeks 2 to 7: the three-strand week (Monday behaviour, Wednesday keeping safe, Friday British values), every session page, the spare sessions and the safeguarding coverage.',
   'family': 'Tutor Time · Autumn 2 · three-strand week',
   'file': 'Tutor_Time/Autumn_2_2026-27/START_HERE.html',
   'id': 'tt-a2-start-here',
@@ -6176,6 +6255,150 @@ def manifest_admitted(lessons: Path) -> set[str]:
 
 REVIEWED_PATHS = tuple(dict.fromkeys(REVIEWED_PATHS + ('Games/WorldCup_ThreeLions_Final.html', 'Games/WorldCup_v3_MatchDirector.html', 'Games/WorldCup_v5_Showdown.html', 'Games/voxelcraft.html', 'Games/Cup_Final.html', 'Games/Match_Director.html', 'Games/Cup_Showdown.html', 'Games/Block_Builder.html', '5_6 Local Choice/index.html', 'tools/verify_games_offline_runtime.mjs', 'tools/verify_playable.mjs')))
 
+
+# PUBLIC WORDS SWEEP A2 (24 Nov 2026, Lessons #951, ruling side 24 Nov): 70 hub, start-here, scheme-of-work
+# and pack pages show the public pathway display names in visible text and titles. Text-only edits, same
+# paths; addresses, attributes, scripts and spreadsheet tab references are untouched. Seventeen of the 70
+# were already pinned and are re-cut from their reviewed bytes. The 53 below were published but never
+# pinned; each is admitted here by its own reviewed bytes, so the boundary admits exactly these because
+# they are pinned, not because they are exempt.
+REVIEWED_PATHS += (
+    'Art/Build/Autumn2_Printable_Weekly_Evidence_Pack.html',
+    'Art/Build/Autumn2_Scheme_of_Work.html',
+    'Art/Build/Autumn2_Studio_Session_Run_Sheets.html',
+    'Art/Build/Printable_BUILD_Weekly_Evidence_Pack.html',
+    'Art/Build/Scheme_of_Work.html',
+    'Art/Build/Spring1_Printable_Weekly_Evidence_Pack.html',
+    'Art/Build/Spring1_Scheme_of_Work.html',
+    'Art/Build/Spring2_2026-27/START_HERE.html',
+    'Art/Grow/Printable_GROW_Evidence_Lundy_and_LAUNCH_Pack.html',
+    'Art/Grow/START_HERE.html',
+    'Art/Grow/Scheme_of_Work.html',
+    'Art/Grow/Spring2_2026-27/START_HERE.html',
+    'Art/House_Standard_and_Safety.html',
+    'Art/Launch/Printable_LAUNCH_Evidence_and_Lundy_Pack.html',
+    'Art/Launch/START_HERE.html',
+    'Art/Launch/Scheme_of_Work.html',
+    'Art/Launch/Spring2_2026-27/START_HERE.html',
+    'BUILD_ASDAN/BUILD_ASDAN_Hub.html',
+    'BUILD_ASDAN/Careers/START_HERE.html',
+    'BUILD_ASDAN/Community_Project/START_HERE.html',
+    'BUILD_ASDAN/Duke_and_Enterprise/START_HERE.html',
+    'BUILD_ASDAN/FoodWise/START_HERE.html',
+    'BUILD_ASDAN/Living_Independently/START_HERE.html',
+    'BUILD_ASDAN/Resources_and_Tools.html',
+    'BUILD_ASDAN/Scheme_of_Work.html',
+    'DT_Community_Upcycling/Scheme_of_Work.html',
+    'DT_Community_Upcycling/Weekly_Plan.html',
+    'GROW_ASDAN/Enterprise/START_HERE.html',
+    'GROW_ASDAN/GROW_ASDAN_Hub.html',
+    'GROW_ASDAN/PEQ/START_HERE.html',
+    'GROW_ASDAN/PEQ_L2_Kitchen/Cooking_Handover.html',
+    'GROW_ASDAN/PEQ_L2_Kitchen/Criteria_By_Week.html',
+    'GROW_ASDAN/PEQ_L2_Kitchen/Kitchen_Completion_Checklist.html',
+    'GROW_ASDAN/PEQ_L2_Kitchen/Kitchen_Week_Shell.html',
+    'GROW_ASDAN/PEQ_L2_Kitchen/Scheme_of_Work.html',
+    'GROW_ASDAN/PEQ_L2_Kitchen/Staff_Kitchen_Guide.html',
+    'Humanities/BUILD_Printable_Pack.html',
+    'Humanities/BUILD_W9-W14_2026-27/START_HERE.html',
+    'Humanities/GROW_Printable_Pack.html',
+    'Humanities/LAUNCH_Printable_Pack.html',
+    'Humanities/LAUNCH_W9-W14_2026-27/START_HERE.html',
+    'LAUNCH_ASDAN/Careers/START_HERE.html',
+    'LAUNCH_ASDAN/Community_Enterprise/START_HERE.html',
+    'LAUNCH_ASDAN/LAUNCH_ASDAN_Hub.html',
+    'LAUNCH_ASDAN/Living_Independently/START_HERE.html',
+    'LAUNCH_ASDAN/PEQ/START_HERE.html',
+    'LAUNCH_ASDAN/Vocational/START_HERE.html',
+    'Science/Build/W8-W13_2026-27/START_HERE.html',
+    'Science/Build/v4_fieldops/index.html',
+    'Science/Grow/W8-W13_2026-27/START_HERE.html',
+    'Science/Launch/W8-W13_2026-27/START_HERE.html',
+    'build_asdan.html',
+    'build_dt_upcycling.html',
+)
+
+# RECONCILE (24 Nov 2026, ruling side 24 Nov, found while running this tool for public words sweep A2).
+# 1. Commit 227c3013 pinned the help list page and the short-address help pages directly in the gate without
+#    naming them here, so this tool refused to run ("reviewed-path list omits existing admissions"). They are
+#    named here so the tool keeps their pins. Their bytes are unchanged, so their digests do not move.
+# 2. assets/catalogue/lesson-order.json carried five stale sourceSha256 values. Commit b072c487 (#854, 14 Nov,
+#    external-script pins and page policy) edited those five pages and the record was not rebuilt, so the tool
+#    also refused with "Part L lesson order differs". That was real record drift: the pages were right and the
+#    record was old. The record is rebuilt by build_lesson_order.py; only those five digests move.
+REVIEWED_PATHS += (
+    'help/answer/index.html',
+    'help/bridge/index.html',
+    'help/calm/index.html',
+    'help/change/index.html',
+    'help/check/index.html',
+    'help/cue/index.html',
+    'help/follow/index.html',
+    'help/gridmap/index.html',
+    'help/index.html',
+    'help/kitchen/index.html',
+    'help/model/index.html',
+    'help/pace/index.html',
+    'help/private/index.html',
+    'help/record/index.html',
+    'help/safer/index.html',
+    'help/snack/index.html',
+    'help/source/index.html',
+    'help/testclue/index.html',
+    'help/weigh/index.html',
+    'kits/help/answer.html',
+    'kits/help/bridge.html',
+    'kits/help/calm.html',
+    'kits/help/change.html',
+    'kits/help/check.html',
+    'kits/help/cue.html',
+    'kits/help/follow.html',
+    'kits/help/gridmap.html',
+    'kits/help/index.html',
+    'kits/help/kitchen.html',
+    'kits/help/model.html',
+    'kits/help/pace.html',
+    'kits/help/private.html',
+    'kits/help/record.html',
+    'kits/help/safer.html',
+    'kits/help/snack.html',
+    'kits/help/source.html',
+    'kits/help/testclue.html',
+    'kits/help/weigh.html',
+)
+
+# FLIGHT 81 (25 Nov 2026, ruling thread 25 Nov): the two assembly decks rebuilt by #774 on 2 Nov, catalogued
+# but never pinned; admitted by name so the boundary gate now watches them.
+REVIEWED_PATHS += (
+    'Assembly/Behaviour Focus/resilience_assembly.html',
+    'Assembly/KCSIE/emergency_kcsie_assembly (1).html',
+)
+
+
+# PLAY GAMES CHECK (22 Dec 2026, owner ask 21 and 22 Dec): every Play game was played start to finish and the
+# faults found were fixed in place. Same paths. The fifteen games below were published but never pinned, and
+# the Glitch receiver check now names its runner; each is admitted here by its own reviewed bytes.
+REVIEWED_PATHS += (
+    '.github/workflows/hc3-glitch-handoff.yml',
+    'Games/Axiom_Shift.html',
+    'Games/Charcoal.html',
+    'Games/Glitch_Clash.html',
+    'Games/KidsVsStaff_Showdown (3).html',
+    'Games/Lumins.html',
+    'Games/Marble.html',
+    'Games/Neon_Garden.html',
+    'Games/Neon_Siege.html',
+    'Games/Orbital.html',
+    'Games/Prism.html',
+    'Games/Slipstream.html',
+    'Games/Slipstream_GP.html',
+    'Games/The_Last_Lighthouse_v1_1_The_Archipelago_Update_FINAL.html',
+    'Games/Vortex.html',
+    'Games/Wrecking_Crew.html',
+)
+
+# Keep the repaired fallback page under exact-byte review.
+REVIEWED_PATHS += ('BUILD_ASDAN/Autumn1_W1-W7_2026-27/START_HERE.html',)
 
 def pin(lessons: Path, apps: Path, *, check: bool) -> dict:
     gates = [lessons / GATE, apps / GATE]

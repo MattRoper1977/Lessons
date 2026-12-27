@@ -98,6 +98,15 @@ def expected_authored(base: bytes, rule: str) -> bytes:
             1,
             "R7 optional classroom discovery defer",
         )
+    if rule == "R6":
+        # Fallback label fix: replace school name with neutral brand mark.
+        text = replace_exact(
+            text,
+            '<div class="logo-text" id="logoText">PROGRESS<br>SCHOOLS</div>',
+            '<div class="logo-text" id="logoText">MADE BY<br>MATT</div>',
+            1,
+            "R6 fallback label fix",
+        )
     if rule == "R4":
         # Names fix PR 9 (rulings ky-1, kz-2): the organisation and region line takes the neutral label.
         text = replace_exact(
@@ -121,7 +130,96 @@ def expected_authored(base: bytes, rule: str) -> bytes:
             10,
             "R2 deterministic local font fallback",
         )
-    return text.encode("utf-8")
+    return reviewed_classroom_changes(text, rule).encode("utf-8")
+
+
+def reviewed_classroom_changes(text: str, rule: str) -> str:
+    """Reproduce the December controls from the original baseline, byte for byte."""
+    def label(key, caption):
+        nonlocal text
+        tag = f'id="{key}"'
+        text = replace_exact(text, tag, tag + f' aria-label="{caption}"', 1, rule + " " + key)
+
+    if rule in {"R1", "R3"}:
+        label("lb-input", "Name for the leaderboard")
+    if rule == "R1":
+        for team in range(1, 4):
+            label(f"t{team}name", f"Team {team} name")
+    if rule == "R3":
+        bar = "\n    {background:#e2e8f0;border-radius:10px;height:14px;margin:6px 0;overflow:hidden;position:relative}"
+        text = replace_exact(text, bar, bar.replace("{", ".xp-bar-wrap{"), 1, "R3 missing XP selector")
+    if rule == "R6":
+        old = 'inp.id="tname"+i;'
+        text = replace_exact(text, old, old + ' inp.setAttribute("aria-label","Team "+(i+1)+" name");', 1, "R6 team label")
+    if rule == "R7":
+        label("pname", "Pupil name")
+        label("lockcode", "Unlock code")
+        numbers = iter(range(1, 63))
+        text, count = re.subn(
+            r'<(?:select class="psel"|input class="pin(?: wide)?")',
+            lambda m: m[0] + f' aria-label="Answer {next(numbers)}"', text,
+        )
+        if count != 62:
+            raise ValueError("R7 answer count changed")
+        old = "function startNet(){ if(location.protocol==='file:') return; syncOnce(); }"
+        new = "function startNet(){\n  /* Public, static copies only keep work on this device. A classroom server\n     on a different host can still provide the optional teacher dashboard. */\n  if(location.protocol==='file:' || /^(?:www\\.)?madebymatt(?:-play)?\\.uk$|^mattroper1977\\.github\\.io$/i.test(location.hostname)) return;\n  syncOnce();\n}"
+        text = replace_exact(text, old, new, 1, "R7 static host guard")
+        # Exact privacy changes only. Keep all prior canonical, answer and hostname checks.
+        text = replace_exact(
+            text,
+            '    <div class="li-box"><strong>1 · Type your first name</strong>\n      <p style="margin:8px 0 0"><input class="pname-input" id="pname" aria-label="Pupil name" placeholder="Your name…" oninput="onName()" autocomplete="off"></p></div>\n',
+            '    <div class="li-box"><label for="pname"><strong>1 · Pupil number (optional)</strong></label>\n      <p style="margin:8px 0 0"><select class="pname-input" id="pname" onchange="onName()">\n      <option value="">Continue without a number</option></select></p>\n      <details><summary>Teacher controls</summary><label for="boardCode">Board code</label>\n      <input type="password" inputmode="numeric" autocomplete="off" id="boardCode" maxlength="8" oninput="if(this.value===TEACHER_CODE){this.value=\'\';enterReview();}"></details></div>\n',
+            1, "R7 optional pupil number and separate teacher controls",
+        )
+        text = replace_exact(
+            text,
+            '    <p class="gate-msg" id="welcomeGate">Type your name and pick a level to start.</p>\n',
+            '    <p class="gate-msg" id="welcomeGate">Pick a level to start.</p>\n',
+            1, "R7 optional pupil number and separate teacher controls",
+        )
+        text = replace_exact(
+            text,
+            '   TIP: type the teacher code into the NAME box to put a device\n',
+            '   TIP: type the teacher code into the Board code box to put a device\n',
+            1, "R7 optional pupil number and separate teacher controls",
+        )
+        text = replace_exact(
+            text,
+            "var KEY_START='vir_pupil_start', KEY_NAME='vir_pupil_name', KEY_TIER='vir_pupil_tier',\n",
+            "var KEY_START='vir_pupil_start', KEY_NAME='vir_pupil_number_v1', KEY_TIER='vir_pupil_tier',\n",
+            1, "R7 optional pupil number and separate teacher controls",
+        )
+        text = replace_exact(
+            text,
+            "  if(n===TEACHER_CODE){ document.getElementById('pname').value=localStorage.getItem(KEY_NAME)||''; enterReview(); return; } /* Board Mode */\n",
+            '',
+            1, "R7 optional pupil number and separate teacher controls",
+        )
+        text = replace_exact(
+            text,
+            "    var ready=(document.getElementById('pname').value.trim().length>0) && !!tier;\n",
+            '    var ready=!!tier;\n',
+            1, "R7 optional pupil number and separate teacher controls",
+        )
+        text = replace_exact(
+            text,
+            '    document.getElementById(\'welcomeGate\').textContent = !ready ? "Type your name and pick a level to start." : (entryBlocked(1) ? "Ready — waiting for your teacher to open the Arrival task…" : "You\'re ready — press Start.");\n',
+            '    document.getElementById(\'welcomeGate\').textContent = !ready ? "Pick a level to start." : (entryBlocked(1) ? "Ready — waiting for your teacher to open the Arrival task…" : "You\'re ready — press Start.");\n',
+            1, "R7 optional pupil number and separate teacher controls",
+        )
+        text = replace_exact(
+            text,
+            '    \'<p style="margin:4px 0"><b>Name:</b> \'+n+\' &nbsp;·&nbsp; <b>Level:</b> \'+lv+\' &nbsp;·&nbsp; <b>Date:</b> \'+d+\n',
+            '    \'<p style="margin:4px 0"><b>Pupil number:</b> \'+n+\' &nbsp;·&nbsp; <b>Level:</b> \'+lv+\' &nbsp;·&nbsp; <b>Date:</b> \'+d+\n',
+            1, "R7 optional pupil number and separate teacher controls",
+        )
+        text = replace_exact(
+            text,
+            "  var savedName=localStorage.getItem(KEY_NAME)||'';\n  if(savedName){ document.getElementById('pname').value=savedName; onName(); }\n",
+            "  var selector=document.getElementById('pname');\n  for(var n=1;n<=40;n++) selector.add(new Option('Pupil '+n,'P'+n));\n  var savedName=localStorage.getItem(KEY_NAME)||'';\n  if(savedName){ document.getElementById('pname').value=savedName; onName(); }\n",
+            1, "R7 optional pupil number and separate teacher controls",
+        )
+    return text
 
 
 def exception_digest(maker: dict) -> tuple[int, str]:
@@ -344,7 +442,7 @@ def main() -> int:
                 "canonicalRegionSha256": sha256(region),
                 "authoredDelta": "splash only" if rule not in {"R2", "R7"} else (
                     "splash + viewport + external-font removal/fallback" if rule == "R2" else
-                    "splash + viewport + deferred optional classroom discovery"
+                    "splash + viewport + deferred optional classroom discovery + privacy controls"
                 ),
             }
         )

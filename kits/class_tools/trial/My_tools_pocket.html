@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="author" content="Lesson resource">
 <meta name="creator" content="Lesson resource">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'none'; worker-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; frame-src 'none'; media-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
 <title>My Tools Pocket — Teacher tools trial</title>
 <style>
 
@@ -2354,7 +2355,7 @@ window.__mbmGetClassSize = function(defVal) {
   <div id="tomorrowList" class="stack-list"></div>
   <div class="row">
     <button type="button" class="primary" id="copyCopierBtn">Copy copier list</button>
-    <a class="btn" id="tomorrowDrawerFolderLink" href="#" target="_blank" rel="noopener">Open Tomorrow folder</a>
+    <a class="btn" id="tomorrowDrawerFolderLink" href="#" target="_blank" rel="noopener noreferrer">Open Tomorrow folder</a>
   </div>
   <p id="copierStatus" class="status" role="status" aria-live="polite"></p>
 </details>
@@ -4142,7 +4143,7 @@ function renderMorningCheckin(now = new Date(), roster = buildRoster()){
 
     const acts = el('div', { class: 'stack-actions' });
     const url = safeCatchupSheetUrl(item.w, item.path, item.subj, item.lesson, tracker);
-    if (url) acts.append(el('a', { class: 'btn', href: url, target: '_blank', rel: 'noopener' }, 'Open sheet'));
+    if (url) acts.append(el('a', { class: 'btn', href: url, target: '_blank', rel: 'noopener noreferrer' }, 'Open sheet'));
     const doneBtn = el('button', { type: 'button', class: 'primary', 'data-ready-done': item.key }, 'Done');
     doneBtn.onclick = () => markCatchupDoneFromMorning(item.key, item);
     acts.append(doneBtn);
@@ -7533,7 +7534,7 @@ function renderAbsence(){
  for(let week=7;week>=1;week--)for(let pupil=1;pupil<=20;pupil++){
   const lessons=missedLessons(pupil,week);if(!lessons.length)continue;const card=el('article',{class:'panel','data-pupil':pupil,'data-week':week}),heading=el('div',{class:'absence-heading'});heading.append(el('h3',{'data-pupil-label':'1','aria-label':'Pupil '+pupil},pupilInitials(pupil)+' · Pupil '+pupil+' · Week '+week));
   const lines=adaptations(pupil);if(lines.length){const list=el('ul',{class:'adapt-lines','data-pupil-note':'1','aria-label':'Adaptations'});lines.forEach(text=>list.append(el('li',{},text)));heading.append(list);}else heading.append(el('p',{},'No adaptations saved.'));card.append(heading);
-  const list=el('ol');lessons.forEach(r=>{const li=el('li',{},r.day+' P'+r.p+' · '+r.subj+' · '+r.code),url=safeSheetURL(r.url);if(url){const b=el('a',{class:'button',href:url,target:'_blank',rel:'noopener'},'Open sheet');li.append(b,el('span',{},' Open this catch-up sheet.'));}list.append(li);});card.append(list);
+  const list=el('ol');lessons.forEach(r=>{const li=el('li',{},r.day+' P'+r.p+' · '+r.subj+' · '+r.code),url=safeSheetURL(r.url);if(url){const b=el('a',{class:'button',href:url,target:'_blank',rel:'noopener noreferrer'},'Open sheet');li.append(b,el('span',{},' Open this catch-up sheet.'));}list.append(li);});card.append(list);
   const actions=el('div',{class:'absence-actions'}),slip=el('button',{'aria-label':'Catch-up slip · Pupil '+pupil+' · Week '+week},'Catch-up slip'),request=el('button',{'aria-label':'Ask the laptop · Pupil '+pupil+' · Week '+week},'Ask the laptop');slip.onclick=()=>openSlip(pupil,week,lessons);request.onclick=()=>absenceRequest(pupil,week).catch(()=>status('The request could not be saved. Tap Ask the laptop to try again.'));actions.append(slip,request);card.append(actions);box.append(card);
  }
  if(!box.children.length)box.append(el('p',{},'No missed lessons saved here. Mark a pupil absent in Tally, or ask the laptop to check its records.'));

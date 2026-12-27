@@ -24,7 +24,7 @@ sys.path.insert(0,os.path.join(REPO,'tools'));import rx3_scenes
 manifest={e['id']:e for e in json.load(open(os.path.join(PACK,'manifest.json')))}
 adm=open(a.admission,encoding='utf-8').read()
 verdict={m[0]:('ADD-BESIDE(R3)' if m[1]=='STOP' else m[1]) for m in re.findall(r'\| (\w+) \| \w+ \| [^|]+ \| [^|]+ \| \d+ \| [^|]+ \| [^|]* \| [^|]* \| \*\*(\w+)\*\* \|',adm)}
-# A REPLACE target whose bytes another current lesson set pins by digest (the David Humanities cover pack records its 30
+# A REPLACE target whose bytes another current lesson set pins by digest (the Staff Humanities cover pack records its 30
 # existing routes' sha256 and its CI asserts them) is never overwritten (standing rule): it lands beside instead, and the
 # existing lesson keeps its standing. Ids come from --beside or RX3_BESIDE (comma-separated).
 for _lid in [x for x in (a.beside or os.environ.get('RX3_BESIDE','')).split(',') if x]:
