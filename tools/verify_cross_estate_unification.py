@@ -4873,7 +4873,9 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # Site #1081 (68b1ee37) supplies the reviewed publisher for Lessons #1207. Both references below are checked together.
 # Site #1082 (28a70cb0) supplies the reviewed publisher for Lessons #1208. Both references below are checked together.
 # 27 Dec 2026. Both references now use Site 55a41fe6, the merge of Site #1085, which holds the page records and forwards for the renamed BUILD alternative Life Skills folder. Computed over the edited caller.
-    "lessons": "ffd55430df67b1feec69fc00e4cf6ad01a075374e1ee9f61299fcb5f071a5ac4",
+# 27 Dec 2026. Both references now use Site 7d83c0ba, the merge of Site #1087, which holds the four science lab forwarding pages that keep a mission code. Computed over the edited caller.
+# Site #1086 (66619de5) supplies the reviewed publisher for Lessons #1212 and the five renamed Art pages.
+    "lessons": "cdf03ed74a7ca6cabd0da24b85cc998f6cfb0b97c7e1f9bf7aa520b06e681a0b",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
