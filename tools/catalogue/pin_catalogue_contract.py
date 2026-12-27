@@ -2314,7 +2314,7 @@ REVIEWED_PATHS += (
     'LundyLoop/2_leadership/policy_alignment_matrix.html',
     'LundyLoop/2_leadership/qa_coaching_sheet.html',
     'LundyLoop/3_subject_guides/art.html',
-    'LundyLoop/3_subject_guides/asdan_pfa_assessment_companion.html',
+    'LundyLoop/3_subject_guides/pfa_assessment_companion.html',
     'LundyLoop/3_subject_guides/d_t_and_food.html',
     'LundyLoop/3_subject_guides/english.html',
     'LundyLoop/3_subject_guides/humanities.html',
