@@ -25,6 +25,8 @@
  *   motion        under prefers-reduced-motion nothing is left invisible and no
  *                 element carries a running transition
  *   contrast      computed-style contrast ≥4.5:1 on text, cream and dark themes
+ *   moved         a saved or recent lesson follows its page after a rename,
+ *                 and the reader's stored lists are never dropped or rewritten
  *   print         the print medium shows every accordion panel and no controls
  *
  * Red proofs (--red-proof): (1) a family hidden by an injected style → the
@@ -366,6 +368,65 @@ if (fs.existsSync(path.join(ROOT, 'pack.html'))) {
   const detail = await require('../catalogue/check_display_titles_browser.cjs').verify({page:titlesPage,origin,root:ROOT,out:path.join(OUT,'display-titles')});
   check('EDU-D2: readable titles retain references, routes and filters',true,JSON.stringify(detail));
   await titlesPage._ctx.close();
+}
+
+/* ---------- 6c. saved and recent lessons follow a page that moved ---------- */
+{
+  // The old addresses are read from the rename map at run time and never written here.
+  const pairs = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/catalogue/M1_RENAME_MAP.json'), 'utf8')).pairs;
+  const listed = Object.entries(pairs).filter(([was, now]) => knownPaths.has(now) && !knownPaths.has(was));
+  const [first, last] = [listed[0], listed[listed.length - 1]];
+  const still = catalogueRows.find(r => r.file && ![first[1], last[1]].includes(r.file)).file;
+  const unknown = 'Not_A_Lesson/Never_Listed.html';
+  const stored = { saved: [first[0], unknown, last[0], last[1], still], recent: [last[0], last[1], first[0]] };
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const open = async (seed, before) => {
+    const page = await newPage();
+    await page.addInitScript(lists => { for (const k of ['saved', 'recent']) if (!sessionStorage.getItem('seeded.' + k)) { localStorage.setItem(`mbm.lesson.${k}.v1`, JSON.stringify(lists[k])); sessionStorage.setItem('seeded.' + k, '1'); } }, seed);
+    if (before) await before(page);
+    await page.goto(`${origin}/Lessons/`, { waitUntil: 'load' });
+    await page.waitForFunction(() => /resources/.test(document.querySelector('#count')?.textContent || ''), null, { timeout: 15000 });
+    page.lists = () => page.evaluate(() => ({ saved: window.MBM_HUB.state.saved, recent: window.MBM_HUB.state.recent, count: window.MBM_HUB.savedCount(), stored: ['saved', 'recent'].map(k => JSON.parse(localStorage.getItem(`mbm.lesson.${k}.v1`))) }));
+    page.asked = () => page._log.requests.some(u => u.includes('/moved-lessons.json'));
+    return page;
+  };
+  let derived = ''; try { derived = require('node:child_process').execFileSync('python3', ['-B', path.join(ROOT, 'tools/catalogue/build_moved_lessons.py'), '--check'], { encoding: 'utf8' }).trim(); } catch (e) { derived = String(e.stderr || e).trim().slice(-160); }
+  check('moved lessons: the list equals the rename map', derived.startsWith('[PASS]'), derived);
+  let page = await open(stored), got = await page.lists();
+  check('moved lessons: a saved lesson follows its page', same(got.saved, [first[1], unknown, last[1], still]), `${got.saved.length} kept of ${stored.saved.length}, in order, one copy each, unknown address kept`);
+  check('moved lessons: a recent lesson follows its page', same(got.recent, [last[1], first[1]]), `${got.recent.length} of ${stored.recent.length}`);
+  check('moved lessons: the stored lists are not rewritten on load', same(got.stored, [stored.saved, stored.recent]), '');
+  check('moved lessons: the Saved count is right', got.count === 3, `${got.count}`);
+  await page.locator('#view-saved').click(); await page.waitForTimeout(300);
+  const shown = await page.$$eval('button[data-save][aria-pressed="true"]', bs => [...new Set(bs.map(b => b.dataset.save))]);
+  check('moved lessons: the Saved view shows them', [first[1], last[1], still].every(f => shown.includes(f)), `${shown.length} shown`);
+  await page.locator(`button[data-save=${JSON.stringify(still)}]`).first().click();
+  got = await page.lists();
+  check('moved lessons: the next choice keeps the rest', same(got.stored[0], [first[1], unknown, last[1]]), `${got.stored[0].length} stored`);
+  check('moved lessons: 0 page errors', page._log.errors.length === 0, page._log.errors.slice(0, 2).join(' | '));
+  await page._ctx.close();
+  page = await open(stored, p => p.route('**/moved-lessons.json', r => r.abort())); got = await page.lists();
+  check('moved lessons: no list, nothing changes', page.asked() && same([got.saved, got.recent], [stored.saved, stored.recent]) && same(got.stored, [stored.saved, stored.recent]), '');
+  await page._ctx.close();
+  // Leave the lookup unanswered. The hub must become usable with the original lists.
+  page = await open(stored, p => p.route('**/moved-lessons.json', () => {})); got = await page.lists();
+  check('moved lessons: a stalled list does not block the hub', page.asked() && got.count === 2 && same([got.saved, got.recent], [stored.saved, stored.recent]) && same(got.stored, [stored.saved, stored.recent]), '');
+  await page._ctx.close();
+  page = await open(stored, p => p.addInitScript(() => Object.defineProperty(window.crypto, 'subtle', { value: undefined }))); got = await page.lists();
+  check('moved lessons: no digest service, nothing changes', same([got.saved, got.recent], [stored.saved, stored.recent]) && same(got.stored, [stored.saved, stored.recent]), '');
+  await page._ctx.close();
+  const other = [...knownPaths].filter(f => f && f !== still && f !== first[1]).slice(0, 499);
+  const many = [still, ...other, first[0], unknown];
+  page = await open({ saved: many, recent: [] }); got = await page.lists();
+  check('moved lessons: stars past 500 are read without writing', got.count === 501 && same(got.saved, [still, ...other, first[1], unknown]) && same(got.stored, [many, []]), `${got.saved.length} kept`);
+  await page.locator('#view-saved').click();
+  await page.locator(`button[data-save=${JSON.stringify(still)}]`).first().click();
+  got = await page.lists();
+  check('moved lessons: removing a star keeps every other path', same(got.stored, [[...other, first[1], unknown], []]), `${got.stored[0].length} stored`);
+  await page._ctx.close();
+  page = await open({ saved: [still], recent: [still] });
+  check('moved lessons: the list is not fetched when it is not needed', !page.asked(), '');
+  await page._ctx.close();
 }
 
 /* ---------- 7. red proofs ---------- */
