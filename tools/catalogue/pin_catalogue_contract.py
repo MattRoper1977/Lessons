@@ -17,7 +17,8 @@ import re
 GATE = "tools/verify_cross_estate_unification.py"
 # Re-cut 2026-12-19 (ruling thread, names cleanup): the 3 "Planning" rows removed with the retired Planning/ folder; the other 752 rows unchanged and in order (755 rows, digest 15150552 before).
 ORIGINAL_ROW_COUNT = 752   # ruling qp-2 (A-wide, os-4, 11 Oct 2026): 734 + the 21 reviewed catalogue rows the A19/A24 refresh interleaves
-ORIGINAL_ROWS_SHA256 = "be4de28522d91e1c55a017340b4360d8138a10e90ed639112f521026c68279f2"  # M1 (vr, vt, vt add.1, vu): re-cut below for the same 755 rows with the folder paths renamed and the archive downloads re-pinned; every difference is the rename map (790209ca before)  # Re-cut 2026-11-08 (ruling thread, label rule): the same 755 rows with the place word removed from subject, family, title and desc values; no row added, removed or reordered.
+# Re-cut 27 Dec 2026 (ruling thread, names in web addresses): the same 752 rows with the file path of the 50 moved GROW and LAUNCH Life Skills rows following the rename map; no title, id or order changed. Previous digest be4de285.
+ORIGINAL_ROWS_SHA256 = "57a5735189a81741cdeac657c3f1e1f75e0b05d7f9e1de879da859e5222b5e33"  # M1 (vr, vt, vt add.1, vu): re-cut below for the same 755 rows with the folder paths renamed and the archive downloads re-pinned; every difference is the rename map (790209ca before)  # Re-cut 2026-11-08 (ruling thread, label rule): the same 755 rows with the place word removed from subject, family, title and desc values; no row added, removed or reordered.
 SHELF_ROWS = [{'subject': 'Science',
   'title': 'Science · browse by pathway, term and teaching version',
   'file': 'Science/index.html',
@@ -2728,6 +2729,68 @@ REVIEWED_PATHS += (
     'Life_Skills_Pupil_Voice_Loop/specimens/BUILD_FW_W5_overlay.html',
     'Life_Skills_Pupil_Voice_Loop/specimens/GROW_GCOMM_W2_overlay.html',
     'Life_Skills_Pupil_Voice_Loop/specimens/LAUNCH_Personal_Effectiveness_W5_overlay.html',
+)
+
+# GROW and LAUNCH Life Skills folder rename (27 Dec 2026): the moved pages whose bytes change, links and file fields that follow a sibling's new name.
+REVIEWED_PATHS += (
+    'GROW_Estate_v3/GROW_Life_Skills/COMM_W1_Our_Patch_Our_Say.html',
+    'GROW_Estate_v3/GROW_Life_Skills/COMM_W2_Choose_the_Need.html',
+    'GROW_Estate_v3/GROW_Life_Skills/COMM_W3_Roles_Steps_Resources.html',
+    'GROW_Estate_v3/GROW_Life_Skills/COMM_W4_First_Contact.html',
+    'GROW_Estate_v3/GROW_Life_Skills/COMM_W5_Risk_Ready.html',
+    'GROW_Estate_v3/GROW_Life_Skills/COMM_W6_Green_Light.html',
+    'GROW_Estate_v3/GROW_Life_Skills/ENT_W1_Helps_and_Earns.html',
+    'GROW_Estate_v3/GROW_Life_Skills/ENT_W2_Spot_the_Gap.html',
+    'GROW_Estate_v3/GROW_Life_Skills/ENT_W3_Our_Idea_Our_Users.html',
+    'GROW_Estate_v3/GROW_Life_Skills/ENT_W4_Money_In_Money_Out.html',
+    'GROW_Estate_v3/GROW_Life_Skills/ENT_W5_Brand_and_Pitch.html',
+    'GROW_Estate_v3/GROW_Life_Skills/ENT_W6_Pitch_Day.html',
+    'GROW_Estate_v3/GROW_Life_Skills/GROW_SAME_DAY_EVIDENCE_WINDOW.html',
+    'GROW_Estate_v3/GROW_Life_Skills/Personal_Effectiveness_W1_Knowing_Myself.html',
+    'GROW_Estate_v3/GROW_Life_Skills/Personal_Effectiveness_W2_Goals_That_Work.html',
+    'GROW_Estate_v3/GROW_Life_Skills/Personal_Effectiveness_W3_Working_With_Others.html',
+    'GROW_Estate_v3/GROW_Life_Skills/Personal_Effectiveness_W4_Managing_Myself.html',
+    'GROW_Estate_v3/GROW_Life_Skills/Personal_Effectiveness_W5_Solving_Problems.html',
+    'GROW_Estate_v3/GROW_Life_Skills/Personal_Effectiveness_W6_Present_My_Progress.html',
+    'GROW_Estate_v3/GROW_Life_Skills/index.html',
+    'GROW_Estate_v3/GROW_Life_Skills/manifest-v3.json',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/CAREERS_W1_Know_Myself_for_Work.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/CAREERS_W2_The_World_of_Work_Its_Sectors.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/CAREERS_W3_Labour_Market_Information_Pathways.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/CAREERS_W4_Meeting_an_Employer.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/CAREERS_W5_Matching_My_Profile_to_Opportunities.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/CAREERS_W6_Setting_SMART_Careers_Targets.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/COMM_W1_Identify_a_Community_Need.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/COMM_W2_Plan_a_Social_Action_or_Enterprise_Project.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/COMM_W3_Agree_Roles_Aims_Timeline.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/COMM_W4_Partner_with_a_Local_Group_or_Charity.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/COMM_W5_Begin_Delivering_the_Project.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/COMM_W6_Promote_Our_Project.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/LAUNCH_EVIDENCE_WINDOW.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/LI_W1_Self_Care_Routines_Organisation.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/LI_W2_Home_Safety_Hazard_Awareness.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/LI_W3_Laundry_Household_Maintenance.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/LI_W4_Keeping_a_Clean_Safe_Living_Space.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/LI_W5_Personal_Admin_Responsibilities.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/LI_W6_Plan_Shop_for_a_Balanced_Meal.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/Personal_Effectiveness_W1_Intro_Choosing_My_Level.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/Personal_Effectiveness_W2_What_Makes_Communication_Effective.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/Personal_Effectiveness_W3_Active_Listening_Giving_Feedback.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/Personal_Effectiveness_W4_Plan_a_Communication_Activity.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/Personal_Effectiveness_W5_Deliver_the_Activity_Gather_Evidence.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/Personal_Effectiveness_W6_Review_Progress_Sign_Off_the_Unit.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/VOC_W1_Introduction_to_Vocational_Skills_Workplaces.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/VOC_W2_Health_Safety_Hygiene_at_Work.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/VOC_W3_Following_Instructions_Routines.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/VOC_W4_Teamwork_in_a_Vocational_Setting.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/VOC_W5_Tools_Equipment_Safe_Use.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/VOC_W6_Complete_a_Supported_Vocational_Task.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/index.html',
+    'LAUNCH_Estate_v3/LAUNCH_Life_Skills/manifest-v3.json',
+    # the three tools that open those folders by name
+    '_glv3/tools/deploy.py',
+    '_glv3/tools/finalize_filename_references.py',
+    '_passpq/tools/v3_tier_gate.py',
 )
 
 
