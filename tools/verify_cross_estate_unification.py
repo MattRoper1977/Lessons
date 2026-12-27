@@ -4780,7 +4780,8 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # 26 Dec 2026. Both references now use Site 734de4f5, the merge of Site #1062, which holds the Play records for the six lesson-side games changed in Lessons #1196 (labels at 11px on phones). Computed over the edited caller.
 # 26 Dec 2026. Both references now use Site f293c957, the merge of Site #1064, which holds the Play records for the three lesson-side games in this change and the two data-file rows for Lessons #1200. Computed over the edited caller.
 # 27 Dec 2026. Both references now use Site 724932cc, the merge of Site #1075, which holds the Play records for the six lesson-side games in this change. Computed over the edited caller.
-    "lessons": "1b39027c98db1e09902bb6e42d67eaf86b007276ac3e4a0f5b2215fc7623f08c",
+# 27 Dec 2026. Both references now use Site b7d47a95, the merge of Site #1077, which holds the page records and forwards for the renamed Life Skills pupil voice folder. Computed over the edited caller.
+    "lessons": "f4e1ad2df1c1a6404ea896f22b78906b78842c05cb5864315db13c094aab8f8c",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
