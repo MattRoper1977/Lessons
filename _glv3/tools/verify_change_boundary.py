@@ -1354,7 +1354,7 @@ _LIMB_BASE_ENTRIES = {}
 # the file still lived at its old path, resolves through the map. The map is bound by its digest: a
 # map whose bytes differ is refused, never read. It admits nothing: a moved file whose bytes changed
 # is a modification of its new path and goes through every route below like any other.
-RENAME_MAP = ('tools/catalogue/M1_RENAME_MAP.json', '81318e0cfcd0c8100bf32b6590164489461d7133b49bfe1d90ff875dfc038025')
+RENAME_MAP = ('tools/catalogue/M1_RENAME_MAP.json', 'd02e61b63979c9af9ff52f343b8469fa38f9a65db6654f63484f922b7dabe8c6')
 _RENAMES = {}
 
 
@@ -1378,7 +1378,28 @@ def rename_map(repo, history=False):
 
 def renamed_from(repo, history=False):
     """{new: old}, the rename map read backwards (history=True: reads by old path only, wb-5)."""
-    return {new: old for old, new in rename_map(repo, history).items()}
+    return backwards_map(rename_map(repo, history))
+
+
+def backwards_map(pairs):
+    """{new: old}. Two old paths sharing one new path would silently lose one of them, so that is refused."""
+    backwards = {new: old for old, new in pairs.items()}
+    if len(backwards) != len(pairs):
+        raise ValueError('rename map: two old paths share one new path')
+    return backwards
+
+
+def step_back(backwards, rel):
+    """Every earlier path of `rel`, nearest first: a file moved twice has two. A map that leads back to a path
+    already seen is a loop and is refused."""
+    seen, steps = {rel}, []
+    while rel in backwards:
+        rel = backwards[rel]
+        if rel in seen:
+            raise ValueError('rename map loops at: ' + rel)
+        seen.add(rel)
+        steps.append(rel)
+    return steps
 
 
 def _ls_tree(repo, commit, paths):
@@ -1416,10 +1437,11 @@ def limb_reader(repo, ref):
         def read(rel):
             if rel not in cache:
                 out = subprocess.run(['git', 'show', merge_base + ':' + rel], cwd=repo, capture_output=True)
-                old = renamed_from(repo, history=True).get(rel) if out.returncode else None
-                if old is not None:
-                    # RULING vz-4: before the move this file lived at its old path.
+                for old in step_back(renamed_from(repo, history=True), rel) if out.returncode else ():
+                    # RULING vz-4: before the move this file lived at its old path (before two moves, at an older one).
                     out = subprocess.run(['git', 'show', merge_base + ':' + old], cwd=repo, capture_output=True)
+                    if out.returncode == 0:
+                        break
                 cache[rel] = out.stdout if out.returncode == 0 else b''
             return cache[rel]
         _LIMB_READERS[key] = read
@@ -1849,11 +1871,14 @@ def git_before_entries(root, base, paths=None):
         result[path] = (mode, kind, blob)
     # RULING vz-4: a path absent at that commit because it had not moved yet resolves through the map.
     backwards = renamed_from(root, history=True)
-    pending = {rel: backwards[rel] for rel in (paths if paths is not None else SUGAR_REPLACEMENTS)
+    pending = {rel: step_back(backwards, rel) for rel in (paths if paths is not None else SUGAR_REPLACEMENTS)
                if rel not in result and rel in backwards}
     if pending:
-        found = _ls_tree(root, merge_base, pending.values())
-        result.update({rel: found[old] for rel, old in pending.items() if old in found})
+        found = _ls_tree(root, merge_base, [old for steps in pending.values() for old in steps])
+        for rel, steps in pending.items():
+            old = next((step for step in steps if step in found), None)
+            if old is not None:
+                result[rel] = found[old]
     return result
 
 
@@ -2467,6 +2492,31 @@ def controls(root):
     history = {k: v for k, v in rename_map(root, history=True).items() if k not in rename_map(root)}
     check('Rename map: historical pairs are not moves', not set(history) & set(rename_map(root)) and all(
         moved_rows(root, 'HEAD', [('D', old), ('A', new)]) == [('D', old), ('A', new)] for old, new in history.items()))
+    # A file moved twice is read at its nearest earlier path that the base holds; a loop is refused, never followed.
+    check('Rename map: a path steps back through two moves, nearest first', step_back({'c': 'b', 'b': 'a'}, 'c') == ['b', 'a'])
+    for planted in ({'a': 'a'}, {'c': 'b', 'b': 'c'}, {'d': 'c', 'c': 'b', 'b': 'c'}):
+        try:
+            step_back(planted, next(iter(planted)))
+            refused = False
+        except ValueError:
+            refused = True
+        check('RED PROOF: a rename map loop is refused (%d pairs)' % len(planted), refused)
+    backwards = renamed_from(root, history=True)
+    twice = {rel: steps for rel, steps in ((rel, step_back(backwards, rel)) for rel in backwards) if len(steps) > 1}
+    check('Rename map: it holds a file moved twice, so the next control has something to read', bool(twice))
+    rel, steps = next(iter(sorted(twice.items())))
+    first = M1_REVIEW_BASE
+    then = _ls_tree(root, first, steps)
+    check('Rename map: a file moved twice is found at a base older than both moves',
+          steps[-1] in then and git_before_entries(root, first, [rel]).get(rel) == then[steps[-1]])
+    pairs = rename_map(root, history=True)
+    check('Rename map: no two old paths share one new path, historical pairs included', len(backwards_map(pairs)) == len(pairs))
+    try:
+        backwards_map({**pairs, 'planted/old.html': next(iter(pairs.values()))})
+        refused = False
+    except ValueError:
+        refused = True
+    check('RED PROOF: two old paths sharing one new path are refused', refused)
     check('An unrelated generated-tree change does not expand protected-path permissions', not judge(root, [('M', 'GROW_Estate_v3/index.html')]))
     source = json.loads((root / SOURCE).read_text())
     retained = {item['path'] for record in source['records'] for item in record['existing_routes']}
