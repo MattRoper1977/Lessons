@@ -230,7 +230,7 @@ CATALOGUE_PINS = {
         # stale sourceSha256 values left by b072c487 (#854) now equal their pages. Digest taken from the rebuilt file, never typed.
         "assets/catalogue/lesson-order.json": "758a110a75275b9fa82bf56258ea1052cb5e925dbda09c79dda525b5933c39ba",
         "tools/catalogue/build_lesson_order.py": "67358d5f5852f2085e3fda5baaa53328ddb176fe0bc7545b161172b79049ed14",
-        "tools/ux2/hub_gates.mjs": "c1479616dfa78b6c16675c84614a7731861d6fbdca3c24def7c5cfb8b1797ce0",
+        "tools/ux2/hub_gates.mjs": "09c745010d98d88b3decc64cc28110387308662acde1feb136ec8a1854234a0d",
         "index.html": "b211e88512d4774e2f593af47f0d3c25a9e3c9222372b9536d235968b7091c85",
         "Science/index.html": "37a3791bf7a8c208e8f9023e39c22cff34a8d6df91e5ef6c349f0a5f27fe990d",
         "Humanities/index.html": "ec66de6066f453b0f5f3d45099568123dc72db449999b7284e554e8d7feb5ea7",
@@ -244,7 +244,7 @@ CATALOGUE_PINS = {
         "tools/sw2/stamp_pack_page.py": "7d751c25a0a00a1602388537df236c0f79dee6facd31be15fc6e7bce38512149",
         "tools/sw2/check_pack_page.cjs": "89f6a087381c5a34342dc5738f67ad0a3d9f4bc8cfb684da451125617a606235",
         "subject.html": "008bf0194413c1b5e4932a006d67f0a3e700a68fa2629b97ae82549cfff6af8e",
-        "assets/catalogue/hub.js": "5b1b5910ff9d6830b86a649bc2fd1ea6238609921c3c6815dab7d85c0f12a345",
+        "assets/catalogue/hub.js": "b5f4234429c33d24556f69a03e6d3623719594663b882b5cd5d3db9ccfde0694",
         "assets/catalogue/hub.css": "1f9ac46a1d7876963e5d143e18d8375f798a1344d16c806e3b14fb1d8e145d64",
         "data/calendar-spine.json": "4f5da28ccc6fc47e890dcf056501d565678b2c6880190c4432563e81bf3c41be",
         "assets/catalogue/catalogue.css": "59abee137c41a8a015e42cf0b32d20b7f4e5fc8e3d236a1cd735322386bf8569",
@@ -4487,6 +4487,10 @@ CATALOGUE_PINS = {
         # digests taken from the files, never typed.
         "5_6 Local Choice/Trekkers_Trail_Runner (2).html": "76a1cad5608129ca18f68d1b5fa049c9d0012b13ab8264fdd993133564fa4bc3",
         "tools/verify_device_wipe.mjs": "e3e23f7d1ce183ba4bc003b427675944e2c7910ee9f5f0b43afb1718c34d4e04",
+        # Saved and recent lessons follow a renamed page (27 Dec 2026): the list and the tool that builds it
+        # from the rename map. Rebuild and re-pin the list whenever the map gains pairs.
+        "assets/catalogue/moved-lessons.json": "95fabbe2128412a22b451fe662932c8ad58bd98e90493f8563854f607d63c1d0",
+        "tools/catalogue/build_moved_lessons.py": "2230fc486d1475168ca396a5b29ee822c826db60d5ad8ec2e768b2fd7ea2b19a",
     }
 }
 # END REVIEWED CATALOGUE PINS
@@ -4849,7 +4853,8 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # 27 Dec 2026. Both references now use Site b7d47a95, the merge of Site #1077, which holds the page records and forwards for the renamed Life Skills pupil voice folder. Computed over the edited caller.
 # 27 Dec 2026. Both references now use Site c240541e, the merge of Site #1080, which holds the page records and forwards for the renamed GROW and LAUNCH alternative Life Skills folders. Computed over the edited caller.
 # Site #1081 (68b1ee37) supplies the reviewed publisher for Lessons #1207. Both references below are checked together.
-    "lessons": "39122b268752afa2f090e0bc1ca0c3a1ae63dd4d3e25d1d2a21c9c834f42a2ff",
+# Site #1082 (28a70cb0) supplies the reviewed publisher for Lessons #1208. Both references below are checked together.
+    "lessons": "46525b6987fe8d191f000fbd361871c6cf5fe401388b4d98f0b3e58c0692fb91",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.

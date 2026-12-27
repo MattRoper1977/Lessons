@@ -2800,6 +2800,12 @@ REVIEWED_PATHS += (
     'tools/verify_device_wipe.mjs',
 )
 
+# Saved and recent lessons follow a renamed page (27 Dec 2026).
+REVIEWED_PATHS += (
+    'assets/catalogue/moved-lessons.json',
+    'tools/catalogue/build_moved_lessons.py',
+)
+
 
 def row_digest(rows: list) -> str:
     return hashlib.sha256(json.dumps(rows, ensure_ascii=False, separators=(",", ":")).encode("utf-8")).hexdigest()
