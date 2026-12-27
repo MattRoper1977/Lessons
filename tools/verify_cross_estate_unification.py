@@ -4769,7 +4769,8 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # 26 Dec 2026. Both references now use Site 8d3fb24f, the merge of Site #1059, which holds the Play records for the game files changed on 25 Dec (Slipstream, six opening screens, Powerhouse Arena). Computed over the edited caller.
 # 26 Dec 2026. Both references now use Site 734de4f5, the merge of Site #1062, which holds the Play records for the six lesson-side games changed in Lessons #1196 (labels at 11px on phones). Computed over the edited caller.
 # 26 Dec 2026. Both references now use Site f293c957, the merge of Site #1064, which holds the Play records for the three lesson-side games in this change and the two data-file rows for Lessons #1200. Computed over the edited caller.
-    "lessons": "94b7f470084c9491832650730b9afb14dc2d3de8ac7fd40d05d7f2f6051bdad3",
+# 27 Dec 2026. Both references now use Site 724932cc, the merge of Site #1075, which holds the Play records for the six lesson-side games in this change. Computed over the edited caller.
+    "lessons": "1b39027c98db1e09902bb6e42d67eaf86b007276ac3e4a0f5b2215fc7623f08c",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
