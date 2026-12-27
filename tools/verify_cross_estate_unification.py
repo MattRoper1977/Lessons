@@ -4350,7 +4350,7 @@ CATALOGUE_PINS = {
         "_land_a2/SCI_LAUNCH_Autumn2_v9_2026-09-25/W06/LESSON_SOURCE.json": "db86cca59a1dc147586f488c08f6235e8cff8f27f8d305a25a1ba150f55f5f47",
         "_land_a2/SCI_LAUNCH_Autumn2_v9_2026-09-25/W07/LESSON_SOURCE.json": "8309f59c09caab7cbc85816404f4171837c79820718074486c569b35f19191c8",
         # Play, 24 Dec 2026. Exact game revisions, classroom controls and preservation checks.
-        "5 Intervention 10/Lesson_VIR_Pupil_App.html": "82fe03486d36b2e169422d632fd96ed96ae4e5566e958c8a2f3a2471ce122dc7",
+        "5 Intervention 10/Lesson_VIR_Pupil_App.html": "ae4f84ece860884862f6f71eb9cbd38164421f1db099a53a34b92c05050e3c50",
         "Games/Globe_Snake (1).html": "332e791b9947029b41661fd384f9d0e271f39e53597384ae85bf5924923bdb7f",
         "Games/Grapple.html": "77fca5393befb7fc5256b8e57589fd366501bfe29ae6316409169bbe8f3f4ad0",
         "Games/Grid_Chase.html": "dbf7586545b970e4fa7f2863b46879e42eb0208e039016d8e07ca0767d6c37a6",
