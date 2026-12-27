@@ -103,7 +103,7 @@ MANIFEST_PINS = {
     # Ruled onto the pin 2026-08-12 (Ruling 3): the deck install is a
     # resources.json edit, and the blanket rule forbade it the same way it
     # once forbade studio adds. Same pattern, same tool, same commit rule.
-    "resources.json": "443ccbe5860efb3ec98514159301215df07b22812ee54d318fa0865bf08ccdf5"
+    "resources.json": "6d7951f3ed1aeaeb0a0ae29ec6ba18304eb8b7d17b6b6fca65c7ad5e97adc47d"
 }
 PIN_COMMAND = "python3 tools/pin_manifests.py   (from either checkout — it writes both gate copies or neither)"
 
@@ -228,7 +228,7 @@ CATALOGUE_PINS = {
         "tools/sw2/check_tokens_inert.cjs": "cd63563cf34ed8b7067c8d2f7c27fb173abd0371a838d5df413eaf57fa0e772d",
         # RECONCILE 2026-11-24 (ruling thread 24 Nov): lesson-order.json rebuilt by tools/catalogue/build_lesson_order.py; five
         # stale sourceSha256 values left by b072c487 (#854) now equal their pages. Digest taken from the rebuilt file, never typed.
-        "assets/catalogue/lesson-order.json": "c57762fb1c9ead55f419ae28406d9a6f35dcc553677af75555c53d0eda1008e9",
+        "assets/catalogue/lesson-order.json": "86b3a7e2597e301408cac55dd01076c22436a7f5688f113e47c7603f02d24efd",
         "tools/catalogue/build_lesson_order.py": "67358d5f5852f2085e3fda5baaa53328ddb176fe0bc7545b161172b79049ed14",
         "tools/ux2/hub_gates.mjs": "c1479616dfa78b6c16675c84614a7731861d6fbdca3c24def7c5cfb8b1797ce0",
         "index.html": "b211e88512d4774e2f593af47f0d3c25a9e3c9222372b9536d235968b7091c85",
@@ -252,7 +252,7 @@ CATALOGUE_PINS = {
         "assets/catalogue/lesson-navigation.js": "42e579bbef3940c24ca4360319290820305a777330b8bff79152b2cb6aa077e3",
         "assets/catalogue/science-shelf.css": "b2b1eb328662d841add139ccfff107f985f17373f1ee82b8762475663097ab60",
         "assets/catalogue/science-shelf.js": "a59fe0c988a5de7d614afc6a36d7dacf14c6e3fa92c732740442e4914d00f356",
-        "assets/catalogue/terms-and-styles.json": "fb374dbef6901fa2e1b2689c85a38584851f966270e905bffab27e88541710ed",
+        "assets/catalogue/terms-and-styles.json": "c0687a9dce5abe451f38f4a1d948a2649f4b8ba78d35e1f9b9519fb8210d85cd",
         "assets/catalogue/science-shelf.json": "6bfcac8579a72f8413e158b49460a8b853f284b8dc64bd4da4442c37e92edadf",
         "assets/catalogue/humanities-shelf.json": "a36ed2f937a9371bc7728924858e2854fedcdd17b3d8bdbc7647e2ec68ea229c",
         "tools/catalogue/build_catalogue.py": "249e82b795e0fa5f1eaeb7afd00883a963d63742b50b783fa88f808737ab230d",
@@ -335,7 +335,7 @@ CATALOGUE_PINS = {
         "Science/Grow/W8-W13_2026-27/SCI_G_W9_Turn_Earth_explain_the_sky_Classic.html": "178c695fe2dc166a80abfd26e41174e28ecfa39d4700db0870d7ee27bbffd6e8",
         "Science/Build/W8-W13_2026-27/SCI_B_W12_Give_a_rock_a_job_Classic.html": "509f38056bd09e903c70b0426ac55ab7ff73f7da10261a97eec11d49d7b27d1c",
         ".github/workflows/glv3-verify.yml": "fb7b79a8e5e0eb8b0834e7a6b0d3a11f332d7f85f1d1185e866c488947fe42a9",
-        "_glv3/tools/verify_change_boundary.py": "ee3f6f8630bff57285b7ed552b23b9e60d0525945c71b210cf772bcdd17f66dc",
+        "_glv3/tools/verify_change_boundary.py": "628c40e0287c3c18f41420ceac7870a234ae27ec2087a84b397bfadfde7d00a2",
         "_glv3/tools/browser_verify.mjs": "737ad30f297e061407161743f017614179cc6c56f1c9a3904bbe7c98df38c888",
         "_glv3/tools/chip_gate.mjs": "6e5d07c0c4a4855442c09c4c6ae259acfbbe123c8bbb9e643eb21c980c562a67",
         "_glv3/tools/catalogue_membership.mjs": "4d7ab03e23ee0d3c3fc934f4f0a901afc61169754db099f4f5c24dd9cce058ec",
@@ -349,7 +349,7 @@ CATALOGUE_PINS = {
         "tools/humanities_resources/resource.js": "ad40afed95490bfcce92dc062da46e1b27bcb96bdc80e37eabdfe02bf6ffc446",
         "tools/humanities_resources/RETIRED.json": "395c4f6151b8c471e6bac8cebab062d69a0c14dc00dac3179a3e763d684f603c",
         "tools/humanities_resources/check_print_content.py": "a0b4f78bfb8198485e1197403ad863b6f5718127802a3f16880885c79d5d3497",
-        "tools/catalogue/TERM_AND_STYLE_EVIDENCE.json": "94df1410f6360f051c48262e8ba9fa19dc392c63031c586824f5a9afe2ff96f5",
+        "tools/catalogue/TERM_AND_STYLE_EVIDENCE.json": "b3864006300420a28c0c99eb49b4031439ea044a787c4c8534da379a8440e476",
         "tools/catalogue/TERM_REVIEW.json": "202e6fb09a1b163114d806f085e4712f9bfde4d1a55a89fcef4392d24a366847",
         "tools/catalogue/SCIENCE_WEEK_BINDINGS.json": "9fa98ad78b0bd3c3f3ee15f88a7b2fd40eea810e6c9fb65ee93b3c5192888071",
         "primary/year5/science/autumn/forces/Lesson8_ExploreGravity.html": "20047720bf1d309055abdf232d341b6fd99b833631efa0bcbfb3dabed9671196",
@@ -4255,7 +4255,7 @@ CATALOGUE_PINS = {
         "docs/HC1_HEALTH_2026-09-06.md": "3d793b0126801f4777473e2e045014f6c868b6ac00c7e3feb8505cf4d2bf897d",
         "docs/HC3_GLITCH_HANDOFF_2026-09-06.md": "322ffdbfa3f454c20dfac1658dd54508db89ccd3ba1ffd8df084068a62e2e294",
         "docs/HC3_HEALTH_2026-09-06.md": "ef2246d5c8b84c86a0538b032a864f32ffb461b5029393b0964497e505a566de",
-        "tools/catalogue/M1_RENAME_MAP.json": "a6ceb2c4eca101482578af385f26633f7310614f9680926604fa3c7b11f55940",
+        "tools/catalogue/M1_RENAME_MAP.json": "7a01bd52bb16e4d39f377df9644e0c083a3b2cd08a63ab64a537738e54579748",
         "tools/hum/restamp_cover_routes.py": "5ddcb002e18eadce9005f46a3bb535f4f16edec257397809f2de71e3c1d694cd",
         "tools/humanities_resources/README.md": "9a48a821bdbc9b06dd5587e2406ddd57bd60a529adbb58c1ac8d10ddc0796f42",
         # r1262 (ruling 21 Dec 2026): the served lesson source records, their text run through the public
@@ -4423,6 +4423,66 @@ CATALOGUE_PINS = {
         "Life_Skills_Pupil_Voice_Loop/specimens/BUILD_FW_W5_overlay.html": "3f9cf918ef108261ee971b932590175dbf26c94e4d0960ecb8274b51542c290c",
         "Life_Skills_Pupil_Voice_Loop/specimens/GROW_GCOMM_W2_overlay.html": "8d12ea73659a6c12e5bb8eb74ff1640797b9c219be3fcd963fe2c3f7731c7473",
         "Life_Skills_Pupil_Voice_Loop/specimens/LAUNCH_Personal_Effectiveness_W5_overlay.html": "af8eda472ffa407b45687d4c6f1784f1e8161d75d092c9442faec2a29cb683d2",
+        # GROW and LAUNCH Life Skills folder rename (27 Dec 2026): the moved pages whose bytes change, links and file fields that follow a
+        # sibling's new file name; digests taken from the files, never typed.
+        "GROW_Estate_v3/GROW_Life_Skills/COMM_W1_Our_Patch_Our_Say.html": "7186c1bec649ac240a2b42dc15e1f1a99ffd31f487f1e1e750b31e8de47588b8",
+        "GROW_Estate_v3/GROW_Life_Skills/COMM_W2_Choose_the_Need.html": "5ef2d465eca21b002a7fe8c326630f1ba4eca14ef6bcb7d743e160108df8b63b",
+        "GROW_Estate_v3/GROW_Life_Skills/COMM_W3_Roles_Steps_Resources.html": "da32217b73a5bd8a5f0a9c8186f4dc3c42b03b356920633e830c1dbcdd62c785",
+        "GROW_Estate_v3/GROW_Life_Skills/COMM_W4_First_Contact.html": "c6d6b555ac05be055b7b3ea6264a68d88692603c1f566d3bb28f92fbb9fc8818",
+        "GROW_Estate_v3/GROW_Life_Skills/COMM_W5_Risk_Ready.html": "acb1c731d9e6d408d6948e34510d840930a519399f963865a9a657f485a31dff",
+        "GROW_Estate_v3/GROW_Life_Skills/COMM_W6_Green_Light.html": "cab0f94f3393bc0d9c174fea5704eccabeb694d55d397cd5c8b281528ebf6da7",
+        "GROW_Estate_v3/GROW_Life_Skills/ENT_W1_Helps_and_Earns.html": "113d6ebcac9f0865fb975efbb491ff258a09832adc743595927135a307bd5991",
+        "GROW_Estate_v3/GROW_Life_Skills/ENT_W2_Spot_the_Gap.html": "6756f30de783533a984ec32c0d453102bf24b7abcb59c662c11ba086af65585e",
+        "GROW_Estate_v3/GROW_Life_Skills/ENT_W3_Our_Idea_Our_Users.html": "86f5276dcb199fc5060f16ab5079d0e91ae8248c6877281cac5a70b6a02de1ce",
+        "GROW_Estate_v3/GROW_Life_Skills/ENT_W4_Money_In_Money_Out.html": "a7d9ff8620caff5da27e55d27c92cb0ef0eabe7229110f51beb3a9db1c713a3a",
+        "GROW_Estate_v3/GROW_Life_Skills/ENT_W5_Brand_and_Pitch.html": "cb2b3f421c8efb6cdf4fe48f8062788491b2666145143e2a61591c8b7c814e15",
+        "GROW_Estate_v3/GROW_Life_Skills/ENT_W6_Pitch_Day.html": "057a9c8db77de9aa8781cf8c11dc85823df163e92bb9e8bf0a751a450196b883",
+        "GROW_Estate_v3/GROW_Life_Skills/GROW_SAME_DAY_EVIDENCE_WINDOW.html": "5fbe7e389db138b793269b70ea47da7f22fbbfab99127582d63a763a64dc73f6",
+        "GROW_Estate_v3/GROW_Life_Skills/Personal_Effectiveness_W1_Knowing_Myself.html": "271182f4960b1a4bdc50d5e38b511595236b4a952c67b780ced19edf280f3dfc",
+        "GROW_Estate_v3/GROW_Life_Skills/Personal_Effectiveness_W2_Goals_That_Work.html": "abe37a63df92cd70f4f56d36436b609eb6189c50bf2ef00e2abaa70b7e7606ca",
+        "GROW_Estate_v3/GROW_Life_Skills/Personal_Effectiveness_W3_Working_With_Others.html": "2ac9f721108f2d4b9ace01b680d3af6b49cfb6a36eed505d4b3617aded3254ed",
+        "GROW_Estate_v3/GROW_Life_Skills/Personal_Effectiveness_W4_Managing_Myself.html": "6443c65b2bf5cd14940741606c4821cac64ad642da85b96665d2264594907f58",
+        "GROW_Estate_v3/GROW_Life_Skills/Personal_Effectiveness_W5_Solving_Problems.html": "6e500e86c3244f30a10878142ca4f31ff72ae369499c1c690ddd32a758a37ebb",
+        "GROW_Estate_v3/GROW_Life_Skills/Personal_Effectiveness_W6_Present_My_Progress.html": "b42049d43d104f4813197720080e57b11faa0f3d399df6770e37b74da7b57e7f",
+        "GROW_Estate_v3/GROW_Life_Skills/index.html": "a80a57b66f1dae72995582de93ac165b6a0377c4ad47dd55f66d9fd8423bb0b4",
+        "GROW_Estate_v3/GROW_Life_Skills/manifest-v3.json": "6d5e768c4c00525326b64accc0afe82e3e411708d95c4aa283475d56ef138529",
+        "LAUNCH_Estate_v3/LAUNCH_Life_Skills/CAREERS_W1_Know_Myself_for_Work.html": "2478a3191a79706bb0136eb6473aeb26458056980ab27b28e0d64ec44ce338b7",
+        "LAUNCH_Estate_v3/LAUNCH_Life_Skills/CAREERS_W2_The_World_of_Work_Its_Sectors.html": "9f30bf202f2d056157d49a038084b91388e7bc4985c90b1fb4805a7e56febeb9",
+        "LAUNCH_Estate_v3/LAUNCH_Life_Skills/CAREERS_W3_Labour_Market_Information_Pathways.html": "eb3d463f22fc7018dc6fb542014de55c3fd19d8719bf2a2137cd781a4527bf84",
+        "LAUNCH_Estate_v3/LAUNCH_Life_Skills/CAREERS_W4_Meeting_an_Employer.html": "39c05a4607073fe31e79e247641ac33efb183a083417de8d14d7811d4cebe4bd",
+        "LAUNCH_Estate_v3/LAUNCH_Life_Skills/CAREERS_W5_Matching_My_Profile_to_Opportunities.html": "5616adce0e38cdbc552a480fa339665a19d1272c5e5a691d92ae776e75eb0897",
+        "LAUNCH_Estate_v3/LAUNCH_Life_Skills/CAREERS_W6_Setting_SMART_Careers_Targets.html": "cd4a959ea2177454ff5bd3a28446039911d67ab0c44483949d7d517726f22e47",
+        "LAUNCH_Estate_v3/LAUNCH_Life_Skills/COMM_W1_Identify_a_Community_Need.html": "b4c775dc28a5f52d5469d033923722386679602186df3c22bdb8d96c90425ed4",
+        "LAUNCH_Estate_v3/LAUNCH_Life_Skills/COMM_W2_Plan_a_Social_Action_or_Enterprise_Project.html": "77a8c97bfb9e61eeaf9427eb4eeffffbee1fa000cafe06a350f7b497542783e3",
+        "LAUNCH_Estate_v3/LAUNCH_Life_Skills/COMM_W3_Agree_Roles_Aims_Timeline.html": "fe159ad83d09aec54bba1517601a09b6516368a5ab05024b5060da16d6e5cb9a",
+        "LAUNCH_Estate_v3/LAUNCH_Life_Skills/COMM_W4_Partner_with_a_Local_Group_or_Charity.html": "608df23631d4ab38791123f59fa1be4f94604ceabec1b53bc66265605b977940",
+        "LAUNCH_Estate_v3/LAUNCH_Life_Skills/COMM_W5_Begin_Delivering_the_Project.html": "28da681be4471aaef0ec4d6c1503d6cb04150b52fff1c9dc5919b917d2170a46",
+        "LAUNCH_Estate_v3/LAUNCH_Life_Skills/COMM_W6_Promote_Our_Project.html": "df3ddd9fb6d5e76399ad56f5731748c274a2c5a9351fa73e74f8a375bdb385e5",
+        "LAUNCH_Estate_v3/LAUNCH_Life_Skills/LAUNCH_EVIDENCE_WINDOW.html": "01e6c3968af514e0ec6a6317ac072fbebafc284e5d5e0a0ee970dab776ddfc40",
+        "LAUNCH_Estate_v3/LAUNCH_Life_Skills/LI_W1_Self_Care_Routines_Organisation.html": "ffaf1b15fcd142e896c46beffb7442b3556180dfc485356f996d4835031f8280",
+        "LAUNCH_Estate_v3/LAUNCH_Life_Skills/LI_W2_Home_Safety_Hazard_Awareness.html": "97a7a3ad401755ca0b3ab61481b67d770eab60166e71ea98d652633c262281ab",
+        "LAUNCH_Estate_v3/LAUNCH_Life_Skills/LI_W3_Laundry_Household_Maintenance.html": "bf1be006e100ad3ef44b19906fce73b6267f95d902566b010f6ec38fe2e61bea",
+        "LAUNCH_Estate_v3/LAUNCH_Life_Skills/LI_W4_Keeping_a_Clean_Safe_Living_Space.html": "87eeed1b891d9e712c3f0e45b2eb868f9bce5ba2895e29b57586e899f07a135b",
+        "LAUNCH_Estate_v3/LAUNCH_Life_Skills/LI_W5_Personal_Admin_Responsibilities.html": "5246084c9172228973d0da2572ac3701442c89370abe837db74d9d532b00f883",
+        "LAUNCH_Estate_v3/LAUNCH_Life_Skills/LI_W6_Plan_Shop_for_a_Balanced_Meal.html": "220f93ce253b9c8d736da29a7c19ee17f115bd34116d1f14646b11d1a6aa80a8",
+        "LAUNCH_Estate_v3/LAUNCH_Life_Skills/Personal_Effectiveness_W1_Intro_Choosing_My_Level.html": "288550cfc852fa8b935543688b9cd3b57458b9a634bb9ba719c9a93126637d66",
+        "LAUNCH_Estate_v3/LAUNCH_Life_Skills/Personal_Effectiveness_W2_What_Makes_Communication_Effective.html": "d03cc7735dd1e457538b4ac0b4097d61424c1a7fbb263b86cd3c4e6636515c24",
+        "LAUNCH_Estate_v3/LAUNCH_Life_Skills/Personal_Effectiveness_W3_Active_Listening_Giving_Feedback.html": "38434eeff136718c6a4e511c737cc9ab3f9bf13a2da7e519b2ae8d552ff32f36",
+        "LAUNCH_Estate_v3/LAUNCH_Life_Skills/Personal_Effectiveness_W4_Plan_a_Communication_Activity.html": "1f7cf11a6b2735563fabb58f15b309a0cab09c7c1996f2759e775d3840a88cc1",
+        "LAUNCH_Estate_v3/LAUNCH_Life_Skills/Personal_Effectiveness_W5_Deliver_the_Activity_Gather_Evidence.html": "eadb83b236860734bb003f32c021958a77a7512d17dceac5a5df63abd4a88df1",
+        "LAUNCH_Estate_v3/LAUNCH_Life_Skills/Personal_Effectiveness_W6_Review_Progress_Sign_Off_the_Unit.html": "cadf282e5a33297582f689f2b205c1ebbfa660d814d2397ce1e3725e653b2937",
+        "LAUNCH_Estate_v3/LAUNCH_Life_Skills/VOC_W1_Introduction_to_Vocational_Skills_Workplaces.html": "9d9ea76edb0b8d5ea27efd2d5cfce19200da4c122ac30f2171c3eea149ed05ff",
+        "LAUNCH_Estate_v3/LAUNCH_Life_Skills/VOC_W2_Health_Safety_Hygiene_at_Work.html": "bae87d6585ffcac4669fa3799ecce6f87fe2c99e0c4566fd491ed5b091b4ff39",
+        "LAUNCH_Estate_v3/LAUNCH_Life_Skills/VOC_W3_Following_Instructions_Routines.html": "71c3a5596152cd6d67634489b94c0c1d28836e52cfbf18a107889bb3d1fbd382",
+        "LAUNCH_Estate_v3/LAUNCH_Life_Skills/VOC_W4_Teamwork_in_a_Vocational_Setting.html": "b4b54ec529fee52c4c459fe49a9bfd2d8cd23b5a21f1741bc803971d87232ae0",
+        "LAUNCH_Estate_v3/LAUNCH_Life_Skills/VOC_W5_Tools_Equipment_Safe_Use.html": "23220dc2ec024847e0a931ac3babb66d3380b35d2c83753fa2bb49957539c3ad",
+        "LAUNCH_Estate_v3/LAUNCH_Life_Skills/VOC_W6_Complete_a_Supported_Vocational_Task.html": "9dd2398f0aa8b148e75cbbd6d495525676602599ff6f18c8b29d57751aba0615",
+        "LAUNCH_Estate_v3/LAUNCH_Life_Skills/index.html": "430247d8ec21c6f5656506978d24810ac850cd5176337bddd6c6f99fc39fddaf",
+        "LAUNCH_Estate_v3/LAUNCH_Life_Skills/manifest-v3.json": "5f49a4d34afbbf424cc2aff77d018a37426218c4c203d6aaa4be7977e84e93d2",
+        # The three tools that open those folders by name follow the same move.
+        "_glv3/tools/deploy.py": "7511cd60253ce268116438a7a29d137d22cdb1264260ecf34e23ec07b625e95d",
+        "_glv3/tools/finalize_filename_references.py": "4580ee42c8ae699d6e09a2a34fba1c60f70aee1b5d3773996f2c5f86682561aa",
+        "_passpq/tools/v3_tier_gate.py": "8a62411093326ad4647a2f5224ba94903fded8d31aa36a5cf62bb89045e8f2e1",
     }
 }
 # END REVIEWED CATALOGUE PINS
@@ -4436,7 +4496,8 @@ CATALOGUE_PINS = {
 # retired Planning/ folder) are removed; the other 752 are unchanged and in order. Previous: 755 rows, digest 15150552.
 CATALOGUE_ORIGINAL_ROWS = 752
 # Re-cut 2026-11-08 (ruling thread, label rule): the same 755 rows with the place word removed from their subject, family, title and desc values; no row added, removed or reordered. Previous digest d4714b20.
-CATALOGUE_ORIGINAL_ROWS_SHA256 = "be4de28522d91e1c55a017340b4360d8138a10e90ed639112f521026c68279f2"
+# Re-cut 27 Dec 2026 (ruling thread, names in web addresses): the same 752 rows with the file path of the 50 moved GROW and LAUNCH Life Skills rows following the rename map; no title, id or order changed. Previous digest be4de285.
+CATALOGUE_ORIGINAL_ROWS_SHA256 = "57a5735189a81741cdeac657c3f1e1f75e0b05d7f9e1de879da859e5222b5e33"
 # The appended rows are the 49 reviewed hub rows followed, since UX2 D3
 # (2026-09-08), by the companion-pack entries DERIVED from
 # data/companion-packs.json by tools/ux2/companion_catalogue.py. The count and
@@ -5179,19 +5240,19 @@ SCHEME_SOURCE_EXACT_SHA256 = {
 M1_RENAME_EXACT_SHA256 = {
     ".github/workflows/arts-award-legacy-reader.yml": "7a913da583eb3af9ade0a5f0e434611f911da34c45f093a0169794ad1c9a6a7a",
     ".github/workflows/arts-award-reader.yml": "73fba96fa95fe427f490594011231376fe4df8b9cdb842721930cb4dffdc114e",
-    ".github/workflows/glv3-production-byte-check.yml": "24e06a4411a19f155cdadbec907702df8bc928d39f012d82019e5f7cdf890f18",
+    ".github/workflows/glv3-production-byte-check.yml": "163dc2128564b19346fdf761d81f4b7a491454091c0d13dc1247def4cf379b1f",
     "BUILD_Estate_v3/index.html": "302893d70d13f5ed91521614e9bc5f156f3a1fa32a93c32fce0d3cb465de3d1f",
-    "GROW_Estate_v3/index.html": "e39e4acf6cf1b85b03cb444dc30380a88174ae9f302132b38da305e6decb148f",
-    "LAUNCH_Estate_v3/index.html": "a1beccc6e45ac8484d2be9d56815fdec7cb3db99b9ed6599f52351df38b36255",
+    "GROW_Estate_v3/index.html": "3e213f175537d9a29dc850c2088fc7e717bb72e7b3914cbc6818e79d29ed379a",
+    "LAUNCH_Estate_v3/index.html": "a2256ab528d4a26b5ab6ba81665ebf91d1a8a5e0e560904a3d8c4da27b1cdeb9",
     "Launch/Slideshows/LAUNCH_ART_W8_Complete_The_Review.html": "cac083b1fa61722545dd14c4597aa3dcf236b5ed05eb8416d4276b71501406e8",
     "LundyLoop/tools/print_pack_audit.py": "a2297e2db4a0c91b4dcb5f54bc9254f28e7b5962442e806fe55cc6de30db26b0",
     "Teaching_Packs/LANDING_MANIFEST.json": "60db3016994171e92ee00e8ed76eaf39d4724f9b5322fbdab2ad64ba6f357078",
     "Teaching_Packs/index.html": "358d350e6bfd5bfd64d1e08745c3af0aafb73f2b4e1d09360b40085d45d5d461",
-    "_glv3/COUNT_RECONCILIATION.json": "db359403e422d260bde5ad4800f31238ef72ef692de226dde937fc5c04b668ea",
-    "_glv3/GATES_STATIC.json": "3dbfcc8a6b3ee1584e40151b7092b6562f5e52d5129ba43eb57195167e3b502f",
+    "_glv3/COUNT_RECONCILIATION.json": "a8b02a98b9c557474b19133177c2d03ddde94557289dec346ea15fef87f033f5",
+    "_glv3/GATES_STATIC.json": "a76c1bf3da7bde52805dd68cdde71766e852d77aefc038881660329f64f0f979",
     "_glv3/INPUT_INTEGRITY.json": "9356996b209ea80db820a892afc2babf4499fa52f4dd2794439661306abe3020",
     "_glv3/PROTECTED_TREES.json": "c8430cd273ab4efb8904a3305bbb130ba5cfcf62aae2b2497b41929e8cc08155",
-    "_glv3/run_manifest.json": "f56b52d992d6fd0ade237e4758e930512e741f7041dabc0cf33475f7e0d47fed",
+    "_glv3/run_manifest.json": "9962a0c486ecca6f158e095299a76a00f33d5de99f54c21c35779479f30160f1",
     "_sownb/feb/tools/g18_content_floor.py": "7ba0fa91a6462a3603387bff57023ddb813e75f5fda0cb995c04b702776e3718",
     "_sownb/feb/tools/g18_measurement.py": "37d79bb3d0b3fab60abaca58b1da099b867cfe08f1f70b22a50a469d2c5758f5",
     "_sownb/vb/tools/attribution_control.py": "6583d41561555b64a1d01e92cf7b5c71ba52a50a1442eb60c664b8e2393708ab",
@@ -5316,7 +5377,7 @@ M1_RENAME_EXACT_SHA256 = {
     "tools/sx3/check_landing_titles.py": "446ca22a7adf531211bc346aea29029593e5141c699185582d12d65951409e55",
     "tools/sx3/test_admit_landing_decks.py": "536d68a8292e096a02aea30131f7e555b7591eff0f21748c8ef7d10e5e2278a7",
     "tools/ux2/add_edu_q1_companions.py": "b176374b6be6b49575e6daf42b720cc40e2df7642cf683f639ebb3bea09c5d63",
-    "tools/ux2/lesson-outcome-baseline.json": "6590bec9c3ad848e87f8fd1237abb140d0e566e33bedfece69391a980c29ff7f",
+    "tools/ux2/lesson-outcome-baseline.json": "ea982370ab16e6f496a942042550bab6530cbb4ddffb4d96d864c7794fa79328",
     "tools/ux2/place_companion_packs.py": "3b6396a5397b6eceaa42885986f9fb7b5acc37d653ff7c2e1c6e31a25c9379bc",
     "tools/verify_fieldops_served.mjs": "af04a4099c6bb89d7787b8057f80a4aa842495b90da18b357e5b5b977344b0d7"
 }
@@ -5340,7 +5401,7 @@ WA3_EXACT_SHA256 = {
 # 21 Dec 2026 (ruling thread, re-check item 1): re-pinned after the one line of the retired Autumn 1 cover pack was
 # removed; no other URL changed (build_sitemap.py --check already differed on main before this change).
 SITEMAP_LINKS_EXACT_SHA256 = {
-    "sitemap.xml": "65abb5b67e5dd8fa4167307bbd57e4d7aa82fe85264bb0fb71b4869fdbb8a030",
+    "sitemap.xml": "afa63a820bf139165aeb0f406185191e28868f987dafb35e64ed4320db717888",
     "tools/catalogue/build_sitemap.py": "9ec82b2dac4cef9b1e2ad46cb3c2ead04258865d1671c44be018ee78b0b2e198"
 }
 
@@ -5619,7 +5680,7 @@ FENCE_PATH = "_sx3/FENCE.json"
 # its digest (a map whose bytes differ is refused, never read) and admits nothing by itself. A
 # repository without the file (the Apps copy of this gate) has no moves to resolve.
 RENAME_MAP_PATH = "tools/catalogue/M1_RENAME_MAP.json"
-RENAME_MAP_SHA256 = "a6ceb2c4eca101482578af385f26633f7310614f9680926604fa3c7b11f55940"
+RENAME_MAP_SHA256 = "7a01bd52bb16e4d39f377df9644e0c083a3b2cd08a63ab64a537738e54579748"
 
 
 def rename_map(root: Path) -> dict[str, str]:
