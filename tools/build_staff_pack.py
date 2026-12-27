@@ -74,8 +74,8 @@ INCLUDE_FILES = [
     "LAUNCH_ASDAN/visual-upgrade.js",
     # PACK-2: two non-HTML siblings linked from Humanities pages that DO ship. Same
     # class as the runtime assets above -- a directory being IN does not carry them.
-    "Humanities/Lundy_Humanities/SOURCE_PROVENANCE_TEMPLATE.csv",
-    "Humanities/Lundy_Humanities/specimens/SPECIMEN_ACCEPTANCE.md",
+    "Humanities/Pupil_Voice_Loop_Humanities/SOURCE_PROVENANCE_TEMPLATE.csv",
+    "Humanities/Pupil_Voice_Loop_Humanities/specimens/SPECIMEN_ACCEPTANCE.md",
     # PACK-3: the four grow-anim runtime scripts. Five Science/Build decks
     # load them. They were written ROOT-ABSOLUTE, so PACK-2 could not fix them by
     # scope alone and said so. The CI probe has since resolved them against the live
@@ -441,9 +441,9 @@ def dest_for(rel):
         return f"{HUM}/Grow/" + name
     if r.startswith("Launch/Slideshows/LAUNCH_HUM_"):
         return f"{HUM}/Launch/" + name
-    if r.startswith("Humanities/Lundy_Humanities/specimens/"):
+    if r.startswith("Humanities/Pupil_Voice_Loop_Humanities/specimens/"):
         return f"{HUM}/LundyLoop/Specimens/" + name
-    if r.startswith("Humanities/Lundy_Humanities/"):
+    if r.startswith("Humanities/Pupil_Voice_Loop_Humanities/"):
         return f"{HUM}/LundyLoop/" + name
     if r.startswith("Humanities/"):
         for pre, sub in (("BUILD_", "Build"), ("GROW_", "Grow"), ("LAUNCH_", "Launch")):
@@ -1084,8 +1084,8 @@ def write_docs(pack, keep, fwd, back, clashes, logo_pages, rewrites, crawl_miss,
           "| `GROW_ASDAN/PEQ/` | `ASDAN PEQ/Grow/Personal Effectiveness/` | drive uses the full unit name |",
           "| `DT_Community_Upcycling/` | `ASDAN PEQ/Build/DT/` | drive files it under BUILD |",
           f"| `Humanities/` | `{HUM}/` | drive name, confirmed by Matt |",
-          f"| `Humanities/Lundy_Humanities/` | `{HUM}/LundyLoop/` | drive name |",
-          f"| `.../Lundy_Humanities/specimens/` | `{HUM}/LundyLoop/Specimens/` | capital S on the drive |",
+          f"| `Humanities/Pupil_Voice_Loop_Humanities/` | `{HUM}/LundyLoop/` | drive name |",
+          f"| `.../Pupil_Voice_Loop_Humanities/specimens/` | `{HUM}/LundyLoop/Specimens/` | capital S on the drive |",
           "| `Tutor_Time/` | `Tutor Time BF_BV_KCSIE/` | drive name |",
           "| `Art/` | `Art/` | drive name |", "",
           "## LAUNCH_ASDAN is FLAT on the drive", "",

@@ -202,7 +202,7 @@ CATALOGUE_PINS = {
         "_sownb/TERM_DATES.md": "de70a1f03dc0bcfb759524a14c0997f7ffc775d1208cba6f0035ba7c67df9c51",
         "tools/mytools/spring-links.test.js": "37a7a3acce0690bbb74a226ff316a38be4cdbff79380c1010263aa39b25ff0a1",
         "tools/mytools/spring-term.test.js": "c307a3cd36fd4e10b3b970a60cdd772d5b316e5116a75aabd97af1193cfaa603",
-        "_sownb/CALENDAR_SPINE.json": "607ebb2e358b4c872de473444bdee1cd112677759af392e68137ecfb7023e489",
+        "_sownb/CALENDAR_SPINE.json": "1d2fe568a247ddb34d23dc9f6beb644293f930ef463562aebb56f548cc28ddeb",
         "_sx3/SX3_PASSES_LEDGER.md": "7f81038f4c08bfaa0601b7d9354bfa77200dd39bf627120d2df4450ab42a2fd1",
         "tools/sx3/pre_ci_catalogue_sweep.sh": "9848b9e4e9ccab0bd8225d26d7ffa4683c59c249bff688f33c5d665671d9f818",
         "assets/catalogue/display-titles.json": "0f77669c125544bebf8b7198248a0f4af5f39f1cf0259d583ac919676cd8e1cf",
@@ -335,7 +335,7 @@ CATALOGUE_PINS = {
         "Science/Grow/W8-W13_2026-27/SCI_G_W9_Turn_Earth_explain_the_sky_Classic.html": "178c695fe2dc166a80abfd26e41174e28ecfa39d4700db0870d7ee27bbffd6e8",
         "Science/Build/W8-W13_2026-27/SCI_B_W12_Give_a_rock_a_job_Classic.html": "509f38056bd09e903c70b0426ac55ab7ff73f7da10261a97eec11d49d7b27d1c",
         ".github/workflows/glv3-verify.yml": "fb7b79a8e5e0eb8b0834e7a6b0d3a11f332d7f85f1d1185e866c488947fe42a9",
-        "_glv3/tools/verify_change_boundary.py": "aea1769352f91bc3a9e9ea972ddc8e907ae3420088a0010220c7f16ab445d780",
+        "_glv3/tools/verify_change_boundary.py": "39d11e7956503278b03fd133d4ab0000a48c014ac372efe0034bfaab536df523",
         "_glv3/tools/browser_verify.mjs": "737ad30f297e061407161743f017614179cc6c56f1c9a3904bbe7c98df38c888",
         "_glv3/tools/chip_gate.mjs": "6e5d07c0c4a4855442c09c4c6ae259acfbbe123c8bbb9e643eb21c980c562a67",
         "_glv3/tools/catalogue_membership.mjs": "4d7ab03e23ee0d3c3fc934f4f0a901afc61169754db099f4f5c24dd9cce058ec",
@@ -4254,7 +4254,7 @@ CATALOGUE_PINS = {
         "docs/HC1_HEALTH_2026-09-06.md": "3d793b0126801f4777473e2e045014f6c868b6ac00c7e3feb8505cf4d2bf897d",
         "docs/HC3_GLITCH_HANDOFF_2026-09-06.md": "322ffdbfa3f454c20dfac1658dd54508db89ccd3ba1ffd8df084068a62e2e294",
         "docs/HC3_HEALTH_2026-09-06.md": "ef2246d5c8b84c86a0538b032a864f32ffb461b5029393b0964497e505a566de",
-        "tools/catalogue/M1_RENAME_MAP.json": "0ec1e242787a35569a90076b9c9a41ba8a05ddfde10c74f04f1342fa4e8ce313",
+        "tools/catalogue/M1_RENAME_MAP.json": "1d621ade136dd0ba76b06c61ab12cf6e114bf1e4534863779141e7300a048697",
         "tools/hum/restamp_cover_routes.py": "5ddcb002e18eadce9005f46a3bb535f4f16edec257397809f2de71e3c1d694cd",
         "tools/humanities_resources/README.md": "9a48a821bdbc9b06dd5587e2406ddd57bd60a529adbb58c1ac8d10ddc0796f42",
         # r1262 (ruling 21 Dec 2026): the served lesson source records, their text run through the public
@@ -4410,6 +4410,9 @@ CATALOGUE_PINS = {
         # file; digests taken from the files, never typed.
         "Tutor_Time/Evidence_Tracker_Online.html": "2901aedb676e82dac9171e5a4581f5e33ad2ac629f1b4f21f364fd4e81335f4c",
         "chemistry/Lesson1_Indicators-1.html": "c3f739726a62ad1e0d119c0c0ff68ec416a4c9f98365e832e4fe8d1c0b912ff5",
+        # Pupil voice folder rename (26 Dec 2026): the one moved page whose bytes change, a link to a sibling's new
+        # file name; digest taken from the file, never typed.
+        "Humanities/Pupil_Voice_Loop_Humanities/START_HERE.html": "6daa1cc4e60e2e86a9583079e4015e9c343d6df9065f2ca724d59439bb41c852",
     }
 }
 # END REVIEWED CATALOGUE PINS
@@ -4766,7 +4769,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # 26 Dec 2026. Both references now use Site 8d3fb24f, the merge of Site #1059, which holds the Play records for the game files changed on 25 Dec (Slipstream, six opening screens, Powerhouse Arena). Computed over the edited caller.
 # 26 Dec 2026. Both references now use Site 734de4f5, the merge of Site #1062, which holds the Play records for the six lesson-side games changed in Lessons #1196 (labels at 11px on phones). Computed over the edited caller.
 # 26 Dec 2026. Both references now use Site f293c957, the merge of Site #1064, which holds the Play records for the three lesson-side games in this change and the two data-file rows for Lessons #1200. Computed over the edited caller.
-    "lessons": "3e113f093d1c3468008fcd3c5ef38a9bc9b1e332cca70b9427f8a55b40ae8823",
+    "lessons": "94b7f470084c9491832650730b9afb14dc2d3de8ac7fd40d05d7f2f6051bdad3",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
@@ -4778,7 +4781,8 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # Re-cut 2026-11-01 (Merge Letters A1-A6, LD28 standing step): the Apps repository moves its own publisher pin cfc92e84 -> e25aa76a,
 # the squash merge of Site #533. Digest derived with sha256 over the edited file, never transcribed.
 # Re-cut 2026-11-14: the Apps repository moves its own publisher pin e25aa76a -> 2f12d3cf, the merge of Site #642. Digest derived with sha256 over the edited file, never transcribed.
-    "apps": "06fd6cc65bec0c2522f9ba96e484d9f88b34dc2b70f26d274640576b72e8fb80"
+# Re-cut 2026-12-26: the caller file on Apps main (also at c7bf04fd, Apps #276, which the Site builds from). Digest derived with sha256 over that file.
+    "apps": "3853eaeb485a88eb7f664f48a09a13c4a47b61fb5465f2033d4f1849a0f8d2fe"
 }
 PUBLICATION_GATE_WORKFLOW_PATH = ".github/workflows/mbm-cross-estate-unification.yml"
 
@@ -5158,6 +5162,9 @@ SCHEME_SOURCE_EXACT_SHA256 = {
 # whose new bytes are the rename map applied to their previous bytes (with M1's digest re-pins), each admitted by its exact
 # reviewed digest -- the same rule as SCHEME_SOURCE_EXACT_SHA256, no folder, no pattern. Generated from the new digests
 # of those files; the proof that each reproduces is in the readback. Any other byte in any of them reds as before.
+# 26 Dec 2026, pupil voice folder rename: two rows re-pinned in place, _glv3/PROTECTED_TREES.json and
+# quality/LUNDY_HUMANITIES_SPECIMEN_MANIFEST.json. Their new bytes are the 27 new pairs of the rename map applied to
+# their previous bytes; the first also takes the size and digests of the one moved page whose bytes change.
 M1_RENAME_EXACT_SHA256 = {
     ".github/workflows/arts-award-legacy-reader.yml": "7a913da583eb3af9ade0a5f0e434611f911da34c45f093a0169794ad1c9a6a7a",
     ".github/workflows/arts-award-reader.yml": "73fba96fa95fe427f490594011231376fe4df8b9cdb842721930cb4dffdc114e",
@@ -5172,7 +5179,7 @@ M1_RENAME_EXACT_SHA256 = {
     "_glv3/COUNT_RECONCILIATION.json": "db359403e422d260bde5ad4800f31238ef72ef692de226dde937fc5c04b668ea",
     "_glv3/GATES_STATIC.json": "3dbfcc8a6b3ee1584e40151b7092b6562f5e52d5129ba43eb57195167e3b502f",
     "_glv3/INPUT_INTEGRITY.json": "9356996b209ea80db820a892afc2babf4499fa52f4dd2794439661306abe3020",
-    "_glv3/PROTECTED_TREES.json": "88b091c791c5de41df74cb1176fff94a8508b83428ecfa00d7a1e9ffcdc05fef",
+    "_glv3/PROTECTED_TREES.json": "c8430cd273ab4efb8904a3305bbb130ba5cfcf62aae2b2497b41929e8cc08155",
     "_glv3/run_manifest.json": "f56b52d992d6fd0ade237e4758e930512e741f7041dabc0cf33475f7e0d47fed",
     "_sownb/feb/tools/g18_content_floor.py": "7ba0fa91a6462a3603387bff57023ddb813e75f5fda0cb995c04b702776e3718",
     "_sownb/feb/tools/g18_measurement.py": "37d79bb3d0b3fab60abaca58b1da099b867cfe08f1f70b22a50a469d2c5758f5",
@@ -5187,7 +5194,7 @@ M1_RENAME_EXACT_SHA256 = {
     "grow-anim/inject.py": "9e4713ce537b37692593e5c9a185e8a5f17f24e45782a768b1e39bbe6e256b0c",
     "grow-anim/wire_lessons.py": "f047f8e88fad8b22219a8bd005a1aa19c3d43bb835abf0dcd76d605669845720",
     "quality/LESSON_AUDIT_SCHEMA.json": "e8488124a719d0f8aa535fdfbbfbc1cb1b7ff2ace86d83090bb9494da2816406",
-    "quality/LUNDY_HUMANITIES_SPECIMEN_MANIFEST.json": "9e4576581922d9a1673657175eb13a4089de73b369a194ec6466a35548c04b3a",
+    "quality/LUNDY_HUMANITIES_SPECIMEN_MANIFEST.json": "f16889d9c53a4a921a7c99cdc8ef37e4ae4f993e380d5a2e876825dfb81cc5fb",
     "quality/QUALIFICATION_CLAIMS_REGISTRY.json": "94e863e707b5b0c1b434a6dd4d19f9a37738bc6ae6770ae6eda96e46c566e1f0",
     "review/estate-exec/validate_estate_exec.py": "7024b5dce23969ef3b809fefbedd8bfa2eb75ad3ec3614a9ab5939d59d4a4599",
     "tools/artsaward/BRONZE_ACTIVITY_TARGETS.json": "7b9b2d2ecb2a686db77d190ed18fe4cd6a7772ea2f6fe84c8a6cb4a831c665c3",
@@ -5206,7 +5213,7 @@ M1_RENAME_EXACT_SHA256 = {
     "tools/build_resources/admit_sx3_release.py": "2d7c7309e81b1f7bddc82c03d5720116e2eac23a49626716d11b660f98e01515",
     "tools/build_resources/admit_w8a_chassis.py": "69ec305cb48ff64f232be7ee67dbd9bef8be789271d22a8b0e78bd97805d7c2c",
     "tools/build_resources/author_w8a_chassis.py": "88a3cefc8e7a6930d65afbe22d818008c9838347681622e7fe16c381e410acf4",
-    "tools/build_staff_pack.py": "2e7d2063e10018004aad5c4439584377ef8316d5c48ba52d8280cf9c6a0d1cae",
+    "tools/build_staff_pack.py": "4bff7fb1ae6f4bb75d74d8a793f4ae9cc3b8df7439b3470a591d3515d8abf535",
     "tools/catalogue/PUBLICATION_ARCHIVE.json": "54f917e15f56f3988fed321e5696bc61ecaa234123599e539abf3863f909a729",
     "tools/catalogue/prepare_dy4_bind.py": "1dc4bccf7d53f042beaa6d42af638e25a6a17e121c309660ae1b1afcc19e273d",
     "tools/catalogue/test_build_catalogue_merge.py": "a059308af1159a27fcd66c88b3fd164122d918f82b3eb63ae22402ba9a5f7285",
@@ -5601,7 +5608,7 @@ FENCE_PATH = "_sx3/FENCE.json"
 # its digest (a map whose bytes differ is refused, never read) and admits nothing by itself. A
 # repository without the file (the Apps copy of this gate) has no moves to resolve.
 RENAME_MAP_PATH = "tools/catalogue/M1_RENAME_MAP.json"
-RENAME_MAP_SHA256 = "0ec1e242787a35569a90076b9c9a41ba8a05ddfde10c74f04f1342fa4e8ce313"
+RENAME_MAP_SHA256 = "1d621ade136dd0ba76b06c61ab12cf6e114bf1e4534863779141e7300a048697"
 
 
 def rename_map(root: Path) -> dict[str, str]:
