@@ -103,7 +103,7 @@ MANIFEST_PINS = {
     # Ruled onto the pin 2026-08-12 (Ruling 3): the deck install is a
     # resources.json edit, and the blanket rule forbade it the same way it
     # once forbade studio adds. Same pattern, same tool, same commit rule.
-    "resources.json": "f952bf483b01716f638c69e0f73d757f51b1dda61b34e4914ad35ed87d42ef57"
+    "resources.json": "0a271d87f02c465de5f7eea4df5889bb8291153766336d62134ab576d8161c30"
 }
 PIN_COMMAND = "python3 tools/pin_manifests.py   (from either checkout — it writes both gate copies or neither)"
 
@@ -202,7 +202,7 @@ CATALOGUE_PINS = {
         "_sownb/TERM_DATES.md": "de70a1f03dc0bcfb759524a14c0997f7ffc775d1208cba6f0035ba7c67df9c51",
         "tools/mytools/spring-links.test.js": "37a7a3acce0690bbb74a226ff316a38be4cdbff79380c1010263aa39b25ff0a1",
         "tools/mytools/spring-term.test.js": "c307a3cd36fd4e10b3b970a60cdd772d5b316e5116a75aabd97af1193cfaa603",
-        "_sownb/CALENDAR_SPINE.json": "1070cfc0754ef6b895b5b5f6f453aad12d72bb5e4a8c72d026d110f94607d142",
+        "_sownb/CALENDAR_SPINE.json": "610aeb1a1cd34858c216a5aaf7c899d06b0099f6e9a30cac226a2b86748b7ee6",
         "_sx3/SX3_PASSES_LEDGER.md": "7f81038f4c08bfaa0601b7d9354bfa77200dd39bf627120d2df4450ab42a2fd1",
         "tools/sx3/pre_ci_catalogue_sweep.sh": "9848b9e4e9ccab0bd8225d26d7ffa4683c59c249bff688f33c5d665671d9f818",
         "assets/catalogue/display-titles.json": "0f77669c125544bebf8b7198248a0f4af5f39f1cf0259d583ac919676cd8e1cf",
@@ -228,7 +228,7 @@ CATALOGUE_PINS = {
         "tools/sw2/check_tokens_inert.cjs": "cd63563cf34ed8b7067c8d2f7c27fb173abd0371a838d5df413eaf57fa0e772d",
         # RECONCILE 2026-11-24 (ruling thread 24 Nov): lesson-order.json rebuilt by tools/catalogue/build_lesson_order.py; five
         # stale sourceSha256 values left by b072c487 (#854) now equal their pages. Digest taken from the rebuilt file, never typed.
-        "assets/catalogue/lesson-order.json": "da440e856123c26d04e58b5943e06648ab82c71660b107e94246775f46416702",
+        "assets/catalogue/lesson-order.json": "b0000694e69322edd9aaf9c42c6e14b1a2f2072654db5910021a3ddc48f5229a",
         "tools/catalogue/build_lesson_order.py": "67358d5f5852f2085e3fda5baaa53328ddb176fe0bc7545b161172b79049ed14",
         "tools/ux2/hub_gates.mjs": "09c745010d98d88b3decc64cc28110387308662acde1feb136ec8a1854234a0d",
         "index.html": "b211e88512d4774e2f593af47f0d3c25a9e3c9222372b9536d235968b7091c85",
@@ -252,7 +252,7 @@ CATALOGUE_PINS = {
         "assets/catalogue/lesson-navigation.js": "42e579bbef3940c24ca4360319290820305a777330b8bff79152b2cb6aa077e3",
         "assets/catalogue/science-shelf.css": "b2b1eb328662d841add139ccfff107f985f17373f1ee82b8762475663097ab60",
         "assets/catalogue/science-shelf.js": "a59fe0c988a5de7d614afc6a36d7dacf14c6e3fa92c732740442e4914d00f356",
-        "assets/catalogue/terms-and-styles.json": "fbea73d3a0d4adaf4843cf6a6fb27152e752c9c06b45b5b8cd27f4d2dd40ec10",
+        "assets/catalogue/terms-and-styles.json": "b6a78dce43ed4637a5721b2c3b29c449ad365286456e241473945de6da0fa395",
         "assets/catalogue/science-shelf.json": "6bfcac8579a72f8413e158b49460a8b853f284b8dc64bd4da4442c37e92edadf",
         "assets/catalogue/humanities-shelf.json": "a36ed2f937a9371bc7728924858e2854fedcdd17b3d8bdbc7647e2ec68ea229c",
         "tools/catalogue/build_catalogue.py": "249e82b795e0fa5f1eaeb7afd00883a963d63742b50b783fa88f808737ab230d",
@@ -335,7 +335,7 @@ CATALOGUE_PINS = {
         "Science/Grow/W8-W13_2026-27/SCI_G_W9_Turn_Earth_explain_the_sky_Classic.html": "178c695fe2dc166a80abfd26e41174e28ecfa39d4700db0870d7ee27bbffd6e8",
         "Science/Build/W8-W13_2026-27/SCI_B_W12_Give_a_rock_a_job_Classic.html": "509f38056bd09e903c70b0426ac55ab7ff73f7da10261a97eec11d49d7b27d1c",
         ".github/workflows/glv3-verify.yml": "fb7b79a8e5e0eb8b0834e7a6b0d3a11f332d7f85f1d1185e866c488947fe42a9",
-        "_glv3/tools/verify_change_boundary.py": "3656b603dab9e6767e18ec0065ef8772bfca0861280018955469d8d86f4ec909",
+        "_glv3/tools/verify_change_boundary.py": "de27fd781ac7725d7e094150142dec1a442c4a15fcaf71758f758378f31caf95",
         "_glv3/tools/browser_verify.mjs": "737ad30f297e061407161743f017614179cc6c56f1c9a3904bbe7c98df38c888",
         "_glv3/tools/chip_gate.mjs": "6e5d07c0c4a4855442c09c4c6ae259acfbbe123c8bbb9e643eb21c980c562a67",
         "_glv3/tools/catalogue_membership.mjs": "4d7ab03e23ee0d3c3fc934f4f0a901afc61169754db099f4f5c24dd9cce058ec",
@@ -349,7 +349,7 @@ CATALOGUE_PINS = {
         "tools/humanities_resources/resource.js": "ad40afed95490bfcce92dc062da46e1b27bcb96bdc80e37eabdfe02bf6ffc446",
         "tools/humanities_resources/RETIRED.json": "395c4f6151b8c471e6bac8cebab062d69a0c14dc00dac3179a3e763d684f603c",
         "tools/humanities_resources/check_print_content.py": "a0b4f78bfb8198485e1197403ad863b6f5718127802a3f16880885c79d5d3497",
-        "tools/catalogue/TERM_AND_STYLE_EVIDENCE.json": "5acb8a8930b3f2e9cfab92d7400259cc62e69b809d8599099515148561e21318",
+        "tools/catalogue/TERM_AND_STYLE_EVIDENCE.json": "db95e1bb80ce6db378dd4a6f99f7b2f8601f040970a7df5b978d309c4838420d",
         "tools/catalogue/TERM_REVIEW.json": "183145c016b8b6ee72c4b5a5cfb981de7614e9fb36de5fd293a65861efb6a16f",
         "tools/catalogue/SCIENCE_WEEK_BINDINGS.json": "9fa98ad78b0bd3c3f3ee15f88a7b2fd40eea810e6c9fb65ee93b3c5192888071",
         "primary/year5/science/autumn/forces/Lesson8_ExploreGravity.html": "20047720bf1d309055abdf232d341b6fd99b833631efa0bcbfb3dabed9671196",
@@ -4193,16 +4193,16 @@ CATALOGUE_PINS = {
         "Art/Build/Scheme_of_Work.html": "9958fe4ca3b31c24298e5b61a80a4cb2896cfbe070ba5578d487fd948921cb4f",
         "Art/Build/Spring1_Printable_Weekly_Evidence_Pack.html": "cb97532b4295e31d5db1c590029e63bcea0f0d46207170d663f51f434e417a42",
         "Art/Build/Spring1_Scheme_of_Work.html": "9cd799f38afe19cbd5aa2e297102e09e7c3d31948bb9055f2ca5bd78db0106ef",
-        "Art/Build/Spring2_2026-27/START_HERE.html": "b081301512603e06386d9803e5e3f3ca25b76eb8b7419445197b8ce3b4768a70",
-        "Art/Grow/Printable_GROW_Evidence_Lundy_and_LAUNCH_Pack.html": "bbf99d4b788ea2e2a2455de4e95d2976da16e6c6d028f1ef7e76a1f4675cb56c",
-        "Art/Grow/START_HERE.html": "960262591476a95244c413985c295f2a278f54fdbff895e1de8d742468b95a9b",
+        "Art/Build/Spring2_2026-27/START_HERE.html": "935f644332026f6f94aaa7180ac3be86a64242f00bb1e759cd8495e29f60c3e9",
+        "Art/Grow/Printable_GROW_Evidence_Pupil_Voice_Loop_and_LAUNCH_Pack.html": "bbf99d4b788ea2e2a2455de4e95d2976da16e6c6d028f1ef7e76a1f4675cb56c",
+        "Art/Grow/START_HERE.html": "3a275e19220d9d6ffb674fbbd154d5e39f2fda9400467a9d5ad936fec21efc0d",
         "Art/Grow/Scheme_of_Work.html": "cb1d6f9e8895041fc366815304c654e587eb5861c0d09bb8f7d7b8e3c0fdb14d",
-        "Art/Grow/Spring2_2026-27/START_HERE.html": "010f6224b5c6e29f490e0d1a71958901e2c5190f46be3d16635e734a05c2f6ba",
+        "Art/Grow/Spring2_2026-27/START_HERE.html": "36503abf041582a77732eb43707700dbd525988919c66668febfae4c724bf256",
         "Art/House_Standard_and_Safety.html": "997e375b9fdae4e793a2fc5b024580dd32110c70f573c89342b9839ee210c43b",
-        "Art/Launch/Printable_LAUNCH_Evidence_and_Lundy_Pack.html": "1c96a35ec2448eb17e5102709f19278cfdede33f87bc6650719e53e3063bc11e",
-        "Art/Launch/START_HERE.html": "0fdc1f3366c833c05facbd992b45f3cfce61d6ab7a6399da2f702b8349cebed9",
+        "Art/Launch/Printable_LAUNCH_Evidence_and_Pupil_Voice_Loop_Pack.html": "1c96a35ec2448eb17e5102709f19278cfdede33f87bc6650719e53e3063bc11e",
+        "Art/Launch/START_HERE.html": "ab7bb8ce11c9fee8fdb2f370969d748de2edf31ec14792a4220b2289f938cd85",
         "Art/Launch/Scheme_of_Work.html": "5ca9c1841b2df22a37b26d1b84ed909b61ba1883f0327cd30503eac8d17d7022",
-        "Art/Launch/Spring2_2026-27/START_HERE.html": "872d39ffb9842e3dee01b40b249ec2333dc3db9a25f1bdbb996c0ce2ae8efe48",
+        "Art/Launch/Spring2_2026-27/START_HERE.html": "29d3ec3c9bd1a2a9bfc17bea9698a9675156a58b4994419be14ae96804122ead",
         "BUILD_ASDAN/BUILD_ASDAN_Hub.html": "b66fdfe7a8718c81cdafd7322a519b7ca9d41aee65fe50f90c70c01be46f93a6",
         "BUILD_ASDAN/Careers/START_HERE.html": "32655071d2e3578b1e37d30240c741d905fdb22555e3495c4bd6b073ab787c90",
         "BUILD_ASDAN/Community_Project/START_HERE.html": "b67a7c5f2fcc81256826e69449d94f5e00fd3809e2d924a9a8ac91c6defba3fc",
@@ -4255,7 +4255,7 @@ CATALOGUE_PINS = {
         "docs/HC1_HEALTH_2026-09-06.md": "3d793b0126801f4777473e2e045014f6c868b6ac00c7e3feb8505cf4d2bf897d",
         "docs/HC3_GLITCH_HANDOFF_2026-09-06.md": "322ffdbfa3f454c20dfac1658dd54508db89ccd3ba1ffd8df084068a62e2e294",
         "docs/HC3_HEALTH_2026-09-06.md": "ef2246d5c8b84c86a0538b032a864f32ffb461b5029393b0964497e505a566de",
-        "tools/catalogue/M1_RENAME_MAP.json": "d02e61b63979c9af9ff52f343b8469fa38f9a65db6654f63484f922b7dabe8c6",
+        "tools/catalogue/M1_RENAME_MAP.json": "62e8c09fbdce41e56e86ac264a5d8041c0e87b84ed3e2e737df00c6dd2493122",
         "tools/hum/restamp_cover_routes.py": "5ddcb002e18eadce9005f46a3bb535f4f16edec257397809f2de71e3c1d694cd",
         "tools/humanities_resources/README.md": "9a48a821bdbc9b06dd5587e2406ddd57bd60a529adbb58c1ac8d10ddc0796f42",
         # r1262 (ruling 21 Dec 2026): the served lesson source records, their text run through the public
@@ -4489,13 +4489,24 @@ CATALOGUE_PINS = {
         "tools/verify_device_wipe.mjs": "e3e23f7d1ce183ba4bc003b427675944e2c7910ee9f5f0b43afb1718c34d4e04",
         # Saved and recent lessons follow a renamed page (27 Dec 2026): the list and the tool that builds it
         # from the rename map. Rebuild and re-pin the list whenever the map gains pairs.
-        "assets/catalogue/moved-lessons.json": "f592e5e9264b825d4e2c1a7925d658b27016ceb96195d8bfb29b5e636b1ec7fd",
+        "assets/catalogue/moved-lessons.json": "779c7215127ba61697c1f850c4b6e809a407c48e96e4b4f33357c110d5a58e1f",
         "tools/catalogue/build_moved_lessons.py": "2230fc486d1475168ca396a5b29ee822c826db60d5ad8ec2e768b2fd7ea2b19a",
         # BUILD Life Skills folder rename (27 Dec 2026): pages whose links and file fields follow a sibling's new
         # file name; digests taken from the files, never typed.
         "BUILD_Estate_v3/BUILD_Life_Skills/BUILD_SAME_DAY_EVIDENCE_WINDOW.html": "fc279f5e9690a57bccf23497250e79bcdffdc064ab0e936fffec9333c490dcf1",
         "BUILD_Estate_v3/BUILD_Life_Skills/index.html": "cf30483571da6969f0b6d2dedf68682b7f4a4ec652188c9668ceca01076fc156",
         "BUILD_Estate_v3/BUILD_Life_Skills/manifest-v3.json": "0183ff279b2c8ac5ace25aa9f5c4663c62c7e11b06147e9823b570103581798d",
+        # Art page rename (27 Dec 2026): files that open a renamed Art page by name, and their checksum lists;
+        # digests taken from the files, never typed.
+        "Art/Build/Spring2_2026-27/BUILD_ART_SPRING2_SAME_DAY_EVIDENCE_WINDOW.html": "55ed854f57fe6f792388f93f4514621f7ffc3dbabfd308042d4d2b0b702656b5",
+        "Art/Build/Spring2_2026-27/SHA256SUMS.txt": "d46fd81d18f6ee8b88ec7dbadd203eb1690599ae8bb8d1c6d7851b3f8dde7d04",
+        "Art/Build/Spring2_2026-27/manifest-v3.json": "7a9ced53b0081143dc81e51ee4d5102d7de6384e15edff34cb2f5b283d77b92a",
+        "Art/Grow/Spring2_2026-27/GROW_ART_SPRING2_SAME_DAY_EVIDENCE_WINDOW.html": "c449023ed40757edc5557b0f5da9e08811984dc5196afab11f7ff0f9cb5e0268",
+        "Art/Grow/Spring2_2026-27/SHA256SUMS.txt": "830148a4bb99cc9b16ff20101d2e78ed406868f1d94a13d2784d5eec15cb447b",
+        "Art/Grow/Spring2_2026-27/manifest-v3.json": "f285ca0d8c540be2e75ce81db51b9695800df8380059719913ccc4e9a005d9a3",
+        "Art/Launch/Spring2_2026-27/LAUNCH_ART_SPRING2_SAME_DAY_EVIDENCE_WINDOW.html": "57fe8260b5b65652fc87303535a5cc9a25ceedfad30460f6664464a51bdcda11",
+        "Art/Launch/Spring2_2026-27/SHA256SUMS.txt": "3159bef5c6f76e1ede1a249be0f49b29fc8ae2c172c9119f5b0c08b5e825875c",
+        "Art/Launch/Spring2_2026-27/manifest-v3.json": "17aa965f1ddc0f17ef8b26733d2ea175b00eda870133459c9fdf96e7cdb018a7",
     }
 }
 # END REVIEWED CATALOGUE PINS
@@ -4512,7 +4523,8 @@ CATALOGUE_ORIGINAL_ROWS = 752
 # Re-cut 27 Dec 2026 (ruling thread, names in web addresses): the same 752 rows with the file path of the 50 moved GROW and LAUNCH Life Skills rows following the rename map; no title, id or order changed. Previous digest be4de285.
 # Re-cut 27 Dec 2026 (ruling thread, names in web addresses): the same 752 rows with the file path of the 17 moved rows of the older Life Skills folder group following the rename map; no title, id or order changed. Previous digest 57a57351.
 # Re-cut 27 Dec 2026 (ruling thread, names in web addresses): the same 752 rows with the file path of the 32 moved BUILD Life Skills rows following the rename map; no title, id or order changed. Previous digest c8a61ef6.
-CATALOGUE_ORIGINAL_ROWS_SHA256 = "9d61cb42eae29072e80257214e6b4205ba4e07c6520bb99fe6cffbe2a401464f"
+# Re-cut 27 Dec 2026 (ruling thread, names in web addresses): the same 752 rows with the file path of the 2 moved Art rows following the rename map; no title, id or order changed. Previous digest 9d61cb42.
+CATALOGUE_ORIGINAL_ROWS_SHA256 = "cc8ad1f89fc40dbaaa84cc93b68e80708eb0cdfca88cec2613c2864642f7dc97"
 # The appended rows are the 49 reviewed hub rows followed, since UX2 D3
 # (2026-09-08), by the companion-pack entries DERIVED from
 # data/companion-packs.json by tools/ux2/companion_catalogue.py. The count and
@@ -5271,7 +5283,7 @@ M1_RENAME_EXACT_SHA256 = {
     "_glv3/COUNT_RECONCILIATION.json": "a8b02a98b9c557474b19133177c2d03ddde94557289dec346ea15fef87f033f5",
     "_glv3/GATES_STATIC.json": "a76c1bf3da7bde52805dd68cdde71766e852d77aefc038881660329f64f0f979",
     "_glv3/INPUT_INTEGRITY.json": "9356996b209ea80db820a892afc2babf4499fa52f4dd2794439661306abe3020",
-    "_glv3/PROTECTED_TREES.json": "651b7422f0d2143843f704c8b55c0231b761b11d5bf90aba1aa53e0e3c602ee9",
+    "_glv3/PROTECTED_TREES.json": "deaceb3c5311d12ce17036fddb689316e524d94bbf84cc849f133ec5b0b01dc0",
     "_glv3/run_manifest.json": "9962a0c486ecca6f158e095299a76a00f33d5de99f54c21c35779479f30160f1",
     "_sownb/feb/tools/g18_content_floor.py": "7ba0fa91a6462a3603387bff57023ddb813e75f5fda0cb995c04b702776e3718",
     "_sownb/feb/tools/g18_measurement.py": "37d79bb3d0b3fab60abaca58b1da099b867cfe08f1f70b22a50a469d2c5758f5",
@@ -5421,7 +5433,7 @@ WA3_EXACT_SHA256 = {
 # 21 Dec 2026 (ruling thread, re-check item 1): re-pinned after the one line of the retired Autumn 1 cover pack was
 # removed; no other URL changed (build_sitemap.py --check already differed on main before this change).
 SITEMAP_LINKS_EXACT_SHA256 = {
-    "sitemap.xml": "91c931a083251379f0a80c5d3debac25f056fe95b3d831e4be01c016a1621936",
+    "sitemap.xml": "736756745ac53ce973104279f234d98a7753d27ae39f427c4bde478ec1447865",
     "tools/catalogue/build_sitemap.py": "9ec82b2dac4cef9b1e2ad46cb3c2ead04258865d1671c44be018ee78b0b2e198"
 }
 
@@ -5700,7 +5712,7 @@ FENCE_PATH = "_sx3/FENCE.json"
 # its digest (a map whose bytes differ is refused, never read) and admits nothing by itself. A
 # repository without the file (the Apps copy of this gate) has no moves to resolve.
 RENAME_MAP_PATH = "tools/catalogue/M1_RENAME_MAP.json"
-RENAME_MAP_SHA256 = "d02e61b63979c9af9ff52f343b8469fa38f9a65db6654f63484f922b7dabe8c6"
+RENAME_MAP_SHA256 = "62e8c09fbdce41e56e86ac264a5d8041c0e87b84ed3e2e737df00c6dd2493122"
 
 
 def rename_map(root: Path) -> dict[str, str]:
