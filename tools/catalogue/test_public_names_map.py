@@ -15,8 +15,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from pin_catalogue_contract import ORIGINAL_ROW_COUNT, ORIGINAL_ROWS_SHA256, SHELF_ROWS, row_digest, without_tags  # noqa: E402
 import apply_public_names as apply  # noqa: E402
 
-BASE = "3b52716a2414507df30d960c820aa6e92c20045b"
-BASE_ORIGINAL_ROWS_SHA256 = "9d61cb42eae29072e80257214e6b4205ba4e07c6520bb99fe6cffbe2a401464f"
+BASE = "d23154b158430ee01ced027c81e65055dcd83224"
+BASE_ORIGINAL_ROWS_SHA256 = "cc8ad1f89fc40dbaaa84cc93b68e80708eb0cdfca88cec2613c2864642f7dc97"
 PUBLIC_FILES = ("resources.json", "assets/catalogue/old-ids.json", "assets/catalogue/display-titles.json", "assets/catalogue/pack-notes.json")
 
 
@@ -33,7 +33,7 @@ def main() -> int:
 
 
 def verify(baseline: bytes) -> int:
-    if hashlib.sha256(baseline).hexdigest() != "f952bf483b01716f638c69e0f73d757f51b1dda61b34e4914ad35ed87d42ef57":
+    if hashlib.sha256(baseline).hexdigest() != "0a271d87f02c465de5f7eea4df5889bb8291153766336d62134ab576d8161c30":
         fail("the pinned pre-rename catalogue bytes differ")
     old = json.loads(baseline.decode("utf-8"))
     new = json.loads((ROOT / "resources.json").read_text("utf-8"))

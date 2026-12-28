@@ -59,3 +59,9 @@ jobs:
       - name: Exercise setup exports against a simulated Drive
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node tools/mytools/setup-pack.test.js
+      - name: Check catch-up sheet links and protect saved records in both tools
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node tools/mytools/catchup-sheets.test.js
+      - name: Check adapted Spring 2 packs and Spring 1 printing on phone and laptop
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node tools/mytools/spring2-packs.test.js

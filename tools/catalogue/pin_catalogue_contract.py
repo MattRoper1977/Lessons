@@ -20,7 +20,8 @@ ORIGINAL_ROW_COUNT = 752   # ruling qp-2 (A-wide, os-4, 11 Oct 2026): 734 + the 
 # Re-cut 27 Dec 2026 (ruling thread, names in web addresses): the same 752 rows with the file path of the 50 moved GROW and LAUNCH Life Skills rows following the rename map; no title, id or order changed. Previous digest be4de285.
 # Re-cut 27 Dec 2026 (ruling thread, names in web addresses): the same 752 rows with the file path of the 17 moved rows of the older Life Skills folder group following the rename map; no title, id or order changed. Previous digest 57a57351.
 # Re-cut 27 Dec 2026 (ruling thread, names in web addresses): the same 752 rows with the file path of the 32 moved BUILD Life Skills rows following the rename map; no title, id or order changed. Previous digest c8a61ef6.
-ORIGINAL_ROWS_SHA256 = "2665f0f7d0dac34c261123093171a174f9de2b82918f9f730ca1e521ba06c0f9"  # M1 (vr, vt, vt add.1, vu): re-cut below for the same 755 rows with the folder paths renamed and the archive downloads re-pinned; every difference is the rename map (790209ca before)  # Re-cut 2026-11-08 (ruling thread, label rule): the same 755 rows with the place word removed from subject, family, title and desc values; no row added, removed or reordered.
+# Re-cut 27 Dec 2026 (ruling thread, names in web addresses): the same 752 rows with the file path of the 2 moved Art rows following the rename map; no title, id or order changed. Previous digest 9d61cb42.
+ORIGINAL_ROWS_SHA256 = "2ae9aba3d07bc6f76a5507a9ec7dcdbf92792d3f266a15cdadbe16e3fe4c05f0"  # M1 (vr, vt, vt add.1, vu): re-cut below for the same 755 rows with the folder paths renamed and the archive downloads re-pinned; every difference is the rename map (790209ca before)  # Re-cut 2026-11-08 (ruling thread, label rule): the same 755 rows with the place word removed from subject, family, title and desc values; no row added, removed or reordered.
 SHELF_ROWS = [{'subject': 'Science',
   'title': 'Science · browse by pathway, term and teaching version',
   'file': 'Science/index.html',
@@ -2793,6 +2794,19 @@ REVIEWED_PATHS += (
     'BUILD_Estate_v3/BUILD_Life_Skills/BUILD_SAME_DAY_EVIDENCE_WINDOW.html',
     'BUILD_Estate_v3/BUILD_Life_Skills/index.html',
     'BUILD_Estate_v3/BUILD_Life_Skills/manifest-v3.json',
+)
+
+# Art page rename (27 Dec 2026): files that open a renamed Art page by name, and their checksum lists.
+REVIEWED_PATHS += (
+    'Art/Build/Spring2_2026-27/BUILD_ART_SPRING2_SAME_DAY_EVIDENCE_WINDOW.html',
+    'Art/Build/Spring2_2026-27/SHA256SUMS.txt',
+    'Art/Build/Spring2_2026-27/manifest-v3.json',
+    'Art/Grow/Spring2_2026-27/GROW_ART_SPRING2_SAME_DAY_EVIDENCE_WINDOW.html',
+    'Art/Grow/Spring2_2026-27/SHA256SUMS.txt',
+    'Art/Grow/Spring2_2026-27/manifest-v3.json',
+    'Art/Launch/Spring2_2026-27/LAUNCH_ART_SPRING2_SAME_DAY_EVIDENCE_WINDOW.html',
+    'Art/Launch/Spring2_2026-27/SHA256SUMS.txt',
+    'Art/Launch/Spring2_2026-27/manifest-v3.json',
 )
 
 
@@ -6271,12 +6285,12 @@ REVIEWED_PATHS += (
     'Art/Build/Spring1_Printable_Weekly_Evidence_Pack.html',
     'Art/Build/Spring1_Scheme_of_Work.html',
     'Art/Build/Spring2_2026-27/START_HERE.html',
-    'Art/Grow/Printable_GROW_Evidence_Lundy_and_LAUNCH_Pack.html',
+    'Art/Grow/Printable_GROW_Evidence_Pupil_Voice_Loop_and_LAUNCH_Pack.html',
     'Art/Grow/START_HERE.html',
     'Art/Grow/Scheme_of_Work.html',
     'Art/Grow/Spring2_2026-27/START_HERE.html',
     'Art/House_Standard_and_Safety.html',
-    'Art/Launch/Printable_LAUNCH_Evidence_and_Lundy_Pack.html',
+    'Art/Launch/Printable_LAUNCH_Evidence_and_Pupil_Voice_Loop_Pack.html',
     'Art/Launch/START_HERE.html',
     'Art/Launch/Scheme_of_Work.html',
     'Art/Launch/Spring2_2026-27/START_HERE.html',
