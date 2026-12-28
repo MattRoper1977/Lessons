@@ -5460,7 +5460,7 @@ CLASSROOM_CONTRACT_SHA256 = {
     "tools/mytools/offline-companions.test.js": "2e4051aa6e85cbdb2512f6b22761e8c2a1a77147ae4dee2f23427da52121c83d",
     "tools/mytools/setup-pack.test.js": "c72c54d0838e0c70a24b3ea38d9cc0bf53f2db8f0edc8553cf49b05ed1845ae5",
     "tools/mytools/sync-terms.test.js": "b8692e5b9b1a878e07d08a0586d9134baa7a2a8a1dd81996a9d2527e66bc7c70",
-    ".github/workflows/classroom-term-checks.yml": "b6ec722e8f8baab5fd59a09c21bbc9a17d443b97b46cbe5540ad4c0b15d5d64b",
+    ".github/workflows/classroom-term-checks.yml": "744beaacf7d2945e3f6550e2abd19ea30c3cfc9644a4036b3d9da8caa834506b",
     "tools/mytools/class-groups-and-day.test.js": "9a41dd1c60774db6a2ccc383a87176dbce2bff2307da6f41e252f44f23cc3bff",
     "tools/mytools/task-code.test.js": "c8f6b1b582371d361a6c7378c9bd9648c2e231afa2822ae813450a0ade553798",
     "tools/mytools/voice.test.js": "086b4928eb7ee5cb813c5b4a4f978a99b5a93dcaf30f7bcc311e6ba05e5a836d"
