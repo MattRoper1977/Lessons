@@ -15,7 +15,7 @@
   "Missed_last_week.html": "addf9477509bb35cbccf220d68f4ebec0418594bd7147d8b34fcddcb19086211",
   "Practical_log.html": "c0158a029acdf23497d6ef77dae7e7339cb2c62c4295948cbf52d797cd18318b",
   "Pupil_overview.html": "43a323899ff3790f3455c5a084d0087420e4665dbeef94dbc070291bcc287563",
-  "Quick_capture.html": "703368f68331adce987b831627e40fe0277b67171d8dc6c4d215ecfb1b26be79",
+  "Quick_capture.html": "0c6c026c7afabb186d74b56283442f1bc9af2fbc08b0e377517b745f2b2add03",
   "Requests.html": "efb365952faf8a1e095bf02a0ceb4b3ce5249440e9e399af7df80519db6f46ef",
   "Retrieval_builder.html": "56a22a7d0a6b285091c62e5419cb123f96fa7714dcc56961a62121d5f921c592"
 };
