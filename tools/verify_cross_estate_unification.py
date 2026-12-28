@@ -240,7 +240,7 @@ CATALOGUE_PINS = {
         # (public words on the hubs), first published by flight 98 (#984, d8467791) under Site #846; live-proof had been red on
         # every Lessons push since. Digest taken from the edited file, never typed.
         # Site #1068 changed the Lessons hub wording. Use the newly admitted bytes verified by the live run.
-        "tools/sw2/check_tokens_inert.cjs": "cd63563cf34ed8b7067c8d2f7c27fb173abd0371a838d5df413eaf57fa0e772d",
+        "tools/sw2/check_tokens_inert.cjs": "ef624c21cbb83a5cd5d23a1e83f832f15de4f1a8ff7527d851ba438570736861",
         # RECONCILE 2026-11-24 (ruling thread 24 Nov): lesson-order.json rebuilt by tools/catalogue/build_lesson_order.py; five
         # stale sourceSha256 values left by b072c487 (#854) now equal their pages. Digest taken from the rebuilt file, never typed.
         "assets/catalogue/lesson-order.json": "6062e1b3812a0f84197ae8dc0951ffcb37bd0086fbdb181136074410df694020",
@@ -4890,7 +4890,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # 27 Dec 2026. Both references now use Site 55a41fe6, the merge of Site #1085, which holds the page records and forwards for the renamed BUILD alternative Life Skills folder. Computed over the edited caller.
 # 27 Dec 2026. Both references now use Site 7d83c0ba, the merge of Site #1087, which holds the four science lab forwarding pages that keep a mission code. Computed over the edited caller.
 # Site #1086 (66619de5) supplies the reviewed publisher for Lessons #1212 and the five renamed Art pages.
-    "lessons": "a56a33be4d1642cbfcaf17917c0177f82b28f8566c2798060bd73b05c1148c70",
+    "lessons": "430c1e1ecfcf3a9cd31b4c74974249339612b12ad985531d4edf3de7f93ff23f",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
