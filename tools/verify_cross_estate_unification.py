@@ -228,7 +228,7 @@ CATALOGUE_PINS = {
         "tools/sw2/check_tokens_inert.cjs": "cd63563cf34ed8b7067c8d2f7c27fb173abd0371a838d5df413eaf57fa0e772d",
         # RECONCILE 2026-11-24 (ruling thread 24 Nov): lesson-order.json rebuilt by tools/catalogue/build_lesson_order.py; five
         # stale sourceSha256 values left by b072c487 (#854) now equal their pages. Digest taken from the rebuilt file, never typed.
-        "assets/catalogue/lesson-order.json": "b0000694e69322edd9aaf9c42c6e14b1a2f2072654db5910021a3ddc48f5229a",
+        "assets/catalogue/lesson-order.json": "44bcf813af02e46aa82c0bdb00dafe2ee2fed306ef39fa9f5024206aa0b1018a",
         "tools/catalogue/build_lesson_order.py": "67358d5f5852f2085e3fda5baaa53328ddb176fe0bc7545b161172b79049ed14",
         "tools/ux2/hub_gates.mjs": "d24a3551338a24073630792520e3ed1487d823c6394059268e23d48525b0d57c",
         "index.html": "b211e88512d4774e2f593af47f0d3c25a9e3c9222372b9536d235968b7091c85",
@@ -349,7 +349,7 @@ CATALOGUE_PINS = {
         "tools/humanities_resources/resource.js": "ad40afed95490bfcce92dc062da46e1b27bcb96bdc80e37eabdfe02bf6ffc446",
         "tools/humanities_resources/RETIRED.json": "395c4f6151b8c471e6bac8cebab062d69a0c14dc00dac3179a3e763d684f603c",
         "tools/humanities_resources/check_print_content.py": "a0b4f78bfb8198485e1197403ad863b6f5718127802a3f16880885c79d5d3497",
-        "tools/catalogue/TERM_AND_STYLE_EVIDENCE.json": "db95e1bb80ce6db378dd4a6f99f7b2f8601f040970a7df5b978d309c4838420d",
+        "tools/catalogue/TERM_AND_STYLE_EVIDENCE.json": "29f1fa1d9098bbec36adade00b894bdddcbdf31260997724495297cdc7cd5b25",
         "tools/catalogue/TERM_REVIEW.json": "183145c016b8b6ee72c4b5a5cfb981de7614e9fb36de5fd293a65861efb6a16f",
         "tools/catalogue/SCIENCE_WEEK_BINDINGS.json": "9fa98ad78b0bd3c3f3ee15f88a7b2fd40eea810e6c9fb65ee93b3c5192888071",
         "primary/year5/science/autumn/forces/Lesson8_ExploreGravity.html": "20047720bf1d309055abdf232d341b6fd99b833631efa0bcbfb3dabed9671196",
@@ -3752,11 +3752,11 @@ CATALOGUE_PINS = {
         "kits/class_tools/Class_record.html": "1a177cb26f569c3ae4718718ed1e5cad4570f961a1e7e46accccf2d46b906324",
         "kits/class_tools/How_to_use.html": "61238eb8ac5e9b5c19a92f7bdd54878a91d9e86ab61644f357f6a5dac358a4c1",
         # Frozen 24 Dec 2026 for the reviewed Spring Science evidence update. Match the standalone classroom set.
-        "kits/class_tools/My_tools.html": "9cccfb68e41fd3b648748a08aa22e8fce9f375c507bd9c7fed0c7eb9a06547ed",
+        "kits/class_tools/My_tools.html": "e62ccac324d056f4163b3a78bcef9946fc6e5441f534b3426dc02bebcaa28934",
         "kits/class_tools/Practical_log.html": "cc5b36c5c13b483890a59edcf2ff712500fbf022bf0b1d4f3e263ede3ff654d3",
         "kits/class_tools/Requests.html": "bc4e8307fcd7fe6b14258d12bec5b406de2032096be03a626c3f6bf12f6f8bf3",
         "kits/class_tools/Missed_last_week.html": "ac2e28476e9a02c519b2983c728ff70fbe776af70da56b3dc9bd9d47eea010b3",
-        "kits/class_tools/Quick_capture.html": "d2e82ee231d200db45a53f943b50bfd1afea3580edc36f3085902685fa7446dd",
+        "kits/class_tools/Quick_capture.html": "703368f68331adce987b831627e40fe0277b67171d8dc6c4d215ecfb1b26be79",
         "kits/class_tools/Lesson_extras.html": "4dc981ca2602188b4fbf81451fdb5050d48a84f1bff9594eefbab01bb9fc9e06",
         "kits/class_tools/Retrieval_builder.html": "caeb0771af9339b512217b4b07df32ec21a500c4e76b55d0f4f72c2df6e297c0",
         "kits/class_tools/Coverage_map.html": "02593f2a21cca71265ac57daa8fba2a48651eb000d544db44aa5373f7d174c3c",
@@ -3803,7 +3803,7 @@ CATALOGUE_PINS = {
         "kits/class_tools/Pupil_overview.html": "c00c35d3351e5897077c198e865ac607af3980ab9fdfac882dc3abb220e957c7",
         "kits/class_tools/term_pack_A2.json": "8187b250d42f2910ae3f482bc6b69a5179e1279ad7e1db3dc67c50c7e4f62c08",
         # Frozen 24 Dec 2026 for the reviewed Spring Science evidence update. Match the standalone classroom set.
-        "kits/class_tools/my_tools_sw.js": "7e9a98b3fae9059ab4dd230875156441c78f9d8eb59dcc603e1e0932bc0ba803",
+        "kits/class_tools/my_tools_sw.js": "e9bded3229f4f8c122b2fd24655237e08b133ad4f1966e97bb5db13612306f4b",
         "kits/class_tools/drive_oauth_callback.html": "9c65c4dcfdcf7f310de632f775ff5bfe7f98ce7f899a9207e1bb2d4a8555d782",
         "2 Physics 10/L2c_Ohms_Law_PhET_Take2 (1).html": "48e12e89b4377bae06c64543bc687068c9c9fab44aeb8df5ad5492237aa63098",
         "5_6 Local Choice/Rivers/L1b_Your_River_Your_Home.html": "0214768965079f1687ab605f90f41489223201cea3d79b5301ecf99f1641c573",
@@ -4875,7 +4875,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # 27 Dec 2026. Both references now use Site 55a41fe6, the merge of Site #1085, which holds the page records and forwards for the renamed BUILD alternative Life Skills folder. Computed over the edited caller.
 # 27 Dec 2026. Both references now use Site 7d83c0ba, the merge of Site #1087, which holds the four science lab forwarding pages that keep a mission code. Computed over the edited caller.
 # Site #1086 (66619de5) supplies the reviewed publisher for Lessons #1212 and the five renamed Art pages.
-    "lessons": "b27fcc0e5ed0e25603ae5cf3d8627ffabee773549a6ac1341518f71d6eddf49c",
+    "lessons": "ed033e3c53aa2ee2323f94be629534521c6408d8f4eb64e01c75563b6ce85456",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.

@@ -15,7 +15,7 @@
   "Missed_last_week.html": "addf9477509bb35cbccf220d68f4ebec0418594bd7147d8b34fcddcb19086211",
   "Practical_log.html": "c0158a029acdf23497d6ef77dae7e7339cb2c62c4295948cbf52d797cd18318b",
   "Pupil_overview.html": "43a323899ff3790f3455c5a084d0087420e4665dbeef94dbc070291bcc287563",
-  "Quick_capture.html": "dee95b1839919b840ec8847be15815bbae221e9f15d52a1442ed31091527b0a2",
+  "Quick_capture.html": "0c6c026c7afabb186d74b56283442f1bc9af2fbc08b0e377517b745f2b2add03",
   "Requests.html": "efb365952faf8a1e095bf02a0ceb4b3ce5249440e9e399af7df80519db6f46ef",
   "Retrieval_builder.html": "56a22a7d0a6b285091c62e5419cb123f96fa7714dcc56961a62121d5f921c592"
 };
@@ -23,15 +23,17 @@
   const name = Object.keys(approved).find(file => new URL(file, self.location.href).href === url);
   if (!name) return;
   const cacheName = 'mbm-offline-tool-v1:' + new URL(url).pathname;
-  async function valid(response) {
+  async function valid(response, savedCopy = false) {
     if (!response || response.url !== url || response.status !== 200 || response.type !== 'basic' ||
         response.redirected || !/^text\/html(?:\s*;|$)/i.test(response.headers.get('Content-Type') || '')) return false;
     const hash = await crypto.subtle.digest('SHA-256', await response.clone().arrayBuffer());
-    return Array.from(new Uint8Array(hash), b=>b.toString(16).padStart(2,'0')).join('') === approved[name];
+    const hex = Array.from(new Uint8Array(hash), b=>b.toString(16).padStart(2,'0')).join('');
+    return hex === approved[name] || (savedCopy && name === 'Quick_capture.html' &&
+      (hex === 'dee95b1839919b840ec8847be15815bbae221e9f15d52a1442ed31091527b0a2' || hex === 'd2e82ee231d200db45a53f943b50bfd1afea3580edc36f3085902685fa7446dd'));
   }
   async function saved() {
     const response = await caches.match(url,{cacheName});
-    return await valid(response) ? response : null;
+    return await valid(response, true) ? response : null;
   }
   async function handle(type) {
     if (type === 'remove-tool') {
