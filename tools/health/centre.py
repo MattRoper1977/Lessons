@@ -229,6 +229,18 @@ def inspect_pages(files, issues):
             "App pages": applications, "Inline app scripts": scripts}
 
 
+def catalogue_fingerprints(rows):
+    """Compare public resource definitions without copying titles, traffic or personal records."""
+    fingerprints = {}
+    for row in rows:
+        key = row["resource_id"]
+        if not re.fullmatch(r"[0-9a-f]{64}", key) or key in fingerprints:
+            raise ValueError("Missing or duplicate public resource identifier")
+        payload = json.dumps(row, ensure_ascii=False, sort_keys=True).encode("utf-8")
+        fingerprints[key] = hashlib.sha256(payload).hexdigest()
+    return fingerprints
+
+
 def measure(root, status, reserve):
     site = root / "Site/domain-split"
     lessons = root / "Lessons"
@@ -318,4 +330,11 @@ if __name__ == "__main__":
     args = cli.parse_args()
     if args.reserve_mb < 0:
         cli.error("Use a non-negative reserve")
-    write(measure(args.root, args.build_status, args.reserve_mb), args.out)
+    result = measure(args.root, args.build_status, args.reserve_mb)
+    write(result, args.out)
+    if any(name == "site" and path == "data/usage-registry.json"
+           for name, path, digest in result["drift"] if digest != "missing"):
+        catalogue = args.root / "Site/domain-split/output/education-site/data/usage-registry.json"
+        fingerprints = catalogue_fingerprints(load(catalogue))
+        (args.out / "resource-fingerprints.json").write_text(
+            json.dumps(fingerprints, sort_keys=True) + "\n", encoding="utf8")

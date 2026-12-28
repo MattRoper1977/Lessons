@@ -9,6 +9,15 @@ from revisions import revision
 
 
 class HealthTests(unittest.TestCase):
+    def test_resource_fingerprints(self):
+        row = dict(resource_id="a" * 64, title="Synthetic test")
+        result = centre.catalogue_fingerprints([row])
+        self.assertEqual(result, centre.catalogue_fingerprints([dict(reversed(list(row.items())))]))
+        self.assertNotIn("Synthetic", json.dumps(result))
+        self.assertNotEqual(result, centre.catalogue_fingerprints([dict(row, title="Change")]))
+        with self.assertRaises(ValueError):
+            centre.catalogue_fingerprints([row, row])
+
     def test_publisher_pins(self):
         sha = "e" * 40
         self.assertEqual(revision("site", "uses: repo/education-publication.yml@" + sha
