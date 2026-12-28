@@ -230,7 +230,7 @@ CATALOGUE_PINS = {
         # stale sourceSha256 values left by b072c487 (#854) now equal their pages. Digest taken from the rebuilt file, never typed.
         "assets/catalogue/lesson-order.json": "b0000694e69322edd9aaf9c42c6e14b1a2f2072654db5910021a3ddc48f5229a",
         "tools/catalogue/build_lesson_order.py": "67358d5f5852f2085e3fda5baaa53328ddb176fe0bc7545b161172b79049ed14",
-        "tools/ux2/hub_gates.mjs": "09c745010d98d88b3decc64cc28110387308662acde1feb136ec8a1854234a0d",
+        "tools/ux2/hub_gates.mjs": "d24a3551338a24073630792520e3ed1487d823c6394059268e23d48525b0d57c",
         "index.html": "b211e88512d4774e2f593af47f0d3c25a9e3c9222372b9536d235968b7091c85",
         "Science/index.html": "37a3791bf7a8c208e8f9023e39c22cff34a8d6df91e5ef6c349f0a5f27fe990d",
         "Humanities/index.html": "ec66de6066f453b0f5f3d45099568123dc72db449999b7284e554e8d7feb5ea7",
@@ -244,7 +244,7 @@ CATALOGUE_PINS = {
         "tools/sw2/stamp_pack_page.py": "7d751c25a0a00a1602388537df236c0f79dee6facd31be15fc6e7bce38512149",
         "tools/sw2/check_pack_page.cjs": "89f6a087381c5a34342dc5738f67ad0a3d9f4bc8cfb684da451125617a606235",
         "subject.html": "008bf0194413c1b5e4932a006d67f0a3e700a68fa2629b97ae82549cfff6af8e",
-        "assets/catalogue/hub.js": "b5f4234429c33d24556f69a03e6d3623719594663b882b5cd5d3db9ccfde0694",
+        "assets/catalogue/hub.js": "7dcc0c439b636d46bef51e6de2d632c88ee2f3dcdfa235abc08325520329e2be",
         "assets/catalogue/hub.css": "1f9ac46a1d7876963e5d143e18d8375f798a1344d16c806e3b14fb1d8e145d64",
         "data/calendar-spine.json": "4f5da28ccc6fc47e890dcf056501d565678b2c6880190c4432563e81bf3c41be",
         "assets/catalogue/catalogue.css": "59abee137c41a8a015e42cf0b32d20b7f4e5fc8e3d236a1cd735322386bf8569",
@@ -286,7 +286,7 @@ CATALOGUE_PINS = {
         ".github/workflows/s1m-published-input-proof.yml": "fcc9f4c6b6a550873bda92346bb73e47d9ec0cfe95664a8eec66d0e7947dfb76",
         ".github/workflows/watch-main.yml": "4e40acc849885fd1d47717a7a4f4559254ed1d9f4392a39d258dddc2117a1617",
         ".github/workflows/v6fin-w7-r1-r7.yml": "e7c3ff84c2f72d9e24797e318827b78a582f0d5b2b64399bb0a44502482bcff2",
-        "tools/verify_v6fin_w7_r1_r7.py": "77220de91d005dceda527aff02027e465c4dfd5717c2b4614cf37219a8e0de6a",
+        "tools/verify_v6fin_w7_r1_r7.py": "28ccdbbea0accee8a00b9415ae3fa5cfeb99b3a1fa9d6d61336a281f4042e6ab",
         "_sx3/FENCE.json": "03541f944d0ea861a32c476034553b4ce3d43acf89edc5264f3808b4079e9c5a",
         "_sci/HELD.md": "2443f349c9cf1784e1e91ed1e93851e04cd50795403a5c1310c07946aeedd07e",
         "_sx3/RELEASE_LEDGER.md": "7660093eb5e1466af2b4edbbb8766994b5f25ec98e9b582798c34117609f6188",
@@ -4179,7 +4179,7 @@ CATALOGUE_PINS = {
         "Games/Match_Director.html": "f71342110ce1ffbaea94c6020aed7055b67c3743cc12d9afa0cda6809d72b86e",
         "Games/Cup_Showdown.html": "9cdbb278e704ff19ce33547d4c3bfcd4c0d76b69909c4265250c569d3e23ed52",
         "Games/Block_Builder.html": "e87f484e5ec8d7cd70b101f175deb7d2a8d7f51b5017e99ff59214a2ed7a0327",
-        "5_6 Local Choice/index.html": "dd1161b4a60391d10db72456ec61756f5339a0cd89da5ef86c0608dceaacbf8e",
+        "5_6 Local Choice/index.html": "8412ffece9462a04a069d7e5d078c522111ebdd4f1e4584f7545d70b9050113a",
         "tools/verify_games_offline_runtime.mjs": "0a728df9507068bb93ca4e0fccf7ac481b317e8f6ea67ee4216b3ca501349cb6",
         "tools/verify_playable.mjs": "92be84f1cae169a53a688c6322e02202d226b2f1c6c6661cf24c8549fed95f9e",
         # PUBLIC WORDS SWEEP A2 (24 Nov 2026, Lessons #951, ruling thread 24 Nov): 53 published pages that were never pinned
@@ -4351,7 +4351,7 @@ CATALOGUE_PINS = {
         "_land_a2/SCI_LAUNCH_Autumn2_v9_2026-09-25/W06/LESSON_SOURCE.json": "db86cca59a1dc147586f488c08f6235e8cff8f27f8d305a25a1ba150f55f5f47",
         "_land_a2/SCI_LAUNCH_Autumn2_v9_2026-09-25/W07/LESSON_SOURCE.json": "8309f59c09caab7cbc85816404f4171837c79820718074486c569b35f19191c8",
         # Play, 24 Dec 2026. Exact game revisions, classroom controls and preservation checks.
-        "5 Intervention 10/Lesson_VIR_Pupil_App.html": "82fe03486d36b2e169422d632fd96ed96ae4e5566e958c8a2f3a2471ce122dc7",
+        "5 Intervention 10/Lesson_VIR_Pupil_App.html": "27e6e6ddb0286225cf53982627ddf130ab12a8d22b6d52b4a3d462f66c2b5f11",
         "Games/Globe_Snake (1).html": "332e791b9947029b41661fd384f9d0e271f39e53597384ae85bf5924923bdb7f",
         "Games/Grapple.html": "77fca5393befb7fc5256b8e57589fd366501bfe29ae6316409169bbe8f3f4ad0",
         "Games/Grid_Chase.html": "dbf7586545b970e4fa7f2863b46879e42eb0208e039016d8e07ca0767d6c37a6",
@@ -4875,7 +4875,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # 27 Dec 2026. Both references now use Site 55a41fe6, the merge of Site #1085, which holds the page records and forwards for the renamed BUILD alternative Life Skills folder. Computed over the edited caller.
 # 27 Dec 2026. Both references now use Site 7d83c0ba, the merge of Site #1087, which holds the four science lab forwarding pages that keep a mission code. Computed over the edited caller.
 # Site #1086 (66619de5) supplies the reviewed publisher for Lessons #1212 and the five renamed Art pages.
-    "lessons": "6125d7c28a7f502d9e9e976efc89e4131a9909ddc8ef18bb7f49a926a0c20677",
+    "lessons": "b27fcc0e5ed0e25603ae5cf3d8627ffabee773549a6ac1341518f71d6eddf49c",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.

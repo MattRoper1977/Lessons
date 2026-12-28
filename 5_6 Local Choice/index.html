@@ -705,8 +705,36 @@ function daysSince(dateStr){ if(!dateStr) return Infinity; const d = new Date(da
 function isNew(l){ return l.new === true || daysSince(l.added) <= NEW_WINDOW_DAYS; }
 
 /* ---- Recently opened (personal, no scores, capped) ---- */
+/* Favourites and recents use file paths as their keys. These 15 previous path
+   keys come from the 27 December entries in tools/catalogue/M1_RENAME_MAP.json.
+   Keep retired names out of the public page. Only read and resolve local records. */
+function storedCardKey(file){ return file.length + ':' + getDeterministicHash(file); }
+const renamedCards = new Map([
+  ["51:9652698140","5_6 Local Choice/Rivers/L1a_Source_to_Sea.html"],
+  ["58:15239542569","5_6 Local Choice/Trekkers_Expedition_(1).html"],
+  ["55:16381843033","5_6 Local Choice/Trekkers_Teacher_(2).html"],
+  ["46:9541030795","5_6 Local Choice/Trekkers_Evidence_L1.html"],
+  ["46:9512401644","5_6 Local Choice/Trekkers_Evidence_L2.html"],
+  ["27:5094788954","Life_Skills/Consent_Aimee_KO.html"],
+  ["27:3691960555","Life_Skills/Consent_Aimee_La.html"],
+  ["27:5782483224","Life_Skills/Consent_Aimee_P2.html"],
+  ["30:7888576583","Life_Skills/Consent_Aimee_P2_KO.html"],
+  ["43:11822714674","Life_Skills/Consent_Aimee_P2_Pack_Foundation.html"],
+  ["39:14161534670","Life_Skills/Consent_Aimee_P2_Pack_Higher.html"],
+  ["39:10264888020","Life_Skills/Consent_Aimee_P2_Pack_Middle.html"],
+  ["40:361099983","Life_Skills/Consent_Aimee_Pack_Foundation.html"],
+  ["36:10834512819","Life_Skills/Consent_Aimee_Pack_Higher.html"],
+  ["36:10436192173","Life_Skills/Consent_Aimee_Pack_Middle.html"]
+]);
+function currentCardPaths(saved){
+  if (!Array.isArray(saved)) return [];
+  return [...new Set(saved.map(file => {
+    if (typeof file !== 'string' || LESSONS.some(l => l.file === file)) return file;
+    return renamedCards.get(storedCardKey(file)) || file;
+  }))];
+}
 const RECENT_KEY = 'progressLessonHubRecent_v1';
-function loadRecent(){ try { return JSON.parse(localStorage.getItem(RECENT_KEY)) || []; } catch(e){ return []; } }
+function loadRecent(){ try { return currentCardPaths(JSON.parse(localStorage.getItem(RECENT_KEY))); } catch(e){ return []; } }
 function recordOpen(file){
   if(!file) return;
   let r = loadRecent().filter(f => f !== file);
@@ -804,7 +832,7 @@ const state = { type:'all', q:'', favsOnly:false };
 
 /* ---- Favourites (safe localStorage) ---- */
 const FAV_KEY = 'progressLessonHubFavs_v1';
-function loadFavs(){ try { return new Set(JSON.parse(localStorage.getItem(FAV_KEY)) || []); } catch(e){ return new Set(); } }
+function loadFavs(){ try { return new Set(currentCardPaths(JSON.parse(localStorage.getItem(FAV_KEY)))); } catch(e){ return new Set(); } }
 function saveFavs(){ try { localStorage.setItem(FAV_KEY, JSON.stringify([...favs])); } catch(e){} }
 
 /* ---- Collapsed sections (safe localStorage) ---- */
@@ -1127,7 +1155,7 @@ function toggleFav(file, btn){
 
 function updateFavCount(){
   const el = document.getElementById('favCount');
-  if (el) el.textContent = favs.size;
+  if (el) el.textContent = LESSONS.filter(l => favs.has(l.file)).length;
 }
 
 function applyFilter(){

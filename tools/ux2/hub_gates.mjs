@@ -408,8 +408,21 @@ if (fs.existsSync(path.join(ROOT, 'pack.html'))) {
   page = await open(stored, p => p.route('**/moved-lessons.json', r => r.abort())); got = await page.lists();
   check('moved lessons: no list, nothing changes', page.asked() && same([got.saved, got.recent], [stored.saved, stored.recent]) && same(got.stored, [stored.saved, stored.recent]), '');
   await page._ctx.close();
+  // Leave the lookup unanswered. The hub must become usable with the original lists.
+  page = await open(stored, p => p.route('**/moved-lessons.json', () => {})); got = await page.lists();
+  check('moved lessons: a stalled list does not block the hub', page.asked() && got.count === 2 && same([got.saved, got.recent], [stored.saved, stored.recent]) && same(got.stored, [stored.saved, stored.recent]), '');
+  await page._ctx.close();
   page = await open(stored, p => p.addInitScript(() => Object.defineProperty(window.crypto, 'subtle', { value: undefined }))); got = await page.lists();
   check('moved lessons: no digest service, nothing changes', same([got.saved, got.recent], [stored.saved, stored.recent]) && same(got.stored, [stored.saved, stored.recent]), '');
+  await page._ctx.close();
+  const other = [...knownPaths].filter(f => f && f !== still && f !== first[1]).slice(0, 499);
+  const many = [still, ...other, first[0], unknown];
+  page = await open({ saved: many, recent: [] }); got = await page.lists();
+  check('moved lessons: stars past 500 are read without writing', got.count === 501 && same(got.saved, [still, ...other, first[1], unknown]) && same(got.stored, [many, []]), `${got.saved.length} kept`);
+  await page.locator('#view-saved').click();
+  await page.locator(`button[data-save=${JSON.stringify(still)}]`).first().click();
+  got = await page.lists();
+  check('moved lessons: removing a star keeps every other path', same(got.stored, [[...other, first[1], unknown], []]), `${got.stored[0].length} stored`);
   await page._ctx.close();
   page = await open({ saved: [still], recent: [still] });
   check('moved lessons: the list is not fetched when it is not needed', !page.asked(), '');
