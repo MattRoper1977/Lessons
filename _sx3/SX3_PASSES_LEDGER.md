@@ -740,7 +740,7 @@ L37  ORDER HUM-T, BATCH 1: THREE CORRECTIONS, THE STOP-T3 RULINGS, AND THE §Q4 
      pin pairs to 3887f7ac/327da98e); the carrier bump on this PR is the closer.
      STOP-T3, RULED. The census _hum/EVIDENCE_LIMB_CENSUS.md measured two digest fences:
      all 73 signed decks pinned in TERM_AND_STYLE_EVIDENCE.json, 31 holding a limb the
-     re-stamp tool accepts; 27 of the David cover pack's 30 pinned routes signed decks,
+     re-stamp tool accepts; 27 of the Staff cover pack's 30 pinned routes signed decks,
      15 of them among the 31; 16 landable under both. Matt's rulings, 2026-09-20:
        Q1 YES. HUMANITIES_STRAND.json (signed, digest-pinned) is an accepted binding
           source: a deck's term.week may be proved by its strand row when no deck limb
@@ -851,7 +851,7 @@ L41  HUM-T BATCH 2 LANDED UNDER THE OVERNIGHT ORDER  [2026-09-21; pre-signed by 
      filled from each stage's own text, nothing hand-authored; built and green before the P1
      order, landed as-is and re-cut to P1 shape in a follow-on batch. Evidence re-stamped
      where a deck limb holds or, under STOP-T3 ruling Q1, where the strand row agrees with the
-     projection; seven David cover routes re-stamped under ruling Q2 inside the batch's declared
+     projection; seven Staff cover routes re-stamped under ruling Q2 inside the batch's declared
      GLV3 replacement transaction (12 members); pins re-cut in both gate copies.
      LANDED: Lessons #613 -> 256e5331 (re-cut from 26b58664 after the SCI-COMPLETE
      PASS A carrier; the deck digests identical to the pre-signed table); unification observed
@@ -872,7 +872,7 @@ L42  HUM-T BATCH 3 LANDED UNDER THE OVERNIGHT ORDER  [2026-09-21; pre-signed by 
      panel; the four response outcomes as influence lines phrased for the stage's task; a
      collapsed "Feedback loop" disclosure per stage; VOICE names the task; corrections #14/#15). Evidence re-stamped
      where a deck limb holds or, under STOP-T3 ruling Q1, where the strand row agrees with the
-     projection; six David cover routes re-stamped under ruling Q2 inside the batch's declared
+     projection; six Staff cover routes re-stamped under ruling Q2 inside the batch's declared
      GLV3 replacement transaction (12 members); pins re-cut in both gate copies.
      LANDED: Lessons #615 -> cd09718b (re-cut from 1766ea05 after the batch 2
      carrier; the deck digests identical to the pre-signed table and the preview branch); unification observed
@@ -893,7 +893,7 @@ L43  HUM-T BATCH 4 LANDED UNDER THE OVERNIGHT ORDER  [2026-09-21; pre-signed by 
      panel; the four response outcomes as influence lines phrased for the stage's task; a
      collapsed "Feedback loop" disclosure per stage; VOICE names the task; corrections #14/#15). Evidence re-stamped
      where a deck limb holds or, under STOP-T3 ruling Q1, where the strand row agrees with the
-     projection; two David cover routes re-stamped under ruling Q2 inside the batch's declared
+     projection; two Staff cover routes re-stamped under ruling Q2 inside the batch's declared
      GLV3 replacement transaction (10 members); pins re-cut in both gate copies.
      LANDED: Lessons #617 -> f05c7ab1 (re-cut from ae32def6 after the batch 3
      carrier; the deck digests identical to the pre-signed table and the preview branch); unification observed
@@ -914,7 +914,7 @@ L44  HUM-T BATCH 5 LANDED UNDER THE OVERNIGHT ORDER  [2026-09-21; pre-signed by 
      panel; the four response outcomes as influence lines phrased for the stage's task; a
      collapsed "Feedback loop" disclosure per stage; VOICE names the task; corrections #14/#15). Evidence re-stamped
      where a deck limb holds or, under STOP-T3 ruling Q1, where the strand row agrees with the
-     projection; three David cover routes re-stamped under ruling Q2 inside the batch's declared
+     projection; three Staff cover routes re-stamped under ruling Q2 inside the batch's declared
      GLV3 replacement transaction (11 members); pins re-cut in both gate copies.
      LANDED: Lessons #619 -> 894cba95 (re-cut from b79fa079 after the batch 4
      carrier; the deck digests identical to the pre-signed table and the preview branch); unification observed
@@ -935,7 +935,7 @@ L45  HUM-T BATCH 6 LANDED UNDER THE OVERNIGHT ORDER  [2026-09-21; pre-signed by 
      panel; the four response outcomes as influence lines phrased for the stage's task; a
      collapsed "Feedback loop" disclosure per stage; VOICE names the task; corrections #14/#15). Evidence re-stamped
      where a deck limb holds or, under STOP-T3 ruling Q1, where the strand row agrees with the
-     projection; nine David cover routes re-stamped under ruling Q2 inside the batch's declared
+     projection; nine Staff cover routes re-stamped under ruling Q2 inside the batch's declared
      GLV3 replacement transaction (10 members); pins re-cut in both gate copies.
      HELD BY RULING (Matt Roper, 2026-09-22, STOP-T4): the eleventh deck of the signed BUILD
      set, BUILD_HUM_W16_Then_And_Now_And_What_Is_Fair.html, is NOT in this batch. It is the real

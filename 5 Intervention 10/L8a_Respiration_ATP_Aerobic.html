@@ -675,7 +675,7 @@ function renderCC(){
   list.innerHTML="";
   ccRoster.forEach(function(p){
     const chip=document.createElement("span");
-    chip.className="gchip g-"+p.grade; chip.textContent=p.name+" ("+(TIER_MAP[p.grade]||"?")+")";
+    chip.className="gchip g-"+p.grade; chip.textContent=p.name+(TIER_MAP[p.grade]?" ("+TIER_MAP[p.grade]+")":"");
     chip.onclick=function(){ document.getElementById("ccPicked").textContent=p.name; ding(); };
     list.appendChild(chip);
   });
@@ -692,8 +692,13 @@ function ccPick(){
   const p=ccRoster[Math.floor(Math.random()*ccRoster.length)];
   document.getElementById("ccPicked").textContent=p.name; ding(); confetti();
 }
-function saveRoster(){ try{ localStorage.setItem("ps_coldcall_roster", JSON.stringify(ccRoster)); }catch(e){} }
-function loadRoster(){ try{ const r=localStorage.getItem("ps_coldcall_roster"); if(r) ccRoster=JSON.parse(r)||[]; }catch(e){ ccRoster=[]; } }
+function saveRoster(){ try{ localStorage.setItem("ps_coldcall_roster", JSON.stringify(ccRoster.map(function(p){ return p.name; }))); }catch(e){} }
+// the shared class list is names only: grades stay on this page for the lesson and are not saved
+function loadRoster(){
+  let raw="",v=[];
+  try{ raw=localStorage.getItem("ps_coldcall_roster")||""; v=JSON.parse(raw||"[]"); }catch(e){ v=/^\s*[\[{]/.test(raw)?[]:raw.split(/\r?\n/); }
+  ccRoster=(Array.isArray(v)?v:[]).map(function(p){ const o=p&&typeof p==="object"?p:{name:p}; return {name:String(o.name||o.n||o.displayName||"").trim(),grade:o.grade||o.g||""}; }).filter(function(p){ return p.name; });
+}
 
 /* ===================== INIT (runs LAST, after all consts above) ===================== */
 function init(){

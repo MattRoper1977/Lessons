@@ -374,7 +374,7 @@ be RULED. This is the P0 finding that blocks the rest of RETIRE_LIST, stated rat
 - `Humanities_Teesside/BUILD_Printable_Pack.html/` — 0
 - `Humanities_Teesside/BUILD_Scheme_of_Work.html/` — 0
 - `Humanities_Teesside/BUILD_W9-W14_2026-27/` — 1
-- `Humanities_Teesside/David_Cover_Autumn1_W3-W7/` — 25
+- `Humanities_Teesside/Staff_Cover_Autumn1_W3-W7/` — 25
 - `Humanities_Teesside/GROW_Printable_Pack.html/` — 0
 - `Humanities_Teesside/GROW_Scheme_of_Work.html/` — 0
 - `Humanities_Teesside/LAUNCH_Printable_Pack.html/` — 0
