@@ -521,7 +521,7 @@
 
   <div class="animate-enter" style="margin-top:10px">
     <div class="rx-head"><strong style="color:#991b1b">🎬 Watch it flow — animals (no oxygen)</strong></div>
-    <div class="rx-stage" data-autoplay data-steps='[[0,"\u2460 Glucose goes <b>IN</b> \u2014 no oxygen available \u2192"],[850,"\u2461 \u2026only <b>partly</b> broken down inside the cell\u2026"],[1750,"\u2462 \u2192 <b>Lactic acid + a little ATP</b> come OUT"]]'>
+    <div class="rx-stage" data-autoplay data-steps='[[0,"① Glucose goes <b>IN</b> — no oxygen available →"],[850,"② …only <b>partly</b> broken down inside the cell…"],[1750,"③ → <b>Lactic acid + a little ATP</b> come OUT"]]'>
       <div class="rx-side rx-react"><span class="rx-cap">Reactant — IN</span>
         <div class="rx-chip"><span class="rx-emoji">🍬</span> Glucose</div>
       </div>
@@ -644,7 +644,7 @@
 
   <div class="animate-enter" style="margin-top:10px">
     <div class="rx-head"><strong style="color:#991b1b">🎬 Watch it flow — yeast (fermentation, no oxygen)</strong></div>
-    <div class="rx-stage" data-autoplay data-steps='[[0,"\u2460 Glucose goes <b>IN</b> \u2014 no oxygen available \u2192"],[850,"\u2461 \u2026yeast <b>ferments</b> it (only partly broken down)\u2026"],[1750,"\u2462 \u2192 <b>Ethanol + carbon dioxide + a little ATP</b> come OUT"]]'>
+    <div class="rx-stage" data-autoplay data-steps='[[0,"① Glucose goes <b>IN</b> — no oxygen available →"],[850,"② …yeast <b>ferments</b> it (only partly broken down)…"],[1750,"③ → <b>Ethanol + carbon dioxide + a little ATP</b> come OUT"]]'>
       <div class="rx-side rx-react"><span class="rx-cap">Reactant — IN</span>
         <div class="rx-chip"><span class="rx-emoji">🍬</span> Glucose</div>
       </div>
@@ -1026,7 +1026,7 @@
 <div class="modal-back" id="cc-modal"><div class="modal modal-cc">
   <button class="modal-close small" onclick="closeModal('cc-modal')">✕ Close</button>
   <h2>🎯 Cold Call</h2>
-  <div class="roster-row"><input id="cc-roster-input" placeholder="Names, comma separated (saved for all lessons)"><button class="small" onclick="saveRoster()">Save</button></div>
+  <div class="roster-row"><input id="cc-roster-input" aria-label="Class roster" placeholder="Names, comma separated (saved for all lessons)"><button class="small" onclick="saveRoster()">Save</button></div>
   <button class="small" style="margin-top:10px;background:#7c3aed" onclick="pickPupil()">🎲 Pick a pupil</button>
   <div class="cc-name" id="cc-name">—</div>
   <div id="cc-questions"></div>
@@ -1195,10 +1195,10 @@ function printPack(level){document.body.classList.remove('print-foundation','pri
     runBench();if(typeof playClick==='function')playClick();
   }
   function runBench(){const b=document.getElementById('obs-bench');if(!b)return;b.classList.remove('running');void b.offsetWidth;b.classList.add('running');}
-  function openBoard(){const b=document.getElementById('board-body');let rows=Object.keys(xpLog).length?Object.entries(xpLog).map(([k,v])=>`<div class="lb-row"><span>${k}</span><span>${v} XP</span></div>`).join(''):'<p style="color:var(--muted)">No XP earned yet — complete the We Do tasks!</p>';const roster=JSON.parse(localStorage.getItem('ps_coldcall_roster')||'[]');if(roster.length)rows+=`<div class="lb-row me"><span>🏅 Class total</span><span>${xp} XP</span></div>`;else rows+=`<div class="lb-row me"><span>🏅 Total</span><span>${xp} XP</span></div>`;b.innerHTML=rows;document.getElementById('board-modal').classList.add('open')}
+  function openBoard(){const b=document.getElementById('board-body');let rows=Object.keys(xpLog).length?Object.entries(xpLog).map(([k,v])=>`<div class="lb-row"><span>${k}</span><span>${v} XP</span></div>`).join(''):'<p style="color:var(--muted)">No XP earned yet — complete the We Do tasks!</p>';const roster=loadRoster();if(roster.length)rows+=`<div class="lb-row me"><span>🏅 Class total</span><span>${xp} XP</span></div>`;else rows+=`<div class="lb-row me"><span>🏅 Total</span><span>${xp} XP</span></div>`;b.innerHTML=rows;document.getElementById('board-modal').classList.add('open')}
 
   // --- Cold Call (roster shared across all PS lessons) ---
-  function loadRoster(){return JSON.parse(localStorage.getItem('ps_coldcall_roster')||'[]')}
+  function loadRoster(){let raw='',v=[];try{raw=localStorage.getItem('ps_coldcall_roster')||'';v=JSON.parse(raw||'[]')}catch(e){v=/^\s*[\[{]/.test(raw)?[]:raw.split(/\r?\n/)}return (Array.isArray(v)?v:[]).map(p=>String(p&&typeof p==='object'?(p.name||p.n||p.displayName||''):(p==null?'':p)).trim()).filter(Boolean)}
   function saveRoster(){const raw=document.getElementById('cc-roster-input').value;const names=raw.split(',').map(s=>s.trim()).filter(Boolean);localStorage.setItem('ps_coldcall_roster',JSON.stringify(names));document.getElementById('cc-name').textContent=names.length?'Saved '+names.length+' names ✓':'—';playClick()}
   function pickPupil(){const r=loadRoster();const el=document.getElementById('cc-name');if(!r.length){el.textContent='Add names first ↑';return}let i=0,n=12;const id=setInterval(()=>{el.textContent=r[Math.floor(Math.random()*r.length)];if(++i>n){clearInterval(id);el.textContent=r[Math.floor(Math.random()*r.length)];playDing()}},70)}
   function openCC(){document.getElementById('cc-roster-input').value=loadRoster().join(', ');const d=CC_DATA[currentSlide];const box=document.getElementById('cc-questions');if(!d){box.innerHTML='<p style="color:var(--muted)">No targeted questions for this slide — use a recall question from earlier.</p>'}else{box.innerHTML=`<div class="cc-q cc-f"><div class="tier">Foundation · U/1</div>${d.f}</div><div class="cc-q cc-m"><div class="tier">Middle · 2</div>${d.m}</div><div class="cc-q cc-h"><div class="tier">Higher · 3–5</div>${d.h}</div>`}document.getElementById('cc-name').textContent='—';document.getElementById('cc-modal').classList.add('open')}

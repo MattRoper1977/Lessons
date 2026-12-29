@@ -65,6 +65,18 @@ def _science_cells(term):
     sel = J('tools/catalogue/SHELF_SELECTION.json'); sel.setdefault('alternative', []); sel.setdefault('recommendedBatches', {})
     TERM_LABEL = {'Aut1': 'Autumn 1', 'Aut2': 'Autumn 2', 'Spr1': 'Spring 1', 'Spr2': 'Spring 2', 'Sum1': 'Summer 1', 'Sum2': 'Summer 2'}
     hub = J('assets/catalogue/science-hub-bindings.json')
+    # R-A2-ORIG (Matt, 2 Nov 2026: "the live lesson should be the original lessons that were there"): a cell
+    # member that LAND-A2 itself recorded as a landed Autumn 2 lesson (the bindingRuns row this writer wrote
+    # with --land-a2) is read as part 'landed'. It is never the A / L1 deck; it stands beside the cell as
+    # 'Alternative version' with its pack, and the original interactive deck is recommended again (R1 as ruled).
+    wb_doc = J('tools/catalogue/SCIENCE_WEEK_BINDINGS.json')
+    landed = {p for run in wb_doc.get('bindingRuns', [])
+              if str(run.get('by', '')).endswith('--land-a2') for p in run.get('listed', [])}
+    # N-4-3 (2 Nov 2026): where a Week 8 layout page is bound in SCIENCE_WEEK_BINDINGS, its Lesson/Period 1
+    # page is the cell's Recommended 'Open lesson', while today's original deck and the generated pack page
+    # sit beside it as Alternative. Uncovered weeks fall through to R-A2-ORIG unchanged.
+    w8_landed = {p for run in wb_doc.get('bindingRuns', [])
+                 if 'Science Autumn 2 Week 8 layout' in str(run.get('by', '')) for p in run.get('listed', [])}
     kinds = {}
     for mf in sorted(glob.glob(P('Science/**/manifest*.json'), recursive=True)):
         try: md = json.load(open(mf, encoding='utf-8'))
@@ -107,6 +119,12 @@ def _science_cells(term):
         # two and their first is the Explore deck (A). R1 names both: "the animated Explore/Introduce deck (A / L1)".
         first_kinds = {'introduce', 'l1', 'lesson 1', '1'} if pathway == 'LAUNCH' else {'explore', 'a', 'lesson a'}
         if declared_classic(p): return 'classic', 'declares Classic (head title or lesson-config)'
+        if p in w8_landed:
+            ruling_str = ' '.join(str(e.get('ruling', '')) for e in wb_doc.get('entries', {}).get(p, {}).get('evidence', []))
+            if re.search(r'\b(?:Lesson|Period) 1\b', ruling_str):
+                return 'w8_first', 'Week 8 layout record (SCIENCE_WEEK_BINDINGS Lesson/Period 1)'
+            return 'w8_other', 'Week 8 layout record (SCIENCE_WEEK_BINDINGS Lesson/Period 2+)'
+        if p in landed: return 'landed', 'LAND-A2 record (SCIENCE_WEEK_BINDINGS bindingRuns, tools/rx3_recommended.py --land-a2)'
         k, order, mf = kinds.get(p, (None, None, None))
         if k: return ('first' if k.lower() in first_kinds else 'other'), 'manifest kind %r (%s)' % (k, os.path.relpath(mf, R))
         declared = part_from_title_text(title_slide(p), first_kinds)
@@ -125,9 +143,33 @@ def _science_cells(term):
         if slot['term'] != term or slot['week'] is None: continue
         cell_members = [c['path'] for c in slot['current']]
         parts = {p: part_of(p, slot['pathway'], cell_members) for p in cell_members}
+        firsts = [p for p, v in parts.items() if v[0] == 'first']; classics = [p for p, v in parts.items() if v[0] == 'classic']
+        landed_here = [p for p, v in parts.items() if v[0] == 'landed']
+        w8_firsts = [p for p, v in parts.items() if v[0] == 'w8_first']; w8_others = [p for p, v in parts.items() if v[0] == 'w8_other']
+        if w8_firsts:
+            if len(w8_firsts) != 1:
+                unread.append((slot['pathway'], slot['week'], 'expected one Week 8 layout Lesson/Period 1 deck, found %d: %s' % (len(w8_firsts), w8_firsts))); continue
+            rec = w8_firsts[0]
+            batch_n4 = 'Science · %s · N-4 (2 Nov 2026), R-RAISE (6 Nov 2026): the Week 8 layout lessons are the current cards; every original deck and landed pack page is alternative' % TERM_LABEL[term]
+            # R-RAISE (Matt, 6 Nov 2026: the Autumn 1 Week 8 lessons are the standard and "nothing else" is
+            # correct): in a cell served by Week 8 layout lessons, every other deck -- the original Do decks
+            # included -- is an alternative version, so the cell's current cards are its Week 8 lessons only.
+            prior_alts = [p for p, v in parts.items() if p not in w8_firsts and p not in w8_others and p not in landed_here]
+            for p in cell_members:
+                rec_now.discard(p); alt_now.discard(p); sel['recommendedBatches'].pop(p, None)
+            rec_now.add(rec); sel['recommendedBatches'][rec] = batch_n4
+            for p in prior_alts + landed_here:
+                alt_now.add(p); cur_now.discard(p)
+                if p in landed_here: sel['recommendedBatches'][p] = batch_n4
+            for p in cell_members:
+                if p == rec or p in prior_alts or p in landed_here: continue
+                if p in w8_others: cur_now.add(p)
+                elif lundy_panels(p) >= 4: cur_now.discard(p)
+                else: cur_now.add(p)
+            report.append((slot['pathway'], slot['week'], rec, parts[rec][1], prior_alts + landed_here, [p for p in cell_members if p != rec and p not in prior_alts and p not in landed_here]))
+            continue
         if any(v[0] is None for v in parts.values()):
             unread.append((slot['pathway'], slot['week'], [p for p, v in parts.items() if v[0] is None])); continue
-        firsts = [p for p, v in parts.items() if v[0] == 'first']; classics = [p for p, v in parts.items() if v[0] == 'classic']
         if len(firsts) != 1:
             unread.append((slot['pathway'], slot['week'], 'expected exactly one A / L1 deck, found %d: %s' % (len(firsts), firsts))); continue
         rec = firsts[0]
@@ -135,15 +177,18 @@ def _science_cells(term):
             rec_now.discard(p); alt_now.discard(p); sel['recommendedBatches'].pop(p, None)
         rec_now.add(rec); sel['recommendedBatches'][rec] = 'Science · %s · HUB1 R1: the A / L1 deck of the cell is recommended' % TERM_LABEL[term]
         for p in classics: alt_now.add(p)
+        for p in landed_here:
+            alt_now.add(p); sel['recommendedBatches'][p] = 'Science · %s · R-A2-ORIG (2 Nov 2026): the original interactive deck is recommended again; the landed lesson is alternative beside it with its pack' % TERM_LABEL[term]
         # R1: a Do deck (B / L2, L3) is 'Full Lundy Loop' when its bytes earn it (the builder derives that);
         # until its transplant lands, it is 'Current classroom series' by selection, never 'Earlier retained'.
         for p in cell_members:
-            if p == rec or p in classics: continue
+            if p == rec or p in classics or p in landed_here: continue
             if lundy_panels(p) >= 4: cur_now.discard(p)      # the bytes earn 'full-lundy'; the builder derives it
             else: cur_now.add(p)
-        report.append((slot['pathway'], slot['week'], rec, parts[rec][1], classics, [p for p in cell_members if p != rec and p not in classics]))
+        for p in landed_here: cur_now.discard(p)
+        report.append((slot['pathway'], slot['week'], rec, parts[rec][1], classics + landed_here, [p for p in cell_members if p != rec and p not in classics and p not in landed_here]))
     sel['recommended'] = sorted(rec_now); sel['alternative'] = sorted(alt_now); sel['currentSeries'] = sorted(cur_now)
-    print('| pathway | week | recommended (A / L1) | read from | alternative (Classic) | beside (Do decks, style stays derived from bytes) |'); print('|---|---|---|---|---|---|')
+    print('| pathway | week | recommended (A / L1) | read from | alternative (Classic, landed A2 lesson) | beside (Do decks, style stays derived from bytes) |'); print('|---|---|---|---|---|---|')
     for pw, wk, rec, how, cl, rest in sorted(report, key=lambda r: (['BUILD', 'GROW', 'LAUNCH'].index(r[0]), r[1])):
         print('| %s | W%d | %s | %s | %s | %s |' % (pw, wk, rec.split('/')[-1], how, ', '.join(x.split('/')[-1] for x in cl) or '—', ', '.join(x.split('/')[-1] for x in rest) or '—'))
     for u in unread: print('UNREAD cell, left alone:', u)
@@ -260,8 +305,8 @@ def _land_a2(folders):
     for L in sorted(landed, key=lambda L: (['BUILD', 'GROW', 'LAUNCH'].index(L['pathway']), L['week'])):
         if L['path'] in files: continue
         words = [w for w in slug(L['title']).split('-') if len(w) > 2 and w not in ('and', 'the', 'for', 'use')]
-        new.append({'subject': 'Science · Teesside', 'title': '%s · %s' % (L['pathway'], L['title']), 'file': L['path'],
-                    'id': 'land-a2-sci-%s-a2-w%02d-%s' % (L['pathway'].lower(), L['week'], slug(L['title'])), 'type': 'lesson', 'family': 'Science Teesside',
+        new.append({'subject': 'Science', 'title': '%s · %s' % (L['pathway'], L['title']), 'file': L['path'],
+                    'id': 'land-a2-sci-%s-a2-w%02d-%s' % (L['pathway'].lower(), L['week'], slug(L['title'])), 'type': 'lesson', 'family': 'Science',
                     'keywords': [L['pathway'].lower(), 'science', 'autumn 2'] + words,
                     'desc': '%s Science · Autumn 2 · Week %d. I am learning to %s' % (L['pathway'], L['week'], L['goal'][0].lower() + L['goal'][1:] if L['goal'] else L['title']),
                     'added': a.run_date, 'new': True, 'year': '2026-27'})
@@ -303,9 +348,9 @@ def add_row(row):
 # ------------------------------------------------------------------ subject / family conventions (measured from catalogued siblings)
 def subject_family(path):
     top = path.split('/')[0]
-    if top == 'Science': return 'Science · Teesside', 'Science Teesside'
-    if top == 'Humanities': return 'Humanities', 'Humanities Teesside'
-    if top == 'Art': return 'Art · Teesside Studio Suite', 'Art Teesside'
+    if top == 'Science': return 'Science', 'Science'
+    if top == 'Humanities': return 'Humanities', 'Humanities'
+    if top == 'Art': return 'Art', 'Art'
     if top == 'BUILD_ASDAN': return 'BUILD Vocational & PfA', 'BUILD ASDAN · FoodWise' if '/FoodWise/' in path else 'BUILD ASDAN · Autumn 2'
     if top == 'GROW_ASDAN': return 'GROW Vocational & PfA', 'GROW ASDAN · Autumn 2'
     if top == 'LAUNCH_ASDAN': return 'LAUNCH Vocational & PfA', 'LAUNCH ASDAN · Personal Effectiveness'

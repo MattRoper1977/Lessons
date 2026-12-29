@@ -18,7 +18,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--amber);out
 .scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:18px}
 .scr.on{display:flex}
 /* ---------- title ---------- */
-#scrTitle{background:radial-gradient(1200px 700px at 50% 20%,#222c5e 0%,var(--navy) 55%,var(--navy2) 100%);text-align:center;overflow-y:auto}
+#scrTitle{background:radial-gradient(1200px 700px at 50% 20%,#222c5e 0%,var(--navy) 55%,var(--navy2) 100%);text-align:center;overflow-y:auto;justify-content:flex-start;padding-top:calc(56px + env(safe-area-inset-top,0px));padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}#scrTitle>.mast{margin-top:auto}#scrTitle>.foot:last-of-type{margin-bottom:auto}
 .mark{width:76px;height:76px;border-radius:20px;background:var(--navy2);border:2px solid var(--line);display:grid;place-items:center;margin:0 auto 14px;position:relative}
 .mark svg{width:52px;height:52px}
 .glitchbit{position:absolute;right:-7px;top:-7px;width:22px;height:22px;border-radius:7px;background:var(--violet);color:var(--navy);font-weight:800;font-size:13px;display:grid;place-items:center;transform:rotate(12deg)}
@@ -41,7 +41,7 @@ h1 .off{color:var(--violet)}
 /* ---------- game ---------- */
 #scrGame{padding:0;justify-content:flex-start}
 #wrap{position:fixed;inset:0;display:flex;flex-direction:column}
-#topbar{display:flex;align-items:center;gap:10px;padding:8px 12px calc(6px);background:rgba(15,20,48,.92);border-bottom:1px solid var(--line);z-index:5}
+#topbar{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 12px 6px calc(58px + env(safe-area-inset-left,0px));background:rgba(15,20,48,.92);border-bottom:1px solid var(--line);z-index:5}body:has(#mbmexit-home) #topbar{padding-left:calc(108px + env(safe-area-inset-left,0px))}@media (max-width:420px){#topbar{gap:6px;padding-right:8px}#roundChip{font-size:11px;letter-spacing:.04em}.barlbl{font-size:8.5px;letter-spacing:.04em}#shields{font-size:13px;gap:2px}#botbar{gap:4px;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}.bbtn{font-size:11px;padding:6px 2px;min-width:0}.bbtn small{font-size:9px}}
 #roundChip{font-size:12.5px;letter-spacing:.1em;color:var(--mint);white-space:nowrap}
 #driftWrap{flex:1;max-width:340px}
 .barlbl{font-size:10.5px;letter-spacing:.12em;color:rgba(232,226,212,.65)}
@@ -122,7 +122,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .rm .spRing,.rm .spM,.rm .spStar,.rm .spWord,.rm .spTag{animation:none;opacity:1;stroke-dashoffset:0;transform:none}
 .rm .spGl{animation:none}
 /* ---------- v2.2: cinematic briefing ---------- */
-#cine{position:fixed;inset:0;background:rgba(10,13,32,.96);z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
+#cine{position:fixed;inset:0;background:rgba(10,13,32,.96);z-index:50;display:none;flex-direction:column;align-items:center;justify-content:flex-start;overflow-y:auto;padding:calc(56px + env(safe-area-inset-top,0px)) 20px 24px;text-align:center}#cine>div{margin:auto 0}
 #cine.on{display:flex}
 .cnEyebrow{font-size:11px;letter-spacing:.3em;color:var(--mint);margin-bottom:8px;opacity:0;animation:spFade .5s ease .1s forwards}
 .cnTitle{font-size:clamp(26px,6vw,40px);font-weight:800;letter-spacing:.1em;margin-bottom:18px;opacity:0;animation:spFade .5s ease .3s forwards}
@@ -293,7 +293,6 @@ body.rm #cap{transition:none;}
   </div>
   <h1>OFF-<span class="off">BRAND</span></h1>
   <p class="strap">Someone in the workshop isn't what they seem.</p>
-  <p class="dedic">Made with love for my sweet, adorable niece Clara ♥</p>
   <div class="modes">
     <button class="mode" id="btnCrew">
       <span class="stars" id="starsCrew"></span>
@@ -321,7 +320,7 @@ body.rm #cap{transition:none;}
     <button class="chip" id="chipHow">How to play</button>
   </div>
   <p class="foot">MADE BY MATT · single-file · offline-first · nothing uploaded — nobody is ever voted out; the Glitch just gets a friendly reformat</p>
-  <p class="foot" style="margin-top:6px">v3.3.0 · Curator captions + deduction board · steering update — suggested by Clara ♥ · scene log · five jobs · Roll Call · scenes · seams · kit · field guide · three difficulties</p>
+  <p class="foot" style="margin-top:6px">v3.3.0 · Curator captions + deduction board · steering update · scene log · five jobs · Roll Call · scenes · seams · kit · field guide · three difficulties</p>
 </div>
 
 <!-- ============ CINEMATIC ============ -->
@@ -498,7 +497,7 @@ function roomOf(p){for(var i=0;i<ROOMS.length;i++){var r=ROOMS[i];if(p.x>=r.x&&p
 function route(from,to){
   /* Deterministic, straight-line routing. The old router pushed a RANDOMLY jittered
      hub waypoint on every call, so identical taps produced different wobbling walks —
-     Clara's "bouncing off walls". Now: exit door → (a fixed hub crossing point on the
+     the old "bouncing off walls". Now: exit door → (a fixed hub crossing point on the
      line between the doors, only if the leg actually crosses the floor) → entry door →
      target. Same tap, same clean path, every time. */
   var pts=[],fr=roomOf(from),tr=roomOf(to);
@@ -542,11 +541,12 @@ function loadSave(){
     if(s&&s.v===3){for(var k in d){if(typeof s[k]==='undefined')s[k]=d[k];}SAVE=s;}
     else SAVE=d;
   }catch(e){SAVE=d;}
-  SAVE.seen=SAVE.seen||{};SAVE.seen.g_clara=1;
+  SAVE.seen=SAVE.seen||{};
 }
 function store(){try{localStorage.setItem('mbm_offbrand',JSON.stringify(SAVE));}catch(e){}}
 
 function newRound(mode,round){
+  if(typeof MG!=='undefined'&&MG.kind)mgEnd(false);
   ROOMS.forEach(function(r){r.station.corrupt=false;r.station.fixT=0;r.station.done=false;r.station.doneT=0;});
   timers.length=0;
   rseed(((Date.now()%100000)|1)+round*7919);
@@ -1017,7 +1017,18 @@ function openScenes(){return S.scenes.filter(function(sc){
   return v&&v.grey;
 });}
 function wipeScene(victim){
-  S.scenes=S.scenes.filter(function(sc){return sc.victimId!==victim.id;});
+  var map=[],kept=[];
+  S.scenes.forEach(function(sc,i){
+    if(sc.victimId!==victim.id){map[i]=kept.length;kept.push(sc);}
+    else map[i]=-1;
+  });
+  S.scenes=kept;
+  if(S.board){
+    S.board.pins=S.board.pins.map(function(i){return map[i]!==undefined?map[i]:-1;}).filter(function(i){return i>=0;});
+    S.board.links=S.board.links.map(function(L){return {a:map[L.a],b:map[L.b],ok:L.ok};}).filter(function(L){return L.a>=0&&L.b>=0;});
+    S.board.sel=S.board.sel>=0&&map[S.board.sel]>=0?map[S.board.sel]:-1;
+    if(typeof obRecomputeMarks==='function')obRecomputeMarks();
+  }
   victim.sceneN=null;
   updateLogBtn();
 }
@@ -1048,7 +1059,6 @@ function bodiesDown(){return S.chars.filter(function(c){return c.grey;}).length;
 /* =============== v3: FIELD GUIDE =============== */
 var GUIDE=[
  {k:'cast',t:'The crew',e:[
-  {id:'g_clara',n:'For Clara ♥',d:'The game\'s first player, its sharpest tester, and the whole reason it exists. The steering update was her idea. She is the reason nobody here is ever voted out. Made with love, always. ♥'},
   {id:'g_shapes',n:'Six shapes',d:'Ring, Emm, Star, Bastion, Pip and Dash. All six clock in. One of them might not be a shape at all.'},
   {id:'g_grey',n:'Going grey',d:'A corrupted crewmate turns grey and stops working. They are never gone — walk over and Restore them.'},
   {id:'g_curator',n:'The Curator',d:'The one holding the lens. In Crew mode that is you. In Glitch mode they patrol, repair, rewind and verify.'}]},
@@ -1799,7 +1809,7 @@ function updateSkipBtn(){var sk=$('btnSkip');sk.disabled=S.skipCdP>0;$('skipSub'
 
 /* verify sheet */
 function openVerify(){
-  if(S.mode!=='crew'||S.over)return;
+  if(S.mode!=='crew'||S.over||S.verifying)return;
   if(dist(S.player,HUB)>HUB.r){toast('Head to the Hub terminal to Verify');goTo(S.player,HUB);return;}
   var g=$('susGrid');g.innerHTML='';
   S.chars.forEach(function(c,i){
@@ -1831,10 +1841,15 @@ function glitchNames(){
   return S.glitchSet.map(function(gi){return CAST[gi].name;}).join(' and ');
 }
 function doVerify(i){
-  hide('ovlVerify');
+  if(!S||S.over||S.verifying)return;
   var c=S.chars[i];
+  if(!c||c.cleared)return;
+  S.verifying=true;
+  hide('ovlVerify');
   toast('Verifying '+c.name+'…');
   setTimeout2(1.1,function(){
+    S.verifying=false;
+    if(S.over||c.cleared)return;
     if(c.isGlitch){
       c.cleared=true;c.isGlitch=false;c.grey=false;
       puff(c.x,c.y,'#B9E6CD',22,80,1.2,3,40);
@@ -1935,11 +1950,12 @@ function openLog(){
 
 /* overlays */
 function show(id){$(id).classList.add('on');S&&(S.paused=true);}
-function hide(id){$(id).classList.remove('on');if(S&&!anyOvl())S.paused=false;}
+function hide(id){$(id).classList.remove('on');if(S&&!anyOvl()&&!cineCb)S.paused=false;}
 function anyOvl(){var o=document.querySelectorAll('.ovl.on');return o.length>0||$('focusPanel').className==='on';}
 
 /* end card */
 function endCard(title,stars,body){
+  if(typeof MG!=='undefined'&&MG.kind)mgEnd(false);
   tutStop();
   $('endTitle').textContent=title;
   var s='';for(var i=0;i<3;i++)s+='<span'+(i<stars?'':' class="dim"')+'>★</span>';
@@ -2031,17 +2047,14 @@ function runSplash(){
 }
 
 /* =============== v2.2: MENU CAST PARADE =============== */
-/* Clara — the game's first player and dedicatee — walks the parade as guest of honour.
-   Menu-only: she is never in the gameplay cast, never a suspect, and never flickers violet. */
-var CLARA={id:'clara',name:'Clara',shape:'clara',hue:'#F2A24A'};
-var PARADE=CAST.concat([CLARA]);
+/* Menu parade: the six workshop shapes. */
+var PARADE=CAST.slice();
 var menuRaf=0,menuT=0,menuFlick={idx:-1,t:0};
 function drawMenuShape(g,c,x,y,t,violet){
   g.save();g.translate(x,y);
   var bob=RM?0:Math.abs(Math.sin(t*5.5+seedOf(c)))*-4;
   g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(0,17,12,4,0,0,7);g.fill();
   g.translate(0,bob);
-  if(c.shape==='clara'){drawClara(g,t);g.restore();return;}
   var col=violet?'#A78BFA':c.hue;
   g.lineWidth=3;g.strokeStyle=col;g.fillStyle=col;
   if(c.shape==='ring'){g.beginPath();g.arc(0,0,12,0,7);g.stroke();}
@@ -2057,41 +2070,6 @@ function drawMenuShape(g,c,x,y,t,violet){
   else{g.fillStyle='#FDFCF8';g.beginPath();g.ellipse(-gap,0,3,3.6,0,0,7);g.fill();g.beginPath();g.ellipse(gap,0,3,3.6,0,0,7);g.fill();
     g.fillStyle='#161D3D';g.beginPath();g.arc(-gap,0.6,1.5,0,7);g.fill();g.beginPath();g.arc(gap,0.6,1.5,0,7);g.fill();}
   g.restore();
-  g.restore();
-}
-function drawClara(g,t){
-  // hand-drawn guest of honour: blonde pigtails, mint dress, her own nameplate
-  g.save();
-  // nameplate
-  g.font='700 10px Poppins,system-ui,sans-serif';g.textAlign='center';
-  g.fillStyle='#F2A24A';g.fillText('Clara ♥',0,-26);
-  // pigtails behind the head
-  g.fillStyle='#F0D48A';
-  g.beginPath();g.arc(-9,-12,4.4,0,7);g.fill();
-  g.beginPath();g.arc(9,-12,4.4,0,7);g.fill();
-  // head
-  g.fillStyle='#F6D7B8';g.beginPath();g.arc(0,-11,6.5,0,7);g.fill();
-  // hair fringe
-  g.fillStyle='#F0D48A';g.beginPath();g.arc(0,-13,6.6,Math.PI,0);g.fill();
-  // eyes (blink in step with the cast)
-  var blink=!RM&&(((t*0.42)+7)%3.1<0.1);
-  if(blink){g.strokeStyle='#161D3D';g.lineWidth=1.4;
-    g.beginPath();g.moveTo(-3.6,-11);g.lineTo(-1.4,-11);g.moveTo(1.4,-11);g.lineTo(3.6,-11);g.stroke();}
-  else{g.fillStyle='#161D3D';
-    g.beginPath();g.arc(-2.4,-11,1.1,0,7);g.fill();
-    g.beginPath();g.arc(2.4,-11,1.1,0,7);g.fill();}
-  // smile
-  g.strokeStyle='#161D3D';g.lineWidth=1.2;
-  g.beginPath();g.arc(0,-9.4,2.6,0.25*Math.PI,0.75*Math.PI);g.stroke();
-  // mint dress
-  g.fillStyle='#B9E6CD';
-  g.beginPath();g.moveTo(-4,-5);g.lineTo(4,-5);g.lineTo(8,9);g.lineTo(-8,9);g.closePath();g.fill();
-  // arms
-  g.strokeStyle='#F6D7B8';g.lineWidth=2.2;
-  g.beginPath();g.moveTo(-4,-3);g.lineTo(-9,3);g.moveTo(4,-3);g.lineTo(9,3);g.stroke();
-  // legs
-  g.strokeStyle='#F6D7B8';g.lineWidth=2.4;
-  g.beginPath();g.moveTo(-3,9);g.lineTo(-3,15);g.moveTo(3,9);g.lineTo(3,15);g.stroke();
   g.restore();
 }
 function menuFrame(){
@@ -2216,6 +2194,7 @@ function startRound(mode,round){
   });
 }
 function toTitle(){
+  if(typeof MG!=='undefined'&&MG.kind)mgEnd(false);
   tutStop();cineCb=null;if(cineGuard){clearTimeout(cineGuard);cineGuard=null;}
   $('cine').classList.remove('on');
   S=null;$('scrGame').classList.remove('on');$('scrTitle').classList.add('on');
@@ -2308,13 +2287,15 @@ function boot(){
   });
   window.addEventListener('resize',fitCanvas);
   window.addEventListener('keydown',function(e){
-    if(!S)return;
+    if(!S||e.repeat)return;
+    if(cineCb){if(e.key==='Escape')cineEnd();return;}
+    if(S.over)return;
+    if(MG.kind){if(e.key==='Escape')mgEnd(false);return;}
     if(e.key==='f'||e.key==='F')$('btnFocus').click();
     if(e.key==='v'||e.key==='V')openVerify();
     if(e.key==='l'||e.key==='L')openLog();
     if(e.key==='r'||e.key==='R'){if(S.mode==='crew')openRollCall(false);else openSab();}
     if(e.key==='g'||e.key==='G')openGuide();
-    if(e.key==='Escape'&&cineCb){cineEnd();return;}
     if(e.key==='Escape'){if(anyOvl()){document.querySelectorAll('.ovl.on').forEach(function(o){o.classList.remove('on');});closeFocus();S.paused=false;}else $('btnPause').click();}
   });
   $('scrTitle').classList.remove('on');
@@ -2491,7 +2472,7 @@ if(typeof window!=='undefined'){window.OB={ver:GAME_VERSION,get S(){return S;},n
  DIFFS:DIFFS,DIF:DIF,GUIDE:GUIDE,seeIt:seeIt,guideCount:guideCount,openGuide:openGuide,openDiff:openDiff,
  TUT:TUT,tutStart:tutStart,tutStop:tutStop,stepTut:stepTut,glitchesLeft:glitchesLeft,glitchNames:glitchNames,
  doVerify:doVerify,store:store,
- snapTarget:snapTarget,CLARA:CLARA,get PARADE(){return PARADE;},drawClara:drawClara,
+ snapTarget:snapTarget,get PARADE(){return PARADE;},
  recordScene:recordScene,openScenes:openScenes,wipeScene:wipeScene,sceneOverlap:sceneOverlap,
  stillStanding:stillStanding,bodiesDown:bodiesDown,renderEvidence:renderEvidence,SCENE_RADIUS:SCENE_RADIUS,
  obValidLink:obValidLink,obPin:obPin,obUnpin:obUnpin,obLink:obLink,obRecomputeMarks:obRecomputeMarks,obIsMarked:obIsMarked,obBoardOpen:obBoardOpen,obNeed:obNeed,obPinMax:obPinMax,obRelWindow:obRelWindow,openBoard:openBoard,closeBoard:closeBoard,openRollCall:openRollCall,renderBoard:renderBoard,curatorSay:curatorSay,narrClear:narrClear,stepNarr:stepNarr,get CURATOR_LINES(){return CURATOR_LINES;},get HINT_LINES(){return HINT_LINES;}};}

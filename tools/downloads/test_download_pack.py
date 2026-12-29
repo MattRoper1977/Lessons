@@ -8,6 +8,17 @@ import zipfile
 from build_download_pack import build, digest, lesson_label, portal
 
 
+def current_path(moves, path):
+    """Today's path of a file, followed through every move. A map that leads back to a path already seen is refused."""
+    seen = {path}
+    while path in moves:
+        path = moves[path]
+        if path in seen:
+            raise ValueError('rename map loops at: ' + path)
+        seen.add(path)
+    return path
+
+
 def controls():
     results = []
     with tempfile.TemporaryDirectory() as tmp:
@@ -101,7 +112,13 @@ def controls():
     from lxml import html
     source_root=Path(__file__).resolve().parents[2]
     census=json.loads((source_root/'_sownb/vb/evidence/download_packs/guidance_source_repair.json').read_text())
-    moves=json.loads((source_root/'tools/catalogue/M1_RENAME_MAP.json').read_text())['pairs']; identities=[moves.get(row['file'],row['file']) for row in census['rows']]  # the census is a historical record: read it through the M1 rename map (ruling we-2)
+    moves=json.loads((source_root/'tools/catalogue/M1_RENAME_MAP.json').read_text())['pairs']; identities=[current_path(moves,row['file']) for row in census['rows']]  # the census is a historical record: read it through the M1 rename map (ruling we-2)
+    assert current_path({'a':'b','b':'c'},'a')=='c' and current_path({'a':'b'},'z')=='z'
+    results.append({'id':'twice-moved-path-followed-to-the-end','pass':True})
+    for name,planted in [('self-move-loop-refused',{'a':'a'}),('two-step-move-loop-refused',{'a':'b','b':'a'}),('later-move-loop-refused',{'a':'b','b':'c','c':'b'})]:
+        try:current_path(planted,'a')
+        except ValueError:results.append({'id':name,'pass':True})
+        else:raise AssertionError(name)
     validate_guidance_census(identities)
     results.append({'id':'all-original-guidance-identities-retained','pass':True})
     for name,changed in [
