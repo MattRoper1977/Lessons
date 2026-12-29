@@ -4528,6 +4528,10 @@ CATALOGUE_PINS = {
         "Art/Launch/Spring2_2026-27/LAUNCH_ART_SPRING2_SAME_DAY_EVIDENCE_WINDOW.html": "57fe8260b5b65652fc87303535a5cc9a25ceedfad30460f6664464a51bdcda11",
         "Art/Launch/Spring2_2026-27/SHA256SUMS.txt": "3159bef5c6f76e1ede1a249be0f49b29fc8ae2c172c9119f5b0c08b5e825875c",
         "Art/Launch/Spring2_2026-27/manifest-v3.json": "17aa965f1ddc0f17ef8b26733d2ea175b00eda870133459c9fdf96e7cdb018a7",
+        # Assembly reference posters reviewed in #772.
+        "Assembly/Behaviour Focus/resilience_poster.html": "d013f89b7262c2f6f1f3e080610408e4788644cdd77b7aaf71e67e12de2d5665",
+        "Assembly/British Value/rule_of_law_poster.html": "7c8dfe73b77a62d3bc63ea3c9b9881029ecb4bff35e76a64def8e45f75f0c416",
+        "Assembly/KCSIE/emergency_kcsie_poster (1).html": "eea7c3b5b3cde6227c2fd034fe64fb56bc53b0853eed8646748870fcf0b05b15",
     }
 }
 # END REVIEWED CATALOGUE PINS
@@ -4896,7 +4900,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # 27 Dec 2026. Both references now use Site 55a41fe6, the merge of Site #1085, which holds the page records and forwards for the renamed BUILD alternative Life Skills folder. Computed over the edited caller.
 # 27 Dec 2026. Both references now use Site 7d83c0ba, the merge of Site #1087, which holds the four science lab forwarding pages that keep a mission code. Computed over the edited caller.
 # Site #1086 (66619de5) supplies the reviewed publisher for Lessons #1212 and the five renamed Art pages.
-    "lessons": "b303ea45d2543ab520e9401f657628398be563a5708480e52c0390c2e4fffa30",
+    "lessons": "f1c179af8e61c578d77ddfcfd1b20dd29337694c0c50f60a41311e446c3515dd",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.

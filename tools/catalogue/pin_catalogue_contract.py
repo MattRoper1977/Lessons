@@ -6414,6 +6414,13 @@ REVIEWED_PATHS += (
 # Keep the repaired fallback page under exact-byte review.
 REVIEWED_PATHS += ('BUILD_ASDAN/Autumn1_W1-W7_2026-27/START_HERE.html',)
 
+# Three Assembly reference posters, independent of the presentations and their week evidence.
+REVIEWED_PATHS += (
+    'Assembly/Behaviour Focus/resilience_poster.html',
+    'Assembly/British Value/rule_of_law_poster.html',
+    'Assembly/KCSIE/emergency_kcsie_poster (1).html',
+)
+
 def pin(lessons: Path, apps: Path, *, check: bool) -> dict:
     gates = [lessons / GATE, apps / GATE]
     originals = [p.read_text("utf-8") for p in gates]
