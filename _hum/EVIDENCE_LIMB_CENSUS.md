@@ -20,7 +20,7 @@ it refuses a deck whose week binding nothing but the pin can demonstrate:
 `tools/catalogue/build_lesson_order.py` holds the limbs it accepts. A deck it cannot prove
 falls into `unresolvedTiming`, where its weeks project as `[]`.
 
-## Fence 2 — the David cover pack route pin
+## Fence 2 — the Staff cover pack route pin
 
 `tools/humanities_resources/SOURCE_MANIFEST.json` pins 30 existing lesson routes by digest,
 and `check_resources.py` asserts each one against the working tree —
@@ -55,7 +55,7 @@ SEARCH SCOPE: 73 signed decks in tools/catalogue/HUMANITIES_STRAND.json, bytes a
 pinned source digest: 73 of 73
 re-stampable (a limb holds): 31
 refused (only the pin holds the week): 42
-of the re-stampable, also pinned by the David cover pack: 15
+of the re-stampable, also pinned by the Staff cover pack: 15
 rescued by the strand row (ruling Q1): 31
 cover routes to re-stamp in their batch (ruling Q2): 27
 LANDABLE under the rulings: 62

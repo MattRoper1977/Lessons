@@ -6,7 +6,7 @@
 <link rel="canonical" href="https://madebymatt.uk/Lessons/Games/Glitch_Clash.html">
 <meta name="description" content="Glitch Clash AAA V6 — an accessible, offline card-battle release from Made by Matt.">
 <meta name="theme-color" content="#0d1322">
-<title>Glitch Clash AAA V6 — Card Battle | Made by Matt</title>
+<title>Glitch Clash · Made by Matt</title>
 <style>
 :root{
   --bg:#0d1322; --panel:#151d33; --panel2:#1c2742; --ink:#eef3ff; --dim:#9fb0d4;
@@ -441,7 +441,7 @@ html,body{width:100%;min-height:100%;min-height:100dvh;overflow-x:hidden}
 </style>
 </head>
 <body>
-<div id="v6badge" aria-hidden="true">AAA V6 · MADE BY MATT</div>
+<div id="v6badge" aria-hidden="true">MADE BY MATT</div>
 <div id="v6clutch" role="status" aria-live="polite">CLUTCH CLASH</div><div id="v6ascent" aria-hidden="true"></div>
 <div class="overlay" id="v6visibilityPause" aria-hidden="true"></div>
 <div id="fxbg" aria-hidden="true"></div>
@@ -457,7 +457,7 @@ html,body{width:100%;min-height:100%;min-height:100dvh;overflow-x:hidden}
     <button class="btn primary" data-go="home" style="max-width:280px;margin:18px auto">▶ Play</button>
     <button class="btn small" data-open="settings" aria-label="Open settings">⚙ Settings</button>
   </div>
-  <div class="footer">A <b>Made by Matt</b> game · Hold the Mark universe · v2.0</div>
+  <div class="footer">A <b>Made by Matt</b> game · Hold the Mark universe</div>
 </section>
 
 <!-- ============ HOME ============ -->
@@ -477,7 +477,7 @@ html,body{width:100%;min-height:100%;min-height:100dvh;overflow-x:hidden}
   <button class="btn" id="leaguebtn">🏁 Fracture League</button>
   <button class="btn" data-open="stickers">⭐ Sticker Shelf</button>
   <button class="btn" data-open="themes">🎨 Arena Themes</button>
-  <div class="footer">Made by Matt · v2.0</div>
+  <div class="footer">Made by Matt</div>
 </section>
 
 <!-- ============ STAGES ============ -->
@@ -3848,6 +3848,18 @@ function selfTest(){var pass=false,trace="";try{var c=CARD_BY_ID[STARTERS[0]],g=
 window.__MBM_V6_RELEASE__={version:VERSION,gameId:GAME_ID,features:["standalone-offline","viewport-first-arena","portrait-dead-zone-tray","landscape-overlay-actions","44px-touch","keyboard-roving-actions","form-aware-damage-forecast","compressed-resumable-audio","visibility-clock-pause","battle-fly-in","clutch-clash","card-ascension","schema-6-profile"],selfTest:selfTest};
 })();
 </script>
+<style id="mbm-badge-clear">
+/* The version badge stays on the title screen and never sits over buttons or scores in play. */
+body:not(:has(#scr-title.active)) #v6badge{display:none}
+/* On wide screens the attack tip sits inside the action panel, not across the Keeper card. */
+@media (orientation:landscape) and (min-height:600px){#v6forecast{position:static!important;width:auto!important}}
+</style>
+<style id="mbm-exit-clear">
+/* Keeps this game's own readouts and buttons clear of the back arrow in the top-left corner. */
+html:has(#mbmexit-back,#mbmhud-back){--exit-gap:58px}
+html:has(#mbmexit-back):has(#mbmexit-home),html:has(#mbmhud-back):has(#mbmhud-home){--exit-gap:108px}
+#scr-battle #battle>.spread:first-child{margin-left:max(0px,calc(var(--exit-gap,0px) - 16px))!important}
+</style>
 <script defer src="/hud.js"></script>
 </body>
 </html>

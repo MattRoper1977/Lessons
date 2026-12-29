@@ -21,7 +21,7 @@ const BASE=arg('--base',process.env.MBM_BASE_URL);
 if(!BASE)throw Error('--base must name the project mount or deployed project URL');
 const OUT=arg('--output','audit-output/sw2-token-inertness.json');
 // Actual unchanged pinned-builder output measurements, not raw-source digests.
-const PUBLISHED={"lessons":{"":"fa2735a9a45bf0464a9c1801be7629ab89dcec683a27b024479ea93ad7dd51a3","subject.html":"d6ad63b050f7dd8ec3dc6049d538f130e5b9a009d898af6d8fffcb98c7186b55"},"apps":{"":"59e95fada81307b94f9d77826472c68862e0807a577754b80ea5d5e2a1e81eaa"}};
+const PUBLISHED={"lessons":{"":"a86db3cdd285a0834d6e53935593db8f6a704ff92e8ba7cf157b42626c36447e","subject.html":"a4a446fab89b6237481fde916ee99a4c309ad4e441236f7b07d7dd5ddd945146"},"apps":{"":"eae5858e201db2c1ec211c8b1eee7d9b71ac1f456677432e5e9d02ee2ae8e3b5"}};
 const published=process.argv.includes('--published');
 const routes=KIND==='lessons'?['','subject.html','subject.html?subject=science']:[''];
 async function waitForPublished(){

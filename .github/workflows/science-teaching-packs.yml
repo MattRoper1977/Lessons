@@ -45,6 +45,9 @@ jobs:
           npm install --no-save --no-package-lock playwright@1.54.2
           npx playwright install --with-deps chromium
       - name: Verify source downloads and archive companions
+        env:
+          # Owner-held secret (ruling 22 Dec 2026). The staff-name check fails closed without it.
+          MBM_STAFF_NAME_KEYS: ${{ secrets.MBM_STAFF_NAME_KEYS }}
         run: python tools/science_teaching_packs/check_packs.py
       - name: Check the local hub at phone and desktop widths
         if: github.event_name != 'workflow_run'

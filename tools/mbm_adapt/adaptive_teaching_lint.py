@@ -62,6 +62,10 @@ SKIP_COMPANION_HINTS: Tuple[str, ...] = (
     "start_here",
     "index",
     "harness",
+    # Lesson companions (v17 ruling 14 Dec 2026): the give-out cards and staff sheet
+    # beside a board page are not separate lessons.
+    "give_out_cards",
+    "staff_sheet",
 )
 
 STAFF_PLAN_OR_TA_HINTS: Tuple[str, ...] = (
@@ -299,6 +303,37 @@ class ParsedArtifact:
     mbm_opts: int = 0
     mbm_traps: int = 0
     parse_error: Optional[str] = None
+
+# Page kind (v17 ruling, 14 Dec 2026). A page can declare it is not a lesson with
+# <meta name="mbm-page-kind" content="activity"> (or "test"). The tag is honoured ONLY
+# for pages under a Revision/ folder: there the page is left out of the lesson checks and
+# listed in its own "not a lesson (page-kind)" count, so it never silently shrinks the
+# lesson totals. Anywhere else the tag is an ERROR (PAGE_KIND_OUTSIDE_REVISION) and the
+# page is still checked as a lesson, so the tag cannot be used to hide a real lesson.
+PAGE_KINDS: Tuple[str, ...] = ("activity", "test")
+_META_TAG_RE = re.compile(r"<meta\b[^>]*>", re.IGNORECASE)
+_META_ATTR_RE = re.compile(r"""([a-zA-Z_:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))""")
+
+
+def read_page_kind(file_path: Path) -> Optional[str]:
+    """Return "activity" or "test" when an HTML page declares mbm-page-kind, else None."""
+    if file_path.suffix.lower() != ".html":
+        return None
+    try:
+        with open(file_path, "rb") as fh:
+            head = fh.read(65536).decode("utf-8", errors="replace")
+    except OSError:
+        return None
+    for tag in _META_TAG_RE.findall(head):
+        attrs = {m.group(1).lower(): (m.group(2) or m.group(3) or m.group(4) or "") for m in _META_ATTR_RE.finditer(tag)}
+        if attrs.get("name", "").strip().lower() == "mbm-page-kind":
+            kind = attrs.get("content", "").strip().lower()
+            return kind if kind in PAGE_KINDS else None
+    return None
+
+
+def is_under_revision(file_path: Path) -> bool:
+    return "Revision" in file_path.resolve().parts
 
 
 def clean_ws(text: str) -> str:
@@ -1022,16 +1057,40 @@ def run_adaptive_audit(
     paths: Sequence[Path],
     enabled_checks: Set[str],
     require_ta_on_all: bool = False,
+    page_kind_out: Optional[List[str]] = None,
 ) -> Tuple[List[ParsedArtifact], Dict[str, List[ParsedArtifact]], List[Finding]]:
     artifacts: List[ParsedArtifact] = []
     allowed_exts = {".html", ".docx"}
+    page_kind_findings: List[Finding] = []
+
+    def page_kind_gate(fpath: Path, label: str) -> bool:
+        """True when the page is honoured as not-a-lesson (skip it); records misuse."""
+        kind = read_page_kind(fpath)
+        if kind is None:
+            return False
+        if is_under_revision(fpath):
+            if page_kind_out is not None:
+                page_kind_out.append(f"{label} ({kind})")
+            return True
+        page_kind_findings.append(
+            Finding(
+                severity="ERROR",
+                check="page_kind",
+                code="PAGE_KIND_OUTSIDE_REVISION",
+                unit_key=derive_unit_key(label),
+                rel_file=label,
+                message=f'mbm-page-kind "{kind}" is only honoured under a Revision/ folder; this page is still checked as a lesson.',
+                fix="Remove the mbm-page-kind meta tag, or move the page under Revision/ if it really is a revision activity or test.",
+            )
+        )
+        return False
 
     for target in paths:
         resolved = target.resolve()
         if resolved.is_file():
             if resolved.suffix.lower() in allowed_exts and not resolved.name.startswith((".", "~$")):
                 role = classify_file_role(resolved, explicit_single_target=True)
-                if role:
+                if role and not page_kind_gate(resolved, target.as_posix()):
                     artifacts.append(load_artifact(resolved, target.as_posix(), role))
             continue
 
@@ -1053,13 +1112,15 @@ def run_adaptive_audit(
                     continue
                 rel = fpath.relative_to(resolved).as_posix()
                 label = f"{target.as_posix().rstrip('/')}/{rel}" if len(paths) > 1 else rel
+                if page_kind_gate(fpath, label):
+                    continue
                 artifacts.append(load_artifact(fpath, label, role))
 
     units: Dict[str, List[ParsedArtifact]] = {}
     for art in artifacts:
         units.setdefault(art.unit_key, []).append(art)
 
-    findings: List[Finding] = []
+    findings: List[Finding] = list(page_kind_findings)
 
     for ukey in sorted(units.keys()):
         u_arts = units[ukey]
@@ -1362,6 +1423,34 @@ def run_selftests(verbose: bool = False) -> int:
             str(only_ta),
         )
 
+        # v17 ruling 14 Dec 2026: lesson companions and the page-kind tag.
+        pk_root = root / "PageKind"
+        (pk_root / "Revision" / "Last_week").mkdir(parents=True)
+        (pk_root / "Lessons_W07").mkdir(parents=True)
+        bare = "<!DOCTYPE html><html><head>{meta}<title>T</title></head><body><h2>Main task</h2><p>Sort the cards.</p></body></html>"
+        tag = '<meta name="mbm-page-kind" content="activity">'
+        (pk_root / "Revision" / "Last_week" / "CD_MON_P1.html").write_text(bare.format(meta=tag), encoding="utf-8")
+        (pk_root / "Revision" / "Last_week" / "CD_MON_P2.html").write_text(
+            bare.format(meta="<meta content='TEST' name='mbm-page-kind'>"), encoding="utf-8")
+        (pk_root / "Revision" / "Last_week" / "CD_MON_P3.html").write_text(bare.format(meta=""), encoding="utf-8")
+        (pk_root / "Lessons_W07" / "SCI_GROW_A2_W07_P1.html").write_text(bare.format(meta=tag), encoding="utf-8")
+        (pk_root / "Lessons_W07" / "SCI_GROW_A2_W07_P1_give_out_cards.html").write_text(bare.format(meta=""), encoding="utf-8")
+        (pk_root / "Lessons_W07" / "SCI_GROW_A2_W07_P1_staff_sheet.html").write_text(bare.format(meta=""), encoding="utf-8")
+        pk_skipped: List[str] = []
+        pk_arts, _, pk_findings = run_adaptive_audit([pk_root], {"arrival", "hinge", "remodel", "ta_ladder"},
+                                                     page_kind_out=pk_skipped)
+        pk_files = sorted(Path(a.rel_file).name for a in pk_arts)
+        check("companions_give_out_cards_and_staff_sheet_skipped",
+              not any("give_out_cards" in f or "staff_sheet" in f for f in pk_files), str(pk_files))
+        check("page_kind_honoured_under_revision_both_kinds_any_attr_order",
+              sorted(Path(s.split(" (")[0]).name for s in pk_skipped) == ["CD_MON_P1.html", "CD_MON_P2.html"]
+              and "CD_MON_P1.html" not in pk_files and "CD_MON_P2.html" not in pk_files, f"{pk_skipped} {pk_files}")
+        check("untagged_revision_page_still_a_lesson", "CD_MON_P3.html" in pk_files, str(pk_files))
+        check("page_kind_outside_revision_is_error_and_still_checked",
+              any(f.code == "PAGE_KIND_OUTSIDE_REVISION" and f.severity == "ERROR"
+                  and f.rel_file.endswith("SCI_GROW_A2_W07_P1.html") for f in pk_findings)
+              and "SCI_GROW_A2_W07_P1.html" in pk_files, f"{pk_findings} {pk_files}")
+
     if failures:
         for line in failures:
             print(line, file=sys.stderr)
@@ -1431,10 +1520,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 "(choose from arrival,hinge,remodel,ta_ladder,all)"
             )
 
+    page_kind_skipped: List[str] = []
     artifacts, units, findings = run_adaptive_audit(
         args.paths,
         enabled_checks=enabled,
         require_ta_on_all=args.require_ta_on_all,
+        page_kind_out=page_kind_skipped,
     )
 
     errors = sum(1 for f in findings if f.severity == "ERROR")
@@ -1454,6 +1545,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     "errors": errors,
                     "warnings": warns,
                     "counts_by_check": by_check,
+                    "not_a_lesson_page_kind": page_kind_skipped,
                     "findings": [dataclasses.asdict(f) for f in findings],
                 },
                 indent=2,
@@ -1475,8 +1567,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     summary = "  ".join(f"{k}={v}" for k, v in sorted(by_check.items())) if by_check else "clean"
     print(
         f"[{status}] files={len(artifacts)}  units={len(units)}  "
-        f"errors={errors}  warnings={warns}  ({summary})"
+        f"errors={errors}  warnings={warns}  not_a_lesson_page_kind={len(page_kind_skipped)}  ({summary})"
     )
+    if not args.counts_only and page_kind_skipped:
+        print(f"\n  Not a lesson (page-kind), left out of the lesson checks: {len(page_kind_skipped)}")
+        for item in page_kind_skipped:
+            print(f"    - {item}")
 
     if not args.counts_only and findings:
         cur_unit: Optional[str] = None

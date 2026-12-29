@@ -94,7 +94,7 @@ least-help-first adult ladder. It **never blocks**: exit code is 0 whatever it
 finds. Run it on Week 7+ lessons only, never on observation-week pages.
 
 ```sh
-python3 tools/mbm_adapt/adaptive_teaching_lint.py --selftest        # 13 checks
+python3 tools/mbm_adapt/adaptive_teaching_lint.py --selftest        # 17 checks
 python3 tools/mbm_adapt/adaptive_teaching_lint.py PATH --counts-only
 ```
 
@@ -105,3 +105,18 @@ the pedagogy audit; it reads the helper's markup (`data-mbm-step`, `-opt`,
 labels; ladder rungs match the Week 7 staff-card wording; an adult scribing for
 the pupil is flagged, not counted as a rung; a file's own name beats its folder
 when grouping a lesson.
+
+### What is not a lesson
+
+Two kinds of page are left out of the lesson checks (both this lint and the
+pedagogy audit), and each run says how many and which:
+
+- **Companions** of a lesson board: `_give_out_cards` and `_staff_sheet` pages
+  (with the other companion names already listed in the lint).
+- **Tagged activity and test pages under `Revision/`**: a page that carries
+  `<meta name="mbm-page-kind" content="activity">` (or `content="test"`) in its
+  head. The tag is honoured only under a `Revision/` folder. Anywhere else it is
+  reported as an error (`PAGE_KIND_OUTSIDE_REVISION`) and the page is still
+  checked as a lesson, so a real lesson cannot opt itself out. The report line
+  `not_a_lesson_page_kind=N` and the list under "Not a lesson (page-kind)" keep
+  the exclusion visible from week to week.

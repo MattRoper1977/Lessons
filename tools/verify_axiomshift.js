@@ -257,9 +257,18 @@ ok('no-offorigin-src', !offOrigin(html), '(no off-origin subresource; a madebyma
                    : '(' + probes.length + '/' + probes.length + ' off-origin probes still caught)');
 }
 
+// Keep the original game at one save key. Verify the optional settings
+// block separately, byte for byte, before checking its storage scope.
+const settings=html.match(/<!-- MBM-R2-KIT:BEGIN[\s\S]*?MBM-R2-KIT:END.*?-->/g)||[];
+const expectedSettings='d614de90276ed8ac915b1b50b409b35372ea0d90f025cc2d7a61b281a4eac1f0';
+const block=settings[0]||'';
+ok('reviewed-preferences-block', settings.length===1 && require('node:crypto').createHash('sha256').update(block).digest('hex')===expectedSettings);
+ok('preferences-never-use-the-game-save',!block.includes('mbm_axiomshift') &&
+  block.includes('mbm_gfx_tier') && block.includes('mbm_daily_optin_') && block.includes('mbm_r2_streak_'));
+const originalGame=html.replace(block,'');
 // exactly one localStorage key literal, and no other literal-keyed calls
-const keyLiteralCount = (html.match(/mbm_axiomshift/g) || []).length;
-const otherLiteralKeyed = (html.match(/localStorage\.\w+\(\s*['"](?!mbm_axiomshift)/g) || []).length;
+const keyLiteralCount = (originalGame.match(/mbm_axiomshift/g) || []).length;
+const otherLiteralKeyed = (originalGame.match(/localStorage\.\w+\(\s*['"](?!mbm_axiomshift)/g) || []).length;
 ok('one-storage-key', keyLiteralCount === 1 && otherLiteralKeyed === 0,
    "'mbm_axiomshift' x" + keyLiteralCount + ', other-literal-keyed=' + otherLiteralKeyed);
 
