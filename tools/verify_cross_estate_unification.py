@@ -103,7 +103,7 @@ MANIFEST_PINS = {
     # Ruled onto the pin 2026-08-12 (Ruling 3): the deck install is a
     # resources.json edit, and the blanket rule forbade it the same way it
     # once forbade studio adds. Same pattern, same tool, same commit rule.
-    "resources.json": "0a271d87f02c465de5f7eea4df5889bb8291153766336d62134ab576d8161c30"
+    "resources.json": "0bc65d8ab35e61c833e0dadd92702777589d9198ba996d95e6d8f2c530edf1a0"
 }
 PIN_COMMAND = "python3 tools/pin_manifests.py   (from either checkout — it writes both gate copies or neither)"
 
@@ -120,6 +120,12 @@ APPS_HUB_REVIEWED_WORDING_SHA256 = "a199b801acd0b9ec09a2c42309f857d02cc3e253e79b
 CATALOGUE_PINS = {
     "visible_body_sha256": "65c630ee60d2fac8a0392b7e1a7326acd5ad8d7f6b4de746838fd9ded04b93e8",
     "files": {
+        "assets/catalogue/old-ids.json": "539af073f6c3bbc99390b1963162039fec18e273e2fc05c76dab623d072091ac",
+        "tools/catalogue/NAMES_ALLOW.json": "7df3fb29a4b624c2c870be65d41f49e6df211749aff06fb5f1528389faf53e8a",
+        "tools/catalogue/PUBLIC_NAMES_MAP.json": "26ae02c86e41a4846e951c5220fee8d3c704a735485995b253a8e624db728840",
+        "tools/catalogue/apply_public_names.py": "5a7b3c3a249f5d4f01bec91952315ecdca7180d6e7a858379d16e46841ea8c1c",
+        "tools/catalogue/build_old_ids.py": "be1a596a3b1a1b9f7a89f9e86cc9c500d4def426c4ff60bab83e552cc4aa54cd",
+        "tools/catalogue/test_public_names_map.py": "669edcb4920ffb9b1d21e30b20cee29f77c4c3c1ef8e890b296ada8061b90adf",
         "BUILD_ASDAN/Autumn1_W1-W7_2026-27/SHA256SUMS.txt": "7fd0d9cd981cf6efe7b466050d673e52a46484c7cc61ecd94ee74d618e19f12f",
         "Science/Build/v3_40min/SCI_B_W3B_Backbone_Detectives_Do.html": "b63a2a5d2ee9af25bf6f4268691a0b7809bc06c0089af7e8ebb70896e15f72fa",
         "Science/Build/v3_40min/SCI_B_W4A_Muscles_Explore.html": "be9d48215184b4fd9149009fe53d1a89bc4b833db74dffcc2fde5d3e654b44d2",
@@ -220,11 +226,11 @@ CATALOGUE_PINS = {
         "_sownb/CALENDAR_SPINE.json": "610aeb1a1cd34858c216a5aaf7c899d06b0099f6e9a30cac226a2b86748b7ee6",
         "_sx3/SX3_PASSES_LEDGER.md": "7f81038f4c08bfaa0601b7d9354bfa77200dd39bf627120d2df4450ab42a2fd1",
         "tools/sx3/pre_ci_catalogue_sweep.sh": "9848b9e4e9ccab0bd8225d26d7ffa4683c59c249bff688f33c5d665671d9f818",
-        "assets/catalogue/display-titles.json": "0f77669c125544bebf8b7198248a0f4af5f39f1cf0259d583ac919676cd8e1cf",
+        "assets/catalogue/display-titles.json": "efd858098095ffc14c6603e43e80516f69fc2a3f64951b97094204eaedbbab9b",
         "tools/catalogue/build_display_titles.py": "02c273ff45b553708e6cd770d6ecb0647d925548be911c6b7fe1370061f458e8",
         "tools/catalogue/check_display_titles.cjs": "ef27c6fabcafd05015ba988ee99b0906cabe1a519c1049635ee92b7e7c361ce1",
         "tools/catalogue/check_display_titles_browser.cjs": "0c193780f901cf4d3b7013819a7488567bf7ce40a75d05dbe43c7a6971877344",
-        "tools/verify_lessons_chips.mjs": "eeed1247c4b82bcc70fac0498877631f8c4356f27fc132804c3d6335d7121deb",
+        "tools/verify_lessons_chips.mjs": "c1930865005698a8d1e3f3eed3df9792e3385a9f2beb70d22fbbd40ad41f78a9",
         "tools/mbm_adapt/adaptive_teaching_lint.py": "8b3c82b5dee7d8b34a22ae9df9d19baf7b5b0381289380a02fb3f61ec2f00cb8",
         "tools/mbm_adapt/README.md": "26de882d7426de753d2725a9fd0ed5629456beee29ea8b92f1ef124d4b4c9663",
         # Re-cut 2026-11-22 (ruling thread 22 November): PUBLISHED re-derived by tools/sw2/pin_published_digests.py --write from the
@@ -240,13 +246,13 @@ CATALOGUE_PINS = {
         # (public words on the hubs), first published by flight 98 (#984, d8467791) under Site #846; live-proof had been red on
         # every Lessons push since. Digest taken from the edited file, never typed.
         # Site #1068 changed the Lessons hub wording. Use the newly admitted bytes verified by the live run.
-        "tools/sw2/check_tokens_inert.cjs": "ef624c21cbb83a5cd5d23a1e83f832f15de4f1a8ff7527d851ba438570736861",
+        "tools/sw2/check_tokens_inert.cjs": "e99efcf842e6093040a6cafd76d182ec139a70d62908f528a43490b8e053af66",
         # RECONCILE 2026-11-24 (ruling thread 24 Nov): lesson-order.json rebuilt by tools/catalogue/build_lesson_order.py; five
         # stale sourceSha256 values left by b072c487 (#854) now equal their pages. Digest taken from the rebuilt file, never typed.
-        "assets/catalogue/lesson-order.json": "6062e1b3812a0f84197ae8dc0951ffcb37bd0086fbdb181136074410df694020",
+        "assets/catalogue/lesson-order.json": "69fd23b8116fd676fe78e2c064637a0385f69db349ce5623857ddcc98aac6ec9",
         "tools/catalogue/build_lesson_order.py": "67358d5f5852f2085e3fda5baaa53328ddb176fe0bc7545b161172b79049ed14",
         "tools/ux2/hub_gates.mjs": "d24a3551338a24073630792520e3ed1487d823c6394059268e23d48525b0d57c",
-        "index.html": "b211e88512d4774e2f593af47f0d3c25a9e3c9222372b9536d235968b7091c85",
+        "index.html": "976c9a91ef21fd0497b1ebc3a588f6e3ee643754e13c59b6a6b42f7bf58f654c",
         "Science/index.html": "37a3791bf7a8c208e8f9023e39c22cff34a8d6df91e5ef6c349f0a5f27fe990d",
         "Humanities/index.html": "ec66de6066f453b0f5f3d45099568123dc72db449999b7284e554e8d7feb5ea7",
         "humanities.html": "2a850f3ff6e8e90a68a47dbb342f075c7de254727da177102ead66de3d0f6419",
@@ -254,22 +260,22 @@ CATALOGUE_PINS = {
         "assets/catalogue/public-words.js": "72265519f0a8004c06afc83818fd1aa8dd69ec1da5f84b1cd7858779d0efe9b8",
         "assets/catalogue/pack.js": "361c4fc61faa81e8645647edd53e45fe41c3cd9ee4fbff6181f15f8fcc5692dc",
         "assets/catalogue/pack.css": "ba6c5c84bcff84c023f2f10ac345a159f48ea97b2e8eb542cb3e56435204d63a",
-        "assets/catalogue/pack-notes.json": "893ad462bf20b4f4f8fbf6095770a2d8b7f6533d025d3e83315211bb8b9ee21b",
+        "assets/catalogue/pack-notes.json": "e5a898e3d1e4a6812ca7eb7b4feddf3f494c66ca9d5c7565cd326e12dc577ec9",
         "tools/sw2/pack_notes.py": "a81a187002a69bcecca28c9c3130f546e1aae279d5af92cf750a6f9fb04c8fe6",
         "tools/sw2/stamp_pack_page.py": "7d751c25a0a00a1602388537df236c0f79dee6facd31be15fc6e7bce38512149",
         "tools/sw2/check_pack_page.cjs": "89f6a087381c5a34342dc5738f67ad0a3d9f4bc8cfb684da451125617a606235",
         "subject.html": "008bf0194413c1b5e4932a006d67f0a3e700a68fa2629b97ae82549cfff6af8e",
-        "assets/catalogue/hub.js": "7dcc0c439b636d46bef51e6de2d632c88ee2f3dcdfa235abc08325520329e2be",
+        "assets/catalogue/hub.js": "ae3fed6b5efa4cd3a371512da343e2f6fa88226b245030a483680f110c246123",
         "assets/catalogue/hub.css": "1f9ac46a1d7876963e5d143e18d8375f798a1344d16c806e3b14fb1d8e145d64",
         "data/calendar-spine.json": "4f5da28ccc6fc47e890dcf056501d565678b2c6880190c4432563e81bf3c41be",
         "assets/catalogue/catalogue.css": "59abee137c41a8a015e42cf0b32d20b7f4e5fc8e3d236a1cd735322386bf8569",
         "assets/catalogue/catalogue.js": "a0fd3efc8356377effad7249be7222984ce92947a8143259148851dc399de5c7",
-        "assets/catalogue/lesson-navigation.js": "43eb28f9db3f4fd3188637bf22bb59ce709d1320325527de95571b192a232d1c",
+        "assets/catalogue/lesson-navigation.js": "0485f3e27ca7de77d6a492ff6d919a70306ec2a723f0c4c6ffdfa4fb5cebae11",
         "assets/catalogue/science-shelf.css": "b2b1eb328662d841add139ccfff107f985f17373f1ee82b8762475663097ab60",
         "assets/catalogue/science-shelf.js": "a59fe0c988a5de7d614afc6a36d7dacf14c6e3fa92c732740442e4914d00f356",
-        "assets/catalogue/terms-and-styles.json": "b6a78dce43ed4637a5721b2c3b29c449ad365286456e241473945de6da0fa395",
-        "assets/catalogue/science-shelf.json": "6bfcac8579a72f8413e158b49460a8b853f284b8dc64bd4da4442c37e92edadf",
-        "assets/catalogue/humanities-shelf.json": "a36ed2f937a9371bc7728924858e2854fedcdd17b3d8bdbc7647e2ec68ea229c",
+        "assets/catalogue/terms-and-styles.json": "04f4e81b3f019772e42fe405659dcb3ce7158fb94700fd24af502608d95146c5",
+        "assets/catalogue/science-shelf.json": "56390dfd787e1d24c3b0b5f2a2177e4256a05ee3b6c02e204dfe986a7c27d9e8",
+        "assets/catalogue/humanities-shelf.json": "dc205c81c6627392e97433bea97ec89e50bd1cc831bdf1f7f21f1efad21e610e",
         "tools/catalogue/build_catalogue.py": "249e82b795e0fa5f1eaeb7afd00883a963d63742b50b783fa88f808737ab230d",
         "tools/catalogue/build_science_shelf.py": "396b6aeb7cb3cabe037b7af27877ae7a090e5aa1bce284409e400549d5204c24",
         "tools/catalogue/build_humanities_shelf.py": "428b4b9ecb1491f366d02217ae9f82f8b8b938f709b30c3257ad9596f6822d0f",
@@ -364,7 +370,7 @@ CATALOGUE_PINS = {
         "tools/humanities_resources/resource.js": "ad40afed95490bfcce92dc062da46e1b27bcb96bdc80e37eabdfe02bf6ffc446",
         "tools/humanities_resources/RETIRED.json": "395c4f6151b8c471e6bac8cebab062d69a0c14dc00dac3179a3e763d684f603c",
         "tools/humanities_resources/check_print_content.py": "a0b4f78bfb8198485e1197403ad863b6f5718127802a3f16880885c79d5d3497",
-        "tools/catalogue/TERM_AND_STYLE_EVIDENCE.json": "8ba39d20d809fd5ea65450889979a9545fc2cd427008b9cf3be9067d5f013205",
+        "tools/catalogue/TERM_AND_STYLE_EVIDENCE.json": "a9f5d798246da0f2907eb005fb505d0342168d11e5f7038e0de18e2e98fd4f3e",
         "tools/catalogue/TERM_REVIEW.json": "183145c016b8b6ee72c4b5a5cfb981de7614e9fb36de5fd293a65861efb6a16f",
         "tools/catalogue/SCIENCE_WEEK_BINDINGS.json": "9fa98ad78b0bd3c3f3ee15f88a7b2fd40eea810e6c9fb65ee93b3c5192888071",
         "primary/year5/science/autumn/forces/Lesson8_ExploreGravity.html": "20047720bf1d309055abdf232d341b6fd99b833631efa0bcbfb3dabed9671196",
@@ -4539,7 +4545,7 @@ CATALOGUE_ORIGINAL_ROWS = 752
 # Re-cut 27 Dec 2026 (ruling thread, names in web addresses): the same 752 rows with the file path of the 17 moved rows of the older Life Skills folder group following the rename map; no title, id or order changed. Previous digest 57a57351.
 # Re-cut 27 Dec 2026 (ruling thread, names in web addresses): the same 752 rows with the file path of the 32 moved BUILD Life Skills rows following the rename map; no title, id or order changed. Previous digest c8a61ef6.
 # Re-cut 27 Dec 2026 (ruling thread, names in web addresses): the same 752 rows with the file path of the 2 moved Art rows following the rename map; no title, id or order changed. Previous digest 9d61cb42.
-CATALOGUE_ORIGINAL_ROWS_SHA256 = "cc8ad1f89fc40dbaaa84cc93b68e80708eb0cdfca88cec2613c2864642f7dc97"
+CATALOGUE_ORIGINAL_ROWS_SHA256 = "2ae9aba3d07bc6f76a5507a9ec7dcdbf92792d3f266a15cdadbe16e3fe4c05f0"
 # The appended rows are the 49 reviewed hub rows followed, since UX2 D3
 # (2026-09-08), by the companion-pack entries DERIVED from
 # data/companion-packs.json by tools/ux2/companion_catalogue.py. The count and
@@ -4570,7 +4576,7 @@ CATALOGUE_ORIGINAL_KEYS_BEFORE_TAGS = frozenset()
 # Re-cut 2026-11-17 (ruling thread, group D pilot, on the owner's standing word of 2026-11-16): 4 reviewed rows for the Life Skills money skills Autumn 2 lessons are added as new listed pages (a2new-lifeskills-money-build-a2-w04, a2new-lifeskills-money-build-a2-w05, a2new-lifeskills-money-build-a2-w06, a2new-lifeskills-money-build-a2-w07); no other row added, removed, reordered or edited (with the 4 dropped the 865 rows digest to bca6a5ac). Previous count 865, previous digest bca6a5ac.
 # Re-cut 2026-11-17 (ruling thread, group D pilot, on the owner's standing word of 2026-11-16): 5 reviewed rows for the Life Skills Autumn 1 lessons are added as new listed pages (a1list-lifeskills-home-build-a1-w01, a1list-lifeskills-home-build-a1-w02, a1list-lifeskills-home-build-a1-w03, a1list-lifeskills-home-build-a1-w04, a1list-lifeskills-home-build-a1-w05); no other row added, removed, reordered or edited (with the 5 dropped the 869 rows digest to 1febc1ed). Previous count 869, previous digest 1febc1ed.
 # Re-cut 2026-11-17 (ruling thread, "R-RAISE for Autumn 1", on the owner's standing word of 2026-11-16): 7 reviewed rows for the Humanities Autumn 1 pack lessons of weeks 1 to 7 rebuilt on the Week 8 model page are added straight before the Autumn 2 block (a1-humanities-build-w01-the-local-history-timeline, a1-humanities-build-w02-history-detectives, a1-humanities-build-w03-why-people-came, a1-humanities-build-w04-people-who-shaped-our-lives, a1-humanities-build-w05-big-deal-or-small-deal, a1-humanities-build-w06-plan-the-story, a1-humanities-build-w07-tell-the-story); no other row added, removed, reordered or edited (with the 7 dropped the 874 rows digest to 120eb426). Previous count 874, previous digest 120eb426.
-CATALOGUE_SHELF_ROWS_SHA256 = "1ba0347646690aa30d00ec697d48726511a33fde321c617112b828525c63ca74"
+CATALOGUE_SHELF_ROWS_SHA256 = "ea43d2b6f3c05fe953bbcffdbdb0a72a767be9a30a2bbbd945eb50ed71640519"
 
 # These named review records and review tools can change with their reviewed
 # transaction. Tools are not served assets; they are reviewed as executable
@@ -4890,7 +4896,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # 27 Dec 2026. Both references now use Site 55a41fe6, the merge of Site #1085, which holds the page records and forwards for the renamed BUILD alternative Life Skills folder. Computed over the edited caller.
 # 27 Dec 2026. Both references now use Site 7d83c0ba, the merge of Site #1087, which holds the four science lab forwarding pages that keep a mission code. Computed over the edited caller.
 # Site #1086 (66619de5) supplies the reviewed publisher for Lessons #1212 and the five renamed Art pages.
-    "lessons": "dfa2ae5f07706442b1d2d0bc837f221e70ac7c1684439cd5f22872e332a8637b",
+    "lessons": "50a8cee4bc7927fb8bc98105ac294a7a4555a1525f6d1605876e0bb42e6d55aa",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
@@ -5426,7 +5432,7 @@ M1_RENAME_EXACT_SHA256 = {
     "tools/sx3/check_landing_titles.py": "446ca22a7adf531211bc346aea29029593e5141c699185582d12d65951409e55",
     "tools/sx3/test_admit_landing_decks.py": "536d68a8292e096a02aea30131f7e555b7591eff0f21748c8ef7d10e5e2278a7",
     "tools/ux2/add_edu_q1_companions.py": "b176374b6be6b49575e6daf42b720cc40e2df7642cf683f639ebb3bea09c5d63",
-    "tools/ux2/lesson-outcome-baseline.json": "ea982370ab16e6f496a942042550bab6530cbb4ddffb4d96d864c7794fa79328",
+    "tools/ux2/lesson-outcome-baseline.json": "6e233d34f486a59d9a9e03984a1dd0ce890e45c362e070007efb89fada25260f",
     "tools/ux2/place_companion_packs.py": "3b6396a5397b6eceaa42885986f9fb7b5acc37d653ff7c2e1c6e31a25c9379bc",
     "tools/verify_fieldops_served.mjs": "af04a4099c6bb89d7787b8057f80a4aa842495b90da18b357e5b5b977344b0d7"
 }
