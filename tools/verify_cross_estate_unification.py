@@ -118,7 +118,7 @@ APPS_HUB_REVIEWED_WORDING_SHA256 = "a199b801acd0b9ec09a2c42309f857d02cc3e253e79b
 
 # BEGIN REVIEWED CATALOGUE PINS
 CATALOGUE_PINS = {
-    "visible_body_sha256": "65c630ee60d2fac8a0392b7e1a7326acd5ad8d7f6b4de746838fd9ded04b93e8",
+    "visible_body_sha256": "76f45851561d8982b0fea2315b0ff703c5c2f52dcc40d9315eb33f57b0deb475",
     "files": {
         "assets/catalogue/old-ids.json": "539af073f6c3bbc99390b1963162039fec18e273e2fc05c76dab623d072091ac",
         "tools/catalogue/NAMES_ALLOW.json": "7df3fb29a4b624c2c870be65d41f49e6df211749aff06fb5f1528389faf53e8a",
@@ -246,13 +246,13 @@ CATALOGUE_PINS = {
         # (public words on the hubs), first published by flight 98 (#984, d8467791) under Site #846; live-proof had been red on
         # every Lessons push since. Digest taken from the edited file, never typed.
         # Site #1068 changed the Lessons hub wording. Use the newly admitted bytes verified by the live run.
-        "tools/sw2/check_tokens_inert.cjs": "e99efcf842e6093040a6cafd76d182ec139a70d62908f528a43490b8e053af66",
+        "tools/sw2/check_tokens_inert.cjs": "fa152e7e5ef0a65f754e46fc0bf6b54e6ee6dac7f8f737b7cd49b35038161a17",
         # RECONCILE 2026-11-24 (ruling thread 24 Nov): lesson-order.json rebuilt by tools/catalogue/build_lesson_order.py; five
         # stale sourceSha256 values left by b072c487 (#854) now equal their pages. Digest taken from the rebuilt file, never typed.
         "assets/catalogue/lesson-order.json": "69fd23b8116fd676fe78e2c064637a0385f69db349ce5623857ddcc98aac6ec9",
         "tools/catalogue/build_lesson_order.py": "67358d5f5852f2085e3fda5baaa53328ddb176fe0bc7545b161172b79049ed14",
         "tools/ux2/hub_gates.mjs": "d24a3551338a24073630792520e3ed1487d823c6394059268e23d48525b0d57c",
-        "index.html": "976c9a91ef21fd0497b1ebc3a588f6e3ee643754e13c59b6a6b42f7bf58f654c",
+        "index.html": "0e33b9783334c733202fce0f5b8c75b05d388614566c6da068e878ac157a65c5",
         "Science/index.html": "37a3791bf7a8c208e8f9023e39c22cff34a8d6df91e5ef6c349f0a5f27fe990d",
         "Humanities/index.html": "ec66de6066f453b0f5f3d45099568123dc72db449999b7284e554e8d7feb5ea7",
         "humanities.html": "2a850f3ff6e8e90a68a47dbb342f075c7de254727da177102ead66de3d0f6419",
@@ -264,8 +264,8 @@ CATALOGUE_PINS = {
         "tools/sw2/pack_notes.py": "a81a187002a69bcecca28c9c3130f546e1aae279d5af92cf750a6f9fb04c8fe6",
         "tools/sw2/stamp_pack_page.py": "7d751c25a0a00a1602388537df236c0f79dee6facd31be15fc6e7bce38512149",
         "tools/sw2/check_pack_page.cjs": "89f6a087381c5a34342dc5738f67ad0a3d9f4bc8cfb684da451125617a606235",
-        "subject.html": "008bf0194413c1b5e4932a006d67f0a3e700a68fa2629b97ae82549cfff6af8e",
-        "assets/catalogue/hub.js": "ae3fed6b5efa4cd3a371512da343e2f6fa88226b245030a483680f110c246123",
+        "subject.html": "4f907064c51e6013c99d6cf3e405871bce2dc1f3b202cff40980aa72a186bf0d",
+        "assets/catalogue/hub.js": "cb8ee54023ef8d2c478c28f224859156b414c6b0cc02c326591ca8fc983b00ed",
         "assets/catalogue/hub.css": "1f9ac46a1d7876963e5d143e18d8375f798a1344d16c806e3b14fb1d8e145d64",
         "data/calendar-spine.json": "4f5da28ccc6fc47e890dcf056501d565678b2c6880190c4432563e81bf3c41be",
         "assets/catalogue/catalogue.css": "59abee137c41a8a015e42cf0b32d20b7f4e5fc8e3d236a1cd735322386bf8569",
@@ -4896,7 +4896,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # 27 Dec 2026. Both references now use Site 55a41fe6, the merge of Site #1085, which holds the page records and forwards for the renamed BUILD alternative Life Skills folder. Computed over the edited caller.
 # 27 Dec 2026. Both references now use Site 7d83c0ba, the merge of Site #1087, which holds the four science lab forwarding pages that keep a mission code. Computed over the edited caller.
 # Site #1086 (66619de5) supplies the reviewed publisher for Lessons #1212 and the five renamed Art pages.
-    "lessons": "50a8cee4bc7927fb8bc98105ac294a7a4555a1525f6d1605876e0bb42e6d55aa",
+    "lessons": "b303ea45d2543ab520e9401f657628398be563a5708480e52c0390c2e4fffa30",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
