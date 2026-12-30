@@ -12,16 +12,16 @@ import shutil
 import zipfile
 
 HERE = Path(__file__).resolve().parent
-DEST = Path('Humanities/David_Cover_Autumn1_W3-W7')
+DEST = Path('Humanities/Staff_Cover_Autumn1_W3-W7')
 PATHWAYS = ('BUILD', 'GROW', 'LAUNCH')
-NATIVE_ROOT = 'David_Humanities_RE_OneDrive_Pack/'
+NATIVE_ROOT = 'Staff_Humanities_RE_OneDrive_Pack/'
 PHASES = ['Arrive', 'Read the source', 'Watch a model', 'Choose', 'Check', 'Your evidence', 'Improve', 'Reflect']
 MINUTES = [3, 5, 5, 4, 3, 12, 5, 3]
 H = lambda value: escape(str(value), quote=True)
 
 
 def archive_name(pathway):
-    return f'David_{pathway}_Humanities_RE_Pack.zip'
+    return f'Staff_{pathway}_Humanities_RE_Pack.zip'
 
 
 def create_pathway_archives(dest, native_zip, source_manifest):
@@ -36,7 +36,7 @@ def create_pathway_archives(dest, native_zip, source_manifest):
             assert rel and not Path(rel).is_absolute() and '..' not in Path(rel).parts
             member_bytes[rel] = original.read(name)
     shared = {name for name in member_bytes if '/' not in name}
-    assert shared == {'START_HERE_David_Humanities_RE.docx', 'START_HERE_David_Humanities_RE.pdf'}
+    assert shared == {'START_HERE_Staff_Humanities_RE.docx', 'START_HERE_Staff_Humanities_RE.pdf'}
     assert all(name in shared or name.split('/')[0] in PATHWAYS for name in member_bytes)
     members = {
         'schema': 'humanities-native-members-v1',
@@ -77,7 +77,7 @@ def listing(items):
 def native_paths(c):
     prefix=f'downloads/{c["lane"]}/Week_{c["week"]}/'
     return {'slides':prefix+c['id']+'.pptx', 'pupil':prefix+c['id']+'_Pupil_Sheets.pdf',
-            'teacher':prefix+f'{c["lane"]}_W{c["week"]}_David_Plan_and_Answers.pdf'}
+            'teacher':prefix+f'{c["lane"]}_W{c["week"]}_Staff_Plan_and_Answers.pdf'}
 
 
 def header(title, description, lane=''):
@@ -134,7 +134,7 @@ def render_index(lessons):
         note='Five integrated Humanities/RE periods, one each week.' if lane=='LAUNCH' else 'Humanities and RE have separate 40-minute periods each week.'
         groups.append(f'<section id="{lane.lower()}" class="pathway-section"><h2>{lane}</h2><p>{note}</p><div class="lesson-grid">{"".join(cards)}</div></section>')
     pack_links=''.join(f'<a class="button" href="{archive_name(lane)}" download>Download {lane} pack</a>' for lane in PATHWAYS)
-    return header('Humanities & RE cover lessons','25 prepared cover periods for Autumn 1, Weeks 3–7, with pupil sheets and editable PowerPoints.')+'''<main id="main" class="wrap"><section class="lesson-intro"><p class="eyebrow">Ready to teach · Autumn 1 · Weeks 3–7</p><h1>Humanities &amp; RE teaching packs</h1><p class="large">Choose a pathway, then the week and subject. Each cover period has a complete teaching sequence, pupil sheets and an editable PowerPoint.</p><nav class="week-nav" aria-label="Choose a pathway"><a href="#build">BUILD</a><a href="#grow">GROW</a><a href="#launch">LAUNCH</a></nav><div class="downloads">'''+pack_links+'''<a class="button secondary" href="downloads/START_HERE_David_Humanities_RE.pdf">Read the teaching guide</a></div><p class="small">Each pathway pack includes the editable PowerPoints, Word teaching plans and pupil sheets, printable PDFs and starting guide for all five weeks. Download and extract your pack for teaching without an internet connection. The cover weeks are undated until matched to the school calendar.</p></section>'''+''.join(groups)+'''</main><footer class="wrap"><a href="../../index.html?subject=Humanities%20%26%20RE">Browse all Humanities &amp; RE lessons</a></footer></body></html>\n'''
+    return header('Humanities & RE cover lessons','25 prepared cover periods for Autumn 1, Weeks 3–7, with pupil sheets and editable PowerPoints.')+'''<main id="main" class="wrap"><section class="lesson-intro"><p class="eyebrow">Ready to teach · Autumn 1 · Weeks 3–7</p><h1>Humanities &amp; RE teaching packs</h1><p class="large">Choose a pathway, then the week and subject. Each cover period has a complete teaching sequence, pupil sheets and an editable PowerPoint.</p><nav class="week-nav" aria-label="Choose a pathway"><a href="#build">BUILD</a><a href="#grow">GROW</a><a href="#launch">LAUNCH</a></nav><div class="downloads">'''+pack_links+'''<a class="button secondary" href="downloads/START_HERE_Staff_Humanities_RE.pdf">Read the teaching guide</a></div><p class="small">Each pathway pack includes the editable PowerPoints, Word teaching plans and pupil sheets, printable PDFs and starting guide for all five weeks. Download and extract your pack for teaching without an internet connection. The cover weeks are undated until matched to the school calendar.</p></section>'''+''.join(groups)+'''</main><footer class="wrap"><a href="../../index.html?subject=Humanities%20%26%20RE">Browse all Humanities &amp; RE lessons</a></footer></body></html>\n'''
 
 
 def build(root, native_zip):
@@ -146,13 +146,13 @@ def build(root, native_zip):
     assert len(lessons)==25 and sum(MINUTES)==40
     dest=root/DEST;dest.mkdir(parents=True,exist_ok=True)
     manifest_by_id={c['id']:c for c in manifest['records']}
-    wanted={'START_HERE_David_Humanities_RE.pdf'}
+    wanted={'START_HERE_Staff_Humanities_RE.pdf'}
     for c in lessons:
         wanted.update(path.removeprefix('downloads/') for path in native_paths(c).values())
     dependencies=[]
     with zipfile.ZipFile(native_zip) as z:
         for rel in sorted(wanted):
-            data=z.read('David_Humanities_RE_OneDrive_Pack/'+rel)
+            data=z.read('Staff_Humanities_RE_OneDrive_Pack/'+rel)
             target=dest/'downloads'/rel;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(data)
             dependencies.append({'path':target.relative_to(root).as_posix(),'sha256':hashlib.sha256(data).hexdigest(),'bytes':len(data)})
     archives = create_pathway_archives(dest, native_zip, manifest)

@@ -14,7 +14,7 @@ The refreshed Science evidence records 65 Autumn 1, 45 Autumn 2, 11 Spring 1 and
 
 ## Native packs and online resources
 
-David's native PowerPoint, Word and PDF cover packs are separate deliverables from browser/offline HTML archives. GROW has five original lesson routes, ten timetabled Monday/Tuesday periods, and ten supplemental resource pages in PR #329. Those are different counts and formats. This catalogue does not invent download URLs, modify archive builders or claim native-file validation.
+Staff's native PowerPoint, Word and PDF cover packs are separate deliverables from browser/offline HTML archives. GROW has five original lesson routes, ten timetabled Monday/Tuesday periods, and ten supplemental resource pages in PR #329. Those are different counts and formats. This catalogue does not invent download URLs, modify archive builders or claim native-file validation.
 
 ## Rebuild and verification
 

@@ -1,0 +1,864 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<meta name="robots" content="noindex, nofollow">
+<meta name="author" content="Lesson resource">
+<meta name="creator" content="Lesson resource">
+<title>Lights in the Dark · festive RE quiz · Made by Matt</title>
+<style>
+
+:root{
+  --ink:#1b2329;--soft:#4f5d66;--line:#cfd6d3;--red:#961f24;--green:#1c6648;--gold:#c48823;--gold-soft:#f5e6c4;
+  --card:#fffdf6;--surface:#f7f2e5;--bg1:#08241b;--bg2:#134232;--fs:23px;--lh:1.45;--ls:0em;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100vh}
+body{
+  font:var(--fs)/var(--lh) "Segoe UI",system-ui,-apple-system,Verdana,Arial,sans-serif;
+  letter-spacing:var(--ls);color:var(--ink);
+  background:radial-gradient(ellipse at 50% 0%,#1a5541 0%,#0d3326 55%,#071e16 100%);
+  display:flex;flex-direction:column;
+}
+body.big{--fs:28px}
+body.wide{--lh:1.68;--ls:.03em}
+body.tint-white{--card:#ffffff;--surface:#f4f6f7}
+body.tint-sage{--card:#f3faf4;--surface:#e3f0e5}
+body.tint-blue{--card:#f4f8fd;--surface:#e2ecf7}
+body.calm *,body.calm *::before,body.calm *::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
+
+header.galleryBar{
+  position:sticky;top:0;z-index:30;
+  display:flex;align-items:center;gap:8px 11px;padding:9px 18px;flex-wrap:wrap;
+  background:linear-gradient(135deg,#071e16 0%,#113a2c 100%);color:#fff;
+  border-bottom:2px solid rgba(212,163,68,.45);box-shadow:0 6px 20px rgba(0,0,0,.35);
+}
+.brandWrap{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}
+.brandEmblem{width:38px;height:38px;border-radius:11px;background:rgba(212,163,68,.18);border:1.5px solid rgba(212,163,68,.55);display:grid;place-items:center;flex:0 0 auto}
+.brandEmblem svg{width:23px;height:23px;display:block}
+.brandKicker{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.54em;letter-spacing:.08em;text-transform:uppercase;color:#f3d89c;font-weight:800}
+.pathChip{background:#d4a344;color:#141a18;padding:1px 8px;border-radius:999px;font-weight:800}
+.mbmBadge{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.28);color:#fff;padding:1px 8px;border-radius:999px;font-weight:700;text-transform:none;letter-spacing:.01em}
+header.galleryBar h1{font-size:.82em;margin:2px 0 0;line-height:1.18;font-weight:800}
+.hdrTools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.stepPill{font-size:.62em;padding:4px 11px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.26);font-weight:700}
+header.galleryBar button{
+  font:inherit;font-size:.62em;font-weight:700;padding:6px 11px;border-radius:9px;
+  border:1.5px solid rgba(255,255,255,.42);background:rgba(255,255,255,.1);color:#fff;cursor:pointer;min-height:38px;
+}
+header.galleryBar button:hover{background:rgba(255,255,255,.22);border-color:#fff}
+header.galleryBar button[aria-pressed="true"],header.galleryBar button[aria-expanded="true"]{background:#f5e6c4;color:#10291f;border-color:#d4a344}
+
+.barsWrap{display:grid;gap:0}
+#qProg{height:5px;background:rgba(255,255,255,.14);width:100%}
+#qProgFill{height:100%;width:0%;background:linear-gradient(90deg,#d4a344,#f5d27a);transition:width .25s ease}
+#thinkBar{height:4px;background:transparent;width:100%}
+#thinkFill{height:100%;width:0%;background:#3ddc84;transition:width .95s linear}
+
+.popWrap{position:relative}
+.popover{
+  position:absolute;right:0;top:calc(100% + 8px);width:min(330px,92vw);
+  background:#fff;color:var(--ink);border:2px solid #b5a685;border-radius:14px;
+  padding:14px;box-shadow:0 16px 40px rgba(0,0,0,.35);z-index:60;font-size:17px;
+}
+.popover h3{margin:0 0 7px;font-size:.82em;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
+.popGroup{margin-bottom:10px;padding-bottom:9px;border-bottom:1px solid var(--line)}
+.popGroup:last-child{margin-bottom:0;padding-bottom:0;border-bottom:0}
+.popRow{display:flex;flex-wrap:wrap;gap:6px}
+.popBtn{font:inherit;font-size:.8em;font-weight:700;padding:6px 10px;border-radius:9px;border:2px solid var(--line);background:#f8f6f0;color:var(--ink);cursor:pointer;min-height:36px}
+.popBtn[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+
+.drawerBack{position:fixed;inset:0;background:rgba(5,16,12,.68);z-index:70;display:flex;justify-content:flex-end;font-size:18px}
+.drawerPanel{width:min(540px,96vw);height:100%;overflow:auto;background:#fffdf8;color:var(--ink);padding:20px 22px 34px;border-left:5px solid var(--gold);box-shadow:-12px 0 36px rgba(0,0,0,.35)}
+.drawerHead{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:2px solid var(--line);padding-bottom:10px;margin-bottom:14px}
+.drawerHead h2{margin:0;font-size:1.15em;color:#0e3326}
+.tBlock{background:#f7f3e8;border:1.5px solid #d5cab0;border-left:5px solid var(--gold);border-radius:10px;padding:10px 13px;margin:10px 0}
+.tBlock h4{margin:0 0 4px;font-size:.85em;text-transform:uppercase;letter-spacing:.05em;color:#7a4f0a}
+.tBlock p,.tBlock li{font-size:.88em;margin:4px 0}
+.glossGrid{display:grid;gap:8px}
+.glossItem{background:#fff;border:1.5px solid #d9d0bb;border-radius:10px;padding:8px 11px;font-size:.88em}
+.glossItem b{color:#0e3326;display:block}
+.glossItem small{display:block;color:var(--soft);font-style:italic;margin-top:2px}
+
+#board{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:20px 18px 26px}
+.slide{
+  background:var(--card);border-radius:20px;border:4px solid var(--gold);
+  padding:24px 32px;max-width:1120px;width:100%;margin:auto;min-width:0;
+  box-shadow:0 18px 46px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.9);
+}
+.kicker{color:var(--red);font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:.66em;margin:0 0 5px}
+.slide h2{margin:0 0 10px;font-size:1.38em;color:#112e23;overflow-wrap:anywhere}
+.slide p{overflow-wrap:anywhere}
+.qtext{font-size:1.18em;font-weight:800;margin:6px 0 14px;line-height:1.34}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:11px}
+.opt{
+  font:inherit;text-align:left;min-height:54px;min-width:0;color:var(--ink);
+  border:2.5px solid var(--line);border-radius:14px;padding:11px 16px;background:#fff;font-size:.96em;
+  box-shadow:0 2px 6px rgba(0,0,0,.05);transition:border-color .15s,background .15s,transform .08s;
+}
+button.opt{cursor:pointer}
+button.opt:hover:not(:disabled){border-color:var(--gold);transform:translateY(-1px)}
+.opt.pick,.team.pick{border-color:#1f579c;background:#e5f1ff;font-weight:800}
+.opt.right{border-color:var(--green);background:#e3f4ea;font-weight:800;color:#124d35}
+.ans{margin-top:14px;padding:12px 16px;border-radius:12px;background:#e3f4ea;border:2.5px solid var(--green);font-weight:800;color:#124d35}
+.teams,.toolrow{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px;align-items:center}
+button.team{
+  font:inherit;font-size:.72em;font-weight:700;padding:8px 14px;border-radius:11px;
+  border:2px solid var(--line);background:#fff;cursor:pointer;min-height:46px;min-width:44px;color:var(--ink);
+}
+button.team:hover:not(:disabled){border-color:var(--gold);background:#fffaf0}
+button.team.on{border-color:var(--green);background:#e3f4ea;font-weight:800}
+button.team.joker::after{content:" 🃏×2"}
+table.scores{border-collapse:collapse;width:100%;margin:10px 0;font-size:.82em;background:#fff}
+table.scores td,table.scores th{border:1.5px solid var(--line);padding:8px 12px;text-align:left}
+table.scores th{background:#f3ebd6;color:#123024;font-weight:800}
+.note{font-size:.7em;color:var(--soft)}
+.helptext,.reason{margin:9px 0;font-size:.8em;border-left:5px solid var(--gold);border-radius:0 9px 9px 0;padding:7px 13px;background:#fff4d8}
+.response-table{display:grid;gap:5px;margin-top:10px}
+.response-row{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.response-row strong{width:9em;font-size:.72em;overflow-wrap:anywhere}
+.team-controls{display:flex;flex-wrap:wrap;gap:10px}
+input.tname{font:inherit;font-size:.78em;padding:6px 10px;border-radius:8px;border:2px solid var(--line);width:9.5em}
+.art{display:flex;align-items:center;gap:14px;margin:6px 0 14px;background:var(--surface);padding:10px 14px;border-radius:12px;border:1.5px solid #dfd3b8}
+.art svg{width:132px;height:85px;flex-shrink:0}
+.art figcaption{font-size:.78em;font-weight:700}
+footer{
+  position:sticky;bottom:0;z-index:20;
+  display:flex;gap:10px;padding:10px 18px;background:linear-gradient(180deg,#0c2e22,#071e16);
+  border-top:2px solid rgba(212,163,68,.4);align-items:center;flex-wrap:wrap;
+}
+footer button{font:inherit;font-size:.68em;padding:9px 18px;border-radius:10px;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.08);color:#fff;cursor:pointer;min-height:48px;font-weight:800}
+footer button:hover:not(:disabled){background:rgba(255,255,255,.2)}
+footer button.main{background:var(--gold);border-color:var(--gold);color:#141a18}
+footer button.main:hover:not(:disabled){background:#dca035}
+footer .spacer{flex:1}
+footer .tally{color:#f5e6c4;font-size:.62em;font-weight:700}
+.hide{display:none!important}
+[hidden]{display:none!important}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+
+@media(max-width:710px){body{--fs:19px}body.big{--fs:23px}#board{padding:9px}.slide{padding:14px;border-width:3px}.opts{grid-template-columns:1fr}footer{padding:6px;gap:5px}footer button{min-height:42px;padding:6px 9px}footer .tally{width:100%}.response-row strong{width:auto;min-width:6em}.art svg{width:92px;height:64px}.art{gap:6px}}
+@media print{
+  header,footer,#qProg,#thinkBar,.drawerBack,.popover,.noPrint,button{display:none!important}
+  body{background:#fff!important;color:#000!important;font:10.5pt/1.3 Arial,sans-serif}
+  #board{padding:0}
+  .slide{box-shadow:none;border:0;padding:0;max-width:none}
+  .teachDecision{border-left:2px solid #000}
+}
+
+
+.teachDecision{margin:.55rem 0;color:var(--ink);border-left:3px solid #697783;padding-left:.6rem}
+.teachDecision summary{cursor:pointer;width:fit-content;font-weight:600;font-size:.77em}
+.teachDecision p{margin:.3em 0}
+.response-row{flex-wrap:wrap}
+
+.museum-desk,.print-studio{background:#e9e2d4;color:#27322f;border:1px solid #ad9f83;border-radius:9px;margin:8px 0 12px;padding:9px 13px}
+.desk-caption{font-size:.75em;margin:0 0 5px;font-weight:700;color:#4a514a;letter-spacing:.015em}
+.museum-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.museum-mount{border-radius:5px;background:#fffaf0;padding:4px 8px 8px;border-bottom:4px solid #ab9475}
+.museum-object,.proof-figure{margin:0}
+.museum-object{display:flex;gap:8px;align-items:center}
+.museum-object svg{width:94px;height:58px;flex:none}
+.museum-object figcaption{color:#38433f;font-size:.7em}
+.museum-label{width:fit-content;background:#253c3c;color:#fff;margin:4px 0 0;padding:4px 9px;border-radius:3px;font-size:.78em;line-height:1.25}
+.museum-single .museum-mount{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.proof-figure{display:flex;gap:14px;align-items:center}
+.proof-picture{max-width:440px;flex:1;background:#faf4e8;border:1px solid #b7ab90}
+.proof-picture svg{width:100%;height:auto;display:block}
+.proof-caption{font-size:.78em;flex:1}
+.proof-tools{margin-top:6px}
+@media(prefers-reduced-motion:no-preference){
+ .label-in{animation:hangLabel .42s ease-out both;transform-origin:left}
+ @keyframes hangLabel{from{transform:translateY(-6px) rotate(-2deg)}to{transform:translateY(0) rotate(0)}}
+ .freshPrint .proof-person>g{animation:placeFigure .38s ease-out both}
+ @keyframes placeFigure{from{transform:translateY(-7px);opacity:.25}to{transform:translateY(0);opacity:1}}
+}
+@media(max-width:710px){
+ .museum-object{display:block}.museum-object svg{width:84px;height:53px}.museum-single .museum-object{display:flex}
+ .proof-figure{display:block}.proof-picture{max-width:100%}.proof-caption{display:block;margin-top:4px}
+ .museum-label{font-size:.77em}.museum-pair{gap:6px}
+}
+
+.case-art{margin:.4em 0 .6em;padding:.55em .68em;border:1px solid #b7b1a0;border-radius:9px;background:#ece8dc;color:#263533}
+.case-art>button{margin-top:.3em}
+.film-strip{background:#233530;border-radius:6px;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px}
+.film-frame{min-width:0;background:#f9f4df;border-radius:3px;padding:.35em .55em}
+.frame-head,.notice-title{display:block;font-size:.72em;color:#3b554e}
+.frame-line,.notice-copy{font-size:.91em;line-height:1.33;margin:.2em 0}
+.notice-test{background:#e6ece9}
+.notice-board{border:1px solid #a4aa9a;border-left:6px solid #33725c;background:#fffcf1;padding:.38em .65em}
+.visitor-result{font-size:.76em;margin:.4em 0 0;line-height:1.3}
+.visitor-result span{display:block}
+.ruler-chart{display:grid;grid-template-columns:repeat(9,1fr);gap:clamp(2px,.6vw,7px);padding:3px 0}
+.ruler-cell{position:relative;border:2px solid #a8b2a9;border-radius:3px;text-align:center;font-size:.8em;background:#fffdf7;color:#38463d}
+.ruler-cell.counted{background:#275b50;color:white;border-color:#275b50}
+.ruler-cell.helper-cell{background:#f1c971;color:#2e332d;border-color:#8f6931}
+.ruler-cell.benchmark{outline:3px double #632e49;outline-offset:1px;font-weight:bold}
+.ruler-read{margin:.28em 0 0;font-size:.8em}
+.ruler-tools{margin-top:.4em}
+@media(prefers-reduced-motion:no-preference){
+  .screening .film-frame{animation:screenFrame .48s ease-out 1}.screening .film-frame+div{animation-delay:.48s}
+  .fresh-slip{animation:visitorSlip .27s ease-out 1}
+  .setting .counted{animation:setTick .25s both;animation-delay:calc(var(--i)*.035s)}
+  @keyframes screenFrame{0%,85%{box-shadow:inset 0 -5px #c29627}to{box-shadow:none}}
+  @keyframes visitorSlip{from{transform:translateY(-4px);opacity:.55}to{transform:none;opacity:1}}
+  @keyframes setTick{from{transform:scaleY(.73);opacity:.55}to{transform:none;opacity:1}}
+}
+@media(max-width:500px){.film-strip{grid-template-columns:1fr}.film-frame{padding:.3em .5em}}
+
+</style>
+<style>#teachBtn,#teachDrawer{display:none!important}</style>
+</head>
+<body>
+<header class="galleryBar">
+  <div class="brandWrap">
+    <div class="brandEmblem"><svg viewBox="0 0 24 24" fill="none" stroke="#f5d27a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c2 3 3 5 3 7a3 3 0 1 1-6 0c0-2 1-4 3-7Z"/><path d="M4 14h16c-1 4-4 7-8 7s-7-3-8-7Z"/></svg></div>
+    <div class="brandTitles">
+      <div class="brandKicker"><span class="pathChip">Period 5</span><span class="mbmBadge">Made by Matt</span></div>
+      <h1 id="ttl">Lights in the Dark · festive RE quiz</h1>
+    </div>
+  </div>
+  <div class="hdrTools">
+    <span class="stepPill" id="stepPill">Setup</span>
+    <button type="button" id="thinkBtn" aria-pressed="false" title="Start a 15-second quiet thinking timer">⏳ 15s Think</button>
+    <button type="button" id="refBtn" aria-expanded="false" aria-controls="refDrawer">📖 Key Words</button>
+    <button type="button" id="readBtn" aria-pressed="false">🔊 Read</button>
+    <div class="popWrap">
+      <button type="button" id="dispBtn" aria-expanded="false" aria-controls="dispPop">⚙ Display</button>
+      <div class="popover noPrint" id="dispPop" hidden>
+        <div class="popGroup">
+          <h3>Card tint</h3>
+          <div class="popRow">
+            <button type="button" class="popBtn" data-tint="default" aria-pressed="true">Gallery Cream</button>
+            <button type="button" class="popBtn" data-tint="white" aria-pressed="false">Crisp White</button>
+            <button type="button" class="popBtn" data-tint="sage" aria-pressed="false">Soft Sage</button>
+            <button type="button" class="popBtn" data-tint="blue" aria-pressed="false">Cool Blue</button>
+          </div>
+        </div>
+        <div class="popGroup">
+          <h3>Reading &amp; motion</h3>
+          <div class="popRow">
+            <button type="button" class="popBtn" id="bigBtn" aria-pressed="false">Aa Bigger text</button>
+            <button type="button" class="popBtn" id="wideBtn" aria-pressed="false">Wide spacing</button>
+            <button type="button" class="popBtn" id="calmBtn" aria-pressed="false">Calm motion</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <button type="button" id="teachBtn" aria-expanded="false" aria-controls="teachDrawer">👩‍🏫 Teacher</button>
+  </div>
+</header>
+<div class="barsWrap" aria-hidden="true">
+  <div id="qProg"><div id="qProgFill"></div></div>
+  <div id="thinkBar"><div id="thinkFill"></div></div>
+</div>
+<div id="board"><div class="slide" id="slide"></div></div>
+<footer>
+  <button type="button" id="backBtn">◀ Back</button>
+  <span class="tally" id="tally"></span>
+  <span class="spacer"></span>
+  <button type="button" id="parkBtn" class="hide">Park for later</button>
+  <button type="button" id="revealBtn">Reveal answer</button>
+  <button type="button" id="nextBtn" class="main">Next ▶</button>
+</footer>
+
+<div class="drawerBack noPrint" id="refDrawer" hidden role="dialog" aria-modal="true" aria-labelledby="refTitle">
+  <div class="drawerPanel">
+    <div class="drawerHead">
+      <h2 id="refTitle">Gallery Key Words · Traditions of Light</h2>
+      <button type="button" class="team" id="refClose">Close ✕</button>
+    </div>
+    <p class="note" style="font-size:.86em;margin-top:0">Curatorial reference: keep personal beliefs private, focus on the evidence inside each object, account, or community notice.</p>
+    <div class="glossGrid"><div class="glossItem"><b>Diya</b>A small shallow clay oil lamp with a cotton wick, lit by many Hindus during Diwali.<small>Remember: a clay bowl + oil wick identifies a diya, not just the flame.</small></div><div class="glossItem"><b>Diwali</b>An autumn festival of light celebrated by many Hindus (remembering Rama and Sita returning home) and also linked in calendar time with Bandi Chhor Divas for Sikhs.<small>Customs and lengths of celebration vary across families and communities.</small></div><div class="glossItem"><b>Bandi Chhor Divas</b>A Sikh celebration remembering Guru Hargobind and other prisoners being freed from prison.<small>Key identifying detail: release from prison.</small></div><div class="glossItem"><b>Christingle</b>A Christian symbolic object: an orange (the world), red ribbon, sweets/dried fruit, and a candle representing Jesus as the light of the world.<small>The orange + candle identifies it in a gallery.</small></div><div class="glossItem"><b>Advent</b>‘Coming’, the Christian season of waiting and preparation across four Sundays before Christmas.<small>Note: the biblical account names three gifts (gold, frankincense, myrrh), not the number of visitors.</small></div><div class="glossItem"><b>Hanukkah & Hanukkiah</b>An eight-night Jewish festival remembering oil that lasted eight days. Uses a nine-branched holder (hanukkiah): 8 festival nights + 1 helper candle (shamash).<small>On night 5 with the helper candle: 5 + 1 = 6 lights.</small></div><div class="glossItem"><b>Langar</b>A Sikh community kitchen at a gurdwara offering a free shared meal to EVERYONE as equals.<small>Volunteering to serve is separate, someone who cannot help still shares the meal.</small></div><div class="glossItem"><b>Zakat & Tzedakah</b>Zakat (Islam): duty to share qualifying wealth with eligible people in need (One of the Five Pillars). Tzedakah (Judaism): giving linked with justice.<small>Both connect generosity with ethical duty.</small></div><div class="glossItem"><b>Winter Solstice</b>In December in the UK, the day with the shortest daylight hours of the year.<small>Check daylight hours, not the weather!</small></div></div>
+  </div>
+</div>
+
+<div class="drawerBack noPrint" id="teachDrawer" hidden role="dialog" aria-modal="true" aria-labelledby="teachTitle">
+  <div class="drawerPanel">
+    <div class="drawerHead">
+      <h2 id="teachTitle">Teacher Curatorial Playbook</h2>
+      <button type="button" class="team" id="teachClose">Close ✕</button>
+    </div>
+    <div class="tBlock">
+      <h4>Whole-Room Anti-Rush Protocol</h4>
+      <p>Tap <b>⏳ 15s Think</b> before taking hands or locking team letters. Pairs discuss quietly; anyone may pass. Use the Worked Example button on any New Case if more than half the room missed the anchor card (EEF Reactive Dial-Up), then hide the model before retesting!</p>
+    </div>
+    <div class="tBlock">
+          <h4>Round 1 · Read the object</h4>
+          <p><b>Shared Goal:</b> Use a detail on an object to explain which caption fits.</p>
+          <p><b>Probe:</b> Cover the flame in each picture. What else could identify the object?</p>
+          <p><b>Stretch+:</b> What could a photo of a flame alone tell a curator? What else would the curator need?</p>
+          <p><b>Next Lesson Start:</b> Offer an outline of a diya and a candle holder. Ask for the detail that separates them.</p>
+        </div><div class="tBlock">
+          <h4>Round 2 · Check the caption</h4>
+          <p><b>Shared Goal:</b> Separate what a source says from what an illustrator adds.</p>
+          <p><b>Probe:</b> Cover the drawing. Which number can you still defend from the note?</p>
+          <p><b>Stretch+:</b> Could two different illustrations both fit the same account? Explain how.</p>
+          <p><b>Next Lesson Start:</b> Read “Visitors brought three gifts”. Give one caption the sentence supports and one it leaves open.</p>
+        </div><div class="tBlock">
+          <h4>Round 3 · Return the missing story</h4>
+          <p><b>Shared Goal:</b> Match a festival account to the event it remembers.</p>
+          <p><b>Probe:</b> Cover the festival name. Which action could help you restore its label?</p>
+          <p><b>Stretch+:</b> Why would “people light lamps” be too broad as the only museum caption?</p>
+          <p><b>Next Lesson Start:</b> Place the words “release” and “oil lasted” beside their festival captions. Explain one match.</p>
+        </div><div class="tBlock">
+          <h4>Round 4 · Match the community notice</h4>
+          <p><b>Shared Goal:</b> Use a notice to decide who can share a meal.</p>
+          <p><b>Probe:</b> Which line says who can eat? Which job can someone volunteer for?</p>
+          <p><b>Stretch+:</b> Write a one-line notice that invites helpers and still welcomes someone who cannot help.</p>
+          <p><b>Next Lesson Start:</b> Offer “Anyone can eat” and “Some people serve”. Ask whether a visitor who cannot serve is included.</p>
+        </div><div class="tBlock">
+          <h4>Round 5 · Higher or lower?</h4>
+          <p><b>Shared Goal:</b> Count the festival lights and the helper once each.</p>
+          <p><b>Probe:</b> Count the festival group, then add the helper. Which two counts make the total?</p>
+          <p><b>Stretch+:</b> Two people count eight and nine on the last night. What might each have counted?</p>
+          <p><b>Next Lesson Start:</b> On the sixth night, include the helper. Ask for the two parts of the total before the total itself.</p>
+        </div>
+  </div>
+</div>
+
+<script id="quiz-cfg" type="application/json">{"title":"Lights in the Dark · festive RE quiz","kicker":"RE · class quiz","rules":["Read the card and agree a first response with a partner. Say it, write it or choose on screen.","The adult records a choice before revealing the answer. Anyone may pass. Parked cards can be revisited at the end of the round."],"jokes":[["What do Christmas trees and bad knitters have in common?","They both drop their needles."],["What do you get if you cross a bell with a skunk?","Jingle smells."],["Why was the snowman looking through the carrots?","He was picking his nose."],["What is every elf's favourite music?","Wrap."]],"rounds":[{"title":"Read the object","qs":[{"q":"Fit the festival label. A Hindu family uses this oil lamp for an autumn celebration.","opts":["Hanukkah","Diwali","Easter","Advent"],"a":1,"why":"Many Hindus light diyas during Diwali. Families may mark the festival in different ways.","hint":"Look for the autumn festival linked with clay oil lamps."},{"q":"What are the small clay oil lamps lit at Diwali called?","opts":["Diyas","Lanterns","Torches","Beacons"],"a":0,"why":"Diyas are small clay lamps filled with oil.","hint":"Look for the special name of the clay oil lamp."},{"q":"Hanukkah, a Jewish festival of light, lasts how many nights?","opts":["Three","Five","Twelve","Eight"],"a":3,"why":"One more candle is lit each night for eight nights.","hint":"Count the festival nights separately from the helper light."},{"q":"Many Christians call Jesus 'the light of the world'. Which festival celebrates his birth?","opts":["Easter","Pentecost","Christmas","Lent"],"a":2,"why":"Christmas celebrates the birth of Jesus.","hint":"The occasion is about a birth."},{"q":"A visitor says, “Every festival candle means the same thing.” Which reply fits the gallery?","opts":["Every light marks one birthday.","Look at each tradition’s story and use of light.","The same candle always has the same meaning."],"a":1,"why":"A lamp can welcome someone home in one story. A Christingle candle represents Jesus in a Christian tradition.","hint":"Ask whether one label could really describe every tradition."}],"routine":"Run the museum label desk. Draft a label for the oil lamp. Later, rehang two labels on the right exhibits.","transfer":{"q":"Two labels have fallen off. Which one will you hang beside the orange? The spare label goes beside the lamp.","opts":["Christingle · Jesus as light","Diya · oil lamp"],"a":0,"hint":"What else besides the flame identifies the object?","why":"The orange identifies the Christingle. The candle represents Jesus as the light of the world.","proof":["A flame","An orange with a candle"],"proofAnswer":1,"proofWhy":"A flame could fit several displays. The orange and candle together identify this object."}},{"title":"Check the caption","qs":[{"q":"Advent is the time of waiting before…","opts":["Easter","New Year","Diwali","Christmas"],"a":3,"why":"Advent means 'coming'. Christians prepare for Christmas.","hint":"Think of the Christian celebration that comes after the waiting."},{"q":"How many Sundays does Advent have in many churches?","opts":["Two","Six","Four","Seven"],"a":2,"why":"The four Sundays before Christmas are marked during Advent.","hint":"Count in weeks. The answer is more than two and fewer than six."},{"q":"In a Christingle, what does the candle stand for?","opts":["The Sun","Jesus as the light of the world","A birthday","Winter"],"a":1,"why":"The orange stands for the world, and the candle for Jesus as its light.","hint":"Think about what this Christian symbol says about Jesus."},{"q":"In the Christian story, which gifts did the wise men bring?","opts":["Gold, frankincense and myrrh","Bread, fish and wine","Toys, sweets and books","Silver, salt and spices"],"a":0,"why":"Gold, frankincense and myrrh are the three gifts named in the Christian account.","hint":"Look for the group with two fragrant gifts and a precious metal."},{"q":"How many wise men does the Bible story say visited?","opts":["Three","Two","Twelve","It does not give a number"],"a":3,"why":"The story names three gifts. It does not state how many visitors brought them.","hint":"The question asks about visitors. What did the account actually count?"}],"routine":"Edit the captions. Later, cast the visitors in an illustration and decide which details the account supports.","transfer":{"q":"Choose the number of visitors in your illustration. Does the account establish that your chosen number is wrong?","opts":["Yes, one visitor per gift","No, the account leaves the number open"],"a":1,"hint":"Separate what was counted from what the artist decided.","why":"The account names three gifts. The illustrator decides how many visitors appear in the drawing.","proof":["Three gifts are named","The artist chose a number"],"proofAnswer":0,"proofWhy":"The three gifts are named in the account. Counting the figures only tells us what the illustrator drew."}},{"title":"Return the missing story","qs":[{"q":"Many Hindus remember Rama and Sita returning home at Diwali. Why were lamps lit?","opts":["To scare them away","To welcome them and light their way home","To cook food","To mark a birthday"],"a":1,"why":"People lit lamps to welcome them home after a long time away.","hint":"Think about the people arriving home after being away."},{"q":"Many Sikhs mark Bandi Chhor Divas at Diwali time. What does it remember?","opts":["a Guru being freed from prison","the first harvest","a wedding","the start of spring"],"a":0,"why":"The Sikh account remembers a Guru’s release from prison along with other prisoners.","hint":"Think about what was taken away in prison."},{"q":"In the Jewish account remembered at Hanukkah, oil expected to last one day lasted…","opts":["one hour","one year","forty days","eight days"],"a":3,"why":"The oil lasting eight days is part of the Hanukkah story.","hint":"Recall how long the festival lasts."},{"q":"In the UK, the winter solstice falls in December. It is…","opts":["the longest day of the year","the first day of spring","the shortest day of the year","a full moon"],"a":2,"why":"The December solstice has the fewest hours of daylight in the Northern Hemisphere.","hint":"Think about daylight hours, rather than the weather."},{"q":"Which candle holder is used at Hanukkah?","opts":["An Advent wreath","A hanukkiah (a nine-branched menorah)","A Christingle","A diya"],"a":1,"why":"Eight candles, plus a helper candle used to light the others.","hint":"Look for a holder that can take eight lights plus a helper."}],"routine":"Work as story editors. Find the detail that separates two accounts. At the end, splice a missing scene into a two-frame story.","transfer":{"q":"A film about Bandi Chhor Divas has lost its ending. Which scene should the editor splice in?","opts":["The oil keeps burning for eight days.","The Guru and other prisoners leave prison."],"a":1,"hint":"One story centres on release. One centres on oil.","why":"Release belongs with Bandi Chhor Divas. The oil account belongs with Hanukkah.","proof":["Both stories include light","The ending shows the prisoners being released"],"proofAnswer":1,"proofWhy":"Release identifies this Sikh account. A light alone would fit several stories."}},{"title":"Match the community notice","qs":[{"q":"A gurdwara offers a free meal to anyone. Which word names this Sikh practice?","opts":["Canteen","Feast hall","Diner","Langar"],"a":3,"why":"At langar, people share a meal as equals.","hint":"Think of a kitchen and a meal open to everyone."},{"q":"In Islam, what is the duty to give a share of qualifying wealth to people who are eligible to receive it?","opts":["Hajj","Salah","Zakat","Sawm"],"a":2,"why":"Zakat is one of the Five Pillars of Islam.","hint":"This action is about sharing wealth. The other words describe different practices."},{"q":"Which Jewish practice links giving to people in need with justice?","opts":["Shabbat","Tzedakah","Torah","Kosher"],"a":1,"why":"Tzedakah connects giving with a duty to act justly.","hint":"This word belongs in a Jewish context of giving fairly."},{"q":"Someone gives two hours to help serve a meal, without payment. Which word fits their action?","opts":["Volunteering","Borrowing","Bargaining","Saving"],"a":0,"why":"They give their time freely to help others.","hint":"Look for the word about giving time freely."},{"q":"A worker gives their time at langar. Which notice fits a Sikh community kitchen?","opts":["Meals only for volunteers","A meal open to everyone","Only people who paid can eat"],"a":1,"why":"Langar is open to all. Helping prepare the food is one way to take part.","hint":"Think about who may share the meal."}],"routine":"Read the community notices. Later, edit a guest invitation and test what its wording means for a visitor.","transfer":{"q":"The team serving langar needs volunteers. Which guest invitation should it print?","opts":["Come and eat. You can volunteer if you wish.","Work a kitchen shift first, then come and eat."],"a":0,"hint":"Try both invitations with someone who cannot work a shift.","why":"Everyone may share the meal. Volunteering to help is a separate choice.","proof":["A helper finishes a shift and shares the meal","A visitor who cannot help still shares the meal"],"proofAnswer":1,"proofWhy":"A helper could eat under either draft. A visitor who cannot help can still share langar, so their case tests the difference."}},{"title":"Higher or lower?","qs":[{"q":"A community marks Diwali over five days. Is five higher or lower than three?","opts":["Higher","Lower"],"a":0,"why":"Five is higher than three. Diwali customs and lengths of celebration vary.","hint":"Compare the number of days in the example with the number in the question."},{"q":"Candles lit on the last night of Hanukkah, including the helper candle. Higher or lower than 7?","opts":["Higher","Lower"],"a":0,"why":"Higher. Eight plus the helper candle makes nine.","hint":"Count one light for each of eight nights, then add the helper."},{"q":"In the UK, daylight on the December solstice lasts for how long compared with 12 hours?","opts":["Higher","Lower"],"a":1,"why":"Lower. The exact number of daylight hours depends on where in the UK you are.","hint":"Think about a winter afternoon when it is already getting dark."},{"q":"A calendar has one door for each day from 1 to 24 December. Is its door count higher or lower than 30?","opts":["Higher","Lower"],"a":1,"why":"Lower. Counting 1 through 24 gives 24 doors.","hint":"Compare the final door number with 30."},{"q":"A label says “the twelve days of Christmas”. Is the number of days higher or lower than 10?","opts":["Higher","Lower"],"a":0,"why":"Higher. Twelve is two more than ten.","hint":"Which is greater, 10 or 12?"}],"routine":"Estimate higher or lower. In the last case, set the tally ruler and check which side of the reference mark it reaches.","transfer":{"q":"A guide counts the lights on the fifth night of Hanukkah, including the helper. Would that count land higher or lower than seven?","opts":["Higher","Lower"],"a":1,"hint":"Start with the lights for this particular night. What else does the guide count?","why":"Lower. Five festival lights plus one helper make six.","proof":["Five festival lights plus the helper","All eight nights of the festival"],"proofAnswer":0,"proofWhy":"The fifth night has five festival lights. Counting the helper makes six."}}]}</script>
+<script>
+
+(function () {
+'use strict';
+var cfg=JSON.parse(document.getElementById('quiz-cfg').textContent);
+var $=function(id){return document.getElementById(id);};
+var slide=$('slide'),next=$('nextBtn'), reveal=$('revealBtn'),park=$('parkBtn');
+var teams=['Star','Bell','Holly','Frost'].map(function(name,i){return {id:i,name:'Team '+name,on:i<2,joker:null};});
+var teamMode=false, short=false, at=0, steps=[], entries={}, returnTo=null;
+var interventions=[{"anchors": [4, 0], "goal": "Use a detail on an object to explain which caption fits.", "modelTitle": "One flame, two objects", "model": [["Object", "Detail to look for"], ["Diya", "An oil wick in a clay bowl"], ["Hanukkah holder", "Several candle places and a helper place"]], "probe": "Cover the flame in each picture. What else could identify the object?", "stretch": "What could a photo of a flame alone tell a curator? What else would the curator need?", "next": "Offer an outline of a diya and a candle holder. Ask for the detail that separates them."}, {"anchors": [4, 3], "goal": "Separate what a source says from what an illustrator adds.", "modelTitle": "Caption or guess?", "model": [["A display note says", "The display has two lamps."], ["The drawing shows", "A visitor carrying each lamp."], ["We can check", "Two lamps are named. The note is silent about how many visitors came."]], "probe": "Cover the drawing. Which number can you still defend from the note?", "stretch": "Could two different illustrations both fit the same account? Explain how.", "next": "Read “Visitors brought three gifts”. Give one caption the sentence supports and one it leaves open."}, {"anchors": [1, 2], "goal": "Match a festival account to the event it remembers.", "modelTitle": "Find the action in the account", "model": [["One Hindu Diwali account", "Lamps welcome Rama and Sita home."], ["Action that identifies this story", "Welcoming someone home."]], "probe": "Cover the festival name. Which action could help you restore its label?", "stretch": "Why would “people light lamps” be too broad as the only museum caption?", "next": "Place the words “release” and “oil lasted” beside their festival captions. Explain one match."}, {"anchors": [4, 0], "goal": "Use a notice to decide who can share a meal.", "modelTitle": "Read the two parts of the notice", "model": [["Community lunch", "Everyone is welcome to eat."], ["Kitchen notice", "Helpers can set out cups."]], "probe": "Which line says who can eat? Which job can someone volunteer for?", "stretch": "Write a one-line notice that invites helpers and still welcomes someone who cannot help.", "next": "Offer “Anyone can eat” and “Some people serve”. Ask whether a visitor who cannot serve is included."}, {"anchors": [1], "goal": "Count the festival lights and the helper once each.", "modelTitle": "Make two groups", "model": [["Third night", "Three festival lights"], ["Helper", "One more light"], ["Total", "3 + 1 = 4 lights"]], "probe": "Count the festival group, then add the helper. Which two counts make the total?", "stretch": "Two people count eight and nine on the last night. What might each have counted?", "next": "On the sixth night, include the helper. Ask for the two parts of the total before the total itself."}];
+var quick=[[0,2,4],[0,2,4],[0,1,2],[0,1,2],[1,2,4]];
+function node(tag,cls,text){
+  var n=document.createElement(tag); if(cls)n.className=cls; if(text!=null)n.textContent=text;return n;
+}
+function button(label,cls,fn,id){
+  var b=node('button',cls,label);b.type='button';if(id)b.id=id;b.onclick=fn;return b;
+}
+function pressed(b,on){b.setAttribute('aria-pressed',String(on));b.classList.toggle('pick',on);return b;}
+function active(){return teams.filter(function(t){return t.on;});}
+function plan(){
+  steps=[{k:'setup'}];
+  cfg.rounds.forEach(function(r,ri){
+    steps.push({k:'round',r:ri});
+    var qs=short?quick[ri]:r.qs.map(function(_,i){return i;});
+    qs.forEach(function(i,pos){steps.push({k:'q',r:ri,q:i,pos:pos+1,count:qs.length});});
+    steps.push({k:'q',r:ri,q:'transfer'},{k:'roundEnd',r:ri});
+  });
+  steps.push({k:'final'});
+}
+function key(s){return s.r+':'+s.q;}
+function card(s){var k=key(s);return entries[k]||(entries[k]={picks:{},hint:false,seen:false,parked:false});}
+function teamLocked(){return Object.values(entries).some(function(x){return x.seen||x.parked||Object.keys(x.picks).length;});}
+function isTransfer(s){return s.q==='transfer';}
+function choices(s){return teamMode?active().map(function(t){return t.id;}):['room'];}
+function hasPick(e,id){return Object.prototype.hasOwnProperty.call(e.picks,id);}
+function canReveal(s,e){
+  var ids=choices(s), proof=e.proofs || {};
+  return !(s.r===1 && isTransfer(s) && !e.illustration) && !e.modelOpen && ids.every(function(id){return hasPick(e,id) && (e.picks[id]===-1 || !isTransfer(s) || proof[id]!=null);}) &&
+    ids.some(function(id){return e.picks[id]!==-1;});
+}
+function answeredAfterStart(ri){return Object.keys(entries).some(function(k){var e=entries[k];return k.startsWith(ri+':')&&(e.seen||e.parked||Object.keys(e.picks).length);});}
+function points(t,ri){
+  return steps.reduce(function(sum,s){
+    if(s.k!=='q'||isTransfer(s)||(ri!=null&&s.r!==ri))return sum;
+    var e=entries[key(s)],q=cfg.rounds[s.r].qs[s.q];
+    return sum+(e&&e.seen&&e.picks[t.id]===q.a?(t.joker===s.r?2:1):0);
+  },0);
+}
+function evidenceFor(s){
+  var e=entries[key(s)],q=isTransfer(s)?cfg.rounds[s.r].transfer:cfg.rounds[s.r].qs[s.q];
+  var res={ready:0,model:0,clue:0,miss:0,reason:0,pending:0,blank:0};
+  choices(s).forEach(function(id){
+    if(!e || !hasPick(e,id) || e.picks[id]===-1){res.blank++;return;}
+    if(!e.seen){res.pending++;return;}
+    if(e.picks[id]!==q.a){res.miss++;return;}
+    if(isTransfer(s) && (e.proofs||{})[id]!==q.proofAnswer){res.reason++;return;}
+    if(e.hint)res.clue++;else if(e.modelSeen)res.model++;else res.ready++;
+  });
+  return res;
+}
+function anchorFor(s){
+  var cards=steps.filter(function(t){return t.k==='q' && !isTransfer(t) && t.r===s.r;});
+  var a;
+  interventions[s.r].anchors.some(function(pos){a=cards.find(function(t){return t.q===pos;});return !!a;});
+  return a || cards[0];
+}
+function statusText(s,res){
+  if(!teamMode){
+    if(res.blank)return 'Room · no response recorded.';
+    if(res.pending)return 'Room · a choice is parked and unconfirmed.';
+    if(res.miss)return 'Room · chose a different answer.';
+    if(res.reason)return 'Room · answer fits; the detail needs a second look.';
+    if(res.clue)return 'Room · matched the answer'+(isTransfer(s)?' and detail':'')+' with a clue.';
+    return 'Room · matched the answer'+(isTransfer(s)?' and detail':'')+(res.model?' on the fresh case after a model.':' without a clue.');
+  }
+  var labels=[['ready','matched without a clue'],['model','matched after a model'],['clue','matched with a clue'],['reason','matched answer only'],['miss','chose another answer'],['pending','unconfirmed'],['blank','no response']];
+  return 'Team responses · '+labels.filter(function(v){return res[v[0]];}).map(function(v){return res[v[0]]+' '+v[1];}).join(' · ')+'.';
+}
+function teacherMove(res){
+  if(res.pending)return 'Return to the saved choice or ask for a new one before interpreting it.';
+  if(!res.ready&&!res.miss&&!res.reason&&!res.clue&&!res.model)return 'Offer a quiet read-through. Ask which detail they noticed.';
+  if(!teamMode){
+    if(res.reason||res.miss)return 'Ask a pair to show which detail led to the choice. Use the model if it helps.';
+    if(res.clue||res.model)return 'Hide the example. Try the next case without its clue.';
+    return 'Try the fresh case. Invite a pair to explain their evidence.';
+  }
+  if((res.miss+res.reason)>active().length/2)return 'Several teams selected evidence to revisit. Pause for the model, then try the fresh case.';
+  if(res.reason||res.miss||res.blank||res.clue)return 'Let ready pairs try the case. Check quietly with one pair while the others work.';
+  return 'Invite pairs to explain their evidence on a fresh case.';
+}
+function roundStatus(ri){
+  var main=steps.filter(function(s){return s.k==='q' && !isTransfer(s) && s.r===ri;});
+  return {parked:main.filter(function(s){var e=entries[key(s)];return !e||!e.seen;}).length};
+}
+function figure(kind){
+  var f=node('figure','art'),d=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  d.setAttribute('viewBox','0 0 150 92');d.setAttribute('aria-hidden','true');
+  var drawing='',caption='';
+  if(kind==='lamp'){
+    drawing='<path d="M16 46 Q70 55 131 37 Q107 84 61 78 Q30 74 16 46Z" fill="#bc6234" stroke="#62391b" stroke-width="3"/><path d="M112 41 Q100 31 115 11 Q127 26 119 39" fill="#e19d20" stroke="#8a5a12" stroke-width="2"/>';
+    caption='A shallow clay bowl with oil and a burning wick.';
+  } else if(kind==='orange'){
+    drawing='<circle cx="76" cy="60" r="30" fill="#e89637" stroke="#8d4e1a" stroke-width="3"/><path d="M47 60h59" stroke="#a43437" stroke-width="7"/><rect x="71" y="18" width="10" height="25" fill="#fff7df" stroke="#785937" stroke-width="2"/><path d="M76 17q-7-5 0-15q7 10 0 15" fill="#d58e19"/>';
+    caption='An orange with a candle set into it.';
+  } else {
+    drawing='<path d="M7 70h136M75 70v12M55 84h40" stroke="#725025" stroke-width="5"/>';
+    for(var i=0;i<9;i++){var x=11+16*i,y=i===4?16:31;drawing+='<path d="M'+x+' 70V'+y+'" stroke="#a57639" stroke-width="6"/><path d="M'+(x-4)+' '+y+'h8" stroke="#78542e" stroke-width="3"/>';}
+    caption='Eight candle places and a raised place for a helper light.';
+  }
+  d.innerHTML=drawing;f.append(d,node('figcaption','',caption));return f;
+}
+function galleryExhibit(kind, caption, activeLabel){
+  var mount=node('div','museum-mount');
+  var artifact=figure(kind);
+  artifact.className='museum-object';
+  mount.append(artifact);
+  var tag=node('p','museum-label'+(activeLabel?' label-in':''),caption);
+  mount.append(tag);
+  return mount;
+}
+function galleryDesk(s,e,owner){
+  var paired=isTransfer(s), area=node('section','museum-desk');
+  area.setAttribute('aria-label',paired?'Two display labels':'Museum label desk');
+  var selected=hasPick(e,owner)?e.picks[owner]:null;
+  var assigned=selected!=null&&selected>=0;
+  var signature=(e.seen?'checked':owner+'-'+selected);
+  var animate=(e.seen||assigned) && e.lastGallerySignature!==signature;
+  e.lastGallerySignature=signature;
+  var context=e.seen?'Checked exhibition labels':assigned?(teamMode?teams[owner].name+' · draft labels':'Your draft labels'):'Exhibit labels to fit';
+  area.append(node('h3','desk-caption',context));
+  var mounts=node('div',paired?'museum-pair':'museum-single');
+  if(paired){
+    var names=cfg.rounds[s.r].transfer.opts;
+    var ix=e.seen?cfg.rounds[s.r].transfer.a:selected;
+    var fitted=e.seen||assigned;
+    mounts.append(galleryExhibit('orange',fitted?names[ix]:'Label missing',animate),galleryExhibit('lamp',fitted?names[1-ix]:'Label missing',animate));
+  } else {
+    var q=cfg.rounds[s.r].qs[s.q];
+    mounts.append(galleryExhibit('lamp',e.seen?q.opts[q.a]:assigned?q.opts[selected]:'Festival label missing',animate));
+  }
+  area.append(mounts);slide.append(area);
+}
+function printStudio(s,e){
+  var studio=node('section','print-studio');
+  studio.setAttribute('aria-label','Illustrator’s proof');
+  var count=e.illustration||0;
+  var img=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  img.setAttribute('viewBox','0 0 440 120');img.setAttribute('aria-hidden','true');
+  var layers='<path d="M8 85h425" fill="none" stroke="#9c886d" stroke-width="2"/><path d="M286 24v65" stroke="#b5a68a" stroke-dasharray="4 5" fill="none"/>';
+  for(var i=0;i<count;i++){
+    var x=26+(i+.5)*(244/count);
+    layers+='<g class="proof-person" transform="translate('+x+' 0)"><g><circle cx="0" cy="39" r="10" fill="#35484e"/><path d="M-17 82l4-24q2-9 13-9q11 0 13 9l4 24z" fill="#526870" stroke="#263b42" stroke-width="2"/></g></g>';
+  }
+  // Three named gifts stay fixed as the illustrator revises the number of figures.
+  layers+='<g stroke="#57422d" stroke-width="2"><path d="M302 74l7-14h22l7 14v8h-36z" fill="#c29a43"/><path d="M350 80q-5-14 3-21l2-7h12l2 7q8 7 3 21z" fill="#bd8161"/><path d="M386 81v-19q0-5 7-8v-8h10v8q7 3 7 8v19z" fill="#9c704a"/></g>';
+  img.innerHTML=layers;
+  var canvas=node('div','proof-picture'+(count&&count!==e.lastPrintCount?' freshPrint':''));e.lastPrintCount=count;canvas.append(img);
+  var info=node('figcaption','proof-caption',(count?count+' visitors in the drawing':'Visitors · your choice')+'   /   Gifts in the account · gold, frankincense and myrrh');
+  var scene=node('figure','proof-figure');scene.append(canvas,info);
+  studio.append(node('h3','desk-caption','Illustrator’s proof'),scene);
+  var entered=Object.keys(e.picks).length>0;
+  if(!e.seen&&!entered){
+    var tray=node('div','toolrow proof-tools');
+    tray.append(node('strong','note','Cast the visitors'));
+    [2,3,4,5].forEach(function(n){
+      tray.append(pressed(button(String(n)+' visitors','team',function(){
+        e.illustration=n;show();
+      },'draw'+n),n===count));
+    });
+    studio.append(tray);
+  }
+  slide.append(studio);
+}
+
+function caseOwner(e){
+  return teamMode && e.previewTeam!=null ? e.previewTeam : 'room';
+}
+function caseHeading(e){
+  if(e.seen)return 'Checked version';
+  return teamMode && e.previewTeam!=null ? teams[e.previewTeam].name+' · draft' : 'Class draft';
+}
+function caseFigure(name,caption){
+  var area=node('section','case-art '+name);
+  area.setAttribute('aria-label',caption);
+  return area;
+}
+function storyStrip(e,q){
+  var area=caseFigure('story-edit','Story editing bench'),owner=caseOwner(e);
+  var take=e.seen?q.a:e.picks[owner],hasTake=take===0 || take===1;
+  var strip=node('div','film-strip');
+  function frame(title,words){
+    var fr=node('div','film-frame');
+    fr.append(node('b','frame-head',title),node('p','frame-line',words));return fr;
+  }
+  strip.append(frame('Opening frame','The Guru and other prisoners are in prison.'),
+    frame('Final frame',hasTake?q.opts[take]:'The ending is missing.'));
+  var tag=caseHeading(e)+'-'+take;
+  if(hasTake&&e.screenedTag!==tag)strip.classList.add('screening');
+  e.screenedTag=tag;
+  area.append(node('h3','desk-caption','Story editing bench · '+caseHeading(e)),strip);
+  if(hasTake){
+    var replay=button('Replay the two frames','team',function(){
+      strip.classList.remove('screening');void strip.offsetWidth;strip.classList.add('screening');
+    },'screenCut');
+    area.append(replay);
+  }
+  slide.append(area);
+}
+function noticeTest(e,q){
+  var area=caseFigure('notice-test','Community notice test'),owner=caseOwner(e);
+  var line=e.seen?q.a:e.picks[owner],visitor=e.seen?q.proofAnswer:e.proofs[owner];
+  var edited=line===0||line===1, board=node('div','notice-board');
+  board.append(node('b','notice-title','Shared meal at the gurdwara'),node('p','notice-copy',edited?q.opts[line]:'Guest invitation to be edited'));
+  area.append(node('h3','desk-caption','Community notice test · '+caseHeading(e)),board);
+  var result=node('div','visitor-result');result.setAttribute('role','status');
+  if(edited && visitor!=null){
+    var canEat=line===0||visitor===0;
+    result.append(node('strong','',visitor===0?'Test visitor · helped in the kitchen':'Test visitor · unable to help today'),
+      node('span','',canEat?'This wording invites the visitor to eat.':'This wording would turn the visitor away.'));
+    var stamp=caseHeading(e)+'-'+line+'-'+visitor;
+    if(e.lastStamp!==stamp)result.classList.add('fresh-slip');
+    e.lastStamp=stamp;
+  }else{result.append(node('span','',edited?'Test the wording against a visitor below.':'When the guest line is in place, test who it admits.'));}
+  area.append(result);slide.append(area);
+}
+function tallyRuler(e,q){
+  var area=caseFigure('tally-ruler','Tally ruler'),owner=caseOwner(e);
+  var tally=e.seen?q.proofAnswer:e.proofs[owner];
+  if(teamMode && !e.seen && tally==null)tally=e.rulerDraft;
+  var n=tally===0?6:tally===1?8:0;
+  area.append(node('h3','desk-caption','Tally ruler · '+caseHeading(e)));
+  var chart=node('div','ruler-chart');
+  chart.setAttribute('aria-hidden','true');
+  for(var i=1;i<=9;i++){
+    var unit=node('div','ruler-cell'+(i<=n?' counted':'')+(tally===0&&i===6?' helper-cell':'')+(i===7?' benchmark':''));
+    unit.style.setProperty('--i',i);
+    unit.append(node('span','tick',String(i)));chart.append(unit);
+  }
+  var signature=String(tally)+'-'+caseHeading(e);
+  if(tally!=null && e.lastRuler!==signature)chart.classList.add('setting');
+  e.lastRuler=signature;
+  var caption=n===6?'Counter · 5 festival lights + 1 helper = 6 lights.':n===8?'Counter · 8 nights in the whole festival.':'Choose what the counter measures.';
+  area.append(chart,node('p','ruler-read',caption+'   Reference mark · 7.'));
+  if(!e.seen && (!teamMode || !Object.keys(e.picks).length)){
+    var controls=node('div','toolrow ruler-tools');
+    controls.append(node('strong','note',teamMode?'Try a tally together':'Set the tally as your evidence'));
+    q.proof.forEach(function(label,i){
+      controls.append(pressed(button(label,'team',function(){
+        if(teamMode)e.rulerDraft=i;else e.proofs.room=i;
+        show();
+      },teamMode?'rulerTrial'+i:'proof'+i),tally===i));
+    });
+    area.append(controls);
+  }
+  slide.append(area);
+}
+
+function setup(){
+  slide.append(node('p','kicker',cfg.kicker),node('h2','',cfg.title));
+  cfg.rules.forEach(function(s){slide.append(node('p','note',s));});
+  var locked=teamLocked();
+  var mode=node('div','toolrow');mode.append(node('b','note','Answer as'));
+  [false,true].forEach(function(value){
+    var b=pressed(button(value?'Teams with points':'One room together','team',function(){teamMode=value;show();},'mode'+Number(value)),teamMode===value);b.disabled=locked;mode.append(b);
+  });slide.append(mode);
+  var length=node('div','toolrow');length.append(node('b','note','Main cards'));
+  [false,true].forEach(function(value){
+    var b=pressed(button(value?'15 · short quiz':'25 · full quiz','team',function(){short=value;plan();show();},'len'+Number(value)),short===value);b.disabled=locked;length.append(b);
+  });slide.append(length);
+  slide.append(node('p','note','Pairs can use their usual support: read the card aloud, enlarge the text or record their spoken words. Record only room or team responses.'));
+  if(teamMode){
+    var row=node('div','team-controls');
+    teams.forEach(function(t){
+      var wrap=node('span');var inp=node('input','tname');inp.value=t.name;inp.maxLength=22;inp.setAttribute('aria-label','Name for team '+(t.id+1));inp.disabled=locked;
+      inp.onchange=function(){t.name=inp.value.trim()||('Team '+(t.id+1));inp.value=t.name;};
+      var b=pressed(button(t.on?'In':'Off','team',function(){t.on=!t.on;show();},'team'+t.id),t.on);b.disabled=locked || (t.on&&active().length===1);b.setAttribute('aria-label','Include team '+(t.id+1));wrap.append(inp,b);row.append(wrap);
+    });
+    slide.append(node('p','note','Keep the teams you need. Each team can double one round with its Joker.'),row);
+  }
+  next.textContent='Start the quiz ▶';
+}
+function round(s,r){
+  slide.append(node('p','kicker','Round '+(s.r+1)+' of '+cfg.rounds.length),node('h2','',r.title),node('p','',r.routine));
+  if(teamMode){
+    var box=node('div','toolrow');box.append(node('b','note','Double this round?'));
+    active().forEach(function(t){
+      var use=t.joker===s.r;
+      var b=pressed(button(t.name+(use?' · Joker here':t.joker!==null?' · Joker used':' · Joker available'),'team',function(){t.joker=use?null:s.r;show();},'joker'+t.id),use);b.disabled=answeredAfterStart(s.r)||(t.joker!==null&&!use);box.append(b);
+    });slide.append(box);
+  }
+}
+function returnOrNext(){if(returnTo!==null){at=returnTo;returnTo=null;}else at++;show();if(window.scrollY)window.scrollTo(0,0);}
+function response(s,r){
+  var transfer=isTransfer(s),q=transfer?r.transfer:r.qs[s.q],e=card(s),both=teamMode;
+  var plan=interventions[s.r]; e.proofs=e.proofs || {};
+  if(transfer && e.modelOpen){
+    slide.append(node('p','kicker','Worked example · '+r.title),node('h2','',plan.modelTitle));
+    var table=node('table','scores');plan.model.forEach(function(pair){
+      var row=node('tr');row.append(node('th','',pair[0]),node('td','',pair[1]));table.append(row);
+    });
+    slide.append(table,node('p','',plan.probe),button('Hide model and try the new case','team',function(){e.modelOpen=false;show();},'hideModel'));
+    next.classList.add('hide');next.disabled=true;return;
+  }
+  slide.append(node('p','kicker',r.title+' · '+(transfer?'new case · no points':'card '+s.pos+' of '+s.count)),node('h2','qtext',q.q));
+  var exhibit=s.r===0 && (s.q===0 || transfer), printCase=s.r===1 && transfer;
+  if(exhibit){
+    var owner=both&&e.previewTeam!=null?e.previewTeam:'room';
+    galleryDesk(s,e,owner);
+  }
+  if(printCase)printStudio(s,e);
+  var storyCase=transfer&&s.r===2,noticeCase=transfer&&s.r===3,rulerCase=transfer&&s.r===4;
+  if(storyCase)storyStrip(e,q);
+  if(noticeCase)noticeTest(e,q);
+  if(rulerCase)tallyRuler(e,q);
+  if(s.r===0&&s.q===1||s.r===1&&s.q===2||s.r===2&&s.q===4){
+    var kind=(s.r===0&&transfer||s.r===1)?'orange':s.r===2?'holder':'lamp';slide.append(figure(kind));
+  }
+  if(s.r===1&&s.q===4)slide.append(node('p','reason','Account in brief: visitors bring gold, frankincense and myrrh.'));
+  if(s.r===3&&s.q===4)slide.append(node('p','reason','New notice needed: a visitor is hungry and has come to share the meal.'));
+  if(transfer&&!e.seen){
+    var anchor=anchorFor(s), last=evidenceFor(anchor), details=node('details','teachDecision');
+    details.append(node('summary','','Teacher · choose support'),node('p','note','Earlier check · '+r.qs[anchor.q].q),node('p','note',statusText(anchor,last)+' '+teacherMove(last)),node('p','note','Shared goal · '+plan.goal));
+    slide.append(details);
+    if(!Object.keys(e.picks).length && !e.hint)slide.append(button(e.modelSeen?'See the model again':'Use a worked example','team',function(){e.modelSeen=true;e.modelOpen=true;show();},'showModel'));
+    if(e.modelSeen)slide.append(node('p','note','Model closed. Try this case with the example covered.'));
+  }
+  if(printCase&&!e.illustration&&!e.seen){
+    slide.append(node('p','note','Build one version of the illustration. Then check the caption against the account.'));
+    next.classList.add('hide');next.disabled=true;reveal.classList.remove('hide');reveal.disabled=true;
+    park.classList.remove('hide');park.textContent='Pass this case';return;
+  }
+  function mark(id,ans,detail){if(both&&ans!==-1)e.previewTeam=id;e.picks[id]=ans;if(transfer&&both){if(ans===-1)delete e.proofs[id];else e.proofs[id]=detail;}e.parked=false;show();}
+  var labels='ABCD',opts=node('div','opts');
+  q.opts.forEach(function(o,i){
+    var text=labels[i]+' · '+(exhibit&&transfer?'Hang beside the orange: ':storyCase?'Splice ending · ':noticeCase?'Print · ':'')+o,b;
+    if(!both&&!e.seen){b=pressed(button(text,'opt',function(){mark('room',i);},'opt'+i),e.picks.room===i);}
+    else{b=node('div','opt',text);if(e.seen&&e.picks.room===i)b.classList.add('pick');}
+    if(e.seen&&i===q.a)b.classList.add('right');
+    opts.append(b);
+  });slide.append(opts);
+  if(transfer && !rulerCase && !both && !e.seen && hasPick(e,'room')){
+    var evidence=node('div','toolrow');
+    evidence.append(node('strong','note',noticeCase?'Which visitor tests the difference between the invitations?':'Which detail supports your answer?'));
+    q.proof.forEach(function(word,i){
+      evidence.append(pressed(button(word,'team',function(){e.proofs.room=i;show();},'proof'+i),e.proofs.room===i));
+    });
+    slide.append(evidence);
+  }
+  if(!e.seen){
+    if(both){
+      if(transfer){
+        slide.append(node('p','qtext',noticeCase?'Which visitor tests the difference between the invitations?':rulerCase?'Which tally supports the comparison?':'Which detail supports the answer?'));
+        q.proof.forEach(function(item,i){slide.append(node('p','note',(i+1)+' · '+item));});
+      }
+      slide.append(node('p','note',transfer?'Teams agree a letter and a detail number. Keep choices covered until the signal, then show together. Adult taps each pair of symbols.':'Teams agree a letter and keep it covered until the signal. Show together. Adult taps each letter or pass.'));
+      var picks=node('div','response-table');
+      active().forEach(function(t){
+        var row=node('div','response-row');row.append(node('strong','',t.name));
+        q.opts.forEach(function(_,i){
+          var reasons=transfer?q.proof:[null];
+          reasons.forEach(function(_,k){
+            var label=labels[i]+(transfer?' '+(k+1):''),id='pick'+t.id+'_'+i+(transfer?'_'+k:'');
+            var b=pressed(button(label,'team',function(){mark(t.id,i,k);},id),e.picks[t.id]===i&&(!transfer||e.proofs[t.id]===k));
+            b.setAttribute('aria-label',t.name+' · answer '+labels[i]+(transfer?', detail '+(k+1):''));row.append(b);
+          });
+        });
+        row.append(pressed(button('Pass','team',function(){mark(t.id,-1);},'pick'+t.id+'_-1'),e.picks[t.id]===-1));
+        picks.append(row);
+      });slide.append(picks);
+    }else slide.append(node('p','note','Agree a first response together. The adult enters the room’s choice.'));
+    if(e.hint){slide.append(node('p','helptext','Clue · '+q.hint));}
+    else if(!Object.keys(e.picks).length)slide.append(button('Give us a clue','team',function(){e.hint=true;show();},'hint'));
+    next.classList.add('hide');next.disabled=true;reveal.classList.remove('hide');reveal.disabled=!canReveal(s,e);park.classList.remove('hide');
+    park.textContent=transfer?'Pass this case':'Park for later';
+    return;
+  }
+  slide.append(node('div','ans',labels[q.a]+' · '+q.opts[q.a]),node('p','reason',q.why));
+  if(transfer){
+    slide.append(node('p','helptext',(teamMode?'Evidence detail: '+q.proof[q.proofAnswer]:'Room’s detail: '+q.proof[e.proofs.room])+'. '+q.proofWhy));
+    var caseStatus=evidenceFor(s);
+    slide.append(node('p','note',statusText(s,caseStatus)));
+    var oral=node('details','teachDecision');
+    oral.append(node('summary','','Follow-up question'),node('p','',plan.stretch));slide.append(oral);
+  }
+  if(!both && e.picks.room!==q.a)slide.append(node('p','note','First choice: '+labels[e.picks.room]+'. Which detail would you use to revise it?'));
+  if(both&&!transfer)slide.append(node('p','note',active().map(function(t){var a=e.picks[t.id];return t.name+' · '+(a===-1?'pass':labels[a]+(a===q.a?' +'+(t.joker===s.r?2:1):' · try the new case'));}).join('   |   ')));
+  if(returnTo!==null)next.textContent='Back to round review';
+}
+function scoreboard(final,ri){
+  var table=node('table','scores'),head=node('tr');
+  ['Team',final?'Best round':'This round','Total'].forEach(function(t){head.append(node('th','',t));});table.append(head);
+  active().forEach(function(t){
+    var tr=node('tr'),val=points(t,ri);
+    if(final){var max=Math.max.apply(null,cfg.rounds.map(function(_,i){return points(t,i);}));val=max?cfg.rounds.map(function(r,i){return points(t,i)===max?'R'+(i+1):null;}).filter(Boolean).join(', '):'—';}
+    [t.name,val,points(t)].forEach(function(v){tr.append(node('td','',String(v)));});table.append(tr);
+  });return table;
+}
+function summary(s,r){
+  var st=roundStatus(s.r);slide.append(node('p','kicker','End of round '+(s.r+1)),node('h2','',r.title));
+  var main=steps.filter(function(item){return item.k==='q'&&!isTransfer(item)&&item.r===s.r;});
+  slide.append(node('p','',String(main.length-st.parked)+' of '+main.length+' cards answered.'));
+  if(st.parked){
+    var row=node('div','toolrow');row.append(node('strong','note','Return to a parked card'));
+    main.forEach(function(item){if(card(item).seen)return;row.append(button('Card '+item.pos,'team',function(){returnTo=at;at=steps.indexOf(item);show();}));});slide.append(row);
+  }
+  if(teamMode)slide.append(scoreboard(false,s.r));
+  var fresh={k:'q',r:s.r,q:'transfer'},result=evidenceFor(fresh);
+  slide.append(node('p','',statusText(fresh,result)),node('p','note',result.pending?'A saved choice is still unconfirmed. Return to the case before interpreting it.':result.blank&&!result.ready&&!result.model&&!result.clue&&!result.reason&&!result.miss?'No case response yet. Ask which detail the room noticed, or return to the case.':(result.reason||result.miss||result.blank)?'Next time · '+interventions[s.r].next:result.model||result.clue?'Next time, cover the help first. '+interventions[s.r].next:interventions[s.r].stretch));
+  if(card({r:s.r,q:'transfer'}).parked)slide.append(button('Try the new case','team',function(){returnTo=at;at=steps.findIndex(function(item){return item.r===s.r&&isTransfer(item);});show();}));
+}
+function finale(){
+  slide.append(node('p','kicker','Five rounds complete'),node('h2','','Lights in the Dark'));
+  if(teamMode)slide.append(scoreboard(true));
+  var n=steps.filter(function(s){return s.k==='q'&&!isTransfer(s)&&card(s).seen;}).length;
+  var checks=steps.filter(function(s){return isTransfer(s)&&card(s).seen;}).length;
+  slide.append(node('p','note','Main cards answered: '+n+'. New cases tried: '+checks+' of 5.'));
+  var record=node('details','teachDecision');
+  record.append(node('summary','','Teaching record · five new cases'));
+  cfg.rounds.forEach(function(r,i){
+    var target={r:i,k:'q',q:'transfer'},a=evidenceFor(target);
+    var line=node('p','note');line.append(node('b','',r.title+' · '),document.createTextNode(statusText(target,a)+' '+interventions[i].next));record.append(line);
+  });slide.append(record);
+  var jokes=node('div','toolrow');
+  cfg.jokes.forEach(function(j,i){
+    var b=button('🎉 Pull Cracker '+(i+1)+' ◄══►','team',function(){var pop=node('div','helptext','💥 '+j[0]+', '+j[1]);b.replaceWith(pop);});jokes.append(b);
+  });var prBtn = button('🖨 Print teaching record', 'team', function(){ record.open = true; window.print(); }, 'printRec');
+  slide.append(jokes, node('div','toolrow noPrint',''), prBtn);
+  next.textContent='Start again';
+}
+var thinkTimer = null, thinkLeft = 0, speaking = false;
+function stopThink(){
+  if (thinkTimer) { clearInterval(thinkTimer); thinkTimer = null; }
+  thinkLeft = 0;
+  var tb = $('thinkBtn'); if (tb) { tb.textContent = '⏳ 15s Think'; tb.setAttribute('aria-pressed','false'); }
+  var pf = $('thinkFill'); if (pf) pf.style.width = '0%';
+}
+function stopSpeak(){
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  speaking = false;
+  var rb = $('readBtn'); if (rb) { rb.textContent = '🔊 Read'; rb.setAttribute('aria-pressed','false'); }
+}
+function show(){
+  stopThink(); stopSpeak();
+  var focusid=document.activeElement ? document.activeElement.id : '', s=steps[at], r=cfg.rounds[s.r];
+  var qp = $('qProgFill'); if (qp && steps.length > 1) qp.style.width = Math.round(at / (steps.length - 1) * 100) + '%';
+  var stP = $('stepPill'); if (stP) stP.textContent = s.k === 'setup' ? 'Setup' : s.k === 'final' ? 'Complete' : 'Round ' + (s.r + 1) + ' of ' + cfg.rounds.length;
+  slide.replaceChildren();slide.setAttribute('aria-label',s.k==='q'?'Quiz question':'Quiz');next.classList.remove('hide');next.disabled=false;next.textContent='Next ▶';reveal.classList.add('hide');park.classList.add('hide');
+  $('backBtn').disabled=at===0;
+  if(s.k==='setup')setup();
+  else if(s.k==='round')round(s,r);
+  else if(s.k==='q')response(s,r);
+  else if(s.k==='roundEnd')summary(s,r);
+  else finale();
+  $('tally').textContent=teamMode&&s.k!=='setup'?active().map(function(t){return t.name+' '+points(t);}).join(' · '):'';
+  if(focusid && $(focusid) && !$(focusid).disabled && !$(focusid).classList.contains('hide'))$(focusid).focus({preventScroll:true});
+}
+reveal.onclick=function(){var s=steps[at],e=card(s);if(s.k==='q'&&canReveal(s,e)){e.seen=true;e.parked=false;show();next.focus();}};
+park.onclick=function(){var s=steps[at];if(s.k!=='q')return;card(s).parked=true;returnOrNext();};
+next.onclick=function(){
+  var s=steps[at];if(s.k==='q'&&!card(s).seen)return;
+  if(s.k==='final'){at=0;entries={};returnTo=null;teams.forEach(function(t){t.joker=null;});show();return;}
+  returnOrNext();
+};
+$('backBtn').onclick=function(){if(returnTo!==null){at=returnTo;returnTo=null;}else if(at>0)at--;show();};
+$('bigBtn').onclick=function(){var on=document.body.classList.toggle('big');this.setAttribute('aria-pressed',String(on));};
+$('wideBtn').onclick=function(){var on=document.body.classList.toggle('wide');this.setAttribute('aria-pressed',String(on));};
+$('calmBtn').onclick=function(){var on=document.body.classList.toggle('calm');this.setAttribute('aria-pressed',String(on));};
+$('thinkBtn').onclick=function(){
+  if (thinkTimer) { stopThink(); return; }
+  thinkLeft = 15;
+  this.setAttribute('aria-pressed','true');
+  this.textContent = '⏳ ' + thinkLeft + 's…';
+  var pf = $('thinkFill'); if (pf) pf.style.width = '100%';
+  thinkTimer = setInterval(function(){
+    thinkLeft--;
+    var tb = $('thinkBtn'), p2 = $('thinkFill');
+    if (thinkLeft <= 0) {
+      clearInterval(thinkTimer); thinkTimer = null;
+      if (tb) { tb.textContent = '✓ Time · Share!'; tb.setAttribute('aria-pressed','false'); }
+      if (p2) p2.style.width = '0%';
+      return;
+    }
+    if (tb) tb.textContent = '⏳ ' + thinkLeft + 's…';
+    if (p2) p2.style.width = Math.round((thinkLeft / 15) * 100) + '%';
+  }, 1000);
+};
+$('readBtn').onclick=function(){
+  if (!('speechSynthesis' in window)) return;
+  if (speaking) { stopSpeak(); return; }
+  speechSynthesis.cancel();
+  var bits = [];
+  slide.querySelectorAll('h2, .qtext, .opt, .reason, .helptext, .ans, .desk-caption, .frame-line, .notice-copy, .ruler-read').forEach(function(el){
+    if (el.closest('[hidden], details:not([open])')) return;
+    var t = el.textContent.trim(); if (t) bits.push(t);
+  });
+  if (!bits.length) return;
+  var u = new SpeechSynthesisUtterance(bits.join('. ')); u.lang = 'en-GB'; u.rate = 0.92;
+  u.onend = u.onerror = function(){ stopSpeak(); };
+  speaking = true; this.textContent = '⏹ Stop'; this.setAttribute('aria-pressed','true');
+  speechSynthesis.speak(u);
+};
+(function initDrawers(){
+  var dispBtn=$('dispBtn'), dispPop=$('dispPop'), refBtn=$('refBtn'), refDrawer=$('refDrawer'), refClose=$('refClose');
+  var teachBtn=$('teachBtn'), teachDrawer=$('teachDrawer'), teachClose=$('teachClose');
+  dispBtn.onclick=function(e){ e.stopPropagation(); var open=dispPop.hidden; dispPop.hidden=!open; dispBtn.setAttribute('aria-expanded',String(open)); };
+  document.addEventListener('click',function(e){ if(!dispPop.hidden && !dispPop.contains(e.target) && e.target!==dispBtn){ dispPop.hidden=true; dispBtn.setAttribute('aria-expanded','false'); } });
+  dispPop.querySelectorAll('[data-tint]').forEach(function(btn){
+    btn.onclick=function(){
+      document.body.classList.remove('tint-white','tint-sage','tint-blue');
+      if(btn.dataset.tint!=='default') document.body.classList.add('tint-'+btn.dataset.tint);
+      dispPop.querySelectorAll('[data-tint]').forEach(function(x){ x.setAttribute('aria-pressed',String(x===btn)); });
+    };
+  });
+  refBtn.onclick=function(){ var open=refDrawer.hidden; refDrawer.hidden=!open; refBtn.setAttribute('aria-expanded',String(open)); if(open) refClose.focus(); };
+  refClose.onclick=function(){ refDrawer.hidden=true; refBtn.setAttribute('aria-expanded','false'); refBtn.focus(); };
+  refDrawer.onclick=function(e){ if(e.target===refDrawer){ refDrawer.hidden=true; refBtn.setAttribute('aria-expanded','false'); } };
+  teachBtn.onclick=function(){ var open=teachDrawer.hidden; teachDrawer.hidden=!open; teachBtn.setAttribute('aria-expanded',String(open)); if(open) teachClose.focus(); };
+  teachClose.onclick=function(){ teachDrawer.hidden=true; teachBtn.setAttribute('aria-expanded','false'); teachBtn.focus(); };
+  teachDrawer.onclick=function(e){ if(e.target===teachDrawer){ teachDrawer.hidden=true; teachBtn.setAttribute('aria-expanded','false'); } };
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){
+      if(!dispPop.hidden){dispPop.hidden=true;dispBtn.setAttribute('aria-expanded','false');}
+      if(!refDrawer.hidden){refDrawer.hidden=true;refBtn.setAttribute('aria-expanded','false');}
+      if(!teachDrawer.hidden){teachDrawer.hidden=true;teachBtn.setAttribute('aria-expanded','false');}
+    }
+  });
+})();
+document.addEventListener('keydown',function(e){
+  if(e.altKey||e.ctrlKey||e.metaKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+  if(e.key==='ArrowLeft'&&!$('backBtn').disabled){e.preventDefault();$('backBtn').click();}
+  else if(e.key==='ArrowRight'||(e.key===' '&&e.target.tagName!=='BUTTON')){e.preventDefault();if(!next.disabled)next.click();}
+});
+$('ttl').textContent=cfg.title; document.title=cfg.title+' · Made by Matt';
+window.__quiz={cfg:cfg, teams:teams, steps:function(){return steps;},get step(){return steps[at];}};
+plan();show();
+})();
+
+
+</script>
+</body>
+</html>

@@ -5,7 +5,6 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
-const SLUG_Q_UPPER = ['A', 'S', 'D', 'A', 'N'].join('');
 
 async function loadDriver() {
   const spec = process.env.MBM_PLAYWRIGHT || ['play', 'wright'].join('');
@@ -133,7 +132,7 @@ async function main() {
   const specs = [
     {
       id: 'qualification-evidence-binder',
-      route: `/${SLUG_Q_UPPER}/${SLUG_Q_UPPER}%20PEQs/Evidence_Binder_PEQ_v7.html`,
+      route: '/Life_Skills/Personal_Effectiveness/Evidence_Binder_Personal_Effectiveness_v7.html',
       ls: { evbinder_peq_legacy: '1' },
       ss: { evbinder_peq_session: '1' },
       idb: 'evbinderPEQ',

@@ -611,8 +611,9 @@ def clean_pdf(data, path):
             changed = True
         for ln in page.get_links():
             uri = ln.get("uri")
-            if uri and rules.clean_uri(uri) != uri:
-                ln["uri"] = rules.clean_uri(uri)
+            target = rules.clean_uri(uri) if uri else uri
+            if target != uri:
+                ln["uri"] = target
                 page.update_link(ln)
                 changed = True
         for r in key_spots:
@@ -693,12 +694,15 @@ def update_sums(folder, changes):
     sums = os.path.join(folder, "SHA256SUMS.txt")
     if not os.path.exists(sums):
         return False
-    txt = open(sums, encoding="utf-8").read()
+    with open(sums, encoding="utf-8", newline="") as handle:
+        txt = handle.read()
     new = txt
-    for old, newh in changes:
-        new = new.replace(old, newh)
+    for name, old, newh in changes:
+        line = re.compile(r"^" + old + r"(?=[ \t]+\*?(?:\./)?" + re.escape(name) + r"\r?$)", re.M)
+        new = line.sub(newh, new)
     if new != txt:
-        open(sums, "w", encoding="utf-8").write(new)
+        with open(sums, "w", encoding="utf-8", newline="") as handle:
+            handle.write(new)
         return True
     return False
 
@@ -708,7 +712,9 @@ def main(argv=None):
     ap.add_argument("paths", nargs="+")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--list", help="file with one path per line (adds to paths)")
+    ap.add_argument("--legacy-science-folder", help="reviewed old directory name, without slashes")
     a = ap.parse_args(argv)
+    rules.set_science_folder(a.legacy_science_folder)
     files = []
     for p in a.paths:
         if os.path.isdir(p):
@@ -730,7 +736,7 @@ def main(argv=None):
                 print(f"  NOTE {note}", file=sys.stderr)
         if not a.dry_run:
             open(f, "wb").write(new)
-            by_folder.setdefault(os.path.dirname(f), []).append((sha(data), sha(new)))
+            by_folder.setdefault(os.path.dirname(f), []).append((os.path.basename(f), sha(data), sha(new)))
     for folder, ch in by_folder.items():
         update_sums(folder, ch)
     print(f"changed {n} of {len(files)} files", file=sys.stderr)

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'none'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'none'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
 <meta name="author" content="Lesson resource">
 <meta name="creator" content="Lesson resource">
 <title>Helix Briefing Vault · Made by Matt</title>
@@ -192,7 +192,10 @@ main {
 .stage-panel[data-panel="selfcheck"] .svg-wrap svg,
 .stage-panel[data-panel="check"] .svg-wrap svg { max-height: 310px; }
 .stage-panel[data-panel="arrival"] .svg-wrap svg { max-height: 220px; }
-.stage-panel[data-panel="starter"] .svg-wrap svg { max-height: 200px; }
+.stage-panel[data-panel="starter"] .stage-canvas { padding: 5px 10px; }
+.stage-panel[data-panel="starter"] .svg-wrap svg { max-height: 132px; }
+.stage-panel[data-panel="starter"] .caprow { padding: 4px 10px; }
+.stage-panel[data-panel="starter"] .stage-controls { padding: 5px 10px; gap: 3px; }
 .stage-panel[data-panel="exit"] .svg-wrap svg { max-height: 165px; }
 
 .caprow {
@@ -224,14 +227,15 @@ main {
 .reg-status { font-size: 16px; color: var(--accent); font-weight: 700; }
 
 /* Starter Key Vocabulary (Part B item 3) */
-.vocab-head { font-size: 16px; font-weight: 800; color: var(--gold); text-transform: uppercase; font-family: var(--mono); }
-.vocab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
-.vocab-chip {
+.vocab-head { font-size: 16px; font-weight: 800; color: var(--gold); text-transform: uppercase; font-family: var(--mono); line-height: 1.05; }
+.vocab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.vocab-chip, .vocab-note-box {
   background: var(--subPanel); border: 1px solid var(--line); border-radius: 7px;
-  padding: 4px 8px; font-size: 16px; line-height: 1.22;
+  padding: 3px 8px; font-size: 16px; line-height: 1.15;
 }
-.vocab-chip strong { color: var(--gold); margin-right: 4px; }
-.vocab-chip span { color: var(--soft); }
+.vocab-note-box { grid-column: 1 / -1; }
+.vocab-chip strong, .vocab-note-box strong { color: var(--gold); margin-right: 4px; }
+.vocab-chip span, .vocab-note-box span { color: var(--soft); }
 
 /* Right activity column */
 .activity {
@@ -422,16 +426,18 @@ main {
   .stage-panel[data-panel="selfcheck"] .svg-wrap svg,
   .stage-panel[data-panel="check"] .svg-wrap svg { max-height: 580px; }
   .stage-panel[data-panel="arrival"] .svg-wrap svg { max-height: 430px; }
-  .stage-panel[data-panel="starter"] .svg-wrap svg { max-height: 390px; }
+  .stage-panel[data-panel="starter"] .svg-wrap svg { max-height: 300px; }
   .stage-panel[data-panel="exit"] .svg-wrap svg { max-height: 320px; }
   .caprow, .stage-controls { padding: 10px 16px; font-size: 18.5px; gap: 8px; }
+  .stage-panel[data-panel="starter"] .stage-controls { padding: 7px 14px; gap: 5px; }
   .activity { gap: 12px; }
   .hot { font-size: 18px; }
   .activity h2 { font-size: 27px; }
   .box, .choicebox, .trapbox, .tick-row, .step-text, .frame-line, .book-header-line,
   .we-text, .we-tag, .we-sub, .route-body, .ns-stretch-box p, .ns-stretch-head,
   .recall-q, .recall-status, .point-status, .hinge-picked, .pvl-summary, .world-brief,
-  .vocab-chip, .reg-head, .reg-status { font-size: 19px; line-height: 1.32; }
+  .vocab-chip, .vocab-note-box, .reg-head, .reg-status { font-size: 19px; line-height: 1.22; }
+  .vocab-chip, .vocab-note-box { padding: 4px 9px; }
   .box, .choicebox, .trapbox { padding: 12px 16px; }
   .step-item { padding: 9px 13px; }
   .step-num { width: 30px; height: 30px; font-size: 18px; }
@@ -500,7 +506,7 @@ main {
 .adapt-cell { height: 32px; background: var(--inputBg); }
 </style>
 </head>
-<body><div class="mbm-classroom-bar" role="navigation" aria-label="Lesson links" style="position:static;display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:6px 10px;font-family:system-ui,sans-serif;font-size:15px"><a class="mbmhome" href="../../../index.html" aria-label="Back to the Lessons catalogue" style="color:inherit;text-decoration:none;font-weight:700;padding:4px 9px;border:1px solid currentColor;border-radius:6px;white-space:nowrap">← Lessons</a><a class="mbm-packs-link" href="SCI_LAUNCH_A2_W06_L1.html" style="color:inherit;text-decoration:none;font-weight:700;font-size:.88em;padding:4px 8px;border:1px solid currentColor;border-radius:6px;line-height:1.2;text-align:center;max-width:100%">Lesson packs and adaptations</a></div>
+<body>
 <div class="shell">
 <header class="mast">
   <div class="brand-wrap">
@@ -577,7 +583,7 @@ main {
     <section class="activity" aria-label="Arrival workbench">
       <div class="hot">HELIX BRIEFING VAULT · ARRIVAL (3 MIN)</div>
       <h2>Spot the risky claim</h2>
-      <div class="box chunk-card"><ol class="step-list" id="steps-arrival"><li class="step-item revealed" data-step-idx="0"><span class="step-num">1</span><span class="step-text">Read Claims A, B, and C quietly on screen.</span></li><li class="step-item" data-step-idx="1"><span class="step-num">2</span><span class="step-text">Point to the risky claim that stretches a chance rule too far.</span></li><li class="step-item" data-step-idx="2"><span class="step-num">3</span><span class="step-text">Complete the Arrival frame in your book.</span></li></ol><div class="chunk-controls"><button type="button" class="btn-step btn-next-step" data-target="arrival">Reveal next step</button><button type="button" class="btn-step btn-show-all" data-target="arrival">Show all steps</button><span class="step-counter" data-counter="arrival">Step 1 of 3</span></div><div class="point-box"><p class="widget-sub"><strong>Point or tap in 60 seconds (no talk needed):</strong></p><div class="point-btns"><button type="button" class="point-opt-btn" data-choice="Claim A">Claim A</button><button type="button" class="point-opt-btn" data-choice="Claim B">Claim B</button><button type="button" class="point-opt-btn" data-choice="Claim C">Claim C</button><button type="button" class="point-opt-btn" data-choice="Pass">Pass</button></div><p class="point-status" aria-live="polite">Pointed at: (ready to choose or pass)</p></div><div class="book-frame-box"><p class="book-header-line">Autumn 2 · Week 6 · Fri 11 Dec · Helix Briefing Vault</p><p class="frame-line">In your book: Claim ___ is risky because a 1 in 4 chance means ___.</p></div></div>
+      <div class="box chunk-card"><ol class="step-list" id="steps-arrival"><li class="step-item revealed" data-step-idx="0"><span class="step-num">1</span><span class="step-text">Read Claims A, B, and C quietly on screen.</span></li><li class="step-item" data-step-idx="1"><span class="step-num">2</span><span class="step-text">Point to the risky claim that stretches a chance rule too far.</span></li><li class="step-item" data-step-idx="2"><span class="step-num">3</span><span class="step-text">Complete the Arrival frame in your book.</span></li></ol><div class="chunk-controls"><button type="button" class="btn-step btn-next-step" data-target="arrival">Reveal next step</button><button type="button" class="btn-step btn-show-all" data-target="arrival">Show all steps</button><span class="step-counter" data-counter="arrival">Step 1 of 3</span></div><div class="point-box"><p class="widget-sub"><strong>Point or tap in 60 seconds (no talk needed):</strong></p><div class="point-btns"><button type="button" class="point-opt-btn" data-choice="Claim A">Claim A</button><button type="button" class="point-opt-btn" data-choice="Claim B">Claim B</button><button type="button" class="point-opt-btn" data-choice="Claim C">Claim C</button><button type="button" class="point-opt-btn" data-choice="Pass">Pass</button></div><p class="point-status" aria-live="polite">Pointed at: (ready to choose or pass)</p></div><div class="book-frame-box"><p class="book-header-line">Autumn 2 · Week 6 · Helix Briefing Vault</p><p class="frame-line">In your book: Claim ___ is risky because a 1 in 4 chance means ___.</p></div></div>
     </section>
   </div>
 </section>
@@ -591,7 +597,7 @@ main {
       </div>
       <div class="stage-canvas"><div class="svg-wrap"><svg viewBox="0 0 520 340" width="100%" role="img" aria-label="Two-by-two Punnett grid showing sky-blue FF, two amber Ff carriers, and one pale-lavender ff outcome, noting 1 in 4 chance per child. Colours: white, indigo violet, dark ink, pale lavender, dark plum, sky tint, slate blue, navy slate, pale amber, bronze brown, deep violet, plum." xmlns="http://www.w3.org/2000/svg"><title>CFTR Inheritance Grid Ff by Ff</title><desc>Two-by-two Punnett grid showing sky-blue FF, two amber Ff carriers, and one pale-lavender ff outcome, noting 1 in 4 chance per child. Colours: white, indigo violet, dark ink, pale lavender, dark plum, sky tint, slate blue, navy slate, pale amber, bronze brown, deep violet, plum.</desc><rect x="4" y="4" width="512" height="332" rx="18" fill="#ffffff" stroke="#5b21b6" stroke-width="4"/><rect x="24" y="20" width="472" height="52" rx="12" fill="#ede9fe"/><text x="260" y="56" fill="#3b0764" font-family="system-ui, Arial, sans-serif" font-size="32" font-weight="700" text-anchor="middle">Recessive Cross: Ff x Ff</text><text x="260" y="108" fill="#14212b" font-family="system-ui, Arial, sans-serif" font-size="32" font-weight="700" text-anchor="middle">P1: F / f    P2: F / f</text><rect x="110" y="126" width="146" height="78" fill="#e0f2fe" stroke="#1d4e68" stroke-width="3"/><text x="183" y="176" fill="#133447" font-family="system-ui, Arial, sans-serif" font-size="32" font-weight="700" text-anchor="middle">FF</text><rect x="256" y="126" width="146" height="78" fill="#fef3c7" stroke="#1d4e68" stroke-width="3"/><text x="329" y="176" fill="#92400e" font-family="system-ui, Arial, sans-serif" font-size="32" font-weight="700" text-anchor="middle">Ff</text><rect x="110" y="204" width="146" height="78" fill="#fef3c7" stroke="#1d4e68" stroke-width="3"/><text x="183" y="254" fill="#92400e" font-family="system-ui, Arial, sans-serif" font-size="32" font-weight="700" text-anchor="middle">Ff</text><rect x="256" y="204" width="146" height="78" fill="#ede9fe" stroke="#6d28d9" stroke-width="3"/><text x="329" y="254" fill="#4c1d95" font-family="system-ui, Arial, sans-serif" font-size="32" font-weight="700" text-anchor="middle">ff</text><text x="260" y="320" fill="#14212b" font-family="system-ui, Arial, sans-serif" font-size="32" font-weight="700" text-anchor="middle">1 in 4 chance per child</text></svg></div></div>
       <div class="caprow"><span class="glyph">◆</span><span><strong>Leads in:</strong> The worked Ff x Ff grid is our practice source — it models probabilities per child, never fixed family quotas.</span></div>
-      <div class="stage-controls"><div class="vocab-panel" aria-label="Key vocabulary"><div class="vocab-head">Key words</div><div class="vocab-grid"><div class="vocab-chip"><strong>Allele (F / f)</strong><span>Variant forms of the CFTR gene: usual F, CF-causing f.</span></div><div class="vocab-chip"><strong>Genotype</strong><span>Two gene copies carried together (FF, Ff, or ff).</span></div><div class="vocab-chip"><strong>Carrier (Ff)</strong><span>Carries one F and one f copy; does not have cystic fibrosis.</span></div><div class="vocab-chip"><strong>Independent chance</strong><span>Each child&#x27;s 1 in 4 chance is separate, never a family quota.</span></div><div class="vocab-chip"><strong>Person-first</strong><span>Say &#x27;people with the condition&#x27;, never reductive labels.</span></div></div></div></div>
+      <div class="stage-controls"><div class="vocab-panel" aria-label="Key vocabulary"><div class="vocab-head">Key words</div><div class="vocab-grid"><div class="vocab-chip"><strong>Allele (F / f)</strong><span>Variant forms of the CFTR gene: usual F, CF-causing f.</span></div><div class="vocab-chip"><strong>Genotype</strong><span>Two gene copies carried together (FF, Ff, or ff).</span></div><div class="vocab-chip"><strong>Carrier (Ff)</strong><span>Carries one F and one f copy; does not have cystic fibrosis.</span></div><div class="vocab-chip"><strong>Independent chance</strong><span>Each child&#x27;s 1 in 4 chance is separate, never a family quota.</span></div><div class="vocab-chip"><strong>Person-first</strong><span>Say &#x27;people with the condition&#x27;, never reductive labels.</span></div><div class="vocab-chip"><strong>CFTR chain</strong><span>gene -&gt; channel protein in the cell membrane -&gt; salt and water movement -&gt; thick sticky mucus</span></div><div class="vocab-note-box"><strong>Carrier note</strong><span>Carriers (Ff) are unaffected because one working F allele makes enough working channel protein.</span></div></div></div></div>
     </section>
     <section class="activity" aria-label="Starter workbench">
       <div class="hot">HELIX BRIEFING VAULT · STARTER (3 MIN)</div>
@@ -685,7 +691,7 @@ main {
     <section class="activity" aria-label="Independent workbench">
       <div class="hot">HELIX BRIEFING VAULT · INDEPENDENT (10 MIN)</div>
       <h2>Write your 5-line council briefing</h2>
-      <div class="box chunk-card"><ol class="step-list" id="steps-independent"><li class="step-item revealed" data-step-idx="0"><span class="step-num">1</span><span class="step-text">Complete the 2-minute shared core first (on computer or in your book).</span></li><li class="step-item" data-step-idx="1"><span class="step-num">2</span><span class="step-text">Write a 5-line council briefing titled &#x27;Source: Class Condition Card&#x27; using one route below.</span></li></ol><div class="chunk-controls"><button type="button" class="btn-step btn-next-step" data-target="independent">Reveal next step</button><button type="button" class="btn-step btn-show-all" data-target="independent">Show all steps</button><span class="step-counter" data-counter="independent">Step 1 of 2</span></div><div class="choicebox core-box"><h4>Two-minute shared core (everyone first)</h4><p>Trace two faithful facts directly to their line numbers on the Class Condition Card using careful wording (&#x27;people with&#x27;, &#x27;can&#x27;, &#x27;may&#x27;).</p></div><div class="book-frame-box"><p class="book-header-line">Autumn 2 · Week 6 · Fri 11 Dec · Helix Briefing Vault</p><p class="frame-line">Source: Class Condition Card — Traced fact 1 (Line ___): ___.</p><p class="frame-line">Traced fact 2 (Line ___): ___.</p><p class="frame-line">Briefing trap avoided (exaggeration caught): ___.</p><p class="frame-line"><strong>Help I used: on my own / a hint / worked with support (WS)</strong></p><p class="frame-line"><strong>I showed this by ___</strong></p></div></div>
+      <div class="box chunk-card"><ol class="step-list" id="steps-independent"><li class="step-item revealed" data-step-idx="0"><span class="step-num">1</span><span class="step-text">Complete the 2-minute shared core first (on computer or in your book).</span></li><li class="step-item" data-step-idx="1"><span class="step-num">2</span><span class="step-text">Write a 5-line council briefing titled &#x27;Source: Class Condition Card&#x27; using one route below.</span></li></ol><div class="chunk-controls"><button type="button" class="btn-step btn-next-step" data-target="independent">Reveal next step</button><button type="button" class="btn-step btn-show-all" data-target="independent">Show all steps</button><span class="step-counter" data-counter="independent">Step 1 of 2</span></div><div class="choicebox core-box"><h4>Two-minute shared core (everyone first)</h4><p>Trace two faithful facts directly to their line numbers on the Class Condition Card using careful wording (&#x27;people with&#x27;, &#x27;can&#x27;, &#x27;may&#x27;).</p></div><div class="book-frame-box"><p class="book-header-line">Autumn 2 · Week 6 · Helix Briefing Vault</p><p class="frame-line">Source: Class Condition Card — Traced fact 1 (Line ___): ___.</p><p class="frame-line">Traced fact 2 (Line ___): ___.</p><p class="frame-line">Briefing trap avoided (exaggeration caught): ___.</p><p class="frame-line"><strong>Help I used: on my own / a hint / worked with support (WS)</strong></p><p class="frame-line"><strong>I showed this by ___</strong></p></div></div>
     </section>
   </div>
 </section>
@@ -725,7 +731,7 @@ main {
     <section class="activity" aria-label="Exit workbench">
       <div class="hot">HELIX BRIEFING VAULT · EXIT (6 MIN)</div>
       <h2>Correct the exaggerated forum post</h2>
-      <div class="box chunk-card"><ol class="step-list" id="steps-exit"><li class="step-item revealed" data-step-idx="0"><span class="step-num">1</span><span class="step-text">Compare the exact log line against the exaggerated forum post.</span></li><li class="step-item" data-step-idx="1"><span class="step-num">2</span><span class="step-text">Rewrite the post faithfully from the log line, complete Help / Showed lines, and vote.</span></li></ol><div class="chunk-controls"><button type="button" class="btn-step btn-next-step" data-target="exit">Reveal next step</button><button type="button" class="btn-step btn-show-all" data-target="exit">Show all steps</button><span class="step-counter" data-counter="exit">Step 1 of 2</span></div><div class="choicebox exit-case-box"><h4>New exit case</h4><p>A log line states: &#x27;During one watch, three of eight people with the condition reported tiredness.&#x27; A forum post says: &#x27;The condition made all eight tired every watch.&#x27; Correct the forum post strictly from the source log line.</p></div><div class="book-frame-box"><p class="book-header-line">Autumn 2 · Week 6 · Fri 11 Dec · Helix Briefing Vault</p><p class="frame-line">Exit correction: During ___ watch, ___ of ___ people with the condition reported ___.</p><p class="frame-line"><strong>Help I used: on my own / a hint / worked with support (WS)</strong></p><p class="frame-line"><strong>I showed this by ___</strong></p></div></div>
+      <div class="box chunk-card"><ol class="step-list" id="steps-exit"><li class="step-item revealed" data-step-idx="0"><span class="step-num">1</span><span class="step-text">Compare the exact log line against the exaggerated forum post.</span></li><li class="step-item" data-step-idx="1"><span class="step-num">2</span><span class="step-text">Rewrite the post faithfully from the log line, complete Help / Showed lines, and vote.</span></li></ol><div class="chunk-controls"><button type="button" class="btn-step btn-next-step" data-target="exit">Reveal next step</button><button type="button" class="btn-step btn-show-all" data-target="exit">Show all steps</button><span class="step-counter" data-counter="exit">Step 1 of 2</span></div><div class="choicebox exit-case-box"><h4>New exit case</h4><p>A log line states: &#x27;During one watch, three of eight people with the condition reported tiredness.&#x27; A forum post says: &#x27;The condition made all eight tired every watch.&#x27; Correct the forum post strictly from the source log line.</p></div><div class="book-frame-box"><p class="book-header-line">Autumn 2 · Week 6 · Helix Briefing Vault</p><p class="frame-line">Exit correction: During ___ watch, ___ of ___ people with the condition reported ___.</p><p class="frame-line"><strong>Help I used: on my own / a hint / worked with support (WS)</strong></p><p class="frame-line"><strong>I showed this by ___</strong></p></div></div>
     </section>
   </div>
 </section>
@@ -760,6 +766,7 @@ main {
       <h3>3. Misconception &amp; response</h3>
       <p><strong>Misconception:</strong> Thinking one narrow source line proves a broad general rule — or deleting &#x27;always&#x27; blindly without reading the source.</p>
       <p><strong>Staff move:</strong> If a pupil crosses out every &#x27;always&#x27; automatically or guesses beyond the card, point back to S1 (faithful &#x27;always&#x27; backed by Line 3) vs S2/S4: &#x27;Test the exact source line — keep the strongest claim the source genuinely proves, never weaker and never stronger.&#x27;</p>
+      <p><strong>CFTR chain:</strong> gene -&gt; channel protein in the cell membrane -&gt; salt and water movement -&gt; thick sticky mucus</p><p><strong>Carrier note:</strong> Carriers (Ff) are unaffected because one working F allele makes enough working channel protein.</p>
     </div>
   </div>
   <div class="staff-sec">
@@ -1263,5 +1270,127 @@ main {
   showStage('title');
 })();
 </script>
+<!-- ADAPT-LAYER START (adaptive teaching add-on; self-contained; stores nothing; remove this block to undo) -->
+<script type="application/json" id="mbm-adapt-data">{"skill": "Trace each fact in a short briefing to a source line, and spot a claim that says more than the source.", "realLife": "Health posts and headlines often stretch a careful fact into a frightening one. Checking a claim against its source helps you decide what to trust and what to pass on.", "arrive": {"task": "Everyone looks at the same three claim strips: Claim A, Claim B and Claim C.", "focus": ["Name the two letters used for the gene copies in the claims.", "Compare Claim A and Claim C. Which is about passing on a copy and which is about people? How do you know?", "Before you trusted any of the three claims, what would you check it against, and why?"]}, "check": {"question": "How do you know a claim says no more than its source?", "depth": ["Point to one line number that backs a fact in your briefing.", "Say two things you check in a claim, and why one of them matters.", "Explain when a strong word can stay in a claim. Judge one thing the Class Condition Card cannot tell us."]}, "brk": {"after": "after Self-check, before the shared core and routes task", "move": "Stand up. Walk to the board and point to one trap word on the class list, or hand out the books and devices.", "rest": "Pens down. Look away from the screen. Slow breath in for 4, out for 6, three times."}, "show": ["Write a 5-line briefing with line numbers.", "Build a one-slide briefing with five careful bullets and line references.", "Record a short spoken briefing that names each source line.", "Clip statement cards to their source lines and say why each one fits."], "stretch": "Write a calm reply to someone who says a family of four children must include one child with ff. Use the grid and careful words.", "voice": "Which helped you more today: the worked briefing, or the Claim Checker cards? What should we change next time?", "staff": {"deploy": [["Arrival and Starter", "At the door, then beside anyone who has not yet read the three claims", "The Arrival frame is started in the book"], ["I do", "Sitting where the board is hardest to see, pointing along each briefing line to its source line", "Pupils say the line number before it is read out"], ["We do", "With the pair least sure on the first two statement cards", "The pair reads the source line aloud before clipping, without a prompt"], ["Self-check and shared core", "Beside anyone with fewer than two ticks, then circulate", "Two facts with line numbers are written. Note the help used in the book"], ["Check and Exit", "Near pairs who are quiet in pair time, pointing back to the grid", "The pupil chooses how to show the answer: point, speak, type or pass"]], "barriers": [["Reading load on the seven-line card and six statements", "Adult or partner reads each statement aloud once. Card printed with clear line numbers", "Pupil reads the key word in each statement alone"], ["Keeping the chance and the ratio apart", "Grid card on the desk with the four boxes to count", "Pupil explains the chance from the grid without the card"], ["Holding three steps in mind", "Step strip on the desk: fact, line number, careful words", "Turn the strip over after the first traced fact"], ["Handling small clips and cards", "Larger clips, or the pair points while one partner clips", "Pupil clips the last two cards alone"], ["Topic is a real health condition, so talk could drift to personal details", "General card facts only, person-first wording modelled, passing respected", "Keep in place all lesson. Do not fade"]], "questions": ["Which exact words in the source line back that claim?", "What is the difference between a claim that is not in the source and one that stretches the source?", "Why would crossing out every strong word be as careless as keeping them all?", "Follow-up if secure: how would you check a health claim you met outside school?"]}}</script>
+<style id="mbm-adapt-style">
+#mbmAdaptTab{position:fixed;right:0;top:38%;z-index:2147483000;writing-mode:vertical-rl;background:#1c4f8f;color:#fff;border:0;border-radius:10px 0 0 10px;padding:14px 8px;font:700 16px/1 Verdana,Arial,sans-serif;cursor:pointer;min-height:96px}
+#mbmAdaptTab:focus-visible,#mbmAdapt button:focus-visible,#mbmAdapt input:focus-visible{outline:4px solid #f5b400;outline-offset:2px}
+#mbmAdapt{position:fixed;inset:0;z-index:2147483001;background:rgba(20,26,36,.55);display:none}
+#mbmAdapt.on{display:block}
+#mbmAdapt .sheet{position:absolute;right:0;top:0;bottom:0;width:min(760px,100%);background:#fffdf8;color:#1d2430;overflow:auto;padding:14px 18px 28px;font:18px/1.45 Verdana,Arial,sans-serif;box-sizing:border-box}
+#mbmAdapt h2{font-size:1.25em;margin:0 0 6px}
+#mbmAdapt h3{font-size:1.05em;margin:0 0 6px}
+#mbmAdapt .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+#mbmAdapt .top .sp{flex:1}
+#mbmAdapt button{font:inherit;border:3px solid #cfd5dc;background:#fff;color:#1d2430;border-radius:10px;padding:8px 12px;min-height:44px;cursor:pointer}
+#mbmAdapt button[aria-pressed="true"],#mbmAdapt button.on{background:#e4eefb;border-color:#1c4f8f;font-weight:700}
+#mbmAdapt .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+#mbmAdapt .card{border:3px solid #cfd5dc;border-radius:12px;padding:10px 14px;margin:8px 0;background:#fff}
+#mbmAdapt .skill{border-color:#1f6f4a;background:#e3f3ea}
+#mbmAdapt .fq{display:flex;gap:10px;align-items:flex-start;border-left:10px solid;padding:6px 10px;margin:6px 0;border-radius:6px;background:#f6f4ee}
+#mbmAdapt .fq b{white-space:nowrap}
+#mbmAdapt .f0{border-color:#1c4f8f}#mbmAdapt .f1{border-color:#b45f06}#mbmAdapt .f2{border-color:#6a329f}
+#mbmAdapt .soft{color:#56606e;font-size:.92em}
+#mbmAdapt .big{font-size:2.2em;font-weight:700;text-align:center;margin:6px 0}
+#mbmAdapt table{border-collapse:collapse;width:100%}
+#mbmAdapt td,#mbmAdapt th{border:2px solid #cfd5dc;padding:5px 8px;text-align:left;vertical-align:top;font-size:.92em}
+#mbmAdapt input[type=text]{background:#fff;color:#1d2430;font:inherit;width:100%;box-sizing:border-box;border:3px solid #cfd5dc;border-radius:8px;padding:6px 8px}
+#mbmAdapt .row{display:flex;gap:8px;flex-wrap:wrap}
+#mbmAdapt .staff{display:none}
+#mbmAdapt.staffOn .staff{display:block}
+@media print{body>*:not(#mbmAdapt){display:none!important}#mbmAdaptTab{display:none!important}#mbmAdapt{display:block!important;position:static;background:#fff}#mbmAdapt .sheet{position:static;width:auto;padding:0;font-size:11pt}#mbmAdapt .top button,#mbmAdapt .tabs,#mbmAdapt .pupilOnly{display:none!important}#mbmAdapt .pane{display:block!important}#mbmAdapt .staff{display:block!important}#mbmAdapt .card{break-inside:avoid;padding:6px 10px;margin:5px 0}}
+</style>
+<script id="mbm-adapt-script">
+(function(){
+'use strict';
+var D; try { D = JSON.parse(document.getElementById('mbm-adapt-data').textContent); } catch (e) { return; }
+function el(t, a, kids){ var e = document.createElement(t), k; a = a || {}; for (k in a) { if (k === 'text') e.textContent = a[k]; else if (k === 'class') e.className = a[k]; else e.setAttribute(k, a[k]); } (kids || []).forEach(function(c){ if (c) e.append(c); }); return e; }
+var SHAPES = ['●', '■', '✚'], NAMES = ['Blue circle', 'Orange square', 'Purple plus'];
+var tab = el('button', { id: 'mbmAdaptTab', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', text: 'Adapt' });
+var wrap = el('div', { id: 'mbmAdapt', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Adaptive teaching for this lesson' });
+var sheet = el('div', { class: 'sheet' }); wrap.append(sheet);
+var close = el('button', { type: 'button', text: 'Close' });
+var staffBtn = el('button', { type: 'button', 'aria-pressed': 'false', text: 'Staff notes' });
+var printBtn = el('button', { type: 'button', text: 'Print staff sheet' });
+sheet.append(el('div', { class: 'top' }, [el('h2', { text: 'Same goal, different routes' }), el('span', { class: 'sp' }), staffBtn, printBtn, close]));
+sheet.append(el('div', { class: 'card skill' }, [el('h3', { text: 'The skill everyone shows today' }), el('div', { text: D.skill }),
+  D.realLife ? el('div', { style: 'margin-top:6px' }, [el('b', { text: 'In real life: ' }), document.createTextNode(D.realLife)]) : null]));
+var tabs = el('div', { class: 'tabs', role: 'tablist' }), panes = {};
+sheet.append(tabs);
+function pane(id, label, build){
+  var b = el('button', { type: 'button', role: 'tab', 'aria-selected': 'false', text: label, 'data-pane': id });
+  var p = el('div', { class: 'pane', role: 'tabpanel', 'data-pane': id }); p.style.display = 'none'; build(p);
+  b.addEventListener('click', function(){ show(id); }); tabs.append(b); sheet.append(p); panes[id] = { b: b, p: p };
+}
+function show(id){ Object.keys(panes).forEach(function(k){ var on = k === id; panes[k].p.style.display = on ? 'block' : 'none'; panes[k].b.setAttribute('aria-selected', String(on)); panes[k].b.classList.toggle('on', on); }); }
+function focusRows(list){ var box = el('div'); list.forEach(function(t, n){ box.append(el('div', { class: 'fq f' + n }, [el('b', { text: SHAPES[n] + ' ' + NAMES[n] }), el('span', { text: t })])); }); return box; }
+pane('arrive', '1 Arrive', function(p){
+  var said = el('div', { class: 'card' }, [el('h3', { text: 'You said, so today' })]);
+  var inp = el('input', { type: 'text', 'aria-label': 'What pupils said last time, and what changes today', placeholder: 'Type what the class said last time and what is different today' });
+  inp.addEventListener('keydown', function(e){ e.stopPropagation(); });
+  said.append(inp, el('div', { class: 'soft', text: D.youSaid || 'Last lesson’s exit voice goes here. It is not saved when the page closes.' })); p.append(said);
+  p.append(el('div', { class: 'card' }, [el('h3', { text: 'One Arrive task, three focus questions' }), el('div', { text: D.arrive.task }), focusRows(D.arrive.focus),
+    el('div', { class: 'soft', text: 'Your teacher shows you which shape to start with. Finished? Try the next shape.' })]));
+});
+pane('check', '2 Check', function(p){
+  p.append(el('div', { class: 'card' }, [el('h3', { text: 'One question for everyone' }), el('div', { style: 'font-weight:700', text: D.check.question }), focusRows(D.check.depth),
+    el('div', { class: 'soft', text: 'Same question. Show it by speaking, pointing, drawing, building or writing.' })]));
+});
+pane('break', '3 Break', function(p){
+  var left = 0, timer = null, big = el('div', { class: 'big', 'aria-live': 'polite', text: '2:00' });
+  function paint(){ big.textContent = Math.floor(left / 60) + ':' + ('0' + (left % 60)).slice(-2); }
+  function start(){ clearInterval(timer); left = 120; paint(); timer = setInterval(function(){ left--; paint(); if (left <= 0) { clearInterval(timer); big.textContent = 'Back to it'; } }, 1000); }
+  var go = el('button', { type: 'button', text: 'Start 2 minutes' }); go.addEventListener('click', start);
+  p.append(el('div', { class: 'card' }, [el('h3', { text: 'Planned break: ' + D.brk.after }), el('div', { class: 'row' }, [
+    el('div', { class: 'fq f0', style: 'flex:1 1 240px' }, [el('b', { text: 'Move' }), el('span', { text: D.brk.move })]),
+    el('div', { class: 'fq f2', style: 'flex:1 1 240px' }, [el('b', { text: 'Rest' }), el('span', { text: D.brk.rest })])]), big, go,
+    el('div', { class: 'soft', text: 'Pick move or rest. A break is part of the lesson, not time off it.' })]));
+});
+pane('show', '4 Show it', function(p){
+  var c = el('div', { class: 'card' }, [el('h3', { text: 'Same skill, your way of showing it' })]);
+  var ul = el('ul'); D.show.forEach(function(s){ ul.append(el('li', { text: s })); }); c.append(ul);
+  if (D.stretch) c.append(el('div', { class: 'fq f2' }, [el('b', { text: '↑ Aim higher' }), el('span', { text: D.stretch })]));
+  c.append(el('div', { class: 'soft', text: 'Your teacher may point you to one. Whichever you use, the skill is the same.' })); p.append(c);
+});
+pane('exit', '5 Exit voice', function(p){
+  var c = el('div', { class: 'card pupilOnly' }, [el('h3', { text: 'How sure am I about today’s skill?' })]);
+  var row = el('div', { class: 'row' }), counts = [0, 0, 0], out = el('div', { class: 'soft', 'aria-live': 'polite' });
+  ['1  Not yet: I need another go', '2  Nearly: I can with a prompt', '3  Got it: I can on my own'].forEach(function(t, n){
+    var b = el('button', { type: 'button', text: t }); b.addEventListener('click', function(){ counts[n]++; out.textContent = 'Class tally this lesson: not yet ' + counts[0] + ', nearly ' + counts[1] + ', got it ' + counts[2] + '.'; }); row.append(b); });
+  c.append(row, out, el('div', { class: 'soft', text: 'Tap for yourself, show fingers, or tell an adult. The tally is not saved.' })); p.append(c);
+  p.append(el('div', { class: 'card' }, [el('h3', { text: 'Tell us one thing' }), el('div', { text: D.voice || 'What helped you most today, and what should we change next time?' }),
+    el('div', { class: 'soft', text: 'What you say is read back at the start of the next lesson.' })]));
+});
+var staff = el('div', { class: 'staff' });
+(function(){
+  var S = D.staff || {};
+  var t = el('table', {}, [el('tr', {}, [el('th', { text: 'Stage' }), el('th', { text: 'Adult near' }), el('th', { text: 'Adult steps back when' })])]);
+  (S.deploy || []).forEach(function(r){ t.append(el('tr', {}, [el('td', { text: r[0] }), el('td', { text: r[1] }), el('td', { text: r[2] })])); });
+  staff.append(el('div', { class: 'card' }, [el('h3', { text: 'Staff: where the adults are' }), t]));
+  var b = el('table', {}, [el('tr', {}, [el('th', { text: 'Likely barrier' }), el('th', { text: 'Support ready' }), el('th', { text: 'How it fades' })])]);
+  (S.barriers || []).forEach(function(r){ b.append(el('tr', {}, [el('td', { text: r[0] }), el('td', { text: r[1] }), el('td', { text: r[2] })])); });
+  staff.append(el('div', { class: 'card' }, [el('h3', { text: 'Staff: barriers planned for before the lesson' }), b]));
+  var qs = el('ul'); (S.questions || []).forEach(function(x){ qs.append(el('li', { text: x })); });
+  staff.append(el('div', { class: 'card' }, [el('h3', { text: 'Staff: planned questions, then follow the answers' }), qs,
+    el('div', { class: 'soft', text: 'If the Check shows most are unsure: stop, re-model with the practical example, then ask again. Those who have it model for a partner or start the Aim higher line.' })]));
+  staff.append(el('div', { class: 'card' }, [el('h3', { text: 'Staff: informed by (tick on paper, data stays on your device)' }),
+    el('div', { text: '☐ IEDP targets   ☐ IBSP   ☐ ISRA   ☐ reading age   ☐ CAT4   ☐ last exit check and tally   ☐ pupil voice from last lesson' }),
+    el('div', { class: 'soft', text: 'Who starts on which shape: write pupil numbers here by hand. More support never means a lower goal.' })]));
+})();
+sheet.append(staff);
+function open(){ wrap.classList.add('on'); tab.setAttribute('aria-expanded', 'true'); show(Object.keys(panes)[0]); close.focus(); }
+function shut(){ wrap.classList.remove('on'); tab.setAttribute('aria-expanded', 'false'); tab.focus(); }
+tab.addEventListener('click', open); close.addEventListener('click', shut);
+wrap.addEventListener('click', function(e){ if (e.target === wrap) shut(); });
+wrap.addEventListener('keydown', function(e){ if (e.key === 'Escape') { e.stopPropagation(); shut(); } });
+staffBtn.addEventListener('click', function(){ var on = wrap.classList.toggle('staffOn'); staffBtn.setAttribute('aria-pressed', String(on)); });
+printBtn.addEventListener('click', function(){ window.print(); });
+function mount(){ document.body.append(tab, wrap); }
+if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
+window.__mbmAdapt = { data: D, open: open, shut: shut, show: show };
+})();
+</script>
+<!-- ADAPT-LAYER END -->
+
 </body>
 </html>

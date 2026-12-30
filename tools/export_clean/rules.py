@@ -32,17 +32,43 @@ _WORKBOOK = (
 # A quoted or bare sheet locator such as 'GROW Weekly - Autumn'!C143
 _LOC = r"'?(?:BUILD|GROW|LAUNCH) Weekly - (?:Autumn|Spring|Summer)'?![A-Z]{1,2}\d{1,4}"
 
-_OLD_SCI = r"Science_(?!(?:Build|Grow|Launch|BUILD|GROW|LAUNCH)/)[A-Z][a-z]+/\s*"
-_OLD_SCI_BLOB = re.compile(r"https://github\.com/MattRoper1977/Lessons/blob/[0-9A-Za-z._-]+/\s*" + _OLD_SCI)
-_OLD_SCI_DIR = re.compile(_OLD_SCI)
-URI_RULES = [(_OLD_SCI_BLOB, "https://madebymatt.uk/Lessons/Science/"), (_OLD_SCI_DIR, "Science/")]
+# Only a reviewed folder supplied explicitly for this clean-up is eligible.
+# Do not infer the old place name from arbitrary URLs or other Science folders.
+_URI_RULES = []
+
+
+def set_science_folder(folder=None):
+    if folder is not None and (
+        not re.fullmatch(r"Science_[A-Z][a-z]+", folder)
+        or folder in {"Science_Build", "Science_Grow", "Science_Launch"}
+    ):
+        raise ValueError("expected the legacy Science directory name only")
+    _URI_RULES.clear()
+    if folder:
+        old = re.escape(folder) + r"/\s*"
+        served = "https://madebymatt.uk/Lessons/Science/"
+        blob = r"https://github\.com/MattRoper1977/Lessons/blob/[0-9A-Za-z._-]+/\s*"
+        site = r"https://madebymatt\.uk/Lessons/"
+        _URI_RULES.extend([
+            (re.compile("(?:" + blob + "|" + site + ")" + old), served),
+            (re.compile(r"(/Lessons/|(?:\.\.?/)*)" + old), r"\1Science/"),
+        ])
 
 
 def clean_uri(uri):
-    """Link targets get only the folder rules, never the wording rules."""
-    for rx, repl in URI_RULES:
-        uri = rx.sub(repl, uri)
+    """Only rewrite the opening route. Leave wording, queries and fragments alone."""
+    for rx, repl in _URI_RULES:
+        m = rx.match(uri)
+        if m:
+            return m.expand(repl) + uri[m.end():]
     return uri
+
+
+def _text_rules():
+    # In visible text require a token boundary, never a substring of a URL.
+    for rx, repl in _URI_RULES:
+        yield re.compile(r"(?<![^\s(\"'<>])" + rx.pattern), repl, ALL
+    yield from RULES
 
 
 RULES = [
@@ -65,16 +91,11 @@ RULES = [
     (re.compile(r"Earlier W1 snapshot/W2\S{1,3}3 returned-pack limitation is preserved in "
                 r"LESSON_SOURCE\.json; no later main-tree verification is asserted\.\s*"), "", ALL),
 
-    # an old place-named Science folder: the files now live under Science/ and
-    # are served at madebymatt.uk/Lessons/Science/... (the name itself is not
-    # written here; any Science_<Word>/ that is not a pathway folder matches)
-    (_OLD_SCI_BLOB, "https://madebymatt.uk/Lessons/Science/", ALL),
-    (_OLD_SCI_DIR, "Science/", ALL),
     # a served URL that the generator wrapped after a slash
     (re.compile(r"(https://madebymatt\.uk/Lessons/Science/[A-Za-z]+/)\s+(?=\S+\.html)"), r"\1", ALL),
     # conversion records in the older Autumn 1 teaching packs
-    (re.compile(r"(?:Source file|Historical conversion source) Git blob:\s*[0-9a-f]{40}\.?\s*"), "", ALL),
-    (re.compile(r"Historical conversion source:\s*[0-9a-f]{40}\.\s*"), "", ALL),
+    (re.compile(r"(?:Source file|Historical conversion source) Git blob:\s*[0-9a-f]{40}\b\.?\s*"), "", ALL),
+    (re.compile(r"Historical conversion source:\s*[0-9a-f]{40}\b\.?\s*"), "", ALL),
     (re.compile(r"Current source link \(mutable\):\s*"), "Lesson link: ", ALL),
     # a clock slot given as the day a lesson is taught
     (re.compile(r"\b(?:Mon|Tues|Wednes|Thurs|Fri)day P[1-7], \d{1,2}:\d{2}\s*[-\u2013]\s*\d{1,2}:\d{2}\.\s*"), "", ALL),
@@ -195,7 +216,7 @@ def kind_for(path, part="body"):
 
 def clean_text(text, kind):
     """Apply every rule for this kind. Returns the new text."""
-    for rx, repl, kinds in RULES:
+    for rx, repl, kinds in _text_rules():
         if kind in kinds:
             text = rx.sub(repl, text)
     return text
@@ -205,7 +226,7 @@ def rule_matches(text, kind):
     """Yield (start, end, replacement) for the first rule that matches, in
     order, so callers that must edit text split across runs can apply one
     match at a time and re-scan."""
-    for rx, repl, kinds in RULES:
+    for rx, repl, kinds in _text_rules():
         if kind not in kinds:
             continue
         m = rx.search(text)

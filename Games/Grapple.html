@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://madebymatt.uk/Lessons/Games/Grapple.html">
 <meta name="theme-color" content="#05060f">
 <meta name="description" content="Grapple V6 Ascension Edition — a cinematic, touch-first neon grappling time trial with GP120 authoritative physics, seeded circuits and offline progression.">
-<title>Grapple · Nightline Courier — Made by Matt</title>
+<title>Grapple · Made by Matt</title>
 <meta name="mbm-game-id" content="grapple">
 <meta name="mbm-build" content="grapple-aaa-v6.0.0">
 <style>
@@ -122,7 +122,107 @@ ol#board-list li{display:flex;justify-content:space-between;padding:5px 4px;bord
 </style>
 <meta name="mbm-release" content="6.0.0">
 <meta name="mbm-save-schema" content="6">
-</head>
+
+<!-- MBM-R2-KIT:BEGIN v1.0.1 shared play options (graphics tier, one-hand touch, gamepad, daily streak) -->
+<script>/* MBM R2 KIT (head): graphics tier. Device-only, no network. Keys: mbm_gfx_tier (shared), read before the game boots. */
+(function(){"use strict";
+var pref="auto";try{var v=localStorage.getItem("mbm_gfx_tier");if(v==="high"||v==="low"||v==="auto")pref=v;}catch(_){}
+var n=navigator,weak=false;
+try{var coarse=matchMedia("(pointer:coarse)").matches,small=Math.min(screen.width,screen.height)<=820;
+weak=(coarse&&small)||(n.deviceMemory&&n.deviceMemory<=2);}catch(_){}
+var low=pref==="low"||(pref==="auto"&&weak);
+window.__MBM_R2={pref:pref,low:low,tier:low?"low":"high",auto:pref==="auto"};
+if(low){try{var real=window.devicePixelRatio||1;Object.defineProperty(window,"devicePixelRatio",{configurable:true,get:function(){return Math.min(real,1);}});}catch(_){}}
+})();</script>
+<script>/* MBM R2 KIT (body): options panel, one-hand touch, gamepad, daily streak. Device-only, no network.
+   New keys only: mbm_gfx_tier, mbm_r2_onehand, mbm_r2_streak_<game>. Existing game saves are never read or written. */
+(function(){"use strict";
+var CFG={"id":"grapple","gear":{"left":8,"top":64,"small":{"left":8,"top":64}},"pad":{"left":"ArrowLeft","right":"ArrowRight","a":"Space","start":"KeyP","help":"Hold A to hook and release to swing free. Steer left or right with the stick or D-pad. Start pauses."},"oneHand":{"hold":["Space"],"help":"Hold the lower screen to hook the marked anchor. Drag sideways to steer. Lift to release."},"challenge":"Link two swings together"};var R2=window.__MBM_R2||{pref:"auto",low:false,tier:"high",auto:true};
+var doc=document,LS={get:function(k){try{return localStorage.getItem(k);}catch(_){return null;}},set:function(k,v){try{localStorage.setItem(k,v);}catch(_){}}};
+var reduced=false;try{reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(_){}
+function key(type,code){try{var k=code==="Space"?" ":code.indexOf("Key")===0?code.slice(3).toLowerCase():code.indexOf("Arrow")===0?code:code.indexOf("Shift")===0?"Shift":code;window.dispatchEvent(new KeyboardEvent(type,{code:code,key:k,bubbles:true,cancelable:true}));}catch(_){}}
+var held={};function down(c){if(c&&!held[c]){held[c]=1;key("keydown",c);}}function up(c){if(c&&held[c]){delete held[c];key("keyup",c);}}
+function pulse(c,ms){if(!c)return;down(c);setTimeout(function(){up(c);},ms||350);}
+/* ---------- daily streak (one grace day) ---------- */
+var opted=LS.get("mbm_daily_optin_"+CFG.id)==="1";var SK="mbm_r2_streak_"+CFG.id;
+function dayNum(d){return Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/86400000);}
+function readStreak(){var s={last:0,n:0,best:0,grace:0};try{var o=JSON.parse(LS.get(SK)||"null");if(o&&typeof o.last==="number"&&typeof o.n==="number"){s.last=o.last;s.n=o.n;s.best=o.best||o.n;s.grace=o.grace||0;}}catch(_){}return s;}
+function markPlayed(){var s=readStreak(),t=dayNum(new Date());if(!opted||s.last===t)return s;s.n+=1;s.last=t;s.best=Math.max(s.n,s.best);LS.set(SK,JSON.stringify(s));return s;}
+function streakText(){var n=readStreak().n;return !opted?"Optional daily medals":n+" play days · "+(n>=10?"Gold":n>=5?"Silver":n>=1?"Bronze":"First medal at one day");}
+function dailyChallenge(){
+ var day=dayNum(new Date()),seed=day;
+ for(var i=0;i<CFG.id.length;i++)seed=(Math.imul(seed,31)+CFG.id.charCodeAt(i))>>>0;
+ return [CFG.challenge+".","Play a practice round, then try to beat it.","Try a different tactic on your second go.","Try for a clean first minute.",CFG.challenge+" in two tries.","Show someone the first move.","Take your time and aim for accuracy."][seed%7];
+}
+var active=0,lastAct=0,marked=false;
+function act(){var now=Date.now();if(panelOpen||doc.hidden)return;if(lastAct&&now-lastAct<5000)active+=Math.max(0,now-lastAct);lastAct=now;if(opted&&active>=45000&&(!marked||marked!==dayNum(new Date()))){marked=dayNum(new Date());active=0;markPlayed();refresh();}}
+["keydown","pointerdown","touchstart"].forEach(function(t){window.addEventListener(t,act,{capture:true,passive:true});});
+/* ---------- one-hand touch (opt-in) ---------- */
+var OH=CFG.oneHand||null,ohOn=LS.get("mbm_r2_onehand_"+CFG.id)==="1",touchDev=false;try{touchDev=("ontouchstart" in window)||matchMedia("(pointer:coarse)").matches;}catch(_){}
+var drag=null;
+function ohStart(e){if(drag||!ohOn||!OH||panelOpen||e.pointerType==="mouse")return;if(e.target&&e.target.closest&&e.target.closest("button,a,input,select,textarea,[role=button],#mbmr2-gear,#mbmr2-panel"))return;if(e.clientY<innerHeight*0.35)return;
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:Date.now(),dir:"",v:"",boost:false};(OH.hold||[]).forEach(down);}
+function ohMove(e){if(!drag||e.pointerId!==drag.id)return;var dx=e.clientX-drag.x,dy=e.clientY-drag.y,dead=14;
+ var dir=dx>dead?"R":dx<-dead?"L":"";if(dir!==drag.dir){up(OH.left);up(OH.right);if(dir==="L")down(OH.left);if(dir==="R")down(OH.right);drag.dir=dir;}
+ if(OH.stick){var v=dy>dead?"D":dy<-dead?"U":"";if(v!==drag.v){up(OH.up);up(OH.down);if(v==="U")down(OH.up);if(v==="D")down(OH.down);drag.v=v;}}
+ else if(OH.swipeUp&&!drag.boost&&dy<-60){drag.boost=true;pulse(OH.swipeUp,700);}
+ if(Math.abs(dx)>90)drag.x=e.clientX-(dx>0?90:-90);}
+function ohEnd(e){if(!drag||e.pointerId!==drag.id)return;up(OH.left);up(OH.right);up(OH.up);up(OH.down);(OH.hold||[]).forEach(up);drag=null;}
+window.addEventListener("pointerdown",ohStart,{capture:true,passive:true});window.addEventListener("pointermove",ohMove,{capture:true,passive:true});
+window.addEventListener("pointerup",ohEnd,{capture:true,passive:true});window.addEventListener("pointercancel",ohEnd,{capture:true,passive:true});
+window.addEventListener("blur",function(){Object.keys(held).forEach(up);drag=null;});
+/* ---------- gamepad ---------- */
+var GP=CFG.pad||null,padSeen=false,padState={};
+function padSet(name,on,code){if(!code)return;if(on&&!padState[name]){padState[name]=1;down(code);}else if(!on&&padState[name]){delete padState[name];up(code);}}
+function padPoll(){var pads=[];try{pads=navigator.getGamepads?navigator.getGamepads():[];}catch(_){}var p=null;for(var i=0;i<pads.length;i++)if(pads[i]&&pads[i].connected){p=pads[i];break;}
+ if(!p||panelOpen||doc.hidden){Object.keys(held).forEach(up);padState={};if(p)requestAnimationFrame(padPoll);else padPoll.on=0;return;}if(p&&GP){if(!padSeen){padSeen=true;refresh();}var ax=p.axes||[],b=p.buttons||[],pr=function(i){return !!(b[i]&&(b[i].pressed||b[i].value>0.5));};
+  padSet("l",(ax[0]||0)<-0.35||pr(14),GP.left);padSet("r",(ax[0]||0)>0.35||pr(15),GP.right);padSet("u",(ax[1]||0)<-0.5||pr(12),GP.up);padSet("d",(ax[1]||0)>0.5||pr(13),GP.down);
+  padSet("a",pr(0),GP.a);padSet("b",pr(1)||pr(7),GP.b);padSet("x",pr(2),GP.x);padSet("y",pr(3),GP.y);padSet("s",pr(9),GP.start);if(pr(0)||pr(9)||Math.abs(ax[0]||0)>0.35)act();}
+ requestAnimationFrame(padPoll);}
+if(GP&&navigator.getGamepads){window.addEventListener("gamepadconnected",function(){if(!padPoll.on){padPoll.on=1;padPoll();}});try{var g0=navigator.getGamepads();for(var gi=0;gi<g0.length;gi++)if(g0[gi]&&!padPoll.on){padPoll.on=1;padPoll();}}catch(_){}}
+/* ---------- panel ---------- */
+var css="#mbmr2-gear{position:fixed;left:8px;top:64px;z-index:2147481000;width:44px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.28);background:rgba(8,14,28,.62);color:#e8f6ff;font:700 18px/1 system-ui,sans-serif;cursor:pointer;opacity:.55;padding:0;touch-action:manipulation}#mbmr2-gear:hover,#mbmr2-gear:focus-visible{opacity:1;outline:2px solid #5fd3ff;outline-offset:2px}#mbmr2-gear[data-idle]{opacity:.18}"+
+"#mbmr2-panel{position:fixed;inset:0;z-index:2147481500;display:none;place-items:center;background:rgba(2,6,14,.72);font:500 15px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;color:#e8f2fa}#mbmr2-panel[data-open]{display:grid}"+
+"#mbmr2-card{width:min(92vw,400px);max-height:88vh;overflow:auto;background:#0b1424;border:1px solid rgba(132,224,192,.35);border-radius:18px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.6)}#mbmr2-card h2{margin:0 0 4px;font-size:19px;color:#84e0c0}#mbmr2-card p{margin:6px 0;color:#b4c5d4;font-size:13px}"+
+"#mbmr2-card .r2row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}#mbmr2-card button{min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:#13233c;color:#e8f2fa;font:700 14px system-ui,sans-serif;cursor:pointer;touch-action:manipulation}#mbmr2-card button[aria-pressed=true]{background:#1d6e5a;border-color:#84e0c0}#mbmr2-card button[aria-pressed=true]::before{content:'\\2713 '}#mbmr2-card button:focus-visible{outline:2px solid #5fd3ff;outline-offset:2px}#mbmr2-card .r2lab{font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#5fd3ff;margin-top:10px}#mbmr2-streak{font-weight:700;color:#ffe08a}";
+var st=doc.createElement("style");st.id="mbmr2-css";st.textContent=css;doc.head.appendChild(st);
+var gear=doc.createElement("button");gear.id="mbmr2-gear";gear.type="button";gear.setAttribute("aria-label","Play options: graphics and optional daily medals");gear.textContent="⚙";
+var panel=doc.createElement("div");panel.id="mbmr2-panel";panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");panel.setAttribute("aria-label","Play options");
+var panelOpen=false,lastFocus=null;
+function btn(label,pressed,fn){var b=doc.createElement("button");b.type="button";b.textContent=label;if(pressed!==null)b.setAttribute("aria-pressed",pressed?"true":"false");b.addEventListener("click",fn);return b;}
+function refresh(){if(!panel||!panel.firstChild)return;build();}
+function build(){var c=doc.createElement("div");c.id="mbmr2-card";var h=doc.createElement("h2");h.textContent="Play options";c.appendChild(h);var mission=doc.createElement("p");mission.textContent="Today’s challenge · "+dailyChallenge();c.appendChild(mission);
+ var s=doc.createElement("p");s.id="mbmr2-streak";s.textContent=streakText();c.appendChild(s);
+ var sp=doc.createElement("p");sp.textContent="Play for 45 active seconds to earn a day. Breaks never cost a medal.";c.appendChild(sp);c.appendChild(btn(opted?"Daily medals on":"Daily medals off",opted,function(){opted=!opted;LS.set("mbm_daily_optin_"+CFG.id,opted?"1":"0");build();}));
+ var l1=doc.createElement("div");l1.className="r2lab";l1.textContent="Graphics";c.appendChild(l1);var r1=doc.createElement("div");r1.className="r2row";
+ [["auto","Auto"],["high","High"],["low","Low"]].forEach(function(o){r1.appendChild(btn(o[1],R2.pref===o[0],function(){LS.set("mbm_gfx_tier",o[0]);R2.pref=o[0];changed=true;build();}));});c.appendChild(r1);
+ var p1=doc.createElement("p");p1.textContent="Now running: "+(R2.low?"Low (smoother on older devices)":"High")+(R2.auto?", chosen automatically.":".")+(changed?" Your change applies when the game reloads.":"");c.appendChild(p1);
+ if(changed){var rr=doc.createElement("div");rr.className="r2row";rr.appendChild(btn("Reload now",null,function(){if(confirm("Reload this game? Finish or save your round first."))location.reload();}));c.appendChild(rr);}
+ if(OH&&touchDev){var l2=doc.createElement("div");l2.className="r2lab";l2.textContent="One-hand touch";c.appendChild(l2);var r2=doc.createElement("div");r2.className="r2row";
+  r2.appendChild(btn("On",ohOn,function(){ohOn=true;LS.set("mbm_r2_onehand_"+CFG.id,"1");build();}));r2.appendChild(btn("Off",!ohOn,function(){ohOn=false;LS.set("mbm_r2_onehand_"+CFG.id,"0");build();}));c.appendChild(r2);
+  var p2=doc.createElement("p");p2.textContent=OH.help;c.appendChild(p2);}
+ if(GP){var l3=doc.createElement("div");l3.className="r2lab";l3.textContent="Gamepad";c.appendChild(l3);var p3=doc.createElement("p");p3.textContent=(padSeen?"Connected. ":"Press any button on a gamepad to connect it. ")+GP.help;c.appendChild(p3);}
+ var r9=doc.createElement("div");r9.className="r2row";var cl=btn("Close",null,close);cl.id="mbmr2-close";r9.appendChild(cl);c.appendChild(r9);
+ var keep=doc.activeElement&&panel.contains(doc.activeElement)?doc.activeElement.textContent:null;panel.textContent="";panel.appendChild(c);
+ if(keep){var bs=c.querySelectorAll("button");for(var i=0;i<bs.length;i++)if(bs[i].textContent===keep){bs[i].focus();break;}}}
+var changed=false;
+function open(){lastFocus=doc.activeElement;Object.keys(held).forEach(up);drag=null;padState={};panelOpen=true;build();panel.setAttribute("data-open","");var b=panel.querySelector("button");if(b)b.focus();}
+function close(){panelOpen=false;panel.removeAttribute("data-open");try{(lastFocus&&lastFocus.focus?lastFocus:gear).focus();}catch(_){}}
+gear.addEventListener("click",function(e){e.stopPropagation();panelOpen?close():open();});
+panel.addEventListener("click",function(e){if(e.target===panel)close();});
+panel.addEventListener("keydown",function(e){e.stopPropagation();if(e.key==="Escape"){e.preventDefault();close();}else if(e.key==="Tab"){var bs=panel.querySelectorAll("button");if(!bs.length)return;var f=bs[0],l=bs[bs.length-1];if(e.shiftKey&&doc.activeElement===f){e.preventDefault();l.focus();}else if(!e.shiftKey&&doc.activeElement===l){e.preventDefault();f.focus();}}},true);
+["keyup","pointerdown","pointerup","touchstart","touchend","mousedown","click"].forEach(function(t){panel.addEventListener(t,function(e){e.stopPropagation();});});
+/* fade the gear while playing so it never hides the game */
+var idleT=0;function wake(){gear.removeAttribute("data-idle");clearTimeout(idleT);idleT=setTimeout(function(){if(!panelOpen)gear.setAttribute("data-idle","");},4000);}
+["pointermove","pointerdown","keydown"].forEach(function(t){window.addEventListener(t,function(e){if(t==="keydown"&&!/Escape|KeyP|Tab/.test(e.code||""))return;wake();},{capture:true,passive:true});});
+function place(){var g=CFG.gear||{},s=(innerWidth<=500&&g.small)||g;gear.style.left=gear.style.right=gear.style.top=gear.style.bottom="auto";if(s.right!=null)gear.style.right=s.right+"px";else gear.style.left=(s.left!=null?s.left:8)+"px";if(s.bottom!=null)gear.style.bottom=s.bottom+"px";else gear.style.top=(s.top!=null?s.top:64)+"px";}
+window.addEventListener("resize",place);
+function mount(){place();(doc.body||doc.documentElement).appendChild(gear);(doc.body||doc.documentElement).appendChild(panel);wake();}
+if(doc.readyState==="loading")doc.addEventListener("DOMContentLoaded",mount,{once:true});else mount();
+window.__MBM_R2_KIT__={version:"1.0.1",game:CFG.id,tier:R2.tier,streak:readStreak,markPlayed:markPlayed,open:open,close:close,selfTest:function(){var t=dayNum(new Date());return{ok:typeof t==="number"&&!!doc.getElementById("mbmr2-gear"),tier:R2.tier};}};
+})();</script>
+<!-- MBM-R2-KIT:END -->
+<style id="mbm-phone-text">@media (max-width:900px),(max-height:500px){.v4-stat span,#mbm-v42-badge,#v6-cinema-ui,#v6-skip,.v6-control,#v6-control-note,#v6-control-note b{font-size:11px!important}}@media (orientation:portrait){#grabtip,.stat,#combo{font-size:11px!important}}@media (max-width:900px),(max-height:500px){.v4-mark,.v6-title-mark{font-size:max(11px,.18em)!important}#best-note span{font-size:11px!important}}@media (max-width:900px),(max-height:500px){.v4-stat span,#mbm-v42-badge,#v6-cinema-ui,#v6-skip,.v6-control,#v6-control-note,#v6-control-note b{font-size:11px!important}}@media (orientation:portrait){#grabtip,.stat,#combo{font-size:11px!important}}@media (max-width:600px){#best-note>div[style*="repeat(6"],#res-lines>div[style*="repeat(6"]{grid-template-columns:repeat(3,1fr)!important}}@media (max-width:900px),(max-height:500px){#res-lines span[style*="font-size:10px"]{font-size:11px!important}}</style></head>
 <body data-mbm-release="6.0.0"><style>
 #nightline-log{position:fixed;top:max(72px,calc(env(safe-area-inset-top) + 64px));right:max(10px,env(safe-area-inset-right));left:auto;z-index:45;width:auto;max-width:min(310px,calc(100vw - 110px));color:#e4f8ff;background:rgba(9,18,32,.88);border:1px solid #3c7385;border-radius:999px;font:700 12px/1.35 system-ui;box-shadow:0 6px 22px #0006;backdrop-filter:blur(8px)}#nightline-log[open]{width:min(310px,calc(100vw - 20px));max-width:min(310px,calc(100vw - 20px));border-radius:14px;background:rgba(9,18,32,.95)}#nightline-log[hidden]{display:none}#nightline-log summary{display:flex;align-items:center;gap:6px;cursor:pointer;min-height:44px;min-width:44px;padding:8px 14px;color:#a1f0ee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;list-style:none}#nightline-log summary::-webkit-details-marker{display:none}#nightline-log p{margin:0;padding:0 14px 10px;font-weight:500}#nightline-log small{font-size:11px;color:#afc4d5}#nightline-log #nightline-story{max-height:16vh;overflow:auto}@media(max-width:600px){#nightline-log{top:max(72px,calc(env(safe-area-inset-top) + 64px));font-size:11px;max-width:min(240px,calc(100vw - 104px))}}
 </style><details id="nightline-log" hidden><summary id="nightline-objective">NIGHTLINE · 0/3 DELIVERIES</summary><p id="nightline-story"></p><p><small>Hold a cyan marked anchor for 0.55s, then release through its matching diamond within 5s. Deliveries are optional. Collect all 18 dispatch marks across six stages.</small></p><p id="nightline-archive"></p></details>
@@ -149,7 +249,7 @@ ol#board-list li{display:flex;justify-content:space-between;padding:5px 4px;bord
 <div id="splash" onclick="this.style.display='none'"><div class="s-logo">MADE BY<span>MATT</span></div><div class="s-sub">presents · V6 ascension edition</div><div class="s-game">GRAPPLE</div><div class="s-pend"></div></div>
 
 <div id="menu" class="screen">
- <h1 id="title">GRAPPLE <span class="v6-title-mark">V6</span></h1>
+ <h1 id="title">GRAPPLE <span class="v6-title-mark">Made by Matt</span></h1>
  <p id="tagline">Swing across the neon sky on a physics rope. Hold to hook the highlighted anchor, release at the top of your arc to fly. Sparks cut your time — flow is everything.</p>
  <div id="menu-panels"><div class="panel">
    <h3>How to play</h3>
@@ -176,7 +276,7 @@ ol#board-list li{display:flex;justify-content:space-between;padding:5px 4px;bord
    <button class="btn ghost" id="assist-btn">AIM ASSIST: OFF</button>
    <button class="btn ghost" id="ghost-btn">GHOST: ON</button>
  </div>
- <div class="small">single file · works offline · share a seed with anyone · V6 Ascension Edition</div>
+ <div class="small">single file · works offline · share a seed with anyone</div>
  <div class="small">WebGL unavailable? Close other 3D tabs, disable battery saver, then reload for graphics recovery.</div>
 </div>
 
@@ -4091,7 +4191,27 @@ function yg(){
  window.addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||editable(e))return;if(e.code==="KeyP"||e.code==="Escape"){if(!e.repeat){e.preventDefault();Dr()}return}if(dt!=="RUN")return;if(e.code==="Space"){e.preventDefault();G2InputDown("space")}if(/^(ArrowLeft|KeyA|ArrowRight|KeyD)$/.test(e.code)){e.preventDefault();G2SteerKeys.add(e.code);G2Axis()}});
  window.addEventListener("keyup",e=>{if(e.code==="Space")G2InputUp("space");if(/^(ArrowLeft|KeyA|ArrowRight|KeyD)$/.test(e.code)){G2SteerKeys.delete(e.code);G2Axis()}})
 }
-function Ur(){if(Ve.audio&&Ot.on&&dt==="RUN"&&Bn>1&&Bn>(Ur._b||1)){let f=[0,0,523.25,659.25,783.99,1046.5][mo(Bn,2,5)],mb=window.__MBM_V6_AUDIO__;mb&&mb.tone?(mb.tone(f,.18,"triangle",.038,0,f*1.25),mb.tone(f*1.5,.22,"sine",.024,.03,f*2)):Ot.tone(f,"triangle",.18,.07,f*1.25)}Ur._b=dt==="RUN"?Bn:1,document.getElementById("level").innerHTML="LEVEL <b>"+(zi+1)+"</b>/"+Mo,document.getElementById("sparks").textContent="\u2726 "+Mn+" (\u2212"+(Mn*.3).toFixed(1)+"s)",document.getElementById("combo").textContent=Bn>1?"FLOW \xD7"+Bn:""}function Mg(){document.getElementById("timer").innerHTML=Ve.relaxed?"\u23F1 <b>\u2014</b>":"\u23F1 <b>"+si.toFixed(1)+"</b>"}function Wc(i,e,t){let n=document.getElementById("banner");n.style.color=e,n.innerHTML=i+(t?"<small>"+t+"</small>":""),n.classList.remove("show"),n.offsetWidth,n.classList.add("show")}function Xc(i,e){let t=document.getElementById("flash");t.style.background=i,t.style.opacity=e,setTimeout(()=>t.style.opacity=0,90)}function On(){["menu","pause","results","board"].forEach(i=>document.getElementById(i).classList.add("hidden"))}function Bi(i){document.getElementById(i).classList.remove("hidden")}function Dr(){dt==="RUN"?(G2CancelInput(),window.__MBM_V6_AUDIO__&&window.__MBM_V6_AUDIO__.hum&&window.__MBM_V6_AUDIO__.hum(0),dt="PAUSE",Bi("pause")):dt==="PAUSE"&&(document.getElementById("pause").classList.add("hidden"),dt="RUN")}function Oc(){G2CancelInput();dt="MENU",ln.visible=!1,tn.visible=!1,Sn.visible=!1,Vc(),On(),Bi("menu"),ls()}function Ao(i){return(on.boards[i]||[]).slice()}function Sg(i,e){let t=Ao(i);if(t.length<5)return t.filter(s=>s.s<=e).length;let n=t[t.length-1];return e<n.s?t.filter(s=>s.s<=e).length:-1}function bg(i,e,t){let n=Ao(i);n.push({n:(e||"YOU").toUpperCase().slice(0,3),s:t}),n.sort((s,r)=>s.s-r.s),on.boards[i]=n.slice(0,5),os(bo,on)}function Fc(i){document.getElementById("board-seed").textContent="Seed "+i+(i===wo()?" \xB7 today's set":"");let e=document.getElementById("board-list");e.innerHTML="";let t=Ao(i);if(!t.length){e.innerHTML='<li class="pill">No times yet \u2014 set the first one!</li>';return}t.forEach((n,s)=>{let r=document.createElement("li"),o=s===0?"\u{1F947}":s===1?"\u{1F948}":s===2?"\u{1F949}":s+1+".";r.innerHTML='<span class="brank">'+o+'</span><span class="bname">'+n.n+'</span><span class="bsc">'+n.s+"s</span>",e.appendChild(r)})}function Eg(){document.getElementById("mastery-expedition-btn").onclick=()=>{Bc(),it=(it|2147483648)>>>0,document.getElementById("seed-input").value=it,document.getElementById("seed-note").textContent="Mastery Expedition · isolated deterministic hazard seed.",On(),Er()},document.getElementById("start-btn").onclick=()=>{Bc(),Er()},document.getElementById("rand-btn").onclick=()=>{it=Math.random()*1e9|0,document.getElementById("seed-input").value=it,document.getElementById("seed-note").textContent="Random set #"+it,ls()},document.getElementById("daily-btn").onclick=()=>{it=wo(),document.getElementById("seed-input").value=it,document.getElementById("seed-note").textContent="Today's set \u2014 same for everyone.",ls()},document.getElementById("seed-input").oninput=()=>{Bc(),ls()},document.getElementById("board-btn").onclick=()=>{Fc(it),On(),Bi("board")},document.getElementById("board-close-btn").onclick=()=>{On(),Bi(dt==="OVER"?"results":"menu")},document.getElementById("res-board-btn").onclick=()=>{Fc(it),On(),Bi("board")},document.getElementById("pause-btn").onclick=Dr,document.getElementById("resume-btn").onclick=Dr,document.getElementById("restart-btn").onclick=()=>{On(),Er()},document.getElementById("quit-btn").onclick=Oc,document.getElementById("res-menu-btn").onclick=Oc,document.getElementById("retry-btn").onclick=()=>{On(),Er()},document.getElementById("next-seed-btn").onclick=()=>{it=Math.random()*1e9|0,document.getElementById("seed-input").value=it,On(),Er()},document.getElementById("add-board-btn").onclick=()=>{if(!Ar)return;let e=document.getElementById("initials-input").value.trim()||"YOU";bg(it,e,Ar.score),Ar=null,document.getElementById("add-board-btn").textContent="ADDED \u2713",document.getElementById("add-board-btn").disabled=!0},document.getElementById("copy-btn").onclick=()=>{let e=document.getElementById("share-str").value,t=()=>{document.getElementById("copy-btn").textContent="COPIED \u2713",setTimeout(()=>document.getElementById("copy-btn").textContent="COPY",1500)};navigator.clipboard&&navigator.clipboard.writeText&&navigator.clipboard.writeText(e).then(t).catch(()=>{})};let i=document.getElementById("audio-btn");i.onclick=()=>{Ve.audio=!Ve.audio,Ot.on=Ve.audio,i.textContent=Ve.audio?"\u{1F50A}":"\u{1F507}",window.__MBM_V6_AUDIO__&&window.__MBM_V6_AUDIO__.setEnabled(Ve.audio),Ve.audio&&Ot.init(),os(Tr,Ve)},document.getElementById("mode-btn").onclick=()=>{Ve.relaxed=!Ve.relaxed,yo(),os(Tr,Ve)},document.getElementById("calm-btn").onclick=()=>{Ve.calm=!Ve.calm,yo(),os(Tr,Ve)},document.getElementById("assist-btn").onclick=()=>{Ve.assist=!Ve.assist,yo(),os(Tr,Ve)};let fb=document.getElementById("fx-btn"),gb=document.getElementById("ghost-btn"),sb0=document.getElementById("stage-btn");!fb&&gb&&(fb=document.createElement("button"),fb.id="fx-btn",fb.className="btn ghost",fb.setAttribute("aria-label","Toggle effects quality"),gb.after(fb)),fb&&(fb.onclick=()=>{Ve.lite=!Ve.lite,yo(),os(Tr,Ve)}),!sb0&&gb&&(sb0=document.createElement("button"),sb0.id="stage-btn",sb0.className="btn ghost",sb0.setAttribute("aria-label","Select stage or all 6"),gb.before(sb0)),sb0&&(sb0.onclick=()=>{Ve.st=((Ve.st||0)+1)%7,yo()})}function Bc(){let i=parseInt(document.getElementById("seed-input").value);!isNaN(i)&&i>0&&(it=i>>>0)}function ls(){let i=on.bestBySeed[it],sb=on.sb&&on.sb[it]||[],me={gold:"\u{1F947}",silver:"\u{1F948}",bronze:"\u{1F949}",none:"\u25AB\uFE0F"};document.getElementById("best-note").innerHTML=(i!==void 0?"Your best on seed "+it+": "+i+"s net":"No time on seed "+it+" yet.")+'<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin-top:4px">'+[0,1,2,3,4,5].map(k=>{let b=sb[k];return'<span style="padding:2px 1px;border:1px solid #2a3556;border-radius:6px;background:#0a1024;font-size:10px;color:#cfe" title="S'+(k+1)+(b&&b.t!=null?" \xB7 "+b.t+"s":"")+'">S'+(k+1)+(b&&me[b.m]||"\u25AB\uFE0F")+(b&&b.d||0)+"/3</span>"}).join(" ")+"</div>",GG.menuNote(it)}function yo(){Ot.on=Ve.audio,window.__MBM_V6_AUDIO__&&window.__MBM_V6_AUDIO__.setEnabled(Ve.audio),document.getElementById("audio-btn").textContent=Ve.audio?"\u{1F50A}":"\u{1F507}",document.getElementById("mode-btn").textContent="MODE: "+(Ve.relaxed?"RELAXED":"NORMAL"),document.getElementById("calm-btn").textContent="CALM FX: "+(Ve.calm?"ON":"OFF"),document.getElementById("assist-btn").textContent="AIM ASSIST: "+(Ve.assist?"ON":"OFF");let fb=document.getElementById("fx-btn"),sb0=document.getElementById("stage-btn");fb&&(fb.textContent="EFFECTS: "+(Ve.lite?"LITE":"FULL")),sb0&&(sb0.textContent=Ve.st?"STAGE: "+Ve.st:"STAGE: ALL 6"),Rr&&(Rr.enabled=!(Ve.calm||Uc||document.body.classList.contains("v4-reduced-motion")||window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches),Rr.strength=Rr.enabled?(Ve.lite?.42:.65):0,Rr.threshold=.55,Rr.radius=.38,Rr.fp&&(Rr.fp.enabled=Rr.enabled&&!Ve.lite),tn&&tn.rb&&!Rr.enabled&&(tn.rb.visible=!1))}function Tg(){Fn.aspect=innerWidth/innerHeight,Fn.updateProjectionMatrix(),Nn.setSize(innerWidth,innerHeight),rs.setSize(innerWidth,innerHeight)}var V41Prev={x:0,y:0},zc=performance.now(),fo=0,po=1e3/120,fd=16.7,bs=1;function qc(i){requestAnimationFrame(qc),i===void 0&&(i=performance.now());let e=i-zc;zc=i,e>250&&(e=250),fd=fd*.7+e*.3,Rr&&(Rr.enabled=!(Ve.calm||Uc||document.body.classList.contains("v4-reduced-motion")||window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches),fd>24&&bs>.75&&Rr.enabled&&(bs=Math.max(.75,+(bs-.25).toFixed(2)),fd=16.7,Rr.resolution.set(Math.max(64,Math.round(rs._width*rs._pixelRatio*bs)),Math.max(64,Math.round(rs._height*rs._pixelRatio*bs))),Rr.setSize(Rr.resolution.x,Rr.resolution.y))),fo+=e;let t=0;for(;fo>=po&&t<10;)(dt==="RUN"||dt==="DONE")&&(Ce&&(V41Prev.x=Ce.x,V41Prev.y=Ce.y),xg(po/1e3)),fo-=po,t++;t===10&&fo>=po&&(fo%=po),vg(e/1e3,Math.min(1,fo/po))}
+function Ur(){if(Ve.audio&&Ot.on&&dt==="RUN"&&Bn>1&&Bn>(Ur._b||1)){let f=[0,0,523.25,659.25,783.99,1046.5][mo(Bn,2,5)],mb=window.__MBM_V6_AUDIO__;mb&&mb.tone?(mb.tone(f,.18,"triangle",.038,0,f*1.25),mb.tone(f*1.5,.22,"sine",.024,.03,f*2)):Ot.tone(f,"triangle",.18,.07,f*1.25)}Ur._b=dt==="RUN"?Bn:1,document.getElementById("level").innerHTML="LEVEL <b>"+(zi+1)+"</b>/"+Mo,document.getElementById("sparks").textContent="\u2726 "+Mn+" (\u2212"+(Mn*.3).toFixed(1)+"s)",document.getElementById("combo").textContent=Bn>1?"FLOW \xD7"+Bn:""}function Mg(){document.getElementById("timer").innerHTML=Ve.relaxed?"\u23F1 <b>\u2014</b>":"\u23F1 <b>"+si.toFixed(1)+"</b>"}function Wc(i,e,t){let n=document.getElementById("banner");n.style.color=e,n.innerHTML=i+(t?"<small>"+t+"</small>":""),n.classList.remove("show"),n.offsetWidth,n.classList.add("show")}function Xc(i,e){let t=document.getElementById("flash");t.style.background=i,t.style.opacity=e,setTimeout(()=>t.style.opacity=0,90)}function On(){["menu","pause","results","board"].forEach(i=>document.getElementById(i).classList.add("hidden"))}function Bi(i){document.getElementById(i).classList.remove("hidden")}function Dr(){dt==="RUN"?(G2CancelInput(),window.__MBM_V6_AUDIO__&&window.__MBM_V6_AUDIO__.hum&&window.__MBM_V6_AUDIO__.hum(0),dt="PAUSE",Bi("pause")):dt==="PAUSE"&&(document.getElementById("pause").classList.add("hidden"),dt="RUN")}function Oc(){G2CancelInput();dt="MENU",ln.visible=!1,tn.visible=!1,Sn.visible=!1,Vc(),On(),Bi("menu"),ls()}function Ao(i){return(on.boards[i]||[]).slice()}function Sg(i,e){let t=Ao(i);if(t.length<5)return t.filter(s=>s.s<=e).length;let n=t[t.length-1];return e<n.s?t.filter(s=>s.s<=e).length:-1}function bg(i,e,t){let n=Ao(i);n.push({n:(e||"YOU").toUpperCase().slice(0,3),s:t}),n.sort((s,r)=>s.s-r.s),on.boards[i]=n.slice(0,5),os(bo,on)}function Fc(i){document.getElementById("board-seed").textContent="Seed "+i+(i===wo()?" \xB7 today's set":"");let e=document.getElementById("board-list");e.innerHTML="";let t=Ao(i);if(!t.length){e.innerHTML='<li class="pill">No times yet \u2014 set the first one!</li>';return}t.forEach((n,s)=>{let r=document.createElement("li"),o=s===0?"\u{1F947}":s===1?"\u{1F948}":s===2?"\u{1F949}":s+1+".";r.innerHTML='<span class="brank">'+o+'</span><span class="bname">'+n.n+'</span><span class="bsc">'+n.s+"s</span>",e.appendChild(r)})}function Eg(){document.getElementById("mastery-expedition-btn").onclick=()=>{Bc(),it=(it|2147483648)>>>0,document.getElementById("seed-input").value=it,document.getElementById("seed-note").textContent="Mastery Expedition · isolated deterministic hazard seed.",On(),Er()},document.getElementById("start-btn").onclick=()=>{Bc(),Er()},document.getElementById("rand-btn").onclick=()=>{it=Math.random()*1e9|0,document.getElementById("seed-input").value=it,document.getElementById("seed-note").textContent="Random set #"+it,ls()},document.getElementById("daily-btn").onclick=()=>{it=wo(),document.getElementById("seed-input").value=it,document.getElementById("seed-note").textContent="Today's set \u2014 same for everyone.",ls()},document.getElementById("seed-input").oninput=()=>{Bc(),ls()},document.getElementById("board-btn").onclick=()=>{Fc(it),On(),Bi("board")},document.getElementById("board-close-btn").onclick=()=>{On(),Bi(dt==="OVER"?"results":"menu")},document.getElementById("res-board-btn").onclick=()=>{Fc(it),On(),Bi("board")},document.getElementById("pause-btn").onclick=Dr,document.getElementById("resume-btn").onclick=Dr,document.getElementById("restart-btn").onclick=()=>{On(),Er()},document.getElementById("quit-btn").onclick=Oc,document.getElementById("res-menu-btn").onclick=Oc,document.getElementById("retry-btn").onclick=()=>{On(),Er()},document.getElementById("next-seed-btn").onclick=()=>{it=Math.random()*1e9|0,document.getElementById("seed-input").value=it,On(),Er()},document.getElementById("add-board-btn").onclick=()=>{if(!Ar)return;let e=document.getElementById("initials-input").value.trim()||"YOU";bg(it,e,Ar.score),Ar=null,document.getElementById("add-board-btn").textContent="ADDED \u2713",document.getElementById("add-board-btn").disabled=!0},document.getElementById("copy-btn").onclick=()=>{let e=document.getElementById("share-str").value,t=()=>{document.getElementById("copy-btn").textContent="COPIED \u2713",setTimeout(()=>document.getElementById("copy-btn").textContent="COPY",1500)};navigator.clipboard&&navigator.clipboard.writeText&&navigator.clipboard.writeText(e).then(t).catch(()=>{})};let i=document.getElementById("audio-btn");i.onclick=()=>{Ve.audio=!Ve.audio,Ot.on=Ve.audio,i.textContent=Ve.audio?"\u{1F50A}":"\u{1F507}",window.__MBM_V6_AUDIO__&&window.__MBM_V6_AUDIO__.setEnabled(Ve.audio),Ve.audio&&Ot.init(),os(Tr,Ve)},document.getElementById("mode-btn").onclick=()=>{Ve.relaxed=!Ve.relaxed,yo(),os(Tr,Ve)},document.getElementById("calm-btn").onclick=()=>{Ve.calm=!Ve.calm,yo(),os(Tr,Ve)},document.getElementById("assist-btn").onclick=()=>{Ve.assist=!Ve.assist,yo(),os(Tr,Ve)};let fb=document.getElementById("fx-btn"),gb=document.getElementById("ghost-btn"),sb0=document.getElementById("stage-btn");!fb&&gb&&(fb=document.createElement("button"),fb.id="fx-btn",fb.className="btn ghost",fb.setAttribute("aria-label","Toggle effects quality"),gb.after(fb)),fb&&(fb.onclick=()=>{Ve.lite=!Ve.lite,yo(),os(Tr,Ve)}),!sb0&&gb&&(sb0=document.createElement("button"),sb0.id="stage-btn",sb0.className="btn ghost",sb0.setAttribute("aria-label","Select stage or all 6"),gb.before(sb0)),sb0&&(sb0.onclick=()=>{Ve.st=((Ve.st||0)+1)%7,yo()})}function Bc(){let i=parseInt(document.getElementById("seed-input").value);!isNaN(i)&&i>0&&(it=i>>>0)}function ls(){let i=on.bestBySeed[it],sb=on.sb&&on.sb[it]||[],me={gold:"\u{1F947}",silver:"\u{1F948}",bronze:"\u{1F949}",none:"\u25AB\uFE0F"};document.getElementById("best-note").innerHTML=(i!==void 0?"Your best on seed "+it+": "+i+"s net":"No time on seed "+it+" yet.")+'<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin-top:4px">'+[0,1,2,3,4,5].map(k=>{let b=sb[k];return'<span style="padding:2px 1px;border:1px solid #2a3556;border-radius:6px;background:#0a1024;font-size:10px;color:#cfe" title="S'+(k+1)+(b&&b.t!=null?" \xB7 "+b.t+"s":"")+'">S'+(k+1)+(b&&me[b.m]||"\u25AB\uFE0F")+(b&&b.d||0)+"/3</span>"}).join(" ")+"</div>",GG.menuNote(it)}function yo(){Ot.on=Ve.audio,window.__MBM_V6_AUDIO__&&window.__MBM_V6_AUDIO__.setEnabled(Ve.audio),document.getElementById("audio-btn").textContent=Ve.audio?"\u{1F50A}":"\u{1F507}",document.getElementById("mode-btn").textContent="MODE: "+(Ve.relaxed?"RELAXED":"NORMAL"),document.getElementById("calm-btn").textContent="CALM FX: "+(Ve.calm?"ON":"OFF"),document.getElementById("assist-btn").textContent="AIM ASSIST: "+(Ve.assist?"ON":"OFF");let fb=document.getElementById("fx-btn"),sb0=document.getElementById("stage-btn");fb&&(fb.textContent="EFFECTS: "+(Ve.lite?"LITE":"FULL")),sb0&&(sb0.textContent=Ve.st?"STAGE: "+Ve.st:"STAGE: ALL 6"),Rr&&(Rr.enabled=!(Ve.calm||Uc||document.body.classList.contains("v4-reduced-motion")||window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches),Rr.strength=Rr.enabled?(Ve.lite?.42:.65):0,Rr.threshold=.55,Rr.radius=.38,Rr.fp&&(Rr.fp.enabled=Rr.enabled&&!Ve.lite),tn&&tn.rb&&!Rr.enabled&&(tn.rb.visible=!1))}function Tg(){Fn.aspect=innerWidth/innerHeight,Fn.updateProjectionMatrix(),Nn.setSize(innerWidth,innerHeight),rs.setSize(innerWidth,innerHeight)}var V41Prev={x:0,y:0},zc=performance.now(),fo=0,po=1e3/120,fd=16.7,bs=1;
+// Let the 3D menu move gently when untouched. Keep one frame outstanding.
+// Interaction cancels the wait immediately. Gameplay keeps its original clock.
+let mbmMenuTimer=null, mbmMenuActiveUntil=0;
+function mbmMenuWake(){
+  mbmMenuActiveUntil=performance.now()+1400;
+  if(mbmMenuTimer!==null){
+    clearTimeout(mbmMenuTimer);
+    mbmMenuTimer=null;
+    if(dt==="MENU") zc=performance.now(); // Exclude idle time from the first play step.
+    requestAnimationFrame(qc);
+  }
+}
+for(const event of ["pointerdown","keydown","click","resize","pageshow"])
+  window.addEventListener(event,mbmMenuWake,{capture:true,passive:true});
+function qc(i){
+  const quietMenu=(dt==="MENU") && performance.now()>=mbmMenuActiveUntil;
+  if(quietMenu){
+    mbmMenuTimer=setTimeout(()=>{mbmMenuTimer=null;requestAnimationFrame(qc);},65);
+  }else requestAnimationFrame(qc);
+  i===void 0&&(i=performance.now());let e=i-zc;zc=i,e>250&&(e=250),fd=dt==="MENU"?16.7:fd*.7+e*.3,Rr&&(Rr.enabled=!(Ve.calm||Uc||document.body.classList.contains("v4-reduced-motion")||window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches),fd>24&&bs>.75&&Rr.enabled&&(bs=Math.max(.75,+(bs-.25).toFixed(2)),fd=16.7,Rr.resolution.set(Math.max(64,Math.round(rs._width*rs._pixelRatio*bs)),Math.max(64,Math.round(rs._height*rs._pixelRatio*bs))),Rr.setSize(Rr.resolution.x,Rr.resolution.y))),fo+=e;let t=0;for(;fo>=po&&t<10;)(dt==="RUN"||dt==="DONE")&&(Ce&&(V41Prev.x=Ce.x,V41Prev.y=Ce.y),xg(po/1e3)),fo-=po,t++;t===10&&fo>=po&&(fo%=po),vg(e/1e3,Math.min(1,fo/po))}
 /* ===== V6 PRESENTATION BRIDGE — GP120 authority remains untouched ===== */
 var V6Base={Dc:Dc,Nc:Nc,Dr:Dr,Oc:Oc,Gc:Gc,mg:mg,finish:_g,step:xg,resize:Tg,boot:fg},V6RenderPatched=!1;
 function V6Controller(){return window.__MBM_V6_GRAPPLE__||null}
@@ -5276,11 +5396,11 @@ function loadPassport(){var raw=null,parsed;try{raw=localStorage.getItem(PASSPOR
 function persistPassport(){try{localStorage.setItem(PASSPORT_KEY,JSON.stringify(passport));}catch(e){toast('Passport could not be saved.');}}
 var state=load();(function migrateLegacyReadOnly(){try{if(localStorage.getItem(STORAGE))return;var old=JSON.parse(localStorage.getItem(CFG.legacyProgressKey)||'null');if(old&&typeof old==='object'){state.finishes=Math.max(0,Math.floor(Number(old.plays)||0));var vals=Object.keys(old.bestBySeed||{}).map(function(k){return Number(old.bestBySeed[k]);}).filter(Number.isFinite);state.best=vals.length?Math.min.apply(Math,vals):null;state.mastery=Math.min(5000,state.finishes*12);state.credits=Math.min(250,state.finishes*8);}var oldSet=JSON.parse(localStorage.getItem(CFG.legacySettingsKey)||'null');if(oldSet&&typeof oldSet==='object'){state.settings.calm=!!oldSet.calm;state.settings.mute=oldSet.audio===false;}state.migratedLegacy=true;localStorage.setItem(STORAGE,JSON.stringify(state));}catch(e){}})();var passport=loadPassport(),resultOpen=false,pausedByHQ=false,toastTimer=0,splitTimer=0,trickChain=0,trickAt=0;
 if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){state.settings.reduced=true;state.settings.calm=true;}
-var hq=document.createElement('section');hq.id='v4-hq';hq.hidden=true;hq.setAttribute('role','dialog');hq.setAttribute('aria-modal','true');hq.setAttribute('aria-labelledby','v4-title');hq.innerHTML='<div class="v4-shell"><header class="v4-head"><div><div class="v4-kicker">Made by Matt · offline V6</div><h2 id="v4-title">'+CFG.title+' V6 HQ</h2></div><button class="v4-close" data-action="close" aria-label="Close V6 HQ">CLOSE ×</button></header><div class="v4-body" id="v4-content"></div></div>';document.body.appendChild(hq);
+var hq=document.createElement('section');hq.id='v4-hq';hq.hidden=true;hq.setAttribute('role','dialog');hq.setAttribute('aria-modal','true');hq.setAttribute('aria-labelledby','v4-title');hq.innerHTML='<div class="v4-shell"><header class="v4-head"><div><div class="v4-kicker">Made by Matt · offline</div><h2 id="v4-title">'+CFG.title+' HQ</h2></div><button class="v4-close" data-action="close" aria-label="Close HQ">CLOSE ×</button></header><div class="v4-body" id="v4-content"></div></div>';document.body.appendChild(hq);
 var toastEl=document.createElement('div');toastEl.id='v4-toast';toastEl.setAttribute('role','status');toastEl.setAttribute('aria-live','polite');document.body.appendChild(toastEl);
 var splitEl=document.createElement('div');splitEl.id='v4-split';splitEl.setAttribute('aria-live','polite');document.body.appendChild(splitEl);
 var title=document.getElementById('title');if(title&&!title.querySelector('.v6-title-mark'))title.insertAdjacentHTML('beforeend','<span class="v6-title-mark">V6</span>');
-function addHQButtons(){var menu=document.querySelector('#menu .share');if(menu&&!document.getElementById('v4-menu-btn')){var b=document.createElement('button');b.id='v4-menu-btn';b.className='btn ghost';b.textContent='◆ V6 HQ';b.onclick=openHQ;menu.appendChild(b);}var hud=document.getElementById('hud-btns');if(hud&&!document.getElementById('v4-hud-btn')){var h=document.createElement('button');h.id='v4-hud-btn';h.className='iconbtn';h.textContent='◆';h.title='Open V6 HQ';h.setAttribute('aria-label','Open V6 HQ');h.onclick=openHQ;hud.prepend(h);}}
+function addHQButtons(){var menu=document.querySelector('#menu .share');if(menu&&!document.getElementById('v4-menu-btn')){var b=document.createElement('button');b.id='v4-menu-btn';b.className='btn ghost';b.textContent='◆ HQ';b.onclick=openHQ;menu.appendChild(b);}var hud=document.getElementById('hud-btns');if(hud&&!document.getElementById('v4-hud-btn')){var h=document.createElement('button');h.id='v4-hud-btn';h.className='iconbtn';h.textContent='◆';h.title='Open HQ';h.setAttribute('aria-label','Open HQ');h.onclick=openHQ;hud.prepend(h);}}
 function addWeekly(){var row=document.querySelector('#menu .seedbox');if(!row||document.getElementById('v4-weekly-btn'))return;var b=document.createElement('button');b.id='v4-weekly-btn';b.className='btn ghost';b.textContent='WEEKLY';b.title='Load the shared UTC weekly circuit';b.onclick=function(){setWeekly(true);};row.appendChild(b);}
 function toast(msg){clearTimeout(toastTimer);toastEl.textContent=msg;toastEl.classList.add('show');toastTimer=setTimeout(function(){toastEl.classList.remove('show');},2600);}
 function masteryRank(){var m=state.mastery;return m>=900?'Legend':m>=500?'Master':m>=250?'Expert':m>=100?'Navigator':'Rookie';}
@@ -5521,5 +5641,54 @@ addHQButtons();addWeekly();applyMods();applyAccess();persistPassport();setTimeou
 })();
 </script>
 <script defer src="/hud.js"></script>
+<script>
+/* Short screen entry. The existing action keeps its own validation and save handling. */
+(function(){
+ const actions=[["#start-btn", "Swing"]];
+ const dock=document.createElement('div');
+ dock.id='play-shortcuts';
+ dock.setAttribute('role','group');
+ dock.setAttribute('aria-label','Quick start');
+ const css=document.createElement('style');
+ css.textContent=`#play-shortcuts{display:flex;gap:6px;position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 9px);transform:translateX(-50%);z-index:2147479900;max-width:96vw;pointer-events:none}
+ #play-shortcuts button{all:unset;box-sizing:border-box;display:block;cursor:pointer;pointer-events:auto;background:#a1f6da;color:#10253a;box-shadow:0 3px 0 #147d6d,0 0 0 2px #112238,0 4px 18px #04122666;border-radius:16px;font:800 15px/1.15 system-ui,sans-serif;min-height:46px;min-width:112px;max-width:45vw;text-align:center;padding:10px 16px;touch-action:manipulation}
+ #play-shortcuts button+button{background:#ffde72;box-shadow:0 3px 0 #945014,0 0 0 2px #112238}
+ #play-shortcuts button:focus-visible{outline:3px solid white;outline-offset:4px}
+ #play-shortcuts button[hidden],#play-shortcuts[hidden]{display:none!important}`;
+ document.head.append(css);document.body.append(dock);
+ let finished=false;
+ const controls=[];
+ const late=new MutationObserver(bind);
+ let pending=actions.slice();
+ function measure(){
+   if(finished)return;
+   for(const [el,button] of controls){
+     const r=el.getBoundingClientRect();
+     button.hidden=Boolean(el.disabled||!r.width||!r.height||el.closest('[inert]')||r.top<0||r.bottom<=innerHeight-1||getComputedStyle(el).visibility!=='visible');
+   }
+ }
+ function finish(){finished=true;late.disconnect();dock.remove();observer.disconnect();sizes.disconnect();window.removeEventListener('resize',measure);document.removeEventListener('scroll',measure,true)}
+ const sizes=new ResizeObserver(measure);sizes.observe(document.documentElement);sizes.observe(document.body);
+ const observer=new IntersectionObserver(measure,{threshold:[0,0.1,0.95,1]});
+ function bind(){
+   if(finished)return;
+   const missing=[];
+   for(const [selector,label] of pending){
+   const el=document.querySelector(selector);if(!el){missing.push([selector,label]);continue;}
+   const button=document.createElement('button'); button.type='button';button.textContent=label;button.hidden=true;
+   button.addEventListener('click',event=>{event.stopPropagation();if(!el.disabled&&el.getClientRects().length){el.click();}});
+   el.addEventListener('click',finish,{once:true});
+   dock.append(button);controls.push([el,button]);observer.observe(el);sizes.observe(el);
+ }
+ pending=missing;
+   if(!pending.length)late.disconnect();
+   measure();
+ }
+ late.observe(document.body,{childList:true,subtree:true});bind();
+ setTimeout(()=>{late.disconnect();if(!controls.length)finish();},15000);
+ window.addEventListener('resize',measure);window.addEventListener('resize',()=>{if(!finished){requestAnimationFrame(measure);setTimeout(measure,110);}});document.addEventListener('scroll',measure,{capture:true,passive:true});
+ measure();[100,350,700,1200,2000,2600,3700,5000].forEach(n=>setTimeout(measure,n));
+})();
+</script>
 </body>
 </html>

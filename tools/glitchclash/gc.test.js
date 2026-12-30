@@ -101,13 +101,15 @@ const TARGET = 'file://' + (process.argv[2]
   ok(boonMath.atk===23 && boonMath.maxhp===120,'boons change the numbers, not the rules',
      JSON.stringify(boonMath));
 
-  // drive a real endless round through the shipped button
-  const runStart = await pg.evaluate(()=>{ try{
-      document.getElementById('endlessbtn').click(); return 'clicked'; }catch(e){ return 'ERR '+e.message; } });
-  await pg.waitForTimeout(400);
+  // Stage 1 can still be active if its opponent guarded several strikes.
+  // Start the independent Endless scenario from Home, keeping the same save.
+  await pg.reload();
+  await pg.click('#scr-title.active [data-go="home"]');
+  await pg.click('#scr-home.active #endlessbtn');
+  const runStart='clicked';
   ok(await pg.evaluate(()=>!!document.getElementById('modgo')),'Endless offers run modifiers first');
   await pg.click('#modgo');                              // start a clean run
-  await pg.waitForTimeout(1200);
+  await pg.waitForFunction(()=>window.__GC()?.endless, null, {timeout:5000});
   const inEndless = await pg.evaluate(()=>{ const b=window.__GC?window.__GC():null;
     return b?{endless:!!b.endless, round:b.endless&&b.endless.round}:null; });
   console.log('  start: '+runStart+'  state: '+JSON.stringify(inEndless));
