@@ -6941,8 +6941,10 @@ function mbmApplyTermData(){
     Object.keys(QQ).forEach(function(k){ delete QQ[k]; });
     if (s2) mbmSpring2Plan();
     else Object.keys(QQ_BASE).forEach(function(k){ QQ[k] = QQ_BASE[k].slice(); });
-    // In spring a subject's list is its carried autumn lessons (the ones rebuilt for spring), then the spring lessons.
-    if (s1) Object.keys(QQ_S1).forEach(function(k){ QQ[k] = (QQ_BASE[k] || []).filter(function(c){ return Object.hasOwn(MBM_S1_BANK, c); }).concat(QQ_S1[k]); });
+    // In spring a subject taught more than once a week runs its carried autumn lessons (the ones rebuilt for spring) first, then the spring lessons.
+    // A subject taught once a week starts on its first spring lesson, as the weekly plans do. Its carried lessons stay in the Spring 1 packs list.
+    var perWeek = c;
+    if (s1) Object.keys(QQ_S1).forEach(function(k){ QQ[k] = (perWeek[k] > 1 ? (QQ_BASE[k] || []) : []).filter(function(c){ return Object.hasOwn(MBM_S1_BANK, c); }).concat(QQ_S1[k]); });
     qqCache = null;
     mbmScheduleTermMap();
   } catch (e) {}
@@ -7203,7 +7205,7 @@ function mbmTermDialog(toCode){
   if (toCode === 'S1') list.append(el('li', {}, 'Staff training on Monday 4 January. Teaching begins Tuesday 5 January. Monday 11 January is Week 2 and uses each group’s first untaught lesson.'));
   list.append(el('li', {}, 'A safe backup file is saved to this device first. Keep it: it is your ' + fromName + ' record.'));
   list.append(el('li', {}, n + ' ' + fromName + ' lesson marks (tallies, catch-up marks, lesson links) are filed under ' + fromName + '. They stay in every later safe backup. Nothing is deleted, and "Open ' + fromName + ' again" below Term dates brings them back.'));
-  list.append(el('li', {}, goingBack ? (name + ' opens with its own marks back in place.') : toCode === 'S2' ? 'Spring 2 starts with the first lesson in each subject.' : (name + ' opens clean: week 1, the new timetable, each subject\'s carried lessons first.')));
+  list.append(el('li', {}, goingBack ? (name + ' opens with its own marks back in place.') : toCode === 'S2' ? 'Spring 2 starts with the first lesson in each subject.' : (name + ' opens clean: week 1, the new timetable. Subjects taught more than once a week finish their carried lessons first. Once-a-week subjects start on their first Spring lesson.')));
   var status = el('p', { class: 'hint', role: 'status', id: 'mbmTermDialogStatus' }, 'Targets, class names, adaptations and observations stay as they are.');
   var go = el('button', { type: 'button', class: 'primary', id: 'mbmTermGo' }, 'Save backup and ' + (goingBack ? 'open ' : 'start ') + name);
   var no = el('button', { type: 'button', id: 'mbmTermNo' }, 'Not now');
