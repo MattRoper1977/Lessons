@@ -32,6 +32,45 @@ _WORKBOOK = (
 # A quoted or bare sheet locator such as 'GROW Weekly - Autumn'!C143
 _LOC = r"'?(?:BUILD|GROW|LAUNCH) Weekly - (?:Autumn|Spring|Summer)'?![A-Z]{1,2}\d{1,4}"
 
+# Only a reviewed folder supplied explicitly for this clean-up is eligible.
+# Do not infer the old place name from arbitrary URLs or other Science folders.
+_URI_RULES = []
+
+
+def set_science_folder(folder=None):
+    if folder is not None and (
+        not re.fullmatch(r"Science_[A-Z][a-z]+", folder)
+        or folder in {"Science_Build", "Science_Grow", "Science_Launch"}
+    ):
+        raise ValueError("expected the legacy Science directory name only")
+    _URI_RULES.clear()
+    if folder:
+        old = re.escape(folder) + r"/\s*"
+        served = "https://madebymatt.uk/Lessons/Science/"
+        blob = r"https://github\.com/MattRoper1977/Lessons/blob/[0-9A-Za-z._-]+/\s*"
+        site = r"https://madebymatt\.uk/Lessons/"
+        _URI_RULES.extend([
+            (re.compile("(?:" + blob + "|" + site + ")" + old), served),
+            (re.compile(r"(/Lessons/|(?:\.\.?/)*)" + old), r"\1Science/"),
+        ])
+
+
+def clean_uri(uri):
+    """Only rewrite the opening route. Leave wording, queries and fragments alone."""
+    for rx, repl in _URI_RULES:
+        m = rx.match(uri)
+        if m:
+            return m.expand(repl) + uri[m.end():]
+    return uri
+
+
+def _text_rules():
+    # In visible text require a token boundary, never a substring of a URL.
+    for rx, repl in _URI_RULES:
+        yield re.compile(r"(?<![^\s(\"'<>])" + rx.pattern), repl, ALL
+    yield from RULES
+
+
 RULES = [
     # --- B: spreadsheet locators, git revisions, authoring paths -------------
     (re.compile(r"Source:\s*\S+?\.html;\s*revision\s+[0-9a-f]{7,40}\.\s*"), "", ALL),
@@ -51,6 +90,17 @@ RULES = [
     (re.compile(r"Inherited source: [^@]{0,160}@ [0-9a-f]{40}\.\s*"), "", ALL),
     (re.compile(r"Earlier W1 snapshot/W2\S{1,3}3 returned-pack limitation is preserved in "
                 r"LESSON_SOURCE\.json; no later main-tree verification is asserted\.\s*"), "", ALL),
+
+    # a served URL that the generator wrapped after a slash
+    (re.compile(r"(https://madebymatt\.uk/Lessons/Science/[A-Za-z]+/)\s+(?=\S+\.html)"), r"\1", ALL),
+    # conversion records in the older Autumn 1 teaching packs
+    (re.compile(r"(?:Source file|Historical conversion source) Git blob:\s*[0-9a-f]{40}\b\.?\s*"), "", ALL),
+    (re.compile(r"Historical conversion source:\s*[0-9a-f]{40}\b\.?\s*"), "", ALL),
+    (re.compile(r"Current source link \(mutable\):\s*"), "Lesson link: ", ALL),
+    # a clock slot given as the day a lesson is taught
+    (re.compile(r"\b(?:Mon|Tues|Wednes|Thurs|Fri)day P[1-7], \d{1,2}:\d{2}\s*[-\u2013]\s*\d{1,2}:\d{2}\.\s*"), "", ALL),
+    (re.compile(r"(Lesson [AB]) on (?:Mon|Tues|Wednes|Thurs|Fri)day\s+\d{1,2}:\d{2}\s*[-\u2013]\s*\d{1,2}:\d{2}"),
+     r"\1 in its usual slot", ALL),
 
     # school timetable slots (period number and clock time) -------------------
     (re.compile(r"\s*\u00b7\s*P[1-7] \d{1,2}:\d{2}\s*[\u2013-]\s*\d{1,2}:\d{2}"
@@ -166,7 +216,7 @@ def kind_for(path, part="body"):
 
 def clean_text(text, kind):
     """Apply every rule for this kind. Returns the new text."""
-    for rx, repl, kinds in RULES:
+    for rx, repl, kinds in _text_rules():
         if kind in kinds:
             text = rx.sub(repl, text)
     return text
@@ -176,7 +226,7 @@ def rule_matches(text, kind):
     """Yield (start, end, replacement) for the first rule that matches, in
     order, so callers that must edit text split across runs can apply one
     match at a time and re-scan."""
-    for rx, repl, kinds in RULES:
+    for rx, repl, kinds in _text_rules():
         if kind not in kinds:
             continue
         m = rx.search(text)
