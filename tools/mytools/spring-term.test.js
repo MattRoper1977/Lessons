@@ -1,6 +1,7 @@
 // Starting a new term. Week numbers start again each term, so autumn marks must not show up as spring ones.
 // "Start Spring 1" saves a backup, files every week-numbered entry under Autumn 2 (nothing deleted), and opens the
-// spring timetable: Thursday Period 6, carried autumn lessons first in subjects taught more than once a week, spring Start here lines. "Open Autumn 2 again"
+// spring timetable: Thursday Period 6, carried autumn lessons first in subjects taught more than once a week, spring Start here lines, and
+// the order agreed for LAUNCH RSE, which two teachers share between two weekly slots. "Open Autumn 2 again"
 // puts everything back exactly. The autumn term itself is unchanged. Fictional data only.
 const { chromium } = require('playwright');
 const path = require('path');
@@ -31,6 +32,8 @@ const dayCodes = p => p.evaluate(() => schoolSlots(new Date(), times).map(s => {
   let p = await page(b, '2026-12-17T09:35:00'); await seed(p);
   const a2 = await p.evaluate(() => ({ thu: TT.Thursday.length, voc: !!QQ['LAUNCH|Vocational'], sci: QQ['BUILD|Science'].join(','), term: termCfg.termCode, slots: schoolSlots(new Date(), times).length, box: (document.getElementById('mbmTermBox') || {}).innerText || '' }));
   check('in autumn Thursday still has five lessons and the lists are the autumn ones', a2.thu === 5 && !a2.voc && a2.slots === 5 && a2.term === 'A2' && !/S1/.test(a2.sci), a2);
+  const a2rse = await p.evaluate(() => [QQ['LAUNCH|RSE'].join(), c1PlainTitle('RSE_LAUNCH_A2_W06'), (c1CardMeta('RSE_LAUNCH_S2_W02') || {}).t]);
+  check('in autumn LAUNCH RSE keeps its autumn list and titles', !/_S[12]_/.test(a2rse[0]) && /RSE_LAUNCH_A2_W06,RSE_LAUNCH_A2_W07$/.test(a2rse[0]) && a2rse[1] === 'Help people take part with respect' && a2rse[2] === 'LAUNCH RSHE · separate lesson', a2rse);
   check('in term time the day prompt does not offer a new term', !/New term/i.test(await prompt(p)), await prompt(p));
   check('Term dates has a Start Spring 1 button', /Start Spring 1/.test(a2.box), a2.box);
   await p.context().close();
@@ -43,6 +46,7 @@ const dayCodes = p => p.evaluate(() => schoolSlots(new Date(), times).map(s => {
   await p.click('#mbmDayPrompt [data-day-prompt-act="0"]'); await p.clock.runFor(400);
   const dlg = await p.evaluate(() => { const d = document.getElementById('mbmTermDialog'); return d && d.open ? d.innerText.replace(/\s+/g, ' ') : ''; });
   check('the dialog says what will happen, in plain words', /backup file is saved/.test(dlg) && /6 Autumn 2 lesson marks/.test(dlg) && /Nothing is deleted/.test(dlg), dlg.slice(0, 200));
+  check('and that LAUNCH RSE follows its agreed order', /LAUNCH RSE follows the order agreed for its two weekly slots\./.test(dlg), dlg.slice(-260));
   await p.click('#mbmTermNo'); await p.clock.runFor(300);
   check('Not now changes nothing', await p.evaluate(() => termCfg.termCode === 'A2' && Object.keys(JSON.parse(localStorage.getItem('mbm_exit_tally_v1'))).length === 6 && !localStorage.getItem('mbm_term_archive_v1')), 0);
   await p.click('#mbmDayPrompt [data-day-prompt-act="0"]'); await p.clock.runFor(400);
@@ -97,7 +101,34 @@ const dayCodes = p => p.evaluate(() => schoolSlots(new Date(), times).map(s => {
   check('lists hold carried lessons then spring lessons in order', lists.art.join() === 'ART_BUILD_A2_W05_P1,ART_BUILD_A2_W06_P2,ART_BUILD_A2_W07_P1,ART_BUILD_S1_W01_P1,ART_BUILD_S1_W01_P2', lists.art);
   check('a once-a-week subject starts on its first spring lesson, and its carried lessons stay in the packs list', lists.dt === 'DT_LAUNCH_S1_W01' && lists.dtKept, [lists.dt, lists.dtKept]);
   const onceAWeek = await p.evaluate(() => { const n = {}; DAYS.forEach(d => TT[d].forEach(l => { const k = l[1] + '|' + l[2]; n[k] = (n[k] || 0) + 1; })); return Object.keys(QQ_S1).filter(k => n[k] === 1).map(k => [k, QQ[k].join() === QQ_S1[k].join()]); });
-  check('all 13 once-a-week subjects run their spring lessons only, in order', onceAWeek.length === 13 && onceAWeek.every(r => r[1]), onceAWeek);
+  // LAUNCH RSE is the one once-a-week subject with an agreed order: another teacher's slot takes the odd-numbered lessons.
+  const AGREED = ['RSE_LAUNCH_A2_W06', 'RSE_LAUNCH_S1_W02', 'RSE_LAUNCH_S1_W04', 'RSE_LAUNCH_S2_W02', 'RSE_LAUNCH_S2_W04', 'RSE_LAUNCH_S1_W06'];
+  const others = onceAWeek.filter(r => r[0] !== 'LAUNCH|RSE');
+  check('the other 12 once-a-week subjects run their spring lessons only, in order', onceAWeek.length === 13 && others.length === 12 && others.every(r => r[1]), onceAWeek);
+  const rse = await p.evaluate(() => {
+    const withIt = JSON.parse(JSON.stringify(QQ)), saved = window.MBM_S1_AGREED_ORDER;
+    if (!saved) return { list: withIt['LAUNCH|RSE'], back: false, keys: 0, same: false, changed: [], plain: false, agreed: [] };
+    MBM_S1_AGREED_ORDER = {}; mbmApplyTermData();
+    const without = JSON.parse(JSON.stringify(QQ));
+    MBM_S1_AGREED_ORDER = saved; mbmApplyTermData();
+    const keys = Object.keys(withIt), changed = keys.filter(k => withIt[k].join() !== (without[k] || []).join());
+    return { list: withIt['LAUNCH|RSE'], back: QQ['LAUNCH|RSE'].join() === withIt['LAUNCH|RSE'].join(), keys: keys.length, same: keys.length === Object.keys(without).length, changed, plain: without['LAUNCH|RSE'].join() === QQ_S1['LAUNCH|RSE'].join(), agreed: Object.keys(saved) };
+  });
+  check('LAUNCH RSE runs the order agreed for this slot', rse.list.join() === AGREED.join() && rse.back, rse.list);
+  check('and the agreed order changes no other subject', rse.agreed.join() === 'LAUNCH|RSE' && rse.same && rse.keys >= 19 && rse.changed.join() === 'LAUNCH|RSE' && rse.plain, [rse.agreed, rse.keys, rse.changed, rse.plain]);
+  // Six Thursdays, each logged as taught on the day: Period 4 walks the six agreed lessons in order.
+  const walk = await p.evaluate(() => {
+    const saved = localStorage.getItem('mbm_subject_queue_v1'), out = [];
+    for (let i = 0; i < 6; i++) {
+      const slot = schoolSlots(new Date(2027, 0, 7 + 7 * i, 11, 45), times).find(r => r.p === 4);
+      out.push([slot.day, slot.path, slot.subject, lessonCode(slot.w, slot.path, slot.subject, slot.lesson), c1PlainTitle(lessonCode(slot.w, slot.path, slot.subject, slot.lesson))]);
+      qqSetManual(slot, slot.path, 'moved');
+    }
+    localStorage.setItem('mbm_subject_queue_v1', saved); qqCache = null;
+    return out;
+  });
+  check('Thursday Period 4 teaches the six agreed lessons in order, week by week', walk.length === 6 && walk.every(r => r[0] === 'Thursday' && r[1] === 'LAUNCH' && r[2] === 'RSE') && walk.map(r => r[3]).join() === AGREED.join(), walk.map(r => r[3]));
+  check('and each one has a plain title, never a holding line', walk.every(r => r[4] && !/separate lesson|RSE_LAUNCH/.test(r[4])) && walk[0][4] === 'Ask, adjust, review' && walk[3][4] === 'What the portrait leaves out' && walk[4][4] === 'Recognising exploitation and getting help', walk.map(r => r[4]));
   const ticked = await p.evaluate(() => {
     const before = QQ['BUILD|Creative Arts'][0], saved = localStorage.getItem('mbm_subject_queue_v1'), s = qqReadStore();
     s.slots['2026-12-15|1|BUILD|Creative Arts'] = { iso: '2026-12-15', p: 1, path: 'BUILD', subj: 'Creative Arts', code: before, verdict: 'moved', src: 'manual' };
