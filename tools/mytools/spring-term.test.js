@@ -2,7 +2,8 @@
 // "Start Spring 1" saves a backup, files every week-numbered entry under Autumn 2 (nothing deleted), and opens the
 // spring timetable: Thursday Period 6, carried autumn lessons first in subjects taught more than once a week, spring Start here lines, and
 // the order agreed for LAUNCH RSE, which two teachers share between two weekly slots. "Open Autumn 2 again"
-// puts everything back exactly. The autumn term itself is unchanged. Fictional data only.
+// puts everything back exactly. The autumn term itself is unchanged. The built-in board never asks pupils to choose a level,
+// and a spring lesson never shows an autumn lesson's steps. Fictional data only.
 const { chromium } = require('playwright');
 const path = require('path');
 const TARGET = process.argv[2] ? path.resolve(process.argv[2]) : path.resolve(__dirname, '../../kits/class_tools/My_tools.html');
@@ -149,6 +150,72 @@ const dayCodes = p => p.evaluate(() => schoolSlots(new Date(), times).map(s => {
   check('the Now screen shows it', /Period 6, 13:30 to 14:10, All groups Challenge award/.test(await p.evaluate(() => document.getElementById('nowCard').innerText.replace(/\s+/g, ' '))), 0);
   check('no page errors on a spring Thursday', p.errs.length === 0, p.errs);
   await p.context().close();
+
+  // The built-in board, which is what Open lesson shows while a lesson is running. The teacher gives each pupil a card,
+  // so no step asks pupils to choose a level. A lesson shows its own saved steps or the general ones, never another lesson's.
+  const board = q => q.evaluate(() => { openBoardDialog(); const code = activeSlotLessonCode(new Date()); const r = { code, saved: Object.hasOwn(readBoardPresets(), code), loaded: owlState.loadedPresetCode || '', steps: [...document.querySelectorAll('#boardChunkList [data-board-chunk]')].map(x => x.textContent), words: document.getElementById('boardKeyWordsBox').textContent, boxes: [0, 1, 2, 3].map(i => document.getElementById('aidChunk' + i).value) }; document.getElementById('boardDialog').close(); return r; });
+  const GENERAL = ['1. Read the box or listen to the model', '2. Start the task on your card', '3. Complete the task one step at a time', '4. Check in the same colour, on the same page'];
+  const noLevel = r => r.steps.length === 4 && !r.steps.concat(r.boxes).some(t => /route|Supported|Independent|Aspire|[◆▲★]/.test(t));
+  const general = r => r.steps.join('|') === GENERAL.join('|') && r.loaded === '' && /Ready · Safe · One step at a time/.test(r.words) && r.boxes.join('|') === GENERAL.map(t => t.slice(3)).join('|');
+  const boardErrs = [];
+  p = await page(b, '2026-12-03T09:35:00'); await seed(p);
+  const aut = await board(p);
+  check('in autumn a lesson shows its own saved steps, and the second one says to start the task on the card', aut.saved && aut.loaded === aut.code && aut.steps[1] === GENERAL[1] && aut.steps[0] !== GENERAL[0] && !/Ready · Safe/.test(aut.words) && noLevel(aut), aut);
+  // The board as a device saved it before this rule: the old line is still in the saved steps.
+  const held = await p.evaluate(() => { const o = JSON.parse(localStorage.getItem('mbm_owl_aids_v1')); const old = readBoardPresets()[o.loadedPresetCode].chunks[1]; o.chunks[1] = old; return { o, old, first: o.chunks[0] }; });
+  check('the saved steps themselves are left as they were, for the other parts of the page that read them', /^Choose your route: /.test(held.old), held.old);
+  boardErrs.push(...p.errs); await p.context().close();
+  p = await page(b, '2026-12-03T10:15:00'); await seed(p);
+  await p.evaluate(o => localStorage.setItem('mbm_owl_aids_v1', JSON.stringify(o)), held.o); await p.reload(); await p.clock.runFor(3000);
+  const next = await board(p);
+  check('in autumn the board still follows on to the next lesson\'s own steps', next.saved && next.code !== aut.code && next.loaded === next.code && next.steps[0] !== '1. ' + held.first && noLevel(next), next);
+  boardErrs.push(...p.errs); await p.context().close();
+  const withBoard = async (when, o) => { const q = await spring(when); await q.evaluate(x => localStorage.setItem('mbm_owl_aids_v1', JSON.stringify(x)), o); await q.reload(); await q.clock.runFor(3000); return q; };
+  p = await withBoard('2027-01-05T10:55:00', held.o);
+  let bd = await board(p);
+  check('a Spring 1 lesson has no saved steps, so the board shows the general steps, not the last autumn lesson\'s', /_S1_/.test(bd.code) && !bd.saved && general(bd) && noLevel(bd), bd);
+  boardErrs.push(...p.errs); await p.context().close();
+  p = await withBoard('2027-01-05T09:35:00', held.o);
+  bd = await board(p);
+  const opens = await p.evaluate(c => window.mbmLocalLessonPath(c), bd.code);
+  check('a leftover lesson that opens a rebuilt board shows the general steps, not the steps saved for its old page', /_A2_/.test(bd.code) && bd.saved && /_Board\.html$/.test(opens) && general(bd) && noLevel(bd), [bd, opens]);
+  boardErrs.push(...p.errs); await p.context().close();
+  p = await withBoard('2027-01-05T10:55:00', { ...held.o, boardLocked: true });
+  bd = await board(p);
+  check('a locked board keeps its steps, with the old line read as the card step', bd.steps[0] === '1. ' + held.first && bd.steps[1] === GENERAL[1] && bd.loaded === aut.code && noLevel(bd), bd);
+  boardErrs.push(...p.errs); await p.context().close();
+  p = await withBoard('2027-01-05T10:55:00', { ...held.o, chunks: ['My own first step', held.old, held.o.chunks[2], held.o.chunks[3]] });
+  bd = await board(p);
+  check('steps the teacher typed are kept', bd.steps[0] === '1. My own first step' && bd.steps[1] === GENERAL[1] && bd.steps[2] === '3. ' + held.o.chunks[2] && noLevel(bd), bd);
+  boardErrs.push(...p.errs); await p.context().close();
+  // Only the old level line is reworded. A step the teacher writes that happens to start the same way is their own words:
+  // typed into the settings box and saved with the real button, it is still there after a reload.
+  p = await spring('2027-01-05T10:55:00');
+  const OWN = ['Choose your route from the station to the shop', 'Choose your route: A or B', 'Choose your route: independently, with a partner'];
+  await p.evaluate(own => { own.forEach((t, i) => { document.getElementById('aidChunk' + (i + 1)).value = t; }); document.getElementById('saveBoardScaffoldsBtn').click(); }, OWN);
+  await p.reload(); await p.clock.runFor(3000);
+  bd = await board(p);
+  const kept = await p.evaluate(() => JSON.parse(localStorage.getItem('mbm_owl_aids_v1')).chunks);
+  check('a step the teacher types that starts "Choose your route" is kept word for word through saving and a reload', bd.steps.slice(1).join('|') === OWN.map((t, i) => (i + 2) + '. ' + t).join('|') && bd.boxes.slice(1).join('|') === OWN.join('|') && kept.slice(1).join('|') === OWN.join('|') && bd.steps[0] === GENERAL[0], [bd.steps, bd.boxes, kept]);
+  boardErrs.push(...p.errs); await p.context().close();
+  // Steps the teacher imports for a rebuilt lesson are their own, so they are used. Only the steps built into this page are set aside.
+  p = await withBoard('2027-01-05T09:35:00', held.o);
+  await p.evaluate(old => { write('mbm_board_presets_v1', { [activeSlotLessonCode(new Date())]: { title: 'Mine', chunks: ['Look at the model', old, 'Make your part', 'Show an adult'], keyWords: 'tone · shade', stem: 'I used ___ to show ___.' } }); }, held.old); await p.reload(); await p.clock.runFor(3000);
+  bd = await board(p);
+  check('steps imported for a rebuilt lesson are used, and the old level line in them is read as the card step', /_A2_/.test(bd.code) && bd.loaded === bd.code && bd.steps.join('|') === '1. Look at the model|2. Start the task on your card|3. Make your part|4. Show an adult' && /tone · shade/.test(bd.words) && noLevel(bd), bd);
+  boardErrs.push(...p.errs); await p.context().close();
+  // The board has always followed the lesson that is on now or up next, so before school it is already set for the first lesson.
+  p = await withBoard('2027-01-05T08:00:00', held.o);
+  bd = await board(p);
+  check('before school the board is already set for the first lesson of the day', /_A2_/.test(bd.code) && general(bd) && noLevel(bd), bd);
+  boardErrs.push(...p.errs); await p.context().close();
+  // The Now, Next, Then strip offered the same choice. A device that had picked it keeps that place on the strip, reworded.
+  p = await spring('2027-01-05T10:55:00');
+  await p.evaluate(() => { const o = JSON.parse(localStorage.getItem('mbm_board_timer_v1') || '{}'); localStorage.setItem('mbm_board_timer_v1', JSON.stringify({ ...o, nnt: ['Arrival strip', 'Choose route: ◆ ▲ ★', 'Exit check'] })); }); await p.reload(); await p.clock.runFor(3000);
+  const strip = await p.evaluate(() => { openBoardDialog(); const r = { shown: [0, 1, 2].map(i => document.getElementById('nntText' + i).textContent), picked: [0, 1, 2].map(i => document.getElementById('nntSelect' + i).value), options: [...document.getElementById('nntSelect1').options].map(x => x.value) }; document.getElementById('boardDialog').close(); return r; });
+  check('the Now, Next, Then strip keeps a saved choice in its place and reads it as the card step', strip.shown.join('|') === 'Arrival strip|Start the task on your card|Exit check' && strip.picked.join('|') === strip.shown.join('|') && strip.options.includes('Start the task on your card') && !strip.options.some(t => /route|[◆▲★]/.test(t)), strip);
+  boardErrs.push(...p.errs); await p.context().close();
+  check('no page errors on the built-in board', boardErrs.length === 0, boardErrs);
 
   // Tue 2 Feb is week 5 Tuesday, the same week number as the autumn absences that were seeded.
   p = await spring('2027-02-02T09:35:00');
