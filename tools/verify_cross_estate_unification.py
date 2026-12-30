@@ -1473,7 +1473,7 @@ CATALOGUE_PINS = {
         "Science/Grow/Autumn2_W7_2026-27/SCI_G_A2_W7B_Autumn_Science_Evidence_Do.html": "be8dc50b6ba351a0b328e3bbbb5e47408f2aa3b0392bd87142518e7201275c65",
         "Science/Grow/Autumn2_W7_2026-27/SCI_G_A2_W7A_Autumn_Science_Review_Explore.html": "974b6f7db366c69ac14ec19fb76d1273cc8f940da58fb60d4577547055504e28",
         "Science/Build/W8-W13_2026-27/SHA256SUMS.txt": "28c48fd2644c70cee9e36b95981c25b08f9bd5693c9f43a7f73138f113aecf04",
-        "data/chassis-census.json": "fbc73c66bc6871ea47193f338c3f3961b774f3ff6b9058a6bfc101049041906f",
+        "data/chassis-census.json": "72b7ba8901cad7faaee9fabd7b1de99953bc1eef03ad78c2a8001b9e8328fb71",
         "tools/downloads/definitions/launch-science-aut1-main.json": "b42288f072512eaa9e0e954a6927d1247640dfbf6daac31fcfec4b80b59cb0c6",
         "tools/launch_resources/lesson_acceptance.py": "bbebaeb821f32c04eb1b2e01e819795ffa97cd851f33d7c22fec0b0505a9fe21",
         "tools/easter/refresh_pack_checksums.py": "7248b8424c6435f3637a7e3414e38fbab9f67e6b2a0f6f34fc8a586dc4e9c126",
