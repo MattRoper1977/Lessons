@@ -20576,7 +20576,7 @@ function initDayLauncher() {
   }
   // Keep the file table scoped to this launcher. Phone links can look up a reviewed path.
   window.mbmTeachingPupil=n=>openPupilPage(n);
-  // Leftover autumn lessons still taught in Spring 1 have a rebuilt board, give-out cards and staff sheet beside the old page. Spring 1 opens those.
+  // Leftover autumn lessons still taught in Spring 1 have a rebuilt board and give-out cards beside the old page. Spring 1 opens those. Their staff sheet is in the Drive folder, not on the website.
   const springBoards = new Set(["ART_BUILD_A2_W05_P1","ART_BUILD_A2_W06_P2","ART_BUILD_A2_W07_P1","ART_GROW_A2_W05_P2","ART_GROW_A2_W06_P2","ART_GROW_A2_W07_P1","GROW_SCI_A2_W05_P1","GROW_SCI_A2_W06_P2","GROW_SCI_A2_W07_P1","SCI_BUILD_A2_W05_L1","SCI_BUILD_A2_W06_L2","SCI_BUILD_A2_W07_L1","SCI_LAUNCH_A2_W05_L2","SCI_LAUNCH_A2_W06_L2","SCI_LAUNCH_A2_W06_L3","SCI_LAUNCH_A2_W07_L1"]);
   const isSpringBoard = code => termCfg.termCode === 'S1' && springBoards.has(fileCode(code)) && Object.hasOwn(lessonFiles,fileCode(code));
   const lessonFile = code => { const k = fileCode(code), f = Object.hasOwn(lessonFiles,k) ? lessonFiles[k] : ''; return isSpringBoard(code) ? f.replace(/\.html$/, '_Board.html') : f; };
@@ -20653,8 +20653,7 @@ function initDayLauncher() {
     // A spring lesson's adapted work is its Drive folder (cards for each level, quick start card, staff sheet).
     const springWork = !file && !!work;
     const packHref = springWork ? work : board ? href.replace(/_Board\.html$/, '_give_out_cards.html') : (href ? href + packHash({ path: packPath, skip, cu }) : '');
-    const staffHref = board ? href.replace(/_Board\.html$/, '_staff_sheet.html') : '';
-    return { path, code, file, href, groups, adapted, missed, owed, held, skip, cu, packHref, board, staffHref, work, pupilPack: termCfg.termCode === 'S1' ? mbmSpringPackHref(code) : '', packLabel: mbmSpring2Known(code) ? 'Staff ZIP (Drive)' : springWork ? 'Cards and staff sheet (Drive)' : board ? 'Rebuilt cards' : 'Print pupil packs' };
+    return { path, code, file, href, groups, adapted, missed, owed, held, skip, cu, packHref, board, work, pupilPack: termCfg.termCode === 'S1' ? mbmSpringPackHref(code) : '', packLabel: mbmSpring2Known(code) ? 'Staff ZIP (Drive)' : springWork ? 'Cards and staff sheet (Drive)' : board ? 'Rebuilt cards' : 'Print pupil packs' };
   }
   function logPupilNum(raw){
     if (typeof raw === 'number') return Number.isInteger(raw) && raw >= 1 && raw <= 99 ? raw : null;
@@ -21778,7 +21777,6 @@ function initDayLauncher() {
         print.onclick=()=>mbmPupilPrint.slot(slot);card.append(print)
       }
       if (info.pupilPack) card.append(el('a',{class:'launch-link','data-pupil-pack':'1',href:info.pupilPack,target:'_blank',rel:'noopener noreferrer'},code==='CHALLENGE_ALL_S1_W01'?'Updated cards':'Original packs (private)'));
-      if (info.staffHref) card.append(el('a',{class:'launch-link','data-spring-staff':'1',href:info.staffHref,target:'_blank',rel:'noopener noreferrer'},'Staff sheet'));
       if (href && info.work && info.work !== packHref) card.append(el('a',{class:'launch-link','data-spring-work':'1',href:info.work,target:'_blank',rel:'noopener noreferrer'},'Rebuilt cards and staff sheet (Drive)'));
       // Item 6: Lesson card bridge & kit/demo alert line directly under Print pupil packs (both Start my day & See next school day)
       const bridgeSummary = c1ResolveLessonBridgeSummary(slot, path, code, roster, tallies, roster.tracker || tracker);
