@@ -188,11 +188,21 @@ const dayCodes = p => p.evaluate(() => schoolSlots(new Date(), times).map(s => {
   bd = await board(p);
   check('steps the teacher typed are kept', bd.steps[0] === '1. My own first step' && bd.steps[1] === GENERAL[1] && bd.steps[2] === '3. ' + held.o.chunks[2] && noLevel(bd), bd);
   boardErrs.push(...p.errs); await p.context().close();
+  // Only the old level line is reworded. A step the teacher writes that happens to start the same way is their own words:
+  // typed into the settings box and saved with the real button, it is still there after a reload.
+  p = await spring('2027-01-05T10:55:00');
+  const OWN = ['Choose your route from the station to the shop', 'Choose your route: A or B', 'Choose your route: independently, with a partner'];
+  await p.evaluate(own => { own.forEach((t, i) => { document.getElementById('aidChunk' + (i + 1)).value = t; }); document.getElementById('saveBoardScaffoldsBtn').click(); }, OWN);
+  await p.reload(); await p.clock.runFor(3000);
+  bd = await board(p);
+  const kept = await p.evaluate(() => JSON.parse(localStorage.getItem('mbm_owl_aids_v1')).chunks);
+  check('a step the teacher types that starts "Choose your route" is kept word for word through saving and a reload', bd.steps.slice(1).join('|') === OWN.map((t, i) => (i + 2) + '. ' + t).join('|') && bd.boxes.slice(1).join('|') === OWN.join('|') && kept.slice(1).join('|') === OWN.join('|') && bd.steps[0] === GENERAL[0], [bd.steps, bd.boxes, kept]);
+  boardErrs.push(...p.errs); await p.context().close();
   // Steps the teacher imports for a rebuilt lesson are their own, so they are used. Only the steps built into this page are set aside.
   p = await withBoard('2027-01-05T09:35:00', held.o);
-  await p.evaluate(() => { write('mbm_board_presets_v1', { [activeSlotLessonCode(new Date())]: { title: 'Mine', chunks: ['Look at the model', 'Choose your route: A or B', 'Make your part', 'Show an adult'], keyWords: 'tone · shade', stem: 'I used ___ to show ___.' } }); }); await p.reload(); await p.clock.runFor(3000);
+  await p.evaluate(old => { write('mbm_board_presets_v1', { [activeSlotLessonCode(new Date())]: { title: 'Mine', chunks: ['Look at the model', old, 'Make your part', 'Show an adult'], keyWords: 'tone · shade', stem: 'I used ___ to show ___.' } }); }, held.old); await p.reload(); await p.clock.runFor(3000);
   bd = await board(p);
-  check('steps imported for a rebuilt lesson are used, and an old route line in them is read as the card step', /_A2_/.test(bd.code) && bd.loaded === bd.code && bd.steps.join('|') === '1. Look at the model|2. Start the task on your card|3. Make your part|4. Show an adult' && /tone · shade/.test(bd.words) && noLevel(bd), bd);
+  check('steps imported for a rebuilt lesson are used, and the old level line in them is read as the card step', /_A2_/.test(bd.code) && bd.loaded === bd.code && bd.steps.join('|') === '1. Look at the model|2. Start the task on your card|3. Make your part|4. Show an adult' && /tone · shade/.test(bd.words) && noLevel(bd), bd);
   boardErrs.push(...p.errs); await p.context().close();
   // The board has always followed the lesson that is on now or up next, so before school it is already set for the first lesson.
   p = await withBoard('2027-01-05T08:00:00', held.o);

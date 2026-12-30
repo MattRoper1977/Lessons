@@ -17890,9 +17890,11 @@ const DEFAULT_CHUNKS = [
   'Check in the same colour, on the same page'
 ];
 // The teacher gives each pupil their own card: a pupil never picks a level. Steps saved before that rule still hold a
-// line asking pupils to choose a route, so wherever a step is shown it reads as the card step instead. The saved
-// steps themselves are left as they are, because other parts of this page read them.
-function mbmCardStep(text){ return /^\s*choose (your )?route\b/i.test(String(text || '')) ? 'Start the task on your card' : text; }
+// line asking pupils to choose a route between the levels, so wherever that line is shown it reads as the card step
+// instead. Only that line is matched: "Choose route" or "Choose your route", a colon, then a level mark or level name.
+// A step the teacher writes, such as "Choose your route from the station to the shop", is theirs and is kept.
+// The saved steps themselves are left as they are, because other parts of this page read them.
+function mbmCardStep(text){ return /^\s*choose (?:your )?route\s*:\s*(?:[◆▲★]|(?:supported|guided|independent|aspire)\b)/i.test(String(text || '')) ? 'Start the task on your card' : text; }
 
 function readOwlState(){
   const raw = read(OWL_KEY, null) || {};
