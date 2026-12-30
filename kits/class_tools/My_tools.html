@@ -4741,7 +4741,7 @@ body.hc #mbmMockTTOpen{background:#000;color:#fff;border:2px solid #fff}
         <label for="aidChunk0">Step 1</label>
         <input type="text" id="aidChunk0" maxlength="90" value="Read the box or listen to the model">
         <label for="aidChunk1" style="margin-top:6px">Step 2</label>
-        <input type="text" id="aidChunk1" maxlength="90" value="Choose your route: ◆ Supported · ▲ Independent · ★ Aspire">
+        <input type="text" id="aidChunk1" maxlength="90" value="Start the task on your card">
         <label for="aidChunk2" style="margin-top:6px">Step 3</label>
         <input type="text" id="aidChunk2" maxlength="90" value="Complete the task one step at a time">
         <label for="aidChunk3" style="margin-top:6px">Step 4</label>
@@ -17627,7 +17627,7 @@ renderRequestLedger();
 const NNT_OPTIONS = [
   'Arrival strip',
   'Read & model together',
-  'Choose route: ◆ ▲ ★',
+  'Start the task on your card',
   'Independent desk task',
   'Practical bench work',
   'Partner check',
@@ -17642,7 +17642,7 @@ let boardState = (() => {
   return {
     totalSec: Number.isInteger(saved?.totalSec) && saved.totalSec >= 60 ? saved.totalSec : 300,
     label: typeof saved?.label === 'string' && saved.label ? saved.label : 'Arrival routine (5 min)',
-    nnt: Array.isArray(saved?.nnt) && saved.nnt.length === 3 ? saved.nnt.map(x => String(x || '')) : ['Arrival strip', 'Read & model together', 'Independent desk task'],
+    nnt: Array.isArray(saved?.nnt) && saved.nnt.length === 3 ? saved.nnt.map(x => String(mbmCardStep(x) || '')) : ['Arrival strip', 'Read & model together', 'Independent desk task'],
     voice: typeof saved?.voice === 'string' ? saved.voice : 'Silent solo',
     chime: !!saved?.chime
   };
@@ -17885,10 +17885,14 @@ const OWL_KEY = 'mbm_owl_aids_v1';
 const CALM_STAGES = ['Arrival', 'Starter', 'I do', 'We do', 'You do', 'Check', 'Exit ticket', 'Your voice', 'Reset'];
 const DEFAULT_CHUNKS = [
   'Read the box or listen to the model',
-  'Choose your route: ◆ Supported · ▲ Independent · ★ Aspire',
+  'Start the task on your card',
   'Complete the task one step at a time',
   'Check in the same colour, on the same page'
 ];
+// The teacher gives each pupil their own card: a pupil never picks a level. Steps saved before that rule still hold a
+// line asking pupils to choose a route, so wherever a step is shown it reads as the card step instead. The saved
+// steps themselves are left as they are, because other parts of this page read them.
+function mbmCardStep(text){ return /^\s*choose (your )?route\b/i.test(String(text || '')) ? 'Start the task on your card' : text; }
 
 function readOwlState(){
   const raw = read(OWL_KEY, null) || {};
@@ -17896,7 +17900,7 @@ function readOwlState(){
     tab: ['now', 'day', 'aid', 'tools'].includes(raw.tab) ? raw.tab : 'now',
     allInOne: !!raw.allInOne,
     stage: CALM_STAGES.includes(raw.stage) ? raw.stage : 'Arrival',
-    chunks: Array.isArray(raw.chunks) && raw.chunks.length === 4 ? raw.chunks.map((c, i) => String(c || DEFAULT_CHUNKS[i]).slice(0, 90)) : DEFAULT_CHUNKS.slice(),
+    chunks: Array.isArray(raw.chunks) && raw.chunks.length === 4 ? raw.chunks.map((c, i) => String(mbmCardStep(c) || DEFAULT_CHUNKS[i]).slice(0, 90)) : DEFAULT_CHUNKS.slice(),
     chunkDone: Array.isArray(raw.chunkDone) ? raw.chunkDone.slice(0, 4).map(Boolean) : [false, false, false, false],
     keyWords: typeof raw.keyWords === 'string' ? raw.keyWords.slice(0, 120) : '',
     stem: typeof raw.stem === 'string' ? raw.stem.slice(0, 140) : '',
@@ -18521,7 +18525,7 @@ function applyPresetForCode(code, quiet = false){
   const presets = readBoardPresets();
   const p = presets[code];
   if (!p) return false;
-  if (Array.isArray(p.chunks) && p.chunks.length === 4) owlState.chunks = p.chunks.map(x => String(x || '').slice(0, 90));
+  if (Array.isArray(p.chunks) && p.chunks.length === 4) owlState.chunks = p.chunks.map(x => mbmCardStep(String(x || '').slice(0, 90)));
   owlState.chunkDone = [false, false, false, false];
   owlState.keyWords = String(p.keyWords || '').slice(0, 120);
   owlState.stem = String(p.stem || '').slice(0, 140);
@@ -18549,23 +18553,53 @@ $('boardLockBtn')?.addEventListener('click', () => {
 });
 syncBoardLockBtn();
 
+// The steps built into this page describe a lesson's original page. A lesson that now opens a rebuilt board has
+// different cards, so its built-in steps are not used; steps imported or sent in a term pack for it still are.
+// Which page a lesson opens is known once the day launcher has started.
+function mbmOwnBoardSteps(code, presets){
+  if (!code || !Object.hasOwn(presets, code) || !presets[code]) return null;
+  const builtIn = !!mbmEmbeddedPresetsCache && presets[code] === mbmEmbeddedPresetsCache[code];
+  return builtIn && /_Board\.html$/.test(window.mbmLocalLessonPath?.(code) || '') ? null : presets[code];
+}
+// True while the board still shows one lesson's saved steps exactly as they were loaded, with nothing typed over them.
+function mbmBoardHoldsSavedSteps(presets){
+  const c = owlState.loadedPresetCode, p = c && Object.hasOwn(presets, c) ? presets[c] : null;
+  return !!p && Array.isArray(p.chunks) && p.chunks.length === 4
+    && p.chunks.every((x, i) => mbmCardStep(String(x || '').slice(0, 90)) === owlState.chunks[i])
+    && String(p.keyWords || '').slice(0, 120) === owlState.keyWords && String(p.stem || '').slice(0, 140) === owlState.stem;
+}
+
 function refreshPresetBanner(now = new Date()){
   const code = activeSlotLessonCode(now);
   const presets = readBoardPresets();
   const btn = $('applyLessonPresetBtn'), txt = $('presetBannerText');
   if (!btn || !txt) return;
   const totalCount = Object.keys(presets).length;
+  const launcherReady = typeof window.mbmLocalLessonPath === 'function';
   syncBoardLockBtn();
-  if (code && presets[code]) {
+  if (mbmOwnBoardSteps(code, presets)) {
     btn.hidden = false;
     btn.textContent = 'Load ' + code + ' scaffolds';
     btn.onclick = () => applyPresetForCode(code, false);
     txt.textContent = 'CALM v4 preset ready for ' + code + ' (' + (presets[code].title || 'lesson scaffolds') + ').';
     const isDefault = owlState.keyWords === '' && owlState.stem === '' && owlState.loadedPresetCode !== code;
-    if ((!owlState.boardLocked && owlState.loadedPresetCode !== code) || isDefault) {
+    if (launcherReady && ((!owlState.boardLocked && owlState.loadedPresetCode !== code) || isDefault)) {
       applyPresetForCode(code, true);
     }
   } else {
+    // A lesson with no steps of its own must not keep showing another lesson's: go back to the general steps.
+    // Like saved steps, this follows the lesson that is on now or up next. Steps the teacher typed and a locked
+    // board are left alone.
+    if (launcherReady && code && !owlState.boardLocked && mbmBoardHoldsSavedSteps(presets)) {
+      owlState.chunks = DEFAULT_CHUNKS.slice();
+      owlState.chunkDone = [false, false, false, false];
+      owlState.keyWords = '';
+      owlState.stem = '';
+      owlState.loadedPresetCode = '';
+      saveOwlState();
+      syncScaffoldInputs();
+      renderBoardScaffolds();
+    }
     btn.hidden = true;
     txt.textContent = totalCount
       ? (totalCount + ' lesson preset(s) saved offline (no preset yet for ' + (code || 'current slot') + ').')
@@ -21932,6 +21966,8 @@ function initDayLauncher() {
   syncPupilHash();
 }
 initDayLauncher();
+// The board's first refresh ran before the launcher could say which page a lesson opens, so it runs again here.
+refreshPresetBanner(new Date());
 
 // Release 4: lighter refresh.
 // The clock updates on its own every 15 seconds. The whole dashboard is only rebuilt when saved data
@@ -31666,7 +31702,7 @@ initPaperworkSection();
         let lessonCell = '<b>' + escapeHTML(pre?.title || plainLessonTitle(code)) + '</b><br><span class="hint">' + escapeHTML(code) + '</span>';
         if (pre?.keyWords) lessonCell += '<br><b>Key words:</b> ' + escapeHTML(redactPublic(pre.keyWords, roster));
         if (Array.isArray(pre?.chunks) && pre.chunks.length) {
-          lessonCell += '<ol style="margin:4px 0 0;padding-left:18px;font-size:14px">' + pre.chunks.map(c => '<li>' + escapeHTML(redactPublic(c, roster)) + '</li>').join('') + '</ol>';
+          lessonCell += '<ol style="margin:4px 0 0;padding-left:18px;font-size:14px">' + pre.chunks.map(c => '<li>' + escapeHTML(redactPublic(mbmCardStep(c), roster)) + '</li>').join('') + '</ol>';
         }
         const supBits = [
           '<b>Group size:</b> ' + groupNums.length + ' pupil(s)',
@@ -37069,7 +37105,7 @@ initPaperworkSection();
       measure: 'Present and engaged through P5–P6 across 4 school days.',
       steps: [
         'Return calmly after lunch and check the visual Now / Next / Then board.',
-        'Choose route (◆ Supported · ▲ Independent · ★ Aspire) and begin Step 1.',
+        'Start Step 1 of the task on your card.',
         'Pack equipment away calmly and record the exit check at the end of the lesson.'
       ],
       why: pmAbsent > 0 ? ('Addresses ' + pmAbsent + ' afternoon session absence(s)') : 'Supports full-day stamina through Periods 5 and 6'
@@ -47007,7 +47043,7 @@ initPaperworkSection();
       todayTitle: scrubPublicPathwayWords(redactPublic(plainLessonTitle(m.code), roster)),
       keyWords: curPre?.keyWords ? scrubPublicPathwayWords(redactPublic(curPre.keyWords, roster)) : 'Ready · Safe · One step at a time',
       stem: curPre?.stem ? scrubPublicPathwayWords(redactPublic(curPre.stem, roster)) : 'Check in the same colour, on the same page.',
-      chunks: (curPre?.chunks || ['Read & model together', 'Choose route: ◆ Supported · ▲ Independent · ★ Aspire', 'Complete desk task calmly', 'Same-colour check on the same page']).map(c => scrubPublicPathwayWords(redactPublic(c, roster))),
+      chunks: (curPre?.chunks || ['Read & model together', 'Start the task on your card', 'Complete desk task calmly', 'Same-colour check on the same page']).map(c => scrubPublicPathwayWords(redactPublic(mbmCardStep(c), roster))),
       prevLesson,
       nextLesson,
       override: ov,
