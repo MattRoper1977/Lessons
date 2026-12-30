@@ -222,7 +222,7 @@ CATALOGUE_PINS = {
         "_sownb/CALENDAR_2026_27.json": "1a99bac148910225ddcd09a9ecc5247819bb31686180d20b7e71edd793a384ea",
         "_sownb/TERM_DATES.md": "de70a1f03dc0bcfb759524a14c0997f7ffc775d1208cba6f0035ba7c67df9c51",
         "tools/mytools/spring-links.test.js": "37a7a3acce0690bbb74a226ff316a38be4cdbff79380c1010263aa39b25ff0a1",
-        "tools/mytools/spring-term.test.js": "c307a3cd36fd4e10b3b970a60cdd772d5b316e5116a75aabd97af1193cfaa603",
+        "tools/mytools/spring-term.test.js": "3624911af3bdd5b0e5c0ddf2f6fd603162b004821d8877f833ad7a15aede3111",
         "_sownb/CALENDAR_SPINE.json": "610aeb1a1cd34858c216a5aaf7c899d06b0099f6e9a30cac226a2b86748b7ee6",
         "_sx3/SX3_PASSES_LEDGER.md": "7f81038f4c08bfaa0601b7d9354bfa77200dd39bf627120d2df4450ab42a2fd1",
         "tools/sx3/pre_ci_catalogue_sweep.sh": "9848b9e4e9ccab0bd8225d26d7ffa4683c59c249bff688f33c5d665671d9f818",
