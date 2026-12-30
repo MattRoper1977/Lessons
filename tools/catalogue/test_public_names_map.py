@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""Prove the full catalogue against the pinned pre-rename tree.
+
+Every current row including each derived pack must equal its exact mapped
+predecessor. Neither saved paths nor other fields may change during this step.
+"""
+import hashlib
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from pin_catalogue_contract import ORIGINAL_ROW_COUNT, ORIGINAL_ROWS_SHA256, SHELF_ROWS, row_digest, without_tags  # noqa: E402
+import apply_public_names as apply  # noqa: E402
+
+BASE = "d23154b158430ee01ced027c81e65055dcd83224"
+BASE_ORIGINAL_ROWS_SHA256 = "cc8ad1f89fc40dbaaa84cc93b68e80708eb0cdfca88cec2613c2864642f7dc97"
+PUBLIC_FILES = ("resources.json", "assets/catalogue/old-ids.json", "assets/catalogue/display-titles.json", "assets/catalogue/pack-notes.json")
+
+
+def fail(message: str):
+    print("[FAIL] " + message)
+    raise SystemExit(1)
+
+
+def main() -> int:
+    shown = subprocess.run(["git", "-C", str(ROOT), "show", BASE + ":resources.json"], capture_output=True)
+    if shown.returncode != 0:
+        fail("base commit not in this clone; run: git fetch --depth=1 origin " + BASE)
+    return verify(shown.stdout)
+
+
+def verify(baseline: bytes) -> int:
+    if hashlib.sha256(baseline).hexdigest() != "0a271d87f02c465de5f7eea4df5889bb8291153766336d62134ab576d8161c30":
+        fail("the pinned pre-rename catalogue bytes differ")
+    old = json.loads(baseline.decode("utf-8"))
+    new = json.loads((ROOT / "resources.json").read_text("utf-8"))
+    record = json.loads(apply.MAP.read_text("utf-8"))
+    strings, fields = apply.load_map(), set(record["fields"])
+    if len(old) != ORIGINAL_ROW_COUNT + len(SHELF_ROWS) + sum(r.get("kind") == "pack" for r in old):
+        fail("the original, shelf or companion counts differ")
+    if len({r["id"] for r in old}) != len(old):
+        fail("base row ids are not unique")
+
+    if row_digest(without_tags(old[:ORIGINAL_ROW_COUNT])) != BASE_ORIGINAL_ROWS_SHA256:
+        fail("the base rows do not carry the digest the guard held before N3a")
+    if row_digest(without_tags(new[:ORIGINAL_ROW_COUNT])) != ORIGINAL_ROWS_SHA256:
+        fail("the current rows do not carry the guard's digest")
+
+    if len(old) != len(new) or [r["file"] for r in old] != [r["file"] for r in new]:
+        fail("row count, order or a file path changed")
+    mapped = apply.swap(old, strings, [0])
+    if mapped != new or row_digest(mapped) != row_digest(new):
+        fail("the map applied to the base rows does not give the current rows")
+    touched = {key for a, b in zip(old, new) for key in set(a) | set(b) if key not in a or key not in b or a[key] != b[key]}
+    if not touched <= fields:
+        fail("a field outside the declared ones changed: " + ", ".join(sorted(touched - fields)))
+
+    strip = lambda rows: [{k: v for k, v in r.items() if k not in fields} for r in without_tags(rows)]
+    if row_digest(strip(old[:ORIGINAL_ROW_COUNT])) != row_digest(strip(new[:ORIGINAL_ROW_COUNT])):
+        fail("an undeclared field of an original row changed")
+
+    lookup = json.loads((ROOT / "assets/catalogue/old-ids.json").read_text("utf-8"))
+    public = "\n".join((ROOT / name).read_text("utf-8") for name in PUBLIC_FILES)
+    ids_now = {r["id"] for r in new}
+    moved = 0
+    for a, b in zip(old, new):
+        resolved = a["id"] if a["id"] == b["id"] else lookup["ids"].get(apply.digest(a["id"]))
+        if resolved != b["id"]:
+            fail("an old id does not resolve to its own row (row file digest " + apply.digest(a["file"])[:12] + ")")
+        if a["id"] != b["id"]:
+            moved += 1
+            if a["id"] in ids_now or json.dumps(a["id"]) in public:
+                fail("an old id is still present unhashed (id digest " + apply.digest(a["id"])[:12] + ")")
+        if a["subject"] != b["subject"]:
+            if lookup["subjects"].get(apply.digest(a["subject"])) != b["subject"]:
+                fail("an old subject value does not resolve")
+            if json.dumps(a["subject"], ensure_ascii=False) in public:
+                fail("an old subject value is still present unhashed")
+    if moved != len(lookup["ids"]):
+        fail("an obsolete or extra id would resolve")
+    if len({r["id"] for r in new}) != len(new):
+        fail("ids are no longer unique")
+    probe = apply.digest("no-such-id-n3a-probe")
+    if probe in lookup["ids"] or probe in lookup["subjects"]:
+        fail("the unknown-value probe resolved")
+    for group in ("ids", "subjects"):
+        if any(apply.digest(value) in lookup[group] for value in lookup[group].values()):
+            fail("a new value is itself an old key (redirect loop)")
+    print(f"[PASS] public names map: {len(old)} rows in order, {len(strings)} map entries, {moved} ids moved and all {len(old)} old ids resolve; "
+          f"only {', '.join(sorted(touched))} changed; base digest {BASE_ORIGINAL_ROWS_SHA256[:8]} -> {ORIGINAL_ROWS_SHA256[:8]}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

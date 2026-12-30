@@ -21,11 +21,14 @@ Prints the per-cell table (cell · recommended · other · rule) and the numbers
 """
 import argparse, json, os, re, sys, datetime, glob, hashlib, pprint, html as H
 ap = argparse.ArgumentParser()
-ap.add_argument('--repo', required=True); ap.add_argument('--land', required=True); ap.add_argument('--pack', required=True)
+ap.add_argument('--repo', required=True); ap.add_argument('--land'); ap.add_argument('--pack')
 ap.add_argument('--apps'); ap.add_argument('--run-date', default='2026-09-07'); ap.add_argument('--dry', action='store_true')
+ap.add_argument('--science-cells', metavar='TERM', help='HUB1 R1: for every Science cell of TERM (BUILD, GROW and LAUNCH), the animated Explore/Introduce deck (A / L1) is recommended and each Classic is alternative; writes SHELF_SELECTION.json only, then the estate regenerates')
 ap.add_argument('--served', help='hub gate only: a published education-lessons tree; asserts exactly one recommended per cell from its own catalogue metadata and hub bytes, writes nothing')
+ap.add_argument('--land-a2', nargs='+', metavar='FOLDER', help='LAND-A2 R1/R3: the Autumn 2 Science lessons landed one per folder under each FOLDER are bound to their week from their own evidence, catalogued, and made the recommended lesson of their cell; the cell\'s previous recommended becomes alternative in place')
 a = ap.parse_args(); R = a.repo; RUN = datetime.date.fromisoformat(a.run_date)
 if a.served: a.dry = True
+if not a.science_cells and not a.land_a2 and not (a.land and a.pack): ap.error('--land and --pack are required unless --science-cells or --land-a2')
 
 def P(p): return os.path.join(R, p)
 def J(p): return json.load(open(P(p), encoding='utf-8'))
@@ -41,6 +44,288 @@ def title_slide(p):
     raw = open(P(p), encoding='utf-8').read()
     m = re.search(r'<section[^>]*class="[^"]*\bslide\b[^"]*"[^>]*>(.*?)</section>', raw, re.S)
     return re.sub(r'\s+', ' ', H.unescape(re.sub(r'<[^>]+>', ' ', m.group(1)))).strip() if m else ''
+
+# ------------------------------------------------------------------ HUB1 R1 (ruled 2026-09-23): one recommended per Science cell
+# "Per cell, RECOMMENDED = the animated Explore/Introduce deck (A / L1). Do decks (B / L2, L3) sit beside as
+# 'Full Lundy Loop'. Classics are 'Alternative version'. Nothing in an Aut2 cell that is taught from is ever
+# 'Earlier retained versions'. Applies to BUILD, GROW and LAUNCH Aut2 alike; GROW is the proof cell."
+#
+# Measured before this mode existed: every animated Explore/Introduce deck in Autumn 2 carried style 'earlier',
+# because build_catalogue.py derives style from BYTES (>= 4 Lundy panels -> full-lundy, chassis markers ->
+# current, else earlier) and the only editorial route to 'recommended' is SHELF_SELECTION.json, which this
+# writer had populated for FoodWise and LAUNCH W3-W7 only. The scope is widened here, as R2 says, rather than
+# a second writer being added. Do decks are NOT touched: 'Full Lundy Loop' is a claim about the deck's bytes
+# and the builder keeps deriving it from them.
+#
+# A deck's PART is read from what the deck or its pack DECLARES, never from its path: the pack manifest's
+# kind/phase, else the title slide ("Week 9A · Explore", "LESSON A", "Lesson 2 of 2 · Do", "LESSON 2"), else
+# the pack manifest's own row order (L1 first). A member whose part cannot be read is reported and the cell
+# is left alone, so a wrong guess is never written.
+def _science_cells(term):
+    sel = J('tools/catalogue/SHELF_SELECTION.json'); sel.setdefault('alternative', []); sel.setdefault('recommendedBatches', {})
+    TERM_LABEL = {'Aut1': 'Autumn 1', 'Aut2': 'Autumn 2', 'Spr1': 'Spring 1', 'Spr2': 'Spring 2', 'Sum1': 'Summer 1', 'Sum2': 'Summer 2'}
+    hub = J('assets/catalogue/science-hub-bindings.json')
+    # R-A2-ORIG (Matt, 2 Nov 2026: "the live lesson should be the original lessons that were there"): a cell
+    # member that LAND-A2 itself recorded as a landed Autumn 2 lesson (the bindingRuns row this writer wrote
+    # with --land-a2) is read as part 'landed'. It is never the A / L1 deck; it stands beside the cell as
+    # 'Alternative version' with its pack, and the original interactive deck is recommended again (R1 as ruled).
+    wb_doc = J('tools/catalogue/SCIENCE_WEEK_BINDINGS.json')
+    landed = {p for run in wb_doc.get('bindingRuns', [])
+              if str(run.get('by', '')).endswith('--land-a2') for p in run.get('listed', [])}
+    # N-4-3 (2 Nov 2026): where a Week 8 layout page is bound in SCIENCE_WEEK_BINDINGS, its Lesson/Period 1
+    # page is the cell's Recommended 'Open lesson', while today's original deck and the generated pack page
+    # sit beside it as Alternative. Uncovered weeks fall through to R-A2-ORIG unchanged.
+    w8_landed = {p for run in wb_doc.get('bindingRuns', [])
+                 if 'Science Autumn 2 Week 8 layout' in str(run.get('by', '')) for p in run.get('listed', [])}
+    kinds = {}
+    for mf in sorted(glob.glob(P('Science/**/manifest*.json'), recursive=True)):
+        try: md = json.load(open(mf, encoding='utf-8'))
+        except ValueError: continue
+        rws = md if isinstance(md, list) else md.get('lessons', md.get('sequence', []))
+        order = 0
+        for row in rws:
+            if not isinstance(row, dict) or not isinstance(row.get('file'), str): continue
+            f = os.path.relpath(os.path.join(os.path.dirname(mf), row['file']), R); order += 1
+            k = row.get('kind') or row.get('phase')
+            kinds.setdefault(f, (k, order, mf))
+    def declared_classic(p):
+        # the hub's own rule (build_science_hub.declared_classic, which cannot be imported because that
+        # module builds as it imports): a 'Classic' segment in the head <title>, or lesson-config naming it
+        raw = open(P(p), encoding='utf-8', errors='replace').read()
+        m = re.search(r'<title>(.*?)</title>', raw, re.S)
+        if m and any(seg.strip().lower() == 'classic' for seg in H.unescape(m.group(1)).split('\u00b7')): return True
+        m = re.search(r'<script[^>]*id="lesson-config"[^>]*>(.*?)</script>', raw, re.S)
+        try: cfg = json.loads(m.group(1)) if m else None
+        except ValueError: cfg = None
+        if not isinstance(cfg, dict): return False
+        word = re.compile(r'(?<![A-Za-z])Classic(?![A-Za-z])')
+        if any(isinstance(cfg.get(k), str) and word.search(cfg[k]) for k in ('key', 'prefix', 'title')): return True
+        return any(isinstance(st, dict) and st.get('lesson') == 'Classic' for st in (cfg.get('stages') or []))
+    def part_from_title_text(text, first_kinds):
+        """The part a deck DECLARES on its own title slide -- "Week 9A", "LESSON A", "Lesson 2 of 2",
+        "Week 7 · Explore" -- read from that slide's rendered text, never from its path or file name
+        (g27: no week from a filename). The caller passes the text; this sees no path."""
+        m = re.search(r'\bWeek \d+([AB])\b', text)
+        if m: return ('first' if m.group(1).lower() in first_kinds else 'other'), 'title slide "Week n%s"' % m.group(1)
+        m = re.search(r'\bLESSON ([AB123])\b|\bLesson ([123]) of [23]\b', text)
+        if m:
+            tok = (m.group(1) or m.group(2)).lower()
+            return ('first' if tok in first_kinds else 'other'), 'title slide "LESSON %s"' % tok.upper()
+        m = re.search(r'\bWeek \d+\s*\u00b7\s*(Explore|Introduce|Do)\b', text)
+        if m: return ('first' if m.group(1).lower() in first_kinds else 'other'), 'title slide "%s"' % m.group(1)
+        return None
+    def part_of(p, pathway, cell_members):
+        # LAUNCH teaches three lessons a week and its first is the Introduce deck (L1); BUILD and GROW teach
+        # two and their first is the Explore deck (A). R1 names both: "the animated Explore/Introduce deck (A / L1)".
+        first_kinds = {'introduce', 'l1', 'lesson 1', '1'} if pathway == 'LAUNCH' else {'explore', 'a', 'lesson a'}
+        if declared_classic(p): return 'classic', 'declares Classic (head title or lesson-config)'
+        if p in w8_landed:
+            ruling_str = ' '.join(str(e.get('ruling', '')) for e in wb_doc.get('entries', {}).get(p, {}).get('evidence', []))
+            if re.search(r'\b(?:Lesson|Period) 1\b', ruling_str):
+                return 'w8_first', 'Week 8 layout record (SCIENCE_WEEK_BINDINGS Lesson/Period 1)'
+            return 'w8_other', 'Week 8 layout record (SCIENCE_WEEK_BINDINGS Lesson/Period 2+)'
+        if p in landed: return 'landed', 'LAND-A2 record (SCIENCE_WEEK_BINDINGS bindingRuns, tools/rx3_recommended.py --land-a2)'
+        k, order, mf = kinds.get(p, (None, None, None))
+        if k: return ('first' if k.lower() in first_kinds else 'other'), 'manifest kind %r (%s)' % (k, os.path.relpath(mf, R))
+        declared = part_from_title_text(title_slide(p), first_kinds)
+        if declared: return declared
+        if order is not None:
+            same = [q for q in cell_members if q in kinds and kinds[q][2] == mf]
+            return ('first' if order == min(kinds[q][1] for q in same) else 'other'), 'manifest row order %d in %s' % (order, os.path.relpath(mf, R))
+        return None, 'no declaration found'
+    from lxml import html as _lhtml
+    def lundy_panels(p):
+        # the builder's own count (build_catalogue.py: >= 4 .lundy-grid / .lundy-loop nodes -> 'full-lundy'), read from bytes
+        doc = _lhtml.fromstring(open(P(p), 'rb').read())
+        return len(doc.xpath('//*[contains(concat(" ",normalize-space(@class)," ")," lundy-grid ") or contains(concat(" ",normalize-space(@class)," ")," lundy-loop ")]'))
+    rec_now = set(sel['recommended']); alt_now = set(sel['alternative']); cur_now = set(sel.setdefault('currentSeries', [])); report = []; unread = []
+    for slot in hub['slots']:
+        if slot['term'] != term or slot['week'] is None: continue
+        cell_members = [c['path'] for c in slot['current']]
+        parts = {p: part_of(p, slot['pathway'], cell_members) for p in cell_members}
+        firsts = [p for p, v in parts.items() if v[0] == 'first']; classics = [p for p, v in parts.items() if v[0] == 'classic']
+        landed_here = [p for p, v in parts.items() if v[0] == 'landed']
+        w8_firsts = [p for p, v in parts.items() if v[0] == 'w8_first']; w8_others = [p for p, v in parts.items() if v[0] == 'w8_other']
+        if w8_firsts:
+            if len(w8_firsts) != 1:
+                unread.append((slot['pathway'], slot['week'], 'expected one Week 8 layout Lesson/Period 1 deck, found %d: %s' % (len(w8_firsts), w8_firsts))); continue
+            rec = w8_firsts[0]
+            batch_n4 = 'Science · %s · N-4 (2 Nov 2026), R-RAISE (6 Nov 2026): the Week 8 layout lessons are the current cards; every original deck and landed pack page is alternative' % TERM_LABEL[term]
+            # R-RAISE (Matt, 6 Nov 2026: the Autumn 1 Week 8 lessons are the standard and "nothing else" is
+            # correct): in a cell served by Week 8 layout lessons, every other deck -- the original Do decks
+            # included -- is an alternative version, so the cell's current cards are its Week 8 lessons only.
+            prior_alts = [p for p, v in parts.items() if p not in w8_firsts and p not in w8_others and p not in landed_here]
+            for p in cell_members:
+                rec_now.discard(p); alt_now.discard(p); sel['recommendedBatches'].pop(p, None)
+            rec_now.add(rec); sel['recommendedBatches'][rec] = batch_n4
+            for p in prior_alts + landed_here:
+                alt_now.add(p); cur_now.discard(p)
+                if p in landed_here: sel['recommendedBatches'][p] = batch_n4
+            for p in cell_members:
+                if p == rec or p in prior_alts or p in landed_here: continue
+                if p in w8_others: cur_now.add(p)
+                elif lundy_panels(p) >= 4: cur_now.discard(p)
+                else: cur_now.add(p)
+            report.append((slot['pathway'], slot['week'], rec, parts[rec][1], prior_alts + landed_here, [p for p in cell_members if p != rec and p not in prior_alts and p not in landed_here]))
+            continue
+        if any(v[0] is None for v in parts.values()):
+            unread.append((slot['pathway'], slot['week'], [p for p, v in parts.items() if v[0] is None])); continue
+        if len(firsts) != 1:
+            unread.append((slot['pathway'], slot['week'], 'expected exactly one A / L1 deck, found %d: %s' % (len(firsts), firsts))); continue
+        rec = firsts[0]
+        for p in cell_members:
+            rec_now.discard(p); alt_now.discard(p); sel['recommendedBatches'].pop(p, None)
+        rec_now.add(rec); sel['recommendedBatches'][rec] = 'Science · %s · HUB1 R1: the A / L1 deck of the cell is recommended' % TERM_LABEL[term]
+        for p in classics: alt_now.add(p)
+        for p in landed_here:
+            alt_now.add(p); sel['recommendedBatches'][p] = 'Science · %s · R-A2-ORIG (2 Nov 2026): the original interactive deck is recommended again; the landed lesson is alternative beside it with its pack' % TERM_LABEL[term]
+        # R1: a Do deck (B / L2, L3) is 'Full Lundy Loop' when its bytes earn it (the builder derives that);
+        # until its transplant lands, it is 'Current classroom series' by selection, never 'Earlier retained'.
+        for p in cell_members:
+            if p == rec or p in classics or p in landed_here: continue
+            if lundy_panels(p) >= 4: cur_now.discard(p)      # the bytes earn 'full-lundy'; the builder derives it
+            else: cur_now.add(p)
+        for p in landed_here: cur_now.discard(p)
+        report.append((slot['pathway'], slot['week'], rec, parts[rec][1], classics + landed_here, [p for p in cell_members if p != rec and p not in classics and p not in landed_here]))
+    sel['recommended'] = sorted(rec_now); sel['alternative'] = sorted(alt_now); sel['currentSeries'] = sorted(cur_now)
+    print('| pathway | week | recommended (A / L1) | read from | alternative (Classic, landed A2 lesson) | beside (Do decks, style stays derived from bytes) |'); print('|---|---|---|---|---|---|')
+    for pw, wk, rec, how, cl, rest in sorted(report, key=lambda r: (['BUILD', 'GROW', 'LAUNCH'].index(r[0]), r[1])):
+        print('| %s | W%d | %s | %s | %s | %s |' % (pw, wk, rec.split('/')[-1], how, ', '.join(x.split('/')[-1] for x in cl) or '—', ', '.join(x.split('/')[-1] for x in rest) or '—'))
+    for u in unread: print('UNREAD cell, left alone:', u)
+    print('\nSHELF_SELECTION: recommended %d · alternative %d · currentSeries %d · cells written %d · cells left alone %d' % (len(sel['recommended']), len(sel['alternative']), len(sel['currentSeries']), len(report), len(unread)))
+    W('tools/catalogue/SHELF_SELECTION.json', sel)
+    json.dump({'term': term, 'cells': [{'pathway': pw, 'week': wk, 'recommended': rec, 'readFrom': how, 'alternative': cl, 'beside': rest} for pw, wk, rec, how, cl, rest in report], 'unread': unread,
+               'recommended': sel['recommended'], 'alternative': sel['alternative']}, open(os.environ.get('RX3_RECOMMENDED_OUT', '/tmp/rx3_recommended.json'), 'w'), indent=1)
+    return 1 if unread else 0
+
+if a.science_cells:
+    sys.exit(_science_cells(a.science_cells))
+
+
+# ------------------------------------------------------------------ LAND-A2 (Claude, rulings R1 and R3, 2026-09-25)
+# "Science hub: bind each new lesson to its Autumn 2 week from its own evidence (book header term/week,
+# LESSON_SOURCE.json), make it Recommended; prior Recommended -> Alternative, keeping order; estate lessons keep
+# their bindings; one Recommended per cell." The scope of THE ONE WRITER is widened again rather than a second
+# writer added. What it reads and why:
+#   * the lesson's OWN declarations, which must agree: its head <title> ("... · BUILD Science Autumn 2 W1"), its
+#     hero line ("BUILD · Science · Autumn 2 · Week 1"; LAUNCH W02-W07 write "LAUNCH Science Autumn 2 Wn") and
+#     its printed book header ("Science · BUILD · Autumn 2 · Week 01");
+#   * the delivery's lesson record, LESSON_SOURCE.json, which R1 moved to _land_a2/<ZIP stem>/ so that it is
+#     never served. Its id must equal the page's stem; its term and week must agree; its workbook cell must
+#     resolve in _sownb/CALENDAR_SPINE.json to the same Autumn 2 week. The record names the school's workbook,
+#     so the cell reference is written only into SCIENCE_WEEK_BINDINGS.json (tools/, never published) and never
+#     into a served file: no manifest.json is created for these folders.
+# Any disagreement is named and nothing is written. Rows are derived from the page's own hero (<h1> title,
+# "I am learning to…" line), never typed (the #638/#639 rule).
+def _land_a2(folders):
+    TERM_LABEL = {'Aut2': 'Autumn 2'}
+    spine = J('_sownb/CALENDAR_SPINE.json'); cells = {x['reference']: x for x in spine['workbookCells']}
+    cal = J('_sownb/CALENDAR_2026_27.json')
+    def abs_week(tw):
+        term, wk = tw.split('·'); n = int(wk[1:]); rule = cal['mapping'][term + '·Wn']
+        return n if rule == 'n' else int(rule.split('+')[0]) + n
+    records = {}
+    for rp in sorted(glob.glob(P('_land_a2/SCI_*/**/LESSON_SOURCE.json'), recursive=True)):
+        rec = json.load(open(rp, encoding='utf-8')); records.setdefault(rec['id'], []).append((os.path.relpath(rp, R), rec))
+    decl = re.compile(r'\b(BUILD|GROW|LAUNCH)\b(?:\s*·)?\s*Science\s*(?:·\s*)?Autumn\s*2\s*(?:·\s*)?(?:Week\s*|W)0*(\d+)\b')
+    book = re.compile(r'Science\s*·\s*(BUILD|GROW|LAUNCH)\s*·\s*Autumn 2\s*·\s*Week\s*0*(\d+)\b')
+    cellref = re.compile(r'\b(BUILD|GROW|LAUNCH) Weekly - Autumn!(?:[A-Z]+\d+:)?([A-Z]+\d+)$')
+    txt = lambda s: re.sub(r'\s+', ' ', H.unescape(re.sub(r'<[^>]+>', ' ', s))).strip()
+    landed, problems = [], []
+    for folder in folders:
+        for d in sorted(glob.glob(P(folder.rstrip('/') + '/*/'))):
+            stem = os.path.basename(os.path.normpath(d)); f = os.path.relpath(os.path.join(d, stem + '.html'), R)
+            if not os.path.isfile(P(f)): continue
+            raw = open(P(f), encoding='utf-8').read()
+            head = title_of(f)
+            # the page's first <header> is its hero (the printed book header before it is a div). Three shapes
+            # ship: <header class="hero"> with the declaration in a <p> or a <span class="badge"> just above the
+            # <h1>, and LAUNCH's <header> with <p class="goal">; the goal reads "I am learning to…", "…to:" or "…to".
+            hero = re.search(r'<header\b[^>]*>(.*?)</header>', raw, re.S)
+            hero = hero.group(1) if hero else ''
+            dm = re.search(r'<(p|span)\b[^>]*>((?:(?!</?\1\b).)*?)</\1>\s*<h1\b', hero, re.S)
+            hero_p = txt(dm.group(2)) if dm else ''
+            h1 = re.search(r'<h1[^>]*>(.*?)</h1>', hero, re.S); h1 = txt(h1.group(1)) if h1 else ''
+            goal = re.search(r'I am learning to(?:…|:)?\s*(?:</strong>)?(.*?)</p>', hero, re.S)
+            goal = txt(goal.group(1)) if goal else ''
+            said = {'head <title>': decl.search(head), 'hero line': decl.search(hero_p), 'book header': book.search(raw)}
+            recs = records.get(stem, [])
+            if len(recs) != 1: problems.append('%s: %d LESSON_SOURCE records carry id %s' % (f, len(recs), stem)); continue
+            rp, rec = recs[0]
+            wk_rec = int(str(rec.get('week', '')).lstrip('W') or 0)
+            m = cellref.search(rec.get('sow_cell', '').strip())
+            ref = "'%s Weekly - Autumn'!%s" % (m.group(1), m.group(2)) if m else None
+            c = cells.get(ref)
+            got = {k: (v.group(1), int(v.group(2))) if v else None for k, v in said.items()}
+            got['LESSON_SOURCE term/week'] = (rec.get('pathway'), wk_rec) if rec.get('term') == 'Autumn 2' else None
+            got['workbook cell ' + str(ref)] = (m.group(1), int(c['termWeek'].split('·W')[1])) if c and c['termWeek'].startswith('Aut2·W') else None
+            if None in got.values() or len(set(got.values())) != 1 or not h1:
+                problems.append('%s: its own evidence does not agree: %s%s' % (f, got, '' if h1 else ' (no <h1> in the hero)')); continue
+            pw, n = next(iter(got.values()))
+            landed.append({'path': f, 'pathway': pw, 'week': n, 'title': h1, 'goal': goal, 'head': head, 'hero': hero_p, 'record': rp, 'ref': ref})
+    if problems:
+        print('REFUSED, nothing written:'); [print('  ' + p) for p in problems]; return 1
+    # the cells: today's members from the hub's own record; the previous recommended in each becomes alternative
+    sel = J('tools/catalogue/SHELF_SELECTION.json'); sel.setdefault('alternative', []); sel.setdefault('recommendedBatches', {})
+    hub = J('assets/catalogue/science-hub-bindings.json')
+    members = {(s['pathway'], s['week']): [c['path'] for c in s['current']] for s in hub['slots'] if s['term'] == 'Aut2' and s['week'] is not None}
+    rec_now, alt_now = list(sel['recommended']), list(sel['alternative']); report = []
+    for L in sorted(landed, key=lambda L: (['BUILD', 'GROW', 'LAUNCH'].index(L['pathway']), L['week'])):
+        prior = [p for p in members.get((L['pathway'], L['week']), []) if p in rec_now and p != L['path']]
+        for p in prior:
+            rec_now.remove(p); sel['recommendedBatches'].pop(p, None)
+            if p not in alt_now: alt_now.append(p)
+        if L['path'] not in rec_now: rec_now.append(L['path'])
+        sel['recommendedBatches'][L['path']] = 'Science · Autumn 2 · LAND-A2: the landed lesson is recommended; the previous recommended is alternative'
+        report.append((L['pathway'], L['week'], L['path'], prior, [p for p in members.get((L['pathway'], L['week']), []) if p not in prior]))
+    sel['recommended'] = sorted(rec_now); sel['alternative'] = sorted(alt_now)
+    have = {x['path'] for x in sel['science']}
+    for L in landed:
+        if L['path'] not in have:
+            # exactly the shape build_catalogue.py emits for these pages (no slide; the head <title> declares the term)
+            sel['science'].append({'path': L['path'], 'classificationEvidence': [{'method': 'own title slide declaration', 'source': L['path'], 'quote': L['head']}]})
+    W('tools/catalogue/SHELF_SELECTION.json', sel)
+    wb = J('tools/catalogue/SCIENCE_WEEK_BINDINGS.json'); ent = wb['entries']
+    for L in landed:
+        tw = 'Aut2·W%d' % L['week']
+        ent[L['path']] = {'pathway': L['pathway'], 'style': 'recommended', 'title': '%s · %s' % (L['pathway'], L['title']),
+                          'weeks': [{'key': tw, 'term': 'Aut2', 'weekWithinTerm': L['week'], 'label': 'Autumn 2 · Week %d' % L['week'], 'ruledAbsoluteWeek': abs_week(tw)}],
+                          'sourceSha256': sha(L['path']), 'sourceProofUnchanged': True, 'status': 'set',
+                          'evidence': [{'method': 'own title slide declaration', 'source': L['path'], 'quote': L['hero'] or L['head']},
+                                       {'method': 'delivery lesson record, not served (workbook cell)', 'source': L['record'], 'refs': [L['ref']]}]}
+    # entries keep the record's own order (it is not sorted); the landed rows are appended after it
+    wb.setdefault('bindingRuns', []).append({'by': 'tools/rx3_recommended.py --land-a2', 'bound': len(landed), 'listed': sorted(L['path'] for L in landed)})
+    W('tools/catalogue/SCIENCE_WEEK_BINDINGS.json', wb, indent=1)   # the record's own shape (indent 1), so only the new rows move
+    # catalogue rows: after the reviewed appended rows, before the derived companion-pack tail
+    rows = J('resources.json'); files = {r['file'] for r in rows}
+    pc = 'tools/catalogue/pin_catalogue_contract.py'; src = open(P(pc), encoding='utf-8').read()
+    spec = __import__('importlib.util').util.spec_from_file_location('pcc', P(pc)); pcc = __import__('importlib.util').util.module_from_spec(spec); spec.loader.exec_module(pcc)
+    at = pcc.ORIGINAL_ROW_COUNT + len(pcc.SHELF_ROWS); new = []
+    slug = lambda s: re.sub(r'-+', '-', re.sub(r'[^a-z0-9]+', '-', s.lower())).strip('-')
+    for L in sorted(landed, key=lambda L: (['BUILD', 'GROW', 'LAUNCH'].index(L['pathway']), L['week'])):
+        if L['path'] in files: continue
+        words = [w for w in slug(L['title']).split('-') if len(w) > 2 and w not in ('and', 'the', 'for', 'use')]
+        new.append({'subject': 'Science', 'title': '%s · %s' % (L['pathway'], L['title']), 'file': L['path'],
+                    'id': 'land-a2-sci-%s-a2-w%02d-%s' % (L['pathway'].lower(), L['week'], slug(L['title'])), 'type': 'lesson', 'family': 'Science',
+                    'keywords': [L['pathway'].lower(), 'science', 'autumn 2'] + words,
+                    'desc': '%s Science · Autumn 2 · Week %d. I am learning to %s' % (L['pathway'], L['week'], L['goal'][0].lower() + L['goal'][1:] if L['goal'] else L['title']),
+                    'added': a.run_date, 'new': True, 'year': '2026-27'})
+    rows[at:at] = new
+    if not a.dry:
+        open(P('resources.json'), 'w', encoding='utf-8').write(json.dumps(rows, ensure_ascii=False, indent=2) + '\n')
+        lines = src.rstrip('\n').split('\n'); last = max(i for i, l in enumerate(lines) if l.startswith('SHELF_ROWS.append('))
+        add = ['SHELF_ROWS.append(%r)' % r for r in new]
+        open(P(pc), 'w', encoding='utf-8').write('\n'.join(lines[:last + 1] + add + lines[last + 1:]) + '\n')
+    print('| pathway | week | landed (recommended) | previous recommended -> alternative | other cards, unchanged |'); print('|---|---|---|---|---|')
+    for pw, wk, f, prior, rest in report:
+        print('| %s | W%d | %s | %s | %s |' % (pw, wk, f.split('/')[-1], ', '.join(p.split('/')[-1] for p in prior) or '— (new cell)', ', '.join(p.split('/')[-1] for p in rest) or '—'))
+    print('\nLAND-A2: %d lessons bound from their own evidence · SHELF_SELECTION recommended %d, alternative %d, science %d · resources.json +%d rows at %d (%d total) · SCIENCE_WEEK_BINDINGS %d entries'
+          % (len(landed), len(sel['recommended']), len(sel['alternative']), len(sel['science']), len(new), at, len(rows), len(ent)))
+    return 0
+
+
+if a.land_a2:
+    sys.exit(_land_a2(a.land_a2))
 
 land = json.load(open(a.land)); pack = json.load(open(a.pack)); pack = pack if isinstance(pack, list) else pack.get('lessons', pack)
 pack = {r['id']: r for r in pack}
@@ -63,9 +348,9 @@ def add_row(row):
 # ------------------------------------------------------------------ subject / family conventions (measured from catalogued siblings)
 def subject_family(path):
     top = path.split('/')[0]
-    if top == 'Science_Teesside': return 'Science · Teesside', 'Science Teesside'
-    if top == 'Humanities_Teesside': return 'Humanities', 'Humanities Teesside'
-    if top == 'Art_Teesside': return 'Art · Teesside Studio Suite', 'Art Teesside'
+    if top == 'Science': return 'Science', 'Science'
+    if top == 'Humanities': return 'Humanities', 'Humanities'
+    if top == 'Art': return 'Art', 'Art'
     if top == 'BUILD_ASDAN': return 'BUILD Vocational & PfA', 'BUILD ASDAN · FoodWise' if '/FoodWise/' in path else 'BUILD ASDAN · Autumn 2'
     if top == 'GROW_ASDAN': return 'GROW Vocational & PfA', 'GROW ASDAN · Autumn 2'
     if top == 'LAUNCH_ASDAN': return 'LAUNCH Vocational & PfA', 'LAUNCH ASDAN · Personal Effectiveness'
@@ -148,7 +433,7 @@ for r in land:
         add_row({"id": "classic-33-" + pid.replace('_', '-'), "subject": s, "type": "lesson", "title": title_of(f), "file": f, "family": fam, "added": a.run_date,
                  "desc": "Classic-chassis lesson from the reviewed 33-pack (%s · %s), served beside the existing lesson for the same week; the existing lesson keeps its standing." % (p['pathway'], p['period']),
                  "keywords": ["classic chassis", "33-pack", p['pathway'].lower(), p['subject'].lower(), p['period'].lower()], "year": "2026-27"})
-        if f.startswith('Science_Teesside/'):
+        if f.startswith('Science/'):
             science_new.append({'path': f, 'classificationEvidence': [{'method': 'own current title-slide SoW declaration', 'source': f, 'quote': title_slide(f)[:300]}]})
     if r['verdict'].startswith('ADD-BESIDE('):
         refs, ex = same_cell_existing(pid); why = r['verdict'][len('ADD-BESIDE('):-1]
@@ -162,7 +447,7 @@ W('tools/catalogue/SHELF_SELECTION.json', sel)
 wb = J('tools/catalogue/SCIENCE_WEEK_BINDINGS.json'); ent = wb['entries']
 for r in land:
     f = r['target']
-    if not f.startswith('Science_Teesside/'): continue
+    if not f.startswith('Science/'): continue
     if r['verdict'] == 'REPLACE':
         e = ent[f]; e['sourceSha256'] = sha(f); e['reviewed'] = {'date': a.run_date, 'reason': 'RX3 re-cut (REPLACE) from the reviewed 33-pack; the calendar binding is unchanged'}
     else:

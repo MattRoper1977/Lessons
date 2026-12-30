@@ -301,11 +301,11 @@ def update_hubs() -> None:
     hubs = [
         (ROOT/"GROW_Estate_v3/index.html", "GROW", False),
         (ROOT/"GROW_Estate_v3/Art_Teesside/index.html", "GROW", False),
-        (ROOT/"GROW_Estate_v3/GROW_ASDAN/index.html", "GROW", True),
+        (ROOT/"GROW_Estate_v3/GROW_Life_Skills/index.html", "GROW", True),
         (ROOT/"GROW_Estate_v3/Humanities_Teesside/index.html", "GROW", False),
         (ROOT/"LAUNCH_Estate_v3/index.html", "LAUNCH", False),
         (ROOT/"LAUNCH_Estate_v3/Art_Teesside/index.html", "LAUNCH", True),
-        (ROOT/"LAUNCH_Estate_v3/LAUNCH_ASDAN/index.html", "LAUNCH", True),
+        (ROOT/"LAUNCH_Estate_v3/LAUNCH_Life_Skills/index.html", "LAUNCH", True),
         (ROOT/"LAUNCH_Estate_v3/Humanities_Teesside/index.html", "LAUNCH", False),
     ]
     for p, pathway, screen in hubs:
@@ -445,11 +445,11 @@ def update_resources(recs: list[dict]) -> dict:
     hub_specs = [
         ("GROW", "estate", "GROW Vocational & PfA", "GROW_Estate_v3/index.html", "GROW · Autumn 1 alternative v3 estate"),
         ("GROW", "art", "Art · Teesside Studio Suite", "GROW_Estate_v3/Art_Teesside/index.html", "GROW · Art · alternative v3 route hub"),
-        ("GROW", "asdan", "GROW Vocational & PfA", "GROW_Estate_v3/GROW_ASDAN/index.html", "GROW · ASDAN · alternative v3 route hub"),
+        ("GROW", "asdan", "GROW Vocational & PfA", "GROW_Estate_v3/GROW_Life_Skills/index.html", "GROW · ASDAN · alternative v3 route hub"),
         ("GROW", "humanities", "Humanities", "GROW_Estate_v3/Humanities_Teesside/index.html", "GROW · Humanities · alternative v3 route hub"),
         ("LAUNCH", "estate", "LAUNCH Vocational & PfA", "LAUNCH_Estate_v3/index.html", "LAUNCH · Autumn 1 alternative v3 estate"),
         ("LAUNCH", "art", "Art · Teesside Studio Suite", "LAUNCH_Estate_v3/Art_Teesside/index.html", "LAUNCH · Silver Art · alternative v3 route hub"),
-        ("LAUNCH", "asdan", "LAUNCH Vocational & PfA", "LAUNCH_Estate_v3/LAUNCH_ASDAN/index.html", "LAUNCH · ASDAN · alternative v3 route hub"),
+        ("LAUNCH", "asdan", "LAUNCH Vocational & PfA", "LAUNCH_Estate_v3/LAUNCH_Life_Skills/index.html", "LAUNCH · ASDAN · alternative v3 route hub"),
         ("LAUNCH", "humanities", "Humanities", "LAUNCH_Estate_v3/Humanities_Teesside/index.html", "LAUNCH · Humanities · alternative v3 route hub"),
     ]
     for pathway, key, chip, file, title in hub_specs:
@@ -753,7 +753,7 @@ def peq_report(recs: list[dict]) -> dict:
     require(not comm10, f"10-hour Communication assertion: {comm10}")
     require(not l2reg, f"L2 registration claim in lesson file: {l2reg}")
     hub_code_hits = {}
-    for p in [ROOT/"GROW_Estate_v3/GROW_ASDAN/index.html", ROOT/"LAUNCH_Estate_v3/LAUNCH_ASDAN/index.html"]:
+    for p in [ROOT/"GROW_Estate_v3/GROW_Life_Skills/index.html", ROOT/"LAUNCH_Estate_v3/LAUNCH_Life_Skills/index.html"]:
         plain = BeautifulSoup(p.read_text("utf-8"), "html.parser").get_text(" ", strip=True)
         codes = sorted({c for c in PEQ_CODES if re.search(rf"\b{re.escape(c)}\b", plain)})
         if codes:

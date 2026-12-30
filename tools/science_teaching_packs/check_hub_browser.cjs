@@ -5,8 +5,8 @@ const path=require('node:path');
 const crypto=require('node:crypto');
 const assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'../..');
-const packs=path.join(root,'Science_Teesside/Teaching_Packs');
-const base=process.env.SCIENCE_PACK_BASE_URL || 'http://127.0.0.1:4187/Science_Teesside/Teaching_Packs/';
+const packs=path.join(root,'Science/Teaching_Packs');
+const base=process.env.SCIENCE_PACK_BASE_URL || 'http://127.0.0.1:4187/Science/Teaching_Packs/';
 const output=process.env.SCIENCE_PACK_BROWSER_OUTPUT || path.join(root,'audit-output/science-teaching-packs');
 const digest=buffer=>crypto.createHash('sha256').update(buffer).digest('hex');
 const load=filename=>JSON.parse(fs.readFileSync(filename,'utf8'));
@@ -23,7 +23,7 @@ const load=filename=>JSON.parse(fs.readFileSync(filename,'utf8'));
  }
  const browser=await chromium.launch({headless:true});
  const context=await browser.newContext({acceptDownloads:true});
- const results={base,source:process.env.SCIENCE_PACK_SOURCE_SHA||process.env.GITHUB_SHA||null,publicationRun:process.env.SCIENCE_PACK_PUBLICATION_RUN||null,viewports:[],downloadBytes:[]};
+ const results={base,source:process.env.SCIENCE_PACK_SOURCE_SHA||process.env.GITHUB_SHA||null,publicationRun:process.env.SCIENCE_PACK_PUBLICATION_RUN||null,viewports:[],downloadBytes:[],gatewayRetries:[]};
  try{
   for(const width of [390,1280]){
    const page=await context.newPage();
@@ -47,7 +47,7 @@ const load=filename=>JSON.parse(fs.readFileSync(filename,'utf8'));
       ||[...a.querySelectorAll('img[alt],[aria-label]')].some(e=>(e.getAttribute('alt')||e.getAttribute('aria-label')||'').trim()))).length,
    }));
    assert.equal(counts.overflow,false,'Horizontal overflow at '+width);
-   assert.equal(counts.lessons,35);assert.equal(counts.archives,62);assert.equal(counts.emptyLinks,0);
+   assert.equal(counts.lessons,35);assert.equal(counts.archives,Object.values(manifests).reduce((n,m)=>n+m.archives.length,0)); // ruling um: the hub links every archive its DOWNLOAD_INDEX records (62 before um, 56 after)assert.equal(counts.emptyLinks,0);
    // The geometry assertion must detect an actual planted overflow.
    await page.evaluate(()=>{const e=document.createElement('div');e.id='overflow-control';e.style.cssText='position:absolute;left:0;top:0;width:calc(100vw + 100px);height:1px';document.body.append(e)});
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),true,'Overflow rejection control');
@@ -92,7 +92,18 @@ const load=filename=>JSON.parse(fs.readFileSync(filename,'utf8'));
   }
   // Every individual file and every archive must match this exact source build.
   for(const [relative,item] of downloads){
-   const response=await context.request.get(new URL(relative,base).href,{timeout:120000});
+   // The live host occasionally answers one of these hundreds of requests with a
+   // 502/503/504 (a different file each time; every red run since 18 Nov was a 503).
+   // Retry ONLY those gateway codes, at most 3 more times with backoff. Any other
+   // status (404 included) fails at once, a gateway error that persists still fails,
+   // and every retry is recorded in the results file so it stays visible.
+   let response;
+   for(let attempt=1;;attempt++){
+    response=await context.request.get(new URL(relative,base).href,{timeout:120000});
+    if(![502,503,504].includes(response.status()) || attempt>=4) break;
+    results.gatewayRetries.push({file:relative,attempt,status:response.status()});
+    await new Promise(r=>setTimeout(r,2000*2**(attempt-1)));
+   }
    assert.equal(response.status(),200,'Download response: '+relative);
    const bytes=await response.body();
    assert.equal(bytes.length,item.bytes,'Download length: '+relative);
@@ -118,5 +129,5 @@ const load=filename=>JSON.parse(fs.readFileSync(filename,'utf8'));
   fs.writeFileSync(path.join(output,'results.json'),JSON.stringify(results,null,2)+'\n');
   await browser.close();
  }
- console.log(JSON.stringify({status:results.status,base,viewports:results.viewports.map(v=>v.width),exactDownloads:results.downloadBytes.length}));
+ console.log(JSON.stringify({status:results.status,base,viewports:results.viewports.map(v=>v.width),exactDownloads:results.downloadBytes.length,gatewayRetries:results.gatewayRetries.length}));
 })().catch(error=>{console.error(error);process.exitCode=1});

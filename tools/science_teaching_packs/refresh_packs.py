@@ -14,7 +14,20 @@ import subprocess
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
-PACKS = ROOT / 'Science_Teesside/Teaching_Packs'
+
+# Staff names are matched by keyed word (tools/download_metadata/staff_name_keys.txt,
+# the hidden-names gate's own list), so no name is spelled in this file.
+import sys as _sys
+_sys.path.insert(0, str(ROOT / 'tools'))
+from check_download_metadata import load_staff_keys, staff_hits  # noqa: E402
+_STAFF_KEYS = []
+
+
+def staff_named(text):
+    if not _STAFF_KEYS:
+        _STAFF_KEYS.append(load_staff_keys())
+    return staff_hits(text, _STAFF_KEYS[0]) > 0
+PACKS = ROOT / 'Science/Teaching_Packs'
 REVISION = '2026-09-06'
 NATIVE = {'.pptx', '.docx', '.pdf', '.xlsx', '.txt'}
 
@@ -86,12 +99,12 @@ def create_launch(slides, documents):
         for path in sorted(supplied.rglob('*')):
             if path.is_file() and path.suffix in NATIVE:
                 target = directory / path.relative_to(supplied)
-                if 'David' in target.name:
+                if staff_named(target.name):
                     raise ValueError('Personal source filename cannot become a public download')
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(path, target)
     lessons = []
-    sources = ROOT / 'Science_Teesside/Launch'
+    sources = ROOT / 'Science/Launch'
     for week in range(3, 8):
         for part in range(1, 4):
             code = f'W{week}L{part}'

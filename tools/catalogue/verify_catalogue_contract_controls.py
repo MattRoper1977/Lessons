@@ -17,6 +17,7 @@ import subprocess
 import tempfile
 
 from pin_catalogue_contract import GATE, ORIGINAL_ROW_COUNT, SHELF_ROWS, pin, preserved_rows_errors
+import pin_catalogue_contract as catalogue_pin_owner
 
 
 def load(path):
@@ -57,7 +58,12 @@ def run(lessons: Path, apps: Path, canonical: Path) -> list[dict]:
         base = Path(temp); lroot = base / "Lessons"; aroot = base / "Apps"
         for src, dst, kind in ((lessons, lroot, "lessons"), (apps, aroot, "apps")):
             paths = {"index.html", "resources.json" if kind == "lessons" else "apps.json", GATE, "tools/pin_manifests.py", gate.PUBLICATION_CALLER_PATH, gate.PUBLICATION_GATE_WORKFLOW_PATH, *gate.CANONICAL_HASHES}
-            if kind == "lessons": paths.update(gate.CATALOGUE_PINS["files"])
+            # ORDER FINISH-2, manifest-pin ruling (2026-09-20): the pack members are
+            # admitted by their pinned manifest rather than one by one, and the gate
+            # expands and digest-checks every listed member on each run. A fixture
+            # holding the manifests but not the members is not the tree the gate
+            # judges, and the control below would read that absence as a gate failure.
+            if kind == "lessons": paths.update(gate.CATALOGUE_PINS["files"]); paths.update(gate.catalogue_manifest_member_paths(src))
             else: paths.update(gate.LUNDYLOOP_CI_PINS)
             for rel in paths:
                 output = dst / rel; output.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(src / rel, output)
@@ -77,6 +83,13 @@ def run(lessons: Path, apps: Path, canonical: Path) -> list[dict]:
         mutate("assets/catalogue/catalogue.css", lambda b: b + b"\n.card{display:none!important}\n", "Unreviewed catalogue styling is rejected")
         mutate("assets/catalogue/catalogue.js", lambda b: b + b"\nlocation.href='/games/';\n", "Unreviewed catalogue routing is rejected")
         mutate("assets/mbm-platform.js", lambda b: b + b"\n/* drift */\n", "Canonical shared asset drift remains rejected")
+        # ORDER FINISH-2, manifest-pin ruling: 1605 pack members lost their individual
+        # pins, so the one thing that must be proved here is that their bytes are still
+        # judged by the COMPLETE gate - not merely by the expansion in isolation.
+        manifest_members = gate.catalogue_manifest_member_paths(lessons)
+        if manifest_members:
+            mutate(sorted(manifest_members)[0], lambda b: b + b"\n<!-- unreviewed drift -->\n",
+                   "A manifest-admitted pack member's byte drift is rejected by the complete gate")
         mutate("resources.json", lambda b: b + b"\n", "Unpinned manifest byte drift remains rejected")
         mutate("index.html", lambda b: b.replace(b"</main>", b"<p>Unreviewed copy</p></main>", 1), "Apps authored wording protection remains active", root=aroot, kind="apps", base_html=apps_html)
         # Hub rows may address a fragment of one file (…/Teaching_Packs/index.html#build); the
@@ -96,10 +109,30 @@ def run(lessons: Path, apps: Path, canonical: Path) -> list[dict]:
 
         for owner, kind in ((lroot, "lessons"), (aroot, "apps")):
             check(kind + " admits the exact reviewed caller through its named boundary", not gate.boundary_errors({gate.PUBLICATION_CALLER_PATH}, kind))
-            caller_trigger = ("      - " + gate.PUBLICATION_CALLER_PATH + "\n").encode()
-            mutate(gate.PUBLICATION_GATE_WORKFLOW_PATH, lambda b: b.replace(caller_trigger, b"", 1), kind + " rejects missing pull-request caller trigger", root=owner, kind=kind)
-            mutate(gate.PUBLICATION_GATE_WORKFLOW_PATH, lambda b: b"".join(b.rsplit(caller_trigger, 1)), kind + " rejects missing push caller trigger", root=owner, kind=kind)
-            mutate(gate.PUBLICATION_GATE_WORKFLOW_PATH, lambda b: b.replace(caller_trigger, b"      # " + caller_trigger.strip() + b"\n", 1), kind + " rejects a comment masquerading as a caller trigger", root=owner, kind=kind)
+            workflow_bytes = (owner / gate.PUBLICATION_GATE_WORKFLOW_PATH).read_bytes()
+            caller_pattern = rb"(?m)^      - (?P<quote>['\"]?)" + re.escape(gate.PUBLICATION_CALLER_PATH.encode()) + rb"(?P=quote)\r?\n"
+            caller_triggers = [match.group(0) for match in re.finditer(caller_pattern, workflow_bytes)]
+            # 2026-11-24: the Lessons guard runs push to main with no path filter (gate
+            # change of 2026-11-07, publication_trigger_errors): GitHub refuses a workflow
+            # file over 512 KiB, so the derived path list stays on pull_request only. That
+            # exact unfiltered form watches every path, the caller included, so it carries
+            # one caller list entry, not two. It is accepted here only in that exact form,
+            # and it is then sabotaged directly: narrowing push with a path list, a
+            # paths-ignore or another branch filter must each still be a red.
+            unfiltered_push = b"\n  push:\n    branches: [main]\n"
+            push_unfiltered = (len(caller_triggers) == 1 and workflow_bytes.count(unfiltered_push) == 1
+                               and not re.search(rb"(?m)^  push:\r?\n    branches: \[main\]\r?\n    paths", workflow_bytes))
+            check(kind + " trigger controls locate both actual YAML list entries" if not push_unfiltered else
+                  kind + " trigger controls locate the pull-request entry and the exact unfiltered push", len(caller_triggers) == 2 or push_unfiltered)
+            first_trigger, last_trigger = caller_triggers[0], caller_triggers[-1]
+            mutate(gate.PUBLICATION_GATE_WORKFLOW_PATH, lambda b: b.replace(first_trigger, b"", 1), kind + " rejects missing pull-request caller trigger", root=owner, kind=kind)
+            if push_unfiltered:
+                mutate(gate.PUBLICATION_GATE_WORKFLOW_PATH, lambda b: b.replace(unfiltered_push, unfiltered_push + b"    paths:\n      - 'index.html'\n", 1), kind + " rejects a push path filter that drops the caller", root=owner, kind=kind)
+                mutate(gate.PUBLICATION_GATE_WORKFLOW_PATH, lambda b: b.replace(unfiltered_push, unfiltered_push + b"    paths-ignore:\n      - " + first_trigger.strip()[2:] + b"\n", 1), kind + " rejects a push paths-ignore over the caller", root=owner, kind=kind)
+                mutate(gate.PUBLICATION_GATE_WORKFLOW_PATH, lambda b: b.replace(unfiltered_push, b"\n  push:\n    branches: [main, unreviewed]\n", 1), kind + " rejects another push branch filter", root=owner, kind=kind)
+            else:
+                mutate(gate.PUBLICATION_GATE_WORKFLOW_PATH, lambda b: b"".join(b.rsplit(last_trigger, 1)), kind + " rejects missing push caller trigger", root=owner, kind=kind)
+            mutate(gate.PUBLICATION_GATE_WORKFLOW_PATH, lambda b: b.replace(first_trigger, b"      # " + first_trigger.strip() + b"\n", 1), kind + " rejects a comment masquerading as a caller trigger", root=owner, kind=kind)
             mutate(gate.PUBLICATION_CALLER_PATH, lambda b: b.replace(b"contents: read", b"contents: write", 1), kind + " rejects broader publication permissions", root=owner, kind=kind)
             mutate(gate.PUBLICATION_CALLER_PATH, lambda b: b + b"\n  unreviewed-job:\n    runs-on: ubuntu-latest\n", kind + " rejects an extra publication job", root=owner, kind=kind)
             mutate(gate.PUBLICATION_CALLER_PATH, lambda b: re.sub(rb"builder_ref: [0-9a-f]{40}", b"builder_ref: main", b, count=1), kind + " rejects a floating or mismatched builder", root=owner, kind=kind)
@@ -121,7 +154,7 @@ def run(lessons: Path, apps: Path, canonical: Path) -> list[dict]:
         check("A committed standalone lesson modification fails the real Git boundary", any("retained-standalone-lesson.html" in e for e in errors))
         check("A game payload is outside both estate boundaries", bool(gate.boundary_errors({"Games/ApexKick/index.html"}, "lessons")) and bool(gate.boundary_errors({"Games/ApexKick/index.html"}, "apps")))
         check("A modified unlisted catalogue path is still outside the boundary", bool(gate.boundary_errors({"assets/catalogue/unreviewed.js"}, "lessons")))
-        check("A catalogue file does not become allowed in Apps", bool(gate.boundary_errors({"humanities_teesside.html"}, "apps")))
+        check("A catalogue file does not become allowed in Apps", bool(gate.boundary_errors({"humanities.html"}, "apps")))
 
         # Re-pinning cannot bless an edited original row, and failure writes
         # neither gate. Likewise divergent gate logic must be reconciled first.
@@ -155,6 +188,56 @@ def run(lessons: Path, apps: Path, canonical: Path) -> list[dict]:
         finally:
             manifest.write_bytes(manifest_bytes)
             for path, original in zip((lroot / GATE, aroot / GATE), estate): path.write_bytes(original)
+        retained = 'tools/stale_evidence_sweep.mjs'
+        reviewed_paths = catalogue_pin_owner.REVIEWED_PATHS
+        check("Omission control targets an existing admitted file", retained in reviewed_paths and retained in gate.CATALOGUE_PINS['files'])
+        # pin() compares the two gate copies before it reads the reviewed-path list,
+        # so on the real pair (the Apps copy trailing, as above) this control only
+        # ever meets the gate-copy refusal and proves nothing about omission. Run it
+        # on matching copies, as the row controls do, and restore the pair after.
+        (aroot / GATE).write_bytes(estate[0])
+        matching = [(lroot / GATE).read_bytes(), (aroot / GATE).read_bytes()]
+        check("Omission control runs on matching gate copies", matching[0] == matching[1])
+        try:
+            catalogue_pin_owner.REVIEWED_PATHS = tuple(path for path in reviewed_paths if path != retained)
+            refused = False
+            try: pin(lroot, aroot, check=False)
+            except ValueError as error: refused = 'omits existing admissions' in str(error) and retained in str(error)
+            check("Re-pinning refuses a silently omitted existing admission", refused)
+            check("Omitted-admission refusal changes neither disposable gate", matching == [(lroot / GATE).read_bytes(), (aroot / GATE).read_bytes()])
+        finally:
+            catalogue_pin_owner.REVIEWED_PATHS = reviewed_paths
+            (aroot / GATE).write_bytes(estate[1])
+        check("Omission control restored the real gate pair", estate == [(lroot / GATE).read_bytes(), (aroot / GATE).read_bytes()])
+        # ORDER FINISH-2, manifest-pin ruling (2026-09-20). The refusal proved just
+        # above is what stops an admission being withdrawn silently, and
+        # manifest_admitted() is the ONLY thing that now relaxes it. That relaxation
+        # must be bound to PROOF, not to a list of exceptions -- an exception list is
+        # exactly what this estate refuses, because it withdraws coverage by assertion.
+        # So: a member is proved only while its bytes still match the digest its
+        # manifest carries, and withdrawing the manifests withdraws the proof for every
+        # member they carried.
+        proved = sorted(gate.catalogue_manifest_member_paths(lroot))
+        if proved:
+            member = proved[0]
+            check("Manifest-withdrawal control targets a member carrying no reviewed line of its own",
+                  member not in gate.CATALOGUE_PINS['files'] and member not in reviewed_paths)
+            check("A pinned manifest proves its member while the bytes match", member in catalogue_pin_owner.manifest_admitted(lroot))
+            member_bytes = (lroot / member).read_bytes()
+            try:
+                (lroot / member).write_bytes(member_bytes + b"\n<!-- unreviewed drift -->\n")
+                check("A member whose bytes drift from its manifest is no longer proved, so its pin cannot be withdrawn",
+                      member not in catalogue_pin_owner.manifest_admitted(lroot))
+            finally:
+                (lroot / member).write_bytes(member_bytes)
+            check("Restoring the member's bytes restores the proof", member in catalogue_pin_owner.manifest_admitted(lroot))
+            try:
+                catalogue_pin_owner.REVIEWED_PATHS = tuple(
+                    path for path in reviewed_paths if not path.endswith("/" + catalogue_pin_owner.PACK_MANIFEST_NAME))
+                check("Withdrawing the manifests withdraws the proof for every member they carried",
+                      not catalogue_pin_owner.manifest_admitted(lroot))
+            finally:
+                catalogue_pin_owner.REVIEWED_PATHS = reviewed_paths
         (aroot / GATE).write_bytes(estate[1] + b"\n# divergence\n")
         divergent = [(lroot / GATE).read_bytes(), (aroot / GATE).read_bytes()]
         rejected = False

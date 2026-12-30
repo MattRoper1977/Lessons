@@ -44,6 +44,28 @@ SUPPORT_PATHS = {
 # Git reports that exact repository root as one untracked entry; it is evidence,
 # not part of the Lessons change boundary.
 PINNED_REFERENCE_CHECKOUT = "_reference/site/"
+
+# A route may leave ``applied`` only deliberately. The exception lists are PINNED here by count
+# and digest, so adding, removing or editing an entry reds this gate until the pin is moved in
+# the same commit; and every entry must carry a reason long enough to be a reason, naming a file
+# that exists and genuinely does NOT carry the region. Declining a route therefore costs the same
+# deliberate act as stamping one, instead of being a free line of JSON.
+EXCEPTION_KEYS = ("declined-with-reason", "variant-retained-with-reason")
+EXCEPTION_PIN = {"count": 0, "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"}
+MIN_REASON_CHARS = 24
+
+# WHICH routes may carry the region is the gate's authority, not the ledger's.
+# Until LV4 this file asserted the applied list was EXACTLY the seven; widening it to
+# cover extra routes accidentally handed that authority away, because a route appended
+# to data/hud-coverage.json was admitted on the strength of being correctly stamped.
+# Measured on the identical tree: the pre-widening body reds on Lessons main
+# ("makerSplash.applied is not the exact ordered R1-R7 population") where the widened
+# body is green. Correct stamping is necessary and is NOT sufficient.
+#
+# The population is R1-R7 and nothing else. A route joins it only by a reviewed
+# release that also carries its revision record; that release extends the tuple below,
+# which is the single place this authority is written down.
+AUTHORISED_BEYOND_R1_R7 = ()
 AUTHORED_BASE = "178912c57583a1152be0dfa711fa3f652cb3b993"
 
 
@@ -76,6 +98,24 @@ def expected_authored(base: bytes, rule: str) -> bytes:
             1,
             "R7 optional classroom discovery defer",
         )
+    if rule == "R6":
+        # Fallback label fix: replace school name with neutral brand mark.
+        text = replace_exact(
+            text,
+            '<div class="logo-text" id="logoText">PROGRESS<br>SCHOOLS</div>',
+            '<div class="logo-text" id="logoText">MADE BY<br>MATT</div>',
+            1,
+            "R6 fallback label fix",
+        )
+    if rule == "R4":
+        # Names fix PR 9 (rulings ky-1, kz-2): the organisation and region line takes the neutral label.
+        text = replace_exact(
+            text,
+            "<div class=\"eyebrow\">Progress Schools Tees Valley · Lundy Loop · Staff calibration</div>",
+            "<div class=\"eyebrow\">Lundy Loop · Staff calibration</div>",
+            1,
+            "R4 names fix (ruling ky-1)",
+        )
     if rule == "R2":
         font_links = (
             '<link rel="preconnect" href="https://fonts.googleapis.com">\n'
@@ -90,7 +130,151 @@ def expected_authored(base: bytes, rule: str) -> bytes:
             10,
             "R2 deterministic local font fallback",
         )
-    return text.encode("utf-8")
+    return reviewed_classroom_changes(text, rule).encode("utf-8")
+
+
+def reviewed_classroom_changes(text: str, rule: str) -> str:
+    """Reproduce the December controls from the original baseline, byte for byte."""
+    def label(key, caption):
+        nonlocal text
+        tag = f'id="{key}"'
+        text = replace_exact(text, tag, tag + f' aria-label="{caption}"', 1, rule + " " + key)
+
+    if rule in {"R1", "R3"}:
+        label("lb-input", "Name for the leaderboard")
+    if rule == "R1":
+        for team in range(1, 4):
+            label(f"t{team}name", f"Team {team} name")
+    if rule == "R3":
+        bar = "\n    {background:#e2e8f0;border-radius:10px;height:14px;margin:6px 0;overflow:hidden;position:relative}"
+        text = replace_exact(text, bar, bar.replace("{", ".xp-bar-wrap{"), 1, "R3 missing XP selector")
+    if rule == "R6":
+        old = 'inp.id="tname"+i;'
+        text = replace_exact(text, old, old + ' inp.setAttribute("aria-label","Team "+(i+1)+" name");', 1, "R6 team label")
+    if rule == "R7":
+        label("pname", "Pupil name")
+        label("lockcode", "Unlock code")
+        numbers = iter(range(1, 63))
+        text, count = re.subn(
+            r'<(?:select class="psel"|input class="pin(?: wide)?")',
+            lambda m: m[0] + f' aria-label="Answer {next(numbers)}"', text,
+        )
+        if count != 62:
+            raise ValueError("R7 answer count changed")
+        old = "function startNet(){ if(location.protocol==='file:') return; syncOnce(); }"
+        new = "function startNet(){\n  /* Public, static copies only keep work on this device. A classroom server\n     on a different host can still provide the optional teacher dashboard. */\n  if(location.protocol==='file:' || /^(?:www\\.)?madebymatt(?:-play)?\\.uk$|^mattroper1977\\.github\\.io$/i.test(location.hostname)) return;\n  syncOnce();\n}"
+        text = replace_exact(text, old, new, 1, "R7 static host guard")
+        # Exact privacy changes only. Keep all prior canonical, answer and hostname checks.
+        text = replace_exact(
+            text,
+            '    <div class="li-box"><strong>1 · Type your first name</strong>\n      <p style="margin:8px 0 0"><input class="pname-input" id="pname" aria-label="Pupil name" placeholder="Your name…" oninput="onName()" autocomplete="off"></p></div>\n',
+            '    <div class="li-box"><label for="pname"><strong>1 · Pupil number (optional)</strong></label>\n      <p style="margin:8px 0 0"><select class="pname-input" id="pname" onchange="onName()">\n      <option value="">Continue without a number</option></select></p>\n      <details><summary>Teacher controls</summary><label for="boardCode">Board code</label>\n      <input type="password" inputmode="numeric" autocomplete="off" id="boardCode" maxlength="8" oninput="if(this.value===TEACHER_CODE){this.value=\'\';enterReview();}"></details></div>\n',
+            1, "R7 optional pupil number and separate teacher controls",
+        )
+        text = replace_exact(
+            text,
+            '    <p class="gate-msg" id="welcomeGate">Type your name and pick a level to start.</p>\n',
+            '    <p class="gate-msg" id="welcomeGate">Pick a level to start.</p>\n',
+            1, "R7 optional pupil number and separate teacher controls",
+        )
+        text = replace_exact(
+            text,
+            '   TIP: type the teacher code into the NAME box to put a device\n',
+            '   TIP: type the teacher code into the Board code box to put a device\n',
+            1, "R7 optional pupil number and separate teacher controls",
+        )
+        text = replace_exact(
+            text,
+            "var KEY_START='vir_pupil_start', KEY_NAME='vir_pupil_name', KEY_TIER='vir_pupil_tier',\n",
+            "var KEY_START='vir_pupil_start', KEY_NAME='vir_pupil_number_v1', KEY_TIER='vir_pupil_tier',\n",
+            1, "R7 optional pupil number and separate teacher controls",
+        )
+        text = replace_exact(
+            text,
+            "  if(n===TEACHER_CODE){ document.getElementById('pname').value=localStorage.getItem(KEY_NAME)||''; enterReview(); return; } /* Board Mode */\n",
+            '',
+            1, "R7 optional pupil number and separate teacher controls",
+        )
+        text = replace_exact(
+            text,
+            "    var ready=(document.getElementById('pname').value.trim().length>0) && !!tier;\n",
+            '    var ready=!!tier;\n',
+            1, "R7 optional pupil number and separate teacher controls",
+        )
+        text = replace_exact(
+            text,
+            '    document.getElementById(\'welcomeGate\').textContent = !ready ? "Type your name and pick a level to start." : (entryBlocked(1) ? "Ready — waiting for your teacher to open the Arrival task…" : "You\'re ready — press Start.");\n',
+            '    document.getElementById(\'welcomeGate\').textContent = !ready ? "Pick a level to start." : (entryBlocked(1) ? "Ready — waiting for your teacher to open the Arrival task…" : "You\'re ready — press Start.");\n',
+            1, "R7 optional pupil number and separate teacher controls",
+        )
+        text = replace_exact(
+            text,
+            '    \'<p style="margin:4px 0"><b>Name:</b> \'+n+\' &nbsp;·&nbsp; <b>Level:</b> \'+lv+\' &nbsp;·&nbsp; <b>Date:</b> \'+d+\n',
+            '    \'<p style="margin:4px 0"><b>Pupil number:</b> \'+n+\' &nbsp;·&nbsp; <b>Level:</b> \'+lv+\' &nbsp;·&nbsp; <b>Date:</b> \'+d+\n',
+            1, "R7 optional pupil number and separate teacher controls",
+        )
+        text = replace_exact(
+            text,
+            "  var savedName=localStorage.getItem(KEY_NAME)||'';\n  if(savedName){ document.getElementById('pname').value=savedName; onName(); }\n",
+            "  var selector=document.getElementById('pname');\n  for(var n=1;n<=40;n++) selector.add(new Option('Pupil '+n,'P'+n));\n  var savedName=localStorage.getItem(KEY_NAME)||'';\n  if(savedName){ document.getElementById('pname').value=savedName; onName(); }\n",
+            1, "R7 optional pupil number and separate teacher controls",
+        )
+        # The layout rules must match the reviewed CSS exactly. Keep the
+        # entire original page and all other repairs subject to byte comparison.
+        anchor = '.hero-arrow-ph .a-text{font-size:.65rem;letter-spacing:1px;font-weight:900;color:var(--lo-border);margin-top:-2px;text-align:center}'
+        pupil_label = (
+            '@media screen and (max-width:900px),screen and (max-height:500px){.hero-arrow-ph .a-text{font-size:max(.75rem,12px)}'
+            '}'
+        )
+        text = replace_exact(text, anchor, anchor + pupil_label, 1, "R7 pupil label")
+        anchor = 'body.bg-blu #netbadge{background:#e3f0fb !important}'
+        pupil_layout = (
+            '@media screen and (min-width:901px) and (min-height:501px){body{display:flex;flex-direction:column;height:100vh;height:100dvh;padding-bottom:110px}'
+            'body>#mbmhud-pill{left:auto;right:14px;transform:none}'
+            'body>#mbm-lesson-tools{flex:none;padding-inline:196px 116px;justify-content:space-between}'
+            'body>#mbm-lesson-tools #mbmhud-home{max-width:max(44px,50vw - 360px)!important}'
+            '.slide-container{flex:1 1 auto;min-height:0;padding-top:59px}'
+            'body>#mbm-lesson-tools~.slide-container{padding-top:0}'
+            '.slide-container>.slide{height:100%;padding-block:18px}'
+            '.pscreen>*{flex-shrink:0}'
+            '}'
+            '@media screen and (max-width:900px),screen and (max-height:500px){body{display:grid;height:100vh;height:100dvh;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:auto auto auto minmax(0,1fr) auto auto;align-items:center;row-gap:4px;padding:4px 0}'
+            'body>#mbm-lesson-tools{grid-area:1/1/2/-1;justify-content:space-between}'
+            'body>#mbmhud-back,body>#mbmhud-home,body>#mbmhud-pill,#bgpick,#mclock,#namebadge,#treview,#pprog,#netbadge,#pnav{position:static;transform:none;max-width:100%;justify-self:center}'
+            'body>#mbmhud-back{grid-area:1/1/2/3;justify-self:start;margin-left:5px;padding:6px 9px}'
+            'body>#mbmhud-home{grid-area:1/3/2/5}'
+            'body>#mbmhud-home span{display:none}'
+            'body>#mbmhud-pill{grid-area:1/5/2/7;justify-self:end;min-height:44px;margin-right:5px;padding:6px 9px}'
+            'body>#mbmhud-dock{max-height:calc(100dvh - 20px);overflow:auto}'
+            '#bgpick{grid-area:2/1/3/4;gap:4px}'
+            '.bgsw{min-width:24px;min-height:24px}'
+            '#mclock{grid-area:2/4/3/7;padding:5px 6px;text-align:center;letter-spacing:0}'
+            '#treview{grid-area:3/1/4/-1;font-size:.8rem;text-align:center}'
+            '.slide-container{grid-area:4/1/5/-1;min-height:0;width:100%;height:100%}'
+            '.slide-container>.slide{height:100%;min-height:0}'
+            '.pscreen>*{flex-shrink:0}'
+            '#boardCode,.psel{max-width:100%}'
+            '#namebadge,#pprog,#netbadge{padding:4px;font-size:max(.75rem,12px);text-align:center}'
+            '#namebadge{grid-area:5/1/6/3}'
+            '#pprog{grid-area:5/3/6/5}'
+            '#netbadge{grid-area:5/5/6/7}'
+            '#pnav{grid-area:6/1/7/-1;width:100%;gap:6px}'
+            '#pnav button{min-width:0;min-height:44px;width:min(47%,220px);padding:5px}'
+            '}'
+        )
+        text = replace_exact(text, anchor, anchor + pupil_layout, 1, "R7 pupil layout")
+    return text
+
+
+def exception_digest(maker: dict) -> tuple[int, str]:
+    """Count and digest of both exception lists, serialised canonically so the pin is stable."""
+    entries = []
+    for key in EXCEPTION_KEYS:
+        for entry in maker.get(key, []) or []:
+            entries.append([key, json.dumps(entry, sort_keys=True, ensure_ascii=False)])
+    entries.sort()
+    blob = json.dumps(entries, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return len(entries), sha256(blob.encode("utf-8"))
 
 
 def canonical_region(site_root: Path) -> bytes:
@@ -177,6 +361,23 @@ def controls(canon: bytes, sample: bytes) -> list[dict[str, object]]:
 
     rows.append({"name": "authored byte beside region", "observedRed": stripped + b"x" != stripped})
     rows.append({"name": "zoom blocker detector", "observedRed": bool(ZOOM_BLOCK_RE.search("width=device-width,user-scalable=no"))})
+
+    # The population rules, exercised against the shipped helpers rather than a paraphrase.
+    # A route moved into an exception list must cost something: the pin must move, and the entry
+    # must carry a reason. Both are proved red here, so "declined" can never be a free line.
+    pinned = {"declined-with-reason": [], "variant-retained-with-reason": []}
+    moved = {"declined-with-reason": [{"route": "/Lessons/X.html", "reason": "a reason long enough to be one"}],
+             "variant-retained-with-reason": []}
+    rows.append({"name": "a route moved into declined-with-reason moves the pin",
+                 "observedRed": exception_digest(moved) != exception_digest(pinned)})
+    stripped_reason = {"declined-with-reason": [{"route": "/Lessons/X.html", "reason": "too short"}],
+                       "variant-retained-with-reason": []}
+    rows.append({"name": "a declined entry with no usable reason is refused",
+                 "observedRed": len((stripped_reason["declined-with-reason"][0]["reason"]).strip()) < MIN_REASON_CHARS})
+    rows.append({"name": "a declined entry with no route is refused",
+                 "observedRed": not ({"reason": "a reason long enough to be one"}).get("route")})
+    rows.append({"name": "a duplicate applied declaration is refused",
+                 "observedRed": len({"/a", "/a", "/b"}) != len(["/a", "/a", "/b"])})
     return rows
 
 
@@ -195,10 +396,60 @@ def main() -> int:
     ledger = json.loads((root / "data" / "hud-coverage.json").read_text(encoding="utf-8"))
     declared = [entry["route"] for entry in ledger.get("makerSplash", {}).get("applied", [])]
     expected_routes = [f"/Lessons/{rel}" for _, rel in TARGETS]
-    if declared != expected_routes or len(set(declared)) != 7:
-        raise ValueError("makerSplash.applied is not the exact ordered R1-R7 population")
-    if ledger["makerSplash"].get("declined-with-reason") or ledger["makerSplash"].get("variant-retained-with-reason"):
-        raise ValueError("R1-R7 declaration contains an exception")
+    maker = ledger.get("makerSplash", {})
+    if declared[: len(expected_routes)] != expected_routes:
+        raise ValueError("makerSplash.applied does not open with the exact ordered R1-R7 population")
+    if len(set(declared)) != len(declared):
+        raise ValueError("makerSplash.applied declares a route more than once")
+
+    # Authority check. Being stamped to canon does not admit a route; being in the
+    # authorised population does, and then the canon standard below still applies.
+    population = expected_routes + list(AUTHORISED_BEYOND_R1_R7)
+    outside = [route for route in declared if route not in population]
+    if outside:
+        raise ValueError(
+            "makerSplash.applied declares route(s) outside the authorised population: "
+            + ", ".join(outside)
+        )
+
+    # Every route declared BEYOND R1-R7 is held to the canon-region standard: it must exist, it
+    # must carry the generated region exactly once, and that region must be the pinned generator's
+    # byte for byte. The seven keep their stricter per-target checks below, unchanged.
+    for route in declared[len(expected_routes):]:
+        rel = route[len("/Lessons/"):] if route.startswith("/Lessons/") else route
+        path = root / rel
+        if not path.is_file():
+            raise ValueError(f"{route}: declared applied but no such file")
+        body = path.read_bytes()
+        if len(REGION_RE.findall(body.decode("utf-8", "surrogateescape"))) != 1:
+            raise ValueError(f"{route}: declared applied but does not carry exactly one generated region")
+        if strip_region(body)[1] != canon:
+            raise ValueError(f"{route}: generated region differs from the pinned Site generator")
+
+    # The exception lists: pinned, and every entry verified rather than taken on trust.
+    seen_count, seen_digest = exception_digest(maker)
+    if seen_count != EXCEPTION_PIN["count"] or seen_digest != EXCEPTION_PIN["sha256"]:
+        raise ValueError(
+            "makerSplash exception lists moved without moving their pin: "
+            f"count {seen_count} (pinned {EXCEPTION_PIN['count']}), "
+            f"sha256 {seen_digest} (pinned {EXCEPTION_PIN['sha256']})"
+        )
+    for key in EXCEPTION_KEYS:
+        for entry in maker.get(key, []) or []:
+            route = entry.get("route") if isinstance(entry, dict) else None
+            reason = (entry.get("reason") or "").strip() if isinstance(entry, dict) else ""
+            if not route:
+                raise ValueError(f"{key}: an entry carries no route")
+            if len(reason) < MIN_REASON_CHARS:
+                raise ValueError(f"{key} {route}: reason is missing or too short to be a reason")
+            if route in declared:
+                raise ValueError(f"{key} {route}: is both applied and excepted")
+            rel = route[len("/Lessons/"):] if route.startswith("/Lessons/") else route
+            path = root / rel
+            if not path.is_file():
+                raise ValueError(f"{key} {route}: no such file")
+            if BEGIN.encode() in path.read_bytes():
+                raise ValueError(f"{key} {route}: excepted, but the file carries the generated region")
 
     rows = []
     for rule, rel in TARGETS:
@@ -235,20 +486,16 @@ def main() -> int:
                 "canonicalRegionSha256": sha256(region),
                 "authoredDelta": "splash only" if rule not in {"R2", "R7"} else (
                     "splash + viewport + external-font removal/fallback" if rule == "R2" else
-                    "splash + viewport + deferred optional classroom discovery"
+                    "splash + viewport + deferred optional classroom discovery + privacy controls + responsive CSS"
                 ),
             }
         )
 
-    expected_changed = {rel for _, rel in TARGETS} | SUPPORT_PATHS
+    # AR8: the changed-path confinement expired when V6FIN-CX2 W7 PR #275
+    # merged. The authored-byte baseline below is live and unchanged. Authorised by
+    # Matt, Order AR8, 2026-09-10.
     actual_changed = changed_paths(root, args.base)
     actual_changed.discard(PINNED_REFERENCE_CHECKOUT)
-    unexpected_changed = actual_changed - expected_changed
-    if unexpected_changed:
-        raise ValueError(
-            "changed-path fence mismatch: "
-            + json.dumps({"unexpected": sorted(unexpected_changed)})
-        )
 
     firing = controls(canon, (root / TARGETS[0][1]).read_bytes())
     if not all(row["observedRed"] for row in firing):

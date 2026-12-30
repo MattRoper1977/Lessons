@@ -12,8 +12,8 @@ rather than assuming it, and fails if the condition ever becomes true unnoticed.
 """
 import re, sys, glob, collections
 
-DECKS = sorted(glob.glob('GROW_Estate_v3/GROW_ASDAN/PEQ_*.html')) + \
-        sorted(glob.glob('LAUNCH_Estate_v3/LAUNCH_ASDAN/PEQ_*.html'))
+DECKS = sorted(glob.glob('GROW_Estate_v3/GROW_Life_Skills/Personal_Effectiveness_*.html')) + \
+        sorted(glob.glob('LAUNCH_Estate_v3/LAUNCH_Life_Skills/Personal_Effectiveness_*.html'))
 # Every LIVE PEQ-bearing surface, not just the v3 trees. The first pass of E1 missed
 # `Personal Effectiveness (PEQ L1)` in the GROW hub and START_HERE and two claims wrapped
 # in <b> tags in LAUNCH — all of them live surfaces naming Level 1 as the level. Widened

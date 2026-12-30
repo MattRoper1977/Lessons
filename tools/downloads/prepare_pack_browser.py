@@ -16,6 +16,69 @@ PACKS = [
      for level in ['bronze','explore','silver']]
 
 
+# EDU-Q1 changes Sugar's guidance presentation, not its navigation coverage.
+# The census digest preserves all 47 original source identities (sorted, LF-joined)
+# from guidance_source_repair.json. No lesson may disappear by losing a marker.
+GUIDANCE_ROUTES_SHA256 = "08d31416cc06418d3ac9174a9101c98f7e563a0b5998863d42013dd7b4301861"
+SUGAR_GUIDANCE = "Science/Build/W8-W13_2026-27/SCI_B_W8A_Sugar_Labels_Explore.html"
+
+# SX3 moves ONE more BUILD route onto the classic chassis Sugar already sits on:
+# SCI_B_W12_Give_a_rock_a_job_Classic.html, the single deck this branch lands. The docked
+# guidance injection cannot ride along: n6m-guide:v1 ships
+# [data-mbm-guide]{display:none!important}, and on the classic chassis data-mbm-guide also
+# carries the TA and cold-call dialogs - injecting it would hide the TA dialog outright. So
+# this route changes guidance PRESENTATION, exactly as EDU-Q1's Sugar variant did, and keeps
+# its navigation check: asserted on four real controls instead of a marker substring, which
+# is strictly stronger than the substring it replaces.
+#
+# Matt's ruling on the four reds, SS3: withdraw the widening. An earlier version of this
+# set also named eight W9-W13 BUILD routes. That was wrong and is withdrawn. Those
+# eight are HELD (Held A, BUILD W9-W14): they sit at main's bytes, still carry
+# n6m-guide-docked, and are correctly 'docked-guidance'. Naming them here
+# asserted a transplant this branch does not contain - the widening survived a force-push that
+# removed the commits carrying the decks - and the four-control assertion measured 0 of 4 on
+# every one of them. Membership is named, never inferred from page shape: the landing puts 66
+# decks on this chassis and shape-matching would silently grow the census.
+#
+# The census stays at 47, measured: 1 classic-dialog (Sugar) + 46 docked-guidance. The
+# W12 Classic entry is INERT today - Classic decks are not packaged, so no pack member
+# ever matches it and the four-control assertion never fires for it. It is named anyway,
+# because the ruling is that membership is declared from what the branch lands and
+# measured on the tip (4 of 4 there), so that if the deck is ever packaged it is typed
+# correctly rather than silently read as a docked route it no longer is.
+CLASSIC_CHASSIS_ROUTES = frozenset({
+    SUGAR_GUIDANCE,
+    "Science/Build/W8-W13_2026-27/SCI_B_W12_Give_a_rock_a_job_Classic.html",
+})
+
+CLASSIC_NAVIGATION = (
+    '//button[@data-action="ta"]',
+    '//dialog[@id="ta-dialog"]//button[@data-action="close"]',
+    '//button[@id="next-slide" and @data-action="next"]',
+    '//button[@id="previous-slide" and @data-action="previous"]',
+)
+
+
+def guidance_kind(member, content):
+    source = member.removeprefix('Lessons/')
+    if source in CLASSIC_CHASSIS_ROUTES:
+        from lxml import html
+        page = html.fromstring(content)
+        if not all(len(page.xpath(selector)) == 1 for selector in CLASSIC_NAVIGATION):
+            raise ValueError(
+                'Classic-chassis route must retain real teacher-dialog and navigation '
+                'controls: ' + source)
+        return 'classic-dialog'
+    return 'docked-guidance' if b'n6m-guide-docked' in content else None
+
+
+def validate_guidance_census(members):
+    identities = [member.removeprefix('Lessons/') for member in members]
+    actual = hashlib.sha256('\n'.join(sorted(identities)).encode()).hexdigest()
+    if len(identities) != 47 or len(set(identities)) != 47 or actual != GUIDANCE_ROUTES_SHA256:
+        raise ValueError('All 47 original Guidance routes must receive actual navigation checks; identities differ')
+
+
 def validate_archive(archive):
     names=archive.namelist()
     if len(names)!=len(set(names)) or len(names)!=len(set(n.casefold() for n in names)):
@@ -76,20 +139,21 @@ def prepare(definitions, archives, extracted, manifest):
                 if 'tools/artsaward/SLOTS.json' not in names:raise ValueError('Missing offline slot register')
             destination.mkdir()
             z.extractall(destination)
-            guide_members=[m for m in members if b'n6m-guide-docked' in z.read(m)]
+            guide_variants={m:guidance_kind(m,z.read(m)) for m in members}
+            guide_variants={m:kind for m,kind in guide_variants.items() if kind}
+            guide_members=list(guide_variants)
             result['packs'].append({'id':ident,'root':ident,'kind':kind,'pathway':lane,'term':term,
                 'archive':source.name,'zipSha256':hashlib.sha256(source.read_bytes()).hexdigest(),
                 'title':definition['title'],'entry':'START_HERE.html',
                 'packStart':prefix+definition['entry'],'lessons':members,'firstLesson':members[0],
                 'laterSample':later,'expectHud':prefix=='Lessons/' and term=='aut1',
-                'guidanceNavigationMembers':guide_members,
+                'guidanceNavigationMembers':guide_members,'guidanceNavigationVariants':guide_variants,
                 'memberCount':len(names),'declaredLessonCount':len(members),'validatedSourceHashes':len(metadata['sources'])})
     result['packCount']=len(result['packs'])
     result['packagedLessonFiles']=sum(p['declaredLessonCount'] for p in result['packs'])
     result['interactiveRepresentativeCount']=sum(1+bool(p['laterSample']) for p in result['packs'])
     result['guidanceNavigationRoutes']=sum(len(p['guidanceNavigationMembers']) for p in result['packs'])
-    if result['guidanceNavigationRoutes'] != 47:
-        raise ValueError('All 47 repaired Guidance routes must receive actual navigation checks')
+    validate_guidance_census([m for p in result['packs'] for m in p['guidanceNavigationMembers']])
     manifest.parent.mkdir(parents=True,exist_ok=True)
     manifest.write_text(json.dumps(result,indent=2)+'\n')
     return result

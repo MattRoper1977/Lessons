@@ -110,6 +110,10 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/science-review"
           python tools/humanities_resources/check_resources.py --root . --report "$RUNNER_TEMP/science-review/humanities-cover-static.json"
+      - name: Prove the no-video model check accepts both formats and rejects broken models
+        env:
+          NODE_PATH: ${{ runner.temp }}/science-browser/node_modules
+        run: node tools/science_pack/model_controls.cjs --root . --out "$RUNNER_TEMP/science-review/model-controls.json" --channel chrome
       - name: Drive original Science and Humanities cover pages
         env:
           NODE_PATH: ${{ runner.temp }}/science-browser/node_modules
@@ -244,7 +248,7 @@ jobs:
 
   fieldops:
     name: FieldOps P2 - the build is reproducible and the labs still boot
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -280,7 +284,7 @@ jobs:
   served:
     name: Merged is not served - the placed labs and the Studio
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 45
     permissions:
       contents: read
       actions: read
@@ -337,6 +341,21 @@ jobs:
       # their own domain. Recover the exact output of a successful deployment
       # for each checked-out source; do not rebuild with a newer Site builder
       # or consult stale legacy Pages build metadata. Missing proof fails closed.
+      #
+      # THE BOUND MUST OUTLAST WHAT IT WAITS FOR. This step waits for the
+      # Education Pages publication of the SAME commit, and both workflows are
+      # started by the same push and run concurrently. The bound was 240s. Twelve
+      # consecutive publication runs on main measured 6m20s at the fastest, about
+      # 7m50s typically and 26m17s at the slowest -- so 240s was below every one
+      # of them and the step had never once been able to finish its measurement
+      # on a push. It gave up 3m16s before the publication it was waiting for
+      # succeeded, twelve times in a row, and main read red for it every time.
+      #
+      # A re-run cannot help: the race is structural, so re-running only re-loses
+      # it. 1800s clears the worst observed run with margin, and the job's
+      # timeout-minutes is raised to 45 so the job can outlast its own wait --
+      # change them together or the job is killed mid-wait and nothing improves.
+      # See _sx2/decisions/0040-d50-*.
       - name: Recover successful source-bound publication artifacts
         if: github.event_name != 'pull_request'
         env:
@@ -345,7 +364,7 @@ jobs:
           python tools/prepare_served_publications.py \
             --site "$RUNNER_TEMP/site" --lessons "$GITHUB_WORKSPACE" \
             --apps "$RUNNER_TEMP/apps" --shelf "$RUNNER_TEMP/shelf" \
-            --output "$RUNNER_TEMP/served-publications" --wait-seconds 240 \
+            --output "$RUNNER_TEMP/served-publications" --wait-seconds 1800 \
             | tee "$RUNNER_TEMP/served-publications.txt"
 
       - name: Every original subject serves the exact successful publication
@@ -434,7 +453,7 @@ jobs:
 
   inline-exit:
     name: The way out of a game is keyboard-reachable - both estates
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -612,3 +631,86 @@ jobs:
             ${{ runner.temp }}/vb-*.txt
             _sownb/vb/evidence/a2r/mechanism_battery_ci.json
           if-no-files-found: error
+
+  # LAND-A2 R2 H2, R5 §1-§2 and R8 §1, §3. HUM-D5 fixed the Humanities and RE lesson floor on the live
+  # lessons; a later pack delivery silently undid every fix and no check noticed. These three
+  # measure the served bytes, so the next delivery (or edit) cannot do it again:
+  #   check_lesson_floor.cjs     nine limbs on every Humanities/RE *_Lesson.html, in Chromium;
+  #                              pages named in lesson_floor_known_red.json must STILL fail
+  #                              the limbs they list, so a fixed page reds until its entry goes
+  #   check_arrival_surfaces.py  the "without previous learning" arrival line appears only in
+  #                              Week 1, on every served surface (HTML, PDF, DOCX, PPTX). A file's
+  #                              week is read from the label it prints, or from the week-stating
+  #                              page that links it, never from its path (R8 §3; VB-RUN13 R0,
+  #                              which g27 enforces). The pupil sheets that print no week are
+  #                              named in arrival_week_exceptions.json, which only shrinks: a
+  #                              listed sheet that prints its week reds until its entry goes
+  #   check_dialog_audience.cjs  DLG-1: no visible control opens a hidden dialog, in both
+  #                              staff-guide states, on every served Humanities/RE/Science page
+  #                              with a <dialog>; the opened dialog takes focus, Escape and
+  #                              Close both return focus to the opener. SCI_B_W8B is the one
+  #                              exception (R8 §1, dialog_audience_exceptions.json): it must fail
+  #                              exactly as listed, reds as stale once fixed, and from 2026-10-16
+  #                              reds with "STOP: ask for a release ruling"
+  # The two exception self-tests run first, so each rule is seen able to fail before the real
+  # runs rely on it. No path filter, like every job here: a gate nobody runs is not evidence.
+  lesson-floor:
+    name: Humanities lesson floor, Week 1 arrival surfaces, and dialog audience
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # Both pinned, so the guards never red because a dependency moved under them: the arrival
+      # guard's PDF reading (the pupil-sheet PDFs that inherit their week, and the self-test's PDF
+      # fixtures) was measured on pypdf 6.19.0, the dialog and floor probes on playwright 1.56.1.
+      - name: Install the browser driver and the PDF reader
+        run: |
+          npm install --prefix "$RUNNER_TEMP/floor-browser" --no-save --no-package-lock playwright@1.56.1
+          "$RUNNER_TEMP/floor-browser/node_modules/.bin/playwright" install --with-deps chromium
+          python -m pip install --quiet pypdf==6.19.0
+      - name: The arrival guard can fail (self-test on fixtures)
+        run: python tools/hum/check_arrival_surfaces.py --self-test | tee "$RUNNER_TEMP/arrival-selftest.txt"
+      - name: The dialog exception rules can fail (self-test, no browser)
+        if: ${{ !cancelled() }}
+        run: node tools/hum/check_dialog_audience.cjs --self-test | tee "$RUNNER_TEMP/dialog-selftest.txt"
+      - name: Every Humanities and RE lesson holds the floor (LAND-A2 R2 H2)
+        if: ${{ !cancelled() }}
+        env:
+          NODE_PATH: ${{ runner.temp }}/floor-browser/node_modules
+        run: node tools/hum/check_lesson_floor.cjs --root . | tee "$RUNNER_TEMP/lesson-floor.txt"
+      - name: The arrival line only in Week 1, each week read from content (LAND-A2 R5 §1, R8 §3)
+        if: ${{ !cancelled() }}
+        run: python tools/hum/check_arrival_surfaces.py --root . | tee "$RUNNER_TEMP/arrival-surfaces.txt"
+      - name: No visible control opens a hidden dialog, SCI_B_W8B as ruled (LAND-A2 R5 §2, R8 §1)
+        if: ${{ !cancelled() }}
+        env:
+          NODE_PATH: ${{ runner.temp }}/floor-browser/node_modules
+        run: node tools/hum/check_dialog_audience.cjs --root . --json "$RUNNER_TEMP/dialog-audience.json" | tee "$RUNNER_TEMP/dialog-audience.txt"
+      - name: Result block
+        if: always()
+        run: |
+          { echo '## Humanities lesson floor, arrival surfaces, dialog audience'; echo '```';
+            tail -1 "$RUNNER_TEMP/arrival-selftest.txt" 2>/dev/null || echo '(arrival self-test did not run)';
+            tail -1 "$RUNNER_TEMP/dialog-selftest.txt" 2>/dev/null || echo '(dialog self-test did not run)';
+            tail -4 "$RUNNER_TEMP/lesson-floor.txt" 2>/dev/null || echo '(floor did not run)';
+            tail -2 "$RUNNER_TEMP/arrival-surfaces.txt" 2>/dev/null || echo '(arrival did not run)';
+            grep '^EXCEPTED ' "$RUNNER_TEMP/dialog-audience.txt" 2>/dev/null || true;
+            tail -2 "$RUNNER_TEMP/dialog-audience.txt" 2>/dev/null || echo '(dialog did not run)';
+            echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lesson-floor-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/arrival-selftest.txt
+            ${{ runner.temp }}/dialog-selftest.txt
+            ${{ runner.temp }}/lesson-floor.txt
+            ${{ runner.temp }}/arrival-surfaces.txt
+            ${{ runner.temp }}/dialog-audience.txt
+            ${{ runner.temp }}/dialog-audience.json
+          if-no-files-found: warn
+          retention-days: 14

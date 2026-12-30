@@ -4,10 +4,10 @@
   if (window.__mbmLessonNavigation || !location.pathname.startsWith('/Lessons/') || location.pathname.startsWith('/Lessons/Games/')) return;
   window.__mbmLessonNavigation = true;
   const ROOT='/Lessons/', KEY='mbm.lesson.return.v1';
-  const HUBS=new Set([ROOT+'Science_Teesside/Teaching_Packs/index.html',ROOT+'Science_Teesside/Teaching_Packs/',ROOT,ROOT+'index.html',ROOT+'subject.html',ROOT+'Science_Teesside/index.html',ROOT+'Science_Teesside/',ROOT+'Humanities_Teesside/index.html',ROOT+'Humanities_Teesside/']);
+  const HUBS=new Set([ROOT+'Science/Teaching_Packs/index.html',ROOT+'Science/Teaching_Packs/',ROOT,ROOT+'index.html',ROOT+'subject.html',ROOT+'pack.html',ROOT+'Science/index.html',ROOT+'Science/',ROOT+'Humanities/index.html',ROOT+'Humanities/']);
   function safeHub(value) {
     try { const u=new URL(value,location.origin);if(u.origin!==location.origin||!HUBS.has(u.pathname)||/[\\\u0000-\u001f]/.test(value))return null;
-      const clean=new URL(u.pathname,location.origin);for(const key of ['q','subject','collection','type','pathway','term','week','style','year','view','format','unit','added'])if(u.searchParams.has(key))clean.searchParams.set(key,u.searchParams.get(key).slice(0,200));return clean.pathname+clean.search;
+      const clean=new URL(u.pathname,location.origin);for(const key of ['q','subject','collection','type','pathway','term','week','style','year','view','format','unit','added','id'])if(u.searchParams.has(key))clean.searchParams.set(key,u.searchParams.get(key).slice(0,200));return clean.pathname+clean.search;
     } catch (_) { return null; }
   }
   const isHub=HUBS.has(location.pathname);
@@ -18,7 +18,9 @@
     }catch(_){} });
   if(isHub)return;
   function fallback(){const p=location.pathname.replace(/%20/gi,' '),query=new URLSearchParams();
-    if(/Science|Biology|Chemistry|Physics/i.test(p))query.set('subject','Science');else if(/Humanities|History|Geography|Rivers|(?:^|[/_])RE(?:[/_]|$)/i.test(p))query.set('subject','Humanities & RE');else if(/Art/i.test(p))query.set('subject','Art');else if(/ASDAN|Vocational|PfA/i.test(p))query.set('subject','ASDAN & life skills');
+    // START_HERE contains 'art'. Use the Life Skills subject for this direct link.
+    if(p===ROOT+'BUILD_ASDAN/Autumn1_W1-W7_2026-27/START_HERE.html')return ROOT+'subject.html?subject=lifeskills';
+    if(/Science|Biology|Chemistry|Physics/i.test(p))query.set('subject','Science');else if(/Humanities|History|Geography|Rivers|(?:^|[/_])RE(?:[/_]|$)/i.test(p))query.set('subject','Humanities & RE');else if(/Art/i.test(p))query.set('subject','Art');else if(/ASDAN|Vocational|PfA/i.test(p))query.set('subject','lifeskills');
     const match=p.match(/(?:^|[/_])(BUILD|GROW|LAUNCH)(?:[/_]|$)/i);if(match)query.set('pathway',match[1].toUpperCase());return ROOT+(query.size?'?'+query:'');}
   let back=fallback();try{const map=JSON.parse(sessionStorage.getItem(KEY)||'{}');back=safeHub(map[location.pathname])||back;}catch(_){}
   const style=document.createElement('style');style.id='mbm-lesson-navigation-style';style.textContent=`
