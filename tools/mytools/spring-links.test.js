@@ -1,6 +1,7 @@
 // In Spring 1 each lesson in My tools opens its live website page, and comes with its adapted work attached:
 // the Drive folder holding the give-out cards for each level, the quick start card and the staff sheet.
-// Weeks not on the website yet fall back to that Drive folder. Autumn is unchanged. Fictional data only.
+// Weeks not on the website yet fall back to that Drive folder. A leftover autumn lesson taught in spring opens its
+// rebuilt board and cards, which sit beside the old page. Autumn is unchanged. Fictional data only.
 const { chromium } = require('playwright');
 const path = require('path');
 const TARGET = process.argv[2] ? path.resolve(process.argv[2]) : path.resolve(__dirname, '../../kits/class_tools/My_tools.html');
@@ -25,7 +26,17 @@ const DRIVE = /^https:\/\/drive\.google\.com\/drive\/folders\/[\w-]{20,}$/;
   const hosp = cs.find(c => c.code === 'HOSP_LAUNCH_S1_W01_L1'), carried = cs.find(c => c.code === 'ART_BUILD_A2_W05_P1');
   check('a live spring lesson opens its page on the website', !!hosp && hosp.links[0][0] === 'Open lesson' && hosp.links[0][1] === 'https://madebymatt.uk/spring-1/HOSP_LAUNCH_S1_W01_L1/', hosp && hosp.links[0]);
   check('and has its cards and staff sheet attached', !!hosp && hosp.links.length === 3 && hosp.links[1][0] === 'Cards and staff sheet (Drive)' && DRIVE.test(hosp.links[1][1]), hosp && hosp.links[1]);
-  check('a carried autumn lesson keeps its page and packs, and gains the rebuilt cards', !!carried && carried.links.length === 3 && carried.links[1][0] === 'Original packs' && carried.links[2][0] === 'Rebuilt cards and staff sheet (Drive)' && DRIVE.test(carried.links[2][1]), carried && carried.links.map(l => l[0]));
+  // A leftover autumn lesson still taught in spring opens its rebuilt board, which sits beside the old page with its cards.
+  const BOARD = 'https://madebymatt.uk/Lessons/Art/Build/ART_BUILD_A2_W05_P1/Public/ART_BUILD_A2_W05_P1_';
+  const at = l => l && l[1].replace(/^file:.*\/(?=Art\/)/, 'https://madebymatt.uk/Lessons/');
+  const boards = await p.evaluate(() => { const all = Object.keys(MBM_S1_BANK).concat(tcLauncherCodes), on = [...new Set(all)].filter(c => /_Board\.html$/.test(mbmLocalLessonPath(c))); return { on, paths: Object.fromEntries(on.map(c => [c, mbmLocalLessonPath(c)])), queued: Object.values(QQ).flat().filter(c => /_A2_/.test(c)), odd: on.filter(c => !mbmLocalLessonPath(c).endsWith('/' + c + '_Board.html')) }; });
+  check('a leftover autumn lesson opens its rebuilt board', !!carried && carried.links.length === 4 && carried.links[0][0] === 'Open lesson' && at(carried.links[0]) === BOARD + 'Board.html', carried && carried.links[0]);
+  check('with its rebuilt cards and staff sheet beside it, and the Drive folder', !!carried && carried.links[1][0] === 'Rebuilt cards' && at(carried.links[1]) === BOARD + 'give_out_cards.html' && carried.links[2][0] === 'Staff sheet' && at(carried.links[2]) === BOARD + 'staff_sheet.html' && carried.links[3][0] === 'Rebuilt cards and staff sheet (Drive)' && DRIVE.test(carried.links[3][1]), carried && carried.links.map(l => l[0]));
+  const here = require('fs'), root = path.resolve(path.dirname(TARGET), '../..');
+  const missing = boards.on.flatMap(c => ['_Board.html', '_give_out_cards.html', '_staff_sheet.html'].map(x => boards.paths[c].replace(/_Board\.html$/, x))).filter(f => !here.existsSync(path.join(root, f)));
+  // Only when this run is on the repository's own page: a copy elsewhere has no lesson folders beside it.
+  check('and every one of those pages is in the repository', boards.on.length === 16 && (missing.length === 0 || !here.existsSync(path.join(root, 'Art'))), missing);
+  check('exactly the 16 leftover lessons on the spring timetable open a board, each named for its code', boards.on.length === 16 && boards.odd.length === 0 && boards.on.slice().sort().join() === [...new Set(boards.queued)].sort().join(), [boards.on.length, boards.odd, boards.queued.length]);
   const fn = await p.evaluate(() => { const codes = Object.keys(MBM_S1_BANK); return { none: codes.filter(c => !mbmSpringWorkHref(c)), live: codes.filter(c => mbmSpringHref(c)).length, later: mbmSpringHref('SCI_GROW_S1_W0' + (MBM_S1_SITE_WEEKS + 1) + '_P1'), other: mbmSpringHref('ART_BUILD_A2_W05_P1') + mbmSpringHref('NOT_A_CODE_S1_W01') + mbmSpringWorkHref('NOT_A_CODE_S1_W01'), wk2: mbmSpringWorkHref('SCI_GROW_S1_W02_P1'), wk1: mbmSpringWorkHref('SCI_GROW_S1_W01_P1'), now: (document.getElementById('nowPacks') || {}).textContent }; });
   check('every spring and carried lesson has a Drive folder for its adapted work', fn.none.length === 0, fn.none);
   check('only weeks that are live link to the website', fn.live > 0 && fn.later === '' && fn.other === '', [fn.live, fn.later, fn.other]);
@@ -57,6 +68,8 @@ const DRIVE = /^https:\/\/drive\.google\.com\/drive\/folders\/[\w-]{20,}$/;
   p = await open(b, '2026-11-30T09:35:00');
   cs = await cards(p);
   check('in autumn every card has Open lesson and Print pupil packs only', cs.length === 6 && cs.every(c => c.links.length === 2 && c.links[1][0] === 'Print pupil packs'), cs.map(c => c.links.map(l => l[0]).join('+')));
+  const autumn = await p.evaluate(() => [mbmLocalLessonPath('ART_BUILD_A2_W05_P1'), tcLauncherCodes.filter(c => /_Board\.html$/.test(mbmLocalLessonPath(c))).length]);
+  check('in autumn a lesson opens its own autumn page', autumn[0] === 'Art/Build/ART_BUILD_A2_W05_P1/Public/ART_BUILD_A2_W05_P1.html' && autumn[1] === 0, autumn);
   check('no page errors in autumn', p.errs.length === 0, p.errs);
   await p.context().close();
   await b.close();
