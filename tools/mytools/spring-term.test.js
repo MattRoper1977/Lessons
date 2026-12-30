@@ -96,6 +96,17 @@ const dayCodes = p => p.evaluate(() => schoolSlots(new Date(), times).map(s => {
   const lists = await p.evaluate(() => ({ art: QQ['BUILD|Creative Arts'].slice(0, 5), dt: lessonCode(1, 'LAUNCH', 'DT', 1), dtKept: Object.hasOwn(MBM_S1_BANK, 'DT_LAUNCH_A2_W07') && !QQ['LAUNCH|DT'].some(c => /_A2_/.test(c)), title: c1PlainTitle('HOSP_LAUNCH_S1_W01_L1'), bank: Object.keys(MBM_S1_BANK).length, start: !!(MBM_S1_BANK.SCI_GROW_S1_W01_P1 && MBM_S1_BANK.SCI_GROW_S1_W01_P1.start), parse: c1ParseCode('SCI_LAUNCH_S1_W03_L2') }));
   check('lists hold carried lessons then spring lessons in order', lists.art.join() === 'ART_BUILD_A2_W05_P1,ART_BUILD_A2_W06_P2,ART_BUILD_A2_W07_P1,ART_BUILD_S1_W01_P1,ART_BUILD_S1_W01_P2', lists.art);
   check('a once-a-week subject starts on its first spring lesson, and its carried lessons stay in the packs list', lists.dt === 'DT_LAUNCH_S1_W01' && lists.dtKept, [lists.dt, lists.dtKept]);
+  const onceAWeek = await p.evaluate(() => { const n = {}; DAYS.forEach(d => TT[d].forEach(l => { const k = l[1] + '|' + l[2]; n[k] = (n[k] || 0) + 1; })); return Object.keys(QQ_S1).filter(k => n[k] === 1).map(k => [k, QQ[k].join() === QQ_S1[k].join()]); });
+  check('all 13 once-a-week subjects run their spring lessons only, in order', onceAWeek.length === 13 && onceAWeek.every(r => r[1]), onceAWeek);
+  const ticked = await p.evaluate(() => {
+    const before = QQ['BUILD|Creative Arts'][0], saved = localStorage.getItem('mbm_subject_queue_v1'), s = qqReadStore();
+    s.slots['2026-12-15|1|BUILD|Creative Arts'] = { iso: '2026-12-15', p: 1, path: 'BUILD', subj: 'Creative Arts', code: before, verdict: 'moved', src: 'manual' };
+    localStorage.setItem('mbm_subject_queue_v1', JSON.stringify(s)); qqCache = null;
+    const after = lessonCode(2, 'BUILD', 'Creative Arts', 1);
+    localStorage.setItem('mbm_subject_queue_v1', saved); qqCache = null;
+    return [before, after, lessonCode(2, 'BUILD', 'Creative Arts', 1)];
+  });
+  check('a carried lesson marked taught in autumn stays ticked off', ticked.join() === 'ART_BUILD_A2_W05_P1,ART_BUILD_A2_W06_P2,ART_BUILD_A2_W05_P1', ticked);
   check('spring lessons have a plain title and a Start here line', !!lists.title && !/HOSP_|_S1_/.test(lists.title) && lists.bank >= 200 && lists.start, [lists.title, lists.bank]);
   check('spring codes are read as week and lesson', lists.parse.week === 3 && lists.parse.lesson === 2 && lists.parse.path === 'LAUNCH', lists.parse);
   check('no page errors on the first spring day', p.errs.length === 0, p.errs);
