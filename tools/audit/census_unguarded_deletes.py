@@ -1,132 +1,148 @@
 #!/usr/bin/env python3
-"""A5 -- census the three repos for a harness that deletes a path it was HANDED
-without first proving that path is inside something it owns.
+"""A5 read-only review of deletes that might use a caller-supplied path.
 
-INCLUSION RULE, stated so the number means something:
-  universe   = every file tracked at origin/main in the three repositories,
-               read as bytes and decoded utf-8 with errors ignored; binary and
-               unreadable files are counted and excluded, never silently dropped.
-  candidate  = a line matching one of the DELETE verbs below.
-  finding    = a candidate whose deleted path expression reaches an EXTERNAL
-               source -- directly on the line, or through a variable assigned
-               from one earlier in the same file -- AND for which no CONTAINMENT
-               proof appears earlier in the file.
-  A literal path with no external input is not a finding. A guarded delete is
-  reported as GUARDED, not hidden, so the guard can be inspected too.
-
-This is a regex census. It cannot follow a path across files or through a
-function boundary, and it says so rather than implying completeness; an LLM
-sweep runs beside it for the shapes a regex cannot express.
+Read local origin/main snapshots in Lessons, Site and Apps without checking out
+or executing tracked files. Report locations only. A case pattern is a hint
+for manual review, never evidence of containment. No findings is not a safety
+verdict. This is a line-oriented regex inventory, with no scope, control flow,
+multiline or cross-file analysis. Examples in docs and tests can match. Unknown
+variables, complex quoting, indirect calls and changes of directory can mislead
+it. Lines longer than 500 characters are counted and skipped.
+Exit 2 means a snapshot or selected text could not be read.
 """
-import re, subprocess, sys
+import argparse
+import os
 from pathlib import Path
-
-REPOS = [('Lessons', '/home/user/Lessons'),
-         ('Site', '/home/user/mattroper1977.github.io'),
-         ('Apps', '/home/user/matt-s-apps-')]
+import re
+import subprocess
+import sys
 
 DELETE = [
     (re.compile(r'\brm\s+-[A-Za-z]*[rf][A-Za-z]*\b'), 'rm -rf'),
     (re.compile(r'\bshutil\.rmtree\s*\('), 'shutil.rmtree'),
     (re.compile(r'\bos\.(?:remove|unlink|rmdir|removedirs)\s*\('), 'os.remove'),
-    (re.compile(r'\.unlink\s*\(|\.rmdir\s*\('), 'Path.unlink'),
+    (re.compile(r'(?<!\bos)(?<!\bfs)\.(?:unlink|rmdir)\s*\('), 'Path.unlink'),
     (re.compile(r'\bfs\.(?:rmSync|rmdirSync|unlinkSync|rm)\s*\(|fs\.promises\.rm\s*\('), 'fs.rm'),
     (re.compile(r'\brimraf\b|\bdel\s*\(\s*\['), 'rimraf/del'),
     (re.compile(r'-delete\b'), 'find -delete'),
-    (re.compile(r'\bgit\s+clean\s+-[A-Za-z]*[dfx]'), 'git clean'),
+    (re.compile(r'\bgit\s+clean\s+-[A-Za-z]*[dfx][A-Za-z]*\b'), 'git clean'),
 ]
-# Something that came from outside this script, tested against the DELETE'S OWN
-# ARGUMENT and not the whole line. The first cut tested the line, and duly
-# reported `rm -f _served/Lessons && ln -s "$PWD" _served/Lessons` -- a literal
-# target, with the variable in the OTHER command.
-EXTERNAL_DIRECT = re.compile(
+TEXT_SUFFIX = {
+    '.sh', '.bash', '.py', '.js', '.cjs', '.mjs', '.yml', '.yaml', '.json',
+    '.toml', '.cfg', '.mk', '.make', '.md', '.txt', '.ts', '.rb', '.pl', '',
+}
+EXTERNAL = re.compile(
     r'\$\{?[1-9@*]|sys\.argv|os\.environ|process\.argv|process\.env'
     r'|\bargs\.[A-Za-z_]|\$\{\{\s*(?:inputs|github|env)\.')
-# A bare $VAR only counts if that name was ASSIGNED from an external source
-# earlier in the file. Otherwise `for T in T1 T2 ...; do rm -rf "drop_$T"` reads
-# as externally supplied when the values are a hardcoded list in the same script.
-BARE_VAR = re.compile(r'\$\{?([A-Za-z_][A-Za-z0-9_]*)')
-# a variable on the delete line that was assigned from an external source above it
-# NOT anchored at ^. `set -u; W=$1; SITE=$2; OUT=$4; ...` puts four external
-# assignments on one line after a command, and an anchored pattern sees none of
-# them. That mistake made this census report a clean ZERO over a universe that
-# contained two real findings it had already been shown by hand.
-ASSIGN_EXTERNAL = re.compile(
-    r'\b(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*[^;\n]*?'
-    r'(?:\$\{?[1-9@]|sys\.argv|os\.environ|process\.argv|process\.env'
-    r'|args\.[A-Za-z_]|parse_args\(|\$\{\{\s*inputs\.)')
-# `cd "$W" && git clean -qfd .` deletes a RELATIVE path -- but in a directory the
-# caller chose. The delete's own argument names nothing external, and the danger
-# is entirely in the cd. So a relative-target delete counts as external whenever
-# an external cd precedes it.
-CD_EXTERNAL = re.compile(r'\bcd\s+"?\$\{?([A-Za-z_][A-Za-z0-9_]*|[1-9])')
-# Lines longer than this are minified bundles, not harnesses. The unanchored lazy
-# assignment pattern backtracks quadratically over one, and a single 400 KB line
-# in a vendored tesseract worker took this census from 25 seconds to four minutes.
+VARIABLE = re.compile(r'\$\{?([A-Za-z_]\w*)')
+ASSIGN = re.compile(r'\b([A-Za-z_]\w*)\s*=(?!=)\s*(.*)')
+CD = re.compile(r'\bcd\s+(?:--\s+)?(\S+)')
+CASE = re.compile(r'\bcase\s+"?\$\{?(\w+)\}?"?\s+in\s+/.*\*\).*\bexit\s+[1-9]')
+# Bound work on minified lines and explicitly count the omitted lines.
 SCAN_LINE_CAP = 500
-RELATIVE_TARGET = re.compile(r'^\s*(?:-[A-Za-z-]+\s+|-e\s+\S+\s+)*\.?(?:/|\s|$)')
-CONTAINMENT = [
-    (re.compile(r'case\s+"?\$'), 'case guard on the path'),
-    (re.compile(r'is_relative_to|commonpath|os\.path\.realpath|\.resolve\(\)'), 'resolve/containment'),
-    (re.compile(r'startswith\s*\(|\.startsWith\s*\('), 'prefix check'),
-    (re.compile(r'TemporaryDirectory|mkdtemp|mkdtempSync|mktemp\b'), 'script-owned temp dir'),
-    (re.compile(r'\[\[\s*"?\$\w+"?\s*==\s*'), 'bash [[ ]] pattern guard'),
-    (re.compile(r'realpath\b'), 'realpath normalisation'),
-]
-TEXT_SUFFIX = {'.sh','.bash','.py','.js','.cjs','.mjs','.yml','.yaml','.json','.toml','.cfg',
-               '.mk','.make','.md','.txt','.ts','.rb','.pl',''}
 
-def files(root):
-    out = subprocess.check_output(['git','-C',root,'ls-tree','-r','--name-only','origin/main'], text=True)
-    return [p for p in out.split('\n') if p]
 
-def read(root, path):
-    try:
-        return subprocess.check_output(['git','-C',root,'show','origin/main:'+path], stderr=subprocess.DEVNULL).decode('utf-8','ignore')
-    except Exception:
-        return None
+def scan(text):
+    assigned = set()
+    cases = set()
+    external_cwd = False
+    for number, line in enumerate(text.splitlines(), 1):
+        if len(line) > SCAN_LINE_CAP or line.lstrip().startswith('#'):
+            continue
+        # Keep later commands out of a delete's argument. Track assignments
+        # after separators too, e.g. set -u; W=$1; SITE=$2; OUT=$4.
+        for command in re.split(r'&&|\|\||;', line):
+            for pattern, verb in DELETE:
+                for match in pattern.finditer(command):
+                    if verb == 'find -delete':
+                        target = command[:match.start()]
+                    elif verb == 'Path.unlink':
+                        target = command
+                    else:
+                        target = command[match.end():]
+                    names = assigned.intersection(VARIABLE.findall(target))
+                    if EXTERNAL.search(target):
+                        reason = 'external argument'
+                    elif names:
+                        reason = 'earlier external assignment'
+                    elif external_cwd and verb in ('git clean', 'rm -rf', 'find -delete'):
+                        # git clean may omit the path entirely or use -e tools/ .
+                        path = re.sub(r'^\s*(?:-\S+\s+)*', '', target).lstrip('"\'')
+                        if path.startswith('/'):
+                            continue
+                        reason = 'possible relative path after external cd'
+                    else:
+                        continue
+                    status = 'CHECK CASE' if cases.intersection(names) else 'UNGUARDED'
+                    yield number, verb, reason, status
+            assignment = ASSIGN.search(command)
+            if assignment:
+                key, value = assignment.groups()
+                cases.discard(key)
+                if EXTERNAL.search(value) or assigned.intersection(VARIABLE.findall(value)):
+                    assigned.add(key)
+            cd = CD.search(command)
+            if cd and (EXTERNAL.search(cd[1]) or assigned.intersection(VARIABLE.findall(cd[1]))):
+                external_cwd = True
+        guard = CASE.search(line)
+        if guard:
+            cases.add(guard[1])
 
-def census(extra=None, plants_only=False):
-    universe = considered = binary = 0
-    rows = []
-    targets = [] if plants_only else [(n, r, files(r)) for n, r in REPOS]
-    if extra:
-        targets.append(('PLANT', extra[0], [extra[1]]))
-    for name, root, paths in targets:
-        for path in paths:
-            universe += 1
-            if Path(path).suffix.lower() not in TEXT_SUFFIX:
+
+def git(root, *args):
+    # Do not implicitly fetch missing objects from a partial clone.
+    return subprocess.check_output(
+        ['git', '--no-replace-objects', '-C', root, *args],
+        env={**os.environ, 'GIT_NO_LAZY_FETCH': '1', 'GIT_ALLOW_PROTOCOL': ''})
+
+
+def census(name, root):
+    if git(root, 'rev-parse', '--show-prefix').strip():
+        raise ValueError(f'{root} is not a repository root')
+    commit = git(root, 'rev-parse', '--verify', 'refs/remotes/origin/main^{commit}').decode().strip()
+    print(name, commit)
+    entries = git(root, 'ls-tree', '-rz', commit).split(b'\0')
+    tracked = considered = binary = unreadable = long_lines = findings = examples = 0
+    for entry in entries:
+        if not entry:
+            continue
+        meta, raw_path = entry.split(b'\t', 1)
+        mode, kind, oid = meta.split()
+        tracked += 1
+        path = os.fsdecode(raw_path)
+        if kind != b'blob' or mode == b'120000' or Path(path).suffix.lower() not in TEXT_SUFFIX:
+            continue
+        try:
+            data = git(root, 'cat-file', 'blob', oid.decode())
+            if b'\0' in data:
+                binary += 1
                 continue
-            text = (Path(root, path).read_text('utf-8','ignore') if name == 'PLANT' else read(root, path))
-            if text is None:
-                binary += 1; continue
-            considered += 1
-            lines = text.split('\n')
-            assigned = {m.group(1) for l in lines if len(l) <= SCAN_LINE_CAP
-                        for m in ASSIGN_EXTERNAL.finditer(l)}
-            cd_lines = [i for i, l in enumerate(lines, 1) for m in [CD_EXTERNAL.search(l)]
-                        if m and (m.group(1) in assigned or m.group(1).isdigit())]
-            for i, line in enumerate(lines, 1):
-                for pat, verb in DELETE:
-                    m = pat.search(line)
-                    if not m:
-                        continue
-                    target = line[m.end():]          # the delete's own argument
-                    direct = bool(EXTERNAL_DIRECT.search(target))
-                    indirect = any(v in assigned for v in BARE_VAR.findall(target))
-                    via_cd = (bool(RELATIVE_TARGET.match(target)) and any(c <= i for c in cd_lines))
-                    if not (direct or indirect or via_cd):
-                        continue
-                    before = '\n'.join(lines[:i])
-                    guard = next((why for g, why in CONTAINMENT if g.search(before)), None)
-                    rows.append({'repo': name, 'path': path, 'line': i, 'verb': verb,
-                                 'src': line.strip()[:120],
-                                 'origin': ('on the delete line' if direct else
-                                            'via a variable assigned above' if indirect else
-                                            'relative target, after cd to an external path'),
-                                 'status': 'GUARDED (' + guard + ')' if guard else 'UNGUARDED'})
-                    break
-    return {'universe': universe, 'considered': considered, 'unreadable': binary, 'rows': rows}
+            text = data.decode('utf-8')
+        except (subprocess.CalledProcessError, UnicodeDecodeError):
+            print('Unreadable', name, ascii(path), file=sys.stderr)
+            unreadable += 1
+            continue
+        considered += 1
+        long_lines += sum(len(line) > SCAN_LINE_CAP for line in text.splitlines())
+        # Separate this tool's own planted cases without ignoring the file
+        # or trusting a matching filename in another snapshot.
+        fixture_range = range(0)
+        if (name == 'Lessons' and path == 'tools/audit/census_unguarded_deletes.py'
+                and data == Path(__file__).read_bytes()):
+            start = text.index('\nPLANT_UNGUARDED =')
+            end = text.index('\n    for name, body, expected in fixtures:', start)
+            fixture_range = range(text.count('\n', 0, start) + 2, text.count('\n', 0, end) + 2)
+        for number, verb, reason, status in scan(text):
+            if number in fixture_range:
+                examples += 1
+                continue
+            findings += 1
+            print(f'{status} {name} {ascii(path)}:{number} [{verb}] {reason}')
+    print(f'{tracked} entries, {considered} text files, {binary} binary, {unreadable} unreadable, '
+          f'{long_lines} lines over {SCAN_LINE_CAP} skipped, {examples} self-test hits, '
+          f'{findings} candidates to review')
+    return unreadable == 0
+
 
 PLANT_UNGUARDED = """#!/bin/bash
 # the exact shape ORDER TH1 A5 names
@@ -151,7 +167,7 @@ for T in T1 T2 T3; do
 done
 """
 PLANT_GUARDED = """#!/bin/bash
-# the same delete, containment proved first
+# the same delete, case pattern above the delete
 OUT="$2"
 case "$OUT" in /tmp/claude-0/*/scratchpad/*) ;; *) echo refusing; exit 2;; esac
 rm -rf "$OUT"
@@ -160,40 +176,57 @@ mkdir -p "$OUT"
 
 
 def self_test():
-    """A zero is only a result if the census could have found something.
+    fixtures = [
+        ('unguarded', PLANT_UNGUARDED, ['UNGUARDED']),
+        ('guard pattern', PLANT_GUARDED, ['CHECK CASE']),
+        ('internal', PLANT_INTERNAL, []),
+        ('cd then clean', PLANT_CD, ['UNGUARDED']),
+        ('semicolon assignments', PLANT_SEMICOLON, ['UNGUARDED']),
+        ('later input', 'rm -f "$OUT"; OUT=$2', []),
+        ('other command', 'rm -f literal && echo "$1"', []),
+        ('other guard', PLANT_GUARDED.replace('case "$OUT"', 'case "$TEMP"'), ['UNGUARDED']),
+        ('unrelated temp', 'TEMP=$(mktemp)\nrm -rf "$1"', ['UNGUARDED']),
+        ('two commands', 'rm -rf "$1"; rm -f "$2"', ['UNGUARDED'] * 2),
+        ('python', 'shutil.rmtree(args.path)', ['UNGUARDED']),
+        ('node', 'fs.rmSync(process.argv[2])', ['UNGUARDED']),
+        ('unlink', 'os.unlink(sys.argv[2])', ['UNGUARDED']),
+        ('relative', 'cd "$1" && rm -rf subdir', ['UNGUARDED']),
+        ('absolute', 'cd "$1" && rm -f /example/file', []),
+        ('find', 'find "$1" -delete', ['UNGUARDED']),
+    ]
+    for name, body, expected in fixtures:
+        actual = [row[-1] for row in scan(body)]
+        if actual != expected:
+            print('FAIL', name, actual, 'expected', expected)
+            return 1
+    print('PASS', len(fixtures), 'in-memory fixtures')
+    return 0
 
-    Two plants, both ways: the shape must be reported UNGUARDED, and its guarded
-    twin -- same delete, same variable, same line -- must not be. A census that
-    only ever passes is indistinguishable from one that cannot see."""
-    import tempfile, os
-    ok = True
-    with tempfile.TemporaryDirectory(prefix='delete-census-selftest-') as temp:
-        for name, body, want in [('unguarded.sh', PLANT_UNGUARDED, 'UNGUARDED'),
-                                 ('guarded.sh', PLANT_GUARDED, 'GUARDED'),
-                                 ('internal.sh', PLANT_INTERNAL, 'NOT REPORTED'),
-                                 ('cd_then_clean.sh', PLANT_CD, 'UNGUARDED'),
-                                 ('semicolon_assign.sh', PLANT_SEMICOLON, 'UNGUARDED')]:
-            Path(temp, name).write_text(body)
-            hits = [x for x in census(extra=(temp, name), plants_only=True)['rows']
-                    if x['repo'] == 'PLANT']
-            got = hits[0]['status'] if hits else 'NOT REPORTED AT ALL'
-            passed = got.startswith(want)
-            ok = ok and passed
-            print('  [%s] planted %-13s expected %-9s got %s'
-                  % ('ok' if passed else 'FAIL', name, want, got))
-    print('self-test', 'PASS' if ok else 'FAIL')
-    return ok
+
+def main():
+    lessons = Path(__file__).resolve().parents[2]
+    apps = lessons.parent / 'Matt-s-Apps-'
+    if not apps.exists() and (lessons.parent / 'matt-s-apps-').exists():
+        apps = lessons.parent / 'matt-s-apps-'
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--lessons', type=Path, default=lessons)
+    parser.add_argument('--site', type=Path, default=lessons.parent / 'mattroper1977.github.io')
+    parser.add_argument('--apps', type=Path, default=apps)
+    parser.add_argument('--self-test', action='store_true', help='only scan in-memory examples')
+    args = parser.parse_args()
+    if args.self_test:
+        return self_test()
+    print('Manual review only. Case patterns do not prove safety.')
+    complete = True
+    for name, root in [('Lessons', args.lessons), ('Site', args.site), ('Apps', args.apps)]:
+        try:
+            if not census(name, root):
+                complete = False
+        except (OSError, ValueError, subprocess.CalledProcessError) as error:
+            print('Incomplete snapshot', name, error, file=sys.stderr)
+            complete = False
+    return 0 if complete else 2
 
 
 if __name__ == '__main__':
-    if '--self-test' in sys.argv:
-        raise SystemExit(0 if self_test() else 1)
-    r = census()
-    print('UNIVERSE   : %d files tracked at origin/main across three repositories' % r['universe'])
-    print('CONSIDERED : %d (text suffixes only); %d unreadable/binary excluded' % (r['considered'], r['unreadable']))
-    ung = [x for x in r['rows'] if x['status'] == 'UNGUARDED']
-    print('CANDIDATES : %d deleting an externally-supplied path' % len(r['rows']))
-    print('UNGUARDED  : %d\n' % len(ung))
-    for x in sorted(r['rows'], key=lambda x: (x['status'] != 'UNGUARDED', x['repo'], x['path'], x['line'])):
-        print('%-9s %-6s %s:%d  [%s]  %s' % (x['status'].split(' ')[0], x['repo'], x['path'], x['line'], x['verb'], x['origin']))
-        print('           %s' % x['src'])
+    raise SystemExit(main())

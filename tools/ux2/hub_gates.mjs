@@ -25,6 +25,8 @@
  *   motion        under prefers-reduced-motion nothing is left invisible and no
  *                 element carries a running transition
  *   contrast      computed-style contrast ≥4.5:1 on text, cream and dark themes
+ *   moved         a saved or recent lesson follows its page after a rename,
+ *                 and the reader's stored lists are never dropped or rewritten
  *   print         the print medium shows every accordion panel and no controls
  *
  * Red proofs (--red-proof): (1) a family hidden by an injected style → the
@@ -34,6 +36,7 @@
  *   node tools/ux2/hub_gates.mjs --site <site checkout> [--out <dir>] [--red-proof]
  */
 import { createRequire } from 'node:module';
+import { createHash } from 'node:crypto';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -55,6 +58,9 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 const server = http.createServer((req, res) => {
   let u = decodeURIComponent(req.url.split('?')[0]);
   let f = u.startsWith('/Lessons/') ? path.join(ROOT, u.slice(9)) : path.join(SITE, u.replace(/^\//, ''));
+  // K's stamped page loads these existing publication-owned root assets.
+  const publicationAssets = new Set(['shared-navigation.css','shared-navigation.js','shared-footer.css','education-palette.css']);
+  if (!fs.existsSync(f) && u.startsWith('/assets/') && publicationAssets.has(u.slice(8))) f=path.join(SITE,'domain-split',u.slice(8));
   if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
   if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end('nf'); return; }
   if (req.method === 'HEAD') { res.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); res.end(); return; }
@@ -65,10 +71,14 @@ const origin = 'http://127.0.0.1:' + server.address().port;
 
 const results = [];
 const check = (limb, ok, detail) => { results.push({ limb, ok, detail }); console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${String(limb).padEnd(48)} ${detail}`); return ok; };
-const rows = JSON.parse(fs.readFileSync(path.join(ROOT, 'resources.json'), 'utf8'));
+const catalogueRows = JSON.parse(fs.readFileSync(path.join(ROOT, 'resources.json'), 'utf8'));
+const shelves = ['science-shelf.json','humanities-shelf.json'].flatMap(name => JSON.parse(fs.readFileSync(path.join(ROOT,'assets/catalogue',name),'utf8')).lessons);
+const knownPaths = new Set(catalogueRows.map(r => r.file || r.url));
+const rows = [...catalogueRows, ...shelves.filter(r=>!knownPaths.has(r.path)).map(r=>({file:r.path}))];
 const appendix = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/ux2/fixtures/appendix-a-lessons.json'), 'utf8'));
 const retired = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/ux2/fixtures/retired-hrefs.json'), 'utf8'));
-const before = fs.readFileSync(path.join(ROOT, 'tools/ux2/fixtures/hub-hrefs-before-ux2.txt'), 'utf8').split('\n').map(s => s.trim()).filter(s => s && !s.startsWith('#'));
+// Ruling 21 Dec 2026 (d): the pre-UX2 hrefs are kept only as SHA-256 digests of their normalised form.
+const before = fs.readFileSync(path.join(ROOT, 'tools/ux2/fixtures/hub-hrefs-before-ux2.sha256.txt'), 'utf8').split('\n').map(s => s.trim()).filter(s => s && !s.startsWith('#'));
 
 const browser = await chromium.launch();
 async function newPage(opts = {}) {
@@ -137,7 +147,7 @@ for (const slug of subjectSlugs) {
   for (const t of (tabs.length ? tabs : [null])) {
     if (t) { await page.locator(`#seg [role=tab][data-pathway="${t}"]`).click(); await page.waitForTimeout(80); check(`${slug}/${t}: focus after pathway switch`, (await page.evaluate(namedActive)).startsWith('button#tab-'), await page.evaluate(namedActive)); }
     // open every accordion row so every lesson is rendered, then collect
-    for (let i = 0; i < 200; i++) { const tg = page.locator('button[data-toggle][aria-expanded="false"]').first(); if (!(await tg.count())) break; await tg.click(); }
+    for (let i = 0; i < 200; i++) { const tg = page.locator('button[data-toggle][aria-expanded="false"]:visible').first(); if (!(await tg.count())) break; await tg.click(); }
     await collectPage(page);
     check(`${slug}/${t || 'all'}: targets ≥44px (expanded)`, (await page.evaluate(smallTargets)).length === 0, JSON.stringify((await page.evaluate(smallTargets)).slice(0, 4)));
     // B4 planning: a row offers "Planning and evidence" exactly when one of the
@@ -175,7 +185,7 @@ for (const slug of subjectSlugs) {
     const chips = await page.$$eval('#fchips button', bs => bs.map(b => b.dataset.format));
     for (const f of chips) {
       await page.locator(`#fchips button[data-format="${f}"]`).click(); await page.waitForTimeout(60);
-      for (let i = 0; i < 200; i++) { const tg = page.locator('button[data-toggle][aria-expanded="false"]').first(); if (!(await tg.count())) break; await tg.click(); }
+      for (let i = 0; i < 200; i++) { const tg = page.locator('button[data-toggle][aria-expanded="false"]:visible').first(); if (!(await tg.count())) break; await tg.click(); }
       for (let i = 0; i < 50; i++) { const more = page.locator('button[data-more]').first(); if (!(await more.count())) break; await more.click(); }
       const rendered = await page.$$eval('.lrow', els => els.map(e => e.dataset.resourcePath));
       const expected = await page.evaluate(({ fmt, pathway }) => { const H = window.MBM_HUB; const pool = H.state.rows.filter(r => r._card === new URLSearchParams(location.search).get('subject') || H.slugForQuery(new URLSearchParams(location.search).get('subject')) === r._card); const pw = pathway; let rows = pw === 'ALL' ? pool.filter(r => !r._tier) : pool.filter(r => r._tier === pw); if (fmt) rows = rows.filter(r => r._fmt === fmt || (r.files || []).some(x => (x.type === 'pdf' ? 'pdf' : 'packs') === fmt)); return rows.map(r => r._path); }, { fmt: f, pathway: t || 'ALL' });
@@ -188,14 +198,15 @@ for (const slug of subjectSlugs) {
   // one pathway with today's half-term open, so look through every pathway with
   // every accordion row and "Show n more" expanded before concluding there is none
   // (UX2 D3: pack entries can sit in any half-term of any pathway).
-  let packChip = page.locator('button[data-pack]').first();
+  // uh add.1: the first VISIBLE Pack chip; a chip inside a collapsed section counts as none, so the sections get expanded.
+  let packChip = page.locator('button[data-pack]:visible').first();
   if (!(await packChip.count())) {
     const tabs = await page.$$eval('#seg [role="tab"]', ts => ts.map(t => t.dataset.pathway));
     for (const pathway of tabs) {
       await page.locator(`#seg [role="tab"][data-pathway="${pathway}"]`).click(); await page.waitForTimeout(80);
-      for (let i = 0; i < 300; i++) { const t = page.locator('button[data-toggle][aria-expanded="false"]').first(); if (!(await t.count())) break; await t.click(); }
+      for (let i = 0; i < 300; i++) { const t = page.locator('button[data-toggle][aria-expanded="false"]:visible').first(); if (!(await t.count())) break; await t.click(); }
       for (let i = 0; i < 300; i++) { const m = page.locator('button[data-more]').first(); if (!(await m.count())) break; await m.click(); }
-      packChip = page.locator('button[data-pack]').first();
+      packChip = page.locator('button[data-pack]:visible').first();
       if (await packChip.count()) break;
     }
   }
@@ -232,10 +243,14 @@ for (const h of toCheck) {
 check('every rendered href resolves on the mount', unresolved.length === 0, `${toCheck.length} checked${unresolved.length ? '; unresolved ' + JSON.stringify(unresolved.slice(0, 5)) : ''}`);
 const norm = h => { try { const u = new URL(h, 'http://x/Lessons/'); return u.pathname + u.search + u.hash; } catch (_) { return h; } };
 const after = new Set([...allHrefs].map(norm));
-const retiredSet = new Set(retired.retired.map(r => norm(r.href)));
-const lost = before.filter(h => !after.has(norm(h)) && !retiredSet.has(norm(h)));
+// Ruling 21 Dec 2026 (d): hrefs are compared as SHA-256 digests of their normalised form; a retired href whose
+// path held a listed name is itself listed only as that digest.
+const shaOf = s => 'sha256:' + createHash('sha256').update(s, 'utf8').digest('hex');
+const afterDigests = new Set([...after].map(shaOf));
+const retiredSet = new Set(retired.retired.map(r => r.href.startsWith('sha256:') ? r.href : shaOf(norm(r.href))));
+const lost = before.filter(d => !afterDigests.has(d) && !retiredSet.has(d));
 check('old-href census: 0 lost (retired ones listed with reasons)', lost.length === 0, `${before.length} before, ${after.size} after, ${retired.retired.length} retired${lost.length ? '; lost ' + JSON.stringify(lost.slice(0, 6)) : ''}`);
-const retiredStillPresent = retired.retired.filter(r => after.has(norm(r.href)));
+const retiredStillPresent = retired.retired.filter(r => afterDigests.has(r.href.startsWith('sha256:') ? r.href : shaOf(norm(r.href))));
 check('retired list is not stale', retiredStillPresent.length === 0, retiredStillPresent.map(r => r.href).join(', '));
 
 /* ---------- 4. egress ---------- */
@@ -298,13 +313,129 @@ await hub._ctx.close();
 check('planning: the record supplies at least one key', planningKeysSeen > 0, `${planningKeysSeen} keys`);
 check('planning: at least one row renders the link', planningLinksSeen > 0, `${planningLinksSeen} links`);
 
+/* ---------- Part L: independently audited version/week relationships ---------- */
+const launchAudit = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/catalogue/SCIENCE_WEEK_BINDINGS.json'), 'utf8'));
+const versionPairs = launchAudit.launchVersionPairs;
+async function measurePairs(page) {
+  return page.evaluate(pairs => pairs.map(pair => {
+    const groups = [...document.querySelectorAll('[data-lesson-identity]')];
+    const group = groups.find(e => e.dataset.lessonIdentity === pair.canonicalSlotPath);
+    const paths = group ? [...group.querySelectorAll('[data-resource-path]')].map(e => e.dataset.resourcePath) : [];
+    return !!group && paths.includes(pair.canonicalSlotPath) && paths.includes(pair.versionPath) &&
+      groups.filter(e => [...e.querySelectorAll('[data-resource-path]')].some(r => r.dataset.resourcePath === pair.versionPath)).length === 1 &&
+      !!group.querySelector('.lesson-downloads') && !group.querySelector('.lesson-position')?.textContent.includes('Week not specified');
+  }), versionPairs);
+}
+async function loadSequence(page) {
+  await page.goto(`${origin}/Lessons/subject.html?subject=science&pathway=LAUNCH`);
+  await page.waitForFunction(() => /lessons/.test(document.querySelector('#summary')?.textContent || ''));
+}
+const sequencePage = await newPage();
+await loadSequence(sequencePage);
+const sequence = await measurePairs(sequencePage);
+check('Part L: every audited LAUNCH pair shares one lesson, a week and downloads', sequence.length > 0 && sequence.every(Boolean), `${sequence.filter(Boolean).length}/${versionPairs.length}`);
+await sequencePage._ctx.close();
+if (RED) {
+  for (const defect of ['version', 'week']) {
+    const badPage = await newPage();
+    await badPage.route('**/assets/catalogue/lesson-order.json', route => {
+      const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/catalogue/lesson-order.json'), 'utf8'));
+      const pair = versionPairs[0];
+      if (defect === 'version') data.entries[pair.versionPath].canonical = pair.versionPath;
+      else data.entries[pair.canonicalSlotPath].weeks = [];
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(data) });
+    });
+    await loadSequence(badPage);
+    const measured = await measurePairs(badPage);
+    check(`RED PROOF: a removed ${defect} relationship is detected`, measured.some(v => !v), JSON.stringify(measured));
+    await badPage._ctx.close();
+  }
+}
+
+/* ---------- Part K: every real companion page and native print ---------- */
+if (fs.existsSync(path.join(ROOT, 'pack.html'))) {
+  const { spawn } = await import('node:child_process');
+  const code = await new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [path.join(ROOT, 'tools/sw2/check_pack_page.cjs'), '--base', origin, '--output', path.join(OUT, 'pack-page')], {stdio:'inherit'});
+    child.on('error', reject); child.on('exit', resolve);
+  });
+  check('Part K: every companion page, file, theme and print', code === 0, 'independent record-driven browser contract');
+}
+
+/* ---------- EDU-D2: mapped titles, references and discovery ---------- */
+{
+  const titlesPage = await newPage();
+  const detail = await require('../catalogue/check_display_titles_browser.cjs').verify({page:titlesPage,origin,root:ROOT,out:path.join(OUT,'display-titles')});
+  check('EDU-D2: readable titles retain references, routes and filters',true,JSON.stringify(detail));
+  await titlesPage._ctx.close();
+}
+
+/* ---------- 6c. saved and recent lessons follow a page that moved ---------- */
+{
+  // The old addresses are read from the rename map at run time and never written here.
+  const pairs = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/catalogue/M1_RENAME_MAP.json'), 'utf8')).pairs;
+  const listed = Object.entries(pairs).filter(([was, now]) => knownPaths.has(now) && !knownPaths.has(was));
+  const [first, last] = [listed[0], listed[listed.length - 1]];
+  const still = catalogueRows.find(r => r.file && ![first[1], last[1]].includes(r.file)).file;
+  const unknown = 'Not_A_Lesson/Never_Listed.html';
+  const stored = { saved: [first[0], unknown, last[0], last[1], still], recent: [last[0], last[1], first[0]] };
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const open = async (seed, before) => {
+    const page = await newPage();
+    await page.addInitScript(lists => { for (const k of ['saved', 'recent']) if (!sessionStorage.getItem('seeded.' + k)) { localStorage.setItem(`mbm.lesson.${k}.v1`, JSON.stringify(lists[k])); sessionStorage.setItem('seeded.' + k, '1'); } }, seed);
+    if (before) await before(page);
+    await page.goto(`${origin}/Lessons/`, { waitUntil: 'load' });
+    await page.waitForFunction(() => /resources/.test(document.querySelector('#count')?.textContent || ''), null, { timeout: 15000 });
+    page.lists = () => page.evaluate(() => ({ saved: window.MBM_HUB.state.saved, recent: window.MBM_HUB.state.recent, count: window.MBM_HUB.savedCount(), stored: ['saved', 'recent'].map(k => JSON.parse(localStorage.getItem(`mbm.lesson.${k}.v1`))) }));
+    page.asked = () => page._log.requests.some(u => u.includes('/moved-lessons.json'));
+    return page;
+  };
+  let derived = ''; try { derived = require('node:child_process').execFileSync('python3', ['-B', path.join(ROOT, 'tools/catalogue/build_moved_lessons.py'), '--check'], { encoding: 'utf8' }).trim(); } catch (e) { derived = String(e.stderr || e).trim().slice(-160); }
+  check('moved lessons: the list equals the rename map', derived.startsWith('[PASS]'), derived);
+  let page = await open(stored), got = await page.lists();
+  check('moved lessons: a saved lesson follows its page', same(got.saved, [first[1], unknown, last[1], still]), `${got.saved.length} kept of ${stored.saved.length}, in order, one copy each, unknown address kept`);
+  check('moved lessons: a recent lesson follows its page', same(got.recent, [last[1], first[1]]), `${got.recent.length} of ${stored.recent.length}`);
+  check('moved lessons: the stored lists are not rewritten on load', same(got.stored, [stored.saved, stored.recent]), '');
+  check('moved lessons: the Saved count is right', got.count === 3, `${got.count}`);
+  await page.locator('#view-saved').click(); await page.waitForTimeout(300);
+  const shown = await page.$$eval('button[data-save][aria-pressed="true"]', bs => [...new Set(bs.map(b => b.dataset.save))]);
+  check('moved lessons: the Saved view shows them', [first[1], last[1], still].every(f => shown.includes(f)), `${shown.length} shown`);
+  await page.locator(`button[data-save=${JSON.stringify(still)}]`).first().click();
+  got = await page.lists();
+  check('moved lessons: the next choice keeps the rest', same(got.stored[0], [first[1], unknown, last[1]]), `${got.stored[0].length} stored`);
+  check('moved lessons: 0 page errors', page._log.errors.length === 0, page._log.errors.slice(0, 2).join(' | '));
+  await page._ctx.close();
+  page = await open(stored, p => p.route('**/moved-lessons.json', r => r.abort())); got = await page.lists();
+  check('moved lessons: no list, nothing changes', page.asked() && same([got.saved, got.recent], [stored.saved, stored.recent]) && same(got.stored, [stored.saved, stored.recent]), '');
+  await page._ctx.close();
+  // Leave the lookup unanswered. The hub must become usable with the original lists.
+  page = await open(stored, p => p.route('**/moved-lessons.json', () => {})); got = await page.lists();
+  check('moved lessons: a stalled list does not block the hub', page.asked() && got.count === 2 && same([got.saved, got.recent], [stored.saved, stored.recent]) && same(got.stored, [stored.saved, stored.recent]), '');
+  await page._ctx.close();
+  page = await open(stored, p => p.addInitScript(() => Object.defineProperty(window.crypto, 'subtle', { value: undefined }))); got = await page.lists();
+  check('moved lessons: no digest service, nothing changes', same([got.saved, got.recent], [stored.saved, stored.recent]) && same(got.stored, [stored.saved, stored.recent]), '');
+  await page._ctx.close();
+  const other = [...knownPaths].filter(f => f && f !== still && f !== first[1]).slice(0, 499);
+  const many = [still, ...other, first[0], unknown];
+  page = await open({ saved: many, recent: [] }); got = await page.lists();
+  check('moved lessons: stars past 500 are read without writing', got.count === 501 && same(got.saved, [still, ...other, first[1], unknown]) && same(got.stored, [many, []]), `${got.saved.length} kept`);
+  await page.locator('#view-saved').click();
+  await page.locator(`button[data-save=${JSON.stringify(still)}]`).first().click();
+  got = await page.lists();
+  check('moved lessons: removing a star keeps every other path', same(got.stored, [[...other, first[1], unknown], []]), `${got.stored[0].length} stored`);
+  await page._ctx.close();
+  page = await open({ saved: [still], recent: [still] });
+  check('moved lessons: the list is not fetched when it is not needed', !page.asked(), '');
+  await page._ctx.close();
+}
+
 /* ---------- 7. red proofs ---------- */
 if (RED) {
   const page = await newPage();
   await page.addInitScript(() => { document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = '.acc:first-of-type{display:none!important}'; document.head.appendChild(s); }); });
   await page.goto(`${origin}/Lessons/subject.html?subject=${encodeURIComponent(subjectSlugs[0])}`, { waitUntil: 'load' });
   await page.waitForFunction(() => /lessons/.test(document.querySelector('#summary')?.textContent || ''), null, { timeout: 15000 });
-  for (let i = 0; i < 200; i++) { const tg = page.locator('button[data-toggle][aria-expanded="false"]').first(); if (!(await tg.count())) break; await tg.click(); }
+  for (let i = 0; i < 200; i++) { const tg = page.locator('button[data-toggle][aria-expanded="false"]:visible').first(); if (!(await tg.count())) break; await tg.click(); }
   const visiblePaths = await page.$$eval('[data-resource-path]', els => els.filter(e => e.getBoundingClientRect().height > 0).map(e => e.dataset.resourcePath));
   const expectedPaths = await page.evaluate(() => { const H = window.MBM_HUB; const slug = H.slugForQuery(new URLSearchParams(location.search).get('subject')); return H.state.rows.filter(r => r._card === slug && (r._tier === H.pathwaysPresent(H.state.rows.filter(x => x._card === slug))[0])).length; });
   check('RED PROOF: a hidden family drops the reachability count', visiblePaths.length < expectedPaths, `${visiblePaths.length} < ${expectedPaths}`);

@@ -21,9 +21,9 @@ from urllib.parse import unquote, urlsplit
 TOKEN = "_OUTSTANDING_V3_TEST"
 EXPECTED_SUPPORT = {
     "GROW_Estate_v3/Art_Teesside/GROW_ART_SAME_DAY_EVIDENCE_WINDOW.html": 8,
-    "GROW_Estate_v3/GROW_ASDAN/GROW_ASDAN_SAME_DAY_EVIDENCE_WINDOW.html": 18,
+    "GROW_Estate_v3/GROW_Life_Skills/GROW_SAME_DAY_EVIDENCE_WINDOW.html": 18,
     "LAUNCH_Estate_v3/Art_Teesside/LAUNCH_ART_SAME_DAY_EVIDENCE_WINDOW.html": 8,
-    "LAUNCH_Estate_v3/LAUNCH_ASDAN/LAUNCH_ASDAN_EVIDENCE_WINDOW.html": 30,
+    "LAUNCH_Estate_v3/LAUNCH_Life_Skills/LAUNCH_EVIDENCE_WINDOW.html": 30,
 }
 EXPECTED_REPOSITORY_ROOT_PROVENANCE = 30
 QUOTED_HTML = re.compile(r"[\"']([^\"']+\.html(?:#[^\"']*)?)[\"']", re.I)

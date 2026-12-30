@@ -8,6 +8,17 @@ import zipfile
 from build_download_pack import build, digest, lesson_label, portal
 
 
+def current_path(moves, path):
+    """Today's path of a file, followed through every move. A map that leads back to a path already seen is refused."""
+    seen = {path}
+    while path in moves:
+        path = moves[path]
+        if path in seen:
+            raise ValueError('rename map loops at: ' + path)
+        seen.add(path)
+    return path
+
+
 def controls():
     results = []
     with tempfile.TemporaryDirectory() as tmp:
@@ -95,6 +106,38 @@ def controls():
         put("subject/lessons/start.html", '<script id="grow-hud-loader">(function(){function add(src,onfail){var s=document.createElement("script");s.src=src;if(onfail)s.onerror=onfail;document.body.appendChild(s);}add("/hud.js",function(){add("hud.js");});})();</script>')
         c = build(repo, definition())
         assert_control("real-grow-helper-loader-detected", c['status'] == 'REFUSED' and len([e for e in c['dependencies'] if e['kind'] == 'grow-hud-loader']) == 2)
+    # Keep every historically repaired route under real navigation coverage,
+    # even where an approved lesson has replaced its old Guidance panel.
+    from prepare_pack_browser import guidance_kind, validate_guidance_census, SUGAR_GUIDANCE
+    from lxml import html
+    source_root=Path(__file__).resolve().parents[2]
+    census=json.loads((source_root/'_sownb/vb/evidence/download_packs/guidance_source_repair.json').read_text())
+    moves=json.loads((source_root/'tools/catalogue/M1_RENAME_MAP.json').read_text())['pairs']; identities=[current_path(moves,row['file']) for row in census['rows']]  # the census is a historical record: read it through the M1 rename map (ruling we-2)
+    assert current_path({'a':'b','b':'c'},'a')=='c' and current_path({'a':'b'},'z')=='z'
+    results.append({'id':'twice-moved-path-followed-to-the-end','pass':True})
+    for name,planted in [('self-move-loop-refused',{'a':'a'}),('two-step-move-loop-refused',{'a':'b','b':'a'}),('later-move-loop-refused',{'a':'b','b':'c','c':'b'})]:
+        try:current_path(planted,'a')
+        except ValueError:results.append({'id':name,'pass':True})
+        else:raise AssertionError(name)
+    validate_guidance_census(identities)
+    results.append({'id':'all-original-guidance-identities-retained','pass':True})
+    for name,changed in [
+        ('missing-guidance-route-refused',identities[:-1]),
+        ('same-count-wrong-guidance-route-refused',identities[:-1]+['Science/unreviewed.html']),
+        ('duplicate-guidance-route-refused',identities[:-1]+[identities[0]]),
+    ]:
+        try:validate_guidance_census(changed)
+        except ValueError:results.append({'id':name,'pass':True})
+        else:raise AssertionError(name)
+    candidate=(source_root/SUGAR_GUIDANCE).read_bytes()
+    assert guidance_kind(SUGAR_GUIDANCE,candidate)=='classic-dialog'
+    results.append({'id':'sugar-replacement-remains-in-guidance-census','pass':True})
+    for selector in ['//button[@data-action="ta"]','//button[@id="next-slide"]','//button[@id="previous-slide"]','//dialog[@id="ta-dialog"]//button[@data-action="close"]']:
+        page=html.fromstring(candidate)
+        node=page.xpath(selector)[0];node.getparent().remove(node)
+        try:guidance_kind(SUGAR_GUIDANCE,html.tostring(page))
+        except ValueError:results.append({'id':'missing-sugar-control-refused:'+selector,'pass':True})
+        else:raise AssertionError('Missing Sugar control accepted: '+selector)
     return results
 
 

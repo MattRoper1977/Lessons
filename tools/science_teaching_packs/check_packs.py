@@ -8,7 +8,20 @@ import zipfile
 from lxml import html
 
 ROOT = Path(__file__).resolve().parents[2]
-PACK_REL = 'Science_Teesside/Teaching_Packs'
+PACK_REL = 'Science/Teaching_Packs'
+
+# Staff names are matched by keyed word (tools/download_metadata/staff_name_keys.txt,
+# the hidden-names gate's own list), so no name is spelled in this file.
+import sys as _sys
+_sys.path.insert(0, str(ROOT / 'tools'))
+from check_download_metadata import load_staff_keys, staff_hits  # noqa: E402
+_STAFF_KEYS = []
+
+
+def staff_named(text):
+    if not _STAFF_KEYS:
+        _STAFF_KEYS.append(load_staff_keys())
+    return staff_hits(text, _STAFF_KEYS[0]) > 0
 
 
 def digest(path):
@@ -18,10 +31,18 @@ def digest(path):
 def check(root=ROOT):
     packs = root / PACK_REL
     bindings = json.loads((root / 'assets/catalogue/science-download-bindings.json').read_text())
+    # Native-pack source records describe the bytes used at authoring time.
+    # Current classroom editions have their own reviewed, full-byte identities;
+    # use those without rewriting the pack's historical source provenance.
+    reviewed = json.loads((root / 'tools/easter/SCIENCE_ORIGINAL_TARGETS.json').read_text())
+    assert reviewed['schema'] == 'original-science-browser-targets-v1'
+    current_sources = {row['path']: row['expectedPatchedSha256'] for row in reviewed['targets']}
+    assert len(current_sources) == len(reviewed['targets']), 'Duplicate classroom source expectation'
+    assert set(current_sources) == set(bindings), 'Classroom source coverage drift'
     page = html.fromstring((packs / 'index.html').read_text())
     ids = page.xpath('//@id')
     assert len(ids) == len(set(ids)), 'Duplicate download anchor'
-    assert 'David' not in page.text_content(), 'Public pack naming must be generic'
+    assert not staff_named(page.text_content()), 'Public pack naming must be generic'
     files_seen = set()
     deck_count = archive_count = 0
     for pathway in ('BUILD', 'GROW', 'LAUNCH'):
@@ -34,7 +55,7 @@ def check(root=ROOT):
         for lesson in source['lessons']:
             assert lesson['durationMinutes'] == 40
             original = root / lesson['source']['repoPath']
-            assert digest(original) == lesson['source']['sha256'], 'Classroom source drift: ' + str(original)
+            assert digest(original) == current_sources[lesson['source']['repoPath']], 'Classroom source drift: ' + str(original)
             assert bindings[lesson['source']['repoPath']].split('#')[1] in ids
             assert any(f['format'] == 'PPTX' and f['role'] == 'Teaching slides' for f in lesson['files'])
             assert any(f['format'] == 'DOCX' and f['role'] == 'Pupil materials' for f in lesson['files'])
@@ -49,7 +70,7 @@ def check(root=ROOT):
                     with zipfile.ZipFile(path) as z:
                         assert z.testzip() is None
                         text = ''.join(z.read(n).decode('utf-8') for n in z.namelist() if n.endswith('.xml'))
-                        assert 'David' not in text, 'Personal naming in public document: ' + str(path)
+                        assert not staff_named(text), 'Personal naming in public document: ' + str(path)
                         if path.suffix == '.pptx':
                             assert '<a:t>' in text, 'PowerPoint has no editable text'
                     if path.suffix == '.pptx' and path not in files_seen: deck_count += 1
@@ -61,7 +82,12 @@ def check(root=ROOT):
         per_week = 3 if pathway == 'LAUNCH' else 2
         assert sorted(len(a['lessonIds']) for a in standard) == [1]*len(expected) + [per_week]*5 + [len(expected)]
         formats = [a for a in archives if a.get('kind') == 'format']
-        assert {a['format'] for a in formats} == {'PDF', 'PPTX', 'DOCX'}
+        # Ruling um (um-3, um add.1 reading (ii)): a pathway's three format collections are removed where its
+        # complete unit ZIP holds every member (the member check below proves it), so a pathway carries all
+        # three or none.
+        assert {a['format'] for a in formats} in ({'PDF', 'PPTX', 'DOCX'}, set())
+        if not formats:
+            assert any(len(a['lessonIds']) == len(expected) for a in standard), 'Format collections removed without a complete unit ZIP'
         for archive in archives:
             path = directory / archive['file']
             assert path.stat().st_size == archive['bytes'] and digest(path) == archive['sha256']
@@ -73,11 +99,18 @@ def check(root=ROOT):
             assert required <= set(archive['members'].values()), 'Incomplete companion resources: ' + str(path)
             with zipfile.ZipFile(path) as z:
                 assert z.testzip() is None
+                if archive.get('kind') != 'format':
+                    manifests = [name for name in z.namelist() if Path(name).name == 'SOURCE_MANIFEST.json']
+                    assert len(manifests) == 1, 'Missing or duplicate archived source provenance: ' + str(path)
+                    archived_lessons = json.loads(z.read(manifests[0]))['lessons']
+                    archived_sources = {row['id']: row['source'] for row in archived_lessons}
+                    assert len(archived_sources) == len(archived_lessons), 'Duplicate archived source lesson'
+                    assert archived_sources == {row['id']: row['source'] for row in included}, 'Pack source provenance drift: ' + str(path)
                 for name, relative in archive['members'].items():
                     assert z.read(name) == (directory / relative).read_bytes(), 'Stale ZIP member: ' + name
                 if archive.get('kind') == 'format':
                     assert all(Path(n).suffix[1:].upper() == archive['format'] for n in z.namelist())
-                assert not any('David' in n or Path(n).is_absolute() or '..' in Path(n).parts for n in z.namelist())
+                assert not any(staff_named(n) or Path(n).is_absolute() or '..' in Path(n).parts for n in z.namelist())
             assert page.xpath('//a[@href=$href]', href=pathway + '/' + archive['file'])
             archive_count += 1
         for item in source.get('packFiles', []):

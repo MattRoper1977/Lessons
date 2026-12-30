@@ -1,6 +1,31 @@
 """Build additive catalogue metadata from current lesson content and SoW evidence.
 
 No filename week inference, resource-row edits, route moves or timing assertions.
+
+MERGED ARTEFACT HAZARD — READ BEFORE RUNNING THIS
+TERM_AND_STYLE_EVIDENCE.json is NOT written by this tool alone. Other tools --
+the UX2 companion-pack tools, the admit_* tools -- write rows into it that this
+tool cannot produce. Every .pptx row is one of those: classify() returns its bare
+stub for anything that is not an existing .html file, so a plain re-run used to
+replace 118 enriched companion-pack rows with {term:'any', style:'reference'} and
+drop their term, batch, sha256 and title. Measured on 2026-09-18 at 3e2dcbd2: a
+NO-OP rebuild silently degraded 125 entries. Nothing in the file said so, and no
+gate caught it, because the pins move with the file.
+
+So this tool now MERGES rather than replaces, under two rules:
+
+  1. Where the builder returns its bare stub for a path it CANNOT read as an
+     .html file, the row already on disk is kept verbatim. That is the merged
+     row, and it is not this tool's to author.
+  2. Where the builder CAN read the file and still returns a stub although the
+     record held more, that is a regression in this tool's own reading, not a
+     merged row. It REFUSES to write rather than publish the degradation.
+
+The proof of (1) is a no-op rebuild leaving every .pptx row intact; the proof of
+(2) is that the refusal fires. tools/catalogue/test_build_catalogue_merge.py
+red-proves both, and also proves the guard is load-bearing by removing it. An
+.html row whose style or title is re-derived differently is NOT this hazard --
+that is the tool doing its job, and it still happens.
 """
 from pathlib import Path
 from lxml import html
@@ -24,6 +49,14 @@ STYLE={'recommended':'Recommended · current chassis','current':'Current classro
 # value 'alternative'; the existing lesson keeps its own standing. Editorial data
 # only (SHELF_SELECTION.json); no timing, completion or coverage claim.
 ALTERNATIVE=set(SELECTION.get('alternative',[]))
+# HUB1 R1 (2026-09-23): a taught-from Do deck whose bytes do not yet earn 'full-lundy' is
+# 'current' (Current classroom series) by editorial selection, never 'earlier'. It sits BELOW
+# the bytes-derived full-lundy branch, so a transplant that lands the Lundy furniture wins.
+CURRENT_SERIES=set(SELECTION.get('currentSeries',[]))
+# su-5 (2026-10-18): a lesson the ruling side retires to Earlier collections by editorial
+# selection. It sits with the other editorial decisions, ABOVE the chassis rule, because the
+# retired deck still carries the current chassis: its bytes alone would say 'current'.
+EARLIER=set(SELECTION.get('earlier',[]))
 RECOMMENDED_BATCHES=SELECTION.get('recommendedBatches',{})
 MANIFESTS={}
 for mf in sorted(ROOT.rglob('manifest*.json')):
@@ -33,8 +66,10 @@ for mf in sorted(ROOT.rglob('manifest*.json')):
  rows=data if isinstance(data,list) else data.get('lessons',data.get('sequence',[])) if isinstance(data,dict) else []
  for item in rows:
   if not isinstance(item,dict) or not isinstance(item.get('file'),str):continue
-  candidate=mf.parent/item['file']
-  if candidate.is_file():MANIFESTS.setdefault(str(candidate.relative_to(ROOT)),[]).append((str(mf.relative_to(ROOT)),item))
+  # A2-LIST (8 Nov 2026): a catalogue-side manifest (tools/catalogue/manifest_*.json) may name a
+  # page outside its own folder, so the member path is resolved before it is keyed.
+  candidate=(mf.parent/item['file']).resolve()
+  if candidate.is_file():MANIFESTS.setdefault(str(candidate.relative_to(ROOT.resolve())),[]).append((str(mf.relative_to(ROOT)),item))
 CACHE={}
 
 def norm(s):return re.sub(r'\s+',' ',s).strip()
@@ -106,6 +141,17 @@ def classify(path,row=None):
   if not terms and result['term']!='flexible':
    terms=term_codes(title_slide or own_title)
    if terms:result['evidence'].append({'method':'own title slide declaration','source':path,'quote':title_slide[:1200] or own_title})
+  # A2-LIST (8 Nov 2026): a deck whose first slide carries no term may still declare it
+  # verbatim in its own brandline or printed book header ("Humanities · GROW · Autumn 2 ·
+  # Week 01 · HUM-GROW-A2-W01"). Read the first such node, exactly as the deck prints it;
+  # never a filename or folder.
+  if not terms and result['term']!='flexible':
+   for cls in ('brandline','p16-book-header'):
+    nodes=doc.xpath('//*[contains(concat(" ",normalize-space(@class)," ")," '+cls+' ")]')
+    if not nodes:continue
+    header=norm(' '.join(nodes[0].itertext()))
+    if term_codes(header):
+     terms=term_codes(header);result['evidence'].append({'method':'own book header declaration','source':path,'quote':header[:400]});break
   # Re-prove a census binding against the current content or unchanged bytes.
   if not terms and path in EXISTING:
    refs=EXISTING[path].get('contentCellReferences',[])
@@ -151,8 +197,12 @@ def classify(path,row=None):
   result['style']='recommended';result['batch']=RECOMMENDED_BATCHES.get(path,'LAUNCH W3–W7 · integrated teaching pack')
  elif path in ALTERNATIVE:
   result['style']='alternative';result['batch']='Alternative version'
+ elif path in EARLIER:
+  result['style']='earlier';result['batch']='Earlier retained versions'
  elif len(loops)>=4:
   result['style']='full-lundy';result['batch']='Full Lundy Loop · repeated prompts'
+ elif path in CURRENT_SERIES:
+  result['style']='current';result['batch']='Current classroom series'
  elif config.get('artsAward'):
   result['style']='award';result['batch']='Arts Award · '+str(config.get('artsAward',{}).get('level','sequence') if isinstance(config.get('artsAward'),dict) else config['artsAward'])
  elif 'sci-lesson-payload' in raw or config.get('chassis')=='classic-v2' or 'data-main-session-plan' in raw:
@@ -178,6 +228,26 @@ for selected in HUM:
  m.setdefault('title',selected['title']);m.setdefault('batch','Tools and reference')
  humanities.append({'path':path,'resourceType':selected['type'],**m})
  entries.setdefault(path,m)
+# MERGED ARTEFACT GUARD. See the module header. Rows this tool cannot author
+# are kept; a degradation it CAN author is refused rather than written.
+PROOF_PATH=PROOF/'TERM_AND_STYLE_EVIDENCE.json'
+prior_entries=json.loads(PROOF_PATH.read_text())['entries'] if PROOF_PATH.is_file() else {}
+def is_stub(entry):
+ return (entry.get('term')=='any' and not entry.get('terms')
+  and entry.get('style')=='reference' and not entry.get('evidence'))
+def readable_here(path):
+ candidate=ROOT/path
+ return candidate.is_file() and candidate.suffix.lower()=='.html'
+preserved=[];regressed=[];dropped=sorted(set(prior_entries)-set(entries))
+for path,prior in prior_entries.items():
+ current=entries.get(path)
+ if current is None or is_stub(prior) or not is_stub(current):continue
+ if readable_here(path):regressed.append(path)
+ else:preserved.append(path);entries[path]=prior
+assert not regressed,('build_catalogue.py read these files and produced less than the '
+ 'record already holds; that is a regression in this tool, not a merged row: '+', '.join(sorted(regressed)))
+print('Merged rows preserved:',len(preserved),'| prior rows no longer present:',len(dropped))
+
 proof={'schema':'catalogue-evidence-v1','basis':'Explicit current lesson/SoW evidence. Flexible sequences are not assigned calendar weeks. Recommended is an editorial selection, not a claim of universal curriculum coverage.','entries':entries}
 (PROOF/'TERM_AND_STYLE_EVIDENCE.json').write_text(json.dumps(proof,ensure_ascii=False,indent=2)+'\n')
 public={'schema':1,'terms':TERM,'styles':STYLE,'entries':{p:{k:v for k,v in m.items() if k not in ('evidence','sha256','title','pathway')} for p,m in entries.items()}}

@@ -11,7 +11,7 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const origin = new URL(process.env.MBM_EDUCATION_ORIGIN || 'http://127.0.0.1:4173').origin;
 const out = path.resolve(process.env.MBM_NAVIGATION_OUTPUT || 'audit-output/education-navigation');
-const SURFACE = '/Lessons/Art_Teesside/Build/BUILD_ART_A2_W1_Surface_Hunt.html';
+const SURFACE = '/Lessons/Art/Build/BUILD_ART_A2_W1_Surface_Hunt.html';
 const RETURN_KEY = 'mbm.lesson.return.v1';
 const SAVE_KEY = 'mbm.lesson.saved.v1';
 const viewports = [
@@ -226,7 +226,7 @@ async function hubTests(browser) {
     return { returnedTo: page.url() };
   });
   await checkCase('science-shelf-preserves-term-week-and-version-context', page, async () => {
-    const route = '/Lessons/Science_Teesside/index.html?pathway=LAUNCH&term=Aut1&week=3&style=recommended';
+    const route = '/Lessons/Science/index.html?pathway=LAUNCH&term=Aut1&week=3&style=recommended';
     const response = await page.goto(targetURL(route), { waitUntil: 'domcontentloaded' });
     assert(response?.ok());
     await page.waitForFunction(() => window.__mbmLessonNavigation === true);
@@ -413,10 +413,10 @@ async function storageAndUntrustedContextTests(browser) {
   await checkCase('storage-denied-still-browses-and-does-not-falsely-save', blocked.page, async () => {
     // The hub's ?subject= means an exact record subject, as it did before UX2 - the
     // Part D3 catalogue restored that after Part A had briefly widened it to the
-    // subject card. This lesson's record subject is "Art · Teesside Studio Suite",
+    // subject card. This lesson's record subject is "Art",
     // so the card query uses that rather than the card's name, which never matched
     // this row and now correctly does not.
-    await goto(blocked.page, '/Lessons/?subject=' + encodeURIComponent('Art · Teesside Studio Suite') + '&q=Surface%20Hunt', true);
+    await goto(blocked.page, '/Lessons/?subject=' + encodeURIComponent('Art') + '&q=Surface%20Hunt', true);
     await blocked.page.locator('#cards button[data-save]').first().click();
     assert.match(await blocked.page.locator('#lesson-save-status').innerText(), /cannot save/);
     assert.equal(await blocked.page.locator('[data-saved-count]').first().innerText(), '0');

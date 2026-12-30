@@ -1,0 +1,1362 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Lesson resource">
+<meta name="creator" content="Lesson resource">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>The Frostline Express — Plan our festive café · Made by Matt</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #171411;
+  --panel: #221d18;
+  --card: #2e2720;
+  --ink: #f7f3eb;
+  --soft: #d7cdc0;
+  --line: #57493c;
+  --gold: #f3b562;
+  --accent: #7ed6a7;
+  --warn: #f18f82;
+  --canvasBg: #110e0c;
+  --subPanel: #1c1713;
+  --inputBg: #120f0c;
+  --btnHover: #3d332a;
+  --btnBorder: #6b5a4b;
+  --activeInk: #14110e;
+  --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --body: 1rem;
+  --small: 1rem;
+  --pad: clamp(14px, 1.6vw, 26px);
+  font-family: Arial, "Liberation Sans", sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+html { font-size: 16px; }
+* { box-sizing: border-box; }
+html, body { max-width: 100%; overflow-x: hidden; }
+body {
+  margin: 0;
+  min-width: 0;
+  font-size: var(--body);
+  line-height: 1.32;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: Arial, "Liberation Sans", sans-serif;
+}
+button, textarea, input, select { font: inherit; font-size: 1rem; color: var(--ink); max-width: 100%; }
+button, summary { touch-action: manipulation; }
+button {
+  color: var(--ink);
+  border: 1px solid var(--btnBorder);
+  border-radius: 8px;
+  min-height: 36px;
+  padding: 0.30em 0.70em;
+  background: var(--card);
+  font-weight: 700;
+  line-height: 1.18;
+  cursor: pointer;
+}
+button:hover:not(:disabled) { background: var(--btnHover); border-color: var(--accent); }
+button:disabled { opacity: 0.45; cursor: default; }
+button[aria-pressed="true"] {
+  background: var(--gold);
+  color: var(--activeInk);
+  border-color: var(--ink);
+}
+button.main {
+  background: var(--accent);
+  color: var(--activeInk);
+  border-color: var(--accent);
+  font-weight: 800;
+}
+button.main:hover:not(:disabled) { filter: brightness(1.08); border-color: var(--ink); }
+button.ghost { background: transparent; border-color: var(--btnBorder); color: var(--ink); }
+button.big-choice { min-height: 40px; text-align: left; flex: 1 1 160px; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+#stageMain:focus { outline: none; }
+[hidden] { display: none !important; }
+
+.shell {
+  min-height: 100vh;
+  height: 100vh;
+  max-width: 1920px;
+  margin: 0 auto;
+  padding: 0 var(--pad) 10px;
+  display: flex;
+  flex-direction: column;
+}
+body.staff-mode .shell { height: auto; min-height: 100vh; }
+
+.mast {
+  min-height: 54px;
+  padding: 6px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: nowrap;
+  border-bottom: 1px solid var(--line);
+  flex: 0 0 auto;
+}
+.brand-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-wrap img.brand {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  object-fit: cover;
+  border: 1px solid var(--gold);
+}
+.brand-text { min-width: 0; }
+.brand-text strong { display: block; font-size: 1rem; letter-spacing: -0.015em; color: var(--ink); line-height: 1.15; }
+.brand-text small { display: block; font-size: 1rem; color: var(--soft); font-weight: 600; line-height: 1.15; }
+
+.tools { display: flex; gap: 6px; flex-wrap: nowrap; justify-content: flex-end; align-items: center; flex: 0 0 auto; }
+.tools-lbl { font-size: 1rem; color: var(--soft); font-weight: 700; white-space: nowrap; }
+.tools button { font-size: 1rem; min-height: 34px; padding: 0.25em 0.62em; white-space: nowrap; }
+
+main.stage-main {
+  flex: 1 1 0;
+  min-height: 0;
+  padding: 7px 0 2px;
+  display: flex;
+  flex-direction: column;
+}
+.screen {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.phasebar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: nowrap;
+  font-family: var(--mono);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--soft);
+  margin-bottom: 6px;
+  flex: 0 0 auto;
+}
+.phasebar .phase-name { color: var(--gold); text-transform: uppercase; }
+.phasebar .phase-time { border-left: 1px solid var(--line); padding-left: 10px; }
+.tpv-badge {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-family: Arial, "Liberation Sans", sans-serif;
+  font-size: 1rem;
+  color: var(--accent);
+  background: var(--subPanel);
+}
+
+.workspace {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: clamp(14px, 1.6vw, 26px);
+}
+.stage {
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--panel);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24);
+  display: flex;
+  flex-direction: column;
+}
+.stage-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 1rem;
+  color: var(--soft);
+  flex: 0 0 auto;
+}
+.stage-top span:first-child { color: var(--gold); font-weight: 700; }
+.stage-canvas {
+  position: relative;
+  background: var(--canvasBg);
+  flex: 1 1 auto;
+  min-height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+}
+.stage-canvas svg.lesson-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: 295px;
+}
+.stage-canvas.compact svg.lesson-svg { max-height: 225px; }
+.stage-canvas.arrival-tight svg.lesson-svg { max-height: 175px; }
+.stage-canvas.ind-tight svg.lesson-svg { max-height: 170px; }
+
+.caprow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-top: 1px solid var(--line);
+  background: var(--subPanel);
+  font-size: 1rem;
+  color: var(--soft);
+  flex: 0 0 auto;
+}
+.glyph { min-width: 20px; text-align: center; font-weight: 800; color: var(--gold); }
+.stage-controls {
+  padding: 7px 11px;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.activity {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.hot {
+  font-family: var(--mono);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+h2, h3, p { margin: 0; }
+.activity h2 { font-size: 1.28rem; font-weight: 700; line-height: 1.15; letter-spacing: -0.015em; color: var(--ink); }
+.sub { color: var(--soft); }
+.acts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+.box, .choicebox, .trapbox {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 7px 10px;
+  background: var(--panel);
+  font-size: 1rem;
+}
+.choicebox { border-left: 4px solid var(--accent); }
+.trapbox { border-left: 4px solid var(--warn); background: var(--subPanel); }
+.choicebox strong { color: var(--accent); }
+.trapbox strong { color: var(--warn); }
+
+.chunk-box {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 7px 10px;
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.chunk-box.start-here { border-left: 4px solid var(--accent); }
+.chunk-tag { font-weight: 700; color: var(--gold); font-size: 1rem; }
+.chunk-controls { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+.write-over {
+  border: 2px dashed var(--gold);
+  border-radius: 8px;
+  padding: 9px 12px;
+  background: var(--subPanel);
+  font-size: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-height: 255px;
+}
+.write-over strong { color: var(--gold); }
+.write-over .wo-lines { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; padding-top: 4px; }
+.write-over .wo-rule { display: block; border-bottom: 1.5px dashed var(--line); min-height: 26px; width: 100%; }
+
+.book-frame {
+  border: 1px solid var(--gold);
+  border-left: 4px solid var(--gold);
+  border-radius: 9px;
+  padding: 7px 11px;
+  background: var(--subPanel);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.bf-header {
+  font-family: var(--mono);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--gold);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 3px;
+}
+.book-frame h3 { font-size: 1rem; color: var(--accent); }
+.book-line { border-bottom: 1.5px dashed var(--line); padding-bottom: 2px; color: var(--ink); font-weight: 600; }
+.help-footer { color: var(--accent); font-weight: 700; padding-top: 2px; }
+
+.check-tile {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--gold);
+  border-radius: 9px;
+  padding: 6px 10px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 1rem;
+}
+.check-tile input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--gold); flex: 0 0 auto; cursor: pointer; }
+
+.bv-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  background: var(--subPanel);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 9px;
+  padding: 6px 10px;
+  font-size: 1rem;
+}
+.bv-tile strong { color: var(--gold); }
+.bv-opts { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.bv-btn {
+  min-height: 32px;
+  padding: 0.22em 0.55em;
+  font-size: 1rem;
+  line-height: 1.2;
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  cursor: pointer;
+}
+.bv-btn[aria-pressed="true"] {
+  background: var(--gold);
+  color: #171411;
+  border-color: var(--gold);
+  font-weight: 700;
+}
+.bv-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 1rem; color: var(--accent); }
+
+.reg-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  background: var(--subPanel);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 7px 10px;
+}
+.reg-bar strong { color: var(--gold); }
+.reg-btn { border-left-width: 5px; }
+.reg-btn.reg-blue { border-left-color: #7eb6f3; }
+.reg-btn.reg-green { border-left-color: var(--accent); }
+.reg-btn.reg-amber { border-left-color: var(--gold); }
+.reg-btn.reg-red { border-left-color: var(--warn); }
+
+.vocab-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.vocab-item {
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 5px 8px;
+  background: var(--subPanel);
+  font-size: 1rem;
+}
+.vocab-item strong { color: var(--gold); }
+
+.routes-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.handover-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.helptext { color: var(--soft); font-size: 1rem; }
+.tally-pill {
+  background: var(--subPanel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 5px 9px;
+  font-weight: 700;
+  color: var(--gold);
+}
+input[type="text"], input[type="number"], select, textarea {
+  padding: 5px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--btnBorder);
+  background: var(--inputBg);
+  color: var(--ink);
+}
+.compact-input { width: 100%; }
+
+.footnav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: nowrap;
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top: 1px solid var(--line);
+  flex: 0 0 auto;
+}
+.steps { display: flex; gap: 5px; flex-wrap: nowrap; justify-content: center; }
+.steps button { min-height: 34px; padding: 0.24em 0.52em; font-size: 1rem; white-space: nowrap; }
+.steps button[aria-current="step"] { background: var(--gold); color: var(--activeInk); border-color: var(--ink); }
+.footnav #prevStageBtn, .footnav #nextStageBtn { white-space: nowrap; }
+
+dialog {
+  max-width: min(760px, 94vw);
+  width: 100%;
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+  padding: 0;
+  background: var(--panel);
+  color: var(--ink);
+}
+dialog::backdrop { background: rgba(6, 5, 4, 0.78); }
+.dhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--subPanel);
+}
+.dhead h2 { font-size: 1.18rem; color: var(--gold); }
+.dbody { padding: 14px 16px 18px; display: grid; gap: 10px; }
+.calm-ring {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 12px;
+  border-radius: 9px;
+  background: var(--subPanel);
+  border: 1px solid var(--line);
+}
+.calm-num { font-family: var(--mono); font-size: 2.1rem; font-weight: 800; color: var(--gold); min-width: 3ch; text-align: center; }
+
+/* Staff Card Tab */
+.staff-card-wrap {
+  background: var(--panel);
+  color: var(--ink);
+  border: 2px solid var(--gold);
+  border-radius: 12px;
+  padding: 18px 22px;
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.staff-banner {
+  background: var(--subPanel);
+  border: 1px solid var(--gold);
+  border-left: 5px solid var(--gold);
+  color: var(--gold);
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-weight: 800;
+  font-size: 1.08rem;
+}
+.seq-note {
+  margin-top: 6px;
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 1rem;
+}
+.staff-card-wrap h2 {
+  font-size: 1.1rem;
+  color: var(--gold);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 4px;
+}
+.staff-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.staff-box {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 10px 14px;
+  background: var(--subPanel);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.staff-table { width: 100%; border-collapse: collapse; font-size: 1rem; }
+.staff-table th, .staff-table td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+.staff-table th { background: var(--card); color: var(--gold); }
+.staff-card-wrap ul, .staff-card-wrap ol { margin: 2px 0 2px 20px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+
+@media (min-width: 1680px) and (min-height: 920px) {
+  html { font-size: 20px; }
+  .shell { padding: 0 28px 14px; }
+  .mast { min-height: 64px; padding: 9px 0; }
+  .brand-wrap img.brand { width: 46px; height: 46px; }
+  .phasebar { margin-bottom: 10px; }
+  .workspace { gap: 28px; }
+  .stage-canvas svg.lesson-svg { max-height: 440px; }
+  .stage-canvas.compact svg.lesson-svg { max-height: 350px; }
+  .stage-canvas.arrival-tight svg.lesson-svg { max-height: 300px; }
+  .stage-canvas.ind-tight svg.lesson-svg { max-height: 270px; }
+  .stage-controls { padding: 11px 15px; gap: 10px; }
+  .activity { gap: 12px; justify-content: space-between; }
+  .box, .choicebox, .trapbox, .chunk-box, .book-frame { padding: 11px 15px; }
+  .write-over { min-height: 360px; padding: 14px 18px; }
+  .write-over .wo-rule { min-height: 36px; }
+  .footnav { margin-top: 12px; padding-top: 10px; }
+}
+
+@media (max-width: 1120px) {
+  .shell { height: auto; }
+  .mast, .footnav, .steps { flex-wrap: wrap; }
+  .workspace, .staff-grid2, .routes-grid, .handover-grid, .vocab-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body><div class="mbm-classroom-bar" role="navigation" aria-label="Lesson links" style="position:static;display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:6px 10px;font-family:system-ui,sans-serif;font-size:15px"><a class="mbmhome" href="../../../../index.html" aria-label="Back to the Lessons catalogue" style="color:inherit;text-decoration:none;font-weight:700;padding:4px 9px;border:1px solid currentColor;border-radius:6px;white-space:nowrap">← Lessons</a><a class="mbm-packs-link" href="VOC_LAUNCH_HOSP_A2_W06_L2.html" style="color:inherit;text-decoration:none;font-weight:700;font-size:.88em;padding:4px 8px;border:1px solid currentColor;border-radius:6px;line-height:1.2;text-align:center;max-width:100%">Lesson packs and adaptations</a></div>
+<div class="shell">
+  <header class="mast">
+    <div class="brand-wrap">
+      <img class="brand" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCABUAFQDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD5h06xN0xZiViHU+vtW/BbRQriONV98c0lpEIbeOMdhz9anFejSpKC8zGUrgBTsVq+GvD2p+JNRWy0e1aebqx6LGv95m6AV2cmmeCPCXyaxcTeJdWT71tZv5dtG3oz9W/D8qtzSdt2Q5W0PN+M4yM0pGOvH1r0M/E25tPk0Hw/oOlxDpstRI/4s3X8qQfFjxK3Fwmk3Cd0ksEwfyxSvP8Al/EV32PPMUhFejL4t8K62fL8T+FILV24N5pDeUy++w8GquueAd2mSax4Qv013SU5kEa7bi3/AN+Pr+I/Kj2ltJKwc3c4FlBGCAR71nXumRyqWhAjk9uhrTNNNOUFJWZadjkHUoxVhhgcEUVtahYefceYnGRz9aK4JUZJ2RqpI1RW14R8PXnifXbfTLAAPJ8zyN92JB9529hWMK9JDnwd8LYjF8ms+JiSzjhorNeMD03H9D7V3Tk0rLdmEnbYi8XeKbXTdPfwv4KYwaRGdt1eLxLfP0JLf3PQd/pXAgU0U8YzjvVQiorQErABS4qe0tprudYLaNpJW4VV6mt3xJ4T1DRILWae3fypIFeRsghHPVfw4qZVqcJqnKVm9jSNKcouSWiOaIrQ8P63qPh7U47/AEi5e3uU7j7rj+6w7j2qgaaa0aurMz3PQvFOmWHi3w/N4s8N26215bkf2tp0fSMn/lsg/unv/wDWNebmum8A+I38MeJba9Yb7N/3N3EeRJC3DAjv6/hSfEXw+vhvxZeWMB3WTYntX/vQvyv5dPwrKPuvl+4S0djmMUUporQoltIWubqG3T70rrGPqTj+td38a7hT45k0+Li30u2hsolHQBUBP6muP8NuqeIdKd/urdwk/TeK6L4vIyfEzxCH6m53D6FQR+lZv416f5Ev4jks4Br650nwB4b1L4e6dp02mwIJrSOQ3CIBMJGUEuH65yfp2r5FJ+U/SvtGPU20b4aQamkYla00uOcRk4DbYwcZrnxjkuXlN6Vtbnyz488H6j4N1lrLUF3wPlre5UfJMvqPQjuO1Y2o6hPqH2XzyWMEK26d/lXOP519aRv4d+Kngzp5trL1HAltZcfow/Ij2rlPhr8HofD2szalrssN/NBKRZIo+QAdJGB/i9B296I4qNr1F7yDke0dmZvwd+FEdtFFrfiu1WS4cbraxlXIjB/jcHq3oO3fnpx/7Rmj2GleL7FtNtYrUXVr5kqRKFUsGIzgcA4xXuWn+ObDVPHsvhrTSLhre3kmubhTlVdWUbF9T8xyfwrxv9qH/ka9H/68j/6MNZ0ZzlWTn1HJJQ0PGDXf+PT/AGn8PfBOsN80yRS6fK3c+W3y5/DNefmu+1v5Pgl4bV/vSapcuv0AIP612VN4+v6HPLdHnxopM0VoUKjlGDIcMpyD716H8Y0F9qWj+JIBm31mwjlLDoJUAV1+vSvOQa9K8DNH4v8ACN34MuZFXUYGa90h3OMvj54s+4yfxPpWc9GpdiZaannRPyn6V9h67/yRW5/7AY/9Eivj+4hkt5pYLiNopo2KOjDBVhwQRXsF/wDGWO6+Gx8PjS5F1F7QWTz7x5W0LtLAdc4HT1rLEQlNx5e5tCSV7nBeBPF+o+DdZS/0590bYWe3Y/JMnoff0PavSviB8bm1bRfsHhm3ubGSdcXFxKRvVe6pg9/735V4hmlzWsqMJSUmtSVJpWR61+zSf+LhXH/YPl/9DSrn7UX/ACNej/8AXkf/AEYa4X4YeLx4K8UpqklsbqBomgljVsNtbByp6ZBAqf4seNk8ceIYb23tXtbW3hEMSOwLtySSccdT0rJwl7fn6WKuuSxxRyeACT2A716D8Vh/ZWl+FPDOf3unWPnXC+ksp3EH3H9ar/DDRLeS6n8S64Nmg6NiaQsP9fKOUiX1Ocfp61yniTWLjX9dvtUvD+/upTIR2UdlHsBgfhWr96foY7y9DNJoptFWWIpyAR0NT2lzNaXMVxayvFPEweORDgqw5BBrJ0q6EsIjY/vEGPqKvg1MZKSugatoeruNN+KUCSJLb6b42RQro52Q6jgdQf4X/wA/TzrWNLv9Fvns9VtJrS6Q8xyrg/Ueo9xWerFWBUkMDkEdq7vSviVqK2Kaf4ksrTxFpy8LHfLmRB/sydR+Oam0ofDqiLOOxxGaM135ufhnqXzy2XiDRpD1WCRZ4x9N3NH2P4Yw/M2reJbkf3Et0Qn8TT9p5MObyPPycdTXa+FPAlxqFp/a/iCb+xvDsfzSXc42tKP7sSnlifX+dXV8ZeFdCO7wr4TSW6X7t3q8nnMp9Qg4zXJeJvE2r+JrsXGtXslwy/cQ8JGPRVHApXlLbQNX5Gz478WxaxFbaRoVubHw3Y8W9v8AxSN3kk9WP6ZrjSaM012CqWYgAckmqSUVZFJW0QySVY2wx560VgXtwbi4Z1yF6D6UVzSxFnoaKBXVijBlJBHQitjTryWY7ZNpx3xzRRUUG+axUjTFLRRXcZBmjNFFABSUUUARzuUjLDGR61gXV3LOSHb5QfujgUUVzYhuxcCtRRRXGaH/2Q==" alt="Circular gold and dark brown Made by Matt emblem">
+      <div class="brand-text">
+        <strong>Made by Matt · The Frostline Express</strong>
+        <small>Plan our festive café · Autumn 2 · Week 6 · Wed 9 Dec</small>
+      </div>
+    </div>
+    <div class="tools">
+      <div id="fadeGroup" class="acts" style="margin:0">
+        <span class="tools-lbl">Prompt:</span>
+        <button type="button" class="js-fade-btn" data-fade="full" aria-pressed="true">Full help</button>
+        <button type="button" class="js-fade-btn" data-fade="hint" aria-pressed="false">Hint</button>
+        <button type="button" class="js-fade-btn" data-fade="try" aria-pressed="false">Try first</button>
+      </div>
+      <button type="button" id="calmBtn">Calm 60s</button>
+      <button type="button" id="staffToggleBtn" aria-pressed="false">Staff card</button>
+    </div>
+  </header>
+
+  <main class="stage-main" id="stageMain" tabindex="-1">
+
+    <section class="screen" id="scr-title" data-stage="title">
+      <div class="phasebar">
+        <span class="phase-name">TITLE</span>
+        <span class="phase-time">Overview</span>
+        <span class="tpv-badge">Think · Pair · Volunteers</span>
+      </div>
+      <div class="workspace">
+        <section class="stage" aria-label="The Frostline Express title diagram">
+          <div class="stage-top"><span>THE FROSTLINE EXPRESS</span><span>Story World Briefing</span></div>
+          <div class="stage-canvas"><svg class="lesson-svg" viewBox="0 0 760 380" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Allergen safety and guard handover diagram on dark brown: pale red card detailing May Contain and shared-board cross-contact rules beside a teal 4-point handover checklist." style="display:block;width:100%;height:auto;background:#110e0c"><rect x="0" y="0" width="760" height="380" rx="8" fill="#110e0c"/><text x="380" y="34" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#f6c462" text-anchor="middle">Frostline Express — Allergen Rule &amp; Cross-Contact Check</text><rect x="40" y="68" width="325" height="225" rx="10" fill="#162030" stroke="#fca5a5" stroke-width="2.5"/><text x="202" y="102" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#fca5a5" text-anchor="middle">&quot;May Contain&quot; &amp; Prep Board</text><text x="202" y="146" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#fca5a5" text-anchor="middle">Never promise it is safe!</text><text x="202" y="182" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">Tell exact label words,</text><text x="202" y="214" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#5eead4" text-anchor="middle">offer a checked safe item.</text><text x="202" y="256" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f6c462" text-anchor="middle">Shared board = cross-contact!</text><rect x="395" y="68" width="325" height="225" rx="10" fill="#162030" stroke="#5eead4" stroke-width="2.5"/><text x="557" y="102" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#5eead4" text-anchor="middle">Guard Handover (All 4)</text><text x="557" y="146" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">1. Allergen label decision</text><text x="557" y="180" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">2. Pack costing for 10</text><text x="557" y="214" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">3. My section job</text><text x="557" y="248" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f6c462" text-anchor="middle">4. Float coin action</text><text x="380" y="338" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">Clear label on packet does NOT prove safe if board or knife touched nuts</text></svg></div>
+          <div class="caprow"><span class="glyph">◆</span><span>No cold calling: think time, pair talk, then volunteers (point, speak, type or pass)</span></div>
+          <div class="stage-controls"><div class="bv-tile"><div><strong>British values (20 s recall · Think · Pair · Point or tap · Pass allowed):</strong> Which British value is the crew using when every café team follows strict allergen-label and clean-board standards for passengers?</div><div class="bv-opts"><button type="button" class="bv-btn js-bv-pick" id="bv_t_0" data-bv="Democracy" aria-pressed="false">Democracy</button><button type="button" class="bv-btn js-bv-pick" id="bv_t_1" data-bv="The rule of law" aria-pressed="false">The rule of law</button><button type="button" class="bv-btn js-bv-pick" id="bv_t_2" data-bv="Individual liberty" aria-pressed="false">Individual liberty</button><button type="button" class="bv-btn js-bv-pick" id="bv_t_3" data-bv="Mutual respect and tolerance of those with different faiths and beliefs" aria-pressed="false">Mutual respect and tolerance of those with different faiths and beliefs</button><button type="button" class="bv-btn js-bv-pick" id="bv_t_4" data-bv="Pass" aria-pressed="false">Pass</button></div><div class="bv-foot"><span class="js-bv-out" id="bvOut_t">Point, tap, or pass.</span></div></div></div>
+        </section>
+        <section class="activity" aria-label="Title goals">
+          <div class="hot">THE FROSTLINE EXPRESS · TODAY'S GOAL</div>
+          <h2>The Frostline Express — Plan our festive café</h2>
+          <p class="sub">The Frostline Express winter sleeper train is running a pop-up café car for 10 passengers. Your crew plan must pass every allergen, costing, and guard handover check before departure.</p>
+          <div class="choicebox"><strong>Prompt (Full help): </strong><span class="helptext">Read today's story world and tick each "I can" goal as you earn it.</span></div>
+          <label class="check-tile"><input type="checkbox" class="js-ican-tick"> <span>I can check a label and serving for allergens</span></label>
+<label class="check-tile"><input type="checkbox" class="js-ican-tick"> <span>I can cost an item for 10</span></label>
+<label class="check-tile"><input type="checkbox" class="js-ican-tick"> <span>I can plan my part of the café</span></label>
+        </section>
+      </div>
+    </section>
+
+    <section class="screen" id="scr-arrival" data-stage="arrival" hidden>
+      <div class="phasebar">
+        <span class="phase-name">ARRIVAL</span>
+        <span class="phase-time">0–3 min</span>
+        <span class="tpv-badge">Think · Pair · Volunteers</span>
+      </div>
+      <div class="workspace">
+        <section class="stage" aria-label="The Frostline Express arrival visual">
+          <div class="stage-top"><span>THE FROSTLINE EXPRESS</span><span>Arrival Puzzle</span></div>
+          <div class="stage-canvas arrival-tight"><svg class="lesson-svg" viewBox="0 0 760 380" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Draft train cafe menu on dark brown with three pale blue item cards showing Items 1, 2, and 3 evenly in white text." style="display:block;width:100%;height:auto;background:#110e0c"><rect x="0" y="0" width="760" height="380" rx="8" fill="#110e0c"/><text x="380" y="36" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#f6c462" text-anchor="middle">Frostline Express Arrival — Inspect Items 1, 2 &amp; 3</text><rect x="38" y="72" width="212" height="215" rx="10" fill="#162030" stroke="#93c5fd" stroke-width="2.5"/><text x="144" y="114" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#93c5fd" text-anchor="middle">Item 1</text><text x="144" y="158" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">Spiced Apple Loaf</text><text x="144" y="192" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#cbd5e1" text-anchor="middle">Wheat, apple, spice.</text><text x="144" y="226" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#f7f4ec" text-anchor="middle">Note: Clean bakery tray</text><rect x="274" y="72" width="212" height="215" rx="10" fill="#162030" stroke="#93c5fd" stroke-width="2.5"/><text x="380" y="114" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#93c5fd" text-anchor="middle">Item 2</text><text x="380" y="158" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">Berry Oat Bite</text><text x="380" y="192" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#cbd5e1" text-anchor="middle">Oats, berry, syrup.</text><text x="380" y="226" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#f7f4ec" text-anchor="middle">Note: May contain MILK</text><rect x="510" y="72" width="212" height="215" rx="10" fill="#162030" stroke="#93c5fd" stroke-width="2.5"/><text x="616" y="114" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#93c5fd" text-anchor="middle">Item 3</text><text x="616" y="158" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">Warm Mint Cocoa</text><text x="616" y="192" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#cbd5e1" text-anchor="middle">Cocoa, sugar, mint oil.</text><text x="616" y="226" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#f7f4ec" text-anchor="middle">Note: Fresh at bar</text><text x="380" y="336" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">Point silently to the menu item that needs an allergen warning</text></svg></div>
+          <div class="caprow"><span class="glyph">◆</span><span>Point quietly first — zero pressure to speak</span></div>
+          <div class="stage-controls">
+            <div class="reg-bar">
+              <div><strong>How ready am I?</strong> <span class="helptext">(pointing only · no names)</span></div>
+              <div class="acts"><button type="button" class="reg-btn reg-blue js-reg-btn" data-reg="Blue">Blue</button><button type="button" class="reg-btn reg-green js-reg-btn" data-reg="Green">Green</button><button type="button" class="reg-btn reg-amber js-reg-btn" data-reg="Amber">Amber</button><button type="button" class="reg-btn reg-red js-reg-btn" data-reg="Red">Red</button></div>
+              <span class="helptext js-reg-out">Tap or point to show how ready you feel (Amber/Red: Calm 60s available).</span>
+            </div>
+            <div class="bv-tile"><div><strong>British values (20 s recall · Think · Pair · Point or tap · Pass allowed):</strong> Which British value is the crew using when every café team follows strict allergen-label and clean-board standards for passengers?</div><div class="bv-opts"><button type="button" class="bv-btn js-bv-pick" id="bv_a_0" data-bv="Democracy" aria-pressed="false">Democracy</button><button type="button" class="bv-btn js-bv-pick" id="bv_a_1" data-bv="The rule of law" aria-pressed="false">The rule of law</button><button type="button" class="bv-btn js-bv-pick" id="bv_a_2" data-bv="Individual liberty" aria-pressed="false">Individual liberty</button><button type="button" class="bv-btn js-bv-pick" id="bv_a_3" data-bv="Mutual respect and tolerance of those with different faiths and beliefs" aria-pressed="false">Mutual respect and tolerance of those with different faiths and beliefs</button><button type="button" class="bv-btn js-bv-pick" id="bv_a_4" data-bv="Pass" aria-pressed="false">Pass</button></div><div class="bv-foot"><span class="js-bv-out" id="bvOut_a">Point, tap, or pass.</span></div></div>
+          </div>
+        </section>
+        <section class="activity" aria-label="Arrival workbench">
+          <div class="hot">THE FROSTLINE EXPRESS · ARRIVAL (3 MIN)</div>
+          <h2>Arrival — 60-Second Story Puzzle</h2>
+          <div class="choicebox" data-fade-box="arrival"><strong>Prompt (<span class="js-fade-name">Full help</span>): </strong><span class="js-fade-text" data-full="Method: compare each menu item against the small ingredient and packet note printed beneath it." data-hint="Starter: &#x27;Item ___ has an allergen issue because ___.&#x27;" data-try="Point silently to the item with a hidden slip and log your starter frame.">Method: compare each menu item against the small ingredient and packet note printed beneath it.</span></div>
+          <div class="chunk-box" data-chunk="arrival" data-idx="0"><div class="chunk-tag">Step 1 of 2 · Menu safety check</div><p>Inspect Items 1, 2, and 3 on the draft Frostline menu for 10 passengers — one hidden allergen slip is tucked in.</p></div>
+<div class="chunk-box" data-chunk="arrival" data-idx="1" hidden><div class="chunk-tag">Step 2 of 2 · Point quietly</div><p>Point to which item carries the hidden allergen slip, then write your book starter frame.</p></div><div class="chunk-controls"><button type="button" class="main js-next-chunk" data-stage="arrival">Show next step (1 of 2)</button><button type="button" class="ghost js-all-chunks" data-stage="arrival">Show all steps</button></div>
+          <div class="box">
+            <strong>Point or tap your answer (you can pass):</strong>
+            <div class="acts" style="margin-top:4px"><button type="button" class="big-choice js-pick-btn" data-group="arrival">Item 1</button><button type="button" class="big-choice js-pick-btn" data-group="arrival">Item 2</button><button type="button" class="big-choice js-pick-btn" data-group="arrival">Item 3</button><button type="button" class="big-choice js-pick-btn" data-group="arrival">Pass</button></div>
+            <div class="tally-pill" data-pick-out="arrival" style="margin-top:4px">Pick ready — compare after quiet think time.</div>
+          </div>
+          <div class="book-frame"><div class="bf-header">Autumn 2 · Week 6 · Wednesday 9 December · Plan our festive café</div><h3>In your book (frame only)</h3><div class="book-line">Hidden allergen slip spotted on ___ (must be ___).</div></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="screen" id="scr-starter" data-stage="starter" hidden>
+      <div class="phasebar">
+        <span class="phase-name">STARTER</span>
+        <span class="phase-time">3–6 min</span>
+        <span class="tpv-badge">Think · Pair · Volunteers</span>
+      </div>
+      <div class="workspace">
+        <section class="stage" aria-label="The Frostline Express starter visual">
+          <div class="stage-top"><span>THE FROSTLINE EXPRESS</span><span>Starter Link &amp; Key Vocabulary</span></div>
+          <div class="stage-canvas compact"><svg class="lesson-svg" viewBox="0 0 760 380" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Allergen safety and guard handover diagram on dark brown: pale red card detailing May Contain and shared-board cross-contact rules beside a teal 4-point handover checklist." style="display:block;width:100%;height:auto;background:#110e0c"><rect x="0" y="0" width="760" height="380" rx="8" fill="#110e0c"/><text x="380" y="34" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#f6c462" text-anchor="middle">Frostline Express — Allergen Rule &amp; Cross-Contact Check</text><rect x="40" y="68" width="325" height="225" rx="10" fill="#162030" stroke="#fca5a5" stroke-width="2.5"/><text x="202" y="102" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#fca5a5" text-anchor="middle">&quot;May Contain&quot; &amp; Prep Board</text><text x="202" y="146" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#fca5a5" text-anchor="middle">Never promise it is safe!</text><text x="202" y="182" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">Tell exact label words,</text><text x="202" y="214" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#5eead4" text-anchor="middle">offer a checked safe item.</text><text x="202" y="256" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f6c462" text-anchor="middle">Shared board = cross-contact!</text><rect x="395" y="68" width="325" height="225" rx="10" fill="#162030" stroke="#5eead4" stroke-width="2.5"/><text x="557" y="102" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#5eead4" text-anchor="middle">Guard Handover (All 4)</text><text x="557" y="146" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">1. Allergen label decision</text><text x="557" y="180" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">2. Pack costing for 10</text><text x="557" y="214" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">3. My section job</text><text x="557" y="248" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f6c462" text-anchor="middle">4. Float coin action</text><text x="380" y="338" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">Clear label on packet does NOT prove safe if board or knife touched nuts</text></svg></div>
+          <div class="caprow"><span class="glyph">◆</span><span>Key words for today's investigation</span></div>
+          <div class="stage-controls">
+            <strong>Key vocabulary</strong>
+            <div class="vocab-grid"><div class="vocab-item"><strong>Allergen:</strong> An ingredient that can trigger a serious health reaction (must be checked).</div><div class="vocab-item"><strong>&#x27;May contain&#x27;:</strong> Never promise safe — read exact label words and offer a checked swap.</div><div class="vocab-item"><strong>Cross-contact:</strong> Residue moving from one food to another via shared boards or knives.</div><div class="vocab-item"><strong>Spend vs cost used:</strong> Cash spent on whole packs at the till vs cost of the 10 portions served.</div></div>
+          </div>
+        </section>
+        <section class="activity" aria-label="Starter workbench">
+          <div class="hot">THE FROSTLINE EXPRESS · STARTER (3 MIN)</div>
+          <h2>Starter — Set Up Today's Idea</h2>
+          <div class="choicebox" data-fade-box="starter"><strong>Prompt (<span class="js-fade-name">Full help</span>): </strong><span class="js-fade-text" data-full="Recall last week&#x27;s costing: 9 sales = 45p (keep pack spend vs cost used distinct!)." data-hint="Remember: how much you pay at the till can differ from the cost of servings used." data-try="Write one costing line recalling how to cost per serving.">Recall last week&#x27;s costing: 9 sales = 45p (keep pack spend vs cost used distinct!).</span></div>
+          <div class="chunk-box" data-chunk="starter" data-idx="0"><div class="chunk-tag">Step 1 of 2 · Recall last week</div><p>Recall last week&#x27;s café costing check (9 sales = 45p).</p></div>
+<div class="chunk-box" data-chunk="starter" data-idx="1" hidden><div class="chunk-tag">Step 2 of 2 · Link to today</div><p>Today we scale up to 10 sleeper-car passengers — what numbers do we need per pack?</p></div><div class="chunk-controls"><button type="button" class="main js-next-chunk" data-stage="starter">Show next step (1 of 2)</button><button type="button" class="ghost js-all-chunks" data-stage="starter">Show all steps</button></div>
+          <div class="book-frame"><div class="bf-header">Autumn 2 · Week 6 · Wednesday 9 December · Plan our festive café</div><h3>In your book (quick setup line)</h3><div class="book-line">To cost for 10, I check pack ___, servings per ___, packs to ___, and cost ___.</div></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="screen" id="scr-ido" data-stage="ido" hidden>
+      <div class="phasebar">
+        <span class="phase-name">I DO</span>
+        <span class="phase-time">6–11 min</span>
+        <span class="tpv-badge">Think · Pair · Volunteers</span>
+      </div>
+      <div class="workspace">
+        <section class="stage" aria-label="The Frostline Express I do worked diagram">
+          <div class="stage-top"><span>THE FROSTLINE EXPRESS</span><span>Worked Example Model</span></div>
+          <div class="stage-canvas"><svg class="lesson-svg" viewBox="0 0 760 380" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Worked cafe costing and allergen demo on dark brown: pale red card costing Cinnamon Oat Teacakes for 10 alongside a gold model book line card." style="display:block;width:100%;height:auto;background:#110e0c"><rect x="0" y="0" width="760" height="380" rx="8" fill="#110e0c"/><text x="380" y="34" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#f6c462" text-anchor="middle">I do Worked Demo — Cinnamon Oat Teacakes (For 10)</text><rect x="38" y="68" width="326" height="224" rx="10" fill="#162030" stroke="#fca5a5" stroke-width="2.5"/><text x="201" y="102" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#fca5a5" text-anchor="middle">Demo Label &amp; Costing</text><text x="201" y="146" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#f7f4ec" text-anchor="middle">Reads: &#x27;May contain sesame&#x27;</text><text x="201" y="180" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#5eead4" text-anchor="middle">Say exact words + offer swap!</text><text x="201" y="214" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#f7f4ec" text-anchor="middle">Pack of 6 = £1.80 -&gt; buy 2 (12)</text><text x="201" y="248" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#f6c462" text-anchor="middle">Spend £3.60 | Used 10 = £3.00</text><rect x="396" y="68" width="326" height="224" rx="10" fill="#162030" stroke="#f6c462" stroke-width="2.5"/><text x="559" y="102" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#f6c462" text-anchor="middle">Model Book Line</text><text x="559" y="146" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#f7f4ec" text-anchor="middle">Teacakes: say &#x27;May contain&#x27;</text><text x="559" y="180" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#5eead4" text-anchor="middle">Spend £3.60 | Used £3.00 | 2 left</text><text x="559" y="214" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#f7f4ec" text-anchor="middle">Handover: label, £3.60/£3.00,</text><text x="559" y="248" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#93c5fd" text-anchor="middle">Costing lead, £5 coin float</text><text x="380" y="338" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#f7f4ec" text-anchor="middle">Trap: clear packet = safe (ignores prep cross-contact and &#x27;may contain&#x27;)</text></svg></div>
+          <div class="caprow"><span class="glyph">◆</span><span>Follow every real value through the model book line</span></div>
+          <div class="stage-controls">
+            <div class="trapbox"><strong>Common trap to avoid: </strong>A clear packet label proves the serving is safe (ignoring cross-contact and &#x27;may contain&#x27; rules).</div>
+          </div>
+        </section>
+        <section class="activity" aria-label="I do worked explanation">
+          <div class="hot">THE FROSTLINE EXPRESS · I DO (5 MIN)</div>
+          <h2>I do — Worked Model &amp; Common Trap</h2>
+          <div class="choicebox" data-fade-box="ido"><strong>Prompt (<span class="js-fade-name">Full help</span>): </strong><span class="js-fade-text" data-full="Demo (Cinnamon Oat Teacakes: 6/pack @ £1.80, &#x27;May contain sesame&#x27;): 2 packs = £3.60 spend, £3.00 used, 2 left." data-hint="Give exact &#x27;May contain&#x27; words, never promise safe, offer checked swap; separate till spend from cost used." data-try="Notice a clear packet label still needs a cross-contact prep check.">Demo (Cinnamon Oat Teacakes: 6/pack @ £1.80, &#x27;May contain sesame&#x27;): 2 packs = £3.60 spend, £3.00 used, 2 left.</span></div>
+          <div class="chunk-box" data-chunk="ido" data-idx="0"><div class="chunk-tag">Step 1 of 2 · Worked demo (Cinnamon Oat Teacakes)</div><p>Demo item: Cinnamon Oat Teacakes (Pack of 6 = £1.80, reads &#x27;May contain sesame&#x27;). Rule: tell exact words (&#x27;May contain sesame&#x27;), never promise safe, offer checked swap. Cost for 10: buy 2 packs (12) = £3.60 spent; 30p each -&gt; £3.00 used for 10 (2 sealed left).</p></div>
+<div class="chunk-box" data-chunk="ido" data-idx="1" hidden><div class="chunk-tag">Step 2 of 2 · Model book line &amp; trap</div><p>Model line: &quot;Teacakes: state &#x27;May contain sesame&#x27;, offer swap | 6/pk @ £1.80 -&gt; spend £3.60, used £3.00, 2 left | Handover: label, £3.60/£3.00, Costing lead, £5 float.&quot; Trap: clear packet = safe.</p></div><div class="chunk-controls"><button type="button" class="main js-next-chunk" data-stage="ido">Show next step (1 of 2)</button><button type="button" class="ghost js-all-chunks" data-stage="ido">Show all steps</button></div>
+          <div class="choicebox"><strong>Key idea: </strong>Never promise food with &#x27;may contain&#x27; or shared-board cross-contact is safe; separate till spend from cost used.</div>
+        </section>
+      </div>
+    </section>
+
+    <section class="screen" id="scr-wedo" data-stage="wedo" hidden>
+      <div class="phasebar">
+        <span class="phase-name">WE DO</span>
+        <span class="phase-time">11–20 min</span>
+        <span class="tpv-badge">Think · Pair · Volunteers</span>
+      </div>
+      <div class="workspace">
+        <section class="stage" aria-label="The Frostline Express We do diagram and interactive controls">
+          <div class="stage-top"><span>THE FROSTLINE EXPRESS</span><span>Hands-On Investigation</span></div>
+          <div class="stage-canvas compact"><svg class="lesson-svg" viewBox="0 0 760 380" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Allergen safety and guard handover diagram on dark brown: pale red card detailing May Contain and shared-board cross-contact rules beside a teal 4-point handover checklist." style="display:block;width:100%;height:auto;background:#110e0c"><rect x="0" y="0" width="760" height="380" rx="8" fill="#110e0c"/><text x="380" y="34" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#f6c462" text-anchor="middle">Frostline Express — Allergen Rule &amp; Cross-Contact Check</text><rect x="40" y="68" width="325" height="225" rx="10" fill="#162030" stroke="#fca5a5" stroke-width="2.5"/><text x="202" y="102" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#fca5a5" text-anchor="middle">&quot;May Contain&quot; &amp; Prep Board</text><text x="202" y="146" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#fca5a5" text-anchor="middle">Never promise it is safe!</text><text x="202" y="182" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">Tell exact label words,</text><text x="202" y="214" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#5eead4" text-anchor="middle">offer a checked safe item.</text><text x="202" y="256" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f6c462" text-anchor="middle">Shared board = cross-contact!</text><rect x="395" y="68" width="325" height="225" rx="10" fill="#162030" stroke="#5eead4" stroke-width="2.5"/><text x="557" y="102" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#5eead4" text-anchor="middle">Guard Handover (All 4)</text><text x="557" y="146" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">1. Allergen label decision</text><text x="557" y="180" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">2. Pack costing for 10</text><text x="557" y="214" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">3. My section job</text><text x="557" y="248" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f6c462" text-anchor="middle">4. Float coin action</text><text x="380" y="338" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">Clear label on packet does NOT prove safe if board or knife touched nuts</text></svg></div>
+          <div class="caprow"><span class="glyph">◆</span><span>Result shapes what we do next</span></div>
+          <div class="stage-controls"><div class="box"><strong>Allergen Detective — Twist Label Card</strong><div class="acts" style="margin-top:4px"><button type="button" class="main" id="vocTwistBtn">Reveal Twist Label</button><button type="button" class="ghost" id="vocClearBtn">Reset</button></div><div class="tally-pill" id="vocTwistBox" style="margin-top:4px">Check empty packets/cards first, then reveal Twist Label.</div></div></div>
+        </section>
+        <section class="activity" aria-label="We do workbench and board write-over space">
+          <div class="hot">THE FROSTLINE EXPRESS · WE DO (9 MIN)</div>
+          <h2>We do — Hands-On Check &amp; Board Write-Over Space</h2>
+          <div class="choicebox" data-fade-box="wedo"><strong>Prompt (<span class="js-fade-name">Full help</span>): </strong><span class="js-fade-text" data-full="Check empty packets/label cards against the menu; reveal the Twist Label Card to pick today&#x27;s costing item." data-hint="If the original bite fails allergen safety, swap in the checked substitute and cost it next!" data-try="Write the allergen verdict and checked substitute on the board.">Check empty packets/label cards against the menu; reveal the Twist Label Card to pick today&#x27;s costing item.</span></div>
+          <div class="chunk-box" data-chunk="wedo" data-idx="0"><div class="chunk-tag">Step 1 of 2 · Allergen detective</div><p>Pairs check real empty packets or laminated label cards against the draft 10-passenger menu.</p></div>
+<div class="chunk-box" data-chunk="wedo" data-idx="1" hidden><div class="chunk-tag">Step 2 of 2 · Twist label forces swap</div><p>Reveal the Twist Label Card — its &#x27;may contain&#x27; warning forces a checked substitute item onto the menu, which everyone costs next.</p></div><div class="chunk-controls"><button type="button" class="main js-next-chunk" data-stage="wedo">Show next step (1 of 2)</button><button type="button" class="ghost js-all-chunks" data-stage="wedo">Show all steps</button></div>
+          <div class="write-over" aria-label="Empty board write-over panel for dry-wipe pen">
+            <div><strong>Board Write-Over Space:</strong> Allergen Detective &amp; Twist Item Costing Target</div>
+            <div class="helptext">Log packet/label check findings and the twist item to cost for 10:</div>
+            <div class="wo-lines"><span class="wo-rule"></span><span class="wo-rule"></span><span class="wo-rule"></span><span class="wo-rule"></span><span class="wo-rule"></span></div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="screen" id="scr-selfcheck" data-stage="selfcheck" hidden>
+      <div class="phasebar">
+        <span class="phase-name">SELF-CHECK</span>
+        <span class="phase-time">Readiness check</span>
+        <span class="tpv-badge">Think · Pair · Volunteers</span>
+      </div>
+      <div class="workspace">
+        <section class="stage" aria-label="The Frostline Express method anchor">
+          <div class="stage-top"><span>THE FROSTLINE EXPRESS</span><span>Method Anchor</span></div>
+          <div class="stage-canvas"><svg class="lesson-svg" viewBox="0 0 760 380" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Allergen safety and guard handover diagram on dark brown: pale red card detailing May Contain and shared-board cross-contact rules beside a teal 4-point handover checklist." style="display:block;width:100%;height:auto;background:#110e0c"><rect x="0" y="0" width="760" height="380" rx="8" fill="#110e0c"/><text x="380" y="34" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#f6c462" text-anchor="middle">Frostline Express — Allergen Rule &amp; Cross-Contact Check</text><rect x="40" y="68" width="325" height="225" rx="10" fill="#162030" stroke="#fca5a5" stroke-width="2.5"/><text x="202" y="102" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#fca5a5" text-anchor="middle">&quot;May Contain&quot; &amp; Prep Board</text><text x="202" y="146" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#fca5a5" text-anchor="middle">Never promise it is safe!</text><text x="202" y="182" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">Tell exact label words,</text><text x="202" y="214" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#5eead4" text-anchor="middle">offer a checked safe item.</text><text x="202" y="256" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f6c462" text-anchor="middle">Shared board = cross-contact!</text><rect x="395" y="68" width="325" height="225" rx="10" fill="#162030" stroke="#5eead4" stroke-width="2.5"/><text x="557" y="102" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#5eead4" text-anchor="middle">Guard Handover (All 4)</text><text x="557" y="146" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">1. Allergen label decision</text><text x="557" y="180" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">2. Pack costing for 10</text><text x="557" y="214" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">3. My section job</text><text x="557" y="248" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f6c462" text-anchor="middle">4. Float coin action</text><text x="380" y="338" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">Clear label on packet does NOT prove safe if board or knife touched nuts</text></svg></div>
+          <div class="caprow"><span class="glyph">◆</span><span>Quick readiness check straight after We do</span></div>
+        </section>
+        <section class="activity" aria-label="Self-check readiness">
+          <div class="hot">THE FROSTLINE EXPRESS · SELF-CHECK</div>
+          <h2>Self-Check — Ready for Independent Work?</h2>
+          <div class="choicebox" data-fade-box="selfcheck"><strong>Prompt (<span class="js-fade-name">Hint</span>): </strong><span class="js-fade-text" data-full="Tick &#x27;I can check a label&#x27; after clearing the Twist Label check." data-hint="Can you recite the &#x27;may contain&#x27; customer rule accurately?" data-try="Start the 3-minute core, then lead your section and give your 4-point guard handover.">Can you recite the &#x27;may contain&#x27; customer rule accurately?</span></div>
+          <label class="check-tile"><input type="checkbox" id="selfCheckTick"> <span>I can check a label</span></label>
+          <div class="box">
+            <strong>How ready do you feel right now?</strong>
+            <div class="acts" style="margin-top:4px">
+              <button type="button" class="js-pick-btn" data-group="readiness">On my own</button>
+              <button type="button" class="js-pick-btn" data-group="readiness">With a hint</button>
+              <button type="button" class="js-pick-btn" data-group="readiness">Worked with support (WS)</button>
+            </div>
+            <div class="tally-pill" data-pick-out="readiness" style="margin-top:4px">Select quietly — adaptations stay private.</div>
+          </div>
+          <div class="book-frame"><div class="bf-header">Autumn 2 · Week 6 · Wednesday 9 December · Plan our festive café</div><h3>Book Frame — Frostline Café Plan &amp; Guard Handover</h3><div class="book-line">Twist item label check &amp; customer rule: ___</div><div class="book-line">Costing for 10 (packs to buy, spend £___, used £___, left ___): ___</div><div class="book-line">My 4-point guard handover (label / pack / job / float): ___</div><div class="book-line">I showed this by ___</div><div class="help-footer">Help I used: on my own / a hint / worked with support (WS)</div></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="screen" id="scr-independent" data-stage="independent" hidden>
+      <div class="phasebar">
+        <span class="phase-name">INDEPENDENT</span>
+        <span class="phase-time">20–30 min</span>
+        <span class="tpv-badge">Think · Pair · Volunteers</span>
+      </div>
+      <div class="workspace">
+        <section class="stage" aria-label="The Frostline Express independent studio and book frame">
+          <div class="stage-top"><span>THE FROSTLINE EXPRESS</span><span>10 min (3-min core first)</span></div>
+          <div class="stage-canvas ind-tight"><svg class="lesson-svg" viewBox="0 0 760 380" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Allergen safety and guard handover diagram on dark brown: pale red card detailing May Contain and shared-board cross-contact rules beside a teal 4-point handover checklist." style="display:block;width:100%;height:auto;background:#110e0c"><rect x="0" y="0" width="760" height="380" rx="8" fill="#110e0c"/><text x="380" y="34" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#f6c462" text-anchor="middle">Frostline Express — Allergen Rule &amp; Cross-Contact Check</text><rect x="40" y="68" width="325" height="225" rx="10" fill="#162030" stroke="#fca5a5" stroke-width="2.5"/><text x="202" y="102" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#fca5a5" text-anchor="middle">&quot;May Contain&quot; &amp; Prep Board</text><text x="202" y="146" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#fca5a5" text-anchor="middle">Never promise it is safe!</text><text x="202" y="182" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">Tell exact label words,</text><text x="202" y="214" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#5eead4" text-anchor="middle">offer a checked safe item.</text><text x="202" y="256" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f6c462" text-anchor="middle">Shared board = cross-contact!</text><rect x="395" y="68" width="325" height="225" rx="10" fill="#162030" stroke="#5eead4" stroke-width="2.5"/><text x="557" y="102" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#5eead4" text-anchor="middle">Guard Handover (All 4)</text><text x="557" y="146" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">1. Allergen label decision</text><text x="557" y="180" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">2. Pack costing for 10</text><text x="557" y="214" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">3. My section job</text><text x="557" y="248" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f6c462" text-anchor="middle">4. Float coin action</text><text x="380" y="338" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">Clear label on packet does NOT prove safe if board or knife touched nuts</text></svg></div><div class="caprow"><span class="glyph">◆</span><span>Everyone completes the shared core first</span></div><div class="stage-controls"><div class="box"><strong>Costing for 10 &amp; 4-Point Guard Handover</strong><div class="acts" style="margin-top:4px"><label>Pack £: <input type="number" id="vocPrice" style="width:82px" value="" placeholder="£" step="0.10"></label><label>Servings: <input type="number" id="vocServ" style="width:70px" value="" placeholder="qty" min="1"></label><button type="button" class="main" id="vocCostBtn">Calculate for 10</button></div><div class="tally-pill" id="vocCostOut" style="margin-top:4px">Enter pack price and servings per pack to check spend vs cost used.</div><div class="handover-grid" style="margin-top:4px"><label class="check-tile"><input type="checkbox"> 1. Label decision</label><label class="check-tile"><input type="checkbox"> 2. Pack working</label><label class="check-tile"><input type="checkbox"> 3. Own job</label><label class="check-tile"><input type="checkbox"> 4. Float action</label></div></div></div>
+        </section>
+        <section class="activity" aria-label="Independent shared core, routes and stretch">
+          <div class="hot">THE FROSTLINE EXPRESS · INDEPENDENT (10 MIN (3-MIN CORE FIRST))</div>
+          <h2>Independent — Shared Core First, Then Your Route</h2>
+          <div class="choicebox" data-fade-box="independent"><strong>Prompt (<span class="js-fade-name">Hint</span>): </strong><span class="js-fade-text" data-full="3-min core first (label check + costing for 10). Then EVERY pupil gives a 4-point guard handover!" data-hint="All 4 points in every handover: 1. Label decision, 2. Pack working, 3. Own job, 4. Float action." data-try="Show your handover using counters &amp; coins, speech, or typing.">All 4 points in every handover: 1. Label decision, 2. Pack working, 3. Own job, 4. Float action.</span></div>
+          <div class="chunk-box start-here" data-chunk="independent" data-idx="0"><div class="chunk-tag">Step 1 of 2 — Start here · 3-minute shared core</div><p>Everyone completes one allergen label check and one full costing-for-10 line for the twist item in their book.</p></div>
+<div class="chunk-box" data-chunk="independent" data-idx="1" hidden><div class="chunk-tag">Step 2 of 2 · Section lead + 4-point Guard Handover (Round 3)</div><p>Lead one café section below, AND every pupil gives the guard an individual 4-point handover (label decision, pack working, own job, float action) using counters/coins, speech, or typing.</p></div><div class="chunk-controls"><button type="button" class="main js-next-chunk" data-stage="independent">Show next step (1 of 2)</button><button type="button" class="ghost js-all-chunks" data-stage="independent">Show all steps</button></div>
+          <div class="routes-grid"><div class="chunk-box"><div class="chunk-tag">Route 1: Menu &amp; allergens lead</div><p>Verify all menu items, &#x27;may contain&#x27; wording, and cross-contact prep notes, then give full 4-point handover.</p></div>
+<div class="chunk-box"><div class="chunk-tag">Route 2: Costing for 10 lead</div><p>Check packs to buy, cash spent, cost used, and leftovers with counters/coins, then give full 4-point handover.</p></div>
+<div class="chunk-box"><div class="chunk-tag">Route 3: Float &amp; till lead</div><p>Build the till coin float and change check with coins/counters, then give full 4-point handover.</p></div></div>
+          <div class="choicebox"><strong>NS+ stretch: </strong>Calculate the minimum ticket price per serving across 10 passengers so total takings cover all £4.80 cash spent up front on whole packs.</div>
+          <div class="book-frame"><div class="bf-header">Autumn 2 · Week 6 · Wednesday 9 December · Plan our festive café</div><h3>Book Frame — Frostline Café Plan &amp; Guard Handover</h3><div class="book-line">Twist item label check &amp; customer rule: ___</div><div class="book-line">Costing for 10 (packs to buy, spend £___, used £___, left ___): ___</div><div class="book-line">My 4-point guard handover (label / pack / job / float): ___</div><div class="book-line">I showed this by ___</div><div class="help-footer">Help I used: on my own / a hint / worked with support (WS)</div></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="screen" id="scr-check" data-stage="check" hidden>
+      <div class="phasebar">
+        <span class="phase-name">CHECK</span>
+        <span class="phase-time">30–34 min</span>
+        <span class="tpv-badge">Think · Pair · Volunteers</span>
+      </div>
+      <div class="workspace">
+        <section class="stage" aria-label="The Frostline Express hinge case visual">
+          <div class="stage-top"><span>THE FROSTLINE EXPRESS</span><span>Hinge Check — New Case</span></div>
+          <div class="stage-canvas"><svg class="lesson-svg" viewBox="0 0 760 380" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Kitchen safety hinge card on dark brown with matching pale blue boxes contrasting a clear packet ingredient label against the shared nut-brownie prep board." style="display:block;width:100%;height:auto;background:#110e0c"><rect x="0" y="0" width="760" height="380" rx="8" fill="#110e0c"/><text x="380" y="36" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#f6c462" text-anchor="middle">Hinge Case — Flapjack Packet vs Prep Board</text><rect x="42" y="74" width="322" height="215" rx="10" fill="#162030" stroke="#93c5fd" stroke-width="2.5"/><text x="203" y="114" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#93c5fd" text-anchor="middle">Flapjack Packet Label</text><text x="203" y="162" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">Ingredients: Oats, syrup, seeds.</text><text x="203" y="200" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">Zero nut ingredients listed</text><text x="203" y="236" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">on packet label.</text><rect x="396" y="74" width="322" height="215" rx="10" fill="#162030" stroke="#93c5fd" stroke-width="2.5"/><text x="557" y="114" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#93c5fd" text-anchor="middle">Kitchen Prep Board</text><text x="557" y="162" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">Flapjack batch sliced on the</text><text x="557" y="200" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">cutting board just used for</text><text x="557" y="236" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">the nut brownie batch.</text><text x="380" y="336" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f7f4ec" text-anchor="middle">Can you serve this flapjack to a passenger avoiding nuts?</text></svg></div>
+          <div class="caprow"><span class="glyph">◆</span><span>Point, speak, type or pass — no cold calling</span></div>
+        </section>
+        <section class="activity" aria-label="Hinge vote and self-check">
+          <div class="hot">THE FROSTLINE EXPRESS · CHECK (4 MIN)</div>
+          <h2>Check — Hinge Question in a New Case</h2>
+          <div class="choicebox" data-fade-box="check"><strong>Prompt (<span class="js-fade-name">Try first</span>): </strong><span class="js-fade-text" data-full="Method: check BOTH the packet ingredient list AND every prep board or knife that touched the food." data-hint="Starter: &#x27;Serving this to a nut-avoiding passenger is ___ because ___.&#x27;" data-try="Think -&gt; Pair -&gt; Volunteers (point, speak, type or pass).">Think -&gt; Pair -&gt; Volunteers (point, speak, type or pass).</span></div>
+          <div class="chunk-box" data-chunk="check" data-idx="0"><div class="chunk-tag">Step 1 of 1 · New hinge case</div><p>The flapjack&#x27;s own packet label is clear, yet it was cut on the board just used for the nut brownie. Can you serve it to a passenger avoiding nuts?</p></div>
+          <div class="box">
+            <strong>Class Vote Tally (point, speak, type or pass):</strong>
+            <div class="acts" style="margin-top:4px"><button type="button" class="js-tally-btn" data-tkey="chk_0">A: Yes</button><button type="button" class="js-tally-btn" data-tkey="chk_1">B: No</button><button type="button" class="js-tally-btn" data-tkey="chk_2">C: Not sure</button><button type="button" class="js-tally-btn" data-tkey="chk_3">Pass</button><button type="button" class="ghost js-tally-reset" data-group="chk">Reset</button></div>
+            <div class="acts" style="margin-top:4px"><span class="tally-pill">A: Yes: <span data-tval="chk_0">0</span></span><span class="tally-pill">B: No: <span data-tval="chk_1">0</span></span><span class="tally-pill">C: Not sure: <span data-tval="chk_2">0</span></span><span class="tally-pill">Pass: <span data-tval="chk_3">0</span></span></div>
+          </div>
+          <label class="check-tile"><input type="checkbox" id="hingeSelfTick"> <span>Self-check: I can check a label</span></label>
+        </section>
+      </div>
+    </section>
+
+    <section class="screen" id="scr-exit" data-stage="exit" hidden>
+      <div class="phasebar">
+        <span class="phase-name">EXIT</span>
+        <span class="phase-time">34–40 min</span>
+        <span class="tpv-badge">Think · Pair · Volunteers</span>
+      </div>
+      <div class="workspace">
+        <section class="stage" aria-label="The Frostline Express exit visual and Pupil Voice Loop">
+          <div class="stage-top"><span>THE FROSTLINE EXPRESS</span><span>Exit Transfer &amp; Pupil Voice Loop</span></div>
+          <div class="stage-canvas compact"><svg class="lesson-svg" viewBox="0 0 760 380" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Costing prompt card on dark brown comparing teal Cash to Spend boxes against pale blue Cost Used and leftover boxes with blank working slots." style="display:block;width:100%;height:auto;background:#110e0c"><rect x="0" y="0" width="760" height="380" rx="8" fill="#110e0c"/><text x="380" y="36" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#f6c462" text-anchor="middle">Frostline Exit Costing — Pack of 8 Costs £2.40 (Need 10)</text><rect x="45" y="74" width="320" height="215" rx="10" fill="#162030" stroke="#5eead4" stroke-width="2.5"/><text x="205" y="114" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#5eead4" text-anchor="middle">1. Cash to Spend at Till</text><text x="205" y="158" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#f7f4ec" text-anchor="middle">1 pack = 8 servings (£2.40)</text><text x="205" y="194" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#f6c462" text-anchor="middle">Need 10 -&gt; packs to buy: ___</text><text x="205" y="236" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#5eead4" text-anchor="middle">Total to spend: £___</text><rect x="395" y="74" width="320" height="215" rx="10" fill="#162030" stroke="#93c5fd" stroke-width="2.5"/><text x="555" y="114" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#93c5fd" text-anchor="middle">2. Cost Used &amp; Left Over</text><text x="555" y="158" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#f7f4ec" text-anchor="middle">1 serving = £2.40 ÷ 8 = ___p</text><text x="555" y="194" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#f6c462" text-anchor="middle">Cost used for 10: £___</text><text x="555" y="236" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#93c5fd" text-anchor="middle">6 left over -&gt; what happens?</text><text x="380" y="336" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#f7f4ec" text-anchor="middle">Keep spend separate from cost used, and say what happens to the 6 left over</text></svg></div>
+          <div class="caprow"><span class="glyph">◆</span><span>Pupil Voice Loop shapes how next lesson opens</span></div>
+          <div class="stage-controls">
+            <strong>Pupil Voice Loop — What Shapes Next Lesson?</strong>
+            <div class="acts"><button type="button" class="js-pvl-btn" data-choice="Live till &amp; float drill" data-next="open with a 3-customer coin-change and allergen check">Run a live till &amp; change drill</button><button type="button" class="js-pvl-btn" data-choice="Cross-contact board drill" data-next="open by spotting three kitchen cross-contact risks">Audit kitchen prep-board separation</button><button type="button" class="js-pvl-btn" data-choice="3-item costing check" data-next="cost a drink, snack, and fruit pot for 10">Price a full 3-item meal deal</button></div>
+            <div class="tally-pill" id="pvlSentence">You chose ___, so next time we will ___.</div>
+          </div>
+        </section>
+        <section class="activity" aria-label="Exit transfer frame">
+          <div class="hot">THE FROSTLINE EXPRESS · EXIT (6 MIN)</div>
+          <h2>Exit &amp; Pupil Voice Loop — New Transfer Case</h2>
+          <div class="choicebox" data-fade-box="exit"><strong>Prompt (<span class="js-fade-name">Try first</span>): </strong><span class="js-fade-text" data-full="Method: 1) Find packs of 8 needed to serve 10. 2) Packs × £2.40 = cash to spend. 3) (£2.40 ÷ 8) × 10 = cost used." data-hint="Starter: &#x27;Buy ___ packs (spend £___); 10 servings used cost £___, and the 6 left over ___.&#x27;" data-try="Complete exit frame and vote in the Pupil Voice Loop.">Complete exit frame and vote in the Pupil Voice Loop.</span></div>
+          <div class="chunk-box" data-chunk="exit" data-idx="0"><div class="chunk-tag">Step 1 of 1 · Pack of 8 costing transfer</div><p>A pack of 8 costs £2.40. To serve 10 passengers: how much must you spend at the till, what is the cost of the 10 servings you use, and what happens to the 6 left over?</p></div>
+          <div class="book-frame"><div class="bf-header">Autumn 2 · Week 6 · Wednesday 9 December · Plan our festive café</div><h3>Exit Book Frame — Pack of 8 for 10 Passengers</h3><div class="book-line">Packs to buy: ___ | Cash to spend: £___</div><div class="book-line">Cost per serving: ___p | Cost used for 10: £___ | 6 left over: ___</div><div class="book-line">I showed this by ___</div><div class="help-footer">Help I used: on my own / a hint / worked with support (WS)</div></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <nav class="footnav" id="footNav" aria-label="Lesson stages">
+    <button type="button" id="prevStageBtn" disabled>← Back</button>
+    <div class="steps" id="stageSteps">
+      <button type="button" data-stage="title" aria-current="step" aria-pressed="true">Title</button>
+      <button type="button" data-stage="arrival" aria-pressed="false">1 Arrival</button>
+      <button type="button" data-stage="starter" aria-pressed="false">2 Starter</button>
+      <button type="button" data-stage="ido" aria-pressed="false">3 I do</button>
+      <button type="button" data-stage="wedo" aria-pressed="false">4 We do</button>
+      <button type="button" data-stage="selfcheck" aria-pressed="false">5 Self-check</button>
+      <button type="button" data-stage="independent" aria-pressed="false">6 Independent</button>
+      <button type="button" data-stage="check" aria-pressed="false">7 Check</button>
+      <button type="button" data-stage="exit" aria-pressed="false">8 Exit</button>
+    </div>
+    <button type="button" class="main" id="nextStageBtn">Next →</button>
+  </nav>
+
+
+    <section id="staffCardView" class="staff-card-wrap" hidden>
+      <div id="staffCardHeader" class="staff-banner">
+        VOC_LAUNCH_HOSP_A2_W06_L2 · The Frostline Express · Plan our festive café · Made by Matt — STAFF CARD (STAFF ONLY — DO NOT PROJECT)
+
+      </div>
+      <div class="staff-box">
+        <p><strong>Care notes &amp; non-negotiables:</strong> No cold calling: think time, pair check, volunteers (point, speak, type or pass). Round 3 CRITICAL: Every pupil gives an individual 4-point guard handover (label decision, pack working, own job, float action) so split sections never skip any criterion. Pupils may build answers with counters/coins, speak, or type.</p>
+        <p><strong>Arrival regulation check (4-colour &#x27;How ready am I?&#x27; point, no names): Blue = calm check-in &amp; clear step 1; Green = ready; Amber or Red = offer Calm 60s reset and a quiet start with zero pressure.</strong></p>
+        <p><strong>Feedback codes:</strong> VF · WS · I · NS(+) · E · R · // · ? (VF verbal · WS with support · I independent · NS(+) next step / stretch · E edit in same colour · R recall · // change point · ? check — no scribing)</p>
+      </div>
+
+      <h2>Minute-by-Minute Plan (40 minutes total)</h2>
+      <table class="staff-table">
+        <thead>
+          <tr>
+            <th style="width:9%">Min</th>
+            <th style="width:12%">Stage</th>
+            <th style="width:27%">Pupils are doing</th>
+            <th style="width:26%">Adult move</th>
+            <th style="width:26%">Support adult (no scribing)</th>
+          </tr>
+        </thead>
+        <tbody><tr><td><strong>0–3</strong></td><td><strong>Arrival</strong></td><td>Point silently to hidden allergen slip on draft menu; log frame; tick BV recall.</td><td>Keep menu and hidden slip visible cleanly.</td><td>Support adult: check readiness dot; prompt inspecting ingredient notes quietly — no scribing.</td></tr><tr><td><strong>3–6</strong></td><td><strong>Starter</strong></td><td>Recall last week&#x27;s costing (&#x27;9 sales = 45p&#x27;); connect to 10-passenger scale-up.</td><td>Bridge per-item unit cost into today&#x27;s pack calculations.</td><td>Support adult: prompt separating whole-pack price from cost per serving — no scribing.</td></tr><tr><td><strong>6–11</strong></td><td><strong>I do</strong></td><td>Follow costing for 10 (spend vs used) + &#x27;may contain&#x27; rule + clear-label trap.</td><td>State clearly: never promise &#x27;may contain&#x27; is safe; tell exact label + offer checked item.</td><td>Support adult: model counting spend coins vs used-portion coins clearly — no scribing.</td></tr><tr><td><strong>11–20</strong></td><td><strong>We do</strong></td><td>Check empty packets/label cards vs menu; reveal Twist Label forcing checked substitute onto menu.</td><td>Pen allergen verdict and checked twist item to cost on Write-Over Panel.</td><td>Support adult: check clean empty packets/cards only; prompt Twist swap &amp; record help level — no scribing.</td></tr><tr><td><strong>20–30</strong></td><td><strong>Independent</strong></td><td>3-min core (label + costing for 10), lead 1 café section, then EVERY pupil gives 4-point guard handover.</td><td>Check one complete 4-point handover from EVERY pupil (coins/counters, speech, or typed).</td><td>Support adult: check ALL 4 Guard Handover points per pupil &amp; NS+ stretch; record help level — no scribing.</td></tr><tr><td><strong>30–34</strong></td><td><strong>Check</strong></td><td>Vote on clear flapjack / nut-brownie board hinge case; tick self-check.</td><td>Name &#x27;cross-contact&#x27; clearly and confirm why wiping isn&#x27;t safe.</td><td>Support adult: prompt checking prep board &amp; knife history as well as packet label — no scribing.</td></tr><tr><td><strong>34–40</strong></td><td><strong>Exit</strong></td><td>Solve £2.40 pack-of-8 for 10 exit + help line; vote in Pupil Voice Loop.</td><td>Check £4.80 spend vs £3.00 used and safe sealed storage of 6 leftover servings.</td><td>Support adult: check pack-of-8 spend vs used working &amp; spare storage; record help level — no scribing.</td></tr></tbody>
+      </table>
+
+      <div class="staff-grid2">
+        <div class="staff-box">
+          <h2>Kit List &amp; Safety</h2>
+          <ul><li>Empty food packets / laminated allergen &amp; Twist Label cards</li><li>Draft menu card &amp; 4-point Guard Handover prompt cards</li><li>Calculators + coin &amp; counter set for the till float</li></ul>
+          <p><strong>Safety:</strong> Use clean empty packets or laminated cards on desks (no real nut foods in shared classroom trays). Emphasise zero-compromise cross-contact hygiene.</p>
+        </div>
+        <div class="staff-box">
+          <h2>Misconception &amp; Expert Move</h2>
+
+          <p><strong>Trap:</strong> 1) Assuming a clear packet label makes food safe even on a shared board (cross-contact). 2) Confusing total cash spent at the till (£4.80) with the cost of servings used (£3.00).</p>
+          <p><strong>Counter-move:</strong> Separate &#x27;money leaving the till to buy packs&#x27; from &#x27;cost of the 10 portions plated&#x27; using coins/counters.</p>
+        </div>
+      </div>
+
+      <div class="staff-box">
+        <h2>Hinge, Exit &amp; British Values Recall Answers (STAFF ONLY)</h2>
+        <p><strong>Arrival &amp; Starter check:</strong> Arrival: hidden &#x27;May contain MILK &amp; NUTS&#x27; slip on Winter Berry Oat Bite. Starter: 9 sales = 45p each to cover the £4.00 batch sets up unit costing before scaling to 10.</p>
+        <p><strong>British values 20s recall answer:</strong> The rule of law — Why: strict safety standards protect every passenger&#x27;s health equally regardless of rush or cost.</p>
+        <p><strong>We do expected finding:</strong> Twist Label forces swapping unsafe &#x27;may contain&#x27; item for checked Spiced Apple Loaf (8/pack @ £2.00 -&gt; buy 2 packs = £4.00 spend, 25p each, £2.50 used for 10, 6 left).</p>
+        <p><strong>NS+ stretch expected thinking:</strong> Calculate the minimum ticket price per serving across 10 passengers so total takings cover all £4.80 cash spent up front on whole packs.</p>
+        <p><strong>Hinge answer:</strong> Option B — No. Even though the flapjack packet label was clear, slicing it on a board used for nut brownies transfers nut residue (cross-contact), making it unsafe.</p>
+        <p><strong>Exit answer:</strong> 1 pack = 8 servings (£2.40). Need 10 -&gt; buy 2 packs = £4.80 spent at till. Cost per serving = £2.40 ÷ 8 = 30p -&gt; 10 used = £3.00 used. Remaining 6 servings stay sealed/stored cleanly for later service (or costed to stock, never wasted or miscounted).</p>
+      </div>
+
+      <div class="staff-grid2">
+        <div class="staff-box">
+          <h2>Visible Success Feedback Lines</h2>
+          <p>Use strictly: <strong>"You did ___ independently. Next, ___."</strong></p>
+          <ul><li>You did spotting the cross-contact risk on the nut-brownie cutting board independently. Next, add exact label words to your guard handover.</li><li>You did separating £4.80 cash spent from £3.00 used on the pack-of-8 exit independently. Next, note how the 6 sealed spares are stored.</li><li>You did delivering all four guard handover points using coins and counters independently. Next, double-check your float change totals.</li></ul>
+        </div>
+        <div class="staff-box">
+          <h2>Three Questions Any Pupil Can Answer</h2>
+          <ol><li>What must you tell a passenger if a label says &#x27;may contain&#x27;?</li><li>Why can a clear packet label still become unsafe during preparation?</li><li>If 2 packs of 8 give 16 servings and we serve 10, why is &#x27;cost spent&#x27; bigger than &#x27;cost used&#x27;?</li></ol>
+        </div>
+      </div>
+
+      <div class="staff-box">
+        <h2>Adaptations (fill from the staff-only adaptation doc)</h2>
+        <p>Code only — leave pupil names and needs off this sheet.</p>
+        <table class="staff-table">
+          <thead><tr><th>Code</th><th>Adaptation from staff-only doc</th><th>Help recorded</th></tr></thead>
+          <tbody><tr><td style='height:32px;width:18%'></td><td style='width:58%'></td><td style='width:24%'></td></tr><tr><td style='height:32px;width:18%'></td><td style='width:58%'></td><td style='width:24%'></td></tr><tr><td style='height:32px;width:18%'></td><td style='width:58%'></td><td style='width:24%'></td></tr><tr><td style='height:32px;width:18%'></td><td style='width:58%'></td><td style='width:24%'></td></tr><tr><td style='height:32px;width:18%'></td><td style='width:58%'></td><td style='width:24%'></td></tr><tr><td style='height:32px;width:18%'></td><td style='width:58%'></td><td style='width:24%'></td></tr></tbody>
+        </table>
+      </div>
+    </section>
+</div>
+
+<dialog id="calmDialog" aria-labelledby="calmTitle">
+  <div class="dhead">
+    <h2 id="calmTitle">Calm 60s Reset</h2>
+    <button type="button" id="calmXBtn">Close</button>
+  </div>
+  <div class="dbody">
+    <div class="calm-ring">
+      <div class="calm-num" id="calmSec">60</div>
+      <div>
+        <p><strong>Set materials down calmly and take a steady breath.</strong> Zero points lost. Rejoin whenever steady.</p>
+        <p class="helptext">Rest hands flat. Breathe in slowly for 4 counts, out slowly for 6 counts.</p>
+      </div>
+    </div>
+    <div class="acts">
+      <button type="button" id="calmPauseBtn">Pause timer</button>
+      <button type="button" class="ghost" id="calmResetBtn">Reset 60s</button>
+      <button type="button" class="main" id="calmCloseBtn">Back to my step</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+(function(){
+  const DATA = {"reAccounts": [], "ictFixes": {}, "psheReplies": {}, "calmLine": "Set materials down calmly and take a steady pause in The Frostline Express."};
+  const screens = Array.from(document.querySelectorAll('.screen'));
+  const stepBtns = Array.from(document.querySelectorAll('.steps [data-stage]'));
+  const fadeBtns = Array.from(document.querySelectorAll('.js-fade-btn'));
+  const staffToggle = document.getElementById('staffToggleBtn');
+  const stageMain = document.getElementById('stageMain');
+  const footNav = document.getElementById('footNav');
+  const staffView = document.getElementById('staffCardView');
+  const fadeGroup = document.getElementById('fadeGroup');
+  const prevBtn = document.getElementById('prevStageBtn');
+  const nextBtn = document.getElementById('nextStageBtn');
+  const calmBtn = document.getElementById('calmBtn');
+  const calmDialog = document.getElementById('calmDialog');
+
+  const STAGE_ORDER = ['title','arrival','starter','ido','wedo','selfcheck','independent','check','exit'];
+  // Part B #7: Full help on I do and We do, Hint on Independent (and Self-check), Try first on Check and Exit
+  const DEFAULT_FADE = {
+    title:'full', arrival:'full', starter:'full', ido:'full',
+    wedo:'full', selfcheck:'hint', independent:'hint', check:'try', exit:'try'
+  };
+  let curIdx = 0;
+
+  function applyFade(mode){
+    fadeBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.fade === mode ? 'true' : 'false'));
+    const labelMap = {full: 'Full help', hint: 'Hint', try: 'Try first'};
+    document.querySelectorAll('[data-fade-box]').forEach(box => {
+      const nm = box.querySelector('.js-fade-name');
+      const tx = box.querySelector('.js-fade-text');
+      if (nm) nm.textContent = labelMap[mode] || 'Full help';
+      if (tx) tx.textContent = tx.dataset[mode] || tx.dataset.full || '';
+    });
+  }
+
+  function showStage(stageKey){
+    const i = STAGE_ORDER.indexOf(stageKey);
+    if (i < 0) return;
+    curIdx = i;
+    screens.forEach(s => { s.hidden = (s.dataset.stage !== stageKey); });
+    stepBtns.forEach(b => {
+      const active = (b.dataset.stage === stageKey);
+      if (active) b.setAttribute('aria-current', 'step');
+      else b.removeAttribute('aria-current');
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    prevBtn.disabled = (curIdx === 0);
+    nextBtn.disabled = (curIdx === STAGE_ORDER.length - 1);
+    applyFade(DEFAULT_FADE[stageKey] || 'full');
+  }
+
+  stepBtns.forEach(b => b.addEventListener('click', () => showStage(b.dataset.stage)));
+  prevBtn.addEventListener('click', () => { if (curIdx > 0) showStage(STAGE_ORDER[curIdx - 1]); });
+  nextBtn.addEventListener('click', () => { if (curIdx < STAGE_ORDER.length - 1) showStage(STAGE_ORDER[curIdx + 1]); });
+  fadeBtns.forEach(b => b.addEventListener('click', () => applyFade(b.dataset.fade)));
+
+  if (staffToggle) {
+    staffToggle.addEventListener('click', () => {
+      const isStaff = staffView.hidden;
+      document.body.classList.toggle('staff-mode', isStaff);
+      stageMain.hidden = isStaff;
+      footNav.hidden = isStaff;
+      fadeGroup.hidden = isStaff;
+      staffView.hidden = !isStaff;
+      staffToggle.setAttribute('aria-pressed', isStaff ? 'true' : 'false');
+      staffToggle.textContent = isStaff ? 'Back to lesson' : 'Staff card';
+    });
+  }
+
+  // Calm 60s dialog (house style)
+  let calmSec = 60, calmRunning = false, calmIv = null;
+  function stopCalm(){
+    if (calmIv) { clearInterval(calmIv); calmIv = null; }
+    calmRunning = false;
+  }
+  function updateCalmUi(){
+    const n = document.getElementById('calmSec');
+    const pb = document.getElementById('calmPauseBtn');
+    if (n) n.textContent = String(calmSec);
+    if (pb) pb.textContent = calmRunning ? 'Pause timer' : 'Resume timer';
+  }
+  if (calmBtn && calmDialog) {
+    calmBtn.addEventListener('click', () => {
+      stopCalm();
+      calmSec = 60;
+      calmRunning = true;
+      updateCalmUi();
+      if (!calmDialog.open) calmDialog.showModal();
+      calmIv = setInterval(() => {
+        if (!calmRunning) return;
+        calmSec = Math.max(0, calmSec - 1);
+        updateCalmUi();
+        if (calmSec === 0) { stopCalm(); updateCalmUi(); }
+      }, 1000);
+    });
+    document.getElementById('calmPauseBtn').addEventListener('click', () => { calmRunning = !calmRunning; updateCalmUi(); });
+    document.getElementById('calmResetBtn').addEventListener('click', () => { calmSec = 60; calmRunning = true; updateCalmUi(); });
+    document.getElementById('calmCloseBtn').addEventListener('click', () => { stopCalm(); if (calmDialog.open) calmDialog.close(); });
+    document.getElementById('calmXBtn').addEventListener('click', () => { stopCalm(); if (calmDialog.open) calmDialog.close(); });
+    calmDialog.addEventListener('close', stopCalm);
+  }
+
+  // Progressive chunk reveal
+  document.querySelectorAll('.js-next-chunk').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const st = btn.dataset.stage;
+      const chunks = Array.from(document.querySelectorAll('.chunk-box[data-chunk="' + st + '"]'));
+      const hiddenIdx = chunks.findIndex(c => c.hidden);
+      if (hiddenIdx >= 0) {
+        chunks[hiddenIdx].hidden = false;
+        const shown = chunks.filter(c => !c.hidden).length;
+        if (shown >= chunks.length) {
+          btn.disabled = true;
+          btn.textContent = 'All ' + chunks.length + ' steps shown';
+        } else {
+          btn.textContent = 'Show next step (' + shown + ' of ' + chunks.length + ')';
+        }
+      }
+    });
+  });
+  document.querySelectorAll('.js-all-chunks').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const st = btn.dataset.stage;
+      const chunks = Array.from(document.querySelectorAll('.chunk-box[data-chunk="' + st + '"]'));
+      chunks.forEach(c => { c.hidden = false; });
+      const nxt = document.querySelector('.js-next-chunk[data-stage="' + st + '"]');
+      if (nxt) { nxt.disabled = true; nxt.textContent = 'All ' + chunks.length + ' steps shown'; }
+    });
+  });
+
+  // Sync BV recall choice between Title & Arrival
+  const bvPicks = Array.from(document.querySelectorAll('.js-bv-pick'));
+  const bvOuts = Array.from(document.querySelectorAll('.js-bv-out'));
+  bvPicks.forEach(btn => btn.addEventListener('click', () => {
+    const val = btn.dataset.bv || '';
+    bvPicks.forEach(b => b.setAttribute('aria-pressed', b.dataset.bv === val ? 'true' : 'false'));
+    const msg = val === 'Pass' ? 'Recorded: Pass (no penalty).' : ('Selected: ' + val);
+    bvOuts.forEach(o => { o.textContent = msg; });
+  }));
+
+  // Arrival 4-colour regulation check (point/tap only, no names)
+  document.querySelectorAll('.js-reg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.js-reg-btn').forEach(x => x.setAttribute('aria-pressed', x === btn ? 'true' : 'false'));
+      const out = document.querySelector('.js-reg-out');
+      const v = btn.dataset.reg || '';
+      if (out) {
+        if (v.startsWith('Amber') || v.startsWith('Red')) {
+          out.textContent = v + ' noted privately — Calm 60s and a quiet start are ready.';
+        } else {
+          out.textContent = v + ' noted privately — ready to start.';
+        }
+      }
+    });
+  });
+
+  // Choice pick buttons
+  document.querySelectorAll('.js-pick-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const g = btn.dataset.group;
+      document.querySelectorAll('.js-pick-btn[data-group="' + g + '"]').forEach(x => x.setAttribute('aria-pressed', x === btn ? 'true' : 'false'));
+      const out = document.querySelector('[data-pick-out="' + g + '"]');
+      if (out) out.textContent = 'Selected: ' + btn.textContent + ' (discuss in pair or keep private)';
+    });
+  });
+
+  // Tallies
+  const counts = {};
+  document.querySelectorAll('.js-tally-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const k = btn.dataset.tkey;
+      counts[k] = (counts[k] || 0) + 1;
+      const sp = document.querySelector('[data-tval="' + k + '"]');
+      if (sp) sp.textContent = String(counts[k]);
+    });
+  });
+  document.querySelectorAll('.js-tally-reset').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const grp = btn.dataset.group;
+      document.querySelectorAll('[data-tval^="' + grp + '_"]').forEach(sp => {
+        counts[sp.dataset.tval] = 0;
+        sp.textContent = '0';
+      });
+    });
+  });
+
+  // Pupil Voice Loop
+  document.querySelectorAll('.js-pvl-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.js-pvl-btn').forEach(x => x.setAttribute('aria-pressed', x === btn ? 'true' : 'false'));
+      const el = document.getElementById('pvlSentence');
+      if (el) el.textContent = 'You chose ' + btn.dataset.choice + ', so next time we will ' + btn.dataset.next + '.';
+    });
+  });
+
+  // Lesson-specific widgets (same offline interactions preserved)
+  const humCalc = document.getElementById('humCalcBtn');
+  if (humCalc) {
+    humCalc.addEventListener('click', () => {
+      const aCmV = document.getElementById('humACm').value.trim();
+      const aScV = document.getElementById('humAScale').value.trim();
+      const bCmV = document.getElementById('humBCm').value.trim();
+      const bScV = document.getElementById('humBScale').value.trim();
+      if (!aCmV || !aScV || !bCmV || !bScV) {
+        document.getElementById('humResult').textContent = 'Measure first and enter all four numbers above.';
+        return;
+      }
+      const a = Number(aCmV) * Number(aScV);
+      const b = Number(bCmV) * Number(bScV);
+      document.getElementById('humResult').textContent = 'Map A width = ' + a + ' km | Map B width = ' + b + ' km — write verdict on the board.';
+    });
+  }
+  const humMatch = document.getElementById('humCheckMatchBtn');
+  if (humMatch) {
+    humMatch.addEventListener('click', () => {
+      const sc = document.getElementById('humSameScale').value;
+      const lay = document.getElementById('humLayer').value;
+      const ok = lay.indexOf('Same Date') >= 0;
+      document.getElementById('humMatchStatus').textContent = ok
+        ? 'Both places matched at ' + sc + ' km/cm with same key and date — fair comparison ready.'
+        : 'Mismatch detected: different dates mean buildings cannot be fairly compared yet.';
+    });
+  }
+
+  let relayT0 = 0, relayIv = null, relayRun = 0;
+  const rStart = document.getElementById('relayStartBtn');
+  if (rStart) {
+    const rClk = document.getElementById('relayClock');
+    const rLog = document.getElementById('relayLog');
+    const logs = [];
+    rStart.addEventListener('click', () => {
+      if (relayIv) return;
+      relayT0 = Date.now();
+      relayIv = setInterval(() => { rClk.textContent = ((Date.now() - relayT0) / 1000).toFixed(1) + ' s'; }, 100);
+    });
+    document.getElementById('relayStopBtn').addEventListener('click', () => {
+      if (!relayIv) return;
+      clearInterval(relayIv); relayIv = null;
+      const elapsed = ((Date.now() - relayT0) / 1000).toFixed(1);
+      relayRun = (relayRun % 2) + 1;
+      const acc = document.getElementById(relayRun === 1 ? 'relayR1Acc' : 'relayR2Acc').value;
+      logs[relayRun - 1] = 'Run ' + relayRun + ': ' + acc + ' (' + elapsed + ' s)';
+      rLog.textContent = logs.filter(Boolean).join('  |  ');
+    });
+    document.getElementById('relayResetBtn').addEventListener('click', () => {
+      if (relayIv) { clearInterval(relayIv); relayIv = null; }
+      rClk.textContent = '0.0 s'; logs.length = 0; relayRun = 0;
+      rLog.textContent = 'Run 1: — | Run 2: —';
+    });
+  }
+
+  const sciBtn = document.getElementById('sciCalcBtn');
+  if (sciBtn) {
+    sciBtn.addEventListener('click', () => {
+      const s1V = document.getElementById('sciSq1').value.trim();
+      const s2V = document.getElementById('sciSq2').value.trim();
+      if (!s1V || !s2V) {
+        document.getElementById('sciOut').textContent = 'Count squares on paper first and enter both numbers above.';
+        return;
+      }
+      const s1 = Math.max(1, Number(s1V));
+      const s2 = Math.max(1, Number(s2V));
+      document.getElementById('sciOut').textContent =
+        'Area counted: ' + s1 + ' vs ' + s2 + ' sq | Energy per square in our model: ' + (12 / s1).toFixed(2) + ' vs ' + (12 / s2).toFixed(2) + ' units/sq (no temperature measured).';
+    });
+  }
+
+  document.querySelectorAll('.js-reveal-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const k = btn.dataset.rev;
+      if (k.startsWith('re')) {
+        const idx = Number(k.slice(2)) - 1;
+        document.getElementById('reRevealBox').textContent = DATA.reAccounts[idx] || '';
+      } else if (k.startsWith('ict_')) {
+        document.getElementById('ictFixPriority').textContent = DATA.ictFixes[k] || '';
+      } else if (k.startsWith('pshe_')) {
+        document.getElementById('psheReplyBox').textContent = DATA.psheReplies[k] || '';
+      }
+    });
+  });
+
+  const ictTitleIn = document.getElementById('ictTitleIn');
+  if (ictTitleIn) {
+    const slides = [
+      {t: 'Slide 1', d: '', c: false, o: false},
+      {t: 'Signal chart', d: '', c: true, o: false},
+      {t: 'Depth alarm', d: '', c: false, o: true},
+      {t: 'Power log', d: '', c: true, o: true}
+    ];
+    let saved = null, curS = 0;
+    const dIn = document.getElementById('ictDescIn');
+    const stBox = document.getElementById('ictStatusBox');
+    const editor = document.getElementById('ictEditor');
+    function loadSlide(i){
+      curS = i;
+      document.querySelectorAll('.js-ict-slide').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.s) === i ? 'true' : 'false'));
+      ictTitleIn.value = slides[i].t;
+      dIn.value = slides[i].d;
+      stBox.textContent = 'Slide ' + (i+1) + ' | Contrast: ' + (slides[i].c ? 'Dark-on-light OK' : 'Low contrast fault') + ' | Order: ' + (slides[i].o ? '1.Title -> 2.Chart -> 3.Summary' : 'Broken order');
+    }
+    ictTitleIn.addEventListener('input', () => { slides[curS].t = ictTitleIn.value; });
+    dIn.addEventListener('input', () => { slides[curS].d = dIn.value; });
+    document.querySelectorAll('.js-ict-slide').forEach(b => b.addEventListener('click', () => loadSlide(Number(b.dataset.s))));
+    document.getElementById('ictContrastBtn').addEventListener('click', () => { slides[curS].c = !slides[curS].c; loadSlide(curS); });
+    document.getElementById('ictOrderBtn').addEventListener('click', () => { slides[curS].o = true; loadSlide(curS); });
+    document.getElementById('ictSaveBtn').addEventListener('click', () => {
+      saved = JSON.parse(JSON.stringify(slides));
+      stBox.textContent = 'Saved 4 slides offline. Close then Reopen saved file for an adult.';
+    });
+    document.getElementById('ictCloseBtn').addEventListener('click', () => {
+      editor.hidden = true;
+      stBox.textContent = 'File closed. Press Reopen to verify saved title, order & alt held.';
+    });
+    document.getElementById('ictReopenBtn').addEventListener('click', () => {
+      editor.hidden = false;
+      if (!saved) { stBox.textContent = 'Nothing saved yet — press Save first.'; return; }
+      for (let k=0;k<4;k++) slides[k] = saved[k];
+      loadSlide(curS);
+      const hasDesc = slides.filter(x => x.d.trim().length > 4).length;
+      stBox.textContent = 'Reopened saved offline briefing: ' + hasDesc + '/4 slides have descriptions saved.';
+    });
+    loadSlide(0);
+  }
+
+  const rsheTw = document.getElementById('rsheTwistBtn');
+  if (rsheTw) {
+    let flipped = false;
+    rsheTw.addEventListener('click', () => {
+      flipped = !flipped;
+      document.getElementById('rsheTwistText').textContent = flipped
+        ? 'Card 6 TWIST: "If it suits, you can say no and LOSE your place." — Move any decisions that change!'
+        : 'Card 6 original: "If it suits, you can say no and keep your place."';
+    });
+    document.getElementById('rshePrivBtn').addEventListener('click', () => {
+      const bx = document.getElementById('rshePrivBox');
+      bx.hidden = !bx.hidden;
+    });
+  }
+
+  const moss10 = document.getElementById('mossDraw10');
+  if (moss10) {
+    let poolTotal = 0, poolGlow = 0;
+    function drawN(n){
+      let g = 0;
+      for (let i = 0; i < n; i++) { if (Math.random() < 0.5) g++; }
+      poolTotal += n; poolGlow += g;
+      const pct = Math.round((g / n) * 100);
+      const poolPct = Math.round((poolGlow / poolTotal) * 100);
+      document.getElementById('mossLast').textContent = 'Sample of ' + n + ': ' + g + ' glowing (Aa), ' + (n - g) + ' dark (aa) = ' + pct + '% glowing (counters replaced).';
+      document.getElementById('mossPool').textContent = 'Class pool total: ' + poolTotal + ' seeds | Glowing (Aa): ' + poolGlow + ' (' + poolPct + '%) | Non-glowing (aa): ' + (poolTotal - poolGlow);
+    }
+    moss10.addEventListener('click', () => drawN(10));
+    document.getElementById('mossDraw20').addEventListener('click', () => drawN(20));
+    document.getElementById('mossReset').addEventListener('click', () => {
+      poolTotal = 0; poolGlow = 0;
+      document.getElementById('mossLast').textContent = 'Last draw: tap Draw 10 or Draw 20 (counters replaced).';
+      document.getElementById('mossPool').textContent = 'Class pool total: 0 seeds | Glowing (Aa): 0 | Non-glowing (aa): 0';
+    });
+  }
+
+  const rockBtn = document.getElementById('rockTimerBtn');
+  if (rockBtn) {
+    let rockS = 30, rockIv = null;
+    const rc = document.getElementById('rockClock');
+    rockBtn.addEventListener('click', () => {
+      if (rockIv) return;
+      rockS = 30; rc.textContent = '30 s';
+      rockIv = setInterval(() => {
+        rockS -= 1;
+        rc.textContent = rockS > 0 ? (rockS + ' s waiting...') : '30 s done — check rock face AND tray!';
+        if (rockS <= 0) { clearInterval(rockIv); rockIv = null; }
+      }, 1000);
+    });
+    document.getElementById('rockResetBtn').addEventListener('click', () => {
+      if (rockIv) { clearInterval(rockIv); rockIv = null; }
+      rc.textContent = '30 s ready';
+    });
+  }
+
+  const cueBtn = document.getElementById('artCuePlayBtn');
+  if (cueBtn) {
+    let cueIv = null;
+    cueBtn.addEventListener('click', () => {
+      if (cueIv) return;
+      let sec = 6;
+      const st = document.getElementById('artCueStatus');
+      st.textContent = 'Replaying timing cue: 6 s remaining...';
+      cueIv = setInterval(() => {
+        sec -= 1;
+        if (sec <= 0) {
+          clearInterval(cueIv); cueIv = null;
+          st.textContent = 'Cue finished — collect exact witness phrase below.';
+        } else {
+          st.textContent = 'Replaying timing cue: ' + sec + ' s remaining...';
+        }
+      }, 1000);
+    });
+  }
+
+  const vocTw = document.getElementById('vocTwistBtn');
+  if (vocTw) {
+    vocTw.addEventListener('click', () => {
+      document.getElementById('vocTwistBox').textContent = 'TWIST LABEL: Winter Berry Oat Bite — "Contains OATS. May contain MILK & NUTS." Checked swap forced onto costing: Spiced Apple Loaf (8/pack = £2.00, verified nut-free tray).';
+    });
+    document.getElementById('vocClearBtn').addEventListener('click', () => {
+      document.getElementById('vocTwistBox').textContent = 'Check empty packets/cards first, then reveal Twist Label.';
+    });
+  }
+  const vocCostBtn = document.getElementById('vocCostBtn');
+  if (vocCostBtn) {
+    vocCostBtn.addEventListener('click', () => {
+      const pV = document.getElementById('vocPrice').value.trim();
+      const sV = document.getElementById('vocServ').value.trim();
+      if (!pV || !sV) {
+        document.getElementById('vocCostOut').textContent = 'Check the pack label first and enter price and servings.';
+        return;
+      }
+      const price = Number(pV);
+      const serv = Math.max(1, Number(sV));
+      const packs = Math.ceil(10 / serv);
+      const spend = packs * price;
+      const each = price / serv;
+      const used = each * 10;
+      const left = packs * serv - 10;
+      document.getElementById('vocCostOut').textContent =
+        'Buy ' + packs + ' pack(s): spend £' + spend.toFixed(2) + ' | Per serving: £' + each.toFixed(2) + ' | Used for 10: £' + used.toFixed(2) + ' | Left: ' + left;
+    });
+  }
+
+  showStage('title');
+})();
+</script>
+</body>
+</html>
