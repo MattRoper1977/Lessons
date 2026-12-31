@@ -3796,7 +3796,7 @@ CATALOGUE_PINS = {
         "kits/class_tools/Class_record.html": "1a177cb26f569c3ae4718718ed1e5cad4570f961a1e7e46accccf2d46b906324",
         "kits/class_tools/How_to_use.html": "61238eb8ac5e9b5c19a92f7bdd54878a91d9e86ab61644f357f6a5dac358a4c1",
         # Frozen 24 Dec 2026 for the reviewed Spring Science evidence update. Match the standalone classroom set.
-        "kits/class_tools/My_tools.html": "ca3baf8b948720f7f4892e04fccee96a654b37a4153f47bd650184302549844e",
+        "kits/class_tools/My_tools.html": "fa8ea822cb2eefd7b2c0b64b2fb593f746eb4ef52d5c3f3a4c41f2846b94ff9b",
         "kits/class_tools/Practical_log.html": "cc5b36c5c13b483890a59edcf2ff712500fbf022bf0b1d4f3e263ede3ff654d3",
         "kits/class_tools/Requests.html": "bc4e8307fcd7fe6b14258d12bec5b406de2032096be03a626c3f6bf12f6f8bf3",
         "kits/class_tools/Missed_last_week.html": "ac2e28476e9a02c519b2983c728ff70fbe776af70da56b3dc9bd9d47eea010b3",
