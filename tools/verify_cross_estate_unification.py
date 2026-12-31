@@ -1705,6 +1705,23 @@ CATALOGUE_PINS = {
         "Art/Build/ART_BUILD_A2_W05_P1/Public/ART_BUILD_A2_W05_P1_give_out_cards.html": "4e98f21796a07d0a84f74ec6d6358faac45c2f15f509787be617c42b0e7cf9e7",
         "Art/Build/ART_BUILD_A2_W06_P2/Public/ART_BUILD_A2_W06_P2_Board.html": "eab87b8c1eaf57288438c6d7128696d0af45e21bba6145feae4b095d05056516",
         "Art/Build/ART_BUILD_A2_W06_P2/Public/ART_BUILD_A2_W06_P2_give_out_cards.html": "0c51dd307fa8fc51d8aa438a98873cc41fb2679e074ea58474a3e3c0e7cc9c69",
+        "Art/Build/CREATIVE_ARTS_A2_W07/Public/ART_BUILD_A2_W07_P1_Board.html": "59792fc513fab91c295ecb5efcacffeea432b27bb1827533a49f3f536340774f",
+        "Art/Build/CREATIVE_ARTS_A2_W07/Public/ART_BUILD_A2_W07_P1_give_out_cards.html": "73c9f666f78af4131d4b2d63952c4bd5841b1a51544d54b04786c60693612b76",
+        "RSE/Launch/Autumn_2_2026-27/RSE_LAUNCH_A2_W06/RSE_LAUNCH_A2_W06_Board.html": "8e50ef5d66e417e62c4521bc496171e63ecae6f2e4f531fb68b4a8450b63a2c3",
+        "Science/Build/Autumn_2_2026-27/SCI_BUILD_A2_W05/SCI_BUILD_A2_W05_L1_Board.html": "18bf91f5d6ad7b6a75de4cdf958b982d0862219e20458ccaa773629613bc1925",
+        "Science/Build/Autumn_2_2026-27/SCI_BUILD_A2_W05/SCI_BUILD_A2_W05_L1_give_out_cards.html": "9227c7d318bab048457c2bf7753ddf9257b0a64cf7dd382135f71cba43866f08",
+        "Science/Build/Autumn_2_2026-27/SCI_BUILD_A2_W06/SCI_BUILD_A2_W06_L2_Board.html": "38bec52db35e18678a2a1b399e9fed45e2e1c0775302c47fd85a9b5478732f01",
+        "Science/Build/Autumn_2_2026-27/SCI_BUILD_A2_W06/SCI_BUILD_A2_W06_L2_give_out_cards.html": "33115c01b4f13e5cd9838b8ae7f04136aacef1978db326bb337ae8c9d9c85863",
+        "Science/Build/Autumn_2_2026-27/SCI_BUILD_A2_W07/SCI_BUILD_A2_W07_L1_Board.html": "0a93c01f8406b3f0b707e56d232d93601ec1fd4cf617be41427cf5908fe4b501",
+        "Science/Build/Autumn_2_2026-27/SCI_BUILD_A2_W07/SCI_BUILD_A2_W07_L1_give_out_cards.html": "81de99e7c155109b7793e61405a10a4fc6e4155ddfc60607dbbb219f49986021",
+        "Science/Grow/Autumn_2_2026-27/GROW_SCI_A2_W07/GROW_SCI_A2_W07_P1_Board.html": "abc5b754d8c50fa7a840c57587b15151c6890edb0a4dd35b584a4a384f45ec7a",
+        "Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W05/SCI_LAUNCH_A2_W05_L2_Board.html": "b65869c61c3e05feb80ece159f156d5b0bef7d06a642fa60ca65960c0914a96e",
+        "Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W06/SCI_LAUNCH_A2_W06_L2_Board.html": "60d1ab73d40e4c00053f249ee745f203381b5ff08dc87e7f869c0735294cdf67",
+        "Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W06/SCI_LAUNCH_A2_W06_L2_give_out_cards.html": "99caf9a211f985a46087d083314ab72762809aaf1db2d6c223795c956f009cbd",
+        "Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W06/SCI_LAUNCH_A2_W06_L3_Board.html": "afbfd06b8e2db662e73cce71afb14c53fbd4998264801ee92b622ccd500bb7d0",
+        "Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W06/SCI_LAUNCH_A2_W06_L3_give_out_cards.html": "fc3cd38be6af4cca7b07612fe3f4172dc9ad57801bbc769e4eea996ba3018b02",
+        "Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W07/SCI_LAUNCH_A2_W07_L1_Board.html": "3edf04668ef41a6e50914e6c60fa1e6ce37889d7a63cf526d6aea986eefb2b75",
+        "Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W07/SCI_LAUNCH_A2_W07_L1_give_out_cards.html": "328d8301d9ee6a5af463326a6dcd00050f282d166e5c569a6ecb8c49a1fa9ed8",
         "LAUNCH_ASDAN/W7-W12_2026-27/SHA256SUMS.txt": "2d22a8b2b0c8a39fd5e9a034469826c58593f8064f191b150c441618d53c3582",
         "LAUNCH_ASDAN/W7-W12_2026-27/START_HERE.html": "ce52f2613e8c775b3beb29513d2da1442adcb2d51ed25f905147ef65c09c9737",
         "Art/BUILD_W1-W8_2026-27/BUILD_Art_W11_Light_on_a_dark_page_Classic.html": "775261efdb6986b3a45b453b27eaecddb915df0e1e6c1c4e7fb01d7447c7cd13",
@@ -1899,7 +1916,7 @@ CATALOGUE_PINS = {
         "Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W05/SCI_LAUNCH_A2_W05_L1_Knowledge_Organiser.pdf": "05afcf3761728fae259920dc34952580511c179c85f3d7aa18be0ec69205bb25",
         "Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W05/SCI_LAUNCH_A2_W05_L1_Editable_Pack.docx": "7bb3dfc70b82faeedcf16bd331331c59dd1882b47fb09ae060b8ffcb9de62572",
         "Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W05/SCI_LAUNCH_A2_W05_L2.html": "20aaa0f12107297e197bce0920ca3981c3ebd43c6472a93dd7f872ee31b2cbd3",
-        "Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W05/SCI_LAUNCH_A2_W05_L2_give_out_cards.html": "f874565d79ed3c3829563c08a8c61847c7dbc45a04639de242dc65864e358c01",
+        "Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W05/SCI_LAUNCH_A2_W05_L2_give_out_cards.html": "49a02124a6132eebf90d3f01f3a504469f7ec6b82216df5137a6e37ab173a816",
         "Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W05/SCI_LAUNCH_A2_W05_L2_Classroom.html": "428371db940c997528d0eca78e3cfb5bf5e38684f001558da61b0a25ab8f95d4",
         "Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W05/SCI_LAUNCH_A2_W05_L2_Word_Page.pdf": "f0004e5510e68caf890a7bea6482deeb69b20eabe8fbbaa25196a1fa3a3a2861",
         "Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W05/SCI_LAUNCH_A2_W05_L2_Tier_Pack_Supported.pdf": "7144d7a1734084a41445f42ba933e2d014c11dc8248f594beaf4efb036c2908f",
@@ -4906,7 +4923,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # 27 Dec 2026. Both references now use Site 55a41fe6, the merge of Site #1085, which holds the page records and forwards for the renamed BUILD alternative Life Skills folder. Computed over the edited caller.
 # 27 Dec 2026. Both references now use Site 7d83c0ba, the merge of Site #1087, which holds the four science lab forwarding pages that keep a mission code. Computed over the edited caller.
 # Site #1086 (66619de5) supplies the reviewed publisher for Lessons #1212 and the five renamed Art pages.
-    "lessons": "46a9c85c89d4bd8393d599bc030b870fe4054945178ed98380eccd994da081c3",
+    "lessons": "a54ef3e14132d9eca23864d0937cb6f442e890ef16680ae197ed89660563b006",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
