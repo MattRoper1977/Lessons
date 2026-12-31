@@ -221,7 +221,7 @@ CATALOGUE_PINS = {
         "tools/mytools/lesson-verdicts.test.js": "7c6e6e63b9daa1a4ea7fefb0c27e6fb000b94e19fa2a1b54f3cc037b6423950f",
         "_sownb/CALENDAR_2026_27.json": "1a99bac148910225ddcd09a9ecc5247819bb31686180d20b7e71edd793a384ea",
         "_sownb/TERM_DATES.md": "de70a1f03dc0bcfb759524a14c0997f7ffc775d1208cba6f0035ba7c67df9c51",
-        "tools/mytools/spring-links.test.js": "54cab3a3069245607805269368fa5dd6096eeae21e18f3df5a9f7597ffe54096",
+        "tools/mytools/spring-links.test.js": "624747a6c0526cbebd59dbef9b1098ade3f9e59b8a5867febe67235ccb2fba56",
         "tools/mytools/spring-term.test.js": "2151dd288c0dddb6fef208a2aa403052005326798993b4a7798dc4450736a7a4",
         "tools/mytools/spring-teaching-queue.test.js": "4eb3b9d04f20a3f990e8a3c595b0fcfb9bbf321628a0e05ee451a112dbe771b3",
         "_sownb/CALENDAR_SPINE.json": "610aeb1a1cd34858c216a5aaf7c899d06b0099f6e9a30cac226a2b86748b7ee6",
@@ -3796,7 +3796,7 @@ CATALOGUE_PINS = {
         "kits/class_tools/Class_record.html": "1a177cb26f569c3ae4718718ed1e5cad4570f961a1e7e46accccf2d46b906324",
         "kits/class_tools/How_to_use.html": "61238eb8ac5e9b5c19a92f7bdd54878a91d9e86ab61644f357f6a5dac358a4c1",
         # Frozen 24 Dec 2026 for the reviewed Spring Science evidence update. Match the standalone classroom set.
-        "kits/class_tools/My_tools.html": "fa8ea822cb2eefd7b2c0b64b2fb593f746eb4ef52d5c3f3a4c41f2846b94ff9b",
+        "kits/class_tools/My_tools.html": "eb8bfee6288acd068e4987cd8919bc50d7a756ac24b6ff52d3a85e4817eefa5d",
         "kits/class_tools/Practical_log.html": "cc5b36c5c13b483890a59edcf2ff712500fbf022bf0b1d4f3e263ede3ff654d3",
         "kits/class_tools/Requests.html": "bc4e8307fcd7fe6b14258d12bec5b406de2032096be03a626c3f6bf12f6f8bf3",
         "kits/class_tools/Missed_last_week.html": "ac2e28476e9a02c519b2983c728ff70fbe776af70da56b3dc9bd9d47eea010b3",
