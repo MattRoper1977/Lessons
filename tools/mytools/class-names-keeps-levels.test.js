@@ -68,7 +68,7 @@ const tiers = async page => {
 const want = list => Object.fromEntries(list.map(x => [String(x.n), levels[x.r]]));
 const press = async page => {
   await page.locator('#saveProfile').click();
-  await page.waitForFunction(() => /Saved on this device/.test(document.querySelector('#profileStatus').textContent));
+  await page.locator('#profileStatus').filter({ hasText: /Saved on this device/ }).waitFor();
 };
 async function fileFrom(page, click) {
   const [download] = await Promise.all([page.waitForEvent('download'), click()]);
@@ -78,7 +78,7 @@ async function fileFrom(page, click) {
 }
 const loadCopy = async (page, text) => {
   await page.locator('#loadCopy').setInputFiles({ name: 'profile.txt', mimeType: 'text/plain', buffer: Buffer.from(text) });
-  await page.waitForFunction(() => /Private copy loaded/.test(document.querySelector('#profileStatus').textContent));
+  await page.locator('#profileStatus').filter({ hasText: /Private copy loaded/ }).waitFor();
 };
 
 async function device(browser, width) {
@@ -129,7 +129,7 @@ async function run(browser, width) {
   await c.reload();
   await c.locator('#adapt-1-0').evaluate(el => { el.closest('details').open = true; });
   await c.locator('#adapt-1-0').fill('Sit near front');
-  await c.waitForFunction(() => /Saved on this device/.test(document.querySelector('#profileStatus').textContent));
+  await c.locator('#profileStatus').filter({ hasText: /Saved on this device/ }).waitFor();
   assert.deepEqual((await saved(p)).pupils[1].adapt, ['Sit near front']);
   if (before) {
     assert.deepEqual(await tiers(p), {});
@@ -143,7 +143,7 @@ async function run(browser, width) {
 
   // 2. "Show as" saves too, and so does the Save button.
   await c.locator('#show').selectOption('number');
-  await c.waitForFunction(() => /Saved on this device/.test(document.querySelector('#profileStatus').textContent));
+  await c.locator('#profileStatus').filter({ hasText: /Saved on this device/ }).waitFor();
   await press(c);
   assert.equal((await saved(p)).show, 'number');
   assert.deepEqual(await tiers(p), want(rows));
@@ -161,7 +161,7 @@ async function run(browser, width) {
   });
   await c.locator('#adapt-2-0').evaluate(el => { el.closest('details').open = true; });
   await c.locator('#adapt-2-0').fill('Word bank');
-  await c.waitForFunction(() => /Saved on this device/.test(document.querySelector('#profileStatus').textContent));
+  await c.locator('#profileStatus').filter({ hasText: /Saved on this device/ }).waitFor();
   await press(c);
   const mixed = await saved(p);
   assert.equal(mixed.pupils[1].tier, levels[0]);
