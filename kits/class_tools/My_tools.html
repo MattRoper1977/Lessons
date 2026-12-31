@@ -13474,7 +13474,7 @@ function buildPrivateTaSlipHTMLFragment(m){
   const shownRows = focusRows.length ? focusRows : presentRows;
   const planStore = read('mbm_iedp_plan_v1', null);
   const presets = typeof readBoardPresets === 'function' ? readBoardPresets() : {};
-  const preset = presets[m.code] || null;
+  const preset = mbmOwnBoardSteps(m.code, presets);
   const kwText = redactPrivateInitials((preset?.keyWords || (typeof owlState === 'object' ? owlState.keyWords : '') || ''), m.roster);
   const stemText = redactPrivateInitials((preset?.stem || (typeof owlState === 'object' ? owlState.stem : '') || ''), m.roster);
   let html = '<article class="sheet-doc"><div class="private-banner">Private: keep this copy</div>';
@@ -19048,6 +19048,9 @@ function classSummary(n,roster){
  const subjects=Object.keys(PREFIX).map(k=>{const r=tiers.indexOf(items[n+'|'+normal(k)]?.tier);return r===-1?'':k+' · '+routes[r]}).filter(Boolean);
  return ['Spring · '+(routes[tiers.indexOf(rec?.tier)]||'Review'),...subjects,helpList({...s,tags:lines(s.flags).filter(k=>own(tagNames,k))})].join(' / ')
 }
+// The packs stored here for a carried lesson came from its old page. Once it opens a rebuilt board,
+// pupils use that board's give-out cards: no old pack prints, and the staff sheet says which card each pupil gets.
+function rebuiltCards(k){return /_Board\.html$/.test(window.mbmLocalLessonPath?.(k)||'')}
 function available(s){
  if(!s||!['S1','S2'].includes(termCfg.termCode)||mbmSpring2Closed(s.w,s.day)||mbmWeekFor(s)||window.mbmSlotIsOffTimetable?.(s.w,s.day,s.p))return false;
  return (s.path==='ALL'?PATHWAYS:[s.path]).some(p=>valid(c1SlotTaughtInfo(s,p).taughtCode))
@@ -19104,7 +19107,9 @@ function snapshot(job){
    if(!plans.has(n))plans.set(n,printPrefs()[n]?.guarded?{record:{}}:api.plan(n));
    const help=slot&&starts.get(slot.p)?.find(q=>+q.n===+n&&q.grp===path&&q.targetCode===code);
    const last=slot?lastResult(slot,n,path,subj,history,roster,tallies):'';
-   rows.push(makePlan(n,subj,code,slot,roster,settings,today,last,help,plans.get(n)))
+   const made=makePlan(n,subj,code,slot,roster,settings,today,last,help,plans.get(n));
+   if(rebuiltCards(code))made.cards=true;
+   rows.push(made)
   }
  }
  return {rows,skips,unmatched:[...missing],rebuilt:[...rebuilt],codes:[...new Set(slots.map(s=>s.code))],fallback:!Object.values(roster.profile?.pupils||{}).some(p=>PATHWAYS.includes(p?.group))&&!PATHWAYS.some(k=>roster.tracker?.pupils?.[k]?.length)}
@@ -19360,7 +19365,7 @@ function shared(L,a){
  if(L.s2)return L.calm?L.hints[1]:L.short[1]+(a.tags.includes('short')?'':' '+together(L,a));
 
  if(L.carry){
-  const part=L.carry[a.r].find(x=>x.h==='We do');
+  const part=a.cards?null:L.carry[a.r].find(x=>x.h==='We do');
   return (part?.q.join(' ')||MBM_S1_BANK[L.code].cue)+(a.tags.includes('short')?'':' '+together(L,a))
  }
  return L.act[a.r]+(a.tags.includes('short')?'':' '+together(L,a))
@@ -19451,7 +19456,7 @@ function render(a,L){
 
 function teacher(a,L){
  const opening=catchup(L,a);
- return '<section class="guideRow"><div class="gid">Pupil '+esc(a.n)+' · '+esc(routes[a.r])+' · '+esc(showWay(a,L))+'</div>'+
+ return '<section class="guideRow"><div class="gid">Pupil '+esc(a.n)+' · '+esc(routes[a.r])+' · '+(a.cards?'Rebuilt card with this marker '+mark(a.r).replace('<svg ','<svg width="14" height="14" '):esc(showWay(a,L)))+'</div>'+
  '<p>'+esc(helpList(a))+'</p>'+(a.ask?'<p>'+esc(a.ask)+'</p>':'')+
  (a.science&&!a.hideScience&&!L.exam?'<p><b>Science · </b>'+esc(a.science.staff)+'</p><p>'+esc(a.science.questions.join(' '))+'</p>':'')+
  (opening?'<p><b>Arrival · </b>'+esc(opening[0]+' '+opening[2])+'</p>':'')+
@@ -19466,7 +19471,7 @@ function guide(group){
   if(row!==prev){
    if(prev)s+='</section>';
    const alone=c2IsNoSecondAdult(a.date||new Date());
-   s+='<section class="guide"><div class="strip">STAFF ONLY · '+esc(a.date?a.date.split('-').reverse().join('/'):'Lesson copy')+' · '+esc(headerLine(a,L))+'</div><h2>'+esc(L.title)+'</h2><p>'+esc(L.goal)+'</p><p class="staffFoot"><b>'+esc(c2StaffLabel(alone))+' · </b>'+esc(c2StaffPrompt(alone,byCode(a.code),a.code))+' Keep first attempts. Record actual help and allow a pass.</p>';prev=row
+   s+='<section class="guide"><div class="strip">STAFF ONLY · '+esc(a.date?a.date.split('-').reverse().join('/'):'Lesson copy')+' · '+esc(headerLine(a,L))+'</div><h2>'+esc(L.title)+'</h2><p>'+esc(a.cards?'Rebuilt lesson · '+(MBM_S1_BANK[a.code]?.skill||'Use the board')+'. Print its cards with the Rebuilt cards link and give each pupil the card with their marker. The tasks and answers are on the lesson’s own staff sheet in its Drive folder.':L.goal)+'</p><p class="staffFoot"><b>'+esc(c2StaffLabel(alone))+' · </b>'+esc(c2StaffPrompt(alone,byCode(a.code),a.code))+' Keep first attempts. Record actual help and allow a pass.</p>';prev=row
   }
   s+=teacher(a,L)
  }
@@ -19696,14 +19701,15 @@ function open(job){
   dlg.addEventListener('close',()=>window.removeEventListener('mbm-staffing-change',staffLabel),{once:true});
   function count(){
    clear();
-   const n=selected().length;
-   $('count').textContent=n+' of '+(data?.rows.length||0)+' packs';
-   for(const id of ['pupils','staff','preview'])$(id).disabled=!n||busy||!$('setup').hidden
+   const all=selected(),n=all.filter(a=>!a.cards).length,onCards=all.length-n;
+   $('count').textContent=n+' of '+(data?.rows.filter(a=>!a.cards).length||0)+' packs'+(onCards?' · '+onCards+' on rebuilt cards':'');
+   for(const id of ['pupils','staff','preview'])$(id).disabled=!(id==='staff'?all.length:n)||busy||!$('setup').hidden
   }
   function draw(a,i){
    const L=printable(a),card=$('row'+i);
    card.classList.toggle('off',!a.include);
    card.querySelector('.support').textContent=helpList(a);
+   if(a.cards)card.querySelector('.cardsNote').textContent='Rebuilt lesson · give this pupil the '+routes[a.r]+' rebuilt card'+(a.paper!=='White'?' on '+a.paper+' paper':'')+'. No pack prints here.';
    card.querySelector('.question').textContent=((a.tags.includes('slip')?'Slip · ':'')+(L.exam?'After marking · ':''))+focusQuestion(L,a);
    card.querySelector('.advice').textContent=[a.ask,a.usePlan&&a.probe&&!a.custom?'Follow-up · '+a.probe:''].filter(Boolean).join(' ');
    if(a.science)card.querySelector('.scienceAdvice').textContent=a.hideScience?'Science prompts hidden for this copy.':a.science.staff;
@@ -19719,7 +19725,7 @@ function open(job){
     '<label class="focus">Practice focus<select>'+choices(labels.map((v,j)=>v+(a.opts.includes(j)?' · target':'')),a.f)+'</select></label><button>See pack</button></div>'+
     (a.guarded?'<p class="warning">Confirm identity, group and access before ticking. Separate card only. Older settings and targets are excluded.</p>':'')+
     (L.quiet?'<label class="warning"><input type="checkbox" class="fullLetters">Include sensitive letters X and Y for this pupil. Leave unticked for W only.</label>':'')+
-    '<p class="muted basis"></p><div class="question"></div><p class="muted support"></p>'+
+    '<p class="muted basis"></p>'+(a.cards?'<p class="tip cardsNote"></p>':'')+'<div class="question"></div><p class="muted support"></p>'+
     (a.science?'<label><input type="checkbox" class="scienceOn" checked>Include science evidence prompts</label><p class="scienceAdvice muted"></p>':'')+
     '<details><summary>Change support or question</summary><div class="edits"><label>Paper<select class="paper">'+choices(papers,papers.indexOf(a.paper))+'</select></label>'+
     '<label>How to show it<select class="way">'+choices(['Agreed method',...L.ways],0)+'</select></label></div>'+
@@ -19745,6 +19751,7 @@ function open(job){
     draw(a,i)
    };
    get('button').onclick=()=>output([a],false,false);
+   if(a.cards)get('button').hidden=true;
    draw(a,i)
   }
   async function refresh(){
@@ -19783,6 +19790,8 @@ function open(job){
     const rebuiltP=data.rebuilt||[],originalP=data.unmatched.filter(n=>!rebuiltP.includes(n));
     if(originalP.length)bits.push('Use the original resources for period '+originalP.join(', ')+'.');
     if(rebuiltP.length)bits.push('No pupil packs here for period '+rebuiltP.join(', ')+'. Print its rebuilt cards with the Rebuilt cards link for that lesson.');
+    const cardP=[...new Set(data.rows.filter(a=>a.cards).map(a=>a.period))];
+    if(cardP.length)bits.push((!cardP[0]?'This lesson uses':cardP.length>1?'Periods '+cardP.join(', ')+' use':'Period '+cardP[0]+' uses')+' rebuilt cards, so no pupil packs print here for '+(cardP.length>1?'them':'it')+'. Print the cards with the Rebuilt cards link for each lesson. The staff sheet shows which card each pupil gets.');
     if(!data.rows.length)bits.push('No eligible pupils for this lesson. Check the group, register and timetable.');
     const planned=data.rows.filter(a=>a.prompt).length;
     if(planned)bits.push(planned+' matched to your question bank.');
@@ -19806,6 +19815,7 @@ function open(job){
    }finally{if(id===seq){busy=false;count()}}
   }
   function output(list,staff,print){
+   if(!staff)list=list.filter(a=>!a.cards);
    if(!list.length||busy||shield()||!dlg.open||!$('setup').hidden)return;
    clear();notice('');
    try{
@@ -20640,6 +20650,18 @@ function initDayLauncher() {
   const isSpringBoard = code => termCfg.termCode === 'S1' && (Object.hasOwn(springBoardPages,fileCode(code)) || (springBoards.has(fileCode(code)) && Object.hasOwn(lessonFiles,fileCode(code))));
   const lessonFile = code => { const k = fileCode(code), f = Object.hasOwn(lessonFiles,k) ? lessonFiles[k] : ''; return !isSpringBoard(code) ? f : Object.hasOwn(springBoardPages,k) ? springBoardPages[k] : f.replace(/\.html$/, '_Board.html'); };
   window.mbmLocalLessonPath = code => lessonFile(code);
+  // Where a lesson's own page and its cards are: the same places the Day cards link to.
+  window.mbmLessonLinks = code => {
+    const file = lessonFile(code), board = isSpringBoard(code), site = mbmSpringHref(code);
+    const page = file ? '../../' + file.split('/').map(encodeURIComponent).join('/') : site;
+    const out = { page: page || '', rebuilt: board, cards: [] };
+    if (termCfg.termCode !== 'S1' || !page) return out;
+    const add = (title, href) => { if (href && !out.cards.some(c => c[1] === href)) out.cards.push([title, href]); };
+    if (board) add('Rebuilt cards', page.replace(/_Board\.html$/, '_give_out_cards.html'));
+    else if (!file && site) add(code === 'CHALLENGE_ALL_S1_W01' ? 'Updated cards' : 'Print cards', site + 'sheets.html');
+    add(board ? 'Rebuilt cards and staff sheet (Drive)' : 'Cards and staff sheet (Drive)', mbmSpringWorkHref(code));
+    return out;
+  };
   function slotInfo(slot, roster, tallies, tracker, coverage){
     const path = slot.path === 'ALL' ? sharedPath : slot.path;
     const code = activeLessonCode(slot, path);
@@ -20801,6 +20823,8 @@ function initDayLauncher() {
   showChangeHook = () => redrawOpenHelpPreview(false);
   c2SlotPackHrefHook = (slot, effPath, opts = {}) => {
     const code = opts.prepCode || activeLessonCode(slot, effPath);
+    // A rebuilt lesson is taught from its own give-out cards. Its old page's packs no longer match the board.
+    if (isSpringBoard(code)) return window.mbmLessonLinks(code).cards[0]?.[1] || '';
     const file = lessonFiles[fileCode(code)];
     if (!file) return '';
     const href = '../../' + file.split('/').map(encodeURIComponent).join('/');
@@ -31687,7 +31711,7 @@ initPaperworkSection();
         const tInfo = c1SlotTaughtInfo(s, effPath);
         const code = tInfo.taughtCode || activeLessonCode(s, effPath);
         const subj = tInfo.taughtSubj || s.subject;
-        const pre = presets[code] || null;
+        const pre = mbmOwnBoardSteps(code, presets);
         const groupNums = (roster.groups[effPath] || []).slice();
         const adaptCounts = {};
         groupNums.forEach(n => {
@@ -31697,7 +31721,7 @@ initPaperworkSection();
             if (cleanA) adaptCounts[cleanA] = (adaptCounts[cleanA] || 0) + 1;
           });
         });
-        const adaptSummary = Object.entries(adaptCounts).map(([k, v]) => k + ' (×' + v + ')').join(', ') || 'Standard route choices (◆ ▲ ★)';
+        const adaptSummary = Object.entries(adaptCounts).map(([k, v]) => k + ' (×' + v + ')').join(', ') || 'Usual level cards (Supported, Guided, Independent)';
         const focusList = (typeof readBriefFocusSlot === 'function') ? readBriefFocusSlot([s.w, s.day, s.p, effPath].join('|')) : [];
         const bridge = c1ResolveLessonBridgeSummary(s, effPath, code, roster, tallies, tracker);
         const timeRange = (times.starts[s.p - 1] || '') + '–' + (times.ends[s.p - 1] || '');
@@ -36909,7 +36933,7 @@ initPaperworkSection();
           if (slotPath !== grp && slotPath !== 'ALL') return;
           const lNum = LN[dayName + '|' + p] || 1;
           const code = lessonCode(wk, grp, subj, lNum);
-          candidateSlots.push({ wk, isNext: wIdx > 0 && nextW !== curW, subj, code, pre: presets[code] || null });
+          candidateSlots.push({ wk, isNext: wIdx > 0 && nextW !== curW, subj, code, pre: mbmOwnBoardSteps(code, presets) });
         });
       });
     });
@@ -39732,7 +39756,7 @@ initPaperworkSection();
 
     const top = clusters[0];
     const presets = readBoardPresets() || {};
-    const pre = presets[top.code] || null;
+    const pre = mbmOwnBoardSteps(top.code, presets);
     const plainT = pre?.title ? redactPublic(pre.title, m.roster) : plainLessonTitle(top.code);
     const kw = pre?.keyWords ? redactPublic(pre.keyWords, m.roster) : '';
     const stem = pre?.stem ? redactPublic(pre.stem, m.roster) : '';
@@ -45902,7 +45926,7 @@ initPaperworkSection();
     if (!slot) return null;
     const m = buildBriefModel(slot, roster);
     const presets = readBoardPresets() || {};
-    const pre = presets[m.code] || null;
+    const pre = mbmOwnBoardSteps(m.code, presets);
     const stem = pre?.stem ? redactPublic(pre.stem, roster) : 'Check your answer in the same colour, on the same page.';
     const kw = pre?.keyWords ? redactPublic(pre.keyWords, roster) : '';
 
@@ -46959,7 +46983,7 @@ initPaperworkSection();
     const effPath = slot.path === 'ALL' ? sharedPath : slot.path;
     const m = buildBriefModel(slot, roster);
     const presets = readBoardPresets() || {};
-    const curPre = presets[m.code] || null;
+    const curPre = mbmOwnBoardSteps(m.code, presets);
     const ov = resolveSlotOverride(slot.w, slot.day, slot.p);
 
     // Build chronological sequence of same-subject lessons across the half-term
@@ -47083,7 +47107,7 @@ initPaperworkSection();
       + '<td><b>' + escapeHTML(snap.todayTitle) + '</b><br><span class="hint">Key words: ' + escapeHTML(snap.keyWords) + '</span><br><span class="hint">Starter / Stem: ' + escapeHTML(snap.stem) + '</span></td>'
       + '<td>' + (snap.nextLesson ? ('<b>W' + snap.nextLesson.w + ' ' + escapeHTML(snap.nextLesson.day) + ':</b> ' + escapeHTML(snap.nextLesson.title)) : 'End-of-unit synthesis &amp; review') + '</td>'
       + '</tr></tbody></table>'
-      + '<h3>2 · Adaptive Scaffolds &amp; Chunked Lesson Steps (◆ Supported · ▲ Independent · ★ Aspire)</h3>'
+      + '<h3>2 · Adaptive Scaffolds &amp; Chunked Lesson Steps (Supported · Guided · Independent)</h3>'
       + '<div class="aaa-print-box"><ol style="margin:0;padding-left:18px">' + chunkLis + '</ol></div>'
       + '<h3>3 · Three Contrasting Spotlight Books to Inspect (Pupil N Safe)</h3>'
       + '<table><thead><tr><th>Inspection Lens</th><th>Pupil &amp; Pathway</th><th>What to Look For in Book / Folder</th></tr></thead><tbody>' + spotRows + '</tbody></table>'
@@ -47357,7 +47381,7 @@ initPaperworkSection();
         start:'Point to one letter. Now find the marked section.', check:'Where should the gene label go on a new diagram?',
         look:'Chooses a section containing many bases.', cue:'One letter or a section?', dna:true };
     if(Object.hasOwn(startBank,code))return {...startBank[code],skillId:'opening:'+code,dna:false};
-    const first=extractCoreChunksForSnapshot(pres[previous]?.chunks, buildRoster())
+    const first=extractCoreChunksForSnapshot(mbmOwnBoardSteps(previous,pres)?.chunks, buildRoster())
       .find(t=>t.length<=145 && !/route|in the same colour|listen to the model|___|^check your|arrival|missed last|https?:|@/i.test(t));
     return {skillId:'linked:'+previous,skill:c1PlainTitle(previous)||'First step',clue:first||'Look at the first example. You can point to the part you need.',
       start:'Find one part of the example you can use today.',check:'Show the first step on a fresh example.',
@@ -47905,7 +47929,7 @@ initPaperworkSection();
         const groups=slot.path==='ALL'?PATHWAYS.filter(g=>(roster.groups[g]||[]).length):[slot.path];
         groups.forEach(grp=>{
           const info=c1SlotTaughtInfo(slot,grp,null,tallies), code=info.taughtCode||info.plannedCode||'';
-          const p=pres[code]||{}, bank=!offTimetable&&Object.hasOwn(startBank,code)?startBank[code]:null;
+          const p=mbmOwnBoardSteps(code,pres)||{}, bank=!offTimetable&&Object.hasOwn(startBank,code)?startBank[code]:null;
           const members=(roster.groups[grp]||[]).slice();
           const last={indep:[],support:[],nearly:[],again:[],out:[],none:[]};
           members.forEach(n=>{
@@ -74362,12 +74386,40 @@ function launch(a,s,path,live){
    else if(live&&!$('aaaNextUpOpenBtn').disabled)btn(a,'Open lesson',()=>original('aaaNextUpOpenBtn',false),'hot');
    return;
  }
+ const code=c1SlotTaughtInfo(s,path).taughtCode,own=window.mbmLessonLinks?.(code)||{page:'',cards:[]};
  if(live&&!$('aaaNextUpOpenBtn').disabled&&!$('aaaNextUpStrip').hidden){
-   btn(a,'Open lesson',()=>original('aaaNextUpOpenBtn',false),'hot');return;
+   btn(a,'Open lesson',()=>original('aaaNextUpOpenBtn',false),'hot');lessonLinks(a,own,true);return;
  }
- const code=c1SlotTaughtInfo(s,path).taughtCode,local=window.mbmLocalLessonPath?.(code);
+ const local=window.mbmLocalLessonPath?.(code);
  const dst=file?.l||mbmSpringHref(code)||(local?'../../'+local.split('/').map(encodeURIComponent).join('/'):'');
  if(dst)link(a,'Open lesson',dst,'hot');
+ lessonLinks(a,own,false);
+}
+// The lesson's own page (when the main button opens the built-in board) and its cards, on a row of their own.
+function lessonLinks(a,own,page){
+ if(termCfg.termCode!=='S1')return;
+ const b=row(a.parentNode||a);b.dataset.links='lesson';
+ if(page)link(b,'Lesson page',own.page);
+ for(const [title,href] of own.cards)link(b,title,href);
+ if(!b.childElementCount)b.remove();
+}
+// Every period of the day with its lesson and cards, so they can be opened before school.
+function dayLessons(p,ctx,slots){
+ const list=box(p);list.dataset.links='day';
+ head(list,'Lessons and cards');
+ let shown=0;
+ for(const s of slots){
+   if(mbmWeekFor(s)||dayResource(s)||window.mbmSlotIsOffTimetable?.(s.w,s.day,s.p))continue;
+   const path=paths(s,ctx.r)[0]||s.path,code=c1SlotTaughtInfo(s,path).taughtCode,own=window.mbmLessonLinks?.(code);
+   if(!own?.page)continue;
+   const line=box(list,'td-line'),a=row(line);
+   item(line,'strong','','P'+s.p+' · '+s.subject+(s.path==='ALL'?'':' · '+s.path)+' · '+(c1PlainTitle(code)||code));
+   line.append(a);
+   link(a,'Open lesson',own.page);
+   for(const [title,href] of own.cards)link(a,title,href);
+   shown++;
+ }
+ if(!shown)list.remove();
 }
 function paths(s,r){return s.path==='ALL'?Object.keys(r.groups).filter(k=>r.groups[k]?.length):[s.path]}
 function groupFor(s,r){return r.allPupils.filter(n=>r.groupByNum[n]&&(s.path==='ALL'||s.path===r.groupByNum[n]))}
@@ -74637,6 +74689,7 @@ function prepare(p,ctx,iso){
    }
    return;
  }
+ if(termCfg.termCode==='S1')dayLessons(p,ctx,slots);
  const plan=mbmNextPrep.model(iso);
  if(plan.error){text(p,plan.error,'td-warn');return}
  const fresh=plan.rows.filter(x=>x.status!=='unchanged'),activeRows=plan.rows.filter(x=>x.status!=='removed');
@@ -74669,7 +74722,7 @@ function prepare(p,ctx,iso){
  const changed=more(p,'Adaptations and print changes · '+fresh.length);
  for(const q of fresh){
    const a=split(changed);text(a,['Period '+q.period,'P'+q.pupil,q.subject,q.paper,q.large?'Large print':'',q.wordBank?'Word bank':'',q.starter,q.action].filter(Boolean).join(' · '));
-   if(q.href&&q.href.startsWith('../../'))link(a,'View pack',q.href);
+   if(q.href&&q.href.startsWith('../../'))link(a,/_give_out_cards\.html$/.test(q.href)?'Rebuilt cards':'View pack',q.href);
  }
  opportunities(p,ctx.m,iso);
 }

@@ -221,7 +221,7 @@ CATALOGUE_PINS = {
         "tools/mytools/lesson-verdicts.test.js": "7c6e6e63b9daa1a4ea7fefb0c27e6fb000b94e19fa2a1b54f3cc037b6423950f",
         "_sownb/CALENDAR_2026_27.json": "1a99bac148910225ddcd09a9ecc5247819bb31686180d20b7e71edd793a384ea",
         "_sownb/TERM_DATES.md": "de70a1f03dc0bcfb759524a14c0997f7ffc775d1208cba6f0035ba7c67df9c51",
-        "tools/mytools/spring-links.test.js": "e815f4429931ce0f18fa53fec2985ef964ceff78eee17c0832c3b1693362164a",
+        "tools/mytools/spring-links.test.js": "3eeeef6150ee788d1d854c1be0b316accd938895d7b186a1463fae3b14537edf",
         "tools/mytools/spring-term.test.js": "2151dd288c0dddb6fef208a2aa403052005326798993b4a7798dc4450736a7a4",
         "tools/mytools/spring-teaching-queue.test.js": "4eb3b9d04f20a3f990e8a3c595b0fcfb9bbf321628a0e05ee451a112dbe771b3",
         "_sownb/CALENDAR_SPINE.json": "610aeb1a1cd34858c216a5aaf7c899d06b0099f6e9a30cac226a2b86748b7ee6",
@@ -3774,7 +3774,7 @@ CATALOGUE_PINS = {
         "kits/class_tools/Class_record.html": "1a177cb26f569c3ae4718718ed1e5cad4570f961a1e7e46accccf2d46b906324",
         "kits/class_tools/How_to_use.html": "61238eb8ac5e9b5c19a92f7bdd54878a91d9e86ab61644f357f6a5dac358a4c1",
         # Frozen 24 Dec 2026 for the reviewed Spring Science evidence update. Match the standalone classroom set.
-        "kits/class_tools/My_tools.html": "c9aaaecca0766371ecb1588245b0134b4258975da27f28c24fcaeeef03a30813",
+        "kits/class_tools/My_tools.html": "dbc08e81b27cc6b49ddfb79df712d5eb2c2a208cd9c66a5ef6f115cd3fecf790",
         "kits/class_tools/Practical_log.html": "cc5b36c5c13b483890a59edcf2ff712500fbf022bf0b1d4f3e263ede3ff654d3",
         "kits/class_tools/Requests.html": "bc4e8307fcd7fe6b14258d12bec5b406de2032096be03a626c3f6bf12f6f8bf3",
         "kits/class_tools/Missed_last_week.html": "ac2e28476e9a02c519b2983c728ff70fbe776af70da56b3dc9bd9d47eea010b3",
@@ -4901,7 +4901,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # 27 Dec 2026. Both references now use Site 55a41fe6, the merge of Site #1085, which holds the page records and forwards for the renamed BUILD alternative Life Skills folder. Computed over the edited caller.
 # 27 Dec 2026. Both references now use Site 7d83c0ba, the merge of Site #1087, which holds the four science lab forwarding pages that keep a mission code. Computed over the edited caller.
 # Site #1086 (66619de5) supplies the reviewed publisher for Lessons #1212 and the five renamed Art pages.
-    "lessons": "eb827ee377a48c2b81f092027d5d1abdb2a35e297606aa726be85be732393e9f",
+    "lessons": "ece6e721e31166ee9b9ba2e7d70eac20e38e2824040a7ad45aaa40ad2e42a1d1",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
