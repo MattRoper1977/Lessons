@@ -2,7 +2,9 @@
 // the Drive folder holding the give-out cards for each level, the quick start card and the staff sheet.
 // Weeks not on the website yet fall back to that Drive folder. A leftover autumn lesson taught in spring opens its
 // rebuilt board and cards, which sit beside the old page. So do the three LAUNCH RSE lessons that the agreed order for that
-// shared slot brings in from outside Spring 1. Autumn is unchanged. Fictional data only.
+// shared slot brings in from outside Spring 1. The opening screen links each period's lesson and cards as well. A lesson
+// with a rebuilt board is taught from its rebuilt cards everywhere: the print desk prints no pack made from its old page,
+// and staff copies leave out the steps stored for that old page. Autumn is unchanged. Fictional data only.
 const { chromium } = require('playwright');
 const path = require('path');
 const TARGET = process.argv[2] ? path.resolve(process.argv[2]) : path.resolve(__dirname, '../../kits/class_tools/My_tools.html');
@@ -105,6 +107,67 @@ const DRIVE = /^https:\/\/drive\.google\.com\/drive\/folders\/[\w-]{20,}$/;
   }
   check('each of the three has a Drive folder of its own, not the unit folder', folders.length === 4 && new Set(folders).size === 4, folders.map(f => f.slice(-8)));
 
+  // The opening screen lists every period of the day with its lesson and its cards, so they can be opened before school.
+  p = await open(b, '2027-01-05T08:00:00', S1);
+  const live1 = h => String(h || '').replace(/^file:.*\/(?=(Art|Science|RSE)\/)/, SITE);
+  const day = await p.evaluate(() => [...document.querySelectorAll('#teachingDay [data-links="day"] .td-line')].map(l => ({ title: l.querySelector('strong').textContent, links: [...l.querySelectorAll('a')].map(a => [a.textContent, a.href, a.target + ' ' + a.rel]) })));
+  check('before school the opening screen lists all six periods, each with a lesson link in a new tab', day.length === 6 && day.every(l => l.links[0][0] === 'Open lesson' && l.links.every(a => a[2] === '_blank noopener noreferrer')), day.map(l => l.title.slice(0, 24) + ' x' + l.links.length));
+  const art = day[0] || { links: [] }, hum = day[1] || { links: [] };
+  check('a lesson with a rebuilt board links that board, its rebuilt cards and its Drive folder', /^P1 · Creative Arts · BUILD · /.test(art.title) && art.links.map(a => a[0]).join('|') === 'Open lesson|Rebuilt cards|Rebuilt cards and staff sheet (Drive)' && live1(art.links[0][1]) === BOARD + 'Board.html' && live1(art.links[1][1]) === BOARD + 'give_out_cards.html' && DRIVE.test(art.links[2][1]), art);
+  check('a Spring 1 lesson links its website page, its printable cards and its Drive folder', /^P2 · Humanities · LAUNCH · /.test(hum.title) && hum.links.map(a => a[0]).join('|') === 'Open lesson|Print cards|Cards and staff sheet (Drive)' && hum.links[0][1] === 'https://madebymatt.uk/spring-1/HUM_LAUNCH_S1_W01/' && hum.links[1][1] === 'https://madebymatt.uk/spring-1/HUM_LAUNCH_S1_W01/sheets.html' && DRIVE.test(hum.links[2][1]), hum);
+  check('and no staff sheet page is linked there', day.length === 6 && day.every(l => l.links.every(a => !/staff[-_ ]sheet\.(html|pdf)/i.test(a[1]))), day.length);
+  const sets = await p.evaluate(() => { const codes = Object.keys(MBM_S1_BANK).filter(c => /_S1_/.test(c)), all = codes.map(c => mbmLessonLinks(c)); return { n: codes.length, noPage: all.filter(x => !x.page).length, sheets: all.filter(x => x.cards.filter(c => /^https:\/\/madebymatt\.uk\/spring-1\/[A-Z0-9_]+\/sheets\.html$/.test(c[1])).length === 1).length, drive: all.filter(x => x.cards.some(c => /^https:\/\/drive\.google\.com\/drive\/folders\//.test(c[1]))).length, challenge: mbmLessonLinks('CHALLENGE_ALL_S1_W01').cards.map(c => c[0]), rse: mbmLessonLinks('RSE_LAUNCH_S2_W02'), none: mbmLessonLinks('NOT_A_LESSON') }; });
+  check('every Spring 1 lesson has a page, one set of printable cards and a Drive folder to link', sets.n === 174 && sets.noPage === 0 && sets.sheets === 174 && sets.drive === 174, [sets.n, sets.noPage, sets.sheets, sets.drive]);
+  check('the Challenge award lesson offers its updated cards once', sets.challenge.join('|') === 'Updated cards|Cards and staff sheet (Drive)', sets.challenge);
+  check('an early LAUNCH RSE lesson offers its rebuilt cards, and an unknown code offers nothing', sets.rse.rebuilt === true && sets.rse.cards[0][0] === 'Rebuilt cards' && /RSE_LAUNCH_S2_W02_give_out_cards\.html$/.test(sets.rse.cards[0][1]) && sets.none.page === '' && sets.none.cards.length === 0, [sets.rse.cards.map(c => c[0]), sets.none]);
+  // The older per-pupil pack links used to open the old page. For a rebuilt lesson they open its rebuilt cards.
+  const packLinks = await p.evaluate(() => [...document.querySelectorAll('#teachingDay details')].filter(d => /^Adaptations and print changes/.test(d.querySelector('summary').textContent)).flatMap(d => [...d.querySelectorAll('a')].map(a => [a.textContent, a.getAttribute('href')])));
+  check('pack links for a rebuilt lesson open its rebuilt cards, never the old page', packLinks.length > 0 && packLinks.every(a => a[0] === 'Rebuilt cards' && /_(P1)_give_out_cards\.html$/.test(a[1]) && !/#mbm-packs/.test(a[1])), packLinks.slice(0, 2));
+
+  // The print desk holds packs made from a carried lesson's old page. Those no longer match its rebuilt board, so none print.
+  // The desk says where the cards are, and the staff sheet keeps each pupil's level, support and question for that lesson.
+  await p.evaluate(() => { window.print = () => {}; mbmPupilPrint.day('2027-01-05'); });
+  await p.clock.runFor(3000); await p.waitForFunction(() => { const d = document.querySelector('#mbmSpringPackDialog iframe'); return d && d.contentDocument && d.contentDocument.querySelector('#rows section.card'); }, null, { timeout: 15000 }).catch(() => {});
+  const desk = await p.evaluate(() => {
+    const doc = document.querySelector('#mbmSpringPackDialog iframe').contentDocument, q = s => doc.querySelector(s);
+    doc.defaultView.print = () => {};
+    const rows = [...doc.querySelectorAll('#rows section.card')].map(c => ({ see: !c.querySelector('button').hidden, note: (c.querySelector('.cardsNote') || {}).textContent || '' }));
+    q('#preview').click();
+    const packs = [...doc.querySelectorAll('#printArea article')].map(a => a.querySelector('header b').textContent);
+    q('#back').click(); q('#staff').click();
+    const sheet = [...doc.querySelectorAll('#printArea section.guide')].map(g => ({ text: g.innerText.replace(/\s+/g, ' '), pupils: g.querySelectorAll('.guideRow').length, marks: g.querySelectorAll('.gid svg').length }));
+    return { count: q('#count').textContent, summary: q('#summary').textContent, rows, packs, sheet };
+  });
+  const onCards = desk.rows.filter(r => r.note), rebuiltSheets = desk.sheet.filter(g => /ART_BUILD_A2_W05_P1|GROW_SCI_A2_W05_P1/.test(g.text)), otherSheets = desk.sheet.filter(g => !rebuiltSheets.includes(g));
+  check('the print desk counts pupils on rebuilt cards apart from the packs it prints', onCards.length > 0 && desk.count === (desk.rows.length - onCards.length) + ' of ' + (desk.rows.length - onCards.length) + ' packs · ' + onCards.length + ' on rebuilt cards', desk.count);
+  check('and says so, with where to print the cards', /Periods 1, 4 use rebuilt cards, so no pupil packs print here for them\. Print the cards with the Rebuilt cards link for each lesson\. The staff sheet shows which card each pupil gets\./.test(desk.summary), desk.summary.slice(0, 400));
+  check('a pupil in a rebuilt lesson has no old pack to open, and is told which card to give', onCards.every(r => !r.see && /^Rebuilt lesson · give this pupil the (Supported|Guided|Independent) rebuilt card\. No pack prints here\.$/.test(r.note)) && desk.rows.filter(r => !r.note).every(r => r.see), onCards.slice(0, 1));
+  check('no pack from the old page prints for a rebuilt lesson; the other periods still print', desk.packs.length === desk.rows.length - onCards.length && desk.packs.length > 0 && desk.packs.every(t => / · Spring 1 · Week 1 · /.test(t) && !/_A2_/.test(t)), desk.packs.slice(0, 2));
+  check('the staff sheet still covers every period, with one row for each pupil', desk.sheet.length === 6 && rebuiltSheets.length === 2 && desk.sheet.reduce((n, g) => n + g.pupils, 0) === desk.rows.length, desk.sheet.map(g => g.pupils));
+  check('for a rebuilt lesson it names the rebuilt cards and marks each pupil’s card', rebuiltSheets.every(g => /Rebuilt lesson · [^.]+\. Print its cards with the Rebuilt cards link and give each pupil the card with their marker\./.test(g.text) && g.marks === g.pupils && g.pupils > 0 && /Ask privately · /.test(g.text)), rebuiltSheets.map(g => [g.pupils, g.marks]));
+  check('and leaves out the old page’s shared task', rebuiltSheets.every(g => !/four-group matches|Match Steps 1, 2, 3, and 4/.test(g.text)) && otherSheets.every(g => g.marks === 0 && !/Rebuilt lesson/.test(g.text)), rebuiltSheets.map(g => g.text.slice(0, 120)));
+  await p.evaluate(() => document.querySelector('#mbmSpringPackDialog').close());
+
+  // Staff copies made from the steps stored in this page leave those steps out for a rebuilt lesson, as the board does.
+  const cover = await p.evaluate(async () => {
+    let file = null; window.downloadFile = f => { file = f; };
+    document.getElementById('aaaCoverSheetBtn').click();
+    const html = file ? await file.text() : '', old = (readBoardPresets().ART_BUILD_A2_W05_P1 || {}).chunks || [];
+    return { made: /ART_BUILD_A2_W05_P1/.test(html), stored: old.length, shown: old.filter(c => html.includes(escapeHTML(mbmCardStep(c)))).length, kept: mbmOwnBoardSteps('ART_BUILD_A2_W05_P1', readBoardPresets()) === null, heading: /Chunked Lesson Steps \(Supported · Guided · Independent\)<\/h3>/.test(document.documentElement.innerHTML) && !/★ Aspire\)<\/h3>/.test(document.documentElement.innerHTML) };
+  });
+  check('the cover sheet lists a rebuilt lesson without the steps stored for its old page', cover.made && cover.stored === 4 && cover.shown === 0 && cover.kept, cover);
+  check('and the observer snapshot names the three levels as Supported, Guided, Independent', cover.heading, cover.heading);
+  check('no page errors before school', p.errs.length === 0, p.errs);
+  await p.context().close();
+
+  // During a lesson the main button still opens the built-in board. The lesson's own page and cards sit on the row below it.
+  p = await open(b, '2027-01-05T11:45:00', S1);
+  await p.evaluate(() => { const t = [...document.querySelectorAll('#teachingDay .td-nav button')].find(x => x.textContent.trim() === 'Lesson'); if (t) t.click(); }); await p.clock.runFor(800);
+  const live = await p.evaluate(() => { const d = document.getElementById('teachingDay'), r = d.querySelector('[data-links="lesson"]'); return { hot: [...d.querySelectorAll('.td-body .hot')].map(x => x.tagName + ' ' + x.textContent), links: r ? [...r.querySelectorAll('a')].map(a => [a.textContent, a.getAttribute('href')]) : [] }; });
+  check('during a lesson the Lesson tab keeps Open lesson and adds the lesson page and its cards', live.hot[0] === 'BUTTON Open lesson' && live.links.map(a => a[0]).join('|') === 'Lesson page|Rebuilt cards|Rebuilt cards and staff sheet (Drive)' && /\/GROW_SCI_A2_W05_P1_Board\.html$/.test(live.links[0][1]) && /\/GROW_SCI_A2_W05_P1_give_out_cards\.html$/.test(live.links[1][1]) && DRIVE.test(live.links[2][1]), live);
+  check('no page errors during the lesson', p.errs.length === 0, p.errs);
+  await p.context().close();
+
   // A week whose pages are not on the website yet: Open lesson goes to the Drive folder.
   p = await open(b, '2027-01-11T09:35:00', S1);
   const late = await p.evaluate(() => { const live = MBM_S1_SITE_WEEKS; MBM_S1_SITE_WEEKS = 0; const a = mbmSpringHref('HOSP_LAUNCH_S1_W01_L1'); MBM_S1_SITE_WEEKS = live; return a; });
@@ -119,6 +182,8 @@ const DRIVE = /^https:\/\/drive\.google\.com\/drive\/folders\/[\w-]{20,}$/;
   check('in autumn a lesson opens its own autumn page', autumn[0] === 'Art/Build/ART_BUILD_A2_W05_P1/Public/ART_BUILD_A2_W05_P1.html' && autumn[1] === 0, autumn);
   const autumnRse = await p.evaluate(() => [mbmLocalLessonPath('RSE_LAUNCH_A2_W06'), mbmLocalLessonPath('RSE_LAUNCH_S2_W02'), mbmLocalLessonPath('RSE_LAUNCH_S2_W04')]);
   check('and so does LAUNCH RSE, with no Spring 2 lesson open early', /\/RSE_LAUNCH_A2_W06\.html$/.test(autumnRse[0]) && autumnRse[1] === '' && autumnRse[2] === '', autumnRse);
+  const autumnDesk = await p.evaluate(() => ({ own: mbmLessonLinks('ART_BUILD_A2_W05_P1'), rows: document.querySelectorAll('#teachingDay [data-links]').length, steps: (mbmOwnBoardSteps('ART_BUILD_A2_W05_P1', readBoardPresets()) || {}).chunks || [] }));
+  check('in autumn the opening screen has no card links, and a lesson keeps the steps stored for its page', /\/ART_BUILD_A2_W05_P1\.html$/.test(autumnDesk.own.page) && autumnDesk.own.rebuilt === false && autumnDesk.own.cards.length === 0 && autumnDesk.rows === 0 && autumnDesk.steps.length === 4, [autumnDesk.own, autumnDesk.rows, autumnDesk.steps.length]);
   check('no page errors in autumn', p.errs.length === 0, p.errs);
   await p.context().close();
   await b.close();
