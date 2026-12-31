@@ -1895,6 +1895,7 @@ CATALOGUE_PINS = {
         "Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W05/SCI_LAUNCH_A2_W05_L1_Knowledge_Organiser.pdf": "05afcf3761728fae259920dc34952580511c179c85f3d7aa18be0ec69205bb25",
         "Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W05/SCI_LAUNCH_A2_W05_L1_Editable_Pack.docx": "7bb3dfc70b82faeedcf16bd331331c59dd1882b47fb09ae060b8ffcb9de62572",
         "Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W05/SCI_LAUNCH_A2_W05_L2.html": "20aaa0f12107297e197bce0920ca3981c3ebd43c6472a93dd7f872ee31b2cbd3",
+        "Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W05/SCI_LAUNCH_A2_W05_L2_give_out_cards.html": "f874565d79ed3c3829563c08a8c61847c7dbc45a04639de242dc65864e358c01",
         "Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W05/SCI_LAUNCH_A2_W05_L2_Classroom.html": "428371db940c997528d0eca78e3cfb5bf5e38684f001558da61b0a25ab8f95d4",
         "Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W05/SCI_LAUNCH_A2_W05_L2_Word_Page.pdf": "f0004e5510e68caf890a7bea6482deeb69b20eabe8fbbaa25196a1fa3a3a2861",
         "Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W05/SCI_LAUNCH_A2_W05_L2_Tier_Pack_Supported.pdf": "7144d7a1734084a41445f42ba933e2d014c11dc8248f594beaf4efb036c2908f",
