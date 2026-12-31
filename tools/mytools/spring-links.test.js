@@ -52,6 +52,8 @@ const DRIVE = /^https:\/\/drive\.google\.com\/drive\/folders\/[\w-]{20,}$/;
   check('and every board hides its staff buttons', boards.on.length === 19 && unhidden.length === 0, unhidden);
   // 16 leftover autumn lessons, and the three LAUNCH RSE lessons the agreed order brings in: one from autumn, two from Spring 2.
   const RSE3 = ['RSE_LAUNCH_A2_W06', 'RSE_LAUNCH_S2_W02', 'RSE_LAUNCH_S2_W04'];
+  const RSE_SKILL = { RSE_LAUNCH_A2_W06: 'Ask first, then propose and review a fair adjustment', RSE_LAUNCH_S2_W02: 'Explain how an edited image can affect self-esteem', RSE_LAUNCH_S2_W04: 'Spot signs of exploitation and choose a safe help route' };
+  const RSE_CUE = { RSE_LAUNCH_A2_W06: 'What do you ask the citizen before you propose a fix?', RSE_LAUNCH_S2_W02: 'What does the edit history show was changed?', RSE_LAUNCH_S2_W04: 'Which sign can you point to in File K?' };
   check('exactly the 19 lessons from outside Spring 1 on the spring timetable open a board, each named for its code', boards.on.length === 19 && boards.odd.length === 0 && boards.on.slice().sort().join() === [...new Set(boards.queued)].sort().join() && RSE3.every(c => boards.on.includes(c)) && boards.on.filter(c => !RSE3.includes(c)).every(c => /_A2_/.test(c)), [boards.on.length, boards.odd, boards.queued.length]);
   const rse3 = !inRepo ? [] : RSE3.filter(c => { const f = path.join(root, boards.paths[c] || 'none'); if (!here.existsSync(f)) return true; const h = here.readFileSync(f, 'utf8'); return !h.slice(0, h.indexOf('</head>')).trimEnd().endsWith(HIDE) || here.existsSync(f.replace(/_Board\.html$/, '_staff_sheet.html')) || !here.existsSync(f.replace(/_Board\.html$/, '_give_out_cards.html')); });
   check('the three LAUNCH RSE boards hide their staff buttons, have their cards beside them and no staff sheet page', rse3.length === 0, rse3);
@@ -94,14 +96,24 @@ const DRIVE = /^https:\/\/drive\.google\.com\/drive\/folders\/[\w-]{20,}$/;
     const sl = await p.evaluate(() => ({ card: [...document.querySelectorAll('.launch-card a')].filter(a => /^Staff sheet$/.test(a.textContent.trim()) || /_staff_sheet\.html/.test(a.getAttribute('href') || '')).length, page: /_staff_sheet\.html/.test(document.documentElement.outerHTML), unit: mbmSpringWorkHref('RSE_LAUNCH_S1_W06') }));
     check('and no public staff sheet link', sl.card === 0 && sl.page === false, sl);
     if (c && c.links[2]) folders.push(c.links[2][1]);
-    if (!taught) {
-      // The print desk has no pupil pack for a lesson like this. It says where the cards are, not "use the original resources".
-      await p.evaluate(() => { window.print = () => {}; mbmPupilPrint.day('2027-01-07'); });
-      await p.clock.runFor(3000); await p.waitForFunction(() => { const d = document.querySelector('#mbmSpringPackDialog iframe'); return d && d.contentDocument && d.contentDocument.querySelector('#summary'); }, null, { timeout: 15000 }).catch(() => {});
-      const note = await p.evaluate(() => { const d = document.querySelector('#mbmSpringPackDialog iframe'), doc = d && d.contentDocument; return doc ? ((doc.querySelector('#summary') || {}).innerText || '').replace(/\s+/g, ' ') : ''; });
-      check('the print desk says where the cards are for a lesson with a rebuilt board and no pupil pack', /No pupil packs here for period 4\. Print its rebuilt cards with the Rebuilt cards link for that lesson\./.test(note) && !/original resources for period[^.]*\b4\b/.test(note), note.slice(-300));
-      folders.push(sl.unit);
-    }
+    // The print desk prints no pupil pack for these three: their rebuilt cards carry the tasks. The staff sheet still has
+    // a row for each pupil, with their level, the marker of the card to hand them, the skill and a question to ask.
+    await p.evaluate(d => { window.print = () => {}; mbmPupilPrint.day(d); }, when.slice(0, 10));
+    await p.clock.runFor(3000); await p.waitForFunction(() => { const d = document.querySelector('#mbmSpringPackDialog iframe'); return d && d.contentDocument && d.contentDocument.querySelector('#rows section.card'); }, null, { timeout: 15000 }).catch(() => {});
+    const rseDesk = await p.evaluate(() => {
+      const d = document.querySelector('#mbmSpringPackDialog iframe'), doc = d && d.contentDocument; if (!doc || !doc.querySelector('#summary')) return null;
+      const q = s => doc.querySelector(s); doc.defaultView.print = () => {};
+      const summary = (q('#summary').innerText || '').replace(/\s+/g, ' ');
+      q('#preview').click();
+      const packs = [...doc.querySelectorAll('#printArea article')].map(a => a.querySelector('header b').textContent);
+      q('#back').click(); q('#staff').click();
+      const sheet = [...doc.querySelectorAll('#printArea section.guide')].map(g => ({ text: g.innerText.replace(/\s+/g, ' '), pupils: g.querySelectorAll('.guideRow').length, marks: g.querySelectorAll('.gid svg').length }));
+      return { summary, packs, sheet };
+    });
+    const g4 = rseDesk && rseDesk.sheet.find(g => g.text.includes(code));
+    check('the print desk prints no pack for ' + code + ' and says its rebuilt cards are used', !!rseDesk && /Period 4 uses rebuilt cards, so no pupil packs print here for it\./.test(rseDesk.summary) && !/No pupil packs here for period 4/.test(rseDesk.summary) && !/original resources for period[^.]*\b4\b/.test(rseDesk.summary) && rseDesk.packs.length > 0 && rseDesk.packs.every(h => !h.includes(code)), rseDesk && [rseDesk.summary.slice(0, 300), rseDesk.packs.length]);
+    check('and the staff sheet has a row for each pupil there, with their card marker, the skill and a question', !!g4 && g4.pupils > 0 && g4.marks === g4.pupils && g4.text.includes('Rebuilt lesson · ' + RSE_SKILL[code] + '. Print its cards with the Rebuilt cards link') && g4.text.includes(RSE_CUE[code]) && /Ask privately · /.test(g4.text) && !/undefined|your first step/.test(g4.text), g4 && [g4.pupils, g4.marks, g4.text.slice(0, 260)]);
+    if (!taught) folders.push(sl.unit);
     check('no page errors on that Thursday', p.errs.length === 0, p.errs);
     await p.context().close();
   }
