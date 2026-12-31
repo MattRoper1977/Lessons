@@ -221,7 +221,7 @@ CATALOGUE_PINS = {
         "tools/mytools/lesson-verdicts.test.js": "7c6e6e63b9daa1a4ea7fefb0c27e6fb000b94e19fa2a1b54f3cc037b6423950f",
         "_sownb/CALENDAR_2026_27.json": "1a99bac148910225ddcd09a9ecc5247819bb31686180d20b7e71edd793a384ea",
         "_sownb/TERM_DATES.md": "de70a1f03dc0bcfb759524a14c0997f7ffc775d1208cba6f0035ba7c67df9c51",
-        "tools/mytools/spring-links.test.js": "3eeeef6150ee788d1d854c1be0b316accd938895d7b186a1463fae3b14537edf",
+        "tools/mytools/spring-links.test.js": "54cab3a3069245607805269368fa5dd6096eeae21e18f3df5a9f7597ffe54096",
         "tools/mytools/spring-term.test.js": "2151dd288c0dddb6fef208a2aa403052005326798993b4a7798dc4450736a7a4",
         "tools/mytools/spring-teaching-queue.test.js": "4eb3b9d04f20a3f990e8a3c595b0fcfb9bbf321628a0e05ee451a112dbe771b3",
         "_sownb/CALENDAR_SPINE.json": "610aeb1a1cd34858c216a5aaf7c899d06b0099f6e9a30cac226a2b86748b7ee6",
@@ -1701,6 +1701,10 @@ CATALOGUE_PINS = {
         "Art/BUILD_BRONZE_W1-W7_2026-27/START_HERE.html": "b99e62d225e4976ea7a3d847f0b513132b5525bff3aa8ded38759a9be24fe32e",
         "Art/BUILD_EXPLORE_W1-W7_2026-27/START_HERE.html": "f1f134dc8af3871c7024dc48bf72992c1883cb0159b1c399b31dac8dd9681693",
         "Art/GROW_SILVER_W1-W7_2026-27/START_HERE.html": "c96c4016f5c65705c93bd9421a515f547a4a26aa0cf2d0cdc867e1b96d036504",
+        "Art/Build/ART_BUILD_A2_W05_P1/Public/ART_BUILD_A2_W05_P1_Board.html": "a9f6b6b6a657f4f467edcae7266568b4ad466df52538dba7f43be1149229c8b5",
+        "Art/Build/ART_BUILD_A2_W05_P1/Public/ART_BUILD_A2_W05_P1_give_out_cards.html": "4e98f21796a07d0a84f74ec6d6358faac45c2f15f509787be617c42b0e7cf9e7",
+        "Art/Build/ART_BUILD_A2_W06_P2/Public/ART_BUILD_A2_W06_P2_Board.html": "eab87b8c1eaf57288438c6d7128696d0af45e21bba6145feae4b095d05056516",
+        "Art/Build/ART_BUILD_A2_W06_P2/Public/ART_BUILD_A2_W06_P2_give_out_cards.html": "0c51dd307fa8fc51d8aa438a98873cc41fb2679e074ea58474a3e3c0e7cc9c69",
         "LAUNCH_ASDAN/W7-W12_2026-27/SHA256SUMS.txt": "2d22a8b2b0c8a39fd5e9a034469826c58593f8064f191b150c441618d53c3582",
         "LAUNCH_ASDAN/W7-W12_2026-27/START_HERE.html": "ce52f2613e8c775b3beb29513d2da1442adcb2d51ed25f905147ef65c09c9737",
         "Art/BUILD_W1-W8_2026-27/BUILD_Art_W11_Light_on_a_dark_page_Classic.html": "775261efdb6986b3a45b453b27eaecddb915df0e1e6c1c4e7fb01d7447c7cd13",
@@ -1895,6 +1899,7 @@ CATALOGUE_PINS = {
         "Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W05/SCI_LAUNCH_A2_W05_L1_Knowledge_Organiser.pdf": "05afcf3761728fae259920dc34952580511c179c85f3d7aa18be0ec69205bb25",
         "Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W05/SCI_LAUNCH_A2_W05_L1_Editable_Pack.docx": "7bb3dfc70b82faeedcf16bd331331c59dd1882b47fb09ae060b8ffcb9de62572",
         "Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W05/SCI_LAUNCH_A2_W05_L2.html": "20aaa0f12107297e197bce0920ca3981c3ebd43c6472a93dd7f872ee31b2cbd3",
+        "Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W05/SCI_LAUNCH_A2_W05_L2_give_out_cards.html": "f874565d79ed3c3829563c08a8c61847c7dbc45a04639de242dc65864e358c01",
         "Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W05/SCI_LAUNCH_A2_W05_L2_Classroom.html": "428371db940c997528d0eca78e3cfb5bf5e38684f001558da61b0a25ab8f95d4",
         "Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W05/SCI_LAUNCH_A2_W05_L2_Word_Page.pdf": "f0004e5510e68caf890a7bea6482deeb69b20eabe8fbbaa25196a1fa3a3a2861",
         "Science/Launch/Autumn_2_2026-27/SCI_LAUNCH_A2_W05/SCI_LAUNCH_A2_W05_L2_Tier_Pack_Supported.pdf": "7144d7a1734084a41445f42ba933e2d014c11dc8248f594beaf4efb036c2908f",
@@ -3774,7 +3779,7 @@ CATALOGUE_PINS = {
         "kits/class_tools/Class_record.html": "1a177cb26f569c3ae4718718ed1e5cad4570f961a1e7e46accccf2d46b906324",
         "kits/class_tools/How_to_use.html": "61238eb8ac5e9b5c19a92f7bdd54878a91d9e86ab61644f357f6a5dac358a4c1",
         # Frozen 24 Dec 2026 for the reviewed Spring Science evidence update. Match the standalone classroom set.
-        "kits/class_tools/My_tools.html": "dbc08e81b27cc6b49ddfb79df712d5eb2c2a208cd9c66a5ef6f115cd3fecf790",
+        "kits/class_tools/My_tools.html": "ca3baf8b948720f7f4892e04fccee96a654b37a4153f47bd650184302549844e",
         "kits/class_tools/Practical_log.html": "cc5b36c5c13b483890a59edcf2ff712500fbf022bf0b1d4f3e263ede3ff654d3",
         "kits/class_tools/Requests.html": "bc4e8307fcd7fe6b14258d12bec5b406de2032096be03a626c3f6bf12f6f8bf3",
         "kits/class_tools/Missed_last_week.html": "ac2e28476e9a02c519b2983c728ff70fbe776af70da56b3dc9bd9d47eea010b3",
@@ -4901,7 +4906,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # 27 Dec 2026. Both references now use Site 55a41fe6, the merge of Site #1085, which holds the page records and forwards for the renamed BUILD alternative Life Skills folder. Computed over the edited caller.
 # 27 Dec 2026. Both references now use Site 7d83c0ba, the merge of Site #1087, which holds the four science lab forwarding pages that keep a mission code. Computed over the edited caller.
 # Site #1086 (66619de5) supplies the reviewed publisher for Lessons #1212 and the five renamed Art pages.
-    "lessons": "ece6e721e31166ee9b9ba2e7d70eac20e38e2824040a7ad45aaa40ad2e42a1d1",
+    "lessons": "46a9c85c89d4bd8393d599bc030b870fe4054945178ed98380eccd994da081c3",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
