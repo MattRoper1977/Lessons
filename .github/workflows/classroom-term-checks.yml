@@ -53,6 +53,9 @@ jobs:
       - name: Check Class names keeps each pupil's saved card level
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node tools/mytools/class-names-keeps-levels.test.js
+      - name: Check finished-early tasks print on the card or on a strip and never cost a page
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node tools/mytools/finished-early-cards.test.js
       - name: Protect phone records across term changes
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node tools/mytools/sync-terms.test.js
