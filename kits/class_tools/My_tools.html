@@ -6905,12 +6905,16 @@ var MBM_S1_DRIVE = { f02: '1C0acgzVdCra9wytNCJh9DLO4Bs-AnRK-', f03: '1ZjSripk2Fw
     ICT_LAUNCH: '10EPNEjPQmwpPYwZls8uMgGM01LArHdKy', PSHE_GROW: '1iNHgRCdiBI-wI8Itxsu7C-NQsi6ht7N0', RSE_LAUNCH: '1FxnuFIuEYKJDuqz5HHyLvn0AJh3VLtHj',
     RSHE_BUILD: '116zf2UftUfNHnfor-MkXzQR1_0mzaVDk', SCI_BUILD: '1c2U5hUGY0OvByvIF5dj-5uKBhsofXe62', SCI_LAUNCH: '1BpSN26cn_ZlgceU5-9ddFXCmxQXOwd40',
     VOC_BUILD: '1_wPWfaIOHrvvtgFboAFupw9vQxCXoUaq', VOC_LAUNCH_HOSP: '1XKWzeBP2dnIozJ2FehviqZvHNvjwkZ1r' } };
+/* Four leftover autumn lessons are filed in Drive with the Spring 1 lessons, not in their subject's autumn folder. In
+   Spring 1 each opens its own lesson folder. Outside Spring 1 nothing changes. Folder ids only. */
+var MBM_S1_HELD_DRIVE = { ART_BUILD_A2_W06_P2: '1-XQkq1PBYGbeGyGRqEmmKX1KUWCnLxmg', ART_BUILD_A2_W07_P1: '1wGT4buEFGQBvNMvHr4vVHCwA0YXgY80c',
+  GROW_SCI_A2_W07_P1: '1fA25XxhLQf7fNJc5lrb30S_Eoq0VY4gy', SCI_BUILD_A2_W07_L1: '1WgxNknnhUc9q-NBLqJdXq6rbZBbqe56t' };
 function mbmSpringWorkHref(code){
   var c = String(code || ''), m = /^([A-Z]+(?:_[A-Z]+)*)_(A2|S1)_W0*(\d+)(?:_([LP])0*(\d+))?$/.exec(c);
   if (Object.hasOwn(MBM_S1_AGREED_EXTRA, c)) return 'https://drive.google.com/drive/folders/' + MBM_S1_AGREED_EXTRA[c].drive;
   if (!m || !Object.hasOwn(MBM_S1_BANK, c)) return '';
   var unit = m[1], w = +m[3], n = +(m[5] || 1), id = '';
-  if (m[2] === 'A2') id = MBM_S1_DRIVE.a2[unit] || '';
+  if (m[2] === 'A2') id = (termCfg.termCode === 'S1' && Object.hasOwn(MBM_S1_HELD_DRIVE, c) ? MBM_S1_HELD_DRIVE[c] : '') || MBM_S1_DRIVE.a2[unit] || '';
   else if (unit === 'SCI_GROW') id = w === 1 ? MBM_S1_DRIVE.s1.SCI_GROW : MBM_S1_DRIVE.f02;
   else if (unit === 'SCI_BUILD') id = (w === 1 || (w === 2 && m[4] === 'P' && n === 2)) ? MBM_S1_DRIVE.s1.SCI_BUILD : MBM_S1_DRIVE.f02;
   else if (unit === 'SCI_LAUNCH') id = w === 1 ? MBM_S1_DRIVE.f03 : MBM_S1_DRIVE.f02;

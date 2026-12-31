@@ -63,6 +63,26 @@ const DRIVE = /^https:\/\/drive\.google\.com\/drive\/folders\/[\w-]{20,}$/;
   check('and so does every lesson on the spring timetable', noFolder.length === 0, noFolder);
   check('only weeks that are live link to the website', fn.live > 0 && fn.later === '' && fn.other === '', [fn.live, fn.later, fn.other]);
   check('units filed in two places go to the right folder', DRIVE.test(fn.wk1) && DRIVE.test(fn.wk2) && fn.wk1 !== fn.wk2, [fn.wk1, fn.wk2]);
+  // Four leftover autumn lessons are filed in Drive with the Spring 1 lessons, so the autumn folder for their subject does not
+  // hold them. In Spring 1 each opens its own lesson folder. The other twelve leftover lessons keep their subject's folder and
+  // the three LAUNCH RSE lessons keep their own.
+  const FOLDER = 'https://drive.google.com/drive/folders/';
+  const HELD = { ART_BUILD_A2_W06_P2: '1-XQkq1PBYGbeGyGRqEmmKX1KUWCnLxmg', ART_BUILD_A2_W07_P1: '1wGT4buEFGQBvNMvHr4vVHCwA0YXgY80c', GROW_SCI_A2_W07_P1: '1fA25XxhLQf7fNJc5lrb30S_Eoq0VY4gy', SCI_BUILD_A2_W07_L1: '1WgxNknnhUc9q-NBLqJdXq6rbZBbqe56t' };
+  const SUBJECT = { ART_BUILD: '1R9uaFZdambi6hA3i3-Znv4TtPTPpYLid', ART_GROW: '1GCdpojIOoK3uVd5XRAKlb2mSCWDvrLyo', GROW_SCI: '1LUBQL9rIhjqyOhka6ZqN3bvJhHBHtfGA', SCI_BUILD: '1c2U5hUGY0OvByvIF5dj-5uKBhsofXe62', SCI_LAUNCH: '1BpSN26cn_ZlgceU5-9ddFXCmxQXOwd40' };
+  const OWN3 = { RSE_LAUNCH_A2_W06: '1p3OFXXiAMCUp6Yuwt1yGvEVT3Gmu88Gd', RSE_LAUNCH_S2_W02: '1Vwm8jYWJwTq7LUZvAZifOLHVzumms-jt', RSE_LAUNCH_S2_W04: '1hTALFFCGi8toXNdWj5lstZEgJtAt-gJ9' };
+  const subjectOf = c => c.replace(/_A2_W\d+_[LP]\d+$/, ''), four = Object.keys(HELD), twelve = boards.on.filter(c => !four.includes(c) && !RSE3.includes(c));
+  const filed = await p.evaluate(codes => ({
+    work: Object.fromEntries(codes.map(c => [c, mbmSpringWorkHref(c)])),
+    card: Object.fromEntries(codes.map(c => [c, mbmLessonLinks(c).cards.filter(x => x[0] === 'Rebuilt cards and staff sheet (Drive)').map(x => x[1])])),
+    table: typeof MBM_S1_HELD_DRIVE === 'undefined' ? [] : Object.entries(MBM_S1_HELD_DRIVE),
+    others: [MBM_S1_DRIVE.f02, MBM_S1_DRIVE.f03].concat(Object.values(MBM_S1_DRIVE.s1), Object.values(MBM_S1_DRIVE.a2), Object.values(MBM_S1_AGREED_EXTRA).map(x => x.drive), Object.values(MBM_S1_PACKS))
+  }), boards.on);
+  const oneLink = (c, id) => filed.work[c] === FOLDER + id && filed.card[c].length === 1 && filed.card[c][0] === FOLDER + id;
+  check('each of the four leftover lessons filed with the spring lessons opens its own Drive folder', four.every(c => boards.on.includes(c) && oneLink(c, HELD[c])), four.map(c => [c, filed.work[c]]));
+  check('the page lists those four only, as folder ids', filed.table.length === 4 && filed.table.every(([c, id]) => HELD[c] === id && /^[\w-]{25,}$/.test(id)), filed.table.map(r => r[0]));
+  check('the four folders are all different, and none is a folder the page uses for a subject, a unit or another lesson', new Set(Object.values(HELD)).size === 4 && Object.values(SUBJECT).concat(Object.values(OWN3)).every(id => filed.others.includes(id)) && Object.values(HELD).every(id => !filed.others.includes(id)), [new Set(Object.values(HELD)).size, filed.others.length]);
+  check('the other twelve leftover lessons keep the folder for their subject', twelve.length === 12 && twelve.every(c => !!SUBJECT[subjectOf(c)] && oneLink(c, SUBJECT[subjectOf(c)])), twelve.filter(c => !oneLink(c, SUBJECT[subjectOf(c)])));
+  check('and the three LAUNCH RSE lessons keep their own', RSE3.every(c => oneLink(c, OWN3[c])), RSE3.map(c => filed.work[c].slice(-8)));
   check('the Now screen button is named for what it opens', fn.now === 'Print pupil packs', fn.now);
   // Week 1 per-pupil packs (private Drive PDF, pupil numbers only): one link per lesson, adult view only.
   const FILE = /^https:\/\/drive\.google\.com\/file\/d\/[\w-]{20,}\/view$/;
@@ -118,6 +138,21 @@ const DRIVE = /^https:\/\/drive\.google\.com\/drive\/folders\/[\w-]{20,}$/;
     await p.context().close();
   }
   check('each of the three has a Drive folder of its own, not the unit folder', folders.length === 4 && new Set(folders).size === 4, folders.map(f => f.slice(-8)));
+
+  // On the morning each of those four leftover lessons is taught, with the earlier lessons in its list logged as taught, the
+  // day card and the opening screen both open that lesson's own Drive folder.
+  for (const [when, period, code, earlier] of [['2027-01-11T08:00:00', 5, 'ART_BUILD_A2_W06_P2', [[5, 1]]], ['2027-01-12T08:00:00', 1, 'ART_BUILD_A2_W07_P1', [[5, 1], [11, 5]]], ['2027-01-12T08:00:00', 4, 'GROW_SCI_A2_W07_P1', [[5, 4], [11, 2]]], ['2027-01-13T08:00:00', 4, 'SCI_BUILD_A2_W07_L1', [[6, 4], [11, 3]]]]) {
+    p = await open(b, when, S1);
+    await p.evaluate(list => { for (const [day, per] of list) { const s = schoolSlots(new Date(2027, 0, day, 11, 45), times).find(r => r.p === per); qqSetManual(s, s.path, 'moved'); } }, earlier);
+    await p.reload(); await p.clock.runFor(3000);
+    await p.evaluate(() => { document.getElementById('launchTomorrow').click(); document.getElementById('launchTomorrow').click(); }); await p.clock.runFor(800);
+    const c = (await cards(p)).find(x => x.code === code);
+    const line = await p.evaluate(per => [...document.querySelectorAll('#teachingDay [data-links="day"] .td-line')].filter(l => l.querySelector('strong').textContent.startsWith('P' + per + ' ')).map(l => [...l.querySelectorAll('a')].map(a => [a.textContent, a.href]))[0] || [], period);
+    check(code + ' is the lesson in period ' + period + ' that day, and its day card opens its own Drive folder', !!c && c.slot.endsWith('|' + period) && c.links.length === 3 && c.links[2][0] === 'Rebuilt cards and staff sheet (Drive)' && c.links[2][1] === FOLDER + HELD[code], c && [c.slot, c.links[2]]);
+    check('and so does the opening screen, beside its rebuilt board and cards', line.length === 3 && line[0][1].endsWith('/' + code + '_Board.html') && line[1][1].endsWith('/' + code + '_give_out_cards.html') && line[2][0] === 'Rebuilt cards and staff sheet (Drive)' && line[2][1] === FOLDER + HELD[code], line.map(a => a[0]));
+    check('no page errors that morning', p.errs.length === 0, p.errs);
+    await p.context().close();
+  }
 
   // The opening screen lists every period of the day with its lesson and its cards, so they can be opened before school.
   p = await open(b, '2027-01-05T08:00:00', S1);
@@ -196,6 +231,10 @@ const DRIVE = /^https:\/\/drive\.google\.com\/drive\/folders\/[\w-]{20,}$/;
   check('and so does LAUNCH RSE, with no Spring 2 lesson open early', /\/RSE_LAUNCH_A2_W06\.html$/.test(autumnRse[0]) && autumnRse[1] === '' && autumnRse[2] === '', autumnRse);
   const autumnDesk = await p.evaluate(() => ({ own: mbmLessonLinks('ART_BUILD_A2_W05_P1'), rows: document.querySelectorAll('#teachingDay [data-links]').length, steps: (mbmOwnBoardSteps('ART_BUILD_A2_W05_P1', readBoardPresets()) || {}).chunks || [] }));
   check('in autumn the opening screen has no card links, and a lesson keeps the steps stored for its page', /\/ART_BUILD_A2_W05_P1\.html$/.test(autumnDesk.own.page) && autumnDesk.own.rebuilt === false && autumnDesk.own.cards.length === 0 && autumnDesk.rows === 0 && autumnDesk.steps.length === 4, [autumnDesk.own, autumnDesk.rows, autumnDesk.steps.length]);
+  // The four lessons filed with the spring lessons open their own Drive folder in Spring 1 only. In autumn, and in Spring 2,
+  // the page gives each the folder it gave before.
+  const heldElsewhere = await p.evaluate(codes => { const was = termCfg.termCode, out = { term: was, autumn: codes.map(c => mbmSpringWorkHref(c)) }; termCfg.termCode = 'S2'; out.spring2 = codes.map(c => mbmSpringWorkHref(c)); termCfg.termCode = was; out.back = termCfg.termCode; return out; }, four);
+  check('outside Spring 1 those four keep the folder for their subject', heldElsewhere.term === 'A2' && heldElsewhere.back === 'A2' && four.every((c, i) => heldElsewhere.autumn[i] === FOLDER + SUBJECT[subjectOf(c)] && heldElsewhere.spring2[i] === FOLDER + SUBJECT[subjectOf(c)]), [heldElsewhere.term, heldElsewhere.autumn.map(f => f.slice(-8)), heldElsewhere.spring2.map(f => f.slice(-8))]);
   check('no page errors in autumn', p.errs.length === 0, p.errs);
   await p.context().close();
   await b.close();
