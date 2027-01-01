@@ -33,6 +33,8 @@
 //   - an entry for any other page, a second entry, a control or field beyond RULED, a later expiry, or a
 //     malformed list FAILS, and then no entry is honoured;
 //   - any unlisted failing page FAILS as it always did.
+// The entry LEFT on 1 Jan 2027: the fallback limb (build_lesson_order.py science_placement_proof) landed, W8B
+// left the fence and its two controls took their dialogs' audience. The list is empty; RULED stays as the ceiling.
 // A missing list file means no exceptions. "Today" is the real UTC date. --today may move it FORWARD only,
 // to rehearse the expiry; an earlier date is refused, so it can never keep an expired exception alive.
 //

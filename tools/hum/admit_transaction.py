@@ -1558,12 +1558,20 @@ def self_test() -> int:
     unrecorded = "Humanities/BUILD_W1-W8_2026-27/NOT_IN_THE_DLG1_RECORD.html"
     check("RED PROOF (not in the record): a page the fixer changes but the record does not name is refused",
           unrecorded not in dpairs and "record names" in (judge_dlg1(unrecorded, plain_d, fixed_d, D) or ""))
+    # W8B left the fence on 1 Jan 2027 (v17) and was fixed in its own declared transaction, never through
+    # this limb, whose record still holds it out. So the base these proofs need is the page as DLG-1 met it:
+    # the served bytes with the two audiences taken off again, checked against its digest at that time.
     w8b_base = (ROOT / w8b).read_bytes()
+    for plain_tag, audience in ((b'data-action="ta"', b' data-mbm-guide="staff"'),
+                                (b'data-action="cold-call"', b' data-audience="staff" data-mbm-guide="staff"')):
+        w8b_base = w8b_base.replace(plain_tag + audience + b">", plain_tag + b">")
+    check("DLG-1: SCI_B_W8B without the two audiences is byte for byte the page DLG-1 held out",
+          h(w8b_base) == "7b27a0d82cd7df671c6a3b52b46d5d620ed678c332cdc58d1c649c3b29dacbac")
     w8b_fixed = DF.fix_text(w8b_base.decode("utf-8"),
                             [(p["action"], p["dialog"]) for p in dheld[w8b]["pairs"]])[0].encode()
     check("RED PROOF (SCI_B_W8B, real bytes): W8B changed by the reviewed fixer itself is refused -- held out "
           "by R8 §1, it is not in the record",
-          w8b_fixed != w8b_base and "held out of DLG-1 by ruling" in (judge_dlg1(w8b, w8b_base, w8b_fixed, D) or ""))
+          w8b_fixed != w8b_base and w8b_fixed == (ROOT / w8b).read_bytes() and "held out of DLG-1 by ruling" in (judge_dlg1(w8b, w8b_base, w8b_fixed, D) or ""))
     check("RED PROOF (already fixed): a page whose base bytes already carry the audience has nothing to fix",
           "nothing to fix" in (judge_dlg1(dpage, fixed_d, fixed_d, D) or ""))
     bare = plain_d.replace(b' data-audience="staff" data-mbm-guide="staff"><p>', b"><p>")
