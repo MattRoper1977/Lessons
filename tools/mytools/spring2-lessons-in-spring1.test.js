@@ -61,6 +61,12 @@ async function startDesk(dev, extraTallies = {}) {
 }
 const readKey = (page, key) => page.evaluate(k => localStorage.getItem(k), key);
 const readJSON = async (page, key) => JSON.parse(await readKey(page, key) || 'null');
+// These pages refuse eval, and Playwright's own waitForFunction needs it for every look after the first, so it fails
+// whenever the answer is late. This asks the page afresh each time instead.
+async function until(page, what, look) {
+  for (const end = Date.now() + 15000; Date.now() < end; await new Promise(r => setTimeout(r, 50))) if (await page.evaluate(look)) return;
+  throw new Error('Waited 15 seconds for ' + what);
+}
 const choose = (page, id, value) => page.locator('#' + id).selectOption(String(value), { force: true });
 const noOverflow = async (page, label) =>
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), label + ' fits a phone screen');
@@ -101,7 +107,7 @@ async function roundTrip(browser, slot, other) {
   await quick.locator('#photoBusy').filter({ hasText: 'Photo ready' }).waitFor();
   await quick.locator('#donePhoto').click();
   await quick.locator('#sendEvidence').click();
-  await quick.waitForFunction(() => JSON.parse(localStorage.getItem('mbm_evidence_receipts_v1') || '{"items":[]}').items.length === 1);
+  await until(quick, 'the photo receipt', () => JSON.parse(localStorage.getItem('mbm_evidence_receipts_v1') || '{"items":[]}').items.length === 1);
   const receipts = await readJSON(quick, 'mbm_evidence_receipts_v1');
   const receipt = receipts.items[0];
   assert.equal(receipt.code, slot.code, 'the receipt is kept under the lesson taught');

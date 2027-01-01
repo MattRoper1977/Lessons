@@ -24,11 +24,19 @@ async function open(b, when, term) {
 }
 const lineOf = p => p.evaluate(() => [...document.querySelectorAll('#teachingDay p, #teachingDay div, #teachingDay span')]
   .filter(x => !x.children.length && /pack entries|No pupil packs/.test(x.textContent)).map(x => x.textContent));
+// These pages refuse eval, and Playwright's own waitForFunction needs it for every look after the first, so it fails
+// whenever the answer is late. This asks the page afresh each time instead.
+async function until(page, what, look) {
+  for (const end = Date.now() + 15000; Date.now() < end; await new Promise(r => setTimeout(r, 50))) if (await page.evaluate(look)) return;
+  throw new Error('Waited 15 seconds for ' + what);
+}
 // The desk's own words for a date, read from its review window, and the staff sheet and pupil cards it would print.
 async function desk(p, iso, print) {
   await p.evaluate(iso => { window.print = () => {}; mbmPupilPrint.day(iso); }, iso);
   await p.clock.runFor(3000);
-  await p.waitForFunction(() => { const d = document.querySelector('#mbmSpringPackDialog iframe'), c = d && d.contentDocument && d.contentDocument.querySelector('#count'); return c && / packs/.test(c.textContent); }, null, { timeout: 15000 });
+  // The count first reads "0 of 0 packs" while the rows are on their way. The staff sheet button only switches on once they are in.
+  await until(p, 'the review window rows for ' + iso, () => { const d = document.querySelector('#mbmSpringPackDialog iframe'), q = s => d && d.contentDocument && d.contentDocument.querySelector(s);
+    return !!q('#count') && / packs/.test(q('#count').textContent) && !q('#staff').disabled; });
   const out = await p.evaluate(print => {
     const doc = document.querySelector('#mbmSpringPackDialog iframe').contentDocument, q = s => doc.querySelector(s);
     doc.defaultView.print = () => {};
@@ -45,7 +53,7 @@ async function desk(p, iso, print) {
   await p.evaluate(() => document.querySelector('#mbmSpringPackDialog').close());
   // The window is taken away a moment after it closes. Wait, so the next date never reads this one.
   await p.clock.runFor(500);
-  await p.waitForFunction(() => !document.getElementById('mbmSpringPackDialog'), null, { timeout: 15000 });
+  await until(p, 'the review window for ' + iso + ' to go', () => !document.getElementById('mbmSpringPackDialog'));
   return out;
 }
 // Worked out apart from the page's own line: pack rows still to review, and the rows skipped, for a date.
