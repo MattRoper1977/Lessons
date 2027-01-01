@@ -224,7 +224,7 @@ CATALOGUE_PINS = {
         "tools/mytools/spring-links.test.js": "9cadf59e8d0968392213a0894c3bb0b027829bd7eaba3a65a015ba4674a98980",
         "tools/mytools/finished-early-cards.test.js": "d5d6d1fdc8efc9e7d6acb51b7cdb4d8ec5719c3dcdb069c8494b57e47069fe18",
         "tools/mytools/class-names-keeps-levels.test.js": "a337baf3cecf9e75a0913e16068301cfdd3394f92534f2f145774ecc9c50ac15",
-        "tools/mytools/class-names-two-tabs.test.js": "20d0e73185f8ffb03237139f1d3dd97451f2eb343e52a5374faf64bdccf95da3",
+        "tools/mytools/class-names-two-tabs.test.js": "07e448bc3c117747660e5addae3676935e9e6c98174c6fd55a78519463a3cab8",
         "tools/mytools/spring2-lessons-in-spring1.test.js": "69eb03202f11ebd97c9816ee6657580ff9451d7ae913c55b0245ab0ac15378bc",
         "tools/mytools/print-count-and-hexagon.test.js": "dd28f846f975f25d3839ea77f3538ec1c4a58a2bc251923172ea585d4b03b97b",
         "tools/mytools/spring-term.test.js": "be224c36a5a44fb720465c64c3e1ae252b7b20e39157658cf28c2d9a26e2fedb",

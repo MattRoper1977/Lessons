@@ -68,7 +68,13 @@ async function twoTabs(browser, { width = 1366, deaf = true, pupils = twelve(row
     localStorage.setItem('mbm_pupil_profile_v1', JSON.stringify({ version: 1, ...(show ? { show } : {}), pupils }));
   }, [key, pupils, show]);
   await first.reload();
-  const second = async (url = names) => (await Promise.all([ctx.waitForEvent('page'), first.evaluate(u => { window.open(u); }, url)]))[0];
+  // A new tab exists before its page is drawn. It is handed over only once it is, or a busy machine looks for a card too soon.
+  const second = async (url = names) => {
+    const [page] = await Promise.all([ctx.waitForEvent('page'), first.evaluate(u => { window.open(u); }, url)]);
+    await page.waitForLoadState('load');
+    if (url === names) await page.locator('#label-1').waitFor({ state: 'attached' });
+    return page;
+  };
   return { ctx, first, second, errors };
 }
 const addThirteenth = async page => {
