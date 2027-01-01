@@ -52,13 +52,15 @@ const dayCodes = p => p.evaluate(() => schoolSlots(new Date(), times).map(s => {
   check('Not now changes nothing', await p.evaluate(() => termCfg.termCode === 'A2' && Object.keys(JSON.parse(localStorage.getItem('mbm_exit_tally_v1'))).length === 6 && !localStorage.getItem('mbm_term_archive_v1')), 0);
   await p.click('#mbmDayPrompt [data-day-prompt-act="0"]'); await p.clock.runFor(400);
   const dl = p.waitForEvent('download', { timeout: 15000 }).catch(() => null);
+  await p.evaluate(() => { window.beforeTheSwitch = true; });
   await p.click('#mbmTermGo'); await p.clock.runFor(800);
   const got = await dl;
   check('a safe backup is saved first', !!got && /^MY_TOOLS_SAFE_BACKUP_/.test(got.suggestedFilename()), got && got.suggestedFilename());
   await p.clock.runFor(2500);
   // The page reloads here. It refuses eval, and Playwright's own waitForFunction needs it for every look after the first,
   // so a slow reload showed up as a page error. Look afresh each time instead; a look that lands mid-reload just tries again.
-  const ready = () => p.evaluate(() => !!window.mbmDayPrompt && document.readyState === 'complete' && termCfg.termCode === 'S1').catch(() => false);
+  // The page marked above is the one from before the reload. It can already say S1 for a moment, so wait until that page is gone.
+  const ready = () => p.evaluate(() => !window.beforeTheSwitch && !!window.mbmDayPrompt && document.readyState === 'complete' && termCfg.termCode === 'S1').catch(() => false);
   for (const end = Date.now() + 20000; !(await ready()); await new Promise(r => setTimeout(r, 50))) if (Date.now() > end) throw new Error('Waited 20 seconds for Spring 1 to open');
   await p.clock.runFor(3000);
   const s1 = await p.evaluate(() => { const a = JSON.parse(localStorage.getItem('mbm_term_archive_v1') || 'null'); return { term: termCfg, live: Object.keys(JSON.parse(localStorage.getItem('mbm_exit_tally_v1'))).length, filed: a && a.terms.A2 ? Object.keys(a.terms.A2.stores.mbm_exit_tally_v1[0].entries).length : -1, names: Object.keys(JSON.parse(localStorage.getItem('mbm_pupil_key_v1'))).length, targets: localStorage.getItem('mbm_iedp_targets_v1'), queue: !!JSON.parse(localStorage.getItem('mbm_subject_queue_v1')).slots['2026-12-03|1|LAUNCH|DT'] }; });

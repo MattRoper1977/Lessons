@@ -229,7 +229,7 @@ CATALOGUE_PINS = {
         "tools/mytools/february-set-periods.test.js": "925125012551fdf792ad18e7e05822dc0d0aa80328b751919c285211ce8165eb",
         "tools/mytools/spring2-lessons-in-spring1.test.js": "69eb03202f11ebd97c9816ee6657580ff9451d7ae913c55b0245ab0ac15378bc",
         "tools/mytools/print-count-and-hexagon.test.js": "dd28f846f975f25d3839ea77f3538ec1c4a58a2bc251923172ea585d4b03b97b",
-        "tools/mytools/spring-term.test.js": "be224c36a5a44fb720465c64c3e1ae252b7b20e39157658cf28c2d9a26e2fedb",
+        "tools/mytools/spring-term.test.js": "54cd03da8e8061427932c24ee5a7a8b785da058f76c44c1023ad8fae4796582c",
         "tools/mytools/spring-teaching-queue.test.js": "945b10a944954d0bcc6829c6398f2cade05fc6702dce8739716f71714c721579",
         "_sownb/CALENDAR_SPINE.json": "610aeb1a1cd34858c216a5aaf7c899d06b0099f6e9a30cac226a2b86748b7ee6",
         "_sx3/SX3_PASSES_LEDGER.md": "7f81038f4c08bfaa0601b7d9354bfa77200dd39bf627120d2df4450ab42a2fd1",
