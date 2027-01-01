@@ -226,6 +226,7 @@ CATALOGUE_PINS = {
         "tools/mytools/class-names-keeps-levels.test.js": "a337baf3cecf9e75a0913e16068301cfdd3394f92534f2f145774ecc9c50ac15",
         "tools/mytools/class-names-two-tabs.test.js": "07e448bc3c117747660e5addae3676935e9e6c98174c6fd55a78519463a3cab8",
         "tools/mytools/class-names-pupil-left.test.js": "50e07aed018ab7fd2ad39bb0dece4b8a31c8bc3b60acbeb5b052b1f15797c9a3",
+        "tools/mytools/packed-card-words.test.js": "94a00f76e7d346ef12b27f5a677c6c1a72aaa8b408fd66f06b3b2c803bb0d2f2",
         "tools/mytools/february-set-periods.test.js": "925125012551fdf792ad18e7e05822dc0d0aa80328b751919c285211ce8165eb",
         "tools/mytools/spring2-lessons-in-spring1.test.js": "69eb03202f11ebd97c9816ee6657580ff9451d7ae913c55b0245ab0ac15378bc",
         "tools/mytools/print-count-and-hexagon.test.js": "dd28f846f975f25d3839ea77f3538ec1c4a58a2bc251923172ea585d4b03b97b",
@@ -3803,7 +3804,7 @@ CATALOGUE_PINS = {
         "kits/class_tools/Class_record.html": "1a177cb26f569c3ae4718718ed1e5cad4570f961a1e7e46accccf2d46b906324",
         "kits/class_tools/How_to_use.html": "61238eb8ac5e9b5c19a92f7bdd54878a91d9e86ab61644f357f6a5dac358a4c1",
         # Frozen 24 Dec 2026 for the reviewed Spring Science evidence update. Match the standalone classroom set.
-        "kits/class_tools/My_tools.html": "59e932bc26c53ecf70e107dc8e818207356981f0067ced6d9cac9446524daeeb",
+        "kits/class_tools/My_tools.html": "1f20ecaa46b9d1002e5ade254d11bb0710489297f1aeed9d4dd78fc3c522fe04",
         "kits/class_tools/Practical_log.html": "cc5b36c5c13b483890a59edcf2ff712500fbf022bf0b1d4f3e263ede3ff654d3",
         "kits/class_tools/Requests.html": "17c4459bd02a6f8a6aaf1652b0db1c57580a415d31fb44a2f361a894d111c149",
         "kits/class_tools/Missed_last_week.html": "3cb2a5409e8759415ef5df746637522d9f1384d1b8ed52285c62aea621c912ad",
@@ -5500,7 +5501,7 @@ CLASSROOM_CONTRACT_SHA256 = {
     "tools/mytools/offline-companions.test.js": "2e4051aa6e85cbdb2512f6b22761e8c2a1a77147ae4dee2f23427da52121c83d",
     "tools/mytools/setup-pack.test.js": "e202a8e62c07834318ef4d4ae8d1e8283b13d59fe172707e95542653b819284a",
     "tools/mytools/sync-terms.test.js": "e28219eb31d276095fb0a382c0c2f0d5cbf86604e3d36b0d26677c56a25313c6",
-    ".github/workflows/classroom-term-checks.yml": "73d6c7c06f6d7f39746448fb04c5470eef023f389d5d0a949718723823f4b79c",
+    ".github/workflows/classroom-term-checks.yml": "10eb2ac82e475ee820839fd08d128c6393d2a433c84b314bfd2453acab5174d9",
     "tools/mytools/class-groups-and-day.test.js": "f923935cff677bc915c50dba3f157d308c1c684406c008119fd37295b9285cbd",
     "tools/mytools/task-code.test.js": "c8f6b1b582371d361a6c7378c9bd9648c2e231afa2822ae813450a0ade553798",
     "tools/mytools/voice.test.js": "086b4928eb7ee5cb813c5b4a4f978a99b5a93dcaf30f7bcc311e6ba05e5a836d"
