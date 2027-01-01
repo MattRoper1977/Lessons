@@ -53,7 +53,7 @@ async function device(browser, { shape = 'numbers', on = LEFT, width = 1366, emp
     return url.origin === origin && /^\/[A-Za-z_]+\.(?:html|js)$/.test(url.pathname) && fs.existsSync(file) ? r.fulfill({ path: file }) : r.abort();
   });
   await ctx.clock.setFixedTime(new Date(on + 'T12:00:00Z'));
-  d.open = async (name, hash = '') => { const p = await ctx.newPage(); await p.goto(page(name) + hash); return p; };
+  d.open = async (name, hash = '') => { await d.all(); const p = await ctx.newPage(); await p.goto(page(name) + hash); return p; };
   // One page is kept open so that saved data can be read and written without disturbing the pages under test.
   d.store = await ctx.newPage(); await d.store.goto(page('How_to_use'));
   await d.store.evaluate(([shape, people, names, tags, empty]) => {
@@ -71,7 +71,16 @@ async function device(browser, { shape = 'numbers', on = LEFT, width = 1366, emp
     put('mbm_exit_tally_v1', { '3|Tuesday|1|1': tally(1, 'got'), '3|Tuesday|1|3': tally(3, 'absent'), '3|Tuesday|1|4': tally(4, 'got') });
     put('mbm_iedp_targets_v1', { 3: 'Made up target line' });
   }, [shape, everyone, Object.fromEntries(everyone.map(([n]) => [n, label(n)])), Object.fromEntries(everyone.map(([n]) => [n, initials(n)])), empty]);
-  d.all = () => d.store.evaluate(() => Object.fromEntries(Object.keys(localStorage).sort().map(k => [k, localStorage.getItem(k)])));
+  // A save reaches the other tabs a moment after the tab that made it, and later on a busy machine. So saved data is read, and
+  // a page is opened, only once every open tab holds the same.
+  const held = p => p.evaluate(() => JSON.stringify(Object.keys(localStorage).sort().map(k => [k, localStorage.getItem(k)]))).catch(() => '');
+  d.all = async () => {
+    for (const end = Date.now() + 60000; Date.now() < end; await settle(40)) {
+      const [first, ...rest] = await Promise.all(ctx.pages().map(held));
+      if (first && rest.every(x => x === first)) return Object.fromEntries(JSON.parse(first));
+    }
+    throw new Error('Waited a minute for every open tab to hold the same saved records');
+  };
   d.read = async () => {
     const all = await d.all(), get = k => JSON.parse(all[k] || '{}');
     return { key: get('mbm_pupil_key_v1'), pupils: get('mbm_pupil_profile_v1').pupils || {}, tracker: get('mbm_catchup_tracker_v1'), all };
@@ -83,7 +92,7 @@ async function device(browser, { shape = 'numbers', on = LEFT, width = 1366, emp
 const status = p => p.locator('#profileStatus').textContent();
 const savedNow = (p, words = /Saved on this device/) => p.locator('#profileStatus').filter({ hasText: words }).waitFor();
 const pick = (p, n, group) => p.locator('#group-' + n).selectOption(group);
-const takeOff = async (d, p) => { d.answer = true; await pick(p, 3, ''); await savedNow(p, /Pupil 3 is off the class lists/); };
+const takeOff = async (d, p) => { d.answer = true; await pick(p, 3, ''); await savedNow(p, /Pupil 3 is off the class lists/); await d.all(); };
 const lines = s => Object.fromEntries(Object.entries(s.tracker.pupils).map(([g, list]) => [g, [...list]]));
 const without = (all, ...keys) => Object.fromEntries(Object.entries(all).filter(([k]) => !keys.includes(k)));
 const offOn = (s, day = LEFT, group = 'BUILD') => assert.deepEqual([s.pupils[3].group || '', s.pupils[3].left, s.pupils[3].leftGroup], ['', day, group]);
@@ -472,14 +481,14 @@ const parts = {
       s = await d.read(); assert.deepEqual([s.tracker.driveEmail, lines(s).BUILD.length], ['made-up', 2]);
 
       // The other way round: the second tab holds the half-typed boxes, hears the change at once, and keeps them.
-      await pick(other, 3, 'BUILD'); await savedNow(other, /Pupil 3 is back in BUILD/); await asleep.reload(); assert.equal(await asleep.locator('#group-3').inputValue(), 'BUILD');
+      await pick(other, 3, 'BUILD'); await savedNow(other, /Pupil 3 is back in BUILD/); await d.all(); await asleep.reload(); assert.equal(await asleep.locator('#group-3').inputValue(), 'BUILD');
       await typed(other, 'label-9', 'Made Up Same'); await typed(other, 'adapt-10-0', 'Half again'); await other.locator('#profileStatus').filter({ hasText: /Use a different label/ }).waitFor();
       await takeOff(d, asleep); await until(other, 'the second tab to show it', () => document.getElementById('group-3').value === '' && !document.getElementById('left-3').hidden);
       assert.deepEqual([await other.locator('#label-9').inputValue(), await other.locator('#adapt-10-0').inputValue()], ['Made Up Same', 'Half again']);
       await typed(other, 'label-9', 'Made Up Nine'); await savedNow(other); s = await d.read(); offOn(s); assert.deepEqual([s.key[9], s.pupils[10].adapt, lines(s).BUILD.length], ['Made Up Nine', ['Half again'], 2]);
 
       // A sleeping tab that still shows the old group cannot move the pupil to another one, and "Not set" there asks nothing twice.
-      await pick(other, 3, 'BUILD'); await savedNow(other, /Pupil 3 is back/); await asleep.reload(); assert.equal(await asleep.locator('#group-3').inputValue(), 'BUILD'); await takeOff(d, other);
+      await pick(other, 3, 'BUILD'); await savedNow(other, /Pupil 3 is back/); await d.all(); await asleep.reload(); assert.equal(await asleep.locator('#group-3').inputValue(), 'BUILD'); await takeOff(d, other);
       await reach(asleep, 'the other tab', () => JSON.parse(localStorage.getItem('mbm_pupil_profile_v1')).pupils[3].left); d.asked.length = 0;
       await pick(asleep, 3, 'GROW'); await savedNow(asleep); assert.equal(await status(asleep), '✓ Saved on this device. Pupil 3 came off the class lists on ' + SAID + ' in another tab, so the group picked here was left out.');
       offOn(await d.read()); assert.deepEqual([d.asked, await asleep.locator('#group-3').inputValue()], [[], '']);
@@ -550,7 +559,7 @@ const parts = {
 
     // "Copy names from the tracker": a name typed into the tracker since then sits in the free place. It is refused, with a way on.
     const f = await device(browser, { groups: ROW }), r = await f.names(); await takeOff(f, r);
-    await f.store.evaluate(() => { const k = 'mbm_catchup_tracker_v1', t = JSON.parse(localStorage.getItem(k)); t.pupils.BUILD.push('Made Up New'); localStorage.setItem(k, JSON.stringify(t)); }); await r.reload();
+    await f.store.evaluate(() => { const k = 'mbm_catchup_tracker_v1', t = JSON.parse(localStorage.getItem(k)); t.pupils.BUILD.push('Made Up New'); localStorage.setItem(k, JSON.stringify(t)); }); await f.all(); await r.reload();
     const held = await f.all(); assert.equal(await r.locator('#copyTracker').isVisible(), true); await r.locator('#copyTracker').click();
     assert.equal(await status(r), 'Pupil 3 came off the class lists on ' + SAID + ', so that number is not free and nothing was copied. For a new pupil, press Add pupil and type their label there.');
     await settle(600); assert.deepEqual(await f.all(), held); await f.close();
