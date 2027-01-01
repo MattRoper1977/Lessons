@@ -12,6 +12,7 @@ const TARGET = process.argv[2] ? path.resolve(process.argv[2]) : path.resolve(__
 const origin = 'https://tools.test', desk = origin + '/My_tools.html';
 const DAY = '2027-01-12';                    // P2, P3, P5, P6 print packs; P1 and P4 are rebuilt lessons with their own cards
 const CAREERS = 'CAREERS_BUILD_S1_W02', RE = 'BUILD_RE_S1_W02';
+const SCORED = 'SCI_LAUNCH_S1_W05_L1', SCORED_DAY = '2027-02-12';   // P4 is a scored assessment; P1 to P3 print packs
 let fails = 0;
 const check = (name, ok, got) => { if (!ok) fails++; console.log((ok ? 'PASS ' : 'FAIL ') + name + ' -> ' + String(JSON.stringify(got)).slice(0, 320)); };
 
@@ -80,15 +81,15 @@ const giant = (part, marker) => ['Long ' + part + marker, Array(700).fill('word'
     }
     return out;
   });
-  check('every stored task table opens and belongs to a Spring 1 lesson that prints packs', table.codes.length >= 18 && table.bad.length === 0, { tables: table.codes.length, bad: table.bad });
+  check('every stored task table opens and belongs to a Spring 1 lesson that prints packs (weeks 2 to 6)', table.codes.length >= 127 && table.bad.length === 0, { tables: table.codes.length, bad: table.bad });
   check('no task names a level, every hook is short, every task is 46 words or fewer and has a look-for', table.levelWords.length === 0 && table.long.length === 0, [table.levelWords, table.long]);
   const real = await page.evaluate(k => mbmPupilPrint.early.read(k), CAREERS);
 
   // Open the desk on the day. "swap" replaces a lesson's stored table first (null removes it), as a later data batch would.
-  const openDay = async (swap = {}) => {
+  const openDay = async (swap = {}, day = DAY) => {
     await page.reload();
     await page.evaluate(o => { for (const [k, v] of Object.entries(o)) mbmPupilPrint.early.swap(k, v); }, swap);
-    await page.evaluate(d => mbmPupilPrint.day(d), DAY);
+    await page.evaluate(d => mbmPupilPrint.day(d), day);
     form = page.frameLocator('#mbmSpringPackDialog iframe');
     await form.locator('#rows section.card').first().waitFor({ state: 'attached' });
     await form.locator('html').evaluate(() => { window.print = () => {}; });
@@ -201,7 +202,7 @@ const giant = (part, marker) => ['Long ' + part + marker, Array(700).fill('word'
       return { code, early: g.early, named, expect, markers: g.markers };
     });
     const sheetBad = sheets.filter(s => withTasks.has(s.code)
-      ? !(s.named.slice().sort().join() === s.expect.slice().sort().join() && /What to look for/.test(s.early) && (s.expect.length ? s.early.includes('(' + s.expect.length + ' of ') && /Hand a strip over when that part is finished\./.test(s.early) : !/On a strip/.test(s.early)))
+      ? !(s.named.slice().sort().join() === s.expect.slice().sort().join() && /What to look for/.test(s.early) && (s.expect.length ? s.early.includes('(' + s.expect.length + ' of ') && s.early.includes('Hand the strip over after the arrival (or after the starter for a catch-up arrival), folded to the part just finished.') : !/On a strip/.test(s.early)))
       : s.early !== '' || s.named.length > 0);
     check(mode + ': the staff sheet names exactly the pupils with a strip, gives the count and the hand-over line, and says nothing for rebuilt lessons',
       sheets.length === 6 && sheets.filter(s => s.early).length === 4 && sheetBad.length === 0 && [...stripKeys].every(k => sheets.some(s => s.named.includes(k))), sheetBad.map(s => [s.code, s.named, s.expect]));
@@ -254,6 +255,22 @@ const giant = (part, marker) => ['Long ' + part + marker, Array(700).fill('word'
   check('a table that cannot be read stops nothing: that lesson prints as today, the others keep their tasks, and the desk names the lesson',
     hit.length === 9 && hit.every(c => c.lines.length === 0 && c.where === '' && c.inner === brokenBy[key(c)].inner) && !broken.strips.some(s => s.code === CAREERS) &&
     broken.cards.some(c => c.code === RE && (c.lines.length || c.where === 'strip')) && broken.message.includes(CAREERS) && /could not be read/.test(broken.message) && brokenOff.message === '', broken.message);
+
+  // ---- 5. A scored assessment lesson carries no tasks ------------------------------------------------------
+  // No table is stored for it. If a later batch stored one by mistake, its cards would still print as they always have.
+  check('no task table is stored for the scored assessment lesson', !table.codes.includes(SCORED), table.codes.includes(SCORED));
+  await openDay({ [SCORED]: packed(SCORED, tiny) }, SCORED_DAY);
+  for (const compact of [false, true]) {
+    const mode = compact ? 'Save paper on' : 'Save paper off';
+    const off = await prepare({ early: false, compact }), on = await prepare({ early: true, compact }), offBy = byKey(off);
+    const scored = on.cards.filter(c => c.code === SCORED), others = on.cards.filter(c => c.code !== SCORED);
+    check(mode + ': a scored assessment card prints exactly as it does with the box off, even with a table stored, and gets no strip',
+      scored.length === 3 && scored.every(c => c.lines.length === 0 && c.where === '' && c.inner === offBy[key(c)].inner) && !on.strips.some(s => s.code === SCORED) &&
+      others.length > 0 && others.some(c => c.lines.length === 4 || c.where === 'strip'), { scored: scored.length, others: others.length, strips: on.strips.length });
+    const staff = await prepare({ early: true, compact, staff: true });
+    const sheet = staff.staff.find(g => g.head.includes(SCORED));
+    check(mode + ': the staff sheet for the scored lesson says nothing about finished-early tasks', !!sheet && sheet.early === '' && !sheet.rows.some(r => /Finished early strip/.test(r)), sheet && sheet.early.slice(0, 80));
+  }
 
   check('no page errors', errors.length === 0, errors);
   await browser.close();
