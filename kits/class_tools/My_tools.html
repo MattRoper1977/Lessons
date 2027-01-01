@@ -7718,6 +7718,11 @@ function readClassNamesLines(){
 }
 
 let mbmRosterCache = { ver: -1, val: null };
+// A pupil who has left keeps every record and is on no class list. Class names writes the day, and a group always wins over it.
+function mbmLeftDay(rec){
+  return rec && typeof rec.left === 'string' && /^\d{4}-\d\d-\d\d$/.test(rec.left) && !['BUILD', 'GROW', 'LAUNCH'].includes(rec.group) ? rec.left : '';
+}
+
 function buildRoster(override = null){
   if (!override && mbmRosterCache.ver === mbmDataVer && mbmRosterCache.val) return mbmRosterCache.val;
   let rawKey = {}, profile = {}, tracker = {}, extraNames = [];
@@ -17446,7 +17451,10 @@ window.aaaRestoreSafeBackupObject = function(parsed, statusEl = $('backupStatus'
   if (d.board && typeof d.board === 'object') write(KEYS.board, d.board);
   if (d.tally && typeof d.tally === 'object') write(KEYS.tally, d.tally);
   if (d.tracker && typeof d.tracker === 'object') {
-    const restored = keepLocalNamesOnRestore(d.tracker, localRoster, localTracker);
+    const left = new Set(Object.keys(localRoster.profile?.pupils || {}).filter(n => mbmLeftDay(localRoster.profile.pupils[n])).map(Number));
+    const stillHere = label => !left.has(+(String(label).trim().match(/^(?:Pupil\s*|P)?(\d+)$/i) || [])[1]);
+    const incoming = left.size && mbmIsPlainObj(d.tracker.pupils) ? { ...d.tracker, pupils: Object.fromEntries(Object.entries(d.tracker.pupils).map(([p, list]) => [p, Array.isArray(list) ? list.filter(stillHere) : list])) } : d.tracker;
+    const restored = keepLocalNamesOnRestore(incoming, localRoster, localTracker);
     // An unconfigured device has no class assignments to replace this device's groups.
     if (localTracker?.pupils && !mbmHasRoster({ profile: d.profilePublic, tracker: d.tracker })) {
       restored.pupils = localTracker.pupils;
@@ -17553,7 +17561,7 @@ window.aaaRestoreSafeBackupObject = function(parsed, statusEl = $('backupStatus'
       delete nextPupils[pn];
       const pubObj = typeof pubP === 'string' ? { initials: pubP } : (typeof pubP === 'object' ? pubP : {});
       const pubIni = normSyncIni(pubObj.initials);
-      const grp = PATHWAYS.includes(pubObj.group) ? pubObj.group : '';
+      const grp = PATHWAYS.includes(pubObj.group) && !mbmLeftDay(oldP) ? pubObj.group : '';
       nextPupils[pk] = {
         ...oldP,
         ...(grp ? { group: grp } : {}),
@@ -19987,7 +19995,8 @@ function reviewSettings(rows){
   const trace=x.fresh&&others.some(raw=>new RegExp('"(?:pupil|pupilNum|pupilNumber|n)"\\s*:\\s*"?'+n+'(?=\\D|$)|"(?:Pupil |P)?'+n+'"(?:\\s*:)|[|]'+n+'[|"]','i').test(raw));
   const sameClass=existing&&mbmIsPlainObj(existing.questions)&&!x.guarded&&!existing.guarded&&['BUILD','GROW'].includes(x.group)&&existing.group===x.group&&existing.initials===x.initials&&old.group===x.group&&old.initials===x.initials&&id.includes(x.initials);
   const refreshCodes=sameClass?Object.keys(x.questions).filter(k=>byCode(k)==='Science'&&JSON.stringify(existing.questions[k])!==JSON.stringify(x.questions[k])):[];
-  if(x.fresh&&(inUse||trace)&&!refreshCodes.length)block=existing&&id.includes(x.initials)?'Already set up. Number kept.':'Number already used. Kept as it is.';
+  if(mbmLeftDay(old))block='Came off the class lists on '+new Date(mbmLeftDay(old)+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+', so this row is left out. To bring them back, pick their group in Class names, then reopen this file.';
+  else if(x.fresh&&(inUse||trace)&&!refreshCodes.length)block=existing&&id.includes(x.initials)?'Already set up. Number kept.':'Number already used. Kept as it is.';
   else if(id.some(i=>i!==x.initials))block='Initials differ. Check the number in Class names.';
   else if(x.fresh&&Array.from({length:20},(_,i)=>i+1).some(m=>m!==n&&initials(m).includes(x.initials)))block='Initials already in class. Check for a duplicate.';
   else if(Object.keys(prof.pupils).some(k=>num(k)===n&&k!==String(n))||own(prof.pupils,n)&&!mbmIsPlainObj(prof.pupils[n]))block='Check the older pupil ID first.';
@@ -21293,7 +21302,7 @@ function initDayLauncher() {
     for (const n of nums) {
       const group = roster.groupByNum[n] || '';
       const li = el('li', {});
-      li.append(el('a', { href: '#pupil=' + n }, boardTag(n, roster) + ' · ' + (group || 'No pathway set')));
+      li.append(el('a', { href: '#pupil=' + n }, boardTag(n, roster) + ' · ' + (group || (mbmLeftDay(profPupils[n]) ? 'Off the class lists' : 'No pathway set'))));
       frag.append(li);
     }
     ul.replaceChildren(frag);
@@ -43984,7 +43993,7 @@ initPaperworkSection();
         prof = { ...prof, ...rawP, version: 1, pupils: { ...(rawP.pupils || {}) } };
       }
     } catch (e) {}
-    const curRec = prof.pupils[n] || prof.pupils[String(n)] || { adapt: [] };
+    const { left, leftGroup, ...curRec } = prof.pupils[n] || prof.pupils[String(n)] || { adapt: [] };
     delete prof.pupils[n];
     prof.pupils[String(n)] = {
       ...curRec,
@@ -69141,7 +69150,7 @@ function pfSchoolRead(db){
     return 'P' + n;
   }
   function radarPupilList(){
-    try { var r = (typeof buildRoster === 'function') ? buildRoster() : null; if (r && Array.isArray(r.allPupils) && r.allPupils.length) return r.allPupils.slice(); } catch (e) {}
+    try { var r = (typeof buildRoster === 'function') ? buildRoster() : null; if (r && Array.isArray(r.allPupils) && r.allPupils.length) return r.allPupils.filter(n => !mbmLeftDay(r.profile?.pupils?.[n])); } catch (e) {}
     var all = []; for (var i = 1; i <= 20; i++) all.push(i); return all;
   }
   function radarTogglePause(pn){

@@ -222,7 +222,69 @@ function numberedPupils(groups,key){
 }
 function trackerClass(){try{const tracker=JSON.parse(localStorage.getItem('mbm_catchup_tracker_v1')||'{}');return numberedPupils(tracker.pupils||{},key);}catch(e){return [];}}
 function classCardCount(){return Math.min(20,Math.max(12,...Object.keys(key).map(Number),...Object.keys(profile.pupils||{}).map(Number),...trackerClass().map(row=>row.n)));}
-function savedGroup(n){const pupil=profile.pupils[n]||{};if(Object.prototype.hasOwnProperty.call(pupil,'group'))return ['BUILD','GROW','LAUNCH'].includes(pupil.group)?pupil.group:'';return (trackerClass().find(row=>row.n===n)||{}).path||'';}
+function savedGroup(n){const pupil=profile.pupils[n]||{};if(leftDay(pupil))return '';if(Object.prototype.hasOwnProperty.call(pupil,'group'))return ['BUILD','GROW','LAUNCH'].includes(pupil.group)?pupil.group:'';return (trackerClass().find(row=>row.n===n)||{}).path||'';}
+// A pupil who has left comes off every class list, and nothing saved for them is touched. Two details stay with the pupil, on this
+// device and in a private copy only: the day it was done, and the group they were in, so that their awards stay under that group.
+// A group always wins over the day. While there is no group, their number is never handed to somebody else.
+const groupNames=['BUILD','GROW','LAUNCH'],leaving=new Set(),startedWith=new Set();
+function leftDay(pupil){return pupil&&typeof pupil.left==='string'&&/^\d{4}-\d\d-\d\d$/.test(pupil.left)&&!['BUILD','GROW','LAUNCH'].includes(pupil.group)?pupil.left:'';}
+function dayText(day){return new Date(day+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});}
+function cameOff(n,pupil=profile.pupils[n]){return 'Pupil '+n+' came off the class lists on '+dayText(leftDay(pupil));}
+function leftNumbers(pupils=profile.pupils){return Array.from({length:20},(_,i)=>i+1).filter(n=>leftDay(pupils[n]));}
+// The group that puts a pupil on the class lists now: their saved group, or the tracker line they are on.
+function listedGroup(n){const pupil=profile.pupils[n]||{};return groupNames.includes(pupil.group)?pupil.group:(trackerClass().find(row=>row.n===n)||{}).path||'';}
+// A tracker line with no number and no matching label is numbered by its place. Taking a line out would hand its number on.
+function countedByPlace(rows=trackerClass(),labels=key){return rows.some(({label})=>numberedPupils({BUILD:[label]},labels)[0].n!==numberedPupils({BUILD:['',label]},labels)[1].n);}
+// A card added by mistake, with nothing in it, was never a pupil.
+function emptyCard(n){return !startedWith.has(n)&&!trackerClass().some(row=>row.n===n)&&!$('label-'+n).value.trim()&&!Object.entries(profile.pupils[n]||{}).some(([name,value])=>name!=='group'&&(Array.isArray(value)?value.length:value));}
+function showGroup(n,select=$('group-'+n)){select.value=savedGroup(n);select.dataset.unset=String((profile.pupils[n]||{}).group===''||!!leftDay(profile.pupils[n]));}
+function takeOff(n){
+  if(countedByPlace()){$('profileStatus').textContent='Pupil '+n+' was not taken off. The tracker numbers some pupils by their place in its list, so other numbers would change. Give each pupil a label here that matches the tracker, then try again.';return false;}
+  if(!confirm('Take Pupil '+n+' off the class lists?\n\nTheir marks and notes stay saved. Do not give this number to anyone else.'))return false;
+  const now=new Date(),pupil=profile.pupils[n]||{},select=$('group-'+n);
+  loadedFields[n]={...(loadedFields[n]||{}),left:leftDay(pupil)||[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-'),leftGroup:listedGroup(n)||pupil.leftGroup||''};
+  leaving.add(n);select.value='';select.dataset.unset='true';
+  tabNote+=' Pupil '+n+' is off the class lists and their marks are kept. On your other device, take them off there too or load a private copy.';
+  return true;
+}
+// Runs when a group is picked. The device is read first, as another tab may have changed this pupil.
+function groupPicked(n){
+  const picked=$('group-'+n).value;$('group-'+n).dataset.unset=String(picked==='');catchUp();
+  if($('group-'+n).value!==picked){$('profileStatus').textContent=tabNote.trim();tabNote='';return;}
+  if(!picked&&listedGroup(n)&&!emptyCard(n)){if(takeOff(n))saveProfile();else showGroup(n);return;}
+  if(picked&&leftDay(profile.pupils[n])){
+    if(!confirm('Put Pupil '+n+' back on the class lists in '+picked+'?\n\nTheir old marks and notes come back with them. For a new pupil, press Cancel, then Add pupil.')){showGroup(n);return;}
+    tabNote+=' Pupil '+n+' is back in '+picked+' with their marks and notes.';saveProfile();return;
+  }
+  dirty();
+}
+// Says on the card that a pupil is off the lists, or that the tracker still holds a pupil whose group was cleared here.
+function showLeft(){
+  const rows=trackerClass();
+  for(let n=1;n<=cardCount;n++){
+    const line=$('left-'+n),day=leftDay(profile.pupils[n]),row=!$('group-'+n).value&&rows.find(r=>r.n===n);
+    line.textContent=row?'The tracker still lists this pupil in '+row.path+'.':day?'Off the class lists since '+dayText(day)+'. Marks, notes and past records are kept. Pick a group to bring them back.':'';
+    line.hidden=!line.textContent;$('takeoff-'+n).hidden=!row;
+  }
+}
+// Moves a tracker line when its pupil's group changes here, takes out the line of a pupil who has just left, and puts back the
+// line of one who returns. A pupil is taken off only when every line is tied to its own pupil, so nobody's number moves.
+function saveTrackerLines(draft,returned){
+  let tracker;try{tracker=JSON.parse(rawSaved('mbm_catchup_tracker_v1')||'null');}catch(e){return true;}
+  if(!tracker||!tracker.pupils||typeof tracker.pupils!=='object')return true;
+  const rows=numberedPupils(tracker.pupils,draft.key),next={BUILD:[],GROW:[],LAUNCH:[]};let changed=false;
+  rows.forEach(row=>{
+    if(leaving.has(row.n)&&leftDay(draft.profile.pupils[row.n])){changed=true;return;}
+    const want=(draft.profile.pupils[row.n]||{}).group;
+    if(groupNames.includes(want)&&want!==row.path){row.path=want;changed=true;}
+    next[row.path].push(row);
+  });
+  if(!countedByPlace(rows,draft.key))returned.filter(n=>!rows.some(row=>row.n===n)).forEach(n=>{
+    const list=next[draft.profile.pupils[n].group],after=list.findIndex(row=>row.n>n);list.splice(after<0?list.length:after,0,{n,label:'Pupil '+n});changed=true;
+  });
+  if(!changed)return true;
+  tracker.pupils=Object.fromEntries(groupNames.map(group=>[group,next[group].map(row=>row.label)]));return put('mbm_catchup_tracker_v1',JSON.stringify(tracker));
+}
 function cardGroup(n){const select=$('group-'+n);if(!select)return {};if(select.value)return {group:select.value};return select.dataset.unset==='true'?{group:''}:{};}
 function privatePupilCopy(label,pupil){const copy={label,...pupil};if(!copy.group)delete copy.group;return copy;}
 function retainHelp(){for(let n=1;n<=cardCount;n++)if($('note-'+n)){const prevIni=cleanInitialTag((profile.pupils[n]||{}).initials);profile.pupils[n]={...otherFields(profile.pupils[n]),adapt:[...new Set(Array.from({length:4},(_,i)=>$('adapt-'+n+'-'+i).value.trim()).filter(Boolean))],...(prevIni?{initials:prevIni}:{}),...readPrintFields(n),...cardGroup(n)};}}
@@ -232,12 +294,13 @@ function render(){
   $('show').value=profile.show;syncClassActions();
   $('pupils').replaceChildren();
   for(let n=1;n<=cardCount;n++)drawCard(n);
+  showLeft();
 }
 // Draws one pupil from the saved class, in place of that pupil's old card if there is one.
 function drawCard(n,old){
     const card=node('article',{class:'pupil-card'}), h=node('h2',{},'Pupil '+n),tag=pupilTag(n),badge=node('span',{class:'badge',id:'tag-'+n,title:'Pupil '+n+' · '+tag,'aria-label':'Pupil '+n+' · '+tag},tag);
     h.append(' ',badge);card.append(h);
-    const label=node('label',{for:'label-'+n},'Label for Pupil '+n), input=node('input',{id:'label-'+n,type:'text',maxlength:100,autocomplete:'off',spellcheck:'false'});input.value=typeof key[n]==='string'?key[n]:'';card.append(label,input);const groupLabel=node('label',{for:'group-'+n},'Group (optional)'),group=node('select',{id:'group-'+n,class:'group-select','aria-label':'Group for Pupil '+n});[['','Not set'],['BUILD','BUILD'],['GROW','GROW'],['LAUNCH','LAUNCH']].forEach(([value,text])=>group.append(node('option',{value},text)));group.value=savedGroup(n);group.dataset.unset=String((profile.pupils[n]||{}).group==='');group.onchange=()=>{group.dataset.unset=String(group.value==='');dirty();};card.append(groupLabel,group);
+    const label=node('label',{for:'label-'+n},'Label for Pupil '+n), input=node('input',{id:'label-'+n,type:'text',maxlength:100,autocomplete:'off',spellcheck:'false'});input.value=typeof key[n]==='string'?key[n]:'';card.append(label,input);const groupLabel=node('label',{for:'group-'+n},'Group (optional)'),group=node('select',{id:'group-'+n,class:'group-select','aria-label':'Group for Pupil '+n});[['','Not set'],['BUILD','BUILD'],['GROW','GROW'],['LAUNCH','LAUNCH']].forEach(([value,text])=>group.append(node('option',{value},text)));showGroup(n,group);group.onchange=()=>groupPicked(n);group.setAttribute('aria-describedby','left-'+n);const takeOffButton=node('button',{type:'button',id:'takeoff-'+n,hidden:''},'Take Pupil '+n+' off the class lists');takeOffButton.onclick=()=>{catchUp();if(takeOff(n))saveProfile();};card.append(groupLabel,group,node('p',{id:'left-'+n,class:'hint',hidden:''}),takeOffButton);
     const details=node('details'),summary=node('summary',{id:'summary-'+n},'Help lines ('+((profile.pupils[n]||{}).adapt||[]).filter(Boolean).slice(0,4).length+'/4)');details.append(summary,node('p',{class:'hint'},'Tap a common line, or type your own. Tap it again to remove it.'));
     const chips=node('div',{class:'row choices'});choices.forEach((text,i)=>{const b=node('button',{type:'button',id:'chip-'+n+'-'+i,'aria-pressed':'false'},text);b.onclick=()=>{const fields=Array.from({length:4},(_,j)=>$('adapt-'+n+'-'+j)),match=fields.find(f=>f.value.trim()===text);if(match)match.value='';else{const free=fields.find(f=>!f.value.trim());if(!free){$('profileStatus').textContent='Pupil '+n+' already has four help lines. Clear one first.';return;}free.value=text;}syncCard(n);dirty();};chips.append(b);});details.append(chips);
     for(let j=0;j<4;j++){const l=node('label',{for:'adapt-'+n+'-'+j},'Help line '+(j+1)),f=node('input',{type:'text',id:'adapt-'+n+'-'+j,maxlength:80,autocomplete:'off'});f.value=typeof ((profile.pupils[n]||{}).adapt||[])[j]==='string'?profile.pupils[n].adapt[j]:'';f.oninput=()=>{syncCard(n);dirty();};details.append(l,f);}
@@ -246,7 +309,7 @@ function drawCard(n,old){
 function syncCard(n){const values=Array.from({length:4},(_,i)=>$('adapt-'+n+'-'+i).value.trim());choices.forEach((v,i)=>$('chip-'+n+'-'+i).setAttribute('aria-pressed',String(values.includes(v))));$('summary-'+n).textContent='Help lines ('+values.filter(Boolean).length+'/4)';}
 let unsaved=false;
 let autoSaveTimer;function dirty(auto=true){unsaved=true;$('copyStatus').textContent='';$('profileStatus').textContent='Saving on this device…';clearTimeout(autoSaveTimer);if(auto)autoSaveTimer=setTimeout(saveProfile,400);}
-function collect(){const nextKey={},pupils={},seen=new Set();for(let n=1;n<=cardCount;n++){const label=$('label-'+n).value.trim();if(/[\r\n\t|]/.test(label)){throw Error('Pupil '+n+': use one label without tabs, line breaks or |.');}if(label){const lower=normalLabel(label);if(seen.has(lower))throw Error('Use a different label for each pupil. Check Pupil '+n+'.');seen.add(lower);nextKey[n]=label;}}const iniMap=computeKeyInitialsMap(nextKey),saved=savedPupils();for(let n=1;n<=cardCount;n++){const adapt=[...new Set(Array.from({length:4},(_,i)=>$('adapt-'+n+'-'+i).value.trim()).filter(Boolean))];const ini=iniMap[String(n)]||cleanInitialTag((profile.pupils[n]||{}).initials)||cleanInitialTag((saved[n]||{}).initials);pupils[n]={...otherFields(saved[n]),...(loadedFields[n]||{}),adapt,...(ini?{initials:ini}:{}),...readPrintFields(n),...cardGroup(n)};}Object.keys(saved).forEach(n=>{if(!unsafeFields.includes(n)&&!Object.prototype.hasOwnProperty.call(pupils,n))pupils[n]=saved[n];});return {key:nextKey,profile:{...otherFields(savedProfile(),['version','show','pupils']),version:1,show:$('show').value,pupils}};}
+function collect(){const nextKey={},pupils={},seen=new Set();for(let n=1;n<=cardCount;n++){const label=$('label-'+n).value.trim();if(/[\r\n\t|]/.test(label)){throw Error('Pupil '+n+': use one label without tabs, line breaks or |.');}if(label){const lower=normalLabel(label);if(seen.has(lower))throw Error('Use a different label for each pupil. Check Pupil '+n+'.');seen.add(lower);nextKey[n]=label;}}const iniMap=computeKeyInitialsMap(nextKey),saved=savedPupils();for(let n=1;n<=cardCount;n++){const adapt=[...new Set(Array.from({length:4},(_,i)=>$('adapt-'+n+'-'+i).value.trim()).filter(Boolean))];const ini=iniMap[String(n)]||cleanInitialTag((profile.pupils[n]||{}).initials)||cleanInitialTag((saved[n]||{}).initials);pupils[n]={...otherFields(saved[n]),...(loadedFields[n]||{}),adapt,...(ini?{initials:ini}:{}),...readPrintFields(n),...cardGroup(n)};if(groupNames.includes(pupils[n].group)){delete pupils[n].left;delete pupils[n].leftGroup;}}Object.keys(saved).forEach(n=>{if(!unsafeFields.includes(n)&&!Object.prototype.hasOwnProperty.call(pupils,n))pupils[n]=saved[n];});return {key:nextKey,profile:{...otherFields(savedProfile(),['version','show','pupils']),version:1,show:$('show').value,pupils}};}
 // Two tabs, one class. My tools, or a second Class names tab, can change the saved class while this page is open.
 // So the device is read again before anything here is saved or copied. Pupils changed there are taken in, and only the
 // boxes changed on this page are put back on top. "device" is the class as last read. "shown" is what its boxes said then.
@@ -266,11 +329,14 @@ function boxes(n){
 }
 function rememberBoxes(){shown={};for(let n=1;n<=cardCount;n++)shown[n]=boxes(n);}
 function rememberDevice(saved){device={text:savedText(),key:{...saved.key},profile:{...saved.profile,pupils:{...saved.profile.pupils}}};}
-function showTags(){for(let n=1;n<=cardCount;n++){const t=pupilTag(n),b=$('tag-'+n);b.textContent=t;b.title='Pupil '+n+' · '+t;b.setAttribute('aria-label',b.title);}}
+function showTags(){for(let n=1;n<=cardCount;n++){const t=pupilTag(n),b=$('tag-'+n);b.textContent=t;b.title='Pupil '+n+' · '+t;b.setAttribute('aria-label',b.title);}showLeft();}
 // Puts back what was changed on this page: each box that no longer says what it was first shown with.
 function keepEdits(n,was,mine){
   if(mine.label!==was.label)$('label-'+n).value=mine.label;
-  const group=$('group-'+n);if(mine.group!==was.group){group.value=mine.group.replace('*','');group.dataset.unset=String(mine.group==='*');}
+  const group=$('group-'+n);if(mine.group!==was.group){
+    if(mine.group.replace('*','')&&leftDay(profile.pupils[n]))tabNote+=' '+cameOff(n)+' in another tab, so the group picked here was left out.';
+    else{group.value=mine.group.replace('*','');group.dataset.unset=String(mine.group==='*');}
+  }
   const fields=[0,1,2,3].map(i=>$('adapt-'+n+'-'+i)),trimmed=list=>list.map(line=>line.trim()).filter(Boolean),saved=fields.map(f=>f.value);
   const removed=trimmed(was.lines).filter(line=>!trimmed(mine.lines).includes(line));
   fields.forEach((f,i)=>{if(mine.lines[i]!==was.lines[i])f.value=mine.lines[i];else if(removed.includes(saved[i].trim()))f.value='';});
@@ -321,20 +387,30 @@ window.addEventListener('storage',e=>{if(e.key===null||Object.values(KEYS).inclu
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)lookAgain();});
 // Names live only in this browser. Two date stamps (no names in them) let My tools say when a private copy is due.
 var loadedCopyText='';function rawSaved(k){try{return localStorage.getItem(k);}catch(e){return null;}}
-function saveProfile(){clearTimeout(autoSaveTimer);catchUp();let draft;try{draft=collect();}catch(e){$('profileStatus').textContent=e.message;return false;}const nowText=JSON.stringify(draft.key)+JSON.stringify(draft.profile),namesChanged=rawSaved(KEYS.key)!==JSON.stringify(draft.key)||rawSaved(KEYS.profile)!==JSON.stringify(draft.profile);const savedKey=put(KEYS.key,JSON.stringify(draft.key)),wroteProfile=put(KEYS.profile,JSON.stringify(draft.profile));try{const rawTr=localStorage.getItem('mbm_catchup_tracker_v1');if(rawTr){const tr=JSON.parse(rawTr);if(tr&&tr.pupils&&typeof tr.pupils==='object'){const rows=numberedPupils(tr.pupils,draft.key);let trMod=false;rows.forEach(r=>{const want=(draft.profile.pupils[r.n]||{}).group;if(['BUILD','GROW','LAUNCH'].includes(want)&&want!==r.path){r.path=want;trMod=true;}});if(trMod){const nextP={BUILD:[],GROW:[],LAUNCH:[]};rows.forEach(r=>nextP[r.path].push(r.label));tr.pupils=nextP;put('mbm_catchup_tracker_v1',JSON.stringify(tr));}}}}catch(e){}key=draft.key;profile=draft.profile;if(wroteProfile)loadedFields={};unsaved=!(savedKey&&wroteProfile);showTags();$('profileStatus').textContent=unsaved?'Could not save all changes. Keep a private copy.':'✓ Saved on this device.'+tabNote;if(!unsaved){tabNote='';rememberDevice({key,profile});rememberBoxes();}if(!unsaved&&namesChanged){const stamp=String(Date.now());put('mbm_names_changed_v1',stamp);if(nowText===loadedCopyText)put('mbm_names_copy_saved_v1',stamp);if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});}syncClassActions();return !unsaved;}
+function saveProfile(){clearTimeout(autoSaveTimer);catchUp();let draft;try{draft=collect();}catch(e){$('profileStatus').textContent=e.message;return false;}const nowText=JSON.stringify(draft.key)+JSON.stringify(draft.profile),namesChanged=rawSaved(KEYS.key)!==JSON.stringify(draft.key)||rawSaved(KEYS.profile)!==JSON.stringify(draft.profile);const returned=leftNumbers(savedPupils()).filter(n=>groupNames.includes((draft.profile.pupils[n]||{}).group)),savedKey=put(KEYS.key,JSON.stringify(draft.key)),wroteProfile=put(KEYS.profile,JSON.stringify(draft.profile)),wroteLines=wroteProfile&&saveTrackerLines(draft,returned);key=draft.key;profile=draft.profile;if(wroteProfile)loadedFields={};if(wroteLines)leaving.clear();unsaved=!(savedKey&&wroteProfile&&wroteLines);showTags();$('profileStatus').textContent=unsaved?'Could not save all changes. Keep a private copy.':'✓ Saved on this device.'+tabNote;if(!unsaved){tabNote='';rememberDevice({key,profile});rememberBoxes();}if(!unsaved&&namesChanged){const stamp=String(Date.now());put('mbm_names_changed_v1',stamp);if(nowText===loadedCopyText)put('mbm_names_copy_saved_v1',stamp);if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});}syncClassActions();return !unsaved;}
 function download(name,text){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.href=u;a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove();},1000);}
 $('saveProfile').onclick=()=>{$('copyStatus').textContent='';saveProfile();};$('show').onchange=()=>saveProfile();
 // These two buttons sit below every pupil, so what they did is said beside them as well as at the top.
 function sayCopy(text){$('profileStatus').textContent=$('copyStatus').textContent=text;}
-$('saveCopy').onclick=()=>{catchUp();let draft;try{draft=collect();}catch(e){sayCopy(e.message);return;}const pupils={};for(let n=1;n<=cardCount;n++)if(draft.key[n]||draft.profile.pupils[n].adapt.length||draft.profile.pupils[n].tags.length||draft.profile.pupils[n].note||draft.profile.pupils[n].group||trackerClass().some(row=>row.n===n))pupils[n]=privatePupilCopy(draft.key[n]||'',draft.profile.pupils[n]);const many=Object.keys(pupils).length,part=blocked.has(KEYS.key)||blocked.has(KEYS.profile);if(!many){sayCopy('There is nobody to copy yet, so no file was made.');return;}download('profile.txt',JSON.stringify({version:1,show:draft.profile.show,pupils},null,2)+'\r\n');
+$('saveCopy').onclick=()=>{catchUp();let draft;try{draft=collect();}catch(e){sayCopy(e.message);return;}const pupils={};for(let n=1;n<=cardCount;n++)if(draft.key[n]||draft.profile.pupils[n].adapt.length||draft.profile.pupils[n].tags.length||draft.profile.pupils[n].note||draft.profile.pupils[n].group||leftDay(draft.profile.pupils[n])||trackerClass().some(row=>row.n===n))pupils[n]=privatePupilCopy(draft.key[n]||'',draft.profile.pupils[n]);const many=Object.keys(pupils).length,part=blocked.has(KEYS.key)||blocked.has(KEYS.profile);if(!many){sayCopy('There is nobody to copy yet, so no file was made.');return;}download('profile.txt',JSON.stringify({version:1,show:draft.profile.show,pupils},null,2)+'\r\n');
 // A copy of an unreadable class holds only what is on this page, so it must not count as the latest copy.
 if(part){sayCopy('This copy holds only what is on this page. The class saved on this device could not be read, so keep your last private copy too.');return;}
 put('mbm_names_copy_saved_v1',String(Date.now()));sayCopy('Private copy saved with '+many+' pupil'+(many===1?'':'s')+' in it. Save only to your private folder.'+tabNote);tabNote='';};
 async function fileText(input,done,tell=text=>{$('profileStatus').textContent=text;}){const f=input.files[0];if(!f)return;if(f.size>200000){tell('That file is too large. Choose a small private text file.');input.value='';return;}try{done(await f.text());}catch(e){tell(e.message||'Could not open that file. Try another copy.');}finally{input.value='';}}
 $('loadCopy').onchange=()=>fileText($('loadCopy'),text=>{let v;try{v=JSON.parse(text);}catch(e){throw Error('That is not a profile copy. Choose profile.txt.');}if(!v||v.version!==1||!['initials','first','number'].includes(v.show)||!v.pupils||typeof v.pupils!=='object'||Array.isArray(v.pupils))throw Error('That profile format is not supported. Nothing was changed.');const nk={},np={},nf={};for(const [n,p] of Object.entries(v.pupils)){if(!/^(?:[1-9]|1[0-9]|20)$/.test(n)||!p||typeof p!=='object'||typeof p.label!=='string'||p.label.length>100||/[\r\n\t|]/.test(p.label)||!Array.isArray(p.adapt)||p.adapt.length>4||!validTags(p.tags)||!validPrintNote(p)||p.adapt.some(s=>typeof s!=='string'||s.length>80||/[\r\n]/.test(s))||(p.note!==undefined&&typeof p.note!=='string')||(p.note||'').length>500||(p.group!==undefined&&!['BUILD','GROW','LAUNCH'].includes(p.group)))throw Error('A pupil entry is not valid. Nothing was changed.');if(p.label.trim())nk[n]=p.label.trim();const pIni=cleanInitialTag(p.initials||(profile.pupils[n]||{}).initials);np[n]={adapt:p.adapt.map(s=>s.trim()).filter(Boolean),...(pIni?{initials:pIni}:{}),note:p.note||'',tags:p.tags||[],printNote:p.printNote===true,group:p.group||''};nf[n]=copyFields(p);}if(Object.keys(nk).length!==new Set(Object.values(nk).map(s=>s.toLocaleLowerCase('en-GB'))).size)throw Error('This copy has repeated labels. Nothing was changed.');if(unsaved&&!confirm('Replace the changes shown here with this private copy?'))return;catchUp();
 // A pupil saved on this device but missing from the copy, such as one who joined later, stays as saved.
-const inCopy=Object.values(nk).map(normalLabel),kept=Object.keys({...device.key,...device.profile.pupils}).filter(n=>{const p=device.profile.pupils[n]||{};return /^(?:[1-9]|1[0-9]|20)$/.test(n)&&!np[n]&&!inCopy.includes(normalLabel(device.key[n]))&&(normalLabel(device.key[n])||(p.adapt||[]).length||(p.tags||[]).length||p.note||p.group);});kept.forEach(n=>{if(device.key[n])nk[n]=device.key[n];np[n]=device.profile.pupils[n]||{adapt:[]};});
-key=nk;profile={version:1,show:v.show,pupils:np};loadedFields=nf;cardCount=Math.max(cardCount,classCardCount());render();dirty(false);try{const loaded=collect();loadedCopyText=kept.length?'':JSON.stringify(loaded.key)+JSON.stringify(loaded.profile);}catch(e){loadedCopyText='';}sayCopy('Private copy loaded. '+(kept.length?'Pupil '+kept.join(', ')+(kept.length===1?' is':' are')+' not in it and will stay as saved on this device. ':'')+'Check the numbers, then press Save on this device.');},sayCopy);
+const inCopy=Object.values(nk).map(normalLabel),kept=Object.keys({...device.key,...device.profile.pupils}).filter(n=>{const p=device.profile.pupils[n]||{};return /^(?:[1-9]|1[0-9]|20)$/.test(n)&&!np[n]&&!inCopy.includes(normalLabel(device.key[n]))&&(normalLabel(device.key[n])||(p.adapt||[]).length||(p.tags||[]).length||p.note||p.group||leftDay(p));});kept.forEach(n=>{if(device.key[n])nk[n]=device.key[n];np[n]=device.profile.pupils[n]||{adapt:[]};});
+key=nk;
+// A pupil who has left stays off when a copy made before that day still lists them. A copy made after it asks before it takes anyone off here.
+const stays=[],staysOn=[];
+Object.keys(np).map(Number).sort((a,b)=>a-b).forEach(n=>{
+  const here=device.profile.pupils[n]||{},file=v.pupils[n],says=leftDay(file)&&'This copy says '+cameOff(n,file)+'. ';
+  if(leftDay(here)){if(file&&!says)stays.push(cameOff(n,here));np[n]={...np[n],group:''};nf[n]={...(nf[n]||{}),left:here.left,leftGroup:here.leftGroup||''};return;}
+  if(!says||!listedGroup(n))return;
+  if(!countedByPlace()&&confirm(says+'Take them off the lists here too?\n\nTheir marks and notes stay saved.')){nf[n].leftGroup=nf[n].leftGroup||listedGroup(n);leaving.add(n);return;}
+  np[n]={...np[n],group:savedGroup(n)};delete nf[n].left;delete nf[n].leftGroup;staysOn.push('Pupil '+n);
+});
+profile={version:1,show:v.show,pupils:np};loadedFields=nf;cardCount=Math.max(cardCount,classCardCount());render();dirty(false);try{const loaded=collect();loadedCopyText=kept.length||stays.length||staysOn.length?'':JSON.stringify(loaded.key)+JSON.stringify(loaded.profile);}catch(e){loadedCopyText='';}sayCopy('Private copy loaded. '+(kept.length?'Pupil '+kept.join(', ')+(kept.length===1?' is':' are')+' not in it and will stay as saved on this device. ':'')+stays.map(text=>text+' and will stay off. To bring them back, pick their group. ').join('')+(staysOn.length?staysOn.join(', ')+' will stay on the class lists here. ':'')+'Check the numbers, then press Save on this device.');},sayCopy);
 const ta=$('names'),rem=$('remember');
 function lines(){return ta.value.split(/\r?\n/).map(s=>s.trim()).filter(s=>s&&s.charAt(0)!=='#');}
 function say(t){$('msg').textContent=t;}
@@ -348,17 +424,26 @@ $('load').onchange=()=>fileText($('load'),text=>{ta.value=text.split(/\r?\n/).fi
 $('clear').onclick=()=>{if(ta.value&&!confirm('Clear the names from this page?'))return;ta.value='';try{localStorage.removeItem(KEYS.names);namesSaved=null;rem.checked=false;say('Names list cleared. Numbered labels and help lines are kept above.');}catch(e){say('The page is clear. This device could not forget the saved list.');}update();};
 $('useList').onclick=()=>{
  const labels=lines();if(labels.length>20){say('There are more than 20 lines. Keep 20 or fewer.');return;}if(!labels.length){say('Add a name or label first.');return;}
- clearTimeout(autoSaveTimer);catchUp();retainHelp();key={};labels.forEach((label,i)=>key[i+1]=label);cardCount=Math.min(20,Math.max(cardCount,labels.length));render();
- if(saveProfile()){const text='Saved. '+labels.length+' labels are now used by the tracker and Quick capture.';say(text);$('profileStatus').textContent=text;syncClassActions();}
+ clearTimeout(autoSaveTimer);catchUp();
+ const gone=leftNumbers(),next={};let last=0;
+ labels.forEach(label=>{const own=gone.find(n=>normalLabel(key[n])===normalLabel(label));if(own){next[own]=label;return;}do last++;while(gone.includes(last));next[last]=label;});
+ const passed=gone.filter(n=>n<last&&!next[n]),unnamed=passed.filter(n=>!normalLabel(key[n]));
+ if(last>20){say('There is no room for this list, as the numbers of pupils who have left are not used again. Keep '+(20-gone.length)+' lines or fewer.');return;}
+ if(unnamed.length&&!confirm(unnamed.map(n=>cameOff(n)).join('. ')+'.\n\nNobody else is given that number, so your list skips it. If their name is still in your list, press Cancel and take it out first.')){say('Nothing was changed.');return;}
+ gone.forEach(n=>{if(!next[n]&&key[n])next[n]=key[n];});
+ retainHelp();key=next;cardCount=Math.min(20,Math.max(cardCount,last));render();
+ if(saveProfile()){const text='Saved. '+labels.length+' labels are now used by the tracker and Quick capture.'+(passed.length?' Skipped the number of a pupil who has left: '+passed.join(', ')+'.':'');say(text);$('profileStatus').textContent=text;syncClassActions();}
 };
 $('addPupil').onclick=()=>{catchUp();if(cardCount>=20)return;drawCard(++cardCount);shown[cardCount]=boxes(cardCount);syncClassActions();$('label-'+cardCount).focus();};
 $('copyTracker').onclick=()=>{
  clearTimeout(autoSaveTimer);catchUp();if($('copyTracker').hidden){$('profileStatus').textContent='Names were added in another tab. They are shown here now.';return;}retainHelp();const entries=trackerClass(),numbers=new Set();if(entries.some(row=>row.n<1||row.n>20||numbers.has(row.n)||!numbers.add(row.n))){$('profileStatus').textContent='Two pupils have the same number. Check the tracker first.';return;}
+ const taken=entries.find(row=>leftDay(profile.pupils[row.n]));if(taken){$('profileStatus').textContent=cameOff(taken.n)+', so that number is not free and nothing was copied. For a new pupil, press Add pupil and type their label there.';return;}
  key={};entries.forEach(row=>{if(!/^(?:pupil\s*|p)?\d+$/i.test(normalLabel(row.label)))key[row.n]=row.label;});cardCount=classCardCount();render();if(saveProfile())$('profileStatus').textContent='Saved. '+Object.keys(key).length+' labels copied from the tracker.';
 };
 
 window.addEventListener('beforeunload',e=>{if(unsaved){e.preventDefault();e.returnValue='';}});
 render();rememberBoxes();update();syncClassActions();
+for(let n=1;n<=cardCount;n++)if(listedGroup(n))startedWith.add(n);
 
 </script>
 <script>
