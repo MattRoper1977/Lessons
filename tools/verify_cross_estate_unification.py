@@ -224,6 +224,7 @@ CATALOGUE_PINS = {
         "tools/mytools/spring-links.test.js": "9cadf59e8d0968392213a0894c3bb0b027829bd7eaba3a65a015ba4674a98980",
         "tools/mytools/finished-early-cards.test.js": "d5d6d1fdc8efc9e7d6acb51b7cdb4d8ec5719c3dcdb069c8494b57e47069fe18",
         "tools/mytools/class-names-keeps-levels.test.js": "a337baf3cecf9e75a0913e16068301cfdd3394f92534f2f145774ecc9c50ac15",
+        "tools/mytools/class-names-two-tabs.test.js": "20d0e73185f8ffb03237139f1d3dd97451f2eb343e52a5374faf64bdccf95da3",
         "tools/mytools/spring2-lessons-in-spring1.test.js": "69eb03202f11ebd97c9816ee6657580ff9451d7ae913c55b0245ab0ac15378bc",
         "tools/mytools/print-count-and-hexagon.test.js": "dd28f846f975f25d3839ea77f3538ec1c4a58a2bc251923172ea585d4b03b97b",
         "tools/mytools/spring-term.test.js": "be224c36a5a44fb720465c64c3e1ae252b7b20e39157658cf28c2d9a26e2fedb",
@@ -3796,7 +3797,7 @@ CATALOGUE_PINS = {
         "kits/help/testclue.html": "40840aef0b895bbc51eff41a1496d2406069967e6ed0cdd70cff75abd40c41f4",
         # Frozen 24 Dec 2026 for the reviewed Spring Science evidence update. Match the standalone classroom set.
         "kits/class_tools/Catch_up_Tracker.html": "2e3e329f329fa3136b088dcc1a74d8d652a981b529c2e8de66bbb041628ba967",
-        "kits/class_tools/Class_names.html": "2bb7bb66acd9a26bb75fe16740b8dde780ce0415f48c40dd9603b239b9af26b8",
+        "kits/class_tools/Class_names.html": "6d8428865167c07fc2c1595eccebde712b6db7e65b379c12837f6242c9d7b742",
         "kits/class_tools/Class_record.html": "1a177cb26f569c3ae4718718ed1e5cad4570f961a1e7e46accccf2d46b906324",
         "kits/class_tools/How_to_use.html": "61238eb8ac5e9b5c19a92f7bdd54878a91d9e86ab61644f357f6a5dac358a4c1",
         # Frozen 24 Dec 2026 for the reviewed Spring Science evidence update. Match the standalone classroom set.
@@ -3851,7 +3852,7 @@ CATALOGUE_PINS = {
         "kits/class_tools/Pupil_overview.html": "c00c35d3351e5897077c198e865ac607af3980ab9fdfac882dc3abb220e957c7",
         "kits/class_tools/term_pack_A2.json": "8187b250d42f2910ae3f482bc6b69a5179e1279ad7e1db3dc67c50c7e4f62c08",
         # Frozen 24 Dec 2026 for the reviewed Spring Science evidence update. Match the standalone classroom set.
-        "kits/class_tools/my_tools_sw.js": "c263993a242c35f233ac1447ec0ef43a62a573602eb9ba63056cb8a24aaa5e13",
+        "kits/class_tools/my_tools_sw.js": "e8ad4b2d2eedc38a1cdd02988f545794b3e226e2535a1432162642e4e2ad1bd9",
         "kits/class_tools/drive_oauth_callback.html": "9c65c4dcfdcf7f310de632f775ff5bfe7f98ce7f899a9207e1bb2d4a8555d782",
         "2 Physics 10/L2c_Ohms_Law_PhET_Take2 (1).html": "48e12e89b4377bae06c64543bc687068c9c9fab44aeb8df5ad5492237aa63098",
         "5_6 Local Choice/Rivers/L1b_Your_River_Your_Home.html": "0214768965079f1687ab605f90f41489223201cea3d79b5301ecf99f1641c573",
@@ -5497,7 +5498,7 @@ CLASSROOM_CONTRACT_SHA256 = {
     "tools/mytools/offline-companions.test.js": "2e4051aa6e85cbdb2512f6b22761e8c2a1a77147ae4dee2f23427da52121c83d",
     "tools/mytools/setup-pack.test.js": "e202a8e62c07834318ef4d4ae8d1e8283b13d59fe172707e95542653b819284a",
     "tools/mytools/sync-terms.test.js": "e28219eb31d276095fb0a382c0c2f0d5cbf86604e3d36b0d26677c56a25313c6",
-    ".github/workflows/classroom-term-checks.yml": "62f53ba1d9f25cc794311dc97123d68903fae963a05470fa9ac17f1c05953b0b",
+    ".github/workflows/classroom-term-checks.yml": "1b841ea817fc4d2d41bf1c1070973dc22f744a31a88e16550fb989ccb600d5a2",
     "tools/mytools/class-groups-and-day.test.js": "f923935cff677bc915c50dba3f157d308c1c684406c008119fd37295b9285cbd",
     "tools/mytools/task-code.test.js": "c8f6b1b582371d361a6c7378c9bd9648c2e231afa2822ae813450a0ade553798",
     "tools/mytools/voice.test.js": "086b4928eb7ee5cb813c5b4a4f978a99b5a93dcaf30f7bcc311e6ba05e5a836d"

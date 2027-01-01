@@ -53,6 +53,9 @@ jobs:
       - name: Check Class names keeps each pupil's saved card level
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node tools/mytools/class-names-keeps-levels.test.js
+      - name: Check two Class names tabs never undo or leave out each other's pupils
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node tools/mytools/class-names-two-tabs.test.js
       - name: Check finished-early tasks print on the card or on a strip and never cost a page
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node tools/mytools/finished-early-cards.test.js
