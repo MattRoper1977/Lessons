@@ -9,7 +9,7 @@
   const approved = {
   "Award_tracker.html": "799d16bb92c02c11a9c8fa25b3d550ab121e3d50df43019867084b0372d9481b",
   "Catch_up_Tracker.html": "9d327a9e710dc5a1746f013544b8593fd519fa6bacf4a5f5e11e68bc2bcab981",
-  "Class_names.html": "a3b4cd23f073957e1dd762677df1c43035282c9dcf05c3e4a8059f3326936423",
+  "Class_names.html": "cf15f76d6b6d02d938dc7f896d85021587a25f03ea4f8479ba38a112ac58f2c4",
   "Class_record.html": "b0aa19dea23eaa71ea55899fb22c0c73b931d07e8bc4ca46d2bec36a96908e0d",
   "Coverage_map.html": "5dc75deba24237cc6f931ae9aa0c838bc53de750ac9c73919b219bc59914da06",
   "Missed_last_week.html": "addf9477509bb35cbccf220d68f4ebec0418594bd7147d8b34fcddcb19086211",
