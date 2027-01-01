@@ -25,8 +25,7 @@ async function loadSettings(page, rows, apply = false) {
   ]);
   if (apply) {
     await form.locator('#save').evaluate(el => el.click());
-    await page.waitForFunction(() => !document.querySelector('#mbmSpringPackDialog iframe')
-      .contentDocument.querySelector('#undo').hidden);
+    await form.locator('#undo:not([hidden])').waitFor({state:'attached'});
   } else await form.locator('#cancel').evaluate(el => el.click());
   await form.locator('#close').evaluate(el => el.click());
   await page.locator('#mbmSpringPackDialog').waitFor({state:'detached'});

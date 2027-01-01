@@ -56,6 +56,12 @@ jobs:
       - name: Check finished-early tasks print on the card or on a strip and never cost a page
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node tools/mytools/finished-early-cards.test.js
+      - name: Check the two Spring 2 lessons taught in Spring 1 record on the phone, tracker and request pages
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node tools/mytools/spring2-lessons-in-spring1.test.js
+      - name: Check the opening screen print count matches the print desk and the staff sheet names the hexagon card
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node tools/mytools/print-count-and-hexagon.test.js
       - name: Protect phone records across term changes
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node tools/mytools/sync-terms.test.js

@@ -56,7 +56,10 @@ const dayCodes = p => p.evaluate(() => schoolSlots(new Date(), times).map(s => {
   const got = await dl;
   check('a safe backup is saved first', !!got && /^MY_TOOLS_SAFE_BACKUP_/.test(got.suggestedFilename()), got && got.suggestedFilename());
   await p.clock.runFor(2500);
-  await p.waitForFunction(() => window.mbmDayPrompt && document.readyState === 'complete' && termCfg.termCode === 'S1', null, { timeout: 20000 }).catch(() => {});
+  // The page reloads here. It refuses eval, and Playwright's own waitForFunction needs it for every look after the first,
+  // so a slow reload showed up as a page error. Look afresh each time instead; a look that lands mid-reload just tries again.
+  const ready = () => p.evaluate(() => !!window.mbmDayPrompt && document.readyState === 'complete' && termCfg.termCode === 'S1').catch(() => false);
+  for (const end = Date.now() + 20000; !(await ready()); await new Promise(r => setTimeout(r, 50))) if (Date.now() > end) throw new Error('Waited 20 seconds for Spring 1 to open');
   await p.clock.runFor(3000);
   const s1 = await p.evaluate(() => { const a = JSON.parse(localStorage.getItem('mbm_term_archive_v1') || 'null'); return { term: termCfg, live: Object.keys(JSON.parse(localStorage.getItem('mbm_exit_tally_v1'))).length, filed: a && a.terms.A2 ? Object.keys(a.terms.A2.stores.mbm_exit_tally_v1[0].entries).length : -1, names: Object.keys(JSON.parse(localStorage.getItem('mbm_pupil_key_v1'))).length, targets: localStorage.getItem('mbm_iedp_targets_v1'), queue: !!JSON.parse(localStorage.getItem('mbm_subject_queue_v1')).slots['2026-12-03|1|LAUNCH|DT'] }; });
   check('Teaching starts Tue 5 Jan, Monday is a training day and Week 2 starts on time', s1.term.termCode === 'S1' && s1.term.w1Monday === '2027-01-04' && s1.term.weeksCount === 6 && s1.term.skipW1Mon === true, s1.term);

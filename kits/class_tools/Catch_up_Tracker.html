@@ -784,7 +784,7 @@ function mbmSpringCode(map,w,path,subj,lesson) {
   const all = [w,'ALL',subj,lesson].join('|');
   const key = Object.hasOwn(table,all) ? all : [w,path,subj,lesson].join('|');
   const code = table[key];
-  return typeof code === 'string' && /^[A-Z][A-Z0-9_]*_(?:A2|S1)_W\d{2}(?:[ _][LP][1-6])?$/.test(code) ? code : '';
+  return typeof code === 'string' && /^[A-Z][A-Z0-9_]*_(?:A2|S1|S2)_W\d{2}(?:[ _][LP][1-6])?$/.test(code) ? code : '';
 }
 function mbmLessonUrl(value) {
   if (typeof value !== 'string' || !value.trim()) return '';
@@ -798,7 +798,7 @@ function mbmLessonUrl(value) {
 }
 function mbmMappedUrl(map,code) {
   if (!map?.links || typeof code !== 'string' || !code) return '';
-  const sheet = code.includes('_S1_') ? mbmLessonUrl(map.links[code+'#sheet']) : '';
+  const sheet = /_S[12]_/.test(code) ? mbmLessonUrl(map.links[code+'#sheet']) : '';
   return sheet || mbmLessonUrl(map.links[code]);
 }
 var trackerTerm=readTrackerTerm(),trackerMap=readTrackerMap(),trackerNeedsRefresh=false;
