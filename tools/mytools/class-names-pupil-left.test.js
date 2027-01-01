@@ -366,6 +366,8 @@ const parts = {
       await p.evaluate(() => { document.getElementById('aaa360CommsNoteInp').value = 'Made up call'; document.getElementById('aaa360CommsAddBtn').click(); });
       assert.deepEqual(await p.evaluate(() => aaaHooks.readCommsLog().map(x => [x.n, x.note])), [[3, 'Made up call']]);
       // Picking a class there asks first. Cancel writes nothing. OK puts them back with everything.
+      // A little after it opens the page files its own safety copy and notes the time. On a slow machine that note can land late, so it comes first.
+      await until(p, 'the page to file its own safety copy', () => localStorage.getItem('mbm_vault_last_ts_v1') !== null);
       const off = await d.all(); d.asked.length = 0; d.answer = false; await p.locator('#aaa360PathwaySel').selectOption('BUILD'); await settle(300);
       assert.deepEqual([d.asked, await p.locator('#aaa360PathwaySel').inputValue()], [['Put Pupil 3 back on the class lists in BUILD?\n\nTheir old marks and notes come back with them.'], '']); assert.deepEqual(await d.all(), off);
       d.answer = true; await p.locator('#aaa360PathwaySel').selectOption('BUILD'); await until(p, 'them to be back', () => buildRoster().groups.BUILD.includes(3));

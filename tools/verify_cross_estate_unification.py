@@ -225,7 +225,7 @@ CATALOGUE_PINS = {
         "tools/mytools/finished-early-cards.test.js": "d5d6d1fdc8efc9e7d6acb51b7cdb4d8ec5719c3dcdb069c8494b57e47069fe18",
         "tools/mytools/class-names-keeps-levels.test.js": "a337baf3cecf9e75a0913e16068301cfdd3394f92534f2f145774ecc9c50ac15",
         "tools/mytools/class-names-two-tabs.test.js": "07e448bc3c117747660e5addae3676935e9e6c98174c6fd55a78519463a3cab8",
-        "tools/mytools/class-names-pupil-left.test.js": "818b35372170c8f33f9a13a93159c2a59a4a62b26644582c3ef83d83d99f5a42",
+        "tools/mytools/class-names-pupil-left.test.js": "879496f52aefb0d27990011761914226d799cbb5989ce2b7e667028f1e3c03ff",
         "tools/mytools/packed-card-words.test.js": "94a00f76e7d346ef12b27f5a677c6c1a72aaa8b408fd66f06b3b2c803bb0d2f2",
         "tools/mytools/february-set-periods.test.js": "925125012551fdf792ad18e7e05822dc0d0aa80328b751919c285211ce8165eb",
         "tools/mytools/spring2-lessons-in-spring1.test.js": "69eb03202f11ebd97c9816ee6657580ff9451d7ae913c55b0245ab0ac15378bc",
