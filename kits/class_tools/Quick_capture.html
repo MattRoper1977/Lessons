@@ -317,6 +317,14 @@ function mbmSpringCode(map,w,path,subj,lesson) {
   const code = table[key];
   return typeof code === 'string' && /^[A-Z][A-Z0-9_]*_(?:A2|S1|S2)_W\d{2}(?:[ _][LP][1-6])?$/.test(code) ? code : '';
 }
+// A period with no lesson of its own, such as a paper, says why in the words My tools uses.
+function mbmSpringNote(map,w,path,subj,lesson) {
+  const notes = map?.notes;
+  if (!notes || typeof notes !== 'object') return '';
+  const all = [w,'ALL',subj,lesson].join('|');
+  const text = notes[Object.hasOwn(notes,all) ? all : [w,path,subj,lesson].join('|')];
+  return typeof text === 'string' ? text.slice(0,80) : '';
+}
 function mbmLessonUrl(value) {
   if (typeof value !== 'string' || !value.trim()) return '';
   try {
@@ -345,7 +353,10 @@ function recordingNotice(c) {
   if (termRefreshNeeded) return 'The timetable changed. Send any waiting photos, then refresh this page before recording.';
   if (termCfg.termCode !== 'S1') return '';
   if (!mbmSharedMap) return 'Open My Tools to load Spring 1 on this device, then refresh this page.';
-  if (!c.code) return 'No lesson scheduled for this period. Check the timetable in My Tools.';
+  if (!c.code) {
+    const words = mbmSpringNote(mbmSharedMap,c.w,c.path,c.subj,c.lesson);
+    return words ? words + '. Nothing to record for this period.' : 'No lesson scheduled for this period. Check the timetable in My Tools.';
+  }
   if (mbmSharedMap.rosterReady === false) return 'Curriculum preview. Set up your class in My Tools and refresh this page before recording.';
   return '';
 }
@@ -472,11 +483,12 @@ function schoolWeek(date){ return 1 + Math.round((Date.UTC(date.getFullYear(), d
 function schoolSlots(date,times){
  const w=schoolWeek(date),day=['Monday','Tuesday','Wednesday','Thursday','Friday'][date.getDay()-1];if(w<1||w>(termCfg.weeksCount||7)||!day||(termCfg.skipW1Mon&&w===1&&day==='Monday'))return [];
  const clock=text=>{const [h,m]=text.split(':').map(Number);return new Date(date.getFullYear(),date.getMonth(),date.getDate(),h,m);};
- return TT[day].filter(row=>termCfg.termCode!=='S1'||lessonCode(w,row[1],row[2],LN[day+'|'+row[0]])).map(row=>({w,day,p:row[0],path:row[1],subject:row[2],lesson:LN[day+'|'+row[0]],start:clock(times.starts[row[0]-1]),end:clock(mbmCaptureEnd(date,row[0],times))}));
+ const code=row=>termCfg.termCode!=='S1'||lessonCode(w,row[1],row[2],LN[day+'|'+row[0]]),note=row=>code(row)?'':mbmSpringNote(mbmSharedMap,w,row[1],row[2],LN[day+'|'+row[0]]); // a paper stays in the day, so "now" never opens the next class instead
+ return TT[day].filter(row=>code(row)||note(row)).map(row=>({w,day,note:note(row),p:row[0],path:row[1],subject:row[2],lesson:LN[day+'|'+row[0]],start:clock(times.starts[row[0]-1]),end:clock(mbmCaptureEnd(date,row[0],times))}));
 }
 function schoolContext(now,times){
  const candidates=[];for(let offset=0;offset<11;offset++)candidates.push(...schoolSlots(new Date(now.getFullYear(),now.getMonth(),now.getDate()+offset),times));
- const current=candidates.find(s=>now>=s.start&&now<s.end),upcoming=candidates.filter(s=>s.start>now),slot=current||upcoming[0]||null;
+ const current=candidates.find(s=>now>=s.start&&now<s.end),upcoming=candidates.filter(s=>s.start>now&&!s.note),slot=current||upcoming[0]||null;
  return {slot,current:!!current,next:current?upcoming[0]:upcoming[1]};
 }
 function schoolSlotText(slot,times){return slot.day+' · Period '+slot.p+', '+times.starts[slot.p-1]+' to '+mbmCaptureEnd(slot.start,slot.p,times)+', '+(slot.path==='ALL'?'All groups':slot.path)+' '+slot.subject;}
