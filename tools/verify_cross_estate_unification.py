@@ -225,6 +225,7 @@ CATALOGUE_PINS = {
         "tools/mytools/finished-early-cards.test.js": "d5d6d1fdc8efc9e7d6acb51b7cdb4d8ec5719c3dcdb069c8494b57e47069fe18",
         "tools/mytools/class-names-keeps-levels.test.js": "a337baf3cecf9e75a0913e16068301cfdd3394f92534f2f145774ecc9c50ac15",
         "tools/mytools/class-names-two-tabs.test.js": "07e448bc3c117747660e5addae3676935e9e6c98174c6fd55a78519463a3cab8",
+        "tools/mytools/old-app-bridge-closed.test.js": "a4f404316b56cdcc3607f27fba4e207b31a386ac5062f8520cae6aa35bb8125a",
         "tools/mytools/february-set-periods.test.js": "925125012551fdf792ad18e7e05822dc0d0aa80328b751919c285211ce8165eb",
         "tools/mytools/spring2-lessons-in-spring1.test.js": "69eb03202f11ebd97c9816ee6657580ff9451d7ae913c55b0245ab0ac15378bc",
         "tools/mytools/print-count-and-hexagon.test.js": "dd28f846f975f25d3839ea77f3538ec1c4a58a2bc251923172ea585d4b03b97b",
@@ -3804,7 +3805,7 @@ CATALOGUE_PINS = {
         "kits/class_tools/Class_record.html": "1a177cb26f569c3ae4718718ed1e5cad4570f961a1e7e46accccf2d46b906324",
         "kits/class_tools/How_to_use.html": "61238eb8ac5e9b5c19a92f7bdd54878a91d9e86ab61644f357f6a5dac358a4c1",
         # Frozen 24 Dec 2026 for the reviewed Spring Science evidence update. Match the standalone classroom set.
-        "kits/class_tools/My_tools.html": "06bb4e15cfe1b4d22a3c2dca9872891adf1439b4b327a355800167cc05cc64fe",
+        "kits/class_tools/My_tools.html": "3e656bd1b164dd1a8db74f42f159ce4ec7c6e9fe6e864db0347865a82c2879ef",
         "kits/class_tools/Practical_log.html": "cc5b36c5c13b483890a59edcf2ff712500fbf022bf0b1d4f3e263ede3ff654d3",
         "kits/class_tools/Requests.html": "17c4459bd02a6f8a6aaf1652b0db1c57580a415d31fb44a2f361a894d111c149",
         "kits/class_tools/Missed_last_week.html": "ac2e28476e9a02c519b2983c728ff70fbe776af70da56b3dc9bd9d47eea010b3",
@@ -4931,7 +4932,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # 27 Dec 2026. Both references now use Site 55a41fe6, the merge of Site #1085, which holds the page records and forwards for the renamed BUILD alternative Life Skills folder. Computed over the edited caller.
 # 27 Dec 2026. Both references now use Site 7d83c0ba, the merge of Site #1087, which holds the four science lab forwarding pages that keep a mission code. Computed over the edited caller.
 # Site #1086 (66619de5) supplies the reviewed publisher for Lessons #1212 and the five renamed Art pages.
-    "lessons": "707b356e37daf9e27ce2f168ef83b8f2f5af83e6c97e07c4c8db943be67d497c",
+    "lessons": "f4a0b15c6f2fe3fd826b273adbd7fcd11c7d2547781a2f44e61ef6fd00908042",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
@@ -5501,7 +5502,7 @@ CLASSROOM_CONTRACT_SHA256 = {
     "tools/mytools/offline-companions.test.js": "2e4051aa6e85cbdb2512f6b22761e8c2a1a77147ae4dee2f23427da52121c83d",
     "tools/mytools/setup-pack.test.js": "e202a8e62c07834318ef4d4ae8d1e8283b13d59fe172707e95542653b819284a",
     "tools/mytools/sync-terms.test.js": "e28219eb31d276095fb0a382c0c2f0d5cbf86604e3d36b0d26677c56a25313c6",
-    ".github/workflows/classroom-term-checks.yml": "23a605768523db9e4af993144ebebf81c2c183fe14362f4bdf4b4c68f3d619d3",
+    ".github/workflows/classroom-term-checks.yml": "6192d2af1b8273a10e8b4141a7a97276d82471c330cf3cddb3cb81f55359d4ee",
     "tools/mytools/class-groups-and-day.test.js": "f923935cff677bc915c50dba3f157d308c1c684406c008119fd37295b9285cbd",
     "tools/mytools/task-code.test.js": "c8f6b1b582371d361a6c7378c9bd9648c2e231afa2822ae813450a0ade553798",
     "tools/mytools/voice.test.js": "086b4928eb7ee5cb813c5b4a4f978a99b5a93dcaf30f7bcc311e6ba05e5a836d"
