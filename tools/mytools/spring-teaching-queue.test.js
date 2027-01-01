@@ -6,6 +6,12 @@ const DIR = path.resolve(process.argv[2] || path.join(__dirname, '../../kits/cla
 const origin = 'https://tools.test';
 const groups = ['BUILD', 'GROW', 'LAUNCH'];
 
+// These pages refuse eval, and Playwright's own waitForFunction needs it for every look after the first. Ask afresh each time.
+async function until(page, what, look, arg) {
+  for (const end = Date.now() + 30000; Date.now() < end; await new Promise(r => setTimeout(r, 50))) if (await page.evaluate(look, arg)) return;
+  throw new Error('Waited 30 seconds for ' + what);
+}
+
 async function run(browser) {
   const ctx = await browser.newContext({
     viewport: { width: 1366, height: 768 }, timezoneId: 'Europe/London', serviceWorkers: 'block'
@@ -161,7 +167,7 @@ async function run(browser) {
   const verdict = value => desk.evaluate(v => qqSetManual(schoolSlots(new Date(), times)[0], 'BUILD', v), value);
   await verdict('stay');
   assert.equal((await getMap()).teachingCodes[next], art);
-  await studio.waitForFunction(code => document.querySelector('#promptInput').value.includes(code), art);
+  await until(studio, 'the lesson prompt to name ' + art, code => document.querySelector('#promptInput').value.includes(code), art);
   await checkPrompt(map.slotCodes[next], art);
   await artCard.filter({ hasText: art }).waitFor({ state: 'attached' });
   assert.equal(await artCard.textContent(), art);
@@ -176,7 +182,7 @@ async function run(browser) {
   await desk.evaluate(() => write('mbm_slot_overrides_v1', { 'S1|W1|Wednesday|*': { mode: 'off' } }));
   const closed = await getMap();
   assert.equal(closed.teachingCodes[wed], '');
-  await studio.waitForFunction(() => document.querySelector('#slotSelect').options.length === 156);
+  await until(studio, 'the lesson list to hold 156 lessons', () => document.querySelector('#slotSelect').options.length === 156);
   await science.nth(1).filter({ hasText: 'No lesson' }).waitFor({ state: 'attached' });
   assert.match(await science.nth(1).locator('td').last().innerText(), /No lesson/);
   await choose(tracker, 'week', 1);
