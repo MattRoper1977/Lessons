@@ -225,7 +225,7 @@ CATALOGUE_PINS = {
         "tools/mytools/finished-early-cards.test.js": "d5d6d1fdc8efc9e7d6acb51b7cdb4d8ec5719c3dcdb069c8494b57e47069fe18",
         "tools/mytools/class-names-keeps-levels.test.js": "a337baf3cecf9e75a0913e16068301cfdd3394f92534f2f145774ecc9c50ac15",
         "tools/mytools/class-names-two-tabs.test.js": "07e448bc3c117747660e5addae3676935e9e6c98174c6fd55a78519463a3cab8",
-        "tools/mytools/class-names-pupil-left.test.js": "468b4bd9cf3bec4d9e6187942c8f7071c56b69e419962eb127b9d56151b5821e",
+        "tools/mytools/class-names-pupil-left.test.js": "50e07aed018ab7fd2ad39bb0dece4b8a31c8bc3b60acbeb5b052b1f15797c9a3",
         "tools/mytools/february-set-periods.test.js": "925125012551fdf792ad18e7e05822dc0d0aa80328b751919c285211ce8165eb",
         "tools/mytools/spring2-lessons-in-spring1.test.js": "69eb03202f11ebd97c9816ee6657580ff9451d7ae913c55b0245ab0ac15378bc",
         "tools/mytools/print-count-and-hexagon.test.js": "dd28f846f975f25d3839ea77f3538ec1c4a58a2bc251923172ea585d4b03b97b",
@@ -3798,12 +3798,12 @@ CATALOGUE_PINS = {
         "kits/help/source.html": "1e2e3af88c619f6f7472b7a13972dba8bef2e825b2ea6c519a142db2853dbc8c",
         "kits/help/testclue.html": "40840aef0b895bbc51eff41a1496d2406069967e6ed0cdd70cff75abd40c41f4",
         # Frozen 24 Dec 2026 for the reviewed Spring Science evidence update. Match the standalone classroom set.
-        "kits/class_tools/Catch_up_Tracker.html": "536fb443fe89ff972b92ae683e1c30916444754127f7510c205e1b8a8bf9a921",
+        "kits/class_tools/Catch_up_Tracker.html": "70560c324c81e9805409c52dd66069a52d7d0d61801903fa9d1f5ec4bf114680",
         "kits/class_tools/Class_names.html": "b06d62c7443d458ac968a90d7725d24b9ee042f8d11f2ccaffa7399f16d90689",
         "kits/class_tools/Class_record.html": "1a177cb26f569c3ae4718718ed1e5cad4570f961a1e7e46accccf2d46b906324",
         "kits/class_tools/How_to_use.html": "61238eb8ac5e9b5c19a92f7bdd54878a91d9e86ab61644f357f6a5dac358a4c1",
         # Frozen 24 Dec 2026 for the reviewed Spring Science evidence update. Match the standalone classroom set.
-        "kits/class_tools/My_tools.html": "e437850963f944148f4e613bda4e50b6785c264f849b4b51f10155c098b892bf",
+        "kits/class_tools/My_tools.html": "59e932bc26c53ecf70e107dc8e818207356981f0067ced6d9cac9446524daeeb",
         "kits/class_tools/Practical_log.html": "cc5b36c5c13b483890a59edcf2ff712500fbf022bf0b1d4f3e263ede3ff654d3",
         "kits/class_tools/Requests.html": "17c4459bd02a6f8a6aaf1652b0db1c57580a415d31fb44a2f361a894d111c149",
         "kits/class_tools/Missed_last_week.html": "3cb2a5409e8759415ef5df746637522d9f1384d1b8ed52285c62aea621c912ad",
@@ -3854,7 +3854,7 @@ CATALOGUE_PINS = {
         "kits/class_tools/Pupil_overview.html": "c00c35d3351e5897077c198e865ac607af3980ab9fdfac882dc3abb220e957c7",
         "kits/class_tools/term_pack_A2.json": "8187b250d42f2910ae3f482bc6b69a5179e1279ad7e1db3dc67c50c7e4f62c08",
         # Frozen 24 Dec 2026 for the reviewed Spring Science evidence update. Match the standalone classroom set.
-        "kits/class_tools/my_tools_sw.js": "db65917fc2b6f81189f22e7d50e49d23e76695637537a6ed03a9953652bd2a5d",
+        "kits/class_tools/my_tools_sw.js": "adbf525eed7fc259730f2ea9641478ad7d2673174d1ebed40da2fda54ee17af4",
         "kits/class_tools/drive_oauth_callback.html": "9c65c4dcfdcf7f310de632f775ff5bfe7f98ce7f899a9207e1bb2d4a8555d782",
         "2 Physics 10/L2c_Ohms_Law_PhET_Take2 (1).html": "48e12e89b4377bae06c64543bc687068c9c9fab44aeb8df5ad5492237aa63098",
         "5_6 Local Choice/Rivers/L1b_Your_River_Your_Home.html": "0214768965079f1687ab605f90f41489223201cea3d79b5301ecf99f1641c573",

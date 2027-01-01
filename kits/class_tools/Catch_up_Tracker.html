@@ -1928,13 +1928,20 @@ function renderAdapt(){
  });
 }
 function draftGroups(){var groups={};['BUILD','GROW','LAUNCH'].forEach(function(path){groups[path]=$('p'+path).value.split(/\r?\n/).map(function(s){return s.trim();}).filter(Boolean);});return groups;}
+// The marks saved under a pupil who has left stay under their number, so a new name there would take them over.
+function leftNumberWarning(rows){
+ var gone=rows.filter(function(row){return hasLeft('Pupil '+row.n);}).map(function(row){return row.n;});
+ return gone.length?(gone.length===1?'Number '+gone[0]+' belonged to a pupil who has left.':'Numbers '+gone.join(' and ')+' belonged to pupils who have left.')+' Use Class names to add someone new.':'';
+}
 function renderPupilNumbers(){
  var groups=draftGroups(),entries=numberedPupils(groups,pupilKey()),counts={};entries.forEach(function(row){counts[row.n]=(counts[row.n]||0)+1;});
  ['BUILD','GROW','LAUNCH'].forEach(function(path){var list=$('numbers'+path);list.textContent='';entries.filter(function(row){return row.path===path;}).forEach(function(row){list.appendChild(el('li',{},row.n+'  '+row.label));});});
- var duplicate=Object.keys(counts).some(function(n){return counts[n]>1;});$('numberWarning').textContent=entries.length>20?'Use 20 pupils or fewer.':duplicate?'Two pupils have the same number. Check the numbered lines before linking the names.':'';return !duplicate&&entries.length<=20&&entries.every(function(row){return row.n>=1&&row.n<=20;});
+ var duplicate=Object.keys(counts).some(function(n){return counts[n]>1;});$('numberWarning').textContent=entries.length>20?'Use 20 pupils or fewer.':duplicate?'Two pupils have the same number. Check the numbered lines before linking the names.':leftNumberWarning(entries);return !duplicate&&entries.length<=20&&entries.every(function(row){return row.n>=1&&row.n<=20;});
 }
 function linkTrackerNames(){
  if(!renderPupilNumbers()){showToast('Check the pupil numbers first.');return;}
+ var labels=pupilKey(),taken=numberedPupils(draftGroups(),labels).filter(function(row){return !/^(?:pupil\s*|p)?\d+$/i.test(normalLabel(row.label))&&normalLabel(row.label)!==normalLabel(labels[row.n]);}),warning=leftNumberWarning(taken);
+ if(warning){showToast(warning);return;}
  $('savep').onclick();var key=Object.assign({},pupilKey()),count=0;trackerEntries().forEach(function(row){if(!/^(?:pupil\s*|p)?\d+$/i.test(normalLabel(row.label))){key[row.n]=row.label;count++;}});
  try{localStorage.setItem('mbm_pupil_key_v1',JSON.stringify(key));refreshTags();showToast('Saved. '+count+' labels are now used by all your tools.');$('saved').textContent='Saved. '+count+' labels are now used by all your tools.';}catch(e){showToast('The labels could not be saved. Try again.');}
 }

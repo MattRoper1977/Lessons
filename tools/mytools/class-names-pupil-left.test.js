@@ -8,7 +8,7 @@
 //   tabs       two tabs: the pupil stays off and half-typed boxes for somebody else are kept, either way round
 //   back       picking a group brings them back with the same number and marks, and clears the day
 //   quiet      the day stays on the device and in the private copy: not in a sync file, a backup, a print or a staff sheet
-//   numbers    "Use this list", "Copy names from the tracker" and "Add pupil" never hand their number on
+//   numbers    "Use this list", "Copy names from the tracker", "Add pupil" and the tracker's set-up box never hand their number on
 //   place      a tracker that numbers pupils by place in its list: refused, with nothing changed
 // Made-up classes only. No network, no real files.
 // Usage: node tools/mytools/class-names-pupil-left.test.js [folder] [--only=part,part]
@@ -387,6 +387,19 @@ const parts = {
     const held = await f.all(); assert.equal(await r.locator('#copyTracker').isVisible(), true); await r.locator('#copyTracker').click();
     assert.equal(await status(r), 'Pupil 3 came off the class lists on ' + SAID + ', so that number is not free and nothing was copied. For a new pupil, press Add pupil and type their label there.');
     await settle(600); assert.deepEqual(await f.all(), held); await f.close();
+
+    // The tracker's own set-up box gives a typed name the number of its line, so it can land on the free one. It says so while you type.
+    const WARN = 'Number 3 belonged to a pupil who has left. Use Class names to add someone new.';
+    const g = await device(browser, { groups: ROW }), h = await g.names(); await takeOff(g, h);
+    const t = await g.open('Catch_up_Tracker'), said = () => t.locator('#numberWarning').textContent(); await t.locator('button[data-view="setup"]').click();
+    assert.equal(await said(), ''); await t.locator('#pBUILD').fill('Pupil 1\nPupil 2\nMade Up New'); assert.equal(await said(), WARN);
+    // The button that gives names to every tool refuses, so their own label and everything else stays as it was.
+    const was = await g.all(); await t.locator('#linkNames').click(); assert.equal(await t.locator('#toastMsg').textContent(), WARN); await settle(600); assert.deepEqual(await g.all(), was);
+    // An older tracker copy can bring their own line back. That is pointed out too, and the list can still be saved. They stay off.
+    await t.locator('#pBUILD').fill('Pupil 1\nPupil 2\nPupil 3'); assert.equal(await said(), WARN); await t.locator('#savep').click(); await t.locator('#saved').filter({ hasText: /^Saved/ }).waitFor(); assert.equal(await said(), WARN);
+    s = await g.read(); offOn(s); assert.deepEqual([lines(s).BUILD, s.key], [['Pupil 1', 'Pupil 2', 'Pupil 3'], {}]);
+    // Nobody on that number: nothing to say, and the names go to every tool as before.
+    await t.locator('#pBUILD').fill('Pupil 1\nPupil 2'); assert.equal(await said(), ''); await t.locator('#linkNames').click(); await t.locator('#saved').filter({ hasText: /^Saved\. 0 labels are now used by all your tools\.$/ }).waitFor(); offOn(await g.read()); await g.close();
   },
 
   async place(browser) {
