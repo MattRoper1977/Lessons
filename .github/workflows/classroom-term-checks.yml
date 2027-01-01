@@ -62,6 +62,9 @@ jobs:
       - name: Check every packed card copy still has its gaps and carries no retired wording
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node tools/mytools/packed-card-words.test.js
+      - name: Check the old tool pages send you on and mention a class left behind in them
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node tools/mytools/old-tool-forwards.test.js
       - name: Check finished-early tasks print on the card or on a strip and never cost a page
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node tools/mytools/finished-early-cards.test.js
