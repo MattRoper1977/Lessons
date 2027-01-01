@@ -26,7 +26,8 @@ to act on judgement it has not been given:
     the deck's own projection (build_lesson_order.strand_proof), and, since Matt's ruling on the
     batch-2 limbs (2026-09-22), a Science deck through its pinned SCIENCE_WEEK_BINDINGS row
     (science_row_proof, the same three conditions) or its own "Autumn 2 · Week n" label equal to
-    that row (science_label_proof); a deck it cannot prove is refused,
+    that row (science_label_proof) or, since 1 Jan 2027 (v17, the fallback limb), the ruled placement
+    its row records (science_placement_proof); a deck it cannot prove is refused,
     because re-stamping would freeze in a week binding nothing can demonstrate. This is the
     latent loss _sx3/FENCE.json exists to fence, so a fenced path is refused outright.
   * the entry's recorded term/weeks must still agree with SCIENCE_WEEK_BINDINGS, and style is
@@ -363,7 +364,11 @@ def self_test():
     check('WIRING: where the evidence projects nothing, the label limb decides', limb == 'label' and res == 'Aut2·W1')
     limb, res = science_limbs('S/a.html', srows, 'd' * 64, 'd' * 64, [], set(), 'Space')
     check('WIRING: every limb that refuses is named, with its reason',
-          limb is None and res == {'row': NO_PROJECTION, 'label': 'the deck writes no term-week label'})
+          limb is None and res == {'row': NO_PROJECTION, 'label': 'the deck writes no term-week label',
+                                   'placement': 'the row carries 0 ruled placement records, this limb reads exactly one'})
+    limb, res = science_limbs('S/a.html', srows, 'd' * 64, 'd' * 64, ['Aut2·W2'], set(), 'Space')
+    check('WIRING RED PROOF: a projection that disagrees with the row never reaches the placement limb',
+          limb is None and 'placement' not in res)
     for rng in ('Autumn 2 · Week 1–2', 'Autumn 2 · Week 1-3', 'Autumn 2 · Week 1.5'):
         ok, why = science_label_proof('S/a.html', srows, 'd' * 64, 'd' * 64, rng)
         check('LABEL RED PROOF: %r is a range or decimal, refused' % rng, not ok and 'range or decimal' in why)
@@ -456,8 +461,50 @@ def self_test():
     check('FENCE: every released deck is held by the row limb at the week the fence records (%d released)'
           % len(released), len(released) == 3 and all(row_holds(p) == (True, w) for p, w in released))
     check('FENCE RED PROOF: every deck still fenced is refused by the row limb, so it stays fenced (%d fenced)'
-          % len(fence['fenced']), len(fence['fenced']) == 3
+          % len(fence['fenced']), len(fence['fenced']) == 1
           and all(not row_holds(r['path'])[0] for r in fence['fenced']))
+
+    # THE FALLBACK LIMB (v17, 1 Jan 2027; _sx3/STOP_L_limb_population.md): a deck placed by a ruling, which
+    # states its week on its title stage and its term in its lesson-config, never together. The two decks
+    # leave the fence on it. Every refusal below is planted in the deck's OWN bytes or its own record.
+    placed = [(r['path'], r['heldWeek']) for r in fence.get('releasedByPlacement', {}).get('paths', [])]
+    def place(p, page=None, row=None, ev=None, pin=bpin):
+        doc = lhtml.fromstring(page if page is not None else (ROOT / p).read_text())
+        sow = json.loads(doc.xpath('//script[@id="lesson-config"]/text()')[0]).get('sow')
+        return blo.science_placement_proof(p, {p: row or bdoc['entries'][p]}, brecord, pin,
+                                           ev or evidence[p]['evidence'], sow, blo.deck_statement_text(doc))
+    check('PLACEMENT, real tree: both released week 8 decks are proved at Aut1·W8 (%d released)' % len(placed),
+          len(placed) == 2 and all(w == 'Aut1·W8' and place(p) == (True, w) for p, w in placed))
+    for p, _w in placed:
+        name = 'W8A' if 'SCI_B_W8A_' in p else 'W8B'
+        src = (ROOT / p).read_text()
+        quote = next(x['quote'] for x in bdoc['entries'][p]['evidence'])
+        sow = json.loads(lhtml.fromstring(src).xpath('//script[@id="lesson-config"]/text()')[0])['sow']
+        row, ev = bdoc['entries'][p], evidence[p]['evidence']
+        def refuses(what, want, **kw):
+            ok, why = place(p, **kw)
+            check('PLACEMENT RED PROOF, %s: %s is refused' % (name, what), not ok and want in why)
+        check('PLACEMENT, %s: the fixtures below really find the quote and the sow in the deck' % name,
+              quote in src and sow in src)
+        refuses('the title stage moved to week 9', 'no longer on the title stage',
+                page=src.replace(quote, quote.replace('Week 8', 'Week 9')))
+        refuses('the week taken off the title stage', 'no longer on the title stage', page=src.replace(quote, 'Sugar'))
+        refuses('a second week beside it', 'names week [9]', page=src.replace(quote, quote + ' and Week 9'))
+        refuses('a week range', 'range', page=src.replace(quote, quote + ' (Week 8-9)'))
+        refuses('the sow moved to Autumn 2', 'no longer the recorded declaration', page=src.replace(sow, sow.replace('Autumn 1', 'Autumn 2')))
+        refuses('the sow moved to Autumn 2 with its evidence record', "names ['Aut2']",
+                page=src.replace(sow, sow.replace('Autumn 1', 'Autumn 2')),
+                ev=[{**x, 'quote': x['quote'].replace('Autumn 1', 'Autumn 2')} if 'quote' in x else x for x in ev])
+        refuses('the title stage naming another term', "names term ['Aut2']", page=src.replace(quote, quote + ' Autumn 2'))
+        refuses('a row moved to week 9', 'does not name week 9',
+                row={**row, 'weeks': [{**row['weeks'][0], 'key': 'Aut1·W9', 'weekWithinTerm': 9}]})
+        refuses('a row moved to Aut2·W8', "names ['Aut1']",
+                row={**row, 'weeks': [{**row['weeks'][0], 'key': 'Aut2·W8', 'term': 'Aut2'}]})
+        refuses('a row with no week', 'binds 0 weeks', row={**row, 'weeks': []})
+        refuses('a placement record with no ruling', 'does not name this deck, its ruling',
+                row={**row, 'evidence': [{**row['evidence'][0], 'ruling': ''}]})
+        refuses('a row with no placement record', '0 ruled placement records', row={**row, 'evidence': []})
+        refuses('a record off its pin', 'digest differs', pin='e' * 64)
 
     # Ruled 2026-09-23 on SCI_G_W16B: a title-stage week the row does not bind refuses, whichever
     # limb would prove the deck. Its own cell (C29, Spr1·W2) covers the row; its title says Week 16.
@@ -498,11 +545,12 @@ def self_test():
     # a check must not entrench either answer. SCI_B_W13 is named by no held record.
     rel_fence = next(x for x, _ in released_all if 'SCI_B_W13_Where_did_this_material' in x)
     still = next(x for x in fenced_all if 'SCI_B_W11A_' in x)
-    probe = [w9l1, w4a, w16b, w14rel] + [x for x, _ in released_all] + fenced_all
+    probe = [w9l1, w4a, w16b, w14rel] + [x for x, _ in released_all] + [x for x, _ in placed] + fenced_all
     moved = {q: (ROOT / q).read_bytes() + b'\n<!-- restamp self-test: bytes moved -->\n' for q in probe}
     d = blo.derive(moved)
     rows_p, refused, unres = set(d.get('scienceRowProofs', [])), d.get('scienceRefusals', {}), set(d['unresolvedTiming'])
-    wk = lambda q: ['%s·W%d' % (w['term'], w['week']) for w in d['entries'][q]['weeks']]
+    wk_of = lambda doc, q: ['%s·W%d' % (w['term'], w['week']) for w in doc['entries'][q]['weeks']]
+    wk = lambda q: wk_of(d, q)
     check('WIRING, derive(): SCI_L_W9L1 on moved bytes is proved by the Science row limb at Aut2·W1',
           w9l1 in rows_p and wk(w9l1) == ['Aut2·W1'])
     check('WIRING, derive(): SCI_B_W4A on moved bytes is proved by the row limb at Aut1·W4 (the title-stage reader)',
@@ -512,7 +560,17 @@ def self_test():
     check('WIRING, derive(): every released fence deck on moved bytes holds the week the fence records (%d)'
           % len(released_all), len(released_all) == 3 and all(x in rows_p and wk(x) == [w] for x, w in released_all))
     check('WIRING RED PROOF, derive(): every deck still fenced is unresolved on moved bytes, refused by the row limb (%d)'
-          % len(fenced_all), len(fenced_all) == 3 and all(x in unres and 'row' in refused.get(x, {}) for x in fenced_all))
+          % len(fenced_all), len(fenced_all) == 1 and all(x in unres and 'row' in refused.get(x, {}) for x in fenced_all))
+    check('WIRING, derive(): both placed decks on moved bytes are proved by the placement limb at the week the fence records',
+          len(placed) == 2 and set(d.get('sciencePlacementProofs', [])) == {x for x, _ in placed}
+          and all(wk(x) == [w] and x not in unres for x, w in placed))
+    w8b = next(x for x, _ in placed if 'SCI_B_W8B_' in x)
+    for what, old, new, key in (('a whole label for another week', b'Week 8B &middot; Do', b'Autumn 1 &middot; Week 9', 'claim'),
+                                ('its week moved', b'Week 8B &middot; Do', b'Week 9B &middot; Do', 'placement')):
+        raw = (ROOT / w8b).read_bytes()
+        dd = blo.derive({w8b: raw.replace(old, new)})
+        check('WIRING RED PROOF, derive(): SCI_B_W8B with %s is unresolved and loses its week, refused by name' % what,
+              old in raw and w8b in dd['unresolvedTiming'] and not wk_of(dd, w8b) and key in dd['scienceRefusals'][w8b])
     check('WIRING RED PROOF, derive(): SCI_B_W11A keeps its row reason AND gains its title-stage claim (merged, never overwritten)',
           set(refused.get(still, {})) >= {'row', 'claim'})
     check('WIRING CONTROL, derive(): SCI_L_W14L1 on moved bytes is proved by its explicit cell, no Science limb',

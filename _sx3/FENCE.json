@@ -2,23 +2,14 @@
   "schema": "sx3-fence-v1",
   "authority": "ORDER SX3-M4 §1(b), 2026-09-18",
   "why": "tools/catalogue/build_lesson_order.py's term-and-style quote limb was narrowed in #586 to the term·week token derived from SCIENCE_WEEK_BINDINGS. Measured across all 129 shelf decks, that narrowing removed a proof that existed on 11 of them. The loss is LATENT: the limb only runs when a deck's bytes drift from its recorded evidence sha256, and none of these currently do. A drift on a fenced deck drops its week binding SILENTLY, because none of them is style:recommended and so none raises. The fallback limb that repairs this lands in the NEXT release.",
-  "rule": "No pull request may modify, rename or delete a fenced path until the fallback limb has landed and this file is retired. tools/verify_cross_estate_unification.py enforces this against the PR's own diff.",
-  "retireWhen": "the fallback limb lands with both red proofs: the no-week arm and the label-form arm, the latter including a wrong-label case.",
+  "rule": "No pull request may modify, rename or delete a fenced path until a limb proves it and it leaves this list. tools/verify_cross_estate_unification.py enforces this against the PR's own diff.",
+  "retireWhen": "SCI_B_W11A's SCIENCE_WEEK_BINDINGS row is bound by a ruling. Its title stage and evidence say Aut2·W3 and its row records no week, so the record is what is missing, not a limb. Then delete this file.",
   "fenced": [
     {
       "path": "Science/Build/W8-W13_2026-27/SCI_B_W11A_Rock_Permeability_Explore.html",
       "reason": "no week recorded",
-      "lostBecause": "bool(tokens) is false, so the narrowed limb can never fire"
-    },
-    {
-      "path": "Science/Build/W8-W13_2026-27/SCI_B_W8A_Sugar_Labels_Explore.html",
-      "reason": "no week recorded",
-      "lostBecause": "bool(tokens) is false, so the narrowed limb can never fire"
-    },
-    {
-      "path": "Science/Build/W8-W13_2026-27/SCI_B_W8B_Autumn_Science_Checkpoint_Do.html",
-      "reason": "no week recorded",
-      "lostBecause": "bool(tokens) is false, so the narrowed limb can never fire"
+      "lostBecause": "bool(tokens) is false, so the narrowed limb can never fire",
+      "stillFencedBecause": "its row records no term·week while its title stage claims Aut2·W3; Matt's 2026-09-23 ruling on SCI_G_W16B refuses a claim the row does not bind, whichever limb would prove it"
     }
   ],
   "released": {
@@ -43,6 +34,25 @@
         "reason": "label form Aut2·W5",
         "lostBecause": "the deck writes its binding in label form, which term_codes and weeks_from accept and the narrowed limb does not",
         "heldWeek": "Aut2·W5"
+      }
+    ]
+  },
+  "releasedByPlacement": {
+    "authority": "v17, 1 Jan 2027, the fallback limb named in this file's retireWhen and in the 11 Dec 2026 ruling on the SCI_B_W8B dialog exception.",
+    "limb": "tools/catalogue/build_lesson_order.py science_placement_proof (the ruled placement limb). HUB1 R3 (Matt, 2026-09-23) bound both decks to Aut1·W8 after this fence was written, so their week is recorded now; the deck states the week on its title stage and the term in its lesson-config, never together, which no earlier limb can read.",
+    "redProof": "restamp_evidence_sha256.py --self-test: each deck's own bytes with the week changed, the week removed, the term changed, a second week, a week range, a whole label for another week, a broken declaration, a bare placement record, or a record off its pin is refused by name; unchanged, both hold Aut1·W8 through derive() on moved bytes.",
+    "paths": [
+      {
+        "path": "Science/Build/W8-W13_2026-27/SCI_B_W8A_Sugar_Labels_Explore.html",
+        "reason": "no week recorded",
+        "lostBecause": "bool(tokens) is false, so the narrowed limb can never fire",
+        "heldWeek": "Aut1·W8"
+      },
+      {
+        "path": "Science/Build/W8-W13_2026-27/SCI_B_W8B_Autumn_Science_Checkpoint_Do.html",
+        "reason": "no week recorded",
+        "lostBecause": "bool(tokens) is false, so the narrowed limb can never fire",
+        "heldWeek": "Aut1·W8"
       }
     ]
   },

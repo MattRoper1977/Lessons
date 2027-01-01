@@ -1,7 +1,7 @@
 """Project reviewed timing and version evidence into a read-only hub view.
 No resource rows, recommendations, calendar mappings or source lessons are edited.
 """
-import argparse, hashlib, json, re
+import argparse, hashlib, html as entities, json, re
 from pathlib import Path
 from lxml import html
 ROOT=Path(__file__).resolve().parents[2]
@@ -99,6 +99,48 @@ def science_label_proof(path,rows,record_digest,pinned_digest,text):
  if want is None:return False,'the SCIENCE_WEEK_BINDINGS row carries an unreadable week'
  if labels!=want:return False,'the deck writes %s, its SCIENCE_WEEK_BINDINGS row is %s'%(labels,want)
  return True,','.join(labels)
+# A week number written on its own ("Week 8", "Week 8B", "W8A"), and a term written on its own
+# ("Autumn 1"): the two halves of a binding a deck may state apart. The placement limb reads each.
+BARE_WEEK=re.compile(r'\bW(?:eek)?\s*(\d+)[A-Z]?\b',re.I)
+BARE_RANGE=re.compile(r'\bW(?:eeks?)?\s*\d+[A-Z]?\s*[–\-.]\s*\d',re.I)
+BARE_TERM=re.compile(r'\b(Aut|Spr|Sum)(?:umn|ing|mer)?\s*([12])\b',re.I)
+def term_keys(s):return {a.title()+b for a,b in BARE_TERM.findall(s)}
+PLACEMENT='ruled placement'
+def science_placement_proof(path,rows,record_digest,pinned_digest,evidence,sow,said):
+ """The fallback limb (_sx3/STOP_L_limb_population.md, written by v17, 1 Jan 2027). HUB1 R3 (Matt,
+ 2026-09-23) placed two enrichment-week decks by ruling: the row's own evidence names the ruling and
+ quotes the title stage, and the deck states its week ("Week 8B") and its term ("Autumn 1", the
+ lesson-config sow) in two places, never as one token or label. So no earlier limb can read them.
+ The deck is proved when every half of the binding is still where the record says it is:
+ (1) the row exists, its record is on its pin and it binds exactly ONE term·week; (2) the row carries
+ exactly one 'ruled placement' record, for this deck, with a ruling and a quote; (3) that quote names
+ the row's week and is still on the title stage; (4) every week number on the title stage is the
+ row's, none written as a range; (5) the deck's recorded declaration is its lesson-config sow,
+ unchanged, and names the row's term and no other; (6) the title stage names no other term.
+ Any one failing is a refusal, by name. `said` is deck_statement_text, never a script. Pure, so the
+ re-stamp tool's self-test plants against it."""
+ row=rows.get(path)
+ if row is None:return False,'no SCIENCE_WEEK_BINDINGS row for '+path
+ if not pinned_digest or record_digest!=pinned_digest:return False,'SCIENCE_WEEK_BINDINGS digest differs from its pin'
+ want=science_row_keys(row)
+ if want is None:return False,'the SCIENCE_WEEK_BINDINGS row carries an unreadable week'
+ if len(want)!=1:return False,'the SCIENCE_WEEK_BINDINGS row binds %d weeks, a ruled placement binds one'%len(want)
+ term,week=WEEK_KEY.match(want[0]).groups();week=int(week)
+ placed=[p for p in row.get('evidence') or [] if isinstance(p,dict) and str(p.get('method','')).startswith(PLACEMENT)]
+ if len(placed)!=1:return False,'the row carries %d ruled placement records, this limb reads exactly one'%len(placed)
+ quote=norm(entities.unescape(placed[0].get('quote') or ''))
+ if placed[0].get('source')!=path or not placed[0].get('ruling') or not quote:return False,'the ruled placement record does not name this deck, its ruling and its quote'
+ if {int(n) for n in BARE_WEEK.findall(quote)}!={week}:return False,'the ruled placement quote %r does not name week %d'%(quote,week)
+ if quote not in said:return False,'the ruled placement quote %r is no longer on the title stage'%quote
+ if BARE_RANGE.search(said):return False,'the title stage writes a week range or decimal'
+ stray=sorted({int(n) for n in BARE_WEEK.findall(said)}-{week})
+ if stray:return False,'the title stage names week %s beside its row %s'%(stray,want)
+ declared=[p['quote'] for p in evidence if p.get('method')=='own title slide declaration' and isinstance(p.get('quote'),str)]
+ if len(declared)!=1:return False,'the evidence record holds %d declarations, this limb reads exactly one'%len(declared)
+ if not isinstance(sow,str) or norm(sow)!=norm(declared[0]):return False,'the lesson-config sow is no longer the recorded declaration'
+ if term_keys(declared[0])!={term}:return False,'the recorded declaration names %s, its row is %s'%(sorted(term_keys(declared[0])),want)
+ if term_keys(said)-{term}:return False,'the title stage names term %s beside its row %s'%(sorted(term_keys(said)-{term}),want)
+ return True,want[0]
 def title_claim_conflict(row,claims):
  """The weeks a deck's TITLE STAGE claims that its row does not bind, as a refusal; None when there
  are none. Ruled 2026-09-23 (Matt, on SCI_G_W16B): such a claim refuses the deck whatever limb would
@@ -107,11 +149,12 @@ def title_claim_conflict(row,claims):
  want=science_row_keys(row) or []
  stray=sorted(set(claims)-set(want))
  return ("the deck's title stage states %s, which its row %s does not bind"%(stray,want)) if stray else None
-def science_limbs(path,rows,record_digest,pinned_digest,projected_keys,stated_keys,said):
- """derive()'s Science part, pure: ('row'|'label', key) when a limb proves the deck, else
- (None, {limb: reason}). The row limb first; the label limb only where the evidence projects no
- week at all -- a projection that disagrees with the row is ruled a refusal, and no label rescues
- it. Split out of derive() so the self-test plants against the wiring, not only the judges."""
+def science_limbs(path,rows,record_digest,pinned_digest,projected_keys,stated_keys,said,evidence=(),sow=None):
+ """derive()'s Science part, pure: ('row'|'label'|'placement', key) when a limb proves the deck,
+ else (None, {limb: reason}). The row limb first; the label limb, then the ruled placement limb,
+ only where the evidence projects no week at all -- a projection that disagrees with the row is
+ ruled a refusal, and nothing rescues it. The placement limb is tried only where the deck writes no
+ term-week label: a label that disagrees with the row is a refusal too. Split out of derive() so the self-test plants against the wiring, not only the judges."""
  ok,why=science_row_proof(path,rows,record_digest,pinned_digest,projected_keys,stated_keys)
  if ok:return 'row',why
  # Gated on the projection ITSELF, not on the row limb's reason (review of the PR head: a row with no
@@ -120,7 +163,10 @@ def science_limbs(path,rows,record_digest,pinned_digest,projected_keys,stated_ke
  if sorted(set(projected_keys)):return None,{'row':why,'label':'not tried: the evidence projects a week, so the row decides'}
  ok,lwhy=science_label_proof(path,rows,record_digest,pinned_digest,said)
  if ok:return 'label',lwhy
- return None,{'row':why,'label':lwhy}
+ if stated_keys or week_keys(said):return None,{'row':why,'label':lwhy,'placement':'not tried: the deck states a whole term·week, so the row and label limbs decide'}
+ ok,pwhy=science_placement_proof(path,rows,record_digest,pinned_digest,evidence,sow,said)
+ if ok:return 'placement',pwhy
+ return None,{'row':why,'label':lwhy,'placement':pwhy}
 def explicit_cell_holds(declared,cells,evidence):
  """The explicit-cell deck limb: the deck's own lesson-config names a spine cell, quotes that
  cell's outcome verbatim, and the evidence record cites the same cell."""
@@ -172,7 +218,7 @@ def derive(moved=None):
  science=read('tools/catalogue/SCIENCE_WEEK_BINDINGS.json')
  cells={r['reference']:r for r in read('_sownb/CALENDAR_SPINE.json')['workbookCells']}
  terms=read('assets/catalogue/terms-and-styles.json')['terms']
- entries={}; refreshed=[]; unresolved=[]; strand_proved=[]; row_proved=[]; label_proved=[]; science_refused={}
+ entries={}; refreshed=[]; unresolved=[]; strand_proved=[]; row_proved=[]; label_proved=[]; placement_proved=[]; science_refused={}
  srows,srecord,spin=strand_rows()
  # The Science record, digested from the bytes read above and judged against its own pin.
  brecord=hashlib.sha256(SCIENCE_BINDINGS.read_bytes()).hexdigest();bpin=catalogue_pin(SCIENCE_BINDINGS)
@@ -219,16 +265,17 @@ def derive(moved=None):
      projected=evidence_projection(e.get('evidence',[]),cells,m.get('terms',[]))
      said=deck_statement_text(html.fromstring(page))
      stated=set(week_keys(said))|({cells[declared_ref]['termWeek']} if declared_ref in cells and cells[declared_ref].get('termWeek') else set())
-     limb,result=science_limbs(path,science['entries'],brecord,bpin,projected,stated,said)
+     limb,result=science_limbs(path,science['entries'],brecord,bpin,projected,stated,said,e.get('evidence',[]),config.get('sow'))
      if limb=='row':proved=True;row_proved.append(path)
      elif limb=='label':proved=True;label_proved.append(path)
+     elif limb=='placement':proved=True;placement_proved.append(path)
      else:science_refused[path]=result
     if path in science['entries']:
      # Ruled on W16B: a title-stage week the row does not bind refuses, whichever limb proved it.
      conflict=title_claim_conflict(science['entries'][path],week_keys(deck_statement_text(html.fromstring(page))))
      if conflict:
       proved=False
-      for lst in (row_proved,label_proved):
+      for lst in (row_proved,label_proved,placement_proved):
        if path in lst:lst.remove(path)
       science_refused.setdefault(path,{})['claim']=conflict
     if proved:refreshed.append(path)
@@ -268,10 +315,11 @@ def derive(moved=None):
   assert all(w['term'] in metadata.get(path,{}).get('terms',[]) for w in info['weeks']),path
  out={'schema':1,'basis':'Projection of accepted catalogue, explicit week evidence and registered version donors. Unrecorded weeks and sequences stay unspecified.','supplements':supplements,'entries':entries,'refreshedSourceProofs':refreshed,'strandProofs':strand_proved,'unresolvedTiming':unresolved}
  # Named only when a Science limb fired. A limb fires only on bytes that moved from their recorded
- # digest, which a reviewed re-stamp then closes, so on a re-stamped tree both lists are empty and
+ # digest, which a reviewed re-stamp then closes, so on a re-stamped tree the lists are empty and
  # the served lesson-order.json keeps its bytes (pin_catalogue_contract compares it with derive()).
  if row_proved:out['scienceRowProofs']=row_proved
  if label_proved:out['scienceLabelProofs']=label_proved
+ if placement_proved:out['sciencePlacementProofs']=placement_proved
  # Why each moved Science deck no limb proves was refused, per limb -- so a refusal is HELD by
  # name with the limb that refuses (ruling), not reported as "the narrowed token limb".
  if science_refused:out['scienceRefusals']=science_refused

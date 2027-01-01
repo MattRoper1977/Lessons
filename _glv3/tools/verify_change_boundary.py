@@ -583,6 +583,10 @@ ART_PAGE_RENAME_27_DEC_REVIEW_BASE = '2751e2f4a8915baa58ee3fc6a243bfed64d2268b'
 GROW_ART_AUTUMN_2_WEEK_2_DOWNLOAD_REPAIRS_REVIEW_BASE = '615744d34a9d3470bc9ccc5c95677d931c685548'
 SCIENCE_MOBILE_28_DEC_REVIEW_BASE = '615744d34a9d3470bc9ccc5c95677d931c685548'
 ART_LARGE_PRINT_28_DEC_REVIEW_BASE = '615744d34a9d3470bc9ccc5c95677d931c685548'
+# Body Science Checkpoint buttons 1 Jan (v17, 1 Jan 2027): the TA Brief and Question controls on SCI_B_W8B take the
+# audience of the dialogs they open, as DLG-1 did on 173 pages. The page left _sx3/FENCE.json on the ruled placement
+# limb (tools/catalogue/build_lesson_order.py). The page and its row in SHA256SUMS.txt, nothing else.
+BODY_SCIENCE_CHECKPOINT_BUTTONS_1_JAN_REVIEW_BASE = 'dea77b0c07339c2443ba42af9269f79d805fe11d'
 # BEGIN DECLARED TRANSACTIONS
 # BEGIN S3 OFFLINE EDITION REPLACEMENTS
 CX2_S3_REPLACEMENTS = {'Science/Teaching_Packs/web-slides.html': {'beforeGitBlob': '6596d65c7a9bd5bb1875c5b46bbc331df8652144', 'afterSha256': 'f31f09d03f5d8c417af1745b38309fa537afb8bb4c6a08f387db3349d9e1cba2', 'bytes': 18607}}
@@ -942,6 +946,9 @@ SCIENCE_MOBILE_28_DEC_REPLACEMENTS = {'Science/Build/v3_40min/SCI_B_W3B_Backbone
 # BEGIN ART_LARGE_PRINT_28_DEC REPLACEMENTS
 ART_LARGE_PRINT_28_DEC_REPLACEMENTS = {'Art/Launch/Printable_LAUNCH_Evidence_and_Pupil_Voice_Loop_Pack.html': {'beforeGitBlob': '364807d05798766d22afc35325c56b45f762375c', 'afterSha256': '8c5e1b9dac0baa432df03aae28580c05dc9c7e27f5506523eedc29ff43918bf6', 'bytes': 31804}}
 # END ART_LARGE_PRINT_28_DEC REPLACEMENTS
+# BEGIN BODY_SCIENCE_CHECKPOINT_BUTTONS_1_JAN REPLACEMENTS
+BODY_SCIENCE_CHECKPOINT_BUTTONS_1_JAN_REPLACEMENTS = {'Science/Build/W8-W13_2026-27/SCI_B_W8B_Autumn_Science_Checkpoint_Do.html': {'beforeGitBlob': '38db3f5bae209ff183adc910ccc087697a01425e', 'afterSha256': 'd322ddd9f668ad164c9628756aacc1c3b227c055d984bdd31ff8b6b0ee4357a4', 'bytes': 317468}, 'Science/Build/W8-W13_2026-27/SHA256SUMS.txt': {'beforeGitBlob': 'd6f422c3df8ba99f79bd83ecdbec0131933a9ad0', 'afterSha256': 'ef236048d091540d6da3cb839f9ef178d9228cedc4f8984e4df9dd9990eda3be', 'bytes': 1905}}
+# END BODY_SCIENCE_CHECKPOINT_BUTTONS_1_JAN REPLACEMENTS
 # END DECLARED TRANSACTIONS
 
 # Each transaction is judged on its own: every member present as exactly one
@@ -1333,6 +1340,7 @@ REPLACEMENT_TRANSACTIONS = {
     'GROW Art Autumn 2 week 2 download repairs': (GROW_ART_AUTUMN_2_WEEK_2_DOWNLOAD_REPAIRS_REVIEW_BASE, GROW_ART_AUTUMN_2_WEEK_2_DOWNLOAD_REPAIRS_REPLACEMENTS),
     'Science mobile 28 Dec': (SCIENCE_MOBILE_28_DEC_REVIEW_BASE, SCIENCE_MOBILE_28_DEC_REPLACEMENTS),
     'Art large print 28 Dec': (ART_LARGE_PRINT_28_DEC_REVIEW_BASE, ART_LARGE_PRINT_28_DEC_REPLACEMENTS),
+    'Body Science Checkpoint buttons 1 Jan': (BODY_SCIENCE_CHECKPOINT_BUTTONS_1_JAN_REVIEW_BASE, BODY_SCIENCE_CHECKPOINT_BUTTONS_1_JAN_REPLACEMENTS),
 }
 # RULING um add.5 (24 Oct 2026): the retired member type is admitted only inside a transaction listed here against the
 # lettered ruling that retired it. Today that is um only. Any other transaction that carries a retired member fails
@@ -3194,7 +3202,14 @@ def dlg1_controls(root, owners):
             widened = dict(declared)
             widened[held_page] = {'beforeGitBlob': git_before_entries(root, review_base, [held_page])[held_page][2],
                                   'afterSha256': hashlib.sha256(fixed).hexdigest(), 'bytes': len(fixed)}
-            table = dict(REPLACEMENT_TRANSACTIONS); table[name] = (review_base, widened)
+            # A transaction after DLG-1 may fix the page on its own ruling (SCI_B_W8B, 1 Jan 2027). This proof is about the
+            # one that held it at DLG-1, so the later one stands aside here, and must itself be exactly the fixer's output.
+            fixed_later = [other for other in names[names.index(name) + 1:] if held_page in REPLACEMENT_TRANSACTIONS[other][1]]
+            if fixed_later:
+                check('DLG-1: a held page fixed later on its own ruling carries exactly the reviewed fixer output',
+                      REPLACEMENT_TRANSACTIONS[fixed_later[0]][1][held_page]['afterSha256'] == hashlib.sha256(fixed).hexdigest())
+            table = {other: entry for other, entry in REPLACEMENT_TRANSACTIONS.items() if other not in fixed_later}
+            table[name] = (review_base, widened)
             owners_w = judged_owners(fixture, root, table)
             keeper = owners_w.get(held_page)
             # The transaction that declared it before DLG-1, if any, must keep it and reject the change.
