@@ -250,7 +250,7 @@ function takeOff(n){
 // Runs when a group is picked. The device is read first, as another tab may have changed this pupil.
 function groupPicked(n){
   const picked=$('group-'+n).value;$('group-'+n).dataset.unset=String(picked==='');catchUp();
-  if($('group-'+n).value!==picked){$('profileStatus').textContent=tabNote.trim();tabNote='';return;}
+  if($('group-'+n).value!==picked){dirty();return;}
   if(!picked&&listedGroup(n)&&!emptyCard(n)){if(takeOff(n))saveProfile();else showGroup(n);return;}
   if(picked&&leftDay(profile.pupils[n])){
     if(!confirm('Put Pupil '+n+' back on the class lists in '+picked+'?\n\nTheir old marks and notes come back with them. For a new pupil, press Cancel, then Add pupil.')){showGroup(n);return;}

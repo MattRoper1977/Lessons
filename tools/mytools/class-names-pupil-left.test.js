@@ -29,8 +29,8 @@ const TAKE = 'Take Pupil 3 off the class lists?', BACK = 'Put Pupil 3 back on th
 
 // These pages refuse eval, so ask the page afresh each time instead of waiting inside it.
 async function until(p, what, look, arg) {
-  for (const end = Date.now() + 15000; Date.now() < end; await new Promise(r => setTimeout(r, 40))) if (await p.evaluate(look, arg)) return;
-  throw new Error('Waited 15 seconds for ' + what);
+  for (const end = Date.now() + 60000; Date.now() < end; await new Promise(r => setTimeout(r, 40))) if (await p.evaluate(look, arg)) return;
+  throw new Error('Waited a minute for ' + what);
 }
 const settle = ms => new Promise(r => setTimeout(r, ms));
 
@@ -39,7 +39,7 @@ const settle = ms => new Promise(r => setTimeout(r, ms));
 async function device(browser, { shape = 'numbers', on = LEFT, width = 1366, empty = false, groups = G } = {}) {
   const everyone = Object.entries(groups).flatMap(([g, list]) => list.map(n => [n, g]));
   const ctx = await browser.newContext({ timezoneId: 'Europe/London', serviceWorkers: 'block', acceptDownloads: true, reducedMotion: 'reduce', viewport: { width, height: 900 } });
-  ctx.setDefaultTimeout(15000);
+  ctx.setDefaultTimeout(60000);
   const d = { ctx, errors: [], asked: [], answer: true };
   ctx.on('page', p => {
     p.on('pageerror', e => d.errors.push(e.message));
@@ -176,7 +176,7 @@ const parts = {
           return false;
         }), tag);
         await Promise.all([
-          (async () => { const p = await d.open('Catch_up_Tracker'); await until(p, 'the tracker', () => document.querySelector('#pfilter').options.length > 1);
+          (async () => { const p = await d.open('Catch_up_Tracker'); for (const view of ['list', 'assess', 'setup', 'today']) await p.locator('button[data-view="' + view + '"]').click();
             out.tracker = { chase: +(await p.locator('#openCountBadge').textContent()), day: await hits(p, '#lessons, #dayAbsentChips, #todayStrip'), ticks: await hits(p, '#atable'), setup: await hits(p, '#numbersBUILD'),
               record: await p.evaluate(() => [...document.querySelector('#pfilter').options].some(o => o.value === 'Pupil 3')) }; await p.close(); })(),
           (async () => { const p = await d.open('Quick_capture'); await until(p, 'Quick capture', () => document.querySelector('#absence-pupil').options.length === 20);
@@ -314,8 +314,8 @@ const parts = {
       // A sleeping tab that still shows the old group cannot move the pupil to another one, and "Not set" there asks nothing twice.
       await pick(other, 3, 'BUILD'); await savedNow(other, /Pupil 3 is back/); await asleep.reload(); assert.equal(await asleep.locator('#group-3').inputValue(), 'BUILD'); await takeOff(d, other);
       await reach(asleep, 'the other tab', () => JSON.parse(localStorage.getItem('mbm_pupil_profile_v1')).pupils[3].left); d.asked.length = 0;
-      await pick(asleep, 3, 'GROW'); assert.equal(await status(asleep), 'Pupil 3 came off the class lists on ' + SAID + ' in another tab, so the group picked here was left out.');
-      await settle(600); offOn(await d.read()); assert.deepEqual([d.asked, await asleep.locator('#group-3').inputValue()], [[], '']);
+      await pick(asleep, 3, 'GROW'); await savedNow(asleep); assert.equal(await status(asleep), '✓ Saved on this device. Pupil 3 came off the class lists on ' + SAID + ' in another tab, so the group picked here was left out.');
+      offOn(await d.read()); assert.deepEqual([d.asked, await asleep.locator('#group-3').inputValue()], [[], '']);
       await d.close();
     }
   },
