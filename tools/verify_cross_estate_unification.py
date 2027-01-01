@@ -1714,6 +1714,8 @@ CATALOGUE_PINS = {
         "Art/Build/CREATIVE_ARTS_A2_W07/Public/ART_BUILD_A2_W07_P1_Board.html": "59792fc513fab91c295ecb5efcacffeea432b27bb1827533a49f3f536340774f",
         "Art/Build/CREATIVE_ARTS_A2_W07/Public/ART_BUILD_A2_W07_P1_give_out_cards.html": "73c9f666f78af4131d4b2d63952c4bd5841b1a51544d54b04786c60693612b76",
         "RSE/Launch/Autumn_2_2026-27/RSE_LAUNCH_A2_W06/RSE_LAUNCH_A2_W06_Board.html": "8e50ef5d66e417e62c4521bc496171e63ecae6f2e4f531fb68b4a8450b63a2c3",
+        "RSE/Launch/Spring_2_2026-27/RSE_LAUNCH_S2_W04/RSE_LAUNCH_S2_W04_Board.html": "b286010e254152f015be2688da4e64758859f66feea9caf775e4acd594fc851f",
+        "RSE/Launch/Spring_2_2026-27/RSE_LAUNCH_S2_W04/RSE_LAUNCH_S2_W04_give_out_cards.html": "5ab200b32aa85e6c662c0081a3161da5227062777e68015ef72681534d49d4a5",
         "Science/Build/Autumn_2_2026-27/SCI_BUILD_A2_W05/SCI_BUILD_A2_W05_L1_Board.html": "18bf91f5d6ad7b6a75de4cdf958b982d0862219e20458ccaa773629613bc1925",
         "Science/Build/Autumn_2_2026-27/SCI_BUILD_A2_W05/SCI_BUILD_A2_W05_L1_give_out_cards.html": "9227c7d318bab048457c2bf7753ddf9257b0a64cf7dd382135f71cba43866f08",
         "Science/Build/Autumn_2_2026-27/SCI_BUILD_A2_W06/SCI_BUILD_A2_W06_L2_Board.html": "38bec52db35e18678a2a1b399e9fed45e2e1c0775302c47fd85a9b5478732f01",
@@ -4929,7 +4931,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # 27 Dec 2026. Both references now use Site 55a41fe6, the merge of Site #1085, which holds the page records and forwards for the renamed BUILD alternative Life Skills folder. Computed over the edited caller.
 # 27 Dec 2026. Both references now use Site 7d83c0ba, the merge of Site #1087, which holds the four science lab forwarding pages that keep a mission code. Computed over the edited caller.
 # Site #1086 (66619de5) supplies the reviewed publisher for Lessons #1212 and the five renamed Art pages.
-    "lessons": "5e94cdcea4e582994d37e18c4528ae9ee91fa5f3c52914b92665a17703e570fd",
+    "lessons": "707b356e37daf9e27ce2f168ef83b8f2f5af83e6c97e07c4c8db943be67d497c",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
