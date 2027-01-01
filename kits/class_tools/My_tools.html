@@ -19629,12 +19629,14 @@ function teacher(a,L){
 }
 function guide(group){
  let s='',prev='';
+ // Every rebuilt set also has a hexagon card with a shorter sequence. Staff are told once for each lesson.
+ const hexSaid=new Set(),hex=a=>{const k=a.period+'|'+a.code;if(hexSaid.has(k))return '';hexSaid.add(k);return ' The set also has a '+mark(3).replace('<svg ','<svg width="14" height="14" ').replace('Card marker','Hexagon marker')+' hexagon card with a shorter sequence. Nobody gets it automatically: offer it, at your choice, to a pupil who needs a shorter start.'};
  for(const a of group){
   const L=printable(a),row=a.period+'|'+a.code+'|'+!!L.calm;
   if(row!==prev){
    if(prev)s+='</section>';
    const alone=c2IsNoSecondAdult(a.date||new Date());
-   s+='<section class="guide"><div class="strip">STAFF ONLY · '+esc(a.date?a.date.split('-').reverse().join('/'):'Lesson copy')+' · '+esc(headerLine(a,L))+'</div><h2>'+esc(L.title)+'</h2><p>'+esc(a.cards?'Rebuilt lesson · '+(MBM_S1_BANK[a.code]?.skill||MBM_S1_AGREED_EXTRA[a.code]?.skill||'Use the board')+'. Print its cards with the Rebuilt cards link and give each pupil the card with their marker. The tasks and answers are on the lesson’s own staff sheet in its Drive folder.':L.goal)+'</p><p class="staffFoot"><b>'+esc(c2StaffLabel(alone))+' · </b>'+esc(c2StaffPrompt(alone,byCode(a.code),a.code))+' Keep first attempts. Record actual help and allow a pass.</p>'+earlyStaff(L,group.filter(x=>x.period===a.period&&x.code===a.code));prev=row
+   s+='<section class="guide"><div class="strip">STAFF ONLY · '+esc(a.date?a.date.split('-').reverse().join('/'):'Lesson copy')+' · '+esc(headerLine(a,L))+'</div><h2>'+esc(L.title)+'</h2><p>'+(a.cards?esc('Rebuilt lesson · '+(MBM_S1_BANK[a.code]?.skill||MBM_S1_AGREED_EXTRA[a.code]?.skill||'Use the board')+'. Print its cards with the Rebuilt cards link and give each pupil the card with their marker.')+hex(a)+esc(' The tasks and answers are on the lesson’s own staff sheet in its Drive folder.'):esc(L.goal))+'</p><p class="staffFoot"><b>'+esc(c2StaffLabel(alone))+' · </b>'+esc(c2StaffPrompt(alone,byCode(a.code),a.code))+' Keep first attempts. Record actual help and allow a pass.</p>'+earlyStaff(L,group.filter(x=>x.period===a.period&&x.code===a.code));prev=row
   }
   s+=teacher(a,L)
  }
@@ -20207,6 +20209,9 @@ async function tuesdayCheck(){
  return rows
 }
 return {classSummary,tuesdayCheck,connect:v=>{api=v},available,browse:()=>open(manual(ordered[0])),browseS2:()=>open(manual(orderedS2[0])),slot:(s,only)=>open({iso:dateISO(lessonDate(s.w,s.day)),p:s.p,only}),day:iso=>open({iso,p:0}),
+  // For the opening screen: the day's counts as the review opens with them, and the desk's own test for a rebuilt lesson.
+  dayCount:iso=>{try{const rows=snapshot({iso,p:0}).rows.filter(a=>a.include),onCards=rows.filter(a=>a.cards).length;return {packs:rows.length-onCards,onCards}}catch{return null}},
+  rebuilt:rebuiltCards,
   // For the test suite: the stored finished-early tables, as a lesson gets them when it prints.
   early:{codes:()=>Object.keys(earlyPacked),read:k=>decode(k).then(L=>L.early||null),swap(k,v){if(v===null)delete earlyPacked[k];else earlyPacked[k]=String(v);decoded.delete(k)}}};
 })();
@@ -74963,7 +74968,11 @@ function prepare(p,ctx,iso){
  const a=split(p);head(a,'Print preparation');
  btn(a,'Review and print',()=>mbmNextPrep.open(iso),'hot');
  if(slots.some(mbmPupilPrint.available))btn(a,'Print pupil packs',()=>mbmPupilPrint.day(iso));
- text(p,activeRows.length+' pack entries · '+fresh.length+' to review · '+plan.skipped+' skipped. Confirm printing in the preview.');
+ // Spring: the two counts are the print desk's own, so this line and the review agree. A rebuilt lesson prints no pack.
+ const desk=slots.some(mbmPupilPrint.available)?mbmPupilPrint.dayCount(iso):null;
+ if(!desk)text(p,activeRows.length+' pack entries · '+fresh.length+' to review · '+plan.skipped+' skipped. Confirm printing in the preview.');
+ else if(!desk.packs&&desk.onCards)text(p,'No pupil packs · '+desk.onCards+' on rebuilt cards.');
+ else text(p,desk.packs+' pack entries'+(desk.onCards?' · '+desk.onCards+' on rebuilt cards':'')+' · '+fresh.filter(x=>!mbmPupilPrint.rebuilt(x.code)).length+' to review · '+plan.skipped+' skipped. Confirm printing in the preview.');
  const checks=[];
  for(const s of slots){
    const arr=mbmLessonStart(s)?.rows||[];
