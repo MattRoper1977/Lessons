@@ -254,8 +254,8 @@ CATALOGUE_PINS = {
         "tools/sw2/check_tokens_inert.cjs": "fa152e7e5ef0a65f754e46fc0bf6b54e6ee6dac7f8f737b7cd49b35038161a17",
         # RECONCILE 2026-11-24 (ruling thread 24 Nov): lesson-order.json rebuilt by tools/catalogue/build_lesson_order.py; five
         # stale sourceSha256 values left by b072c487 (#854) now equal their pages. Digest taken from the rebuilt file, never typed.
-        "assets/catalogue/lesson-order.json": "69fd23b8116fd676fe78e2c064637a0385f69db349ce5623857ddcc98aac6ec9",
-        "tools/catalogue/build_lesson_order.py": "67358d5f5852f2085e3fda5baaa53328ddb176fe0bc7545b161172b79049ed14",
+        "assets/catalogue/lesson-order.json": "2e7514bdec45d54060581e6843e13c5e3b709eb10843bbdfd457c3ad236079b3",
+        "tools/catalogue/build_lesson_order.py": "eb36963a4195463457e6a3cc9d1b056c4c2b23b906c0193f060e230acf838e3a",
         "tools/ux2/hub_gates.mjs": "d24a3551338a24073630792520e3ed1487d823c6394059268e23d48525b0d57c",
         "index.html": "0e33b9783334c733202fce0f5b8c75b05d388614566c6da068e878ac157a65c5",
         "Science/index.html": "37a3791bf7a8c208e8f9023e39c22cff34a8d6df91e5ef6c349f0a5f27fe990d",
@@ -294,7 +294,7 @@ CATALOGUE_PINS = {
         "tools/catalogue/hub_sections.py": "3b201e96e05a124d47c6b5b1063c0df25d2b5c5cf4505aad7494663c7e92a90e",
         "assets/catalogue/shelf-base.css": "15d7b64ad06b9b27c5f03e91da30ba35c4ca01c1b12b1208b06bfefe5e6ff4e0",
         "assets/catalogue/humanities-hub-bindings.json": "07670c69e75e0f1352c90d26c9548cee670f4244e10e23ccf120834005afdfcd",
-        "tools/catalogue/restamp_evidence_sha256.py": "bfa35a1f979746d471d5af08152e20017bb20a1655490340c74ff6209652827a",
+        "tools/catalogue/restamp_evidence_sha256.py": "63737e9b407845195b3063c43659a604c295614e52dc0fcfdbfa8cc2b8efad0a",
         "Science/Build/START_HERE.html": "acac26140f5aeef22292e6ce3831fa61aaf5e62432cc3998b340918c8bfaee7f",
         "Science/Grow/START_HERE.html": "d2bec305dec3212215c6f599cad3925c571f9a34ca6e85268893c8ed142170dd",
         "Science/Launch/START_HERE.html": "10b46e7cf26e3aa4b7f1fb4758a039bcbec7000bc2ec8d30dfe3ce0e0b966353",
@@ -313,7 +313,7 @@ CATALOGUE_PINS = {
         ".github/workflows/watch-main.yml": "481408175fbc55f42f9d753212bda46fe55b211fe0471ee73af1a977d77e3aaa",
         ".github/workflows/v6fin-w7-r1-r7.yml": "e7c3ff84c2f72d9e24797e318827b78a582f0d5b2b64399bb0a44502482bcff2",
         "tools/verify_v6fin_w7_r1_r7.py": "28ccdbbea0accee8a00b9415ae3fa5cfeb99b3a1fa9d6d61336a281f4042e6ab",
-        "_sx3/FENCE.json": "03541f944d0ea861a32c476034553b4ce3d43acf89edc5264f3808b4079e9c5a",
+        "_sx3/FENCE.json": "74968424f5140f92633a7185e2e2e5f95f5335fe2e4edd57705adae3e95f696b",
         "_sci/HELD.md": "2443f349c9cf1784e1e91ed1e93851e04cd50795403a5c1310c07946aeedd07e",
         "_sx3/RELEASE_LEDGER.md": "7660093eb5e1466af2b4edbbb8766994b5f25ec98e9b582798c34117609f6188",
         "_sci/WEEK_TOKEN_DISAGREEMENTS.md": "2ece32469fe9212d22dad5cfe7741b7f6cd06bba5429cbe74cb52185161c2858",
@@ -361,7 +361,7 @@ CATALOGUE_PINS = {
         "Science/Grow/W8-W13_2026-27/SCI_G_W9_Turn_Earth_explain_the_sky_Classic.html": "178c695fe2dc166a80abfd26e41174e28ecfa39d4700db0870d7ee27bbffd6e8",
         "Science/Build/W8-W13_2026-27/SCI_B_W12_Give_a_rock_a_job_Classic.html": "509f38056bd09e903c70b0426ac55ab7ff73f7da10261a97eec11d49d7b27d1c",
         ".github/workflows/glv3-verify.yml": "fb7b79a8e5e0eb8b0834e7a6b0d3a11f332d7f85f1d1185e866c488947fe42a9",
-        "_glv3/tools/verify_change_boundary.py": "ecedf2b35d7ff3cea8d6e3aec5630efe4acdca400b0dd1a2b299805f3856b68d",
+        "_glv3/tools/verify_change_boundary.py": "a560611de186f0c65e8362dd797f5a5fb2a17167723d54b5974140dfb8bf6779",
         "_glv3/tools/browser_verify.mjs": "737ad30f297e061407161743f017614179cc6c56f1c9a3904bbe7c98df38c888",
         "_glv3/tools/chip_gate.mjs": "6e5d07c0c4a4855442c09c4c6ae259acfbbe123c8bbb9e643eb21c980c562a67",
         "_glv3/tools/catalogue_membership.mjs": "4d7ab03e23ee0d3c3fc934f4f0a901afc61169754db099f4f5c24dd9cce058ec",
@@ -375,7 +375,7 @@ CATALOGUE_PINS = {
         "tools/humanities_resources/resource.js": "ad40afed95490bfcce92dc062da46e1b27bcb96bdc80e37eabdfe02bf6ffc446",
         "tools/humanities_resources/RETIRED.json": "395c4f6151b8c471e6bac8cebab062d69a0c14dc00dac3179a3e763d684f603c",
         "tools/humanities_resources/check_print_content.py": "a0b4f78bfb8198485e1197403ad863b6f5718127802a3f16880885c79d5d3497",
-        "tools/catalogue/TERM_AND_STYLE_EVIDENCE.json": "a9f5d798246da0f2907eb005fb505d0342168d11e5f7038e0de18e2e98fd4f3e",
+        "tools/catalogue/TERM_AND_STYLE_EVIDENCE.json": "16ce7095bd9fe1fabf1f9f16b8c4e3e35236008460a079193aea55d95a4a75a6",
         "tools/catalogue/TERM_REVIEW.json": "183145c016b8b6ee72c4b5a5cfb981de7614e9fb36de5fd293a65861efb6a16f",
         "tools/catalogue/SCIENCE_WEEK_BINDINGS.json": "9fa98ad78b0bd3c3f3ee15f88a7b2fd40eea810e6c9fb65ee93b3c5192888071",
         "primary/year5/science/autumn/forces/Lesson8_ExploreGravity.html": "20047720bf1d309055abdf232d341b6fd99b833631efa0bcbfb3dabed9671196",
@@ -456,7 +456,7 @@ CATALOGUE_PINS = {
         "_sownb/vb/tools/classic_v2_contract_selftest.py": "1a571a20066abf020bbbba9ec7a6b99a28c627f04cc3165687ac87eae91c979c",
         "_sownb/vb/tools/reshell_classic_v2_contract.py": "ebf77751927f961453f73607e700378729865e44342642cf80817c2a703856c1",
         "Humanities/BUILD_W14-W20_2026-27/BUILD_HUM_W16_Then_And_Now_And_What_Is_Fair.html": "8513df51ec2501cbfe57d63892347c235cf101cfb6fe63eebf868079470b7dd5",
-        "tools/hum/admit_transaction.py": "98f33240a4f79e6fa7b55897f8c62687514071a44844cfe3df3a5401d0bd61ef",
+        "tools/hum/admit_transaction.py": "5170d7c9315f8193dce7ba20bc1af34d06056b6440ac3596fbbf3a66c09e6325",
         "Humanities/BUILD_W27-W39_2026-27/BUILD/Summer_1/W01/BUILD_SU1_W01_Knowledge_Organiser.html": "556d3d5d29e29c0f25f27d0892bb17c67ba9647e77551486586a0473a40d01d0",
         "Humanities/BUILD_W27-W39_2026-27/BUILD/Summer_1/W01/BUILD_SU1_W01_Lesson.html": "f9bdec1a3d49c8fb542f7b02cfa104141e2be8fb1f20bc33c8f6d55a155c4b61",
         "Humanities/BUILD_W27-W39_2026-27/BUILD/Summer_1/W01/BUILD_SU1_W01_Pupil_Resources.html": "a17b507c6283060aebd135e10bf7ccc5e2b22cb2a3b152ba4b127dcb9a9cf94c",
@@ -722,7 +722,7 @@ CATALOGUE_PINS = {
         "Science/Launch/Autumn2_W7_2026-27/SHA256SUMS.txt": "c03b36ddb50b9d4e626a13c67c33f7d399f6f8d9e94a94133b1efcb42af9bdd2",
         "Science/Launch/W14-W15_2026-27/SHA256SUMS.txt": "0bb93ca935491473b9df0d0f5605f3ea67057c6a00eb78c4925e154b71c8d5eb",
         "Science/Launch/W8-W13_2026-27/SHA256SUMS.txt": "e8c3db8150760d44c9dbac0472200ac8b4043771db89c92dd5665a0232a5c1e1",
-        "tools/catalogue/SCIENCE_CHASSIS_CENSUS.json": "8d67c2bbb4696f799168f6e955de77d67125d5f6419583358c44fa8ee616bc70",
+        "tools/catalogue/SCIENCE_CHASSIS_CENSUS.json": "37f21583eb78e11db28ebccd0dae05cb2968de0d4f4effffe27d466fc50f4185",
         "tools/rx3_recommended.py": "5f3d591ecc376f43ed82b4f759155df5fdc85ba315bd9e60c11439cf92c564d7",
         "tools/catalogue/check_title_slide.py": "49815bce6b54d97aed864e403d10bd49d19d886bf5a39cbe7583375ee47ab77e",
         "tools/catalogue/title_slide.py": "3e4e7e8dfa590f3e0a8e24f49939edd9be2d59e4f955aea0935caa003f104788",
@@ -1451,7 +1451,7 @@ CATALOGUE_PINS = {
         "Science/Launch/SCI_L_W4_L1_Diffusion.html": "563e0bddc7049afb1dfc7245b1810da5094c19bca8027a08bbaf4c26d5a0dc54",
         "Science/Teaching_Packs/LAUNCH/SHA256SUMS.txt": "07622ac070a271f744063db2591f01b187c1dcb65d5dde99e7d32996efe25f3c",
         "Science/Teaching_Packs/BUILD/SHA256SUMS.txt": "4bdbeb6751612a51cdab69a4ef00a5144ff9342f8dac634b5979d4cac5835c00",
-        "Science/Build/W8-W13_2026-27/SCI_B_W8B_Autumn_Science_Checkpoint_Do.html": "7b27a0d82cd7df671c6a3b52b46d5d620ed678c332cdc58d1c649c3b29dacbac",
+        "Science/Build/W8-W13_2026-27/SCI_B_W8B_Autumn_Science_Checkpoint_Do.html": "d322ddd9f668ad164c9628756aacc1c3b227c055d984bdd31ff8b6b0ee4357a4",
         "Science/Grow/W8-W13_2026-27/SCI_G_W8A_Day_And_Night_Explore.html": "a5c6fb99587b2d9d715b116cfe7b0c706abe186bd386cc23b72f4fb2b5984493",
         "Science/Grow/W8-W13_2026-27/SCI_G_W8B_Day_And_Night_Do.html": "32c49a121b8d9ed7f2af13c038117bdf4fbb0e9f23232f91a0015040843d6a00",
         "Science/Launch/W8-W13_2026-27/SCI_L_W8L1_Enzyme_Action_Introduce.html": "125bd365d7c46d62b3867ef226c3197e715d6d6834895ca1e228e5219d1dfa0c",
@@ -1477,7 +1477,7 @@ CATALOGUE_PINS = {
         "Science/Grow/Autumn2_W7_2026-27/SHA256SUMS.txt": "e88397a60cd35bee4ca9a41928a0aa6e5629afc6aad121be314fed6b32112c88",
         "Science/Grow/Autumn2_W7_2026-27/SCI_G_A2_W7B_Autumn_Science_Evidence_Do.html": "be8dc50b6ba351a0b328e3bbbb5e47408f2aa3b0392bd87142518e7201275c65",
         "Science/Grow/Autumn2_W7_2026-27/SCI_G_A2_W7A_Autumn_Science_Review_Explore.html": "974b6f7db366c69ac14ec19fb76d1273cc8f940da58fb60d4577547055504e28",
-        "Science/Build/W8-W13_2026-27/SHA256SUMS.txt": "28c48fd2644c70cee9e36b95981c25b08f9bd5693c9f43a7f73138f113aecf04",
+        "Science/Build/W8-W13_2026-27/SHA256SUMS.txt": "ef236048d091540d6da3cb839f9ef178d9228cedc4f8984e4df9dd9990eda3be",
         "data/chassis-census.json": "72b7ba8901cad7faaee9fabd7b1de99953bc1eef03ad78c2a8001b9e8328fb71",
         "tools/downloads/definitions/launch-science-aut1-main.json": "b42288f072512eaa9e0e954a6927d1247640dfbf6daac31fcfec4b80b59cb0c6",
         "tools/launch_resources/lesson_acceptance.py": "bbebaeb821f32c04eb1b2e01e819795ffa97cd851f33d7c22fec0b0505a9fe21",
@@ -4927,7 +4927,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # 27 Dec 2026. Both references now use Site 55a41fe6, the merge of Site #1085, which holds the page records and forwards for the renamed BUILD alternative Life Skills folder. Computed over the edited caller.
 # 27 Dec 2026. Both references now use Site 7d83c0ba, the merge of Site #1087, which holds the four science lab forwarding pages that keep a mission code. Computed over the edited caller.
 # Site #1086 (66619de5) supplies the reviewed publisher for Lessons #1212 and the five renamed Art pages.
-    "lessons": "c7ab64cdf60a13fd1c9d5bbd7092a441da602b43a866160a96b102d41e28176a",
+    "lessons": "f471bf8b4d05534d3dddaffcb0da21c4d82409bda0ad04811021e702d7e48626",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
@@ -5431,9 +5431,9 @@ M1_RENAME_EXACT_SHA256 = {
     "tools/hum/arrival_week_exceptions.json": "ad0e1a8fea71ecccfb3707cefa423af4d027c02cd0602a4c4f6d67339aad3e87",
     "tools/hum/check_arrival_surfaces.py": "3aa54c8ab3946d2c078eca0073bb9a9369325d5f968e2e7e347e23b1e1431c34",
     "tools/hum/check_carrier_pure.py": "ca86a43031c4bfec0e559759d020ec5ef9029b56b16310cbe0fe57d381500ba6",
-    "tools/hum/check_dialog_audience.cjs": "1a5eeb7f3ba5612bcaaecb8ed66c848917344185285fdab5df51889e83cbee52",
+    "tools/hum/check_dialog_audience.cjs": "94099aff4a6590279b3919c02156f4175112c7ff677d8c516b37fffffb65e099",
     "tools/hum/check_lesson_floor.cjs": "76bbb898e50f26e24c0f1a7a67c1246eeb114454745a9e834bd8d681352e9d87",
-    "tools/hum/dialog_audience_exceptions.json": "65189ba6d94051d6a5fe098baac154dee4f7f6b0888cf7e3b3aa5cf80b3e2440",
+    "tools/hum/dialog_audience_exceptions.json": "d51007d103417698b8f2871bd8cb51df84b26f1d5e9f3bbcc3fa970bdca0c89a",
     "tools/hum/fix_dialog_audience.py": "ebe88f05eb8cc8ee4ff7214e720e33ac1c4f2bdfcdc1d8f05876b7a868222f36",
     "tools/hum/lesson_floor_known_red.json": "2a3795e23fbd1d77bcd313ef2b60555ac1a716328ecc269625faf387ac12014f",
     "tools/humanities_resources/STATIC_CHECK_RESULTS.json": "2685e713d6ce5d5367a26ea03ad9c9210c071ca9863859ee3a96dab838480d1e",
@@ -6333,8 +6333,10 @@ def self_test(root: Path, kind: str, canonical: Path) -> None:
                 fenced = json.loads(fence_file.read_text("utf-8"))["fenced"]
                 admitted = m1_transaction_after(root)
                 # The red control uses a fenced deck the M1 transaction does not admit at its current bytes (wb-2).
-                one = next(row["path"] for row in fenced if row["path"] not in admitted)
-                if not fence_errors(root, {one}, "lessons"):
+                # Since 1 Jan 2027 the one deck still fenced is admitted at its M1 bytes, so the red control for it is the
+                # one-byte change in the loop below. It may not be skipped: every fenced deck is in one control or the other.
+                one = next((row["path"] for row in fenced if row["path"] not in admitted), fenced[0]["path"])
+                if one not in admitted and not fence_errors(root, {one}, "lessons"):
                     raise RuntimeError("the fence let a fenced deck through: " + one)
                 if fence_errors(root, {"Science/Build/does-not-exist.html"}, "lessons"):
                     raise RuntimeError("the fence objected to an unfenced path")
