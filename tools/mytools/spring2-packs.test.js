@@ -18,7 +18,8 @@ async function run(browser, width) {
   localStorage.setItem('mbm_term_config_v1',JSON.stringify({termCode:'S2',w1Monday:'2027-02-22',weeksCount:5,skipW1Mon:false}));
   localStorage.setItem('mbm_catchup_tracker_v1',JSON.stringify({pupils:{BUILD:['Pupil 1','Pupil 4','Pupil 7'],GROW:['Pupil 3','Pupil 5'],LAUNCH:['Pupil 2','Pupil 6']},marks:{},links:{}}));
   localStorage.setItem('mbm_pupil_profile_v1',JSON.stringify({pupils:{1:{group:'BUILD',tier:'Supported',note:'PrivateTestOnly',adapt:['Large print','Word bank']},4:{group:'BUILD',tier:'Independent'},7:{group:'BUILD',tier:'Aspire'}}}));
-  localStorage.setItem('mbm_exit_tally_v1',JSON.stringify({'1|Monday|3|4':{state:'absent',termCode:'S2'}}));
+  // The mark has its own id from the start. Without one, the page gives it one when it files its safety copy, a second or more after opening.
+  localStorage.setItem('mbm_exit_tally_v1',JSON.stringify({'1|Monday|3|4':{state:'absent',termCode:'S2',uid:'tly-made-up-1'}}));
  });
  await p.goto(home);
  const original=await p.evaluate(()=>[KEYS.profile,KEYS.tally,KEYS.subjectSettings].map(k=>localStorage.getItem(k)));
