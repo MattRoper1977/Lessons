@@ -1350,8 +1350,10 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
     var plan = lookup(sharedMap && sharedMap.slotCodes);
     var queue = sharedMap && sharedMap.teachingCodes;
     var teaching = lookup(queue);
-    if (teaching === '') return null; // No lesson on a closed or off-timetable slot.
-    slot.plannedCode = /^[A-Z_]+_S1_W\d{2}(?:_[LP]\d+)?$/.test(plan) ? plan : '';
+    var why = lookup(sharedMap && sharedMap.notes); // a paper has no lesson of its own, and says so in the words My tools uses
+    if (typeof why === 'string' && why && (queue ? teaching === '' : !plan)) slot.note = why.slice(0, 80);
+    if (teaching === '' && !slot.note) return null; // No lesson on a closed or off-timetable slot.
+    slot.plannedCode = !slot.note && /^[A-Z_]+_S1_W\d{2}(?:_[LP]\d+)?$/.test(plan) ? plan : '';
     slot.preview = !queue && !!slot.plannedCode;
     slot.code = slot.preview ? slot.plannedCode : (/^[A-Z_]+_(?:S1|A2|S2)_W\d{2}(?:[_ ][LP]\d+)?$/.test(teaching) ? teaching : '');
     var date = new Date(Date.UTC(cfg.y, cfg.m - 1, cfg.d + (w - 1) * 7 + DAYS.indexOf(day)));
@@ -1394,7 +1396,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
       for (var i = 0; i < daySlots.length; i++) candidates.push(daySlots[i]);
     }
     var current = candidates.find(function(s){ return now >= s.start && now < s.end; });
-    var upcoming = candidates.filter(function(s){ return s.start > now; });
+    var upcoming = candidates.filter(function(s){ return s.start > now && !s.note; });
     var chosen = current || upcoming[0] || null;
     if (!chosen){
       var fallbackW = Math.min(cfg.weeksCount || 7, Math.max(1, schoolWeek(now, cfg) || 1));
@@ -1710,7 +1712,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
           }
           var opt = document.createElement('option');
           opt.value = String(idx);
-          var label = slotObj.plannedCode || slotObj.code || 'Open My Tools';
+          var label = slotObj.note || slotObj.plannedCode || slotObj.code || 'Open My Tools';
           if (slotObj.plannedCode && slotObj.code && slotObj.code !== slotObj.plannedCode) label += ' · Teaching ' + slotObj.code;
           opt.textContent = 'W' + w + ' ' + day.slice(0, 3) + ' P' + row[0] + ' · ' + label + ' (' + slotObj.subject + ')';
           sel.appendChild(opt);
@@ -1812,7 +1814,10 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
     var prefix = isLiveMatch ? liveInfo.stateLabel : ('W' + slot.w);
     var primary = prefix + ' · ' + slot.day.slice(0, 3) + ' P' + slot.p + ' · ';
     var detail = '';
-    if (slot.plannedCode !== undefined){
+    if (slot.note){
+      primary += slot.note;
+      detail = 'Nothing to prepare for this period · ';
+    } else if (slot.plannedCode !== undefined){
       primary += 'Curriculum slot · ' + (slot.plannedCode || 'Open My Tools');
       if (!slot.code) detail = 'Open My Tools to refresh the Spring 1 timetable. ';
       else if (slot.preview) detail = 'Curriculum preview · Open My Tools to check the teaching queue. ';
@@ -2361,7 +2366,7 @@ button:focus-visible,.btn:focus-visible{position:relative;z-index:1}
         $('slipAdaptBar').textContent = '';
       }
     }
-    $('slipMetaText').textContent = slot.code + ' · ' + timeAvail;
+    $('slipMetaText').textContent = (slot.code || slot.note || '') + ' · ' + timeAvail;
     $('slipTitle').textContent = data.title;
 
     var ol = $('slipSteps');

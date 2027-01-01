@@ -8,15 +8,15 @@
 (() => {
   const approved = {
   "Award_tracker.html": "799d16bb92c02c11a9c8fa25b3d550ab121e3d50df43019867084b0372d9481b",
-  "Catch_up_Tracker.html": "9d327a9e710dc5a1746f013544b8593fd519fa6bacf4a5f5e11e68bc2bcab981",
+  "Catch_up_Tracker.html": "ce878eb9c84afa0b944f591f2454bb3b4b15bfeb5e74eb6d25b0fce17e4b162b",
   "Class_names.html": "cf15f76d6b6d02d938dc7f896d85021587a25f03ea4f8479ba38a112ac58f2c4",
   "Class_record.html": "b0aa19dea23eaa71ea55899fb22c0c73b931d07e8bc4ca46d2bec36a96908e0d",
   "Coverage_map.html": "5dc75deba24237cc6f931ae9aa0c838bc53de750ac9c73919b219bc59914da06",
   "Missed_last_week.html": "addf9477509bb35cbccf220d68f4ebec0418594bd7147d8b34fcddcb19086211",
   "Practical_log.html": "c0158a029acdf23497d6ef77dae7e7339cb2c62c4295948cbf52d797cd18318b",
   "Pupil_overview.html": "43a323899ff3790f3455c5a084d0087420e4665dbeef94dbc070291bcc287563",
-  "Quick_capture.html": "9745e8555a41287254fbc05e9d08f6667876d623dc5e0d2fec738219c73266a3",
-  "Requests.html": "8176a8e30ccf6f78fdfe54331b546877177691a221a19503044d9c5208bec180",
+  "Quick_capture.html": "21fda37b730c73e971958302cdadc5ae8b1422817f9482d329965ccb3dad6039",
+  "Requests.html": "8e63c2309af47df9c1805903c9bf0f779cbdefe94a29c2256babe0df589bc6a2",
   "Retrieval_builder.html": "56a22a7d0a6b285091c62e5419cb123f96fa7714dcc56961a62121d5f921c592"
 };
   const url = self.registration.scope;

@@ -79,6 +79,9 @@ async function run(browser) {
   // included, must match the desk.
   assert.deepEqual(days.flatMap(d => d.slots.filter(s => /_S2_W\d{2}/.test(s.code)).map(s => 'W' + d.w + ' ' + d.day + ' P' + s.p + ' ' + s.code)),
     ['W4 Thursday P4 RSE_LAUNCH_S2_W02', 'W5 Thursday P4 RSE_LAUNCH_S2_W04']);
+  // The two entry level science papers are set by date (february-set-periods.test.js). They are the only periods with no lesson.
+  assert.deepEqual(days.flatMap(d => d.slots.filter(s => !s.code).map(s => 'W' + d.w + ' ' + d.day + ' P' + s.p + ' ' + s.path)),
+    ['W5 Tuesday P4 GROW', 'W5 Wednesday P4 BUILD']);
 
   const studio = await open('Requests');
   const coverage = await open('Coverage_map');
@@ -130,6 +133,12 @@ async function run(browser) {
       const { code, p, subject, n } = slot;
       const plan = map.slotCodes[[w, slot.path, subject, n].join('|')];
       const label = options[index++];
+      if (!code) {
+        const words = map.notes[[w, slot.path, subject, n].join('|')], card = cards[slots.indexOf(slot)];
+        assert(words && label.startsWith('W' + w + ' ' + day.slice(0,3) + ' P' + p + ' · ' + words), 'Words for a paper, not a code');
+        assert(!card.code && !card.link, 'Nobody to mark and nothing to catch up for a paper');
+        continue;
+      }
       assert(label.startsWith('W' + w + ' ' + day.slice(0,3) + ' P' + p + ' · ' + plan));
       const card = cards[slots.indexOf(slot)];
       assert.equal(card.code, code);

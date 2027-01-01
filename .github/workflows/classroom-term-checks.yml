@@ -65,6 +65,9 @@ jobs:
       - name: Check the opening screen print count matches the print desk and the staff sheet names the hexagon card
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node tools/mytools/print-count-and-hexagon.test.js
+      - name: Check the two papers and two core practicals in February keep their dates and no lesson is lost
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node tools/mytools/february-set-periods.test.js
       - name: Protect phone records across term changes
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node tools/mytools/sync-terms.test.js

@@ -786,6 +786,14 @@ function mbmSpringCode(map,w,path,subj,lesson) {
   const code = table[key];
   return typeof code === 'string' && /^[A-Z][A-Z0-9_]*_(?:A2|S1|S2)_W\d{2}(?:[ _][LP][1-6])?$/.test(code) ? code : '';
 }
+// A period with no lesson of its own, such as a paper, says why in the words My tools uses.
+function mbmSpringNote(map,w,path,subj,lesson) {
+  const notes = map?.notes;
+  if (!notes || typeof notes !== 'object') return '';
+  const all = [w,'ALL',subj,lesson].join('|');
+  const text = notes[Object.hasOwn(notes,all) ? all : [w,path,subj,lesson].join('|')];
+  return typeof text === 'string' ? text.slice(0,80) : '';
+}
 function mbmLessonUrl(value) {
   if (typeof value !== 'string' || !value.trim()) return '';
   try {
@@ -1318,10 +1326,11 @@ function renderToday(){
   const scheduled=TT[d].filter(l=>!spring||mbmSpringCode(trackerMap,w,l[1],l[2],LN[d+'|'+l[0]]));
  try{sessionStorage.setItem(KEY+"_view",JSON.stringify({w:w,d:d,termStart:trackerTerm.w1Monday,viewDay:trackerViewDay}));}catch(e){}
  if(trackerTerm.skipW1Mon&&w==="1"&&d==="Monday"){absBox.hidden=true;box.appendChild(el("p",{"class":"panel"},"Training day: no lessons."));return;}
-  if(!scheduled.length){notice('No lessons scheduled. Check the timetable in My Tools.');return;}
+  const words=l=>spring&&!scheduled.includes(l)?mbmSpringNote(trackerMap,w,l[1],l[2],LN[d+'|'+l[0]]):'',shown=TT[d].filter(l=>scheduled.includes(l)||words(l));
+  if(!shown.length){notice('No lessons scheduled. Check the timetable in My Tools.');return;}
  var ctx=scienceContext(),totalPupils=pupilsFor("ALL").length;
  if(!totalPupils){absBox.hidden=true;var p=el("p",{"class":"panel"},"Add your pupils first in ");var b=el("button",{},"Set up");b.onclick=function(){show("setup");};p.appendChild(b);box.appendChild(p);return;}
- absBox.hidden=preview;
+ absBox.hidden=preview||!scheduled.length;
 
  // Build 1-tap "Absent all day" chips
  var allP=preview?[]:pathView?pupilsFor(pathView):pupilsFor("ALL"),dayMissCount=0;
@@ -1355,9 +1364,14 @@ function renderToday(){
  });
  $("daySummaryText").textContent=dayMissCount?dayMissCount+" marked absent all day":"Tap a pupil to mark all their lessons today";
 
- scheduled.forEach(function(l){
+ shown.forEach(function(l){
   var per=l[0],path=l[1],subj=l[2],les=path==="ALL"?1:LN[d+"|"+per],lk=lkey(w,path,subj,les);
   if(pathView&&path!=="ALL"&&path!==pathView)return;
+  if(words(l)){ // a paper: nobody to mark, nobody to chase
+   var quiet=el("article",{"class":"lesson "+path,"aria-labelledby":"h"+per,"data-no-lesson":"1"}),qh=el("h2",{id:"h"+per}),qd=el("div",{"class":"lesson-head"});
+   qh.appendChild(el("span",{"class":"tag "+path},path==="ALL"?"ALL GROUPS":path));qh.appendChild(document.createTextNode("P"+per+" · "+subj));
+   qd.appendChild(qh);quiet.appendChild(qd);quiet.appendChild(el("p",{},words(l)+". Nobody to mark or chase for this period."));box.appendChild(quiet);return;
+  }
   var card=el("article",{"class":"lesson "+path,"aria-labelledby":"h"+per}),head=el("div",{"class":"lesson-head"}),h=el("h2",{id:"h"+per});
   h.appendChild(el("span",{"class":"tag "+path},path==="ALL"?"ALL GROUPS":path));
   var lCode=lessonCodeFor({w:w,path:path==="ALL"?"GROW":path,subj:subj,lesson:les});h.appendChild(document.createTextNode("P"+per+" · "+subj+(path==="ALL"?(spring?"":" (double)"):" · Lesson "+les)));if(lCode)h.appendChild(el("span",{"class":"tag","data-lesson-code":lCode,"style":"margin-left:6px;font-family:monospace;font-size:12px"},lCode));
