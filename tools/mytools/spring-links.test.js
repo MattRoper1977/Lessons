@@ -119,7 +119,7 @@ const DRIVE = /^https:\/\/drive\.google\.com\/drive\/folders\/[\w-]{20,}$/;
     // The print desk prints no pupil pack for these three: their rebuilt cards carry the tasks. The staff sheet still has
     // a row for each pupil, with their level, the marker of the card to hand them, the skill and a question to ask.
     await p.evaluate(d => { window.print = () => {}; mbmPupilPrint.day(d); }, when.slice(0, 10));
-    await p.clock.runFor(3000); await p.waitForFunction(() => { const d = document.querySelector('#mbmSpringPackDialog iframe'); return d && d.contentDocument && d.contentDocument.querySelector('#rows section.card'); }, null, { timeout: 15000 }).catch(() => {});
+    await p.clock.runFor(3000); await p.frameLocator('#mbmSpringPackDialog iframe').locator('#rows section.card').first().waitFor({ state: 'attached', timeout: 15000 });
     const rseDesk = await p.evaluate(() => {
       const d = document.querySelector('#mbmSpringPackDialog iframe'), doc = d && d.contentDocument; if (!doc || !doc.querySelector('#summary')) return null;
       const q = s => doc.querySelector(s); doc.defaultView.print = () => {};
@@ -174,7 +174,7 @@ const DRIVE = /^https:\/\/drive\.google\.com\/drive\/folders\/[\w-]{20,}$/;
   // The print desk holds packs made from a carried lesson's old page. Those no longer match its rebuilt board, so none print.
   // The desk says where the cards are, and the staff sheet keeps each pupil's level, support and question for that lesson.
   await p.evaluate(() => { window.print = () => {}; mbmPupilPrint.day('2027-01-05'); });
-  await p.clock.runFor(3000); await p.waitForFunction(() => { const d = document.querySelector('#mbmSpringPackDialog iframe'); return d && d.contentDocument && d.contentDocument.querySelector('#rows section.card'); }, null, { timeout: 15000 }).catch(() => {});
+  await p.clock.runFor(3000); await p.frameLocator('#mbmSpringPackDialog iframe').locator('#rows section.card').first().waitFor({ state: 'attached', timeout: 15000 });
   const desk = await p.evaluate(() => {
     const doc = document.querySelector('#mbmSpringPackDialog iframe').contentDocument, q = s => doc.querySelector(s);
     doc.defaultView.print = () => {};

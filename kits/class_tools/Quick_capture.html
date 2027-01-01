@@ -315,7 +315,7 @@ function mbmSpringCode(map,w,path,subj,lesson) {
   const all = [w,'ALL',subj,lesson].join('|');
   const key = Object.hasOwn(table,all) ? all : [w,path,subj,lesson].join('|');
   const code = table[key];
-  return typeof code === 'string' && /^[A-Z][A-Z0-9_]*_(?:A2|S1)_W\d{2}(?:[ _][LP][1-6])?$/.test(code) ? code : '';
+  return typeof code === 'string' && /^[A-Z][A-Z0-9_]*_(?:A2|S1|S2)_W\d{2}(?:[ _][LP][1-6])?$/.test(code) ? code : '';
 }
 function mbmLessonUrl(value) {
   if (typeof value !== 'string' || !value.trim()) return '';
@@ -329,7 +329,7 @@ function mbmLessonUrl(value) {
 }
 function mbmMappedUrl(map,code) {
   if (!map?.links || typeof code !== 'string' || !code) return '';
-  const sheet = code.includes('_S1_') ? mbmLessonUrl(map.links[code+'#sheet']) : '';
+  const sheet = /_S[12]_/.test(code) ? mbmLessonUrl(map.links[code+'#sheet']) : '';
   return sheet || mbmLessonUrl(map.links[code]);
 }
 function readSharedTermMap(){
@@ -753,7 +753,7 @@ function showTab(name){
 const RECEIPT_KEY='mbm_evidence_receipts_v1';
 // Do not let an arbitrary query-string value become a filename or an indexed note.
 function springReceiptCode(v) {
-  return typeof v === 'string' && /^(?:(?:ART_(?:BUILD|GROW)|SCI_GROW)_S1_W0[1-6]_P[12]|SCI_BUILD_S1_W(?:02(?:_P2)?|0[13456]_P[12])|SCI_LAUNCH_S1_W0[1-6]_L[123]|(?:COMMUNITY_GROW|HOSP_LAUNCH)_S1_W0[1-6]_L[12]|(?:BUILD_RE|GROW_RE|CAREERS_(?:BUILD|LAUNCH)|CHALLENGE_ALL|DT_LAUNCH|HUM_(?:BUILD|GROW|LAUNCH)|ICT_LAUNCH|PSHE_GROW|RSE_LAUNCH|RSHE_BUILD|VOC_BUILD)_S1_W0[1-6])$/.test(v);
+  return typeof v === 'string' && /^(?:(?:ART_(?:BUILD|GROW)|SCI_GROW)_S1_W0[1-6]_P[12]|SCI_BUILD_S1_W(?:02(?:_P2)?|0[13456]_P[12])|SCI_LAUNCH_S1_W0[1-6]_L[123]|(?:COMMUNITY_GROW|HOSP_LAUNCH)_S1_W0[1-6]_L[12]|(?:BUILD_RE|GROW_RE|CAREERS_(?:BUILD|LAUNCH)|CHALLENGE_ALL|DT_LAUNCH|HUM_(?:BUILD|GROW|LAUNCH)|ICT_LAUNCH|PSHE_GROW|RSE_LAUNCH|RSHE_BUILD|VOC_BUILD)_S1_W0[1-6]|RSE_LAUNCH_S2_W0[24])$/.test(v);
 }
 const receiptCodeOK=v=>mbmWeekCode(v)||springReceiptCode(v)||validCode(v)&&/^(?:(?:SCI|ART|VOC|HUM|CAREERS|ICT|RSHE|PSHE|DT|RSE)_(?:BUILD|GROW|LAUNCH)|(?:BUILD|GROW|LAUNCH)_(?:SCI|RE|ICT)|COMMUNITY|VOC_LAUNCH_HOSP|CREATIVE_ARTS)_A2_W\d\d(?:[_ ][LP][1-6])?$/.test(v);
 const receiptHashOK=v=>typeof v==='string'&&/^(?:sha256:[a-f0-9]{64}|crc32:[a-f0-9]{1,8})$/.test(v);

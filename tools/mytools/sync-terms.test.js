@@ -4,6 +4,11 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 const pagePath = path.resolve(process.argv[2] || 'kits/class_tools/My_tools.html');
 const origin = 'https://tools.test/My_tools.html';
+// These pages refuse eval, and Playwright's own waitForFunction needs it for every look after the first. Ask afresh each time.
+async function until(page, what, look, arg) {
+  for (const end = Date.now() + 30000; Date.now() < end; await new Promise(r => setTimeout(r, 50))) if (await page.evaluate(look, arg)) return;
+  throw new Error('Waited 30 seconds for ' + what);
+}
 (async () => {
   const browser = await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH});
   try {
@@ -14,7 +19,7 @@ const origin = 'https://tools.test/My_tools.html';
       await p.route('**/*', r => r.request().url() === origin ?
         r.fulfill({path:pagePath,contentType:'text/html'}) : r.abort());
       await p.goto(origin);
-      await p.waitForFunction(() => window.aaaHooks && window.__mbmApkBridge);
+      await until(p, 'the sync tools', () => !!(window.aaaHooks && window.__mbmApkBridge));
       const checks = await p.evaluate(async code => {
         const results = {};
         if (code === 'S1' && !window.mbmTerm.switchTo(code).ok) throw Error('term setup');

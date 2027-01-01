@@ -6,6 +6,12 @@ const DIR = path.resolve(process.argv[2] || path.join(__dirname, '../../kits/cla
 const origin = 'https://tools.test';
 const groups = ['BUILD', 'GROW', 'LAUNCH'];
 
+// These pages refuse eval, and Playwright's own waitForFunction needs it for every look after the first. Ask afresh each time.
+async function until(page, what, look, arg) {
+  for (const end = Date.now() + 30000; Date.now() < end; await new Promise(r => setTimeout(r, 50))) if (await page.evaluate(look, arg)) return;
+  throw new Error('Waited 30 seconds for ' + what);
+}
+
 async function run(browser) {
   const ctx = await browser.newContext({
     viewport: { width: 1366, height: 768 }, timezoneId: 'Europe/London', serviceWorkers: 'block'
@@ -69,10 +75,9 @@ async function run(browser) {
   }
 
   // The order agreed for LAUNCH RSE brings two Spring 2 lessons into Spring 1. My tools teaches them and publishes their
-  // codes, checked above with every other slot. The other class tools do not read a Spring 2 code during Spring 1 yet,
-  // so for exactly these two slots they show no lesson. Every other slot must still match the desk.
-  const early = code => /_S2_W\d{2}/.test(code);
-  assert.deepEqual(days.flatMap(d => d.slots.filter(s => early(s.code)).map(s => 'W' + d.w + ' ' + d.day + ' P' + s.p + ' ' + s.code)),
+  // codes, checked above with every other slot. The other class tools read the same codes: every slot below, these two
+  // included, must match the desk.
+  assert.deepEqual(days.flatMap(d => d.slots.filter(s => /_S2_W\d{2}/.test(s.code)).map(s => 'W' + d.w + ' ' + d.day + ' P' + s.p + ' ' + s.code)),
     ['W4 Thursday P4 RSE_LAUNCH_S2_W02', 'W5 Thursday P4 RSE_LAUNCH_S2_W04']);
 
   const studio = await open('Requests');
@@ -111,7 +116,7 @@ async function run(browser) {
   assert.equal(options.length, 162);
   const phoneCodes = await quick.evaluate(days => days.flatMap(({w, slots}) =>
     slots.map(s => PhoneTools.lessonCode(w, s.path === 'ALL' ? 'BUILD' : s.path, s.subject, s.n))), days);
-  assert.deepEqual(phoneCodes, days.flatMap(d => d.slots.map(s => early(s.code) ? '' : s.code)));
+  assert.deepEqual(phoneCodes, days.flatMap(d => d.slots.map(s => s.code)));
   let index = 0;
   for (const { w, day, slots } of days) {
     if (day === 'Monday') await choose(tracker, 'week', w);
@@ -120,15 +125,13 @@ async function run(browser) {
       code: node.querySelector('[data-lesson-code]')?.textContent,
       link: [...node.querySelectorAll('a')].find(a => a.textContent.includes('Open catch-up'))?.href
     })));
-    const shown = slots.filter(s => !early(s.code));
-    assert.equal(cards.length, shown.length, 'Tracker W' + w + ' ' + day);
+    assert.equal(cards.length, slots.length, 'Tracker W' + w + ' ' + day);
     for (const slot of slots) {
       const { code, p, subject, n } = slot;
       const plan = map.slotCodes[[w, slot.path, subject, n].join('|')];
       const label = options[index++];
       assert(label.startsWith('W' + w + ' ' + day.slice(0,3) + ' P' + p + ' · ' + plan));
-      if (early(code)) { assert(!label.includes('Teaching '), 'No teaching code for ' + code); continue; }
-      const card = cards[shown.indexOf(slot)];
+      const card = cards[slots.indexOf(slot)];
       assert.equal(card.code, code);
       assert.equal(card.link, map.links[code + '#sheet'] || map.links[code], 'Catch-up link for ' + code);
       if (code !== plan) assert(label.includes('Teaching ' + code));
@@ -164,7 +167,7 @@ async function run(browser) {
   const verdict = value => desk.evaluate(v => qqSetManual(schoolSlots(new Date(), times)[0], 'BUILD', v), value);
   await verdict('stay');
   assert.equal((await getMap()).teachingCodes[next], art);
-  await studio.waitForFunction(code => document.querySelector('#promptInput').value.includes(code), art);
+  await until(studio, 'the lesson prompt to name ' + art, code => document.querySelector('#promptInput').value.includes(code), art);
   await checkPrompt(map.slotCodes[next], art);
   await artCard.filter({ hasText: art }).waitFor({ state: 'attached' });
   assert.equal(await artCard.textContent(), art);
@@ -179,7 +182,7 @@ async function run(browser) {
   await desk.evaluate(() => write('mbm_slot_overrides_v1', { 'S1|W1|Wednesday|*': { mode: 'off' } }));
   const closed = await getMap();
   assert.equal(closed.teachingCodes[wed], '');
-  await studio.waitForFunction(() => document.querySelector('#slotSelect').options.length === 156);
+  await until(studio, 'the lesson list to hold 156 lessons', () => document.querySelector('#slotSelect').options.length === 156);
   await science.nth(1).filter({ hasText: 'No lesson' }).waitFor({ state: 'attached' });
   assert.match(await science.nth(1).locator('td').last().innerText(), /No lesson/);
   await choose(tracker, 'week', 1);

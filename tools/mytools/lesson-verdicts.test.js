@@ -116,8 +116,9 @@ const URL_ = 'https://tools.test/My_tools.html', KEY = 'mbm_lesson_verdicts_v1';
   // A new term keeps the list. The privacy shield hides it.
   await desk.evaluate(() => mbmTerm.switchTo('A2'));
   assert.equal(Object.keys(await store(desk)).length, 3, 'changing term keeps every tap');
+  await other.locator('#tdVerdicts, #tdFixList').first().waitFor({ state: 'attached' });
   await other.evaluate(() => { document.documentElement.dataset.privacyShield = 'on'; });
-  await other.waitForFunction(() => !document.querySelector('#tdVerdicts, #tdFixList'));
+  await other.locator('#tdVerdicts, #tdFixList').first().waitFor({ state: 'detached' });
 
   // The last minutes of a lesson ask about that lesson only. On a phone it all fits.
   const phone = await device('2027-01-05T10:07:00Z', 390);

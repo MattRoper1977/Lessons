@@ -218,13 +218,16 @@ CATALOGUE_PINS = {
         "tools/mytools/spring-catchup.test.js": "c87207046f5972b524369f71c9e74638bc1bb37a009df02995d1b9b0956f27b8",
         "tools/mytools/spring-readiness.test.js": "93ac9e241817dbc4e579898c0ad9e8eef6a349e2c6270044908bd0f190c2e49c",
         "tools/mytools/tuesday-panel.test.js": "78e02efb3de5092594b26bc03f3d0f568194827ea0dbe9505564b2b1521182f4",
-        "tools/mytools/lesson-verdicts.test.js": "7c6e6e63b9daa1a4ea7fefb0c27e6fb000b94e19fa2a1b54f3cc037b6423950f",
+        "tools/mytools/lesson-verdicts.test.js": "2cb8a25d010ec86c243ae7bf96f2ac34a58d8884ddf08f243384f319098fead7",
         "_sownb/CALENDAR_2026_27.json": "1a99bac148910225ddcd09a9ecc5247819bb31686180d20b7e71edd793a384ea",
         "_sownb/TERM_DATES.md": "de70a1f03dc0bcfb759524a14c0997f7ffc775d1208cba6f0035ba7c67df9c51",
-        "tools/mytools/spring-links.test.js": "624747a6c0526cbebd59dbef9b1098ade3f9e59b8a5867febe67235ccb2fba56",
+        "tools/mytools/spring-links.test.js": "9cadf59e8d0968392213a0894c3bb0b027829bd7eaba3a65a015ba4674a98980",
         "tools/mytools/finished-early-cards.test.js": "d5d6d1fdc8efc9e7d6acb51b7cdb4d8ec5719c3dcdb069c8494b57e47069fe18",
-        "tools/mytools/spring-term.test.js": "2151dd288c0dddb6fef208a2aa403052005326798993b4a7798dc4450736a7a4",
-        "tools/mytools/spring-teaching-queue.test.js": "4eb3b9d04f20a3f990e8a3c595b0fcfb9bbf321628a0e05ee451a112dbe771b3",
+        "tools/mytools/class-names-keeps-levels.test.js": "a337baf3cecf9e75a0913e16068301cfdd3394f92534f2f145774ecc9c50ac15",
+        "tools/mytools/spring2-lessons-in-spring1.test.js": "69eb03202f11ebd97c9816ee6657580ff9451d7ae913c55b0245ab0ac15378bc",
+        "tools/mytools/print-count-and-hexagon.test.js": "dd28f846f975f25d3839ea77f3538ec1c4a58a2bc251923172ea585d4b03b97b",
+        "tools/mytools/spring-term.test.js": "be224c36a5a44fb720465c64c3e1ae252b7b20e39157658cf28c2d9a26e2fedb",
+        "tools/mytools/spring-teaching-queue.test.js": "39aab9e8a02d992b967fe4b49b9e6fad550406329fb8517515783c8c2940061e",
         "_sownb/CALENDAR_SPINE.json": "610aeb1a1cd34858c216a5aaf7c899d06b0099f6e9a30cac226a2b86748b7ee6",
         "_sx3/SX3_PASSES_LEDGER.md": "7f81038f4c08bfaa0601b7d9354bfa77200dd39bf627120d2df4450ab42a2fd1",
         "tools/sx3/pre_ci_catalogue_sweep.sh": "9848b9e4e9ccab0bd8225d26d7ffa4683c59c249bff688f33c5d665671d9f818",
@@ -3792,16 +3795,16 @@ CATALOGUE_PINS = {
         "kits/help/source.html": "1e2e3af88c619f6f7472b7a13972dba8bef2e825b2ea6c519a142db2853dbc8c",
         "kits/help/testclue.html": "40840aef0b895bbc51eff41a1496d2406069967e6ed0cdd70cff75abd40c41f4",
         # Frozen 24 Dec 2026 for the reviewed Spring Science evidence update. Match the standalone classroom set.
-        "kits/class_tools/Catch_up_Tracker.html": "3d553da4363fef1cd609c51e319707ac23ee3a424f2e4e055a0e06ffe3801aa4",
+        "kits/class_tools/Catch_up_Tracker.html": "2e3e329f329fa3136b088dcc1a74d8d652a981b529c2e8de66bbb041628ba967",
         "kits/class_tools/Class_names.html": "2bb7bb66acd9a26bb75fe16740b8dde780ce0415f48c40dd9603b239b9af26b8",
         "kits/class_tools/Class_record.html": "1a177cb26f569c3ae4718718ed1e5cad4570f961a1e7e46accccf2d46b906324",
         "kits/class_tools/How_to_use.html": "61238eb8ac5e9b5c19a92f7bdd54878a91d9e86ab61644f357f6a5dac358a4c1",
         # Frozen 24 Dec 2026 for the reviewed Spring Science evidence update. Match the standalone classroom set.
-        "kits/class_tools/My_tools.html": "7b5e9d6c83c7eca62760509cc02b123581ffecf13e80d6dc2e708b83a6ca0f19",
+        "kits/class_tools/My_tools.html": "52ff179650fcc88ff7ac584baa63289e75c9c5588ca061d41be2925c9cf2f9d1",
         "kits/class_tools/Practical_log.html": "cc5b36c5c13b483890a59edcf2ff712500fbf022bf0b1d4f3e263ede3ff654d3",
-        "kits/class_tools/Requests.html": "bc4e8307fcd7fe6b14258d12bec5b406de2032096be03a626c3f6bf12f6f8bf3",
+        "kits/class_tools/Requests.html": "166a5a40c3131168a18a79f0f25528e5a54ee8a7079b3005ff4ab27b7372d0aa",
         "kits/class_tools/Missed_last_week.html": "ac2e28476e9a02c519b2983c728ff70fbe776af70da56b3dc9bd9d47eea010b3",
-        "kits/class_tools/Quick_capture.html": "703368f68331adce987b831627e40fe0277b67171d8dc6c4d215ecfb1b26be79",
+        "kits/class_tools/Quick_capture.html": "a2be632d81da2ab6efb4e120f8bdbefd44b1e7fd82b452e3e601d683af87a51c",
         "kits/class_tools/Lesson_extras.html": "4dc981ca2602188b4fbf81451fdb5050d48a84f1bff9594eefbab01bb9fc9e06",
         "kits/class_tools/Retrieval_builder.html": "caeb0771af9339b512217b4b07df32ec21a500c4e76b55d0f4f72c2df6e297c0",
         "kits/class_tools/Coverage_map.html": "02593f2a21cca71265ac57daa8fba2a48651eb000d544db44aa5373f7d174c3c",
@@ -3848,7 +3851,7 @@ CATALOGUE_PINS = {
         "kits/class_tools/Pupil_overview.html": "c00c35d3351e5897077c198e865ac607af3980ab9fdfac882dc3abb220e957c7",
         "kits/class_tools/term_pack_A2.json": "8187b250d42f2910ae3f482bc6b69a5179e1279ad7e1db3dc67c50c7e4f62c08",
         # Frozen 24 Dec 2026 for the reviewed Spring Science evidence update. Match the standalone classroom set.
-        "kits/class_tools/my_tools_sw.js": "5f91c9ee2afcbb791959536b78a65f69d0f27da6df8048217d911a03b83389eb",
+        "kits/class_tools/my_tools_sw.js": "c263993a242c35f233ac1447ec0ef43a62a573602eb9ba63056cb8a24aaa5e13",
         "kits/class_tools/drive_oauth_callback.html": "9c65c4dcfdcf7f310de632f775ff5bfe7f98ce7f899a9207e1bb2d4a8555d782",
         "2 Physics 10/L2c_Ohms_Law_PhET_Take2 (1).html": "48e12e89b4377bae06c64543bc687068c9c9fab44aeb8df5ad5492237aa63098",
         "5_6 Local Choice/Rivers/L1b_Your_River_Your_Home.html": "0214768965079f1687ab605f90f41489223201cea3d79b5301ecf99f1641c573",
@@ -4924,7 +4927,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # 27 Dec 2026. Both references now use Site 55a41fe6, the merge of Site #1085, which holds the page records and forwards for the renamed BUILD alternative Life Skills folder. Computed over the edited caller.
 # 27 Dec 2026. Both references now use Site 7d83c0ba, the merge of Site #1087, which holds the four science lab forwarding pages that keep a mission code. Computed over the edited caller.
 # Site #1086 (66619de5) supplies the reviewed publisher for Lessons #1212 and the five renamed Art pages.
-    "lessons": "6886f3bd4fc457f1508119114454ded3db91e23c5c7f397c37342836d153901a",
+    "lessons": "c7ab64cdf60a13fd1c9d5bbd7092a441da602b43a866160a96b102d41e28176a",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
@@ -5492,10 +5495,10 @@ SITEMAP_LINKS_EXACT_SHA256 = {
 # The reviewed classroom test revisions, additional group checks and workflow.
 CLASSROOM_CONTRACT_SHA256 = {
     "tools/mytools/offline-companions.test.js": "2e4051aa6e85cbdb2512f6b22761e8c2a1a77147ae4dee2f23427da52121c83d",
-    "tools/mytools/setup-pack.test.js": "c72c54d0838e0c70a24b3ea38d9cc0bf53f2db8f0edc8553cf49b05ed1845ae5",
-    "tools/mytools/sync-terms.test.js": "b8692e5b9b1a878e07d08a0586d9134baa7a2a8a1dd81996a9d2527e66bc7c70",
-    ".github/workflows/classroom-term-checks.yml": "8e7a77fe8e7a3638c95ffbfee2698fbe2ffddc355b1ff7da9d3c3f170c551045",
-    "tools/mytools/class-groups-and-day.test.js": "9a41dd1c60774db6a2ccc383a87176dbce2bff2307da6f41e252f44f23cc3bff",
+    "tools/mytools/setup-pack.test.js": "e202a8e62c07834318ef4d4ae8d1e8283b13d59fe172707e95542653b819284a",
+    "tools/mytools/sync-terms.test.js": "e28219eb31d276095fb0a382c0c2f0d5cbf86604e3d36b0d26677c56a25313c6",
+    ".github/workflows/classroom-term-checks.yml": "62f53ba1d9f25cc794311dc97123d68903fae963a05470fa9ac17f1c05953b0b",
+    "tools/mytools/class-groups-and-day.test.js": "f923935cff677bc915c50dba3f157d308c1c684406c008119fd37295b9285cbd",
     "tools/mytools/task-code.test.js": "c8f6b1b582371d361a6c7378c9bd9648c2e231afa2822ae813450a0ade553798",
     "tools/mytools/voice.test.js": "086b4928eb7ee5cb813c5b4a4f978a99b5a93dcaf30f7bcc311e6ba05e5a836d"
 }

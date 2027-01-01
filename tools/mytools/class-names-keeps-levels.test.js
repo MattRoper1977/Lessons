@@ -24,6 +24,15 @@ const row = ([n, group, r], extra = {}) => ({
 });
 const rows = plan.map(p => row(p));
 
+// What one tab saves reaches the other tabs a moment later. Go on only when every open tab reads the same store.
+async function settled(page) {
+  const read = () => localStorage.getItem('mbm_pupil_profile_v1') + localStorage.getItem('mbm_pupil_key_v1');
+  const now = await page.evaluate(read);
+  for (const other of page.context().pages()) for (const end = Date.now() + 8000; await other.evaluate(read) !== now; await new Promise(r => setTimeout(r, 20))) {
+    if (Date.now() > end) throw new Error('Waited 8 seconds for the other tab to read the save');
+  }
+}
+
 async function loadSettings(page, list, tick = false) {
   await page.evaluate(() => mbmPupilPrint.browse());
   const form = page.frameLocator('#mbmSpringPackDialog iframe');
@@ -39,10 +48,10 @@ async function loadSettings(page, list, tick = false) {
     el.querySelectorAll('input:checked:not(:disabled)').length, el.querySelectorAll('input:disabled').length
   ]);
   await form.locator('#save').evaluate(el => el.click());
-  await page.waitForFunction(() => !document.querySelector('#mbmSpringPackDialog iframe')
-    .contentDocument.querySelector('#undo').hidden);
+  await form.locator('#undo:not([hidden])').waitFor({ state: 'attached' });
   await form.locator('#close').evaluate(el => el.click());
   await page.locator('#mbmSpringPackDialog').waitFor({ state: 'detached' });
+  await settled(page);
   return counts;
 }
 
@@ -69,6 +78,7 @@ const want = list => Object.fromEntries(list.map(x => [String(x.n), levels[x.r]]
 const press = async page => {
   await page.locator('#saveProfile').click();
   await page.locator('#profileStatus').filter({ hasText: /Saved on this device/ }).waitFor();
+  await settled(page);
 };
 async function fileFrom(page, click) {
   const [download] = await Promise.all([page.waitForEvent('download'), click()]);
