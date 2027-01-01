@@ -77,6 +77,9 @@ jobs:
       - name: Exercise setup exports against a simulated Drive
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node tools/mytools/setup-pack.test.js
+      - name: Check another site gets nothing back from My tools and cannot push records into it
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node tools/mytools/old-app-bridge-closed.test.js
       - name: Check catch-up sheet links and protect saved records in both tools
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node tools/mytools/catchup-sheets.test.js

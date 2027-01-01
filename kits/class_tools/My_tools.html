@@ -42429,7 +42429,10 @@ initPaperworkSection();
     } catch (e) {}
   });
 
-  // Native / WebView Companion APK In-Memory Bridge (window.__mbmApkBridge + postMessage)
+  // In-page sync bridge (window.__mbmApkBridge). My tools' own Drive sync uses it.
+  // Other windows cannot reach it: the old companion app's message route answered any boxed frame
+  // or file page with the whole sync file and merged whatever such a page sent, so it was removed
+  // on 1 Jan 2027. No app sends those messages. tools/mytools/old-app-bridge-closed.test.js
   window.__mbmApkBridge = {
     version: 1,
     exportLiveJson: async (explicitPass = null) => {
@@ -42442,18 +42445,6 @@ initPaperworkSection();
     },
     getReceipt: () => ({ ...readSyncReceipt(), pref: readPhoneSyncPref(), deviceRole: getSyncDeviceRole() })
   };
-  window.addEventListener('message', async ev => {
-    if (ev.origin && ev.origin !== window.location.origin && ev.origin !== 'null') return;
-    const msg = ev.data;
-    if (!msg || typeof msg !== 'object') return;
-    if (msg.type === 'mbm_apk_sync_in' && typeof msg.rawJson === 'string') {
-      const ok = await applyPhoneSyncRawText(msg.rawJson, $('aaaCloudStatus'));
-      try { ev.source?.postMessage?.({ type: 'mbm_apk_sync_ack', ok, receipt: window.__mbmApkBridge.getReceipt() }, ev.origin === 'null' ? '*' : ev.origin); } catch (e) {}
-    } else if (msg.type === 'mbm_apk_sync_request') {
-      const jsonText = await window.__mbmApkBridge.exportLiveJson();
-      try { ev.source?.postMessage?.({ type: 'mbm_apk_sync_out', rawJson: jsonText, receipt: window.__mbmApkBridge.getReceipt() }, ev.origin === 'null' ? '*' : ev.origin); } catch (e) {}
-    }
-  });
 
   // --- Shared-PC Inactivity Auto-Privacy-Shield & Salted-SHA256 Unlock PIN ---
   let lastUserActivityMs = Date.now();
