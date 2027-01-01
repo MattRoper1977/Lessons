@@ -1,7 +1,10 @@
 // A pupil who has left: Class names takes them off every class list, and keeps their number, marks and notes.
 // What has to hold, on the real pages:
 //   off        "Not set" asks first. Cancel changes nothing, saved data included. Yes clears the group and the tracker line in one save
-//   lists      no class tool offers, prints or chases the pupil, and their past record can still be opened
+//   lists      no class tool offers, prints or chases the pupil, and their past record can still be opened. Every screen of My tools
+//              that lists pupils leaves them out: postcards, weekly reports, half-term review, Friday digest, markbook and the rest
+//   notes      a note saved while they were here (a step still owed, a red, a trial, a late mark) no longer comes up by itself
+//   kept       their own page opens with their marks; school files stay in step with their row in; copies still carry their marks
 //   copies     an older private copy leaves them off and says so; a newer one asks on the next device
 //   settings   an older class settings file in My tools leaves them off and says so
 //   sync       an older sync file or backup from another device does not bring them back
@@ -98,6 +101,65 @@ async function copyFrom(p) {
   return Buffer.concat(parts).toString('utf8');
 }
 
+// Is this pupil named in any of these places, in the words on the screen or in a box? My tools writes a label as its tag.
+const shows = (p, sel, n, shape) => p.evaluate(([sel, words]) => {
+  const named = new RegExp(words);
+  return [...document.querySelectorAll(sel)].some(el => {
+    for (const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); walk.nextNode();) if (named.test(walk.currentNode.data)) return true;
+    return [el, ...el.querySelectorAll('input, textarea')].some(box => typeof box.value === 'string' && named.test(box.value));
+  });
+}, [sel, '\\b(?:Pupil ' + n + '|' + (shape === 'names' ? 'MUP' + 'ABCDEFGHIJKLMNOPQRST'[n - 1] + '|' + label(n) : initials(n)) + ')\\b']);
+// The screens of My tools that list pupils: where to look, somebody who stays on it, and how it opens.
+const SCREENS = {
+  postcards: ['#aaaPostcardsMount, #aaaCommsPupilSel', 1, () => aaaHooks.openPostcardsModal(0)],
+  'weekly reports': ['#aaaWkReportMount, #aaaWkReportPupilSel', 1, () => aaaHooks.openWeeklyReportsModal()],
+  'weekly reports, GROW': ['#aaaWkReportMount, #aaaWkReportPupilSel', 5, () => { aaaHooks.openWeeklyReportsModal(); document.querySelector('[data-wk-path="GROW"]').click(); }],
+  'half-term review': ['#aaaTermReviewMount, #aaaTermPupilSel', 1, () => aaaHooks.openTermReviewModal(0)],
+  'Friday digest': ['#aaaDigestOutput, #aaaFridayChecklist', 1, () => document.getElementById('aaaBuildFridayDigestBtn').click()],
+  markbook: ['#aaaMatrixRagMount', 1, () => aaaHooks.openMatrixModal()],
+  checkpoints: ['#aaaCpListMount', 1, () => aaaHooks.openMatrixModal('checkpoints')],
+  mocks: ['#aaaMockListMount', 1, () => aaaHooks.openMatrixModal('mocks')],
+  effort: ['#aaaEffortMount', 1, () => aaaHooks.openMatrixModal('effort')],
+  graphs: ['#aaaGraphsPupilSel', 1, () => aaaHooks.openGraphsModal({ scope: 'pupil' })],
+  seating: ['#aaaSeatingBenchMount', 1, () => aaaHooks.openSeatingModal()],
+  'leadership pack': ['#aaaQaSubgroupGrid', 1, () => aaaHooks.openQaPackModal()],
+  'story sheet': ['#aaaStoryPupilSel', 1, () => aaaHooks.openStorySheetModal()],
+  'report words': ['#aaaRepPupilSel', 1, () => aaaHooks.openReportPromptModal()],
+  'quick search': ['#aaaCmdResultsList', 1, () => aaaHooks.openCommandPalette()],
+  'missed-work table': ['#aaaTriTableMount, #aaaTriPupilFilter', 1, () => aaaHooks.openTriangulationModal()],
+  'day register': ['#aaaTriRollGridMount', 1, () => aaaHooks.openTriangulationModal('roll940')],
+  'quick register': ['#mbmQrList', 1, () => document.getElementById('openQuickRegBtn').click()],
+  'who needs a word': ['#aaaCohortDashMount', 1, () => document.getElementById('aaaOpenCohortDashBtn').click()]
+};
+const screens = async (d, shape) => {
+  const p = await d.open('My_tools'), out = {}; await until(p, 'the tools', () => !!window.aaaHooks);
+  for (const [name, [sel, other, open]] of Object.entries(SCREENS)) {
+    await p.evaluate(open); await settle(60); out[name] = [await shows(p, sel, 3, shape), await shows(p, sel, other, shape)];
+    await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(x => x.close()));
+  }
+  await p.close(); return out;
+};
+const everywhere = (value, except = {}) => ({ ...Object.fromEntries(Object.keys(SCREENS).map(k => [k, value])), ...except });
+
+// Runs inside a page: notes on Pupil 3 and Pupil 4 from this week and last. Wednesday's period 4 is BUILD science, and so was Monday's period 3.
+const saveNotes = () => {
+  const put = (k, v) => localStorage.setItem(k, JSON.stringify(v)), add = (k, more) => put(k, { ...JSON.parse(localStorage.getItem(k) || '{}'), ...more });
+  const each = f => [3, 4].map(f), by = f => Object.fromEntries(each(n => [n, f(n)])), at = '2027-01-18T11:30:00.000Z', id = '2027-01-18|3|BUILD', where = { w: 3, day: 'Monday', p: 3, path: 'BUILD', subj: 'Science' };
+  const late = { am: 'L', pm: '\\', cat: 'LATE', minsLate: 12, whereTag: '', periodsOut: [], source: 'manual', updatedAt: at };
+  add('mbm_exit_tally_v1', Object.fromEntries([[2, 'Monday', 3, '2027-01-11'], [2, 'Wednesday', 4, '2027-01-13'], [3, 'Monday', 3, '2027-01-18']].flatMap(([w, day, p, iso]) => [1, 3, 4].map(n => [[w, day, p, n].join('|'),
+    { code: '', path: 'BUILD', subj: 'Science', state: n === 1 ? 'got' : 'again', support: 'I', barrier: n === 1 ? '' : 'concept', ts: iso + 'T12:00:00.000Z', lessonDate: iso, date: iso, note: '', termCode: 'S1' }]))));
+  put('mbm_next_actions_v1', { v: 1, lessons: { [id]: { ...where, id, iso: '2027-01-18', code: 'SCI_BUILD_S1_W02_P1', skill: 'Made up skill', size: 3, present: 3, absent: 0, classAction: '', adjust: 'Made up adjustment', finishedAt: at,
+    pupils: by(n => ({ state: 'again', action: 'Made up next step ' + n, reason: 'Made up reason', moment: '' })), watch: each(n => ({ n, skill: 'Made up skill', moment: 'in the first independent step', reason: 'Made up reason' })) } }, recheck: each(n => ({ n, subj: 'Science', skill: 'Made up check', addedISO: '2027-01-18' })) });
+  put('mbm_confidence_v1', { version: 1, lessons: { [id]: { path: 'BUILD', subj: 'Science', iso: '2027-01-18', p: 3, code: 'OLD_CODE', rag: { 1: 'A', 3: 'R', 4: 'R' }, action: 'Made up action' } } });
+  put('mbm_observations_v1', { v: 1, items: each(n => ({ ...where, id: 'ob' + n, n, iso: '2027-01-18', ts: at, source: 'TA', how: 'prompt', saw: 'Made up sight of ' + n, check: 'Made up check', skill: 'Made up skill', did: 'Made up deed', helped: [], sitting: id })) });
+  put('mbm_deferred_steps_v1', { version: 1, items: [{ ...where, id: 'df1', step: 'test', everyone: 'the design', present: 3, done: [1], waiting: [3, 4], made: at }] });
+  put('mbm_trials_v1', { version: 1, items: each(n => ({ id: 'tr' + n, n, subj: 'Science', what: 'Made up trial', status: 'trial', started: '2027-01-04' })) });
+  put('mbm_reg_attendance_v1', { version: 1, cfg: {}, days: Object.fromEntries(['2027-01-11', '2027-01-12', '2027-01-13'].map(iso => [iso, by(() => late)])) });
+  put('mbm_followups_v1', { v: 1, items: each(n => ({ id: 'fu_' + n, kind: 'followup', n, text: 'Made up follow-up', due: '2027-01-21', createdAt: '2027-01-18', doneAt: '' })) });
+  put('mbm_practical_log_v1', each(n => ({ pupil: 'Pupil ' + n, practical: 'Made up practical', date: '2027-01-13', code: 'SCI_BUILD_S1_W01_P2', status: 'Did it', path: 'BUILD' })));
+  const marks = JSON.parse(localStorage.getItem('mbm_catchup_tracker_v1')), line = marks.pupils.BUILD[2]; marks.marks['3|Tuesday|1|' + line] = { ...marks.marks['3|Tuesday|1|' + marks.pupils.BUILD[1]] }; put('mbm_catchup_tracker_v1', marks);
+};
+
 const parts = {
   async off(browser) {
     for (const [shape, width] of [['numbers', 1366], ['names', 390]]) {
@@ -170,12 +232,9 @@ const parts = {
         await p.close(); return { cards, ...roster };
       };
       const look = async () => {
-        const out = { desk: await desk() }, tag = shape === 'names' ? 'MUPC|Madec Upc' : 'ZC';
-        const hits = (p, sel) => p.locator(sel).evaluateAll((els, tag) => els.some(el => {
-          for (const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); walk.nextNode();) if (new RegExp('\\bPupil 3\\b|\\b' + tag + '\\b').test(walk.currentNode.data)) return true;
-          return false;
-        }), tag);
+        const out = { desk: await desk() }, hits = (p, sel) => shows(p, sel, 3, shape);
         await Promise.all([
+          (async () => { out.screens = await screens(d, shape); })(),
           (async () => { const p = await d.open('Catch_up_Tracker'); for (const view of ['list', 'assess', 'setup', 'today']) await p.locator('button[data-view="' + view + '"]').click();
             out.tracker = { chase: +(await p.locator('#openCountBadge').textContent()), day: await hits(p, '#lessons, #dayAbsentChips, #todayStrip'), ticks: await hits(p, '#atable'), setup: await hits(p, '#numbersBUILD'),
               record: await p.evaluate(() => [...document.querySelector('#pfilter').options].some(o => o.value === 'Pupil 3')) }; await p.close(); })(),
@@ -192,13 +251,17 @@ const parts = {
         ]);
         return out;
       };
+      // One quiz and one mock with marks, so that the screens for marks have something to list.
+      await d.store.evaluate(() => localStorage.setItem('mbm_assessments_v1', JSON.stringify([['quiz', 'Made up quiz'], ['mock', 'Science mock']].map(([kind, title]) => ({ id: kind + '_1', kind, title, subject: 'Science', paper: '', skill: 'Made up skill', maxScore: 20, date: '2027-01-13', scores: { 1: { raw: 11, pct: 55 }, 3: { raw: 13, pct: 65 } } })))));
       const before = await look();
       assert.deepEqual(before.desk.groups.BUILD, [1, 3, 4]); assert.ok(before.desk.quick.includes(3));
       assert.deepEqual([before.tracker, before.capture, before.lastWeek, before.awards], [{ chase: 2, day: true, ticks: true, setup: true, record: true }, { tally: true, chase: 1, record: before.capture.record }, true, [true, false]]);
       assert.ok(before.practicals.includes('Pupil 3'));
+      assert.deepEqual(before.screens, everywhere([true, true], { 'weekly reports, GROW': [false, true] }));
       const p = await d.names(); await takeOff(d, p); await p.close();
       const after = await look();
       assert.deepEqual(after.desk.groups, { BUILD: [1, 4], GROW: [5, 6], LAUNCH: [10, 11] });
+      assert.deepEqual(after.screens, everywhere([false, true]), 'no screen of My tools lists them, and everybody else is still there');
       assert.ok(after.desk.cards.length && after.desk.cards.length < before.desk.cards.length, 'nothing prints for them'); assert.equal(after.desk.quick.includes(3), false);
       assert.deepEqual([after.tracker, after.capture, after.lastWeek], [{ chase: 1, day: false, ticks: false, setup: false, record: true }, { tally: false, chase: 0, record: before.capture.record }, false], 'nobody chases them; the full history still has them');
       assert.match(after.capture.record, /^1 missed lessons? for /); assert.deepEqual(after.practicals, ['Pupil 1', 'Pupil 4']);
@@ -206,6 +269,108 @@ const parts = {
       assert.ok(after.desk.pages.includes('#pupil=3 Off the class lists'), JSON.stringify(after.desk.pages));
       // Their own page in My tools still opens, with what was saved for them.
       const own = await d.open('My_tools', '#pupil=3'); await until(own, 'their page', () => /Word bank/.test(document.querySelector('#pupilPage').textContent)); await own.close();
+      await d.close();
+    }
+  },
+
+  // What was saved in lessons while they were here, and comes up by itself later. Pupil 4 has every one of these notes too, and stays.
+  async notes(browser) {
+    for (const shape of ['numbers', 'names']) {
+      const d = await device(browser, { shape }); await d.store.evaluate(saveNotes);
+      const look = async () => {
+        const p = await d.open('My_tools'), out = {}; await until(p, 'the tools', () => !!window.aaaHooks);
+        await p.evaluate(() => { document.querySelectorAll('details').forEach(x => { x.open = true; }); renderAll(); });
+        await until(p, 'the next lesson', () => document.querySelectorAll('#aaaSinceLastList > *').length === 3 && /Made up/.test(document.querySelector('#briefNextBox').textContent));
+        for (const [name, sel, open] of [
+          ['since last lesson', '#aaaSinceLastList'], ['next step', '#briefNextBox'], ['day card', '#teachingDay'], ['trials', '#trList'],
+          ['Friday follow-up', '#obsOutText', () => document.getElementById('obsFridayBtn').click()], ['what to do Monday', '#wsWeek', () => document.getElementById('obsMondayBtn').click()],
+          ['missed-work table', '#aaaTriTableMount', () => aaaHooks.openTriangulationModal()], ['late arrivals', '#aaaTriPatternsMount', () => aaaHooks.openTriangulationModal('patterns')]
+        ]) {
+          if (open) { await p.evaluate(open); await settle(60); } out[name] = [await shows(p, sel, 3, shape), await shows(p, sel, 4, shape)];
+          await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(x => x.close()));
+        }
+        const counted = await p.evaluate(() => { const m = aaaHooks.compileLeadershipQaModel(); return [m.pupilCount, m.cuOpen]; });
+        await p.close(); return [Object.fromEntries(Object.entries(out).map(([k, v]) => [k, v.join()])), counted];
+      };
+      const all = value => Object.fromEntries(['since last lesson', 'next step', 'day card', 'trials', 'Friday follow-up', 'what to do Monday', 'missed-work table', 'late arrivals'].map(k => [k, value]));
+      assert.deepEqual(await look(), [all('true,true'), [7, 4]]); const kept = await d.all();
+      const c = await d.names(); await takeOff(d, c); await c.close();
+      assert.deepEqual(await look(), [all('false,true'), [6, 2]], 'their notes wait; the same notes on somebody else still come up');
+      // Nothing was thrown away to get there.
+      const now = await d.all(); for (const k of ['mbm_next_actions_v1', 'mbm_confidence_v1', 'mbm_observations_v1', 'mbm_deferred_steps_v1', 'mbm_trials_v1', 'mbm_reg_attendance_v1']) assert.equal(now[k], kept[k], k);
+      await d.close();
+    }
+  },
+
+  // Their record stays whole: in every copy, in saved register days, in a school file that still has their row, and on their own page.
+  async kept(browser) {
+    for (const shape of ['numbers', 'names']) {
+      const d = await device(browser, { shape }); await d.store.evaluate(saveNotes);
+      await d.store.evaluate(() => {
+        localStorage.setItem('mbm_assessments_v1', JSON.stringify([{ id: 'mock_1', kind: 'mock', title: 'Science mock', subject: 'Science', paper: '', maxScore: 20, date: '2027-01-13', scores: { 1: { raw: 11, pct: 55 }, 3: { raw: 13, pct: 65 }, 4: { raw: 17, pct: 85 } } }]));
+        localStorage.setItem('mbm_register_map_v1', JSON.stringify({ v: 1, headers: ['Name', 'Ref', 'Mark', 'Grade'], idCol: 0, markCol: 2, gradeCol: 3 }));
+      });
+      const p = await d.open('My_tools'); await until(p, 'the tools', () => !!window.aaaHooks);
+      // Every copy made here, boiled down to what it holds for them.
+      const copies = () => p.evaluate(() => {
+        const sync = aaaHooks.buildPhoneLiveSyncPayload(), safe = buildFullSafeBackup(), theirs = x => Object.entries(x).filter(([k]) => /(?:^|\|)(?:Pupil )?3$/.test(k)).map(([k, v]) => k + ' ' + v.state);
+        return { text: JSON.stringify([sync, safe]), held: [sync.backup, safe].map(f => ({ marks: theirs(f.data.tally), tracker: theirs(f.data.tracker.marks), practical: f.data.practical.map(x => x.pupil), adapt: f.data.profilePublic.pupils[3].adapt })) };
+      });
+      const own = () => p.evaluate(() => { aaaHooks.openPupil360Modal(3); const $ = id => document.getElementById(id);
+        return { who: $('aaa360PupilSel').value, figures: [...document.querySelectorAll('#aaa360KpisMount b')].map(b => b.textContent), charts: $('aaa360ChartsMount').textContent, off: $('aaa360Left')?.hidden === false ? $('aaa360Left').textContent : '', group: $('aaa360PathwaySel').value,
+          waits: [...new Set(['Graphs', 'Weekly', 'Apdr', 'Postcard'].map(x => $('aaa360Jump' + x + 'Btn').disabled).concat($('aaa360StorySheetBtn').disabled, $('aaa360ReportPromptBtn').disabled))] }; });
+      const before = { copies: await copies(), own: await own() };
+      assert.deepEqual([before.own.who, before.own.off, before.own.group, before.own.waits, before.own.figures.length], ['3', '', 'BUILD', [false], 6]);
+      assert.deepEqual(before.copies.held[1].practical, ['Pupil 3', 'Pupil 4']); assert.equal(before.copies.held[1].marks.length, 4);
+
+      const c = await d.names(); await takeOff(d, c); await c.close();
+      await until(p, 'the save to reach My tools', () => JSON.parse(localStorage.getItem('mbm_pupil_profile_v1')).pupils[3].left && !buildRoster().groups.BUILD.includes(3));
+      const after = await copies(); assert.deepEqual(after.held, before.copies.held, 'the sync file and the backup still carry their marks under the same number');
+      if (shape === 'names') assert.equal(/Made[a-t] Up[a-t]/.test(after.text), false, 'their name is still swapped for the number in every copy');
+      assert.deepEqual(await p.evaluate(() => { aaaHooks.partSix.renderSoon(); return aaaHooks.partSix.followUps().map(x => x.n); }), [3, 4]);
+      assert.equal(await shows(p, '#aaaSoonBox', 3, shape), true, 'a reminder you typed yourself keeps its pupil, and stays until you press Done');
+
+      // A school file that still has their row: every line stays with its own pupil, and nothing is marked for them.
+      const names = [1, 3, 4].map(n => shape === 'names' ? label(n) : 'Pupil ' + n);
+      const read = await p.evaluate(([a, b, c]) => ['Name\t18/01/2027 AM\t18/01/2027 PM\n' + a + '\t/\t\\\n' + b + '\tN\tN\n' + c + '\tL\t\\', [a, b, c, 'Mon 18 Jan', '/ \\', 'N N', 'L \\'].join('\n'), a + '  /\n' + b + '  N\n' + c + '  L']
+        .map(text => Object.entries(aaaHooks.parseSchoolRegisterInput(text, { defaultDateIso: '2027-01-18' }).byDate['2027-01-18']).map(([n, r]) => n + ' ' + r.cat).join(', ')), names);
+      assert.deepEqual(read, ['1 IN, 4 LATE', '1 IN, 4 LATE', '1 IN, 4 LATE'], 'a table, a page copied as names then marks, and plain lines');
+      if (shape === 'names') {
+        const sheet = await p.evaluate(rows => { const m = aaaHooks.mocks; m.loadSheetText(['Name,Ref,Mark,Grade'].concat(rows.map((n, i) => n + ',R' + i + ',,')).join('\n')); return m.buildRegisterCsv('mock_1'); }, names);
+        // Two pupils with one first name, and one of them left: a line with that name alone is nobody's, as it was before.
+        assert.equal(await p.evaluate(() => { const r = buildRoster(); return aaaHooks.matchRegisterPupilText('Sam', { ...r, keyByNum: { ...r.keyByNum, 1: 'Sam Upa', 3: 'Sam Upc' } }, { pathwayHint: 'BUILD' }); }), 0);
+        assert.equal(sheet.csv, 'Name,Ref,Mark,Grade\r\nMadea Upa,R0,11,\r\nMadec Upc,R1,13,\r\nMaded Upd,R2,17,\r\n', 'the marksheet goes back with every row filled');
+      }
+
+      // A linked school spreadsheet: their row is left exactly as the school wrote it, and nothing is read from it.
+      const linked = await p.evaluate(async rows => {
+        await aaaHooks.loadFileIntoSheetLinker(new File(['Name,Current score\n' + rows.map((n, i) => n + ',' + (41 + i)).join('\n')], 'made up.csv'));
+        const paste = aaaHooks.buildLinkedSheetCopyBlock('current').split('\n'); aaaHooks.pullFromLinkedSheet();
+        return [paste, Object.keys(JSON.parse(localStorage.getItem('mbm_assessments_v1')).find(x => x.id.startsWith('lnk_')).scores)];
+      }, names);
+      assert.deepEqual(linked, [['55', '42', '85'], ['1', '4']]);
+
+      // Filling a saved register day in again keeps their row, and never makes them a new one.
+      const days = () => p.evaluate(() => Object.fromEntries(Object.entries(JSON.parse(localStorage.getItem('mbm_reg_attendance_v1')).days).map(([iso, day]) => [iso, [3, 4].map(n => day[n] ? day[n].cat + ' ' + day[n].updatedAt.slice(0, 10) : '')])));
+      const press = (iso, id) => p.evaluate(([iso, id]) => { aaaHooks.openTriangulationModal('roll940'); const box = document.getElementById('aaaTriRollDateInp'); box.value = iso; box.dispatchEvent(new Event('change')); document.getElementById(id).click(); document.querySelectorAll('dialog[open]').forEach(x => x.close()); }, [iso, id]);
+      await press('2027-01-13', 'aaaTriRollFromTalliesBtn'); await press('2027-01-12', 'aaaTriRollCopyPrevBtn'); await press('2027-01-14', 'aaaTriRollCopyPrevBtn');
+      assert.deepEqual(await days(), { '2027-01-11': ['LATE 2027-01-18', 'LATE 2027-01-18'], '2027-01-12': ['LATE 2027-01-18', 'LATE ' + LEFT], '2027-01-13': ['LATE 2027-01-18', 'IN ' + LEFT], '2027-01-14': ['', 'IN ' + LEFT] });
+
+      // Their own page opens with the same figures and says they are off. What is made for pupils on the lists waits.
+      const page360 = await own();
+      assert.deepEqual([page360.who, page360.figures, page360.charts, page360.group, page360.waits], ['3', before.own.figures, before.own.charts, '', [true]]);
+      assert.equal(page360.off, 'Off the class lists since ' + SAID + '. This page still shows what was saved. For graphs, reports and cards, pick their class above first: that puts them back on the lists.');
+      const step = id => p.evaluate(id => { document.getElementById(id).click(); return [document.getElementById('aaa360PupilSel').value, document.getElementById('aaa360Left').hidden, document.getElementById('aaa360JumpGraphsBtn').disabled]; }, id);
+      assert.deepEqual([await step('aaa360PrevBtn'), await step('aaa360NextBtn'), await step('aaa360NextBtn'), await step('aaa360PrevBtn')], [['1', true, false], ['3', false, true], ['4', true, false], ['3', false, true]]);
+      // A call home about them can still be written down there.
+      await p.evaluate(() => { document.getElementById('aaa360CommsNoteInp').value = 'Made up call'; document.getElementById('aaa360CommsAddBtn').click(); });
+      assert.deepEqual(await p.evaluate(() => aaaHooks.readCommsLog().map(x => [x.n, x.note])), [[3, 'Made up call']]);
+      // Picking a class there asks first. Cancel writes nothing. OK puts them back with everything.
+      const off = await d.all(); d.asked.length = 0; d.answer = false; await p.locator('#aaa360PathwaySel').selectOption('BUILD'); await settle(300);
+      assert.deepEqual([d.asked, await p.locator('#aaa360PathwaySel').inputValue()], [['Put Pupil 3 back on the class lists in BUILD?\n\nTheir old marks and notes come back with them.'], '']); assert.deepEqual(await d.all(), off);
+      d.answer = true; await p.locator('#aaa360PathwaySel').selectOption('BUILD'); await until(p, 'them to be back', () => buildRoster().groups.BUILD.includes(3));
+      const s = await d.read(); assert.deepEqual([s.pupils[3].group, s.pupils[3].left, s.pupils[3].leftGroup], ['BUILD', undefined, undefined]);
+      const back = await own(); assert.deepEqual([back.off, back.group, back.waits], ['', 'BUILD', [false]]);
       await d.close();
     }
   },

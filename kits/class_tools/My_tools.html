@@ -5320,6 +5320,7 @@ body.hc #mbmMockTTOpen{background:#000;color:#fff;border:2px solid #fff}
     <button type="button" id="aaa360StorySheetBtn" style="min-height:42px">📋 Story Sheet</button>
     <button type="button" id="aaa360ReportPromptBtn" style="min-height:42px">📝 Report Prompt</button>
   </div>
+  <p id="aaa360Left" class="hint" style="margin:0 0 6px" hidden></p>
   <div id="aaa360TimeframeMount" aria-label="Choose Pupil 360 timeframe"></div>
   <p id="aaa360Status" class="status" role="status" aria-live="polite" style="margin:0 0 6px"></p>
   <div id="aaa360KpisMount" class="aaa-360-kpis"></div>
@@ -7722,6 +7723,11 @@ let mbmRosterCache = { ver: -1, val: null };
 function mbmLeftDay(rec){
   return rec && typeof rec.left === 'string' && /^\d{4}-\d\d-\d\d$/.test(rec.left) && !['BUILD', 'GROW', 'LAUNCH'].includes(rec.group) ? rec.left : '';
 }
+function mbmLeftDate(rec){ // the same day in words
+  const day = mbmLeftDay(rec);
+  return day ? new Date(day + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+}
+function mbmHasLeft(n, roster = buildRoster()){ return roster.everyPupil.includes(+n) && !roster.allPupils.includes(+n); }
 
 function buildRoster(override = null){
   if (!override && mbmRosterCache.ver === mbmDataVer && mbmRosterCache.val) return mbmRosterCache.val;
@@ -7842,9 +7848,13 @@ function buildRoster(override = null){
   const activeSet = new Set([...groups.BUILD, ...groups.GROW, ...groups.LAUNCH]);
   Object.keys(keyByNum).forEach(k => { if (+k >= 1 && +k <= 20) activeSet.add(+k); });
   Object.keys(profile?.pupils || {}).forEach(k => { if (+k >= 1 && +k <= 20 && (profile.pupils[k]?.group || cleanInitialVal(profile.pupils[k]?.initials) || (Array.isArray(profile.pupils[k]?.adapt) && profile.pupils[k].adapt.length))) activeSet.add(+k); });
-  const allPupils = [...activeSet].sort((a, b) => a - b);
+  for (let n = 1; n <= 20; n++) if (mbmLeftDay(profile?.pupils?.[n])) activeSet.add(n);
+  // allPupils: on the class lists now. Every list, count, report and card works from it.
+  // everyPupil: with those who have left. Only for opening an old record, keeping a saved one, or knowing whose name a line holds.
+  const everyPupil = [...activeSet].sort((a, b) => a - b);
+  const allPupils = everyPupil.filter(n => groupByNum[n] || !mbmLeftDay(profile?.pupils?.[n]));
 
-  const built = { keyByNum, profile, tracker, classLines, extraNames, groups, groupByNum, trackerRefByNum, initialsByNum, show, allPupils };
+  const built = { keyByNum, profile, tracker, classLines, extraNames, groups, groupByNum, trackerRefByNum, initialsByNum, show, allPupils, everyPupil };
   if (!override) mbmRosterCache = { ver: mbmDataVer, val: built };
   return built;
 }
@@ -8298,8 +8308,8 @@ function resolveValidPracticalPupil(rawPupil, roster = buildRoster()){
   const m = s.match(/^(?:pupil\s*|p)?0*([1-9]|1[0-9]|20)$/i);
   if (!m) return null;
   const n = +m[1];
-  const validSet = Array.isArray(roster?.allPupils) && roster.allPupils.length
-    ? new Set(roster.allPupils)
+  const validSet = Array.isArray(roster?.everyPupil) && roster.everyPupil.length
+    ? new Set(roster.everyPupil)
     : null;
   if (validSet && !validSet.has(n)) return null;
   return n;
@@ -8412,7 +8422,7 @@ window.mbmTeamTargets = (() => {
   const error = msg => ({ok:false, msg});
   const privateMode = () => document.documentElement.dataset.privacyShield === 'on';
   const options = n => {
-    if (privateMode() || !buildRoster().allPupils.includes(+n)) return [];
+    if (privateMode() || !buildRoster().everyPupil.includes(+n)) return [];
     const rec = read(PLAN,null)?.pupils?.[String(+n)];
     const list = mbmExplicitTargets(rec).map(t => ({
       id:t.id, title:[t.title,t.overall].find(v => typeof v === 'string' && v.trim()).trim()
@@ -8434,7 +8444,7 @@ window.mbmTeamTargets = (() => {
       if ((store?.v != null && store.v !== 1) || (plan?.version != null && plan.version !== 1) || Array.isArray(plan?.pupils))
         return error('Check the saved plan and observations before changing links.');
       const rows = Array.isArray(store?.items) ? store.items.filter(x => x?.id === obsId) : [];
-      if (rows.length !== 1 || !buildRoster().allPupils.includes(+rows[0].n))
+      if (rows.length !== 1 || !buildRoster().everyPupil.includes(+rows[0].n))
         return error('This observation is missing or ambiguous. Refresh the list.');
       if (!remove && window.mbmPhoneReview?.native(rows[0]) && !mbmPhoneReview.visible(rows).length) return error('Confirm the phone observation first.');
       const o = rows[0], rec = plan?.pupils?.[String(+o.n)];
@@ -9916,8 +9926,9 @@ function dfLine(x){
   const done = (x.done || []).length;
   return cap(dfNum(+x.present || 0)) + ' did ' + every + '; ' + dfNum(done) + ' had the chance to ' + step + '.';
 }
+function dfWaiting(x){ return (x.waiting || []).filter(n => !mbmHasLeft(n)); }
 function dfOpenFor(path, subj, notSitting){
-  return dfRead().items.filter(x => x && x.path === path && x.subj === subj && !x.cleared && (x.waiting || []).length
+  return dfRead().items.map(x => x && { ...x, waiting: dfWaiting(x) }).filter(x => x && x.path === path && x.subj === subj && !x.cleared && x.waiting.length
     && !(notSitting && +x.w === +notSitting.w && x.day === notSitting.day && +x.p === +notSitting.p))
     .sort((a, b) => String(b.made).localeCompare(String(a.made)));
 }
@@ -9931,7 +9942,7 @@ function dfMarkDone(id, n){
 }
 function dfWeekLines(week){
   return dfRead().items.filter(x => x && +x.w === +week).map(x => '· ' + x.path + ' ' + x.subj + ' ' + x.day + ' P' + x.p + ': ' + dfLine(x)
-    + ((x.waiting || []).length ? (' ' + dfNum(x.waiting.length).replace(/^./, m => m.toUpperCase()) + ' still to ' + String(x.step || 'test').toLowerCase() + ' (first thing next practical).') : (' Everyone has now had the chance to ' + String(x.step || 'test').toLowerCase() + '.')));
+    + (dfWaiting(x).length ? (' ' + dfNum(dfWaiting(x).length).replace(/^./, m => m.toUpperCase()) + ' still to ' + String(x.step || 'test').toLowerCase() + ' (first thing next practical).') : (' Everyone has now had the chance to ' + String(x.step || 'test').toLowerCase() + '.')));
 }
 
 function c1CloseExitSavePanel(restoreFocus = false){
@@ -12948,7 +12959,7 @@ function naForBrief(slot, effPath){
   const asked = store.recheck.filter(x => x.subj === subj && group.has(+x.n) && String(x.addedISO || '') <= iso)
     .map(x => ({ n: +x.n, skill: x.skill || subj, moment: 'in the first independent step', reason: 'You asked to check again (' + naDateWords(x.addedISO) + ').' }));
   const watch = [];
-  asked.concat(last ? (last.watch || []) : []).forEach(wt => { if (!mbmPlannedTime(slot,wt.n,effPath)&&mbmStartReg(slot,wt.n)?.inRoom!==false&&watch.length < 2 && !watch.some(x => x.n === wt.n)) watch.push(wt); });
+  asked.concat(last ? (last.watch || []) : []).forEach(wt => { if (!mbmHasLeft(wt.n)&&!mbmPlannedTime(slot,wt.n,effPath)&&mbmStartReg(slot,wt.n)?.inRoom!==false&&watch.length < 2 && !watch.some(x => x.n === wt.n)) watch.push(wt); });
   if (!last && !watch.length) return null;
   return { last, adjust: last ? last.adjust : '', watch };
 }
@@ -13213,7 +13224,7 @@ function obsFridayModel(week){
     const parts = k.split('|');
     if (parts.length !== 4 || !r || !r.state || +parts[0] !== +week || !DAYS.includes(parts[1])) return;
     if (r.termCode && r.termCode !== tc) return;
-    if (!['again', 'nearly', 'absent', 'unchecked'].includes(r.state) || !r.subj || mbmSpringClosed(+parts[0], parts[1], +parts[2])) return;
+    if (!['again', 'nearly', 'absent', 'unchecked'].includes(r.state) || !r.subj || mbmHasLeft(parts[3]) || mbmSpringClosed(+parts[0], parts[1], +parts[2])) return;
     const id = parts[3] + '|' + r.subj;
     const at = keyOf(parts[0], parts[1], parts[2]);
     const cur = due.get(id);
@@ -13223,7 +13234,7 @@ function obsFridayModel(week){
   const from = dateISO(lessonDate(week, 'Monday'));
   const through = dateISO(lessonDate(week, 'Friday'));
   (naRead().recheck || []).forEach(x => {
-    if (!x.subj || (x.addedISO && x.addedISO > through)) return;
+    if (!x.subj || mbmHasLeft(x.n) || (x.addedISO && x.addedISO > through)) return;
     const id = x.n + '|' + x.subj;
     if (!due.has(id)) due.set(id, { n: +x.n, subj: x.subj, at: -1, state: 'asked', iso: x.addedISO || '', skill: x.skill || '' });
   });
@@ -19995,7 +20006,7 @@ function reviewSettings(rows){
   const trace=x.fresh&&others.some(raw=>new RegExp('"(?:pupil|pupilNum|pupilNumber|n)"\\s*:\\s*"?'+n+'(?=\\D|$)|"(?:Pupil |P)?'+n+'"(?:\\s*:)|[|]'+n+'[|"]','i').test(raw));
   const sameClass=existing&&mbmIsPlainObj(existing.questions)&&!x.guarded&&!existing.guarded&&['BUILD','GROW'].includes(x.group)&&existing.group===x.group&&existing.initials===x.initials&&old.group===x.group&&old.initials===x.initials&&id.includes(x.initials);
   const refreshCodes=sameClass?Object.keys(x.questions).filter(k=>byCode(k)==='Science'&&JSON.stringify(existing.questions[k])!==JSON.stringify(x.questions[k])):[];
-  if(mbmLeftDay(old))block='Came off the class lists on '+new Date(mbmLeftDay(old)+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+', so this row is left out. To bring them back, pick their group in Class names, then reopen this file.';
+  if(mbmLeftDay(old))block='Came off the class lists on '+mbmLeftDate(old)+', so this row is left out. To bring them back, pick their group in Class names, then reopen this file.';
   else if(x.fresh&&(inUse||trace)&&!refreshCodes.length)block=existing&&id.includes(x.initials)?'Already set up. Number kept.':'Number already used. Kept as it is.';
   else if(id.some(i=>i!==x.initials))block='Initials differ. Check the number in Class names.';
   else if(x.fresh&&Array.from({length:20},(_,i)=>i+1).some(m=>m!==n&&initials(m).includes(x.initials)))block='Initials already in class. Check for a duplicate.';
@@ -21132,7 +21143,7 @@ function initDayLauncher() {
     }
     const lastForPath = previousLesson(slot, path);
     for (let n = 1; n <= 20; n++) {
-      if (roster.groupByNum[n]) continue;
+      if (roster.groupByNum[n] || mbmHasLeft(n, roster)) continue;
       const tag = boardTag(n, roster);
       if (tallies[[slot.w, slot.day, slot.p, n].join('|')]?.state === 'absent') skip.push(n);
       if (lastForPath) {
@@ -24725,7 +24736,7 @@ function initPaperworkSection() {
   }
 
   function pwActivePupilNumbers(roster, subjItems) {
-    const set = new Set(roster.allPupils);
+    const set = new Set(roster.everyPupil);
     for (let n = 1; n <= 12; n++) set.add(n);
     const rawTargets = pwReadJson(KEYS.targets, {}) || {};
     if (pwIsPlainObj(rawTargets)) {
@@ -25525,7 +25536,7 @@ function initPaperworkSection() {
   function pwReadAllClassRecordFactsForPupil(n, startISO, endISO, roster) {
     const raw = pwReadJson(PW_CLASS_RECORD_KEY, null);
     if (!pwIsPlainObj(raw) || raw.version !== 2 || !pwIsPlainObj(raw.lessons) || !pwIsPlainObj(raw.rows)) return [];
-    const rosterNums = new Set(Array.isArray(roster?.allPupils) ? roster.allPupils : []);
+    const rosterNums = new Set(Array.isArray(roster?.everyPupil) ? roster.everyPupil : []);
     if (!rosterNums.has(n)) return [];
     const bySkill = new Map();
     Object.entries(raw.rows).forEach(([rowKey, row]) => {
@@ -26375,7 +26386,7 @@ function initPaperworkSection() {
     // Evidence readiness radar across all active pupils in the selected date window
     if (pwEvidenceRadar) {
       const thinHits = [];
-      const activeNums = pwActivePupilNumbers(roster, subjItems);
+      const activeNums = pwActivePupilNumbers(roster, subjItems).filter(pn => !mbmHasLeft(pn, roster));
       activeNums.forEach(pn => {
         const pRec = pwReadPupilPlan(pn);
         const acts = (pRec?.targets || []).filter(t => t && t.status === 'active');
@@ -29109,7 +29120,7 @@ initPaperworkSection();
     try { offTT = !!mbmUsualOff(s.w, s.day, s.p); } catch (e) { offTT = false; }
     const prev = offTT ? null : sinceLastPrevSlot(s, effPath);
     const fromBrief = typeof naForBrief === 'function' ? naForBrief(s, effPath) : null;
-    if (!prev && !fromBrief && !mbmFindStop(effPath, s.subject) && !vcFor(effPath, s.subject, s).length && !obsRead().items.some(x => x.saw && x.path === effPath && x.subj === s.subject) && !dfOpenFor(effPath, s.subject, s).length && !trDueFor(effPath, s.subject).length && (offTT || !ragPrevFor(s, effPath))) return null;
+    if (!prev && !fromBrief && !mbmFindStop(effPath, s.subject) && !vcFor(effPath, s.subject, s).length && !obsRead().items.some(x => x.saw && !mbmHasLeft(x.n) && x.path === effPath && x.subj === s.subject) && !dfOpenFor(effPath, s.subject, s).length && !trDueFor(effPath, s.subject).length && (offTT || !ragPrevFor(s, effPath))) return null;
     const roster = buildRoster();
     const tag = list => list.slice(0, 4).map(n => pupilTag(n, roster)).join(', ') + (list.length > 4 ? (' +' + (list.length - 4)) : '');
     const items = [];
@@ -29151,7 +29162,7 @@ initPaperworkSection();
     }
     // Release 25: what the TA saw against the shared success picture becomes the next teaching point.
     try {
-      const sawList = obsRead().items.filter(x => x.saw && x.path === effPath && x.subj === s.subject && x.iso < dateISO(new Date())).sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
+      const sawList = obsRead().items.filter(x => x.saw && !mbmHasLeft(x.n, roster) && x.path === effPath && x.subj === s.subject && x.iso < dateISO(new Date())).sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
       const ls = sawList[0];
       if (ls) items.push({ rank: 7.2, kind: 'saw', who: [+ls.n], title: (ls.check || 'Check') + ': ' + pupilTag(+ls.n, roster), why: (ls.source === 'TA' ? 'The TA saw: "' : 'Seen: "') + ls.saw + '"' + (ls.success ? (' (success looks like: ' + ls.success + ').') : '.'), act: 'brief', btn: 'TA brief' });
     } catch (e) {}
@@ -29495,7 +29506,7 @@ initPaperworkSection();
   function trRenderList(){
     const box = $('trList'); if (!box) return;
     const roster = buildRoster(); box.replaceChildren();
-    const items = trRead().items.filter(x => x.status === 'trial' || x.status === 'established' || x.status === 'kept');
+    const items = trRead().items.filter(x => !mbmHasLeft(x.n, roster) && (x.status === 'trial' || x.status === 'established' || x.status === 'kept'));
     if (!items.length) { box.append(el('p', { class: 'hint' }, 'No adjustments recorded yet.')); return; }
     items.forEach(x => {
       const div = el('div', { class: 'tr-item', 'data-trial': x.id });
@@ -30473,7 +30484,7 @@ initPaperworkSection();
 
   // "What to do Monday": this week's observations in three plain lists, each line opens the observation behind it.
   function wsWeekModel(week){
-    const obs = obsRead().items.filter(x => x.source !== 'pupil' && x.eventType !== 'completion' && +x.w === +week);
+    const obs = obsRead().items.filter(x => x.source !== 'pupil' && x.eventType !== 'completion' && +x.w === +week && !mbmHasLeft(x.n));
     const byKey = new Map();
     obs.forEach(o => { const k = o.n + '|' + (o.skill || o.subj); if (!byKey.has(k)) byKey.set(k, []); byKey.get(k).push(o); });
     const dayName = iso => { try { const p = String(iso).split('-').map(Number); return new Date(p[0], p[1] - 1, p[2], 12).toLocaleDateString('en-GB', { weekday: 'long' }); } catch (e) { return ''; } };
@@ -30946,9 +30957,9 @@ initPaperworkSection();
     try { if (rr.code && c1SlotTaughtInfo(s, eff, read(KEYS.qcQueue, {}) || {}, tal).taughtCode === rr.code) return null; } catch (e) {}
     const roster = buildRoster(), tr = ensureTrackerStateReadOnly(roster);
     const here = n => { try { return !isPupilAbsentInSlot(n, s.w, s.day, s.p, tal, tr, roster) && !(typeof mbmPlannedTime === 'function' && mbmPlannedTime(s, n, eff)); } catch (e) { return true; } };
-    const reds = Object.entries(rr.rag).filter(([n, v]) => v === 'R' && here(+n)).map(([n]) => +n).sort((a, b) => a - b);
+    const reds = Object.entries(rr.rag).filter(([n, v]) => v === 'R' && !mbmHasLeft(n, roster) && here(+n)).map(([n]) => +n).sort((a, b) => a - b);
     if (!reds.length) return null;
-    return { prev, rec: rr, reds, ambers: Object.values(rr.rag).filter(v => v === 'A').length, when: (naDateWords(rr.iso) || rr.iso || '') + ' P' + rr.p };
+    return { prev, rec: rr, reds, ambers: Object.entries(rr.rag).filter(([n, v]) => v === 'A' && !mbmHasLeft(n, roster)).length, when: (naDateWords(rr.iso) || rr.iso || '') + ' P' + rr.p };
   }
   function ragActionPicker(onPick, current, when){
     const wrap = el('span', { class: 'rag-actions', role: 'group', 'aria-label': 'Action taken' });
@@ -41077,7 +41088,7 @@ initPaperworkSection();
       const canHealMissingInitials = (() => {
         try {
           const r = buildRoster();
-          if (r.allPupils.some(n => String(r.keyByNum[n] || '').trim() || (r.initialsByNum[n] && r.initialsByNum[n] !== ('P' + n)))) return false;
+          if (r.everyPupil.some(n => String(r.keyByNum[n] || '').trim() || (r.initialsByNum[n] && r.initialsByNum[n] !== ('P' + n)))) return false;
           const bData = best.parsed?.backup?.data || best.parsed?.data || {};
           const cands = [bData.profilePublic?.pupils, bData.pupilInitials, best.parsed?.aaaExtra?.pupilInitials];
           return cands.some(src => {
@@ -42784,7 +42795,7 @@ initPaperworkSection();
 
   let matrixActiveTf = null;
 
-  function computeAttainmentMatrixModel(pathFilter = 'ALL', windowModeOrTf = 'term', forceAnon = false){
+  function computeAttainmentMatrixModel(pathFilter = 'ALL', windowModeOrTf = 'term', forceAnon = false, people = null){
     const roster = buildRoster();
     const anon = forceAnon || matrixAnonOverride || isPrivacyShieldActive();
     const tallies = read(KEYS.tally, {}) || {};
@@ -42802,7 +42813,7 @@ initPaperworkSection();
     });
     const subjects = Array.from(subjectSet).filter(Boolean).sort((a, b) => a.localeCompare(b, 'en-GB'));
 
-    const pupils = roster.allPupils.filter(n => pathFilter === 'ALL' || (roster.groupByNum[n] || 'GROW') === pathFilter);
+    const pupils = (people || roster.allPupils).filter(n => pathFilter === 'ALL' || (roster.groupByNum[n] || 'GROW') === pathFilter);
     const rows = pupils.map(n => {
       const grp = roster.groupByNum[n] || 'GROW';
       const label = anon ? ('Pupil ' + n) : localDisplayLabel(n, roster);
@@ -43180,7 +43191,7 @@ initPaperworkSection();
   function mockMatchSheet(roster){
     if (!mockSheetMem) return [];
     const byKey = new Map();
-    roster.allPupils.forEach(n => { const k = mockNameKey(roster.keyByNum[n]); if (k) byKey.set(k, byKey.has(k) ? 0 : n); });
+    roster.everyPupil.forEach(n => { const k = mockNameKey(roster.keyByNum[n]); if (k) byKey.set(k, byKey.has(k) ? 0 : n); });
     return mockSheetMem.ids.map((id, i) => {
       const cells = (mockSheetMem.idRows && mockSheetMem.idRows[i]) || null;
       if (mockSheetPicks.has(i)) return { id, n: mockSheetPicks.get(i), picked: true, cells };
@@ -43443,7 +43454,7 @@ initPaperworkSection();
         un.forEach(m => {
           const sel = el('select', { 'data-mock-pick': String(m.i), 'aria-label': 'Pupil for marksheet row ' + m.id });
           sel.append(el('option', { value: '0' }, 'Pick the pupil'));
-          mockOrder(roster).forEach(n => { const o = el('option', { value: String(n) }, localDisplayLabel(n, roster)); if (m.n === n) o.selected = true; sel.append(o); });
+          [...mockOrder(roster), ...roster.everyPupil.filter(n => mbmHasLeft(n, roster))].forEach(n => { const o = el('option', { value: String(n) }, localDisplayLabel(n, roster)); if (m.n === n) o.selected = true; sel.append(o); });
           sel.onchange = () => { if (+sel.value) mockSheetPicks.set(m.i, +sel.value); else mockSheetPicks.delete(m.i); renderMockSheetBox(); };
           const l = el('label', { style: 'display:flex;flex-wrap:wrap;gap:6px;align-items:center' });
           l.append(document.createTextNode(m.id), sel);
@@ -43768,16 +43779,14 @@ initPaperworkSection();
     const sel = $('aaa360PupilSel');
     if (sel) {
       sel.replaceChildren();
-      roster.allPupils.forEach(n => {
-        const opt = el('option', { value: String(n) }, localDisplayLabel(n, roster) + ' (' + (PUBLIC_PATH_MAP[roster.groupByNum[n] || 'GROW'] || 'TRACK') + ')');
+      roster.everyPupil.forEach(n => {
+        const opt = el('option', { value: String(n) }, localDisplayLabel(n, roster) + ' (' + (mbmHasLeft(n, roster) ? 'off the class lists' : PUBLIC_PATH_MAP[roster.groupByNum[n] || 'GROW'] || 'TRACK') + ')');
         if (n === active360Pupil) opt.selected = true;
         sel.append(opt);
       });
     }
     const pathSel = $('aaa360PathwaySel');
-    if (pathSel && roster.groupByNum[active360Pupil]) {
-      pathSel.value = roster.groupByNum[active360Pupil];
-    }
+    if (pathSel) pathSel.value = roster.groupByNum[active360Pupil] || '';
     if (!p360ActiveTf) p360ActiveTf = resolveTimeframe('half_term');
     const tf = resolveTimeframe(p360ActiveTf);
     p360ActiveTf = tf;
@@ -43787,10 +43796,17 @@ initPaperworkSection();
       renderPupil360Console();
     }, { id: 'p360', pupilFilter: active360Pupil });
 
-    const model = computeAttainmentMatrixModel('ALL', tf, false);
+    const model = computeAttainmentMatrixModel('ALL', tf, false, roster.everyPupil);
     const row = model.rows.find(r => r.n === active360Pupil) || model.rows[0];
     if (!row) return;
     active360Pupil = row.n;
+    // A pupil who has left: the record opens, and what is made for pupils on the lists waits until they are back on one.
+    const leftDate = mbmHasLeft(row.n, roster) ? mbmLeftDate(roster.profile.pupils[row.n]) : '', leftLine = $('aaa360Left');
+    if (leftLine) {
+      leftLine.hidden = !leftDate;
+      leftLine.textContent = leftDate ? 'Off the class lists since ' + leftDate + '. This page still shows what was saved. For graphs, reports and cards, pick their class above first: that puts them back on the lists.' : '';
+    }
+    ['aaa360JumpGraphsBtn', 'aaa360JumpWeeklyBtn', 'aaa360JumpApdrBtn', 'aaa360JumpPostcardBtn', 'aaa360StorySheetBtn', 'aaa360ReportPromptBtn'].forEach(id => { if ($(id)) $(id).disabled = !!leftDate; });
 
     const kpiMount = $('aaa360KpisMount');
     if (kpiMount) {
@@ -44062,18 +44078,19 @@ initPaperworkSection();
 
   $('aaa360PupilSel')?.addEventListener('change', e => { active360Pupil = +e.target.value || 1; renderPupil360Console(); });
   $('aaa360PathwaySel')?.addEventListener('change', e => {
+    if (mbmHasLeft(active360Pupil) && !window.confirm('Put Pupil ' + active360Pupil + ' back on the class lists in ' + e.target.value + '?\n\nTheir old marks and notes come back with them.')) { renderPupil360Console(); return; }
     const res = setPupilPathwayGroup(active360Pupil, e.target.value);
     renderPupil360Console();
     if ($('aaa360Status')) $('aaa360Status').textContent = res.msg;
   });
   $('aaa360PrevBtn')?.addEventListener('click', () => {
-    const ps = buildRoster().allPupils;
+    const ps = buildRoster().everyPupil;
     const idx = ps.indexOf(active360Pupil);
     active360Pupil = ps[(idx - 1 + ps.length) % ps.length];
     renderPupil360Console();
   });
   $('aaa360NextBtn')?.addEventListener('click', () => {
-    const ps = buildRoster().allPupils;
+    const ps = buildRoster().everyPupil;
     const idx = ps.indexOf(active360Pupil);
     active360Pupil = ps[(idx + 1) % ps.length];
     renderPupil360Console();
@@ -44185,7 +44202,7 @@ initPaperworkSection();
       if (!rec || !rec.state) return;
       const parts = k.split('|');
       const rw = +parts[0], rDay = parts[1], pn = +parts[3];
-      if (!tallyMatchesTimeframe(rw, rDay, tf)) return;
+      if (!tallyMatchesTimeframe(rw, rDay, tf) || mbmHasLeft(pn, roster)) return;
       const g = roster.groupByNum[pn] || 'GROW';
       const pb = byPath[g];
       if (['got', 'nearly', 'again', 'absent', 'unchecked'].includes(rec.state)) {
@@ -44203,10 +44220,10 @@ initPaperworkSection();
     });
 
     let cuDone = 0, cuOpen = 0;
-    Object.values(tracker.marks || {}).forEach(m => {
+    Object.entries(tracker.marks || {}).forEach(([mk, m]) => {
       if (!m) return;
       if (m.done || m.state === 'done') cuDone++;
-      else cuOpen++;
+      else if (!mbmHasLeft(matchTrackerPupilNumber(mk.split('|').slice(3).join('|'), tracker, roster), roster)) cuOpen++;
     });
 
     let activeTargets = 0, metTargets = 0, readyCount = 0, freshEvidenceTargets = 0, pupilsWithTarget = 0;
@@ -44661,7 +44678,7 @@ initPaperworkSection();
   function p6FuRead(){
     const raw = read(FU_KEY, null);
     const list = raw && typeof raw === 'object' && Array.isArray(raw.items) ? raw.items : [];
-    const pupils = buildRoster().allPupils;
+    const pupils = buildRoster().everyPupil;
     const isDate = v => { if (!/^\d{4}-\d{2}-\d{2}$/.test(String(v || ''))) return false; const d = new Date(v + 'T12:00:00'); return !isNaN(d.getTime()) && dateISO(d) === v; };
     return list.filter(x => x && typeof x === 'object' && typeof x.text === 'string' && x.text.trim()).slice(0, 200).map((x, i) => ({
       id: typeof x.id === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(x.id) ? x.id : 'fu_r' + i,
@@ -45910,7 +45927,7 @@ initPaperworkSection();
   function addCommsLogEntry(n, channel, noteText, followDue = ''){
     const roster = buildRoster();
     const pn = +n;
-    if (!pn || !roster.allPupils.includes(pn)) return { ok: false, msg: 'Choose a valid pupil first.' };
+    if (!pn || !roster.everyPupil.includes(pn)) return { ok: false, msg: 'Choose a valid pupil first.' };
     const cleanNote = redactPublic(String(noteText || '').trim(), roster).slice(0, 240);
     if (!cleanNote) return { ok: false, msg: 'Enter a short contact summary or agreed outcome first.' };
     const cleanCh = String(channel || 'Phone call').slice(0, 40);
@@ -46591,16 +46608,18 @@ initPaperworkSection();
       const commaParts = s.includes(',') ? s.split(',').map(x => x.trim()).filter(Boolean) : [];
       const swapped = commaParts.length >= 2 ? norm(commaParts.slice(1).join(' ') + ' ' + commaParts[0]) : '';
       let firstHits = [];
-      for (const n of roster.allPupils) {
+      // A row that belongs to a pupil who has left is left alone, like any other row that is not this class.
+      const hit = (n, via) => mbmHasLeft(n, roster) ? { n: 0, via: 'unmatched' } : { n, via };
+      for (const n of roster.everyPupil) {
         const keyFull = norm(roster.keyByNum[n] || '');
         if (!keyFull) continue;
-        if (keyFull === needle || (swapped && keyFull === swapped)) return { n, via: 'name' };
+        if (keyFull === needle || (swapped && keyFull === swapped)) return hit(n, 'name');
         const firstTok = keyFull.split(' ')[0];
         if (firstTok && firstTok.length >= 2 && (needle === firstTok || needle.startsWith(firstTok + ' ') || (swapped && swapped.startsWith(firstTok + ' ')))) {
           firstHits.push(n);
         }
       }
-      if (firstHits.length === 1) return { n: firstHits[0], via: 'first' };
+      if (firstHits.length === 1) return hit(firstHits[0], 'first');
     }
     return { n: 0, via: 'unmatched' };
   }
@@ -47327,7 +47346,7 @@ initPaperworkSection();
             if (ov.mode === 'mock' || ov.mode === 'exam') row.mockExam++;
             else row.offTt++;
           } else {
-            const hasTally = roster.allPupils.some(n => !!tallies[[w, d, s.p, n].join('|')]?.state);
+            const hasTally = roster.everyPupil.some(n => !!tallies[[w, d, s.p, n].join('|')]?.state);
             if (hasTally) row.taught++;
           }
         });
@@ -49343,11 +49362,12 @@ initPaperworkSection();
     return { ok: multiWord || firstPrefix, multiWord, firstPrefix, len: tag.length };
   }
 
+  // Also knows the name of a pupil who has left, so a pasted register keeps its lines in step. Their marks are left out where marks are read.
   function matchRegisterPupilText(rawNameText, roster = buildRoster(), opts = {}){
     const s = String(rawNameText || '').trim();
     if (!s) return 0;
     const mCode = /^(?:pupil\s*#?\s*|p\s*#?\s*|#\s*)(\d{1,2})\b/i.exec(s);
-    if (mCode && roster.allPupils.includes(+mCode[1])) return +mCode[1];
+    if (mCode && roster.everyPupil.includes(+mCode[1])) return +mCode[1];
 
     const norm = v => String(v || '').toLocaleLowerCase('en-GB').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
     const cleaned = s.replace(/\([^)]*\)/g, ' ').trim();
@@ -49358,9 +49378,9 @@ initPaperworkSection();
 
     const pathwayHint = detectRegisterPathwayHint(opts?.pathwayHint || '');
     const scopedPool = (pathwayHint && Array.isArray(roster.groups?.[pathwayHint]) && roster.groups[pathwayHint].length)
-      ? roster.groups[pathwayHint]
+      ? [...roster.groups[pathwayHint], ...roster.everyPupil.filter(n => mbmHasLeft(n, roster) && roster.profile.pupils[n].leftGroup === pathwayHint)]
       : null;
-    const candidatePools = scopedPool ? [scopedPool, roster.allPupils] : [roster.allPupils];
+    const candidatePools = scopedPool ? [scopedPool, roster.everyPupil] : [roster.everyPupil];
     const candPhrases = [needle];
     if (swapped) candPhrases.unshift(swapped);
 
@@ -49403,12 +49423,12 @@ initPaperworkSection();
       const phraseForInit = swapped || needle;
       const wToks = phraseForInit.split(' ').map(w => w.replace(/[^a-z]/gi, '')).filter(w => w.length >= 1 && !/^(?:yr|year|y\d+|reg|form|group|class)$/i.test(w));
       if (wToks.length >= 2 || (wToks.length === 1 && wToks[0].length <= 4 && s === s.toUpperCase())) {
-        const cohortHasSingleCharTags = roster.allPupils.some(n => {
+        const cohortHasSingleCharTags = roster.everyPupil.some(n => {
           const t = String(roster.initialsByNum[n] || '').trim().toUpperCase();
           return t.length === 1 && !/^P\d+$/.test(t);
         });
         for (const pool of candidatePools) {
-          const isPathwayScoped = (pool.length < roster.allPupils.length);
+          const isPathwayScoped = (pool.length < roster.everyPupil.length);
           const unkeyed = pool.filter(n => !String(roster.keyByNum?.[n] || '').trim());
           const subPools = [];
           if (unkeyed.length) subPools.push(unkeyed);
@@ -50019,7 +50039,7 @@ initPaperworkSection();
       for (let r = dataStartRow; r < rows.length; r++) {
         const row = rows[r] || [];
         const pn = extractRowPupilNum(row);
-        if (!pn) continue;
+        if (!roster.allPupils.includes(pn)) continue;
         groupedByDate.forEach((cols, dIso) => {
           const isPartialPeriodsOnly = cols.amCol < 0 && cols.pmCol < 0 && cols.singleCol < 0 && cols.periodCols.size > 0 && cols.periodCols.size < 6;
           let rawAm = cols.amCol >= 0 ? row[cols.amCol] : (cols.singleCol >= 0 ? row[cols.singleCol] : '');
@@ -50118,7 +50138,7 @@ initPaperworkSection();
       for (let r = dataStartRow; r < rows.length; r++) {
         const row = rows[r] || [];
         const pn = extractRowPupilNum(row);
-        if (!pn) continue;
+        if (!roster.allPupils.includes(pn)) continue;
         let rowDateIso = defaultDateIso;
         if (dateCol >= 0 && row[dateCol]) {
           const dp = parseFlexibleRegisterDateHeader(row[dateCol], fbYear);
@@ -50239,11 +50259,11 @@ initPaperworkSection();
       }
       if (!pn) {
         const mPupilCode = /^(?:pupil\s*|p\s*#?\s*)(\d{1,2})\b[\s:,-]*(.*)$/i.exec(line);
-        if (mPupilCode && roster.allPupils.includes(+mPupilCode[1])) {
+        if (mPupilCode && roster.everyPupil.includes(+mPupilCode[1])) {
           pn = +mPupilCode[1];
           restText = mPupilCode[2] || '';
         } else {
-          for (const candN of roster.allPupils) {
+          for (const candN of roster.everyPupil) {
             const rawK = String(roster.keyByNum[candN] || '').trim();
             if (!rawK) continue;
             const parts = rawK.split(/\s+/).filter(Boolean);
@@ -50263,7 +50283,7 @@ initPaperworkSection();
           }
         }
       }
-      if (!pn) continue;
+      if (!roster.allPupils.includes(pn)) continue;
       let cls = classifyRegisterMarkCell(restText);
       if (!cls.valid && i + 1 < lines.length && !matchRegisterPupilText(lines[i + 1], roster)) {
         cls = classifyRegisterMarkCell(lines[i + 1]);
@@ -51190,7 +51210,7 @@ initPaperworkSection();
       if (!m) return;
       const pp = mk.split('|');
       const pn = matchTrackerPupilNumber(pp.slice(3).join('|'), tracker, roster);
-      if (!pn) return;
+      if (!pn || mbmHasLeft(pn, roster)) return;
       trackerBySlot.set([+pp[0] || 1, pp[1] || 'Monday', +pp[2] || 1, pn].join('|'), { key: mk, mark: m });
     });
 
@@ -51414,8 +51434,8 @@ initPaperworkSection();
     const lateMap = new Map();
     Object.entries(regStore.days || {}).forEach(([dIso, pMap]) => {
       Object.entries(pMap || {}).forEach(([pnStr, rec]) => {
-        if (rec?.cat !== 'LATE') return;
         const n = +pnStr;
+        if (rec?.cat !== 'LATE' || mbmHasLeft(n, roster)) return;
         if (!lateMap.has(n)) lateMap.set(n, { count: 0, totalMins: 0, dates: [] });
         const entry = lateMap.get(n);
         entry.count++;
@@ -51849,6 +51869,9 @@ initPaperworkSection();
     });
     return { ok: true, w, day, count: inferredPupils, total: Object.keys(records).length, records };
   }
+
+  // Filling a saved day in again never drops the row of a pupil who has left, and never makes them a new one.
+  const leaverRows = (day, roster) => Object.fromEntries(Object.entries(day || {}).filter(([n]) => mbmHasLeft(n, roster)));
 
   function backfillAllPastRegistersFromTallies(){
     const roster = buildRoster();
@@ -52787,7 +52810,7 @@ initPaperworkSection();
     }
     saveTriUndoSnapshot('Filled register from tallies (' + ukDateFormat(selIso) + ')');
     const st = readRegAttendanceStore();
-    st.days[selIso] = inf.records;
+    st.days[selIso] = { ...leaverRows(st.days[selIso], roster), ...inf.records };
     writeRegAttendanceStore(st);
     if ($('aaaTriRollAutoSyncChk')?.checked) {
       applyDayRegisterToRoll(selIso, { skipUndo: true, fallbackToActiveToday: true });
@@ -52811,11 +52834,11 @@ initPaperworkSection();
     }
     const srcIso = prevDates[prevDates.length - 1];
     saveTriUndoSnapshot('Copied register from ' + ukDateFormat(srcIso));
-    const copied = {};
+    const roster = buildRoster(), copied = {};
     Object.entries(st.days[srcIso]).forEach(([k, v]) => {
-      copied[k] = { ...v, source: 'copied_prev', updatedAt: new Date().toISOString() };
+      if (!mbmHasLeft(k, roster)) copied[k] = { ...v, source: 'copied_prev', updatedAt: new Date().toISOString() };
     });
-    st.days[selIso] = copied;
+    st.days[selIso] = { ...leaverRows(st.days[selIso], roster), ...copied };
     writeRegAttendanceStore(st);
     if ($('aaaTriRollAutoSyncChk')?.checked && resolveTermWeekDayForIso(selIso)) {
       applyDayRegisterToRoll(selIso, { skipUndo: true, fallbackToActiveToday: true });
@@ -69150,7 +69173,7 @@ function pfSchoolRead(db){
     return 'P' + n;
   }
   function radarPupilList(){
-    try { var r = (typeof buildRoster === 'function') ? buildRoster() : null; if (r && Array.isArray(r.allPupils) && r.allPupils.length) return r.allPupils.filter(n => !mbmLeftDay(r.profile?.pupils?.[n])); } catch (e) {}
+    try { var r = (typeof buildRoster === 'function') ? buildRoster() : null; if (r && Array.isArray(r.allPupils) && r.allPupils.length) return r.allPupils.slice(); } catch (e) {}
     var all = []; for (var i = 1; i <= 20; i++) all.push(i); return all;
   }
   function radarTogglePause(pn){
