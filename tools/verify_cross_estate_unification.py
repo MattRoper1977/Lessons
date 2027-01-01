@@ -222,6 +222,7 @@ CATALOGUE_PINS = {
         "_sownb/CALENDAR_2026_27.json": "1a99bac148910225ddcd09a9ecc5247819bb31686180d20b7e71edd793a384ea",
         "_sownb/TERM_DATES.md": "de70a1f03dc0bcfb759524a14c0997f7ffc775d1208cba6f0035ba7c67df9c51",
         "tools/mytools/spring-links.test.js": "624747a6c0526cbebd59dbef9b1098ade3f9e59b8a5867febe67235ccb2fba56",
+        "tools/mytools/finished-early-cards.test.js": "d5d6d1fdc8efc9e7d6acb51b7cdb4d8ec5719c3dcdb069c8494b57e47069fe18",
         "tools/mytools/spring-term.test.js": "2151dd288c0dddb6fef208a2aa403052005326798993b4a7798dc4450736a7a4",
         "tools/mytools/spring-teaching-queue.test.js": "4eb3b9d04f20a3f990e8a3c595b0fcfb9bbf321628a0e05ee451a112dbe771b3",
         "_sownb/CALENDAR_SPINE.json": "610aeb1a1cd34858c216a5aaf7c899d06b0099f6e9a30cac226a2b86748b7ee6",
