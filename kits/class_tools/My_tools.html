@@ -5320,6 +5320,7 @@ body.hc #mbmMockTTOpen{background:#000;color:#fff;border:2px solid #fff}
     <button type="button" id="aaa360StorySheetBtn" style="min-height:42px">📋 Story Sheet</button>
     <button type="button" id="aaa360ReportPromptBtn" style="min-height:42px">📝 Report Prompt</button>
   </div>
+  <p id="aaa360Left" class="hint" style="margin:0 0 6px" hidden></p>
   <div id="aaa360TimeframeMount" aria-label="Choose Pupil 360 timeframe"></div>
   <p id="aaa360Status" class="status" role="status" aria-live="polite" style="margin:0 0 6px"></p>
   <div id="aaa360KpisMount" class="aaa-360-kpis"></div>
@@ -7718,6 +7719,16 @@ function readClassNamesLines(){
 }
 
 let mbmRosterCache = { ver: -1, val: null };
+// A pupil who has left keeps every record and is on no class list. Class names writes the day, and a group always wins over it.
+function mbmLeftDay(rec){
+  return rec && typeof rec.left === 'string' && /^\d{4}-\d\d-\d\d$/.test(rec.left) && !['BUILD', 'GROW', 'LAUNCH'].includes(rec.group) ? rec.left : '';
+}
+function mbmLeftDate(rec){ // the same day in words
+  const day = mbmLeftDay(rec);
+  return day ? new Date(day + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+}
+function mbmHasLeft(n, roster = buildRoster()){ return roster.everyPupil.includes(+n) && !roster.allPupils.includes(+n); }
+
 function buildRoster(override = null){
   if (!override && mbmRosterCache.ver === mbmDataVer && mbmRosterCache.val) return mbmRosterCache.val;
   let rawKey = {}, profile = {}, tracker = {}, extraNames = [];
@@ -7837,9 +7848,13 @@ function buildRoster(override = null){
   const activeSet = new Set([...groups.BUILD, ...groups.GROW, ...groups.LAUNCH]);
   Object.keys(keyByNum).forEach(k => { if (+k >= 1 && +k <= 20) activeSet.add(+k); });
   Object.keys(profile?.pupils || {}).forEach(k => { if (+k >= 1 && +k <= 20 && (profile.pupils[k]?.group || cleanInitialVal(profile.pupils[k]?.initials) || (Array.isArray(profile.pupils[k]?.adapt) && profile.pupils[k].adapt.length))) activeSet.add(+k); });
-  const allPupils = [...activeSet].sort((a, b) => a - b);
+  for (let n = 1; n <= 20; n++) if (mbmLeftDay(profile?.pupils?.[n])) activeSet.add(n);
+  // allPupils: on the class lists now. Every list, count, report and card works from it.
+  // everyPupil: with those who have left. Only for opening an old record, keeping a saved one, or knowing whose name a line holds.
+  const everyPupil = [...activeSet].sort((a, b) => a - b);
+  const allPupils = everyPupil.filter(n => groupByNum[n] || !mbmLeftDay(profile?.pupils?.[n]));
 
-  const built = { keyByNum, profile, tracker, classLines, extraNames, groups, groupByNum, trackerRefByNum, initialsByNum, show, allPupils };
+  const built = { keyByNum, profile, tracker, classLines, extraNames, groups, groupByNum, trackerRefByNum, initialsByNum, show, allPupils, everyPupil };
   if (!override) mbmRosterCache = { ver: mbmDataVer, val: built };
   return built;
 }
@@ -8293,8 +8308,8 @@ function resolveValidPracticalPupil(rawPupil, roster = buildRoster()){
   const m = s.match(/^(?:pupil\s*|p)?0*([1-9]|1[0-9]|20)$/i);
   if (!m) return null;
   const n = +m[1];
-  const validSet = Array.isArray(roster?.allPupils) && roster.allPupils.length
-    ? new Set(roster.allPupils)
+  const validSet = Array.isArray(roster?.everyPupil) && roster.everyPupil.length
+    ? new Set(roster.everyPupil)
     : null;
   if (validSet && !validSet.has(n)) return null;
   return n;
@@ -8407,7 +8422,7 @@ window.mbmTeamTargets = (() => {
   const error = msg => ({ok:false, msg});
   const privateMode = () => document.documentElement.dataset.privacyShield === 'on';
   const options = n => {
-    if (privateMode() || !buildRoster().allPupils.includes(+n)) return [];
+    if (privateMode() || !buildRoster().everyPupil.includes(+n)) return [];
     const rec = read(PLAN,null)?.pupils?.[String(+n)];
     const list = mbmExplicitTargets(rec).map(t => ({
       id:t.id, title:[t.title,t.overall].find(v => typeof v === 'string' && v.trim()).trim()
@@ -8429,7 +8444,7 @@ window.mbmTeamTargets = (() => {
       if ((store?.v != null && store.v !== 1) || (plan?.version != null && plan.version !== 1) || Array.isArray(plan?.pupils))
         return error('Check the saved plan and observations before changing links.');
       const rows = Array.isArray(store?.items) ? store.items.filter(x => x?.id === obsId) : [];
-      if (rows.length !== 1 || !buildRoster().allPupils.includes(+rows[0].n))
+      if (rows.length !== 1 || !buildRoster().everyPupil.includes(+rows[0].n))
         return error('This observation is missing or ambiguous. Refresh the list.');
       if (!remove && window.mbmPhoneReview?.native(rows[0]) && !mbmPhoneReview.visible(rows).length) return error('Confirm the phone observation first.');
       const o = rows[0], rec = plan?.pupils?.[String(+o.n)];
@@ -9911,8 +9926,9 @@ function dfLine(x){
   const done = (x.done || []).length;
   return cap(dfNum(+x.present || 0)) + ' did ' + every + '; ' + dfNum(done) + ' had the chance to ' + step + '.';
 }
+function dfWaiting(x){ return (x.waiting || []).filter(n => !mbmHasLeft(n)); }
 function dfOpenFor(path, subj, notSitting){
-  return dfRead().items.filter(x => x && x.path === path && x.subj === subj && !x.cleared && (x.waiting || []).length
+  return dfRead().items.map(x => x && { ...x, waiting: dfWaiting(x) }).filter(x => x && x.path === path && x.subj === subj && !x.cleared && x.waiting.length
     && !(notSitting && +x.w === +notSitting.w && x.day === notSitting.day && +x.p === +notSitting.p))
     .sort((a, b) => String(b.made).localeCompare(String(a.made)));
 }
@@ -9926,7 +9942,7 @@ function dfMarkDone(id, n){
 }
 function dfWeekLines(week){
   return dfRead().items.filter(x => x && +x.w === +week).map(x => '· ' + x.path + ' ' + x.subj + ' ' + x.day + ' P' + x.p + ': ' + dfLine(x)
-    + ((x.waiting || []).length ? (' ' + dfNum(x.waiting.length).replace(/^./, m => m.toUpperCase()) + ' still to ' + String(x.step || 'test').toLowerCase() + ' (first thing next practical).') : (' Everyone has now had the chance to ' + String(x.step || 'test').toLowerCase() + '.')));
+    + (dfWaiting(x).length ? (' ' + dfNum(dfWaiting(x).length).replace(/^./, m => m.toUpperCase()) + ' still to ' + String(x.step || 'test').toLowerCase() + ' (first thing next practical).') : (' Everyone has now had the chance to ' + String(x.step || 'test').toLowerCase() + '.')));
 }
 
 function c1CloseExitSavePanel(restoreFocus = false){
@@ -12943,7 +12959,7 @@ function naForBrief(slot, effPath){
   const asked = store.recheck.filter(x => x.subj === subj && group.has(+x.n) && String(x.addedISO || '') <= iso)
     .map(x => ({ n: +x.n, skill: x.skill || subj, moment: 'in the first independent step', reason: 'You asked to check again (' + naDateWords(x.addedISO) + ').' }));
   const watch = [];
-  asked.concat(last ? (last.watch || []) : []).forEach(wt => { if (!mbmPlannedTime(slot,wt.n,effPath)&&mbmStartReg(slot,wt.n)?.inRoom!==false&&watch.length < 2 && !watch.some(x => x.n === wt.n)) watch.push(wt); });
+  asked.concat(last ? (last.watch || []) : []).forEach(wt => { if (!mbmHasLeft(wt.n)&&!mbmPlannedTime(slot,wt.n,effPath)&&mbmStartReg(slot,wt.n)?.inRoom!==false&&watch.length < 2 && !watch.some(x => x.n === wt.n)) watch.push(wt); });
   if (!last && !watch.length) return null;
   return { last, adjust: last ? last.adjust : '', watch };
 }
@@ -13208,7 +13224,7 @@ function obsFridayModel(week){
     const parts = k.split('|');
     if (parts.length !== 4 || !r || !r.state || +parts[0] !== +week || !DAYS.includes(parts[1])) return;
     if (r.termCode && r.termCode !== tc) return;
-    if (!['again', 'nearly', 'absent', 'unchecked'].includes(r.state) || !r.subj || mbmSpringClosed(+parts[0], parts[1], +parts[2])) return;
+    if (!['again', 'nearly', 'absent', 'unchecked'].includes(r.state) || !r.subj || mbmHasLeft(parts[3]) || mbmSpringClosed(+parts[0], parts[1], +parts[2])) return;
     const id = parts[3] + '|' + r.subj;
     const at = keyOf(parts[0], parts[1], parts[2]);
     const cur = due.get(id);
@@ -13218,7 +13234,7 @@ function obsFridayModel(week){
   const from = dateISO(lessonDate(week, 'Monday'));
   const through = dateISO(lessonDate(week, 'Friday'));
   (naRead().recheck || []).forEach(x => {
-    if (!x.subj || (x.addedISO && x.addedISO > through)) return;
+    if (!x.subj || mbmHasLeft(x.n) || (x.addedISO && x.addedISO > through)) return;
     const id = x.n + '|' + x.subj;
     if (!due.has(id)) due.set(id, { n: +x.n, subj: x.subj, at: -1, state: 'asked', iso: x.addedISO || '', skill: x.skill || '' });
   });
@@ -17446,7 +17462,10 @@ window.aaaRestoreSafeBackupObject = function(parsed, statusEl = $('backupStatus'
   if (d.board && typeof d.board === 'object') write(KEYS.board, d.board);
   if (d.tally && typeof d.tally === 'object') write(KEYS.tally, d.tally);
   if (d.tracker && typeof d.tracker === 'object') {
-    const restored = keepLocalNamesOnRestore(d.tracker, localRoster, localTracker);
+    const left = new Set(Object.keys(localRoster.profile?.pupils || {}).filter(n => mbmLeftDay(localRoster.profile.pupils[n])).map(Number));
+    const stillHere = label => !left.has(+(String(label).trim().match(/^(?:Pupil\s*|P)?(\d+)$/i) || [])[1]);
+    const incoming = left.size && mbmIsPlainObj(d.tracker.pupils) ? { ...d.tracker, pupils: Object.fromEntries(Object.entries(d.tracker.pupils).map(([p, list]) => [p, Array.isArray(list) ? list.filter(stillHere) : list])) } : d.tracker;
+    const restored = keepLocalNamesOnRestore(incoming, localRoster, localTracker);
     // An unconfigured device has no class assignments to replace this device's groups.
     if (localTracker?.pupils && !mbmHasRoster({ profile: d.profilePublic, tracker: d.tracker })) {
       restored.pupils = localTracker.pupils;
@@ -17553,7 +17572,7 @@ window.aaaRestoreSafeBackupObject = function(parsed, statusEl = $('backupStatus'
       delete nextPupils[pn];
       const pubObj = typeof pubP === 'string' ? { initials: pubP } : (typeof pubP === 'object' ? pubP : {});
       const pubIni = normSyncIni(pubObj.initials);
-      const grp = PATHWAYS.includes(pubObj.group) ? pubObj.group : '';
+      const grp = PATHWAYS.includes(pubObj.group) && !mbmLeftDay(oldP) ? pubObj.group : '';
       nextPupils[pk] = {
         ...oldP,
         ...(grp ? { group: grp } : {}),
@@ -19404,9 +19423,9 @@ Object.assign(lessons,springTwoCards);
 // own cards carry the tasks, so no pack prints for them. These entries give the staff sheet a row for each pupil. They sit outside the lesson chooser,
 // and outside Spring 1 the desk treats them as it did before. Declared with var: it is read by functions defined above.
 var agreedRse={
-"RSE_LAUNCH_A2_W06":["Ask, adjust, review","PSHE, RSHE & Citizenship","SUMMIT",6,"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"],
+"RSE_LAUNCH_A2_W06":["Ask, adjust, review","PSHE, RSHE & Citizenship","SUMMIT",6,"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"],
 "RSE_LAUNCH_S2_W02":["What the portrait leaves out","PSHE, RSHE & Citizenship","SUMMIT",2,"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"],
-"RSE_LAUNCH_S2_W04":["Recognising exploitation and getting help","PSHE, RSHE & Citizenship","SUMMIT",4,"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"],
+"RSE_LAUNCH_S2_W04":["Recognising exploitation and getting help","PSHE, RSHE & Citizenship","SUMMIT",4,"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"],
 "SCI_LAUNCH_S1_W05_L4":["Food tests: what is in each sample?","Science","SUMMIT",5,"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"],
 "SCI_LAUNCH_S1_W06_L4":["Amylase and pH: which is fastest?","Science","SUMMIT",6,"H4sIAAAAAAAC/+2Y3W7UOBTHX8XKzVJpGM0AAu3coKG7UisBWm2LqhVClSfxTMw4trGdTgfEc3G/+2L7P8fJdGgDdFkkuOAqiWP7fP+Ok3dF6SpVzIqTw+Pzp/MXzw+Pzk+m52eTh+dPHxSjopQhbIvZy5fvihqz5iHoC2nwYoXBV6NiqXFT8ESfR5p8eYNLcewqbZXY6FSLmGQoa5HaYONMzMXfH4RvgzdKPKH7hWnV3YWR5RqbzZutkVGJRVByHfulldtYoW1y3fLYrmTIq5cy0TIrlH27bZTQUUix0M64lS6lEaVM0mxjGovj1K9OztMsiCiTdjZvFL1SVRSt33tTwJyYFBv2fpQdcShTWd9t/S09MbDDCYxKKtzWlad1UAreWyh4zx+JB+KOLHV1MKKHR+KOVW0K0hwIaSsamk4wwayl0QdjcahDCUenWgmHeGxdi3tt14iMMWKprY41LiGmbm8KDm2br9PJkAvOFCLSqV90Emj3pQsCnquLL9o0T+LhRERVOgufQ6sgquB8zhHWVucEukqOsTirZYJgRRNwF2u3eQwBZ7VGinipg3DL7Cex0heKQryk0dI1XgYdEWlM8Ee06BQivPYqJSXukGivwoFYBtewdHYFbUX51EZVIfv6F4/4RacOlGhNJWqJDezjIWc924ok47p31xN3KabkXYyH1mKYRu7RyCEyPyL3YmtS7F7cpxcsiaR379j0Tzu5OHNhDZXVpWxQZTNBxnKMOyc7qqutcEHaFbwbuLoimbhRyIr7sI2vNPgrwjQS0bH8pHOF0eC46IM5HYtTXa459NhZoYI4poiV0OmjHMxasJQcQ+gRP1JkDGvuYY3zW6EuVNjmMOwis3AyVGPxIuYNjXNrFCOnHntIJkVbwIbnslF9zJhDdA/PofagA5kyHorX75caehntb1+fLOJYWBJYy3hTUJ89SS7MNamvRl8HWM6JEpij0qGa6AomOtMy1KiUxKZWtoeoZsWCeoxEazkriAMLlBZlBEfHuUqQ0nG8h2Iiao/X/SKEm5jSNyDdCzhOncy88So4BIrD/kRZVeky/RL39CW5FMcx13QvZSeasgl67mEbTpXC6AttVwy1VS94vqO+KGtKrShQMIABBqJrFE/uajaOfwzIM7Zg9H8F/B+BPYlIEwUz0LFTLjRaEFHpG3InVeRCMssScD3+Itl/U9BCjSiCtttm+xPt3xXte8j9Ex4OVQ7tRtnEpZf9zdZR7PMTk26IqjAUnUK4NmV2EzypxqaiQugbnJ48wnODp1RHRDZ/NCIHirRxO/VJKkWIzwO68cFdqAbafTvUIq9K00YCAAE3DqkUB3WKn1fqO5D4f1H26zH5QxCvBxcfTUOlAp8/uODTPgw7Cl6xb+/kOhYna5XKvrVLrwgDqyB9zbhTl15BBB0OOLflSmrLaXJb+l0lNNcSnBrzZ8FPCA5D8C9GDg3cCmKtvULWiC0xKmXMlMxMPjJ1PWgTNAVxHwHsqTetSwM1/7qtVh0fqOe76ttAaC5ayx20Jyn4OuL8AuH1qk4DCB2xQoQfoxss5vPo52mEh6SToS/0nhG5BmZdlSByHfYo4LFdvEauUx2WWtlSYczLxIX54tmz41Myz4Fqs+KUTqR0IDIOSJDd5kmuyVmuww1zpmOOTKwrqoY+JSwVX3UNu9QjNjjL8xfhfrPLAcwGN9u90FEXxEc8DmghUd7mAu06kT/C6xPv1pCGIjbSSmYZVTJQJytsTboGboLkuI1S62L2EKFCidNvi2LXhbtOyXmG/L7WGIH94np7vv71QUs2N1plXjvcwUfFQLvcncfI+cSntXUb7ELqQ8PIanfxwA5XTOcs/8QvkfwzhFXJs2nl0B+QGfWST/zleFks2uWS4U294k2rqyy0dqaKPRlgh6y2PN15eK9tML//wqKGxhM7nclfuwzlNeQzLJhOJhPxzwd2P2x//y9s3KYGiRIAAA=="]
 };
@@ -19987,7 +20006,8 @@ function reviewSettings(rows){
   const trace=x.fresh&&others.some(raw=>new RegExp('"(?:pupil|pupilNum|pupilNumber|n)"\\s*:\\s*"?'+n+'(?=\\D|$)|"(?:Pupil |P)?'+n+'"(?:\\s*:)|[|]'+n+'[|"]','i').test(raw));
   const sameClass=existing&&mbmIsPlainObj(existing.questions)&&!x.guarded&&!existing.guarded&&['BUILD','GROW'].includes(x.group)&&existing.group===x.group&&existing.initials===x.initials&&old.group===x.group&&old.initials===x.initials&&id.includes(x.initials);
   const refreshCodes=sameClass?Object.keys(x.questions).filter(k=>byCode(k)==='Science'&&JSON.stringify(existing.questions[k])!==JSON.stringify(x.questions[k])):[];
-  if(x.fresh&&(inUse||trace)&&!refreshCodes.length)block=existing&&id.includes(x.initials)?'Already set up. Number kept.':'Number already used. Kept as it is.';
+  if(mbmLeftDay(old))block='Came off the class lists on '+mbmLeftDate(old)+', so this row is left out. To bring them back, pick their group in Class names, then reopen this file.';
+  else if(x.fresh&&(inUse||trace)&&!refreshCodes.length)block=existing&&id.includes(x.initials)?'Already set up. Number kept.':'Number already used. Kept as it is.';
   else if(id.some(i=>i!==x.initials))block='Initials differ. Check the number in Class names.';
   else if(x.fresh&&Array.from({length:20},(_,i)=>i+1).some(m=>m!==n&&initials(m).includes(x.initials)))block='Initials already in class. Check for a duplicate.';
   else if(Object.keys(prof.pupils).some(k=>num(k)===n&&k!==String(n))||own(prof.pupils,n)&&!mbmIsPlainObj(prof.pupils[n]))block='Check the older pupil ID first.';
@@ -21123,7 +21143,7 @@ function initDayLauncher() {
     }
     const lastForPath = previousLesson(slot, path);
     for (let n = 1; n <= 20; n++) {
-      if (roster.groupByNum[n]) continue;
+      if (roster.groupByNum[n] || mbmHasLeft(n, roster)) continue;
       const tag = boardTag(n, roster);
       if (tallies[[slot.w, slot.day, slot.p, n].join('|')]?.state === 'absent') skip.push(n);
       if (lastForPath) {
@@ -21293,7 +21313,7 @@ function initDayLauncher() {
     for (const n of nums) {
       const group = roster.groupByNum[n] || '';
       const li = el('li', {});
-      li.append(el('a', { href: '#pupil=' + n }, boardTag(n, roster) + ' · ' + (group || 'No pathway set')));
+      li.append(el('a', { href: '#pupil=' + n }, boardTag(n, roster) + ' · ' + (group || (mbmLeftDay(profPupils[n]) ? 'Off the class lists' : 'No pathway set'))));
       frag.append(li);
     }
     ul.replaceChildren(frag);
@@ -24716,7 +24736,7 @@ function initPaperworkSection() {
   }
 
   function pwActivePupilNumbers(roster, subjItems) {
-    const set = new Set(roster.allPupils);
+    const set = new Set(roster.everyPupil);
     for (let n = 1; n <= 12; n++) set.add(n);
     const rawTargets = pwReadJson(KEYS.targets, {}) || {};
     if (pwIsPlainObj(rawTargets)) {
@@ -25516,7 +25536,7 @@ function initPaperworkSection() {
   function pwReadAllClassRecordFactsForPupil(n, startISO, endISO, roster) {
     const raw = pwReadJson(PW_CLASS_RECORD_KEY, null);
     if (!pwIsPlainObj(raw) || raw.version !== 2 || !pwIsPlainObj(raw.lessons) || !pwIsPlainObj(raw.rows)) return [];
-    const rosterNums = new Set(Array.isArray(roster?.allPupils) ? roster.allPupils : []);
+    const rosterNums = new Set(Array.isArray(roster?.everyPupil) ? roster.everyPupil : []);
     if (!rosterNums.has(n)) return [];
     const bySkill = new Map();
     Object.entries(raw.rows).forEach(([rowKey, row]) => {
@@ -26366,7 +26386,7 @@ function initPaperworkSection() {
     // Evidence readiness radar across all active pupils in the selected date window
     if (pwEvidenceRadar) {
       const thinHits = [];
-      const activeNums = pwActivePupilNumbers(roster, subjItems);
+      const activeNums = pwActivePupilNumbers(roster, subjItems).filter(pn => !mbmHasLeft(pn, roster));
       activeNums.forEach(pn => {
         const pRec = pwReadPupilPlan(pn);
         const acts = (pRec?.targets || []).filter(t => t && t.status === 'active');
@@ -29100,7 +29120,7 @@ initPaperworkSection();
     try { offTT = !!mbmUsualOff(s.w, s.day, s.p); } catch (e) { offTT = false; }
     const prev = offTT ? null : sinceLastPrevSlot(s, effPath);
     const fromBrief = typeof naForBrief === 'function' ? naForBrief(s, effPath) : null;
-    if (!prev && !fromBrief && !mbmFindStop(effPath, s.subject) && !vcFor(effPath, s.subject, s).length && !obsRead().items.some(x => x.saw && x.path === effPath && x.subj === s.subject) && !dfOpenFor(effPath, s.subject, s).length && !trDueFor(effPath, s.subject).length && (offTT || !ragPrevFor(s, effPath))) return null;
+    if (!prev && !fromBrief && !mbmFindStop(effPath, s.subject) && !vcFor(effPath, s.subject, s).length && !obsRead().items.some(x => x.saw && !mbmHasLeft(x.n) && x.path === effPath && x.subj === s.subject) && !dfOpenFor(effPath, s.subject, s).length && !trDueFor(effPath, s.subject).length && (offTT || !ragPrevFor(s, effPath))) return null;
     const roster = buildRoster();
     const tag = list => list.slice(0, 4).map(n => pupilTag(n, roster)).join(', ') + (list.length > 4 ? (' +' + (list.length - 4)) : '');
     const items = [];
@@ -29142,7 +29162,7 @@ initPaperworkSection();
     }
     // Release 25: what the TA saw against the shared success picture becomes the next teaching point.
     try {
-      const sawList = obsRead().items.filter(x => x.saw && x.path === effPath && x.subj === s.subject && x.iso < dateISO(new Date())).sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
+      const sawList = obsRead().items.filter(x => x.saw && !mbmHasLeft(x.n, roster) && x.path === effPath && x.subj === s.subject && x.iso < dateISO(new Date())).sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
       const ls = sawList[0];
       if (ls) items.push({ rank: 7.2, kind: 'saw', who: [+ls.n], title: (ls.check || 'Check') + ': ' + pupilTag(+ls.n, roster), why: (ls.source === 'TA' ? 'The TA saw: "' : 'Seen: "') + ls.saw + '"' + (ls.success ? (' (success looks like: ' + ls.success + ').') : '.'), act: 'brief', btn: 'TA brief' });
     } catch (e) {}
@@ -29486,7 +29506,7 @@ initPaperworkSection();
   function trRenderList(){
     const box = $('trList'); if (!box) return;
     const roster = buildRoster(); box.replaceChildren();
-    const items = trRead().items.filter(x => x.status === 'trial' || x.status === 'established' || x.status === 'kept');
+    const items = trRead().items.filter(x => !mbmHasLeft(x.n, roster) && (x.status === 'trial' || x.status === 'established' || x.status === 'kept'));
     if (!items.length) { box.append(el('p', { class: 'hint' }, 'No adjustments recorded yet.')); return; }
     items.forEach(x => {
       const div = el('div', { class: 'tr-item', 'data-trial': x.id });
@@ -30464,7 +30484,7 @@ initPaperworkSection();
 
   // "What to do Monday": this week's observations in three plain lists, each line opens the observation behind it.
   function wsWeekModel(week){
-    const obs = obsRead().items.filter(x => x.source !== 'pupil' && x.eventType !== 'completion' && +x.w === +week);
+    const obs = obsRead().items.filter(x => x.source !== 'pupil' && x.eventType !== 'completion' && +x.w === +week && !mbmHasLeft(x.n));
     const byKey = new Map();
     obs.forEach(o => { const k = o.n + '|' + (o.skill || o.subj); if (!byKey.has(k)) byKey.set(k, []); byKey.get(k).push(o); });
     const dayName = iso => { try { const p = String(iso).split('-').map(Number); return new Date(p[0], p[1] - 1, p[2], 12).toLocaleDateString('en-GB', { weekday: 'long' }); } catch (e) { return ''; } };
@@ -30937,9 +30957,9 @@ initPaperworkSection();
     try { if (rr.code && c1SlotTaughtInfo(s, eff, read(KEYS.qcQueue, {}) || {}, tal).taughtCode === rr.code) return null; } catch (e) {}
     const roster = buildRoster(), tr = ensureTrackerStateReadOnly(roster);
     const here = n => { try { return !isPupilAbsentInSlot(n, s.w, s.day, s.p, tal, tr, roster) && !(typeof mbmPlannedTime === 'function' && mbmPlannedTime(s, n, eff)); } catch (e) { return true; } };
-    const reds = Object.entries(rr.rag).filter(([n, v]) => v === 'R' && here(+n)).map(([n]) => +n).sort((a, b) => a - b);
+    const reds = Object.entries(rr.rag).filter(([n, v]) => v === 'R' && !mbmHasLeft(n, roster) && here(+n)).map(([n]) => +n).sort((a, b) => a - b);
     if (!reds.length) return null;
-    return { prev, rec: rr, reds, ambers: Object.values(rr.rag).filter(v => v === 'A').length, when: (naDateWords(rr.iso) || rr.iso || '') + ' P' + rr.p };
+    return { prev, rec: rr, reds, ambers: Object.entries(rr.rag).filter(([n, v]) => v === 'A' && !mbmHasLeft(n, roster)).length, when: (naDateWords(rr.iso) || rr.iso || '') + ' P' + rr.p };
   }
   function ragActionPicker(onPick, current, when){
     const wrap = el('span', { class: 'rag-actions', role: 'group', 'aria-label': 'Action taken' });
@@ -41068,7 +41088,7 @@ initPaperworkSection();
       const canHealMissingInitials = (() => {
         try {
           const r = buildRoster();
-          if (r.allPupils.some(n => String(r.keyByNum[n] || '').trim() || (r.initialsByNum[n] && r.initialsByNum[n] !== ('P' + n)))) return false;
+          if (r.everyPupil.some(n => String(r.keyByNum[n] || '').trim() || (r.initialsByNum[n] && r.initialsByNum[n] !== ('P' + n)))) return false;
           const bData = best.parsed?.backup?.data || best.parsed?.data || {};
           const cands = [bData.profilePublic?.pupils, bData.pupilInitials, best.parsed?.aaaExtra?.pupilInitials];
           return cands.some(src => {
@@ -42766,7 +42786,7 @@ initPaperworkSection();
 
   let matrixActiveTf = null;
 
-  function computeAttainmentMatrixModel(pathFilter = 'ALL', windowModeOrTf = 'term', forceAnon = false){
+  function computeAttainmentMatrixModel(pathFilter = 'ALL', windowModeOrTf = 'term', forceAnon = false, people = null){
     const roster = buildRoster();
     const anon = forceAnon || matrixAnonOverride || isPrivacyShieldActive();
     const tallies = read(KEYS.tally, {}) || {};
@@ -42784,7 +42804,7 @@ initPaperworkSection();
     });
     const subjects = Array.from(subjectSet).filter(Boolean).sort((a, b) => a.localeCompare(b, 'en-GB'));
 
-    const pupils = roster.allPupils.filter(n => pathFilter === 'ALL' || (roster.groupByNum[n] || 'GROW') === pathFilter);
+    const pupils = (people || roster.allPupils).filter(n => pathFilter === 'ALL' || (roster.groupByNum[n] || 'GROW') === pathFilter);
     const rows = pupils.map(n => {
       const grp = roster.groupByNum[n] || 'GROW';
       const label = anon ? ('Pupil ' + n) : localDisplayLabel(n, roster);
@@ -43162,7 +43182,7 @@ initPaperworkSection();
   function mockMatchSheet(roster){
     if (!mockSheetMem) return [];
     const byKey = new Map();
-    roster.allPupils.forEach(n => { const k = mockNameKey(roster.keyByNum[n]); if (k) byKey.set(k, byKey.has(k) ? 0 : n); });
+    roster.everyPupil.forEach(n => { const k = mockNameKey(roster.keyByNum[n]); if (k) byKey.set(k, byKey.has(k) ? 0 : n); });
     return mockSheetMem.ids.map((id, i) => {
       const cells = (mockSheetMem.idRows && mockSheetMem.idRows[i]) || null;
       if (mockSheetPicks.has(i)) return { id, n: mockSheetPicks.get(i), picked: true, cells };
@@ -43425,7 +43445,7 @@ initPaperworkSection();
         un.forEach(m => {
           const sel = el('select', { 'data-mock-pick': String(m.i), 'aria-label': 'Pupil for marksheet row ' + m.id });
           sel.append(el('option', { value: '0' }, 'Pick the pupil'));
-          mockOrder(roster).forEach(n => { const o = el('option', { value: String(n) }, localDisplayLabel(n, roster)); if (m.n === n) o.selected = true; sel.append(o); });
+          [...mockOrder(roster), ...roster.everyPupil.filter(n => mbmHasLeft(n, roster))].forEach(n => { const o = el('option', { value: String(n) }, localDisplayLabel(n, roster)); if (m.n === n) o.selected = true; sel.append(o); });
           sel.onchange = () => { if (+sel.value) mockSheetPicks.set(m.i, +sel.value); else mockSheetPicks.delete(m.i); renderMockSheetBox(); };
           const l = el('label', { style: 'display:flex;flex-wrap:wrap;gap:6px;align-items:center' });
           l.append(document.createTextNode(m.id), sel);
@@ -43750,16 +43770,14 @@ initPaperworkSection();
     const sel = $('aaa360PupilSel');
     if (sel) {
       sel.replaceChildren();
-      roster.allPupils.forEach(n => {
-        const opt = el('option', { value: String(n) }, localDisplayLabel(n, roster) + ' (' + (PUBLIC_PATH_MAP[roster.groupByNum[n] || 'GROW'] || 'TRACK') + ')');
+      roster.everyPupil.forEach(n => {
+        const opt = el('option', { value: String(n) }, localDisplayLabel(n, roster) + ' (' + (mbmHasLeft(n, roster) ? 'off the class lists' : PUBLIC_PATH_MAP[roster.groupByNum[n] || 'GROW'] || 'TRACK') + ')');
         if (n === active360Pupil) opt.selected = true;
         sel.append(opt);
       });
     }
     const pathSel = $('aaa360PathwaySel');
-    if (pathSel && roster.groupByNum[active360Pupil]) {
-      pathSel.value = roster.groupByNum[active360Pupil];
-    }
+    if (pathSel) pathSel.value = roster.groupByNum[active360Pupil] || '';
     if (!p360ActiveTf) p360ActiveTf = resolveTimeframe('half_term');
     const tf = resolveTimeframe(p360ActiveTf);
     p360ActiveTf = tf;
@@ -43769,10 +43787,17 @@ initPaperworkSection();
       renderPupil360Console();
     }, { id: 'p360', pupilFilter: active360Pupil });
 
-    const model = computeAttainmentMatrixModel('ALL', tf, false);
+    const model = computeAttainmentMatrixModel('ALL', tf, false, roster.everyPupil);
     const row = model.rows.find(r => r.n === active360Pupil) || model.rows[0];
     if (!row) return;
     active360Pupil = row.n;
+    // A pupil who has left: the record opens, and what is made for pupils on the lists waits until they are back on one.
+    const leftDate = mbmHasLeft(row.n, roster) ? mbmLeftDate(roster.profile.pupils[row.n]) : '', leftLine = $('aaa360Left');
+    if (leftLine) {
+      leftLine.hidden = !leftDate;
+      leftLine.textContent = leftDate ? 'Off the class lists since ' + leftDate + '. This page still shows what was saved. For graphs, reports and cards, pick their class above first: that puts them back on the lists.' : '';
+    }
+    ['aaa360JumpGraphsBtn', 'aaa360JumpWeeklyBtn', 'aaa360JumpApdrBtn', 'aaa360JumpPostcardBtn', 'aaa360StorySheetBtn', 'aaa360ReportPromptBtn'].forEach(id => { if ($(id)) $(id).disabled = !!leftDate; });
 
     const kpiMount = $('aaa360KpisMount');
     if (kpiMount) {
@@ -43975,7 +44000,7 @@ initPaperworkSection();
         prof = { ...prof, ...rawP, version: 1, pupils: { ...(rawP.pupils || {}) } };
       }
     } catch (e) {}
-    const curRec = prof.pupils[n] || prof.pupils[String(n)] || { adapt: [] };
+    const { left, leftGroup, ...curRec } = prof.pupils[n] || prof.pupils[String(n)] || { adapt: [] };
     delete prof.pupils[n];
     prof.pupils[String(n)] = {
       ...curRec,
@@ -44044,18 +44069,19 @@ initPaperworkSection();
 
   $('aaa360PupilSel')?.addEventListener('change', e => { active360Pupil = +e.target.value || 1; renderPupil360Console(); });
   $('aaa360PathwaySel')?.addEventListener('change', e => {
+    if (mbmHasLeft(active360Pupil) && !window.confirm('Put Pupil ' + active360Pupil + ' back on the class lists in ' + e.target.value + '?\n\nTheir old marks and notes come back with them.')) { renderPupil360Console(); return; }
     const res = setPupilPathwayGroup(active360Pupil, e.target.value);
     renderPupil360Console();
     if ($('aaa360Status')) $('aaa360Status').textContent = res.msg;
   });
   $('aaa360PrevBtn')?.addEventListener('click', () => {
-    const ps = buildRoster().allPupils;
+    const ps = buildRoster().everyPupil;
     const idx = ps.indexOf(active360Pupil);
     active360Pupil = ps[(idx - 1 + ps.length) % ps.length];
     renderPupil360Console();
   });
   $('aaa360NextBtn')?.addEventListener('click', () => {
-    const ps = buildRoster().allPupils;
+    const ps = buildRoster().everyPupil;
     const idx = ps.indexOf(active360Pupil);
     active360Pupil = ps[(idx + 1) % ps.length];
     renderPupil360Console();
@@ -44167,7 +44193,7 @@ initPaperworkSection();
       if (!rec || !rec.state) return;
       const parts = k.split('|');
       const rw = +parts[0], rDay = parts[1], pn = +parts[3];
-      if (!tallyMatchesTimeframe(rw, rDay, tf)) return;
+      if (!tallyMatchesTimeframe(rw, rDay, tf) || mbmHasLeft(pn, roster)) return;
       const g = roster.groupByNum[pn] || 'GROW';
       const pb = byPath[g];
       if (['got', 'nearly', 'again', 'absent', 'unchecked'].includes(rec.state)) {
@@ -44185,10 +44211,10 @@ initPaperworkSection();
     });
 
     let cuDone = 0, cuOpen = 0;
-    Object.values(tracker.marks || {}).forEach(m => {
+    Object.entries(tracker.marks || {}).forEach(([mk, m]) => {
       if (!m) return;
       if (m.done || m.state === 'done') cuDone++;
-      else cuOpen++;
+      else if (!mbmHasLeft(matchTrackerPupilNumber(mk.split('|').slice(3).join('|'), tracker, roster), roster)) cuOpen++;
     });
 
     let activeTargets = 0, metTargets = 0, readyCount = 0, freshEvidenceTargets = 0, pupilsWithTarget = 0;
@@ -44643,7 +44669,7 @@ initPaperworkSection();
   function p6FuRead(){
     const raw = read(FU_KEY, null);
     const list = raw && typeof raw === 'object' && Array.isArray(raw.items) ? raw.items : [];
-    const pupils = buildRoster().allPupils;
+    const pupils = buildRoster().everyPupil;
     const isDate = v => { if (!/^\d{4}-\d{2}-\d{2}$/.test(String(v || ''))) return false; const d = new Date(v + 'T12:00:00'); return !isNaN(d.getTime()) && dateISO(d) === v; };
     return list.filter(x => x && typeof x === 'object' && typeof x.text === 'string' && x.text.trim()).slice(0, 200).map((x, i) => ({
       id: typeof x.id === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(x.id) ? x.id : 'fu_r' + i,
@@ -45892,7 +45918,7 @@ initPaperworkSection();
   function addCommsLogEntry(n, channel, noteText, followDue = ''){
     const roster = buildRoster();
     const pn = +n;
-    if (!pn || !roster.allPupils.includes(pn)) return { ok: false, msg: 'Choose a valid pupil first.' };
+    if (!pn || !roster.everyPupil.includes(pn)) return { ok: false, msg: 'Choose a valid pupil first.' };
     const cleanNote = redactPublic(String(noteText || '').trim(), roster).slice(0, 240);
     if (!cleanNote) return { ok: false, msg: 'Enter a short contact summary or agreed outcome first.' };
     const cleanCh = String(channel || 'Phone call').slice(0, 40);
@@ -46573,16 +46599,18 @@ initPaperworkSection();
       const commaParts = s.includes(',') ? s.split(',').map(x => x.trim()).filter(Boolean) : [];
       const swapped = commaParts.length >= 2 ? norm(commaParts.slice(1).join(' ') + ' ' + commaParts[0]) : '';
       let firstHits = [];
-      for (const n of roster.allPupils) {
+      // A row that belongs to a pupil who has left is left alone, like any other row that is not this class.
+      const hit = (n, via) => mbmHasLeft(n, roster) ? { n: 0, via: 'unmatched' } : { n, via };
+      for (const n of roster.everyPupil) {
         const keyFull = norm(roster.keyByNum[n] || '');
         if (!keyFull) continue;
-        if (keyFull === needle || (swapped && keyFull === swapped)) return { n, via: 'name' };
+        if (keyFull === needle || (swapped && keyFull === swapped)) return hit(n, 'name');
         const firstTok = keyFull.split(' ')[0];
         if (firstTok && firstTok.length >= 2 && (needle === firstTok || needle.startsWith(firstTok + ' ') || (swapped && swapped.startsWith(firstTok + ' ')))) {
           firstHits.push(n);
         }
       }
-      if (firstHits.length === 1) return { n: firstHits[0], via: 'first' };
+      if (firstHits.length === 1) return hit(firstHits[0], 'first');
     }
     return { n: 0, via: 'unmatched' };
   }
@@ -47309,7 +47337,7 @@ initPaperworkSection();
             if (ov.mode === 'mock' || ov.mode === 'exam') row.mockExam++;
             else row.offTt++;
           } else {
-            const hasTally = roster.allPupils.some(n => !!tallies[[w, d, s.p, n].join('|')]?.state);
+            const hasTally = roster.everyPupil.some(n => !!tallies[[w, d, s.p, n].join('|')]?.state);
             if (hasTally) row.taught++;
           }
         });
@@ -49325,11 +49353,12 @@ initPaperworkSection();
     return { ok: multiWord || firstPrefix, multiWord, firstPrefix, len: tag.length };
   }
 
+  // Also knows the name of a pupil who has left, so a pasted register keeps its lines in step. Their marks are left out where marks are read.
   function matchRegisterPupilText(rawNameText, roster = buildRoster(), opts = {}){
     const s = String(rawNameText || '').trim();
     if (!s) return 0;
     const mCode = /^(?:pupil\s*#?\s*|p\s*#?\s*|#\s*)(\d{1,2})\b/i.exec(s);
-    if (mCode && roster.allPupils.includes(+mCode[1])) return +mCode[1];
+    if (mCode && roster.everyPupil.includes(+mCode[1])) return +mCode[1];
 
     const norm = v => String(v || '').toLocaleLowerCase('en-GB').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
     const cleaned = s.replace(/\([^)]*\)/g, ' ').trim();
@@ -49340,9 +49369,9 @@ initPaperworkSection();
 
     const pathwayHint = detectRegisterPathwayHint(opts?.pathwayHint || '');
     const scopedPool = (pathwayHint && Array.isArray(roster.groups?.[pathwayHint]) && roster.groups[pathwayHint].length)
-      ? roster.groups[pathwayHint]
+      ? [...roster.groups[pathwayHint], ...roster.everyPupil.filter(n => mbmHasLeft(n, roster) && roster.profile.pupils[n].leftGroup === pathwayHint)]
       : null;
-    const candidatePools = scopedPool ? [scopedPool, roster.allPupils] : [roster.allPupils];
+    const candidatePools = scopedPool ? [scopedPool, roster.everyPupil] : [roster.everyPupil];
     const candPhrases = [needle];
     if (swapped) candPhrases.unshift(swapped);
 
@@ -49385,12 +49414,12 @@ initPaperworkSection();
       const phraseForInit = swapped || needle;
       const wToks = phraseForInit.split(' ').map(w => w.replace(/[^a-z]/gi, '')).filter(w => w.length >= 1 && !/^(?:yr|year|y\d+|reg|form|group|class)$/i.test(w));
       if (wToks.length >= 2 || (wToks.length === 1 && wToks[0].length <= 4 && s === s.toUpperCase())) {
-        const cohortHasSingleCharTags = roster.allPupils.some(n => {
+        const cohortHasSingleCharTags = roster.everyPupil.some(n => {
           const t = String(roster.initialsByNum[n] || '').trim().toUpperCase();
           return t.length === 1 && !/^P\d+$/.test(t);
         });
         for (const pool of candidatePools) {
-          const isPathwayScoped = (pool.length < roster.allPupils.length);
+          const isPathwayScoped = (pool.length < roster.everyPupil.length);
           const unkeyed = pool.filter(n => !String(roster.keyByNum?.[n] || '').trim());
           const subPools = [];
           if (unkeyed.length) subPools.push(unkeyed);
@@ -50001,7 +50030,7 @@ initPaperworkSection();
       for (let r = dataStartRow; r < rows.length; r++) {
         const row = rows[r] || [];
         const pn = extractRowPupilNum(row);
-        if (!pn) continue;
+        if (!roster.allPupils.includes(pn)) continue;
         groupedByDate.forEach((cols, dIso) => {
           const isPartialPeriodsOnly = cols.amCol < 0 && cols.pmCol < 0 && cols.singleCol < 0 && cols.periodCols.size > 0 && cols.periodCols.size < 6;
           let rawAm = cols.amCol >= 0 ? row[cols.amCol] : (cols.singleCol >= 0 ? row[cols.singleCol] : '');
@@ -50100,7 +50129,7 @@ initPaperworkSection();
       for (let r = dataStartRow; r < rows.length; r++) {
         const row = rows[r] || [];
         const pn = extractRowPupilNum(row);
-        if (!pn) continue;
+        if (!roster.allPupils.includes(pn)) continue;
         let rowDateIso = defaultDateIso;
         if (dateCol >= 0 && row[dateCol]) {
           const dp = parseFlexibleRegisterDateHeader(row[dateCol], fbYear);
@@ -50221,11 +50250,11 @@ initPaperworkSection();
       }
       if (!pn) {
         const mPupilCode = /^(?:pupil\s*|p\s*#?\s*)(\d{1,2})\b[\s:,-]*(.*)$/i.exec(line);
-        if (mPupilCode && roster.allPupils.includes(+mPupilCode[1])) {
+        if (mPupilCode && roster.everyPupil.includes(+mPupilCode[1])) {
           pn = +mPupilCode[1];
           restText = mPupilCode[2] || '';
         } else {
-          for (const candN of roster.allPupils) {
+          for (const candN of roster.everyPupil) {
             const rawK = String(roster.keyByNum[candN] || '').trim();
             if (!rawK) continue;
             const parts = rawK.split(/\s+/).filter(Boolean);
@@ -50245,7 +50274,7 @@ initPaperworkSection();
           }
         }
       }
-      if (!pn) continue;
+      if (!roster.allPupils.includes(pn)) continue;
       let cls = classifyRegisterMarkCell(restText);
       if (!cls.valid && i + 1 < lines.length && !matchRegisterPupilText(lines[i + 1], roster)) {
         cls = classifyRegisterMarkCell(lines[i + 1]);
@@ -51172,7 +51201,7 @@ initPaperworkSection();
       if (!m) return;
       const pp = mk.split('|');
       const pn = matchTrackerPupilNumber(pp.slice(3).join('|'), tracker, roster);
-      if (!pn) return;
+      if (!pn || mbmHasLeft(pn, roster)) return;
       trackerBySlot.set([+pp[0] || 1, pp[1] || 'Monday', +pp[2] || 1, pn].join('|'), { key: mk, mark: m });
     });
 
@@ -51396,8 +51425,8 @@ initPaperworkSection();
     const lateMap = new Map();
     Object.entries(regStore.days || {}).forEach(([dIso, pMap]) => {
       Object.entries(pMap || {}).forEach(([pnStr, rec]) => {
-        if (rec?.cat !== 'LATE') return;
         const n = +pnStr;
+        if (rec?.cat !== 'LATE' || mbmHasLeft(n, roster)) return;
         if (!lateMap.has(n)) lateMap.set(n, { count: 0, totalMins: 0, dates: [] });
         const entry = lateMap.get(n);
         entry.count++;
@@ -51831,6 +51860,9 @@ initPaperworkSection();
     });
     return { ok: true, w, day, count: inferredPupils, total: Object.keys(records).length, records };
   }
+
+  // Filling a saved day in again never drops the row of a pupil who has left, and never makes them a new one.
+  const leaverRows = (day, roster) => Object.fromEntries(Object.entries(day || {}).filter(([n]) => mbmHasLeft(n, roster)));
 
   function backfillAllPastRegistersFromTallies(){
     const roster = buildRoster();
@@ -52769,7 +52801,7 @@ initPaperworkSection();
     }
     saveTriUndoSnapshot('Filled register from tallies (' + ukDateFormat(selIso) + ')');
     const st = readRegAttendanceStore();
-    st.days[selIso] = inf.records;
+    st.days[selIso] = { ...leaverRows(st.days[selIso], roster), ...inf.records };
     writeRegAttendanceStore(st);
     if ($('aaaTriRollAutoSyncChk')?.checked) {
       applyDayRegisterToRoll(selIso, { skipUndo: true, fallbackToActiveToday: true });
@@ -52793,11 +52825,11 @@ initPaperworkSection();
     }
     const srcIso = prevDates[prevDates.length - 1];
     saveTriUndoSnapshot('Copied register from ' + ukDateFormat(srcIso));
-    const copied = {};
+    const roster = buildRoster(), copied = {};
     Object.entries(st.days[srcIso]).forEach(([k, v]) => {
-      copied[k] = { ...v, source: 'copied_prev', updatedAt: new Date().toISOString() };
+      if (!mbmHasLeft(k, roster)) copied[k] = { ...v, source: 'copied_prev', updatedAt: new Date().toISOString() };
     });
-    st.days[selIso] = copied;
+    st.days[selIso] = { ...leaverRows(st.days[selIso], roster), ...copied };
     writeRegAttendanceStore(st);
     if ($('aaaTriRollAutoSyncChk')?.checked && resolveTermWeekDayForIso(selIso)) {
       applyDayRegisterToRoll(selIso, { skipUndo: true, fallbackToActiveToday: true });

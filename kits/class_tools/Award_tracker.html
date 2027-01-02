@@ -1697,6 +1697,8 @@ html[data-theme="dark"] #mbmRichTip{background:#0b1524;border-color:#93c5fd;box-
     if (prof.pupils && prof.pupils[String(num)]) {
       var pg = normalizeGroup(prof.pupils[String(num)].group || prof.pupils[String(num)].pathway);
       if (pg) return pg;
+      // A pupil who has left keeps their awards under the group they were in.
+      if (prof.pupils[String(num)].left && normalizeGroup(prof.pupils[String(num)].leftGroup)) return normalizeGroup(prof.pupils[String(num)].leftGroup);
     }
     var tr = readLS(KEYS.tracker, null);
     if (tr && tr.pupils && typeof tr.pupils === "object") {

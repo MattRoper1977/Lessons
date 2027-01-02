@@ -274,7 +274,7 @@ function trackerRows(){
    var rawPath=m.path||"BUILD";
    var path=rawPath==="BASE"?"BUILD":rawPath==="TRACK"?"GROW":rawPath==="SUMMIT"?"LAUNCH":rawPath;
    return {w:p[0],d:p[1],per:+p[2],pupil:p[3],pupilNum:pupilNumber(p[3]),path:path,subj:m.subj||"",lesson:m.lesson||("W"+p[0]+" "+p[1]+" P"+p[2]),state:m.state||(m.done?"done":"missed")};
-  }).filter(function(r){return r.state!=="done";}).sort(function(a,b){return a.pupilNum-b.pupilNum;});
+  }).filter(function(r){var p=(pupilProfile().pupils||{})[r.pupilNum];return r.state!=="done"&&!(p&&p.left&&!p.group);}).sort(function(a,b){return a.pupilNum-b.pupilNum;});
  }catch(e){return [];}
 }
 function helpChips(parent,pupil){var lines=pupilAdapt(pupilNumber(pupil));if(!lines.length)return;var wrap=el("div","adapt-chips noprint");lines.forEach(function(s){wrap.appendChild(el("span","adapt-chip","Help: "+redacted(s)));});parent.appendChild(wrap);}
