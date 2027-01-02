@@ -1417,10 +1417,12 @@ function rows(){
 function lessonPath(r){return r.path;}
 function todayIso(){return new Date().toISOString().slice(0,10);}
 
+// Nobody chases work from a pupil who has left. Every mark stays in the full history, where the filter can still pick them.
+function hasLeft(pupil){var p=(pupilProfile().pupils||{})[pupilNumber(pupil)];return !!p&&!!p.left&&!["BUILD","GROW","LAUNCH"].includes(p.group);}
 function staffFocus(list){
  var latest=new Map();
  list.forEach(function(r){
-  var m=S.marks[r.k];
+  var m=S.marks[r.k];if(hasLeft(r.pupil))return;
   if(m?.waived||!m?.historyOnly&&!m?.done&&!['partial','more','done'].includes(r.state))return;
   var id=publicPupil(r.pupil),score=(+r.w*7+DAYS.indexOf(r.d))*10+r.per;
   if(!latest.has(id)||latest.get(id).score<score)latest.set(id,{score:score,row:r});
@@ -1744,7 +1746,7 @@ function keepOwnLabelsOnRestore(inc,cur){
 $("restore").onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var s=JSON.parse(r.result);if(!s.pupils||!s.marks)throw 0;if(confirm("Replace what is on this computer with the backup?")){localStorage.setItem(KEY,JSON.stringify(keepOwnLabelsOnRestore(s,S)));S=load();syncBadge();show("today");showToast("Backup restored");}}catch(x){alert("That file is not a tracker backup.");}};r.readAsText(f);};
 $("wipe").onclick=function(){if(confirm("Clear every missed mark and assessment tick? Pupils and links stay.")){S.marks={};S.assessMarks={};clearTrackerSyncedCoverage();save();showToast("All marks cleared");}};
 
-function owedRows(pupil){return rows().filter(function(r){return r.state!=="done"&&(pupil==null||samePupil(r.pupil,pupil));});}
+function owedRows(pupil){return rows().filter(function(r){return r.state!=="done"&&(pupil==null?!hasLeft(r.pupil):samePupil(r.pupil,pupil));});}
 function publicBackup(){
  var b=JSON.parse(JSON.stringify(S)),marks={},assess={};
  Object.keys(b.pupils).forEach(function(g){b.pupils[g]=S.pupils[g].map(publicPupil);});
@@ -1926,13 +1928,20 @@ function renderAdapt(){
  });
 }
 function draftGroups(){var groups={};['BUILD','GROW','LAUNCH'].forEach(function(path){groups[path]=$('p'+path).value.split(/\r?\n/).map(function(s){return s.trim();}).filter(Boolean);});return groups;}
+// The marks saved under a pupil who has left stay under their number, so a new name there would take them over.
+function leftNumberWarning(rows){
+ var gone=rows.filter(function(row){return hasLeft('Pupil '+row.n);}).map(function(row){return row.n;});
+ return gone.length?(gone.length===1?'Number '+gone[0]+' belonged to a pupil who has left.':'Numbers '+gone.join(' and ')+' belonged to pupils who have left.')+' Use Class names to add someone new.':'';
+}
 function renderPupilNumbers(){
  var groups=draftGroups(),entries=numberedPupils(groups,pupilKey()),counts={};entries.forEach(function(row){counts[row.n]=(counts[row.n]||0)+1;});
  ['BUILD','GROW','LAUNCH'].forEach(function(path){var list=$('numbers'+path);list.textContent='';entries.filter(function(row){return row.path===path;}).forEach(function(row){list.appendChild(el('li',{},row.n+'  '+row.label));});});
- var duplicate=Object.keys(counts).some(function(n){return counts[n]>1;});$('numberWarning').textContent=entries.length>20?'Use 20 pupils or fewer.':duplicate?'Two pupils have the same number. Check the numbered lines before linking the names.':'';return !duplicate&&entries.length<=20&&entries.every(function(row){return row.n>=1&&row.n<=20;});
+ var duplicate=Object.keys(counts).some(function(n){return counts[n]>1;});$('numberWarning').textContent=entries.length>20?'Use 20 pupils or fewer.':duplicate?'Two pupils have the same number. Check the numbered lines before linking the names.':leftNumberWarning(entries);return !duplicate&&entries.length<=20&&entries.every(function(row){return row.n>=1&&row.n<=20;});
 }
 function linkTrackerNames(){
  if(!renderPupilNumbers()){showToast('Check the pupil numbers first.');return;}
+ var labels=pupilKey(),taken=numberedPupils(draftGroups(),labels).filter(function(row){return !/^(?:pupil\s*|p)?\d+$/i.test(normalLabel(row.label))&&normalLabel(row.label)!==normalLabel(labels[row.n]);}),warning=leftNumberWarning(taken);
+ if(warning){showToast(warning);return;}
  $('savep').onclick();var key=Object.assign({},pupilKey()),count=0;trackerEntries().forEach(function(row){if(!/^(?:pupil\s*|p)?\d+$/i.test(normalLabel(row.label))){key[row.n]=row.label;count++;}});
  try{localStorage.setItem('mbm_pupil_key_v1',JSON.stringify(key));refreshTags();showToast('Saved. '+count+' labels are now used by all your tools.');$('saved').textContent='Saved. '+count+' labels are now used by all your tools.';}catch(e){showToast('The labels could not be saved. Try again.');}
 }

@@ -7,15 +7,15 @@
 // handler, background sync, URL parameters, record stores or third-party data.
 (() => {
   const approved = {
-  "Award_tracker.html": "799d16bb92c02c11a9c8fa25b3d550ab121e3d50df43019867084b0372d9481b",
-  "Catch_up_Tracker.html": "ce878eb9c84afa0b944f591f2454bb3b4b15bfeb5e74eb6d25b0fce17e4b162b",
-  "Class_names.html": "cf15f76d6b6d02d938dc7f896d85021587a25f03ea4f8479ba38a112ac58f2c4",
+  "Award_tracker.html": "6eb487b8500203fa1914143cc0a65a42e1be66b2caa2a3e2dfce0a7aea1d8994",
+  "Catch_up_Tracker.html": "bff61605069d768b79f245ced71b7dc3772bf4e9d19e7adcc6d9c4f8217f9eb6",
+  "Class_names.html": "c701c4d8d764020ee33f423a59099dca541fb526acb8d79d1a3220efefc12149",
   "Class_record.html": "b0aa19dea23eaa71ea55899fb22c0c73b931d07e8bc4ca46d2bec36a96908e0d",
   "Coverage_map.html": "5dc75deba24237cc6f931ae9aa0c838bc53de750ac9c73919b219bc59914da06",
-  "Missed_last_week.html": "addf9477509bb35cbccf220d68f4ebec0418594bd7147d8b34fcddcb19086211",
+  "Missed_last_week.html": "015be7d064e316c78b446166a82bf07639d34cea70e4152434a00f0019cd14cc",
   "Practical_log.html": "c0158a029acdf23497d6ef77dae7e7339cb2c62c4295948cbf52d797cd18318b",
   "Pupil_overview.html": "43a323899ff3790f3455c5a084d0087420e4665dbeef94dbc070291bcc287563",
-  "Quick_capture.html": "21fda37b730c73e971958302cdadc5ae8b1422817f9482d329965ccb3dad6039",
+  "Quick_capture.html": "0b09eb363181211049d2e55fb65f94c016b82bb2a27ca198e6f3c88dbb805940",
   "Requests.html": "8e63c2309af47df9c1805903c9bf0f779cbdefe94a29c2256babe0df589bc6a2",
   "Retrieval_builder.html": "56a22a7d0a6b285091c62e5419cb123f96fa7714dcc56961a62121d5f921c592"
 };

@@ -1232,11 +1232,13 @@ function missedLessons(n,w){
 }
 function validCode(code){return typeof code==='string'&&code.length<=80&&/^[A-Z][A-Z0-9_]*(?: L[1-6])?$/.test(code)&&/_(?:A1|A2|S1|S2|SU1|SU2)_W\d{2}/.test(code);}
 function safeSheetURL(value){return mbmLessonUrl(value);}
+// Nobody chases work from a pupil who has left. Their absences can still be read under Other pupil or week.
+function hasLeft(n){const p=read(V2.profile,{}).pupils?.[n];return !!p&&!!p.left&&!['BUILD','GROW','LAUNCH'].includes(p.group);}
 function renderAbsence(){
  const selectedWeek=+$('absence-week').value||context().w,selectedPupil=+$('absence-pupil').value||1,preview=missedLessons(selectedPupil,selectedWeek);$('absence-lessons').replaceChildren(...preview.map(r=>el('li',{},r.day+' P'+r.p+' · '+r.code)));$('absence-count').textContent=preview.length?preview.length+' missed lessons for '+pupilInitials(selectedPupil)+' · Pupil '+selectedPupil:'No missed lessons for this pupil and week. The laptop can check its saved records.';
  const box=$('absenceCards');box.replaceChildren();
  for(let week=termCfg.weeksCount;week>=1;week--)for(let pupil=1;pupil<=20;pupil++){
-  const lessons=missedLessons(pupil,week);if(!lessons.length)continue;const card=el('article',{class:'panel','data-pupil':pupil,'data-week':week}),heading=el('div',{class:'absence-heading'});heading.append(el('h3',{'aria-label':'Pupil '+pupil+' · '+pupilInitials(pupil)},pupilInitials(pupil)+' · Pupil '+pupil+' · Week '+week));
+  const lessons=missedLessons(pupil,week);if(!lessons.length||hasLeft(pupil))continue;const card=el('article',{class:'panel','data-pupil':pupil,'data-week':week}),heading=el('div',{class:'absence-heading'});heading.append(el('h3',{'aria-label':'Pupil '+pupil+' · '+pupilInitials(pupil)},pupilInitials(pupil)+' · Pupil '+pupil+' · Week '+week));
   const lines=adaptations(pupil);if(lines.length){const list=el('ul',{class:'adapt-lines','aria-label':'Adaptations'});lines.forEach(text=>list.append(el('li',{},text)));heading.append(list);}else heading.append(el('p',{},'No adaptations saved.'));card.append(heading);
   const list=el('ol');lessons.forEach(r=>{const li=el('li',{},r.day+' P'+r.p+' · '+r.subj+' · '+r.code),url=safeSheetURL(r.url);if(url){const b=el('a',{class:'button',href:url,target:'_blank',rel:'noopener noreferrer'},'Open sheet');li.append(b,el('span',{},' Open this catch-up sheet.'));}list.append(li);});card.append(list);
   const actions=el('div',{class:'absence-actions'}),slip=el('button',{'aria-label':'Staff history · Pupil '+pupil+' · Week '+week},'Staff history'),request=el('button',{'aria-label':'Ask the laptop · Pupil '+pupil+' · Week '+week},'Ask the laptop');slip.onclick=()=>openSlip(pupil,week,lessons);request.onclick=()=>absenceRequest(pupil,week).catch(()=>status('The request could not be saved. Tap Ask the laptop to try again.'));actions.append(slip,request);card.append(actions);box.append(card);
